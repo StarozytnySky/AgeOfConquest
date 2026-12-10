@@ -8,9 +8,20 @@ namespace Aoc.Prototype
     {
         [SerializeField] private WorldSeason season = WorldSeason.Spring;
         private LocalClassicArchitecturePack pack;
+        private LocalClassicShadowPack shadows;
+        private LocalClassicShadowPack.Atlas shadow;
 
         /// <summary>Load the same validated atlas used by gameplay.</summary>
-        private void Start() => pack = LocalClassicArchitecturePack.TryLoad(season);
+        private void Start()
+        {
+            pack = LocalClassicArchitecturePack.TryLoad(season);
+            Shader shader = Resources.Load<Shader>("AocClassicSprite");
+            if (pack != null && shader != null && shader.isSupported)
+            {
+                shadows = new LocalClassicShadowPack(shader);
+                shadow = shadows.Architecture(LocalClassicArchitecturePack.Season(season),pack.PixelsPerUnit);
+            }
+        }
 
         /// <summary>Draw all twelve samples with a shared scale and original projected origin marker.</summary>
         private void OnGUI()
@@ -34,6 +45,13 @@ namespace Aoc.Prototype
                 GUI.Box(new Rect(left, top, cellWidth - 2, cellHeight - 2), GUIContent.none);
                 var rect = new Rect(ox + entry.left * scale, oy + entry.top * scale,
                     entry.width * scale, entry.height * scale);
+                if (shadow != null)
+                {
+                    var se = shadow.Data.entries[i];
+                    Vector4 su = shadow.Frames[i];
+                    GUI.DrawTextureWithTexCoords(new Rect(ox+se.left*scale,oy+se.top*scale,se.width*scale,se.height*scale),
+                        shadow.Texture,new Rect(su.x,su.y,su.z,su.w),true);
+                }
                 Vector4 uv = entry.Frame(pack.Width, pack.Height);
                 GUI.DrawTextureWithTexCoords(rect, pack.Texture, new Rect(uv.x, uv.y, uv.z, uv.w), true);
                 GUI.Label(new Rect(left + 4, top + cellHeight - 24, cellWidth - 8, 22), entry.id);
@@ -44,10 +62,10 @@ namespace Aoc.Prototype
                 GUI.color = old;
             }
             GUI.Label(new Rect(12, Screen.height - 24, Screen.width - 24, 22),
-                "Body only: shadow, animated gates, team remapping and inter-object sorting are pending.");
+                (shadow != null ? "Original silhouettes loaded" : "No local silhouettes") + " | animated gates and exact sorting pending.");
         }
 
         /// <summary>Release the runtime-only atlas on scene exit.</summary>
-        private void OnDestroy() => pack?.Dispose();
+        private void OnDestroy() { shadows?.Dispose(); pack?.Dispose(); }
     }
 }

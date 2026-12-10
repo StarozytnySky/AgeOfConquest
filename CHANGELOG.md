@@ -1,3 +1,10 @@
+# 0.4.4 — CK-12.8 original shadows, palette masks and depth foundations
+
+- Export 69 matched unit shadow clips (8,084 frames) and 24 building silhouettes across AS/W; keep three unsupported death clips explicit.
+- Mark observed reserved palette indices in explicitly player-color images without modifying non-team pixels; preserve backward-compatible body atlases.
+- Add bounded, lazy shadow caches, ground projection, alpha blending, separate selection rings, corpse faction tint and common local body origin depth.
+- Extend comparison galleries; execute 55 Python tests and independently inspect all generated atlases. Unity compilation, exact original palette/alpha semantics, terrain relief, multi-layer occlusion and 20k performance remain open.
+
 # 0.4.3 — CK-12.7 original unit animation integration
 
 - Export 18 local original body-art class variants from class/entity XML and RLE2, 72 clips and 8,708 directional frames; retain source timing, crop and anchor metadata.

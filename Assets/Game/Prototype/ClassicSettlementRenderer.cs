@@ -18,6 +18,10 @@ namespace Aoc.Prototype
         private readonly Mesh card;
         private readonly Material material;
         private readonly LocalClassicArchitecturePack local;
+        private readonly LocalClassicShadowPack shadowPack;
+        private readonly LocalClassicShadowPack.Atlas shadowAtlas;
+        private readonly Matrix4x4[] shadowCards = new Matrix4x4[Capacity];
+        private readonly Vector4[] shadowFrames = new Vector4[Capacity];
         public int VisibleCount { get; private set; }
 
         /// <summary>Load the original asset pack; failure allows the existing legacy buildings to remain visible.</summary>
@@ -40,12 +44,19 @@ namespace Aoc.Prototype
             {
                 material = new Material(shader) { name = "Classic settlement atlas",
                     mainTexture = local == null ? texture : local.Texture, enableInstancing = true };
-                if (local != null) material.SetFloat("_TeamRemap", 0);
+                if (local != null)
+                {
+                    material.SetFloat("_TeamRemap", 0);
+                    material.SetFloat("_IndexedTeam", 1);
+                    shadowPack = new LocalClassicShadowPack(shader);
+                    shadowAtlas = shadowPack.Architecture(LocalClassicArchitecturePack.Season(match.Environment.Season),local.PixelsPerUnit);
+                }
                 card = ClassicFoliageArt.CreateCard();
             }
             catch
             {
                 if (material != null) UnityEngine.Object.Destroy(material);
+                shadowPack?.Dispose();
                 local?.Dispose();
                 throw;
             }
@@ -94,6 +105,7 @@ namespace Aoc.Prototype
         internal void Render(Match match, Camera camera, ChunkTerrainRenderer chunks, bool strategic)
         {
             VisibleCount = 0;
+            int shadowCount = 0;
             if (strategic) return;
             for (int i = 0; i < match.SettlementCount; i++)
             {
@@ -120,9 +132,24 @@ namespace Aoc.Prototype
                 Color tint = state.Owner == 0 ? new Color(.15f,.55f,.95f) :
                     state.Owner == 1 ? new Color(.85f,.20f,.12f) : new Color(.75f,.63f,.35f);
                 tints[index] = new Vector4(tint.r,tint.g,tint.b,0);
+                if (shadowAtlas != null && camera.transform.forward.y < -.05f)
+                {
+                    int slot = LocalClassicArchitecturePack.SiteIndex(state.Kind,nations[i]);
+                    shadowCards[shadowCount] = LocalClassicShadowPack.GroundMatrix(shadowAtlas.Data.entries[slot],
+                        center + Vector3.up*.025f,camera,local.PixelsPerUnit);
+                    shadowFrames[shadowCount++] = shadowAtlas.Frames[slot];
+                }
                 if (VisibleCount == Capacity) break;
             }
             if (VisibleCount == 0) return;
+            if (shadowCount > 0)
+            {
+                block.Clear();
+                block.SetVectorArray("_Frame",shadowFrames);
+                Graphics.DrawMeshInstanced(card,0,shadowAtlas.Material,shadowCards,shadowCount,block,
+                    ShadowCastingMode.Off,false,0,camera,LightProbeUsage.Off);
+            }
+            block.Clear();
             block.SetVectorArray("_Frame", frames);
             block.SetVectorArray("_Tint", tints);
             Graphics.DrawMeshInstanced(card, 0, material, cards, VisibleCount, block, ShadowCastingMode.Off,
@@ -134,6 +161,7 @@ namespace Aoc.Prototype
         {
             UnityEngine.Object.Destroy(card);
             UnityEngine.Object.Destroy(material);
+            shadowPack?.Dispose();
             local?.Dispose();
         }
     }

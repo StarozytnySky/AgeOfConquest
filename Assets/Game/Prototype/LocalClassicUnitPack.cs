@@ -35,9 +35,9 @@ namespace Aoc.Prototype
             {
                 Vector3 anchor = origin + camera.transform.right * ((left + width * .5f) / pixelsPerUnit)
                     - camera.transform.up * ((top + height * .875f) / pixelsPerUnit);
-                float downward = Mathf.Max(0, (top + height) / pixelsPerUnit * camera.transform.up.y);
-                if (camera.transform.forward.y < -.05f)
-                    anchor -= camera.transform.forward * (downward / -camera.transform.forward.y);
+                // All opaque pixels share the XML origin depth, independent of crop size.
+                // This aligns unit/building cards with the foliage origin convention.
+                anchor -= camera.transform.forward * .02f;
                 return Matrix4x4.TRS(anchor, camera.transform.rotation,
                     new Vector3(width / pixelsPerUnit, height / pixelsPerUnit, 1));
             }
@@ -180,8 +180,8 @@ namespace Aoc.Prototype
                 texture.filterMode = FilterMode.Point; texture.wrapMode = TextureWrapMode.Clamp;
                 material = new Material(shader) { name = Ids[classIndex] + " " + Poses[pose],
                     enableInstancing = true, mainTexture = texture };
-                // Original team palette remapping is a separate CK-12.8 task.
                 material.SetFloat("_TeamRemap", 0);
+                material.SetFloat("_IndexedTeam", 1);
                 var clip = new Clip(d, texture, material);
                 clips[slot] = clip; bytes += size;
                 return clip;

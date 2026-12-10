@@ -1,0 +1,154 @@
+using System;
+using System.IO;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace Aoc.Prototype
+{
+    /// <summary>Optional local original silhouettes; independently bounded and owned by the renderer.</summary>
+    internal sealed class LocalClassicShadowPack : IDisposable
+    {
+        private const long Budget = 192L * 1024 * 1024;
+        [Serializable]
+        internal sealed class Descriptor
+        {
+            public int schema, width, height;
+            public string sha256;
+            public float pixelsPerWorldUnit;
+            public LocalClassicUnitPack.Entry[] entries;
+        }
+
+        internal sealed class Atlas : IDisposable
+        {
+            internal readonly Descriptor Data;
+            internal readonly Texture2D Texture;
+            internal readonly Material Material;
+            internal readonly Vector4[] Frames;
+
+            internal Atlas(Descriptor data, Texture2D texture, Material material)
+            {
+                Data = data; Texture = texture; Material = material;
+                Frames = new Vector4[data.entries.Length];
+                for (int i = 0; i < Frames.Length; i++) Frames[i] = data.entries[i].Frame(data.width,data.height);
+            }
+
+            public void Dispose()
+            {
+                UnityEngine.Object.Destroy(Material);
+                UnityEngine.Object.Destroy(Texture);
+            }
+        }
+
+        private readonly Shader shader;
+        private readonly Atlas[] atlases = new Atlas[74];
+        private readonly bool[] attempted = new bool[74];
+        private long bytes;
+        private bool disposed;
+
+        internal LocalClassicShadowPack(Shader shader) { this.shader = shader; }
+
+        /// <summary>Only fixed identifiers and matched frame counts can select local files.</summary>
+        internal Atlas Unit(int classIndex, int pose, LocalClassicUnitPack.Clip body)
+        {
+            if (body == null || classIndex < 0 || classIndex >= 18 || pose < 0 || pose >= 4) return null;
+            return Get(classIndex * 4 + pose, Path.Combine("units", LocalClassicUnitPack.Ids[classIndex],
+                LocalClassicUnitPack.Poses[pose]), body.Data.entries.Length, 512, body.Data.pixelsPerWorldUnit);
+        }
+
+        internal Atlas Architecture(string season, float scale) =>
+            Get(season == "W" ? 73 : 72, Path.Combine("architecture-" + season.ToLowerInvariant(), "shadows"),
+                LocalClassicArchitecturePack.Ids.Length, 1024, scale);
+
+        internal static bool Valid(Descriptor d, int count, int maxCrop, float scale)
+        {
+            if (d == null || d.schema != 1 || d.width < 64 || d.width > 4096 ||
+                d.height < 64 || d.height > 4096 || (d.width & (d.width-1)) != 0 ||
+                (d.height & (d.height-1)) != 0 || !(scale >= 16 && scale <= 128) ||
+                d.pixelsPerWorldUnit != scale || d.sha256 == null || d.sha256.Length != 64 ||
+                d.entries == null || d.entries.Length != count || count < 1 || count > 768) return false;
+            for (int i = 0; i < count; i++)
+            {
+                var e = d.entries[i];
+                if (e == null || e.width < 1 || e.height < 1 || e.width > maxCrop || e.height > maxCrop ||
+                    e.x < 2 || e.y < 2 || e.x > d.width-e.width-2 || e.y > d.height-e.height-2 ||
+                    e.left < -1024 || e.left > 1024 || e.top < -1024 || e.top > 1024) return false;
+                for (int j = 0; j < i; j++)
+                {
+                    var other = d.entries[j];
+                    if (e.x < other.x+other.width+2 && e.x+e.width+2 > other.x &&
+                        e.y < other.y+other.height+2 && e.y+e.height+2 > other.y) return false;
+                }
+            }
+            return true;
+        }
+
+        private Atlas Get(int slot, string relative, int count, int maxCrop, float scale)
+        {
+            if (disposed || shader == null || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return null;
+            if (attempted[slot]) return atlases[slot];
+            attempted[slot] = true;
+            Texture2D texture = null;
+            Material material = null;
+            try
+            {
+                string path = Path.Combine(LocalClassicTerrainPack.LocalRoot, "shadows", relative);
+                if (!File.Exists(path + ".json")) return null;
+                var d = JsonUtility.FromJson<Descriptor>(System.Text.Encoding.UTF8.GetString(
+                    LocalClassicTerrainPack.ReadBounded(path+".json",256*1024)));
+                if (!Valid(d,count,maxCrop,scale)) throw new InvalidDataException("Invalid shadow descriptor.");
+                long size = (long)d.width*d.height*4;
+                if (size > Budget-bytes) throw new InvalidDataException("Shadow cache budget exceeded.");
+                texture = LocalClassicTerrainPack.LoadTexture(path+".png",d.sha256,d.width,d.height,false,false);
+                texture.filterMode = FilterMode.Point; texture.wrapMode = TextureWrapMode.Clamp;
+                material = new Material(shader) { name = "Local CK shadow", mainTexture = texture,
+                    enableInstancing = true, renderQueue = 2440 };
+                material.SetFloat("_AtlasShadow",1);
+                material.SetFloat("_ZWrite",0);
+                material.SetFloat("_SrcBlend",(float)BlendMode.SrcAlpha);
+                material.SetFloat("_DstBlend",(float)BlendMode.OneMinusSrcAlpha);
+                var atlas = new Atlas(d,texture,material);
+                atlases[slot] = atlas; bytes += size;
+                return atlas;
+            }
+            catch (Exception ex) when (ex is IOException || ex is InvalidDataException || ex is UnauthorizedAccessException ||
+                ex is ArgumentException || ex is InvalidOperationException || ex is UnityException ||
+                ex is System.Security.SecurityException)
+            {
+                if (texture != null) UnityEngine.Object.Destroy(texture);
+                if (material != null) UnityEngine.Object.Destroy(material);
+                Debug.LogWarning("Local CK shadow unavailable; using existing presentation. " + ex.Message);
+                return null;
+            }
+        }
+
+        /// <summary>Project the original screen crop onto the local horizontal ground plane.
+        /// Relief is approximate; steep camera angles are rejected by the caller.</summary>
+        internal static Matrix4x4 GroundMatrix(LocalClassicUnitPack.Entry e, Vector3 origin, Camera camera, float scale)
+        {
+            Vector3 forward = camera.transform.forward;
+            Vector3 right = camera.transform.right;
+            Vector3 up = camera.transform.up;
+            right -= forward * (right.y / forward.y);
+            up -= forward * (up.y / forward.y);
+            Vector3 anchor = origin + right * ((e.left + e.width*.5f)/scale)
+                - up * ((e.top + e.height*.875f)/scale);
+            Matrix4x4 matrix = Matrix4x4.identity;
+            right *= e.width/scale;
+            up *= e.height/scale;
+            matrix.SetColumn(0, new Vector4(right.x,right.y,right.z,0));
+            matrix.SetColumn(1, new Vector4(up.x,up.y,up.z,0));
+            matrix.SetColumn(2, new Vector4(0,1,0,0));
+            matrix.SetColumn(3, new Vector4(anchor.x,anchor.y,anchor.z,1));
+            return matrix;
+        }
+
+        public void Dispose()
+        {
+            if (disposed) return;
+            disposed = true;
+            foreach (var atlas in atlases) atlas?.Dispose();
+            Array.Clear(atlases,0,atlases.Length);
+            bytes = 0;
+        }
+    }
+}

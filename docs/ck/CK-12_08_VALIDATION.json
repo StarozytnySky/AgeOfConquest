@@ -1,0 +1,43 @@
+{
+  "version": "0.4.4",
+  "stage": "CK-12.8",
+  "pythonTests": {
+    "importer": 17,
+    "terrain": 14,
+    "architecture": 8,
+    "units": 9,
+    "shadows": 7,
+    "totalPassed": 55
+  },
+  "sourceShadowClips": 69,
+  "shadowUnitFrames": 8084,
+  "unsupported": [
+    {
+      "id": "RPrinciple",
+      "pose": "death",
+      "reason": "Invalid frame count"
+    },
+    {
+      "id": "RScout",
+      "pose": "death",
+      "reason": "Invalid frame count"
+    },
+    {
+      "id": "HeroRoman",
+      "pose": "death",
+      "reason": "Invalid frame count"
+    }
+  ],
+  "architectureShadowEntries": 24,
+  "shadowAtlases": 71,
+  "unitBodyAtlases": 72,
+  "markedUnitAtlases": 60,
+  "markedUnitPixels": 2000683,
+  "architectureBodyAtlases": 2,
+  "markedArchitecturePixels": 782,
+  "unitShadowNominalMiB": 160.5,
+  "unity": "not run",
+  "dotnet": "not run",
+  "performance20k": "not run",
+  "unityTestsAuthored": 3
+}

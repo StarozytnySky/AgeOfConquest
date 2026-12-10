@@ -7,6 +7,7 @@ namespace Aoc.Prototype
     public sealed class ClassicUnitComparison : MonoBehaviour
     {
         private LocalClassicUnitPack pack;
+        private LocalClassicShadowPack shadows;
         private int selectedClass, selectedPose;
         private float startTime;
         private bool paused;
@@ -16,7 +17,8 @@ namespace Aoc.Prototype
         private void Start()
         {
             Shader shader = Resources.Load<Shader>("AocClassicSprite");
-            if (shader != null && shader.isSupported) pack = new LocalClassicUnitPack(shader);
+            if (shader != null && shader.isSupported)
+            { pack = new LocalClassicUnitPack(shader); shadows = new LocalClassicShadowPack(shader); }
             startTime = Time.unscaledTime;
         }
 
@@ -56,6 +58,7 @@ namespace Aoc.Prototype
                 return;
             }
             var d = clip.Data;
+            var shadow = shadows?.Unit(selectedClass,selectedPose,clip);
             float cellWidth = Mathf.Max(1, (Screen.width - 24f) / 4f);
             int rows = (d.directions + 3) / 4;
             float cellHeight = Mathf.Max(1, (Screen.height - 212f) / rows);
@@ -71,6 +74,13 @@ namespace Aoc.Prototype
                 float ox = left + cellWidth * .5f, oy = top + (cellHeight - 22f) * .75f;
                 GUI.Box(new Rect(left,top,cellWidth-2,cellHeight-2),GUIContent.none);
                 var rect = new Rect(ox+entry.left*scale,oy+entry.top*scale,entry.width*scale,entry.height*scale);
+                if (shadow != null)
+                {
+                    var se = shadow.Data.entries[index];
+                    Vector4 su = shadow.Frames[index];
+                    GUI.DrawTextureWithTexCoords(new Rect(ox+se.left*scale,oy+se.top*scale,se.width*scale,se.height*scale),
+                        shadow.Texture,new Rect(su.x,su.y,su.z,su.w),true);
+                }
                 Vector4 uv = clip.Frames[index];
                 GUI.DrawTextureWithTexCoords(rect,clip.Texture,new Rect(uv.x,uv.y,uv.z,uv.w),true);
                 Color old = GUI.color;
@@ -82,10 +92,10 @@ namespace Aoc.Prototype
                     $"Direction {direction} | row {index/d.directions}");
             }
             GUI.Label(new Rect(12,Screen.height-24,Screen.width-24,22),
-                "Original team palette, shadows, final scale and occlusion remain pending.");
+                (shadow != null ? "Original silhouette loaded" : "No local silhouette") + " | team remap in match only; final scale/order pending.");
         }
 
         /// <summary>Release local atlases on leaving the gallery.</summary>
-        private void OnDestroy() => pack?.Dispose();
+        private void OnDestroy() { shadows?.Dispose(); pack?.Dispose(); }
     }
 }

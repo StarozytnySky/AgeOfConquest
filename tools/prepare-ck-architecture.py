@@ -52,7 +52,7 @@ def compose(layers):
             dest = ((layer["y"] - top + y) * width + layer["x"] - left) * 4
             row = pixels[y*w*4:(y+1)*w*4]
             for x in range(0, len(row), 4):
-                if row[x+3] == 255:
+                if row[x+3] == 255 or (row[x+3] == 254 and layer["mode"] == "player_color"):
                     rgba[dest+x:dest+x+4] = row[x:x+4]
                 elif row[x+3]:
                     raise ValueError("Unexpected partial body alpha")
@@ -79,7 +79,7 @@ def load_entity(pack, stream, stem, season):
         payload = pack.read(entry)
         sprite = ck.Sprite(payload)
         frame = sprite.frames[0]
-        pixels = sprite.decode(stream, 0)
+        pixels = sprite.decode(stream, 0, player_color=mode == "player_color")
         ck.require((mode == "shadow") == (sprite.kind == 4), "Unexpected shadow encoding")
         ox, oy = int(a["offsetx"]), int(a["offsety"])
         layers.append(dict(index=int(a["idx"]), name=a["name"], mode=mode,

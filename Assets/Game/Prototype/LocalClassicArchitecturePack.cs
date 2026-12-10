@@ -33,11 +33,9 @@ namespace Aoc.Prototype
                 // The shared card spans [-.125,.875] vertically; its center is .375.
                 Vector3 anchor = origin + camera.transform.right * ((left + width * .5f) / pixelsPerUnit)
                     - camera.transform.up * ((top + height * .875f) / pixelsPerUnit);
-                // Shift along view depth only, preserving projected XML origin while
-                // preventing the bottom of the card from crossing a flat ground plane.
-                float downward = Mathf.Max(0, (top + height) / pixelsPerUnit * camera.transform.up.y);
-                if (camera.transform.forward.y < -.05f)
-                    anchor -= camera.transform.forward * (downward / -camera.transform.forward.y);
+                // All opaque pixels share the XML origin depth, independent of crop size.
+                // This aligns unit/building cards with the foliage origin convention.
+                anchor -= camera.transform.forward * .02f;
                 return Matrix4x4.TRS(anchor, camera.transform.rotation, new Vector3(w, h, 1));
             }
 

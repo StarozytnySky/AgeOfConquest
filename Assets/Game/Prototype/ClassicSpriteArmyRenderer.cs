@@ -13,6 +13,7 @@ namespace Aoc.Prototype
         private readonly Mesh quad;
         private readonly Material body, shadow;
         private readonly LocalClassicUnitPack local;
+        private readonly LocalClassicShadowPack originalShadows;
         private readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
         private readonly Matrix4x4[] shadows = new Matrix4x4[Capacity];
         private readonly Vector4[] shadowTints = new Vector4[Capacity];
@@ -21,12 +22,13 @@ namespace Aoc.Prototype
         private readonly List<Corpse> corpses = new List<Corpse>();
         private readonly BodyBatch fallback;
         private readonly BodyBatch[] batches = new BodyBatch[18 * 4];
+        private readonly BodyBatch[] shadowBatches = new BodyBatch[18 * 4];
 
         private struct History
         {
             public Position Position;
             public Vector3 Facing;
-            public int Tick, StartTick, Cooldown, Windup, ClassIndex;
+            public int Tick, StartTick, Cooldown, Windup, ClassIndex, Faction;
             public ClassicSpritePose Pose;
         }
 
@@ -64,7 +66,7 @@ namespace Aoc.Prototype
                 throw new InvalidOperationException("Classic sprite shader, atlas or instancing unavailable.");
             body = new Material(shader) { name = "Classic unit atlas", enableInstancing = true, mainTexture = texture };
             fallback = new BodyBatch(body);
-            if (useLocal) local = new LocalClassicUnitPack(shader);
+            if (useLocal) { local = new LocalClassicUnitPack(shader); originalShadows = new LocalClassicShadowPack(shader); }
             shadow = new Material(shader) { name = "Classic ground shadow", enableInstancing = true, renderQueue = 2460 };
             shadow.SetFloat("_Shadow", 1); shadow.SetFloat("_ZWrite", 0);
             shadow.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
@@ -99,6 +101,7 @@ namespace Aoc.Prototype
             else if (!exists) h.Facing = Vector3.zero;
             h.Position = unit.Position; h.Tick = match.Tick; h.Pose = pose; h.Cooldown = unit.Cooldown;
             h.Windup = unit.AttackWindup; h.ClassIndex = LocalClassicUnitPack.ClassIndex(unit.ClassId, unit.Faction);
+            h.Faction = unit.Faction;
             history[unit.Id] = h;
             return h;
         }
@@ -160,9 +163,10 @@ namespace Aoc.Prototype
                 var color = new Vector4(tint.r,tint.g,tint.b,selected.Contains(unit.Id)?1:0);
                 int pose = (int)h.Pose;
                 var clip = local?.Get(h.ClassIndex,pose);
+                bool hasOriginalShadow = false;
                 if (clip != null)
                 {
-                    DrawLocal(clip,h.ClassIndex,pose,match.Tick-h.StartTick,heading,foot,color,camera);
+                    hasOriginalShadow = DrawLocal(clip,h.ClassIndex,pose,match.Tick-h.StartTick,heading,foot,color,camera);
                     LocalVisibleCount++;
                 }
                 else
@@ -172,11 +176,15 @@ namespace Aoc.Prototype
                         unit.Faction,dir,ClassicSpriteAnimation.Pose(h.Pose,match.Tick-h.StartTick));
                     AddBody(fallback,Matrix4x4.TRS(foot,camera.transform.rotation,Vector3.one*size),frame,color,camera);
                 }
-                shadows[shadowCount]=Matrix4x4.TRS(foot + Vector3.up*.015f - Vector3.forward*(size*.48f*.375f),
-                    Quaternion.Euler(90,0,0),new Vector3(size*.67f,size*.48f,1));
-                shadowTints[shadowCount] = color;
-                shadowCount++; VisibleCount++;
-                if (shadowCount == Capacity) FlushShadows(camera);
+                if (!hasOriginalShadow || selected.Contains(unit.Id))
+                {
+                    shadows[shadowCount]=Matrix4x4.TRS(foot + Vector3.up*.015f - Vector3.forward*(size*.48f*.375f),
+                        Quaternion.Euler(90,0,0),new Vector3(size*.67f,size*.48f,1));
+                    shadowTints[shadowCount] = new Vector4(hasOriginalShadow ? 0 : 1,0,0,color.w);
+                    shadowCount++;
+                    if (shadowCount == Capacity) FlushShadows(camera);
+                }
+                VisibleCount++;
             }
 
             // Do not infer death for hidden units; only draw while the last location remains visible.
@@ -194,16 +202,19 @@ namespace Aoc.Prototype
                 Position pos = corpse.Last.Position;
                 if (!chunks.IsVisible(pos)) continue;
                 Vector3 foot = new Vector3(pos.X/1000f,chunks.GroundHeight(pos)+.06f,pos.Z/1000f);
-                DrawLocal(corpse.Clip,corpse.Last.ClassIndex,3,elapsed,Heading(corpse.Last.Facing,camera),foot,Vector4.zero,camera);
+                Color tint = corpse.Last.Faction == 0 ? new Color(.15f,.55f,.95f) : new Color(.85f,.20f,.12f);
+                DrawLocal(corpse.Clip,corpse.Last.ClassIndex,3,elapsed,Heading(corpse.Last.Facing,camera),foot,
+                    new Vector4(tint.r,tint.g,tint.b,0),camera);
                 VisibleCorpseCount++;
             }
             FlushBody(fallback,camera);
             foreach (BodyBatch batch in batches) if (batch != null) FlushBody(batch,camera);
+            foreach (BodyBatch batch in shadowBatches) if (batch != null) FlushBody(batch,camera);
             FlushShadows(camera);
         }
 
         /// <summary>Select a directional frame and batch by the actual shared atlas, independent of dense slot order.</summary>
-        private void DrawLocal(LocalClassicUnitPack.Clip clip, int classIndex, int pose, int elapsed,
+        private bool DrawLocal(LocalClassicUnitPack.Clip clip, int classIndex, int pose, int elapsed,
             float heading, Vector3 foot, Vector4 color, Camera camera)
         {
             int index = LocalClassicUnitPack.FrameIndex(clip.Data,elapsed,heading,pose < 2);
@@ -212,6 +223,14 @@ namespace Aoc.Prototype
             if (batch == null) batches[slot] = batch = new BodyBatch(clip.Material);
             AddBody(batch,clip.Data.entries[index].Matrix(foot,camera,clip.Data.pixelsPerWorldUnit),
                 clip.Frames[index],color,camera);
+            if (camera.transform.forward.y >= -.05f) return false;
+            var atlas = originalShadows?.Unit(classIndex,pose,clip);
+            if (atlas == null) return false;
+            BodyBatch shadowBatch = shadowBatches[slot];
+            if (shadowBatch == null) shadowBatches[slot] = shadowBatch = new BodyBatch(atlas.Material);
+            AddBody(shadowBatch,LocalClassicShadowPack.GroundMatrix(atlas.Data.entries[index],
+                foot - Vector3.up*.035f,camera,atlas.Data.pixelsPerWorldUnit),atlas.Frames[index],Vector4.zero,camera);
+            return true;
         }
 
         /// <summary>Append a card to its fixed-capacity material batch.</summary>
@@ -247,6 +266,7 @@ namespace Aoc.Prototype
         /// <summary>Release match-owned GPU objects and animation history.</summary>
         public void Dispose()
         {
+            originalShadows?.Dispose();
             local?.Dispose();
             UnityEngine.Object.Destroy(quad); UnityEngine.Object.Destroy(body); UnityEngine.Object.Destroy(shadow);
             history.Clear(); corpses.Clear();

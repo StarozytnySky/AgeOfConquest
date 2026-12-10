@@ -7,6 +7,8 @@ Shader "AgeOfConquest/ClassicSprite"
         _Tint ("Faction and selection", Color) = (1,1,1,1)
         _TeamRemap ("Prototype palette remap", Float) = 1
         _Shadow ("Ground shadow", Float) = 0
+        _AtlasShadow ("Original shadow atlas", Float) = 0
+        _IndexedTeam ("Reserved palette index mask", Float) = 0
         _SrcBlend ("Source blend", Float) = 1
         _DstBlend ("Destination blend", Float) = 0
         _ZWrite ("Depth write", Float) = 1
@@ -27,7 +29,7 @@ Shader "AgeOfConquest/ClassicSprite"
             #pragma multi_compile_instancing
             #include "UnityCG.cginc"
             sampler2D _MainTex;
-            float _Shadow, _TeamRemap;
+            float _Shadow, _TeamRemap, _AtlasShadow, _IndexedTeam;
             UNITY_INSTANCING_BUFFER_START(Props)
                 UNITY_DEFINE_INSTANCED_PROP(float4, _Frame)
                 UNITY_DEFINE_INSTANCED_PROP(float4, _Tint)
@@ -49,14 +51,18 @@ Shader "AgeOfConquest/ClassicSprite"
                 if (_Shadow > .5)
                 {
                     float r = length(input.uv * 2 - 1);
-                    float alpha = (1-smoothstep(.35,1,r))*.33;
+                    float alpha = (1-smoothstep(.35,1,r))*.33 * input.tint.x;
                     // Selected units have a narrow green ground ring.
                     float ring = input.tint.a * smoothstep(.70,.77,r) * (1-smoothstep(.88,.96,r));
                     return float4(lerp(float3(.04,.04,.025),float3(.15,.95,.18),ring),max(alpha,ring*.8));
                 }
                 float4 c = tex2D(_MainTex, input.uv);
+                if (_AtlasShadow > .5) return float4(0,0,0,c.a);
                 clip(c.a - .45);
                 float mask = _TeamRemap * smoothstep(.08,.35,min(c.r,c.b)-c.g);
+                // Alpha 254 marks an explicitly exported reserved palette index, not translucency.
+                float indexed = _IndexedTeam * step(c.a,.998);
+                mask = max(mask,indexed);
                 c.rgb = lerp(c.rgb,input.tint.rgb * (.35 + .65*max(c.r,c.b)),mask);
                 return float4(c.rgb,1);
             }

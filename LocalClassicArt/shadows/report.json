@@ -1,0 +1,447 @@
+{
+  "units": [
+    {
+      "id": "GSwordsman",
+      "pose": "idle",
+      "frames": 56,
+      "bytes": 1048576
+    },
+    {
+      "id": "GSwordsman",
+      "pose": "walk",
+      "frames": 120,
+      "bytes": 2097152
+    },
+    {
+      "id": "GSwordsman",
+      "pose": "attack",
+      "frames": 120,
+      "bytes": 2097152
+    },
+    {
+      "id": "GSwordsman",
+      "pose": "death",
+      "frames": 160,
+      "bytes": 4194304
+    },
+    {
+      "id": "GArcher",
+      "pose": "idle",
+      "frames": 56,
+      "bytes": 524288
+    },
+    {
+      "id": "GArcher",
+      "pose": "walk",
+      "frames": 120,
+      "bytes": 1048576
+    },
+    {
+      "id": "GArcher",
+      "pose": "attack",
+      "frames": 112,
+      "bytes": 1048576
+    },
+    {
+      "id": "GArcher",
+      "pose": "death",
+      "frames": 160,
+      "bytes": 2097152
+    },
+    {
+      "id": "GAxeman",
+      "pose": "idle",
+      "frames": 56,
+      "bytes": 524288
+    },
+    {
+      "id": "GAxeman",
+      "pose": "walk",
+      "frames": 120,
+      "bytes": 1048576
+    },
+    {
+      "id": "GAxeman",
+      "pose": "attack",
+      "frames": 120,
+      "bytes": 2097152
+    },
+    {
+      "id": "GAxeman",
+      "pose": "death",
+      "frames": 160,
+      "bytes": 4194304
+    },
+    {
+      "id": "GSpearman",
+      "pose": "idle",
+      "frames": 56,
+      "bytes": 524288
+    },
+    {
+      "id": "GSpearman",
+      "pose": "walk",
+      "frames": 120,
+      "bytes": 2097152
+    },
+    {
+      "id": "GSpearman",
+      "pose": "attack",
+      "frames": 120,
+      "bytes": 2097152
+    },
+    {
+      "id": "GSpearman",
+      "pose": "death",
+      "frames": 160,
+      "bytes": 4194304
+    },
+    {
+      "id": "GHorseman",
+      "pose": "idle",
+      "frames": 84,
+      "bytes": 2097152
+    },
+    {
+      "id": "GHorseman",
+      "pose": "walk",
+      "frames": 168,
+      "bytes": 8388608
+    },
+    {
+      "id": "GHorseman",
+      "pose": "attack",
+      "frames": 180,
+      "bytes": 4194304
+    },
+    {
+      "id": "GHorseman",
+      "pose": "death",
+      "frames": 240,
+      "bytes": 8388608
+    },
+    {
+      "id": "GWFighter",
+      "pose": "idle",
+      "frames": 56,
+      "bytes": 524288
+    },
+    {
+      "id": "GWFighter",
+      "pose": "walk",
+      "frames": 128,
+      "bytes": 2097152
+    },
+    {
+      "id": "GWFighter",
+      "pose": "attack",
+      "frames": 120,
+      "bytes": 2097152
+    },
+    {
+      "id": "GWFighter",
+      "pose": "death",
+      "frames": 160,
+      "bytes": 2097152
+    },
+    {
+      "id": "GVikingLord",
+      "pose": "idle",
+      "frames": 72,
+      "bytes": 1048576
+    },
+    {
+      "id": "GVikingLord",
+      "pose": "walk",
+      "frames": 112,
+      "bytes": 1048576
+    },
+    {
+      "id": "GVikingLord",
+      "pose": "attack",
+      "frames": 120,
+      "bytes": 2097152
+    },
+    {
+      "id": "GVikingLord",
+      "pose": "death",
+      "frames": 160,
+      "bytes": 4194304
+    },
+    {
+      "id": "GDruid",
+      "pose": "idle",
+      "frames": 56,
+      "bytes": 524288
+    },
+    {
+      "id": "GDruid",
+      "pose": "walk",
+      "frames": 112,
+      "bytes": 1048576
+    },
+    {
+      "id": "GDruid",
+      "pose": "attack",
+      "frames": 48,
+      "bytes": 524288
+    },
+    {
+      "id": "GDruid",
+      "pose": "death",
+      "frames": 160,
+      "bytes": 2097152
+    },
+    {
+      "id": "RHastatus",
+      "pose": "idle",
+      "frames": 64,
+      "bytes": 524288
+    },
+    {
+      "id": "RHastatus",
+      "pose": "walk",
+      "frames": 120,
+      "bytes": 1048576
+    },
+    {
+      "id": "RHastatus",
+      "pose": "attack",
+      "frames": 112,
+      "bytes": 1048576
+    },
+    {
+      "id": "RHastatus",
+      "pose": "death",
+      "frames": 160,
+      "bytes": 4194304
+    },
+    {
+      "id": "RArcher",
+      "pose": "idle",
+      "frames": 64,
+      "bytes": 524288
+    },
+    {
+      "id": "RArcher",
+      "pose": "walk",
+      "frames": 120,
+      "bytes": 1048576
+    },
+    {
+      "id": "RArcher",
+      "pose": "attack",
+      "frames": 120,
+      "bytes": 2097152
+    },
+    {
+      "id": "RArcher",
+      "pose": "death",
+      "frames": 160,
+      "bytes": 2097152
+    },
+    {
+      "id": "RGladiator",
+      "pose": "idle",
+      "frames": 64,
+      "bytes": 524288
+    },
+    {
+      "id": "RGladiator",
+      "pose": "walk",
+      "frames": 96,
+      "bytes": 1048576
+    },
+    {
+      "id": "RGladiator",
+      "pose": "attack",
+      "frames": 120,
+      "bytes": 2097152
+    },
+    {
+      "id": "RGladiator",
+      "pose": "death",
+      "frames": 160,
+      "bytes": 4194304
+    },
+    {
+      "id": "RPrinciple",
+      "pose": "idle",
+      "frames": 32,
+      "bytes": 262144
+    },
+    {
+      "id": "RPrinciple",
+      "pose": "walk",
+      "frames": 112,
+      "bytes": 1048576
+    },
+    {
+      "id": "RPrinciple",
+      "pose": "attack",
+      "frames": 56,
+      "bytes": 1048576
+    },
+    {
+      "id": "RScout",
+      "pose": "idle",
+      "frames": 156,
+      "bytes": 4194304
+    },
+    {
+      "id": "RScout",
+      "pose": "walk",
+      "frames": 144,
+      "bytes": 4194304
+    },
+    {
+      "id": "RScout",
+      "pose": "attack",
+      "frames": 120,
+      "bytes": 4194304
+    },
+    {
+      "id": "RPraetorian",
+      "pose": "idle",
+      "frames": 56,
+      "bytes": 262144
+    },
+    {
+      "id": "RPraetorian",
+      "pose": "walk",
+      "frames": 120,
+      "bytes": 1048576
+    },
+    {
+      "id": "RPraetorian",
+      "pose": "attack",
+      "frames": 120,
+      "bytes": 2097152
+    },
+    {
+      "id": "RPraetorian",
+      "pose": "death",
+      "frames": 160,
+      "bytes": 4194304
+    },
+    {
+      "id": "RLiberatus",
+      "pose": "idle",
+      "frames": 56,
+      "bytes": 524288
+    },
+    {
+      "id": "RLiberatus",
+      "pose": "walk",
+      "frames": 112,
+      "bytes": 1048576
+    },
+    {
+      "id": "RLiberatus",
+      "pose": "attack",
+      "frames": 120,
+      "bytes": 2097152
+    },
+    {
+      "id": "RLiberatus",
+      "pose": "death",
+      "frames": 112,
+      "bytes": 4194304
+    },
+    {
+      "id": "RPriest",
+      "pose": "idle",
+      "frames": 56,
+      "bytes": 524288
+    },
+    {
+      "id": "RPriest",
+      "pose": "walk",
+      "frames": 112,
+      "bytes": 1048576
+    },
+    {
+      "id": "RPriest",
+      "pose": "attack",
+      "frames": 48,
+      "bytes": 524288
+    },
+    {
+      "id": "RPriest",
+      "pose": "death",
+      "frames": 160,
+      "bytes": 2097152
+    },
+    {
+      "id": "HeroGaul",
+      "pose": "idle",
+      "frames": 84,
+      "bytes": 2097152
+    },
+    {
+      "id": "HeroGaul",
+      "pose": "walk",
+      "frames": 156,
+      "bytes": 8388608
+    },
+    {
+      "id": "HeroGaul",
+      "pose": "attack",
+      "frames": 180,
+      "bytes": 8388608
+    },
+    {
+      "id": "HeroGaul",
+      "pose": "death",
+      "frames": 240,
+      "bytes": 8388608
+    },
+    {
+      "id": "HeroRoman",
+      "pose": "idle",
+      "frames": 156,
+      "bytes": 4194304
+    },
+    {
+      "id": "HeroRoman",
+      "pose": "walk",
+      "frames": 144,
+      "bytes": 4194304
+    },
+    {
+      "id": "HeroRoman",
+      "pose": "attack",
+      "frames": 120,
+      "bytes": 4194304
+    }
+  ],
+  "architecture": [
+    {
+      "season": "AS",
+      "frames": 12,
+      "bytes": 16777216
+    },
+    {
+      "season": "W",
+      "frames": 12,
+      "bytes": 16777216
+    }
+  ],
+  "unsupported": [
+    {
+      "id": "RPrinciple",
+      "pose": "death",
+      "reason": "Invalid frame count"
+    },
+    {
+      "id": "RScout",
+      "pose": "death",
+      "reason": "Invalid frame count"
+    },
+    {
+      "id": "HeroRoman",
+      "pose": "death",
+      "reason": "Invalid frame count"
+    }
+  ]
+}

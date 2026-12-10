@@ -1,7 +1,19 @@
-# Age of Conquest — 0.4.3 Celtic Kings Visual Fidelity
+# Age of Conquest — 0.4.4 Celtic Kings Visual Fidelity
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## CK-12.8 — Local shadows and indexed player colors (0.4.4)
+
+Export original shadow silhouettes using `tools/prepare-ck-shadows.py` into
+`LocalClassicArt/shadows`. Re-export body packs with the updated unit and
+architecture tools for experimental reserved-index player colors. Old body
+packs remain readable. Original shadow shapes are sampled using the same body
+frame index, projected onto a local ground plane, and drawn with alpha blending.
+Missing or invalid shadows retain the previous presentation. The galleries
+display matched silhouettes; exact alpha, player-color ramps and occlusion
+on relief remain subject to visual/runtime acceptance. See
+[CK-12.8 instructions](docs/ck/CK-12_08_SHADOWS_PALETTE_DEPTH.md).
 
 ## CK-12.7 — Local original unit animations (0.4.3)
 
@@ -12,8 +24,7 @@ selects 8/12 directions and original timing for 18 visual class variants,
 with per-clip fallback to packaged graphics. The editor gallery is available
 under **Age of Conquest → Classic Unit Comparison**. See
 [unit animation instructions](docs/ck/CK-12_07_UNITS_ANIMATIONS.md).
-Original shadows, team colors, final scale, Unity compilation and runtime
-validation remain open. No original graphics are bundled.
+Original shadow and palette foundations were added in 0.4.4; final scale, exact visual semantics, Unity compilation and runtime validation remain open. No original graphics are bundled.
 
 ## CK-12.6 — Local original architecture (0.4.2)
 

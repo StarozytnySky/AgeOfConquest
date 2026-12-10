@@ -176,14 +176,30 @@ class Sprite:
                     row_bytes*h <= size <= (MAX_ENTRY if wide else 65535), "Unsupported frame dimensions or encoding")
             self.frames.append(Frame(x, y, w, h, enc, size, offset, row_bytes))
 
-    def decode(self, stream, index, shadow_alpha=128):
+    def player_palette(self):
+        """Mark observed reserved indices only when the duplicated RGB palette and table agree.
+
+        Alpha 254 encodes a team pixel, not translucency. The local sprite shader
+        interprets it explicitly; ordinary decode remains unchanged.
+        """
+        palette = list(self.palette)
+        if self.kind != 2 or not self.team_data:
+            return palette
+        table = struct.unpack("<256H", bytes.fromhex(self.team_data))
+        if table[:64] != (0x6666,) * 64 or palette[:64] != palette[64:128]:
+            return palette
+        for i in range(64):
+            palette[i] = (*palette[i][:3], 254)
+        return palette
+
+    def decode(self, stream, index, shadow_alpha=128, player_color=False):
         """Decode transparent runs and palette runs (or a monochrome shadow)."""
         require(0 <= index < len(self.frames), "Frame index out of bounds")
         frame = self.frames[index]
         stream.seek(frame.offset)
         raw = stream.read(frame.size)
         require(len(raw) == frame.size, "Truncated external frame")
-        return decode_rows(raw, frame, self.palette, shadow_alpha)
+        return decode_rows(raw, frame, self.player_palette() if player_color else self.palette, shadow_alpha)
 
 
 def decode_rows(raw, frame, palette, shadow_alpha=128):

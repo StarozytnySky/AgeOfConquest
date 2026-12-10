@@ -100,7 +100,7 @@ def export_clip(pack, stream, key, entity, pose, aliases, output):
     entries = []
     ox, oy = int(replace.attrib["offsetx"]), int(replace.attrib["offsety"])
     for i, (f, (x,y)) in enumerate(zip(sprite.frames,positions)):
-        pixels = sprite.decode(stream, i)
+        pixels = sprite.decode(stream, i, player_color=image.get("drawmode") == "player_color")
         for row in range(f.height):
             dst = ((y+row)*width+x)*4
             rgba[dst:dst+f.width*4] = pixels[row*f.width*4:(row+1)*f.width*4]

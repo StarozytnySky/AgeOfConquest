@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.4.3 (CK-12.7 local unit animation source integration; visual/runtime validation open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.4.4 (CK-12.8 local shadow, indexed palette and depth foundations; visual/runtime validation open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Current release sequence — Celtic Kings Visual Fidelity
@@ -19,7 +19,7 @@ Status: implemented means source exists; verified means actually executed in a s
 | CK-12.5 | Local terrain loader, shader, masks and comparison scene implemented in source | Three real season exports verified; Unity/shader compilation, visual blend/tiling/scale and animated water open |
 | CK-12.6 | Local architecture exporter, settlement atlas and comparison gallery implemented in source | Two actual seasonal exports; Unity, original scale/order, complete settlement layouts, animated gates and independent wall entities open |
 | CK-12.7 | Local class-aware body clip exporter, instanced renderer and comparison gallery implemented in source | 18 visual classes, 72 clips, 8,708 frames exported; 5 XML row discrepancies, precise scale/playback, complete special actions and Unity/runtime validation open |
-| CK-12.8 | Planned | Shadows, transparency and draw order |
+| CK-12.8 | Local shadow exporter/renderer, indexed team mask, alpha and common origin depth implemented in source | 69/72 unit shadow clips, 24 architecture samples, 60 marked unit body atlases; exact alpha/ramp, terrain relief, multi-layer occlusion and Unity validation open |
 | CK-12.9 | Planned | Original-style interface |
 | CK-12.10 | Planned | Visual comparison and acceptance |
 | CK-12.11 | Deferred to 0.7.x | Optional independent HD art |
@@ -29,6 +29,20 @@ CK-13.7–13.14 temporarily paused at user's direction; supply/transport
 implementation remains unchanged. Original assets must remain local and are
 not distributed. See `docs/ck/CK-12_01_03_ASSET_IMPORT.md` and
 `docs/ck/ASSET_DECODE_VALIDATION.json`.
+
+## CK-12.8 delivery gate (0.4.4)
+
+- [x] Match original layer-2 shadow frames to body frame indices from class/entity XML; export 69/72 clips, 8,084 frames, and report three unsupported death clips.
+- [x] Export two 12-entry static architecture silhouette atlases (AS/W); union overlapping source shadow layers without doubling opacity.
+- [x] Preserve observed reserved indices in explicit player-color images when the 64-entry marker table and duplicated palette agree; tag with alpha 254 and keep ordinary RGB and non-team alpha unchanged. Re-exported 72 body clips and two architecture atlases.
+- [x] Implement independently bounded shadow caches, ground-plane projection, blended shadow rendering, separate selection rings and faction tint on death snapshots; use consistent local body anchor depth. Add silhouettes to existing galleries.
+- [x] Run 55 Python tests, check PNG hashes, alpha values, dimensions and non-overlap; author three Unity EditMode cases.
+- [ ] Compile Unity/C#/shader, exercise absent/corrupt packs and galleries; compare projection, color ramps, alpha and ownership changes with original screenshots.
+- [ ] Resolve three missing death shadows; exact original palette transform and shadow opacity remain provisional. Validate ground relief, vegetation overlap and multi-layer occlusion (walls, towers, gates remain gallery-only), tie behavior and body pixels below the anchor.
+- [ ] Profile additional draw calls, cache residency and first-use loading with 20,000 active units in CK-12.12.
+- Next: CK-12.9 original-style interface; CK-12.10 acceptance retains these open visual gates.
+
+See `docs/ck/CK-12_08_SHADOWS_PALETTE_DEPTH.md` and `docs/ck/CK-12_08_VALIDATION.json`.
 
 ## CK-12.7 delivery gate (0.4.3)
 
@@ -40,7 +54,7 @@ not distributed. See `docs/ck/CK-12_01_03_ASSET_IMPORT.md` and
 - [ ] Compile Unity/C# and run EditMode/PlayMode; smoke-test absent/corrupt local packs, all class/pose transitions, fog, deaths and repeated match teardown.
 - [ ] Confirm precise original direction/row timing across all classes, remaining five XML discrepancies, special actions, character-specific heroes, transport/neutral art, exact camera/world scale and authoritative presentation death events.
 - [ ] Profile synchronous first-use loading, GPU texture residency and instanced draw cost at 20,000 active units; no benchmark result claimed.
-- [ ] CK-12.8: original shadows, palette/team colors, alpha, final inter-object depth order; visual acceptance in CK-12.10.
+- CK-12.8 foundations delivered in 0.4.4; exact original shadows, palette/team colors, alpha and inter-object depth order remain visual acceptance gates in CK-12.10.
 
 See `docs/ck/CK-12_07_UNITS_ANIMATIONS.md` and `docs/ck/CK-12_07_VALIDATION.json`.
 
