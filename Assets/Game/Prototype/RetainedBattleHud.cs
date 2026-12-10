@@ -13,7 +13,8 @@ namespace Aoc.Prototype
         private readonly VisualElement root;
         private readonly List<Label> labels = new List<Label>();
         private readonly List<VisualElement> boxes = new List<VisualElement>();
-        private int labelIndex, boxIndex;
+        private readonly List<Image> icons = new List<Image>();
+        private int labelIndex, boxIndex, iconIndex;
 
         /// <summary>Create a dedicated runtime panel below the frontend pause/menu panel.</summary>
         public RetainedBattleHud(Transform parent)
@@ -36,7 +37,7 @@ namespace Aoc.Prototype
         public void Begin(bool visible)
         {
             root.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
-            labelIndex = boxIndex = 0;
+            labelIndex = boxIndex = iconIndex = 0;
         }
 
         /// <summary>Set a top-left screen rectangle in the panel's constant pixel coordinate space.</summary>
@@ -49,7 +50,7 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Reuse a label with stable, bounded glyph size and no event interception.</summary>
-        public void Label(Rect rect, string text)
+        public void Label(Rect rect, string text, float fontSize = 13, bool centered = false)
         {
             if (labelIndex == labels.Count)
             {
@@ -64,12 +65,29 @@ namespace Aoc.Prototype
             }
             Label label = labels[labelIndex++];
             Place(label,rect);
+            label.style.fontSize = fontSize;
+            label.style.unityTextAlign = centered ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft;
             if (label.text != text) label.text = text;
             label.BringToFront();
         }
 
+        /// <summary>Display a shared original command icon without creating a scene object.</summary>
+        public void Icon(Rect rect, Texture2D texture)
+        {
+            if (texture == null) return;
+            if (iconIndex == icons.Count)
+            {
+                var item = new Image { pickingMode = PickingMode.Ignore, scaleMode = ScaleMode.ScaleToFit };
+                icons.Add(item); root.Add(item);
+            }
+            var icon = icons[iconIndex++];
+            Place(icon, rect);
+            if (icon.image != texture) icon.image = texture;
+            icon.BringToFront();
+        }
+
         /// <summary>Draw a dark panel or an outline for drag selection; labels remain above panels.</summary>
-        public void Box(Rect rect, string text, bool outline = false)
+        public void Box(Rect rect, string text, bool outline = false, bool active = false)
         {
             if (boxIndex == boxes.Count)
             {
@@ -79,10 +97,10 @@ namespace Aoc.Prototype
             }
             var box = boxes[boxIndex++];
             Place(box,rect);
-            box.style.backgroundColor = outline ? new Color(.3f,.85f,.25f,.08f) : new Color(.075f,.09f,.065f,.86f);
+            box.style.backgroundColor = outline ? new Color(.3f,.85f,.25f,.08f) : active ? new Color(.32f,.25f,.12f,.97f) : new Color(.075f,.09f,.065f,.94f);
             Color edge = outline ? new Color(.45f,1,.35f,.85f) : new Color(.55f,.49f,.31f,.8f);
             box.style.borderTopColor = box.style.borderBottomColor = box.style.borderLeftColor = box.style.borderRightColor = edge;
-            box.SendToBack();
+            box.BringToFront();
             if (!string.IsNullOrEmpty(text)) Label(new Rect(rect.x+5,rect.y+2,Mathf.Max(0,rect.width-10),Mathf.Min(24,rect.height)),text);
         }
 
@@ -91,6 +109,7 @@ namespace Aoc.Prototype
         {
             for (int i=labelIndex;i<labels.Count;i++) labels[i].style.display=DisplayStyle.None;
             for (int i=boxIndex;i<boxes.Count;i++) boxes[i].style.display=DisplayStyle.None;
+            for (int i=iconIndex;i<icons.Count;i++) icons[i].style.display=DisplayStyle.None;
         }
 
         /// <summary>Destroy only the runtime HUD resources.</summary>

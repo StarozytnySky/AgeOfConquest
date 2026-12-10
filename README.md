@@ -1,4 +1,4 @@
-# Age of Conquest — 0.3.3 Classic settlements and unit identity
+# Age of Conquest — 0.3.4 Classic settlements and unit identity
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
@@ -113,7 +113,7 @@ Nie używamy Gradle ani Pythona w nowej grze.
 | Home | Wyjdź z widoku strategicznego i wycentruj kamerę na własnej twierdzy |
 | Spacja | Przełącz widok taktyczny / strategiczny całej mapy |
 | F | Wycentruj na zaznaczonych żywych jednostkach |
-| 1 / 2 / 3 / 4 | Rekrutacja piechoty / włóczników / łuczników / kawalerii |
+| Ctrl + 1–9 / 1–9 | Zapis / przywołanie grupy zaznaczenia |
 | Esc | Pauza / wznowienie (start z menu) |
 | F5 | Restart rozgrywki (z potwierdzeniem przy starcie z menu) |
 | F6 | Dodaj lub usuń demonstracyjną przeszkodę dynamiczną |
@@ -159,7 +159,7 @@ dotnet run --project Developer/Aoc.Launcher -c Release -- benchmark-nav 5000 120
 ./scripts/verify-rts01.ps1 -UnityEditor "C:/Program Files/Unity/Hub/Editor/6000.7.0f1/Editor/Unity.exe"
 ```
 
-Expected test discovery: 188 managed, 299 Unity EditMode and 25 PlayMode cases. No execution pass is claimed by this release. Close Unity before running the verification script; use `-SkipBenchmarks` or `-SkipBuild` for a shorter check, not for final acceptance.
+Expected test discovery: 188 managed, 310 Unity EditMode and 25 PlayMode cases. No execution pass is claimed by this release. Close Unity before running the verification script; use `-SkipBenchmarks` or `-SkipBuild` for a shorter check, not for final acceptance.
 
 ## Dynamic world and scalable navigation (0.2.1)
 
@@ -288,3 +288,6 @@ W zwykłej rozgrywce domyślne osady korzystają z sześciu oryginalnych kart 2.
 W Unity wybierz Age of Conquest → Open Main Menu, rozpocznij mapę Continent, ustaw Medium i wyłącz mgłę na czas oceny graficznej. F7 pokazuje `sites 2.5D` oraz `Sprites`. Spacja przełącza mapę strategiczną; po powrocie sprawdź proporcje, etykiety, przechodzenie za osadami i zmianę właściciela. Wykonaj Build Windows Game, aby odświeżyć EXE. Testy: EditMode → ClassicSettlementArtTests i ClassicSpriteAnimationTests.
 
 Pakiet jest niezależnie rysowanym prototypem, nie skopiowaną grafiką Celtic Kings. Pięć istniejących archetypów nie zastępuje pełnego rosteru. Animacje pozostają próbkowane, osady są kompozycjami wizualnymi bez indywidualnych funkcjonalnych budynków. Dokładna skala, pełne animacje i zgodność stylu wymagają CK-12; reguły rozgrywki, narody i komplet klas — CK-13. Zobacz `docs/ck/CK-09_10_SETTLEMENTS_UNITS.md`.
+
+## CK-11/12: klasyczny HUD i pomiar obrazu (0.3.4)
+Górny pasek pokazuje wybór i zdrowie, dolny pasek rekrutuje i steruje widokiem. Zasoby pozostają tymczasowo globalne (oznaczone jako zasoby prototypu). Ctrl+1–9 zapisuje grupę, 1–9 przywołuje; rekrutacja wyłącznie przez pasek. F8 zapisuje PNG oraz JSON w `Application.persistentDataPath/VisualCaptures` i podaje ścieżkę w logu. F7 nadal jest diagnostyką. Szczegóły pomiarów: `docs/ck/CK-11_12_HUD_VISUAL_VALIDATION.md`. Zgodność z oryginałem oraz testy Unity pozostają otwarte.

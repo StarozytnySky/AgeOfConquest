@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.3.3 (CK-09/10 settlement and unit presentation foundations; gameplay baseline unchanged). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.3.4 (CK-11 interface and CK-12 measurement foundations; gameplay baseline unchanged). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Current priority: Celtic Kings fidelity (CK)
@@ -19,9 +19,9 @@ ART-05 and RTS-03 onward are paused; the old RTS/ART tables below record histori
 | CK-08 | First independent pack implemented — validation open | 15 foliage cards, five species/kinds, ground shadows, fog/culling preservation; strategic canopy and legacy override retained; final art and occlusion pending |
 | CK-09 | First independent pack implemented — validation open | Six village/fort/city cards; fixed founding style and current/remembered banner ownership; baked cluster depth, functional buildings and reference art still open |
 | CK-10 | Partial presentation foundation — validation open | Five existing archetypes × two visual nations, 640 sampled frames; complete class roster, full directional animations, accurate scale and nation selection pending |
-| CK-11 | Next — early CK-11.0 HUD migration authored | UI Toolkit, top information/bottom commands, classic shortcuts; runtime check pending |
-| CK-12 | Planned | Side-by-side visual and strategic map acceptance |
-| CK-13 | Planned | Gameplay parity, local stocks, population, transport, combat, loyalty, squads, AI |
+| CK-11 | Partial classic HUD implemented — validation open | Top selection and bottom command bars, original icons, known-site inspection, 9 control groups; local economy, hero inventory, diplomacy, true command queues and full classic key parity pending |
+| CK-12 | Capture and comparison tooling implemented — acceptance open | F8 capture + JSON projection and HUD metrics; original-game captures, exact scale, art parity, occlusion and visual approval pending |
+| CK-13 | Next | Gameplay parity, local stocks, population, transport, combat, loyalty, squads, AI |
 | CK-14 | Planned | Performance, regression, 20k gameplay gate, 30k/50k stress |
 
 See `docs/ck/CK-01_SOURCE_ANALYSIS.md`, `CK-02_MECHANICS.md` and `CK-03_GAP_AUDIT.md`. Source measurements and current-code audit are not runtime validation. The reported corrupted IMGUI text is addressed in source by a retained HUD in 0.3.1; visual confirmation remains open. See `docs/ck/CK-04_06_PRESENTATION.md` `docs/ck/CK-07_08_ENVIRONMENT.md` and `docs/ck/CK-09_10_SETTLEMENTS_UNITS.md`.
@@ -278,3 +278,5 @@ Next implementation: RTS-03 Units & Formations. All RTS-02.1–02.14 source foun
 - [x] ART-04 14 Unity EditMode cases authored (258 total expected; 188 shared, 25 PlayMode, 15 launcher unchanged). Simulation sources unchanged.
 - [ ] ART-04 run Unity tests and compare seasonal appearance, foliage wind, fog and LOD transitions; profile GPU at high density; additional natural decorations, textured leaf cards and vegetation shadows/polish remain open.
 - [ ] ART-05 improve water, rivers and shores. Continue parallel ART track; RTS-03.1 remains deferred until the local verification gate is addressed.
+
+CK-11/12: see `docs/ck/CK-11_12_HUD_VISUAL_VALIDATION.md`. Do not mark visual parity complete until the original and prototype are measured and compared in-game.

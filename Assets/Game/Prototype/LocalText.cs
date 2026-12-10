@@ -104,7 +104,25 @@ namespace Aoc.Prototype
             ["LMB / drag: select   Shift: add   RMB: move / attack   Tab: all   {0}: camera   Wheel: zoom"] = "LPM / przeciągnij: wybór   Shift: dodaj   PPM: ruch / atak   Tab: wszystkie   {0}: kamera   Kółko: zoom",
             ["1 Infantry (45/25)   2 Spear (50/25)   3 Archer (55/20)   4 Cavalry (95/45)   F5: restart"] = "1 Piechota (45/25)   2 Włócznik (50/25)   3 Łucznik (55/20)   4 Kawaleria (95/45)   F5: restart",
             ["1 Infantry (45/25)   2 Spear (50/25)   3 Archer (55/20)   4 Cavalry (95/45)   F5: restart   F6: obstacle"] = "1 Piechota (45/25)   2 Włócznik (50/25)   3 Łucznik (55/20)   4 Kawaleria (95/45)   F5: restart   F6: przeszkoda",
-            ["   Esc: pause"] = "   Esc: pauza", ["Blue"] = "Niebiescy", ["Red"] = "Czerwoni", ["Neutral"] = "Neutralna", ["capture"] = "przejęcie", ["Fort"] = "Twierdza", ["Village"] = "Wioska", [" - F5 to restart"] = " - F5 aby zrestartować", ["PlayerVictory"] = "Zwycięstwo", ["PlayerDefeat"] = "Porażka", ["Draw"] = "Remis"
+            ["   Esc: pause"] = "   Esc: pauza", ["Blue"] = "Niebiescy", ["Red"] = "Czerwoni", ["Neutral"] = "Neutralna", ["capture"] = "przejęcie", ["Fort"] = "Twierdza", ["Village"] = "Wioska", [" - F5 to restart"] = " - F5 aby zrestartować", ["PlayerVictory"] = "Zwycięstwo", ["PlayerDefeat"] = "Porażka", ["Draw"] = "Remis",
+            ["Prototype stock"] = "Zasoby prototypu",
+            ["No selection"] = "Brak wyboru",
+            ["Ctrl+1–9: store group"] = "Ctrl+1–9: zapisz grupę",
+            ["Health"] = "Zdrowie",
+            ["Infantry"] = "Piechota",
+            ["Spearman"] = "Włócznik",
+            ["Archer"] = "Łucznik",
+            ["Cavalry"] = "Kawaleria",
+            ["Hero"] = "Bohater",
+            ["Select all"] = "Wybierz wszystkich",
+            ["Focus"] = "Wycentruj",
+            ["Map"] = "Mapa",
+            ["Territory"] = "Terytoria",
+            ["Diagnostics"] = "Diagnostyka",
+            ["Screenshot"] = "Zrzut",
+            ["Ctrl+1–9 — store selection; 1–9 — recall"] = "Ctrl+1–9 — zapisz wybór; 1–9 — przywołaj",
+            ["Bottom bar — recruit units"] = "Dolny pasek — rekrutuj jednostki",
+            ["F8 — visual capture"] = "F8 — zrzut z pomiarami",
         };
         /// <summary>Translate exact strings, preserving technical details appended to known error prefixes.</summary>
         public static string Get(string text, bool polish)

@@ -101,6 +101,13 @@ namespace Aoc.Prototype
         private readonly List<Renderer> settlementViews = new List<Renderer>();
         private readonly List<GameObject> settlementRoots = new List<GameObject>();
         private readonly List<int> selection = new List<int>();
+        private readonly ClassicControlGroups controlGroups = new ClassicControlGroups();
+        private readonly Texture2D[] commandIcons = new Texture2D[ClassicBattleLayout.CommandCount];
+        private int armedCommand = -1, selectedSettlement = -1;
+        private static readonly Key[] GroupKeys = { Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4,
+            Key.Digit5, Key.Digit6, Key.Digit7, Key.Digit8, Key.Digit9 };
+        private bool captureRequested;
+        private ClassicBattleLayout BattleLayout => new ClassicBattleLayout(Screen.width, Screen.height);
         private readonly HashSet<int> selectedIds = new HashSet<int>();
         private Material player, opponent, neutral, selected, ground, stone;
         private float accumulator;
@@ -155,6 +162,7 @@ namespace Aoc.Prototype
         {
             paused = value;
             dragging = false;
+            armedCommand = -1;
             cameraRig?.Stop();
             accumulator = 0;
             // The UI's resume/start click must never become a selection or attack order.
@@ -235,6 +243,8 @@ namespace Aoc.Prototype
             CreateArmyRenderer();
             strategicRenderer = new StrategicArmyRenderer(transform, player, opponent, selected, neutral, match.World, Terrain);
             battleHud = new RetainedBattleHud(transform);
+            for (int i = 0; i < commandIcons.Length; i++)
+                commandIcons[i] = Resources.Load<Texture2D>("AocBattleIcons/" + ((BattleCommand)i));
             RefreshViews();
             IsReady = true;
         }
@@ -499,6 +509,17 @@ namespace Aoc.Prototype
             classicSettlements?.Render(match, view, chunkRenderer, IsStrategicView);
             spriteRenderer?.Render(match, selectedIds, view, chunkRenderer, IsStrategicView);
             RefreshHud();
+            if (captureRequested)
+            {
+                captureRequested = false;
+                try
+                {
+                    string path = ClassicVisualCapture.Capture(view, cameraRig, BattleLayout, terrainSeed,
+                        EffectiveMapSeed, match.Tick, MapValidation == null ? "" : MapValidation.Fingerprint.ToString());
+                    Debug.Log("AOC visual capture requested: " + path);
+                }
+                catch (Exception ex) { Debug.LogWarning("AOC visual capture failed: " + ex.Message); }
+            }
         }
 
         /// <summary>Resolve camera input before projection-dependent selection and orders.</summary>
@@ -507,6 +528,7 @@ namespace Aoc.Prototype
             if (!Application.isFocused)
             {
                 dragging = false;
+                armedCommand = -1;
                 cameraRig.Stop();
                 return;
             }
@@ -515,7 +537,20 @@ namespace Aoc.Prototype
             Vector2 point = mouse != null ? mouse.position.ReadValue() : Vector2.zero;
             bool inside = mouse != null && view.pixelRect.Contains(point);
             bool overHud = inside && IsOverHud(point);
-            if (dragging && mouse == null) dragging = false;
+            if (mouse == null) { dragging = false; armedCommand = -1; }
+            if (mouse != null && !dragging && mouse.leftButton.wasPressedThisFrame)
+                armedCommand = inside ? BattleLayout.HitCommand(BattleLayout.PanelPoint(point)) : -1;
+            if (mouse != null && armedCommand >= 0)
+            {
+                if (mouse.leftButton.wasReleasedThisFrame)
+                {
+                    int command = armedCommand; armedCommand = -1;
+                    if (inside && BattleLayout.HitCommand(BattleLayout.PanelPoint(point)) == command)
+                        ExecuteBattleCommand((BattleCommand)command);
+                }
+                else if (!mouse.leftButton.isPressed) armedCommand = -1;
+                return;
+            }
             if (mouse != null && inside && !overHud && mouse.leftButton.wasPressedThisFrame)
             {
                 dragging = true;
@@ -548,10 +583,22 @@ namespace Aoc.Prototype
                 }
                 if (!dragging && keys.tKey.wasPressedThisFrame) SetTerritoryOverlay(!TerritoryOverlayVisible);
                 if (keys.tabKey.wasPressedThisFrame) SelectAll();
-                if (keys.digit1Key.wasPressedThisFrame) match.QueueRecruit(0, UnitKind.Infantry);
-                if (keys.digit2Key.wasPressedThisFrame) match.QueueRecruit(0, UnitKind.Spearman);
-                if (keys.digit3Key.wasPressedThisFrame) match.QueueRecruit(0, UnitKind.Archer);
-                if (keys.digit4Key.wasPressedThisFrame) match.QueueRecruit(0, UnitKind.Cavalry);
+                if (!dragging)
+                {
+                    bool control = keys.leftCtrlKey.isPressed || keys.rightCtrlKey.isPressed;
+                    for (int i = 0; i < 9; i++)
+                        if (keys[GroupKeys[i]].wasPressedThisFrame)
+                        {
+                            if (control) controlGroups.Store(i, selection);
+                            else
+                            {
+                                selectedSettlement = -1;
+                                controlGroups.Recall(i, selection, id => match.TryGetUnit(id, out UnitState unit) && unit.Alive && unit.Faction == 0);
+                                strategicDirty = true;
+                            }
+                        }
+                }
+                if (keys.f8Key.wasPressedThisFrame) captureRequested = true;
                 if (!frontendAttached && keys.f5Key.wasPressedThisFrame) ResetMatch();
                 if (keys.f6Key.wasPressedThisFrame && match.Fog == null) ToggleDynamicObstacle();
                 if (keys.f7Key.wasPressedThisFrame) renderDiagnostics = !renderDiagnostics;
@@ -580,6 +627,8 @@ namespace Aoc.Prototype
             if (dragging)
             {
                 Rect rect = view.pixelRect;
+                rect.yMin = Mathf.Max(rect.yMin, BattleLayout.Bottom.height);
+                rect.yMax = Mathf.Min(rect.yMax, Screen.height - BattleLayout.Top.height);
                 dragEnd = new Vector2(Mathf.Clamp(point.x, rect.xMin, rect.xMax), Mathf.Clamp(point.y, rect.yMin, rect.yMax));
                 if (mouse.leftButton.wasReleasedThisFrame)
                 {
@@ -593,26 +642,31 @@ namespace Aoc.Prototype
             if (inside && !overHud && mouse.rightButton.wasPressedThisFrame) IssueOrder(point);
         }
 
-        /// <summary>Match the actual top-left HUD rectangle rather than blocking the full top edge.</summary>
-        private bool IsOverHud(Vector2 point)
+        /// <summary>Dispatch only commands supported by the current prototype.</summary>
+        private void ExecuteBattleCommand(BattleCommand command)
         {
-            var guiPoint = new Vector2(point.x, Screen.height - point.y);
-            return HudRect().Contains(guiPoint) || (renderDiagnostics &&
-                DiagnosticsRect().Contains(guiPoint));
+            if (!IsReady || paused) return;
+            if ((int)command <= (int)BattleCommand.Cavalry)
+            {
+                if (match.Result == MatchResult.Running) match.QueueRecruit(0, (UnitKind)command);
+                return;
+            }
+            switch (command)
+            {
+                case BattleCommand.SelectAll: SelectAll(); break;
+                case BattleCommand.Focus: SetStrategicView(false); CenterSelection(); break;
+                case BattleCommand.Map: SetStrategicView(!IsStrategicView); break;
+                case BattleCommand.Territory: SetTerritoryOverlay(!TerritoryOverlayVisible); break;
+                case BattleCommand.Diagnostics: renderDiagnostics = !renderDiagnostics; break;
+                case BattleCommand.Capture: captureRequested = true; break;
+            }
         }
 
-        /// <summary>Share the HUD hit region with the renderer; screen input uses bottom-left origin.</summary>
-        private Rect DiagnosticsRect() => new Rect(Mathf.Max(0,Screen.width-305), Screen.width < 1220 ? HudRect().yMax+6 : 8, 300, 252);
+        /// <summary>Use the exact layout rectangles for both rendering and world pointer blocking.</summary>
+        private bool IsOverHud(Vector2 point) => BattleLayout.Blocks(BattleLayout.PanelPoint(point), renderDiagnostics);
 
-        /// <summary>Share the status panel rectangle with input blocking.</summary>
-        private Rect HudRect() => new Rect(8, 8, Mathf.Max(0, Mathf.Min(Screen.width - 16, 900)), MapGenerationAttempts > 1 ? 192 : 172);
-
-        /// <summary>Reserve the HUD and a small border when fitting the whole ground plane.</summary>
-        private Rect StrategicViewport()
-        {
-            float top = Mathf.Clamp01((MapGenerationAttempts > 1 ? 206f : 186f) / Mathf.Max(1f, view.pixelHeight));
-            return Rect.MinMaxRect(.05f, .05f, .95f, Mathf.Max(.35f, 1f - top - .04f));
-        }
+        /// <summary>Reserve both information and command bars for strategic fit.</summary>
+        private Rect StrategicViewport() => BattleLayout.StrategicViewport();
 
         /// <summary>Refit on resolution/aspect changes and cancel any drag with a stale projection.</summary>
         private void UpdateStrategicFit()
@@ -690,6 +744,7 @@ namespace Aoc.Prototype
         {
             if (focused) return;
             dragging = false;
+            armedCommand = -1;
             cameraRig?.Stop();
         }
 
@@ -714,6 +769,7 @@ namespace Aoc.Prototype
         private void SelectAll()
         {
             strategicDirty = true;
+            selectedSettlement = -1;
             selection.Clear();
             for (int i = 0; i < match.UnitCount; i++)
             {
@@ -740,7 +796,7 @@ namespace Aoc.Prototype
 
         private void SelectAt(Vector2 point, bool additive)
         {
-            if (!additive) selection.Clear();
+            if (!additive) { selection.Clear(); selectedSettlement = -1; }
             selectedIds.Clear();
             foreach (int id in selection) selectedIds.Add(id);
             strategicDirty = true;
@@ -758,6 +814,7 @@ namespace Aoc.Prototype
             {
                 int id = PickUnit(point, 0);
                 if (id >= 0 && selectedIds.Add(id)) selection.Add(id);
+
             }
             else
             {
@@ -771,7 +828,28 @@ namespace Aoc.Prototype
                         selection.Add(unit.Id);
                 }
             }
+            if (selection.Count == 0 && !additive && (dragStart - point).sqrMagnitude < 64)
+                selectedSettlement = PickKnownSettlement(point);
+            if (selection.Count > 0) selectedSettlement = -1;
             selection.Sort();
+        }
+
+        /// <summary>Inspect only known sites; never reveal an unseen owner or hidden capture progress.</summary>
+        private int PickKnownSettlement(Vector2 point)
+        {
+            int best = -1; float distance = float.PositiveInfinity;
+            for (int i = 0; i < match.SettlementCount; i++)
+            {
+                if (!match.TryGetKnownSettlement(0, i, out SettlementState site, out _)) continue;
+                Vector3 center = ToWorld(site.Position);
+                Vector3 screen = view.WorldToScreenPoint(center);
+                if (screen.z <= 0) continue;
+                float radius = IsStrategicView ? 14f : Mathf.Max(18f, ClassicSettlementRenderer.CardSize(site.Kind) *
+                    view.pixelHeight / (4f * view.orthographicSize));
+                float squared = (point - new Vector2(screen.x, screen.y)).sqrMagnitude;
+                if (squared <= radius * radius && squared < distance) { best = i; distance = squared; }
+            }
+            return best;
         }
 
         private static Rect DragRect(Vector2 a, Vector2 b) =>
@@ -945,6 +1023,7 @@ namespace Aoc.Prototype
             strategicTick = -1; strategicDirty = true;
             foreach (GameObject obj in unitViews) Destroy(obj);
             unitViews.Clear(); unitRenderers.Clear(); unitFilters.Clear(); visualMeshIndices.Clear(); selection.Clear(); selectedIds.Clear();
+            controlGroups.Clear(); selectedSettlement = armedCommand = -1; captureRequested = false;
             armyRenderer?.Dispose(); armyRenderer = null;
             spriteRenderer?.Dispose(); spriteRenderer = null;
             if (dynamicObstacle != null) { Destroy(dynamicObstacle); dynamicObstacle = null; }
@@ -961,57 +1040,59 @@ namespace Aoc.Prototype
             if (battleHud == null) return;
             battleHud.Begin(IsReady && match != null && !paused);
             if (!IsReady || match == null || paused) { battleHud.End(); return; }
+            ClassicBattleLayout layout = BattleLayout;
+            float scale = layout.Scale;
             Stock stock = match.GetStock(0);
-            battleHud.Box(HudRect(), "");
-            battleHud.Label(new Rect(20, 13, Mathf.Min(880,Screen.width-28), 22),
-                $"AGE OF CONQUEST  |  {L("Gold")}: {stock.Gold}   {L("Food")}: {stock.Food}   {L("Army")}: {match.LivingCount(0)}   {L("Selected")}: {selection.Count}   {L("Time")}: {match.Tick / 20}s");
-            battleHud.Label(new Rect(20, 35, Mathf.Min(880,Screen.width-28), 22), L("LMB / drag: select   Shift: add   RMB: move / attack   Tab: all   {0}: camera   Wheel: zoom").Replace("{0}", preferences.panKeys == 1 ? "WASD" : preferences.panKeys == 2 ? L("Arrows") : "WASD / " + L("Arrows")));
-            battleHud.Label(new Rect(20, 57, Mathf.Min(880,Screen.width-28), 22), L(match.Fog == null ? "1 Infantry (45/25)   2 Spear (50/25)   3 Archer (55/20)   4 Cavalry (95/45)   F5: restart   F6: obstacle" : "1 Infantry (45/25)   2 Spear (50/25)   3 Archer (55/20)   4 Cavalry (95/45)   F5: restart") + (frontendAttached ? L("   Esc: pause") : ""));
-            battleHud.Label(new Rect(20, 79, Mathf.Min(880,Screen.width-28), 22), L("Home: home fortress   F: focus selection   Space: strategic view") + (IsStrategicView ? "  |  " + L("Strategic view") : "") + "  |  " + L("T: territories"));
-            if (match.Fog != null)
-            {
-                WorldFog fog = match.Fog;
-                battleHud.Label(new Rect(20, 101, Mathf.Min(880,Screen.width-28), 22), L("Fog of war") + " | " + L("Explored") + $": {100f*fog.ExploredCells(0)/fog.CellCount:F1}%   |   " + L("Visible") + $": {100f*fog.VisibleCells(0)/fog.CellCount:F1}%");
-            }
-            else if (match.SettlementCount > 0)
-            {
-                int requested = Terrain?.Settlements.RequestedCount ?? match.SettlementCount;
-                battleHud.Label(new Rect(20, 101, Mathf.Min(880,Screen.width-28), 22), L("Settlements") + ": " + match.SettlementCount + " / " + requested +
-                    (Roads == null ? "" : "   |   " + L("Road links") + ": " + Roads.LinkCount));
-            }
-            if (match.Territories != null && match.Fog == null)
-            {
-                WorldTerritories t = match.Territories;
-                float total = Mathf.Max(1, t.ClaimableCellCount);
-                battleHud.Label(new Rect(20, 123, Mathf.Min(880,Screen.width-28), 22), L("Land control") + ": " + L("Blue") + $" {100f*t.OwnedCells(0)/total:F1}%   " +
-                    L("Red") + $" {100f*t.OwnedCells(1)/total:F1}%   " + L("Neutral") + $" {100f*t.OwnedCells(-1)/total:F1}%   " +
-                    L("Unclaimed") + $" {100f*t.UnclaimedCellCount/total:F1}%   " + L("Contested") + $" {100f*t.ContestedCellCount/total:F1}%");
-            }
+            battleHud.Box(layout.Top, "");
+            battleHud.Box(layout.Bottom, "");
+            battleHud.Label(new Rect(8 * scale, 2 * scale, layout.Width - 16 * scale, 24 * scale),
+                SelectionSummary(), 16 * scale);
+            battleHud.Label(new Rect(8 * scale, 28 * scale, layout.Width - 16 * scale, 21 * scale),
+                L("Prototype stock") + $" | {L("Gold")}: {stock.Gold}   {L("Food")}: {stock.Food}   {L("Army")}: {match.LivingCount(0)}   {L("Time")}: {match.Tick / 20}s", 13 * scale);
             EnvironmentState environment = CurrentEnvironment;
-            battleHud.Label(new Rect(20, 145, Mathf.Min(880,Screen.width-28), 22), L(environment.Season.ToString()) + "   |   " + L(environment.Weather.ToString()) +
-                $"   |   {environment.MinuteOfDay / 60:D2}:{environment.MinuteOfDay % 60:D2}");
-            if (PendingTerrainChunks > 0)
-                battleHud.Box(new Rect(Mathf.Max(0, Screen.width - 255), Screen.height - 33, 250, 28),
-                    L("Loading terrain") + $": {ResidentVisibleTerrainChunks}/{VisibleTerrainChunks}");
-            if (MapGenerationAttempts > 1)
-                battleHud.Label(new Rect(20, 167, Mathf.Min(880,Screen.width-28), 22), L("Map seed") + $": {terrainSeed} -> {EffectiveMapSeed}");
+            string detail = L(environment.Season.ToString()) + " | " + L(environment.Weather.ToString()) +
+                $" | {environment.MinuteOfDay / 60:D2}:{environment.MinuteOfDay % 60:D2}";
+            if (match.Fog != null)
+                detail += $" | {L("Explored")}: {100f * match.Fog.ExploredCells(0) / match.Fog.CellCount:F1}%";
+            else if (match.SettlementCount > 0)
+                detail += $" | {L("Settlements")}: {match.SettlementCount}/{Terrain?.Settlements.RequestedCount ?? match.SettlementCount}" +
+                    (Roads == null ? "" : $" | {L("Road links")}: {Roads.LinkCount}");
+            if (MapGenerationAttempts > 1) detail += $" | {L("Map seed")}: {terrainSeed} -> {EffectiveMapSeed}";
+            if (PendingTerrainChunks > 0) detail += $" | {L("Loading terrain")}: {ResidentVisibleTerrainChunks}/{VisibleTerrainChunks}";
+            battleHud.Label(new Rect(8 * scale, 51 * scale, layout.Width - 16 * scale, 22 * scale), detail, 12 * scale);
+            for (int i = 0; i < ClassicBattleLayout.CommandCount; i++)
+            {
+                var command = (BattleCommand)i;
+                Rect slot = layout.CommandRect(i);
+                bool active = armedCommand == i || (command == BattleCommand.Map && IsStrategicView) ||
+                    (command == BattleCommand.Territory && TerritoryOverlayVisible) ||
+                    (command == BattleCommand.Diagnostics && renderDiagnostics);
+                battleHud.Box(slot, "", false, active);
+                float iconSize = 29 * scale;
+                battleHud.Icon(new Rect(slot.center.x - iconSize / 2, slot.y + 2 * scale, iconSize, iconSize), commandIcons[i]);
+                string title = CommandTitle(command);
+                battleHud.Label(new Rect(slot.x + scale, slot.y + 32 * scale, slot.width - 2 * scale, 18 * scale),
+                    title, 11 * scale, true);
+            }
             if (renderDiagnostics)
             {
-                Rect diagnostics = DiagnosticsRect();
-                float x = diagnostics.x, y = diagnostics.y - 8;
-                battleHud.Box(diagnostics, L("Rendering diagnostics") + " (F7)");
-                battleHud.Label(new Rect(x + 8, y + 30, 284, 20), $"Chunks: {ResidentVisibleTerrainChunks}/{VisibleTerrainChunks} | cache: {AllocatedTerrainTiles}");
-                battleHud.Label(new Rect(x + 8, y + 50, 284, 20), $"Builds: {TerrainBuildsThisFrame} | evict: {TerrainEvictionsThisFrame} | hits: {TerrainCacheHits}");
-                battleHud.Label(new Rect(x + 8, y + 70, 284, 20), $"{(vegetationRenderer?.UsesClassicSprites == true ? "Foliage 2.5D" : "Vegetation 3D")}: {VegetationInstances} | batches: {VegetationBatches}");
-                battleHud.Label(new Rect(x + 8, y + 90, 284, 20), $"Overlay draws: {FogSubmittedChunks + TerritorySubmittedChunks} | meshes: {ResidentOverlayMeshes}");
-                battleHud.Label(new Rect(x + 8, y + 110, 284, 20), $"ECS writes: {EntityTransformWrites} | sites 2.5D: {classicSettlements?.VisibleCount ?? 0}");
-                battleHud.Label(new Rect(x + 8, y + 130, 284, 20), $"Terrain triangles: {VisibleTerrainTriangles}");
-                battleHud.Label(new Rect(x + 8, y + 150, 284, 20), $"Seed: {EffectiveMapSeed} | attempts: {MapGenerationAttempts}");
-                battleHud.Label(new Rect(x + 8, y + 190, 284, 20), chunkRenderer != null && chunkRenderer.UsesClassicSurface ? "Terrain: classic diffuse" : UsesLayeredTerrain ? "Terrain: layered PBR" : "Terrain: fallback/override");
-                battleHud.Label(new Rect(x + 8, y + 210, 284, 20), $"Vegetation triangles: {VegetationTriangles}");
-                battleHud.Label(new Rect(x + 8, y + 230, 284, 20), spriteRenderer == null ? "Units: legacy 3D" : $"Sprites: {RenderedSpriteCount} | batches: {spriteRenderer.BatchCount}");
+                Rect diagnostics = layout.Diagnostics;
+                float x = diagnostics.x, y = diagnostics.y;
+                Rect Line(float offset) => new Rect(x + 8 * scale, y + offset * scale, 284 * scale, 20 * scale);
+                battleHud.Box(diagnostics, "");
+                battleHud.Label(Line(2), L("Rendering diagnostics") + " (F7)", 13 * scale);
+                battleHud.Label(Line(30), $"Chunks: {ResidentVisibleTerrainChunks}/{VisibleTerrainChunks} | cache: {AllocatedTerrainTiles}", 12 * scale);
+                battleHud.Label(Line(50), $"Builds: {TerrainBuildsThisFrame} | evict: {TerrainEvictionsThisFrame} | hits: {TerrainCacheHits}", 12 * scale);
+                battleHud.Label(Line(70), $"{(vegetationRenderer?.UsesClassicSprites == true ? "Foliage 2.5D" : "Vegetation 3D")}: {VegetationInstances} | batches: {VegetationBatches}", 12 * scale);
+                battleHud.Label(Line(90), $"Overlay draws: {FogSubmittedChunks + TerritorySubmittedChunks} | meshes: {ResidentOverlayMeshes}", 12 * scale);
+                battleHud.Label(Line(110), $"ECS writes: {EntityTransformWrites} | sites 2.5D: {classicSettlements?.VisibleCount ?? 0}", 12 * scale);
+                battleHud.Label(Line(130), $"Terrain triangles: {VisibleTerrainTriangles}", 12 * scale);
+                battleHud.Label(Line(150), $"Seed: {EffectiveMapSeed} | attempts: {MapGenerationAttempts}", 12 * scale);
+                battleHud.Label(Line(190), chunkRenderer != null && chunkRenderer.UsesClassicSurface ? "Terrain: classic diffuse" : UsesLayeredTerrain ? "Terrain: layered PBR" : "Terrain: fallback/override", 12 * scale);
+                battleHud.Label(Line(210), $"Vegetation triangles: {VegetationTriangles}", 12 * scale);
+                battleHud.Label(Line(230), spriteRenderer == null ? "Units: legacy 3D" : $"Sprites: {RenderedSpriteCount} | batches: {spriteRenderer.BatchCount}", 12 * scale);
                 if (MapValidation != null)
-                    battleHud.Label(new Rect(x + 8, y + 170, 284, 20), $"Map warnings: {MapValidation.WarningCount} | {MapValidation.Fingerprint}");
+                    battleHud.Label(Line(170), $"Map warnings: {MapValidation.WarningCount} | {MapValidation.Fingerprint}", 12 * scale);
             }
             if (IsStrategicView && Mouse.current != null)
             {
@@ -1036,13 +1117,16 @@ namespace Aoc.Prototype
                 Vector3 anchor = !IsStrategicView && classicSettlements?.Handles(i) == true
                     ? ClassicSettlementRenderer.LabelAnchor(center, s.Kind, view) : center + Vector3.up * 4;
                 Vector3 p = view.WorldToScreenPoint(anchor);
-                if (p.z <= 0 || p.x < 0 || p.x > Screen.width || p.y < 0 || p.y > Screen.height) continue;
+                if (p.z <= 0 || p.x < 0 || p.x > Screen.width || p.y < 0 || p.y > Screen.height || IsOverHud(new Vector2(p.x, p.y))) continue;
                 // On crowded strategic maps retain all markers, but show neutral labels only on hover.
                 if (IsStrategicView && match.SettlementCount > 20 && s.HomeFaction < 0 && s.CaptureTicks == 0 &&
                     (Mouse.current == null || (Mouse.current.position.ReadValue() - new Vector2(p.x, p.y)).sqrMagnitude > 24f * 24f)) continue;
                 string owner = s.Owner == 0 ? L("Blue") : s.Owner == 1 ? L("Red") : L("Neutral");
                 string capture = s.CaptureTicks > 0 ? " | " + L("capture") + " " + s.CaptureTicks + "%" : "";
-                battleHud.Label(new Rect(p.x - 65, Screen.height - p.y - 20, 200, 22),
+                Rect labelRect = new Rect(p.x - 65, Screen.height - p.y - 20, 200, 22);
+                if (labelRect.Overlaps(layout.Top) || labelRect.Overlaps(layout.Bottom) ||
+                    (renderDiagnostics && labelRect.Overlaps(layout.Diagnostics))) continue;
+                battleHud.Label(labelRect,
                     (s.Kind == SettlementKind.City ? L("City") : s.Fortress ? L("Fort") : L("Village")) + " / " + owner + capture + (current ? "" : " | " + L("Last seen")));
             }
             if (dragging)
@@ -1054,6 +1138,45 @@ namespace Aoc.Prototype
                 battleHud.Box(new Rect(Screen.width / 2f - 150, Screen.height / 2f - 25, 300, 50),
                     L(match.Result.ToString()) + L(" - F5 to restart"));
             battleHud.End();
+        }
+
+        /// <summary>Read only living selected units or the fog-filtered site snapshot.</summary>
+        private string SelectionSummary()
+        {
+            if (selectedSettlement >= 0 && match.TryGetKnownSettlement(0, selectedSettlement, out SettlementState site, out bool current))
+                return (site.Kind == SettlementKind.City ? L("City") : site.Fortress ? L("Fort") : L("Village")) +
+                    " | " + (site.Owner == 0 ? L("Blue") : site.Owner == 1 ? L("Red") : L("Neutral")) +
+                    (current ? "" : " | " + L("Last seen"));
+            int count = 0; long health = 0, maximum = 0;
+            UnitKind kind = UnitKind.Infantry;
+            foreach (int id in selection)
+            {
+                if (!match.TryGetUnit(id, out UnitState unit) || !unit.Alive || unit.Faction != 0) continue;
+                count++; kind = unit.Kind; health += unit.Health; maximum += Balance.Get(unit.Kind).Health;
+            }
+            if (count == 0) return L("No selection") + " | " + L("Ctrl+1–9: store group");
+            return (count == 1 ? L(kind.ToString()) : L("Selected") + ": " + count) +
+                $" | {L("Health")}: {health}/{maximum}";
+        }
+
+        /// <summary>Use real prototype recruitment costs and localized command names.</summary>
+        private string CommandTitle(BattleCommand command)
+        {
+            if ((int)command <= (int)BattleCommand.Cavalry)
+            {
+                UnitKind kind = (UnitKind)command;
+                UnitSpec spec = Balance.Get(kind);
+                return L(kind.ToString()) + $" {spec.Gold}/{spec.Food}";
+            }
+            switch (command)
+            {
+                case BattleCommand.SelectAll: return L("Select all");
+                case BattleCommand.Focus: return L("Focus");
+                case BattleCommand.Map: return L("Map");
+                case BattleCommand.Territory: return L("Territory");
+                case BattleCommand.Diagnostics: return "F7 " + L("Diagnostics");
+                default: return "F8 " + L("Screenshot");
+            }
         }
 
         /// <summary>Translate prototype HUD text using the cached local profile language.</summary>

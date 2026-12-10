@@ -1,3 +1,9 @@
+# 0.3.4 — CK-11/12 classic interface and visual measurement
+
+- Split retained HUD into top selection/status and bottom command bars; original command icons, stable control-group bookmarks, known-site inspection and shared pointer geometry.
+- F8 capture with PNG/JSON, projection metrics and reference comparison script. No original-game runtime parity claimed.
+- Add 11 Unity EditMode cases; runtime verification pending. Gameplay economy, units and AI unchanged.
+
 # Changelog
 
 ## 0.3.3 — Classic settlements and unit identity
