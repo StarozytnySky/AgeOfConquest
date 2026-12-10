@@ -24,3 +24,9 @@ TestResults/
 # Standalone player launcher solution and projects.
 !Launcher/**/*.csproj
 !Launcher/AgeOfConquest.Launcher.sln
+
+# Locally imported original art — never distribute or force-add.
+/Assets/LocalClassicArt/
+/Assets/LocalClassicArt.meta
+__pycache__/
+*.pyc

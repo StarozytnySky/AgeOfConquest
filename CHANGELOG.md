@@ -1,3 +1,11 @@
+# 0.4.0 — CK-12.1–12.3 local classic asset decoding
+
+- Add bounded HMMSYS payload reader and local VQ/RLE2 decoder with PNG and metadata output.
+- Verify six indexes, all 40 VQ records, 69,593 structurally valid frames across 1,449 MMP records, and full pixel decoding of 1,235 selected frames.
+- Add 17 passing synthetic importer tests; document unsupported layouts and local Unity inspection workflow.
+- Pause gameplay expansion; preserve existing simulation, dependencies, and placeholder art.
+- No original assets included; Unity runtime integration and visual parity not yet verified.
+
 # 0.3.7 — CK-13.5/13.6 individual supply and physical transport
 
 - Add per-unit food, reference meal/hunger intervals, bounded healing and provisional starvation floor; refill from owned local inventories and friendly stocked mules.

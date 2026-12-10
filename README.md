@@ -1,7 +1,11 @@
-# Age of Conquest — 0.3.7 Classic supply and transport
+# Age of Conquest — 0.4.0 Celtic Kings Visual Fidelity
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## CK-12.1–12.3 — Local classic asset importer
+
+The optional local CLI reads supported original HMMSYS/VQ/RLE2 assets and exports PNG/BMP with metadata. See [import instructions](docs/ck/CK-12_01_03_ASSET_IMPORT.md). Generated original art is excluded from version control and distribution; no runtime art change in this release. CK-13.7 onward is paused until visual integration.
 
 ## CK-13.5/13.6 supply and transport (0.3.7)
 
