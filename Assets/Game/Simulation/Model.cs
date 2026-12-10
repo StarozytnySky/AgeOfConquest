@@ -58,6 +58,8 @@ namespace Aoc.Simulation
     {
         public int Id, Faction, Health, Cooldown, TargetId;
         public UnitKind Kind;
+        public ClassicUnitClass ClassId;
+        public int AttackWindup, PendingAttackTarget;
         public Position Position, Destination;
         public bool Alive => Health > 0;
     }

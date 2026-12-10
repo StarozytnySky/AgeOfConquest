@@ -123,6 +123,21 @@ namespace Aoc.Prototype
             ["Ctrl+1–9 — store selection; 1–9 — recall"] = "Ctrl+1–9 — zapisz wybór; 1–9 — przywołaj",
             ["Bottom bar — recruit units"] = "Dolny pasek — rekrutuj jednostki",
             ["F8 — visual capture"] = "F8 — zrzut z pomiarami",
+            ["Roster"] = "Jednostki",
+            ["Swordsman"] = "Miecznik",
+            ["Axeman"] = "Topornik",
+            ["Horseman"] = "Jeździec",
+            ["Woman Warrior"] = "Wojowniczka",
+            ["Viking Lord"] = "Wódz wikingów",
+            ["Druid"] = "Druid",
+            ["Hastatus"] = "Hastatus",
+            ["Gladiator"] = "Gladiator",
+            ["Principle"] = "Principle",
+            ["Scout"] = "Zwiadowca",
+            ["Praetorian"] = "Pretorianin",
+            ["Liberatus"] = "Liberatus",
+            ["Priest"] = "Kapłan",
+            ["Hero (base)"] = "Bohater",
         };
         /// <summary>Translate exact strings, preserving technical details appended to known error prefixes.</summary>
         public static string Get(string text, bool polish)

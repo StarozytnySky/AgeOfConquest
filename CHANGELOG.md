@@ -1,3 +1,10 @@
+# 0.3.5 — CK-13.1/13.2 classic roster and combat
+
+- Add typed 25-entry reference catalog with two fixed playable nations, 17 land classes including common Hero and separate presentation archetypes.
+- Activate classic HP, movement/sight conversion, gold recruitment, deterministic typed damage and delayed attack actions in menu matches; preserve legacy benchmarks by default.
+- Add paged recruitment, actual class labels and health, original roster icon; religious units do not attack directly.
+- Add 13 shared regression cases; exact original damage, timing and distance calibration remain open. No Unity/.NET execution claimed.
+
 # 0.3.4 — CK-11/12 classic interface and visual measurement
 
 - Split retained HUD into top selection/status and bottom command bars; original command icons, stable control-group bookmarks, known-site inspection and shared pointer geometry.

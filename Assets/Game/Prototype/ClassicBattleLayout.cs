@@ -4,12 +4,12 @@ using UnityEngine;
 
 namespace Aoc.Prototype
 {
-    public enum BattleCommand { Infantry, Spearman, Archer, Cavalry, SelectAll, Focus, Map, Territory, Diagnostics, Capture }
+    public enum BattleCommand { Infantry, Spearman, Archer, Cavalry, SelectAll, Focus, Map, Territory, Diagnostics, Capture, Roster }
 
     /// <summary>Shared top-left pixel geometry for rendering, pointer routing and strategic fit.</summary>
     public readonly struct ClassicBattleLayout
     {
-        public const int CommandCount = 10;
+        public const int CommandCount = 11;
         public readonly float Width, Height, Scale;
         public ClassicBattleLayout(float width, float height)
         {

@@ -81,7 +81,7 @@ namespace Aoc.Simulation
             for (int i = 0; i < units.Count; i++)
             {
                 UnitState u = units[i];
-                if (u.Alive) Add(u.Faction, u.Position, u.Kind == UnitKind.Hero ? 8 : u.Kind == UnitKind.Cavalry ? 7 : 5);
+                if (u.Alive) Add(u.Faction, u.Position, ClassicUnitCatalog.SightCells(u));
             }
             for (int i = 0; i < settlements.Count; i++)
             {

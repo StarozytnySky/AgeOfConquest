@@ -1,4 +1,4 @@
-# Age of Conquest — 0.3.4 Classic settlements and unit identity
+# Age of Conquest — 0.3.5 Classic unit catalog and combat foundations
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
@@ -159,7 +159,7 @@ dotnet run --project Developer/Aoc.Launcher -c Release -- benchmark-nav 5000 120
 ./scripts/verify-rts01.ps1 -UnityEditor "C:/Program Files/Unity/Hub/Editor/6000.7.0f1/Editor/Unity.exe"
 ```
 
-Expected test discovery: 188 managed, 310 Unity EditMode and 25 PlayMode cases. No execution pass is claimed by this release. Close Unity before running the verification script; use `-SkipBenchmarks` or `-SkipBuild` for a shorter check, not for final acceptance.
+Expected test discovery: 201 managed, 323 Unity EditMode and 25 PlayMode cases. No execution pass is claimed by this release. Close Unity before running the verification script; use `-SkipBenchmarks` or `-SkipBuild` for a shorter check, not for final acceptance.
 
 ## Dynamic world and scalable navigation (0.2.1)
 
@@ -291,3 +291,16 @@ Pakiet jest niezależnie rysowanym prototypem, nie skopiowaną grafiką Celtic K
 
 ## CK-11/12: klasyczny HUD i pomiar obrazu (0.3.4)
 Górny pasek pokazuje wybór i zdrowie, dolny pasek rekrutuje i steruje widokiem. Zasoby pozostają tymczasowo globalne (oznaczone jako zasoby prototypu). Ctrl+1–9 zapisuje grupę, 1–9 przywołuje; rekrutacja wyłącznie przez pasek. F8 zapisuje PNG oraz JSON w `Application.persistentDataPath/VisualCaptures` i podaje ścieżkę w logu. F7 nadal jest diagnostyką. Szczegóły pomiarów: `docs/ck/CK-11_12_HUD_VISUAL_VALIDATION.md`. Zgodność z oryginałem oraz testy Unity pozostają otwarte.
+
+## CK-13.1–13.2: katalog jednostek i walka klasyczna (0.3.5)
+
+Normalna gra uruchamiana z menu włącza klasyczne reguły. W bezpośrednim prototypie można zaznaczyć `Use Classic Rules` przed Play; izolowane benchmarki pozostają domyślnie referencją wcześniejszego balansu. Galowie i Rzymianie mają po osiem klas oraz wspólnego bohatera. Przycisk `Jednostki` / `Roster` przełącza trzy strony rekrutacji. Nazwy, zdrowie, przedział ataku, obrony, koszt złota i surowe prędkości odpowiadają `docs/ck/UNIT_REFERENCE.csv`. Druid i kapłan nie zadają obrażeń bezpośrednich; zaklęcia nie są jeszcze dostępne. Warianty dodatkowych klas nadal używają najbliższego istniejącego archetypu graficznego.
+
+Walka używa deterministycznego trafienia w 13. ticku od rozpoczęcia ataku i 22-tickowego cyklu, zaokrąglonych z próbki GSwordsman. Zasięg, prędkość, wzór obrażeń i uniwersalny czas ataku są tymczasowymi założeniami, nie zweryfikowaną zgodnością z oryginałem. Osady nadal korzystają z globalnego magazynu prototypu; rekrutacja klasyczna pobiera koszt złota z instrukcji, bez wymyślonego kosztu żywności. Lokalna gospodarka i populacja są następnym etapem. Nie ma jeszcze statków, katapult, mułów, Teutonów, umiejętności specjalnych ani wyboru nacji.
+
+```powershell
+dotnet test Developer/AgeOfConquest.Dev.sln -c Release --filter FullyQualifiedName~ClassicCombatTests
+dotnet test Developer/AgeOfConquest.Dev.sln -c Release
+```
+
+13 nowych testów współdzielonych, kompilacja i wykonanie pozostają otwarte. Szczegóły: `docs/ck/CK-13_01_02_UNITS_COMBAT.md`.

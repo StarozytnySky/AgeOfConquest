@@ -41,7 +41,7 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Find nearest hostile; ties preserve lowest stable ID regardless of cell traversal.</summary>
-        public int FindEnemy(IUnitStore units, UnitState source, int range)
+        public int FindEnemy(IUnitStore units, UnitState source, int range, WorldFog fog = null)
         {
             long best = (long)range * range;
             int result = -1;
@@ -51,7 +51,7 @@ namespace Aoc.Simulation
             for (int i = heads[z * Columns + x]; i >= 0; i = next[i])
             {
                 UnitState target = units[i];
-                if (!target.Alive || target.Faction == source.Faction) continue;
+                if (!target.Alive || target.Faction == source.Faction || (fog != null && !fog.CanSee(source.Faction, target))) continue;
                 long distance = source.Position.DistanceSquared(target.Position);
                 if (distance <= best && (result < 0 || distance < best || target.Id < units[result].Id))
                 {

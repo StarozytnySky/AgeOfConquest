@@ -1,0 +1,169 @@
+using System;
+using System.Collections.Generic;
+using NUnit.Framework;
+using Aoc.Simulation;
+
+namespace Aoc.Tests
+{
+    public sealed class ClassicCombatTests
+    {
+        [Test]
+        public void ReferenceCatalogContainsAllKnownClasses()
+        {
+            Assert.That(ClassicUnitCatalog.Count, Is.EqualTo(25));
+            for (int i = 1; i <= ClassicUnitCatalog.Count; i++)
+            {
+                var d = ClassicUnitCatalog.Get((ClassicUnitClass)i);
+                Assert.That((int)d.Id, Is.EqualTo(i));
+                Assert.That(d.Health, Is.GreaterThan(0));
+                Assert.That(d.MaxAttack, Is.GreaterThanOrEqualTo(d.MinAttack));
+            }
+            Assert.That(ClassicUnitCatalog.Get(ClassicUnitClass.Hero).MaxArmy, Is.EqualTo(50));
+            Assert.That(ClassicUnitCatalog.Get(ClassicUnitClass.Wagon).Gold, Is.EqualTo(-1));
+        }
+
+        [TestCase(Civilization.Gaul, ClassicUnitClass.GSwordsman, ClassicUnitClass.RHastatus)]
+        [TestCase(Civilization.Roman, ClassicUnitClass.RHastatus, ClassicUnitClass.GSwordsman)]
+        public void RosterUsesOnlyItsNation(Civilization nation, ClassicUnitClass first, ClassicUnitClass foreign)
+        {
+            var unique = new HashSet<ClassicUnitClass>();
+            for (int i = 0; i < ClassicUnitCatalog.PlayableRosterSize; i++)
+            {
+                var id = ClassicUnitCatalog.RosterAt(nation, i);
+                Assert.That(unique.Add(id), Is.True);
+                Assert.That(ClassicUnitCatalog.CanRecruit(nation, id), Is.True);
+            }
+            Assert.That(unique.Count, Is.EqualTo(9));
+            Assert.That(ClassicUnitCatalog.DefaultClass(nation, UnitKind.Infantry), Is.EqualTo(first));
+            Assert.That(ClassicUnitCatalog.CanRecruit(nation, foreign), Is.False);
+            Assert.That(ClassicUnitCatalog.CanRecruit(nation, ClassicUnitClass.ShipL), Is.False);
+            Assert.That(ClassicUnitCatalog.CanRecruit(nation, ClassicUnitClass.TeutonWolf), Is.False);
+        }
+
+        [TestCase(ClassicUnitClass.GSwordsman, 250, 6, 16, 2, 12, 100)]
+        [TestCase(ClassicUnitClass.RHastatus, 220, 8, 20, 32, 0, 75)]
+        [TestCase(ClassicUnitClass.RScout, 360, 6, 18, 0, 10, 250)]
+        public void ReferenceValuesAndProvisionalSpeed(ClassicUnitClass id, int health, int min, int max, int slash, int pierce, int speed)
+        {
+            var d = ClassicUnitCatalog.Get(id);
+            Assert.That(d.Health, Is.EqualTo(health));
+            Assert.That(d.MinAttack, Is.EqualTo(min));
+            Assert.That(d.MaxAttack, Is.EqualTo(max));
+            Assert.That(d.SlashDefense, Is.EqualTo(slash));
+            Assert.That(d.PierceDefense, Is.EqualTo(pierce));
+            Assert.That(ClassicUnitCatalog.Spec(id).Speed, Is.EqualTo(speed));
+        }
+
+        [Test]
+        public void AttackDamageIsTypedAndDeterministic()
+        {
+            for (int tick = 0; tick < 500; tick++)
+            {
+                int slash = ClassicCombat.Damage(ClassicUnitClass.GSwordsman, ClassicUnitClass.RHastatus, 1, 2, tick);
+                int pierce = ClassicCombat.Damage(ClassicUnitClass.GArcher, ClassicUnitClass.RHastatus, 1, 2, tick);
+                Assert.That(slash, Is.EqualTo(1));
+                Assert.That(pierce, Is.InRange(4, 16));
+                Assert.That(pierce, Is.EqualTo(ClassicCombat.Damage(ClassicUnitClass.GArcher, ClassicUnitClass.RHastatus, 1, 2, tick)));
+            }
+        }
+
+        [Test]
+        public void ReligiousAndUnsupportedClassesDoNotDirectlyAttack()
+        {
+            Assert.That(ClassicCombat.CanAttack(ClassicUnitClass.GDruid), Is.False);
+            Assert.That(ClassicCombat.CanAttack(ClassicUnitClass.RPriest), Is.False);
+            Assert.That(ClassicCombat.CanAttack(ClassicUnitClass.Catapult), Is.False);
+            Assert.That(ClassicCombat.Damage(ClassicUnitClass.GDruid, ClassicUnitClass.RHastatus, 1, 2, 100), Is.Zero);
+        }
+
+        [Test]
+        public void LegacyMatchRemainsUnchanged()
+        {
+            using var match = Match.CreateBenchmark(2);
+            var u = match.UnitAt(0);
+            Assert.That(u.ClassId, Is.EqualTo(ClassicUnitClass.Legacy));
+            Assert.That(u.Health, Is.EqualTo(Balance.Get(u.Kind).Health));
+        }
+
+        [Test]
+        public void ClassicRecruitmentUsesExactClassAndGold()
+        {
+            using var match = new Match(classicRules: true);
+            int before = match.UnitCount;
+            Stock stock = match.GetStock(0);
+            match.QueueRecruit(0, ClassicUnitClass.GAxeman);
+            match.QueueRecruit(0, ClassicUnitClass.RGladiator);
+            match.QueueRecruit(0, ClassicUnitClass.ShipL);
+            match.QueueRecruit(0, ClassicUnitClass.Hero); // 800 gold, not affordable.
+            match.Step();
+            Assert.That(match.UnitCount, Is.EqualTo(before + 1));
+            var u = match.UnitAt(match.UnitCount - 1);
+            Assert.That(u.ClassId, Is.EqualTo(ClassicUnitClass.GAxeman));
+            Assert.That(u.Health, Is.EqualTo(220));
+            Assert.That(match.GetStock(0).Gold, Is.EqualTo(stock.Gold - 150));
+            Assert.That(match.GetStock(0).Food, Is.EqualTo(stock.Food));
+        }
+
+        [Test]
+        public void AttackCommitsBeforeActionAndAppliesSimultaneously()
+        {
+            using var match = Match.CreateBenchmark(2, classicRules: true);
+            AdvanceToWindup(match);
+            int a = match.UnitAt(0).Health, b = match.UnitAt(1).Health;
+            for (int i = 1; i < ClassicCombat.ActionTicks; i++) match.Step();
+            Assert.That(match.UnitAt(0).Health, Is.EqualTo(a));
+            Assert.That(match.UnitAt(1).Health, Is.EqualTo(b));
+            match.Step();
+            Assert.That(match.UnitAt(0).Health, Is.LessThan(a));
+            Assert.That(match.UnitAt(1).Health, Is.LessThan(b));
+        }
+
+        [Test]
+        public void NewMoveCancelsPendingHitWithoutResettingRecovery()
+        {
+            using var match = Match.CreateBenchmark(2, classicRules: true);
+            AdvanceToWindup(match);
+            var a = match.UnitAt(0); var b = match.UnitAt(1);
+            match.QueueMove(a.Faction, a.Id, a.Position);
+            match.QueueMove(b.Faction, b.Id, b.Position);
+            for (int i = 0; i < ClassicCombat.ActionTicks; i++) match.Step();
+            Assert.That(match.UnitAt(0).Health, Is.EqualTo(a.Health));
+            Assert.That(match.UnitAt(1).Health, Is.EqualTo(b.Health));
+            Assert.That(match.UnitAt(0).AttackWindup, Is.Zero);
+            Assert.That(match.UnitAt(0).Cooldown, Is.GreaterThan(0));
+        }
+
+        [Test]
+        public void ClassicGridMatchesFullScan()
+        {
+            using var grid = Match.CreateBenchmark(32, classicRules: true);
+            using var scan = Match.CreateBenchmark(32, useSpatialGrid: false, classicRules: true);
+            for (int i = 0; i < 250; i++)
+            {
+                grid.Step(); scan.Step();
+                Assert.That(grid.UnitCount, Is.EqualTo(scan.UnitCount));
+                for (int j = 0; j < grid.UnitCount; j++)
+                {
+                    var a = grid.UnitAt(j); var b = scan.UnitAt(j);
+                    Assert.That(a.Id, Is.EqualTo(b.Id));
+                    Assert.That(a.Health, Is.EqualTo(b.Health));
+                    Assert.That(a.Position, Is.EqualTo(b.Position));
+                    Assert.That(a.PendingAttackTarget, Is.EqualTo(b.PendingAttackTarget));
+                    Assert.That(a.AttackWindup, Is.EqualTo(b.AttackWindup));
+                }
+            }
+        }
+
+        /// <summary>Advance a symmetric two-unit encounter to the first committed attack.</summary>
+        private static void AdvanceToWindup(Match match)
+        {
+            for (int i = 0; i < 200; i++)
+            {
+                match.Step();
+                if (match.UnitAt(0).AttackWindup == ClassicCombat.ActionTicks &&
+                    match.UnitAt(1).AttackWindup == ClassicCombat.ActionTicks) return;
+            }
+            Assert.Fail("Both infantry units should commit an attack in their shared melee range.");
+        }
+    }
+}

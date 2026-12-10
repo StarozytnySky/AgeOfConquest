@@ -47,7 +47,7 @@ namespace Aoc.Tests
         {
             var layout = new ClassicBattleLayout(1024, 768);
             Assert.That(layout.HitCommand(new Vector2(0, layout.Bottom.center.y)), Is.EqualTo(-1));
-            Assert.That(layout.HitCommand(new Vector2(1024f / 10f, layout.Bottom.center.y)), Is.EqualTo(-1));
+            Assert.That(layout.HitCommand(new Vector2(1024f / ClassicBattleLayout.CommandCount, layout.Bottom.center.y)), Is.EqualTo(-1));
         }
 
         [Test]

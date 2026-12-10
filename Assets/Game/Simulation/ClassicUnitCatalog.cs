@@ -1,0 +1,157 @@
+using System;
+
+namespace Aoc.Simulation
+{
+    /// <summary>Reference nations; only Gaul and Roman are currently playable.</summary>
+    public enum Civilization { Common, Gaul, Roman, Teuton }
+    public enum DamageType { None, Slash, Pierce, Siege }
+
+    /// <summary>Stable reference class identities, separate from the five visual archetypes.</summary>
+    public enum ClassicUnitClass { Legacy = 0, GSwordsman, GArcher, GAxeman, GSpearman, GHorseman, GWFighter, GVikingLord, GDruid, RHastatus, RArcher, RGladiator, RPrinciple, RScout, RPraetorian, RLiberatus, RPriest, TeutonWolf, TeutonMetal, TeutonArcher, Hero, ShipL, ShipS, Wagon, Peasant, Catapult }
+
+    /// <summary>Immutable values observed in the original class definitions and manual.
+    /// Missing manual costs and optional fields are represented by -1, not invented values.</summary>
+    public readonly struct ClassicUnitDefinition
+    {
+        public readonly ClassicUnitClass Id;
+        public readonly Civilization Nation;
+        public readonly UnitKind Archetype;
+        public readonly string Name, Speciality;
+        public readonly DamageType DamageType;
+        public readonly int Health, MinAttack, MaxAttack, SlashDefense, PierceDefense, ReferenceSpeed, Sight, Radius, MinRange, Range, Gold, MaxArmy, MaxFood;
+
+        /// <summary>Construct an immutable reference entry, preserving raw units and missing values.</summary>
+        public ClassicUnitDefinition(ClassicUnitClass id, Civilization nation, UnitKind archetype, string name, DamageType damageType,
+            int health, int minAttack, int maxAttack, int slashDefense, int pierceDefense, int speed, int sight, int radius,
+            int minRange, int range, int gold, int maxArmy, int maxFood, string speciality)
+        {
+            Id = id; Nation = nation; Archetype = archetype; Name = name; DamageType = damageType;
+            Health = health; MinAttack = minAttack; MaxAttack = maxAttack; SlashDefense = slashDefense; PierceDefense = pierceDefense;
+            ReferenceSpeed = speed; Sight = sight; Radius = radius; MinRange = minRange; Range = range; Gold = gold;
+            MaxArmy = maxArmy; MaxFood = maxFood; Speciality = speciality;
+        }
+    }
+
+    /// <summary>Typed snapshot of docs/ck/UNIT_REFERENCE.csv, with a provisional world-unit conversion.
+    /// Naval, neutral and utility classes are catalogued but cannot enter the land recruitment pipeline.</summary>
+    public static class ClassicUnitCatalog
+    {
+        public const int MillimetersPerReferenceUnit = 25;
+        private static readonly ClassicUnitDefinition[] Entries =
+        {
+            default,
+            new ClassicUnitDefinition(ClassicUnitClass.GSwordsman, Civilization.Gaul, UnitKind.Infantry, "Swordsman", DamageType.Slash, 250, 6, 16, 2, 12, 80, 400, 15, 2, 17, 60, -1, 20, ""),
+            new ClassicUnitDefinition(ClassicUnitClass.GArcher, Civilization.Gaul, UnitKind.Archer, "Archer", DamageType.Pierce, 140, 4, 16, 2, 0, 60, 450, 15, 2, 300, 40, -1, 20, "spread damage"),
+            new ClassicUnitDefinition(ClassicUnitClass.GAxeman, Civilization.Gaul, UnitKind.Infantry, "Axeman", DamageType.Slash, 220, 8, 40, 26, 4, 60, 400, 15, 2, 17, 150, -1, 20, "attack skill"),
+            new ClassicUnitDefinition(ClassicUnitClass.GSpearman, Civilization.Gaul, UnitKind.Spearman, "Spearman", DamageType.Pierce, 240, 14, 28, 6, 26, 80, 400, 15, 2, 17, 120, -1, 20, "defensive stand"),
+            new ClassicUnitDefinition(ClassicUnitClass.GHorseman, Civilization.Gaul, UnitKind.Cavalry, "Horseman", DamageType.Slash, 480, 8, 26, 12, 0, 160, 400, 30, 2, 17, 160, -1, 20, "charge"),
+            new ClassicUnitDefinition(ClassicUnitClass.GWFighter, Civilization.Gaul, UnitKind.Infantry, "Woman Warrior", DamageType.Slash, 280, 10, 40, 16, 12, 80, 400, 15, 2, 17, 220, -1, 20, "death blow"),
+            new ClassicUnitDefinition(ClassicUnitClass.GVikingLord, Civilization.Gaul, UnitKind.Infantry, "Viking Lord", DamageType.Slash, 1000, 20, 120, 6, 16, 80, 400, 15, 2, 17, 1000, -1, 20, "freedom,vampire blow"),
+            new ClassicUnitDefinition(ClassicUnitClass.GDruid, Civilization.Gaul, UnitKind.Archer, "Druid", DamageType.None, 120, 1, 1, 2, 2, 50, 400, 15, 2, 200, 200, -1, 20, ""),
+            new ClassicUnitDefinition(ClassicUnitClass.RHastatus, Civilization.Roman, UnitKind.Infantry, "Hastatus", DamageType.Slash, 220, 8, 20, 32, 0, 60, 400, 15, 2, 17, 100, -1, 20, "defensive stand"),
+            new ClassicUnitDefinition(ClassicUnitClass.RArcher, Civilization.Roman, UnitKind.Archer, "Archer", DamageType.Pierce, 150, 10, 24, 12, 2, 60, 450, 15, 2, 300, 80, -1, 20, "spread damage"),
+            new ClassicUnitDefinition(ClassicUnitClass.RGladiator, Civilization.Roman, UnitKind.Infantry, "Gladiator", DamageType.Pierce, 300, 28, 28, 0, 22, 80, 400, 15, 2, 17, 160, -1, 20, ""),
+            new ClassicUnitDefinition(ClassicUnitClass.RPrinciple, Civilization.Roman, UnitKind.Spearman, "Principle", DamageType.Pierce, 300, 14, 28, 14, 32, 80, 400, 15, 2, 17, 200, -1, 20, "attack skill"),
+            new ClassicUnitDefinition(ClassicUnitClass.RScout, Civilization.Roman, UnitKind.Cavalry, "Scout", DamageType.Slash, 360, 6, 18, 0, 10, 200, 400, 30, 2, 17, 120, -1, 20, "charge"),
+            new ClassicUnitDefinition(ClassicUnitClass.RPraetorian, Civilization.Roman, UnitKind.Spearman, "Praetorian", DamageType.Pierce, 600, 20, 40, 6, 6, 60, 400, 15, 2, 17, 400, -1, 20, "spike damage"),
+            new ClassicUnitDefinition(ClassicUnitClass.RLiberatus, Civilization.Roman, UnitKind.Infantry, "Liberatus", DamageType.Slash, 500, 20, 50, 0, 10, 80, 400, 15, 2, 17, 200, -1, 20, "freedom,trample damage"),
+            new ClassicUnitDefinition(ClassicUnitClass.RPriest, Civilization.Roman, UnitKind.Archer, "Priest", DamageType.None, 120, 1, 1, 2, 2, 50, 400, 15, 2, 200, 200, -1, 20, ""),
+            new ClassicUnitDefinition(ClassicUnitClass.TeutonWolf, Civilization.Teuton, UnitKind.Cavalry, "Raider (wolf)", DamageType.Slash, 400, 10, 40, 10, 10, 160, 400, 30, 2, 17, -1, -1, 20, ""),
+            new ClassicUnitDefinition(ClassicUnitClass.TeutonMetal, Civilization.Teuton, UnitKind.Cavalry, "Raider (metal)", DamageType.Slash, 400, 10, 40, 10, 10, 160, 400, 30, 2, 17, -1, -1, 20, ""),
+            new ClassicUnitDefinition(ClassicUnitClass.TeutonArcher, Civilization.Teuton, UnitKind.Cavalry, "Archer", DamageType.Pierce, 400, 4, 16, 5, 5, 160, 450, 30, 2, 400, -1, -1, 20, ""),
+            new ClassicUnitDefinition(ClassicUnitClass.Hero, Civilization.Common, UnitKind.Hero, "Hero (base)", DamageType.Slash, 1000, 10, 40, 20, 20, 120, 600, 30, 2, 17, 800, 50, 20, ""),
+            new ClassicUnitDefinition(ClassicUnitClass.ShipL, Civilization.Common, UnitKind.Archer, "Battle ship", DamageType.Pierce, 3000, 50, 100, 0, 0, 240, 600, 130, 5, 500, 1000, -1, 20, ""),
+            new ClassicUnitDefinition(ClassicUnitClass.ShipS, Civilization.Common, UnitKind.Infantry, "Boat", DamageType.None, 400, 0, 0, 0, 0, 100, 400, 90, 2, 17, -1, -1, 20, ""),
+            new ClassicUnitDefinition(ClassicUnitClass.Wagon, Civilization.Common, UnitKind.Infantry, "Wagon (base)", DamageType.None, 200, 0, 0, 0, 0, 50, 400, 15, 2, 17, -1, -1, 20, ""),
+            new ClassicUnitDefinition(ClassicUnitClass.Peasant, Civilization.Common, UnitKind.Infantry, "Peasant (base)", DamageType.None, 100, 0, 0, 0, 0, 60, 150, 15, 2, 17, -1, -1, 20, ""),
+            new ClassicUnitDefinition(ClassicUnitClass.Catapult, Civilization.Common, UnitKind.Archer, "Catapult", DamageType.Siege, 1000, 60, 60, 0, 0, 10, 850, 50, 301, 800, -1, -1, -1, ""),
+        };
+        private static readonly ClassicUnitClass[] Gauls = { ClassicUnitClass.GSwordsman, ClassicUnitClass.GSpearman,
+            ClassicUnitClass.GArcher, ClassicUnitClass.GHorseman, ClassicUnitClass.GAxeman, ClassicUnitClass.GWFighter,
+            ClassicUnitClass.GVikingLord, ClassicUnitClass.GDruid, ClassicUnitClass.Hero };
+        private static readonly ClassicUnitClass[] Romans = { ClassicUnitClass.RHastatus, ClassicUnitClass.RPrinciple,
+            ClassicUnitClass.RArcher, ClassicUnitClass.RScout, ClassicUnitClass.RGladiator, ClassicUnitClass.RPraetorian,
+            ClassicUnitClass.RLiberatus, ClassicUnitClass.RPriest, ClassicUnitClass.Hero };
+
+        public const int PlayableRosterSize = 9;
+        public static int Count => Entries.Length - 1;
+
+        /// <summary>Resolve the current two-player prototype nation assignment.</summary>
+        public static Civilization NationForFaction(int faction) => faction == 0 ? Civilization.Gaul :
+            faction == 1 ? Civilization.Roman : throw new ArgumentOutOfRangeException(nameof(faction));
+
+        /// <summary>Retrieve a known class, rejecting invalid IDs and the legacy sentinel.</summary>
+        public static ClassicUnitDefinition Get(ClassicUnitClass id)
+        {
+            if ((int)id <= 0 || (int)id >= Entries.Length) throw new ArgumentOutOfRangeException(nameof(id));
+            return Entries[(int)id];
+        }
+
+        /// <summary>Return one ordered roster entry without exposing mutable arrays.</summary>
+        public static ClassicUnitClass RosterAt(Civilization nation, int index)
+        {
+            if ((uint)index >= PlayableRosterSize) throw new ArgumentOutOfRangeException(nameof(index));
+            return nation == Civilization.Gaul ? Gauls[index] : nation == Civilization.Roman ? Romans[index] :
+                throw new ArgumentOutOfRangeException(nameof(nation));
+        }
+
+        /// <summary>Determine whether a known class can be recruited by this playable nation.</summary>
+        public static bool CanRecruit(Civilization nation, ClassicUnitClass id)
+        {
+            if (nation != Civilization.Gaul && nation != Civilization.Roman) return false;
+            if ((int)id <= 0 || (int)id >= Entries.Length) return false;
+            return id == ClassicUnitClass.Hero || Entries[(int)id].Nation == nation;
+        }
+
+        /// <summary>Map the old visual archetype to its standard class for a playable nation.</summary>
+        public static ClassicUnitClass DefaultClass(Civilization nation, UnitKind kind)
+        {
+            if ((uint)kind > (uint)UnitKind.Hero) throw new ArgumentOutOfRangeException(nameof(kind));
+            return RosterAt(nation, kind == UnitKind.Hero ? 8 : (int)kind);
+        }
+
+        /// <summary>Convert reference speed to integer millimeters per tick; exact scale remains a calibration gate.</summary>
+        public static UnitSpec Spec(ClassicUnitClass id)
+        {
+            var d = Get(id);
+            int range = (d.Range + (d.Range < 100 ? d.Radius + 15 : 0)) * MillimetersPerReferenceUnit;
+            return new UnitSpec(d.Health, (d.MinAttack + d.MaxAttack) / 2, range,
+                Math.Max(1, d.ReferenceSpeed * MillimetersPerReferenceUnit / Match.TicksPerSecond),
+                Math.Max(0, d.Gold), 0);
+        }
+
+        /// <summary>Convert observed sight radius to fog cells, rounding up; legacy sources keep their old radii.</summary>
+        public static int SightCells(UnitState unit) => unit.ClassId == ClassicUnitClass.Legacy ?
+            (unit.Kind == UnitKind.Hero ? 8 : unit.Kind == UnitKind.Cavalry ? 7 : 5) :
+            (Get(unit.ClassId).Sight * MillimetersPerReferenceUnit + WorldFog.CellSize - 1) / WorldFog.CellSize;
+    }
+
+    /// <summary>Deterministic provisional combat rules, independent of the renderer.
+    /// The original level/defense formula is not yet verified; specialities are data only.</summary>
+    public static class ClassicCombat
+    {
+        // GSwordsman reference timing, rounded up to the fixed 20 Hz simulation clock.
+        public const int AttackPeriodTicks = 22;
+        public const int ActionTicks = 13;
+
+        /// <summary>Return whether this reference class has a supported direct damage type.</summary>
+        public static bool CanAttack(ClassicUnitClass id)
+        {
+            var d = ClassicUnitCatalog.Get(id);
+            return d.DamageType == DamageType.Slash || d.DamageType == DamageType.Pierce;
+        }
+
+        /// <summary>Stable bounded attack roll keyed by permanent IDs and action tick, then typed flat defense.
+        /// This is a testable placeholder, not a reconstruction of the original level-dependent equation.</summary>
+        public static int Damage(ClassicUnitClass attacker, ClassicUnitClass defender, int attackerId, int defenderId, int tick)
+        {
+            var a = ClassicUnitCatalog.Get(attacker); var d = ClassicUnitCatalog.Get(defender);
+            if (!CanAttack(attacker)) return 0;
+            uint h = unchecked((uint)attackerId * 0x9E3779B9u ^ (uint)defenderId * 0x85EBCA6Bu ^ (uint)tick * 0xC2B2AE35u);
+            unchecked { h ^= h >> 16; h *= 0x7FEB352Du; h ^= h >> 15; h *= 0x846CA68Bu; h ^= h >> 16; }
+            int raw = a.MinAttack + (int)(h % (uint)(a.MaxAttack - a.MinAttack + 1));
+            int defense = a.DamageType == DamageType.Slash ? d.SlashDefense : d.PierceDefense;
+            return Math.Max(1, raw - defense);
+        }
+    }
+}

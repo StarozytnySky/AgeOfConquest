@@ -25,7 +25,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Managed tests failed.' }
     $ManagedReport = Join-Path $Results 'managed.trx'
     [xml]$Managed = Get-Content -LiteralPath $ManagedReport -Raw
-    if ([int]$Managed.TestRun.ResultSummary.Counters.passed -lt 188) { throw 'Too few managed tests passed.' }
+    if ([int]$Managed.TestRun.ResultSummary.Counters.passed -lt 201) { throw 'Too few managed tests passed.' }
     Invoke-Unity 'prepare-game-scenes' '-quit -executeMethod Aoc.Editor.FrontendSetup.PrepareGameScenes'
     & "$PSScriptRoot/test-unity.ps1" -UnityEditor $UnityEditor
     $PlayXml = Join-Path $Results 'PlayMode.xml'

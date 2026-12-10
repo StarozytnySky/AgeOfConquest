@@ -276,7 +276,7 @@ internal static class Program
             XElement? report = XDocument.Load(reportPath).Root;
             if (report?.Name.LocalName != "test-run" ||
                 (string?)report.Attribute("result") != "Passed" ||
-                !int.TryParse((string?)report.Attribute("passed"), out int passed) || passed < 310)
+                !int.TryParse((string?)report.Attribute("passed"), out int passed) || passed < 323)
                 throw new InvalidOperationException("Unity tests failed or too few were discovered. See " + reportPath);
             Console.WriteLine($"Unity EditMode tests passed: {passed}. Results: {reportPath}");
         }

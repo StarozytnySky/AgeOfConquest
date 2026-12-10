@@ -18,6 +18,7 @@ namespace Aoc.Prototype
         [SerializeField] private bool useEcsUnitStorage;
         [SerializeField] private bool useEntitiesGraphics;
         [SerializeField] private bool useClassicSprites = true;
+        [SerializeField] private bool useClassicRules; // Direct developer fixtures remain legacy unless explicitly enabled.
         [SerializeField] private bool useClassicFoliage = true;
         [SerializeField, Range(20f,80f)] private float classicPitch = ClassicCameraRig.Pitch;
         [SerializeField, Range(-180f,180f)] private float classicYaw = ClassicCameraRig.Yaw;
@@ -103,7 +104,7 @@ namespace Aoc.Prototype
         private readonly List<int> selection = new List<int>();
         private readonly ClassicControlGroups controlGroups = new ClassicControlGroups();
         private readonly Texture2D[] commandIcons = new Texture2D[ClassicBattleLayout.CommandCount];
-        private int armedCommand = -1, selectedSettlement = -1;
+        private int armedCommand = -1, selectedSettlement = -1, rosterPage;
         private static readonly Key[] GroupKeys = { Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4,
             Key.Digit5, Key.Digit6, Key.Digit7, Key.Digit8, Key.Digit9 };
         private bool captureRequested;
@@ -294,7 +295,7 @@ namespace Aoc.Prototype
                     return Match.CreateBenchmark(count, backend,
                         navigation: navigation, unitStore: store, localAvoidance: useLocalAvoidance, world: world);
                 return new Match(backend, navigation: navigation, unitStore: store, localAvoidance: useLocalAvoidance, world: world, terrain: Terrain, fogOfWar: useFogOfWar,
-                    environment: new WorldEnvironment(EffectiveMapSeed, season, weather, dayNightCycle));
+                    environment: new WorldEnvironment(EffectiveMapSeed, season, weather, dayNightCycle), classicRules: frontendAttached || useClassicRules);
             }
             catch
             {
@@ -648,7 +649,16 @@ namespace Aoc.Prototype
             if (!IsReady || paused) return;
             if ((int)command <= (int)BattleCommand.Cavalry)
             {
-                if (match.Result == MatchResult.Running) match.QueueRecruit(0, (UnitKind)command);
+                if (match.Result == MatchResult.Running)
+                {
+                    if (!match.ClassicRules) match.QueueRecruit(0, (UnitKind)command);
+                    else
+                    {
+                        int index = rosterPage * 4 + (int)command;
+                        if (index < ClassicUnitCatalog.PlayableRosterSize)
+                            match.QueueRecruit(0, ClassicUnitCatalog.RosterAt(match.NationOf(0), index));
+                    }
+                }
                 return;
             }
             switch (command)
@@ -659,6 +669,7 @@ namespace Aoc.Prototype
                 case BattleCommand.Territory: SetTerritoryOverlay(!TerritoryOverlayVisible); break;
                 case BattleCommand.Diagnostics: renderDiagnostics = !renderDiagnostics; break;
                 case BattleCommand.Capture: captureRequested = true; break;
+                case BattleCommand.Roster: if (match.ClassicRules) rosterPage = (rosterPage + 1) % 3; break;
             }
         }
 
@@ -1023,7 +1034,7 @@ namespace Aoc.Prototype
             strategicTick = -1; strategicDirty = true;
             foreach (GameObject obj in unitViews) Destroy(obj);
             unitViews.Clear(); unitRenderers.Clear(); unitFilters.Clear(); visualMeshIndices.Clear(); selection.Clear(); selectedIds.Clear();
-            controlGroups.Clear(); selectedSettlement = armedCommand = -1; captureRequested = false;
+            controlGroups.Clear(); rosterPage = 0; selectedSettlement = armedCommand = -1; captureRequested = false;
             armyRenderer?.Dispose(); armyRenderer = null;
             spriteRenderer?.Dispose(); spriteRenderer = null;
             if (dynamicObstacle != null) { Destroy(dynamicObstacle); dynamicObstacle = null; }
@@ -1069,7 +1080,16 @@ namespace Aoc.Prototype
                     (command == BattleCommand.Diagnostics && renderDiagnostics);
                 battleHud.Box(slot, "", false, active);
                 float iconSize = 29 * scale;
-                battleHud.Icon(new Rect(slot.center.x - iconSize / 2, slot.y + 2 * scale, iconSize, iconSize), commandIcons[i]);
+                int iconIndex = i;
+                if (match.ClassicRules && i < 4)
+                {
+                    int index = rosterPage * 4 + i;
+                    iconIndex = index >= ClassicUnitCatalog.PlayableRosterSize ? -1 :
+                        (int)ClassicUnitCatalog.Get(ClassicUnitCatalog.RosterAt(match.NationOf(0), index)).Archetype;
+                    if (iconIndex == (int)UnitKind.Hero) iconIndex = (int)BattleCommand.Roster;
+                }
+                if (iconIndex >= 0)
+                    battleHud.Icon(new Rect(slot.center.x - iconSize / 2, slot.y + 2 * scale, iconSize, iconSize), commandIcons[iconIndex]);
                 string title = CommandTitle(command);
                 battleHud.Label(new Rect(slot.x + scale, slot.y + 32 * scale, slot.width - 2 * scale, 18 * scale),
                     title, 11 * scale, true);
@@ -1149,13 +1169,14 @@ namespace Aoc.Prototype
                     (current ? "" : " | " + L("Last seen"));
             int count = 0; long health = 0, maximum = 0;
             UnitKind kind = UnitKind.Infantry;
+            ClassicUnitClass classId = ClassicUnitClass.Legacy;
             foreach (int id in selection)
             {
                 if (!match.TryGetUnit(id, out UnitState unit) || !unit.Alive || unit.Faction != 0) continue;
-                count++; kind = unit.Kind; health += unit.Health; maximum += Balance.Get(unit.Kind).Health;
+                count++; kind = unit.Kind; classId = unit.ClassId; health += unit.Health; maximum += match.GetUnitSpec(unit).Health;
             }
             if (count == 0) return L("No selection") + " | " + L("Ctrl+1–9: store group");
-            return (count == 1 ? L(kind.ToString()) : L("Selected") + ": " + count) +
+            return (count == 1 ? L(classId == ClassicUnitClass.Legacy ? kind.ToString() : ClassicUnitCatalog.Get(classId).Name) : L("Selected") + ": " + count) +
                 $" | {L("Health")}: {health}/{maximum}";
         }
 
@@ -1164,6 +1185,13 @@ namespace Aoc.Prototype
         {
             if ((int)command <= (int)BattleCommand.Cavalry)
             {
+                if (match.ClassicRules)
+                {
+                    int index = rosterPage * 4 + (int)command;
+                    if (index >= ClassicUnitCatalog.PlayableRosterSize) return "—";
+                    var d = ClassicUnitCatalog.Get(ClassicUnitCatalog.RosterAt(match.NationOf(0), index));
+                    return L(d.Name) + " " + d.Gold;
+                }
                 UnitKind kind = (UnitKind)command;
                 UnitSpec spec = Balance.Get(kind);
                 return L(kind.ToString()) + $" {spec.Gold}/{spec.Food}";
@@ -1175,6 +1203,7 @@ namespace Aoc.Prototype
                 case BattleCommand.Map: return L("Map");
                 case BattleCommand.Territory: return L("Territory");
                 case BattleCommand.Diagnostics: return "F7 " + L("Diagnostics");
+                case BattleCommand.Roster: return match.ClassicRules ? L("Roster") + $" {rosterPage + 1}/3" : "—";
                 default: return "F8 " + L("Screenshot");
             }
         }

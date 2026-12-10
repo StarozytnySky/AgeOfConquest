@@ -14,6 +14,13 @@ namespace Aoc.Simulation
         public const int HalfDepth = 32000;
         public const int MaximumBenchmarkUnits = 50000;
         public WorldLayout World { get; }
+        public bool ClassicRules { get; }
+
+        /// <summary>Read the current authoritative nation for a faction.</summary>
+        public Civilization NationOf(int faction) => ClassicUnitCatalog.NationForFaction(faction);
+
+        /// <summary>Resolve actual health, movement and range for a stored class or legacy archetype.</summary>
+        public UnitSpec GetUnitSpec(UnitState unit) => unit.ClassId == ClassicUnitClass.Legacy ? Balance.Get(unit.Kind) : ClassicUnitCatalog.Spec(unit.ClassId);
         public const int CaptureDuration = 100;
         private const int CombatPeriod = 20;
         private const int CaptureRadius = 4500;
@@ -26,6 +33,7 @@ namespace Aoc.Simulation
             public int Faction, UnitId, TargetId;
             public Position Destination;
             public UnitKind UnitKind;
+            public ClassicUnitClass ClassId;
         }
 
         private readonly IUnitStore units;
@@ -86,16 +94,16 @@ namespace Aoc.Simulation
 
         /// <summary>Build a reproducible sandbox with two home forts, three neutral villages and two armies.</summary>
         public Match(IMovementBackend movement = null, bool useSpatialGrid = true, NavigationGrid navigation = null,
-            IUnitStore unitStore = null, bool localAvoidance = false, WorldLayout world = null, int initialUnitCapacity = 256, ProceduralTerrain terrain = null, bool fogOfWar = false, WorldEnvironment environment = null)
-            : this(movement, 0, useSpatialGrid, navigation, unitStore, localAvoidance, world, initialUnitCapacity, terrain, fogOfWar, environment) { }
+            IUnitStore unitStore = null, bool localAvoidance = false, WorldLayout world = null, int initialUnitCapacity = 256, ProceduralTerrain terrain = null, bool fogOfWar = false, WorldEnvironment environment = null, bool classicRules = false)
+            : this(movement, 0, useSpatialGrid, navigation, unitStore, localAvoidance, world, initialUnitCapacity, terrain, fogOfWar, environment, classicRules) { }
 
         /// <summary>Create an isolated stress scenario without settlements or AI recruitment.</summary>
         public static Match CreateBenchmark(int totalUnits, IMovementBackend movement = null, bool useSpatialGrid = true,
-            NavigationGrid navigation = null, IUnitStore unitStore = null, bool localAvoidance = false, WorldLayout world = null)
+            NavigationGrid navigation = null, IUnitStore unitStore = null, bool localAvoidance = false, WorldLayout world = null, bool classicRules = false)
         {
             if (totalUnits < 2 || totalUnits > MaximumBenchmarkUnits || totalUnits % 2 != 0)
                 throw new ArgumentOutOfRangeException(nameof(totalUnits));
-            return new Match(movement, totalUnits, useSpatialGrid, navigation, unitStore, localAvoidance, world ?? navigation?.World ?? WorldLayout.ForBenchmark(totalUnits));
+            return new Match(movement, totalUnits, useSpatialGrid, navigation, unitStore, localAvoidance, world ?? navigation?.World ?? WorldLayout.ForBenchmark(totalUnits), classicRules: classicRules);
         }
 
         /// <summary>Create a full-world rendering workload with settlements, fog and real living units.
@@ -142,8 +150,9 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Initialize all bounded simulation buffers and optionally attach static navigation.</summary>
-        private Match(IMovementBackend backend, int stressUnits, bool useSpatialGrid, NavigationGrid navigation, IUnitStore unitStore, bool localAvoidance, WorldLayout world, int initialUnitCapacity = 256, ProceduralTerrain terrain = null, bool fogOfWar = false, WorldEnvironment environment = null)
+        private Match(IMovementBackend backend, int stressUnits, bool useSpatialGrid, NavigationGrid navigation, IUnitStore unitStore, bool localAvoidance, WorldLayout world, int initialUnitCapacity = 256, ProceduralTerrain terrain = null, bool fogOfWar = false, WorldEnvironment environment = null, bool classicRules = false)
         {
+            ClassicRules = classicRules;
             Environment = environment ?? new WorldEnvironment(terrain?.Seed ?? 1729);
             if (initialUnitCapacity <= 0) throw new ArgumentOutOfRangeException(nameof(initialUnitCapacity));
             World = world ?? navigation?.World ?? terrain?.World ?? WorldLayout.Prototype;
@@ -234,7 +243,7 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Create one living unit with a new identity and a reusable dense slot.</summary>
-        private bool Spawn(int faction, UnitKind kind, Position position)
+        private bool Spawn(int faction, UnitKind kind, Position position, ClassicUnitClass classId = ClassicUnitClass.Legacy)
         {
             // Identities never repeat; dense slots are reclaimed after combat.
             EnsureCapacity(units.Count + 1);
@@ -242,8 +251,10 @@ namespace Aoc.Simulation
             if (navigation != null && !navigation.TryFindPlacement(position, 0, out position)) return false;
             if (nextUnitId == int.MaxValue) throw new InvalidOperationException("Unit identity space exhausted.");
             int slot = units.Count;
-            units.Add(new UnitState { Id = nextUnitId, Faction = faction, Kind = kind,
-                Health = Balance.Get(kind).Health, Position = World.Clamp(position), Destination = World.Clamp(position), TargetId = -1 });
+            if (ClassicRules && classId == ClassicUnitClass.Legacy) classId = ClassicUnitCatalog.DefaultClass(NationOf(faction), kind);
+            UnitSpec spec = classId == ClassicUnitClass.Legacy ? Balance.Get(kind) : ClassicUnitCatalog.Spec(classId);
+            units.Add(new UnitState { Id = nextUnitId, Faction = faction, Kind = kind, ClassId = classId,
+                Health = spec.Health, Position = World.Clamp(position), Destination = World.Clamp(position), TargetId = -1, PendingAttackTarget = -1 });
             unitSlots.Add(nextUnitId++, slot);
             if (routeHints != null) routeHints[slot] = default;
             living[faction]++;
@@ -325,6 +336,7 @@ namespace Aoc.Simulation
         {
             if (Result != MatchResult.Running || !OwnsLivingUnit(faction, id) ||
                 !TryGetUnit(target, out UnitState targetUnit) || !CanSeeUnit(faction, targetUnit) || targetUnit.Faction == faction) return;
+            if (ClassicRules && TryGetUnit(id, out UnitState attacker) && !ClassicCombat.CanAttack(attacker.ClassId)) return;
             orders.Add(new Order { Kind = OrderKind.Attack, Faction = faction, UnitId = id, TargetId = target });
         }
 
@@ -332,6 +344,15 @@ namespace Aoc.Simulation
         {
             if (!benchmark && Result == MatchResult.Running && faction >= 0 && faction < 2 && Balance.CanRecruit(kind))
                 orders.Add(new Order { Kind = OrderKind.Recruit, Faction = faction, UnitKind = kind });
+        }
+
+        /// <summary>Queue recruitment of an actual nation-specific land class; unavailable or foreign classes are ignored.</summary>
+        public void QueueRecruit(int faction, ClassicUnitClass id)
+        {
+            if (!ClassicRules || benchmark || Result != MatchResult.Running || (uint)faction >= 2 ||
+                !ClassicUnitCatalog.CanRecruit(NationOf(faction), id)) return;
+            orders.Add(new Order { Kind = OrderKind.Recruit, Faction = faction,
+                UnitKind = ClassicUnitCatalog.Get(id).Archetype, ClassId = id });
         }
 
         /// <summary>Legacy default-map clamp; new systems use the owning world.</summary>
@@ -373,7 +394,7 @@ namespace Aoc.Simulation
             {
                 if (order.Kind == OrderKind.Recruit)
                 {
-                    Recruit(order.Faction, order.UnitKind);
+                    Recruit(order.Faction, order.UnitKind, order.ClassId);
                     continue;
                 }
                 if (!OwnsLivingUnit(order.Faction, order.UnitId)) continue;
@@ -383,27 +404,39 @@ namespace Aoc.Simulation
                 {
                     unit.Destination = order.Destination;
                     unit.TargetId = -1;
+                    unit.AttackWindup = 0; unit.PendingAttackTarget = -1;
                 }
                 else if (TryGetUnit(order.TargetId, out UnitState target) && CanSeeUnit(unit.Faction, target) && target.Faction != unit.Faction)
-                { unit.TargetId = order.TargetId; unit.Destination = target.Position; }
+                { unit.TargetId = order.TargetId; unit.Destination = target.Position;
+                    if (unit.PendingAttackTarget != order.TargetId) { unit.AttackWindup = 0; unit.PendingAttackTarget = -1; } }
                 units[slot] = unit;
             }
             orders.Clear();
         }
 
         /// <summary>Recruit a valid unit and charge resources only after a successful spawn.</summary>
-        private void Recruit(int faction, UnitKind kind)
+        private void Recruit(int faction, UnitKind kind, ClassicUnitClass classId)
         {
-            if (!Balance.CanRecruit(kind)) return;
+            if (ClassicRules)
+            {
+                if (classId == ClassicUnitClass.Legacy)
+                {
+                    if (!Balance.CanRecruit(kind)) return;
+                    classId = ClassicUnitCatalog.DefaultClass(NationOf(faction), kind);
+                }
+                if (!ClassicUnitCatalog.CanRecruit(NationOf(faction), classId)) return;
+                kind = ClassicUnitCatalog.Get(classId).Archetype;
+            }
+            else if (!Balance.CanRecruit(kind)) return;
             SettlementState home = settlements[faction];
             if (home.Owner != faction) return;
-            UnitSpec spec = Balance.Get(kind);
+            UnitSpec spec = classId == ClassicUnitClass.Legacy ? Balance.Get(kind) : ClassicUnitCatalog.Spec(classId);
             Stock current = stock[faction];
             if (current.Gold < spec.Gold || current.Food < spec.Food) return;
             int slot = nextUnitId % 9;
             int sign = faction == 0 ? 1 : -1;
             if (!Spawn(faction, kind, new Position(home.Position.X + sign * (coastalStarts ? 5000 + slot % 3 * 700 : 6000 + slot % 3 * 1200),
-                home.Position.Z + (slot / 3 - 1) * 1400))) return;
+                home.Position.Z + (slot / 3 - 1) * 1400), classId)) return;
             current.Gold -= spec.Gold; current.Food -= spec.Food;
             stock[faction] = current;
         }
@@ -423,8 +456,8 @@ namespace Aoc.Simulation
                 int speed = 0;
                 if (unit.Alive)
                 {
-                    UnitSpec spec = Balance.Get(unit.Kind);
-                    speed = spec.Speed;
+                    UnitSpec spec = GetUnitSpec(unit);
+                    speed = unit.AttackWindup > 0 ? 0 : spec.Speed;
                     if (unit.TargetId >= 0)
                     {
                         if (!TryGetUnit(unit.TargetId, out UnitState target) || !CanSeeUnit(unit.Faction, target))
@@ -494,6 +527,12 @@ namespace Aoc.Simulation
                 UnitState unit = units[i];
                 if (!unit.Alive) continue;
                 if (unit.Cooldown > 0) unit.Cooldown--;
+                if (ClassicRules)
+                {
+                    ResolveClassicAttack(ref unit);
+                    units[i] = unit;
+                    continue;
+                }
                 if (unit.Cooldown == 0)
                 {
                     UnitSpec spec = Balance.Get(unit.Kind);
@@ -523,6 +562,35 @@ namespace Aoc.Simulation
                 }
                 units[i] = unit;
             }
+        }
+
+        /// <summary>Schedule and resolve one committed attack at a fixed action tick.
+        /// Target loss cancels the hit, while simultaneous damage is still applied after the scan.</summary>
+        private void ResolveClassicAttack(ref UnitState unit)
+        {
+            if (!ClassicCombat.CanAttack(unit.ClassId)) return;
+            UnitSpec spec = GetUnitSpec(unit);
+            if (unit.AttackWindup > 0)
+            {
+                if (--unit.AttackWindup == 0)
+                {
+                    if (unitSlots.TryGetValue(unit.PendingAttackTarget, out int slot))
+                    {
+                        UnitState target = units[slot];
+                        if (target.Alive && target.Faction != unit.Faction && CanSeeUnit(unit.Faction, target) &&
+                            unit.Position.DistanceSquared(target.Position) <= (long)spec.Range * spec.Range)
+                            damage[slot] += ClassicCombat.Damage(unit.ClassId, target.ClassId, unit.Id, target.Id, Tick);
+                    }
+                    unit.PendingAttackTarget = -1;
+                }
+                return;
+            }
+            if (unit.Cooldown != 0) return;
+            int candidate = FindEnemy(unit, spec.Range);
+            if (candidate < 0) return;
+            unit.PendingAttackTarget = units[candidate].Id;
+            unit.AttackWindup = ClassicCombat.ActionTicks;
+            unit.Cooldown = ClassicCombat.AttackPeriodTicks;
         }
 
         /// <summary>Reclaim dead dense slots after all consumers of the combat grid have finished.</summary>
@@ -555,14 +623,14 @@ namespace Aoc.Simulation
             {
                 UnitState explicitTarget = units[targetSlot];
                 if (explicitTarget.Alive && explicitTarget.Faction != source.Faction &&
-                    source.Position.DistanceSquared(explicitTarget.Position) <= best) return targetSlot;
+                    (!ClassicRules || CanSeeUnit(source.Faction, explicitTarget)) && source.Position.DistanceSquared(explicitTarget.Position) <= best) return targetSlot;
             }
-            if (useSpatialGrid) return grid.FindEnemy(units, source, range);
+            if (useSpatialGrid) return grid.FindEnemy(units, source, range, ClassicRules ? Fog : null);
             int result = -1;
             for (int i = 0; i < units.Count; i++)
             {
                 UnitState target = units[i];
-                if (!target.Alive || target.Faction == source.Faction) continue;
+                if (!target.Alive || target.Faction == source.Faction || (ClassicRules && !CanSeeUnit(source.Faction, target))) continue;
                 long distance = source.Position.DistanceSquared(target.Position);
                 if (distance <= best && (result < 0 || distance < best || target.Id < units[result].Id))
                 {

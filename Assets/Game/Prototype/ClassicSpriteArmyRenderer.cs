@@ -55,10 +55,10 @@ namespace Aoc.Prototype
             if (exists && h.Tick == match.Tick) return h;
             Vector3 delta = exists ? new Vector3(unit.Position.X-h.Position.X,0,unit.Position.Z-h.Position.Z) : Vector3.zero;
             ClassicSpritePose pose = delta.sqrMagnitude > 0 ? ClassicSpritePose.Walk : ClassicSpritePose.Idle;
-            if (unit.Cooldown > 0)
+            if (unit.ClassId == ClassicUnitClass.Legacy ? unit.Cooldown > 0 : unit.AttackWindup > 0 || (unit.Cooldown > 0 && delta.sqrMagnitude == 0))
             {
                 pose = ClassicSpritePose.Attack;
-                if (match.TryGetUnit(unit.TargetId, out UnitState target) && target.Alive)
+                if (match.TryGetUnit(unit.AttackWindup > 0 ? unit.PendingAttackTarget : unit.TargetId, out UnitState target) && target.Alive)
                     delta = new Vector3(target.Position.X-unit.Position.X,0,target.Position.Z-unit.Position.Z);
             }
             if (!exists || pose != h.Pose || unit.Cooldown > h.Cooldown) h.StartTick = match.Tick;
