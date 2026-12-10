@@ -1,3 +1,11 @@
+# 0.3.7 — CK-13.5/13.6 individual supply and physical transport
+
+- Add per-unit food, reference meal/hunger intervals, bounded healing and provisional starvation floor; refill from owned local inventories and friendly stocked mules.
+- Enable the common Wagon base as a provisional recruitable mule with shared gold/food cargo, arrival-based load/unload orders, ownership revalidation, movement cancellation, and no attack/capture.
+- Add cargo commands and food/cargo display to the classic HUD; use a temporary cavalry sprite for mules.
+- Separate mule cell chains from combat queries; preserve legacy and isolated combat benchmarks.
+- Author 17 shared regression cases; Unity/.NET execution, original formulas, AI logistics, final mule art and naval transport remain open. Prior Entities Graphics editor exception is not changed.
+
 # 0.3.6.2 — Unity screen capture and static lifecycle hotfix
 
 - Restore the built-in screen capture module for `ClassicVisualCapture` (CS0103); report the actual player version.

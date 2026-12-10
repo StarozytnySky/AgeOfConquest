@@ -60,6 +60,8 @@ namespace Aoc.Simulation
         public UnitKind Kind;
         public ClassicUnitClass ClassId;
         public int AttackWindup, PendingAttackTarget;
+        public int Food, CargoFood, CargoGold, TransportSite;
+        public TransportAction TransportAction;
         public Position Position, Destination;
         public bool Alive => Health > 0;
     }

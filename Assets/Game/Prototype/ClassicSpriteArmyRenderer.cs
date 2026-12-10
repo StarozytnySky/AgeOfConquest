@@ -92,7 +92,7 @@ namespace Aoc.Prototype
                 cards[count]=Matrix4x4.TRS(foot,camera.transform.rotation,Vector3.one*size);
                 shadows[count]=Matrix4x4.TRS(foot + Vector3.up*.015f - Vector3.forward*(size*.48f*.375f),
                     Quaternion.Euler(90,0,0),new Vector3(size*.67f,size*.48f,1));
-                frames[count]=ClassicSpriteAnimation.Frame(unit.Kind,unit.Faction,h.Direction,ClassicSpriteAnimation.Pose(h.Pose,match.Tick-h.StartTick));
+                frames[count]=ClassicSpriteAnimation.Frame(unit.ClassId == ClassicUnitClass.Wagon ? UnitKind.Cavalry : unit.Kind,unit.Faction,h.Direction,ClassicSpriteAnimation.Pose(h.Pose,match.Tick-h.StartTick));
                 Color tint=unit.Faction==0 ? new Color(.15f,.55f,.95f) : new Color(.85f,.20f,.12f);
                 tints[count]=new Vector4(tint.r,tint.g,tint.b,selected.Contains(unit.Id)?1:0);
                 count++; VisibleCount++;

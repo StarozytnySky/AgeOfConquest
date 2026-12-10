@@ -59,9 +59,9 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Check the local prerequisites without mutating stock or population.</summary>
-        public static RecruitmentStatus Check(SettlementKind kind, SettlementEconomy state, int gold)
+        public static RecruitmentStatus Check(SettlementKind kind, SettlementEconomy state, int gold, bool transport = false)
         {
-            if (kind == SettlementKind.Village) return RecruitmentStatus.NoRecruitment;
+            if (kind == SettlementKind.Village && !transport) return RecruitmentStatus.NoRecruitment;
             if (gold < 0) return RecruitmentStatus.InvalidClass;
             if (state.Population <= MinimumPopulation) return RecruitmentStatus.InsufficientPopulation;
             if (state.Gold < gold) return RecruitmentStatus.InsufficientGold;

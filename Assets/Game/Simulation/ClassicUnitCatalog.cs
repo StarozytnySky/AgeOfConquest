@@ -36,7 +36,7 @@ namespace Aoc.Simulation
     // Keep this engine-free assembly independent of Unity.Scripting; no play-mode reset is needed.
 #pragma warning disable UAL0010, UAL0013
     /// <summary>Typed snapshot of docs/ck/UNIT_REFERENCE.csv, with a provisional world-unit conversion.
-    /// Naval, neutral and utility classes are catalogued but cannot enter the land recruitment pipeline.</summary>
+    /// Naval and neutral classes remain reference-only; Wagon is enabled by the provisional logistics rules.</summary>
     public static class ClassicUnitCatalog
     {
         public const int MillimetersPerReferenceUnit = 25;
@@ -103,7 +103,7 @@ namespace Aoc.Simulation
         {
             if (nation != Civilization.Gaul && nation != Civilization.Roman) return false;
             if ((int)id <= 0 || (int)id >= Entries.Length) return false;
-            return id == ClassicUnitClass.Hero || Entries[(int)id].Nation == nation;
+            return id == ClassicUnitClass.Hero || id == ClassicUnitClass.Wagon || Entries[(int)id].Nation == nation;
         }
 
         /// <summary>Map the old visual archetype to its standard class for a playable nation.</summary>

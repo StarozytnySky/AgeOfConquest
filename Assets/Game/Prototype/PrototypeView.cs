@@ -108,6 +108,7 @@ namespace Aoc.Prototype
         private readonly ClassicControlGroups controlGroups = new ClassicControlGroups();
         private readonly Texture2D[] commandIcons = new Texture2D[ClassicBattleLayout.CommandCount];
         private int armedCommand = -1, selectedSettlement = -1, rosterPage;
+        private TransportAction pendingTransport;
         [NoAutoStaticsCleanup] // Fixed keyboard lookup; no match state.
         private static readonly Key[] GroupKeys = { Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4,
             Key.Digit5, Key.Digit6, Key.Digit7, Key.Digit8, Key.Digit9 };
@@ -542,6 +543,7 @@ namespace Aoc.Prototype
             {
                 dragging = false;
                 armedCommand = -1;
+                pendingTransport = TransportAction.None;
                 cameraRig.Stop();
                 return;
             }
@@ -595,7 +597,7 @@ namespace Aoc.Prototype
                     CenterSelection();
                 }
                 if (!dragging && keys.tKey.wasPressedThisFrame) SetTerritoryOverlay(!TerritoryOverlayVisible);
-                if (keys.tabKey.wasPressedThisFrame) SelectAll();
+                if (keys.tabKey.wasPressedThisFrame) { pendingTransport = TransportAction.None; SelectAll(); }
                 if (!dragging)
                 {
                     bool control = keys.leftCtrlKey.isPressed || keys.rightCtrlKey.isPressed;
@@ -606,6 +608,7 @@ namespace Aoc.Prototype
                             else
                             {
                                 selectedSettlement = -1;
+                                pendingTransport = TransportAction.None;
                                 controlGroups.Recall(i, selection, id => match.TryGetUnit(id, out UnitState unit) && unit.Alive && unit.Faction == 0);
                                 strategicDirty = true;
                             }
@@ -646,6 +649,7 @@ namespace Aoc.Prototype
                 if (mouse.leftButton.wasReleasedThisFrame)
                 {
                     bool additive = keys != null && (keys.leftShiftKey.isPressed || keys.rightShiftKey.isPressed);
+                    pendingTransport = TransportAction.None;
                     SelectAt(dragEnd, additive);
                     dragging = false;
                 }
@@ -663,25 +667,30 @@ namespace Aoc.Prototype
             {
                 if (match.Result == MatchResult.Running)
                 {
-                    if (!match.ClassicRules) match.QueueRecruit(0, (UnitKind)command);
+                    if (match.ClassicRules && SelectedMulesOnly())
+                    {
+                        var action = (TransportAction)((int)command + 1);
+                        pendingTransport = pendingTransport == action ? TransportAction.None : action;
+                    }
+                    else if (!match.ClassicRules) match.QueueRecruit(0, (UnitKind)command);
                     else
                     {
                         int index = rosterPage * 4 + (int)command;
-                        if (index < ClassicUnitCatalog.PlayableRosterSize)
-                            match.QueueRecruit(0, RecruitmentSite, ClassicUnitCatalog.RosterAt(match.NationOf(0), index));
+                        if (index <= ClassicUnitCatalog.PlayableRosterSize)
+                            match.QueueRecruit(0, RecruitmentSite, RecruitmentClass(index));
                     }
                 }
                 return;
             }
             switch (command)
             {
-                case BattleCommand.SelectAll: SelectAll(); break;
+                case BattleCommand.SelectAll: pendingTransport = TransportAction.None; SelectAll(); break;
                 case BattleCommand.Focus: SetStrategicView(false); CenterSelection(); break;
                 case BattleCommand.Map: SetStrategicView(!IsStrategicView); break;
                 case BattleCommand.Territory: SetTerritoryOverlay(!TerritoryOverlayVisible); break;
                 case BattleCommand.Diagnostics: renderDiagnostics = !renderDiagnostics; break;
                 case BattleCommand.Capture: captureRequested = true; break;
-                case BattleCommand.Roster: if (match.ClassicRules) rosterPage = (rosterPage + 1) % 3; break;
+                case BattleCommand.Roster: pendingTransport = TransportAction.None; if (match.ClassicRules) rosterPage = (rosterPage + 1) % 3; break;
             }
         }
 
@@ -880,6 +889,16 @@ namespace Aoc.Prototype
 
         private void IssueOrder(Vector2 screen)
         {
+            if (pendingTransport != TransportAction.None)
+            {
+                int site = PickKnownSettlement(screen);
+                if (site >= 0 && match.TryGetKnownSettlement(0, site, out SettlementState targetSite, out bool current) &&
+                    current && targetSite.Owner == 0)
+                    foreach (int id in selection) match.QueueTransport(0, id, site, pendingTransport);
+                // Invalid targets cancel the pending UI command without issuing a move.
+                pendingTransport = TransportAction.None;
+                return;
+            }
             int enemy;
             if (IsStrategicView)
             {
@@ -1046,7 +1065,7 @@ namespace Aoc.Prototype
             strategicTick = -1; strategicDirty = true;
             foreach (GameObject obj in unitViews) Destroy(obj);
             unitViews.Clear(); unitRenderers.Clear(); unitFilters.Clear(); visualMeshIndices.Clear(); selection.Clear(); selectedIds.Clear();
-            controlGroups.Clear(); rosterPage = 0; selectedSettlement = armedCommand = -1; captureRequested = false;
+            controlGroups.Clear(); rosterPage = 0; selectedSettlement = armedCommand = -1; captureRequested = false; pendingTransport = TransportAction.None;
             armyRenderer?.Dispose(); armyRenderer = null;
             spriteRenderer?.Dispose(); spriteRenderer = null;
             if (dynamicObstacle != null) { Destroy(dynamicObstacle); dynamicObstacle = null; }
@@ -1057,6 +1076,23 @@ namespace Aoc.Prototype
             cameraRig.Stop(); cameraRig.Center(HomeFocus());
             frameCount = 0; warmupFrames = 0;
         }
+
+        /// <summary>Use transport commands only when every living selected unit is an owned mule.</summary>
+        private bool SelectedMulesOnly()
+        {
+            bool any = false;
+            foreach (int id in selection)
+            {
+                if (!match.TryGetUnit(id, out UnitState unit) || !unit.Alive || unit.Faction != 0) continue;
+                if (unit.ClassId != ClassicUnitClass.Wagon) return false;
+                any = true;
+            }
+            return any;
+        }
+
+        /// <summary>Append the common mule after the unchanged national roster.</summary>
+        private ClassicUnitClass RecruitmentClass(int index) => index == ClassicUnitCatalog.PlayableRosterSize ?
+            ClassicUnitClass.Wagon : ClassicUnitCatalog.RosterAt(match.NationOf(0), index);
 
         /// <summary>Use the selected settlement, or the home fortress when no settlement is selected.</summary>
         private int RecruitmentSite => selectedSettlement >= 0 ? selectedSettlement : 0;
@@ -1100,27 +1136,34 @@ namespace Aoc.Prototype
                     (Roads == null ? "" : $" | {L("Road links")}: {Roads.LinkCount}");
             if (MapGenerationAttempts > 1) detail += $" | {L("Map seed")}: {terrainSeed} -> {EffectiveMapSeed}";
             if (PendingTerrainChunks > 0) detail += $" | {L("Loading terrain")}: {ResidentVisibleTerrainChunks}/{VisibleTerrainChunks}";
+            if (pendingTransport != TransportAction.None)
+                detail = L(pendingTransport.ToString()) + " | " + L("Right-click an owned settlement");
             battleHud.Label(new Rect(8 * scale, 51 * scale, layout.Width - 16 * scale, 22 * scale), detail, 12 * scale);
+            bool muleCommands = match.ClassicRules && SelectedMulesOnly();
             for (int i = 0; i < ClassicBattleLayout.CommandCount; i++)
             {
                 var command = (BattleCommand)i;
                 Rect slot = layout.CommandRect(i);
                 bool active = armedCommand == i || (command == BattleCommand.Map && IsStrategicView) ||
                     (command == BattleCommand.Territory && TerritoryOverlayVisible) ||
-                    (command == BattleCommand.Diagnostics && renderDiagnostics);
+                    (command == BattleCommand.Diagnostics && renderDiagnostics) ||
+                    (muleCommands && i < 4 && pendingTransport == (TransportAction)(i + 1));
                 battleHud.Box(slot, "", false, active);
                 float iconSize = 29 * scale;
                 int iconIndex = i;
                 if (match.ClassicRules && i < 4)
                 {
                     int index = rosterPage * 4 + i;
-                    iconIndex = index >= ClassicUnitCatalog.PlayableRosterSize ? -1 :
-                        (int)ClassicUnitCatalog.Get(ClassicUnitCatalog.RosterAt(match.NationOf(0), index)).Archetype;
+                    iconIndex = muleCommands ? -1 : index > ClassicUnitCatalog.PlayableRosterSize ? -1 :
+                        (int)ClassicUnitCatalog.Get(RecruitmentClass(index)).Archetype;
                     if (iconIndex == (int)UnitKind.Hero) iconIndex = (int)BattleCommand.Roster;
                 }
+                if (muleCommands && i < 4)
+                    battleHud.Label(new Rect(slot.x + scale, slot.y + 3 * scale, slot.width - 2 * scale, 27 * scale),
+                        L(i < 2 ? "Food" : "Gold"), 12 * scale, true);
                 if (iconIndex >= 0)
                     battleHud.Icon(new Rect(slot.center.x - iconSize / 2, slot.y + 2 * scale, iconSize, iconSize), commandIcons[iconIndex]);
-                string title = CommandTitle(command);
+                string title = CommandTitle(command, muleCommands);
                 battleHud.Label(new Rect(slot.x + scale, slot.y + 32 * scale, slot.width - 2 * scale, 18 * scale),
                     title, 11 * scale, true);
             }
@@ -1197,31 +1240,41 @@ namespace Aoc.Prototype
                 return (site.Kind == SettlementKind.City ? L("City") : site.Fortress ? L("Fort") : L("Village")) +
                     " | " + (site.Owner == 0 ? L("Blue") : site.Owner == 1 ? L("Red") : L("Neutral")) +
                     (current ? "" : " | " + L("Last seen"));
-            int count = 0; long health = 0, maximum = 0;
+            int count = 0; long health = 0, maximum = 0, food = 0, foodCapacity = 0, cargoFood = 0, cargoGold = 0; int mules = 0;
             UnitKind kind = UnitKind.Infantry;
             ClassicUnitClass classId = ClassicUnitClass.Legacy;
             foreach (int id in selection)
             {
                 if (!match.TryGetUnit(id, out UnitState unit) || !unit.Alive || unit.Faction != 0) continue;
                 count++; kind = unit.Kind; classId = unit.ClassId; health += unit.Health; maximum += match.GetUnitSpec(unit).Health;
+                if (match.ClassicRules)
+                {
+                    food += unit.Food; foodCapacity += ClassicSupply.FoodCapacity(unit.ClassId);
+                    if (unit.ClassId == ClassicUnitClass.Wagon)
+                    { mules++; cargoFood += unit.CargoFood; cargoGold += unit.CargoGold; }
+                }
             }
             if (count == 0) return L("No selection") + " | " + L("Ctrl+1–9: store group");
-            return (count == 1 ? L(classId == ClassicUnitClass.Legacy ? kind.ToString() : ClassicUnitCatalog.Get(classId).Name) : L("Selected") + ": " + count) +
-                $" | {L("Health")}: {health}/{maximum}";
+            return (count == 1 ? L(classId == ClassicUnitClass.Wagon ? "Mule" : classId == ClassicUnitClass.Legacy ? kind.ToString() : ClassicUnitCatalog.Get(classId).Name) : L("Selected") + ": " + count) +
+                $" | {L("Health")}: {health}/{maximum}" +
+                (foodCapacity > 0 ? $" | {L("Food")}: {food}/{foodCapacity}" : "") +
+                (mules > 0 ? $" | {L("Cargo")}: {L("Food")} {cargoFood}, {L("Gold")} {cargoGold} / {(long)mules * ClassicSupply.CargoCapacity}" : "");
         }
 
         /// <summary>Use real prototype recruitment costs and localized command names.</summary>
-        private string CommandTitle(BattleCommand command)
+        private string CommandTitle(BattleCommand command, bool muleCommands)
         {
             if ((int)command <= (int)BattleCommand.Cavalry)
             {
                 if (match.ClassicRules)
                 {
+                    if (muleCommands) return L((int)command % 2 == 0 ? "Load" : "Unload");
                     int index = rosterPage * 4 + (int)command;
-                    if (index >= ClassicUnitCatalog.PlayableRosterSize) return "—";
-                    var d = ClassicUnitCatalog.Get(ClassicUnitCatalog.RosterAt(match.NationOf(0), index));
+                    if (index > ClassicUnitCatalog.PlayableRosterSize) return "—";
+                    var d = ClassicUnitCatalog.Get(RecruitmentClass(index));
                     var status = match.GetRecruitmentStatus(0, RecruitmentSite, d.Id);
-                    return (status == RecruitmentStatus.Available ? "" : "× ") + L(d.Name) + " " + d.Gold;
+                    return (status == RecruitmentStatus.Available ? "" : "× ") +
+                        L(d.Id == ClassicUnitClass.Wagon ? "Mule" : d.Name) + " " + ClassicSupply.RecruitmentGold(d.Id);
                 }
                 UnitKind kind = (UnitKind)command;
                 UnitSpec spec = Balance.Get(kind);

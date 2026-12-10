@@ -10,6 +10,7 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />
     <PackageReference Include="NUnit" Version="3.14.0" />
     <PackageReference Include="NUnit3TestAdapter" Version="5.2.0" />
+    <Compile Include="../../Assets/Tests/EditMode/ClassicSupplyTests.cs" Link="Tests/ClassicSupplyTests.cs" />
     <Compile Include="../../Assets/Tests/EditMode/ClassicEconomyTests.cs" Link="Tests/ClassicEconomyTests.cs" />
     <Compile Include="../../Assets/Tests/EditMode/ClassicCombatTests.cs" Link="Tests/ClassicCombatTests.cs" />
     <Compile Include="../../Assets/Tests/EditMode/MatchTests.cs" Link="Tests/MatchTests.cs" />

@@ -1,7 +1,19 @@
 # Roadmap — Age of Conquest
 
-Version: 0.3.6.2 (Unity screen capture and lifecycle hotfix after CK-13.3/13.4; runtime validation open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.3.7 (CK-13.5/13.6 supply and transport foundations; runtime validation open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
+
+## CK-13.5/13.6 delivery gate (0.3.7)
+
+- [x] Add individual food, fixed meal/hunger pulses, bounded healing, local settlement and mule resupply.
+- [x] Add common mule recruitment, shared cargo capacity, physical movement and one-shot load/unload with ownership/life checks.
+- [x] Integrate roster page 3, contextual transport commands and HUD food/cargo display.
+- [x] Separate mule spatial chains; preserve existing legacy and isolated combat benchmark workloads.
+- [x] Author 17 shared NUnit cases.
+- [ ] Execute .NET and Unity tests; verify first-open Entities Graphics exception locally (reported after 0.3.6.2; no fix claimed in this release).
+- [ ] Calibrate original consumption/healing/health threshold, actual mule HP/price/capacity, initial provisions and transfer radii.
+- [ ] Implement naval transports, repeat routes, cargo capture/loot, AI supply and 20k active-unit logistics profiling.
+- [ ] Next: CK-13.7/13.8 (hero squads, experience and specialities).
 
 ## Local compilation gate (0.3.6.2)
 
@@ -11,14 +23,14 @@ Status: implemented means source exists; verified means actually executed in a s
 - [x] Replace stale capture report version with `Application.version`.
 - [ ] Verify Unity package resolution, compilation and analyzer output.
 - [ ] Verify settings across repeated Play Mode transitions with and without domain reload, and confirm F8 writes PNG and JSON.
-- [ ] Run existing .NET, EditMode and PlayMode tests. CK-13.5/13.6 remain next.
+- [ ] Run existing .NET, EditMode and PlayMode tests. CK-13.5/13.6 subsequently delivered in 0.3.7; local verification remains open.
 
 ## Local compilation gate (0.3.6.1)
 
 - [x] Correct both reported CS0051 signatures by making classic renderer `Render` methods internal; terrain renderer stays internal.
 - [x] Scope UAL0010/UAL0013 exceptions to immutable/reference-only data in `ClassicUnitCatalog` and `WorldLayout`; preserve engine-free simulation and document the reason.
 - [ ] Verify Unity 6000.7 compilation and absence of the six reported diagnostics in the local Console.
-- [ ] Run .NET, EditMode and PlayMode regression tests. CK-13.5/13.6 remain next; no gameplay progress claimed by this hotfix.
+- [ ] Run .NET, EditMode and PlayMode regression tests. CK-13.5/13.6 subsequently delivered in 0.3.7; no gameplay progress claimed by this hotfix.
 
 ## Current priority: Celtic Kings fidelity (CK)
 
@@ -36,9 +48,9 @@ ART-05 and RTS-03 onward are paused; the old RTS/ART tables below record histori
 | CK-08 | First independent pack implemented — validation open | 15 foliage cards, five species/kinds, ground shadows, fog/culling preservation; strategic canopy and legacy override retained; final art and occlusion pending |
 | CK-09 | First independent pack implemented — validation open | Six village/fort/city cards; fixed founding style and current/remembered banner ownership; baked cluster depth, functional buildings and reference art still open |
 | CK-10 | Partial presentation foundation — validation open | Five existing archetypes × two visual nations, 640 sampled frames; complete class roster, full directional animations, accurate scale and nation selection pending |
-| CK-11 | Partial classic HUD implemented — validation open | Top selection and bottom command bars, original icons, known-site inspection, 9 control groups; local economy, hero inventory, diplomacy, true command queues and full classic key parity pending |
+| CK-11 | Partial classic HUD implemented — validation open | Top selection and bottom command bars, original icons, known-site inspection, 9 control groups; local economy and supply/cargo display added; hero inventory, diplomacy, true command queues and full classic key parity pending |
 | CK-12 | Capture and comparison tooling implemented — acceptance open | F8 capture + JSON projection and HUD metrics; original-game captures, exact scale, art parity, occlusion and visual approval pending |
-| CK-13 | In progress | Typed catalog, combat, local inventory and population recruitment foundations; hunger, transport, building prerequisites, loyalty, squads, AI and runtime parity open |
+| CK-13 | In progress | Typed catalog, combat, local inventory, population recruitment, food/hunger and physical cargo foundations; building prerequisites, loyalty, squads, AI and runtime parity open |
 | CK-14 | Planned | Performance, regression, 20k gameplay gate, 30k/50k stress |
 
 See `docs/ck/CK-01_SOURCE_ANALYSIS.md`, `CK-02_MECHANICS.md` and `CK-03_GAP_AUDIT.md`. Source measurements and current-code audit are not runtime validation. The reported corrupted IMGUI text is addressed in source by a retained HUD in 0.3.1; visual confirmation remains open. See `docs/ck/CK-04_06_PRESENTATION.md` `docs/ck/CK-07_08_ENVIRONMENT.md` and `docs/ck/CK-09_10_SETTLEMENTS_UNITS.md`.
@@ -47,14 +59,14 @@ See `docs/ck/CK-01_SOURCE_ANALYSIS.md`, `CK-02_MECHANICS.md` and `CK-03_GAP_AUDI
 
 | Stage | Status | Gate |
 | --- | --- | --- |
-| CK-13.1 | Catalog and land roster implemented — runtime validation open | 25 reference records; 17 distinct recruitable classes, nine per nation including common Hero; fixed nation assignment, naval/neutral/utility execution deferred |
+| CK-13.1 | Catalog and land roster implemented — runtime validation open | 25 reference records; 17 distinct recruitable classes, nine per nation including common Hero; fixed nation assignment; common Wagon enabled in CK-13.6, naval/neutral execution deferred |
 | CK-13.2 | Provisional combat foundation implemented — runtime parity open | Raw HP, damage bands and typed defense; deterministic windup, simultaneous hits, stable-ID targeting; exact damage/level formula, class-specific timing, minimum range and specialities remain open |
-| CK-13.3 | Local economy foundation implemented — validation open | Local gold/food, population-scaled two-second production, fractional remainder, ownership transfer retains inventory; exact production modifiers and transport pending |
+| CK-13.3 | Local economy foundation implemented — validation open | Local gold/food, population-scaled two-second production, fractional remainder, ownership transfer retains inventory; exact production modifiers pending; transport foundation added in CK-13.6 |
 | CK-13.4 | Population/recruitment foundation implemented — validation open | Home presets 50/100/150, 2500 gold, twenty-second growth, minimum 10, local gold and one civilian per recruit, bounded connected placement; building/equipment unlocks and exact growth formula open |
-| CK-13.5 | Next | Food, hunger, healing, supply |
-| CK-13.6 | Next | Resource transport |
-| CK-13.7 | Planned | Hero squads |
-| CK-13.8 | Planned | Experience and specialities |
+| CK-13.5 | Supply foundation implemented — validation open | Individual max_food, ten-second meals, five-second hunger, provisional floor/healing, local food and mule resupply; exact rules and calibration open |
+| CK-13.6 | Physical transport foundation implemented — validation open | Common mule, shared gold/food cargo, arrival-based one-shot commands, stable IDs, local ownership checks, UI; actual mule stats, route automation, ships and cargo capture open |
+| CK-13.7 | Next | Hero squads |
+| CK-13.8 | Next | Experience and specialities |
 | CK-13.9 | Planned | Formations and orders |
 | CK-13.10 | Planned | Hero inventory |
 | CK-13.11 | Planned | Capture and loyalty |
@@ -62,7 +74,7 @@ See `docs/ck/CK-01_SOURCE_ANALYSIS.md`, `CK-02_MECHANICS.md` and `CK-03_GAP_AUDI
 | CK-13.13 | Planned | AI |
 | CK-13.14 | Planned | Gameplay parity and discrepancy checks |
 
-The frontend selects classic rules; direct development fixtures and benchmarks retain legacy balance by default. 29 new shared cases authored across CK-13.1–13.4, not executed. See also `docs/ck/CK-13_03_04_ECONOMY.md`. Exact world-unit calibration, original damage formula and ability effects are not inferred from other games. See `docs/ck/CK-13_01_02_UNITS_COMBAT.md`.
+The frontend selects classic rules; direct development fixtures and benchmarks retain legacy balance by default. 46 new shared cases authored across CK-13.1–13.6, not executed. See `docs/ck/CK-13_05_06_SUPPLY_TRANSPORT.md`. See also `docs/ck/CK-13_03_04_ECONOMY.md`. Exact world-unit calibration, original damage formula and ability effects are not inferred from other games. See `docs/ck/CK-13_01_02_UNITS_COMBAT.md`.
 
 ## Unity compilation gate (0.2.18)
 

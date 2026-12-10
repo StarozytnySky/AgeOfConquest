@@ -26,7 +26,7 @@ namespace Aoc.Simulation
         private const int CaptureRadius = 4500;
         private const int StockLimit = 1000000;
 
-        private enum OrderKind { Move, Attack, Recruit }
+        private enum OrderKind { Move, Attack, Recruit, Transport }
         private struct Order
         {
             public OrderKind Kind;
@@ -34,6 +34,7 @@ namespace Aoc.Simulation
             public Position Destination;
             public UnitKind UnitKind;
             public ClassicUnitClass ClassId;
+            public TransportAction TransportAction;
         }
 
         private readonly IUnitStore units;
@@ -45,6 +46,8 @@ namespace Aoc.Simulation
         private readonly List<SettlementEconomy> localEconomies = new List<SettlementEconomy>(5);
         private readonly int startingPopulation;
         private readonly List<Order> orders = new List<Order>(128);
+        // Sorted stable IDs, independent of dense slot retirement or render order.
+        private readonly List<int> activeTransports = new List<int>();
         private readonly Stock[] stock = { new Stock { Gold = 300, Food = 220 }, new Stock { Gold = 300, Food = 220 } };
         private int[] damage;
         private NavigationGrid.RouteHint[] routeHints;
@@ -122,7 +125,7 @@ namespace Aoc.Simulation
             if ((uint)settlementId >= (uint)settlements.Count) return RecruitmentStatus.InvalidSettlement;
             SettlementState site = settlements[settlementId];
             if (site.Owner != faction) return RecruitmentStatus.NotOwned;
-            return ClassicEconomy.Check(site.Kind, localEconomies[settlementId], ClassicUnitCatalog.Get(id).Gold);
+            return ClassicEconomy.Check(site.Kind, localEconomies[settlementId], ClassicSupply.RecruitmentGold(id), id == ClassicUnitClass.Wagon);
         }
 
         /// <summary>Build a reproducible sandbox with two home forts, three neutral villages and two armies.</summary>
@@ -291,7 +294,8 @@ namespace Aoc.Simulation
             if (ClassicRules && classId == ClassicUnitClass.Legacy) classId = ClassicUnitCatalog.DefaultClass(NationOf(faction), kind);
             UnitSpec spec = classId == ClassicUnitClass.Legacy ? Balance.Get(kind) : ClassicUnitCatalog.Spec(classId);
             units.Add(new UnitState { Id = nextUnitId, Faction = faction, Kind = kind, ClassId = classId,
-                Health = spec.Health, Position = World.Clamp(position), Destination = World.Clamp(position), TargetId = -1, PendingAttackTarget = -1 });
+                Health = spec.Health, Food = ClassicRules && !benchmark ? ClassicSupply.FoodCapacity(classId) : 0, TransportSite = -1,
+                Position = World.Clamp(position), Destination = World.Clamp(position), TargetId = -1, PendingAttackTarget = -1 });
             unitSlots.Add(nextUnitId++, slot);
             if (routeHints != null) routeHints[slot] = default;
             living[faction]++;
@@ -395,6 +399,22 @@ namespace Aoc.Simulation
                 UnitKind = ClassicUnitCatalog.Get(id).Archetype, ClassId = id });
         }
 
+        /// <summary>Queue one physical cargo operation at an owned, walkable settlement.</summary>
+        public void QueueTransport(int faction, int unitId, int settlementId, TransportAction action)
+        {
+            if (!ClassicRules || benchmark || Result != MatchResult.Running ||
+                (uint)action < (uint)TransportAction.LoadFood || (uint)action > (uint)TransportAction.UnloadGold ||
+                !OwnsLivingUnit(faction, unitId) || !TryGetUnit(unitId, out UnitState mule) ||
+                mule.ClassId != ClassicUnitClass.Wagon || !OwnsTransportSite(faction, settlementId)) return;
+            orders.Add(new Order { Kind = OrderKind.Transport, Faction = faction, UnitId = unitId,
+                SettlementId = settlementId, TransportAction = action });
+        }
+
+        /// <summary>Check the destination against the current owner and navigation state.</summary>
+        private bool OwnsTransportSite(int faction, int siteId) =>
+            (uint)siteId < (uint)settlements.Count && settlements[siteId].Owner == faction &&
+            (navigation == null || navigation.IsWalkable(settlements[siteId].Position));
+
         /// <summary>Legacy default-map clamp; new systems use the owning world.</summary>
         public static Position Clamp(Position p) => WorldLayout.Prototype.Clamp(p);
 
@@ -420,6 +440,12 @@ namespace Aoc.Simulation
             if (useSpatialGrid) grid.Rebuild(units);
             ResolveCombat();
             if (!benchmark) CaptureSettlements();
+            // The spatial grid still refers to the current dense slots here.
+            if (ClassicRules && !benchmark)
+            {
+                ResolveTransports();
+                if (Tick % ClassicSupply.HungerTicks == 0) ResolveSupply();
+            }
             RetireCasualties();
             if (Fog != null && Tick % WorldFog.RefreshPeriod == 0) Fog.Refresh(units, settlements);
             if (benchmark) return;
@@ -446,8 +472,18 @@ namespace Aoc.Simulation
                 if (!OwnsLivingUnit(order.Faction, order.UnitId)) continue;
                 int slot = unitSlots[order.UnitId];
                 UnitState unit = units[slot];
-                if (order.Kind == OrderKind.Move)
+                if (order.Kind == OrderKind.Transport)
                 {
+                    if (unit.ClassId != ClassicUnitClass.Wagon || !OwnsTransportSite(unit.Faction, order.SettlementId)) continue;
+                    unit.TransportAction = order.TransportAction; unit.TransportSite = order.SettlementId;
+                    unit.Destination = settlements[order.SettlementId].Position;
+                    unit.TargetId = -1; unit.AttackWindup = 0; unit.PendingAttackTarget = -1;
+                    int index = activeTransports.BinarySearch(unit.Id);
+                    if (index < 0) activeTransports.Insert(~index, unit.Id);
+                }
+                else if (order.Kind == OrderKind.Move)
+                {
+                    unit.TransportAction = TransportAction.None; unit.TransportSite = -1;
                     unit.Destination = order.Destination;
                     unit.TargetId = -1;
                     unit.AttackWindup = 0; unit.PendingAttackTarget = -1;
@@ -478,7 +514,7 @@ namespace Aoc.Simulation
                     site.Position.Z + (offset / 3 - 1) * 1400));
                 if (!TryLocalRecruitPlacement(site.Position, requested, out Position placement) ||
                     !Spawn(faction, kind, placement, classId)) return;
-                localEconomies[settlementId] = ClassicEconomy.Debit(localEconomies[settlementId], ClassicUnitCatalog.Get(classId).Gold);
+                localEconomies[settlementId] = ClassicEconomy.Debit(localEconomies[settlementId], ClassicSupply.RecruitmentGold(classId));
                 return;
             }
             else if (!Balance.CanRecruit(kind)) return;
@@ -684,6 +720,102 @@ namespace Aoc.Simulation
             unit.Cooldown = ClassicCombat.AttackPeriodTicks;
         }
 
+        /// <summary>Resolve active cargo orders in stable-ID order; dead, cancelled or captured destinations never transfer.</summary>
+        private void ResolveTransports()
+        {
+            for (int i = 0; i < activeTransports.Count;)
+            {
+                int id = activeTransports[i];
+                if (!unitSlots.TryGetValue(id, out int slot) || !units[slot].Alive ||
+                    units[slot].TransportAction == TransportAction.None)
+                { activeTransports.RemoveAt(i); continue; }
+                UnitState mule = units[slot];
+                int siteId = mule.TransportSite;
+                bool owned = OwnsTransportSite(mule.Faction, siteId);
+                if (owned && mule.Position.DistanceSquared(settlements[siteId].Position) >
+                    (long)ClassicSupply.ArrivalRadius * ClassicSupply.ArrivalRadius)
+                { i++; continue; }
+                if (owned)
+                {
+                    SettlementEconomy site = localEconomies[siteId];
+                    ClassicSupply.Transfer(ref site, ref mule, mule.TransportAction);
+                    localEconomies[siteId] = site;
+                }
+                mule.TransportAction = TransportAction.None; mule.TransportSite = -1;
+                mule.Destination = mule.Position;
+                units[slot] = mule;
+                activeTransports.RemoveAt(i);
+            }
+        }
+
+        /// <summary>Refill and advance individual food on fixed intervals; legacy benchmarks are unaffected.</summary>
+        private void ResolveSupply()
+        {
+            bool meal = Tick % ClassicSupply.MealTicks == 0;
+            for (int i = 0; i < units.Count; i++)
+            {
+                UnitState unit = units[i];
+                if (!unit.Alive) continue;
+                int capacity = ClassicSupply.FoodCapacity(unit.ClassId);
+                if (capacity == 0) continue;
+                // Refill before a meal or when empty, using only existing friendly local resources.
+                if (unit.Food < capacity && (meal || unit.Food == 0))
+                {
+                    int siteId = FindFoodSettlement(unit);
+                    if (siteId >= 0)
+                    {
+                        SettlementEconomy site = localEconomies[siteId];
+                        int amount = Math.Min(capacity - unit.Food, site.Food);
+                        unit.Food += amount; site.Food -= amount; localEconomies[siteId] = site;
+                    }
+                    if (unit.Food < capacity)
+                    {
+                        int slot = FindFoodMule(unit);
+                        if (slot >= 0)
+                        {
+                            UnitState mule = units[slot];
+                            int amount = Math.Min(capacity - unit.Food, mule.CargoFood);
+                            mule.CargoFood -= amount; unit.Food += amount; units[slot] = mule;
+                        }
+                    }
+                }
+                ClassicSupply.Advance(ref unit, GetUnitSpec(unit).Health, meal);
+                units[i] = unit;
+            }
+        }
+
+        /// <summary>Choose the closest stocked friendly settlement within the provisional supply radius.</summary>
+        private int FindFoodSettlement(UnitState unit)
+        {
+            int result = -1;
+            long best = (long)ClassicSupply.SupplyRadius * ClassicSupply.SupplyRadius;
+            for (int i = 0; i < settlements.Count; i++)
+            {
+                if (settlements[i].Owner != unit.Faction || localEconomies[i].Food <= 0) continue;
+                long distance = unit.Position.DistanceSquared(settlements[i].Position);
+                if (distance > best || (distance == best && result >= 0)) continue;
+                result = i; best = distance;
+            }
+            return result;
+        }
+
+        /// <summary>Find a stocked friendly mule; the reference scan uses the same distance and ID tie break.</summary>
+        private int FindFoodMule(UnitState unit)
+        {
+            if (useSpatialGrid) return grid.FindFoodMule(units, unit, ClassicSupply.SupplyRadius);
+            int result = -1;
+            long best = (long)ClassicSupply.SupplyRadius * ClassicSupply.SupplyRadius;
+            for (int i = 0; i < units.Count; i++)
+            {
+                UnitState mule = units[i];
+                if (!mule.Alive || mule.Faction != unit.Faction || mule.ClassId != ClassicUnitClass.Wagon || mule.CargoFood <= 0) continue;
+                long distance = mule.Position.DistanceSquared(unit.Position);
+                if (distance > best || (distance == best && result >= 0 && mule.Id >= units[result].Id)) continue;
+                result = i; best = distance;
+            }
+            return result;
+        }
+
         /// <summary>Reclaim dead dense slots after all consumers of the combat grid have finished.</summary>
         private void RetireCasualties()
         {
@@ -741,7 +873,7 @@ namespace Aoc.Simulation
                 for (int j = 0; j < units.Count; j++)
                 {
                     UnitState unit = units[j];
-                    if (unit.Alive && unit.Position.DistanceSquared(settlement.Position) <= (long)CaptureRadius * CaptureRadius)
+                    if (unit.Alive && unit.ClassId != ClassicUnitClass.Wagon && unit.Position.DistanceSquared(settlement.Position) <= (long)CaptureRadius * CaptureRadius)
                         presence |= 1 << unit.Faction;
                     if (presence == 3) break;
                 }
@@ -800,7 +932,7 @@ namespace Aoc.Simulation
             for (int i = 0; i < units.Count; i++)
             {
                 UnitState unit = units[i];
-                if (!unit.Alive || unit.Faction != 1) continue;
+                if (!unit.Alive || unit.Faction != 1 || unit.ClassId == ClassicUnitClass.Wagon) continue;
                 // Keep a small initial reserve near the home fortress.
                 if (slot++ < 2) continue;
                 QueueMove(1, unit.Id, new Position(goal.X + ((slot % 3) - 1) * 1200, goal.Z + ((slot % 5) - 2) * 1000));

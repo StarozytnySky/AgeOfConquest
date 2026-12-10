@@ -1,7 +1,11 @@
-# Age of Conquest — 0.3.6.2 Unity compilation hotfix
+# Age of Conquest — 0.3.7 Classic supply and transport
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## CK-13.5/13.6 supply and transport (0.3.7)
+
+Classic matches now consume personal food every ten seconds and apply hunger checks every five seconds. Fed units heal; owned settlement stock and nearby mules replenish personal food. Select an owned site, open roster page 3 and recruit a Mule (provisional price 50 gold and one resident). Select only mules to use the first four cargo commands, then right-click an owned settlement to load/unload on arrival. Ordinary ground movement cancels an active cargo order. See `docs/ck/CK-13_05_06_SUPPLY_TRANSPORT.md` for reference values, provisional choices, test command and limitations. Legacy and isolated combat benchmarks retain their old workload. Local Unity and .NET verification is open; this update does not fix the separately reported Entities Graphics scene-switch exception.
 
 ## Unity compilation hotfix (0.3.6.2)
 
@@ -21,7 +25,7 @@ Reopen Unity, check the Console, and run the existing EditMode, PlayMode and .NE
 
 ## CK fidelity — current development direction
 
-The sole reference is the original Celtic Kings: Rage of War supplied in `CK_RageOfWar.rar`. CK-01–03 deliver the archive inventory, reference mechanics and source gap audit under `docs/ck/`. The project now includes the CK-04–12 presentation foundations and CK-13.1–13.4 gameplay foundations. ART-05/RTS-03 are paused. No original assets or executable are bundled. Next: CK-13.5/13.6 after local compilation verification. The IMGUI text problem was addressed in source in 0.3.1; visual confirmation remains open.
+The sole reference is the original Celtic Kings: Rage of War supplied in `CK_RageOfWar.rar`. CK-01–03 deliver the archive inventory, reference mechanics and source gap audit under `docs/ck/`. The project now includes the CK-04–12 presentation foundations and CK-13.1–13.6 gameplay foundations. ART-05/RTS-03 are paused. No original assets or executable are bundled. Next: CK-13.7/13.8; local compilation verification remains open. The IMGUI text problem was addressed in source in 0.3.1; visual confirmation remains open.
 
 ## Unity compilation hotfix (0.2.18)
 

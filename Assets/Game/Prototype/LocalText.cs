@@ -142,6 +142,10 @@ namespace Aoc.Prototype
             ["Liberatus"] = "Liberatus",
             ["Priest"] = "Kapłan",
             ["Hero (base)"] = "Bohater",
+            ["Mule"] = "Muł", ["Cargo"] = "Ładunek", ["Load"] = "Załaduj", ["Unload"] = "Wyładuj",
+            ["LoadFood"] = "Załaduj żywność", ["UnloadFood"] = "Wyładuj żywność",
+            ["LoadGold"] = "Załaduj złoto", ["UnloadGold"] = "Wyładuj złoto",
+            ["Right-click an owned settlement"] = "Kliknij PPM własną osadę",
         };
         /// <summary>Translate exact strings, preserving technical details appended to known error prefixes.</summary>
         public static string Get(string text, bool polish)
