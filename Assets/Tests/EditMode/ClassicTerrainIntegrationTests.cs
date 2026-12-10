@@ -1,0 +1,99 @@
+using Aoc.Prototype;
+using Aoc.Simulation;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace Aoc.Tests
+{
+    /// <summary>Validate pure terrain presentation encodings without a graphics device or original files.</summary>
+    public sealed class ClassicTerrainIntegrationTests
+    {
+        /// <summary>Every mask has the exact TL/TR/BR/BL bit convention.</summary>
+        [Test]
+        public void AllMaskPatterns()
+        {
+            for (int i = 0; i < 16; i++)
+                Assert.That(ClassicTerrainCorners.Mask((i & 8) != 0 ? 3 : 0, (i & 4) != 0 ? 3 : 0,
+                    (i & 2) != 0 ? 3 : 0, (i & 1) != 0 ? 3 : 0, 3), Is.EqualTo(i));
+        }
+
+        /// <summary>Neighbouring tiles share corner identifiers; edges duplicate the nearest cell.</summary>
+        [Test]
+        public void SharedCornersAndOuterEdges()
+        {
+            var lattice = ClassicTerrainCorners.BuildFromCells(new byte[] { 0, 3, 6, 8 }, 2, 2);
+            Assert.That(lattice.Length, Is.EqualTo(9));
+            Assert.That(lattice[4], Is.EqualTo(new Color32(6, 8, 3, 0)));
+            Assert.That(lattice[0], Is.EqualTo(new Color32(0, 0, 0, 0)));
+            Assert.That(lattice[8], Is.EqualTo(new Color32(8, 8, 8, 8)));
+            Assert.That(lattice[3].g, Is.EqualTo(lattice[4].r));
+            Assert.That(lattice[3].b, Is.EqualTo(lattice[4].a));
+            Assert.That(lattice[1].r, Is.EqualTo(lattice[4].a));
+            Assert.That(lattice[1].g, Is.EqualTo(lattice[4].b));
+        }
+
+        /// <summary>Map the current simulation categories without changing passability.</summary>
+        [Test]
+        public void OriginalLayerMapping()
+        {
+            Assert.That(ClassicTerrainCorners.Layer(TerrainSurface.Grass, RoadKind.None, false), Is.EqualTo(3));
+            Assert.That(ClassicTerrainCorners.Layer(TerrainSurface.Grass, RoadKind.None, true), Is.EqualTo(9));
+            Assert.That(ClassicTerrainCorners.Layer(TerrainSurface.Highland, RoadKind.None, false), Is.EqualTo(6));
+            Assert.That(ClassicTerrainCorners.Layer(TerrainSurface.Rock, RoadKind.None, false), Is.EqualTo(8));
+            Assert.That(ClassicTerrainCorners.Layer(TerrainSurface.Grass, RoadKind.Local, false), Is.EqualTo(7));
+            Assert.That(ClassicTerrainCorners.Layer(TerrainSurface.Grass, RoadKind.Main, false), Is.EqualTo(14));
+            Assert.That(ClassicTerrainCorners.Layer(TerrainSurface.Water, RoadKind.Main, false), Is.EqualTo(9));
+        }
+
+        /// <summary>Check all four mask families and all 16 corner patterns in the comparison scene.</summary>
+        [Test]
+        public void ComparisonGridCoverage()
+        {
+            var grid = ClassicTerrainComparison.BuildGrid();
+            Assert.That(grid.Length, Is.EqualTo(72));
+            for (int i = 0; i < 64; i++)
+            {
+                Color32 c = grid[i];
+                Assert.That(c.r / 16, Is.EqualTo(i / 16));
+                Assert.That(ClassicTerrainCorners.Mask(c.r % 16, c.g, c.b, c.a, 3), Is.EqualTo(i % 16));
+            }
+            Assert.That(ClassicTerrainComparison.PatchCount, Is.EqualTo(70));
+        }
+
+        /// <summary>Only exported local filenames can be consumed by the loader.</summary>
+        [TestCase("textures/grass1024.png", true)]
+        [TestCase("textures/runtime-water-13.png", true)]
+        [TestCase("textures/../outside.png", false)]
+        [TestCase("textures/a/b.png", false)]
+        [TestCase("textures/.png", false)]
+        [TestCase("C:/outside.png", false)]
+        [TestCase("textures/a\\outside.png", false)]
+        public void LocalPaths(string path, bool accepted) =>
+            Assert.That(LocalClassicTerrainPack.ValidTexturePath(path), Is.EqualTo(accepted));
+
+        /// <summary>Summer maps to spring; distinct fall and winter packs keep their original IDs.</summary>
+        [Test]
+        public void SeasonMapping()
+        {
+            Assert.That(LocalClassicTerrainPack.SeasonId(WorldSeason.Spring), Is.EqualTo("classic-local-spring"));
+            Assert.That(LocalClassicTerrainPack.SeasonId(WorldSeason.Summer), Is.EqualTo("classic-local-spring"));
+            Assert.That(LocalClassicTerrainPack.SeasonId(WorldSeason.Autumn), Is.EqualTo("classic-local-autumn"));
+            Assert.That(LocalClassicTerrainPack.SeasonId(WorldSeason.Winter), Is.EqualTo("classic-local-winter"));
+        }
+
+        /// <summary>Accept measured in-range parameters and reject non-finite or unsupported values.</summary>
+        [Test]
+        public void CameraProfileValidation()
+        {
+            var profile = new ClassicCameraCalibration { schema = 1, pitch = 45, yaw = 45, zoom = 18,
+                referenceHeight = 1080, worldDistance = 8, relativeResidual = .01f };
+            Assert.That(profile.IsValid(), Is.True);
+            profile.zoom = float.NaN;
+            Assert.That(profile.IsValid(), Is.False);
+            profile.zoom = 18; profile.relativeResidual = .03f;
+            Assert.That(profile.IsValid(), Is.False);
+            profile.relativeResidual = 0; profile.pitch = 10;
+            Assert.That(profile.IsValid(), Is.False);
+        }
+    }
+}

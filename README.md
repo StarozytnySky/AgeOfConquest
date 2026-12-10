@@ -1,7 +1,19 @@
-# Age of Conquest — 0.4.0 Celtic Kings Visual Fidelity
+# Age of Conquest — 0.4.1 Celtic Kings Visual Fidelity
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## CK-12.4/12.5 — Local original terrain and camera profiles (0.4.1)
+
+Optional local original terrain is now wired into the shared chunk renderer in
+source. Export your authorized original game assets with
+`tools/prepare-ck-terrain.py` into the ignored `LocalClassicArt/` folder outside
+Unity's Assets directory, enable the terrain preference and start a new match.
+The independent packaged art remains the default and fallback. The editor
+menu **Age of Conquest > Classic Terrain Comparison** generates a 70-cell
+comparison scene. Optional measured camera profiles are independent of art
+selection. See [runtime setup and validation](docs/ck/CK-12_04_05_RUNTIME_TERRAIN.md).
+Unity execution and original screenshot calibration remain open.
 
 ## CK-12.1–12.3 — Local classic asset importer
 

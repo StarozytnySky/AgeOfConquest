@@ -1,0 +1,44 @@
+{
+  "version": "0.4.1",
+  "source": "User-supplied original Celtic Kings: Rage of War CK_RageOfWar.rar / assets.pak",
+  "source_pack_sha256": "b37056cbb45dad69bef5b7f670756131bc3d376cefbda5888b3982d064a5c810",
+  "project_base": "User-uploaded AgeOfConquest.rar, VERSION 0.4.0 with CK-12.4/12.5 preparation applied",
+  "project_extracted_files_crc_verified": 462,
+  "exports": {
+    "classic-local-autumn": {
+      "layers_verified": 16,
+      "atlas_tiles_verified": 64,
+      "mask_bitmaps": 56,
+      "static_water_frames": 2
+    },
+    "classic-local-spring": {
+      "layers_verified": 16,
+      "atlas_tiles_verified": 64,
+      "mask_bitmaps": 56,
+      "static_water_frames": 2
+    },
+    "classic-local-winter": {
+      "layers_verified": 16,
+      "atlas_tiles_verified": 64,
+      "mask_bitmaps": 56,
+      "static_water_frames": 2
+    }
+  },
+  "png_verification": "Pillow image dimensions, PNG integrity, SHA-256 for each layer and atlas, exact pixel equality for every atlas field",
+  "unity_edit_mode_tests": "authored, not executed",
+  "unity_player_compilation": "not executed: Unity editor and .NET SDK unavailable",
+  "visual_parity": "not established; no original gameplay screenshot or running reference available",
+  "performance_20000": "not executed",
+  "original_assets_in_delivery": false,
+  "python_tests": {
+    "test-ck-art-import.py": {
+      "exit": 0,
+      "output": ".................\n----------------------------------------------------------------------\nRan 17 tests in 0.014s\n\nOK"
+    },
+    "test-ck-terrain-preparation.py": {
+      "exit": 0,
+      "output": "..............\n----------------------------------------------------------------------\nRan 14 tests in 0.078s\n\nOK"
+    }
+  },
+  "source_pack_rar_crc_verified": true
+}

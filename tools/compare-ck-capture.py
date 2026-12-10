@@ -2,6 +2,7 @@
 import argparse
 import json
 import math
+import sys
 from pathlib import Path
 
 
@@ -43,7 +44,54 @@ def compare(reference, capture):
             for key in a}
 
 
+def camera_profile(axis_x, axis_z, distance, height):
+    """Fit a fixed orthographic camera from signed equal ground-axis spans.
+
+    Coordinates use screen X right, screen Y up. Distance is in Unity metres.
+    Reject mirrored or sheared observations and excessive residual error.
+    """
+    values = [*axis_x, *axis_z, distance, height]
+    if not all(math.isfinite(v) for v in values) or distance <= 0 or height <= 0:
+        raise ValueError("Finite positive distance and viewport height are required")
+    xx, xy = axis_x
+    zx, zy = axis_z
+    horizontal = math.hypot(xx, zx)
+    vertical = math.hypot(xy, zy)
+    if horizontal <= 0 or vertical <= 0 or vertical > horizontal:
+        raise ValueError("Invalid projected ground basis")
+    yaw = math.atan2(-zx, xx)
+    pitch = math.asin(vertical / horizontal)
+    predicted = (horizontal * math.cos(yaw), vertical * math.sin(yaw),
+                 -horizontal * math.sin(yaw), vertical * math.cos(yaw))
+    residual = math.sqrt(sum((a-b)**2 for a, b in zip((xx, xy, zx, zy), predicted))) / horizontal
+    size = height * distance / (2 * horizontal)
+    if residual > .025 or not 20 <= math.degrees(pitch) <= 80 or not 10 <= size <= 32:
+        raise ValueError("Measurement does not fit supported camera limits (2.5% residual)")
+    return {"schema": 1, "pitch": math.degrees(pitch), "yaw": math.degrees(yaw),
+            "zoom": size, "relativeResidual": residual,
+            "referenceHeight": height, "worldDistance": distance}
+
+
+def profile_cli(argv):
+    """Write a new local profile, without overwriting an existing calibration."""
+    parser = argparse.ArgumentParser(description="Fit the measured CK camera")
+    parser.add_argument("--axis-x", nargs=2, type=float, required=True)
+    parser.add_argument("--axis-z", nargs=2, type=float, required=True)
+    parser.add_argument("--distance", type=float, required=True)
+    parser.add_argument("--height", type=float, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args(argv)
+    profile = camera_profile(args.axis_x, args.axis_z, args.distance, args.height)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    with args.output.open("x", encoding="utf-8") as stream:
+        json.dump(profile, stream, indent=2)
+        stream.write("\n")
+
+
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "camera-profile":
+        profile_cli(sys.argv[2:])
+        sys.exit(0)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("reference", type=Path)
     parser.add_argument("capture", type=Path)

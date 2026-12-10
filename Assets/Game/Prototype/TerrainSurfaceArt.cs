@@ -15,13 +15,16 @@ namespace Aoc.Prototype
         public Material Material { get; }
         public bool IsClassic { get; }
         private readonly Texture2D mask;
+        private readonly LocalClassicTerrainPack localPack;
+        public bool IsLocalClassic => localPack != null;
 
         /// <summary>Own the per-match material and mask; source textures remain shared Resources assets.</summary>
-        private TerrainSurfaceArt(Material material, Texture2D mask, bool classic = false)
+        private TerrainSurfaceArt(Material material, Texture2D mask, bool classic = false, LocalClassicTerrainPack localPack = null)
         {
             Material = material;
             this.mask = mask;
             IsClassic = classic;
+            this.localPack = localPack;
         }
 
         /// <summary>Encode independent rock and road coverage and main-road emphasis in linear channels.</summary>
@@ -44,11 +47,17 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Load the packaged textures once per match; fail closed to the existing material path.</summary>
-        public static TerrainSurfaceArt TryCreate(ProceduralTerrain terrain, WorldRoads roads, WorldSeason season)
+        public static TerrainSurfaceArt TryCreate(ProceduralTerrain terrain, WorldRoads roads, WorldSeason season, bool useLocalClassic = false, bool allowPackaged = true)
         {
             if (terrain == null || GraphicsSettings.currentRenderPipeline == null ||
                 SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null ||
                 terrain.Columns > SystemInfo.maxTextureSize || terrain.Rows > SystemInfo.maxTextureSize) return null;
+            if (useLocalClassic)
+            {
+                var local = TryCreateLocal(terrain, roads, season);
+                if (local != null) return local;
+            }
+            if (!allowPackaged) return null;
             var classic = TryCreateClassic(terrain, roads, season);
             if (classic != null) return classic;
             Shader shader = Resources.Load<Shader>("AocTerrainSurface");
@@ -79,6 +88,43 @@ namespace Aoc.Prototype
                 500f / world.HalfWidth, 500f / world.HalfDepth));
             material.SetFloat("_Season", (int)season);
             return new TerrainSurfaceArt(material, texture);
+        }
+
+        /// <summary>Load the optional local original terrain without changing gameplay cells or geometry.</summary>
+        private static TerrainSurfaceArt TryCreateLocal(ProceduralTerrain terrain, WorldRoads roads, WorldSeason season)
+        {
+            if (terrain.Columns + 1 > SystemInfo.maxTextureSize || terrain.Rows + 1 > SystemInfo.maxTextureSize) return null;
+            var pack = LocalClassicTerrainPack.TryLoad(season);
+            if (pack == null) return null;
+            Texture2D corners = null;
+            Material material = null;
+            try
+            {
+                corners = ClassicTerrainCorners.CreateTexture(terrain.Columns + 1, terrain.Rows + 1,
+                    ClassicTerrainCorners.Build(terrain, roads));
+                float step = ProceduralTerrain.Step / 1000f;
+                material = pack.CreateMaterial(corners, new Vector2(-terrain.World.HalfWidth / 1000f - step * .5f,
+                    -terrain.World.HalfDepth / 1000f - step * .5f), step);
+                if (material == null) throw new InvalidOperationException("Local terrain shader is unavailable.");
+                return new TerrainSurfaceArt(material, corners, true, pack);
+            }
+            catch (Exception ex) when (ex is InvalidOperationException || ex is ArgumentException || ex is UnityException)
+            {
+                if (material != null) UnityEngine.Object.Destroy(material);
+                if (corners != null) UnityEngine.Object.Destroy(corners);
+                pack.Dispose();
+                Debug.LogWarning("Local terrain material unavailable; using packaged art. " + ex.Message);
+                return null;
+            }
+        }
+
+        /// <summary>Create one water material with the same local pack; the caller owns the material.</summary>
+        internal Material CreateLocalWater(bool deep)
+        {
+            if (!IsLocalClassic) return null;
+            var material = new Material(Material) { name = deep ? "Local CK deep water" : "Local CK shallow water" };
+            material.SetFloat("_WaterMode", deep ? 2f : 1f);
+            return material;
         }
 
         [NoAutoStaticsCleanup] // Fixed texture layer lookup; no match state.
@@ -122,6 +168,7 @@ namespace Aoc.Prototype
         {
             UnityEngine.Object.Destroy(Material);
             UnityEngine.Object.Destroy(mask);
+            localPack?.Dispose();
         }
     }
 }

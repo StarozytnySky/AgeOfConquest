@@ -1,0 +1,141 @@
+Shader "AgeOfConquest/LocalClassicTerrain"
+{
+    Properties
+    {
+        _Layer0 ("CK layer 0", 2D) = "white" {}
+        _Layer3 ("CK layer 3", 2D) = "white" {}
+        _Layer4 ("CK layer 4", 2D) = "white" {}
+        _Layer5 ("CK layer 5", 2D) = "white" {}
+        _Layer6 ("CK layer 6", 2D) = "white" {}
+        _Layer7 ("CK layer 7", 2D) = "white" {}
+        _Layer8 ("CK layer 8", 2D) = "white" {}
+        _Layer9 ("CK layer 9", 2D) = "white" {}
+        _Layer12 ("CK layer 12", 2D) = "white" {}
+        _Layer13 ("CK layer 13", 2D) = "white" {}
+        _Layer14 ("CK layer 14", 2D) = "white" {}
+        _Corners ("Corner IDs", 2D) = "black" {}
+        _Transitions ("Original transition masks", 2D) = "black" {}
+        _Grid ("Grid origin and inverse step", Vector) = (0,0,1,0)
+        _GridSize ("Grid size and inverse", Vector) = (1,1,1,1)
+        _EnvironmentLight ("Environment light", Float) = 1
+        _WaterMode ("Water mode", Float) = 0
+    }
+    SubShader
+    {
+        Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry" }
+        Pass
+        {
+            Tags { "LightMode"="SRPDefaultUnlit" }
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            TEXTURE2D(_Layer0);
+            TEXTURE2D(_Layer3);
+            TEXTURE2D(_Layer4);
+            TEXTURE2D(_Layer5);
+            TEXTURE2D(_Layer6);
+            TEXTURE2D(_Layer7);
+            TEXTURE2D(_Layer8);
+            TEXTURE2D(_Layer9);
+            TEXTURE2D(_Layer12);
+            TEXTURE2D(_Layer13);
+            TEXTURE2D(_Layer14);
+            SAMPLER(sampler_Layer0);
+            TEXTURE2D(_Corners); SAMPLER(sampler_Corners);
+            TEXTURE2D(_Transitions); SAMPLER(sampler_Transitions);
+            CBUFFER_START(UnityPerMaterial)
+                float4 _Grid, _GridSize;
+                float _EnvironmentLight, _WaterMode;
+                float4 _Layer0_TexelSize; float4 _Layer3_TexelSize; float4 _Layer4_TexelSize; float4 _Layer5_TexelSize; float4 _Layer6_TexelSize; float4 _Layer7_TexelSize; float4 _Layer8_TexelSize; float4 _Layer9_TexelSize; float4 _Layer12_TexelSize; float4 _Layer13_TexelSize; float4 _Layer14_TexelSize;
+            CBUFFER_END
+            struct Attributes { float4 positionOS : POSITION; };
+            struct Varyings { float4 positionCS : SV_POSITION; float2 world : TEXCOORD0; };
+            Varyings Vert(Attributes v)
+            {
+                Varyings o;
+                float3 world = TransformObjectToWorld(v.positionOS.xyz);
+                o.positionCS = TransformWorldToHClip(world);
+                o.world = world.xz;
+                return o;
+            }
+
+            // Provisional texel density: 64x46 source texels per 2m comparison cell.
+            // Retain original texture dimensions, global phase and repeating UVs.
+            half3 ReadLayer(int layer, float2 p, float2 dx, float2 dy)
+            {
+                p *= float2(32,23); dx *= float2(32,23); dy *= float2(32,23);
+                if (layer == 3) return SAMPLE_TEXTURE2D_GRAD(_Layer3, sampler_Layer0, p * _Layer3_TexelSize.xy, dx * _Layer3_TexelSize.xy, dy * _Layer3_TexelSize.xy).rgb;
+                if (layer == 4) return SAMPLE_TEXTURE2D_GRAD(_Layer4, sampler_Layer0, p * _Layer4_TexelSize.xy, dx * _Layer4_TexelSize.xy, dy * _Layer4_TexelSize.xy).rgb;
+                if (layer == 5) return SAMPLE_TEXTURE2D_GRAD(_Layer5, sampler_Layer0, p * _Layer5_TexelSize.xy, dx * _Layer5_TexelSize.xy, dy * _Layer5_TexelSize.xy).rgb;
+                if (layer == 6) return SAMPLE_TEXTURE2D_GRAD(_Layer6, sampler_Layer0, p * _Layer6_TexelSize.xy, dx * _Layer6_TexelSize.xy, dy * _Layer6_TexelSize.xy).rgb;
+                if (layer == 7) return SAMPLE_TEXTURE2D_GRAD(_Layer7, sampler_Layer0, p * _Layer7_TexelSize.xy, dx * _Layer7_TexelSize.xy, dy * _Layer7_TexelSize.xy).rgb;
+                if (layer == 8) return SAMPLE_TEXTURE2D_GRAD(_Layer8, sampler_Layer0, p * _Layer8_TexelSize.xy, dx * _Layer8_TexelSize.xy, dy * _Layer8_TexelSize.xy).rgb;
+                if (layer == 9) return SAMPLE_TEXTURE2D_GRAD(_Layer9, sampler_Layer0, p * _Layer9_TexelSize.xy, dx * _Layer9_TexelSize.xy, dy * _Layer9_TexelSize.xy).rgb;
+                if (layer == 12) return SAMPLE_TEXTURE2D_GRAD(_Layer12, sampler_Layer0, p * _Layer12_TexelSize.xy, dx * _Layer12_TexelSize.xy, dy * _Layer12_TexelSize.xy).rgb;
+                if (layer == 13) return SAMPLE_TEXTURE2D_GRAD(_Layer13, sampler_Layer0, p * _Layer13_TexelSize.xy, dx * _Layer13_TexelSize.xy, dy * _Layer13_TexelSize.xy).rgb;
+                if (layer == 14) return SAMPLE_TEXTURE2D_GRAD(_Layer14, sampler_Layer0, p * _Layer14_TexelSize.xy, dx * _Layer14_TexelSize.xy, dy * _Layer14_TexelSize.xy).rgb;
+                return SAMPLE_TEXTURE2D_GRAD(_Layer0, sampler_Layer0, p * _Layer0_TexelSize.xy, dx * _Layer0_TexelSize.xy, dy * _Layer0_TexelSize.xy).rgb;
+            }
+
+            // Sort only four corner IDs, then composite each distinct present layer
+            // in the original z order. No per-fragment loop over all 16 layers.
+            void SortPair(inout int a, inout int b)
+            {
+                int low = min(a,b); b = max(a,b); a = low;
+            }
+
+            half Coverage(int4 corners, int layer, int family, float2 local)
+            {
+                int bits = (corners.x == layer ? 8 : 0) + (corners.y == layer ? 4 : 0) +
+                           (corners.z == layer ? 2 : 0) + (corners.w == layer ? 1 : 0);
+                if (bits == 0) return 0;
+                if (bits == 15) return 1;
+                // Atlas rows A-D are top-down in the PNG. Unity texture Y is bottom-up.
+                float2 pixel = float2(bits*64, (3-family)*46) + .5 + saturate(local)*float2(63,45);
+                return SAMPLE_TEXTURE2D_LOD(_Transitions, sampler_Transitions, pixel/float2(1024,184), 0).r;
+            }
+
+            half4 Frag(Varyings i) : SV_Target
+            {
+                float2 dx = ddx(i.world), dy = ddy(i.world);
+                if (_WaterMode > .5)
+                    return half4(ReadLayer(_WaterMode > 1.5 ? 13 : 12, i.world, dx, dy) * _EnvironmentLight, 1);
+                float2 grid = clamp((i.world-_Grid.xy)*_Grid.z, 0, _GridSize.xy-.0001);
+                float2 uv = (floor(grid)+.5)*_GridSize.zw;
+                int4 c = (int4)round(SAMPLE_TEXTURE2D_LOD(_Corners,sampler_Corners,uv,0)*255);
+                int family = c.x / 16; c.x = c.x - family * 16;
+                int a = c.x, b = c.y, d = c.z, e = c.w;
+                SortPair(a,b); SortPair(d,e); SortPair(a,d); SortPair(b,e); SortPair(b,d);
+                half3 color = ReadLayer(a, i.world, dx, dy);
+                float2 local = frac(grid);
+                if (b != a) color = lerp(color, ReadLayer(b,i.world,dx,dy), Coverage(c,b,family,local));
+                if (d != b) color = lerp(color, ReadLayer(d,i.world,dx,dy), Coverage(c,d,family,local));
+                if (e != d) color = lerp(color, ReadLayer(e,i.world,dx,dy), Coverage(c,e,family,local));
+                return half4(color * _EnvironmentLight,1);
+            }
+            ENDHLSL
+        }
+        Pass
+        {
+            Name "LocalClassicDepth"
+            Tags { "LightMode"="DepthOnly" }
+            ZWrite On
+            ColorMask 0
+            HLSLPROGRAM
+            #pragma vertex VertDepth
+            #pragma fragment FragDepth
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            CBUFFER_START(UnityPerMaterial)
+                float4 _Grid, _GridSize;
+                float _EnvironmentLight, _WaterMode;
+                float4 _Layer0_TexelSize; float4 _Layer3_TexelSize; float4 _Layer4_TexelSize; float4 _Layer5_TexelSize; float4 _Layer6_TexelSize; float4 _Layer7_TexelSize; float4 _Layer8_TexelSize; float4 _Layer9_TexelSize; float4 _Layer12_TexelSize; float4 _Layer13_TexelSize; float4 _Layer14_TexelSize;
+            CBUFFER_END
+            float4 VertDepth(float4 positionOS : POSITION) : SV_POSITION { return TransformObjectToHClip(positionOS.xyz); }
+            half4 FragDepth() : SV_Target { return 0; }
+            ENDHLSL
+        }
+    }
+    Fallback Off
+}

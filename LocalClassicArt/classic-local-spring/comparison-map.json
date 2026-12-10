@@ -1,0 +1,254 @@
+{
+  "schema": 1,
+  "id": "ck-terrain-comparison",
+  "coordinate_system": "logical grid; world scale pending",
+  "corner_order": [
+    "top_left",
+    "top_right",
+    "bottom_right",
+    "bottom_left"
+  ],
+  "mask_coverage": "1 means black corner",
+  "patches": [
+    {
+      "column": 0,
+      "row": 0,
+      "corners": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "base_layer": 0,
+      "upper_layer": 3,
+      "mask": null
+    },
+    {
+      "column": 1,
+      "row": 0,
+      "corners": [
+        false,
+        false,
+        false,
+        true
+      ],
+      "base_layer": 0,
+      "upper_layer": 3,
+      "mask": "A0001"
+    },
+    {
+      "column": 2,
+      "row": 0,
+      "corners": [
+        false,
+        false,
+        true,
+        false
+      ],
+      "base_layer": 0,
+      "upper_layer": 3,
+      "mask": "A0010"
+    },
+    {
+      "column": 3,
+      "row": 0,
+      "corners": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "base_layer": 0,
+      "upper_layer": 3,
+      "mask": "A0011"
+    },
+    {
+      "column": 0,
+      "row": 1,
+      "corners": [
+        false,
+        true,
+        false,
+        false
+      ],
+      "base_layer": 0,
+      "upper_layer": 3,
+      "mask": "A0100"
+    },
+    {
+      "column": 1,
+      "row": 1,
+      "corners": [
+        false,
+        true,
+        false,
+        true
+      ],
+      "base_layer": 0,
+      "upper_layer": 3,
+      "mask": "A0101"
+    },
+    {
+      "column": 2,
+      "row": 1,
+      "corners": [
+        false,
+        true,
+        true,
+        false
+      ],
+      "base_layer": 0,
+      "upper_layer": 3,
+      "mask": "A0110"
+    },
+    {
+      "column": 3,
+      "row": 1,
+      "corners": [
+        false,
+        true,
+        true,
+        true
+      ],
+      "base_layer": 0,
+      "upper_layer": 3,
+      "mask": "A0111"
+    },
+    {
+      "column": 0,
+      "row": 2,
+      "corners": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "base_layer": 0,
+      "upper_layer": 3,
+      "mask": "A1000"
+    },
+    {
+      "column": 1,
+      "row": 2,
+      "corners": [
+        true,
+        false,
+        false,
+        true
+      ],
+      "base_layer": 0,
+      "upper_layer": 3,
+      "mask": "A1001"
+    },
+    {
+      "column": 2,
+      "row": 2,
+      "corners": [
+        true,
+        false,
+        true,
+        false
+      ],
+      "base_layer": 0,
+      "upper_layer": 3,
+      "mask": "A1010"
+    },
+    {
+      "column": 3,
+      "row": 2,
+      "corners": [
+        true,
+        false,
+        true,
+        true
+      ],
+      "base_layer": 0,
+      "upper_layer": 3,
+      "mask": "A1011"
+    },
+    {
+      "column": 0,
+      "row": 3,
+      "corners": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "base_layer": 0,
+      "upper_layer": 3,
+      "mask": "A1100"
+    },
+    {
+      "column": 1,
+      "row": 3,
+      "corners": [
+        true,
+        true,
+        false,
+        true
+      ],
+      "base_layer": 0,
+      "upper_layer": 3,
+      "mask": "A1101"
+    },
+    {
+      "column": 2,
+      "row": 3,
+      "corners": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "base_layer": 0,
+      "upper_layer": 3,
+      "mask": "A1110"
+    },
+    {
+      "column": 3,
+      "row": 3,
+      "corners": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "base_layer": 0,
+      "upper_layer": 3,
+      "mask": null
+    }
+  ],
+  "additional_pairs": [
+    [
+      0,
+      7
+    ],
+    [
+      3,
+      6
+    ],
+    [
+      3,
+      9
+    ],
+    [
+      9,
+      12
+    ],
+    [
+      12,
+      13
+    ],
+    [
+      3,
+      14
+    ]
+  ],
+  "season_options": [
+    "SPRING",
+    "AUTUMN",
+    "WINTER"
+  ],
+  "notes": "Synthetic test layout; not a Unity scene or CK map."
+}

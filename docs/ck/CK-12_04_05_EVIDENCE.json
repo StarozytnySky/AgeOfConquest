@@ -1,0 +1,1367 @@
+{
+  "source": "CK_RageOfWar.rar / assets.pak",
+  "rar_crc_verified": [
+    "Riverside.bfhp",
+    "assets.pak",
+    "config.ini",
+    "data.pak",
+    "player.ini",
+    "randommap.pak",
+    "vxSettings.ini"
+  ],
+  "vq_count": 40,
+  "transition_count": 56,
+  "corner_order": [
+    "top_left",
+    "top_right",
+    "bottom_right",
+    "bottom_left"
+  ],
+  "corner_matches": 224,
+  "corner_tests": 224,
+  "corner_mean_threshold": 128,
+  "corner_sample_size": 4,
+  "textures": {
+    "TERRAIN\\AUTUMN\\GRASS1024.VQ": {
+      "width": 1024,
+      "height": 682,
+      "sha256": "387c5beb3c925bcd3784e321c7e2ffec0e152e50202d630e29f994b34b961b4e"
+    },
+    "TERRAIN\\AUTUMN\\GRASS2.VQ": {
+      "width": 1024,
+      "height": 682,
+      "sha256": "3aca498226c23d8fa4c75549db050988d8ae7f49c5659baa3d86995f1230ce90"
+    },
+    "TERRAIN\\AUTUMN\\GRASS3.VQ": {
+      "width": 512,
+      "height": 380,
+      "sha256": "b8b88a988805cfb79879ab51c3f3cda4e28229b65f915a98b33b4956af46f63a"
+    },
+    "TERRAIN\\AUTUMN\\GRASS512.VQ": {
+      "width": 512,
+      "height": 380,
+      "sha256": "a79aac61bdde0ea8838309f72d7a1e869fe498a14e104c55a55fd6ecea7d2a38"
+    },
+    "TERRAIN\\AUTUMN\\GROUND1024.VQ": {
+      "width": 1024,
+      "height": 682,
+      "sha256": "8c6aabbe1d3237d19320cd57a5182214cb17f4aaf0bbd7b7389c7b97ba53eba2"
+    },
+    "TERRAIN\\AUTUMN\\GROUND256.VQ": {
+      "width": 256,
+      "height": 200,
+      "sha256": "6aabe8ecac9bdbf75feb804aab748911ee541e7cbe2642e472e04278d1835570"
+    },
+    "TERRAIN\\AUTUMN\\ROADS.VQ": {
+      "width": 256,
+      "height": 200,
+      "sha256": "b985c3f4f090f87ce56dad58e4098e2013947648ea2f27ff74a898512f4b2d17"
+    },
+    "TERRAIN\\AUTUMN\\ROCKS1024.VQ": {
+      "width": 1024,
+      "height": 1024,
+      "sha256": "2a5b238ff80c5a4e4cb1efc4dbf847b9201c22acf4166a175842acea53d8bdc0"
+    },
+    "TERRAIN\\AUTUMN\\ROCKS2.VQ": {
+      "width": 512,
+      "height": 380,
+      "sha256": "7fa26920b9bf9d385525fd42f6996e12ce03845788a319e5617137d22738dd64"
+    },
+    "TERRAIN\\AUTUMN\\ROCKS256.VQ": {
+      "width": 256,
+      "height": 200,
+      "sha256": "a76eee4e540fea07062e0f43617804f0d1381baf13ecbaea5819676cf2fc312b"
+    },
+    "TERRAIN\\AUTUMN\\RROADS.VQ": {
+      "width": 512,
+      "height": 512,
+      "sha256": "d3fcbe028fb98b5a802d25df96b155f913264177d7415ec769f786c1a36238ef"
+    },
+    "TERRAIN\\AUTUMN\\SANDS.VQ": {
+      "width": 512,
+      "height": 390,
+      "sha256": "6db144b53dea5b8028771b5b7ddbf199db4ebd9e8b53670e3625fa8fdfaa08ac"
+    },
+    "TERRAIN\\DWATER.VQ": {
+      "width": 512,
+      "height": 5120,
+      "sha256": "e984e9113187776477ee47671bab1c37b635c924c82c8d46f84905bc5d1323b4"
+    },
+    "TERRAIN\\INVALID.VQ": {
+      "width": 128,
+      "height": 96,
+      "sha256": "ae733dab0147213a047d0fb25249f1ea1e916f831dd2cdf2b69ded5990a8774c"
+    },
+    "TERRAIN\\SPRING\\GRASS1024.VQ": {
+      "width": 1024,
+      "height": 682,
+      "sha256": "f771839dc50fcba1631035ff96cf6b2e5bacaac5a213c3f66b7748b2c3773494"
+    },
+    "TERRAIN\\SPRING\\GRASS2.VQ": {
+      "width": 1024,
+      "height": 682,
+      "sha256": "799b96c6f651b96ded54d36b3d317c263dfd81ef2bd53308c5d62a22fa654fa3"
+    },
+    "TERRAIN\\SPRING\\GRASS3.VQ": {
+      "width": 512,
+      "height": 380,
+      "sha256": "929b42449a4c05f4906d1e74d46aecf22643ea5d6fdcd388e738fd44b7d2c31a"
+    },
+    "TERRAIN\\SPRING\\GRASS512.VQ": {
+      "width": 512,
+      "height": 390,
+      "sha256": "e2af20dfdd341be30e986e3eec2e368d12093fd66e952a9182acbe9bace3b274"
+    },
+    "TERRAIN\\SPRING\\GROUND1024.VQ": {
+      "width": 1024,
+      "height": 682,
+      "sha256": "8c6aabbe1d3237d19320cd57a5182214cb17f4aaf0bbd7b7389c7b97ba53eba2"
+    },
+    "TERRAIN\\SPRING\\GROUND256.VQ": {
+      "width": 256,
+      "height": 200,
+      "sha256": "6aabe8ecac9bdbf75feb804aab748911ee541e7cbe2642e472e04278d1835570"
+    },
+    "TERRAIN\\SPRING\\ROADS.VQ": {
+      "width": 256,
+      "height": 200,
+      "sha256": "b985c3f4f090f87ce56dad58e4098e2013947648ea2f27ff74a898512f4b2d17"
+    },
+    "TERRAIN\\SPRING\\ROCKS1024.VQ": {
+      "width": 1024,
+      "height": 1024,
+      "sha256": "2a5b238ff80c5a4e4cb1efc4dbf847b9201c22acf4166a175842acea53d8bdc0"
+    },
+    "TERRAIN\\SPRING\\ROCKS2.VQ": {
+      "width": 512,
+      "height": 380,
+      "sha256": "7fa26920b9bf9d385525fd42f6996e12ce03845788a319e5617137d22738dd64"
+    },
+    "TERRAIN\\SPRING\\ROCKS256.VQ": {
+      "width": 256,
+      "height": 200,
+      "sha256": "a76eee4e540fea07062e0f43617804f0d1381baf13ecbaea5819676cf2fc312b"
+    },
+    "TERRAIN\\SPRING\\RROADS.VQ": {
+      "width": 512,
+      "height": 512,
+      "sha256": "285275438e48c3c337b9daf25c99231db21496f54913bb8bcf016ab189795594"
+    },
+    "TERRAIN\\SPRING\\SANDS.VQ": {
+      "width": 512,
+      "height": 390,
+      "sha256": "6db144b53dea5b8028771b5b7ddbf199db4ebd9e8b53670e3625fa8fdfaa08ac"
+    },
+    "TERRAIN\\SWATER.VQ": {
+      "width": 512,
+      "height": 5120,
+      "sha256": "26e193453c734c04757836ddaced3ad2b83b316714d80d5d2001b2733014aadd"
+    },
+    "TERRAIN\\WAVES.VQ": {
+      "width": 256,
+      "height": 199,
+      "sha256": "93bde8abd3f5949a1e880b9b921082fcbeb05d05bf236e1dbc331735cdfc472d"
+    },
+    "TERRAIN\\WINTER\\GRASS1024.VQ": {
+      "width": 256,
+      "height": 200,
+      "sha256": "d2bc16e4aeaa963e4e89b3ed5d0590da11470743dc16cf487c11e7d71dfc6f2b"
+    },
+    "TERRAIN\\WINTER\\GRASS2.VQ": {
+      "width": 512,
+      "height": 380,
+      "sha256": "9183286aad99600ae16471e8081d615ed4e7e1666514318cef48d4ae71bf9d51"
+    },
+    "TERRAIN\\WINTER\\GRASS3.VQ": {
+      "width": 512,
+      "height": 380,
+      "sha256": "57b559433da24543a81b99d0e4fa7a177c13f7efc73142f0b2235bfb0a8cea65"
+    },
+    "TERRAIN\\WINTER\\GRASS512.VQ": {
+      "width": 512,
+      "height": 380,
+      "sha256": "18a8e22e196f017b8dcd42c28eb1244619f4a49c48ba7c13c80bcbd14482aeb2"
+    },
+    "TERRAIN\\WINTER\\GROUND1024.VQ": {
+      "width": 1024,
+      "height": 682,
+      "sha256": "baf96a2caa552466b4427d931f634123419244df330a412491dea5522213dd71"
+    },
+    "TERRAIN\\WINTER\\GROUND256.VQ": {
+      "width": 256,
+      "height": 200,
+      "sha256": "b565922035535ba12177a87d388769d8784ec3ec1c33bc07010cc1b7810aaa93"
+    },
+    "TERRAIN\\WINTER\\ROADS.VQ": {
+      "width": 256,
+      "height": 200,
+      "sha256": "7d122c65fcd84da620d06eb043a3661c6428fc61c1b1d46ff90dd6c0a4371c7b"
+    },
+    "TERRAIN\\WINTER\\ROCKS1024.VQ": {
+      "width": 1024,
+      "height": 1024,
+      "sha256": "2a357beed6a73e9593dcc9775cb64ce4431f13dcaa168b9fef942bfb5416bb1a"
+    },
+    "TERRAIN\\WINTER\\ROCKS2.VQ": {
+      "width": 256,
+      "height": 200,
+      "sha256": "db8ee5032454348638a965a3a3527e971d25695b1978f9b759ccfd7e3933e486"
+    },
+    "TERRAIN\\WINTER\\ROCKS256.VQ": {
+      "width": 256,
+      "height": 200,
+      "sha256": "b85292e681448402cab7c4034efcda44628e585f587cd6bf07fedf3cfa74d77a"
+    },
+    "TERRAIN\\WINTER\\RROADS.VQ": {
+      "width": 512,
+      "height": 512,
+      "sha256": "f53d075722e232f9f39482f375c94c9e5430d334cbe32d5fc498d8bf445af16e"
+    },
+    "TERRAIN\\WINTER\\SANDS.VQ": {
+      "width": 512,
+      "height": 390,
+      "sha256": "2dab8052d558e94ce060180ddb5d413007f76f894f6160f307b746b81d16afee"
+    }
+  },
+  "transition_masks": {
+    "TERRAIN\\TRANSITIONS\\A0001.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          0,
+          255
+        ],
+        [
+          0,
+          255
+        ],
+        [
+          0,
+          255
+        ]
+      ],
+      "sha256": "1ed6b09f2eb6503af05453d30d3b515da3ce7e14fb766c09c589543b8b8b1769"
+    },
+    "TERRAIN\\TRANSITIONS\\A0010.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          2,
+          255
+        ],
+        [
+          2,
+          255
+        ],
+        [
+          2,
+          255
+        ]
+      ],
+      "sha256": "f109638658f2abfa22f400fcadcb54757a00cd435ce896042e1b64e5f79e56db"
+    },
+    "TERRAIN\\TRANSITIONS\\A0011.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          0,
+          255
+        ],
+        [
+          0,
+          255
+        ],
+        [
+          0,
+          255
+        ]
+      ],
+      "sha256": "1b32f7fc5fa039409618c81f4daed6ccf59e10f3ffe08582f6d03793a9dc0b13"
+    },
+    "TERRAIN\\TRANSITIONS\\A0100.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          1,
+          255
+        ],
+        [
+          1,
+          255
+        ],
+        [
+          1,
+          255
+        ]
+      ],
+      "sha256": "838eaeafedc8e756a09ba3dfcd863f255cfd0253366511ea93bd3a9f6558de0b"
+    },
+    "TERRAIN\\TRANSITIONS\\A0101.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          0,
+          255
+        ],
+        [
+          0,
+          255
+        ],
+        [
+          0,
+          255
+        ]
+      ],
+      "sha256": "f5e4e3bf93ed0fd5a70e5c99f6f6c11521ed05d9a5660705103cf358ca9a88a1"
+    },
+    "TERRAIN\\TRANSITIONS\\A0110.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          0,
+          255
+        ],
+        [
+          0,
+          255
+        ],
+        [
+          0,
+          255
+        ]
+      ],
+      "sha256": "8ef31b9cd8fb2b23aef03142d26a39131e1992373acd25297f0c316a3627fee4"
+    },
+    "TERRAIN\\TRANSITIONS\\A0111.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          0,
+          255
+        ],
+        [
+          0,
+          255
+        ],
+        [
+          0,
+          255
+        ]
+      ],
+      "sha256": "916a0989f43cca82717c4311f07779d033584f7ab3d2da3e9b6bfa7c1489d01b"
+    },
+    "TERRAIN\\TRANSITIONS\\A1000.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          0,
+          255
+        ],
+        [
+          0,
+          255
+        ],
+        [
+          0,
+          255
+        ]
+      ],
+      "sha256": "8309bf2b302c7dbc2012acbbeba2c0a2ccba069519a2b08efff2271889adb2f1"
+    },
+    "TERRAIN\\TRANSITIONS\\A1001.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          0,
+          254
+        ],
+        [
+          0,
+          254
+        ],
+        [
+          0,
+          254
+        ]
+      ],
+      "sha256": "2bc34501aee0ae117187d6e4e720cd17146d91712f13174e485717084513e706"
+    },
+    "TERRAIN\\TRANSITIONS\\A1010.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          0,
+          255
+        ],
+        [
+          0,
+          255
+        ],
+        [
+          0,
+          255
+        ]
+      ],
+      "sha256": "a81e3406185b0b7d2675b3d1a59e52948e0fb65c6f42f56395a65f7d20402d5a"
+    },
+    "TERRAIN\\TRANSITIONS\\A1011.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          0,
+          254
+        ],
+        [
+          0,
+          254
+        ],
+        [
+          0,
+          254
+        ]
+      ],
+      "sha256": "0a5111b4914fa879a7216b74cba67a23c89beaebd83c2fa4373dbae8145bb0ba"
+    },
+    "TERRAIN\\TRANSITIONS\\A1100.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          0,
+          255
+        ],
+        [
+          0,
+          255
+        ],
+        [
+          0,
+          255
+        ]
+      ],
+      "sha256": "9f38a71376d58760caad0a0e46aa3838a96e3fb918bd2f3a3b05fe4e2c655cec"
+    },
+    "TERRAIN\\TRANSITIONS\\A1101.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          0,
+          253
+        ],
+        [
+          0,
+          253
+        ],
+        [
+          0,
+          253
+        ]
+      ],
+      "sha256": "e5a5f488a97921c5fb1961af911681b8e74a21f45648d69651bca22f3d567ac3"
+    },
+    "TERRAIN\\TRANSITIONS\\A1110.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          0,
+          254
+        ],
+        [
+          0,
+          254
+        ],
+        [
+          0,
+          254
+        ]
+      ],
+      "sha256": "25bba82c6ee5ef6b329ae2d153b5b4248893daad69ea59eaca2f3ccf95630b26"
+    },
+    "TERRAIN\\TRANSITIONS\\B0001.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          2,
+          255
+        ],
+        [
+          2,
+          255
+        ],
+        [
+          2,
+          255
+        ]
+      ],
+      "sha256": "a24cea9ad91974afb77f3bcaccb94c8fcdf35aafd6d322170e6e453897bd59a0"
+    },
+    "TERRAIN\\TRANSITIONS\\B0010.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          0,
+          255
+        ],
+        [
+          0,
+          255
+        ],
+        [
+          0,
+          255
+        ]
+      ],
+      "sha256": "a628b2ea6ff2d1395ddc3543651a73abd7dcd7051c50f153a86390438a7cee46"
+    },
+    "TERRAIN\\TRANSITIONS\\B0011.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          0,
+          255
+        ],
+        [
+          0,
+          255
+        ],
+        [
+          0,
+          255
+        ]
+      ],
+      "sha256": "0a5facca8dea5286907a61c1e4df57f533ca072a0a6c77f4916472f3c5ca322b"
+    },
+    "TERRAIN\\TRANSITIONS\\B0100.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          0,
+          255
+        ],
+        [
+          0,
+          255
+        ],
+        [
+          0,
+          255
+        ]
+      ],
+      "sha256": "17fcbfc6519dc273404f5c01ab24436a9d2e231075f0f0c8a5655f741e2cc7fc"
+    },
+    "TERRAIN\\TRANSITIONS\\B0101.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          0,
+          255
+        ],
+        [
+          0,
+          255
+        ],
+        [
+          0,
+          255
+        ]
+      ],
+      "sha256": "9308185a6d25f229744abc9fe842fdfa67038e77bd55768cf2482e020c9ca5b5"
+    },
+    "TERRAIN\\TRANSITIONS\\B0110.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          0,
+          254
+        ],
+        [
+          0,
+          254
+        ],
+        [
+          0,
+          254
+        ]
+      ],
+      "sha256": "c058cd43bc5bb0af9eda223651b85d97de85261fe3739d3d97013379d6fdf5f4"
+    },
+    "TERRAIN\\TRANSITIONS\\B0111.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          0,
+          254
+        ],
+        [
+          0,
+          254
+        ],
+        [
+          0,
+          254
+        ]
+      ],
+      "sha256": "92d3e091fdeb47e9bee380435b798f222c5170311aeff8360f65f6c37cda9b3e"
+    },
+    "TERRAIN\\TRANSITIONS\\B1000.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          1,
+          255
+        ],
+        [
+          1,
+          255
+        ],
+        [
+          1,
+          255
+        ]
+      ],
+      "sha256": "e1564af98591d78597907f301057ad78bdbea310938b9cfed3be1a4b9223f40f"
+    },
+    "TERRAIN\\TRANSITIONS\\B1001.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          0,
+          255
+        ],
+        [
+          0,
+          255
+        ],
+        [
+          0,
+          255
+        ]
+      ],
+      "sha256": "378a2115f592d532f2407497350aeeae71c28670c996e49d0e34e45aa8bdbd8b"
+    },
+    "TERRAIN\\TRANSITIONS\\B1010.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          0,
+          255
+        ],
+        [
+          0,
+          255
+        ],
+        [
+          0,
+          255
+        ]
+      ],
+      "sha256": "375ebbc3b2ece982506bfdd4603ec55abdc6c03ed6b0824192f4ba42a7edff4a"
+    },
+    "TERRAIN\\TRANSITIONS\\B1011.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          0,
+          255
+        ],
+        [
+          0,
+          255
+        ],
+        [
+          0,
+          255
+        ]
+      ],
+      "sha256": "111abff17a2e8a41cbba9352b35179bea5e68057d568a7ede78da83151acaa3c"
+    },
+    "TERRAIN\\TRANSITIONS\\B1100.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          0,
+          255
+        ],
+        [
+          0,
+          255
+        ],
+        [
+          0,
+          255
+        ]
+      ],
+      "sha256": "895073c0aab800afd77681973da9b7c3ec50f7885a37f5987258ff88398ac4fd"
+    },
+    "TERRAIN\\TRANSITIONS\\B1101.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          0,
+          254
+        ],
+        [
+          0,
+          254
+        ],
+        [
+          0,
+          254
+        ]
+      ],
+      "sha256": "a41c22048d0b4e187a5911d916c0641dea3936d0fc357fe81c571ee8164cab16"
+    },
+    "TERRAIN\\TRANSITIONS\\B1110.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          0,
+          254
+        ],
+        [
+          0,
+          254
+        ],
+        [
+          0,
+          254
+        ]
+      ],
+      "sha256": "20814b520bee275a5773304f54f7608e20176e2535515a4f4725d41ef0dc717d"
+    },
+    "TERRAIN\\TRANSITIONS\\C0001.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          37,
+          255
+        ],
+        [
+          37,
+          255
+        ],
+        [
+          37,
+          255
+        ]
+      ],
+      "sha256": "9148b9fefc1ee4f54b45310867cbc927b2623d6fb59760553b8c29df895f2d93"
+    },
+    "TERRAIN\\TRANSITIONS\\C0010.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          6,
+          255
+        ],
+        [
+          6,
+          255
+        ],
+        [
+          6,
+          255
+        ]
+      ],
+      "sha256": "916b2c6a2310246f116ecae20e392fb43fb19ccce6a8a0ce1664f20ca9f9de89"
+    },
+    "TERRAIN\\TRANSITIONS\\C0011.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          1,
+          250
+        ],
+        [
+          1,
+          250
+        ],
+        [
+          1,
+          250
+        ]
+      ],
+      "sha256": "8edbe71a6815e6a510606aacfdfc3da1e34ccc27a61eff33763af33b1543db94"
+    },
+    "TERRAIN\\TRANSITIONS\\C0100.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          42,
+          255
+        ],
+        [
+          42,
+          255
+        ],
+        [
+          42,
+          255
+        ]
+      ],
+      "sha256": "e87fe373b27b5f8988c4ca5c95719284fc47c55efb8b24ee8a0c361a6d403fcb"
+    },
+    "TERRAIN\\TRANSITIONS\\C0101.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          32,
+          255
+        ],
+        [
+          32,
+          255
+        ],
+        [
+          32,
+          255
+        ]
+      ],
+      "sha256": "4d3d3b7c6ef28fea2a6739aa2c7451e6b3a3acd5095e312c402d6525325d7af1"
+    },
+    "TERRAIN\\TRANSITIONS\\C0110.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          0,
+          251
+        ],
+        [
+          0,
+          251
+        ],
+        [
+          0,
+          251
+        ]
+      ],
+      "sha256": "f59ca443530037009f1eb20d80dfe87afb3bf4cc244d6b9d8ac6aa68dfe0c3a3"
+    },
+    "TERRAIN\\TRANSITIONS\\C0111.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          0,
+          249
+        ],
+        [
+          0,
+          249
+        ],
+        [
+          0,
+          249
+        ]
+      ],
+      "sha256": "26f139cb0aa807ffa25bc9a841211e05e2db96b5e80e84718d210f9c6917c44b"
+    },
+    "TERRAIN\\TRANSITIONS\\C1000.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          8,
+          255
+        ],
+        [
+          8,
+          255
+        ],
+        [
+          8,
+          255
+        ]
+      ],
+      "sha256": "1fc097ccdc0d262e431304b5e34b798a2ada53a0f21348e172d99df8bf1d8278"
+    },
+    "TERRAIN\\TRANSITIONS\\C1001.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          0,
+          251
+        ],
+        [
+          0,
+          251
+        ],
+        [
+          0,
+          251
+        ]
+      ],
+      "sha256": "70870e9dd316fe1441e50804202b996b5811de5b0c098fb0b0ad3f9d8dc5a63e"
+    },
+    "TERRAIN\\TRANSITIONS\\C1010.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          8,
+          231
+        ],
+        [
+          8,
+          231
+        ],
+        [
+          8,
+          231
+        ]
+      ],
+      "sha256": "d78a6646097f4e0a4674314eaaf6030b9aee83fcffdbea2520f88938a17b52c9"
+    },
+    "TERRAIN\\TRANSITIONS\\C1011.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          0,
+          221
+        ],
+        [
+          0,
+          221
+        ],
+        [
+          0,
+          221
+        ]
+      ],
+      "sha256": "966d8a2f7f6d4565df6c8dd89c86dbf5eb51252d0e1bc3272690d33d46e5e8f0"
+    },
+    "TERRAIN\\TRANSITIONS\\C1100.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          3,
+          250
+        ],
+        [
+          3,
+          250
+        ],
+        [
+          3,
+          250
+        ]
+      ],
+      "sha256": "9f15382777638ed30eeea3946c3df86baee8e59fa284c70434bc480d0d5e2b11"
+    },
+    "TERRAIN\\TRANSITIONS\\C1101.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          0,
+          250
+        ],
+        [
+          0,
+          250
+        ],
+        [
+          0,
+          250
+        ]
+      ],
+      "sha256": "f0b1b142fe4484ffa6ea78737a314511c3e546787aa2cc8e8a8a7ccbb7c68263"
+    },
+    "TERRAIN\\TRANSITIONS\\C1110.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          0,
+          220
+        ],
+        [
+          0,
+          220
+        ],
+        [
+          0,
+          220
+        ]
+      ],
+      "sha256": "8e2f8d0a9d3cace758e93d8827f3493b219dead46f18a6d8d4fb8456608d05ca"
+    },
+    "TERRAIN\\TRANSITIONS\\D0001.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          6,
+          255
+        ],
+        [
+          6,
+          255
+        ],
+        [
+          6,
+          255
+        ]
+      ],
+      "sha256": "f9c40f19cfa7627fbb54c7ca872a402b5d8bcc4447612b5474d327136a6f5aa8"
+    },
+    "TERRAIN\\TRANSITIONS\\D0010.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          37,
+          255
+        ],
+        [
+          37,
+          255
+        ],
+        [
+          37,
+          255
+        ]
+      ],
+      "sha256": "26126464ba66ffb93c4fc2752c63bbabca0d4dd9138d512f4aa51872c8c0f62c"
+    },
+    "TERRAIN\\TRANSITIONS\\D0011.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          1,
+          250
+        ],
+        [
+          1,
+          250
+        ],
+        [
+          1,
+          250
+        ]
+      ],
+      "sha256": "c418d09d7583f7d180ed97ddf86440c7f632a1de6138b16aa18672786b81206a"
+    },
+    "TERRAIN\\TRANSITIONS\\D0100.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          8,
+          255
+        ],
+        [
+          8,
+          255
+        ],
+        [
+          8,
+          255
+        ]
+      ],
+      "sha256": "1d26923bd06b1866c3c7e1ae39bdc4e275a2469119d6481c6f4ebfdf715193d4"
+    },
+    "TERRAIN\\TRANSITIONS\\D0101.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          8,
+          231
+        ],
+        [
+          8,
+          231
+        ],
+        [
+          8,
+          231
+        ]
+      ],
+      "sha256": "1d6727c21c97534ed527d480b8dfe53c26c9c6d3ecebe42a555f423bc72e78ec"
+    },
+    "TERRAIN\\TRANSITIONS\\D0110.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          0,
+          251
+        ],
+        [
+          0,
+          251
+        ],
+        [
+          0,
+          251
+        ]
+      ],
+      "sha256": "7dae905d9600cf5f5d4581053ece2c98ec22953e29e6b082c769cf4b3b8bb754"
+    },
+    "TERRAIN\\TRANSITIONS\\D0111.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          0,
+          221
+        ],
+        [
+          0,
+          221
+        ],
+        [
+          0,
+          221
+        ]
+      ],
+      "sha256": "57f7d1b61063bd78f1c37b16f7dba26036105680de1156f1d92f3cda9a9ac2b7"
+    },
+    "TERRAIN\\TRANSITIONS\\D1000.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          42,
+          255
+        ],
+        [
+          42,
+          255
+        ],
+        [
+          42,
+          255
+        ]
+      ],
+      "sha256": "7234cf21bab5e24b7261f7ab7d0922a3b7c6e2980fcedd8202e1caed74efeb11"
+    },
+    "TERRAIN\\TRANSITIONS\\D1001.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          0,
+          251
+        ],
+        [
+          0,
+          251
+        ],
+        [
+          0,
+          251
+        ]
+      ],
+      "sha256": "180e800d3ffd30de7e8a1e1e180f2d3da66ff10fe1e3e4080224a734207664f6"
+    },
+    "TERRAIN\\TRANSITIONS\\D1010.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          32,
+          255
+        ],
+        [
+          32,
+          255
+        ],
+        [
+          32,
+          255
+        ]
+      ],
+      "sha256": "edcb1d705047ba42d13b413799ce5e5eb150d5ae8f19065abf2a48530f56fe69"
+    },
+    "TERRAIN\\TRANSITIONS\\D1011.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          0,
+          249
+        ],
+        [
+          0,
+          249
+        ],
+        [
+          0,
+          249
+        ]
+      ],
+      "sha256": "49a98ba3816b07f03d909aef31b0700f889b338c373db3d935e602294ef2330f"
+    },
+    "TERRAIN\\TRANSITIONS\\D1100.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          3,
+          250
+        ],
+        [
+          3,
+          250
+        ],
+        [
+          3,
+          250
+        ]
+      ],
+      "sha256": "5eb0803409718146722af579993abd30d937bc5072423997ee6b0a080842ac6f"
+    },
+    "TERRAIN\\TRANSITIONS\\D1101.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          0,
+          220
+        ],
+        [
+          0,
+          220
+        ],
+        [
+          0,
+          220
+        ]
+      ],
+      "sha256": "c9ec6fa2a026f6cbf322a807d422212a9ba94f3521bf4a3d49aee8ec2a43f41c"
+    },
+    "TERRAIN\\TRANSITIONS\\D1110.BMP": {
+      "width": 64,
+      "height": 46,
+      "mode": "L",
+      "extrema": [
+        [
+          0,
+          250
+        ],
+        [
+          0,
+          250
+        ],
+        [
+          0,
+          250
+        ]
+      ],
+      "sha256": "149c4e16c1f9e688135ca412ebb5f63904dd70bc145a0d8d7e8d8562beba4eff"
+    }
+  },
+  "season_exports": {
+    "SPRING": {
+      "textures": 16,
+      "layers": 16,
+      "masks": 56
+    },
+    "AUTUMN": {
+      "textures": 16,
+      "layers": 16,
+      "masks": 56
+    },
+    "WINTER": {
+      "textures": 16,
+      "layers": 16,
+      "masks": 56
+    }
+  },
+  "synthetic_tests_passed": 10,
+  "validation_scope": "Independent NumPy/Pillow adapter; exact 0.4.0 importer and Unity not executed."
+}

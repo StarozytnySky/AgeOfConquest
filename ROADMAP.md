@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.4.0 (CK-12.1–12.3 local asset decoder foundations; visual/runtime validation open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.4.1 (CK-12.4–12.5 local terrain and camera integration source; visual/runtime validation open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Current release sequence — Celtic Kings Visual Fidelity
@@ -15,8 +15,8 @@ Status: implemented means source exists; verified means actually executed in a s
 | CK-12.1 | HMMSYS reader implemented and exercised | Six packs, 5,330 records; LZIS/LZSS and patch precedence open |
 | CK-12.2 | Partial decoder implemented and exercised | 40 VQ; 1,449/1,591 MMP structurally validated; 1,216 swordsman and 19 other frames decoded; other layouts, color/alpha and visual calibration open |
 | CK-12.3 | Local CLI importer implemented and tested | PNG/BMP + JSON; 17 synthetic tests passed; Unity runtime integration open |
-| CK-12.4 | Next | Camera projection, scale and anchors |
-| CK-12.5 | Next | Terrain texture integration and layers |
+| CK-12.4 | Calibration tooling and local camera profile integrated in source | Synthetic fit tested; original screenshots, reference metres, runtime projection and anchors open |
+| CK-12.5 | Local terrain loader, shader, masks and comparison scene implemented in source | Three real season exports verified; Unity/shader compilation, visual blend/tiling/scale and animated water open |
 | CK-12.6 | Planned | Architecture |
 | CK-12.7 | Planned | Units and animations |
 | CK-12.8 | Planned | Shadows, transparency and draw order |
@@ -29,6 +29,22 @@ CK-13.7–13.14 temporarily paused at user's direction; supply/transport
 implementation remains unchanged. Original assets must remain local and are
 not distributed. See `docs/ck/CK-12_01_03_ASSET_IMPORT.md` and
 `docs/ck/ASSET_DECODE_VALIDATION.json`.
+
+## CK-12.4/12.5 delivery gate (0.4.1)
+
+- [x] Integrate the prior preparation supplement from the uploaded 0.4.0 source.
+- [x] Export flat runtime manifests, 64-field mask atlases and static water frames; verify all three seasons using the actual original archive and importer.
+- [x] Add match-scoped local terrain loader, texture/hash validation, shared shader and continuous world corner lattice; retain existing independent art as fallback.
+- [x] Add separately selectable local camera calibration and terrain pack, with local-only storage and next-match application.
+- [x] Add 70-cell comparison scene generator and F8 art-mode report; preserve map generation and gameplay geometry.
+- [x] Execute 17 importer and 14 preparation/calibration Python tests; author Unity EditMode regression cases.
+- [ ] Compile Unity 6000.7 and the new shader; execute Unity tests and compare local/packaged mode with equal map seed.
+- [ ] Measure actual original CK tactical projection and world-unit anchors; calibrate pitch/yaw/zoom, texture density, sprite scale and asset color/orientation.
+- [ ] Validate original mask blend polarity, family choice, shoreline and animated water playback. No near-1:1 visual acceptance claim yet.
+- [ ] Resolve previously reported Entities Graphics first-open error and profile 20k active units in the dedicated later gate.
+- Next implementation stage: CK-12.6 architecture/buildings, after local integration smoke test; keep outstanding visual measurements tracked.
+
+See `docs/ck/CK-12_04_05_RUNTIME_TERRAIN.md` and `docs/ck/CK-12_04_05_RUNTIME_VALIDATION.json`.
 
 ## CK-13.5/13.6 delivery gate (0.3.7)
 

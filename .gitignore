@@ -28,5 +28,6 @@ TestResults/
 # Locally imported original art — never distribute or force-add.
 /Assets/LocalClassicArt/
 /Assets/LocalClassicArt.meta
+/LocalClassicArt/
 __pycache__/
 *.pyc

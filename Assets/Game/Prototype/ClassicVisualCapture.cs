@@ -10,7 +10,7 @@ namespace Aoc.Prototype
         [Serializable]
         private sealed class Report
         {
-            public string version, mapFingerprint, cameraMode;
+            public string version, mapFingerprint, cameraMode, terrainArt;
             public int width, height, requestedSeed, effectiveSeed, tick;
             public float pitch, yaw, orthographicSize, pixelsPerWorldUnit, axisXLength, axisZLength;
             public float topBarPixels, bottomBarPixels, infantryCardPixels, fortressCardPixels;
@@ -27,7 +27,7 @@ namespace Aoc.Prototype
 
         /// <summary>Write a local JSON report and request an end-of-frame screenshot in the same resolution.</summary>
         public static string Capture(Camera camera, ClassicCameraRig rig, ClassicBattleLayout layout,
-            int requested, int effective, int tick, string fingerprint)
+            int requested, int effective, int tick, string fingerprint, string terrainArt = "unspecified")
         {
             string folder = Path.Combine(Application.persistentDataPath, "VisualCaptures");
             Directory.CreateDirectory(folder);
@@ -40,7 +40,7 @@ namespace Aoc.Prototype
             {
                 version = Application.version,
                 width = Screen.width, height = Screen.height, requestedSeed = requested, effectiveSeed = effective,
-                tick = tick, mapFingerprint = fingerprint, cameraMode = rig.IsStrategic ? "strategic" : "tactical",
+                tick = tick, mapFingerprint = fingerprint, terrainArt = terrainArt, cameraMode = rig.IsStrategic ? "strategic" : "tactical",
                 pitch = Mathf.DeltaAngle(0, camera.transform.eulerAngles.x), yaw = Mathf.DeltaAngle(0, camera.transform.eulerAngles.y),
                 orthographicSize = camera.orthographicSize, focus = rig.Focus, pixelsPerWorldUnit = pixels,
                 axisX = x, axisZ = z, axisXLength = x.magnitude, axisZLength = z.magnitude,

@@ -44,6 +44,7 @@ namespace Aoc.Prototype
         private int processedRevision = -1;
         public bool UsesLayeredSurface => surfaceArt != null;
         public bool UsesClassicSurface => surfaceArt?.IsClassic ?? false;
+        public bool UsesLocalClassicSurface => surfaceArt?.IsLocalClassic ?? false;
         public int VisibleCount => visibility.Count;
         public int AllocatedTileCount { get; private set; }
         public int ResidentVisibleCount { get; private set; }
@@ -56,15 +57,15 @@ namespace Aoc.Prototype
         public int CacheHits { get; private set; }
 
         /// <summary>Prepare conservative chunk bounds without creating scene objects.</summary>
-        public ChunkTerrainRenderer(WorldLayout world, Transform parent, Material material, ProceduralTerrain terrain = null, WorldRoads roads = null, WorldSeason season = WorldSeason.Summer, WorldChunkVisibility visibility = null, WorldOverlayGeometry overlays = null, bool useDefaultSurfaceArt = true)
+        public ChunkTerrainRenderer(WorldLayout world, Transform parent, Material material, ProceduralTerrain terrain = null, WorldRoads roads = null, WorldSeason season = WorldSeason.Summer, WorldChunkVisibility visibility = null, WorldOverlayGeometry overlays = null, bool useDefaultSurfaceArt = true, bool useLocalClassic = false)
         {
             this.world = world; this.parent = parent; this.material = material; this.terrain = terrain; this.roads = roads;
             material.color = EnvironmentPalette.GroundColor(season, 0);
             if (terrain != null)
             {
-                if (useDefaultSurfaceArt) surfaceArt = TerrainSurfaceArt.TryCreate(terrain, roads, season);
-                Material shallow = EnvironmentPalette.CreateAnimated(material, new Color(.26f, .52f, .56f), 1, false);
-                Material deep = EnvironmentPalette.CreateAnimated(material, new Color(.13f, .32f, .47f), 1, false);
+                if (useDefaultSurfaceArt || useLocalClassic) surfaceArt = TerrainSurfaceArt.TryCreate(terrain, roads, season, useLocalClassic, useDefaultSurfaceArt);
+                Material shallow = surfaceArt?.CreateLocalWater(false) ?? EnvironmentPalette.CreateAnimated(material, new Color(.26f, .52f, .56f), 1, false);
+                Material deep = surfaceArt?.CreateLocalWater(true) ?? EnvironmentPalette.CreateAnimated(material, new Color(.13f, .32f, .47f), 1, false);
                 // Keep seven slots for compatibility; the layered path only populates land slot zero.
                 terrainMaterials = surfaceArt != null
                     ? new[] { surfaceArt.Material, surfaceArt.Material, surfaceArt.Material, shallow, deep, surfaceArt.Material, surfaceArt.Material }
@@ -308,8 +309,16 @@ namespace Aoc.Prototype
         {
             if (terrainMaterials == null) return;
             surfaceArt?.SetLight(light);
-            EnvironmentPalette.Animate(terrainMaterials[3], phase, strength, light);
-            EnvironmentPalette.Animate(terrainMaterials[4], phase, strength, light);
+            if (UsesLocalClassicSurface)
+            {
+                terrainMaterials[3].SetFloat("_EnvironmentLight", light);
+                terrainMaterials[4].SetFloat("_EnvironmentLight", light);
+            }
+            else
+            {
+                EnvironmentPalette.Animate(terrainMaterials[3], phase, strength, light);
+                EnvironmentPalette.Animate(terrainMaterials[4], phase, strength, light);
+            }
         }
 
         /// <summary>Release all owned presentation tiles, both visible and pooled.</summary>

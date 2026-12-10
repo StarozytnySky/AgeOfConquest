@@ -23,6 +23,8 @@ namespace Aoc.Prototype
         [SerializeField] private int startingPopulation = ClassicEconomy.DefaultPopulation;
         [SerializeField] private bool useClassicRules; // Direct developer fixtures remain legacy unless explicitly enabled.
         [SerializeField] private bool useClassicFoliage = true;
+        [SerializeField] private bool useLocalClassicTerrain;
+        [SerializeField] private bool useLocalCameraProfile;
         [SerializeField, Range(20f,80f)] private float classicPitch = ClassicCameraRig.Pitch;
         [SerializeField, Range(-180f,180f)] private float classicYaw = ClassicCameraRig.Yaw;
         [SerializeField, Range(ClassicCameraRig.MinimumZoom,ClassicCameraRig.MaximumZoom)] private float classicZoom = ClassicCameraRig.DefaultZoom;
@@ -374,7 +376,8 @@ namespace Aoc.Prototype
             chunkVisibility = new WorldChunkVisibility(match.World);
             if (match.Fog != null || match.Territories != null) overlayGeometry = new WorldOverlayGeometry(match.World, Terrain);
             chunkRenderer = new ChunkTerrainRenderer(match.World, transform, ground, Terrain, Roads, match.Environment.Season, chunkVisibility, overlayGeometry,
-                artCatalog == null || artCatalog.groundMaterial == null);
+                artCatalog == null || artCatalog.groundMaterial == null,
+                frontendAttached ? preferences.localClassicTerrain : useLocalClassicTerrain);
             if (Vegetation != null && Vegetation.PlantCount > 0) vegetationRenderer = new ChunkVegetationRenderer(Vegetation, ground, Roads, match.Environment.Season, chunkVisibility, artCatalog, useClassicFoliage);
             if (navigation != null && Terrain == null)
             {
@@ -453,7 +456,14 @@ namespace Aoc.Prototype
             view.clearFlags = CameraClearFlags.SolidColor;
             view.backgroundColor = new Color(.10f, .14f, .17f);
             float halfWidth = match.World.HalfWidth / 1000f, halfDepth = match.World.HalfDepth / 1000f;
-            cameraRig = new ClassicCameraRig(new Rect(-halfWidth, -halfDepth, halfWidth * 2f, halfDepth * 2f), HomeFocus(), Terrain == null ? 0f : 12f, classicPitch, classicYaw, classicZoom);
+            float pitch = classicPitch, yaw = classicYaw, zoom = classicZoom;
+            if ((frontendAttached ? preferences.localCameraProfile : useLocalCameraProfile) &&
+                ClassicCameraCalibration.TryLoad(out var profile))
+            {
+                pitch = profile.pitch; yaw = profile.yaw; zoom = profile.zoom;
+            }
+            cameraRig = new ClassicCameraRig(new Rect(-halfWidth, -halfDepth, halfWidth * 2f, halfDepth * 2f),
+                HomeFocus(), Terrain == null ? 0f : 12f, pitch, yaw, zoom);
             cameraRig.Apply(view);
             GameObject sun = new GameObject("Sun");
             sun.transform.SetParent(transform, false);
@@ -529,7 +539,8 @@ namespace Aoc.Prototype
                 try
                 {
                     string path = ClassicVisualCapture.Capture(view, cameraRig, BattleLayout, terrainSeed,
-                        EffectiveMapSeed, match.Tick, MapValidation == null ? "" : MapValidation.Fingerprint.ToString());
+                        EffectiveMapSeed, match.Tick, MapValidation == null ? "" : MapValidation.Fingerprint.ToString(),
+                        chunkRenderer.UsesLocalClassicSurface ? "local-classic" : chunkRenderer.UsesClassicSurface ? "packaged-classic" : "fallback");
                     Debug.Log("AOC visual capture requested: " + path);
                 }
                 catch (Exception ex) { Debug.LogWarning("AOC visual capture failed: " + ex.Message); }

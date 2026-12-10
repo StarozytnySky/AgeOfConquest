@@ -1,3 +1,11 @@
+# 0.4.1 — CK-12.4/12.5 local terrain integration
+
+- Add local season manifests, original transition mask atlas and two static water frames per season, exported only from the user's authorized original game.
+- Integrate match-scoped texture validation, world-aligned corner blending, local pack selection/fallback and optional measured camera profiles.
+- Add a 70-cell isolated terrain comparison scene and identify the active renderer in F8 capture reports.
+- Verify all three actual season exports, 48 layer references, 192 atlas fields and 31 Python regression tests; author Unity EditMode cases.
+- Keep gameplay, independent bundled art and the 20k-unit target unchanged; Unity/shader compilation and original visual calibration remain open.
+
 # 0.4.0 — CK-12.1–12.3 local classic asset decoding
 
 - Add bounded HMMSYS payload reader and local VQ/RLE2 decoder with PNG and metadata output.

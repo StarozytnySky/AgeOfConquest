@@ -11,6 +11,8 @@ namespace Aoc.Prototype
     {
         private static readonly Dictionary<string, string> Polish = new Dictionary<string, string>(StringComparer.Ordinal)
         {
+            ["Local original CK terrain (next match)"] = "Lokalny oryginalny teren CK (następna rozgrywka)",
+            ["Local measured camera profile (next match)"] = "Lokalny profil pomiarowy kamery (następna rozgrywka)",
             ["SINGLE PLAYER  /  OFFLINE"] = "GRA JEDNOOSOBOWA  /  OFFLINE",
             ["Development edition  /  Windows x64"] = "Wersja deweloperska  /  Windows x64",
             ["Unable to continue"] = "Nie można kontynuować",

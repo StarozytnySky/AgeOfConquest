@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "id": "classic-local-winter",
+  "layers": [
+    {
+      "layer": 0,
+      "path": "textures/ground1024.png",
+      "width": 1024,
+      "height": 682,
+      "sha256": "0245707ed8cddb9d88f7f53796cf84ba8c5b2b0072dcdf78babf8f7e7eb8b526"
+    },
+    {
+      "layer": 1,
+      "path": "textures/ground256.png",
+      "width": 256,
+      "height": 200,
+      "sha256": "9c2b094259e7baf8c47f937d49997a8afcca3bb62f1f3a03120353a2d9ec031e"
+    },
+    {
+      "layer": 2,
+      "path": "textures/ground1024.png",
+      "width": 1024,
+      "height": 682,
+      "sha256": "0245707ed8cddb9d88f7f53796cf84ba8c5b2b0072dcdf78babf8f7e7eb8b526"
+    },
+    {
+      "layer": 3,
+      "path": "textures/grass1024.png",
+      "width": 256,
+      "height": 200,
+      "sha256": "8d98270d55d2f28d9e74f93c444b73ce0a0675dd011f2078da51e102a4021ba0"
+    },
+    {
+      "layer": 4,
+      "path": "textures/grass2.png",
+      "width": 512,
+      "height": 380,
+      "sha256": "9efeefe34d1fbe939cae7ea71462ca1824f55b4091796390df39fc9f48193093"
+    },
+    {
+      "layer": 5,
+      "path": "textures/grass3.png",
+      "width": 512,
+      "height": 380,
+      "sha256": "e3167e66bc16a3af5d6f606af199df208f1945a0a60418f7708b20b4bc9d682d"
+    },
+    {
+      "layer": 6,
+      "path": "textures/rocks1024.png",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "5fe488da45e5ffc0cfd75ed92bbb384a1695247f4aa62c464ac19a8872285d6b"
+    },
+    {
+      "layer": 7,
+      "path": "textures/roads.png",
+      "width": 256,
+      "height": 200,
+      "sha256": "ad2bbe2eefd623c33dc9bc840e6d5ea523ba8d11b18c503b21877caf61d3b697"
+    },
+    {
+      "layer": 8,
+      "path": "textures/rocks256.png",
+      "width": 256,
+      "height": 200,
+      "sha256": "dd52fea91e04840e200938bd83f0901c216c1c244fe68db4ab90aeb4fdd80dc8"
+    },
+    {
+      "layer": 9,
+      "path": "textures/sands.png",
+      "width": 512,
+      "height": 390,
+      "sha256": "dd000bf1c20b3cdd00ac3f8a788f847c9c726e0eff157c4ab51335d47d6606a9"
+    },
+    {
+      "layer": 10,
+      "path": "textures/waves.png",
+      "width": 256,
+      "height": 199,
+      "sha256": "ddf5159c51bad5085fe9170962b6b5b227c3423425bef4ad652705e5af28d767"
+    },
+    {
+      "layer": 11,
+      "path": "textures/rocks2.png",
+      "width": 256,
+      "height": 200,
+      "sha256": "2910c35022dd411c86908ddd9d088f7f43eb082e99a2c1c7ba4c0b1c0d0d9681"
+    },
+    {
+      "layer": 12,
+      "path": "textures/runtime-water-12.png",
+      "width": 512,
+      "height": 512,
+      "sha256": "df5780601efbfe8cd77e431dc4155bd5167813ea71cf3120fa22345676b74e07"
+    },
+    {
+      "layer": 13,
+      "path": "textures/runtime-water-13.png",
+      "width": 512,
+      "height": 512,
+      "sha256": "0fe83da7be1624bdaf7a2456f2b1366fac0c9d10be2d93c7bcdadf61b921ef60"
+    },
+    {
+      "layer": 14,
+      "path": "textures/rroads.png",
+      "width": 512,
+      "height": 512,
+      "sha256": "bb2a7beed995f80c0e886a3b68b62abf98c5be7b30346326c02f5d0f345f5404"
+    },
+    {
+      "layer": 15,
+      "path": "textures/invalid.png",
+      "width": 128,
+      "height": 96,
+      "sha256": "b9671c3741e20e7ace16201812267d352da55fd7325fd3369fc12458e59077e7"
+    }
+  ],
+  "maskSha256": "941756bbe072bea9fba005f2da7ded96fbb5d04dacd308f18c14a866cfcab8fb"
+}
