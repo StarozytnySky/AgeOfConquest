@@ -30,7 +30,7 @@ namespace Aoc.Simulation
         private struct Order
         {
             public OrderKind Kind;
-            public int Faction, UnitId, TargetId;
+            public int Faction, UnitId, TargetId, SettlementId;
             public Position Destination;
             public UnitKind UnitKind;
             public ClassicUnitClass ClassId;
@@ -42,6 +42,8 @@ namespace Aoc.Simulation
         private bool hasCasualties;
         private readonly LocalAvoidance avoidance;
         private readonly List<SettlementState> settlements = new List<SettlementState>(5);
+        private readonly List<SettlementEconomy> localEconomies = new List<SettlementEconomy>(5);
+        private readonly int startingPopulation;
         private readonly List<Order> orders = new List<Order>(128);
         private readonly Stock[] stock = { new Stock { Gold = 300, Food = 220 }, new Stock { Gold = 300, Food = 220 } };
         private int[] damage;
@@ -90,12 +92,43 @@ namespace Aoc.Simulation
             return false;
         }
         public SettlementState SettlementAt(int index) => settlements[index];
-        public Stock GetStock(int faction) => stock[faction];
+        /// <summary>Read faction totals for display only; classic recruitment never spends this aggregate.</summary>
+        public Stock GetStock(int faction)
+        {
+            if ((uint)faction >= 2) throw new ArgumentOutOfRangeException(nameof(faction));
+            if (!ClassicRules || benchmark) return stock[faction];
+            Stock total = default;
+            for (int i = 0; i < settlements.Count; i++)
+            {
+                if (settlements[i].Owner != faction) continue;
+                total.Gold += localEconomies[i].Gold;
+                total.Food += localEconomies[i].Food;
+            }
+            return total;
+        }
+
+        /// <summary>Read the authoritative local inventory by stable settlement ID.</summary>
+        public SettlementEconomy SettlementEconomyAt(int settlementId)
+        {
+            if (!ClassicRules || benchmark) throw new InvalidOperationException("Local economy requires classic settlement rules.");
+            return localEconomies[settlementId];
+        }
+
+        /// <summary>Inspect recruitment eligibility without mutating or disclosing foreign inventories.</summary>
+        public RecruitmentStatus GetRecruitmentStatus(int faction, int settlementId, ClassicUnitClass id)
+        {
+            if (!ClassicRules || benchmark || (uint)faction >= 2 ||
+                !ClassicUnitCatalog.CanRecruit(NationOf(faction), id)) return RecruitmentStatus.InvalidClass;
+            if ((uint)settlementId >= (uint)settlements.Count) return RecruitmentStatus.InvalidSettlement;
+            SettlementState site = settlements[settlementId];
+            if (site.Owner != faction) return RecruitmentStatus.NotOwned;
+            return ClassicEconomy.Check(site.Kind, localEconomies[settlementId], ClassicUnitCatalog.Get(id).Gold);
+        }
 
         /// <summary>Build a reproducible sandbox with two home forts, three neutral villages and two armies.</summary>
         public Match(IMovementBackend movement = null, bool useSpatialGrid = true, NavigationGrid navigation = null,
-            IUnitStore unitStore = null, bool localAvoidance = false, WorldLayout world = null, int initialUnitCapacity = 256, ProceduralTerrain terrain = null, bool fogOfWar = false, WorldEnvironment environment = null, bool classicRules = false)
-            : this(movement, 0, useSpatialGrid, navigation, unitStore, localAvoidance, world, initialUnitCapacity, terrain, fogOfWar, environment, classicRules) { }
+            IUnitStore unitStore = null, bool localAvoidance = false, WorldLayout world = null, int initialUnitCapacity = 256, ProceduralTerrain terrain = null, bool fogOfWar = false, WorldEnvironment environment = null, bool classicRules = false, int startingPopulation = ClassicEconomy.DefaultPopulation)
+            : this(movement, 0, useSpatialGrid, navigation, unitStore, localAvoidance, world, initialUnitCapacity, terrain, fogOfWar, environment, classicRules, startingPopulation) { }
 
         /// <summary>Create an isolated stress scenario without settlements or AI recruitment.</summary>
         public static Match CreateBenchmark(int totalUnits, IMovementBackend movement = null, bool useSpatialGrid = true,
@@ -150,9 +183,12 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Initialize all bounded simulation buffers and optionally attach static navigation.</summary>
-        private Match(IMovementBackend backend, int stressUnits, bool useSpatialGrid, NavigationGrid navigation, IUnitStore unitStore, bool localAvoidance, WorldLayout world, int initialUnitCapacity = 256, ProceduralTerrain terrain = null, bool fogOfWar = false, WorldEnvironment environment = null, bool classicRules = false)
+        private Match(IMovementBackend backend, int stressUnits, bool useSpatialGrid, NavigationGrid navigation, IUnitStore unitStore, bool localAvoidance, WorldLayout world, int initialUnitCapacity = 256, ProceduralTerrain terrain = null, bool fogOfWar = false, WorldEnvironment environment = null, bool classicRules = false, int startingPopulation = ClassicEconomy.DefaultPopulation)
         {
             ClassicRules = classicRules;
+            if (classicRules && startingPopulation != 50 && startingPopulation != 100 && startingPopulation != 150)
+                throw new ArgumentOutOfRangeException(nameof(startingPopulation));
+            this.startingPopulation = startingPopulation;
             Environment = environment ?? new WorldEnvironment(terrain?.Seed ?? 1729);
             if (initialUnitCapacity <= 0) throw new ArgumentOutOfRangeException(nameof(initialUnitCapacity));
             World = world ?? navigation?.World ?? terrain?.World ?? WorldLayout.Prototype;
@@ -240,6 +276,7 @@ namespace Aoc.Simulation
         {
             settlements.Add(new SettlementState { Id = settlements.Count, Owner = owner, HomeFaction = home,
                 Fortress = kind == SettlementKind.Fortress, Kind = kind, Position = position, CaptureFaction = -1 });
+            if (ClassicRules) localEconomies.Add(ClassicEconomy.Create(home >= 0, startingPopulation));
         }
 
         /// <summary>Create one living unit with a new identity and a reusable dense slot.</summary>
@@ -343,15 +380,18 @@ namespace Aoc.Simulation
         public void QueueRecruit(int faction, UnitKind kind)
         {
             if (!benchmark && Result == MatchResult.Running && faction >= 0 && faction < 2 && Balance.CanRecruit(kind))
-                orders.Add(new Order { Kind = OrderKind.Recruit, Faction = faction, UnitKind = kind });
+                orders.Add(new Order { Kind = OrderKind.Recruit, Faction = faction, UnitKind = kind, SettlementId = faction });
         }
 
         /// <summary>Queue recruitment of an actual nation-specific land class; unavailable or foreign classes are ignored.</summary>
-        public void QueueRecruit(int faction, ClassicUnitClass id)
+        public void QueueRecruit(int faction, ClassicUnitClass id) => QueueRecruit(faction, faction, id);
+
+        /// <summary>Queue an exact class at a specific owned site; revalidate prerequisites at execution.</summary>
+        public void QueueRecruit(int faction, int settlementId, ClassicUnitClass id)
         {
             if (!ClassicRules || benchmark || Result != MatchResult.Running || (uint)faction >= 2 ||
-                !ClassicUnitCatalog.CanRecruit(NationOf(faction), id)) return;
-            orders.Add(new Order { Kind = OrderKind.Recruit, Faction = faction,
+                GetRecruitmentStatus(faction, settlementId, id) != RecruitmentStatus.Available) return;
+            orders.Add(new Order { Kind = OrderKind.Recruit, Faction = faction, SettlementId = settlementId,
                 UnitKind = ClassicUnitCatalog.Get(id).Archetype, ClassId = id });
         }
 
@@ -383,7 +423,13 @@ namespace Aoc.Simulation
             RetireCasualties();
             if (Fog != null && Tick % WorldFog.RefreshPeriod == 0) Fog.Refresh(units, settlements);
             if (benchmark) return;
-            if (Tick % TicksPerSecond == 0) Produce();
+            if (ClassicRules)
+            {
+                if (Tick % ClassicEconomy.ProductionTicks == 0)
+                    for (int i = 0; i < settlements.Count; i++)
+                        localEconomies[i] = ClassicEconomy.Advance(localEconomies[i], settlements[i].Kind, Tick);
+            }
+            else if (Tick % TicksPerSecond == 0) Produce();
             if (Result == MatchResult.Running && Tick % (TicksPerSecond * 5) == 0) PlanOpponent();
         }
 
@@ -394,7 +440,7 @@ namespace Aoc.Simulation
             {
                 if (order.Kind == OrderKind.Recruit)
                 {
-                    Recruit(order.Faction, order.UnitKind, order.ClassId);
+                    Recruit(order.Faction, order.SettlementId, order.UnitKind, order.ClassId);
                     continue;
                 }
                 if (!OwnsLivingUnit(order.Faction, order.UnitId)) continue;
@@ -415,7 +461,7 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Recruit a valid unit and charge resources only after a successful spawn.</summary>
-        private void Recruit(int faction, UnitKind kind, ClassicUnitClass classId)
+        private void Recruit(int faction, int settlementId, UnitKind kind, ClassicUnitClass classId)
         {
             if (ClassicRules)
             {
@@ -424,8 +470,16 @@ namespace Aoc.Simulation
                     if (!Balance.CanRecruit(kind)) return;
                     classId = ClassicUnitCatalog.DefaultClass(NationOf(faction), kind);
                 }
-                if (!ClassicUnitCatalog.CanRecruit(NationOf(faction), classId)) return;
+                if (GetRecruitmentStatus(faction, settlementId, classId) != RecruitmentStatus.Available) return;
                 kind = ClassicUnitCatalog.Get(classId).Archetype;
+                SettlementState site = settlements[settlementId];
+                int offset = nextUnitId % 9;
+                Position requested = World.Clamp(new Position(site.Position.X + (faction == 0 ? 1 : -1) * (4000 + offset % 3 * 1000),
+                    site.Position.Z + (offset / 3 - 1) * 1400));
+                if (!TryLocalRecruitPlacement(site.Position, requested, out Position placement) ||
+                    !Spawn(faction, kind, placement, classId)) return;
+                localEconomies[settlementId] = ClassicEconomy.Debit(localEconomies[settlementId], ClassicUnitCatalog.Get(classId).Gold);
+                return;
             }
             else if (!Balance.CanRecruit(kind)) return;
             SettlementState home = settlements[faction];
@@ -439,6 +493,43 @@ namespace Aoc.Simulation
                 home.Position.Z + (slot / 3 - 1) * 1400), classId)) return;
             current.Gold -= spec.Gold; current.Food -= spec.Food;
             stock[faction] = current;
+        }
+
+        /// <summary>Choose a spawn cell reachable from the site within a bounded local search.</summary>
+        private bool TryLocalRecruitPlacement(Position center, Position requested, out Position placement)
+        {
+            placement = requested;
+            if (navigation == null) return true;
+            if (!navigation.IsWalkable(center)) return false;
+            const int radius = 4;
+            int cx = World.XCell(center.X, NavigationGrid.CellSize);
+            int cz = World.ZCell(center.Z, NavigationGrid.CellSize);
+            int width = radius * 2 + 1;
+            var seen = new bool[width * width];
+            var queue = new int[seen.Length];
+            int head = 0, tail = 0, origin = radius * width + radius;
+            queue[tail++] = origin; seen[origin] = true;
+            long best = long.MaxValue;
+            while (head < tail)
+            {
+                int cell = queue[head++];
+                int x = cell % width, z = cell / width;
+                Position candidate = navigation.GetCellCenter(cx + x - radius, cz + z - radius);
+                long distance = candidate.DistanceSquared(requested);
+                if (distance < best) { best = distance; placement = candidate; }
+                for (int d = 0; d < 4; d++)
+                {
+                    int nx = x + (d == 0 ? -1 : d == 1 ? 1 : 0);
+                    int nz = z + (d == 2 ? -1 : d == 3 ? 1 : 0);
+                    if ((uint)nx >= (uint)width || (uint)nz >= (uint)width) continue;
+                    int next = nz * width + nx;
+                    int wx = cx + nx - radius, wz = cz + nz - radius;
+                    if (seen[next] || (uint)wx >= (uint)navigation.WidthCells ||
+                        (uint)wz >= (uint)navigation.DepthCells || navigation.IsBlocked(wx, wz)) continue;
+                    seen[next] = true; queue[tail++] = next;
+                }
+            }
+            return best != long.MaxValue;
         }
 
         /// <summary>Resolve targets and waypoints before advancing and publishing the movement snapshot.</summary>

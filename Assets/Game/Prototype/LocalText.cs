@@ -105,6 +105,7 @@ namespace Aoc.Prototype
             ["1 Infantry (45/25)   2 Spear (50/25)   3 Archer (55/20)   4 Cavalry (95/45)   F5: restart"] = "1 Piechota (45/25)   2 Włócznik (50/25)   3 Łucznik (55/20)   4 Kawaleria (95/45)   F5: restart",
             ["1 Infantry (45/25)   2 Spear (50/25)   3 Archer (55/20)   4 Cavalry (95/45)   F5: restart   F6: obstacle"] = "1 Piechota (45/25)   2 Włócznik (50/25)   3 Łucznik (55/20)   4 Kawaleria (95/45)   F5: restart   F6: przeszkoda",
             ["   Esc: pause"] = "   Esc: pauza", ["Blue"] = "Niebiescy", ["Red"] = "Czerwoni", ["Neutral"] = "Neutralna", ["capture"] = "przejęcie", ["Fort"] = "Twierdza", ["Village"] = "Wioska", [" - F5 to restart"] = " - F5 aby zrestartować", ["PlayerVictory"] = "Zwycięstwo", ["PlayerDefeat"] = "Porażka", ["Draw"] = "Remis",
+            ["Starting population"] = "Populacja początkowa", ["Home stock"] = "Magazyn twierdzy", ["Local stock"] = "Magazyn osady", ["Population"] = "Populacja", ["Select an owned settlement"] = "Wybierz własną osadę",
             ["Prototype stock"] = "Zasoby prototypu",
             ["No selection"] = "Brak wyboru",
             ["Ctrl+1–9: store group"] = "Ctrl+1–9: zapisz grupę",

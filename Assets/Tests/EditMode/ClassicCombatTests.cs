@@ -94,7 +94,7 @@ namespace Aoc.Tests
             match.QueueRecruit(0, ClassicUnitClass.GAxeman);
             match.QueueRecruit(0, ClassicUnitClass.RGladiator);
             match.QueueRecruit(0, ClassicUnitClass.ShipL);
-            match.QueueRecruit(0, ClassicUnitClass.Hero); // 800 gold, not affordable.
+            match.QueueRecruit(0, 1, ClassicUnitClass.Hero); // Rival fortress cannot recruit for this faction.
             match.Step();
             Assert.That(match.UnitCount, Is.EqualTo(before + 1));
             var u = match.UnitAt(match.UnitCount - 1);

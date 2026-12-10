@@ -1,4 +1,4 @@
-# Age of Conquest — 0.3.5 Classic unit catalog and combat foundations
+# Age of Conquest — 0.3.6 Classic unit catalog and combat foundations
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
@@ -159,7 +159,7 @@ dotnet run --project Developer/Aoc.Launcher -c Release -- benchmark-nav 5000 120
 ./scripts/verify-rts01.ps1 -UnityEditor "C:/Program Files/Unity/Hub/Editor/6000.7.0f1/Editor/Unity.exe"
 ```
 
-Expected test discovery: 201 managed, 323 Unity EditMode and 25 PlayMode cases. No execution pass is claimed by this release. Close Unity before running the verification script; use `-SkipBenchmarks` or `-SkipBuild` for a shorter check, not for final acceptance.
+Expected test discovery: 217 managed, 339 Unity EditMode and 25 PlayMode cases. No execution pass is claimed by this release. Close Unity before running the verification script; use `-SkipBenchmarks` or `-SkipBuild` for a shorter check, not for final acceptance.
 
 ## Dynamic world and scalable navigation (0.2.1)
 
@@ -304,3 +304,7 @@ dotnet test Developer/AgeOfConquest.Dev.sln -c Release
 ```
 
 13 nowych testów współdzielonych, kompilacja i wykonanie pozostają otwarte. Szczegóły: `docs/ck/CK-13_01_02_UNITS_COMBAT.md`.
+
+## CK-13.3/13.4 — Lokalna gospodarka i populacja
+
+W menu strategicznym wybierz populację początkową twierdzy 50/100/150. W trybie klasycznym każda osada ma niezależny magazyn. Twierdze/miasta produkują złoto, wioski żywność, co 2 sekundy. Wybierz własną osadę LPM, aby sprawdzić jej złoto, żywność i populację; bez wybranej osady pasek pokazuje twierdzę macierzystą. Rekrutacja w twierdzy/mieście zużywa lokalne złoto i jednego mieszkańca, przy zachowaniu minimum 10. Symbol × przy klasie oznacza brak uprawnień lub zasobów. Wybrana obca/neutralna osada nie przekierowuje rekrutacji do domu. Przechwycone zapasy pozostają w tej samej osadzie. Transport, głód, szczegółowe budynki i wyposażenie nie są jeszcze wdrożone. Wzrost +1/20 s, 220 startowej żywności oraz neutralne zapasy/populacja są jawnymi przybliżeniami. Testy: `dotnet test Developer/AgeOfConquest.Dev.sln -c Release --filter FullyQualifiedName~ClassicEconomyTests`. Zobacz `docs/ck/CK-13_03_04_ECONOMY.md`.

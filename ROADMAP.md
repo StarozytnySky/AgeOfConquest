@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.3.5 (CK-13.1/13.2 typed unit catalog and provisional classic combat; runtime validation open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.3.6 (CK-13.3/13.4 local economy and population foundation; runtime validation open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Current priority: Celtic Kings fidelity (CK)
@@ -21,7 +21,7 @@ ART-05 and RTS-03 onward are paused; the old RTS/ART tables below record histori
 | CK-10 | Partial presentation foundation — validation open | Five existing archetypes × two visual nations, 640 sampled frames; complete class roster, full directional animations, accurate scale and nation selection pending |
 | CK-11 | Partial classic HUD implemented — validation open | Top selection and bottom command bars, original icons, known-site inspection, 9 control groups; local economy, hero inventory, diplomacy, true command queues and full classic key parity pending |
 | CK-12 | Capture and comparison tooling implemented — acceptance open | F8 capture + JSON projection and HUD metrics; original-game captures, exact scale, art parity, occlusion and visual approval pending |
-| CK-13 | In progress | Typed catalog and first classic combat rules; economy, population, transport, loyalty, squads, AI and runtime parity open |
+| CK-13 | In progress | Typed catalog, combat, local inventory and population recruitment foundations; hunger, transport, building prerequisites, loyalty, squads, AI and runtime parity open |
 | CK-14 | Planned | Performance, regression, 20k gameplay gate, 30k/50k stress |
 
 See `docs/ck/CK-01_SOURCE_ANALYSIS.md`, `CK-02_MECHANICS.md` and `CK-03_GAP_AUDIT.md`. Source measurements and current-code audit are not runtime validation. The reported corrupted IMGUI text is addressed in source by a retained HUD in 0.3.1; visual confirmation remains open. See `docs/ck/CK-04_06_PRESENTATION.md` `docs/ck/CK-07_08_ENVIRONMENT.md` and `docs/ck/CK-09_10_SETTLEMENTS_UNITS.md`.
@@ -32,10 +32,10 @@ See `docs/ck/CK-01_SOURCE_ANALYSIS.md`, `CK-02_MECHANICS.md` and `CK-03_GAP_AUDI
 | --- | --- | --- |
 | CK-13.1 | Catalog and land roster implemented — runtime validation open | 25 reference records; 17 distinct recruitable classes, nine per nation including common Hero; fixed nation assignment, naval/neutral/utility execution deferred |
 | CK-13.2 | Provisional combat foundation implemented — runtime parity open | Raw HP, damage bands and typed defense; deterministic windup, simultaneous hits, stable-ID targeting; exact damage/level formula, class-specific timing, minimum range and specialities remain open |
-| CK-13.3 | Next | Local settlement stocks and production |
-| CK-13.4 | Next | Population and recruitment prerequisites |
-| CK-13.5 | Planned | Food, hunger, healing, supply |
-| CK-13.6 | Planned | Resource transport |
+| CK-13.3 | Local economy foundation implemented — validation open | Local gold/food, population-scaled two-second production, fractional remainder, ownership transfer retains inventory; exact production modifiers and transport pending |
+| CK-13.4 | Population/recruitment foundation implemented — validation open | Home presets 50/100/150, 2500 gold, twenty-second growth, minimum 10, local gold and one civilian per recruit, bounded connected placement; building/equipment unlocks and exact growth formula open |
+| CK-13.5 | Next | Food, hunger, healing, supply |
+| CK-13.6 | Next | Resource transport |
 | CK-13.7 | Planned | Hero squads |
 | CK-13.8 | Planned | Experience and specialities |
 | CK-13.9 | Planned | Formations and orders |
@@ -45,7 +45,7 @@ See `docs/ck/CK-01_SOURCE_ANALYSIS.md`, `CK-02_MECHANICS.md` and `CK-03_GAP_AUDI
 | CK-13.13 | Planned | AI |
 | CK-13.14 | Planned | Gameplay parity and discrepancy checks |
 
-The frontend selects classic rules; direct development fixtures and benchmarks retain legacy balance by default. 13 new shared cases authored, not executed. Exact world-unit calibration, original damage formula and ability effects are not inferred from other games. See `docs/ck/CK-13_01_02_UNITS_COMBAT.md`.
+The frontend selects classic rules; direct development fixtures and benchmarks retain legacy balance by default. 29 new shared cases authored across CK-13.1–13.4, not executed. See also `docs/ck/CK-13_03_04_ECONOMY.md`. Exact world-unit calibration, original damage formula and ability effects are not inferred from other games. See `docs/ck/CK-13_01_02_UNITS_COMBAT.md`.
 
 ## Unity compilation gate (0.2.18)
 

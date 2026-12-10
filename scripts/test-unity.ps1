@@ -17,7 +17,7 @@ if ($Process.ExitCode -ne 0 -or -not (Test-Path -LiteralPath $Xml)) {
     throw "Unity test run failed or did not produce results. See $Log"
 }
 [xml]$Report = Get-Content -LiteralPath $Xml -Raw
-if ($Report.'test-run'.result -ne 'Passed' -or [int]$Report.'test-run'.passed -lt 323) {
+if ($Report.'test-run'.result -ne 'Passed' -or [int]$Report.'test-run'.passed -lt 339) {
     throw "EditMode tests did not pass or expected tests were not discovered. See $Xml"
 }
 Write-Host "EditMode tests passed. Results: $Xml"

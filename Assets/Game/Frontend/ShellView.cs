@@ -143,6 +143,7 @@ namespace Aoc.Frontend
             var settlementDensities = new List<string> { L("Classic five"), L("Sparse settlements"), L("Normal settlements"), L("Dense settlements") };
             var settlementDensity = new DropdownField(L("Settlement density"), settlementDensities, (int)flow.ScenarioSettlementDensity) { name = "settlement-density" };
             var settlementCount = new IntegerField(L("Settlement target (0 = automatic)")) { value = flow.ScenarioSettlementCount, name = "settlement-count" };
+            var population = new DropdownField(L("Starting population"), new List<string> { "50", "100", "150" }, flow.ScenarioStartingPopulation / 50 - 1) { name = "starting-population" };
             var fog = new Toggle(L("Fog of war")) { value = flow.ScenarioFog, name = "fog-of-war" };
             var season = new DropdownField(L("Season"), new List<string> { L("Spring"), L("Summer"), L("Autumn"), L("Winter") }, (int)flow.ScenarioSeason) { name = "season" };
             var weather = new DropdownField(L("Weather"), new List<string> { L("Clear"), L("Overcast"), L("Rain"), L("Snow"), L("Seasonal weather") }, (int)flow.ScenarioWeather) { name = "weather" };
@@ -161,14 +162,14 @@ namespace Aoc.Frontend
             settlementDensity.RegisterValueChangedCallback(_ => UpdateTarget());
             settlementCount.RegisterValueChangedCallback(_ => UpdateTarget());
             UpdateTarget();
-            panel.Add(family); panel.Add(seed); panel.Add(size); panel.Add(density); panel.Add(settlementDensity); panel.Add(settlementCount); panel.Add(target); panel.Add(fog);
+            panel.Add(family); panel.Add(seed); panel.Add(size); panel.Add(density); panel.Add(settlementDensity); panel.Add(settlementCount); panel.Add(target); panel.Add(population); panel.Add(fog);
             panel.Add(season); panel.Add(weather); panel.Add(dayNight);
             Action(panel, "Start battle", () =>
             {
                 int value = settlementCount.value;
                 if (value != 0 && (value < WorldSettlements.MinimumCount || value > WorldSettlements.MaximumCount)) { UpdateTarget(); return; }
                 flow.SetScenarioOptions(seed.value, 1 << size.index, families[family.index], (ForestDensity)density.index,
-                    (SettlementDensity)settlementDensity.index, value, fog.value, (WorldSeason)season.index, (WeatherMode)weather.index, dayNight.value);
+                    (SettlementDensity)settlementDensity.index, value, fog.value, (WorldSeason)season.index, (WeatherMode)weather.index, dayNight.value, (population.index + 1) * 50);
                 flow.StartSkirmish();
             }, true);
             Action(panel, "Back", flow.BackToMenu);

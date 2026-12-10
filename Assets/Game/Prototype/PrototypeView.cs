@@ -18,6 +18,7 @@ namespace Aoc.Prototype
         [SerializeField] private bool useEcsUnitStorage;
         [SerializeField] private bool useEntitiesGraphics;
         [SerializeField] private bool useClassicSprites = true;
+        [SerializeField] private int startingPopulation = ClassicEconomy.DefaultPopulation;
         [SerializeField] private bool useClassicRules; // Direct developer fixtures remain legacy unless explicitly enabled.
         [SerializeField] private bool useClassicFoliage = true;
         [SerializeField, Range(20f,80f)] private float classicPitch = ClassicCameraRig.Pitch;
@@ -211,7 +212,15 @@ namespace Aoc.Prototype
             settlementDensity = settlements; settlementTarget = settlementCount;
         }
 
-        /// <summary>Set the scenario visibility rule before initializing its simulation.</summary>
+        /// <summary>Set the reference initial population preset before creating the match.</summary>
+        public void ConfigureStartingPopulation(int value)
+        {
+            if (match != null) throw new InvalidOperationException("Configure the population before Start.");
+            _ = ClassicEconomy.Create(true, value);
+            startingPopulation = value;
+        }
+
+        /// <summary>Set fog visibility before initializing the match.</summary>
         public void ConfigureFog(bool enabled)
         {
             if (match != null) throw new InvalidOperationException("Configure fog before Start.");
@@ -295,7 +304,7 @@ namespace Aoc.Prototype
                     return Match.CreateBenchmark(count, backend,
                         navigation: navigation, unitStore: store, localAvoidance: useLocalAvoidance, world: world);
                 return new Match(backend, navigation: navigation, unitStore: store, localAvoidance: useLocalAvoidance, world: world, terrain: Terrain, fogOfWar: useFogOfWar,
-                    environment: new WorldEnvironment(EffectiveMapSeed, season, weather, dayNightCycle), classicRules: frontendAttached || useClassicRules);
+                    environment: new WorldEnvironment(EffectiveMapSeed, season, weather, dayNightCycle), classicRules: frontendAttached || useClassicRules, startingPopulation: startingPopulation);
             }
             catch
             {
@@ -656,7 +665,7 @@ namespace Aoc.Prototype
                     {
                         int index = rosterPage * 4 + (int)command;
                         if (index < ClassicUnitCatalog.PlayableRosterSize)
-                            match.QueueRecruit(0, ClassicUnitCatalog.RosterAt(match.NationOf(0), index));
+                            match.QueueRecruit(0, RecruitmentSite, ClassicUnitCatalog.RosterAt(match.NationOf(0), index));
                     }
                 }
                 return;
@@ -1046,6 +1055,25 @@ namespace Aoc.Prototype
             frameCount = 0; warmupFrames = 0;
         }
 
+        /// <summary>Use the selected settlement, or the home fortress when no settlement is selected.</summary>
+        private int RecruitmentSite => selectedSettlement >= 0 ? selectedSettlement : 0;
+
+        /// <summary>Display only the player's local inventory; no enemy or stale stock is disclosed.</summary>
+        private string EconomySummary()
+        {
+            if (!match.ClassicRules)
+            {
+                Stock stock = match.GetStock(0);
+                return L("Prototype stock") + $" | {L("Gold")}: {stock.Gold}   {L("Food")}: {stock.Food}";
+            }
+            int siteId = RecruitmentSite;
+            if ((uint)siteId >= (uint)match.SettlementCount || match.SettlementAt(siteId).Owner != 0)
+                return L("Select an owned settlement");
+            SettlementEconomy economy = match.SettlementEconomyAt(siteId);
+            return (selectedSettlement < 0 ? L("Home stock") : L("Local stock")) +
+                $" | {L("Gold")}: {economy.Gold}   {L("Food")}: {economy.Food}   {L("Population")}: {economy.Population}";
+        }
+
         private void RefreshHud()
         {
             if (battleHud == null) return;
@@ -1053,13 +1081,12 @@ namespace Aoc.Prototype
             if (!IsReady || match == null || paused) { battleHud.End(); return; }
             ClassicBattleLayout layout = BattleLayout;
             float scale = layout.Scale;
-            Stock stock = match.GetStock(0);
             battleHud.Box(layout.Top, "");
             battleHud.Box(layout.Bottom, "");
             battleHud.Label(new Rect(8 * scale, 2 * scale, layout.Width - 16 * scale, 24 * scale),
                 SelectionSummary(), 16 * scale);
             battleHud.Label(new Rect(8 * scale, 28 * scale, layout.Width - 16 * scale, 21 * scale),
-                L("Prototype stock") + $" | {L("Gold")}: {stock.Gold}   {L("Food")}: {stock.Food}   {L("Army")}: {match.LivingCount(0)}   {L("Time")}: {match.Tick / 20}s", 13 * scale);
+                EconomySummary() + $"   {L("Army")}: {match.LivingCount(0)}   {L("Time")}: {match.Tick / 20}s", 13 * scale);
             EnvironmentState environment = CurrentEnvironment;
             string detail = L(environment.Season.ToString()) + " | " + L(environment.Weather.ToString()) +
                 $" | {environment.MinuteOfDay / 60:D2}:{environment.MinuteOfDay % 60:D2}";
@@ -1190,7 +1217,8 @@ namespace Aoc.Prototype
                     int index = rosterPage * 4 + (int)command;
                     if (index >= ClassicUnitCatalog.PlayableRosterSize) return "—";
                     var d = ClassicUnitCatalog.Get(ClassicUnitCatalog.RosterAt(match.NationOf(0), index));
-                    return L(d.Name) + " " + d.Gold;
+                    var status = match.GetRecruitmentStatus(0, RecruitmentSite, d.Id);
+                    return (status == RecruitmentStatus.Available ? "" : "× ") + L(d.Name) + " " + d.Gold;
                 }
                 UnitKind kind = (UnitKind)command;
                 UnitSpec spec = Balance.Get(kind);

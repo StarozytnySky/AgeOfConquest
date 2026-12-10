@@ -1,0 +1,79 @@
+using System;
+
+namespace Aoc.Simulation
+{
+    /// <summary>Local settlement inventory and civilian population. Fractional production remains local.</summary>
+    public struct SettlementEconomy
+    {
+        public int Gold, Food, Population;
+        internal int GoldRemainder, FoodRemainder;
+    }
+
+    public enum RecruitmentStatus
+    {
+        Available, InvalidClass, InvalidSettlement, NotOwned, NoRecruitment, InsufficientGold, InsufficientPopulation
+    }
+
+    /// <summary>Reference economy constants with provisional growth and initial neutral stocks.</summary>
+    public static class ClassicEconomy
+    {
+        public const int ProductionTicks = 2 * Match.TicksPerSecond;
+        public const int GrowthTicks = 20 * Match.TicksPerSecond;
+        public const int GoldPerHundred = 24, FoodPerHundred = 20;
+        public const int MinimumPopulation = 10, DefaultPopulation = 100;
+        public const int InitialGold = 2500, InitialFood = 220;
+        public const int StockLimit = 1000000, PopulationLimit = 1000000;
+
+        /// <summary>Initialize a home or neutral settlement; neutral starting population and food are provisional.</summary>
+        public static SettlementEconomy Create(bool home, int startingPopulation)
+        {
+            if (startingPopulation != 50 && startingPopulation != 100 && startingPopulation != 150)
+                throw new ArgumentOutOfRangeException(nameof(startingPopulation));
+            return new SettlementEconomy { Population = home ? startingPopulation : 50,
+                Gold = home ? InitialGold : 0, Food = home ? InitialFood : 0 };
+        }
+
+        /// <summary>Advance production and population on their fixed tick boundaries, without pooling inventories.</summary>
+        public static SettlementEconomy Advance(SettlementEconomy state, SettlementKind kind, int tick)
+        {
+            if (tick <= 0) return state;
+            if (tick % ProductionTicks == 0)
+            {
+                if (kind == SettlementKind.Village)
+                    Produce(ref state.Food, ref state.FoodRemainder, state.Population, FoodPerHundred);
+                else
+                    Produce(ref state.Gold, ref state.GoldRemainder, state.Population, GoldPerHundred);
+            }
+            if (tick % GrowthTicks == 0 && state.Population < PopulationLimit)
+                state.Population++;
+            return state;
+        }
+
+        /// <summary>Preserve fractional production with a bounded integer remainder; discard overflow at capacity.</summary>
+        private static void Produce(ref int stock, ref int remainder, int population, int rate)
+        {
+            long scaled = (long)population * rate + remainder;
+            long total = stock + scaled / 100;
+            stock = (int)Math.Min(StockLimit, total);
+            remainder = stock == StockLimit ? 0 : (int)(scaled % 100);
+        }
+
+        /// <summary>Check the local prerequisites without mutating stock or population.</summary>
+        public static RecruitmentStatus Check(SettlementKind kind, SettlementEconomy state, int gold)
+        {
+            if (kind == SettlementKind.Village) return RecruitmentStatus.NoRecruitment;
+            if (gold < 0) return RecruitmentStatus.InvalidClass;
+            if (state.Population <= MinimumPopulation) return RecruitmentStatus.InsufficientPopulation;
+            if (state.Gold < gold) return RecruitmentStatus.InsufficientGold;
+            return RecruitmentStatus.Available;
+        }
+
+        /// <summary>Debit a previously validated recruitment after successful unit placement.</summary>
+        internal static SettlementEconomy Debit(SettlementEconomy state, int gold)
+        {
+            state.Gold -= gold;
+            state.Population--;
+            return state;
+        }
+    }
+}

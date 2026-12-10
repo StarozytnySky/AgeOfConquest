@@ -1,3 +1,11 @@
+# 0.3.6 — CK-13.3/13.4 local economy and recruitment
+
+- Store gold, food, population and production remainders per settlement in classic matches; produce at reference two-second intervals and grow at twenty-second intervals.
+- Select 50/100/150 initial home population; start with 2500 local gold. Neutral stocks/population, food and growth amount are provisional.
+- Recruit at an owned fort/city using its own gold and civilian population; revalidate queued requests, preserve minimum population, bound placement to connected nearby cells and charge only after spawn.
+- Inspect owned settlement stocks in HUD, mark unavailable roster commands; keep legacy simulation unchanged.
+- Add 16 shared regression cases; actual .NET/Unity execution and original economy parity remain open. Building upgrades and equipment prerequisites are deferred.
+
 # 0.3.5 — CK-13.1/13.2 classic roster and combat
 
 - Add typed 25-entry reference catalog with two fixed playable nations, 17 land classes including common Hero and separate presentation archetypes.
