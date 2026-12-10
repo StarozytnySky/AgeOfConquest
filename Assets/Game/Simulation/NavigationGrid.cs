@@ -1,0 +1,374 @@
+using System;
+using System.Collections.Generic;
+
+namespace Aoc.Simulation
+{
+    /// <summary>Deterministic navigation on the bounded prototype battlefield.
+    /// Reverse distance fields are shared by units targeting the same cell; optional costs use integer Dijkstra.</summary>
+    public sealed class NavigationGrid
+    {
+        public const int CellSize = 2000;
+        public const int Columns = Match.HalfWidth * 2 / CellSize;
+        public const int Rows = Match.HalfDepth * 2 / CellSize;
+        public WorldLayout World { get; }
+        public int WidthCells { get; }
+        public int DepthCells { get; }
+        public int CellCount => WidthCells * DepthCells;
+        private const int MaximumCacheCapacity = 128;
+        private const int CacheBudgetBytes = 16 * 1024 * 1024;
+        public int CacheCapacity { get; }
+        private readonly bool[] blocked;
+        private readonly bool[] staticBlocked;
+        private readonly byte[] speedPercent;
+        private readonly int[] travelCosts;
+        private readonly CellMinHeap weightedQueue;
+        private int obstacleCount;
+        public int Revision { get; private set; }
+        private readonly int[][] fields;
+        private readonly int[] goals;
+        private readonly int[] slots;
+        private readonly int[] queue;
+        private int nextField;
+        private readonly HierarchicalRoutes hierarchy;
+        private const int FullFieldBudget = 32;
+        private const int CoarseFieldBudget = 8;
+        private const int LocalFieldBudget = 128;
+        private int remainingFull, remainingCoarse, remainingLocal;
+        public bool UsesHierarchy => hierarchy != null;
+        public int DeferredQueries { get; private set; }
+        public int FieldsBuiltThisTick { get; private set; }
+
+        /// <summary>One safe, adjacent-cell waypoint retained by a unit across cache evictions.</summary>
+        internal struct RouteHint
+        {
+            public int Start, Goal, Revision, Next;
+            public bool Valid;
+        }
+
+        /// <summary>Copy a row-major obstacle mask. Static terrain is immutable; dynamic changes invalidate cached fields.</summary>
+        public NavigationGrid(bool[] blockedCells, WorldLayout world = null, byte[] speedPercent = null)
+        {
+            World = world ?? WorldLayout.Prototype;
+            WidthCells = World.Columns(CellSize); DepthCells = World.Rows(CellSize);
+            CacheCapacity = Math.Max(1, Math.Min(MaximumCacheCapacity, CacheBudgetBytes / (CellCount * sizeof(int))));
+            fields = new int[CacheCapacity][]; goals = new int[CacheCapacity];
+            slots = new int[CellCount]; queue = new int[CellCount];
+            if (blockedCells == null || blockedCells.Length != CellCount)
+                throw new ArgumentException("Expected one flag per navigation cell.", nameof(blockedCells));
+            blocked = (bool[])blockedCells.Clone();
+            staticBlocked = (bool[])blocked.Clone();
+            if (speedPercent != null)
+            {
+                if (speedPercent.Length != CellCount) throw new ArgumentException("Expected one speed percentage per cell.", nameof(speedPercent));
+                this.speedPercent = (byte[])speedPercent.Clone(); travelCosts = new int[CellCount];
+                for (int i = 0; i < CellCount; i++)
+                {
+                    if (speedPercent[i] < 1 || speedPercent[i] > 200) throw new ArgumentOutOfRangeException(nameof(speedPercent));
+                    travelCosts[i] = (10000 + speedPercent[i] / 2) / speedPercent[i];
+                }
+                if (CellCount <= Columns * Rows) weightedQueue = new CellMinHeap(CellCount);
+            }
+            if (CellCount > Columns * Rows) hierarchy = new HierarchicalRoutes(WidthCells, DepthCells, blocked, travelCosts);
+            foreach (bool cell in blocked) if (cell) obstacleCount++;
+            for (int i = 0; i < goals.Length; i++) goals[i] = -1;
+            for (int i = 0; i < slots.Length; i++) slots[i] = -1;
+        }
+
+        /// <summary>Create the reproducible obstacle demonstration, leaving forts and villages accessible.</summary>
+        public static NavigationGrid CreatePrototype(WorldLayout world = null)
+        {
+            world = world ?? WorldLayout.Prototype;
+            int columns = world.Columns(CellSize), rows = world.Rows(CellSize);
+            var mask = new bool[columns * rows];
+            for (int z = rows / 2 - 4; z < rows / 2 + 4; z++)
+            {
+                mask[z * columns + columns / 2 - 5] = true;
+                mask[z * columns + columns / 2 + 4] = true;
+            }
+            return new NavigationGrid(mask, world);
+        }
+
+        /// <summary>Compatibility helper for legacy prototype coordinates.</summary>
+        public static Position CellCenter(int x, int z) => Center(WorldLayout.Prototype, x, z);
+
+        /// <summary>Return the exact center of a cell in this world.</summary>
+        public Position GetCellCenter(int x, int z) => Center(World, x, z);
+
+        /// <summary>Validate the cell and compute its integer center.</summary>
+        private static Position Center(WorldLayout world, int x, int z)
+        {
+            if (x < 0 || x >= world.Columns(CellSize)) throw new ArgumentOutOfRangeException(nameof(x));
+            if (z < 0 || z >= world.Rows(CellSize)) throw new ArgumentOutOfRangeException(nameof(z));
+            return new Position(x * CellSize - world.HalfWidth + CellSize / 2,
+                z * CellSize - world.HalfDepth + CellSize / 2);
+        }
+
+        /// <summary>Check whether a valid cell is blocked by static terrain.</summary>
+        public bool IsBlocked(int x, int z)
+        {
+            ValidateCell(x, z);
+            return blocked[z * WidthCells + x];
+        }
+
+        /// <summary>Determine whether immutable terrain blocks this cell.</summary>
+        public bool IsStaticBlocked(int x, int z)
+        {
+            ValidateCell(x, z);
+            return staticBlocked[z * WidthCells + x];
+        }
+
+        /// <summary>Check whether an on-map position lies within the specified cell.</summary>
+        public bool Contains(int x, int z, Position position)
+        {
+            ValidateCell(x, z);
+            return CellOf(position) == z * WidthCells + x;
+        }
+
+        /// <summary>Change temporary occupancy and invalidate all cached reverse fields.</summary>
+        internal void SetDynamicBlocked(int x, int z, bool value)
+        {
+            ValidateCell(x, z);
+            int cell = z * WidthCells + x;
+            if (staticBlocked[cell] || blocked[cell] == value) return;
+            blocked[cell] = value;
+            obstacleCount += value ? 1 : -1;
+            Revision++;
+            for (int i = 0; i < goals.Length; i++) goals[i] = -1;
+            for (int i = 0; i < slots.Length; i++) slots[i] = -1;
+            nextField = 0;
+            hierarchy?.Invalidate();
+        }
+
+        /// <summary>Check an axis-aligned clearance footprint against the map and all covered cells.</summary>
+        public bool HasClearance(Position position, int radius)
+        {
+            if (radius < 0 || radius > CellSize) throw new ArgumentOutOfRangeException(nameof(radius));
+            if (!IsWalkable(position)) return false;
+            int first = CellOf(new Position(position.X - radius, position.Z - radius));
+            int last = CellOf(new Position(position.X + radius, position.Z + radius));
+            if (first < 0 || last < 0) return false;
+            for (int z = first / WidthCells; z <= last / WidthCells; z++)
+                for (int x = first % WidthCells; x <= last % WidthCells; x++)
+                    if (blocked[z * WidthCells + x]) return false;
+            return true;
+        }
+
+        /// <summary>Keep an exact clear placement, or select the nearest free cell center in stable order.</summary>
+        public bool TryFindPlacement(Position requested, int radius, out Position result,
+            ISet<Position> reserved = null)
+        {
+            requested = World.Clamp(requested);
+            if (HasClearance(requested, radius) && IsAvailable(requested, radius, reserved))
+            { result = requested; return true; }
+            result = requested;
+            long best = long.MaxValue;
+            for (int i = 0; i < CellCount; i++)
+            {
+                Position candidate = GetCellCenter(i % WidthCells, i / WidthCells);
+                long distance = candidate.DistanceSquared(requested);
+                if (distance >= best || !HasClearance(candidate, radius) ||
+                    !IsAvailable(candidate, radius, reserved)) continue;
+                best = distance;
+                result = candidate;
+            }
+            return best != long.MaxValue;
+        }
+
+        /// <summary>Check separation from reserved placements, not just exact coordinate equality.</summary>
+        private static bool IsAvailable(Position candidate, int radius, ISet<Position> reserved)
+        {
+            if (reserved == null) return true;
+            long spacing = (long)radius * radius * 4;
+            foreach (Position other in reserved)
+                if (candidate.Equals(other) || candidate.DistanceSquared(other) < spacing) return false;
+            return true;
+        }
+
+        /// <summary>Validate a short movement step, forbidding diagonal corner cutting between blocked cells.</summary>
+        internal bool CanTraverse(Position from, Position to)
+        {
+            int a = CellOf(from), b = CellOf(to);
+            if (a < 0 || b < 0 || blocked[a] || blocked[b]) return false;
+            int ax = a % WidthCells, az = a / WidthCells, bx = b % WidthCells, bz = b / WidthCells;
+            if (Math.Abs(ax - bx) > 1 || Math.Abs(az - bz) > 1) return false;
+            return ax == bx || az == bz || (!blocked[az * WidthCells + bx] && !blocked[bz * WidthCells + ax]);
+        }
+
+        /// <summary>Check whether a position lies on the map in an unblocked cell.</summary>
+        public bool IsWalkable(Position position)
+        {
+            int cell = CellOf(position);
+            return cell >= 0 && !blocked[cell];
+        }
+
+        /// <summary>Resolve the next adjacent-cell center, or the exact destination in the goal cell.
+        /// Return false for blocked, out-of-bounds or disconnected endpoints.</summary>
+        public bool TryGetWaypoint(Position from, Position destination, out Position waypoint)
+        {
+            var hint = new RouteHint();
+            int full = int.MaxValue, coarse = int.MaxValue, local = int.MaxValue;
+            return ResolveWaypoint(from, destination, 0, ref hint, ref full, ref coarse, ref local, out waypoint, out _);
+        }
+
+        /// <summary>Reset deterministic work limits once per authoritative simulation tick.</summary>
+        internal void BeginTick()
+        {
+            remainingFull = FullFieldBudget; remainingCoarse = CoarseFieldBudget; remainingLocal = LocalFieldBudget;
+            DeferredQueries = FieldsBuiltThisTick = 0;
+            if (obstacleCount > 0 || travelCosts != null) hierarchy?.Prepare();
+        }
+
+        /// <summary>Resolve a waypoint under the tick budget; distinguish deferred work from unreachable routes.</summary>
+        internal bool TryGetWaypointForTick(Position from, Position destination, int laneKey, ref RouteHint hint, out Position waypoint, out bool deferred)
+        {
+            int before = remainingFull + remainingCoarse + remainingLocal;
+            bool result = ResolveWaypoint(from, destination, laneKey, ref hint, ref remainingFull, ref remainingCoarse, ref remainingLocal, out waypoint, out deferred);
+            FieldsBuiltThisTick += before - remainingFull - remainingCoarse - remainingLocal;
+            if (deferred) DeferredQueries++;
+            return result;
+        }
+
+        /// <summary>Reuse valid per-unit waypoints; route only on a cell, target, or topology change.</summary>
+        private bool ResolveWaypoint(Position from, Position destination, int laneKey, ref RouteHint hint, ref int fullBudget,
+            ref int coarseBudget, ref int localBudget, out Position waypoint, out bool deferred)
+        {
+            waypoint = from; deferred = false;
+            int start = CellOf(from), goal = CellOf(destination);
+            if (start < 0 || goal < 0 || blocked[start] || blocked[goal]) return false;
+            if ((obstacleCount == 0 && travelCosts == null) || start == goal)
+            {
+                waypoint = destination;
+                hint.Valid = false;
+                return true;
+            }
+            if (hint.Valid && hint.Start == start && hint.Goal == goal && hint.Revision == Revision)
+            {
+                waypoint = GetCellCenter(hint.Next % WidthCells, hint.Next / WidthCells);
+                return true;
+            }
+            hint.Valid = false;
+            int next = -1;
+            if (hierarchy != null)
+            {
+                if (!hierarchy.TryNext(start, goal, laneKey, ref coarseBudget, ref localBudget, out next, out deferred)) return false;
+            }
+            else
+            {
+                if (slots[goal] < 0)
+                {
+                    if (fullBudget <= 0) { deferred = true; return false; }
+                    fullBudget--;
+                }
+                int[] field = GetField(goal);
+                int distance = field[start];
+                if (distance < 1) return false;
+                int x = start % WidthCells, z = start / WidthCells;
+                if (x > 0 && Descends(start, start - 1, field)) next = start - 1;
+                else if (x + 1 < WidthCells && Descends(start, start + 1, field)) next = start + 1;
+                else if (z > 0 && Descends(start, start - WidthCells, field)) next = start - WidthCells;
+                else if (z + 1 < DepthCells && Descends(start, start + WidthCells, field)) next = start + WidthCells;
+                if (next < 0) return false;
+            }
+            hint = new RouteHint { Valid = true, Start = start, Goal = goal, Revision = Revision, Next = next };
+            waypoint = GetCellCenter(next % WidthCells, next / WidthCells);
+            return true;
+        }
+
+        /// <summary>Locate the cell using inclusive map limits; return -1 outside the battlefield.</summary>
+        private int CellOf(Position position)
+        {
+            if (position.X < -World.HalfWidth || position.X > World.HalfWidth ||
+                position.Z < -World.HalfDepth || position.Z > World.HalfDepth) return -1;
+            int x = Math.Min(WidthCells - 1, (position.X + World.HalfWidth) / CellSize);
+            int z = Math.Min(DepthCells - 1, (position.Z + World.HalfDepth) / CellSize);
+            return z * WidthCells + x;
+        }
+
+        /// <summary>Reject invalid integer cell indices instead of wrapping to another row.</summary>
+        private void ValidateCell(int x, int z)
+        {
+            if (x < 0 || x >= WidthCells) throw new ArgumentOutOfRangeException(nameof(x));
+            if (z < 0 || z >= DepthCells) throw new ArgumentOutOfRangeException(nameof(z));
+        }
+
+        /// <summary>Return a cached distance field or build one using reusable bounded scratch memory.</summary>
+        private int[] GetField(int goal)
+        {
+            int cached = slots[goal];
+            if (cached >= 0) return fields[cached];
+
+            int slot = nextField;
+            if (goals[slot] >= 0) slots[goals[slot]] = -1;
+            nextField = (nextField + 1) % CacheCapacity;
+            int[] field = fields[slot] ?? (fields[slot] = new int[CellCount]);
+            for (int i = 0; i < field.Length; i++) field[i] = -1;
+            if (travelCosts != null)
+            {
+                BuildWeightedField(goal, field);
+                goals[slot] = goal; slots[goal] = slot;
+                return field;
+            }
+            int head = 0, tail = 1;
+            queue[0] = goal;
+            field[goal] = 0;
+            while (head < tail)
+            {
+                int cell = queue[head++];
+                int x = cell % WidthCells, z = cell / WidthCells;
+                int distance = field[cell] + 1;
+                if (x > 0) Visit(cell - 1, distance, field, ref tail);
+                if (x + 1 < WidthCells) Visit(cell + 1, distance, field, ref tail);
+                if (z > 0) Visit(cell - WidthCells, distance, field, ref tail);
+                if (z + 1 < DepthCells) Visit(cell + WidthCells, distance, field, ref tail);
+            }
+            goals[slot] = goal;
+            slots[goal] = slot;
+            return field;
+        }
+
+        /// <summary>Return the static travel speed multiplier for an on-map position, or the reference speed outside.</summary>
+        public int SpeedPercentAt(Position position)
+        {
+            int cell = CellOf(position);
+            return speedPercent == null || cell < 0 ? 100 : speedPercent[cell];
+        }
+
+        /// <summary>Scale base movement speed using the current cell, before dispatch to any movement backend.</summary>
+        public int ScaleSpeed(Position position, int speed) => speed <= 0 ? 0 : (int)Math.Max(1L, Math.Min(int.MaxValue, (long)speed * SpeedPercentAt(position) / 100));
+
+        /// <summary>Check the reverse distance gradient using the same edge cost as the field builder.</summary>
+        private bool Descends(int from, int next, int[] field) => field[next] >= 0 && field[from] == field[next] +
+            (travelCosts == null ? 1 : travelCosts[from] + travelCosts[next]);
+
+        /// <summary>Build a reverse travel-time field using a bounded indexed heap; blocked cells remain unreachable.</summary>
+        private void BuildWeightedField(int goal, int[] field)
+        {
+            weightedQueue.Reset(field); field[goal] = 0; weightedQueue.Decrease(goal);
+            while (weightedQueue.Count != 0)
+            {
+                int current = weightedQueue.Pop(), x = current % WidthCells, z = current / WidthCells;
+                if (x > 0) Relax(current, current - 1, field);
+                if (x + 1 < WidthCells) Relax(current, current + 1, field);
+                if (z > 0) Relax(current, current - WidthCells, field);
+                if (z + 1 < DepthCells) Relax(current, current + WidthCells, field);
+            }
+        }
+
+        /// <summary>Relax one undirected edge with center-to-center travel cost from both endpoint speeds.</summary>
+        private void Relax(int from, int next, int[] field)
+        {
+            if (blocked[next]) return;
+            int cost = field[from] + travelCosts[from] + travelCosts[next];
+            if (field[next] >= 0 && field[next] <= cost) return;
+            field[next] = cost; weightedQueue.Decrease(next);
+        }
+
+        /// <summary>Enqueue each reachable cell once, excluding blocked terrain.</summary>
+        private void Visit(int cell, int distance, int[] field, ref int tail)
+        {
+            if (blocked[cell] || field[cell] >= 0) return;
+            field[cell] = distance;
+            queue[tail++] = cell;
+        }
+    }
+}

@@ -1,0 +1,377 @@
+using System.Collections.Generic;
+using Aoc.Prototype;
+using Aoc.Simulation;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Aoc.Frontend
+{
+    /// <summary>UI Toolkit presentation. It knows only the application screen state, not the simulation.</summary>
+    internal sealed class ShellView
+    {
+        private readonly VisualElement root;
+        private readonly GameShell flow;
+        private VisualElement progressFill;
+        private Label progressText;
+        private Label loadingLabel;
+        private int lastPercent;
+        private Button firstButton;
+
+        /// <summary>Bind the retained panel and shared style sheet for all screens.</summary>
+        public ShellView(VisualElement root, StyleSheet style, GameShell flow)
+        {
+            this.root = root;
+            this.flow = flow;
+            root.style.flexGrow = 1;
+            root.styleSheets.Add(style);
+        }
+
+        /// <summary>Rebuild only when the screen changes; playing has no panel picking surface.</summary>
+        public void Show(ShellScreen screen, string notice, string loadingMessage)
+        {
+            root.Clear();
+            progressFill = null;
+            progressText = null;
+            loadingLabel = null;
+            firstButton = null;
+            root.style.display = screen == ShellScreen.Playing ? DisplayStyle.None : DisplayStyle.Flex;
+            root.pickingMode = screen == ShellScreen.Playing ? PickingMode.Ignore : PickingMode.Position;
+            if (screen == ShellScreen.Playing) return;
+            var shell = Element("shell");
+            if (screen == ShellScreen.Paused || screen == ShellScreen.Confirm) shell.AddToClassList("shell-overlay");
+            root.Add(shell);
+            var header = Element("shell-header");
+            header.Add(Text("AGE OF CONQUEST", "brand"));
+            header.Add(Text("SINGLE PLAYER  /  OFFLINE", "eyebrow"));
+            shell.Add(header);
+            var scroll = new ScrollView(ScrollViewMode.Vertical);
+            scroll.AddToClassList("shell-scroll");
+            var body = Element("shell-body");
+            scroll.Add(body);
+            shell.Add(scroll);
+
+            switch (screen)
+            {
+                case ShellScreen.MainMenu: MainMenu(body, notice); break;
+                case ShellScreen.Skirmish: Skirmish(body, notice); break;
+                case ShellScreen.Controls: Controls(body); break;
+                case ShellScreen.Credits: Credits(body); break;
+                case ShellScreen.Paused: Pause(body, notice); break;
+                case ShellScreen.Settings: Settings(body, flow.Preferences); break;
+                case ShellScreen.Profiles: Profiles(body, notice); break;
+                case ShellScreen.Confirm: Confirmation(body); break;
+                case ShellScreen.Error:
+                    var error = Panel(body, "Unable to continue", notice);
+                    Action(error, "Exit game", flow.ExitAfterError, true);
+                    break;
+                case ShellScreen.Boot: Loading(body, "Starting Age of Conquest...", false); break;
+                case ShellScreen.Loading: Loading(body, loadingMessage, true); break;
+            }
+            var footer = Element("shell-footer");
+            footer.Add(Text("Development edition  /  Windows x64", "muted"));
+            footer.Add(Text("v" + Application.version, "muted"));
+            shell.Add(footer);
+            // Focus the first available action after layout; do not focus an unavailable option.
+            Button target = firstButton;
+            if (target != null) target.schedule.Execute(() => { if (target.panel != null) target.Focus(); });
+        }
+
+        /// <summary>Display real AsyncOperation progress, changing only when the integer percentage changes.</summary>
+        public void SetProgress(float fraction, string message = null)
+        {
+            if (progressFill == null) return;
+            int percent = Mathf.RoundToInt(Mathf.Clamp01(fraction) * 100f);
+            if (percent != lastPercent)
+            {
+                progressFill.style.width = Length.Percent(percent);
+                progressText.text = percent + "%";
+                lastPercent = percent;
+            }
+            if (message != null) loadingLabel.text = L(message);
+        }
+
+        /// <summary>Build a classic-inspired landing page and show unavailable features honestly.</summary>
+        private void MainMenu(VisualElement body, string notice)
+        {
+            var layout = Element("menu-layout");
+            body.Add(layout);
+            var left = Element("menu-column");
+            layout.Add(left);
+            left.Add(Text("REAL-TIME STRATEGY  /  ROLE-PLAYING", "eyebrow"));
+            left.Add(Text("Age of\nConquest", "menu-title"));
+            left.Add(Text("Lead heroes. Command armies. Conquer settlements.", "subtitle"));
+            left.Add(Element("rule"));
+            Action(left, "Strategic game", flow.OpenSkirmish, true);
+            Disabled(left, "Adventure mode — planned");
+            Disabled(left, "Load game — planned");
+            Disabled(left, "Scenario editor — planned");
+            Action(left, "Settings", flow.OpenSettings);
+            Action(left, "Profiles", flow.OpenProfiles);
+            left.Add(Text(L("Active profile") + ": " + flow.Profiles.Active.name, "muted"));
+            Action(left, "Controls", flow.OpenControls);
+            Action(left, "Credits", flow.OpenCredits);
+            Action(left, "Exit game", flow.AskQuit);
+            if (!string.IsNullOrEmpty(notice)) left.Add(Text(notice, "notice"));
+            var right = Element("menu-art");
+            layout.Add(right);
+            right.Add(new FortressBackdrop());
+            right.Add(Text("THE BORDERLANDS", "eyebrow"));
+            right.Add(Text("Take control of neutral villages and the rival fortress in the current development scenario.", "copy"));
+            right.Add(Text("Original prototype artwork. Seeded terrain and strategic camera are available.", "muted"));
+        }
+
+        /// <summary>Expose the playable scenario and all supported map-generation families.</summary>
+        private void Skirmish(VisualElement body, string notice)
+        {
+            var panel = Panel(body, "Strategic game", "Select a battlefield");
+            panel.Add(new FortressBackdrop());
+            panel.Add(Text("Borderlands / Development scenario", "subtitle"));
+            panel.Add(Text("Two factions · Configurable settlements · One local player against AI", "copy"));
+            panel.Add(Text("Victory: capture the enemy fortress. Water blocks land units; naval transport is planned.", "muted"));
+            if (!string.IsNullOrEmpty(notice)) panel.Add(Text(notice, "notice"));
+            var seed = new IntegerField(L("Map seed")) { value = flow.ScenarioSeed };
+            var scales = new System.Collections.Generic.List<string> { L("Small"), L("Medium"), L("Large"), L("Huge") };
+            int selectedScale = flow.ScenarioScale == 8 ? 3 : flow.ScenarioScale == 4 ? 2 : flow.ScenarioScale == 2 ? 1 : 0;
+            var size = new DropdownField(L("World size"), scales, selectedScale);
+            var families = new[] { MapFamily.Continent, MapFamily.Coastal, MapFamily.Island, MapFamily.SmallIslands,
+                MapFamily.LargeIslands, MapFamily.Mountainous, MapFamily.Mediterranean };
+            var familyNames = new List<string> { L("Continent"), L("Coastal"), L("Island"), L("Small Islands"),
+                L("Large Islands"), L("Mountainous"), L("Mediterranean") };
+            var family = new DropdownField(L("Map type"), familyNames, System.Array.IndexOf(families, flow.ScenarioFamily)) { name = "map-family" };
+            var densities = new List<string> { L("No vegetation"), L("Sparse"), L("Normal forest"), L("Dense forest") };
+            var density = new DropdownField(L("Forest density"), densities, (int)flow.ScenarioForestDensity) { name = "forest-density" };
+            var settlementDensities = new List<string> { L("Classic five"), L("Sparse settlements"), L("Normal settlements"), L("Dense settlements") };
+            var settlementDensity = new DropdownField(L("Settlement density"), settlementDensities, (int)flow.ScenarioSettlementDensity) { name = "settlement-density" };
+            var settlementCount = new IntegerField(L("Settlement target (0 = automatic)")) { value = flow.ScenarioSettlementCount, name = "settlement-count" };
+            var fog = new Toggle(L("Fog of war")) { value = flow.ScenarioFog, name = "fog-of-war" };
+            var season = new DropdownField(L("Season"), new List<string> { L("Spring"), L("Summer"), L("Autumn"), L("Winter") }, (int)flow.ScenarioSeason) { name = "season" };
+            var weather = new DropdownField(L("Weather"), new List<string> { L("Clear"), L("Overcast"), L("Rain"), L("Snow"), L("Seasonal weather") }, (int)flow.ScenarioWeather) { name = "weather" };
+            var dayNight = new Toggle(L("Day and night cycle")) { value = flow.ScenarioDayNightCycle, name = "day-night-cycle" };
+            var target = Text("", "muted");
+            // Update the actual requested target without running the world generator in the menu.
+            void UpdateTarget()
+            {
+                int value = settlementCount.value;
+                target.text = value != 0 && (value < WorldSettlements.MinimumCount || value > WorldSettlements.MaximumCount)
+                    ? L("Enter 0 or a settlement target between 5 and 96.")
+                    : L("Requested settlements: {0} (terrain capacity may reduce this)").Replace("{0}",
+                        WorldSettlements.TargetCount(WorldLayout.FromScale(1 << size.index), (SettlementDensity)settlementDensity.index, value).ToString());
+            }
+            size.RegisterValueChangedCallback(_ => UpdateTarget());
+            settlementDensity.RegisterValueChangedCallback(_ => UpdateTarget());
+            settlementCount.RegisterValueChangedCallback(_ => UpdateTarget());
+            UpdateTarget();
+            panel.Add(family); panel.Add(seed); panel.Add(size); panel.Add(density); panel.Add(settlementDensity); panel.Add(settlementCount); panel.Add(target); panel.Add(fog);
+            panel.Add(season); panel.Add(weather); panel.Add(dayNight);
+            Action(panel, "Start battle", () =>
+            {
+                int value = settlementCount.value;
+                if (value != 0 && (value < WorldSettlements.MinimumCount || value > WorldSettlements.MaximumCount)) { UpdateTarget(); return; }
+                flow.SetScenarioOptions(seed.value, 1 << size.index, families[family.index], (ForestDensity)density.index,
+                    (SettlementDensity)settlementDensity.index, value, fog.value, (WorldSeason)season.index, (WeatherMode)weather.index, dayNight.value);
+                flow.StartSkirmish();
+            }, true);
+            Action(panel, "Back", flow.BackToMenu);
+        }
+
+        /// <summary>Document the actual controls of the current prototype.</summary>
+        private void Controls(VisualElement body)
+        {
+            var panel = Panel(body, "Controls", "Current development battlefield");
+            foreach (string line in new[] { "LMB / drag — select units", "Shift + LMB — add units", "RMB — move or attack",
+                (flow.Preferences.panKeys == 1 ? "WASD — pan camera" : flow.Preferences.panKeys == 2 ? "Arrows — pan camera" : "WASD / arrows — pan camera"), "Mouse wheel — smooth zoom at cursor", "Home — center on home fortress", "Space — toggle strategic view", "T — toggle territory overlay", "F — focus selected units", "Tab — select all own units",
+                "1–4 — recruit infantry, spearmen, archers or cavalry", "F5 — confirm restart", "F6 — toggle test obstacle", "Esc — pause / resume" })
+                panel.Add(Text(line, "copy"));
+            Action(panel, "Back", flow.BackToMenu, true);
+        }
+
+        /// <summary>Display transparent project and third-party technology information.</summary>
+        private void Credits(VisualElement body)
+        {
+            var panel = Panel(body, "Credits", "Age of Conquest — independent development project");
+            panel.Add(Text("Inspired by classic settlement-focused strategy and role-playing games. All game code and prototype artwork in this project are original.", "copy"));
+            panel.Add(Text("Unity · C# · Burst · Entities · Universal Render Pipeline · UI Toolkit", "muted"));
+            panel.Add(Text("Player launcher: .NET / Avalonia UI", "muted"));
+            Action(panel, "Back", flow.BackToMenu, true);
+        }
+
+        /// <summary>Present match controls only after the simulation has been paused.</summary>
+        private void Pause(VisualElement body, string notice)
+        {
+            var panel = Panel(body, "Battle paused", "Simulation and gameplay commands are suspended.");
+            if (!string.IsNullOrEmpty(notice)) panel.Add(Text(notice, "notice"));
+            Action(panel, "Resume battle", flow.Resume, true);
+            Action(panel, "Restart battle", flow.AskRestart);
+            Action(panel, "Settings", flow.OpenSettings);
+            Action(panel, "Return to main menu", flow.AskReturn);
+            Action(panel, "Exit game", flow.AskQuit);
+        }
+
+        /// <summary>Build a scrollable settings form using an isolated draft. No control writes live state before Save.</summary>
+        private void Settings(VisualElement body, GamePreferences draft)
+        {
+            var panel = Panel(body, "Settings", "Changes are applied only after saving.");
+            panel.Add(Text("Graphics & display", "settings-heading"));
+            var resolutions = new List<string> { "Inherit / current", "1280 × 720", "1600 × 900", "1920 × 1080", "2560 × 1440", "3840 × 2160" };
+            int[] widths = { 0, 1280, 1600, 1920, 2560, 3840 }, heights = { 0, 720, 900, 1080, 1440, 2160 };
+            Choice(panel, "Resolution", resolutions, System.Array.IndexOf(widths, draft.width), i => { draft.width = widths[i]; draft.height = heights[i]; });
+            Choice(panel, "Display mode", new List<string> { "Inherit / current", "Windowed", "Borderless", "Exclusive fullscreen" }, draft.displayMode + 1, i => draft.displayMode = i - 1);
+            var quality = new List<string> { "Inherit / current" }; quality.AddRange(QualitySettings.names);
+            Choice(panel, "Quality preset", quality, draft.quality + 1, i => draft.quality = i - 1);
+            int[] limits = { 30, 60, 120, 144, -1 };
+            Choice(panel, "Frame limit", new List<string> { "30 FPS", "60 FPS", "120 FPS", "144 FPS", "Unlimited" }, System.Array.IndexOf(limits, draft.frameLimit), i => draft.frameLimit = limits[i]);
+            Flag(panel, "Vertical sync (overrides FPS cap on desktop)", draft.vsync, v => draft.vsync = v);
+            panel.Add(Text("Display changes apply in the Windows player; explicit launcher overrides win at startup.", "muted"));
+            Flag(panel, "Reduce environmental effects", draft.reduceEnvironmentEffects, v => draft.reduceEnvironmentEffects = v);
+            Flag(panel, "Bright environment lighting", draft.brightEnvironment, v => draft.brightEnvironment = v);
+            panel.Add(Text("Audio", "settings-heading"));
+            Range(panel, "Master volume", 0, 100, draft.masterVolume * 100, v => draft.masterVolume = v / 100, "%");
+            Flag(panel, "Mute all audio", draft.muted, v => draft.muted = v);
+            panel.Add(Text("Music and effects channels will be added with game audio.", "muted"));
+            panel.Add(Text("Camera & input", "settings-heading"));
+            Range(panel, "Camera pan speed", 25, 300, draft.panSpeed * 100, v => draft.panSpeed = v / 100, "%");
+            Range(panel, "Mouse wheel speed", 25, 300, draft.zoomSpeed * 100, v => draft.zoomSpeed = v / 100, "%");
+            Choice(panel, "Camera keys", new List<string> { "WASD + arrows", "WASD", "Arrows" }, draft.panKeys, i => draft.panKeys = i);
+            Flag(panel, "Edge scrolling", draft.edgePan, v => draft.edgePan = v);
+            Flag(panel, "Invert mouse wheel", draft.invertZoom, v => draft.invertZoom = v);
+            panel.Add(Text("Language", "settings-heading"));
+            Choice(panel, "Interface language", new List<string> { "English", "Polski" }, draft.language == "pl" ? 1 : 0, i => draft.language = i == 1 ? "pl" : "en");
+            var error = Text("", "notice"); panel.Add(error);
+            Action(panel, "Save and apply", () => { string result = flow.SaveSettings(draft); if (result != null) error.text = L(result); }, true);
+            Action(panel, "Reset draft to defaults", () => { body.Clear(); firstButton = null; Settings(body, new GamePreferences()); });
+            Action(panel, "Cancel", flow.CloseSettings);
+        }
+
+        /// <summary>Manage local identities; deleting requires an explicit confirmation checkbox.</summary>
+        private void Profiles(VisualElement body, string notice)
+        {
+            var panel = Panel(body, "Profiles", "Only local preferences are stored. Match saves are not available yet.");
+            LocalProfile active = flow.Profiles.Active;
+            panel.Add(Text(L("Active profile") + ": " + active.name, "subtitle"));
+            var names = new List<string>(); var ids = new List<string>();
+            foreach (LocalProfile profile in flow.Profiles.All) { names.Add(profile.name); ids.Add(profile.id); }
+            int selected = ids.IndexOf(active.id);
+            Choice(panel, "Select profile", names, selected, i => selected = i, false);
+            var name = new TextField(L("Profile name")) { value = active.name, maxLength = 32 };
+            name.AddToClassList("settings-field"); panel.Add(name);
+            var error = Text(notice, "notice"); panel.Add(error);
+            Action(panel, "Switch profile", () => ProfileResult(error, "select", ids[selected]), true);
+            Action(panel, "Create profile", () => ProfileResult(error, "create", name.value));
+            Action(panel, "Rename active profile", () => ProfileResult(error, "rename", name.value));
+            var confirmed = new Toggle(L("Confirm deletion of the active profile and its preferences"));
+            confirmed.AddToClassList("settings-field"); panel.Add(confirmed);
+            var delete = new Button(() => ProfileResult(error, "delete")) { text = L("Delete active profile") };
+            delete.AddToClassList("action"); delete.SetEnabled(false); panel.Add(delete);
+            confirmed.SetEnabled(ids.Count > 1);
+            confirmed.RegisterValueChangedCallback(e => delete.SetEnabled(e.newValue && ids.Count > 1));
+            Action(panel, "Back", flow.BackToMenu);
+        }
+
+        /// <summary>Show a profile validation or I/O failure without destroying the current form.</summary>
+        private void ProfileResult(Label error, string operation, string value = null)
+        {
+            string result = flow.ChangeProfile(operation, value);
+            if (result != null) error.text = L(result);
+        }
+
+        /// <summary>Bind a localized option list by stable index, never by translated label.</summary>
+        private static void Choice(VisualElement parent, string label, List<string> values, int index, System.Action<int> change, bool translate = true)
+        {
+            var choices = translate ? values.ConvertAll(v => L(v)) : values;
+            var field = new DropdownField(L(label), choices, Mathf.Clamp(index, 0, choices.Count - 1));
+            field.AddToClassList("settings-field"); parent.Add(field);
+            field.RegisterValueChangedCallback(_ => { if (field.index >= 0) change(field.index); });
+        }
+
+        /// <summary>Bind a toggle to the draft only.</summary>
+        private static void Flag(VisualElement parent, string label, bool value, System.Action<bool> change)
+        {
+            var field = new Toggle(L(label)) { value = value };
+            field.AddToClassList("settings-field"); parent.Add(field);
+            field.RegisterValueChangedCallback(e => change(e.newValue));
+        }
+
+        /// <summary>Bind a slider with an explicit readable value.</summary>
+        private static void Range(VisualElement parent, string label, float min, float max, float value, System.Action<float> change, string suffix)
+        {
+            var field = new Slider(L(label), min, max) { value = value };
+            field.AddToClassList("settings-field"); parent.Add(field);
+            var amount = Text(Mathf.RoundToInt(value) + suffix, "muted"); parent.Add(amount);
+            field.RegisterValueChangedCallback(e => { change(e.newValue); amount.text = Mathf.RoundToInt(e.newValue) + suffix; });
+        }
+
+        /// <summary>Localize shell text from the active profile, leaving diagnostics and names intact.</summary>
+        private static string L(string value) => LocalText.Get(value, PreferenceRuntime.Polish);
+
+        /// <summary>Warn about losing unsaved progress; put Cancel first for keyboard safety.</summary>
+        private void Confirmation(VisualElement body)
+        {
+            var panel = Panel(body, flow.ConfirmationText, flow.ConfirmationDetail);
+            Action(panel, "Cancel", flow.CancelConfirmation, true);
+            Action(panel, "Confirm", flow.Confirm);
+        }
+
+        /// <summary>Display a boot or loading panel; the progress is supplied by the actual scene operation.</summary>
+        private void Loading(VisualElement body, string message, bool showProgress)
+        {
+            var panel = Panel(body, "Age of Conquest", "Preparing the world");
+            loadingLabel = Text(message, "copy");
+            panel.Add(loadingLabel);
+            if (!showProgress) return;
+            var track = Element("progress-track");
+            progressFill = Element("progress-fill");
+            progressFill.style.width = Length.Percent(0);
+            track.Add(progressFill);
+            panel.Add(track);
+            progressText = Text("0%", "muted");
+            panel.Add(progressText);
+            lastPercent = 0;
+        }
+
+        /// <summary>Create a styled panel and attach its heading and description.</summary>
+        private static VisualElement Panel(VisualElement parent, string title, string description)
+        {
+            var panel = Element("panel");
+            parent.Add(panel);
+            panel.Add(Text(title, "screen-title"));
+            panel.Add(Text(description, "copy"));
+            panel.Add(Element("rule"));
+            return panel;
+        }
+
+        /// <summary>Construct an actionable, keyboard-focusable control.</summary>
+        private void Action(VisualElement parent, string label, System.Action callback, bool primary = false)
+        {
+            var button = new Button(callback) { text = L(label) };
+            button.AddToClassList("action");
+            if (primary) button.AddToClassList("primary");
+            parent.Add(button);
+            firstButton ??= button;
+        }
+
+        /// <summary>Show planned functionality without a misleading clickable action.</summary>
+        private static void Disabled(VisualElement parent, string label)
+        {
+            var button = new Button { text = L(label) };
+            button.AddToClassList("action");
+            button.SetEnabled(false);
+            parent.Add(button);
+        }
+
+        /// <summary>Create a generic styled container.</summary>
+        private static VisualElement Element(string style)
+        {
+            var element = new VisualElement();
+            element.AddToClassList(style);
+            return element;
+        }
+
+        /// <summary>Create a styled noninteractive label.</summary>
+        private static Label Text(string text, string style)
+        {
+            var label = new Label(L(text));
+            label.AddToClassList(style);
+            return label;
+        }
+    }
+}

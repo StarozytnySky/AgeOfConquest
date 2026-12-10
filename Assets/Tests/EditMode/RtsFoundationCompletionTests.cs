@@ -1,0 +1,202 @@
+using System;
+using System.Collections.Generic;
+using Aoc.Simulation;
+using NUnit.Framework;
+#if UNITY_EDITOR
+using Aoc.Jobs;
+#endif
+
+namespace Aoc.Tests
+{
+    /// <summary>Storage ownership, dynamic navigation, formation placement and deterministic local separation.</summary>
+    public sealed class RtsFoundationCompletionTests
+    {
+        /// <summary>Managed storage cannot reorder IDs or append an invalid stable index.</summary>
+        [Test]
+        public void ManagedStorageRetainsStableIds()
+        {
+            using (var store = new ManagedUnitStore())
+            {
+                store.Add(new UnitState { Id = 0, Health = 10 });
+                Assert.Throws<ArgumentException>(() => store.Add(new UnitState { Id = 2 }));
+                Assert.Throws<ArgumentException>(() => store[0] = new UnitState { Id = 1 });
+                UnitState state = store[0]; state.Health = 3; store[0] = state;
+                Assert.That(store[0].Health, Is.EqualTo(3));
+                Assert.That(store.Count, Is.EqualTo(1));
+            }
+        }
+
+        /// <summary>A match uses the supplied store directly and releases it on disposal.</summary>
+        [Test]
+        public void MatchOwnsSuppliedStorage()
+        {
+            var store = new ManagedUnitStore();
+            using (var match = new Match(unitStore: store))
+            {
+                Assert.That(store.Count, Is.EqualTo(match.UnitCount));
+                match.QueueMove(0, 0, new Position(-20000, 0));
+                match.Step();
+                Assert.That(store[0], Is.EqualTo(match.UnitAt(0)));
+                Assert.That(store[0].Destination, Is.EqualTo(new Position(-20000, 0)));
+            }
+            Assert.That(store.Count, Is.Zero);
+        }
+
+        /// <summary>Adding and removing temporary terrain invalidates a previously cached goal field.</summary>
+        [Test]
+        public void DynamicObstacleInvalidatesNavigation()
+        {
+            var mask = new bool[NavigationGrid.Columns * NavigationGrid.Rows];
+            mask[0] = true;
+            var grid = new NavigationGrid(mask);
+            using (var match = new Match(navigation: grid))
+            {
+                Position start = NavigationGrid.CellCenter(20, 10), end = NavigationGrid.CellCenter(22, 10);
+                Assert.That(grid.TryGetWaypoint(start, end, out Position before), Is.True);
+                Assert.That(before, Is.EqualTo(NavigationGrid.CellCenter(21, 10)));
+                Assert.That(match.TrySetObstacle(21, 10, true), Is.True);
+                Assert.That(grid.Revision, Is.EqualTo(1));
+                Assert.That(grid.TryGetWaypoint(start, end, out Position detour), Is.True);
+                Assert.That(detour, Is.Not.EqualTo(before));
+                Assert.That(match.TrySetObstacle(21, 10, true), Is.True);
+                Assert.That(grid.Revision, Is.EqualTo(1));
+                Assert.That(match.TrySetObstacle(21, 10, false), Is.True);
+                Assert.That(grid.Revision, Is.EqualTo(2));
+                Assert.That(grid.TryGetWaypoint(start, end, out Position after), Is.True);
+                Assert.That(after, Is.EqualTo(before));
+            }
+        }
+
+        /// <summary>Temporary obstacles cannot overwrite static terrain or trap a living unit.</summary>
+        [Test]
+        public void OccupiedAndStaticCellsCannotBeChanged()
+        {
+            var grid = NavigationGrid.CreatePrototype();
+            using (var match = new Match(navigation: grid))
+            {
+                Position unit = match.UnitAt(0).Position;
+                int x = (unit.X + Match.HalfWidth) / NavigationGrid.CellSize;
+                int z = (unit.Z + Match.HalfDepth) / NavigationGrid.CellSize;
+                Assert.That(match.TrySetObstacle(x, z, true), Is.False);
+                Assert.That(match.TrySetObstacle(19, 12, false), Is.False);
+                Assert.That(grid.Revision, Is.Zero);
+                Assert.That(grid.IsWalkable(unit), Is.True);
+            }
+        }
+
+        /// <summary>Formation assignments reject foreign IDs and produce distinct clear destinations.</summary>
+        [Test]
+        public void FormationSlotsRespectClearance()
+        {
+            var grid = NavigationGrid.CreatePrototype();
+            using (var match = new Match(navigation: grid))
+            {
+                Position foreign = match.UnitAt(9).Destination;
+                match.QueueFormationMove(0, new[] { 4, 3, 2, 1, 0, 0, 9, -1 }, NavigationGrid.CellCenter(19, 15));
+                match.Step();
+                var slots = new List<Position>();
+                for (int i = 0; i < 5; i++)
+                {
+                    Position slot = match.UnitAt(i).Destination;
+                    Assert.That(grid.HasClearance(slot, 350), Is.True);
+                    foreach (Position other in slots)
+                        Assert.That(slot.DistanceSquared(other), Is.GreaterThanOrEqualTo(490000));
+                    slots.Add(slot);
+                }
+                Assert.That(match.UnitAt(9).Destination, Is.EqualTo(foreign));
+            }
+        }
+
+        /// <summary>Local avoidance is repeatable and prevents new overlaps in a separated stress scenario.</summary>
+        [Test]
+        public void LocalAvoidancePreventsNewOverlaps()
+        {
+            using (var a = Match.CreateBenchmark(100, localAvoidance: true))
+            using (var b = Match.CreateBenchmark(100, localAvoidance: true))
+            {
+                for (int tick = 0; tick < 160; tick++)
+                {
+                    a.Step(); b.Step();
+                    for (int i = 0; i < a.UnitCount; i++)
+                    {
+                        UnitState unit = a.UnitAt(i);
+                        Assert.That(unit, Is.EqualTo(b.UnitAt(i)));
+                        if (!unit.Alive) continue;
+                        for (int j = 0; j < i; j++)
+                        {
+                            UnitState other = a.UnitAt(j);
+                            if (other.Alive && unit.Position.DistanceSquared(other.Position) < 490000)
+                                Assert.Fail($"Units {i} and {j} overlap at tick {tick}.");
+                        }
+                    }
+                }
+            }
+        }
+
+        /// <summary>Stress routing starts every agent in a walkable cell and remains inside the map.</summary>
+        [Test]
+        public void NavigationStressRemainsWalkable()
+        {
+            var grid = NavigationGrid.CreatePrototype();
+            using (var match = Match.CreateBenchmark(500, navigation: grid, localAvoidance: true))
+            {
+                Assert.That(match.UnitCount, Is.EqualTo(500));
+                for (int tick = 0; tick < 100; tick++)
+                {
+                    match.Step();
+                    for (int i = 0; i < match.UnitCount; i++)
+                        if (!grid.IsWalkable(match.UnitAt(i).Position)) Assert.Fail($"Blocked unit {i} at tick {tick}.");
+                }
+            }
+        }
+
+#if UNITY_EDITOR
+        /// <summary>The ECS store and its movement job must reproduce the reference authoritative state.</summary>
+        [Test]
+        public void AuthoritativeEcsMatchesManagedWithNavigation()
+        {
+            using (var managed = new Match(navigation: NavigationGrid.CreatePrototype(), localAvoidance: true))
+            {
+                var store = new EcsUnitStore();
+                using (var ecs = new Match(store, navigation: NavigationGrid.CreatePrototype(), unitStore: store, localAvoidance: true))
+                {
+                    for (int tick = 0; tick < 260; tick++)
+                    {
+                        if (tick % 65 == 0)
+                        {
+                            managed.QueueRecruit(0, UnitKind.Infantry); ecs.QueueRecruit(0, UnitKind.Infantry);
+                            managed.QueueFormationMove(0, new[] { 0, 1, 2 }, new Position(-3000, 1000));
+                            ecs.QueueFormationMove(0, new[] { 0, 1, 2 }, new Position(-3000, 1000));
+                        }
+                        if (tick == 30 || tick == 120)
+                            Assert.That(ecs.TrySetObstacle(24, 10, tick == 30), Is.EqualTo(managed.TrySetObstacle(24, 10, tick == 30)));
+                        managed.Step(); ecs.Step();
+                        Assert.That(ecs.UnitCount, Is.EqualTo(managed.UnitCount));
+                        for (int i = 0; i < managed.UnitCount; i++) Assert.That(ecs.UnitAt(i), Is.EqualTo(managed.UnitAt(i)));
+                        for (int i = 0; i < managed.SettlementCount; i++) Assert.That(ecs.SettlementAt(i), Is.EqualTo(managed.SettlementAt(i)));
+                        for (int f = 0; f < 2; f++) Assert.That(ecs.GetStock(f), Is.EqualTo(managed.GetStock(f)));
+                        Assert.That(ecs.Result, Is.EqualTo(managed.Result));
+                    }
+                }
+                Assert.Throws<ObjectDisposedException>(() => { var state = store[0]; });
+                store.Dispose();
+            }
+        }
+
+        /// <summary>Authoritative component storage can be paired with the managed reference movement backend.</summary>
+        [Test]
+        public void EcsStorageWorksWithReferenceMovement()
+        {
+            using (var reference = Match.CreateBenchmark(100))
+            using (var match = Match.CreateBenchmark(100, unitStore: new EcsUnitStore()))
+            {
+                for (int tick = 0; tick < 100; tick++)
+                {
+                    reference.Step(); match.Step();
+                    for (int i = 0; i < match.UnitCount; i++) Assert.That(match.UnitAt(i), Is.EqualTo(reference.UnitAt(i)));
+                }
+            }
+        }
+#endif
+    }
+}

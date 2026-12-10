@@ -1,0 +1,14 @@
+{
+  "name": "Aoc.Editor",
+  "rootNamespace": "Aoc.Editor",
+  "references": [
+    "Aoc.Prototype",
+    "Aoc.Simulation",
+    "Aoc.Jobs",
+    "Unity.RenderPipelines.Universal.Runtime",
+    "Aoc.Frontend"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ]
+}

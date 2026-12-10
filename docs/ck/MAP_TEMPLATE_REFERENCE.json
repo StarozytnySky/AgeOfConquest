@@ -1,0 +1,154 @@
+[
+  {
+    "file": "RANDOMMAP\\COASTAL.RM.XML",
+    "name": "Coastal",
+    "limits": {
+      "small": "0",
+      "medium": "6",
+      "large": "8"
+    },
+    "transform": {
+      "allow-rotate": "1",
+      "allow-mirror": "1"
+    },
+    "distortion": {
+      "amp": "0.25",
+      "first-oct": "2",
+      "number-octs": "4",
+      "persist": "0.5"
+    }
+  },
+  {
+    "file": "RANDOMMAP\\CONTINENT.RM.XML",
+    "name": "Continent",
+    "limits": {
+      "small": "4",
+      "medium": "8",
+      "large": "8"
+    },
+    "transform": {
+      "allow-rotate": "1",
+      "allow-mirror": "1"
+    },
+    "distortion": {
+      "amp": "0.25",
+      "first-oct": "2",
+      "number-octs": "4",
+      "persist": "0.5"
+    }
+  },
+  {
+    "file": "RANDOMMAP\\EMPTY.RM.XML",
+    "name": "Empty",
+    "limits": {
+      "small": "1",
+      "medium": "1",
+      "large": "1"
+    },
+    "transform": {
+      "allow-rotate": "1",
+      "allow-mirror": "1"
+    },
+    "distortion": {
+      "amp": "0.0",
+      "first-oct": "2",
+      "number-octs": "1",
+      "persist": "0.5"
+    }
+  },
+  {
+    "file": "RANDOMMAP\\ISLAND.RM.XML",
+    "name": "Island",
+    "limits": {
+      "small": "4",
+      "medium": "6",
+      "large": "8"
+    },
+    "transform": {
+      "allow-rotate": "1",
+      "allow-mirror": "1"
+    },
+    "distortion": {
+      "amp": "0.15",
+      "first-oct": "2",
+      "number-octs": "4",
+      "persist": "0.5"
+    }
+  },
+  {
+    "file": "RANDOMMAP\\LARGE ISLANDS.RM.XML",
+    "name": "Large islands",
+    "limits": {
+      "small": "0",
+      "medium": "6",
+      "large": "8"
+    },
+    "transform": {
+      "allow-rotate": "1",
+      "allow-mirror": "1"
+    },
+    "distortion": {
+      "amp": "0.15",
+      "first-oct": "2",
+      "number-octs": "4",
+      "persist": "0.5"
+    }
+  },
+  {
+    "file": "RANDOMMAP\\MEDITERRANEAN.RM.XML",
+    "name": "Mediterranean",
+    "limits": {
+      "small": "0",
+      "medium": "8",
+      "large": "8"
+    },
+    "transform": {
+      "allow-rotate": "1",
+      "allow-mirror": "1"
+    },
+    "distortion": {
+      "amp": "0.25",
+      "first-oct": "2",
+      "number-octs": "4",
+      "persist": "0.5"
+    }
+  },
+  {
+    "file": "RANDOMMAP\\MOUNTAIN PASSES.RM.XML",
+    "name": "Mountainous",
+    "limits": {
+      "small": "0",
+      "medium": "8",
+      "large": "8"
+    },
+    "transform": {
+      "allow-rotate": "1",
+      "allow-mirror": "1"
+    },
+    "distortion": {
+      "amp": "0.15",
+      "first-oct": "2",
+      "number-octs": "4",
+      "persist": "0.5"
+    }
+  },
+  {
+    "file": "RANDOMMAP\\SMALL ISLANDS.RM.XML",
+    "name": "Small islands",
+    "limits": {
+      "small": "0",
+      "medium": "6",
+      "large": "8"
+    },
+    "transform": {
+      "allow-rotate": "1",
+      "allow-mirror": "1"
+    },
+    "distortion": {
+      "amp": "0.15",
+      "first-oct": "2",
+      "number-octs": "4",
+      "persist": "0.5"
+    }
+  }
+]

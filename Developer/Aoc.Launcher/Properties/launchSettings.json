@@ -1,0 +1,60 @@
+{
+  "profiles": {
+    "Play game menu (Unity)": {
+      "commandName": "Project",
+      "commandLineArgs": "play-menu"
+    },
+    "Play prototype (Unity)": {
+      "commandName": "Project",
+      "commandLineArgs": "play"
+    },
+    "Open Unity Editor": {
+      "commandName": "Project",
+      "commandLineArgs": "editor"
+    },
+    "Build Windows player": {
+      "commandName": "Project",
+      "commandLineArgs": "build"
+    },
+    "Run built Windows player": {
+      "commandName": "Project",
+      "commandLineArgs": "player"
+    },
+    "Unity EditMode tests": {
+      "commandName": "Project",
+      "commandLineArgs": "unity-tests"
+    },
+    "Headless simulation": {
+      "commandName": "Project",
+      "commandLineArgs": "simulate 600"
+    },
+    "Headless benchmark (5000 units)": {
+      "commandName": "Project",
+      "commandLineArgs": "benchmark 5000 120"
+    },
+    "Headless navigation benchmark (5000 units)": {
+      "commandName": "Project",
+      "commandLineArgs": "benchmark-nav 5000 120"
+    },
+    "Headless benchmark (20000 units)": {
+      "commandName": "Project",
+      "commandLineArgs": "benchmark 20000 120"
+    },
+    "Headless stress (50000 units)": {
+      "commandName": "Project",
+      "commandLineArgs": "benchmark 50000 120"
+    },
+    "Headless formation benchmark (20000 units)": {
+      "commandName": "Project",
+      "commandLineArgs": "benchmark-formation 20000 120"
+    },
+    "Validate all map families (84 worlds)": {
+      "commandName": "Project",
+      "commandLineArgs": "validate-maps 3 1729 TestResults/map-validation.json Dense"
+    },
+    "Validate one generated map": {
+      "commandName": "Project",
+      "commandLineArgs": "validate-map SmallIslands 2 -12345 4 TestResults/map-validation-single.json"
+    }
+  }
+}

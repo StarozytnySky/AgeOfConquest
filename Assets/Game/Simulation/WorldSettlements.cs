@@ -1,0 +1,180 @@
+using System;
+using System.Collections.Generic;
+
+namespace Aoc.Simulation
+{
+    public enum SettlementDensity : byte { Classic, Sparse, Normal, Dense }
+    public enum SettlementKind : byte { Village, Fortress, City }
+
+    /// <summary>Immutable settlement site with stable identity, type and environmental metadata.</summary>
+    public readonly struct SettlementSite
+    {
+        public readonly int Id, HomeFaction;
+        public readonly Position Position;
+        public readonly SettlementKind Kind;
+        public readonly bool NearWater;
+        internal SettlementSite(int id, Position position, SettlementKind kind, int homeFaction, bool nearWater)
+        {
+            Id = id; Position = position; Kind = kind; HomeFaction = homeFaction; NearWater = nearWater;
+        }
+        public int FootprintRadius => Kind == SettlementKind.City ? 5000 : Kind == SettlementKind.Fortress ? 4000 : 2500;
+    }
+
+    /// <summary>Versioned, deterministic distribution of neutral settlements on the playable land component.</summary>
+    public sealed class WorldSettlements
+    {
+        public const int GeneratorVersion = 1;
+        public const int MinimumCount = 5, MaximumCount = 96;
+        public const int ExtraSeparation = 18000;
+        public const int SitePadCells = 3;
+        public const int MaximumSiteRise = 1000;
+        private readonly SettlementSite[] sites;
+        public SettlementDensity Density { get; }
+        public int RequestedCount { get; }
+        public int Count => sites.Length;
+        public bool ReachedTarget => Count == RequestedCount;
+
+        private struct Candidate
+        {
+            public Position Position;
+            public long Nearest;
+            public int Rise, Variation, HomeSide;
+            public bool NearWater;
+        }
+
+        /// <summary>Compute a bounded density target from world area; zero override selects this preset.</summary>
+        public static int TargetCount(WorldLayout world, SettlementDensity density, int requestedCount = 0)
+        {
+            if (world == null) throw new ArgumentNullException(nameof(world));
+            if (!Enum.IsDefined(typeof(SettlementDensity), density)) throw new ArgumentOutOfRangeException(nameof(density));
+            if (requestedCount != 0 && (requestedCount < MinimumCount || requestedCount > MaximumCount))
+                throw new ArgumentOutOfRangeException(nameof(requestedCount));
+            if (requestedCount != 0) return requestedCount;
+            if (density == SettlementDensity.Classic) return MinimumCount;
+            long area = (long)world.HalfWidth * world.HalfDepth;
+            const long baseArea = 48000L * 32000;
+            return (int)Math.Min(MaximumCount, MinimumCount + (int)density + (area - baseArea) * (int)density / (2 * baseArea));
+        }
+
+        /// <summary>Preserve compatible starting sites, then add clear, separated, reachable neutral sites up to the requested target.</summary>
+        internal WorldSettlements(ProceduralTerrain terrain, Position[] starts, SettlementDensity density, int requestedCount)
+        {
+            Density = density; RequestedCount = TargetCount(terrain.World, density, requestedCount);
+            var result = new List<SettlementSite>(RequestedCount);
+            for (int i = 0; i < starts.Length; i++)
+                result.Add(new SettlementSite(i, starts[i], i < 2 ? SettlementKind.Fortress : SettlementKind.Village,
+                    i < 2 ? i : -1, NearWater(terrain, starts[i])));
+            if (RequestedCount == result.Count) { sites = result.ToArray(); return; }
+
+            int[] neutralNearHome = new int[2];
+            for (int i = 2; i < starts.Length; i++)
+            {
+                int side = HomeSide(starts[i], starts);
+                if (side >= 0) neutralNearHome[side]++;
+            }
+            bool[] reachable = ConnectedLand(terrain, starts[0]);
+            var candidates = new List<Candidate>();
+            int step = ProceduralTerrain.Step, pad = SitePadCells;
+            long minDistance = (long)ExtraSeparation * ExtraSeparation;
+            // Fixed lattice phase is seed-dependent; candidates remain in stable row-major order.
+            int xPhase = terrain.Seed & 1, zPhase = (terrain.Seed >> 1) & 1;
+            for (int z = pad + zPhase; z < terrain.Rows - pad; z += 2)
+                for (int x = pad + xPhase; x < terrain.Columns - pad; x += 2)
+                {
+                    if (!TrySite(terrain, reachable, x, z, out int rise)) continue;
+                    var p = new Position(x * step - terrain.World.HalfWidth + step / 2, z * step - terrain.World.HalfDepth + step / 2);
+                    long nearest = long.MaxValue;
+                    foreach (SettlementSite site in result) nearest = Math.Min(nearest, p.DistanceSquared(site.Position));
+                    if (nearest < minDistance) continue;
+                    candidates.Add(new Candidate { Position = p, Nearest = nearest, Rise = rise,
+                        NearWater = NearWater(terrain, p), HomeSide = HomeSide(p, starts), Variation = ProceduralTerrain.Noise(p.X, p.Z, 16000, terrain.Seed ^ 0x37A5C91) });
+                }
+            // Incremental nearest-distance updates avoid repeatedly comparing each candidate with every prior site.
+            while (result.Count < RequestedCount)
+            {
+                int next = result.Count - MinimumCount;
+                SettlementKind kind = next % 4 == 0 ? SettlementKind.City : next % 4 == 2 ? SettlementKind.Fortress : SettlementKind.Village;
+                int best = -1; long bestScore = long.MinValue;
+                for (int i = 0; i < candidates.Count; i++)
+                {
+                    Candidate c = candidates[i];
+                    if (c.Nearest < minDistance) continue;
+                    long score = c.Nearest - c.Rise * 100000L + c.Variation * 40000L;
+                    if (kind == SettlementKind.City && c.NearWater) score += 80000000L;
+                    // Mildly favor the less served home; never compromise clearance or separation.
+                    if (c.HomeSide >= 0 && neutralNearHome[c.HomeSide] < neutralNearHome[1 - c.HomeSide]) score += minDistance / 2;
+                    if (score > bestScore) { bestScore = score; best = i; }
+                }
+                if (best < 0) break; // No forced land bridges or overlapping sites to hit an arbitrary count.
+                Candidate chosen = candidates[best];
+                result.Add(new SettlementSite(result.Count, chosen.Position, kind, -1, chosen.NearWater));
+                if (chosen.HomeSide >= 0) neutralNearHome[chosen.HomeSide]++;
+                for (int i = 0; i < candidates.Count; i++)
+                {
+                    Candidate c = candidates[i];
+                    c.Nearest = Math.Min(c.Nearest, c.Position.DistanceSquared(chosen.Position));
+                    candidates[i] = c;
+                }
+            }
+            sites = result.ToArray();
+        }
+
+        /// <summary>Read a site by its stable zero-based generation identifier.</summary>
+        public SettlementSite At(int index) => sites[index];
+
+        /// <summary>Find the nearer home by geometric distance; exact ties remain neutral for placement scoring.</summary>
+        private static int HomeSide(Position p, Position[] starts)
+        {
+            long a = p.DistanceSquared(starts[0]), b = p.DistanceSquared(starts[1]);
+            return a == b ? -1 : a < b ? 0 : 1;
+        }
+
+        /// <summary>Require a connected 14 m square with gentle relief; never mutate terrain or hydrology.</summary>
+        private static bool TrySite(ProceduralTerrain t, bool[] reachable, int x, int z, out int rise)
+        {
+            int pad = SitePadCells; rise = 0;
+            for (int dz = -pad; dz <= pad; dz++) for (int dx = -pad; dx <= pad; dx++)
+                if (!reachable[(z + dz) * t.Columns + x + dx]) return false;
+            int low = int.MaxValue, high = int.MinValue;
+            for (int dz = -pad; dz <= pad + 1; dz++) for (int dx = -pad; dx <= pad + 1; dx++)
+            {
+                int h = t.VertexHeight(x + dx, z + dz);
+                low = Math.Min(low, h); high = Math.Max(high, h);
+            }
+            rise = high - low; return rise <= MaximumSiteRise;
+        }
+
+        /// <summary>Record water proximity as a future logistics/resource hint, not a port or resource grant.</summary>
+        private static bool NearWater(ProceduralTerrain t, Position p)
+        {
+            int x = t.World.XCell(p.X, ProceduralTerrain.Step), z = t.World.ZCell(p.Z, ProceduralTerrain.Step);
+            for (int dz = -8; dz <= 8; dz++) for (int dx = -8; dx <= 8; dx++)
+                if (dx * dx + dz * dz <= 64 && x + dx >= 0 && x + dx < t.Columns && z + dz >= 0 && z + dz < t.Rows &&
+                    t.SurfaceAt(x + dx, z + dz) == TerrainSurface.Water) return true;
+            return false;
+        }
+
+        /// <summary>Flood the home component using the same four-neighbor connectivity as land navigation.</summary>
+        private static bool[] ConnectedLand(ProceduralTerrain t, Position origin)
+        {
+            int w = t.Columns, h = t.Rows;
+            var seen = new bool[w * h]; var queue = new int[seen.Length];
+            int head = 0, tail = 0;
+            Visit(t.World.ZCell(origin.Z, ProceduralTerrain.Step) * w + t.World.XCell(origin.X, ProceduralTerrain.Step));
+            while (head < tail)
+            {
+                int cell = queue[head++], x = cell % w, z = cell / w;
+                if (x > 0) Visit(cell - 1); if (x + 1 < w) Visit(cell + 1);
+                if (z > 0) Visit(cell - w); if (z + 1 < h) Visit(cell + w);
+            }
+            return seen;
+            void Visit(int cell)
+            {
+                if (seen[cell]) return;
+                TerrainSurface surface = t.SurfaceAt(cell % w, cell / w);
+                if (surface == TerrainSurface.Water || surface == TerrainSurface.Rock) return;
+                seen[cell] = true; queue[tail++] = cell;
+            }
+        }
+    }
+}

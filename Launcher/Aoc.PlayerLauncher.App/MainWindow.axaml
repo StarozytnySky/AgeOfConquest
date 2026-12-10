@@ -1,0 +1,86 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Aoc.PlayerLauncher.App.MainWindow" Title="Age of Conquest — Launcher"
+        Width="1080" Height="760" MinWidth="720" MinHeight="580" WindowStartupLocation="CenterScreen"
+        Background="#10181C" Foreground="#F0EBE1" FontFamily="Segoe UI" FontSize="14">
+  <Grid RowDefinitions="Auto,*,Auto">
+    <Border Background="#172125" BorderBrush="#3D494B" BorderThickness="0,0,0,1" Padding="24,14">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <Border Width="36" Height="36" Background="#302D25" CornerRadius="4" BorderBrush="#D8B47A" BorderThickness="1">
+            <TextBlock Text="A" FontSize="25" FontFamily="Georgia" Foreground="#D8B47A" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="AGE OF CONQUEST" FontWeight="Bold" FontSize="15" />
+            <TextBlock Text="LAUNCHER GRACZA" Classes="eyebrow" />
+          </StackPanel>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+          <TextBlock Text="OFFLINE" Foreground="#9FC9A5" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <TextBlock Text="{Binding LauncherVersion}" Classes="muted" VerticalAlignment="Center" />
+        </StackPanel>
+      </Grid>
+    </Border>
+    <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+      <StackPanel Margin="24,20" Spacing="16">
+        <Border CornerRadius="8" BorderBrush="#64543C" BorderThickness="1" Padding="24">
+          <Border.Background>
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+              <GradientStop Color="#283A36" Offset="0" />
+              <GradientStop Color="#1C282C" Offset="0.55" />
+              <GradientStop Color="#453A2B" Offset="1" />
+            </LinearGradientBrush>
+          </Border.Background>
+          <StackPanel Spacing="8">
+            <TextBlock Text="STRATEGIA  •  BOHATEROWIE  •  PODBOJE" Classes="eyebrow" />
+            <TextBlock Text="Age of Conquest" FontFamily="Georgia" FontSize="38" Foreground="#F2D6A4" TextWrapping="Wrap" />
+            <TextBlock Text="Klasyczna strategia. Nowoczesny silnik." FontSize="16" />
+            <TextBlock Text="Wersja deweloperska — aktualnie uruchamia prototyp rozgrywki." Classes="muted" />
+          </StackPanel>
+        </Border>
+        <Grid ColumnDefinitions="1.15*,*" ColumnSpacing="16">
+          <Border Classes="panel">
+            <StackPanel Spacing="12">
+              <TextBlock Text="INSTALACJA GRY" Classes="eyebrow" />
+              <TextBlock Text="{Binding GameVersion}" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding InstallStatus}" Classes="muted" />
+              <TextBox Text="{Binding DirectoryText, Mode=TwoWay}" PlaceholderText="Katalog z AgeOfConquest.exe" IsEnabled="{Binding CanEdit}" />
+              <WrapPanel Orientation="Horizontal">
+                <Button Content="Wybierz folder" Click="BrowseFolder" IsEnabled="{Binding CanEdit}" Margin="0,0,8,6" />
+                <Button Content="Wykryj" Command="{Binding DiscoverCommand}" Margin="0,0,8,6" />
+                <Button Content="Zastosuj" Command="{Binding ApplyCommand}" Margin="0,0,0,6" />
+              </WrapPanel>
+              <Button Content="Sprawdź pliki (SHA-256)" Command="{Binding VerifyCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+              <ProgressBar Minimum="0" Maximum="100" Value="{Binding Progress}" IsVisible="{Binding Verifying}" />
+              <Button Classes="play" Content="{Binding PlayLabel}" Command="{Binding PlayCommand}" />
+              <TextBlock Text="{Binding Activity}" TextWrapping="Wrap" Foreground="#E5C58C" />
+            </StackPanel>
+          </Border>
+          <Border Grid.Column="1" Classes="panel">
+            <StackPanel Spacing="12">
+              <TextBlock Text="USTAWIENIA STARTOWE" Classes="eyebrow" />
+              <TextBlock Text="Rozdzielczość" />
+              <ComboBox ItemsSource="{Binding Resolutions}" SelectedIndex="{Binding ResolutionIndex, Mode=TwoWay}" IsEnabled="{Binding CanEdit}" HorizontalAlignment="Stretch" />
+              <TextBlock Text="Tryb ekranu" />
+              <ComboBox ItemsSource="{Binding DisplayModes}" SelectedIndex="{Binding DisplayIndex, Mode=TwoWay}" IsEnabled="{Binding CanEdit}" HorizontalAlignment="Stretch" />
+              <TextBlock Text="Domyślne pozostawia ustawienia silnika bez zmian. Pełne ustawienia gry powstaną w RTS-01.3." Classes="muted" />
+              <Button Content="Zapisz ustawienia" Command="{Binding SaveCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+              <Button Content="Otwórz folder logów" Command="{Binding LogsCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+              <TextBlock Text="Brak kont, telemetrii i połączeń z serwerem." Classes="muted" />
+            </StackPanel>
+          </Border>
+        </Grid>
+        <Border Classes="panel">
+          <StackPanel Spacing="10">
+            <TextBlock Text="HISTORIA WYDAŃ / CHANGELOG" Classes="eyebrow" />
+            <ScrollViewer MaxHeight="170" VerticalScrollBarVisibility="Auto">
+              <SelectableTextBlock Text="{Binding Changelog}" TextWrapping="Wrap" Foreground="#C8CECB" />
+            </ScrollViewer>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+    <Border Grid.Row="2" Background="#172125" Padding="24,10" BorderBrush="#394346" BorderThickness="0,1,0,0">
+      <TextBlock Text="WINDOWS x64  /  LOCAL EDITION  •  RTS-01.1" Classes="muted" />
+    </Border>
+  </Grid>
+</Window>

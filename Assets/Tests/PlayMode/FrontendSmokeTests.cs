@@ -1,0 +1,299 @@
+using System;
+using System.IO;
+using System.Collections;
+using System.Linq;
+using Aoc.Frontend;
+using Aoc.Prototype;
+using Aoc.Simulation;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using UnityEngine.UIElements;
+
+namespace Aoc.Tests
+{
+    /// <summary>Exercise the generated frontend and actual additive scene lifecycle in Play Mode.</summary>
+    public sealed class FrontendSmokeTests
+    {
+        private Scene originalScene;
+        private int originalFrameRate, originalQuality, originalVsync;
+        private float originalVolume;
+        private string originalSettingsPath, testSettingsDirectory;
+        private GamePreferences originalPreferences;
+        private GameShell shell;
+        private bool ownsScenes;
+
+        /// <summary>Load the real entry scene, created by Prepare Game Scenes before running tests.</summary>
+        [UnitySetUp]
+        public IEnumerator LoadFrontend()
+        {
+            originalScene = SceneManager.GetActiveScene();
+            originalFrameRate = Application.targetFrameRate;
+            originalQuality = QualitySettings.GetQualityLevel(); originalVsync = QualitySettings.vSyncCount;
+            originalVolume = AudioListener.volume;
+            originalPreferences = PreferenceRuntime.Current;
+            originalSettingsPath = Environment.GetEnvironmentVariable("AOC_SETTINGS_PATH");
+            Assert.That(SceneUtility.GetBuildIndexByScenePath(GameShell.FrontendScenePath), Is.GreaterThanOrEqualTo(0),
+                "Run Age of Conquest > Prepare Game Scenes before Play Mode tests.");
+            Assert.That(SceneManager.GetSceneByPath(GameShell.FrontendScenePath).isLoaded, Is.False,
+                "Run the Play Mode suite from the test runner, not from an already running game.");
+            Assert.That(SceneManager.GetSceneByPath(GameShell.MatchScenePath).isLoaded, Is.False);
+            testSettingsDirectory = Path.Combine(Path.GetTempPath(), "aoc-frontend-" + Guid.NewGuid().ToString("N"));
+            Environment.SetEnvironmentVariable("AOC_SETTINGS_PATH", Path.Combine(testSettingsDirectory, "profiles.json"));
+            ownsScenes = true;
+            yield return SceneManager.LoadSceneAsync(GameShell.FrontendScenePath, LoadSceneMode.Additive);
+            Scene frontend = SceneManager.GetSceneByPath(GameShell.FrontendScenePath);
+            SceneManager.SetActiveScene(frontend);
+            shell = frontend.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<GameShell>()).Single();
+            yield return WaitForScreen(ShellScreen.MainMenu);
+        }
+
+        /// <summary>Always unload test-owned scenes and restore the original player-loop settings.</summary>
+        [UnityTearDown]
+        public IEnumerator Cleanup()
+        {
+            if (!ownsScenes) yield break;
+            if (originalScene.IsValid() && originalScene.isLoaded) SceneManager.SetActiveScene(originalScene);
+            Scene match = SceneManager.GetSceneByPath(GameShell.MatchScenePath);
+            if (match.IsValid() && match.isLoaded) yield return SceneManager.UnloadSceneAsync(match);
+            Scene frontend = SceneManager.GetSceneByPath(GameShell.FrontendScenePath);
+            if (frontend.IsValid() && frontend.isLoaded) yield return SceneManager.UnloadSceneAsync(frontend);
+            PreferenceRuntime.Apply(originalPreferences, false, false);
+            QualitySettings.SetQualityLevel(originalQuality, true);
+            QualitySettings.vSyncCount = originalVsync;
+            AudioListener.volume = originalVolume;
+            Application.targetFrameRate = originalFrameRate;
+            Environment.SetEnvironmentVariable("AOC_SETTINGS_PATH", originalSettingsPath);
+            if (Directory.Exists(testSettingsDirectory)) Directory.Delete(testSettingsDirectory, true);
+            ownsScenes = false;
+            shell = null;
+        }
+
+        /// <summary>The menu starts without a match, exposes real options, and can cancel exit.</summary>
+        [UnityTest]
+        public IEnumerator MenuBootAndNavigation()
+        {
+            Assert.That(shell.CurrentMatch, Is.Null);
+            Assert.That(SceneManager.GetSceneByPath(GameShell.MatchScenePath).isLoaded, Is.False);
+            var root = shell.GetComponent<UIDocument>().rootVisualElement;
+            Assert.That(root.Query<Button>().ToList().Any(b => b.text == "Strategic game" && b.enabledInHierarchy), Is.True);
+            Assert.That(root.Query<Button>().ToList().Any(b => b.text.StartsWith("Adventure mode") && !b.enabledInHierarchy), Is.True);
+            Assert.That(root.Query<Button>().ToList().Any(b => b.text.ToLowerInvariant().Contains("multiplayer")), Is.False);
+            shell.OpenControls();
+            Assert.That(shell.Screen, Is.EqualTo(ShellScreen.Controls));
+            shell.BackToMenu();
+            shell.OpenCredits();
+            Assert.That(shell.Screen, Is.EqualTo(ShellScreen.Credits));
+            shell.BackToMenu();
+            shell.AskQuit();
+            Assert.That(shell.Screen, Is.EqualTo(ShellScreen.Confirm));
+            shell.CancelConfirmation();
+            Assert.That(shell.Screen, Is.EqualTo(ShellScreen.MainMenu));
+            yield return null;
+        }
+
+        /// <summary>Pause freezes authoritative ticks; resume keeps the same match; confirmed return unloads it.</summary>
+        [UnityTest]
+        public IEnumerator PauseResumeAndReturn()
+        {
+            yield return StartBattle();
+            PrototypeView match = shell.CurrentMatch;
+            Assert.That(match.ActiveUnitCount, Is.EqualTo(18));
+            yield return new WaitForSecondsRealtime(.18f);
+            float timeScale = Time.timeScale;
+            shell.Pause();
+            int tick = match.SimulationTick;
+            Assert.That(match.IsPaused, Is.True);
+            yield return new WaitForSecondsRealtime(.2f);
+            Assert.That(match.SimulationTick, Is.EqualTo(tick));
+            Assert.That(Time.timeScale, Is.EqualTo(timeScale));
+            shell.AskReturn();
+            shell.CancelConfirmation();
+            Assert.That(shell.Screen, Is.EqualTo(ShellScreen.Paused));
+            Assert.That(match.IsPaused, Is.True);
+            shell.Resume();
+            yield return new WaitForSecondsRealtime(.18f);
+            Assert.That(shell.CurrentMatch, Is.SameAs(match));
+            Assert.That(match.SimulationTick, Is.GreaterThan(tick));
+            shell.Pause();
+            shell.AskReturn();
+            shell.Confirm();
+            yield return WaitForScreen(ShellScreen.MainMenu);
+            Assert.That(shell.CurrentMatch, Is.Null);
+            Assert.That(SceneManager.GetSceneByPath(GameShell.MatchScenePath).isLoaded, Is.False);
+            Assert.That(match == null, Is.True, "The old prototype and its owned resources must be destroyed.");
+        }
+
+        /// <summary>Repeated start requests do not create duplicate scenes; restart creates a genuinely new match.</summary>
+        [UnityTest]
+        public IEnumerator RestartAndRepeatedStart()
+        {
+            yield return StartBattle();
+            PrototypeView first = shell.CurrentMatch;
+            shell.Pause();
+            shell.AskRestart();
+            shell.Confirm();
+            shell.Confirm();
+            yield return WaitForScreen(ShellScreen.Playing);
+            Assert.That(first == null, Is.True);
+            Assert.That(shell.CurrentMatch.IsReady, Is.True);
+            Assert.That(shell.CurrentMatch.ActiveUnitCount, Is.EqualTo(18));
+            Assert.That(Enumerable.Range(0, SceneManager.sceneCount).Count(i => SceneManager.GetSceneAt(i).path == GameShell.MatchScenePath), Is.EqualTo(1));
+            shell.Pause();
+            shell.AskReturn();
+            shell.Confirm();
+            yield return WaitForScreen(ShellScreen.MainMenu);
+            yield return StartBattle();
+            Assert.That(shell.CurrentMatch.ActiveUnitCount, Is.EqualTo(18));
+        }
+
+        /// <summary>Apply scenario options before initialization and keep the seed, size, map family and forest density through restart.</summary>
+        [UnityTest]
+        public IEnumerator SeedAndWorldSizeSurviveRestart()
+        {
+            shell.OpenSkirmish();
+            shell.SetScenarioOptions(-12345, 2, MapFamily.SmallIslands, ForestDensity.Dense, SettlementDensity.Dense, 12, fogOfWar: false,
+                season: WorldSeason.Autumn, weather: WeatherMode.Rain, dayNightCycle: true);
+            shell.StartSkirmish();
+            yield return WaitForScreen(ShellScreen.Playing);
+            Assert.That(shell.CurrentMatch.Environment.Season, Is.EqualTo(WorldSeason.Autumn));
+            Assert.That(shell.CurrentMatch.Environment.Mode, Is.EqualTo(WeatherMode.Rain));
+            Assert.That(shell.CurrentMatch.Environment.DayNightCycle, Is.True);
+            var terrain = shell.CurrentMatch.Terrain;
+            Assert.That(terrain, Is.Not.Null);
+            Assert.That(shell.CurrentMatch.RequestedMapSeed, Is.EqualTo(-12345));
+            Assert.That(shell.CurrentMatch.MapValidation.IsPlayable, Is.True);
+            Assert.That(shell.CurrentMatch.EffectiveMapSeed, Is.EqualTo(terrain.Seed));
+            Assert.That(shell.CurrentMatch.MapGenerationAttempts, Is.InRange(1, WorldMapGeneration.DefaultAttempts));
+            string fingerprint = shell.CurrentMatch.MapValidation.Fingerprint;
+            int effectiveSeed = terrain.Seed, attempts = shell.CurrentMatch.MapGenerationAttempts;
+            Assert.That(shell.CurrentMatch.FogEnabled, Is.False);
+            Assert.That(terrain.Family, Is.EqualTo(MapFamily.SmallIslands));
+            Assert.That(shell.CurrentMatch.ActiveUnitCount, Is.EqualTo(18));
+            Assert.That(terrain.World.HalfWidth, Is.EqualTo(96000));
+            int height = terrain.VertexHeight(4, 4);
+            int wet = terrain.Hydrology.WaterCellCount;
+            int regions = terrain.Hydrology.RegionCount;
+            int plants = shell.CurrentMatch.Vegetation.PlantCount;
+            var roads = shell.CurrentMatch.Roads;
+            Assert.That(roads.LinkCount, Is.EqualTo(terrain.Settlements.Count - 1));
+            Assert.That(terrain.Settlements.RequestedCount, Is.EqualTo(12));
+            Assert.That(terrain.Settlements.Density, Is.EqualTo(SettlementDensity.Dense));
+            Assert.That(shell.CurrentMatch.ActiveSettlementCount, Is.EqualTo(terrain.Settlements.Count));
+            Assert.That(shell.CurrentMatch.Vegetation.Density, Is.EqualTo(ForestDensity.Dense));
+            shell.Pause(); shell.AskRestart(); shell.Confirm();
+            yield return WaitForScreen(ShellScreen.Playing);
+            Assert.That(shell.CurrentMatch.Environment.Season, Is.EqualTo(WorldSeason.Autumn));
+            Assert.That(shell.CurrentMatch.Environment.Mode, Is.EqualTo(WeatherMode.Rain));
+            Assert.That(shell.CurrentMatch.Environment.DayNightCycle, Is.True);
+            Assert.That(shell.CurrentMatch.RequestedMapSeed, Is.EqualTo(-12345));
+            Assert.That(shell.CurrentMatch.Terrain.Seed, Is.EqualTo(effectiveSeed));
+            Assert.That(shell.CurrentMatch.MapValidation.IsPlayable, Is.True);
+            Assert.That(shell.CurrentMatch.MapValidation.Fingerprint, Is.EqualTo(fingerprint));
+            Assert.That(shell.CurrentMatch.MapGenerationAttempts, Is.EqualTo(attempts));
+            Assert.That(shell.CurrentMatch.FogEnabled, Is.False);
+            Assert.That(shell.CurrentMatch.Terrain.Family, Is.EqualTo(MapFamily.SmallIslands));
+            Assert.That(shell.CurrentMatch.Terrain.World.HalfWidth, Is.EqualTo(96000));
+            Assert.That(shell.CurrentMatch.Terrain.VertexHeight(4, 4), Is.EqualTo(height));
+            Assert.That(shell.CurrentMatch.Terrain.Hydrology.WaterCellCount, Is.EqualTo(wet));
+            Assert.That(shell.CurrentMatch.Terrain.Hydrology.RegionCount, Is.EqualTo(regions));
+            Assert.That(shell.CurrentMatch.Vegetation.Density, Is.EqualTo(ForestDensity.Dense));
+            Assert.That(shell.CurrentMatch.Vegetation.PlantCount, Is.EqualTo(plants));
+            Assert.That(shell.CurrentMatch.Roads.RoadCellCount, Is.EqualTo(roads.RoadCellCount));
+            for (int z = 0; z < roads.Rows; z++) for (int x = 0; x < roads.Columns; x++)
+                Assert.That(shell.CurrentMatch.Roads.At(x, z), Is.EqualTo(roads.At(x, z)));
+            var restarted = shell.CurrentMatch.Terrain.Settlements;
+            Assert.That(restarted.RequestedCount, Is.EqualTo(12));
+            Assert.That(restarted.Density, Is.EqualTo(SettlementDensity.Dense));
+            Assert.That(restarted.Count, Is.EqualTo(terrain.Settlements.Count));
+            Assert.That(shell.CurrentMatch.ActiveSettlementCount, Is.EqualTo(restarted.Count));
+            for (int i = 0; i < restarted.Count; i++) Assert.That(restarted.At(i).Position, Is.EqualTo(terrain.SettlementPosition(i)));
+        }
+
+        /// <summary>Save and cancel from the main menu, then verify localization and persisted values.</summary>
+        [UnityTest]
+        public IEnumerator SettingsApplyAndCancel()
+        {
+            shell.OpenSettings();
+            Assert.That(shell.Screen, Is.EqualTo(ShellScreen.Settings));
+            var draft = shell.Preferences; draft.language = "pl"; draft.masterVolume = .35f; draft.frameLimit = 30; draft.vsync = false; draft.reduceEnvironmentEffects = true; draft.brightEnvironment = true;
+            Assert.That(shell.SaveSettings(draft), Is.Null);
+            Assert.That(shell.Screen, Is.EqualTo(ShellScreen.MainMenu));
+            Assert.That(AudioListener.volume, Is.EqualTo(.35f).Within(.001f));
+            Assert.That(Application.targetFrameRate, Is.EqualTo(30));
+            var root = shell.GetComponent<UIDocument>().rootVisualElement;
+            Assert.That(root.Query<Button>().ToList().Any(b => b.text == "Gra strategiczna" && b.enabledInHierarchy), Is.True);
+            shell.OpenSettings();
+            var unsaved = shell.Preferences; unsaved.masterVolume = 0;
+            shell.CloseSettings();
+            Assert.That(shell.Preferences.masterVolume, Is.EqualTo(.35f).Within(.001f));
+            var persisted = new LocalProfiles(LocalProfiles.DefaultPath()).Active.preferences;
+            Assert.That(persisted.language, Is.EqualTo("pl"));
+            Assert.That(persisted.reduceEnvironmentEffects, Is.True);
+            Assert.That(persisted.brightEnvironment, Is.True);
+            yield return null;
+        }
+
+        /// <summary>Changing settings during a paused match preserves the instance and freezes authoritative ticks.</summary>
+        [UnityTest]
+        public IEnumerator PauseSettingsDoNotResumeOrReplaceMatch()
+        {
+            yield return StartBattle();
+            shell.Pause();
+            var match = shell.CurrentMatch; int tick = match.SimulationTick;
+            shell.OpenProfiles(); Assert.That(shell.Screen, Is.EqualTo(ShellScreen.Paused));
+            shell.OpenSettings(); Assert.That(shell.Screen, Is.EqualTo(ShellScreen.Settings));
+            var draft = shell.Preferences; draft.panSpeed = 2; draft.frameLimit = 30;
+            Assert.That(shell.SaveSettings(draft), Is.Null);
+            Assert.That(shell.Screen, Is.EqualTo(ShellScreen.Paused));
+            Assert.That(shell.CurrentMatch, Is.SameAs(match));
+            yield return new WaitForSecondsRealtime(.2f);
+            Assert.That(match.SimulationTick, Is.EqualTo(tick));
+            shell.Resume();
+            yield return new WaitForSecondsRealtime(.25f);
+            Assert.That(match.SimulationTick, Is.GreaterThan(tick));
+            Assert.That(Application.targetFrameRate, Is.EqualTo(30));
+        }
+
+        /// <summary>Profile switching updates language and preferences only from the main menu.</summary>
+        [UnityTest]
+        public IEnumerator SwitchLocalProfiles()
+        {
+            string first = shell.Profiles.Active.id;
+            shell.OpenSettings(); var draft = shell.Preferences; draft.language = "pl";
+            Assert.That(shell.SaveSettings(draft), Is.Null);
+            shell.OpenProfiles(); Assert.That(shell.Screen, Is.EqualTo(ShellScreen.Profiles));
+            Assert.That(shell.ChangeProfile("create", "Second"), Is.Null);
+            Assert.That(shell.Preferences.language, Is.EqualTo("en"));
+            Assert.That(shell.ChangeProfile("select", first), Is.Null);
+            Assert.That(shell.Preferences.language, Is.EqualTo("pl"));
+            shell.BackToMenu(); Assert.That(shell.Screen, Is.EqualTo(ShellScreen.MainMenu));
+            Assert.That(shell.GetComponent<UIDocument>().rootVisualElement.Query<Button>().ToList().Any(b => b.text == "Profile graczy"), Is.True);
+            yield return null;
+        }
+
+        /// <summary>Drive the real start transition and assert that repeated commands are ignored while loading.</summary>
+        private IEnumerator StartBattle()
+        {
+            shell.OpenSkirmish();
+            Assert.That(shell.Screen, Is.EqualTo(ShellScreen.Skirmish));
+            shell.StartSkirmish();
+            shell.StartSkirmish();
+            Assert.That(shell.Screen, Is.EqualTo(ShellScreen.Loading));
+            yield return WaitForScreen(ShellScreen.Playing);
+            Assert.That(shell.CurrentMatch, Is.Not.Null);
+            Assert.That(shell.CurrentMatch.IsReady, Is.True);
+            Assert.That(shell.CurrentMatch.IsPaused, Is.False);
+            Assert.That(shell.GetComponent<UIDocument>().rootVisualElement.style.display.value, Is.EqualTo(DisplayStyle.None));
+        }
+
+        /// <summary>Use an unscaled, bounded wait so broken scene transitions fail instead of hanging the suite.</summary>
+        private IEnumerator WaitForScreen(ShellScreen target)
+        {
+            float deadline = Time.realtimeSinceStartup + 30f;
+            while (shell.Screen != target && Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.That(shell.Screen, Is.EqualTo(target));
+        }
+    }
+}

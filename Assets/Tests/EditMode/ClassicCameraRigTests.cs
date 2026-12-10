@@ -1,0 +1,154 @@
+using Aoc.Prototype;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace Aoc.Tests
+{
+    /// <summary>Validate camera geometry and controls without starting or mutating a match.</summary>
+    public sealed class ClassicCameraRigTests
+    {
+        /// <summary>Build a reproducible rig with bounds independent of the current simulation constants.</summary>
+        private static ClassicCameraRig Create() => new ClassicCameraRig(new Rect(-48, -32, 96, 64), Vector3.zero);
+
+        /// <summary>Advance a long enough sequence for the smoothed camera to reach its target.</summary>
+        private static void Settle(ClassicCameraRig rig)
+        {
+            for (int i = 0; i < 120; i++) rig.Advance(1f / 60f);
+        }
+
+        /// <summary>Keep the camera orthographic and at its fixed high-angle orientation after input.</summary>
+        [Test]
+        public void FixedOrientation()
+        {
+            var go = new GameObject("Camera geometry test");
+            try
+            {
+                var camera = go.AddComponent<Camera>();
+                var rig = Create();
+                rig.Pan(Vector2.one, 1, .1f);
+                rig.ZoomAt(2, Vector2.one * .5f, 16f / 9f, 1);
+                Settle(rig);
+                rig.Apply(camera);
+                Assert.That(camera.orthographic, Is.True);
+                Assert.That(Quaternion.Angle(camera.transform.rotation, Quaternion.Euler(ClassicCameraRig.Pitch, ClassicCameraRig.Yaw, 0)), Is.LessThan(.01f));
+                Assert.That(camera.orthographicSize, Is.EqualTo(rig.Zoom));
+                Assert.That(camera.WorldToViewportPoint(rig.Focus).x, Is.EqualTo(.5f).Within(.0001f));
+                Assert.That(camera.WorldToViewportPoint(rig.Focus).y, Is.EqualTo(.5f).Within(.0001f));
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
+        /// <summary>Compare the analytical ground offset with an actual Unity orthographic ray.</summary>
+        [Test]
+        public void GroundProjectionMatchesCameraRay()
+        {
+            var go = new GameObject("Ground projection test");
+            try
+            {
+                var camera = go.AddComponent<Camera>();
+                camera.aspect = 16f / 9f;
+                var rig = Create();
+                rig.Apply(camera);
+                var viewport = new Vector2(.76f, .22f);
+                Ray ray = camera.ViewportPointToRay(new Vector3(viewport.x, viewport.y, 0));
+                Assert.That(new Plane(Vector3.up, Vector3.zero).Raycast(ray, out float distance), Is.True);
+                Assert.That(Vector3.Distance(ray.GetPoint(distance), rig.Focus + ClassicCameraRig.GroundOffset(viewport, camera.aspect, rig.Zoom)), Is.LessThan(.001f));
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
+        /// <summary>Preserve the ground point under the cursor throughout eased zoom when unclamped.</summary>
+        [Test]
+        public void CursorAnchorStaysFixed()
+        {
+            var rig = Create();
+            var cursor = new Vector2(.65f, .7f);
+            const float aspect = 16f / 9f;
+            Vector3 before = rig.Focus + ClassicCameraRig.GroundOffset(cursor, aspect, rig.Zoom);
+            rig.ZoomAt(3, cursor, aspect, 1);
+            for (int i = 0; i < 60; i++)
+            {
+                rig.Advance(1f / 60f);
+                Assert.That(Vector3.Distance(before, rig.Focus + ClassicCameraRig.GroundOffset(cursor, aspect, rig.Zoom)), Is.LessThan(.002f));
+            }
+            Assert.That(rig.Zoom, Is.LessThan(ClassicCameraRig.DefaultZoom));
+        }
+
+        /// <summary>Clamp zoom to the tactical range even with repeated scroll events.</summary>
+        [Test]
+        public void ZoomLimits()
+        {
+            var rig = Create();
+            for (int i = 0; i < 20; i++) rig.ZoomAt(8, Vector2.one * .5f, 1, 3);
+            Settle(rig);
+            Assert.That(rig.Zoom, Is.EqualTo(ClassicCameraRig.MinimumZoom).Within(.001f));
+            for (int i = 0; i < 20; i++) rig.ZoomAt(-8, Vector2.one * .5f, 1, 3);
+            Settle(rig);
+            Assert.That(rig.Zoom, Is.EqualTo(ClassicCameraRig.MaximumZoom).Within(.001f));
+        }
+
+        /// <summary>Constrain focus to both map axes even on repeated panning and recentering.</summary>
+        [Test]
+        public void BoundsClampFocus()
+        {
+            var rig = Create();
+            rig.Center(new Vector3(10000, 50, -10000));
+            Settle(rig);
+            Assert.That(rig.Focus, Is.EqualTo(new Vector3(48, 0, -32)));
+            for (int i = 0; i < 100; i++) rig.Pan(Vector2.right, 3, .1f);
+            Settle(rig);
+            Assert.That(rig.Focus.x, Is.InRange(-48f, 48f));
+            Assert.That(rig.Focus.z, Is.InRange(-32f, 32f));
+        }
+
+        /// <summary>Right and up move in screen-relative ground directions with normalized diagonal input.</summary>
+        [Test]
+        public void PanUsesScreenAxes()
+        {
+            var right = Create(); var up = Create(); var diagonal = Create();
+            right.Pan(Vector2.right, 1, .1f); up.Pan(Vector2.up, 1, .1f); diagonal.Pan(Vector2.one, 1, .1f);
+            Settle(right); Settle(up); Settle(diagonal);
+            Assert.That(right.Focus.x, Is.GreaterThan(0)); Assert.That(right.Focus.z, Is.LessThan(0));
+            Assert.That(up.Focus.x, Is.GreaterThan(0)); Assert.That(up.Focus.z, Is.GreaterThan(0));
+            Assert.That(Vector3.Dot(right.Focus, up.Focus), Is.EqualTo(0f).Within(.001f));
+            Assert.That(diagonal.Focus.magnitude, Is.EqualTo(right.Focus.magnitude).Within(.001f));
+        }
+
+        /// <summary>Equal elapsed times converge to the same pose at 30 and 120 frames per second.</summary>
+        [Test]
+        public void EasingIndependentOfFrameRate()
+        {
+            var slow = Create(); var fast = Create();
+            foreach (var rig in new[] { slow, fast })
+            {
+                rig.Center(new Vector3(15, 0, 12));
+                rig.ZoomAt(2, Vector2.one * .5f, 1, 1);
+            }
+            for (int i = 0; i < 9; i++) slow.Advance(1f / 30f);
+            for (int i = 0; i < 36; i++) fast.Advance(1f / 120f);
+            Assert.That(Vector3.Distance(slow.Focus, fast.Focus), Is.LessThan(.001f));
+            Assert.That(slow.Zoom, Is.EqualTo(fast.Zoom).Within(.001f));
+        }
+
+        /// <summary>Freeze pending movement and zoom to keep a drag rectangle's projection stable.</summary>
+        [Test]
+        public void StopFreezesPose()
+        {
+            var rig = Create(); rig.Center(new Vector3(20, 0, 10)); rig.ZoomAt(4, Vector2.one * .5f, 1, 1);
+            rig.Advance(.05f); rig.Stop(); Vector3 point = rig.Focus; float zoom = rig.Zoom;
+            Settle(rig);
+            Assert.That(rig.Focus, Is.EqualTo(point)); Assert.That(rig.Zoom, Is.EqualTo(zoom));
+        }
+
+        /// <summary>Edge scrolling is proportional and ignores points outside the game viewport.</summary>
+        [Test]
+        public void EdgePanDeadZone()
+        {
+            Assert.That(ClassicCameraRig.EdgeDirection(new Vector2(.5f, .5f)), Is.EqualTo(Vector2.zero));
+            Assert.That(ClassicCameraRig.EdgeDirection(new Vector2(-.1f, .5f)), Is.EqualTo(Vector2.zero));
+            Assert.That(ClassicCameraRig.EdgeDirection(new Vector2(0, 1)).x, Is.EqualTo(-1f).Within(.001f));
+            Assert.That(ClassicCameraRig.EdgeDirection(new Vector2(0, 1)).y, Is.EqualTo(1f).Within(.001f));
+            Assert.That(ClassicCameraRig.EdgeDirection(new Vector2(.9875f, .5f)).x, Is.EqualTo(.5f).Within(.001f));
+        }
+    }
+}

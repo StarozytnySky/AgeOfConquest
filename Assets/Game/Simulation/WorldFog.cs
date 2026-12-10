@@ -1,0 +1,161 @@
+using System;
+using System.Collections.Generic;
+
+namespace Aoc.Simulation
+{
+    public enum FogState : byte { Unexplored, Remembered, Visible }
+
+    /// <summary>Deterministic, faction-private cell visibility. No camera, physics, or Unity dependency.</summary>
+    public sealed class WorldFog
+    {
+        public const int CellSize = 2000, RefreshPeriod = 4, AlgorithmVersion = 1;
+        private const int Factions = 2, MaxRadius = 10;
+        private readonly byte[][] sources = new byte[Factions][], previous = new byte[Factions][];
+        private readonly FogState[][] states = new FogState[Factions][];
+        private readonly SettlementState[][] intel = new SettlementState[Factions][];
+        private readonly bool[][] known = new bool[Factions][];
+        private readonly int[] explored = new int[Factions], visible = new int[Factions], revisions = new int[Factions], explorationRevisions = new int[Factions];
+        private readonly int[] spans;
+        private readonly int[,] widths = new int[MaxRadius + 1, MaxRadius + 1];
+        private bool initialized;
+        public WorldLayout World { get; }
+        public int Columns { get; }
+        public int Rows { get; }
+        public int CellCount => Columns * Rows;
+
+        /// <summary>Allocate reusable grids and integer circle spans for a fixed world and settlement count.</summary>
+        public WorldFog(WorldLayout world, int settlementCount)
+        {
+            World = world ?? throw new ArgumentNullException(nameof(world));
+            if (settlementCount < 0) throw new ArgumentOutOfRangeException(nameof(settlementCount));
+            Columns = world.Columns(CellSize); Rows = world.Rows(CellSize);
+            spans = new int[(Columns + 1) * Rows];
+            for (int f = 0; f < Factions; f++)
+            {
+                sources[f] = new byte[CellCount]; previous[f] = new byte[CellCount]; states[f] = new FogState[CellCount];
+                intel[f] = new SettlementState[settlementCount]; known[f] = new bool[settlementCount];
+            }
+            for (int r = 1; r <= MaxRadius; r++) for (int dz = 0; dz <= r; dz++)
+            {
+                int dx = r;
+                while (dx * dx + dz * dz > r * r) dx--;
+                widths[r, dz] = dx;
+            }
+        }
+
+        /// <summary>Read the current cell state; out-of-world positions are never visible.</summary>
+        public FogState At(int faction, Position position) => World.Contains(position)
+            ? At(faction, World.XCell(position.X, CellSize), World.ZCell(position.Z, CellSize)) : FogState.Unexplored;
+
+        /// <summary>Read a cell without clamping invalid indices into a visible border cell.</summary>
+        public FogState At(int faction, int x, int z) => (uint)faction < Factions && (uint)x < Columns && (uint)z < Rows
+            ? states[faction][z * Columns + x] : FogState.Unexplored;
+
+        /// <summary>Return the coverage revision for a valid faction.</summary>
+        public int Revision(int faction) => revisions[faction];
+        /// <summary>Track only newly discovered geography for static presentation caches.</summary>
+        public int ExplorationRevision(int faction) => explorationRevisions[faction];
+        /// <summary>Count cells ever seen by this faction, including currently visible cells.</summary>
+        public int ExploredCells(int faction) => explored[faction];
+        /// <summary>Count cells currently covered by this faction's sight sources.</summary>
+        public int VisibleCells(int faction) => visible[faction];
+
+        /// <summary>Expose only a living friendly unit or a currently visible hostile unit.</summary>
+        public bool CanSee(int faction, UnitState unit) => unit.Alive && (uint)faction < Factions &&
+            (unit.Faction == faction || At(faction, unit.Position) == FogState.Visible);
+
+        /// <summary>Read the last observed settlement snapshot, never the live unseen state.</summary>
+        public bool TryRecall(int faction, int index, out SettlementState settlement)
+        {
+            if ((uint)faction < Factions && (uint)index < intel[faction].Length && known[faction][index])
+            { settlement = intel[faction][index]; return true; }
+            settlement = default; return false;
+        }
+
+        /// <summary>Collect living units and owned settlements; collapse co-located sources to their maximum sight radius.</summary>
+        public void Refresh(IUnitStore units, IReadOnlyList<SettlementState> settlements)
+        {
+            if (units == null) throw new ArgumentNullException(nameof(units));
+            if (settlements == null || settlements.Count != intel[0].Length) throw new ArgumentException("Settlement count changed.", nameof(settlements));
+            for (int f = 0; f < Factions; f++) Array.Clear(sources[f], 0, CellCount);
+            for (int i = 0; i < units.Count; i++)
+            {
+                UnitState u = units[i];
+                if (u.Alive) Add(u.Faction, u.Position, u.Kind == UnitKind.Hero ? 8 : u.Kind == UnitKind.Cavalry ? 7 : 5);
+            }
+            for (int i = 0; i < settlements.Count; i++)
+            {
+                SettlementState s = settlements[i];
+                Add(s.Owner, s.Position, s.Kind == SettlementKind.City ? 10 : s.Fortress ? 9 : 7);
+            }
+            for (int f = 0; f < Factions; f++)
+            {
+                if (!initialized || SourcesChanged(f)) Rebuild(f);
+                for (int i = 0; i < settlements.Count; i++)
+                {
+                    SettlementState s = settlements[i];
+                    bool lostOwnSite = known[f][i] && intel[f][i].Owner == f && s.Owner != f;
+                    if (s.Owner != f && !lostOwnSite && At(f, s.Position) != FogState.Visible) continue;
+                    // A faction knows when it loses one of its own settlements, even if its sight expires immediately.
+                    intel[f][i] = s; known[f][i] = true;
+                }
+            }
+            initialized = true;
+        }
+
+        /// <summary>Record a sight radius in cell units; neutral sources grant no vision.</summary>
+        private void Add(int faction, Position position, int radius)
+        {
+            if ((uint)faction >= Factions || !World.Contains(position)) return;
+            int i = World.ZCell(position.Z, CellSize) * Columns + World.XCell(position.X, CellSize);
+            if (sources[faction][i] < radius) sources[faction][i] = (byte)radius;
+        }
+
+        /// <summary>Skip rasterization if no source cell or maximum radius has changed.</summary>
+        private bool SourcesChanged(int faction)
+        {
+            byte[] a = sources[faction], b = previous[faction];
+            for (int i = 0; i < a.Length; i++) if (a[i] != b[i]) return true;
+            return false;
+        }
+
+        /// <summary>Rasterize circles with row difference spans, then preserve exploration in a linear scan.</summary>
+        private void Rebuild(int faction)
+        {
+            byte[] source = sources[faction];
+            Array.Copy(source, previous[faction], CellCount);
+            Array.Clear(spans, 0, spans.Length);
+            int stride = Columns + 1;
+            for (int z = 0; z < Rows; z++) for (int x = 0; x < Columns; x++)
+            {
+                int r = source[z * Columns + x]; if (r == 0) continue;
+                for (int row = Math.Max(0, z - r); row <= Math.Min(Rows - 1, z + r); row++)
+                {
+                    int dx = widths[r, Math.Abs(row - z)];
+                    int start = row * stride + Math.Max(0, x - dx);
+                    int end = row * stride + Math.Min(Columns, x + dx + 1);
+                    spans[start]++; spans[end]--;
+                }
+            }
+            bool changed = false;
+            int previousExplored = explored[faction], count = 0;
+            for (int z = 0; z < Rows; z++)
+            {
+                int coverage = 0;
+                for (int x = 0; x < Columns; x++)
+                {
+                    coverage += spans[z * stride + x];
+                    int i = z * Columns + x; FogState old = states[faction][i];
+                    FogState next = coverage > 0 ? FogState.Visible : old == FogState.Unexplored ? old : FogState.Remembered;
+                    if (next == FogState.Visible) count++;
+                    if (old == next) continue;
+                    if (old == FogState.Unexplored) explored[faction]++;
+                    states[faction][i] = next; changed = true;
+                }
+            }
+            visible[faction] = count;
+            if (changed) revisions[faction]++;
+            if (previousExplored != explored[faction]) explorationRevisions[faction]++;
+        }
+    }
+}

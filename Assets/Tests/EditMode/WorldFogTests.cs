@@ -1,0 +1,180 @@
+using System;
+using Aoc.Simulation;
+using NUnit.Framework;
+
+namespace Aoc.Tests
+{
+    /// <summary>Exercise faction-private exploration and the sampled sight rasterizer without Unity.</summary>
+    public sealed class WorldFogTests
+    {
+        /// <summary>Build a living source with a stable identity.</summary>
+        private static UnitState Source(int id, int faction, Position position, UnitKind kind = UnitKind.Infantry) =>
+            new UnitState { Id = id, Faction = faction, Position = position, Health = 100, Kind = kind, TargetId = -1 };
+
+        /// <summary>Both factions start unknown; moving or retiring a source preserves exploration only.</summary>
+        [Test]
+        public void ExplorationIsPrivateAndPersistent()
+        {
+            var fog = new WorldFog(WorldLayout.Prototype, 0);
+            using var units = new ManagedUnitStore();
+            var left = new Position(-40000, 0); var right = new Position(40000, 0);
+            units.Add(Source(0, 0, left)); units.Add(Source(1, 1, right));
+            fog.Refresh(units, Array.Empty<SettlementState>());
+            Assert.That(fog.At(0, left), Is.EqualTo(FogState.Visible));
+            Assert.That(fog.At(1, left), Is.EqualTo(FogState.Unexplored));
+            Assert.That(fog.At(0, right), Is.EqualTo(FogState.Unexplored));
+            int explored = fog.ExploredCells(0);
+            units[0] = Source(0, 0, right);
+            fog.Refresh(units, Array.Empty<SettlementState>());
+            Assert.That(fog.At(0, left), Is.EqualTo(FogState.Remembered));
+            Assert.That(fog.At(0, right), Is.EqualTo(FogState.Visible));
+            Assert.That(fog.ExploredCells(0), Is.GreaterThan(explored));
+            units.RemoveAtSwap(0);
+            fog.Refresh(units, Array.Empty<SettlementState>());
+            Assert.That(fog.VisibleCells(0), Is.Zero);
+            Assert.That(fog.At(0, right), Is.EqualTo(FogState.Remembered));
+            Assert.That(fog.CanSee(0, units[0]), Is.False);
+        }
+
+        /// <summary>Unchanged source cells do not dirty the GPU mask; dead and neutral sources reveal nothing.</summary>
+        [Test]
+        public void StableSourcesDoNotChangeRevision()
+        {
+            var fog = new WorldFog(WorldLayout.Prototype, 1);
+            using var units = new ManagedUnitStore();
+            units.Add(Source(0, 0, new Position(0,0)));
+            var sites = new[] { new SettlementState { Owner = -1, Position = new Position(40000,0) } };
+            fog.Refresh(units, sites);
+            int revision = fog.Revision(0);
+            units[0] = Source(0,0,new Position(100,100)); fog.Refresh(units, sites);
+            Assert.That(fog.Revision(0), Is.EqualTo(revision));
+            Assert.That(fog.VisibleCells(1), Is.Zero);
+            UnitState dead = units[0]; dead.Health = 0; units[0] = dead; fog.Refresh(units, sites);
+            Assert.That(fog.VisibleCells(0), Is.Zero);
+            Assert.That(fog.Revision(0), Is.GreaterThan(revision));
+        }
+
+        /// <summary>Compare the optimized span fill with a brute-force cell-radius oracle at map borders and overlaps.</summary>
+        [TestCase(1)] [TestCase(8)]
+        public void RasterMatchesCircleOracle(int scale)
+        {
+            var world = WorldLayout.FromScale(scale); var fog = new WorldFog(world, 0);
+            using var units = new ManagedUnitStore();
+            units.Add(Source(0,0,new Position(-world.HalfWidth,-world.HalfDepth)));
+            units.Add(Source(1,0,new Position(-world.HalfWidth,-world.HalfDepth), UnitKind.Hero));
+            units.Add(Source(2,0,new Position(10000,0), UnitKind.Cavalry));
+            units.Add(Source(3,1,new Position(world.HalfWidth,world.HalfDepth), UnitKind.Hero));
+            fog.Refresh(units, Array.Empty<SettlementState>());
+            for (int f = 0; f < 2; f++)
+            {
+                int count = 0;
+                for (int z = 0; z < fog.Rows; z++) for (int x = 0; x < fog.Columns; x++)
+                {
+                    bool expected = false;
+                    for (int i = 0; i < units.Count; i++)
+                    {
+                        UnitState u = units[i]; if (u.Faction != f) continue;
+                        int r = u.Kind == UnitKind.Hero ? 8 : u.Kind == UnitKind.Cavalry ? 7 : 5;
+                        int dx = x - world.XCell(u.Position.X,WorldFog.CellSize), dz = z - world.ZCell(u.Position.Z,WorldFog.CellSize);
+                        expected |= dx*dx+dz*dz <= r*r;
+                    }
+                    if (expected) count++;
+                    if ((fog.At(f,x,z) == FogState.Visible) != expected) Assert.Fail($"Mismatch at {f}/{x}/{z}");
+                }
+                Assert.That(fog.VisibleCells(f), Is.EqualTo(count));
+            }
+            Assert.That(fog.At(0,new Position(world.HalfWidth+1,0)), Is.EqualTo(FogState.Unexplored));
+        }
+
+        /// <summary>Never update the remembered owner of a settlement outside a faction's vision.</summary>
+        [Test]
+        public void SettlementIntelligenceDoesNotLeak()
+        {
+            var fog = new WorldFog(WorldLayout.Prototype, 1);
+            using var units = new ManagedUnitStore();
+            var p = new Position(20000,0);
+            var sites = new[] { new SettlementState { Id=0, Owner=-1, Position=p, Kind=SettlementKind.City } };
+            fog.Refresh(units, sites); Assert.That(fog.TryRecall(0,0,out _), Is.False);
+            units.Add(Source(0,0,p)); fog.Refresh(units, sites);
+            Assert.That(fog.TryRecall(0,0,out SettlementState seen), Is.True); Assert.That(seen.Owner, Is.EqualTo(-1));
+            units.RemoveAtSwap(0); sites[0].Owner = 1; fog.Refresh(units, sites);
+            Assert.That(fog.TryRecall(0,0,out seen), Is.True); Assert.That(seen.Owner, Is.EqualTo(-1));
+            Assert.That(fog.TryRecall(1,0,out seen), Is.True); Assert.That(seen.Owner, Is.EqualTo(1));
+            units.Add(Source(1,0,p)); fog.Refresh(units, sites);
+            Assert.That(fog.TryRecall(0,0,out seen), Is.True); Assert.That(seen.Owner, Is.EqualTo(1));
+        }
+
+        /// <summary>Hidden attack IDs are rejected; blind movement remains legal.</summary>
+        [Test]
+        public void MatchRejectsHiddenAttackButAllowsScouting()
+        {
+            using var match = new Match(fogOfWar:true);
+            UnitState own = match.UnitAt(0), hostile = match.UnitAt(9);
+            Assert.That(match.CanSeeUnit(0, hostile), Is.False);
+            Assert.That(match.TryGetKnownSettlement(0,1,out _,out _), Is.False);
+            match.QueueAttack(0, own.Id, hostile.Id); match.Step();
+            Assert.That(match.TryGetUnit(own.Id,out UnitState after), Is.True);
+            Assert.That(after.TargetId, Is.EqualTo(-1));
+            match.QueueMove(0,own.Id,new Position(0,0)); match.Step();
+            Assert.That(match.TryGetUnit(own.Id,out after), Is.True);
+            Assert.That(after.Destination, Is.EqualTo(new Position(0,0)));
+        }
+
+        /// <summary>Loss of an owned settlement is known even if that loss removes its only sight source.</summary>
+        [Test]
+        public void LostHomeDoesNotRemainFalselyOwned()
+        {
+            var fog = new WorldFog(WorldLayout.Prototype, 1);
+            using var units = new ManagedUnitStore();
+            var site = new[] { new SettlementState { Id = 0, Owner = 0, Position = new Position(0,0), Kind = SettlementKind.City } };
+            fog.Refresh(units, site);
+            site[0].Owner = 1; fog.Refresh(units, site);
+            Assert.That(fog.VisibleCells(0), Is.Zero);
+            Assert.That(fog.TryRecall(0,0,out SettlementState recalled), Is.True);
+            Assert.That(recalled.Owner, Is.EqualTo(1));
+        }
+
+        /// <summary>An accepted target that leaves sight cannot reveal its new location through a pursuit destination.</summary>
+        [Test]
+        public void PursuitStopsTrackingLostTarget()
+        {
+            var store = new ManagedUnitStore();
+            using var match = new Match(unitStore: store, fogOfWar: true);
+            UnitState own = match.UnitAt(0), enemy = match.UnitAt(9);
+            enemy.Position = enemy.Destination = new Position(own.Position.X + 8000, own.Position.Z);
+            store[9] = enemy;
+            for (int i = 0; i < WorldFog.RefreshPeriod; i++) match.Step();
+            Assert.That(match.CanSeeUnit(0, enemy), Is.True);
+            match.QueueAttack(0, own.Id, enemy.Id); match.Step();
+            Assert.That(match.TryGetUnit(own.Id, out UnitState pursuing), Is.True);
+            Assert.That(pursuing.TargetId, Is.EqualTo(enemy.Id));
+            Position lastSeen = pursuing.Destination;
+            enemy = store[9]; enemy.Position = enemy.Destination = new Position(40000, 20000); store[9] = enemy;
+            match.Step();
+            Assert.That(match.TryGetUnit(own.Id, out pursuing), Is.True);
+            Assert.That(pursuing.TargetId, Is.EqualTo(-1));
+            Assert.That(pursuing.Destination, Is.EqualTo(lastSeen));
+        }
+
+        /// <summary>Stress source aggregation at the gameplay target and above, including a stationary update.</summary>
+        [TestCase(20000)] [TestCase(50000)]
+        public void LargeSourceCountsRetainBoundedCoverage(int count)
+        {
+            var world = WorldLayout.FromScale(8); var fog = new WorldFog(world,0);
+            using var units = new ManagedUnitStore();
+            for (int i = 0; i < count; i++)
+            {
+                int x = (i % 300)*2000 - 300000, z = (i / 300 % 230)*2000 - 230000;
+                units.Add(Source(i,i%2,new Position(x,z), (UnitKind)(i%5)));
+            }
+            fog.Refresh(units,Array.Empty<SettlementState>());
+            for (int f = 0; f < 2; f++)
+            {
+                Assert.That(fog.VisibleCells(f), Is.InRange(1,fog.CellCount));
+                Assert.That(fog.ExploredCells(f), Is.EqualTo(fog.VisibleCells(f)));
+            }
+            int revision = fog.Revision(0); fog.Refresh(units,Array.Empty<SettlementState>());
+            Assert.That(fog.Revision(0), Is.EqualTo(revision));
+        }
+    }
+}

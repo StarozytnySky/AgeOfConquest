@@ -1,0 +1,113 @@
+using System;
+using Aoc.Simulation;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace Aoc.Prototype
+{
+    /// <summary>Independent baked settlement clusters, retaining their founding style through ownership changes.</summary>
+    public sealed class ClassicSettlementRenderer : IDisposable
+    {
+        public const int Cell = 512, AtlasWidth = 2048, AtlasHeight = 1024;
+        private const int Capacity = WorldSettlements.MaximumCount;
+        private readonly bool[] enabledSites;
+        private readonly int[] nations;
+        private readonly Matrix4x4[] cards = new Matrix4x4[Capacity];
+        private readonly Vector4[] frames = new Vector4[Capacity], tints = new Vector4[Capacity];
+        private readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
+        private readonly Mesh card;
+        private readonly Material material;
+        public int VisibleCount { get; private set; }
+
+        /// <summary>Load the original asset pack; failure allows the existing legacy buildings to remain visible.</summary>
+        public ClassicSettlementRenderer(Match match)
+        {
+            Shader shader = Resources.Load<Shader>("AocClassicSprite");
+            Texture2D texture = Resources.Load<Texture2D>("AocClassicSettlements");
+            if (!SystemInfo.supportsInstancing || shader == null || !shader.isSupported || texture == null ||
+                texture.width != AtlasWidth || texture.height != AtlasHeight)
+                throw new InvalidOperationException("Classic settlement atlas or instancing unavailable.");
+            enabledSites = new bool[match.SettlementCount];
+            nations = new int[match.SettlementCount];
+            for (int i = 0; i < match.SettlementCount; i++)
+            {
+                SettlementState state = match.SettlementAt(i);
+                nations[i] = FoundingNation(state.Id, state.HomeFaction);
+            }
+            material = new Material(shader) { name = "Classic settlement atlas", mainTexture = texture, enableInstancing = true };
+            card = ClassicFoliageArt.CreateCard();
+        }
+
+        /// <summary>Use an immutable visual style: neutral sites receive a deterministic provisional variant.</summary>
+        public static int FoundingNation(int id, int homeFaction) =>
+            homeFaction == 0 || homeFaction == 1 ? homeFaction : id & 1;
+
+        /// <summary>Resolve the padded atlas rectangle using the founding style, never the current owner.</summary>
+        public static Vector4 Frame(SettlementKind kind, int nation)
+        {
+            int column = Mathf.Clamp((int)kind, 0, 2), row = nation == 1 ? 1 : 0;
+            return new Vector4((column * Cell + .5f) / AtlasWidth, (AtlasHeight - (row + 1) * Cell + .5f) / AtlasHeight,
+                (Cell - 1f) / AtlasWidth, (Cell - 1f) / AtlasHeight);
+        }
+
+        /// <summary>Enable a site only when it has no authored mesh override.</summary>
+        public void EnableSite(int index) => enabledSites[index] = true;
+
+        /// <summary>Query whether a site's presentation is handled by the atlas rather than the legacy root.</summary>
+        public bool Handles(int index) => index >= 0 && index < enabledSites.Length && enabledSites[index];
+
+        /// <summary>Preserve the prototype settlement envelope; the painted card includes foreground and roof height.</summary>
+        public static float CardSize(SettlementKind kind) =>
+            (kind == SettlementKind.City ? 10f : kind == SettlementKind.Fortress ? 7f : 4f) * 1.72f;
+
+        /// <summary>Anchor to the foreground edge of the footprint so the card does not disappear into flat terrain.</summary>
+        public static Vector3 Anchor(Vector3 center, SettlementKind kind, Camera camera)
+        {
+            Vector3 forward = camera.transform.forward;
+            forward.y = 0;
+            return center - forward.normalized * (CardSize(kind) * .411f) + Vector3.up * .08f;
+        }
+
+        /// <summary>Place tactical labels above the card, retaining strategic label behavior elsewhere.</summary>
+        public static Vector3 LabelAnchor(Vector3 center, SettlementKind kind, Camera camera) =>
+            Anchor(center, kind, camera) + camera.transform.up * (CardSize(kind) * .80f);
+
+        /// <summary>Submit visible known settlements in one bounded batch; remembered ownership is respected.</summary>
+        public void Render(Match match, Camera camera, ChunkTerrainRenderer chunks, bool strategic)
+        {
+            VisibleCount = 0;
+            if (strategic) return;
+            for (int i = 0; i < match.SettlementCount; i++)
+            {
+                if (!Handles(i) || !match.TryGetKnownSettlement(0, i, out SettlementState state, out _)) continue;
+                float size = CardSize(state.Kind);
+                Vector3 center = new Vector3(state.Position.X / 1000f, chunks.GroundHeight(state.Position), state.Position.Z / 1000f);
+                Vector3 anchor = Anchor(center, state.Kind, camera);
+                Vector3 viewport = camera.WorldToViewportPoint(anchor);
+                float yMargin = size / (2f * camera.orthographicSize);
+                float xMargin = yMargin / Mathf.Max(.01f, camera.aspect);
+                if (viewport.z <= 0 || viewport.x < -xMargin || viewport.x > 1 + xMargin ||
+                    viewport.y < -yMargin || viewport.y > 1 + yMargin) continue;
+                int index = VisibleCount++;
+                cards[index] = Matrix4x4.TRS(anchor, camera.transform.rotation, Vector3.one * size);
+                frames[index] = Frame(state.Kind, nations[i]);
+                Color tint = state.Owner == 0 ? new Color(.15f,.55f,.95f) :
+                    state.Owner == 1 ? new Color(.85f,.20f,.12f) : new Color(.75f,.63f,.35f);
+                tints[index] = new Vector4(tint.r,tint.g,tint.b,0);
+                if (VisibleCount == Capacity) break;
+            }
+            if (VisibleCount == 0) return;
+            block.SetVectorArray("_Frame", frames);
+            block.SetVectorArray("_Tint", tints);
+            Graphics.DrawMeshInstanced(card, 0, material, cards, VisibleCount, block, ShadowCastingMode.Off,
+                false, 0, camera, LightProbeUsage.Off);
+        }
+
+        /// <summary>Release match-owned mesh and shared material; the resource texture is borrowed.</summary>
+        public void Dispose()
+        {
+            UnityEngine.Object.Destroy(card);
+            UnityEngine.Object.Destroy(material);
+        }
+    }
+}

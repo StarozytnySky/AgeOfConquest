@@ -1,0 +1,182 @@
+{
+  "source": "CK_RageOfWar.rar",
+  "sha256": "b779317f8a1a21f0cb9b6836f06a7453c0addc11110a87c3a1f940dd758e8e9e",
+  "archive_bytes": 252109992,
+  "entries": 72,
+  "files": 65,
+  "uncompressed_bytes": 439096881,
+  "extracted_crc_verified": {
+    "Celtic Kings Script.chm": {
+      "bytes": 159404,
+      "sha256": "61cce7aaec35221043a3fae92ae4b03593e660faf498621daf526678327a2cde"
+    },
+    "config.ini": {
+      "bytes": 863,
+      "sha256": "d8f782cf6c114567ea594c5432e741b6930fd34b5aa523577022c5f94d25199d"
+    },
+    "data.pak": {
+      "bytes": 1177217,
+      "sha256": "763580361887d7a330cf3f332e406303734412d85e23fca22365452246f3a7d4"
+    },
+    "local.pak": {
+      "bytes": 4836012,
+      "sha256": "057dca1a5ff5e664f674b06630cce68c377427ab5e0f983611fe7c1df2e9d97a"
+    },
+    "Manual.pdf": {
+      "bytes": 951373,
+      "sha256": "32e79b76e0797f30ffef907ca1535426a8e74b0fca395445b649de4c3abf8576"
+    },
+    "Maps readme.html": {
+      "bytes": 1131,
+      "sha256": "90f5b48eaff79ba00a04a4ec40d0cefd67de8a358b727e38a1ff00e400f89da8"
+    },
+    "Packs/data003.bfhp": {
+      "bytes": 2281472,
+      "sha256": "49755eea0444accaca44ccdbc796adfa8fc4707c408af1c90b6ef12ed9938381"
+    },
+    "Packs/newmap.BFHP": {
+      "bytes": 901661,
+      "sha256": "95f07434af4e3b416c652c7de8f5f89770ca46bb2d5ea1c61f25afff15aa009f"
+    },
+    "Packs/randommap.BFHP": {
+      "bytes": 906288,
+      "sha256": "b67a161aaffec4f88ee3ef854db9f7fc9221ab55c9c05251540472b28608ffc6"
+    },
+    "PATCH1.PAK": {
+      "bytes": 821121,
+      "sha256": "fc599f148c6e15cb629f6bcd59c344e6020cb120f54627f7ddc2b0ef8089e240"
+    },
+    "profiles/noname/player.ini": {
+      "bytes": 1552,
+      "sha256": "0c390899b578605cbddfa99e954dc88d276696f1a8d95e76b8e1b6f8dd7e77d4"
+    },
+    "randommap.pak": {
+      "bytes": 1499555,
+      "sha256": "388bdf041ab65ee79e1205ed02c83ece61e63254385bb727935bf4c212fd5749"
+    },
+    "Scenarios/Riverside.bfhp": {
+      "bytes": 305693,
+      "sha256": "ad41e71246a557a078973f043d26e69f89cc2f34f0a780a56aaf9687b0ea9833"
+    },
+    "update.pak": {
+      "bytes": 82912,
+      "sha256": "52e7b96f9dd57a382d3e6b0a550be1707ec24aab6841adae71cd2a50e6b8da2d"
+    },
+    "update.xml": {
+      "bytes": 784,
+      "sha256": "d95c51866737abdb130316116d1108222233ecef4101e4ca0b1eeba2f3972da5"
+    }
+  },
+  "validated_pack_indexes": {
+    "data.pak": {
+      "entry_count": 876,
+      "groups": {
+        "AI HELPERS": 5,
+        "AI": 63,
+        "BALLANCE CHANGES.TXT": 1,
+        "BONUS.XML": 1,
+        "BONUSSCRIPTS": 12,
+        "CLASSES": 288,
+        "COMMANDS.XML": 1,
+        "COPYRIGHTS.TXT": 1,
+        "CURSORS.XML": 1,
+        "FORMATIONS.XML": 1,
+        "GAMESCRIPTS": 5,
+        "INTERFACE": 111,
+        "ITEMS.XML": 1,
+        "ITEMSCRIPTS": 11,
+        "PATHFINDERINIT.VS": 1,
+        "RANDOMMAP": 10,
+        "RANDOM_MAP.OBJ.XML": 1,
+        "RANDOM_MAP.TERRAIN.GRID": 1,
+        "SCDEBUG.XML": 1,
+        "SETTINGS.XML": 1,
+        "SOUND ENTITIES": 73,
+        "SPLASH.INI": 1,
+        "SUBAI": 280,
+        "VSSVER.SCC": 1,
+        "VXACTION.XML": 1,
+        "VXCONST.INI": 1,
+        "VXNOTIFICATIONS.XML": 1,
+        "ZBINS.XML": 1
+      }
+    },
+    "local.pak": {
+      "entry_count": 924,
+      "groups": {
+        "ADVENTURES": 835,
+        "BULGARIAN": 5,
+        "ENGLISH": 2,
+        "FONTS": 12,
+        "FRENCH": 5,
+        "GERMAN": 5,
+        "SCENARIOS": 60
+      }
+    },
+    "PATCH1.PAK": {
+      "entry_count": 8,
+      "groups": {
+        "ARROW.BMP": 1,
+        "ENTITIES": 2,
+        "INTERFACE": 3,
+        "POINT.BMP": 1,
+        "TERRAIN": 1
+      }
+    },
+    "update.pak": {
+      "entry_count": 4,
+      "groups": {
+        "U1.BMP": 1,
+        "U2.BMP": 1,
+        "U3.BMP": 1,
+        "UPDATE_BUTTON.BMP": 1
+      }
+    },
+    "assets.pak": {
+      "entry_count": 3410,
+      "groups": {
+        "ARROW.BMP": 1,
+        "CURSORS": 7,
+        "DECORS": 696,
+        "ENTITIES": 1673,
+        "FONTS": 28,
+        "HELP": 16,
+        "INTERFACE": 585,
+        "ITEMS": 25,
+        "NOTEICONS": 2,
+        "POINT.BMP": 1,
+        "SOUNDS": 279,
+        "TERRAIN": 97
+      }
+    },
+    "outlines.pak": {
+      "entry_count": 108,
+      "groups": {
+        "ZOOM16": 36,
+        "ZOOM32": 36,
+        "ZOOM8": 36
+      }
+    }
+  },
+  "asset_header_read_bytes": 2097152,
+  "outline_read_bytes": 737858,
+  "class_xml_parsed": 286,
+  "class_xml_errors": [],
+  "manual_pages": 38,
+  "asset_samples": {
+    "ENTITIES\\UNITS\\GSWORDSMAN\\GSWORDSMAN.ENT.XML": {
+      "size": 6879,
+      "sha256": "5fb8444e34d14abf424b710524123c1118a5fbe8835ec219080c32252904dc84"
+    },
+    "TERRAIN\\TERRAINS.XML": {
+      "size": 2500,
+      "sha256": "0dfa3dc6a69ec995e872b833541c16a2b7ef7bfa1cbbc95aed4cac3992d04ac2"
+    }
+  },
+  "limitations": [
+    "Only selected RAR members fully extracted and CRC checked. assets.pak directory and two payloads inspected; no full payload CRC claim.",
+    "outlines.pak full bytes read but CRC not included in selected-member verification.",
+    "LZIS/LZSS, VQ, RLE/MMP and HPFS internal formats not decoded. CHM directory signature only.",
+    "No executable run; actual patch priority and runtime behavior unverified."
+  ]
+}

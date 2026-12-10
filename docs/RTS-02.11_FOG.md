@@ -1,0 +1,23 @@
+# RTS-02.11 — Fog of war (0.2.9)
+
+## Implementation
+
+`WorldFog` owns two private grids on the 2 m navigation-aligned cells. The states are Unexplored, Remembered and Visible. Sight radii (cell-center quantized): infantry, spear and archer 10 m; cavalry 14 m; hero 16 m; village 14 m; fortress 18 m; city 20 m. Friendly units remain visible to their own faction. Neutral settlements grant no sight. Sources update initially and every four fixed ticks (5 Hz). Units that die or move no longer provide their old sight after the next refresh. Exploration never regresses during a match.
+
+Each faction collapses sources per cell to the maximum radius and rasterizes circular coverage with row difference spans. Prefix sums update the visible cells, retaining remembered cells. No per-unit visibility objects or per-tick allocations in the rasterizer. An unchanged source grid skips rasterization. Separate exploration and coverage revisions avoid rebuilding static vegetation batches when only current visibility changes. Complexity per refresh is O(U + C + S*R), with U living-unit slots, C grid cells, S distinct source cells and R radius in cells (max 10). At Huge (98,304 cells), source/previous/state arrays for both factions plus the reusable int span grid consume about 0.94 MiB, excluding settlement intel and object overhead. The local RGBA32 texture is 384 KiB per copy. Overlay geometry and filtered instance matrices add separate GPU/CPU memory.
+
+## Information and gameplay
+
+- `Match` initializes fog only if the skirmish rule is enabled; references and ordinary benchmark matches default to no fog. Developer direct-start can opt in via Inspector. The menu defaults to fog on. Restart creates a new fog instance with the same scenario rule.
+- Explicit attack orders require visibility when queued and when applied. Losing sight drops the target ID and retains the last observed destination. Movement into undiscovered terrain and across legal off-road cells is unrestricted. Local proximity combat still uses the existing combat radius; there is no obstacle-aware line of sight yet.
+- Both factions maintain last-seen settlement snapshots. Presentation reads current state only while visible/owned; otherwise it reads remembered ownership and clears capture progress. The scripted AI uses known settlement ownership and deterministic scouting destinations; it is not the final scouting/strategic AI.
+- GameObject and Entities Graphics unit renderers, target picking and strategic group accumulation omit unseen opponents. Settlement objects/labels/markers omit unknown sites; remembered sites show last-seen owner. Territory overlay hides regions without current settlement knowledge and clips to the visible-cell mask; global ownership and settlement-link statistics are suppressed under fog. F6 debug obstacle input is disabled in fog matches.
+- Fog geometry follows terrain triangles and flat water planes; shared texture is point sampled. Unexplored terrain is opaque dark; remembered terrain is dimmed. Vegetation instances are filtered by discovered anchor cell. Remembered vegetation and settlement silhouettes are not individually tinted; large meshes can extend across fog cell boundaries. Flat developer obstacle geometry is not fully masked. No full-screen depth-composited fog or smooth visual edges in this foundation.
+
+## Verification
+
+Ten shared NUnit cases: faction privacy and exploration, unchanged revision/source death, two circle oracle map sizes, remembered settlement ownership, lost own settlement, hidden attack and blind move, lost-target pursuit, 20k and 50k synthetic sources. One new PlayMode test checks strategic marker filtering and pause; existing frontend test checks disabled fog survives restart. Independent Python model matched a brute-force disk union on 120 randomized grids (including border and overlapping sources), and exercised 20k/50k synthetic one-faction source sets. This is separate from compiled C# execution, not a performance result. See validation notes. Test shader in both render pipelines and on Windows x64, including shadow leakage and remembered appearance. Run representative 20k live-unit gameplay with all systems enabled before declaring the performance target met.
+
+## Deferred
+
+Terrain height, walls and forests do not occlude sight yet. No stealth, detection modifiers, allied shared vision, multiplayer authority security, fog save/load or replay serialization. Map and fog generation are local/offline. Source sampling can lag by up to four ticks. Full advanced AI, visibility-aware routing, persistence and GPU profiling belong to later phases.

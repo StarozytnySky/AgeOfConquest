@@ -1,0 +1,353 @@
+using System.Collections;
+using Aoc.Prototype;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.TestTools;
+
+namespace Aoc.Tests
+{
+    /// <summary>Start and destroy both presentation paths in a real Play Mode player loop.</summary>
+    public sealed class PrototypeSmokeTests
+    {
+        /// <summary>Environment time freezes during pause; strategic and reduced-effects modes suppress precipitation.</summary>
+        [UnityTest]
+        public IEnumerator EnvironmentRespectsPauseAndEffectsSettings()
+        {
+            var root = new GameObject("AOC environment smoke test");
+            int previousFrameRate = Application.targetFrameRate;
+            try
+            {
+                var prototype = root.AddComponent<PrototypeView>();
+                prototype.ConfigureEnvironment(Aoc.Simulation.WorldSeason.Winter, Aoc.Simulation.WeatherMode.Snow, true);
+                yield return null;
+                yield return null;
+                Assert.That(prototype.IsReady, Is.True);
+                Assert.That(prototype.CurrentEnvironment.Season, Is.EqualTo(Aoc.Simulation.WorldSeason.Winter));
+                Assert.That(prototype.CurrentEnvironment.Weather, Is.EqualTo(Aoc.Simulation.WorldWeather.Snow));
+                var shader = Resources.Load<Shader>("AocWeatherParticles");
+                bool graphics = SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null && shader != null && shader.isSupported;
+                Assert.That(prototype.PrecipitationVisible, Is.EqualTo(graphics));
+                prototype.SetStrategicView(true);
+                yield return null;
+                Assert.That(prototype.IsStrategicView, Is.True);
+                Assert.That(prototype.PrecipitationVisible, Is.False);
+                prototype.SetStrategicView(false);
+                Assert.That(prototype.IsStrategicView, Is.False);
+                prototype.SetPaused(true);
+                int tick = prototype.SimulationTick, minute = prototype.CurrentEnvironment.MinuteOfDay;
+                yield return new WaitForSecondsRealtime(.2f);
+                Assert.That(prototype.SimulationTick, Is.EqualTo(tick));
+                Assert.That(prototype.CurrentEnvironment.MinuteOfDay, Is.EqualTo(minute));
+                prototype.ApplyPreferences(new GamePreferences { reduceEnvironmentEffects = true, brightEnvironment = true });
+                yield return null;
+                Assert.That(prototype.PrecipitationVisible, Is.False);
+                prototype.ApplyPreferences(new GamePreferences());
+                yield return null;
+                Assert.That(prototype.PrecipitationVisible, Is.EqualTo(graphics));
+                Assert.That(prototype.SimulationTick, Is.EqualTo(tick));
+            }
+            finally { Object.Destroy(root); Application.targetFrameRate = previousFrameRate; }
+            yield return null;
+        }
+
+        /// <summary>The reference prototype initializes a camera and the two initial armies.</summary>
+        [UnityTest]
+        public IEnumerator ReferencePrototypeStartsAndDisposes()
+        {
+            yield return RunPrototype(false);
+        }
+
+        /// <summary>The experimental configuration publishes the initial armies as render entities.</summary>
+        [UnityTest]
+        public IEnumerator EntitiesPrototypeStartsAndDisposes()
+        {
+            Assert.That(GraphicsSettings.currentRenderPipeline, Is.Not.Null,
+                "Generate the URP baseline before running this smoke test.");
+            yield return RunPrototype(true);
+        }
+
+        /// <summary>Strategic presentation preserves ticks, living units and the tactical camera in both rendering paths.</summary>
+        [UnityTest]
+        public IEnumerator StrategicReferenceRoundTrip()
+        {
+            yield return RunStrategic(false);
+        }
+
+        /// <summary>Hide and restore the ECS render entities without replacing the match.</summary>
+        [UnityTest]
+        public IEnumerator StrategicEntitiesRoundTrip()
+        {
+            Assert.That(GraphicsSettings.currentRenderPipeline, Is.Not.Null);
+            yield return RunStrategic(true);
+        }
+
+        /// <summary>Large-map tactical culling reuses pooled terrain and strategic mode reveals every chunk.</summary>
+        [UnityTest]
+        public IEnumerator TerrainTilesArePooledAcrossViewChanges()
+        {
+            var root = new GameObject("AOC chunk visibility smoke test");
+            int previousFrameRate = Application.targetFrameRate;
+            try
+            {
+                var prototype = root.AddComponent<PrototypeView>();
+                prototype.ConfigureWorldScale(4);
+                yield return null;
+                yield return null;
+                int total = Aoc.Simulation.WorldLayout.FromScale(4).ChunkCount;
+                Assert.That(prototype.VisibleTerrainChunks, Is.InRange(1, total - 1));
+                for (int frame = 0; frame < 120 && prototype.PendingTerrainChunks > 0; frame++)
+                {
+                    Assert.That(prototype.TerrainBuildsThisFrame, Is.LessThanOrEqualTo(8));
+                    yield return null;
+                }
+                Assert.That(prototype.PendingTerrainChunks, Is.Zero);
+                Assert.That(prototype.AllocatedTerrainTiles, Is.InRange(prototype.VisibleTerrainChunks, prototype.VisibleTerrainChunks + 24));
+                prototype.SetStrategicView(true);
+                Assert.That(prototype.VisibleTerrainChunks, Is.EqualTo(total));
+                for (int frame = 0; frame < 120 && prototype.PendingTerrainChunks > 0; frame++)
+                {
+                    Assert.That(prototype.TerrainBuildsThisFrame, Is.LessThanOrEqualTo(8));
+                    yield return null;
+                }
+                Assert.That(prototype.ResidentVisibleTerrainChunks, Is.EqualTo(total));
+                // The generated chunk mesh uses the same global lattice at every shared edge.
+                var normals = new System.Collections.Generic.Dictionary<Aoc.Simulation.Position, Vector3>();
+                int meshes = 0; float waterArea = 0;
+                foreach (MeshFilter filter in root.GetComponentsInChildren<MeshFilter>())
+                {
+                    Mesh mesh = filter.sharedMesh;
+                    if (mesh == null || mesh.name != "Pooled terrain mesh") continue;
+                    meshes++;
+                    Vector3[] vertices = mesh.vertices, vertexNormals = mesh.normals;
+                    Assert.That(mesh.subMeshCount, Is.EqualTo(7)); // Three land, two water and two road materials.
+                    var waterVertices = new System.Collections.Generic.HashSet<int>();
+                    for (int submesh = 3; submesh <= 4; submesh++)
+                    {
+                        int[] triangles = mesh.GetIndices(submesh);
+                        for (int j = 0; j < triangles.Length; j += 3)
+                            waterArea += Vector3.Cross(vertices[triangles[j + 1]] - vertices[triangles[j]],
+                                vertices[triangles[j + 2]] - vertices[triangles[j]]).magnitude * .5f;
+                        foreach (int index in triangles) waterVertices.Add(index);
+                    }
+                    for (int i = 0; i < vertices.Length; i++)
+                    {
+                        Vector3 point = filter.transform.TransformPoint(vertices[i]);
+                        var key = new Aoc.Simulation.Position(Mathf.RoundToInt(point.x * 1000), Mathf.RoundToInt(point.z * 1000));
+                        if (waterVertices.Contains(i))
+                        {
+                            Assert.That(point.y * 1000, Is.EqualTo(Aoc.Simulation.WorldHydrology.SurfaceLevel).Within(.01f));
+                            Assert.That(vertexNormals[i], Is.EqualTo(Vector3.up));
+                            continue;
+                        }
+                        Assert.That(point.y * 1000, Is.EqualTo(prototype.Terrain.HeightAt(key)).Within(.01f));
+                        if (normals.TryGetValue(key, out Vector3 old)) Assert.That(vertexNormals[i], Is.EqualTo(old));
+                        else normals.Add(key, vertexNormals[i]);
+                    }
+                }
+                Assert.That(meshes, Is.EqualTo(total));
+                Assert.That(waterArea, Is.EqualTo(prototype.Terrain.Hydrology.WaterCellCount * 4f).Within(.01f));
+                Assert.That(prototype.VisibleTerrainTriangles, Is.LessThanOrEqualTo(prototype.Terrain.Columns * prototype.Terrain.Rows * 2));
+                prototype.SetStrategicView(false);
+                Assert.That(prototype.VisibleTerrainChunks, Is.LessThan(total));
+                for (int frame = 0; frame < 120 && (prototype.PendingTerrainEvictions > 0 || prototype.PendingTerrainChunks > 0); frame++)
+                {
+                    Assert.That(prototype.TerrainEvictionsThisFrame, Is.LessThanOrEqualTo(16));
+                    yield return null;
+                }
+                Assert.That(prototype.PendingTerrainEvictions, Is.Zero);
+                Assert.That(prototype.AllocatedTerrainTiles, Is.LessThanOrEqualTo(prototype.VisibleTerrainChunks + 24));
+                int hits = prototype.TerrainCacheHits;
+                prototype.SetStrategicView(true);
+                Assert.That(prototype.TerrainCacheHits, Is.GreaterThan(hits));
+                for (int frame = 0; frame < 120 && prototype.PendingTerrainChunks > 0; frame++) yield return null;
+                Assert.That(prototype.AllocatedTerrainTiles, Is.EqualTo(total));
+                Assert.That(prototype.StrategicRepresentedUnits, Is.EqualTo(prototype.ActiveUnitCount));
+                if (SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null)
+                    Assert.That(prototype.ResidentOverlayMeshes, Is.EqualTo(prototype.AllocatedTerrainTiles));
+            }
+            finally { Object.Destroy(root); Application.targetFrameRate = previousFrameRate; }
+            yield return null;
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        /// <summary>Streaming continues during pause; fog and territory share resident meshes and stable texture revisions.</summary>
+        [UnityTest]
+        public IEnumerator PausedStrategicStreamingSharesOverlays()
+        {
+            var root = new GameObject("AOC streamed overlay smoke test");
+            int previousFrameRate = Application.targetFrameRate;
+            try
+            {
+                var prototype = root.AddComponent<PrototypeView>();
+                prototype.ConfigureWorldScale(4); prototype.ConfigureFog(true);
+                yield return null; yield return null;
+                prototype.SetStrategicView(true); prototype.SetPaused(true);
+                int tick = prototype.SimulationTick, uploads = prototype.FogTextureUploads;
+                int palette = prototype.TerritoryPaletteUploads;
+                for (int frame = 0; frame < 120 && prototype.PendingTerrainChunks > 0; frame++)
+                {
+                    Assert.That(prototype.TerrainBuildsThisFrame, Is.LessThanOrEqualTo(8));
+                    yield return null;
+                }
+                yield return null;
+                Assert.That(prototype.PendingTerrainChunks, Is.Zero);
+                Assert.That(prototype.SimulationTick, Is.EqualTo(tick));
+                Assert.That(prototype.FogTextureUploads, Is.EqualTo(uploads));
+                Assert.That(prototype.TerritoryPaletteUploads, Is.EqualTo(palette));
+                if (SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null)
+                {
+                    Assert.That(prototype.ResidentOverlayMeshes, Is.EqualTo(prototype.AllocatedTerrainTiles));
+                    Assert.That(prototype.FogSubmittedChunks, Is.InRange(1, prototype.ResidentVisibleTerrainChunks));
+                    Assert.That(prototype.TerritorySubmittedChunks, Is.LessThanOrEqualTo(prototype.ResidentVisibleTerrainChunks));
+                    if (SystemInfo.supportsInstancing)
+                        Assert.That(prototype.VegetationBatches, Is.EqualTo((prototype.VegetationInstances + 255) / 256));
+                }
+            }
+            finally { Object.Destroy(root); Application.targetFrameRate = previousFrameRate; }
+            yield return null;
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        /// <summary>Keep vegetation visible during pause and reduce strategic rendering to one patch per bucket.</summary>
+        [UnityTest]
+        public IEnumerator VegetationUsesChunkBatchesDuringPause()
+        {
+            var root = new GameObject("AOC vegetation smoke test");
+            int previousFrameRate = Application.targetFrameRate;
+            try
+            {
+                var prototype = root.AddComponent<PrototypeView>();
+                prototype.ConfigureWorldScale(4);
+                prototype.ConfigureTerrain(1729, density: Aoc.Simulation.ForestDensity.Dense);
+                yield return null; yield return null;
+                Assert.That(prototype.Vegetation.TreeCount, Is.GreaterThan(0));
+                if (SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null)
+                    Assert.That(prototype.VegetationInstances, Is.GreaterThan(0));
+                prototype.SetStrategicView(true); prototype.SetPaused(true);
+                yield return null; yield return null;
+                if (SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null)
+                {
+                    Assert.That(prototype.VegetationInstances, Is.InRange(1, prototype.Vegetation.TreeCount));
+                    Assert.That(prototype.VegetationInstances, Is.LessThanOrEqualTo(prototype.Terrain.World.ChunkCount * 16));
+                    Assert.That(prototype.VegetationBatches, Is.GreaterThan(0));
+                }
+            }
+            finally { Object.Destroy(root); Application.targetFrameRate = previousFrameRate; }
+            yield return null;
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        /// <summary>Both strategic and tactical presentation must omit hidden units with fog enabled.</summary>
+        [UnityTest]
+        public IEnumerator FogFiltersStrategicMarkersAndPersistsDuringPause()
+        {
+            var root = new GameObject("AOC fog smoke test");
+            int previousFrameRate = Application.targetFrameRate;
+            try
+            {
+                var prototype = root.AddComponent<PrototypeView>();
+                prototype.ConfigureTerrain(1729, enabled: false);
+                prototype.ConfigureFog(true);
+                yield return null; yield return null;
+                Assert.That(prototype.FogEnabled, Is.True);
+                Assert.That(prototype.ExploredCellCount, Is.GreaterThan(0));
+                Assert.That(prototype.VisiblePlayerUnits, Is.LessThan(prototype.ActiveUnitCount));
+                prototype.SetStrategicView(true);
+                Assert.That(prototype.StrategicRepresentedUnits, Is.EqualTo(prototype.VisiblePlayerUnits));
+                prototype.SetPaused(true);
+                int explored = prototype.ExploredCellCount;
+                yield return null; yield return null;
+                Assert.That(prototype.ExploredCellCount, Is.EqualTo(explored));
+                prototype.SetPaused(false);
+                prototype.SetStrategicView(false);
+                Assert.That(prototype.FogEnabled, Is.True);
+            }
+            finally { Object.Destroy(root); Application.targetFrameRate = previousFrameRate; }
+            yield return null;
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        /// <summary>Drive the overview through two switches, a running tick and a pause.</summary>
+        private static IEnumerator RunStrategic(bool experimental)
+        {
+            var root = new GameObject("AOC strategic smoke test");
+            int previousFrameRate = Application.targetFrameRate;
+            try
+            {
+                var prototype = root.AddComponent<PrototypeView>();
+                prototype.ConfigureExperimental(experimental);
+                yield return null;
+                yield return null;
+                Assert.That(prototype.IsReady, Is.True);
+                var camera = root.GetComponentInChildren<Camera>();
+                Vector3 position = camera.transform.position;
+                float zoom = camera.orthographicSize;
+                int tick = prototype.SimulationTick;
+                prototype.SetStrategicView(true);
+                Assert.That(prototype.IsStrategicView, Is.True);
+                Assert.That(prototype.TerritoryOverlayVisible, Is.True);
+                prototype.SetTerritoryOverlay(false);
+                Assert.That(prototype.TerritoryOverlayVisible, Is.False);
+                prototype.SetTerritoryOverlay(true);
+                Assert.That(prototype.TerritoryOverlayVisible, Is.True);
+                Assert.That(prototype.StrategicRepresentedUnits, Is.EqualTo(prototype.ActiveUnitCount));
+                Assert.That(prototype.StrategicMarkerCount, Is.GreaterThan(0));
+                Assert.That(prototype.RenderedEntityCount, Is.Zero);
+                yield return new WaitForSecondsRealtime(.15f);
+                Assert.That(prototype.SimulationTick, Is.GreaterThan(tick));
+                prototype.SetPaused(true);
+                tick = prototype.SimulationTick;
+                yield return new WaitForSecondsRealtime(.1f);
+                Assert.That(prototype.SimulationTick, Is.EqualTo(tick));
+                prototype.SetPaused(false);
+                prototype.SetStrategicView(false);
+                Assert.That(prototype.IsStrategicView, Is.False);
+                Assert.That(prototype.TerritoryOverlayVisible, Is.False);
+                prototype.SetTerritoryOverlay(true);
+                Assert.That(prototype.TerritoryOverlayVisible, Is.True);
+                prototype.SetTerritoryOverlay(false);
+                Assert.That(camera.transform.position, Is.EqualTo(position));
+                Assert.That(camera.orthographicSize, Is.EqualTo(zoom));
+                Assert.That(prototype.RenderedEntityCount, Is.InRange(experimental ? 1 : 0, experimental ? prototype.ActiveUnitCount : 0));
+                prototype.SetStrategicView(true);
+                Assert.That(prototype.StrategicRepresentedUnits, Is.EqualTo(prototype.ActiveUnitCount));
+            }
+            finally
+            {
+                Object.Destroy(root);
+                Application.targetFrameRate = previousFrameRate;
+            }
+            yield return null;
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        /// <summary>Drive the real scene component and ensure its initialization survives several frames.</summary>
+        private static IEnumerator RunPrototype(bool experimental)
+        {
+            var root = new GameObject("AOC smoke test");
+            int previousFrameRate = Application.targetFrameRate;
+            try
+            {
+                var prototype = root.AddComponent<PrototypeView>();
+                prototype.ConfigureExperimental(experimental);
+                yield return null;
+                yield return null;
+                yield return null;
+                Assert.That(prototype.ActiveUnitCount, Is.EqualTo(18));
+                var camera = root.GetComponentInChildren<Camera>();
+                Assert.That(camera, Is.Not.Null);
+                Assert.That(camera.orthographic, Is.True);
+                Assert.That(Quaternion.Angle(camera.transform.rotation, Quaternion.Euler(ClassicCameraRig.Pitch, ClassicCameraRig.Yaw, 0)), Is.LessThan(.01f));
+                Assert.That(prototype.RenderedEntityCount, Is.InRange(experimental ? 1 : 0, experimental ? 18 : 0));
+            }
+            finally
+            {
+                Object.Destroy(root);
+                Application.targetFrameRate = previousFrameRate;
+            }
+            yield return null;
+            LogAssert.NoUnexpectedReceived();
+        }
+    }
+}

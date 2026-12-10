@@ -1,0 +1,89 @@
+using System;
+
+namespace Aoc.Simulation
+{
+    /// <summary>Reusable dense grid for bounded maps. Cell chains contain transient dense slots.</summary>
+    internal sealed class SpatialGrid
+    {
+        private const int CellSize = 4000;
+        private readonly WorldLayout world;
+        private readonly int Columns, Rows;
+        private readonly int[] heads;
+        private int[] next;
+        private readonly int[] occupied;
+        private int occupiedCount;
+
+        public SpatialGrid(int capacity, WorldLayout world)
+        {
+            this.world = world; Columns = world.Columns(CellSize); Rows = world.Rows(CellSize);
+            heads = new int[Columns * Rows]; Array.Fill(heads, -1);
+            occupied = new int[heads.Length]; next = new int[capacity];
+        }
+
+        private int XCell(long x) => world.XCell(x, CellSize);
+        private int ZCell(long z) => world.ZCell(z, CellSize);
+
+        /// <summary>Rebuild once after movement; dead units are omitted.</summary>
+        public void Rebuild(IUnitStore units)
+        {
+            for (int i = 0; i < occupiedCount; i++) heads[occupied[i]] = -1;
+            occupiedCount = 0;
+            if (next.Length < units.Count) Array.Resize(ref next, Math.Max(units.Count, next.Length * 2));
+            for (int i = units.Count - 1; i >= 0; i--)
+            {
+                UnitState unit = units[i];
+                if (!unit.Alive) continue;
+                int cell = ZCell(unit.Position.Z) * Columns + XCell(unit.Position.X);
+                if (heads[cell] < 0) occupied[occupiedCount++] = cell;
+                next[i] = heads[cell];
+                heads[cell] = i;
+            }
+        }
+
+        /// <summary>Find nearest hostile; ties preserve lowest stable ID regardless of cell traversal.</summary>
+        public int FindEnemy(IUnitStore units, UnitState source, int range)
+        {
+            long best = (long)range * range;
+            int result = -1;
+            Bounds(source.Position, range, out int x0, out int z0, out int x1, out int z1);
+            for (int z = z0; z <= z1; z++)
+            for (int x = x0; x <= x1; x++)
+            for (int i = heads[z * Columns + x]; i >= 0; i = next[i])
+            {
+                UnitState target = units[i];
+                if (!target.Alive || target.Faction == source.Faction) continue;
+                long distance = source.Position.DistanceSquared(target.Position);
+                if (distance <= best && (result < 0 || distance < best || target.Id < units[result].Id))
+                {
+                    best = distance;
+                    result = i;
+                }
+            }
+            return result;
+        }
+
+        /// <summary>Return faction-presence bits within radius, ignoring casualties since rebuild.</summary>
+        public int Presence(IUnitStore units, Position center, int range)
+        {
+            long radius = (long)range * range;
+            int presence = 0;
+            Bounds(center, range, out int x0, out int z0, out int x1, out int z1);
+            for (int z = z0; z <= z1; z++)
+            for (int x = x0; x <= x1; x++)
+            for (int i = heads[z * Columns + x]; i >= 0; i = next[i])
+            {
+                UnitState unit = units[i];
+                if (unit.Alive && unit.Position.DistanceSquared(center) <= radius)
+                    presence |= 1 << unit.Faction;
+                if (presence == 3) return presence;
+            }
+            return presence;
+        }
+
+        private void Bounds(Position p, int range, out int x0, out int z0, out int x1, out int z1)
+        {
+            x0 = XCell((long)p.X - range); x1 = XCell((long)p.X + range);
+            z0 = ZCell((long)p.Z - range); z1 = ZCell((long)p.Z + range);
+        }
+    }
+}

@@ -1,0 +1,103 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Aoc.Prototype
+{
+    /// <summary>Retained screen-pixel HUD, independent of the legacy IMGUI text renderer.</summary>
+    internal sealed class RetainedBattleHud : IDisposable
+    {
+        private readonly GameObject host;
+        private readonly PanelSettings panel;
+        private readonly VisualElement root;
+        private readonly List<Label> labels = new List<Label>();
+        private readonly List<VisualElement> boxes = new List<VisualElement>();
+        private int labelIndex, boxIndex;
+
+        /// <summary>Create a dedicated runtime panel below the frontend pause/menu panel.</summary>
+        public RetainedBattleHud(Transform parent)
+        {
+            panel = ScriptableObject.CreateInstance<PanelSettings>();
+            panel.themeStyleSheet = Resources.Load<ThemeStyleSheet>("AocBattleTheme");
+            panel.scaleMode = PanelScaleMode.ConstantPixelSize;
+            panel.scale = 1;
+            panel.sortingOrder = 50;
+            host = new GameObject("Battle HUD (UI Toolkit)");
+            host.SetActive(false); host.transform.SetParent(parent,false);
+            var document = host.AddComponent<UIDocument>();
+            document.panelSettings = panel;
+            host.SetActive(true);
+            root = document.rootVisualElement;
+            root.pickingMode = PickingMode.Ignore;
+        }
+
+        /// <summary>Start a new retained refresh without recreating controls.</summary>
+        public void Begin(bool visible)
+        {
+            root.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+            labelIndex = boxIndex = 0;
+        }
+
+        /// <summary>Set a top-left screen rectangle in the panel's constant pixel coordinate space.</summary>
+        private static void Place(VisualElement e, Rect rect)
+        {
+            e.style.position = Position.Absolute;
+            e.style.left = rect.x; e.style.top = rect.y;
+            e.style.width = Mathf.Max(0,rect.width); e.style.height = Mathf.Max(0,rect.height);
+            e.style.display = DisplayStyle.Flex;
+        }
+
+        /// <summary>Reuse a label with stable, bounded glyph size and no event interception.</summary>
+        public void Label(Rect rect, string text)
+        {
+            if (labelIndex == labels.Count)
+            {
+                var item = new Label { pickingMode = PickingMode.Ignore };
+                item.style.fontSize = 13;
+                item.style.color = new Color(.96f,.94f,.87f);
+                item.style.unityTextAlign = TextAnchor.MiddleLeft;
+                item.style.whiteSpace = WhiteSpace.NoWrap;
+                item.style.overflow = Overflow.Hidden;
+                item.style.paddingLeft = 2; item.style.paddingRight = 2;
+                labels.Add(item); root.Add(item);
+            }
+            Label label = labels[labelIndex++];
+            Place(label,rect);
+            if (label.text != text) label.text = text;
+            label.BringToFront();
+        }
+
+        /// <summary>Draw a dark panel or an outline for drag selection; labels remain above panels.</summary>
+        public void Box(Rect rect, string text, bool outline = false)
+        {
+            if (boxIndex == boxes.Count)
+            {
+                var item = new VisualElement { pickingMode = PickingMode.Ignore };
+                item.style.borderTopWidth = item.style.borderBottomWidth = item.style.borderLeftWidth = item.style.borderRightWidth = 1;
+                boxes.Add(item); root.Add(item);
+            }
+            var box = boxes[boxIndex++];
+            Place(box,rect);
+            box.style.backgroundColor = outline ? new Color(.3f,.85f,.25f,.08f) : new Color(.075f,.09f,.065f,.86f);
+            Color edge = outline ? new Color(.45f,1,.35f,.85f) : new Color(.55f,.49f,.31f,.8f);
+            box.style.borderTopColor = box.style.borderBottomColor = box.style.borderLeftColor = box.style.borderRightColor = edge;
+            box.SendToBack();
+            if (!string.IsNullOrEmpty(text)) Label(new Rect(rect.x+5,rect.y+2,Mathf.Max(0,rect.width-10),Mathf.Min(24,rect.height)),text);
+        }
+
+        /// <summary>Hide surplus pooled elements when fog or visibility removes labels.</summary>
+        public void End()
+        {
+            for (int i=labelIndex;i<labels.Count;i++) labels[i].style.display=DisplayStyle.None;
+            for (int i=boxIndex;i<boxes.Count;i++) boxes[i].style.display=DisplayStyle.None;
+        }
+
+        /// <summary>Destroy only the runtime HUD resources.</summary>
+        public void Dispose()
+        {
+            UnityEngine.Object.Destroy(host);
+            UnityEngine.Object.Destroy(panel);
+        }
+    }
+}

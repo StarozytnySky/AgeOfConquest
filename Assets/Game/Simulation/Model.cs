@@ -1,0 +1,79 @@
+using System;
+
+namespace Aoc.Simulation
+{
+    /// <summary>Stable identifiers for the prototype's unit archetypes.</summary>
+    public enum UnitKind { Infantry, Spearman, Archer, Cavalry, Hero }
+
+    /// <summary>Integer world coordinates in thousandths of a world unit.</summary>
+    public readonly struct Position : IEquatable<Position>
+    {
+        public readonly int X, Z;
+        public Position(int x, int z) { X = x; Z = z; }
+        /// <summary>Compare integer coordinates without boxing in hot spatial paths.</summary>
+        public bool Equals(Position other) => X == other.X && Z == other.Z;
+
+        /// <summary>Compare coordinates when accessed through an object reference.</summary>
+        public override bool Equals(object obj) => obj is Position other && Equals(other);
+
+        /// <summary>Provide a stable coordinate hash for membership and uniqueness checks.</summary>
+        public override int GetHashCode() => unchecked((X * 397) ^ Z);
+
+        public long DistanceSquared(Position other)
+        {
+            long x = (long)X - other.X, z = (long)Z - other.Z;
+            return x * x + z * z;
+        }
+    }
+
+    /// <summary>Immutable prototype balance data.</summary>
+    public readonly struct UnitSpec
+    {
+        public readonly int Health, Damage, Range, Speed, Gold, Food;
+        public UnitSpec(int health, int damage, int range, int speed, int gold, int food)
+        {
+            Health = health; Damage = damage; Range = range; Speed = speed; Gold = gold; Food = food;
+        }
+    }
+
+    public static class Balance
+    {
+        public static UnitSpec Get(UnitKind kind)
+        {
+            switch (kind)
+            {
+                case UnitKind.Infantry: return new UnitSpec(100, 12, 1500, 130, 45, 25);
+                case UnitKind.Spearman: return new UnitSpec(115, 11, 1700, 115, 50, 25);
+                case UnitKind.Archer: return new UnitSpec(70, 9, 6500, 120, 55, 20);
+                case UnitKind.Cavalry: return new UnitSpec(140, 16, 1600, 220, 95, 45);
+                case UnitKind.Hero: return new UnitSpec(220, 20, 1800, 145, 0, 0);
+                default: throw new ArgumentOutOfRangeException(nameof(kind));
+            }
+        }
+        public static bool CanRecruit(UnitKind kind) => (int)kind >= 0 && (int)kind < (int)UnitKind.Hero;
+    }
+
+    /// <summary>Value-type simulation state; presentation must never mutate it directly.</summary>
+    public struct UnitState
+    {
+        public int Id, Faction, Health, Cooldown, TargetId;
+        public UnitKind Kind;
+        public Position Position, Destination;
+        public bool Alive => Health > 0;
+    }
+
+    public struct SettlementState
+    {
+        public int Id, Owner, HomeFaction, CaptureFaction, CaptureTicks;
+        public bool Fortress;
+        public SettlementKind Kind;
+        public Position Position;
+    }
+
+    public struct Stock
+    {
+        public int Gold, Food;
+    }
+
+    public enum MatchResult { Running, PlayerVictory, PlayerDefeat, Draw }
+}

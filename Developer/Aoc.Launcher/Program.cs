@@ -1,0 +1,361 @@
+using System.Diagnostics;
+using System.Globalization;
+using System.Xml.Linq;
+using System.Text.Json;
+using Aoc.Simulation;
+
+namespace Aoc.Launcher;
+
+/// <summary>Starts the real Unity project or executes its shared managed simulation.</summary>
+internal static class Program
+{
+    /// <summary>Dispatch a development command and report actionable failures.</summary>
+    private static int Main(string[] args)
+    {
+        try
+        {
+            string mode = args.Length == 0 ? "play-menu" : args[0].ToLowerInvariant();
+            return mode switch
+            {
+                "simulate" when args.Length <= 2 => Simulate(ReadNumber(args, 1, 600, 1, 100000)),
+                "benchmark" or "benchmark-nav" or "benchmark-formation" or "benchmark-roads" when args.Length <= 3 => Benchmark(ReadNumber(args, 1, 5000, 2, Match.MaximumBenchmarkUnits),
+                    ReadNumber(args, 2, 120, 1, 100000), mode != "benchmark", mode == "benchmark-formation" || mode == "benchmark-roads", mode == "benchmark-roads"),
+                "validate-maps" when args.Length <= 5 => ValidateMaps(ReadNumber(args, 1, 3, 1, 128),
+                    ReadSeed(args, 2, 1729), args.Length > 3 ? args[3] : "TestResults/map-validation.json",
+                    ReadForest(args, 4, ForestDensity.Dense)),
+                "validate-map" when args.Length <= 6 => ValidateMap(args),
+                "play-menu" or "play" or "editor" or "build" or "unity-tests" or "player" when args.Length <= 1
+                    => RunUnityCommand(mode, FindProjectRoot()),
+                "help" or "--help" or "-h" => Help(),
+                _ => throw new ArgumentException("Unknown command or arguments. Use help to list the supported commands.")
+            };
+        }
+        catch (Exception exception)
+        {
+            Console.Error.WriteLine("Age of Conquest: " + exception.Message);
+            return 1;
+        }
+    }
+
+    /// <summary>Print the supported launcher modes.</summary>
+    private static int Help()
+    {
+        Console.WriteLine("play-menu | play | editor | build | player | unity-tests | simulate [ticks] | benchmark [even units] [ticks] | benchmark-nav [even units] [ticks] | benchmark-formation [even units] [ticks] | benchmark-roads [even units] [ticks]");
+        Console.WriteLine("validate-maps [seeds per family/size] [first seed] [JSON path] [forest: None|Sparse|Normal|Dense]");
+        Console.WriteLine("validate-map [family] [scale] [seed] [attempts] [JSON path]");
+        Console.WriteLine("Set UNITY_EDITOR_PATH to the full editor executable path for a custom Unity installation.");
+        return 0;
+    }
+
+    /// <summary>Parse a bounded positive integer or use the supplied default.</summary>
+    private static int ReadNumber(string[] args, int index, int fallback, int minimum, int maximum)
+    {
+        if (index >= args.Length)
+            return fallback;
+        if (!int.TryParse(args[index], NumberStyles.None, CultureInfo.InvariantCulture, out int result) ||
+            result < minimum || result > maximum)
+            throw new ArgumentException($"Argument {index} must be an integer from {minimum} to {maximum}.");
+        return result;
+    }
+
+    /// <summary>Parse the complete signed seed domain, including the two integer extremes.</summary>
+    private static int ReadSeed(string[] args, int index, int fallback)
+    {
+        if (index >= args.Length) return fallback;
+        if (!int.TryParse(args[index], NumberStyles.Integer, CultureInfo.InvariantCulture, out int seed))
+            throw new ArgumentException($"Argument {index} must be a signed 32-bit seed.");
+        return seed;
+    }
+
+    /// <summary>Parse only defined forest density values.</summary>
+    private static ForestDensity ReadForest(string[] args, int index, ForestDensity fallback)
+    {
+        if (index >= args.Length) return fallback;
+        if (!Enum.TryParse(args[index], true, out ForestDensity forest) || !Enum.IsDefined(forest))
+            throw new ArgumentException("Unknown forest density.");
+        return forest;
+    }
+
+    /// <summary>Validate the selected map with the same bounded generation policy used by gameplay.</summary>
+    private static int ValidateMap(string[] args)
+    {
+        MapFamily family = MapFamily.Continent;
+        if (args.Length > 1 && (!Enum.TryParse(args[1], true, out family) || !Enum.IsDefined(family)))
+            throw new ArgumentException("Unknown map family.");
+        int scale = ReadNumber(args, 2, 1, 1, 8), seed = ReadSeed(args, 3, 1729);
+        int attempts = ReadNumber(args, 4, WorldMapGeneration.DefaultAttempts, 1, WorldMapGeneration.MaximumAttempts);
+        string path = args.Length > 5 ? args[5] : "TestResults/map-validation-single.json";
+        var world = WorldLayout.FromScale(scale);
+        long start = Stopwatch.GetTimestamp();
+        bool success = WorldMapGeneration.TryGenerate(world, seed, family, ForestDensity.Normal, SettlementDensity.Normal, 0,
+            attempts, out var generated, out var reports);
+        WriteValidationJson(path, new { ValidatorVersion = WorldMapValidator.Version, TerrainVersion = ProceduralTerrain.GeneratorVersion,
+            VegetationVersion = WorldVegetation.GeneratorVersion, SettlementVersion = WorldSettlements.GeneratorVersion,
+            RoadsVersion = WorldRoads.GeneratorVersion, RequestedSeed = seed, Scale = scale, Family = family.ToString(),
+            Playable = success, EffectiveSeed = generated?.EffectiveSeed, ElapsedMs = Stopwatch.GetElapsedTime(start).TotalMilliseconds, Attempts = reports });
+        Console.WriteLine($"{family} / x{scale} / requested {seed}: {(success ? $"accepted {generated.EffectiveSeed}" : "rejected")} ({reports.Count} attempts)");
+        return success ? 0 : 1;
+    }
+
+    /// <summary>Audit exact seeds without fallback so rejected maps cannot be hidden by a successful retry.</summary>
+    private static int ValidateMaps(int seedsPerCombination, int firstSeed, string path, ForestDensity forest)
+    {
+        var cases = new List<object>();
+        int rejected = 0, warned = 0;
+        foreach (MapFamily family in Enum.GetValues<MapFamily>())
+        foreach (int scale in new[] { 1, 2, 4, 8 })
+        {
+            var world = WorldLayout.FromScale(scale);
+            int groupRejected = 0;
+            for (int i = 0; i < seedsPerCombination; i++)
+            {
+                int seed = unchecked(firstSeed + i);
+                long start = Stopwatch.GetTimestamp();
+                bool success = WorldMapGeneration.TryGenerate(world, seed, family, forest, SettlementDensity.Dense, 0,
+                    1, out _, out var reports);
+                var report = reports[0];
+                if (!success) { rejected++; groupRejected++; }
+                if (report.WarningCount > 0) warned++;
+                cases.Add(new { Scale = scale, Family = family.ToString(), Seed = seed,
+                    ElapsedMs = Stopwatch.GetElapsedTime(start).TotalMilliseconds, Report = report });
+            }
+            Console.WriteLine($"{family} / x{scale}: {seedsPerCombination - groupRejected}/{seedsPerCombination} playable");
+        }
+        WriteValidationJson(path, new { ValidatorVersion = WorldMapValidator.Version, TerrainVersion = ProceduralTerrain.GeneratorVersion,
+            VegetationVersion = WorldVegetation.GeneratorVersion, SettlementVersion = WorldSettlements.GeneratorVersion,
+            RoadsVersion = WorldRoads.GeneratorVersion, Forest = forest.ToString(), Settlements = SettlementDensity.Dense.ToString(),
+            FirstSeed = firstSeed, SeedsPerCombination = seedsPerCombination, Total = cases.Count,
+            Rejected = rejected, Warned = warned, Cases = cases });
+        Console.WriteLine($"Map validation: {cases.Count - rejected}/{cases.Count} playable; {warned} with warnings.");
+        return rejected == 0 ? 0 : 1;
+    }
+
+    /// <summary>Persist machine-readable diagnostics without touching game saves or generated geometry.</summary>
+    private static void WriteValidationJson(string path, object report)
+    {
+        string full = Path.GetFullPath(path);
+        Directory.CreateDirectory(Path.GetDirectoryName(full)!);
+        File.WriteAllText(full, JsonSerializer.Serialize(report, new JsonSerializerOptions
+        {
+            WriteIndented = true,
+            Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() }
+        }));
+        Console.WriteLine("Map report: " + full);
+    }
+
+    /// <summary>Find the Unity root relative to the launcher output or current directory.</summary>
+    private static string FindProjectRoot()
+    {
+        foreach (string start in new[] { AppContext.BaseDirectory, Environment.CurrentDirectory })
+        {
+            for (DirectoryInfo? directory = new(start); directory != null; directory = directory.Parent)
+            {
+                if (File.Exists(Path.Combine(directory.FullName, "ProjectSettings", "ProjectVersion.txt")) &&
+                    File.Exists(Path.Combine(directory.FullName, "Packages", "manifest.json")) &&
+                    Directory.Exists(Path.Combine(directory.FullName, "Assets")))
+                    return directory.FullName;
+            }
+        }
+        throw new DirectoryNotFoundException("Unity project not found. Keep Developer inside the AgeOfConquest project.");
+    }
+
+    /// <summary>Resolve the exact project editor version or an explicit local override.</summary>
+    private static string FindUnityEditor(string root)
+    {
+        string? configured = Environment.GetEnvironmentVariable("UNITY_EDITOR_PATH");
+        if (!string.IsNullOrWhiteSpace(configured))
+        {
+            string path = Path.GetFullPath(configured.Trim().Trim('"'));
+            if (!File.Exists(path))
+                throw new FileNotFoundException("UNITY_EDITOR_PATH does not point to an existing editor: " + path);
+            return path;
+        }
+
+        const string prefix = "m_EditorVersion:";
+        string? versionLine = File.ReadLines(Path.Combine(root, "ProjectSettings", "ProjectVersion.txt"))
+            .FirstOrDefault(line => line.StartsWith(prefix, StringComparison.Ordinal));
+        string? version = versionLine?[prefix.Length..].Trim();
+        if (string.IsNullOrWhiteSpace(version) || version.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
+            version.Contains('/') || version.Contains('\\') || version == "." || version == "..")
+            throw new InvalidDataException("ProjectVersion.txt does not contain a valid Unity editor version.");
+
+        if (OperatingSystem.IsWindows())
+        {
+            foreach (string programFiles in new[] {
+                Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+                Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86)
+            }.Distinct(StringComparer.OrdinalIgnoreCase))
+            {
+                if (string.IsNullOrEmpty(programFiles))
+                    continue;
+                string path = Path.Combine(programFiles, "Unity", "Hub", "Editor", version, "Editor", "Unity.exe");
+                if (File.Exists(path))
+                    return path;
+            }
+        }
+
+        throw new FileNotFoundException(
+            $"Unity {version} was not found. Install that version using Unity Hub, or set UNITY_EDITOR_PATH " +
+            "in Rider's run configuration to the full path of a compatible editor executable.");
+    }
+
+    /// <summary>Run an external program without shell quoting or command interpolation.</summary>
+    private static int RunProcess(string executable, string directory, IEnumerable<string> arguments)
+    {
+        var info = new ProcessStartInfo
+        {
+            FileName = executable,
+            WorkingDirectory = directory,
+            UseShellExecute = false
+        };
+        foreach (string argument in arguments)
+            info.ArgumentList.Add(argument);
+
+        using Process process = Process.Start(info) ?? throw new InvalidOperationException("Failed to start " + executable);
+        process.WaitForExit();
+        return process.ExitCode;
+    }
+
+    /// <summary>Open Unity, enter Play Mode, build a player or execute Unity's full test suite.</summary>
+    private static int RunUnityCommand(string mode, string root)
+    {
+        string player = Path.Combine(root, "Builds", "Windows", "AgeOfConquest.exe");
+        if (mode == "player")
+        {
+            if (!OperatingSystem.IsWindows())
+                throw new PlatformNotSupportedException("The generated player targets Windows x64.");
+            if (!File.Exists(player))
+                throw new FileNotFoundException("Windows player not found. Run the Build Windows player profile first.");
+            return RunProcess(player, Path.GetDirectoryName(player)!, Array.Empty<string>());
+        }
+
+        if (mode == "build" && !OperatingSystem.IsWindows())
+            throw new PlatformNotSupportedException("This development build profile targets a Windows host.");
+
+        string unity = FindUnityEditor(root);
+        string logs = Path.Combine(root, "Logs");
+        Directory.CreateDirectory(logs);
+        string log = Path.Combine(logs, "rider-" + mode + ".log");
+        var arguments = new List<string> { "-projectPath", root, "-logFile", log };
+        string? reportPath = null;
+        switch (mode)
+        {
+            case "play-menu":
+                arguments.AddRange(new[] { "-executeMethod", "Aoc.Editor.FrontendSetup.PlayFromCommandLine" });
+                break;
+            case "play":
+                arguments.AddRange(new[] { "-executeMethod", "Aoc.Editor.PrototypeSetup.PlayFromCommandLine" });
+                break;
+            case "build":
+                arguments.AddRange(new[] { "-batchmode", "-quit", "-buildTarget", "Win64",
+                    "-executeMethod", "Aoc.Editor.PrototypeSetup.BuildWindowsFromCommandLine" });
+                break;
+            case "unity-tests":
+                string results = Path.Combine(root, "TestResults");
+                Directory.CreateDirectory(results);
+                reportPath = Path.Combine(results, "EditMode.xml");
+                File.Delete(reportPath);
+                arguments.AddRange(new[] { "-batchmode", "-nographics", "-runTests", "-testPlatform", "EditMode",
+                    "-testResults", reportPath });
+                break;
+        }
+
+        Console.WriteLine($"Unity: {unity}\nProject: {root}\nLog: {log}");
+        Console.WriteLine("Close any Unity Editor instance using this project before launching this profile.");
+        int exitCode = RunProcess(unity, root, arguments);
+        if (exitCode != 0)
+        {
+            Console.Error.WriteLine($"Unity returned exit code {exitCode}. See {log}");
+            return exitCode;
+        }
+
+        if (reportPath != null)
+        {
+            if (!File.Exists(reportPath))
+                throw new IOException("Unity did not create an EditMode result file. See " + log);
+            XElement? report = XDocument.Load(reportPath).Root;
+            if (report?.Name.LocalName != "test-run" ||
+                (string?)report.Attribute("result") != "Passed" ||
+                !int.TryParse((string?)report.Attribute("passed"), out int passed) || passed < 299)
+                throw new InvalidOperationException("Unity tests failed or too few were discovered. See " + reportPath);
+            Console.WriteLine($"Unity EditMode tests passed: {passed}. Results: {reportPath}");
+        }
+        if (mode == "build")
+        {
+            if (!File.Exists(player))
+                throw new IOException("Unity did not produce the expected player. See " + log);
+            Console.WriteLine("Windows player: " + player);
+        }
+        return 0;
+    }
+
+    /// <summary>Exercise the same managed game simulation without Unity or rendering.</summary>
+    private static int Simulate(int ticks)
+    {
+        using var match = new Match();
+        match.QueueRecruit(0, UnitKind.Infantry);
+        match.QueueMove(0, 0, match.SettlementAt(4).Position);
+        for (int i = 0; i < ticks && match.Result == MatchResult.Running; i++)
+            match.Step();
+        Console.WriteLine($"Ticks: {match.Tick}; result: {match.Result}");
+        for (int faction = 0; faction < 2; faction++)
+        {
+            Stock stock = match.GetStock(faction);
+            Console.WriteLine($"Faction {faction}: {match.LivingCount(faction)} living; gold {stock.Gold}; food {stock.Food}");
+        }
+        return 0;
+    }
+
+    /// <summary>Build a reproducible synthetic weighted road network without changing benchmark spawn geometry or obstacles.</summary>
+    private static NavigationGrid BenchmarkGrid(WorldLayout world, bool roads)
+    {
+        var reference = NavigationGrid.CreatePrototype(world);
+        if (!roads) return reference;
+        int width = reference.WidthCells, height = reference.DepthCells;
+        var mask = new bool[width * height]; var speed = new byte[mask.Length];
+        for (int z = 0; z < height; z++) for (int x = 0; x < width; x++)
+        {
+            int i = z * width + x;
+            mask[i] = reference.IsBlocked(x, z);
+            speed[i] = (byte)(z % 16 == 8 ? WorldRoads.MainSpeed : x % 16 == 8 ? WorldRoads.LocalSpeed : WorldRoads.OpenSpeed);
+        }
+        return new NavigationGrid(mask, world, speed);
+    }
+
+    /// <summary>Measure managed simulation only, excluding Unity rendering and native Jobs.</summary>
+    private static int Benchmark(int count, int ticks, bool navigation, bool formation, bool roads)
+    {
+        if (count % 2 != 0)
+            throw new ArgumentException("Benchmark requires an even unit count.");
+        using var warmup = Match.CreateBenchmark(Math.Min(count, 100),
+            navigation: navigation ? BenchmarkGrid(WorldLayout.Prototype, roads) : null, localAvoidance: navigation);
+        for (int i = 0; i < 20; i++)
+            warmup.Step();
+
+        NavigationGrid? grid = navigation ? BenchmarkGrid(WorldLayout.ForBenchmark(count), roads) : null;
+        using var match = Match.CreateBenchmark(count, navigation: grid, localAvoidance: navigation);
+        double orderMs = 0;
+        if (formation)
+        {
+            long orderStart = Stopwatch.GetTimestamp();
+            match.QueueBenchmarkFormations();
+            orderMs = Stopwatch.GetElapsedTime(orderStart).TotalMilliseconds;
+        }
+        long deferred = 0, fields = 0;
+        var times = new double[ticks];
+        for (int i = 0; i < ticks; i++)
+        {
+            long start = Stopwatch.GetTimestamp();
+            match.Step();
+            times[i] = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+            deferred += grid?.DeferredQueries ?? 0;
+            fields += grid?.FieldsBuiltThisTick ?? 0;
+        }
+        Array.Sort(times);
+        double p95 = times[(int)Math.Ceiling(times.Length * 0.95) - 1];
+        Console.WriteLine(FormattableString.Invariant(
+            $"Managed .NET simulation; units={count}; world={match.World.HalfWidth * 2}x{match.World.HalfDepth * 2} mm; navigation={navigation}; formation={formation}; weighted_roads={roads}; order_ms={orderMs:F3}; fields={fields}; deferred_queries={deferred}; alive_end={match.UnitCount}; ticks={match.Tick}; mean={times.Average():F3} ms; p95={p95:F3} ms; max={times[^1]:F3} ms"));
+        Console.WriteLine("Not a Unity FPS, Burst or rendering benchmark. Prefer Release configuration for performance measurements.");
+        return 0;
+    }
+}

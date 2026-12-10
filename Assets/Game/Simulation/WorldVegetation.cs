@@ -1,0 +1,170 @@
+using System;
+using System.Collections.Generic;
+
+namespace Aoc.Simulation
+{
+    public enum ForestDensity : byte { None, Sparse, Normal, Dense }
+    public enum PlantKind : byte { Oak, Pine, Willow, Shrub, Grass }
+
+    /// <summary>Compact deterministic plant descriptor; positions and sizes are in millimeters.</summary>
+    public readonly struct Plant
+    {
+        public readonly Position Position;
+        public readonly PlantKind Kind;
+        public readonly ushort Height;
+        public readonly ushort Rotation;
+        public readonly bool BlocksMovement;
+
+        internal Plant(Position position, PlantKind kind, int height, int rotation, bool blocksMovement)
+        {
+            Position = position; Kind = kind; Height = (ushort)height;
+            Rotation = (ushort)rotation; BlocksMovement = blocksMovement;
+        }
+
+        public bool IsTree => (byte)Kind <= (byte)PlantKind.Willow;
+    }
+
+    /// <summary>Immutable vegetation layer with deterministic chunk-local placement and isolated tree obstacles.</summary>
+    public sealed class WorldVegetation
+    {
+        public const int GeneratorVersion = 1;
+        public const int SettlementClearance = 12000;
+        public ProceduralTerrain Terrain { get; }
+        public ForestDensity Density { get; }
+        public int TreeCount { get; }
+        public int PlantCount { get; }
+        private readonly Plant[][] chunks;
+        private readonly bool[] treeCells;
+
+        /// <summary>Generate at most one plant per navigation cell, preserving connected land and coastal access.</summary>
+        public WorldVegetation(ProceduralTerrain terrain, ForestDensity density = ForestDensity.Normal)
+        {
+            Terrain = terrain ?? throw new ArgumentNullException(nameof(terrain));
+            if (!Enum.IsDefined(typeof(ForestDensity), density)) throw new ArgumentOutOfRangeException(nameof(density));
+            Density = density;
+            var world = terrain.World;
+            chunks = new Plant[world.ChunkCount][];
+            treeCells = new bool[terrain.Columns * terrain.Rows];
+            bool[] protectedSites = density == ForestDensity.None ? null : BuildSettlementProtection();
+            int trees = 0, plants = 0;
+            int threshold = density == ForestDensity.Sparse ? 300 : density == ForestDensity.Normal ? -80 : -420;
+            for (int chunk = 0; chunk < chunks.Length; chunk++)
+            {
+                if (density == ForestDensity.None) { chunks[chunk] = Array.Empty<Plant>(); continue; }
+                world.GetChunkBounds(chunk, out Position min, out Position max);
+                var list = new List<Plant>();
+                int step = ProceduralTerrain.Step;
+                for (int z = (min.Z + world.HalfDepth) / step; z < (max.Z + world.HalfDepth) / step; z++)
+                    for (int x = (min.X + world.HalfWidth) / step; x < (max.X + world.HalfWidth) / step; x++)
+                    {
+                        TerrainSurface surface = terrain.SurfaceAt(x, z);
+                        if (surface == TerrainSurface.Rock || surface == TerrainSurface.Water) continue;
+                        var center = new Position(x * step - world.HalfWidth + step / 2, z * step - world.HalfDepth + step / 2);
+                        if (protectedSites[z * terrain.Columns + x] || ProtectedCorridor(center)) continue;
+                        uint roll = Hash(x, z, terrain.Seed);
+                        bool wet = NearWater(x, z);
+                        int forest = ProceduralTerrain.Noise(center.X, center.Z, 18000, terrain.Seed ^ 0x5F3759DF);
+                        // All blocking cells have an untouched eight-neighbor ring. Their removal cannot split a four-connected land component.
+                        bool tree = (x & 1) == (terrain.Seed & 1) && (z & 1) == ((terrain.Seed >> 1) & 1) && forest >= threshold && (roll % 100) < 90 && ClearRing(x, z);
+                        PlantKind kind;
+                        int height;
+                        if (tree)
+                        {
+                            kind = wet ? PlantKind.Willow : surface == TerrainSurface.Highland || (roll >> 8) % 4 == 0 ? PlantKind.Pine : PlantKind.Oak;
+                            height = 3000 + (int)((roll >> 12) % 2201);
+                            treeCells[z * terrain.Columns + x] = true; trees++;
+                        }
+                        else
+                        {
+                            int chance = density == ForestDensity.Sparse ? 14 : density == ForestDensity.Normal ? 29 : 48;
+                            if (wet) chance += 12;
+                            if (roll % 100 >= chance) continue;
+                            kind = (roll >> 8) % 3 == 0 ? PlantKind.Shrub : PlantKind.Grass;
+                            height = kind == PlantKind.Shrub ? 550 + (int)((roll >> 12) % 500) : 180 + (int)((roll >> 12) % 260);
+                        }
+                        var point = new Position(center.X + (int)((roll >> 16) % 601) - 300,
+                            center.Z + (int)((roll >> 22) % 601) - 300);
+                        list.Add(new Plant(point, kind, height, (int)((roll >> 5) % 360), tree));
+                    }
+                chunks[chunk] = list.ToArray(); plants += list.Count;
+            }
+            TreeCount = trees; PlantCount = plants;
+        }
+
+        /// <summary>Return read-only plant data for a chunk, in stable row-major cell order.</summary>
+        public ReadOnlySpan<Plant> PlantsInChunk(int chunk) => chunks[chunk];
+
+        /// <summary>Check whether a cell contains a blocking tree.</summary>
+        public bool BlocksCell(int x, int z) => x >= 0 && x < Terrain.Columns && z >= 0 && z < Terrain.Rows && treeCells[z * Terrain.Columns + x];
+
+        /// <summary>Build a fresh ground mask combining immutable terrain and vegetation obstacles.</summary>
+        public NavigationGrid CreateNavigation()
+        {
+            var mask = new bool[treeCells.Length];
+            for (int z = 0; z < Terrain.Rows; z++)
+                for (int x = 0; x < Terrain.Columns; x++)
+                {
+                    var surface = Terrain.SurfaceAt(x, z);
+                    mask[z * Terrain.Columns + x] = BlocksCell(x, z) || surface == TerrainSurface.Rock || surface == TerrainSurface.Water;
+                }
+            return new NavigationGrid(mask, Terrain.World);
+        }
+
+        /// <summary>Rasterize all settlement clearances once instead of scanning every site for every plant cell.</summary>
+        private bool[] BuildSettlementProtection()
+        {
+            int step = ProceduralTerrain.Step, w = Terrain.Columns;
+            var world = Terrain.World;
+            var mask = new bool[w * Terrain.Rows];
+            for (int i = 0; i < Terrain.Settlements.Count; i++)
+            {
+                Position p = Terrain.SettlementPosition(i);
+                int minX = world.XCell(p.X - SettlementClearance, step), maxX = world.XCell(p.X + SettlementClearance, step);
+                int minZ = world.ZCell(p.Z - SettlementClearance, step), maxZ = world.ZCell(p.Z + SettlementClearance, step);
+                for (int z = minZ; z <= maxZ; z++) for (int x = minX; x <= maxX; x++)
+                {
+                    var center = new Position(x * step - world.HalfWidth + step / 2, z * step - world.HalfDepth + step / 2);
+                    if (center.DistanceSquared(p) <= (long)SettlementClearance * SettlementClearance) mask[z * w + x] = true;
+                }
+            }
+            return mask;
+        }
+
+        /// <summary>Preserve the original inland cross corridors.</summary>
+        private bool ProtectedCorridor(Position p) => (Terrain.Family == MapFamily.Continent || Terrain.Family == MapFamily.Mountainous) &&
+            (Math.Abs(p.X) <= 8000 || Math.Abs(p.Z) <= 10000);
+
+        /// <summary>Only block an interior cell surrounded by dry, traversable cells.</summary>
+        private bool ClearRing(int x, int z)
+        {
+            if (x == 0 || z == 0 || x == Terrain.Columns - 1 || z == Terrain.Rows - 1) return false;
+            for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++)
+            {
+                var s = Terrain.SurfaceAt(x + dx, z + dz);
+                if (s == TerrainSurface.Water || s == TerrainSurface.Rock) return false;
+            }
+            return true;
+        }
+
+        /// <summary>Identify riparian cells near water without changing hydrology.</summary>
+        private bool NearWater(int x, int z)
+        {
+            for (int dz = -2; dz <= 2; dz++) for (int dx = -2; dx <= 2; dx++)
+            {
+                int cx = x + dx, cz = z + dz;
+                if (cx >= 0 && cx < Terrain.Columns && cz >= 0 && cz < Terrain.Rows && Terrain.SurfaceAt(cx, cz) == TerrainSurface.Water) return true;
+            }
+            return false;
+        }
+
+        /// <summary>Mix coordinates and seed independently of traversal or runtime RNG state.</summary>
+        private static uint Hash(int x, int z, int seed)
+        {
+            unchecked
+            {
+                uint h = (uint)seed ^ (uint)x * 0x9E3779B9u ^ (uint)z * 0x85EBCA6Bu ^ 0xA341316Cu;
+                h ^= h >> 16; h *= 0x7FEB352Du; h ^= h >> 15; h *= 0x846CA68Bu; return h ^ (h >> 16);
+            }
+        }
+    }
+}

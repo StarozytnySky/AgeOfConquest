@@ -1,0 +1,5 @@
+{
+  "name": "Aoc.Frontend",
+  "rootNamespace": "Aoc.Frontend",
+  "references": ["Aoc.Prototype", "Aoc.Simulation", "Unity.InputSystem"]
+}

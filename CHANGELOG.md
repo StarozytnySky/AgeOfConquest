@@ -1,0 +1,207 @@
+# Changelog
+
+## 0.3.3 — Classic settlements and unit identity
+- CK-09: six independent baked settlement sprites for Gallic and Roman villages, forts and cities; one bounded instanced batch, stable founding style, remembered/current owner tint, strategic markers retained.
+- CK-10: upgrade the original unit atlas to 640 sampled frames at 96-pixel cell size; distinguish five existing archetypes per visual nation with equipment, shield shapes and garment details. Prototype simulation and balance unchanged.
+- Preserve existing mesh/material overrides for settlements, legacy fallback and fog visibility; update tactical label anchors.
+- Nine new EditMode cases; extend existing atlas-indexing tests to both nations. Unity runtime, full roster and visual fidelity remain open.
+
+## 0.3.2 — Classic terrain and foliage foundations
+- Eight original diffuse terrain textures, three grass layers, independent earth/road/shore/rock blending and restrained seasonal lighting; legacy PBR remains a fallback.
+- Original 15-card foliage atlas, five plant kinds with three variants each, camera-aligned depth-tested cutouts and near tree ground shadows. Strategic canopy and optional legacy/custom mesh path remain.
+- Preserve world generation, fog filtering, movement, terrain streaming and simulation. Add 17 Unity EditMode cases; runtime compilation and visual acceptance pending.
+
+## 0.3.1 — Classic presentation foundations
+- Configurable closer orthographic camera calibration; original camera measurements remain open.
+- Original 320-frame prototype unit atlas, instanced directional cutout cards, separate ground shadows, tick-based animation and legacy renderer opt-out.
+- Replace battle IMGUI with retained UI Toolkit HUD; upgrade generated Forward renderer to Forward+.
+- Add 15 Unity EditMode cases; no local Unity or C# execution claimed. Gameplay unchanged.
+
+## 0.3.0 — Celtic Kings fidelity audit
+
+- Deliver CK-01/02/03 source inventory, mechanics baseline, discrepancy register and prototype gap audit.
+- Add a read-only HMMSYS pack index inspector and reference unit/map data.
+- Pause ART/RTS feature expansion until fidelity gates. No gameplay, shader, HUD or simulation changes.
+- Runtime verification and original-game camera calibration remain pending.
+
+## 0.2.18 — Unity assembly reference hotfix
+- Reference `Unity.Mathematics.Extensions` from `Aoc.Prototype` to resolve the `AABB` type used by Entities Graphics render bounds (reported CS0012/CS0246).
+- Preserve the existing rendering behavior and package pins. Unity reimport, compilation and tests remain pending.
+
+## 0.2.17 — Launcher verification hotfix
+- Increment the attempted-file count independently of the optional progress observer; retain manifest validation, SHA-256 checks and error reporting.
+- Cover verification with and without progress, changed content and a missing manifest entry on disk. Expected launcher discovery: 17 cases. User-reported baseline: 14/15 passed; rerun pending. No gameplay or art changes.
+
+## 0.2.16 — ART-04 vegetation art pack
+- Replace radial prototype foliage with species-specific original meshes, overlapping oak lobes, tiered pines, hanging willow crowns, tapered trunks, shrubs and curved grass blades. Add low-detail crowns and bounded strategic patches.
+- Ship two reproducible linear 256px detail textures, integrate shared animated materials while preserving catalog overrides, and report submitted vegetation triangles in F7.
+- Add an unsaved dense woodland preview and 14 EditMode cases. No simulation changes; Unity shader, import, visual and performance verification remain pending.
+
+## 0.2.15 — ART-03 terrain surface pack
+- Ship four original periodic 512px albedo/packed PBR texture pairs for grass, earth, rock and snow, with explicit import settings and a reproducible offline authoring tool.
+- Blend terrain and road coverage in a shared world-space URP material with seasonal variation and normal/roughness/AO response. Preserve logical geography, terrain streaming, water materials and explicit custom material overrides.
+- Add an unsaved terrain showcase, F7 surface-path diagnostics and 12 Unity EditMode cases. Shader import, visual approval and measured GPU performance remain pending.
+
+## 0.2.14 — ART-01/02 art foundation
+- Define original historical stylized-realism art direction, asset contracts, provisional LOD budgets and acceptance gates.
+- Add optional world art catalog, editor creation/validation, shared unit LOD/mesh resolution, settlement and vegetation overrides, shared tintable material templates, terrain UVs/tangents and provenance ledger.
+- Add eight Unity EditMode cases. No production art or simulation behavior changes; Unity verification pending. Synchronize stale VERSION/README metadata from 0.2.13.
+
+## 0.2.13 — RTS-02 verification hotfix
+- Correct three combat-dependent regression fixtures: order both armies to adjacent stationary ranks instead of allowing the throughput benchmark to march them through each other. Preserve automatic target acquisition, casualty assertions and production gameplay behavior.
+- Check incremental chunk population after every tick and give the stale-order reference match identical meeting orders.
+- User-reported .NET verification on 0.2.12: 185/188 passed; all three failures were the casualty precondition. Independent horizontal-combat model reproduces 100 survivors with crossing orders and 76 with meeting orders after 180 ticks. C# rerun, launcher and Unity verification remain pending.
+
+## 0.2.12 — RTS-02.14 map generation validation
+- Validate the composed terrain, hydrology, forest, settlement, road, navigation and initial territory layers, including start formation placements, transport connectivity, dry pads and off-road access. Report hard failures separately from capacity and fairness warnings.
+- Introduce deterministic bounded retries for known map feasibility and invariant failures, preserve requested/effective seeds and expose diagnostics in the prototype and loading failure path. Do not retry on subjective imbalance or unexpected programming failures.
+- Add single-map and exact-seed batch validation commands, JSON reports with a versioned geography fingerprint and Rider profiles. Evaluate home area, neutral access, shore access and forest-edge access; no invented resource economy metrics.
+- Author 23 shared NUnit cases including injected retry failures, extend frontend restart assertions, fix the inaccessible NavigationGrid.CellCount used by generated-world stress and align discovery thresholds. Source audit and independent arithmetic checks documented; .NET/Unity execution and profiling remain open.
+
+## 0.2.11 — RTS-02.13 world rendering optimization
+- Share conservative camera visibility, prioritize resident chunks near the screen center, cap geometry builds at eight per frame and cache eviction at sixteen per frame; retain up to 24 inactive terrain tiles after transitions settle.
+- Share streamed overlay geometry between fog and territory passes; replace per-region geometry and materials with static region/edge indices and a small revision-driven palette. Skip fully visible fog chunks and unchanged palette uploads.
+- Coalesce exact planar, uniform terrain blocks without changing heights, normals, roads or water coverage. Batch strategic woodland instances across visible resident chunks, add tactical LOD hysteresis and avoid unchanged ECS transform writes.
+- Add F7 rendering diagnostics, Unity Profiler markers and a generated-world 20k–50k stress fixture with normal simulation and distinct extra spawn cells. Author eight EditMode cases (two shared) and one PlayMode case; extend mesh/cache coverage. Runtime compilation, GPU appearance and performance remain unverified.
+
+## 0.2.10 — RTS-02.12 seasons and environment
+- Add independently versioned deterministic environment calendar with four fixed seasons, five weather modes, optional eight-minute day/night cycle and seeded automatic weather. Match tick controls time; restart resets it and pause freezes it.
+- Add seasonal terrain and species palettes, instanced foliage animation, shared water ripple shader and bounded rain/snow mesh; strategic view and reduced-effects settings suppress costly animation, with static shader fallback.
+- Add localized scenario controls, HUD and persistent effects/bright-lighting preferences; preserve movement, fog, terrain geometry and gameplay balance.
+- Author 11 shared and one PlayMode case, extend restart/profile coverage, fix stale terrain submesh assertion and synchronize test discovery gates. Runtime compilation, shader validation and profiling remain pending.
+
+## 0.2.9 — RTS-02.11 fog of war
+- Add independently versioned two-faction exploration, remembered terrain and current sight, sampled every four simulation ticks, with co-located source aggregation and integer row spans.
+- Gate explicit attacks and hidden-target pursuit, filter both tactical renderers and strategic groups, remember discovered settlement ownership and suppress live unseen capture/territory details.
+- Add terrain/water fog meshes and revision-driven texture, exploration-filtered vegetation, localized skirmish toggle and HUD; retain developer full-information mode.
+- Author ten shared tests and one PlayMode test, extend restart coverage. Unity/.NET compilation, GPU appearance and real 20k gameplay profiling remain pending.
+
+## 0.2.8 — RTS-02.10 roads and transportation
+- Add independently versioned main/local road generation over existing walkable land, a connected settlement transport tree, slope-sensitive construction costs and dry port/bridge candidates.
+- Keep off-road movement legal and apply road/highland speed modifiers in the shared movement phase. Add weighted small-map and local fields plus approximate weighted coarse routing.
+- Add transport route and current territorial exposure queries; render road cells in pooled terrain materials and hide decorative ground cover on roads.
+- Author 15 shared cases, extend restart PlayMode coverage and update verification gates; runtime validation remains pending.
+
+## 0.2.7 — RTS-02.9 territory and ownership
+- Add deterministic four-connected settlement catchments, stable region IDs and constant-time ownership/dispute area accounting. Exclude water, rock and land without a reachable settlement.
+- Update region control at the authoritative settlement capture boundary; preserve movement, income and home-only victory rules.
+- Add lazy terrain-aligned transparent region meshes with colored boundaries, orange dispute outlines and separate tactical/strategic T toggles; localized land statistics.
+- Author 11 shared cases and extend two existing strategic PlayMode cases. Compilation, shader validation and profiling remain pending.
+
+## 0.2.6 — RTS-02.8 settlements and world distribution
+- Add independently versioned settlement distribution: configurable density or explicit 5–96 target, neutral cities, forts and villages with stable IDs, connected clear sites, gentle relief, seeded spacing and mild home-balance scoring. Preserve the existing five sites and unchanged terrain topology.
+- Integrate all sites with capture, prototype income, vegetation clearance, tactical models, strategic markers and localized menu/HUD; preserve home-only victory and restart configuration.
+- Author 12 shared cases, expand restart PlayMode coverage, update verification gates; independently model 140 dense configurations. Unity/.NET compilation and runtime validation remain pending.
+
+## 0.2.5 — RTS-02.7 forests and vegetation
+- Add independently versioned deterministic chunk-local vegetation: oak, pine, willow, shrub and grass, four forest density presets and terrain-aware clustering.
+- Combine terrain and isolated tree obstacles in skirmish navigation; preserve settlement clearances, coast access and four-connected land regions.
+- Render static vegetation using shared meshes and chunk-local GPU instances, tactical crown LODs, ground-cover distance culling and strategic canopy patches; no per-plant GameObjects or colliders.
+- Add localized density selection and restart persistence, 10 shared and one PlayMode regression case, and update verification gates. Compilation and runtime profiling remain pending.
+
+## 0.2.4 — RTS-02.6 hydrology
+- Add generator version 3 with seeded inland lakes and river outlets, logical sea/river/lake depth, shore distances and connected water regions. Preserve dry settlement corridors and previous coastal topologies.
+- Add independent draft-filtered water navigation, shore candidates and short river crossings; naval entities, ports and bridges are not yet playable.
+- Carve submerged lattice vertices and render independent, pooled shallow/deep water surfaces with shared chunk edges; pick the visible water surface instead of the bed.
+- Author 14 shared and one Unity-only case; adapt existing terrain, pooling and restart tests and update verification gates. Independently check 308 numerical configurations; runtime verification pending.
+
+## 0.2.3 — RTS-02.5 classic map families
+- Added seven deterministic classic-inspired map families, stable map-family identifiers and generator version 2. Continental terrain retains its previous height algorithm; mountains add stronger ridge relief.
+- Added five seeded land/water topologies, immutable water blocking, flat sea-level mesh cells and a shared water material. Disconnected islands retain their local land navigation.
+- Place the current five settlements on the largest connected landmass with 14 m clear pads and at least 12 m separation in water families; start/recruit near the appropriate fortress. Naval transport and balanced natural distribution remain future work.
+- Added the localized map-family selector to skirmish setup and the Inspector; seed, size and family survive restart.
+- Authored 19 shared regression cases and extended the existing PlayMode restart test; updated managed/Unity/Rider gates. Independently checked topology and settlement clearance; no C# runtime execution.
+
+## 0.2.2 — RTS-02.4 seeded procedural land terrain
+- Added a versioned integer height lattice with three fixed-point noise octaves, prototype settlement corridors, slope classification and connected land navigation.
+- Replaced flat tiles in normal skirmishes with pooled, seamless chunk meshes; added elevation-aware tactical rendering, strategic marker clearance and exact triangle-based ground picking.
+- Added signed seed and four world-size presets to offline skirmish setup (EN/PL); restart retains both. Reference benchmarks remain flat.
+- Authored nine shared terrain, four Unity-only ray-picking and one PlayMode configuration/restart case; strengthened the existing chunk smoke test. Runtime compilation, rendering and performance verification remain open.
+
+## 0.2.1 — RTS-02.3 world scalability completion
+- Decoupled permanent unit IDs from dense slots, retire casualties after capture and destroy authoritative ECS entities; stale commands cannot alias recruits.
+- Added deterministic chunk-region portal routing, multiple crossing lanes, bounded per-tick cache misses, retained per-unit waypoints and fair deferred-query rotation.
+- Replaced quadratic formation reservations with a unique clearance-checked lattice; added 20k/50k distributed-formation benchmark variants and route counters.
+- Added pooled flat terrain tiles, conservative chunk frustum culling for both tactical renderers, and sparse epoch-based avoidance grid clearing.
+- Added five shared, one ECS EditMode and one PlayMode regression case; updated docs, roadmap and verification thresholds.
+- Source foundation complete; Unity/.NET compilation, actual timings, congested formations and generated-content streaming remain verification or later stages.
+
+## 0.2.0 — RTS-02.3 dynamic world foundation
+- Added immutable per-match world dimensions, four presets, exact chunk extents and incremental faction population.
+- Adapted spatial indexing, navigation, avoidance, camera, settlements, terrain chunks and strategic markers to world size.
+- Removed fixed recruitment and lifetime slot rejection; grow simulation buffers geometrically, retain stable append-only IDs.
+- Extended stress scenarios to 10k/20k/30k/50k, added 13 authored regression cases and updated verification thresholds.
+- Runtime verification, retirement/compaction, hierarchical pathfinding and efficient large formations remain open.
+
+## 0.1.9 — RTS-02.2 strategic world view
+- Added full-map orthographic fit with HUD margins, aspect refit and exact tactical pose restoration via Space.
+- Added reusable cell/faction groups and a batched marker mesh with ownership and selection cues; suspend detailed renderers during overview.
+- Added strategic marker selection, additive/drag selection, representative attack, ground orders and hover counts without changing simulation ticks.
+- Added eight EditMode cases (including 20k/50k synthetic aggregation) and two PlayMode round trips; runtime verification and actual full-match scalability remain open.
+- Updated release version, controls, roadmap and verification gates.
+
+## 0.1.8 — RTS-02.1 classic isometric-style camera
+- Added fixed 60° pitch / 45° yaw orthographic rig with map-bounded focus, smooth screen-relative movement, proportional edge scrolling, cursor-anchored zoom and profile sensitivity.
+- Added Home/Space recentering on the home fortress (Space is temporary until RTS-02.2), F focus on selected living units, stable drag projection and cancellation on pause/focus loss.
+- Resolved camera projection before orders, matched HUD hit testing to its visible area and replaced repeated linear selection membership scans with a hash set.
+- Added nine authored Unity EditMode camera tests and strengthened existing PlayMode orientation checks; raised EditMode gate to 51.
+- Updated roadmap, EN/PL controls and release version. Actual camera visual tuning and Unity verification remain open; strategic overview and 20k simulation scalability are not implemented here.
+
+## 0.1.7 — RTS-01.3 settings and local profiles
+- Added isolated settings drafts in main/pause menus with save, cancel and reset; applied Unity display, quality, VSync, FPS cap, master volume and camera/input preferences.
+- Added local profiles with stable IDs, bounded names/count, per-profile settings, atomic JSON replacement and backup recovery; unknown schema/corrupt unrecoverable data stays read-only.
+- Added English/Polish catalog for the frontend, loading, confirmations and temporary HUD; technical diagnostics may remain English. Explicit launcher screen overrides take precedence during startup.
+- Added 12 authored PlayMode cases (9 storage/validation/localization and 3 lifecycle), isolated tests from real player data and raised verification threshold to 17 PlayMode cases.
+- Runtime verification pending; individual audio channels, arbitrary key rebinding, advanced URP tuning and save games are deferred. Camera geometry and 20k scalability work remain open.
+
+## 0.1.6 — RTS-01.2 game frontend
+- Added a separate UI Toolkit frontend scene, boot/loading panels, antique-inspired main menu, controls and credits with original vector artwork.
+- Added offline Borderlands scenario selection, asynchronous additive loading/unloading, progress, duplicate transition guards and recoverable errors.
+- Added explicit simulation pause/resume and confirmations for restart, return and exit; preserve direct prototype testing.
+- Added Rider play-menu profile and frontend-first Windows build; kept the player launcher manifest contract.
+- Added three authored PlayMode cases, updated verification workflow and roadmap. Unity/.NET compilation, UI QA, test execution and Windows player verification remain pending.
+
+## 0.1.5 — RTS-01.1 player launcher
+- Added standalone Avalonia 12.2.1 / .NET 10 player launcher and separate Rider solution; preserve the developer launcher.
+- Added local x64 player discovery, typed display overrides, persistent settings, logs, process monitoring and offline release notes.
+- Added versioned Unity build manifest generation, SHA-256 verification, 15 launcher regression cases and win-x64 publishing script.
+- Updated design and roadmap for a Celtic Kings-inspired single-player-first experience, classic camera and map families, and 20,000 active units (30,000/50,000 stress tiers).
+- Runtime verification pending; no player binaries, multiplayer or online updater included.
+
+## 0.1.4 — RTS-01 foundations and verification gate
+- Added exclusive ECS unit storage with stable handles and an authoritative-world Burst movement job; retain managed storage and movement as reference.
+- Added optional Entities Graphics prefab instancing, shared mesh/material resources, screen-size LOD and GameObject fallback.
+- Added dynamic obstacle invalidation, O(1) bounded navigation cache lookup, local avoidance and formation slot clearance.
+- Extended navigation and storage benchmark matrix, headless navigation profile and frame-time stress mode.
+- Added nine EditMode regression cases, two PlayMode smoke cases and a Windows verification script.
+- Remaining non-movement ECS phases, actual Unity compilation, rendering validation, generated settings and measured performance are open.
+
+## 0.1.3 — RTS-01 continuation
+- Added deterministic cached reverse-grid navigation, visible static obstacles and blocked-destination handling.
+- Added optional isolated ECS/Burst movement slice with persistent entities and native buffers; Match remains authoritative.
+- Added editor-generated URP baseline and retained Lit material without replacing existing scenes.
+- Updated Unity 6.7 package candidates and benchmark matrix; added ten regression cases shared where possible with Rider.
+- Source and patch validation only; Unity/.NET compilation, benchmark measurements, full ECS migration and Entities Graphics rendering remain open.
+
+## 0.1.2 — Rider development workspace
+- Added a versioned .NET 10 development solution and launcher with Play, editor, Windows build/player, Unity tests, headless simulation and benchmark profiles.
+- Added Unity Rider Editor integration (3.0.40) and command-line scene/build entry points.
+- Linked the original simulation and shared NUnit tests directly into SDK-style projects; Jobs-specific tests remain Unity-only.
+- Added setup and troubleshooting instructions; preserved gameplay, Unity assembly layout and previous history.
+- Rider, .NET SDK and Unity runtime verification remain open; no executable build is included.
+
+## 0.1.1 — simulation foundation
+- Added bounded spatial indexing with deterministic target tie-breaking and a reference full-scan mode.
+- Added two-phase movement and optional Burst/Jobs backend with persistent buffers.
+- Added reusable living counts and selection membership cache.
+- Added synthetic simulation benchmark suite for 100 to 5000 units and 14 new NUnit cases.
+- Managed movement stays default; Unity compilation, executed benchmarks, ECS migration and URP remain open.
+
+## 0.1.0 — initial source prototype
+- Independent Unity/C# workspace targeting Unity 6.7 LTS.
+- Pure C# fixed-tick simulation, five unit archetypes, two factions, two forts and three villages.
+- Movement/attack/recruitment commands, simultaneous combat damage, capture, income and simple AI.
+- Unity prototype view, camera, selection, generated scene and Windows build menu.
+- Nine authored EditMode tests, test runner script, GDD and architecture.
+- No executed Unity compilation or runtime tests in authoring environment.
+- No original Imperivm assets or code included.

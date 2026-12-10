@@ -1,0 +1,10 @@
+{
+  "name": "Aoc.Jobs",
+  "rootNamespace": "Aoc.Jobs",
+  "references": [
+    "Aoc.Simulation",
+    "Unity.Burst",
+    "Unity.Collections",
+    "Unity.Entities"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "Aoc.Prototype",
+  "rootNamespace": "Aoc.Prototype",
+  "references": [
+    "Aoc.Simulation",
+    "Unity.InputSystem",
+    "Aoc.Jobs",
+    "Unity.Entities",
+    "Unity.Entities.Graphics",
+    "Unity.Mathematics",
+    "Unity.Mathematics.Extensions",
+    "Unity.Transforms"
+  ]
+}

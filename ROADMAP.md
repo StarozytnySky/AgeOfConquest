@@ -1,0 +1,280 @@
+# Roadmap — Age of Conquest
+
+Version: 0.3.3 (CK-09/10 settlement and unit presentation foundations; gameplay baseline unchanged). Exclusive reference: original Celtic Kings: Rage of War.
+Status: implemented means source exists; verified means actually executed in a suitable environment.
+
+## Current priority: Celtic Kings fidelity (CK)
+
+ART-05 and RTS-03 onward are paused; the old RTS/ART tables below record historical prototype work, not the current implementation order. The only reference is `CK_RageOfWar.rar`; no Imperivm variants. The goal is near-1:1 gameplay, proportions, camera, textures, and interface identity with independent Unity technology and original/licensed distributable assets. Retain the 20k active-unit goal. No source asset redistribution.
+
+| Stage | Status | Gate |
+| --- | --- | --- |
+| CK-01 | Baseline delivered — deeper decoding open | Source inventory, six pack indexes, manual, sampled XML; HPFS/LZIS/LZSS/RLE/MMP/VQ/CHM decoding and runtime measurement pending |
+| CK-02 | Reference baseline delivered — runtime rules open | Local economy, nations, hero squads, map settings, unit CSV; nine explicit discrepancy checks |
+| CK-03 | Source audit delivered | Gap matrix and priority order; runtime equivalence open |
+| CK-04 | Calibration foundation delivered — measurement open | Configurable fixed projection, closer provisional profile; original-game capture measurements and map scale still open |
+| CK-05 | Prototype implemented — validation open | Batched depth-tested cutout unit sprites and ground shadows; tactical foliage and default settlement cards added in CK-08/09; runtime overlap/occlusion and profiling open |
+| CK-06 | Prototype implemented — validation open | Original 640-frame two-style sampled atlas, eight headings, foot anchors and tick-based poses; full sprite animations/death events and art approval open |
+| CK-07 | First independent pack implemented — validation open | Eight diffuse textures, three grass variations, earth/rock/sand/road/snow; exact original style and terrain layer parity pending |
+| CK-08 | First independent pack implemented — validation open | 15 foliage cards, five species/kinds, ground shadows, fog/culling preservation; strategic canopy and legacy override retained; final art and occlusion pending |
+| CK-09 | First independent pack implemented — validation open | Six village/fort/city cards; fixed founding style and current/remembered banner ownership; baked cluster depth, functional buildings and reference art still open |
+| CK-10 | Partial presentation foundation — validation open | Five existing archetypes × two visual nations, 640 sampled frames; complete class roster, full directional animations, accurate scale and nation selection pending |
+| CK-11 | Next — early CK-11.0 HUD migration authored | UI Toolkit, top information/bottom commands, classic shortcuts; runtime check pending |
+| CK-12 | Planned | Side-by-side visual and strategic map acceptance |
+| CK-13 | Planned | Gameplay parity, local stocks, population, transport, combat, loyalty, squads, AI |
+| CK-14 | Planned | Performance, regression, 20k gameplay gate, 30k/50k stress |
+
+See `docs/ck/CK-01_SOURCE_ANALYSIS.md`, `CK-02_MECHANICS.md` and `CK-03_GAP_AUDIT.md`. Source measurements and current-code audit are not runtime validation. The reported corrupted IMGUI text is addressed in source by a retained HUD in 0.3.1; visual confirmation remains open. See `docs/ck/CK-04_06_PRESENTATION.md` `docs/ck/CK-07_08_ENVIRONMENT.md` and `docs/ck/CK-09_10_SETTLEMENTS_UNITS.md`.
+
+## Unity compilation gate (0.2.18)
+
+- User-reported Unity compilation blocker: CS0012/CS0246 at `EntityArmyRenderer.cs:49` for `AABB` in `Unity.Mathematics.Extensions`.
+- Add the explicit assembly reference in `Aoc.Prototype.asmdef`; no changes to culling bounds, rendering behavior or pinned packages.
+- Reimport, confirm zero compiler errors, run Unity tests and rebuild the Windows player. This hotfix is not a confirmed Unity compilation pass. ART-05 remains deferred during local verification.
+
+## Launcher verification gate (0.2.17)
+
+- User-reported launcher run: 14/15 passed; `ValidManifestVerifies` returned zero checked files. The optional progress callback previously contained the count increment, which C# skips when the callback is null.
+- Fixed count independently of progress; hash validation and error semantics are unchanged. Added coverage for both progress modes and missing files; strengthened changed-content assertions. Expected launcher discovery: 17 cases; corrected suite execution not yet confirmed.
+- Run `dotnet test Launcher/AgeOfConquest.Launcher.sln -c Release` before publishing. ART-05 and RTS-03.1 remain deferred during local verification.
+
+## Local verification gate (0.2.13)
+
+- 0.2.12 user-reported .NET run: simulation and test assemblies compiled; 185 passed, 3 failed of 188. All failures expected casualties from a crossing-armies throughput workload.
+- 0.2.13 changes only combat test setup and strengthens per-tick population checks; production simulation and benchmark behavior are unchanged. Independent model: 100 versus 76 survivors at tick 180 for crossing versus meeting orders. This is not a C# test result.
+- Next: rerun all 188 shared tests, compile/test/publish the player launcher, import and compile Unity, run EditMode/PlayMode and build/play Windows. User reported using the Windows build menu and seeing the greybox; full test rerun and runtime verification are not confirmed. RTS-03.1 remains deferred while the parallel ART track begins.
+
+| Stage | Status | Scope / next gate |
+| --- | --- | --- |
+| RTS-00 | Implemented | GDD and architecture; provisional title, refine design |
+| RTS-01 | In progress — verification gate | Authoritative unit storage and movement in ECS, optional Entities Graphics, dynamic grid, local avoidance, formation placement and stress suite authored; remaining system-phase migration and runtime verification open |
+| RTS-01.1 | Implemented — verification pending | Offline Avalonia/.NET 10 player launcher, local installation, SHA-256 manifest, settings, process/logs and win-x64 publish script; Windows execution pending |
+| RTS-01.2 | Implemented — verification pending | UI Toolkit boot/main menu, real offline scenario entry, asynchronous scene lifecycle, pause/resume, restart/return/exit confirmation, Rider and Windows player integration |
+| RTS-01.3 | Implemented — verification pending | Local graphics/display, audio master/mute, camera/input presets, EN/PL frontend/HUD and persistent local profiles; Windows/UI checks open |
+| RTS-02 | Foundations implemented — verification pending | All 14 source milestones authored; exact-seed map validation, Unity runtime, visual review and 20k full gameplay gate remain open |
+| RTS-02.1 | Implemented — verification pending | Fixed high-angle orthographic rig, smooth cursor zoom, screen-relative pan, focus shortcuts, stable selection and camera regression tests |
+| RTS-02.2 | Implemented — verification pending | Full-map fit, Space round trip, batched faction/cell markers, settlement markers, selection and orders |
+| RTS-02.3 | Implemented — verification pending | Dynamic world, dense-slot retirement, hierarchical portal routing, bounded route scheduling, scalable formations, pooled terrain and chunk culling; runtime profiling and generated-content streaming remain |
+| RTS-02.4 | Implemented — verification pending | Versioned deterministic land height field, slopes/connectivity, pooled chunk meshes, elevation-aware render/picking, seed and size setup; runtime tests and tuning pending |
+| RTS-02.5 | Implemented — verification pending | Seven seeded families, land/water topology, reachable prototype starts, family selector and pooled water material |
+| RTS-02.6 | Implemented — verification pending | Seeded inland lakes/outlets, sea depths, shoreline lattice, independent draft navigation, shore/crossing candidates and pooled water surfaces; actual naval gameplay/art remain deferred |
+| RTS-02.7 | Implemented — verification pending | Deterministic forest density, five plant kinds, isolated tree obstacles, instanced chunk rendering and strategic canopy aggregation |
+| RTS-02.8 | Implemented — verification pending | Versioned variable settlement layout, three kinds, configurable target, reachable clear sites, capture/income and UI integration; full fairness/naval distribution pending |
+| RTS-02.9 | Implemented — verification pending | Deterministic settlement catchments, capture/dispute synchronization, incremental area statistics, tactical/strategic territory overlay and EN/PL HUD |
+| RTS-02.10 | Implemented — verification pending | Deterministic main/local roads, settlement transport graph, optional road travel speed, weighted local and approximate coarse routing, shore/crossing candidates and chunk materials |
+| RTS-02.11 | Implemented — verification pending | Faction-private exploration, remembered settlement intel, visibility-gated attacks, fog texture and tactical/strategic filtering |
+| RTS-02.12 | Implemented — verification pending | Fixed seasonal palettes, deterministic weather and optional day/night clock, shared animated materials, bounded precipitation and local effects controls |
+| RTS-02.13 | Implemented foundation — verification pending | World rendering optimization |
+| RTS-02.14 | Implemented foundation — verification pending | Composed-world validator, fairness metrics, bounded retries, JSON audit and restart integration |
+| RTS-03 | Prototype — next implementation | Five archetypes, integer movement, snapshot movement phase, spatial grid and benchmark suite; optional authoritative ECS storage/movement, avoidance and Entities Graphics authored; full system migration and profiling remain |
+| RTS-04 | Prototype | Basic combat and simultaneous damage; formations, armor, morale, abilities remain |
+| RTS-05 | Prototype | Forts/villages/capture; population, upgrades, ownership systems remain |
+| RTS-06 | Prototype | Gold/food income and recruitment; logistics and supply remain |
+| RTS-07 | Prototype | Hero archetype only; squads, talents, items, experience remain |
+| RTS-08 | Prototype | Basic opponent; economic, tactical and strategic AI remain |
+| RTS-09 | Planned | Distinct civilizations and technology trees |
+| RTS-10 | Prototype | Temporary HUD; final UI Toolkit screens, minimap, accessibility |
+| RTS-11 | Planned | Save, load, replay and state hashes |
+| RTS-12 | Deferred beyond initial alpha | Multiplayer implementation deferred; preserve command/state/save/replay architectural seams in earlier stages |
+| RTS-13 | Planned | Map editor and modding |
+| RTS-14 | Planned | 20,000 active-unit gameplay gate, 30k/50k stress, CPU/GPU/RAM profiling and long-session stability |
+| RTS-15 | Planned | Verified playable single-player skirmish alpha |
+| RTS-16 | Planned after alpha | Adventure mode and campaigns |
+| RTS-17 | Planned after alpha | Historical battle scenarios |
+| RTS-18 | Planned after alpha | Expanded diplomacy |
+
+## Historical prototype direction (superseded by CK fidelity)
+- Original spiritual successor to Celtic Kings: Rage of War, not a generic modern RTS; original code/assets and legally distinct content.
+- Preserve settlement-centered economy, heroes, logistics, fixed high-angle orthographic camera and a full-map strategic view. Classic-inspired map layouts; modern performance, graphics and selective mechanics improvements.
+- Windows x64, fully offline single-player first. Multiplayer implementation deferred; no accounts/lobbies/network dependencies in alpha. Preserve deterministic command boundaries and stable identities.
+- 20,000 simultaneously active units is the gameplay target, not 5,000 or idle-only rendering. Stress tiers 30,000 and 50,000. Target 60 FPS on documented reference hardware, P95 tick <=25 ms at 20 Hz; no measured guarantee yet.
+
+## RTS-01 foundation checklist
+- [x] Shared deterministic integer movement kernel and snapshot phase.
+- [x] Spatial index for combat and capture with full-scan reference mode.
+- [x] Optional Burst/Jobs backend with persistent buffers.
+- [x] Benchmark scenarios and CSV output for 100/500/1000/2000/5000 units.
+- [x] Author movement, backend, spatial-index equivalence and lifecycle tests.
+- [x] Add versioned Rider solution, launch profiles and Unity Rider integration package.
+- [x] Share managed simulation and tests with an engine-independent .NET SDK workspace.
+- [ ] Verify Rider project import, NuGet restore, .NET build and launch profiles on Windows.
+- [ ] Resolve Unity packages and compile in editor.
+- [ ] Execute all EditMode tests and Play Mode smoke tests.
+- [ ] Commit generated Unity project settings and package lock.
+- [ ] Execute benchmark suite and capture actual profiling results.
+- [x] Specify Unity 6.7 package candidates for Entities, Entities Graphics and URP; resolve during local import.
+- [x] Author an isolated optional ECS movement slice with stable indices and persistent native buffers.
+- [x] Author editor-generated URP baseline and retained prototype material.
+- [x] Integrate deterministic static-grid navigation and visible demonstration obstacles.
+- [x] Add seven managed and three Unity-specific regression cases; extend benchmark to ECS.
+- [ ] Verify all package candidates and generated URP assets in Unity 6.7.
+- [x] Author exclusive managed/ECS unit stores with stable IDs and an ECS movement job querying authoritative entities in their own world.
+- [ ] Move remaining combat/capture/economy/AI phases to ECS systems where benchmark evidence justifies migration; keep deterministic parity and single authority.
+- [x] Author optional Entities Graphics presentation using shared mesh/material arrays, prefab instances and screen-size LOD; preserve GameObject reference renderer.
+- [ ] Verify runtime rendering, LOD, culling, instancing, reset and Windows player; profile actual CPU/GPU timings.
+- [x] Add temporary grid obstacles and cached-field invalidation, bounded local separation, clear formation destinations and navigation stress benchmarks.
+- [x] Author nine additional EditMode cases and two PlayMode smoke tests, plus a Windows verification script.
+- [ ] Verify congestion, bottlenecks, initial overlap and formation travel clearance; advanced crowd/pathfinding belongs to RTS-02/03.
+
+## RTS-01 additional scalability gate (open)
+- [x] Remove 100 living/faction and fixed lifetime-slot rejection; geometrically grow simulation, spatial and avoidance buffers.
+- [x] Retire dead slots without invalidating stable IDs; reuse dense slots, destroy retired ECS entities, keep buffers at peak concurrent count.
+- [ ] Verify multi-hour churn and retained memory on the real runtime.
+- [x] Author isolated 10k/20k/30k/50k workloads on scaled worlds, with distinct initial positions on open and demo terrain; retain smaller reference workloads.
+- [ ] Execute and profile large workloads, including dense combat and mixed destinations; shared-goal navigation workloads are not a full match.
+- [ ] Profile dense combat, pathfinding, ECS access, rendering, AI and memory churn; do not make a new hard gameplay cap of 5,000.
+- [ ] Establish reference hardware and record real 20k CPU/GPU results; detailed performance acceptance continues in RTS-14.
+
+## RTS-01 exit criteria
+Run `scripts/verify-rts01.ps1` in a closed Unity project with .NET 10 SDK and Unity 6000.7.0f1 installed. All expected cases must pass (188 managed, 224 EditMode, 25 PlayMode expected after RTS-02.14, including shared cases counted in both managed and Unity suites). Capture actual CSV and player CPU/GPU profile; review remaining phase migration against measurements, commit the generated scene, settings and package lock, and record the selected default backends. Do not mark the milestone verified before these gates pass. See `docs/RTS-01_COMPLETION.md`.
+
+
+## RTS-01.1 — player launcher checklist
+- [x] Separate Avalonia 12.2.1 / .NET 10 MVVM launcher and Rider solution.
+- [x] Offline dark antique-inspired UI, local version/changelog, path selection and discovery.
+- [x] Structural Windows x64 player checks, versioned build manifest generation and SHA-256 checks of listed files.
+- [x] Local display overrides, persisted preferences, direct process launch, duplicate launch protection and logs/exit state.
+- [x] Self-contained win-x64 publish script, 15 authored NUnit cases, setup and troubleshooting notes.
+- [ ] Restore/build/run tests on Windows; verify actual XAML, DPI, folder selection, generated manifest and real game launch.
+- [ ] Publish and test on a clean Windows x64 machine without Unity or SDK. No compiled release in this source package.
+- [ ] Signed updates/repair, mod distribution and release channels deferred until distribution is needed; no online infrastructure now.
+
+## RTS-01.2 — game bootstrap and main menu checklist
+- [x] Generate separate frontend entry scene, UI Toolkit panel and explicit theme; preserve existing prototype and custom scenes.
+- [x] Boot/loading screens, classic-inspired dark antique UI with original vector illustration, screen-size scaling and scrolling.
+- [x] Main menu, controls and credits, one real strategic scenario (Borderlands); hide multiplayer, disable unsupported actions.
+- [x] Load/unload match scene asynchronously; show operation progress, guard duplicate transitions and recover to menu on initialization failure.
+- [x] Escape pause/resume stops authoritative tick/input processing; no global time-scale change and no resume-click leakage.
+- [x] Confirm restart, return to menu and exit; F5 in the frontend flow also confirms. Preserve the direct prototype workflow.
+- [x] Rider `play-menu` profile and Windows player starts at frontend, with existing launcher manifest/version contract.
+- [x] Three authored PlayMode regression tests and scene preparation integrated into verification script.
+- [ ] Import Unity, compile, execute the frontend PlayMode cases and manually verify UI clicking, keyboard navigation, resolution/DPI and pause/return.
+- [ ] Build and run real Windows x64 player from the standalone launcher; verify generated scenes and settings/package lock; capture logs and commit generated assets.
+- [x] Settings/local player profiles and localization authored in RTS-01.3; campaign, saves, procedural maps, final art and HUD remain later stages.
+
+## RTS-01.3 — game settings and local profiles checklist
+- [x] Dedicated settings form from main/pause menus; save/apply, cancel/Escape and reset draft, without resuming paused gameplay.
+- [x] Real Unity resolution presets, windowed/borderless/exclusive fullscreen, existing quality levels, VSync and 30/60/120/144/unlimited FPS cap; startup launcher display override precedence.
+- [x] Master volume and mute, keyboard pan presets, camera/scroll sensitivity, edge scrolling and inverted zoom; no simulation rule changes.
+- [x] EN/PL frontend/menu/loading/confirmation and prototype HUD catalog; preserve raw technical diagnostics and player-entered names.
+- [x] Offline local profiles with stable IDs, separate preferences, create/select/rename/delete (confirmation and last-profile protection), active profile shown in main menu.
+- [x] Versioned bounded JSON document, atomic same-directory replacement, backup recovery, invalid/newer data protection and default first-run identity.
+- [x] Author 12 PlayMode cases and isolate existing frontend tests from actual user settings; verification script expects at least 17 PlayMode cases.
+- [ ] Execute Unity compilation/tests and manually verify Polish glyphs, field layout, keyboard focus, quality presets and audio master with actual audio sources.
+- [ ] Verify actual Windows player resolution/mode transitions, launcher precedence and recovery; verify profile persistence across processes.
+- [ ] Advanced URP graphics/quality controls, separate music/effects mixers and arbitrary key bindings deferred until content and input systems exist; save games remain RTS-11. No multiplayer UI.
+
+## RTS-02 — expanded world roadmap
+- [x] RTS-02.1 Classic isometric-style orthographic camera: fixed 60° pitch / 45° yaw, eased pan/zoom, cursor anchor, edge scrolling, bounds, focus shortcuts and selection freeze (source authored).
+- [ ] RTS-02.1 Verify Unity build, nine new EditMode cases, actual input and visual feel at 16:9, 4:3 and ultrawide; tune camera angle and ranges using gameplay feedback.
+- [x] RTS-02.2 Full-map fit, saved tactical pose, Space toggle, grouped army/settlement markers, selection/orders and unchanged simulation (source authored).
+- [x] RTS-02.2 Eight EditMode cases including synthetic 20k/50k aggregation, two PlayMode round-trip cases and updated verification thresholds.
+- [ ] RTS-02.2 Execute Unity tests and verify marker visibility, selection/orders, aspect changes, transition costs and real rendering profile; 20k/50k full-match scalability still open.
+- [x] RTS-02.3 Immutable world dimensions, 1x/2x/4x/8x presets, exact 32-unit chunk bounds, incremental living population per faction and chunk, and tiled prototype terrain.
+- [x] RTS-02.3 Instance-specific navigation, spatial indexing and avoidance; occupied-cell rebuild, 16 MiB distance-field cache payload budget, geometrically growing unit buffers.
+- [x] RTS-02.3 World-aware camera, settlements, orders, obstacle geometry and adaptive strategic markers; retain default scene dimensions and existing controls.
+- [x] RTS-02.3 Expanded benchmark tiers and 13 authored regression cases (12 shared, one Unity-only).
+- [ ] RTS-02.3 Execute tests and inspect large-world scene in both renderers, including reset, boundaries and strategic overview; verify 20k/50k timings and memory.
+- [x] RTS-02.3 Separate stable IDs from dense iteration slots; retire casualties and repair ID lookup, ECS job indices and presentation slots.
+- [x] RTS-02.3 Deterministic sector-region portal graph, bounded coarse/local distance-field caches, distributed portal lanes, per-tick field budgets and fair retry rotation with retained waypoints.
+- [x] RTS-02.3 Efficient formation lattice without pairwise reservation scans; add mixed-goal 20k/50k workloads and navigation counters; sparse local-avoidance grid clearing.
+- [x] RTS-02.3 Pooled flat terrain tiles and conservative chunk visibility in both tactical renderers; full-map strategic mode remains independent of simulation.
+- [x] RTS-02.3 Author seven additional regression cases, including ECS slot remapping, 100k lifetime store churn, 10k formation orders, hierarchical closure and view pooling.
+- [ ] RTS-02.3 Verify actual runtime compilation, route progress under congestion, fair deferrals, culling correctness and multi-hour memory behavior. Full generated terrain/vegetation streaming and chunk-batched rendering belong to RTS-02.4/02.7/02.13; advanced formation steering belongs to RTS-03. Scenario map-size selection authored in RTS-02.4.
+- [x] RTS-02.4 Versioned integer height lattice with three fixed-point noise octaves, land-only terrain, signed seed, exact triangular sampling and bounded elevation.
+- [x] RTS-02.4 Terrain-derived slope/surface classifications, immutable static navigation mask, central connected-component filtering and flat settlement/spawn corridors for the existing prototype layout.
+- [x] RTS-02.4 Pooled chunk meshes sharing a global lattice and seam normals; three shared material batches, elevation-aware GameObject/Entities Graphics transforms and conservative strategic fit; ray/triangle ground picking without colliders.
+- [x] RTS-02.4 EN/PL skirmish seed and four size choices; preserve options on restart and keep the flat reference/benchmark mode.
+- [x] RTS-02.4 Nine shared, four Unity-only and one PlayMode case authored; strengthen chunk smoke test and update verification thresholds.
+- [ ] RTS-02.4 Execute runtime tests, inspect terrain and seams, tune slopes and visuals, profile largest terrain generation and mesh pool; no actual Unity timings or image validation yet. Elevation does not affect combat/range/movement speed in this milestone; water and naturally placed settlements are later stages.
+- [x] RTS-02.5 Seven classic-inspired families with stable enum IDs, seed-dependent integer topology and stronger mountain relief; preserve the continental generator.
+- [x] RTS-02.5 Immutable water-blocking masks, separate locally walkable islands, four shared terrain materials and a flat sea-level mesh placeholder.
+- [x] RTS-02.5 Deterministic connected prototype settlement placement in water families, 14 m clear pads, 12 m separation and local starting/recruitment positions; no artificial land bridges.
+- [x] RTS-02.5 EN/PL map-family dropdown and Inspector option; restart preserves seed, size and family. Author 19 shared tests, extend restart PlayMode test and update verification gates.
+- [ ] RTS-02.5 Run tests and inspect all families in both tactical renderers and the full-map view; verify actual route connectivity, fairness and performance. Single-component starts, shallow land relief and placeholder water are temporary; naval traversal, natural settlements, rivers, lakes and art remain future work.
+- [x] RTS-02.6 Version-3 lake/outlet generation for inland families, sea classifications and deterministic logical depth/region labels; preserve connected prototype settlement corridors.
+- [x] RTS-02.6 Independent draft-filtered water navigation, dry shore sites and short river-crossing candidates. No naval units or bridge construction yet.
+- [x] RTS-02.6 Shared shoreline vertices, submerged lattice, distinct pooled water surfaces and shallow/deep materials; visible-surface ray picking in both camera modes.
+- [x] RTS-02.6 Author 14 shared and one Unity-only regression case, extend pooling/restart cases, update verification gates; independently check 308 hydrology configurations.
+- [ ] RTS-02.6 Execute compilation/tests and interactive water/shore/picking review, profile generation and navigation. Animated water, smoothed shorelines and naval gameplay remain later work.
+- [x] RTS-02.7 Versioned deterministic vegetation with clustered integer noise, terrain/riparian species selection, four density presets and per-chunk immutable data.
+- [x] RTS-02.7 Isolated tree obstacles preserve four-connected land components, settlement clearances, inland cross corridors and shore access; shrubs and grass remain walkable.
+- [x] RTS-02.7 Shared low-poly meshes, GPU-instanced chunk batches, frustum culling, tactical detail tiers and 8 m strategic canopy aggregation.
+- [x] RTS-02.7 EN/PL density selector, restart preservation, 10 shared regression cases and one PlayMode case; update verification gates.
+- [ ] RTS-02.7 Compile/test on Unity and .NET, inspect all families, validate rendering on URP and built-in pipeline and profile dense vegetation with 20k active units. Production assets, wind, season palettes, harvesting and advanced streaming remain deferred.
+- [x] RTS-02.8 Versioned settlement layer, four density presets and optional 5–96 target; retain existing five sites and add neutral cities, forts and villages.
+- [x] RTS-02.8 Connected dry 14 m site pads, gentle relief, 18 m spacing for new sites, seeded placement scoring with water proximity and a mild home-balance preference; report capacity shortfalls without forced bridges or terrain edits.
+- [x] RTS-02.8 Stable site IDs, match capture/income integration, home-only victory preserved, pre-rasterized vegetation exclusion, distinct tactical placeholders and strategic marker sizes; localized menu and actual/target count in HUD.
+- [x] RTS-02.8 Twelve shared test cases authored, existing PlayMode restart extended, verification thresholds updated; independent numerical placement model checked 140 dense configurations.
+- [ ] RTS-02.8 Compile and execute tests; inspect actual settlements and navigation with forests, validate production and performance, tune count/spacing, start fairness and road accessibility. Existing five start sites retained; multi-island distribution requires naval transport. Full city layouts, resources, fortifications and population belong to later systems.
+- [x] RTS-02.9 Versioned multi-source land-distance catchments; stable region IDs, water/rock exclusions, unseeded islands and deterministic tie-breaks.
+- [x] RTS-02.9 Authoritative owner and contested state synchronized with settlement capture; constant-time region area transfer, no movement restrictions or per-unit territory scan.
+- [x] RTS-02.9 Lazy terrain-aligned per-region overlay, material-only control updates, separate T toggles and localized land-control HUD. Administrative boundaries remain visible even between same-owner regions.
+- [x] RTS-02.9 Author 11 shared cases and extend both strategic PlayMode paths; update verification gates; independently cross-check 102 flat/synthetic partitions and 16 border masks.
+- [ ] RTS-02.9 Compile/run shared and Unity tests, verify URP/built-in shader, inspect large-map border readability, profile lazy mesh construction and draw costs, validate future fog visibility and multi-faction extensions.
+- [x] RTS-02.10 Versioned road layer over the immutable terrain/vegetation mask, connected settlement backbone with main and local routes, deterministic slope-aware search and existing-road reuse.
+- [x] RTS-02.10 Optional road speed (main 130%, local 115%, grass 100%, highland 90%) applied in the shared movement phase; weighted reverse fields on small maps, weighted local fields and approximate mean-cost coarse regions on large maps. Off-road movement remains legal.
+- [x] RTS-02.10 Stable transport link IDs and paths, route queries, current territory exposure, dry shore approaches and candidate river crossings; no actual bridges, vessels or caravan entities.
+- [x] RTS-02.10 Road materials in pooled terrain meshes, no per-cell objects, suppress nonblocking decorative plants on roads, restart preservation and localized HUD link count; 15 shared cases authored, existing restart PlayMode test extended; managed synthetic weighted-road benchmark command; independent weighted-field model matched 120 randomized oracle cases.
+- [ ] RTS-02.10 Compile/run tests and inspect paths and road appearance in both views; measure world generation, route budgets and 20k active-unit travel. Exact global travel-time optimization on large maps, smoother/variable-width road art, transport gameplay and dynamic bridges remain future work.
+- [x] RTS-02.11 Deterministic two-faction cell visibility with three states, integer circle spans, reusable buffers and 5 Hz updates; co-located sources collapse to maximum radius, unchanged coverage skips texture uploads.
+- [x] RTS-02.11 Hidden units omitted from GameObject, Entities Graphics and strategic groups; explicit hidden-target attacks rejected and pursuit stops tracking hidden positions. Settlement intel is remembered; unseen territory control and global ownership statistics are withheld from the player HUD. Baseline AI uses known settlement intel.
+- [x] RTS-02.11 Localized skirmish toggle (default on), retained on restart, fog aligned to terrain and water, exploration-filtered vegetation, exploration/visibility HUD. Direct developer and benchmark modes preserve full information unless a direct non-benchmark scene enables fog.
+- [x] RTS-02.11 Ten shared cases and one PlayMode case authored; existing restart test extended; independent row-span oracle validation documented.
+- [ ] RTS-02.11 Compile and execute Unity/.NET tests, validate URP/built-in shader and both renderers, profile 20k/50k sight updates and full gameplay, implement height/obstacle LOS, advanced scouting AI and persistence/replays in later phases.
+- [x] RTS-02.12 Four fixed season presets and five weather modes, independently versioned tick-based environment model with optional eight-minute day and seeded two-minute automatic weather periods; retained scenario options on restart.
+- [x] RTS-02.12 Seasonal terrain/vegetation palette, shared GPU wind/water animation, bounded rain/snow mesh, readable lighting, strategic suppression, local reduced-effects and brighter-lighting preferences, localized menu and HUD.
+- [x] RTS-02.12 Eleven shared and one PlayMode case authored; extended restart/profile coverage; independent clock and weather arithmetic validation documented; fixed stale terrain submesh assertion and discovery gate.
+- [ ] RTS-02.12 Compile/run Unity/.NET tests, validate shaders/instancing, fog interaction and all season/weather presentations, profile effects at 20k units; full environmental art, season transitions, physical snow/ice and authoritative gameplay modifiers remain later work.
+- [x] RTS-02.13 Author shared frustum snapshots, budgeted terrain and shared fog/territory mesh streaming, bounded inactive terrain cache, exact planar geometry coalescing, texture-based territory overlay, strategic vegetation batching, ECS transform deduplication, F7/Profiler diagnostics and generated-world stress fixture (0.2.11).
+- [ ] RTS-02.13 Verify Unity import, shaders, overlay privacy, frame-time and memory during pan/zoom/pause/restart and repeated tactical/strategic switches; measure 20k/50k generated-world workloads in player builds. Vegetation source matrices and logical world remain resident. General distance-dependent terrain decimation and GPU indirect rendering remain profiling-driven follow-ups (RTS-14), not completed work.
+- [x] RTS-02.14 Validate final terrain/navigation mask, road costs and connectivity, water classifications and water components, plant placement, settlement identities/clear pads, start army placements, off-road access and initial territory accounting.
+- [x] RTS-02.14 Report home-component area, start distance, closer neutral settlement counts, nearest neutral/shore/forest-edge distances, quality status and versioned deterministic geography fingerprint. Warnings are not hard failures and do not guarantee balanced gameplay.
+- [x] RTS-02.14 Deterministic bounded retry (four gameplay attempts, up to eight for diagnostic CLI); keep requested/effective seed and report failures, accept original playable seed, retain restart configuration. Invalid arguments and unexpected faults are not swallowed.
+- [x] RTS-02.14 Add `validate-map` and exact-seed `validate-maps` JSON reporting, Rider profiles, 23 shared regression cases and expanded frontend restart assertions. Fix inaccessible navigation cell count referenced by full-world stress; align managed/EditMode discovery thresholds. Independent BFS oracle (160 synthetic grids) and seed arithmetic (1,029 sequences) checked.
+- [x] RTS-02.14 Source audit of world foundation and documented outstanding architecture/runtime gates in `docs/RTS-02_AUDIT.md`.
+- [ ] RTS-02.14 Compile and execute actual C# tests, run strict 7×4×32 exact-seed sweep in both Dense and None forests, investigate any rejected maps and tune quality warnings with gameplay. Verify retry/error UI and effective seed reproducibility in Unity.
+- [ ] RTS-02 global runtime exit: execute all .NET/Unity tests, inspect every family and both camera modes, verify shaders/terrain seams/fog privacy/culling, profile full-world 20k/50k scenarios. No measured performance or visual guarantee yet.
+
+## RTS-14 — expanded performance gates
+- [ ] RTS-14.1 20k active-unit gameplay with movement, combat, AI and logistics, including strategic overview.
+- [ ] RTS-14.2 30k/50k stress and dense-cell worst cases.
+- [ ] RTS-14.3 CPU/GPU/RAM profiles, P95/P99 ticks, frame pacing, GC and allocation budgets.
+- [ ] RTS-14.4 Multi-hour simulation and save/load stability.
+- [ ] RTS-14.5 Memory leak, entity lifetime and resource cleanup validation.
+
+Next implementation: RTS-03 Units & Formations. All RTS-02.1–02.14 source foundations are authored, not runtime-verified. The next verification priority is the exact-seed map sweep and full Unity test suite. See `docs/RTS-02.14_VALIDATION.md` and `docs/RTS-02_AUDIT.md`. RTS-01 through RTS-01.3 and RTS-02.1/02.2 verification gates remain open in parallel. The 20k active-unit gameplay target is still unverified. See `docs/RTS-02.13_RENDERING.md`, `docs/RTS-02.12_ENVIRONMENT.md`, `docs/RTS-02.11_FOG.md`, `docs/RTS-02.10_ROADS.md`, `docs/RTS-02.9_TERRITORIES.md`, `docs/RTS-02.8_SETTLEMENTS.md`, `docs/RTS-02.7_VEGETATION.md`, `docs/RTS-02.6_HYDROLOGY.md` and the earlier milestone documents for current limits and acceptance gates.
+
+
+## ART — parallel art and visual design track
+
+| Stage | Scope | Status |
+| --- | --- | --- |
+| ART-01 | Art direction and visual identity | Direction authored; visual approval pending |
+| ART-02 | Asset catalog and pipeline | Foundation implemented; Unity validation pending |
+| ART-03 | Terrain textures and materials | First material pack implemented; Unity visual approval pending |
+| ART-04 | Vegetation and natural environment | First foliage pack implemented; runtime/polish pending |
+| ART-05 | Water, rivers and shores | Next visual milestone |
+| ART-06 | City and fortress architecture | Planned |
+| ART-07 | Village architecture | Planned |
+| ART-08 | Unit models | Planned |
+| ART-09 | Unit animation | Planned |
+| ART-10 | Hero models and equipment | Planned |
+| ART-11 | Combat effects | Planned |
+| ART-12 | Lighting and post-processing | Planned |
+| ART-13 | HUD and interface | Planned |
+| ART-14 | Main menu and launcher | Planned |
+| ART-15 | Sound and music | Planned |
+| ART-16 | Asset optimization and profiling | Planned |
+
+- [x] ART-01 historical stylized-realism direction, readability, palettes, provisional asset budgets and acceptance criteria (`docs/ART-01_DIRECTION.md`).
+- [x] ART-02 optional ScriptableObject catalog, editor creation/validation, shared unit mesh/LOD policy for both backends, settlement and vegetation mesh overrides, material templates, continuous terrain UVs/tangents and provenance ledger.
+- [x] ART-02 eight EditMode cases authored; no shared simulation change.
+- [ ] ART-01/02 Unity compile, imported sample asset test, visual approval, ECS rendering and profiling; unit/building/vegetation production art still pending.
+- [x] ART-03 original 4 × 512px albedo/surface texture pairs, periodic texture authoring, shared layered URP terrain, season palettes, road and shoreline blending, preserved custom material override, F7 path diagnostics and unsaved preview.
+- [x] ART-03 12 Unity EditMode cases authored (244 total expected; 188 shared, 25 PlayMode, 15 launcher unchanged). No simulation code changes.
+- [ ] ART-03 import/shader compilation, both camera modes, chunk seams, all seasons, texture memory and GPU profiling; visual polish/approval not yet verified.
+- [x] ART-04 original species-specific procedural foliage meshes, tapered trunk, curved grass, two linear detail textures, low-detail crowns/strategic patches, UVs and vertex tint, custom catalog override compatibility, F7 triangle counters and dense woodland preview.
+- [x] ART-04 14 Unity EditMode cases authored (258 total expected; 188 shared, 25 PlayMode, 15 launcher unchanged). Simulation sources unchanged.
+- [ ] ART-04 run Unity tests and compare seasonal appearance, foliage wind, fog and LOD transitions; profile GPU at high density; additional natural decorations, textured leaf cards and vegetation shadows/polish remain open.
+- [ ] ART-05 improve water, rivers and shores. Continue parallel ART track; RTS-03.1 remains deferred until the local verification gate is addressed.

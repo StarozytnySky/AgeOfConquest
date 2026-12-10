@@ -1,0 +1,290 @@
+# Age of Conquest — 0.3.3 Classic settlements and unit identity
+
+Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
+The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## CK fidelity — current development direction
+
+The sole reference is the original Celtic Kings: Rage of War supplied in `CK_RageOfWar.rar`. CK-01–03 deliver the archive inventory, reference mechanics and source gap audit under `docs/ck/`. The project remains the 0.2.18 gameplay baseline; this is a documentation and audit-tool release, not a graphics upgrade. ART-05/RTS-03 are paused. No original assets or executable are bundled. Next: CK-04 camera/scale measurement. The previously reported IMGUI text problem remains unresolved.
+
+## Unity compilation hotfix (0.2.18)
+
+The local Unity import reported CS0012 and CS0246 in `EntityArmyRenderer` when constructing `Unity.Mathematics.AABB` for `RenderBounds`. `Aoc.Prototype.asmdef` now explicitly references `Unity.Mathematics.Extensions`. The existing namespace import and package versions remain unchanged. Reimport the project, check the Unity Console, then run EditMode/PlayMode tests and rebuild the Windows player. Corrected Unity compilation is not yet confirmed.
+
+## Local verification (0.2.17)
+
+Launcher verification: the user reported 14/15 passed, with `ValidManifestVerifies` returning zero checked files despite success. The counter now increments independently of optional progress reporting. Run `dotnet test Launcher/AgeOfConquest.Launcher.sln -c Release`; 17 cases are expected. Execution of the corrected tests is pending. No Unity or gameplay changes in this hotfix.
+
+## Local verification (0.2.13)
+
+The 0.2.12 local .NET run compiled the simulation and discovered all 188 tests (185 passed, 3 failed). The three casualty-dependent fixtures now use sustained combat orders instead of the crossing benchmark. Rerun `dotnet test Developer/AgeOfConquest.Dev.sln -c Release`; no C# rerun is claimed here. The launcher and Unity runtime still need local verification.
+
+## Launcher gracza (RTS-01.1)
+
+Otwórz `Launcher/AgeOfConquest.Launcher.sln` w Riderze i uruchom profil `Player Launcher` (.NET 10 SDK, Avalonia 12.2.1). To osobna aplikacja, nie wymaga Unity do działania. Najpierw zbuduj grę Windows za pomocą deweloperskiego profilu `Build Windows player` (poniżej), następnie w launcherze wybierz `Wykryj` lub folder `Builds/Windows`, sprawdź pliki i kliknij `GRAJ`.
+
+```powershell
+dotnet test Launcher/AgeOfConquest.Launcher.sln
+./scripts/publish-launcher.ps1
+```
+
+Wynik publikacji x64: `Builds/Launcher/win-x64/`. Zachowaj wszystkie pliki. Gra uruchamia teraz ekran startowy i menu główne. Wybierz Strategic game → Start battle, aby wejść do dostępnego scenariusza Borderlands. ZIP zawiera kod źródłowy, nie skompilowany EXE. Szczegóły: `docs/RTS-01.1_LAUNCHER.md`. Aktualna roadmapa: `ROADMAP.md`.
+
+## Ustawienia i profile (RTS-01.3)
+
+- `Settings` / `Ustawienia` z menu głównego lub pauzy: rozdzielczość, tryb ekranu, profile jakości Unity, VSync, limit FPS, głośność główna, wyciszenie, prędkość kamery i kółka myszy, WASD/strzałki, przewijanie przy krawędzi i odwrócenie zoomu.
+- Zmiany zaczynają działać po `Save and apply`. Anulowanie lub Escape odrzuca szkic. W pauzie zapis ustawień nie wznawia bitwy.
+- `Profiles` / `Profile graczy`: utwórz, przełącz, zmień nazwę lub usuń lokalny profil. Każdy zachowuje własne preferencje. Brak kont online i zapisów bitwy. Limit 16 profili.
+- Dane są w `Application.persistentDataPath/profiles.json` (na Windows w LocalLow), obok `profiles.json.bak`. Jawne ustawienia rozdzielczości/trybu z launchera mają pierwszeństwo przy starcie; zmiana ekranu z menu działa w zbudowanej grze, nie w edytorze.
+- Szczegóły, ograniczenia i instrukcja testów: `docs/RTS-01.3_SETTINGS.md`.
+
+## Menu główne i rozgrywka (RTS-01.2)
+
+- W Riderze otwórz `Developer/AgeOfConquest.Dev.sln` i wybierz `Play game menu (Unity)`. Profil `Play prototype (Unity)` nadal pomija menu na potrzeby testowania silnika.
+- W Unity wybierz **Age of Conquest → Open Main Menu**, a następnie Play. Polecenie przygotowuje sceny i panel UI Toolkit, nie nadpisuje istniejących scen. Po aktualizacji przebuduj grę Windows, aby launcher gracza uruchamiał menu, a nie stary EXE.
+- `Strategic game` otwiera jedyny obecnie dostępny scenariusz `Borderlands`; `Start battle` ładuje go asynchronicznie. `Esc` wstrzymuje rozgrywkę, `Resume battle` ją wznawia. `F5` lub `Restart battle` w trybie z menu wymaga potwierdzenia. Powrót do menu i wyjście również wymagają potwierdzenia utraty niezapisanej rozgrywki.
+- Menu i prototypowy HUD obsługują EN/PL; język wybierasz w Settings → Interface language → Polski → Save and apply. Niedostępne tryby są wyłączone. Multiplayer nie występuje w menu. Klasyczna kamera, widok strategiczny i proceduralny generator siedmiu rodzin map mają już fundamenty w RTS-02; weryfikacja wykonawcza pozostaje otwarta.
+
+Dokumentacja i testy: `docs/RTS-01.2_FRONTEND.md`.
+
+## Uruchomienie z JetBrains Rider (Windows)
+
+1. Zainstaluj [Rider](https://www.jetbrains.com/rider/download/), [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) oraz [Unity Hub](https://unity.com/download).
+2. W Hub zainstaluj edytor wskazany w `ProjectSettings/ProjectVersion.txt` (6000.7.0f1). Do tworzenia EXE potrzebny jest również Windows Build Support.
+3. W Rider wybierz **Open** i otwórz `Developer/AgeOfConquest.Dev.sln`. Pozwól na przywrócenie pakietów NuGet. Wybierz `Play game menu (Unity)` z listy konfiguracji i kliknij Run.
+4. Pierwsze uruchomienie może wymagać zalogowania/aktywacji Unity i zaakceptowania nowego Input System oraz restartu edytora. Jeżeli automatyczne Play nie nastąpi, wybierz `Age of Conquest → Open Main Menu` w Unity i kliknij Play.
+5. Przy własnej ścieżce instalacji ustaw `UNITY_EDITOR_PATH` w konfiguracji Run Ridera (pełna ścieżka do `Unity.exe`, bez argumentów). Zamknij poprzednią instancję Unity tego projektu przed ponownym uruchomieniem profilu.
+
+Profile Run znajdują się w wersjonowanym `Developer/Aoc.Launcher/Properties/launchSettings.json`:
+
+| Profil | Działanie |
+| --- | --- |
+| Play game menu (Unity) | Otwórz grę od menu głównego |
+| Play prototype (Unity) | Otwórz bezpośrednio scenę testową |
+| Open Unity Editor | Otwórz edytor bez automatycznego Play |
+| Build Windows player | Utwórz EXE w trybie batch |
+| Run built Windows player | Uruchom istniejący EXE bez edytora |
+| Unity EditMode tests | Uruchom pełne testy Unity, również Jobs |
+| Headless simulation | Uruchom 600 ticków logiki bez Unity |
+| Headless benchmark (5000 units) | Zmierz samą zarządzaną symulację bez Unity |
+| Headless navigation benchmark (5000 units) | Zmierz symulację z nawigacją i unikaniem kolizji |
+
+Jeśli konfiguracje nie pojawią się automatycznie, utwórz `.NET Project` dla `Aoc.Launcher` z argumentem `play-menu` (lub `play` dla samego prototypu).
+Profil launcher uruchamia zewnętrzny proces; zatrzymanie launchera w Riderze nie musi zatrzymać Unity. Zamykaj edytor normalnie.
+
+Alternatywnie z terminala w katalogu głównym:
+```powershell
+dotnet run --project Developer/Aoc.Launcher -- play-menu
+dotnet run --project Developer/Aoc.Launcher -- play
+dotnet test Developer/AgeOfConquest.Dev.sln
+dotnet run --project Developer/Aoc.Launcher -c Release -- benchmark 5000 120
+```
+
+**Pełne wsparcie Unity w Riderze:** po pierwszym imporcie ustaw Unity → Edit → Preferences → External Tools → External Script Editor → JetBrains Rider. Następnie Open C# Project z okna Project (lub dwuklik skryptu). Otworzy się rozwiązanie generowane przez Unity, z `Aoc.Frontend`, `Aoc.Prototype`, `Aoc.Jobs` i `Aoc.Editor`. Wybierz `Attach to Unity Editor and Play` w Riderze do debugowania gry. Nie mieszaj pliku `Developer/AgeOfConquest.Dev.sln` z rozwiązaniem generowanym przez Unity.
+
+`Developer/` nie zawiera kopii symulacji: projekty .NET kompilują te same pliki w `Assets/Game/Simulation`. Testy niezależne od silnika korzystają z tych samych źródeł testowych; testy Jobs/ECS i kamery pozostają tylko w Unity. Nie używamy Gradle ani Pythona.
+
+Więcej: `docs/RIDER_SETUP.md`.
+
+## Uruchomienie (Windows)
+
+1. Zainstaluj [Unity Hub](https://unity.com/download) i Unity **6.7 LTS** (docelowo 6000.7.0f1 lub nowszy patch tej samej linii).
+   Zainstaluj także moduł Windows Build Support (IL2CPP), jeśli chcesz budować z IL2CPP.
+2. Wypakuj ZIP do nowego katalogu, niezależnie od Imperivm. W Hub: Projects → Add → Add project from disk; wybierz katalog z `Assets`, `Packages`, `ProjectSettings`.
+3. Otwórz projekt. Poczekaj na import i pobranie pakietów. Jeżeli Unity zapyta o włączenie nowego Input System, zaakceptuj i uruchom ponownie edytor. W razie potrzeby: Edit → Project Settings → Player → Active Input Handling → Input System Package (New) lub Both.
+4. W górnym menu wybierz **Age of Conquest → Open Main Menu**. Polecenie konfiguruje URP, panel UI Toolkit i tworzy brakujące sceny `Assets/Scenes/Frontend.unity` oraz `Assets/Scenes/Prototype.unity`. Istniejące sceny nie są nadpisywane.
+5. Kliknij Play. To prototyp z proceduralnymi bryłami, a nie finalna oprawa graficzna.
+6. Opcjonalnie: Age of Conquest → Build Windows Game. Wynik docelowy: `Builds/Windows/AgeOfConquest.exe`.
+
+Unity generuje brakujące domyślne ustawienia projektu, `packages-lock.json` i metadane sceny przy pierwszym otwarciu. Zachowaj je w Git po pomyślnym imporcie.
+Do edycji C# polecany jest JetBrains Rider lub Visual Studio; Unity Editor pozostaje niezbędny do obsługi scen, importu, testów i budowania.
+Nie używamy Gradle ani Pythona w nowej grze.
+
+## Sterowanie
+
+| Klawisz | Działanie |
+| --- | --- |
+| LPM / przeciągnięcie | Zaznacz jednostki gracza |
+| Shift + LPM | Rozszerz zaznaczenie |
+| PPM na ziemi / wrogu | Ruch w prostej formacji / atak |
+| Tab | Zaznacz wszystkie własne jednostki |
+| WASD / strzałki | Przesuwanie kamery |
+| Kółko myszy | Płynne przybliżanie / oddalanie względem kursora |
+| Home | Wyjdź z widoku strategicznego i wycentruj kamerę na własnej twierdzy |
+| Spacja | Przełącz widok taktyczny / strategiczny całej mapy |
+| F | Wycentruj na zaznaczonych żywych jednostkach |
+| 1 / 2 / 3 / 4 | Rekrutacja piechoty / włóczników / łuczników / kawalerii |
+| Esc | Pauza / wznowienie (start z menu) |
+| F5 | Restart rozgrywki (z potwierdzeniem przy starcie z menu) |
+| F6 | Dodaj lub usuń demonstracyjną przeszkodę dynamiczną |
+
+Kamera jest ortograficzna, z tymczasowym domyślnym kątem 45° w dół i obrotem 45° wokół osi pionowej (CK-04). Ruch odbywa się względem ekranu, a kąt nie zmienia się podczas przybliżania. Przewijanie krawędziowe włączysz w ustawieniach profilu. Szczegóły: `docs/RTS-02.1_CAMERA.md`.
+
+Widok strategiczny dopasowuje całą mapę do ekranu, blokuje przesuwanie/zoom i zastępuje modele jednostek grupami według komórki i frakcji. LPM zaznacza całą grupę, przeciąganie zaznacza wiele grup, Shift dodaje, PPM wydaje rozkaz ruchu lub ataku na reprezentanta wrogiej grupy. Home i F wracają do widoku taktycznego. Spacja przywraca poprzednią pozycję i zoom. Najedź na znacznik, aby zobaczyć liczebność. Zielona obwódka oznacza zaznaczenie co najmniej jednej jednostki. Symulacja działa nadal. Zobacz `docs/RTS-02.2_STRATEGIC_VIEW.md`.
+
+Niebieska strona jest graczem, czerwona prostym AI. Przejmuj wioski, aby zwiększać dochód, a następnie przejmij wrogą twierdzę. Jednostki walczą automatycznie w zasięgu.
+
+## Code layout
+
+- `Assets/Game/Simulation`: engine-independent C# simulation; fixed 20 Hz ticks, integer world positions, command queue, combat, recruitment, capture and economy.
+- `Assets/Game/Prototype`: temporary Unity view and Input System adapter.
+- `Assets/Game/Frontend`: application flow, additive scene transitions, UI Toolkit screens and pause/confirmation controls.
+- `Assets/Game/Editor`: scene generation and Windows build menu.
+- `Assets/Tests/EditMode`: NUnit simulation and foundation tests.
+- `Assets/Tests/PlayMode`: Unity player-loop smoke tests.
+- `docs`: design, architecture, acceptance tests and decisions.
+- `ROADMAP.md`, `CHANGELOG.md`: development status and history.
+
+## Tests
+
+Before PlayMode tests, run Age of Conquest → Prepare Game Scenes. Then Window → General → Test Runner → EditMode / PlayMode → Run All.
+Optional PowerShell, with Unity closed:
+
+```powershell
+./scripts/test-unity.ps1 -UnityEditor "C:/Program Files/Unity/Hub/Editor/6000.7.0f1/Editor/Unity.exe"
+```
+
+**Verification status:** the source archive, JSON and Git patch were checked in the authoring environment. Unity Editor, C# compiler and Windows were unavailable; the C# tests, package resolution, scene generation and build have not yet been executed. Do not treat this release as a verified playable build.
+
+The game defaults to managed storage and movement with a spatial grid, navigation and prototype local avoidance. The Inspector offers **Use Ecs Unit Storage**, **Use Ecs Movement**, **Use Entities Graphics**, **Use Burst Movement** and **Stress Units**. ECS storage plus ECS movement uses one private authoritative World. Entities Graphics is optional and uses Unity's default rendering world, not a second game-state authority. URP assets are generated on opening the prototype or using Age of Conquest → Setup Universal Render Pipeline. Experimental options remain opt-in pending local verification. Full combat/capture/economy/AI ECS system migration is still open; the normal gameplay cap is unchanged.
+
+See `docs/RTS-01_COMPLETION.md` for current scope, limitations and the exit gate.
+
+## Benchmark and validation (RTS-01)
+
+In Unity, outside Play Mode, choose **Age of Conquest → Benchmarks → Run Simulation Suite**. It writes `Logs/simulation-benchmark.csv` and an environment description. Compare four simulation configurations at 100–50,000 units with additional navigation/avoidance scenarios. For the visual comparison set `Stress Units` in the Inspector and compare Entities Graphics on/off at the same camera and resolution. A warmed frame-time summary is printed to the Console; use Unity Profiler for actual CPU/GPU measurements.
+
+```powershell
+dotnet run --project Developer/Aoc.Launcher -c Release -- benchmark-nav 5000 120
+./scripts/verify-rts01.ps1 -UnityEditor "C:/Program Files/Unity/Hub/Editor/6000.7.0f1/Editor/Unity.exe"
+```
+
+Expected test discovery: 188 managed, 299 Unity EditMode and 25 PlayMode cases. No execution pass is claimed by this release. Close Unity before running the verification script; use `-SkipBenchmarks` or `-SkipBuild` for a shorter check, not for final acceptance.
+
+## Dynamic world and scalable navigation (0.2.1)
+
+In the Unity Inspector, set `World Scale` on `PrototypeView` to Small, Medium, Large or Huge before Play. Default 96×64 world units remains compatible with existing scenarios. Stress Units up to 50,000 automatically selects at least the required world scale; select Entities Graphics experimentally for visual tests. Game-menu map-size selection and procedural terrain are not implemented yet.
+
+```powershell
+dotnet run --project Developer/Aoc.Launcher -c Release -- benchmark 20000 120
+dotnet run --project Developer/Aoc.Launcher -c Release -- benchmark 50000 120
+dotnet run --project Developer/Aoc.Launcher -c Release -- benchmark-nav 20000 120
+dotnet run --project Developer/Aoc.Launcher -c Release -- benchmark-formation 20000 120
+dotnet run --project Developer/Aoc.Launcher -c Release -- benchmark-formation 50000 120
+```
+
+Dense `UnitAt(index)` is now an iteration API; use `TryGetUnit(id, out state)` for permanent identities. The hierarchy uses local connected regions and portals on larger maps; deferred routing queries retry under deterministic per-tick budgets. Tactical terrain tiles are pooled and offscreen chunk unit visuals are skipped; the strategic view still represents all living units.
+
+See `docs/RTS-02.3_WORLD.md`. These are workload definitions, not verified performance results.
+
+## Classic map families (0.2.3)
+
+Open Strategic Game, choose Continent, Coastal, Island, Small Islands, Large Islands, Mountainous or Mediterranean, then select a signed seed and Small/Medium/Large/Huge size. Restart retains all three. Direct prototype play exposes `Map Family`, `Terrain Seed`, `World Scale` and `Use Procedural Terrain` in the Inspector. Flat stress workloads and reference mode are unchanged. Water blocks ground units; other islands remain locally walkable but naval traversal is not yet implemented. In water families the current two forts and three villages share the largest land component to preserve a playable victory condition. In 0.2.4 water uses separate shallow/deep surfaces and a logical depth map; natural settlement distribution and fairness validation remain RTS-02.8/02.14. See `docs/RTS-02.5_MAP_TYPES.md`.
+
+## Hydrology (0.2.4)
+
+Continent and Mountainous now include a seeded inland lake and river outlet, while the other five families retain their sea topology. The generator records logical depths and connected water regions; land remains blocked by water. Both camera modes display distinct pooled water surfaces. The optional draft-filtered water navigation and shore/crossing candidates are foundations for later naval transport and bridges, not playable naval units. Generator version 3 changes the terrain for previously used seeds. Run `dotnet test Developer/AgeOfConquest.Dev.sln -c Release --filter FullyQualifiedName~WorldHydrologyTests` for the shared hydrology suite. See `docs/RTS-02.6_HYDROLOGY.md`.
+
+## Forests and vegetation (0.2.5)
+
+In Strategic Game, choose Forest density: No vegetation, Sparse, Normal forest or Dense forest. The choice is retained across restart; direct prototype play exposes Forest Density in the Inspector. Terrain generator v3 is unchanged; vegetation generator v1 uses a separate deterministic layer. Trees block isolated cells, while shrubs and grass are decorative. The original settlement clearances and land connectivity are preserved. Space switches between tactical plants and aggregated woodland patches. Flat benchmarks remain unchanged. See `docs/RTS-02.7_VEGETATION.md` for limits and acceptance tests.
+
+## Settlements and world distribution (0.2.6)
+
+Choose Settlement density (Classic five, Sparse, Normal or Dense) and optionally a target of 5–96 total settlements; 0 selects the automatic preset. Normal is the game-menu default. The terrain-only API defaults to Classic for regression compatibility. The generator preserves both homes and three existing villages, then adds reachable neutral cities, forts and villages; the HUD reports actual/requested count if terrain capacity reduces it. Restart preserves all options. Water remains impassable; all sites are on the home component until naval transport exists. See `docs/RTS-02.8_SETTLEMENTS.md`.
+
+## Territory and ownership (0.2.7)
+
+Every settlement has a stable region of four-connected eligible land assigned by nearest land-cell distance (lower site ID wins ties). Water, rock and islands without settlements stay unclaimed; temporary obstacles and trees do not move borders. Capturing a settlement transfers its region, while rival presence or an active capture attempt marks it disputed without changing current ownership. Space opens the strategic view; T toggles the territory overlay independently in either view. Blue/red/gold show owner, orange outlines mark disputed regions. The HUD shows percentages of eligible land; disputed area overlaps the ownership categories. Borders are administrative catchments, not movement barriers. See `docs/RTS-02.9_TERRITORIES.md`.
+
+## Drogi i transport (RTS-02.10)
+
+- Generowane mapy mają główne i lokalne drogi pomiędzy osadami; sieć zachowuje istniejące przeszkody, wodę i drzewa. Jednostki nadal mogą poruszać się poza drogami.
+- Droga główna: 130% prędkości, lokalna: 115%, trawa: 100%, wyżyny: 90%. Wartości są prototypowe. Małe mapy korzystają z ważonych pól odległości, duże z hierarchicznego przybliżenia czasu podróży.
+- Graf transportowy pozwala odczytać połączenia i aktualną ekspozycję terytorialną. Kandydaci pod porty i mosty nie tworzą jeszcze przepraw.
+- Drogi są widoczne w obu trybach kamery, a restart zachowuje konfigurację. Szczegóły: `docs/RTS-02.10_ROADS.md`.
+
+```powershell
+dotnet test Developer/AgeOfConquest.Dev.sln -c Release --filter FullyQualifiedName~WorldRoadsTests
+```
+
+Benchmark syntetycznych dróg i formacji: `dotnet run --project Developer/Aoc.Launcher -c Release -- benchmark-roads 20000 120`.
+
+## Mgła wojny (RTS-02.11)
+
+- W menu gry strategicznej opcja **Mgła wojny** jest domyślnie aktywna. Wyłączenie pozostawia pełny podgląd świata; restart zachowuje opcję, ale resetuje odkrycie mapy.
+- Jednostki i przejęte osady odkrywają teren. Odkryty teren pozostaje w pamięci, natomiast aktualna widoczność wygasa. Nie można śledzić ukrytych jednostek ani odczytywać bieżącej własności ukrytych osad.
+- Spacja nadal zmienia kamerę, T przełącza nakładkę terytoriów z zachowaniem reguł widoczności. Rozkazy ruchu poza drogami i w nieodkryte obszary pozostają dostępne. F6 jest wyłączone przy aktywnej mgle.
+- Bezpośredni prototyp deweloperski zachowuje pełny podgląd, chyba że w Inspectorze włączono Use Fog Of War.
+- Testy: `dotnet test Developer/AgeOfConquest.Dev.sln -c Release --filter FullyQualifiedName~WorldFogTests`. Szczegóły i ograniczenia: `docs/RTS-02.11_FOG.md`.
+
+## Pory roku i środowisko (RTS-02.12)
+
+- W menu gry wybierz porę roku (wiosna, lato, jesień, zima), pogodę (bezchmurnie, pochmurno, deszcz, śnieg albo automatyczna sezonowa) i opcjonalny cykl dnia i nocy. Domyślne: lato, bezchmurnie, stałe południe.
+- Jeden pełny dzień trwa 8 minut symulacji; pogoda sezonowa jest wybierana co 2 minuty z seeda. Pauza zatrzymuje zegar, restart zachowuje konfigurację i resetuje czas.
+- Ustawienia grafiki: ogranicz efekty środowiskowe, aby wyłączyć opady i animacje, lub włącz jaśniejsze oświetlenie. Widok strategiczny automatycznie ogranicza animacje. Pory roku nie zmieniają jeszcze nawigacji, ekonomii ani walki.
+- Testy: `dotnet test Developer/AgeOfConquest.Dev.sln -c Release --filter FullyQualifiedName~WorldEnvironmentTests`. Dokumentacja: `docs/RTS-02.12_ENVIRONMENT.md`. Unity/.NET, shader i pomiary wydajności nadal wymagają weryfikacji.
+
+## Optymalizacja renderowania świata (RTS-02.13)
+
+- `F7` w rozgrywce pokazuje liczbę widocznych i gotowych sektorów, cache, generowane/zwalniane siatki, instancje roślinności, zgłoszenia nakładek, zapisane transformaty ECS i trójkąty terenu. Podczas przełączenia kamery teren doczytuje się stopniowo; pauza nie zatrzymuje streamingu.
+- W Unity wybierz `Age of Conquest > Open Prototype`, w Inspectorze ustaw `Render Stress World`, `Stress Units` na 20000 lub 50000, `Map Family` na Continent, `Forest Density` na Dense, `Use Fog Of War` oraz opcjonalnie `Use Ecs Unit Storage`, `Use Ecs Movement`, `Use Entities Graphics`. Włącz Play. Ten wariant automatycznie wybiera Huge i zachowuje normalne systemy symulacji; liczba żywych jednostek może zmienić się w trakcie testu. Inne rodziny map mogą mieć za mało lądu dla zadanej liczby.
+- Zbierz Unity Profiler Timeline, Frame Debugger, pamięć i log `AOC frame sample` w widoku taktycznym i strategicznym. Liczniki F7 nie są pomiarami rzeczywistych GPU draw calls.
+- Szczegóły: `docs/RTS-02.13_RENDERING.md`. Kompilacja, testy i pomiary wydajności nadal wymagają lokalnego Unity/.NET SDK.
+
+## Walidacja map (RTS-02.14)
+
+Przed rozpoczęciem generowanej bitwy sprawdzane są dane świata, nawigacja, osady, pozycje startowe, drogi, hydrologia, roślinność i terytoria. Maksymalnie cztery deterministyczne próby; poprawna mapa nie jest losowana ponownie z powodu ostrzeżeń o balansie lub liczbie osad. F7 pokazuje efektywny seed, liczbę prób i identyfikator mapy. Przy zmianie seeda pojawia się informacja na HUD. Restart zachowuje konfigurację oraz efektywną mapę.
+
+Bez Unity (wymagany .NET 10 SDK), z katalogu głównego:
+
+```powershell
+dotnet run --project Developer/Aoc.Launcher -c Release -- validate-map SmallIslands 2 -12345 4 TestResults/map-validation-single.json
+dotnet run --project Developer/Aoc.Launcher -c Release -- validate-maps 3 1729 TestResults/map-validation.json Dense
+dotnet test Developer/AgeOfConquest.Dev.sln -c Release --filter FullyQualifiedName~WorldMapValidationTests
+```
+
+Druga komenda sprawdza **84 oryginalne seedy/konfiguracje** (7 rodzin × 4 rozmiary × 3 seedy), bez ponawiania, przy gęstych osadach i lasach. Zwiększenie liczby seedów do 32 daje 896 konfiguracji; maksymalnie 128 na kombinację. Kod wyjścia 1 oznacza co najmniej jedną odrzuconą mapę lub błąd polecenia. Raporty JSON zawierają metryki, ostrzeżenia, błędy i fingerprint; czasy są rzeczywistymi pomiarami dopiero po lokalnym uruchomieniu. Szczegóły: `docs/RTS-02.14_VALIDATION.md`, audyt `docs/RTS-02_AUDIT.md`. Nie wykonano jeszcze pełnych testów C# ani pomiarów Unity.
+
+## ART-01/02: kierunek artystyczny i katalog zasobów
+
+W Unity wybierz **Age of Conquest → Art → Open World Art Catalog**, aby utworzyć lub otworzyć opcjonalny katalog modeli i materiałów. `Validate World Art Catalog` sprawdza poprawność slotów. Puste sloty zachowują obecne modele zastępcze. Katalog obsługuje bliskie/dalekie modele jednostek, osady, roślinność i trzy szablony materiałów; oba renderery jednostek stosują wspólną politykę LOD. Teren proceduralny ma ciągłe UV i tangenty dla tekstur. Modele jednostek, osad i roślinności nadal są zastępcze. Kierunek: `docs/ART-01_DIRECTION.md`; instrukcja importu: `docs/ART-02_ASSET_PIPELINE.md`. Kolejny etap wizualny: ART-04. Weryfikacja Unity pozostaje otwarta.
+
+## ART-03: teksturowany teren
+
+Nowe tekstury trawy, ziemi, skał i śniegu są dołączone do projektu. Przy standardowym URP i pustym `groundMaterial` w opcjonalnym katalogu artystycznym są automatycznie używane na proceduralnej mapie. Nie trzeba importować ich ręcznie. Drogi, wyżyny i brzegi przechodzą płynnie w sąsiednie materiały; sezon zimowy miesza dodatkowy materiał śniegu. Geografia i nawigacja pozostają bez zmian.
+
+W Unity wybierz **Age of Conquest → Art → Open Terrain Preview**, następnie Play. Podgląd jest osobną niezapisaną sceną, nie nadpisuje scen gry. W Inspectorze można zmienić Season przed Play. F7 wyświetla `Terrain: layered PBR` albo `Terrain: fallback/override`. Gra z normalnego menu również korzysta z nowych tekstur. W razie używania własnego `groundMaterial` katalog zachowuje nadrzędność tego materiału.
+
+Po udanym imporcie zbuduj ponownie **Age of Conquest → Build Windows Game**, aby odświeżyć EXE w `Builds/Windows`. Testy: Unity Test Runner → EditMode → `TerrainSurfaceArtTests`. Oryginalne zasoby, format kanałów i ograniczenia: `docs/ART-03_TERRAIN.md`. Weryfikacja shaderów i wyglądu w Unity pozostaje otwarta.
+
+## Roślinność (ART-04)
+
+Nowy proceduralny pakiet modeli dębu, sosny, wierzby, krzewów, trawy, pni i strategicznych skupisk lasu działa automatycznie. Tekstury detali kory i liści są oryginalnymi zasobami projektu. Zachowano sezonowe barwy, wiatr, mgłę wojny, istniejące położenie roślin i przeszkody nawigacyjne. Własne poprawne modele z `WorldArtCatalog` nadal mają pierwszeństwo.
+
+W Unity wybierz **Age of Conquest → Art → Open Vegetation Preview**, następnie Play. Przed Play możesz zmienić sezon; Spacja przełącza widok strategiczny, F7 pokazuje liczbę zgłoszonych trójkątów roślinności. Podgląd nie nadpisuje scen gry. Po sprawdzeniu przebuduj Windows Game. Testy: EditMode → `VegetationArtTests`. Zobacz `docs/ART-04_VEGETATION.md`. Dodatkowe dekoracje, pełne materiały liści, cienie i profilowanie pozostają otwarte.
+
+## CK-04–06: klasyczna prezentacja (0.3.1)
+
+Domyślna kamera ma nowy, **tymczasowy** profil kalibracyjny (pitch 45°, yaw 45°, zoom 18; zakres 10–32). W `PrototypeView` w Inspectorze ustaw `Classic Pitch`, `Classic Yaw`, `Classic Zoom` przed Play. Nie jest to pomiar oryginalnego Celtic Kings. Skala map i symulacja pozostają bez zmian.
+
+Domyślnie jednostki wykorzystują nowy instancjonowany renderer sprite'ów 2.5D (`Use Classic Sprites`), z osobną warstwą cieni. `Use Entities Graphics` ma pierwszeństwo i pozwala porównać wcześniejszy renderer 3D; oba wyłączone oznaczają wcześniejsze GameObjects. Atlas zawiera wyłącznie oryginalne zastępcze grafiki, 5 archetypów × 8 kierunków × 8 próbek animacji. Nie są to grafiki Celtic Kings ani finalne modele historyczne. F7 wyświetla liczbę sprite'ów i paczek renderowania. W budynkach i roślinności pozostają modele 3D.
+
+HUD rozgrywki, etykiety, ramka zaznaczania, diagnostyka i komunikaty przeniesione z IMGUI do UI Toolkit (wczesne CK-11.0). Sprawdź poprawność tekstu PL/EN oraz klikanie i pauzę. Wygenerowany renderer URP jest aktualizowany do Forward+ jeśli wcześniej był Forward. Ostrzeżenie `water_access_balance` nadal jest prawidłowym ostrzeżeniem generatora.
+
+W Unity: Age of Conquest → Setup Universal Render Pipeline, następnie Open Main Menu lub Open Prototype → Play. Po sprawdzeniu przebuduj Windows Game. Testy: EditMode → ClassicSpriteAnimationTests. Szczegóły i bramki pomiarów: `docs/ck/CK-04_06_PRESENTATION.md`. Unity i .NET nie były dostępne w środowisku autora.
+
+## CK-07/08: klasyczny teren i roślinność 2.5D (0.3.2)
+
+Nowe domyślne materiały lądu korzystają z ośmiu oryginalnych tekstur diffuse, bez efektu połysku PBR. F7: `Terrain: classic diffuse`; starszy PBR pozostaje awaryjną ścieżką. Drzewa, krzewy i trawy używają atlasu sprite'ów (F7: `Foliage 2.5D`). Korony i pnie są na jednej karcie, drzewa w bliskim LOD mają osobny cień. Własne poprawne taktyczne modele roślinności lub wyłączone `Use Classic Foliage` zachowują poprzedni renderer; strategiczne skupiska lasu pozostają bez zmian.
+
+Unity → Age of Conquest → Art → Open Vegetation Preview → Play. Porównaj z Open Terrain Preview, następnie Open Main Menu. Sprawdź F7, Spację, zoom, zasłanianie jednostek, krawędzie sektorów, lato i zimę oraz mgłę wojny. Przebuduj Windows Game. Testy: EditMode → ClassicEnvironmentArtTests. Szczegóły: `docs/ck/CK-07_08_ENVIRONMENT.md`. Nie potwierdzono kompilacji Unity ani zgodności wizualnej z oryginałem; grafiki to pierwsze niezależne próbki, nie zdekodowane zasoby CK.
+
+
+## CK-09/10: architektura i jednostki (0.3.3)
+
+W zwykłej rozgrywce domyślne osady korzystają z sześciu oryginalnych kart 2.5D (wioska, twierdza, miasto w dwóch stylach), a jednostki z rozszerzonego atlasu 640 klatek. Przejściowo frakcja 0 ma wygląd galijski, frakcja 1 rzymski; neutralne osady wybierają styl deterministycznie po ID. Zdobycie osady zmienia barwę sztandaru, nie jej architekturę. To wybór prezentacji, a nie nowy model cywilizacji. Własne poprawne modele osad i materiał budynków nadal działają jako override.
+
+W Unity wybierz Age of Conquest → Open Main Menu, rozpocznij mapę Continent, ustaw Medium i wyłącz mgłę na czas oceny graficznej. F7 pokazuje `sites 2.5D` oraz `Sprites`. Spacja przełącza mapę strategiczną; po powrocie sprawdź proporcje, etykiety, przechodzenie za osadami i zmianę właściciela. Wykonaj Build Windows Game, aby odświeżyć EXE. Testy: EditMode → ClassicSettlementArtTests i ClassicSpriteAnimationTests.
+
+Pakiet jest niezależnie rysowanym prototypem, nie skopiowaną grafiką Celtic Kings. Pięć istniejących archetypów nie zastępuje pełnego rosteru. Animacje pozostają próbkowane, osady są kompozycjami wizualnymi bez indywidualnych funkcjonalnych budynków. Dokładna skala, pełne animacje i zgodność stylu wymagają CK-12; reguły rozgrywki, narody i komplet klas — CK-13. Zobacz `docs/ck/CK-09_10_SETTLEMENTS_UNITS.md`.

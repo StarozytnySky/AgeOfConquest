@@ -1,0 +1,11 @@
+{
+  "name": "Aoc.PlayModeTests",
+  "references": [
+    "Aoc.Prototype",
+    "Aoc.Frontend",
+    "Aoc.Simulation"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

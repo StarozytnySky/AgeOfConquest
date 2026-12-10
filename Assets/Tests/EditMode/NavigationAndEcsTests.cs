@@ -1,0 +1,193 @@
+using System;
+using Aoc.Simulation;
+using NUnit.Framework;
+#if UNITY_EDITOR
+using Aoc.Jobs;
+#endif
+
+namespace Aoc.Tests
+{
+    /// <summary>Regression coverage for static navigation and the experimental ECS movement slice.</summary>
+    public sealed class NavigationAndEcsTests
+    {
+        /// <summary>An empty grid preserves the exact original destination, including map boundaries.</summary>
+        [Test]
+        public void EmptyMapPreservesDirectMovement()
+        {
+            var grid = new NavigationGrid(new bool[NavigationGrid.Columns * NavigationGrid.Rows]);
+            var goal = new Position(Match.HalfWidth, -Match.HalfDepth);
+            Assert.That(grid.TryGetWaypoint(new Position(0, 0), goal, out Position waypoint), Is.True);
+            Assert.That(waypoint, Is.EqualTo(goal));
+            Assert.That(grid.IsWalkable(goal), Is.True);
+            Assert.That(grid.IsWalkable(new Position(Match.HalfWidth + 1, 0)), Is.False);
+        }
+
+        /// <summary>Follow an entire route around a static wall without entering any blocked cell.</summary>
+        [Test]
+        public void RouteAroundWallReachesExactGoal()
+        {
+            var grid = NavigationGrid.CreatePrototype();
+            Position current = new Position(-27000, 0), goal = new Position(-6000, 123);
+            bool detoured = false;
+            for (int tick = 0; tick < 600 && !current.Equals(goal); tick++)
+            {
+                Assert.That(grid.TryGetWaypoint(current, goal, out Position waypoint), Is.True);
+                Position next = MovementKernel.Advance(new MovementInput { From = current, To = waypoint, Speed = 145 });
+                Assert.That(grid.IsWalkable(next), Is.True);
+                Assert.That(next, Is.Not.EqualTo(current));
+                detoured |= Math.Abs(next.Z) >= 8000;
+                current = next;
+            }
+            Assert.That(detoured, Is.True);
+            Assert.That(current, Is.EqualTo(goal));
+        }
+
+        /// <summary>Blocked and disconnected goals produce no movement waypoint.</summary>
+        [Test]
+        public void DisconnectedOrBlockedDestinationIsRejected()
+        {
+            var mask = new bool[NavigationGrid.Columns * NavigationGrid.Rows];
+            for (int z = 0; z < NavigationGrid.Rows; z++) mask[z * NavigationGrid.Columns + 24] = true;
+            var grid = new NavigationGrid(mask);
+            Position start = NavigationGrid.CellCenter(20, 10);
+            Assert.That(grid.TryGetWaypoint(start, NavigationGrid.CellCenter(24, 10), out Position blocked), Is.False);
+            Assert.That(blocked, Is.EqualTo(start));
+            Assert.That(grid.TryGetWaypoint(start, NavigationGrid.CellCenter(25, 10), out Position unreachable), Is.False);
+            Assert.That(unreachable, Is.EqualTo(start));
+        }
+
+        /// <summary>Cache replacement and external mask edits do not change route tie-breaking.</summary>
+        [Test]
+        public void DistanceFieldsRemainDeterministicAfterEviction()
+        {
+            var mask = new bool[NavigationGrid.Columns * NavigationGrid.Rows];
+            mask[15 * NavigationGrid.Columns + 24] = true;
+            var grid = new NavigationGrid(mask);
+            Position start = NavigationGrid.CellCenter(12, 12);
+            Position goal = NavigationGrid.CellCenter(30, 20);
+            Assert.That(grid.TryGetWaypoint(start, goal, out Position expected), Is.True);
+            mask[12 * NavigationGrid.Columns + 12] = true;
+            for (int i = 0; i < 140; i++)
+                Assert.That(grid.TryGetWaypoint(start, NavigationGrid.CellCenter(i % NavigationGrid.Columns, 2 + i / NavigationGrid.Columns), out _), Is.True);
+            Assert.That(grid.TryGetWaypoint(start, goal, out Position actual), Is.True);
+            Assert.That(actual, Is.EqualTo(expected));
+        }
+
+        /// <summary>Match preserves a final order destination while moving along intermediate waypoints.</summary>
+        [Test]
+        public void MatchRoutesMovementAndRejectsBlockedClicks()
+        {
+            var mask = new bool[NavigationGrid.Columns * NavigationGrid.Rows];
+            mask[16 * NavigationGrid.Columns + 12] = true;
+            var grid = new NavigationGrid(mask);
+            using (var match = new Match(navigation: grid))
+            {
+                Position goal = new Position(-21000, 0);
+                match.QueueMove(0, 0, goal);
+                match.QueueMove(0, 0, NavigationGrid.CellCenter(12, 16));
+                for (int i = 0; i < 180 && !match.UnitAt(0).Position.Equals(goal); i++)
+                {
+                    match.Step();
+                    Assert.That(match.UnitAt(0).Destination, Is.EqualTo(goal));
+                    Assert.That(grid.IsWalkable(match.UnitAt(0).Position), Is.True);
+                }
+                Assert.That(match.UnitAt(0).Position, Is.EqualTo(goal));
+            }
+        }
+
+        /// <summary>Positive one-unit speed must not stall on an integer diagonal.</summary>
+        [Test]
+        public void SingleUnitSpeedNeverStalls()
+        {
+            Position current = new Position(0, 0), goal = new Position(2, -2);
+            for (int i = 0; i < 4; i++)
+                current = MovementKernel.Advance(new MovementInput { From = current, To = goal, Speed = 1 });
+            Assert.That(current, Is.EqualTo(goal));
+        }
+
+        /// <summary>Movement handles all public integer endpoints without overflowing intermediate differences.</summary>
+        [Test]
+        public void MovementUsesWideIntermediateArithmetic()
+        {
+            Position start = new Position(int.MinValue, 0);
+            Position end = new Position(int.MaxValue, 0);
+            Position next = MovementKernel.Advance(new MovementInput { From = start, To = end, Speed = int.MaxValue });
+            Assert.That(next, Is.EqualTo(new Position(-1, 0)));
+        }
+
+#if UNITY_EDITOR
+        /// <summary>The ECS slice must match the managed backend for every unit at every tick.</summary>
+        [Test]
+        public void EcsMovementMatchesManagedBenchmark()
+        {
+            using (var managed = Match.CreateBenchmark(100))
+            using (var ecs = Match.CreateBenchmark(100, new EcsMovementBackend()))
+            {
+                for (int tick = 0; tick < 120; tick++)
+                {
+                    managed.Step();
+                    ecs.Step();
+                    Assert.That(ecs.Tick, Is.EqualTo(managed.Tick));
+                    Assert.That(ecs.UnitCount, Is.EqualTo(managed.UnitCount));
+                    for (int i = 0; i < ecs.UnitCount; i++)
+                        Assert.That(ecs.UnitAt(i), Is.EqualTo(managed.UnitAt(i)));
+                    Assert.That(ecs.LivingCount(0), Is.EqualTo(managed.LivingCount(0)));
+                    Assert.That(ecs.LivingCount(1), Is.EqualTo(managed.LivingCount(1)));
+                }
+            }
+        }
+
+        /// <summary>Check slot growth, shrinking logical counts, stable index mapping and disposal.</summary>
+        [Test]
+        public void EcsBackendRetainsUniqueSlotsAcrossResizes()
+        {
+            var backend = new EcsMovementBackend();
+            try
+            {
+                var input = new MovementInput[300];
+                var output = new Position[300];
+                for (int i = 0; i < input.Length; i++)
+                    input[i] = new MovementInput { From = new Position(i, -i), To = new Position(i + 100, -i), Speed = 7 };
+                foreach (int count in new[] { 0, 2, 300, 1, 299 })
+                {
+                    for (int i = 0; i < output.Length; i++) output[i] = new Position(-999, -999);
+                    backend.Execute(input, output, count);
+                    for (int i = 0; i < count; i++)
+                        Assert.That(output[i], Is.EqualTo(MovementKernel.Advance(input[i])));
+                    for (int i = count; i < output.Length; i++)
+                        Assert.That(output[i], Is.EqualTo(new Position(-999, -999)));
+                }
+                Assert.Throws<ArgumentOutOfRangeException>(() => backend.Execute(input, output, 301));
+            }
+            finally
+            {
+                backend.Dispose();
+                backend.Dispose();
+            }
+            Assert.Throws<ObjectDisposedException>(() => backend.Execute(new MovementInput[1], new Position[1], 1));
+        }
+
+        /// <summary>Navigation is resolved before any backend and remains equivalent in ECS and managed matches.</summary>
+        [Test]
+        public void EcsAndManagedAgreeWithNavigation()
+        {
+            using (var managed = new Match(navigation: NavigationGrid.CreatePrototype()))
+            using (var ecs = new Match(new EcsMovementBackend(), navigation: NavigationGrid.CreatePrototype()))
+            {
+                for (int tick = 0; tick < 240; tick++)
+                {
+                    if (tick % 80 == 0)
+                    {
+                        managed.QueueMove(0, 0, new Position(-6000, 123));
+                        ecs.QueueMove(0, 0, new Position(-6000, 123));
+                    }
+                    managed.Step();
+                    ecs.Step();
+                    for (int i = 0; i < managed.UnitCount; i++)
+                        Assert.That(ecs.UnitAt(i), Is.EqualTo(managed.UnitAt(i)));
+                }
+            }
+        }
+#endif
+    }
+}

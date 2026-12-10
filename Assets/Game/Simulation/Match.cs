@@ -1,0 +1,651 @@
+using System;
+using System.Collections.Generic;
+
+namespace Aoc.Simulation
+{
+    /// <summary>
+    /// Single-authority, fixed-tick prototype simulation. All mutations occur on the simulation thread.
+    /// No Unity dependencies, wall clock, floating-point positions or random state.
+    /// </summary>
+    public sealed class Match : IDisposable
+    {
+        public const int TicksPerSecond = 20;
+        public const int HalfWidth = 48000;
+        public const int HalfDepth = 32000;
+        public const int MaximumBenchmarkUnits = 50000;
+        public WorldLayout World { get; }
+        public const int CaptureDuration = 100;
+        private const int CombatPeriod = 20;
+        private const int CaptureRadius = 4500;
+        private const int StockLimit = 1000000;
+
+        private enum OrderKind { Move, Attack, Recruit }
+        private struct Order
+        {
+            public OrderKind Kind;
+            public int Faction, UnitId, TargetId;
+            public Position Destination;
+            public UnitKind UnitKind;
+        }
+
+        private readonly IUnitStore units;
+        private readonly Dictionary<int, int> unitSlots = new Dictionary<int, int>();
+        private int nextUnitId;
+        private bool hasCasualties;
+        private readonly LocalAvoidance avoidance;
+        private readonly List<SettlementState> settlements = new List<SettlementState>(5);
+        private readonly List<Order> orders = new List<Order>(128);
+        private readonly Stock[] stock = { new Stock { Gold = 300, Food = 220 }, new Stock { Gold = 300, Food = 220 } };
+        private int[] damage;
+        private NavigationGrid.RouteHint[] routeHints;
+        private int routeCursor;
+        private MovementInput[] movementInput;
+        private Position[] movementOutput;
+        private readonly IMovementBackend movement;
+        private readonly SpatialGrid grid;
+        private readonly NavigationGrid navigation;
+        private readonly int[] living = new int[2];
+        private readonly int[] chunkPopulation;
+        private readonly bool benchmark;
+        private readonly bool coastalStarts;
+        private readonly bool useSpatialGrid;
+        private bool disposed;
+        public int Tick { get; private set; }
+        public MatchResult Result { get; private set; }
+        public int UnitCount => units.Count;
+        public int SettlementCount => settlements.Count;
+        public WorldTerritories Territories { get; }
+        public WorldFog Fog { get; }
+        public WorldEnvironment Environment { get; }
+
+        /// <summary>Check faction visibility; reference matches without fog retain full information.</summary>
+        public bool CanSeeUnit(int faction, UnitState unit) => unit.Alive && (Fog == null || Fog.CanSee(faction, unit));
+
+        /// <summary>Read the visible settlement or its last observed snapshot, suppressing stale capture progress.</summary>
+        public bool TryGetKnownSettlement(int faction, int index, out SettlementState state, out bool current)
+        {
+            state = settlements[index];
+            current = Fog == null || state.Owner == faction || Fog.At(faction, state.Position) == FogState.Visible;
+            if (current) return true;
+            if (!Fog.TryRecall(faction, index, out state)) return false;
+            state.CaptureTicks = 0; state.CaptureFaction = -1;
+            return true;
+        }
+        /// <summary>Read a dense iteration slot. Its index is not a permanent unit identity.</summary>
+        public UnitState UnitAt(int index) => units[index];
+
+        /// <summary>Resolve a permanent ID; retired identities never refer to a replacement unit.</summary>
+        public bool TryGetUnit(int id, out UnitState unit)
+        {
+            if (unitSlots.TryGetValue(id, out int slot)) { unit = units[slot]; return true; }
+            unit = default;
+            return false;
+        }
+        public SettlementState SettlementAt(int index) => settlements[index];
+        public Stock GetStock(int faction) => stock[faction];
+
+        /// <summary>Build a reproducible sandbox with two home forts, three neutral villages and two armies.</summary>
+        public Match(IMovementBackend movement = null, bool useSpatialGrid = true, NavigationGrid navigation = null,
+            IUnitStore unitStore = null, bool localAvoidance = false, WorldLayout world = null, int initialUnitCapacity = 256, ProceduralTerrain terrain = null, bool fogOfWar = false, WorldEnvironment environment = null)
+            : this(movement, 0, useSpatialGrid, navigation, unitStore, localAvoidance, world, initialUnitCapacity, terrain, fogOfWar, environment) { }
+
+        /// <summary>Create an isolated stress scenario without settlements or AI recruitment.</summary>
+        public static Match CreateBenchmark(int totalUnits, IMovementBackend movement = null, bool useSpatialGrid = true,
+            NavigationGrid navigation = null, IUnitStore unitStore = null, bool localAvoidance = false, WorldLayout world = null)
+        {
+            if (totalUnits < 2 || totalUnits > MaximumBenchmarkUnits || totalUnits % 2 != 0)
+                throw new ArgumentOutOfRangeException(nameof(totalUnits));
+            return new Match(movement, totalUnits, useSpatialGrid, navigation, unitStore, localAvoidance, world ?? navigation?.World ?? WorldLayout.ForBenchmark(totalUnits));
+        }
+
+        /// <summary>Create a full-world rendering workload with settlements, fog and real living units.
+        /// Added units occupy distinct traversable cells; normal combat, capture, movement and AI remain enabled.</summary>
+        public static Match CreateWorldStress(int totalUnits, ProceduralTerrain terrain, NavigationGrid navigation,
+            IMovementBackend movement = null, IUnitStore unitStore = null, bool localAvoidance = true,
+            bool fogOfWar = true, WorldEnvironment environment = null)
+        {
+            if (totalUnits < 18 || totalUnits > MaximumBenchmarkUnits || totalUnits % 2 != 0)
+                throw new ArgumentOutOfRangeException(nameof(totalUnits));
+            if (terrain == null) throw new ArgumentNullException(nameof(terrain));
+            if (navigation == null) throw new ArgumentNullException(nameof(navigation));
+            var match = new Match(movement, navigation: navigation, unitStore: unitStore, localAvoidance: localAvoidance,
+                world: terrain.World, initialUnitCapacity: totalUnits, terrain: terrain, fogOfWar: fogOfWar, environment: environment);
+            try
+            {
+                var occupied = new bool[navigation.CellCount];
+                for (int i = 0; i < match.UnitCount; i++)
+                {
+                    Position pos = match.UnitAt(i).Position;
+                    int x = match.World.XCell(pos.X, NavigationGrid.CellSize);
+                    int z = match.World.ZCell(pos.Z, NavigationGrid.CellSize);
+                    occupied[z * navigation.WidthCells + x] = true;
+                }
+                // 7919 is prime and exceeds either supported dimension, so this permutes the rectangular grid.
+                // Distribute units across the map instead of filling the first rows with all recruits.
+                for (int i = 0; i < occupied.Length && match.UnitCount < totalUnits; i++)
+                {
+                    int cell = (int)((long)i * 7919 % occupied.Length);
+                    int x = cell % navigation.WidthCells, z = cell / navigation.WidthCells;
+                    if (occupied[cell] || navigation.IsBlocked(x, z)) continue;
+                    Position position = navigation.GetCellCenter(x, z);
+                    int faction = position.X < 0 ? 0 : 1;
+                    if (match.LivingCount(faction) >= totalUnits / 2) continue;
+                    if (!match.Spawn(faction, (UnitKind)(match.LivingCount(faction) % 4), position)) continue;
+                    occupied[cell] = true;
+                }
+                if (match.UnitCount != totalUnits)
+                    throw new InvalidOperationException("The generated world has insufficient distinct land cells for this stress workload.");
+                match.Fog?.Refresh(match.units, match.settlements);
+                return match;
+            }
+            catch { match.Dispose(); throw; }
+        }
+
+        /// <summary>Initialize all bounded simulation buffers and optionally attach static navigation.</summary>
+        private Match(IMovementBackend backend, int stressUnits, bool useSpatialGrid, NavigationGrid navigation, IUnitStore unitStore, bool localAvoidance, WorldLayout world, int initialUnitCapacity = 256, ProceduralTerrain terrain = null, bool fogOfWar = false, WorldEnvironment environment = null)
+        {
+            Environment = environment ?? new WorldEnvironment(terrain?.Seed ?? 1729);
+            if (initialUnitCapacity <= 0) throw new ArgumentOutOfRangeException(nameof(initialUnitCapacity));
+            World = world ?? navigation?.World ?? terrain?.World ?? WorldLayout.Prototype;
+            if (terrain != null && (navigation == null || terrain.World.HalfWidth != World.HalfWidth || terrain.World.HalfDepth != World.HalfDepth))
+                throw new ArgumentException("Terrain requires matching world and navigation.", nameof(terrain));
+            coastalStarts = terrain != null && terrain.Family != MapFamily.Continent && terrain.Family != MapFamily.Mountainous;
+            if (navigation != null && (navigation.World.HalfWidth != World.HalfWidth || navigation.World.HalfDepth != World.HalfDepth))
+                throw new ArgumentException("Navigation dimensions must match the world.", nameof(navigation));
+            if (stressUnits > 5000)
+            {
+                int rows = (World.HalfDepth * 2 - 2000) / 1000;
+                if (12000L + ((stressUnits / 2 - 1) / rows) * 1000 > World.HalfWidth - 1000)
+                    throw new ArgumentException("World is too small for distinct benchmark spawn positions.", nameof(world));
+            }
+            else if (stressUnits > 0 && World.HalfWidth < 36000)
+                throw new ArgumentException("World is too small for the legacy benchmark.", nameof(world));
+            chunkPopulation = new int[World.ChunkCount * 2];
+            benchmark = stressUnits > 0;
+            this.useSpatialGrid = useSpatialGrid;
+            this.navigation = navigation;
+            int capacity = benchmark ? stressUnits : initialUnitCapacity;
+            units = unitStore ?? new ManagedUnitStore();
+            if (units.Count != 0) throw new ArgumentException("Unit storage must be empty.", nameof(unitStore));
+            avoidance = localAvoidance ? new LocalAvoidance(capacity, World) : null;
+            damage = new int[capacity];
+            if (navigation != null) routeHints = new NavigationGrid.RouteHint[capacity];
+            movementInput = new MovementInput[capacity];
+            movementOutput = new Position[capacity];
+            grid = new SpatialGrid(capacity, World);
+            movement = backend ?? new ManagedMovementBackend();
+            if (benchmark)
+            {
+                int perSide = stressUnits / 2;
+                for (int faction = 0; faction < 2; faction++)
+                for (int i = 0; i < perSide; i++)
+                {
+                    int sign = faction == 0 ? -1 : 1;
+                    int rows = stressUnits <= 5000 ? 80 : (World.HalfDepth * 2 - 2000) / 1000;
+                    int x = stressUnits <= 5000 ? sign * (6000 + (i / 80) * 950) : sign * (12000 + i / rows * 1000);
+                    int z = stressUnits <= 5000 ? (i % 80) * 750 - 29625 : -World.HalfDepth + 1000 + i % rows * 1000;
+                    if (!Spawn(faction, (UnitKind)(i % 4), new Position(x, z))) continue;
+                    UnitState unit = units[units.Count - 1];
+                    Position goal = stressUnits > 5000 && navigation != null
+                        ? new Position(-sign * (World.HalfWidth / 2), 0) : new Position(-x, z);
+                    if (navigation == null || navigation.TryFindPlacement(goal, 0, out goal)) unit.Destination = goal;
+                    units[units.Count - 1] = unit;
+                }
+                return;
+            }
+            int settlementCount = terrain?.Settlements.Count ?? 5;
+            for (int i = 0; i < settlementCount; i++)
+            {
+                if (terrain != null)
+                {
+                    SettlementSite site = terrain.Settlements.At(i);
+                    AddSettlement(site.HomeFaction, site.HomeFaction, site.Kind, site.Position);
+                }
+                else AddSettlement(i < 2 ? i : -1, i < 2 ? i : -1,
+                    i < 2 ? SettlementKind.Fortress : SettlementKind.Village, ProceduralTerrain.PrototypeSettlement(World, i));
+            }
+            Territories = new WorldTerritories(World, terrain, settlements);
+            for (int faction = 0; faction < 2; faction++)
+            {
+                Position home = settlements[faction].Position;
+                for (int i = 0; i < StartingUnitsPerFaction; i++)
+                    Spawn(faction, i == 0 ? UnitKind.Hero : (UnitKind)((i - 1) % 4), StartingUnitPosition(home, faction, i, coastalStarts));
+            }
+            if (fogOfWar) { Fog = new WorldFog(World, settlements.Count); Fog.Refresh(units, settlements); }
+        }
+
+        public const int StartingUnitsPerFaction = 9;
+
+        /// <summary>Return the exact requested starting formation position for generation and validation.</summary>
+        internal static Position StartingUnitPosition(Position home, int faction, int index, bool coastal)
+        {
+            int sign = faction == 0 ? 1 : -1;
+            int x = home.X + sign * (coastal ? 5000 : 8000);
+            if (index == 0) return new Position(x, home.Z);
+            int i = index - 1;
+            return new Position(x + (i % 2) * (coastal ? sign * 1200 : 1700), home.Z + (i / 2 - 2) * 2000 + 1000);
+        }
+
+        /// <summary>Append a stable settlement identity and its initial ownership.</summary>
+        private void AddSettlement(int owner, int home, SettlementKind kind, Position position)
+        {
+            settlements.Add(new SettlementState { Id = settlements.Count, Owner = owner, HomeFaction = home,
+                Fortress = kind == SettlementKind.Fortress, Kind = kind, Position = position, CaptureFaction = -1 });
+        }
+
+        /// <summary>Create one living unit with a new identity and a reusable dense slot.</summary>
+        private bool Spawn(int faction, UnitKind kind, Position position)
+        {
+            // Identities never repeat; dense slots are reclaimed after combat.
+            EnsureCapacity(units.Count + 1);
+            position = World.Clamp(position);
+            if (navigation != null && !navigation.TryFindPlacement(position, 0, out position)) return false;
+            if (nextUnitId == int.MaxValue) throw new InvalidOperationException("Unit identity space exhausted.");
+            int slot = units.Count;
+            units.Add(new UnitState { Id = nextUnitId, Faction = faction, Kind = kind,
+                Health = Balance.Get(kind).Health, Position = World.Clamp(position), Destination = World.Clamp(position), TargetId = -1 });
+            unitSlots.Add(nextUnitId++, slot);
+            if (routeHints != null) routeHints[slot] = default;
+            living[faction]++;
+            chunkPopulation[World.ChunkAt(position) * 2 + faction]++;
+            return true;
+        }
+
+        public int LivingCount(int faction) => faction >= 0 && faction < 2 ? living[faction] : 0;
+
+        /// <summary>Read the current living population of a world chunk for one faction.</summary>
+        public int GetChunkPopulation(int chunk, int faction)
+        {
+            if (chunk < 0 || chunk >= World.ChunkCount) throw new ArgumentOutOfRangeException(nameof(chunk));
+            if (faction < 0 || faction >= living.Length) throw new ArgumentOutOfRangeException(nameof(faction));
+            return chunkPopulation[chunk * 2 + faction];
+        }
+
+        /// <summary>Validate ownership using a permanent identity, never a dense slot.</summary>
+        private bool OwnsLivingUnit(int faction, int id) =>
+            faction >= 0 && faction < 2 && TryGetUnit(id, out UnitState unit) &&
+            unit.Alive && unit.Faction == faction;
+
+        /// <summary>Queue a move to a walkable position; a blocked click leaves the current order intact.</summary>
+        public void QueueMove(int faction, int id, Position destination)
+        {
+            if (Result != MatchResult.Running || !OwnsLivingUnit(faction, id)) return;
+            destination = World.Clamp(destination);
+            if (navigation != null && !navigation.IsWalkable(destination)) return;
+            orders.Add(new Order { Kind = OrderKind.Move, Faction = faction, UnitId = id,
+                Destination = destination });
+        }
+
+        /// <summary>Update a dynamic obstacle between ticks; never trap an existing living unit.</summary>
+        public bool TrySetObstacle(int x, int z, bool blocked)
+        {
+            if (disposed) throw new ObjectDisposedException(nameof(Match));
+            if (navigation == null || navigation.IsStaticBlocked(x, z)) return false;
+            if (blocked)
+                for (int i = 0; i < units.Count; i++)
+                {
+                    UnitState unit = units[i];
+                    if (unit.Alive && navigation.Contains(x, z, unit.Position)) return false;
+                }
+            navigation.SetDynamicBlocked(x, z, blocked);
+            return true;
+        }
+
+        /// <summary>Queue centered formation slots with bounded obstacle clearance and unique destinations.</summary>
+        public void QueueFormationMove(int faction, IReadOnlyList<int> ids, Position center)
+        {
+            if (ids == null) throw new ArgumentNullException(nameof(ids));
+            if (Result != MatchResult.Running) return;
+            var valid = new List<int>(ids.Count);
+            var seen = new HashSet<int>();
+            for (int i = 0; i < ids.Count; i++)
+                if (OwnsLivingUnit(faction, ids[i]) && seen.Add(ids[i])) valid.Add(ids[i]);
+            valid.Sort();
+            List<Position> slots = FormationSlots.Find(World, navigation, center, valid.Count);
+            for (int i = 0; i < slots.Count; i++) QueueMove(faction, valid[i], slots[i]);
+        }
+
+        /// <summary>Queue distributed opposing formation goals in an isolated benchmark match.</summary>
+        public void QueueBenchmarkFormations()
+        {
+            if (!benchmark) throw new InvalidOperationException("Formation workload requires a benchmark match.");
+            var first = new List<int>(living[0]);
+            var second = new List<int>(living[1]);
+            for (int i = 0; i < units.Count; i++)
+            {
+                UnitState unit = units[i];
+                (unit.Faction == 0 ? first : second).Add(unit.Id);
+            }
+            QueueFormationMove(0, first, new Position(World.HalfWidth / 2, 0));
+            QueueFormationMove(1, second, new Position(-World.HalfWidth / 2, 0));
+        }
+
+        /// <summary>Queue an attack between living units identified by permanent IDs.</summary>
+        public void QueueAttack(int faction, int id, int target)
+        {
+            if (Result != MatchResult.Running || !OwnsLivingUnit(faction, id) ||
+                !TryGetUnit(target, out UnitState targetUnit) || !CanSeeUnit(faction, targetUnit) || targetUnit.Faction == faction) return;
+            orders.Add(new Order { Kind = OrderKind.Attack, Faction = faction, UnitId = id, TargetId = target });
+        }
+
+        public void QueueRecruit(int faction, UnitKind kind)
+        {
+            if (!benchmark && Result == MatchResult.Running && faction >= 0 && faction < 2 && Balance.CanRecruit(kind))
+                orders.Add(new Order { Kind = OrderKind.Recruit, Faction = faction, UnitKind = kind });
+        }
+
+        /// <summary>Legacy default-map clamp; new systems use the owning world.</summary>
+        public static Position Clamp(Position p) => WorldLayout.Prototype.Clamp(p);
+
+        /// <summary>Grow snapshot and damage arrays geometrically without changing stable unit IDs.</summary>
+        private void EnsureCapacity(int required)
+        {
+            if (required <= damage.Length) return;
+            int capacity = Math.Max(required, checked(damage.Length * 2));
+            Array.Resize(ref movementInput, capacity);
+            Array.Resize(ref movementOutput, capacity);
+            Array.Resize(ref damage, capacity);
+            if (routeHints != null) Array.Resize(ref routeHints, capacity);
+        }
+
+        /// <summary>Advance exactly one authoritative simulation tick.</summary>
+        public void Step()
+        {
+            if (disposed) throw new ObjectDisposedException(nameof(Match));
+            if (Result != MatchResult.Running) return;
+            Tick++;
+            ApplyOrders();
+            MoveUnits();
+            if (useSpatialGrid) grid.Rebuild(units);
+            ResolveCombat();
+            if (!benchmark) CaptureSettlements();
+            RetireCasualties();
+            if (Fog != null && Tick % WorldFog.RefreshPeriod == 0) Fog.Refresh(units, settlements);
+            if (benchmark) return;
+            if (Tick % TicksPerSecond == 0) Produce();
+            if (Result == MatchResult.Running && Tick % (TicksPerSecond * 5) == 0) PlanOpponent();
+        }
+
+        /// <summary>Resolve queued stable IDs at the tick boundary and apply validated orders.</summary>
+        private void ApplyOrders()
+        {
+            foreach (Order order in orders)
+            {
+                if (order.Kind == OrderKind.Recruit)
+                {
+                    Recruit(order.Faction, order.UnitKind);
+                    continue;
+                }
+                if (!OwnsLivingUnit(order.Faction, order.UnitId)) continue;
+                int slot = unitSlots[order.UnitId];
+                UnitState unit = units[slot];
+                if (order.Kind == OrderKind.Move)
+                {
+                    unit.Destination = order.Destination;
+                    unit.TargetId = -1;
+                }
+                else if (TryGetUnit(order.TargetId, out UnitState target) && CanSeeUnit(unit.Faction, target) && target.Faction != unit.Faction)
+                { unit.TargetId = order.TargetId; unit.Destination = target.Position; }
+                units[slot] = unit;
+            }
+            orders.Clear();
+        }
+
+        /// <summary>Recruit a valid unit and charge resources only after a successful spawn.</summary>
+        private void Recruit(int faction, UnitKind kind)
+        {
+            if (!Balance.CanRecruit(kind)) return;
+            SettlementState home = settlements[faction];
+            if (home.Owner != faction) return;
+            UnitSpec spec = Balance.Get(kind);
+            Stock current = stock[faction];
+            if (current.Gold < spec.Gold || current.Food < spec.Food) return;
+            int slot = nextUnitId % 9;
+            int sign = faction == 0 ? 1 : -1;
+            if (!Spawn(faction, kind, new Position(home.Position.X + sign * (coastalStarts ? 5000 + slot % 3 * 700 : 6000 + slot % 3 * 1200),
+                home.Position.Z + (slot / 3 - 1) * 1400))) return;
+            current.Gold -= spec.Gold; current.Food -= spec.Food;
+            stock[faction] = current;
+        }
+
+        /// <summary>Resolve targets and waypoints before advancing and publishing the movement snapshot.</summary>
+        private void MoveUnits()
+        {
+            // The first deferred request starts the next tick, preventing permanent starvation.
+            // All positions still come from the same snapshot, independent of traversal order.
+            navigation?.BeginTick();
+            int count = units.Count;
+            int first = count == 0 ? 0 : routeCursor % count, firstDeferred = -1;
+            for (int offset = 0; offset < count; offset++)
+            {
+                int i = (first + offset) % count;
+                UnitState unit = units[i];
+                int speed = 0;
+                if (unit.Alive)
+                {
+                    UnitSpec spec = Balance.Get(unit.Kind);
+                    speed = spec.Speed;
+                    if (unit.TargetId >= 0)
+                    {
+                        if (!TryGetUnit(unit.TargetId, out UnitState target) || !CanSeeUnit(unit.Faction, target))
+                        {
+                            unit.TargetId = -1;
+                            // Pursue only the last observed location, never a hidden or retired target.
+                            if (Fog == null) unit.Destination = unit.Position;
+                        }
+                        else
+                        {
+                            unit.Destination = target.Position;
+                            if (unit.Position.DistanceSquared(target.Position) <= (long)spec.Range * spec.Range)
+                                speed = 0;
+                        }
+                    }
+                    units[i] = unit;
+                }
+                Position waypoint = unit.Destination;
+                if (speed > 0 && navigation != null &&
+                    !navigation.TryGetWaypointForTick(unit.Position, unit.Destination, unit.Id, ref routeHints[i], out waypoint, out bool deferred))
+                {
+                    speed = 0;
+                    if (deferred && firstDeferred < 0) firstDeferred = i;
+                }
+                if (navigation != null && speed > 0) speed = navigation.ScaleSpeed(unit.Position, speed);
+                movementInput[i] = new MovementInput { From = unit.Position, To = waypoint, Speed = speed };
+            }
+
+            routeCursor = firstDeferred >= 0 ? firstDeferred : count == 0 ? 0 : (first + 1) % count;
+            movement.Execute(movementInput, movementOutput, units.Count);
+            avoidance?.Resolve(units, movementOutput, navigation, Tick);
+
+            // Phase 2 publishes all positions together. No backend can modify the authoritative list.
+            for (int i = 0; i < units.Count; i++)
+            {
+                UnitState unit = units[i];
+                Position next = movementOutput[i];
+                if (unit.Alive)
+                {
+                    int before = World.ChunkAt(unit.Position), after = World.ChunkAt(next);
+                    if (after < 0) throw new InvalidOperationException("Movement backend returned an out-of-world position.");
+                    if (before != after)
+                    {
+                        chunkPopulation[before * 2 + unit.Faction]--;
+                        chunkPopulation[after * 2 + unit.Faction]++;
+                    }
+                }
+                unit.Position = next;
+                units[i] = unit;
+            }
+        }
+
+        public void Dispose()
+        {
+            if (disposed) return;
+            disposed = true;
+            try { movement.Dispose(); }
+            finally { unitSlots.Clear(); if (!ReferenceEquals(movement, units)) units.Dispose(); }
+        }
+
+        /// <summary>Accumulate simultaneous damage and record casualties for post-capture retirement.</summary>
+        private void ResolveCombat()
+        {
+            Array.Clear(damage, 0, units.Count);
+            for (int i = 0; i < units.Count; i++)
+            {
+                UnitState unit = units[i];
+                if (!unit.Alive) continue;
+                if (unit.Cooldown > 0) unit.Cooldown--;
+                if (unit.Cooldown == 0)
+                {
+                    UnitSpec spec = Balance.Get(unit.Kind);
+                    int target = FindEnemy(unit, spec.Range);
+                    if (target >= 0)
+                    {
+                        int hit = spec.Damage;
+                        if (unit.Kind == UnitKind.Spearman && units[target].Kind == UnitKind.Cavalry) hit *= 2;
+                        damage[target] += hit;
+                        unit.Cooldown = CombatPeriod;
+                    }
+                }
+                units[i] = unit;
+            }
+            // Apply all hits after target acquisition to prevent first-iteration kill advantage.
+            for (int i = 0; i < units.Count; i++)
+            {
+                if (damage[i] == 0) continue;
+                UnitState unit = units[i];
+                bool wasAlive = unit.Alive;
+                unit.Health = Math.Max(0, unit.Health - damage[i]);
+                if (wasAlive && !unit.Alive)
+                {
+                    hasCasualties = true;
+                    living[unit.Faction]--;
+                    chunkPopulation[World.ChunkAt(unit.Position) * 2 + unit.Faction]--;
+                }
+                units[i] = unit;
+            }
+        }
+
+        /// <summary>Reclaim dead dense slots after all consumers of the combat grid have finished.</summary>
+        private void RetireCasualties()
+        {
+            if (!hasCasualties) return;
+            hasCasualties = false;
+            for (int i = units.Count - 1; i >= 0; i--)
+            {
+                UnitState unit = units[i];
+                if (unit.Alive) continue;
+                int last = units.Count - 1;
+                unitSlots.Remove(unit.Id);
+                if (i != last)
+                {
+                    unitSlots[units[last].Id] = i;
+                    if (routeHints != null) routeHints[i] = routeHints[last];
+                    if (routeCursor == last) routeCursor = i;
+                }
+                if (routeHints != null) routeHints[last] = default;
+                units.RemoveAtSwap(i);
+            }
+        }
+
+        /// <summary>Find a target dense slot, breaking equal-distance ties by permanent ID.</summary>
+        private int FindEnemy(UnitState source, int range)
+        {
+            long best = (long)range * range;
+            if (unitSlots.TryGetValue(source.TargetId, out int targetSlot))
+            {
+                UnitState explicitTarget = units[targetSlot];
+                if (explicitTarget.Alive && explicitTarget.Faction != source.Faction &&
+                    source.Position.DistanceSquared(explicitTarget.Position) <= best) return targetSlot;
+            }
+            if (useSpatialGrid) return grid.FindEnemy(units, source, range);
+            int result = -1;
+            for (int i = 0; i < units.Count; i++)
+            {
+                UnitState target = units[i];
+                if (!target.Alive || target.Faction == source.Faction) continue;
+                long distance = source.Position.DistanceSquared(target.Position);
+                if (distance <= best && (result < 0 || distance < best || target.Id < units[result].Id))
+                {
+                    best = distance; result = i;
+                }
+            }
+            return result;
+        }
+
+        private void CaptureSettlements()
+        {
+            for (int i = 0; i < settlements.Count; i++)
+            {
+                SettlementState settlement = settlements[i];
+                int presence = useSpatialGrid ? grid.Presence(units, settlement.Position, CaptureRadius) : 0;
+                if (!useSpatialGrid)
+                for (int j = 0; j < units.Count; j++)
+                {
+                    UnitState unit = units[j];
+                    if (unit.Alive && unit.Position.DistanceSquared(settlement.Position) <= (long)CaptureRadius * CaptureRadius)
+                        presence |= 1 << unit.Faction;
+                    if (presence == 3) break;
+                }
+                int attacker = presence == 1 ? 0 : presence == 2 ? 1 : -1;
+                if (attacker < 0 || attacker == settlement.Owner)
+                {
+                    settlement.CaptureFaction = -1; settlement.CaptureTicks = 0;
+                }
+                else
+                {
+                    if (attacker != settlement.CaptureFaction) settlement.CaptureTicks = 0;
+                    settlement.CaptureFaction = attacker;
+                    if (++settlement.CaptureTicks >= CaptureDuration)
+                    {
+                        settlement.Owner = attacker; settlement.CaptureTicks = 0; settlement.CaptureFaction = -1;
+                    }
+                }
+                settlements[i] = settlement;
+                Territories.UpdateControl(i, settlement.Owner, presence == 3 || settlement.CaptureTicks > 0);
+            }
+            bool lost = settlements[0].Owner != 0, won = settlements[1].Owner != 1;
+            if (lost || won)
+                Result = lost && won ? MatchResult.Draw : lost ? MatchResult.PlayerDefeat : MatchResult.PlayerVictory;
+        }
+
+        private void Produce()
+        {
+            for (int i = 0; i < settlements.Count; i++)
+            {
+                SettlementState settlement = settlements[i];
+                if (settlement.Owner < 0) continue;
+                Stock current = stock[settlement.Owner];
+                current.Gold = Math.Min(StockLimit, current.Gold + (settlement.Kind == SettlementKind.City ? 12 : settlement.Fortress ? 4 : 7));
+                current.Food = Math.Min(StockLimit, current.Food + (settlement.Kind == SettlementKind.City ? 12 : settlement.Fortress ? 5 : 10));
+                stock[settlement.Owner] = current;
+            }
+        }
+
+        /// <summary>Queue the scripted opponent orders using stable IDs after casualty retirement.</summary>
+        private void PlanOpponent()
+        {
+            // A simple scripted baseline, not the final strategic AI.
+            if (LivingCount(1) < 14) QueueRecruit(1, (UnitKind)((Tick / 100) % 4));
+            Position goal = Fog == null ? settlements[0].Position : new Position(-World.HalfWidth / 2,
+                ((Tick / (TicksPerSecond * 5)) % 5 - 2) * (World.HalfDepth / 3));
+            if (Fog != null && TryGetKnownSettlement(1, 0, out SettlementState home, out _) && home.Owner != 1) goal = home.Position;
+            if (Fog != null && navigation != null && navigation.TryFindPlacement(goal, 0, out Position scouting)) goal = scouting;
+            for (int i = 2; i < settlements.Count; i++)
+            {
+                if (TryGetKnownSettlement(1, i, out SettlementState known, out _) && known.Owner != 1)
+                {
+                    goal = known.Position; break;
+                }
+            }
+            int slot = 0;
+            for (int i = 0; i < units.Count; i++)
+            {
+                UnitState unit = units[i];
+                if (!unit.Alive || unit.Faction != 1) continue;
+                // Keep a small initial reserve near the home fortress.
+                if (slot++ < 2) continue;
+                QueueMove(1, unit.Id, new Position(goal.X + ((slot % 3) - 1) * 1200, goal.Z + ((slot % 5) - 2) * 1000));
+            }
+        }
+    }
+}

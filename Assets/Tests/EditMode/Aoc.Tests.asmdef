@@ -1,0 +1,14 @@
+{
+  "name": "Aoc.Tests",
+  "references": [
+    "Aoc.Simulation",
+    "Aoc.Jobs",
+    "Aoc.Prototype"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

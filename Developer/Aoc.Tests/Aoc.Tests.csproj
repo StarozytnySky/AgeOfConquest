@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Aoc.Simulation/Aoc.Simulation.csproj" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="5.2.0" />
+    <Compile Include="../../Assets/Tests/EditMode/MatchTests.cs" Link="Tests/MatchTests.cs" />
+    <Compile Include="../../Assets/Tests/EditMode/SimulationFoundationTests.cs" Link="Tests/SimulationFoundationTests.cs" />
+    <Compile Include="../../Assets/Tests/EditMode/NavigationAndEcsTests.cs" Link="Tests/NavigationAndEcsTests.cs" />
+    <Compile Include="../../Assets/Tests/EditMode/RtsFoundationCompletionTests.cs" Link="Tests/RtsFoundationCompletionTests.cs" />
+    <Compile Include="../../Assets/Tests/EditMode/WorldLayoutTests.cs" Link="Tests/WorldLayoutTests.cs" />
+    <Compile Include="../../Assets/Tests/EditMode/WorldScalabilityTests.cs" Link="Tests/WorldScalabilityTests.cs" />
+    <Compile Include="../../Assets/Tests/EditMode/ProceduralTerrainTests.cs" Link="Tests/ProceduralTerrainTests.cs" />
+    <Compile Include="../../Assets/Tests/EditMode/ClassicMapTests.cs" Link="Tests/ClassicMapTests.cs" />
+    <Compile Include="../../Assets/Tests/EditMode/WorldVegetationTests.cs" Link="Tests/WorldVegetationTests.cs" />
+    <Compile Include="../../Assets/Tests/EditMode/WorldHydrologyTests.cs" Link="Tests/WorldHydrologyTests.cs" />
+    <Compile Include="../../Assets/Tests/EditMode/WorldSettlementsTests.cs" Link="Tests/WorldSettlementsTests.cs" />
+    <Compile Include="../../Assets/Tests/EditMode/WorldTerritoriesTests.cs" Link="Tests/WorldTerritoriesTests.cs" />
+    <Compile Include="../../Assets/Tests/EditMode/WorldRoadsTests.cs" Link="Tests/WorldRoadsTests.cs" />
+    <Compile Include="../../Assets/Tests/EditMode/WorldFogTests.cs" Link="Tests/WorldFogTests.cs" />
+    <Compile Include="../../Assets/Tests/EditMode/WorldEnvironmentTests.cs" Link="Tests/WorldEnvironmentTests.cs" />
+    <Compile Include="../../Assets/Tests/EditMode/WorldStressTests.cs" Link="Tests/WorldStressTests.cs" />
+    <Compile Include="../../Assets/Tests/EditMode/WorldMapValidationTests.cs" Link="Tests/WorldMapValidationTests.cs" />
+  </ItemGroup>
+</Project>

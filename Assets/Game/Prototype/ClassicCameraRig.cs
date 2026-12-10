@@ -1,0 +1,160 @@
+using UnityEngine;
+
+namespace Aoc.Prototype
+{
+    /// <summary>Presentation-only, fixed-angle orthographic camera with frame-rate independent easing.</summary>
+    public sealed class ClassicCameraRig
+    {
+        public const float Pitch = 45f;
+        public const float Yaw = 45f;
+        public const float MinimumZoom = 10f;
+        public const float DefaultZoom = 18f;
+        public const float MaximumZoom = 32f;
+        private const float Response = 12f;
+        private readonly Quaternion orientation;
+        private readonly Vector3 right, forward, groundUp;
+        private readonly float groundUpScale;
+        private readonly Rect bounds;
+        private readonly float distance;
+        private readonly float verticalMargin;
+        private Vector3 targetFocus;
+        private float targetZoom;
+        private Vector3 tacticalFocus;
+        private float tacticalZoom;
+        public bool IsStrategic { get; private set; }
+        public Vector3 Focus { get; private set; }
+        public float Zoom { get; private set; }
+
+        /// <summary>Initialize the rig with world-space X/Z bounds and a starting point.</summary>
+        public ClassicCameraRig(Rect worldBounds, Vector3 start, float verticalMargin = 0f, float pitch = Pitch, float yaw = Yaw, float startZoom = DefaultZoom)
+        {
+            bounds = worldBounds;
+            orientation = Quaternion.Euler(Mathf.Clamp(pitch, 20f, 80f), yaw, 0f);
+            right = orientation * Vector3.right;
+            forward = orientation * Vector3.forward;
+            groundUp = new Vector3(forward.x, 0f, forward.z).normalized;
+            groundUpScale = 1f / -forward.y;
+            this.verticalMargin = Mathf.Max(0f, verticalMargin);
+            distance = Mathf.Max(80f, new Vector2(bounds.width, bounds.height).magnitude);
+            Focus = targetFocus = ClampFocus(start);
+            Zoom = targetZoom = Mathf.Clamp(startZoom, MinimumZoom, MaximumZoom);
+        }
+
+        /// <summary>Move the desired focus in screen-relative directions, preserving diagonal speed.</summary>
+        public void Pan(Vector2 direction, float sensitivity, float deltaTime)
+        {
+            if (IsStrategic) return;
+            direction = Vector2.ClampMagnitude(direction, 1f);
+            float speed = Mathf.Max(8f, Zoom * .9f) * sensitivity;
+            targetFocus = ClampFocus(targetFocus + (right * direction.x + groundUp * direction.y) *
+                (speed * Mathf.Clamp(deltaTime, 0f, .1f)));
+        }
+
+        /// <summary>Zoom around a normalized viewport position, keeping its ground point fixed when bounds permit.</summary>
+        public void ZoomAt(float wheelSteps, Vector2 viewport, float aspect, float sensitivity)
+        {
+            if (IsStrategic) return;
+            float next = Mathf.Clamp(targetZoom * Mathf.Exp(-Mathf.Clamp(wheelSteps, -8f, 8f) * .14f * sensitivity),
+                MinimumZoom, MaximumZoom);
+            targetFocus = ClampFocus(targetFocus + Offset(viewport, aspect, targetZoom - next));
+            targetZoom = next;
+        }
+
+        /// <summary>Calculate the ground offset of an orthographic viewport point for a given half-height.</summary>
+        public static Vector3 GroundOffset(Vector2 viewport, float aspect, float size)
+        {
+            Quaternion rotation = Quaternion.Euler(Pitch, Yaw, 0f);
+            Vector3 f = rotation * Vector3.forward;
+            Vector3 up = new Vector3(f.x, 0f, f.z).normalized;
+            return ((rotation * Vector3.right) * ((viewport.x * 2f - 1f) * aspect) +
+                up * ((viewport.y * 2f - 1f) / -f.y)) * size;
+        }
+
+        /// <summary>Ground projection for the calibrated instance rather than the default profile.</summary>
+        public Vector3 Offset(Vector2 viewport, float aspect, float size) =>
+            (right * ((viewport.x * 2f - 1f) * aspect) + groundUp * ((viewport.y * 2f - 1f) * groundUpScale)) * size;
+
+        /// <summary>Center smoothly on a point without changing the selected zoom level.</summary>
+        public void Center(Vector3 point)
+        {
+            if (!IsStrategic) targetFocus = ClampFocus(point);
+        }
+
+        /// <summary>Enter the overview without losing the exact current tactical pose.</summary>
+        public void EnterStrategic(float aspect, Rect safeViewport)
+        {
+            if (!IsStrategic)
+            {
+                tacticalFocus = Focus;
+                tacticalZoom = Zoom;
+                IsStrategic = true;
+            }
+            FitStrategic(aspect, safeViewport);
+        }
+
+        /// <summary>Fit all four ground corners inside the usable viewport, preserving the classic orientation.</summary>
+        public void FitStrategic(float aspect, Rect safeViewport)
+        {
+            if (!IsStrategic) return;
+            aspect = Mathf.Max(.01f, aspect);
+            Vector3 center = new Vector3(bounds.center.x, 0f, bounds.center.y);
+            float horizontal = (Mathf.Abs(right.x) * bounds.width + Mathf.Abs(right.z) * bounds.height) * .5f;
+            float vertical = (Mathf.Abs(groundUp.x) * bounds.width + Mathf.Abs(groundUp.z) * bounds.height) * .5f / groundUpScale;
+            Zoom = targetZoom = Mathf.Max((horizontal + 5f) / (aspect * Mathf.Max(.01f, safeViewport.width)),
+                (vertical + 5f + verticalMargin) / Mathf.Max(.01f, safeViewport.height));
+            Focus = targetFocus = center - Offset(safeViewport.center, aspect, Zoom);
+        }
+
+        /// <summary>Restore the exact tactical view; no strategic pose leaks into tactical zoom limits.</summary>
+        public void ExitStrategic()
+        {
+            if (!IsStrategic) return;
+            IsStrategic = false;
+            Focus = targetFocus = tacticalFocus;
+            Zoom = targetZoom = tacticalZoom;
+        }
+
+        /// <summary>Discard pending easing so drag selection and pause keep an unchanged projection.</summary>
+        public void Stop()
+        {
+            targetFocus = Focus;
+            targetZoom = Zoom;
+        }
+
+        /// <summary>Ease focus and zoom using the same factor to preserve the cursor anchor during a zoom.</summary>
+        public void Advance(float deltaTime)
+        {
+            float blend = 1f - Mathf.Exp(-Response * Mathf.Clamp(deltaTime, 0f, .1f));
+            Focus = Vector3.Lerp(Focus, targetFocus, blend);
+            Zoom = Mathf.Lerp(Zoom, targetZoom, blend);
+            if ((Focus - targetFocus).sqrMagnitude < .000001f && Mathf.Abs(Zoom - targetZoom) < .001f)
+            {
+                Focus = targetFocus;
+                Zoom = targetZoom;
+            }
+        }
+
+        /// <summary>Publish the stable orientation and current smoothed pose to the Unity camera.</summary>
+        public void Apply(Camera camera)
+        {
+            camera.orthographic = true;
+            camera.orthographicSize = Zoom;
+            camera.nearClipPlane = .1f;
+            camera.farClipPlane = distance * 3f;
+            camera.transform.SetPositionAndRotation(Focus - forward * distance, orientation);
+        }
+
+        /// <summary>Get a proportional screen-edge pan vector in viewport coordinates.</summary>
+        public static Vector2 EdgeDirection(Vector2 viewport)
+        {
+            const float edge = .025f;
+            if (viewport.x < 0f || viewport.x > 1f || viewport.y < 0f || viewport.y > 1f) return Vector2.zero;
+            return new Vector2(Mathf.Clamp01((viewport.x - (1f - edge)) / edge) - Mathf.Clamp01((edge - viewport.x) / edge),
+                Mathf.Clamp01((viewport.y - (1f - edge)) / edge) - Mathf.Clamp01((edge - viewport.y) / edge));
+        }
+
+        /// <summary>Keep the camera focus inside the map while allowing edge areas to remain visible.</summary>
+        private Vector3 ClampFocus(Vector3 point) => new Vector3(Mathf.Clamp(point.x, bounds.xMin, bounds.xMax), 0f,
+            Mathf.Clamp(point.z, bounds.yMin, bounds.yMax));
+    }
+}

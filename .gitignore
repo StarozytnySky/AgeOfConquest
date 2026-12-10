@@ -1,0 +1,26 @@
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+[Bb]uilds/
+TestResults/
+.vs/
+.idea/
+*.csproj
+*.sln
+*.slnx
+*.user
+*.pidb
+*.booproj
+*.unityproj
+.DS_Store
+
+# Versioned Rider development solution; Unity-generated projects stay ignored.
+[Bb]in/
+!Developer/**/*.csproj
+!Developer/AgeOfConquest.Dev.sln
+
+# Standalone player launcher solution and projects.
+!Launcher/**/*.csproj
+!Launcher/AgeOfConquest.Launcher.sln

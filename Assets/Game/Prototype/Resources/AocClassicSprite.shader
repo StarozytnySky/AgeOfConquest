@@ -1,0 +1,66 @@
+Shader "AgeOfConquest/ClassicSprite"
+{
+    Properties
+    {
+        _MainTex ("Directional atlas", 2D) = "white" {}
+        _Frame ("Atlas rectangle", Vector) = (0,0,1,1)
+        _Tint ("Faction and selection", Color) = (1,1,1,1)
+        _Shadow ("Ground shadow", Float) = 0
+        _SrcBlend ("Source blend", Float) = 1
+        _DstBlend ("Destination blend", Float) = 0
+        _ZWrite ("Depth write", Float) = 1
+    }
+    SubShader
+    {
+        Tags { "Queue"="AlphaTest" "RenderType"="TransparentCutout" "RenderPipeline"="UniversalPipeline" }
+        Pass
+        {
+            Tags { "LightMode"="SRPDefaultUnlit" }
+            Cull Off
+            ZWrite [_ZWrite]
+            Blend [_SrcBlend] [_DstBlend]
+            CGPROGRAM
+            #pragma target 3.5
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile_instancing
+            #include "UnityCG.cginc"
+            sampler2D _MainTex;
+            float _Shadow;
+            UNITY_INSTANCING_BUFFER_START(Props)
+                UNITY_DEFINE_INSTANCED_PROP(float4, _Frame)
+                UNITY_DEFINE_INSTANCED_PROP(float4, _Tint)
+            UNITY_INSTANCING_BUFFER_END(Props)
+            struct Attributes { float4 vertex : POSITION; float2 uv : TEXCOORD0; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            struct Varyings { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; float4 tint : TEXCOORD1; };
+            Varyings vert(Attributes input)
+            {
+                UNITY_SETUP_INSTANCE_ID(input);
+                Varyings output;
+                output.pos = UnityObjectToClipPos(input.vertex);
+                float4 frame = UNITY_ACCESS_INSTANCED_PROP(Props, _Frame);
+                output.uv = _Shadow > .5 ? input.uv : frame.xy + input.uv * frame.zw;
+                output.tint = UNITY_ACCESS_INSTANCED_PROP(Props, _Tint);
+                return output;
+            }
+            float4 frag(Varyings input) : SV_Target
+            {
+                if (_Shadow > .5)
+                {
+                    float r = length(input.uv * 2 - 1);
+                    float alpha = (1-smoothstep(.35,1,r))*.33;
+                    // Selected units have a narrow green ground ring.
+                    float ring = input.tint.a * smoothstep(.70,.77,r) * (1-smoothstep(.88,.96,r));
+                    return float4(lerp(float3(.04,.04,.025),float3(.15,.95,.18),ring),max(alpha,ring*.8));
+                }
+                float4 c = tex2D(_MainTex, input.uv);
+                clip(c.a - .45);
+                float mask = smoothstep(.08,.35,min(c.r,c.b)-c.g);
+                c.rgb = lerp(c.rgb,input.tint.rgb * (.35 + .65*max(c.r,c.b)),mask);
+                return float4(c.rgb,1);
+            }
+            ENDCG
+        }
+    }
+    Fallback Off
+}
