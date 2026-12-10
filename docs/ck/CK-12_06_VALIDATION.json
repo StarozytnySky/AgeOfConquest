@@ -1,0 +1,65 @@
+{
+  "version": "0.4.2",
+  "wide_records_observed": 260,
+  "wide_frames_decoded": 216,
+  "wide_unsupported": [
+    {
+      "entry": "DECORS\\TOBJ25\\TOBJ25.RLE.MMP",
+      "count": 1,
+      "reason": "Unsupported IMGRLE header"
+    },
+    {
+      "entry": "ENTITIES\\MAPOBJECTS\\SANCTUARY\\SANCTUARY.RLE.MMP",
+      "count": 1,
+      "reason": "Unsupported IMGRLE header"
+    },
+    {
+      "entry": "ENTITIES\\VISUALS\\FOGS\\CFOG1.RLE.MMP",
+      "count": 6,
+      "reason": "Unsupported IMGRLE header"
+    },
+    {
+      "entry": "ENTITIES\\VISUALS\\FOGS\\CFOG2.RLE.MMP",
+      "count": 15,
+      "reason": "Unsupported IMGRLE header"
+    },
+    {
+      "entry": "ENTITIES\\VISUALS\\FOGS\\FOG1.RLE.MMP",
+      "count": 6,
+      "reason": "Unsupported IMGRLE header"
+    },
+    {
+      "entry": "ENTITIES\\VISUALS\\FOGS\\FOG2.RLE.MMP",
+      "count": 15,
+      "reason": "Unsupported IMGRLE header"
+    }
+  ],
+  "seasonal_exports": [
+    {
+      "season": "AS",
+      "atlas": [
+        2048,
+        2048
+      ],
+      "samples": 12,
+      "layers": 38
+    },
+    {
+      "season": "W",
+      "atlas": [
+        2048,
+        2048
+      ],
+      "samples": 12,
+      "layers": 38
+    }
+  ],
+  "python_tests": {
+    "importer": 17,
+    "terrain": 14,
+    "architecture": 8
+  },
+  "unity": "not run",
+  "visual_parity": "not verified",
+  "performance_20k": "not run"
+}

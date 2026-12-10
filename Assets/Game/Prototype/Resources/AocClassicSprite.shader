@@ -5,6 +5,7 @@ Shader "AgeOfConquest/ClassicSprite"
         _MainTex ("Directional atlas", 2D) = "white" {}
         _Frame ("Atlas rectangle", Vector) = (0,0,1,1)
         _Tint ("Faction and selection", Color) = (1,1,1,1)
+        _TeamRemap ("Prototype palette remap", Float) = 1
         _Shadow ("Ground shadow", Float) = 0
         _SrcBlend ("Source blend", Float) = 1
         _DstBlend ("Destination blend", Float) = 0
@@ -26,7 +27,7 @@ Shader "AgeOfConquest/ClassicSprite"
             #pragma multi_compile_instancing
             #include "UnityCG.cginc"
             sampler2D _MainTex;
-            float _Shadow;
+            float _Shadow, _TeamRemap;
             UNITY_INSTANCING_BUFFER_START(Props)
                 UNITY_DEFINE_INSTANCED_PROP(float4, _Frame)
                 UNITY_DEFINE_INSTANCED_PROP(float4, _Tint)
@@ -55,7 +56,7 @@ Shader "AgeOfConquest/ClassicSprite"
                 }
                 float4 c = tex2D(_MainTex, input.uv);
                 clip(c.a - .45);
-                float mask = smoothstep(.08,.35,min(c.r,c.b)-c.g);
+                float mask = _TeamRemap * smoothstep(.08,.35,min(c.r,c.b)-c.g);
                 c.rgb = lerp(c.rgb,input.tint.rgb * (.35 + .65*max(c.r,c.b)),mask);
                 return float4(c.rgb,1);
             }

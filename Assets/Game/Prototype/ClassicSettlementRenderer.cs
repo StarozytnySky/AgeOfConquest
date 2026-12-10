@@ -17,10 +17,11 @@ namespace Aoc.Prototype
         private readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
         private readonly Mesh card;
         private readonly Material material;
+        private readonly LocalClassicArchitecturePack local;
         public int VisibleCount { get; private set; }
 
         /// <summary>Load the original asset pack; failure allows the existing legacy buildings to remain visible.</summary>
-        public ClassicSettlementRenderer(Match match)
+        public ClassicSettlementRenderer(Match match, bool useLocal = false)
         {
             Shader shader = Resources.Load<Shader>("AocClassicSprite");
             Texture2D texture = Resources.Load<Texture2D>("AocClassicSettlements");
@@ -34,8 +35,20 @@ namespace Aoc.Prototype
                 SettlementState state = match.SettlementAt(i);
                 nations[i] = FoundingNation(state.Id, state.HomeFaction);
             }
-            material = new Material(shader) { name = "Classic settlement atlas", mainTexture = texture, enableInstancing = true };
-            card = ClassicFoliageArt.CreateCard();
+            local = useLocal ? LocalClassicArchitecturePack.TryLoad(match.Environment.Season) : null;
+            try
+            {
+                material = new Material(shader) { name = "Classic settlement atlas",
+                    mainTexture = local == null ? texture : local.Texture, enableInstancing = true };
+                if (local != null) material.SetFloat("_TeamRemap", 0);
+                card = ClassicFoliageArt.CreateCard();
+            }
+            catch
+            {
+                if (material != null) UnityEngine.Object.Destroy(material);
+                local?.Dispose();
+                throw;
+            }
         }
 
         /// <summary>Use an immutable visual style: neutral sites receive a deterministic provisional variant.</summary>
@@ -72,6 +85,11 @@ namespace Aoc.Prototype
         public static Vector3 LabelAnchor(Vector3 center, SettlementKind kind, Camera camera) =>
             Anchor(center, kind, camera) + camera.transform.up * (CardSize(kind) * .80f);
 
+        /// <summary>Use the actual cropped body top when local architecture is active.</summary>
+        internal Vector3 SiteLabel(int index, Vector3 center, SettlementKind kind, Camera camera) =>
+            local == null ? LabelAnchor(center, kind, camera) :
+                local.At(LocalClassicArchitecturePack.SiteIndex(kind, nations[index])).Label(center + Vector3.up * .08f, camera, local.PixelsPerUnit);
+
         /// <summary>Submit visible known settlements in one bounded batch; remembered ownership is respected.</summary>
         internal void Render(Match match, Camera camera, ChunkTerrainRenderer chunks, bool strategic)
         {
@@ -83,14 +101,22 @@ namespace Aoc.Prototype
                 float size = CardSize(state.Kind);
                 Vector3 center = new Vector3(state.Position.X / 1000f, chunks.GroundHeight(state.Position), state.Position.Z / 1000f);
                 Vector3 anchor = Anchor(center, state.Kind, camera);
+                LocalClassicArchitecturePack.Entry entry = local?.At(LocalClassicArchitecturePack.SiteIndex(state.Kind, nations[i]));
+                if (entry != null)
+                {
+                    anchor = center + Vector3.up * .08f;
+                    size = 2f * Mathf.Max(Mathf.Max(Mathf.Abs(entry.left), Mathf.Abs(entry.left + entry.width)),
+                        Mathf.Max(Mathf.Abs(entry.top), Mathf.Abs(entry.top + entry.height))) / local.PixelsPerUnit;
+                }
                 Vector3 viewport = camera.WorldToViewportPoint(anchor);
                 float yMargin = size / (2f * camera.orthographicSize);
                 float xMargin = yMargin / Mathf.Max(.01f, camera.aspect);
                 if (viewport.z <= 0 || viewport.x < -xMargin || viewport.x > 1 + xMargin ||
                     viewport.y < -yMargin || viewport.y > 1 + yMargin) continue;
                 int index = VisibleCount++;
-                cards[index] = Matrix4x4.TRS(anchor, camera.transform.rotation, Vector3.one * size);
-                frames[index] = Frame(state.Kind, nations[i]);
+                cards[index] = entry == null ? Matrix4x4.TRS(anchor, camera.transform.rotation, Vector3.one * size)
+                    : entry.Matrix(anchor, camera, local.PixelsPerUnit);
+                frames[index] = entry == null ? Frame(state.Kind, nations[i]) : entry.Frame(local.Width, local.Height);
                 Color tint = state.Owner == 0 ? new Color(.15f,.55f,.95f) :
                     state.Owner == 1 ? new Color(.85f,.20f,.12f) : new Color(.75f,.63f,.35f);
                 tints[index] = new Vector4(tint.r,tint.g,tint.b,0);
@@ -108,6 +134,7 @@ namespace Aoc.Prototype
         {
             UnityEngine.Object.Destroy(card);
             UnityEngine.Object.Destroy(material);
+            local?.Dispose();
         }
     }
 }

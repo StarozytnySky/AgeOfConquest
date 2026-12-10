@@ -132,6 +132,7 @@ class Frame:
     encoding: int
     size: int
     offset: int
+    row_bytes: int = 2
 
 
 class Sprite:
@@ -166,11 +167,14 @@ class Sprite:
             w, h = struct.unpack_from("<2I", data, pos+20)
             enc, size = struct.unpack_from("<HI", data, pos+28)
             offset = struct.unpack_from("<I", data, pos+50)[0]
+            wide = struct.unpack_from("<I", data, pos+38)[0]
+            require(wide in (0, 1), "Unsupported row offset flag")
+            row_bytes = 4 if wide else 2
             require(0 < w * h <= MAX_PIXELS and h <= 32767 and
                     x2-x+1 == w and y2-y+1 == h and
                     enc == (7 if kind == 4 else 1) and
-                    2*h <= size <= 65535, "Unsupported frame dimensions or encoding")
-            self.frames.append(Frame(x, y, w, h, enc, size, offset))
+                    row_bytes*h <= size <= (MAX_ENTRY if wide else 65535), "Unsupported frame dimensions or encoding")
+            self.frames.append(Frame(x, y, w, h, enc, size, offset, row_bytes))
 
     def decode(self, stream, index, shadow_alpha=128):
         """Decode transparent runs and palette runs (or a monochrome shadow)."""
@@ -184,9 +188,11 @@ class Sprite:
 
 def decode_rows(raw, frame, palette, shadow_alpha=128):
     w, h = frame.width, frame.height
-    require(len(raw) >= h*2, "Truncated row table")
-    offsets = struct.unpack_from(f"<{h}H", raw)
-    require(offsets[0] == 2*h and all(a <= b for a,b in
+    require(frame.row_bytes in (2, 4), "Unsupported row offset width")
+    table_size = h * frame.row_bytes
+    require(len(raw) >= table_size, "Truncated row table")
+    offsets = struct.unpack_from(f"<{h}" + ("I" if frame.row_bytes == 4 else "H"), raw)
+    require(offsets[0] == table_size and all(a <= b for a,b in
             zip(offsets, offsets[1:])) and offsets[-1] <= len(raw),
             "Unsupported or corrupt row offsets")
     output = bytearray(w*h*4)

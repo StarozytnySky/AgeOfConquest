@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.4.1 (CK-12.4–12.5 local terrain and camera integration source; visual/runtime validation open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.4.2 (CK-12.6 local architecture source integration; visual/runtime validation open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Current release sequence — Celtic Kings Visual Fidelity
@@ -17,7 +17,7 @@ Status: implemented means source exists; verified means actually executed in a s
 | CK-12.3 | Local CLI importer implemented and tested | PNG/BMP + JSON; 17 synthetic tests passed; Unity runtime integration open |
 | CK-12.4 | Calibration tooling and local camera profile integrated in source | Synthetic fit tested; original screenshots, reference metres, runtime projection and anchors open |
 | CK-12.5 | Local terrain loader, shader, masks and comparison scene implemented in source | Three real season exports verified; Unity/shader compilation, visual blend/tiling/scale and animated water open |
-| CK-12.6 | Planned | Architecture |
+| CK-12.6 | Local architecture exporter, settlement atlas and comparison gallery implemented in source | Two actual seasonal exports; Unity, original scale/order, complete settlement layouts, animated gates and independent wall entities open |
 | CK-12.7 | Planned | Units and animations |
 | CK-12.8 | Planned | Shadows, transparency and draw order |
 | CK-12.9 | Planned | Original-style interface |
@@ -29,6 +29,21 @@ CK-13.7–13.14 temporarily paused at user's direction; supply/transport
 implementation remains unchanged. Original assets must remain local and are
 not distributed. See `docs/ck/CK-12_01_03_ASSET_IMPORT.md` and
 `docs/ck/ASSET_DECODE_VALIDATION.json`.
+
+## CK-12.6 delivery gate (0.4.2)
+
+- [x] Support 32-bit row offsets in external RLE2; decode 216 real wide frames (44 in six unsupported header records remain).
+- [x] Read selected original entity XML, static crop/offset, z and sort offsets; retain per-layer provenance.
+- [x] Export two local architecture atlases (AS/W), 12 body samples each, from the actual original archive; never distribute generated art.
+- [x] Integrate six visual site mappings, stable founding styles, common provisional pixel scale and projected XML anchor with existing instanced renderer and fallback.
+- [x] Add isolated 12-object editor gallery for city, fortress, village, wall, tower and gate samples.
+- [x] Execute 39 Python regression tests, author Unity EditMode cases.
+- [ ] Compile Unity and shader; verify normal and missing/corrupt local packs, ownership HUD, fog, camera and terrain depth interaction.
+- [ ] Measure original unit-to-building scale; validate exact layer order, variations and complete settlement compositions.
+- [ ] Integrate independent wall/tower/gate objects when matching simulation/topology exists; current samples are gallery only. Gate state animation and original shadow/team-color/occlusion semantics remain open (CK-12.7/12.8).
+- Next: CK-12.7 units and animations; keep all outstanding visual/runtime gates tracked.
+
+See `docs/ck/CK-12_06_ARCHITECTURE.md` and `docs/ck/CK-12_06_VALIDATION.json`.
 
 ## CK-12.4/12.5 delivery gate (0.4.1)
 

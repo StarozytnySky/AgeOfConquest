@@ -1,7 +1,11 @@
-# Age of Conquest — 0.4.1 Celtic Kings Visual Fidelity
+# Age of Conquest — 0.4.2 Celtic Kings Visual Fidelity
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## CK-12.6 — Local original architecture (0.4.2)
+
+Export both local architecture variants with `tools/prepare-ck-architecture.py`; the existing local original graphics option selects the matching atlas for the next match. Missing or invalid architecture falls back independently to packaged art. See [architecture instructions](docs/ck/CK-12_06_ARCHITECTURE.md). The editor gallery is available under **Age of Conquest → Classic Architecture Comparison**. Source integration only; Unity and visual acceptance remain open.
 
 ## CK-12.4/12.5 — Local original terrain and camera profiles (0.4.1)
 

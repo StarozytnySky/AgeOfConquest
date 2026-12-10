@@ -393,7 +393,7 @@ namespace Aoc.Prototype
             }
             if (match.SettlementCount > 0)
             {
-                try { classicSettlements = new ClassicSettlementRenderer(match); }
+                try { classicSettlements = new ClassicSettlementRenderer(match, frontendAttached ? preferences.localClassicTerrain : useLocalClassicTerrain); }
                 catch (InvalidOperationException exception)
                 {
                     Debug.LogWarning("Classic settlements unavailable; using legacy buildings: " + exception.Message);
@@ -1219,7 +1219,7 @@ namespace Aoc.Prototype
                 if (!match.TryGetKnownSettlement(0, i, out SettlementState s, out bool current)) continue;
                 Vector3 center = ToWorld(s.Position);
                 Vector3 anchor = !IsStrategicView && classicSettlements?.Handles(i) == true
-                    ? ClassicSettlementRenderer.LabelAnchor(center, s.Kind, view) : center + Vector3.up * 4;
+                    ? classicSettlements.SiteLabel(i, center, s.Kind, view) : center + Vector3.up * 4;
                 Vector3 p = view.WorldToScreenPoint(anchor);
                 if (p.z <= 0 || p.x < 0 || p.x > Screen.width || p.y < 0 || p.y > Screen.height || IsOverHud(new Vector2(p.x, p.y))) continue;
                 // On crowded strategic maps retain all markers, but show neutral labels only on hover.

@@ -1,0 +1,118 @@
+{
+  "schema": 1,
+  "season": "W",
+  "width": 2048,
+  "height": 2048,
+  "sha256": "55aabcd6eb35b64a4cb5cf13843eb262fd6fd53f5615b4b18649952ec18addcb",
+  "pixelsPerWorldUnit": 44.0,
+  "entries": [
+    {
+      "id": "gaul-city",
+      "left": -173,
+      "top": -245,
+      "width": 352,
+      "height": 367,
+      "x": 2,
+      "y": 2
+    },
+    {
+      "id": "roman-city",
+      "left": -184,
+      "top": -329,
+      "width": 369,
+      "height": 446,
+      "x": 358,
+      "y": 2
+    },
+    {
+      "id": "gaul-fortress",
+      "left": -315,
+      "top": -325,
+      "width": 664,
+      "height": 584,
+      "x": 731,
+      "y": 2
+    },
+    {
+      "id": "roman-fortress",
+      "left": -330,
+      "top": -363,
+      "width": 669,
+      "height": 612,
+      "x": 2,
+      "y": 590
+    },
+    {
+      "id": "gaul-village",
+      "left": -109,
+      "top": -133,
+      "width": 213,
+      "height": 205,
+      "x": 675,
+      "y": 590
+    },
+    {
+      "id": "roman-village",
+      "left": -192,
+      "top": -282,
+      "width": 391,
+      "height": 422,
+      "x": 892,
+      "y": 590
+    },
+    {
+      "id": "gaul-tower",
+      "left": -45,
+      "top": -159,
+      "width": 96,
+      "height": 191,
+      "x": 1287,
+      "y": 590
+    },
+    {
+      "id": "roman-tower",
+      "left": -54,
+      "top": -164,
+      "width": 107,
+      "height": 198,
+      "x": 1387,
+      "y": 590
+    },
+    {
+      "id": "gaul-wall",
+      "left": -22,
+      "top": -122,
+      "width": 42,
+      "height": 179,
+      "x": 1498,
+      "y": 590
+    },
+    {
+      "id": "roman-wall",
+      "left": -27,
+      "top": -130,
+      "width": 54,
+      "height": 190,
+      "x": 1544,
+      "y": 590
+    },
+    {
+      "id": "gaul-gate",
+      "left": -113,
+      "top": -210,
+      "width": 227,
+      "height": 381,
+      "x": 1602,
+      "y": 590
+    },
+    {
+      "id": "roman-gate",
+      "left": -145,
+      "top": -264,
+      "width": 269,
+      "height": 403,
+      "x": 2,
+      "y": 1206
+    }
+  ]
+}

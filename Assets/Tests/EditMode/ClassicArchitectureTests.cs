@@ -1,0 +1,74 @@
+using Aoc.Prototype;
+using Aoc.Simulation;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace Aoc.Tests
+{
+    /// <summary>Validate presentation-only architecture mapping and descriptor contracts.</summary>
+    public sealed class ClassicArchitectureTests
+    {
+        /// <summary>Resolve founding style independently of current owner.</summary>
+        [TestCase(SettlementKind.City, 0, 0)]
+        [TestCase(SettlementKind.City, 1, 1)]
+        [TestCase(SettlementKind.Fortress, 0, 2)]
+        [TestCase(SettlementKind.Fortress, 1, 3)]
+        [TestCase(SettlementKind.Village, 0, 4)]
+        [TestCase(SettlementKind.Village, 1, 5)]
+        public void SiteMapping(SettlementKind kind, int nation, int expected) =>
+            Assert.That(LocalClassicArchitecturePack.SiteIndex(kind, nation), Is.EqualTo(expected));
+
+        /// <summary>Build a valid synthetic descriptor with separated entries.</summary>
+        private static LocalClassicArchitecturePack.Descriptor Descriptor()
+        {
+            var value = new LocalClassicArchitecturePack.Descriptor
+            {
+                schema = 1, season = "AS", width = 2048, height = 512,
+                sha256 = new string('a',64), pixelsPerWorldUnit = 44,
+                entries = new LocalClassicArchitecturePack.Entry[12]
+            };
+            for (int i = 0; i < 12; i++)
+                value.entries[i] = new LocalClassicArchitecturePack.Entry
+                { id = LocalClassicArchitecturePack.Ids[i], x = 2 + i * 40, y = 2,
+                    width = 32, height = 48, left = -16, top = -35 };
+            return value;
+        }
+
+        /// <summary>Reject overlap, wrong identity, invalid scale and wrong season.</summary>
+        [Test]
+        public void DescriptorChecks()
+        {
+            var value = Descriptor();
+            Assert.That(LocalClassicArchitecturePack.Valid(value,"AS"), Is.True);
+            Assert.That(LocalClassicArchitecturePack.Valid(value,"W"), Is.False);
+            value.entries[1].x = value.entries[0].x;
+            Assert.That(LocalClassicArchitecturePack.Valid(value,"AS"), Is.False);
+            value = Descriptor(); value.entries[0].id = "other";
+            Assert.That(LocalClassicArchitecturePack.Valid(value,"AS"), Is.False);
+            value = Descriptor(); value.pixelsPerWorldUnit = float.NaN;
+            Assert.That(LocalClassicArchitecturePack.Valid(value,"AS"), Is.False);
+        }
+
+        /// <summary>Map the source top-left to its screen-plane offset regardless of depth lift.</summary>
+        [Test]
+        public void XmlOriginPreserved()
+        {
+            var go = new GameObject("Architecture projection");
+            try
+            {
+                var camera = go.AddComponent<Camera>();
+                camera.orthographic = true;
+                camera.transform.rotation = Quaternion.Euler(45,45,0);
+                var e = Descriptor().entries[0];
+                var origin = new Vector3(3,2,4);
+                Matrix4x4 m = e.Matrix(origin,camera,44);
+                Vector3 topLeft = m.MultiplyPoint3x4(new Vector3(-.5f,.875f,0));
+                Assert.That(Vector3.Dot(topLeft-origin,camera.transform.right), Is.EqualTo(e.left/44f).Within(.0001f));
+                Assert.That(Vector3.Dot(topLeft-origin,camera.transform.up), Is.EqualTo(-e.top/44f).Within(.0001f));
+                Vector3 bottom = m.MultiplyPoint3x4(new Vector3(-.5f,-.125f,0));
+                Assert.That(bottom.y, Is.GreaterThanOrEqualTo(origin.y-.0001f));
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+    }
+}

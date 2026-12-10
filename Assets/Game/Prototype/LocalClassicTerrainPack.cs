@@ -103,7 +103,7 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Read a bounded file and reject truncation or expansion during the read.</summary>
-        private static byte[] ReadBounded(string path, int maximum)
+        internal static byte[] ReadBounded(string path, int maximum)
         {
             using var stream = File.OpenRead(path);
             if (stream.Length <= 0 || stream.Length > maximum) throw new InvalidDataException("Unexpected local file size.");
@@ -120,7 +120,7 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Validate the exported PNG hash and header before allocating a Unity texture.</summary>
-        private static Texture2D LoadTexture(string path, string digest, int width, int height, bool linear, bool mipmaps)
+        internal static Texture2D LoadTexture(string path, string digest, int width, int height, bool linear, bool mipmaps)
         {
             byte[] data = ReadBounded(path, 16 * 1024 * 1024);
             using var sha = SHA256.Create();

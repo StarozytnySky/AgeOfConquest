@@ -1,0 +1,137 @@
+using System;
+using System.IO;
+using Aoc.Simulation;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace Aoc.Prototype
+{
+    /// <summary>Validated local architecture atlas, owned by a match or comparison scene.</summary>
+    internal sealed class LocalClassicArchitecturePack : IDisposable
+    {
+        internal static readonly string[] Ids = {
+            "gaul-city", "roman-city", "gaul-fortress", "roman-fortress",
+            "gaul-village", "roman-village", "gaul-tower", "roman-tower",
+            "gaul-wall", "roman-wall", "gaul-gate", "roman-gate"
+        };
+
+        [Serializable]
+        internal sealed class Entry
+        {
+            public string id;
+            public int x, y, width, height, left, top;
+
+            /// <summary>Convert top-down image coordinates to Unity UVs with half-texel inset.</summary>
+            internal Vector4 Frame(int atlasWidth, int atlasHeight) =>
+                new Vector4((x + .5f) / atlasWidth, (atlasHeight - y - height + .5f) / atlasHeight,
+                    (width - 1f) / atlasWidth, (height - 1f) / atlasHeight);
+
+            /// <summary>Position a cropped card relative to the original XML origin, without moving the site.</summary>
+            internal Matrix4x4 Matrix(Vector3 origin, Camera camera, float pixelsPerUnit)
+            {
+                float w = width / pixelsPerUnit, h = height / pixelsPerUnit;
+                // The shared card spans [-.125,.875] vertically; its center is .375.
+                Vector3 anchor = origin + camera.transform.right * ((left + width * .5f) / pixelsPerUnit)
+                    - camera.transform.up * ((top + height * .875f) / pixelsPerUnit);
+                // Shift along view depth only, preserving projected XML origin while
+                // preventing the bottom of the card from crossing a flat ground plane.
+                float downward = Mathf.Max(0, (top + height) / pixelsPerUnit * camera.transform.up.y);
+                if (camera.transform.forward.y < -.05f)
+                    anchor -= camera.transform.forward * (downward / -camera.transform.forward.y);
+                return Matrix4x4.TRS(anchor, camera.transform.rotation, new Vector3(w, h, 1));
+            }
+
+            /// <summary>Compute the top of the original cropped body for label placement.</summary>
+            internal Vector3 Label(Vector3 origin, Camera camera, float pixelsPerUnit) =>
+                origin + camera.transform.up * (-top / pixelsPerUnit + .3f);
+        }
+
+        [Serializable]
+        internal sealed class Descriptor
+        {
+            public int schema, width, height;
+            public string season, sha256;
+            public float pixelsPerWorldUnit;
+            public Entry[] entries;
+        }
+
+        private readonly Descriptor descriptor;
+        internal Texture2D Texture { get; private set; }
+        internal float PixelsPerUnit => descriptor.pixelsPerWorldUnit;
+        internal int Width => descriptor.width;
+        internal int Height => descriptor.height;
+
+        /// <summary>Take ownership of the validated texture.</summary>
+        private LocalClassicArchitecturePack(Descriptor descriptor, Texture2D texture)
+        { this.descriptor = descriptor; Texture = texture; }
+
+        /// <summary>AS is the shared non-winter source art; W is the original winter variant.</summary>
+        internal static string Season(WorldSeason season) => season == WorldSeason.Winter ? "W" : "AS";
+
+        /// <summary>Use the known local folder and fail closed to the independent packaged art.</summary>
+        internal static LocalClassicArchitecturePack TryLoad(WorldSeason season)
+        {
+            if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return null;
+            Texture2D texture = null;
+            try
+            {
+                string key = Season(season);
+                string folder = Path.Combine(LocalClassicTerrainPack.LocalRoot, "architecture-" + key.ToLowerInvariant());
+                byte[] json = LocalClassicTerrainPack.ReadBounded(Path.Combine(folder, "architecture.json"), 65536);
+                var value = JsonUtility.FromJson<Descriptor>(System.Text.Encoding.UTF8.GetString(json));
+                if (!Valid(value, key)) throw new InvalidDataException("Invalid architecture descriptor.");
+                texture = LocalClassicTerrainPack.LoadTexture(Path.Combine(folder, "architecture.png"),
+                    value.sha256, value.width, value.height, false, false);
+                texture.wrapMode = TextureWrapMode.Clamp;
+                texture.filterMode = FilterMode.Point;
+                return new LocalClassicArchitecturePack(value, texture);
+            }
+            catch (Exception ex) when (ex is IOException || ex is InvalidDataException || ex is UnauthorizedAccessException ||
+                ex is ArgumentException || ex is InvalidOperationException || ex is UnityException ||
+                ex is System.Security.SecurityException)
+            {
+                if (texture != null) UnityEngine.Object.Destroy(texture);
+                Debug.LogWarning("Local classic architecture unavailable; using packaged art. " + ex.Message);
+                return null;
+            }
+        }
+
+        /// <summary>Reject wrong seasons, missing IDs, invalid crops, overlap and unreasonable scale.</summary>
+        internal static bool Valid(Descriptor value, string season)
+        {
+            if (value == null || value.schema != 1 || value.season != season || value.width != 2048 ||
+                (value.height != 512 && value.height != 1024 && value.height != 2048 && value.height != 4096) ||
+                !(value.pixelsPerWorldUnit >= 16 && value.pixelsPerWorldUnit <= 128) ||
+                string.IsNullOrEmpty(value.sha256) || value.sha256.Length != 64 ||
+                value.entries == null || value.entries.Length != Ids.Length) return false;
+            for (int i = 0; i < Ids.Length; i++)
+            {
+                Entry e = value.entries[i];
+                if (e == null || e.id != Ids[i] || e.width < 1 || e.height < 1 || e.width > 1024 || e.height > 1024 ||
+                    e.x < 2 || e.y < 2 || e.x > value.width - e.width - 2 || e.y > value.height - e.height - 2 ||
+                    e.left < -1024 || e.left > 1024 || e.top < -1024 || e.top > 1024) return false;
+                for (int j = 0; j < i; j++)
+                {
+                    Entry other = value.entries[j];
+                    if (e.x < other.x + other.width + 2 && e.x + e.width + 2 > other.x &&
+                        e.y < other.y + other.height + 2 && e.y + e.height + 2 > other.y) return false;
+                }
+            }
+            return true;
+        }
+
+        /// <summary>Choose a visual sample by immutable founding nation and logical site kind.</summary>
+        internal static int SiteIndex(SettlementKind kind, int nation) =>
+            (kind == SettlementKind.City ? 0 : kind == SettlementKind.Fortress ? 2 : 4) + (nation == 1 ? 1 : 0);
+
+        /// <summary>Return one of the bounded validated atlas entries.</summary>
+        internal Entry At(int index) => descriptor.entries[index];
+
+        /// <summary>Release the local GPU texture once.</summary>
+        public void Dispose()
+        {
+            if (Texture != null) UnityEngine.Object.Destroy(Texture);
+            Texture = null;
+        }
+    }
+}

@@ -1,3 +1,11 @@
+# 0.4.2 — CK-12.6 local original architecture
+
+- Decode external RLE2 frames with 32-bit row offsets; exercise 216 of 260 observed wide frames, leaving unsupported headers tracked.
+- Build two local-only architecture atlases from original entity XML and sprite layers; retain crop, layer and sort metadata.
+- Integrate six settlement visual samples with stable founding style, common provisional scale, original projected anchors, shared instanced draws and independent fallback.
+- Add a twelve-object comparison gallery including walls, towers and gate samples; do not add gameplay structures or modify simulation.
+- Run 39 Python regression tests; Unity/shader compilation, shadow/remap and visual scale/order remain open.
+
 # 0.4.1 — CK-12.4/12.5 local terrain integration
 
 - Add local season manifests, original transition mask atlas and two static water frames per season, exported only from the user's authorized original game.
