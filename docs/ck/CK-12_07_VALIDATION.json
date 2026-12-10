@@ -1,0 +1,71 @@
+{
+  "version": "0.4.3",
+  "reference": "CK_RageOfWar.rar",
+  "source_crc": {
+    "assets.pak": {
+      "size": 136583746,
+      "crc32": "1c2e8f18",
+      "matches_original": true
+    },
+    "data.pak": {
+      "size": 1177217,
+      "crc32": "b85b84d7",
+      "matches_original": true
+    },
+    "rle.mmp": {
+      "size": 169864686,
+      "crc32": "3b4061eb",
+      "matches_original": true
+    }
+  },
+  "exported_visual_classes": 18,
+  "exported_clips": 72,
+  "decoded_body_frames": 8708,
+  "rgba_atlas_mib": 290.5,
+  "gpu_body_cache_cap_mib": 320,
+  "valid_png_and_manifest_count": 72,
+  "invalid_export_checks": [],
+  "declared_row_discrepancies": [
+    {
+      "class_id": "GVikingLord",
+      "pose": "attack",
+      "entry": "ENTITIES\\UNITS\\VIKING\\VIKING_FIGHT.RLE.MMP"
+    },
+    {
+      "class_id": "GVikingLord",
+      "pose": "death",
+      "entry": "ENTITIES\\UNITS\\VIKING\\VIKING_DEATH.RLE.MMP"
+    },
+    {
+      "class_id": "GDruid",
+      "pose": "attack",
+      "entry": "ENTITIES\\UNITS\\GDRUID\\GDRUID_DEFENCE.RLE.MMP"
+    },
+    {
+      "class_id": "RPrinciple",
+      "pose": "idle",
+      "entry": "ENTITIES\\UNITS\\RSPEARMAN\\RSPEARMAN_IDLE.RLE.MMP"
+    },
+    {
+      "class_id": "RPriest",
+      "pose": "attack",
+      "entry": "ENTITIES\\UNITS\\RPRIEST\\RPRIEST_DEFENCE.RLE.MMP"
+    }
+  ],
+  "python_tests": {
+    "importer": 17,
+    "terrain": 14,
+    "architecture": 8,
+    "units": 9,
+    "total_passed": 48
+  },
+  "unity_editmode_tests": "authored, not executed",
+  "unity_compilation": "not executed",
+  "runtime_performance_20k": "not executed",
+  "original_direction_visual_samples": [
+    "GSwordsman idle (8)",
+    "GHorseman idle (12)"
+  ],
+  "source_simulation_changes": false,
+  "original_art_distributed": false
+}

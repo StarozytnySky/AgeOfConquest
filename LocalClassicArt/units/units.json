@@ -1,0 +1,2183 @@
+{
+  "schema": 1,
+  "classes": [
+    {
+      "id": "GSwordsman",
+      "classEntry": "CLASSES\\GSWORDSMAN.SC.XML",
+      "classSha256": "b04d7721cdabffaca09c94dd737baff67fe1cbbe5f17d2328bf8847814263dfa",
+      "entity": "ENTITIES\\UNITS\\GSWORDSMAN\\GSWORDSMAN.ENT.XML",
+      "entitySha256": "5fb8444e34d14abf424b710524123c1118a5fbe8835ec219080c32252904dc84",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\UNITS\\GSWORDSMAN\\GSWORDSMAN_IDLE.RLE.MMP",
+          "sha256": "7b17d9cd9f618529f616e2179505b22b93f8c3df956c1da0bb91402f7f136cab",
+          "animation": {
+            "idx": "13",
+            "name": "Idle",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "9",
+            "duration": "1050",
+            "default_duration": "150",
+            "action_time": "0",
+            "step": "0"
+          },
+          "image": {
+            "idx": "2",
+            "file": "GSwordsman_Idle",
+            "drawmode": "index",
+            "remaping": "none",
+            "rows": "7",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 56,
+          "width": 512,
+          "height": 512
+        },
+        {
+          "pose": "walk",
+          "source": "ENTITIES\\UNITS\\GSWORDSMAN\\GSWORDSMAN_WALK.RLE.MMP",
+          "sha256": "4514b7f79a0a8685c539a523f979d634fd0add041d0eb8124695042865705f1b",
+          "animation": {
+            "idx": "1",
+            "name": "walk",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "17",
+            "duration": "825",
+            "default_duration": "55",
+            "action_time": "0",
+            "step": "57"
+          },
+          "image": {
+            "idx": "3",
+            "file": "GSwordsman_Walk",
+            "drawmode": "index",
+            "remaping": "none",
+            "rows": "15",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 120,
+          "width": 512,
+          "height": 1024
+        },
+        {
+          "pose": "attack",
+          "source": "ENTITIES\\UNITS\\GSWORDSMAN\\GSWORDSMAN_FIGHT.RLE.MMP",
+          "sha256": "70f85f271c3d18f31925a1d3175a8137498bbf8e1747b683c8d4221505d8f233",
+          "animation": {
+            "idx": "5",
+            "name": "attack",
+            "startstate": "2",
+            "endstate": "2",
+            "frames": "17",
+            "duration": "1065",
+            "default_duration": "71",
+            "action_time": "639",
+            "step": "0"
+          },
+          "image": {
+            "idx": "4",
+            "file": "GSwordsman_Fight",
+            "drawmode": "index",
+            "remaping": "none",
+            "rows": "15",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 120,
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "pose": "death",
+          "source": "ENTITIES\\UNITS\\GSWORDSMAN\\GSWORDSMAN_DEATH.RLE.MMP",
+          "sha256": "25d8d624debbedd4cac073de60eeb4ea846eb7044c0746983d42ac5c9b6f9d2c",
+          "animation": {
+            "idx": "9",
+            "name": "die",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "22",
+            "duration": "8800",
+            "default_duration": "80",
+            "action_time": "0",
+            "step": "0"
+          },
+          "image": {
+            "idx": "5",
+            "file": "GSwordsman_Death",
+            "drawmode": "index",
+            "remaping": "none",
+            "rows": "20",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 160,
+          "width": 1024,
+          "height": 1024
+        }
+      ]
+    },
+    {
+      "id": "GArcher",
+      "classEntry": "CLASSES\\GARCHER.SC.XML",
+      "classSha256": "a64149135c9abd77fc40103102fb47524f933934cad65c1435ef73297e3e3e49",
+      "entity": "ENTITIES\\UNITS\\GARCHER\\GARCHER.ENT.XML",
+      "entitySha256": "b824ab4cd2d298eab705bc63f802cd6cf58e8c663902fb8da8bbff9c14a49027",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\UNITS\\GARCHER\\GARCHER_IDLE.RLE.MMP",
+          "sha256": "4468a1602b6e9cd4aa3712557c07f3dd47f07b684da932273e0775586331bd4b",
+          "animation": {
+            "idx": "13",
+            "name": "Idle",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "9",
+            "duration": "1050",
+            "default_duration": "150",
+            "action_time": "0",
+            "step": "0"
+          },
+          "image": {
+            "idx": "2",
+            "file": "GArcher_Idle",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "7",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 56,
+          "width": 512,
+          "height": 512
+        },
+        {
+          "pose": "walk",
+          "source": "ENTITIES\\UNITS\\GARCHER\\GARCHER_WALK.RLE.MMP",
+          "sha256": "61e9f64be19b613181d02d7133ffbe661070b5eedd8af0a1beb6c8cd5a97332c",
+          "animation": {
+            "idx": "1",
+            "name": "walk",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "17",
+            "duration": "825",
+            "default_duration": "55",
+            "action_time": "0",
+            "step": "46"
+          },
+          "image": {
+            "idx": "3",
+            "file": "GArcher_Walk",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "15",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 120,
+          "width": 512,
+          "height": 1024
+        },
+        {
+          "pose": "attack",
+          "source": "ENTITIES\\UNITS\\GARCHER\\GARCHER_FIGHT.RLE.MMP",
+          "sha256": "8cf524747d3887ede813762c5296d4aab264c38aece20525eae909471322fd92",
+          "animation": {
+            "idx": "5",
+            "name": "attack",
+            "startstate": "2",
+            "endstate": "2",
+            "frames": "16",
+            "duration": "994",
+            "default_duration": "71",
+            "action_time": "781",
+            "step": "0"
+          },
+          "image": {
+            "idx": "4",
+            "file": "GArcher_Fight",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "14",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 112,
+          "width": 512,
+          "height": 1024
+        },
+        {
+          "pose": "death",
+          "source": "ENTITIES\\UNITS\\GARCHER\\GARCHER_DEATH.RLE.MMP",
+          "sha256": "654bb298a6617f7032172ce308f4503323d59dc0c35a0c13181157ea3f685aaa",
+          "animation": {
+            "idx": "9",
+            "name": "die",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "22",
+            "duration": "8800",
+            "default_duration": "80",
+            "action_time": "0",
+            "step": "0"
+          },
+          "image": {
+            "idx": "5",
+            "file": "GArcher_Death",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "20",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 160,
+          "width": 512,
+          "height": 1024
+        }
+      ]
+    },
+    {
+      "id": "GAxeman",
+      "classEntry": "CLASSES\\GAXEMAN.SC.XML",
+      "classSha256": "6e152bc4c74f0d1854bbdb84c39469d836ad10de17e3f87f0f435d4c27b78a61",
+      "entity": "ENTITIES\\UNITS\\GAXEMAN\\GAXEMAN.ENT.XML",
+      "entitySha256": "d7ca7592d2000fd03cf352babdcb6210ef0460221e13cb0288ac1b3830cb312f",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\UNITS\\GAXEMAN\\GAXEMAN_IDLE.RLE.MMP",
+          "sha256": "5b6a5554a173a00fc066854521810eb99d572f503f20230dd81d922ecf0bca14",
+          "animation": {
+            "idx": "13",
+            "name": "Idle",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "9",
+            "duration": "1050",
+            "default_duration": "150",
+            "action_time": "0",
+            "step": "0"
+          },
+          "image": {
+            "idx": "2",
+            "file": "GAxeman_Idle",
+            "drawmode": "index",
+            "remaping": "none",
+            "rows": "7",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 56,
+          "width": 512,
+          "height": 512
+        },
+        {
+          "pose": "walk",
+          "source": "ENTITIES\\UNITS\\GAXEMAN\\GAXEMAN_WALK.RLE.MMP",
+          "sha256": "d2a07dcb3981fc9112773844ef841285aa71ad49f13d6bb98e1d9e2bbe5e5f1f",
+          "animation": {
+            "idx": "1",
+            "name": "walk",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "17",
+            "duration": "825",
+            "default_duration": "55",
+            "action_time": "0",
+            "step": "42"
+          },
+          "image": {
+            "idx": "3",
+            "file": "GAxeman_Walk",
+            "drawmode": "index",
+            "remaping": "none",
+            "rows": "15",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 120,
+          "width": 512,
+          "height": 1024
+        },
+        {
+          "pose": "attack",
+          "source": "ENTITIES\\UNITS\\GAXEMAN\\GAXEMAN_FIGHT.RLE.MMP",
+          "sha256": "7f2b80c4f80f669ec253cc18207f32be858bcb4562c5d2bee9706997545aecc4",
+          "animation": {
+            "idx": "5",
+            "name": "attack",
+            "startstate": "2",
+            "endstate": "2",
+            "frames": "17",
+            "duration": "1065",
+            "default_duration": "71",
+            "action_time": "639",
+            "step": "0"
+          },
+          "image": {
+            "idx": "4",
+            "file": "GAxeman_Fight",
+            "drawmode": "index",
+            "remaping": "none",
+            "rows": "15",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 120,
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "pose": "death",
+          "source": "ENTITIES\\UNITS\\GAXEMAN\\GAXEMAN_DEATH.RLE.MMP",
+          "sha256": "ca427d5b29b79e64b35e0990516b0b402f2501393f1d71b5b8756d4a47b575fc",
+          "animation": {
+            "idx": "9",
+            "name": "die",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "22",
+            "duration": "8800",
+            "default_duration": "80",
+            "action_time": "0",
+            "step": "0"
+          },
+          "image": {
+            "idx": "5",
+            "file": "GAxeman_Death",
+            "drawmode": "index",
+            "remaping": "none",
+            "rows": "20",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 160,
+          "width": 1024,
+          "height": 1024
+        }
+      ]
+    },
+    {
+      "id": "GSpearman",
+      "classEntry": "CLASSES\\GSPEARMAN.SC.XML",
+      "classSha256": "1fd19df9c2c8574ded36dc62ab03203609680a731ca576c78f205ddb718f3e85",
+      "entity": "ENTITIES\\UNITS\\GSPEARMAN\\GSPEARMAN.ENT.XML",
+      "entitySha256": "12bb81135f5eff19ec3f8b9c53677d605d222c8b294809e2854173148f055315",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\UNITS\\GSPEARMAN\\GSPEARMAN_IDLE.RLE.MMP",
+          "sha256": "1899774178b119bc5d3911fe668255eef25bc2e503b22b0227c0431690533301",
+          "animation": {
+            "idx": "13",
+            "name": "Idle",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "9",
+            "duration": "1050",
+            "default_duration": "150",
+            "action_time": "0",
+            "step": "0"
+          },
+          "image": {
+            "idx": "2",
+            "file": "GSpearman_Idle",
+            "drawmode": "index",
+            "remaping": "none",
+            "rows": "7",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 56,
+          "width": 512,
+          "height": 512
+        },
+        {
+          "pose": "walk",
+          "source": "ENTITIES\\UNITS\\GSPEARMAN\\GSPEARMAN_WALK.RLE.MMP",
+          "sha256": "781d1d6ade6ae86396c40971beee3613c19e5be6e0d5c1eb4af909abe1a815c0",
+          "animation": {
+            "idx": "1",
+            "name": "walk",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "17",
+            "duration": "825",
+            "default_duration": "55",
+            "action_time": "0",
+            "step": "42"
+          },
+          "image": {
+            "idx": "3",
+            "file": "GSpearman_Walk",
+            "drawmode": "index",
+            "remaping": "none",
+            "rows": "15",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 120,
+          "width": 512,
+          "height": 1024
+        },
+        {
+          "pose": "attack",
+          "source": "ENTITIES\\UNITS\\GSPEARMAN\\GSPEARMAN_FIGHT.RLE.MMP",
+          "sha256": "d2749825b3c9f9bded3855776282682b2d30680609204432e696b50f9939d17f",
+          "animation": {
+            "idx": "5",
+            "name": "attack",
+            "startstate": "2",
+            "endstate": "2",
+            "frames": "17",
+            "duration": "1065",
+            "default_duration": "71",
+            "action_time": "497",
+            "step": "0"
+          },
+          "image": {
+            "idx": "4",
+            "file": "GSpearman_Fight",
+            "drawmode": "index",
+            "remaping": "none",
+            "rows": "15",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 120,
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "pose": "death",
+          "source": "ENTITIES\\UNITS\\GSPEARMAN\\GSPEARMAN_DEATH.RLE.MMP",
+          "sha256": "84a825e6dddde34525b5a29b0592c72caf5912e52939b53546dbeadb48bad329",
+          "animation": {
+            "idx": "9",
+            "name": "die",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "22",
+            "duration": "8800",
+            "default_duration": "80",
+            "action_time": "0",
+            "step": "0"
+          },
+          "image": {
+            "idx": "5",
+            "file": "GSpearman_Death",
+            "drawmode": "index",
+            "remaping": "none",
+            "rows": "20",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 160,
+          "width": 1024,
+          "height": 1024
+        }
+      ]
+    },
+    {
+      "id": "GHorseman",
+      "classEntry": "CLASSES\\GHORSEMAN.SC.XML",
+      "classSha256": "cb8f17a975b5b32dbce67df924a325694c9c4e56c3a928d61b01ef5822f1c17f",
+      "entity": "ENTITIES\\UNITS\\GHORSEMAN\\GHORSEMAN.ENT.XML",
+      "entitySha256": "737765e9239984cc63d0cba37c76d06efb1db2e96e483413e9779686cb49f906",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\UNITS\\GHORSEMAN\\GHORSEMAN_IDLE.RLE.MMP",
+          "sha256": "de805675b5717b482b8ff32ff0af862ed83db20ac11613a260e22dd69653e746",
+          "animation": {
+            "idx": "13",
+            "name": "Idle",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "9",
+            "duration": "1050",
+            "default_duration": "150",
+            "action_time": "0",
+            "step": "0"
+          },
+          "image": {
+            "idx": "2",
+            "file": "GHorseman_Idle",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "7",
+            "columns": "12"
+          },
+          "exactTimeline": true,
+          "frames": 84,
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "pose": "walk",
+          "source": "ENTITIES\\UNITS\\GHORSEMAN\\GHORSEMAN_WALK.RLE.MMP",
+          "sha256": "e92af82188c43ecf7ecba31368930461af510f1a9b93b7dac3d42a2418bd1d84",
+          "animation": {
+            "idx": "1",
+            "name": "walk",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "16",
+            "duration": "770",
+            "default_duration": "55",
+            "action_time": "0",
+            "step": "60"
+          },
+          "image": {
+            "idx": "3",
+            "file": "GHorseman_Walk",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "14",
+            "columns": "12"
+          },
+          "exactTimeline": true,
+          "frames": 168,
+          "width": 1024,
+          "height": 2048
+        },
+        {
+          "pose": "attack",
+          "source": "ENTITIES\\UNITS\\GHORSEMAN\\GHORSEMAN_FIGHT.RLE.MMP",
+          "sha256": "01942a37a3ffffca3c852fc79e55f70da9e2b157b3bcde4f66433805fa86e75b",
+          "animation": {
+            "idx": "5",
+            "name": "attack",
+            "startstate": "2",
+            "endstate": "2",
+            "frames": "17",
+            "duration": "1065",
+            "default_duration": "71",
+            "action_time": "568",
+            "step": "0"
+          },
+          "image": {
+            "idx": "4",
+            "file": "GHorseman_Fight",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "15",
+            "columns": "12"
+          },
+          "exactTimeline": true,
+          "frames": 180,
+          "width": 1024,
+          "height": 2048
+        },
+        {
+          "pose": "death",
+          "source": "ENTITIES\\UNITS\\GHORSEMAN\\GHORSEMAN_DEATH.RLE.MMP",
+          "sha256": "5c92c75b376acbc49f28c4ce5c54883ce3d76ff60e892794884e9f1bb7fa3e97",
+          "animation": {
+            "idx": "9",
+            "name": "die",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "22",
+            "duration": "8800",
+            "default_duration": "80",
+            "action_time": "0",
+            "step": "0"
+          },
+          "image": {
+            "idx": "5",
+            "file": "GHorseman_Death",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "20",
+            "columns": "12"
+          },
+          "exactTimeline": true,
+          "frames": 240,
+          "width": 2048,
+          "height": 2048
+        }
+      ]
+    },
+    {
+      "id": "GWFighter",
+      "classEntry": "CLASSES\\GWFIGHTER.SC.XML",
+      "classSha256": "16220e978d56ba2ed3ccf37f8ecc1ce8679625da4810a745431a2ba2dc41a891",
+      "entity": "ENTITIES\\UNITS\\GWFIGHTER\\GWFIGHTER.ENT.XML",
+      "entitySha256": "f09b6452320d5a24872f380633b2ae718e96d2c390f6c2551ba2af994dc7fa44",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\UNITS\\GWFIGHTER\\GWFIGHTER_IDLE.RLE.MMP",
+          "sha256": "7fa653a4e888ce7f771eb42c4289557070b1a4ab2515984f201bfdfae9f84d57",
+          "animation": {
+            "idx": "13",
+            "name": "Idle",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "9",
+            "duration": "1050",
+            "default_duration": "150",
+            "action_time": "0",
+            "step": "0"
+          },
+          "image": {
+            "idx": "2",
+            "file": "GWFighter_Idle",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "7",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 56,
+          "width": 512,
+          "height": 512
+        },
+        {
+          "pose": "walk",
+          "source": "ENTITIES\\UNITS\\GWFIGHTER\\GWFIGHTER_WALK.RLE.MMP",
+          "sha256": "41d289481b060551c755fefc589e362d48ad15a792351f3897018ced16885ce0",
+          "animation": {
+            "idx": "1",
+            "name": "walk",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "18",
+            "duration": "770",
+            "default_duration": "55",
+            "action_time": "0",
+            "step": "50"
+          },
+          "image": {
+            "idx": "3",
+            "file": "GWFighter_Walk",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "16",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 128,
+          "width": 512,
+          "height": 1024
+        },
+        {
+          "pose": "attack",
+          "source": "ENTITIES\\UNITS\\GWFIGHTER\\GWFIGHTER_FIGHT.RLE.MMP",
+          "sha256": "5fc8c3a9b0977b3c9bd8447de0037ea8b53ab71c7d845b76c28efe2f7eae08c4",
+          "animation": {
+            "idx": "5",
+            "name": "attack",
+            "startstate": "2",
+            "endstate": "2",
+            "frames": "17",
+            "duration": "923",
+            "default_duration": "71",
+            "action_time": "639",
+            "step": "0"
+          },
+          "image": {
+            "idx": "4",
+            "file": "GWFighter_Fight",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "15",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 120,
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "pose": "death",
+          "source": "ENTITIES\\UNITS\\GWFIGHTER\\GWFIGHTER_DEATH.RLE.MMP",
+          "sha256": "1d4d80f5595201a36f29f49c0fcc4469d1983e4bbb4a1211cb50dacc9c3b20f2",
+          "animation": {
+            "idx": "9",
+            "name": "die",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "22",
+            "duration": "8800",
+            "default_duration": "80",
+            "action_time": "0",
+            "step": "0"
+          },
+          "image": {
+            "idx": "5",
+            "file": "GWFighter_Death",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "20",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 160,
+          "width": 1024,
+          "height": 1024
+        }
+      ]
+    },
+    {
+      "id": "GVikingLord",
+      "classEntry": "CLASSES\\GVIKINGLORD.SC.XML",
+      "classSha256": "b39078339558aef5f589efbece87af5bbcaeeb2ac17f994a7d6986f08188cb82",
+      "entity": "ENTITIES\\UNITS\\VIKING\\VIKING.ENT.XML",
+      "entitySha256": "3fc4d7ede47d5e85bb81fe8f43733574cb210f2f7a9165d76f61da5a5749790d",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\UNITS\\VIKING\\VIKING_IDLE.RLE.MMP",
+          "sha256": "71e26e4068b0ef83f2413d45642d31cbb1f574698dcc8a925fdec0eda3d2a90e",
+          "animation": {
+            "idx": "13",
+            "name": "Idle",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "11",
+            "duration": "1350",
+            "default_duration": "150",
+            "action_time": "0",
+            "step": "0"
+          },
+          "image": {
+            "idx": "2",
+            "file": "Viking_Idle",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "9",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 72,
+          "width": 512,
+          "height": 1024
+        },
+        {
+          "pose": "walk",
+          "source": "ENTITIES\\UNITS\\VIKING\\VIKING_WALK.RLE.MMP",
+          "sha256": "9ca1ab12d83637e54fd475a96b453b5cf0bc7ebf0e4625f0f635f9d64c7ca0c1",
+          "animation": {
+            "idx": "1",
+            "name": "walk",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "16",
+            "duration": "1288",
+            "default_duration": "92",
+            "action_time": "0",
+            "step": "66"
+          },
+          "image": {
+            "idx": "3",
+            "file": "Viking_Walk",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "14",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 112,
+          "width": 512,
+          "height": 1024
+        },
+        {
+          "pose": "attack",
+          "source": "ENTITIES\\UNITS\\VIKING\\VIKING_FIGHT.RLE.MMP",
+          "sha256": "aa56f1552994bdf57aba72aafd6455114809df2e15f6301daa32d773fd018743",
+          "animation": {
+            "idx": "5",
+            "name": "attack",
+            "startstate": "2",
+            "endstate": "2",
+            "frames": "17",
+            "duration": "1065",
+            "default_duration": "71",
+            "action_time": "639",
+            "step": "0"
+          },
+          "image": {
+            "idx": "4",
+            "file": "Viking_Fight",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "12",
+            "columns": "8"
+          },
+          "exactTimeline": false,
+          "frames": 120,
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "pose": "death",
+          "source": "ENTITIES\\UNITS\\VIKING\\VIKING_DEATH.RLE.MMP",
+          "sha256": "6e406e485520077c8434cfb6a0a89489e692f3422bbba8df249d8e3d80f3c0c0",
+          "animation": {
+            "idx": "9",
+            "name": "die",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "21",
+            "duration": "7800",
+            "default_duration": "80",
+            "action_time": "1120",
+            "step": "0"
+          },
+          "image": {
+            "idx": "5",
+            "file": "Viking_Death",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "19",
+            "columns": "8"
+          },
+          "exactTimeline": false,
+          "frames": 160,
+          "width": 1024,
+          "height": 1024
+        }
+      ]
+    },
+    {
+      "id": "GDruid",
+      "classEntry": "CLASSES\\GDRUID.SC.XML",
+      "classSha256": "fe4737572752ad51a7b29f589b7cdbdff3518a8c01b90eaa08f7e40bf4dbdca2",
+      "entity": "ENTITIES\\UNITS\\GDRUID\\GDRUID.ENT.XML",
+      "entitySha256": "1962c0b9a7dc044434f294111e4e64488a2e20201c35e930a44ea2fd78133e2c",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\UNITS\\GDRUID\\GDRUID_IDLE.RLE.MMP",
+          "sha256": "63bd82f2e33597e22741f5c0f0815c57391648dd89460c7714823d065762cbcf",
+          "animation": {
+            "idx": "13",
+            "name": "Idle",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "9",
+            "duration": "385",
+            "default_duration": "55",
+            "action_time": "0",
+            "step": "0"
+          },
+          "image": {
+            "idx": "2",
+            "file": "GDruid_Idle",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "7",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 56,
+          "width": 256,
+          "height": 512
+        },
+        {
+          "pose": "walk",
+          "source": "ENTITIES\\UNITS\\GDRUID\\GDRUID_WALK.RLE.MMP",
+          "sha256": "52c65c296066f206a760127b5ce506de70d79892232a6ba6dc77ce00bc6e1a29",
+          "animation": {
+            "idx": "1",
+            "name": "Walk",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "16",
+            "duration": "1008",
+            "default_duration": "72",
+            "action_time": "0",
+            "step": "37"
+          },
+          "image": {
+            "idx": "8",
+            "file": "GDruid_Walk",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "14",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 112,
+          "width": 512,
+          "height": 1024
+        },
+        {
+          "pose": "attack",
+          "source": "ENTITIES\\UNITS\\GDRUID\\GDRUID_DEFENCE.RLE.MMP",
+          "sha256": "2a572331523e6960ac3e478c9ef68f379d08491a5b9abe998adc4222c94d95c1",
+          "animation": {
+            "idx": "5",
+            "name": "Defence",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "13",
+            "duration": "770",
+            "default_duration": "70",
+            "action_time": "350",
+            "step": "0"
+          },
+          "image": {
+            "idx": "7",
+            "file": "GDruid_Defence",
+            "drawmode": "player_color",
+            "remaping": "pingpong",
+            "rows": "11",
+            "columns": "8"
+          },
+          "exactTimeline": false,
+          "frames": 48,
+          "width": 256,
+          "height": 512
+        },
+        {
+          "pose": "death",
+          "source": "ENTITIES\\UNITS\\GDRUID\\GDRUID_DEATH.RLE.MMP",
+          "sha256": "042869b67206442702a6e48e3dbb972ec0ffda7a9d8420cf3ab044a3fd630c87",
+          "animation": {
+            "idx": "9",
+            "name": "die",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "22",
+            "duration": "8800",
+            "default_duration": "80",
+            "action_time": "0",
+            "step": "0"
+          },
+          "image": {
+            "idx": "5",
+            "file": "GDruid_Death",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "20",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 160,
+          "width": 1024,
+          "height": 1024
+        }
+      ]
+    },
+    {
+      "id": "RHastatus",
+      "classEntry": "CLASSES\\RSWORDSMAN.SC.XML",
+      "classSha256": "f9c7b14fc286f97b9aa4c4ea5d44abb74dca0d154baa1bb06c6fbc0ba5cc7fdb",
+      "entity": "ENTITIES\\UNITS\\RSWORDSMAN\\RSWORDSMAN.ENT.XML",
+      "entitySha256": "7957a7b75efcb42a7e42926972229009a678cf0c8ee8f810dc258a0ccb599651",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\UNITS\\RSWORDSMAN\\RSWORDSMAN_IDLE.RLE.MMP",
+          "sha256": "20af9ee915f61a8c39d6ce5fe9a1bcf34cf799ff9bdf1e25f73fad022b793ccf",
+          "animation": {
+            "idx": "13",
+            "name": "Idle",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "10",
+            "duration": "1200",
+            "default_duration": "150",
+            "action_time": "0",
+            "step": "0"
+          },
+          "image": {
+            "idx": "2",
+            "file": "RSwordsman_Idle",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "8",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 64,
+          "width": 512,
+          "height": 512
+        },
+        {
+          "pose": "walk",
+          "source": "ENTITIES\\UNITS\\RSWORDSMAN\\RSWORDSMAN_WALK.RLE.MMP",
+          "sha256": "cd3000d9137eb575bcf075a2f61da10b3cdb014f1d6de611ace4b381f0b132d5",
+          "animation": {
+            "idx": "1",
+            "name": "walk",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "17",
+            "duration": "825",
+            "default_duration": "55",
+            "action_time": "0",
+            "step": "42"
+          },
+          "image": {
+            "idx": "3",
+            "file": "RSwordsman_Walk",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "15",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 120,
+          "width": 512,
+          "height": 1024
+        },
+        {
+          "pose": "attack",
+          "source": "ENTITIES\\UNITS\\RSWORDSMAN\\RSWORDSMAN_FIGHT.RLE.MMP",
+          "sha256": "e29f911cf11e9c94513ee1ced6393c98e016867eb89d0ab5d33376ce52b8999f",
+          "animation": {
+            "idx": "5",
+            "name": "attack",
+            "startstate": "2",
+            "endstate": "2",
+            "frames": "16",
+            "duration": "994",
+            "default_duration": "71",
+            "action_time": "426",
+            "step": "0"
+          },
+          "image": {
+            "idx": "4",
+            "file": "RSwordsman_Fight",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "14",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 112,
+          "width": 512,
+          "height": 1024
+        },
+        {
+          "pose": "death",
+          "source": "ENTITIES\\UNITS\\RSWORDSMAN\\RSWORDSMAN_DEATH.RLE.MMP",
+          "sha256": "4d918181a29d21270821fcec136f01cfe82d87af4b44fed78eafd77f4503ac6d",
+          "animation": {
+            "idx": "9",
+            "name": "die",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "22",
+            "duration": "8800",
+            "default_duration": "80",
+            "action_time": "0",
+            "step": "0"
+          },
+          "image": {
+            "idx": "5",
+            "file": "RSwordsman_Death",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "20",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 160,
+          "width": 1024,
+          "height": 1024
+        }
+      ]
+    },
+    {
+      "id": "RArcher",
+      "classEntry": "CLASSES\\RARCHER.SC.XML",
+      "classSha256": "dc7f6c3e2de8a96e9063c3c047befe0712acc0ed9416ea46237fd754d405316e",
+      "entity": "ENTITIES\\UNITS\\RARCHER\\RARCHER.ENT.XML",
+      "entitySha256": "0492200b785802aecfa4a307015e0924ee33d2c69745946276b7edae6133513d",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\UNITS\\RARCHER\\RARCHER_IDLE.RLE.MMP",
+          "sha256": "294fc05402b72c4ec510ad1e09a65507a603e048eeb7aa812a67b78ed936a02b",
+          "animation": {
+            "idx": "13",
+            "name": "Idle",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "10",
+            "duration": "1200",
+            "default_duration": "150",
+            "action_time": "0",
+            "step": "0"
+          },
+          "image": {
+            "idx": "2",
+            "file": "RArcher_Idle",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "8",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 64,
+          "width": 512,
+          "height": 512
+        },
+        {
+          "pose": "walk",
+          "source": "ENTITIES\\UNITS\\RARCHER\\RARCHER_WALK.RLE.MMP",
+          "sha256": "06ac69360be3935a17da87c231b2e9f559fea78de74da423834b31a9cc308ff1",
+          "animation": {
+            "idx": "1",
+            "name": "walk",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "17",
+            "duration": "825",
+            "default_duration": "55",
+            "action_time": "0",
+            "step": "41"
+          },
+          "image": {
+            "idx": "3",
+            "file": "RArcher_Walk",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "15",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 120,
+          "width": 512,
+          "height": 1024
+        },
+        {
+          "pose": "attack",
+          "source": "ENTITIES\\UNITS\\RARCHER\\RARCHER_FIGHT.RLE.MMP",
+          "sha256": "a7b1d6623e4cdf73e92f6d4141730528669b096f0a84ef5731b5ccef1c15d7b9",
+          "animation": {
+            "idx": "5",
+            "name": "attack",
+            "startstate": "2",
+            "endstate": "2",
+            "frames": "17",
+            "duration": "1065",
+            "default_duration": "71",
+            "action_time": "781",
+            "step": "0"
+          },
+          "image": {
+            "idx": "4",
+            "file": "RArcher_Fight",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "15",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 120,
+          "width": 512,
+          "height": 1024
+        },
+        {
+          "pose": "death",
+          "source": "ENTITIES\\UNITS\\RARCHER\\RARCHER_DEATH.RLE.MMP",
+          "sha256": "4fd7a0db915cbb1bbf181a65ce10e9607202c0f76cbe35476acb79d1aed567ae",
+          "animation": {
+            "idx": "9",
+            "name": "die",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "22",
+            "duration": "8800",
+            "default_duration": "80",
+            "action_time": "0",
+            "step": "0"
+          },
+          "image": {
+            "idx": "5",
+            "file": "RArcher_Death",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "20",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 160,
+          "width": 1024,
+          "height": 1024
+        }
+      ]
+    },
+    {
+      "id": "RGladiator",
+      "classEntry": "CLASSES\\RGLADIATOR.SC.XML",
+      "classSha256": "fc52c1393cf721ce98902a37529677eca19529ffce8f5bb56f3396a11959b27a",
+      "entity": "ENTITIES\\UNITS\\RGLADIATOR\\RGLADIATOR.ENT.XML",
+      "entitySha256": "5996e57ebcf317a24b8d26f42aa703d49ed21c4ec3e0bf2ad355c18b1efbaca9",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\UNITS\\RGLADIATOR\\RGLADIATOR_IDLE.RLE.MMP",
+          "sha256": "8ec4d79224dd1c4de373677a15049ce2c6f2ca8f144625f279127d0adfefdaa7",
+          "animation": {
+            "idx": "13",
+            "name": "Idle",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "10",
+            "duration": "1200",
+            "default_duration": "150",
+            "action_time": "0",
+            "step": "0"
+          },
+          "image": {
+            "idx": "2",
+            "file": "RGladiator_Idle",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "8",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 64,
+          "width": 512,
+          "height": 512
+        },
+        {
+          "pose": "walk",
+          "source": "ENTITIES\\UNITS\\RGLADIATOR\\RGLADIATOR_WALK.RLE.MMP",
+          "sha256": "18af5173af6b5375c81e5e0e3a1bb559b90e4cd12267bf568e1adce05c3d9586",
+          "animation": {
+            "idx": "1",
+            "name": "walk",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "14",
+            "duration": "996",
+            "default_duration": "83",
+            "action_time": "0",
+            "step": "42"
+          },
+          "image": {
+            "idx": "3",
+            "file": "RGladiator_Walk",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "12",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 96,
+          "width": 512,
+          "height": 1024
+        },
+        {
+          "pose": "attack",
+          "source": "ENTITIES\\UNITS\\RGLADIATOR\\RGLADIATOR_FIGHT.RLE.MMP",
+          "sha256": "15f161c44a144bf5b14f030ee82232b70b9cd39a5169cca8220d9fe2f12ca2f1",
+          "animation": {
+            "idx": "5",
+            "name": "attack",
+            "startstate": "2",
+            "endstate": "2",
+            "frames": "17",
+            "duration": "1065",
+            "default_duration": "71",
+            "action_time": "426",
+            "step": "0"
+          },
+          "image": {
+            "idx": "4",
+            "file": "RGladiator_Fight",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "15",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 120,
+          "width": 512,
+          "height": 1024
+        },
+        {
+          "pose": "death",
+          "source": "ENTITIES\\UNITS\\RGLADIATOR\\RGLADIATOR_DEATH.RLE.MMP",
+          "sha256": "6e388c996433ac2164dfa0db38ca92c9aeaf483f898c2c72f5aaecddef57165a",
+          "animation": {
+            "idx": "9",
+            "name": "die",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "22",
+            "duration": "8800",
+            "default_duration": "80",
+            "action_time": "0",
+            "step": "0"
+          },
+          "image": {
+            "idx": "5",
+            "file": "RGladiator_Death",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "20",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 160,
+          "width": 1024,
+          "height": 1024
+        }
+      ]
+    },
+    {
+      "id": "RPrinciple",
+      "classEntry": "CLASSES\\RSPEARMAN.SC.XML",
+      "classSha256": "35da2965db96710db9dfa7255fc618f784212d78898fd04c6355f67ee47253b7",
+      "entity": "ENTITIES\\UNITS\\RSPEARMAN\\RSPEARMAN.ENT.XML",
+      "entitySha256": "f1611058c593cd21efda72cc45294ced69aacdf4c5c7b32a31133b5a1a04be89",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\UNITS\\RSPEARMAN\\RSPEARMAN_IDLE.RLE.MMP",
+          "sha256": "2924de4d0f68f038119fcb3bbd1d80fdb444121087ff95b3134da12a133629ad",
+          "animation": {
+            "idx": "13",
+            "name": "Idle",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "6",
+            "duration": "600",
+            "default_duration": "150",
+            "action_time": "0",
+            "step": "0"
+          },
+          "image": {
+            "idx": "2",
+            "file": "RSpearman_Idle",
+            "drawmode": "player_color",
+            "remaping": "pingpong",
+            "rows": "7",
+            "columns": "8"
+          },
+          "exactTimeline": false,
+          "frames": 32,
+          "width": 256,
+          "height": 512
+        },
+        {
+          "pose": "walk",
+          "source": "ENTITIES\\UNITS\\RSPEARMAN\\RSPEARMAN_WALK.RLE.MMP",
+          "sha256": "df05cb8ad7bdfe2c439d95aa94879b5ce07dc6444855d0c3b59bee854622e88d",
+          "animation": {
+            "idx": "1",
+            "name": "walk",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "16",
+            "duration": "770",
+            "default_duration": "55",
+            "action_time": "0",
+            "step": "46"
+          },
+          "image": {
+            "idx": "3",
+            "file": "RSpearman_Walk",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "14",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 112,
+          "width": 512,
+          "height": 1024
+        },
+        {
+          "pose": "attack",
+          "source": "ENTITIES\\UNITS\\RSPEARMAN\\RSPEARMAN_FIGHT.RLE.MMP",
+          "sha256": "fef09cde6e6388eeeaf52d760ca4ed5eac587d2f5738178808e2cfb07e919ddd",
+          "animation": {
+            "idx": "5",
+            "name": "attack",
+            "startstate": "2",
+            "endstate": "2",
+            "frames": "9",
+            "duration": "840",
+            "default_duration": "120",
+            "action_time": "240",
+            "step": "0"
+          },
+          "image": {
+            "idx": "4",
+            "file": "RSpearman_Fight",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "7",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 56,
+          "width": 512,
+          "height": 1024
+        },
+        {
+          "pose": "death",
+          "source": "ENTITIES\\UNITS\\RSPEARMAN\\RSPEARMAN_DEATH.RLE.MMP",
+          "sha256": "404ae7c524e5ea9219aa44e25e0954581a334cd30d8a3517b4173ebbe6c974d1",
+          "animation": {
+            "idx": "9",
+            "name": "die",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "20",
+            "duration": "3800",
+            "default_duration": "80",
+            "action_time": "0",
+            "step": "0"
+          },
+          "image": {
+            "idx": "5",
+            "file": "RSpearman_Death",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "18",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 144,
+          "width": 1024,
+          "height": 1024
+        }
+      ]
+    },
+    {
+      "id": "RScout",
+      "classEntry": "CLASSES\\RHORSEMAN.SC.XML",
+      "classSha256": "fc1fe5372179384af8196e06cefca0e77531d4c71b253df0fbfb9c39d42226ce",
+      "entity": "ENTITIES\\UNITS\\RHORSEMAN\\RHORSEMAN.ENT.XML",
+      "entitySha256": "d4ed109b9894b2f7eefced7c730606fa15bfe08e74c5f65f695db91f1144e23e",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\UNITS\\RHORSEMAN\\RHORSEMAN_IDLE.RLE.MMP",
+          "sha256": "64346810c1424daef48706cde98d4f28f18da459ea9d44d7e5605f546a2e0f4b",
+          "animation": {
+            "idx": "13",
+            "name": "Idle",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "15",
+            "duration": "1950",
+            "default_duration": "150",
+            "action_time": "0",
+            "step": "0"
+          },
+          "image": {
+            "idx": "2",
+            "file": "RHorseman_Idle",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "13",
+            "columns": "12"
+          },
+          "exactTimeline": true,
+          "frames": 156,
+          "width": 1024,
+          "height": 2048
+        },
+        {
+          "pose": "walk",
+          "source": "ENTITIES\\UNITS\\RHORSEMAN\\RHORSEMAN_WALK.RLE.MMP",
+          "sha256": "82e51fd4f7ea1b738749cf73741e74a372ba9bfc23fd3f56ed8ff06641377086",
+          "animation": {
+            "idx": "1",
+            "name": "walk",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "14",
+            "duration": "660",
+            "default_duration": "55",
+            "action_time": "0",
+            "step": "75"
+          },
+          "image": {
+            "idx": "3",
+            "file": "RHorseman_Walk",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "12",
+            "columns": "12"
+          },
+          "exactTimeline": true,
+          "frames": 144,
+          "width": 1024,
+          "height": 2048
+        },
+        {
+          "pose": "attack",
+          "source": "ENTITIES\\UNITS\\RHORSEMAN\\RHORSEMAN_FIGHT.RLE.MMP",
+          "sha256": "275a93cea020bffb10f4da23c805a3a146d227f5eaf7dc56c02d0dc09e78c860",
+          "animation": {
+            "idx": "5",
+            "name": "attack",
+            "startstate": "2",
+            "endstate": "2",
+            "frames": "12",
+            "duration": "710",
+            "default_duration": "71",
+            "action_time": "284",
+            "step": "0"
+          },
+          "image": {
+            "idx": "4",
+            "file": "RHorseman_Fight",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "10",
+            "columns": "12"
+          },
+          "exactTimeline": true,
+          "frames": 120,
+          "width": 1024,
+          "height": 2048
+        },
+        {
+          "pose": "death",
+          "source": "ENTITIES\\UNITS\\RHORSEMAN\\RHORSEMAN_DEATH.RLE.MMP",
+          "sha256": "deec9a0bdf741f3851799e53ee93bc6ae8700db19de0e2c0798f90bd7c0133f0",
+          "animation": {
+            "idx": "9",
+            "name": "die",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "22",
+            "duration": "15140",
+            "default_duration": "80",
+            "action_time": "0",
+            "step": "0"
+          },
+          "image": {
+            "idx": "5",
+            "file": "RHorseman_Death",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "20",
+            "columns": "12"
+          },
+          "exactTimeline": true,
+          "frames": 240,
+          "width": 2048,
+          "height": 2048
+        }
+      ]
+    },
+    {
+      "id": "RPraetorian",
+      "classEntry": "CLASSES\\RPRETORIAN.SC.XML",
+      "classSha256": "e221bb289f080d917d0d552f2c2475d3bbdedd50dddeb4f9ad8e8638d20851db",
+      "entity": "ENTITIES\\UNITS\\PRETORIAN\\PRETORIAN.ENT.XML",
+      "entitySha256": "7f9432a1ddac165c2c14b51c680f3af0485e4caef062dda78ae2b1dad44abdf7",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\UNITS\\PRETORIAN\\PRETORIAN_IDLE.RLE.MMP",
+          "sha256": "7d99f9525bb1da8bd56c522ff7bfe2488c280853d7b29da4b673d866b03d6d0d",
+          "animation": {
+            "idx": "13",
+            "name": "Idle",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "9",
+            "duration": "1050",
+            "default_duration": "150",
+            "action_time": "0",
+            "step": "0"
+          },
+          "image": {
+            "idx": "2",
+            "file": "Pretorian_Idle",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "7",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 56,
+          "width": 512,
+          "height": 512
+        },
+        {
+          "pose": "walk",
+          "source": "ENTITIES\\UNITS\\PRETORIAN\\PRETORIAN_WALK.RLE.MMP",
+          "sha256": "54ad2d264c5ba44ccbaab04677fb049963e5c8d98a436f4e53c55ce94f1682fe",
+          "animation": {
+            "idx": "1",
+            "name": "walk",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "17",
+            "duration": "1095",
+            "default_duration": "73",
+            "action_time": "0",
+            "step": "37"
+          },
+          "image": {
+            "idx": "3",
+            "file": "Pretorian_Walk",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "15",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 120,
+          "width": 512,
+          "height": 1024
+        },
+        {
+          "pose": "attack",
+          "source": "ENTITIES\\UNITS\\PRETORIAN\\PRETORIAN_FIGHT.RLE.MMP",
+          "sha256": "addaa723a95acd0c0fd1f695e89a58026da80e6f081d73f03a465fd7b99482c1",
+          "animation": {
+            "idx": "5",
+            "name": "attack",
+            "startstate": "2",
+            "endstate": "2",
+            "frames": "17",
+            "duration": "1095",
+            "default_duration": "73",
+            "action_time": "584",
+            "step": "0"
+          },
+          "image": {
+            "idx": "4",
+            "file": "Pretorian_Fight",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "15",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 120,
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "pose": "death",
+          "source": "ENTITIES\\UNITS\\PRETORIAN\\PRETORIAN_DEATH.RLE.MMP",
+          "sha256": "f217cf7f5d7bdde3670209e354333041648c02248dc7b395bdac435d573bb088",
+          "animation": {
+            "idx": "9",
+            "name": "die",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "22",
+            "duration": "8800",
+            "default_duration": "80",
+            "action_time": "0",
+            "step": "0"
+          },
+          "image": {
+            "idx": "5",
+            "file": "Pretorian_Death",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "20",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 160,
+          "width": 1024,
+          "height": 1024
+        }
+      ]
+    },
+    {
+      "id": "RLiberatus",
+      "classEntry": "CLASSES\\RLIBERATUS.SC.XML",
+      "classSha256": "4c1994545441b30357416e38e3d1bbe6cf46b250ff9b02adf85402a8aa61695e",
+      "entity": "ENTITIES\\UNITS\\GHERO5\\GHERO5.ENT.XML",
+      "entitySha256": "d9e13b7689cb47999d403341fdd4d27a88edcb746fc72045ff812e4d81294ba2",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\UNITS\\GHERO5\\GHERO5_IDLE.RLE.MMP",
+          "sha256": "22964b862cdf2072a33141a19dd2f6782dc08f716654738133108e683c552ebb",
+          "animation": {
+            "idx": "13",
+            "name": "Idle",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "9",
+            "duration": "1050",
+            "default_duration": "150",
+            "action_time": "0",
+            "step": "0"
+          },
+          "image": {
+            "idx": "2",
+            "file": "GHero5_Idle",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "7",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 56,
+          "width": 512,
+          "height": 512
+        },
+        {
+          "pose": "walk",
+          "source": "ENTITIES\\UNITS\\GHERO5\\GHERO5_WALK.RLE.MMP",
+          "sha256": "ac170bcca62b5953b60b1ab8bf68c004f911431dc55d09476900812f0a600ff5",
+          "animation": {
+            "idx": "1",
+            "name": "walk",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "16",
+            "duration": "770",
+            "default_duration": "55",
+            "action_time": "0",
+            "step": "75"
+          },
+          "image": {
+            "idx": "3",
+            "file": "GHero5_Walk",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "14",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 112,
+          "width": 512,
+          "height": 1024
+        },
+        {
+          "pose": "attack",
+          "source": "ENTITIES\\UNITS\\GHERO5\\GHERO5_FIGHT.RLE.MMP",
+          "sha256": "9563dc6087e00fccfedfac83a25ed4fffca463bf484952bfdf50d9e461a0b2bd",
+          "animation": {
+            "idx": "5",
+            "name": "attack",
+            "startstate": "2",
+            "endstate": "2",
+            "frames": "17",
+            "duration": "1065",
+            "default_duration": "71",
+            "action_time": "639",
+            "step": "0"
+          },
+          "image": {
+            "idx": "4",
+            "file": "GHero5_Fight",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "15",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 120,
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "pose": "death",
+          "source": "ENTITIES\\UNITS\\GHERO5\\GHERO5_DEATH1.RLE.MMP",
+          "sha256": "f138629d7a1d1be15eb20979c7fa60f8008bee1afcf958719cd0e4b480d6f4e2",
+          "animation": {
+            "idx": "9",
+            "name": "die",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "16",
+            "duration": "8320",
+            "default_duration": "80",
+            "action_time": "0",
+            "step": "0"
+          },
+          "image": {
+            "idx": "5",
+            "file": "GHero5_Death1",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "14",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 112,
+          "width": 1024,
+          "height": 2048
+        }
+      ]
+    },
+    {
+      "id": "RPriest",
+      "classEntry": "CLASSES\\RPRIEST.SC.XML",
+      "classSha256": "ad3ae2f818abe379d85ea78a71de4dab8c69e885978729d3abf3b3e9bc814909",
+      "entity": "ENTITIES\\UNITS\\RPRIEST\\RPRIEST.ENT.XML",
+      "entitySha256": "f21d01228e8b8a0d86ab876001b7b58f069ebf90caf14a1092b30ff6196d59e4",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\UNITS\\RPRIEST\\RPRIEST_IDLE.RLE.MMP",
+          "sha256": "9d8612f878f1097ad2d7fe7cc638344984743c120d842dbdf80e806ce265e099",
+          "animation": {
+            "idx": "13",
+            "name": "Idle",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "9",
+            "duration": "385",
+            "default_duration": "55",
+            "action_time": "0",
+            "step": "0"
+          },
+          "image": {
+            "idx": "2",
+            "file": "RPriest_Idle",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "7",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 56,
+          "width": 256,
+          "height": 512
+        },
+        {
+          "pose": "walk",
+          "source": "ENTITIES\\UNITS\\RPRIEST\\RPRIEST_WALK.RLE.MMP",
+          "sha256": "9da542aad509387df4906d8ca194ad2b8783684e3836fc62c72a5c39c6d05e10",
+          "animation": {
+            "idx": "1",
+            "name": "Walk",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "16",
+            "duration": "1008",
+            "default_duration": "72",
+            "action_time": "0",
+            "step": "37"
+          },
+          "image": {
+            "idx": "8",
+            "file": "RPriest_Walk",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "14",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 112,
+          "width": 512,
+          "height": 1024
+        },
+        {
+          "pose": "attack",
+          "source": "ENTITIES\\UNITS\\RPRIEST\\RPRIEST_DEFENCE.RLE.MMP",
+          "sha256": "c6e6e4f661bd06689e3a603cdd4abc7c34d15b86a22cc679c29a14111a85bf2f",
+          "animation": {
+            "idx": "5",
+            "name": "Defence",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "13",
+            "duration": "770",
+            "default_duration": "70",
+            "action_time": "350",
+            "step": "0"
+          },
+          "image": {
+            "idx": "7",
+            "file": "RPriest_Defence",
+            "drawmode": "player_color",
+            "remaping": "pingpong",
+            "rows": "11",
+            "columns": "8"
+          },
+          "exactTimeline": false,
+          "frames": 48,
+          "width": 256,
+          "height": 512
+        },
+        {
+          "pose": "death",
+          "source": "ENTITIES\\UNITS\\RPRIEST\\RPRIEST_DEATH.RLE.MMP",
+          "sha256": "802fa7d5f318fe4cc310567d9585d6eda10f7f70a9eee99e834dc776259688cb",
+          "animation": {
+            "idx": "9",
+            "name": "die",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "22",
+            "duration": "8800",
+            "default_duration": "80",
+            "action_time": "0",
+            "step": "0"
+          },
+          "image": {
+            "idx": "5",
+            "file": "RPriest_Death",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "20",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "frames": 160,
+          "width": 1024,
+          "height": 1024
+        }
+      ]
+    },
+    {
+      "id": "HeroGaul",
+      "classEntry": "CLASSES\\GHERO01.SC.XML",
+      "classSha256": "018eb4d5f400abbd7777e79d0cbd3e13e57dfb9807a3663d8e1cd5490b2ae4a7",
+      "entity": "ENTITIES\\UNITS\\GHERO01\\GHERO01.ENT.XML",
+      "entitySha256": "775c5080fb0d446ef9baa5dd20984ae4c6d62aae4cd2b900d50db1906f9af02d",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\UNITS\\GHERO01\\GHERO01_IDLE.RLE.MMP",
+          "sha256": "6638e17b866accf7dd3138ee36a0f0976c1333298c408e1df0180c5511fa88bc",
+          "animation": {
+            "idx": "13",
+            "name": "Idle",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "9",
+            "duration": "1361",
+            "default_duration": "150",
+            "action_time": "0",
+            "step": "0"
+          },
+          "image": {
+            "idx": "2",
+            "file": "GHero01_Idle",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "7",
+            "columns": "12"
+          },
+          "exactTimeline": true,
+          "frames": 84,
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "pose": "walk",
+          "source": "ENTITIES\\UNITS\\GHERO01\\GHERO01_WALK.RLE.MMP",
+          "sha256": "d872a74bb7b8793a5f239a4751083a78a68d3332bbca7d5c63d952dcde38e3b7",
+          "animation": {
+            "idx": "1",
+            "name": "walk",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "15",
+            "duration": "695",
+            "default_duration": "55",
+            "action_time": "0",
+            "step": "75"
+          },
+          "image": {
+            "idx": "3",
+            "file": "GHero01_Walk",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "13",
+            "columns": "12"
+          },
+          "exactTimeline": true,
+          "frames": 156,
+          "width": 1024,
+          "height": 2048
+        },
+        {
+          "pose": "attack",
+          "source": "ENTITIES\\UNITS\\GHERO01\\GHERO01_FIGHT.RLE.MMP",
+          "sha256": "e06f20a4a72eca02dcc7c69d3042d6d46995987e79dad7e241e85927df656a4d",
+          "animation": {
+            "idx": "5",
+            "name": "attack",
+            "startstate": "2",
+            "endstate": "2",
+            "frames": "17",
+            "duration": "892",
+            "default_duration": "71",
+            "action_time": "375",
+            "step": "0"
+          },
+          "image": {
+            "idx": "4",
+            "file": "GHero01_Fight",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "15",
+            "columns": "12"
+          },
+          "exactTimeline": true,
+          "frames": 180,
+          "width": 1024,
+          "height": 2048
+        },
+        {
+          "pose": "death",
+          "source": "ENTITIES\\UNITS\\GHERO01\\GHERO01_DEATH.RLE.MMP",
+          "sha256": "bffaa011a43501dedef8b48d0256934150014d37544872287f4b26ebda0d5e6c",
+          "animation": {
+            "idx": "9",
+            "name": "die",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "22",
+            "duration": "14234",
+            "default_duration": "80",
+            "action_time": "0",
+            "step": "0"
+          },
+          "image": {
+            "idx": "5",
+            "file": "GHero01_Death",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "20",
+            "columns": "12"
+          },
+          "exactTimeline": true,
+          "frames": 240,
+          "width": 2048,
+          "height": 2048
+        }
+      ]
+    },
+    {
+      "id": "HeroRoman",
+      "classEntry": "CLASSES\\RHERO6.SC.XML",
+      "classSha256": "c6fde21e0d9849156a050d9c7fa59fe780cbd445ec44083de9459f631baf93d6",
+      "entity": "ENTITIES\\UNITS\\RHERO6\\RHERO6.ENT.XML",
+      "entitySha256": "36cf93e5643cc7a431f8c20553c60859824ffbc418fbb4ee325a09b406ea2ede",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\UNITS\\RHERO6\\RHERO6_IDLE.RLE.MMP",
+          "sha256": "2b7b15ce0ff86bc662565d77ada65e4480d3062c299df60bd2e195c80c0b7a78",
+          "animation": {
+            "idx": "13",
+            "name": "Idle",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "15",
+            "duration": "1361",
+            "default_duration": "150",
+            "action_time": "0",
+            "step": "0"
+          },
+          "image": {
+            "idx": "2",
+            "file": "RHero6_Idle",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "13",
+            "columns": "12"
+          },
+          "exactTimeline": true,
+          "frames": 156,
+          "width": 1024,
+          "height": 2048
+        },
+        {
+          "pose": "walk",
+          "source": "ENTITIES\\UNITS\\RHERO6\\RHERO6_WALK.RLE.MMP",
+          "sha256": "a880c1e61e43a4939ce5cd59ea57322ba79c8f645f9cf463406fdb7de232b261",
+          "animation": {
+            "idx": "1",
+            "name": "walk",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "14",
+            "duration": "695",
+            "default_duration": "55",
+            "action_time": "0",
+            "step": "75"
+          },
+          "image": {
+            "idx": "3",
+            "file": "RHero6_Walk",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "12",
+            "columns": "12"
+          },
+          "exactTimeline": true,
+          "frames": 144,
+          "width": 1024,
+          "height": 2048
+        },
+        {
+          "pose": "attack",
+          "source": "ENTITIES\\UNITS\\RHERO6\\RHERO6_FIGHT.RLE.MMP",
+          "sha256": "e26bdb75de26eb5fdbe3d00011a84076b346abd0b4e686679744e79c5613b1b9",
+          "animation": {
+            "idx": "5",
+            "name": "attack",
+            "startstate": "2",
+            "endstate": "2",
+            "frames": "12",
+            "duration": "892",
+            "default_duration": "71",
+            "action_time": "375",
+            "step": "0"
+          },
+          "image": {
+            "idx": "4",
+            "file": "RHero6_Fight",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "10",
+            "columns": "12"
+          },
+          "exactTimeline": true,
+          "frames": 120,
+          "width": 1024,
+          "height": 2048
+        },
+        {
+          "pose": "death",
+          "source": "ENTITIES\\UNITS\\RHERO6\\RHERO6_DEATH.RLE.MMP",
+          "sha256": "aa5cfa64a998365b56f32492608a63987bef1cc22ed51b2ecfa10b7b6ddbbe78",
+          "animation": {
+            "idx": "9",
+            "name": "die",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "22",
+            "duration": "14234",
+            "default_duration": "80",
+            "action_time": "0",
+            "step": "0"
+          },
+          "image": {
+            "idx": "5",
+            "file": "RHero6_Death",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "20",
+            "columns": "12"
+          },
+          "exactTimeline": true,
+          "frames": 240,
+          "width": 2048,
+          "height": 2048
+        }
+      ]
+    }
+  ]
+}

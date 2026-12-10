@@ -1,0 +1,91 @@
+using Aoc.Simulation;
+using UnityEngine;
+
+namespace Aoc.Prototype
+{
+    /// <summary>Inspect original unit clips, all directions and crop origins using the gameplay loader.</summary>
+    public sealed class ClassicUnitComparison : MonoBehaviour
+    {
+        private LocalClassicUnitPack pack;
+        private int selectedClass, selectedPose;
+        private float startTime;
+        private bool paused;
+        private int tick;
+
+        /// <summary>Initialize the local-only loader and preview clock.</summary>
+        private void Start()
+        {
+            Shader shader = Resources.Load<Shader>("AocClassicSprite");
+            if (shader != null && shader.isSupported) pack = new LocalClassicUnitPack(shader);
+            startTime = Time.unscaledTime;
+        }
+
+        /// <summary>Update the preview tick without touching any match state.</summary>
+        private void Update()
+        {
+            if (!paused) tick = Mathf.Max(0, Mathf.FloorToInt((Time.unscaledTime - startTime) * Match.TicksPerSecond));
+        }
+
+        /// <summary>Reset the clock when selecting a different clip or replaying a one-shot animation.</summary>
+        private void Restart()
+        {
+            tick = 0; startTime = Time.unscaledTime;
+        }
+
+        /// <summary>Display the same class, frame durations and direction columns as the gameplay renderer.</summary>
+        private void OnGUI()
+        {
+            GUI.Label(new Rect(12, 8, Screen.width - 24, 22), "CK unit comparison | local source bodies | yellow crosses = XML origins");
+            int nextClass = GUI.SelectionGrid(new Rect(12, 34, Mathf.Max(1,Screen.width - 24), 90),
+                selectedClass, LocalClassicUnitPack.Ids, 6);
+            int nextPose = GUI.SelectionGrid(new Rect(12, 128, Mathf.Max(1,Screen.width - 260), 26),
+                selectedPose, LocalClassicUnitPack.Poses, 4);
+            if (nextClass != selectedClass || nextPose != selectedPose)
+            { selectedClass = nextClass; selectedPose = nextPose; Restart(); }
+            if (GUI.Button(new Rect(Screen.width - 232, 128, 100, 26), "Restart")) Restart();
+            if (GUI.Button(new Rect(Screen.width - 124, 128, 112, 26), paused ? "Resume" : "Pause"))
+            {
+                paused = !paused;
+                if (!paused) startTime = Time.unscaledTime - tick / (float)Match.TicksPerSecond;
+            }
+            var clip = pack?.Get(selectedClass, selectedPose);
+            if (clip == null)
+            {
+                GUI.Label(new Rect(12, 164, Screen.width - 24, 50),
+                    "Export LocalClassicArt/units using tools/prepare-ck-units.py. Missing clips are not embedded.");
+                return;
+            }
+            var d = clip.Data;
+            float cellWidth = Mathf.Max(1, (Screen.width - 24f) / 4f);
+            int rows = (d.directions + 3) / 4;
+            float cellHeight = Mathf.Max(1, (Screen.height - 212f) / rows);
+            float scale = Mathf.Min(cellWidth / 170f, Mathf.Max(1,cellHeight - 22f) / 170f);
+            GUI.Label(new Rect(12, 160, Screen.width - 24, 22),
+                $"{d.directions} directions | {d.rows} image rows | {d.duration} ms | action {d.actionTime} ms");
+            for (int direction = 0; direction < d.directions; direction++)
+            {
+                float heading = direction * 360f / d.directions - 180f;
+                int index = LocalClassicUnitPack.FrameIndex(d,tick,heading,selectedPose < 2);
+                var entry = d.entries[index];
+                float left = 12 + direction % 4 * cellWidth, top = 184 + direction / 4 * cellHeight;
+                float ox = left + cellWidth * .5f, oy = top + (cellHeight - 22f) * .75f;
+                GUI.Box(new Rect(left,top,cellWidth-2,cellHeight-2),GUIContent.none);
+                var rect = new Rect(ox+entry.left*scale,oy+entry.top*scale,entry.width*scale,entry.height*scale);
+                Vector4 uv = clip.Frames[index];
+                GUI.DrawTextureWithTexCoords(rect,clip.Texture,new Rect(uv.x,uv.y,uv.z,uv.w),true);
+                Color old = GUI.color;
+                GUI.color = Color.yellow;
+                GUI.DrawTexture(new Rect(ox-4,oy,9,1),Texture2D.whiteTexture);
+                GUI.DrawTexture(new Rect(ox,oy-4,1,9),Texture2D.whiteTexture);
+                GUI.color = old;
+                GUI.Label(new Rect(left+4,top+cellHeight-24,cellWidth-8,22),
+                    $"Direction {direction} | row {index/d.directions}");
+            }
+            GUI.Label(new Rect(12,Screen.height-24,Screen.width-24,22),
+                "Original team palette, shadows, final scale and occlusion remain pending.");
+        }
+
+        /// <summary>Release local atlases on leaving the gallery.</summary>
+        private void OnDestroy() => pack?.Dispose();
+    }
+}

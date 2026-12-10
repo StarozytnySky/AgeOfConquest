@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.4.2 (CK-12.6 local architecture source integration; visual/runtime validation open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.4.3 (CK-12.7 local unit animation source integration; visual/runtime validation open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Current release sequence — Celtic Kings Visual Fidelity
@@ -18,7 +18,7 @@ Status: implemented means source exists; verified means actually executed in a s
 | CK-12.4 | Calibration tooling and local camera profile integrated in source | Synthetic fit tested; original screenshots, reference metres, runtime projection and anchors open |
 | CK-12.5 | Local terrain loader, shader, masks and comparison scene implemented in source | Three real season exports verified; Unity/shader compilation, visual blend/tiling/scale and animated water open |
 | CK-12.6 | Local architecture exporter, settlement atlas and comparison gallery implemented in source | Two actual seasonal exports; Unity, original scale/order, complete settlement layouts, animated gates and independent wall entities open |
-| CK-12.7 | Planned | Units and animations |
+| CK-12.7 | Local class-aware body clip exporter, instanced renderer and comparison gallery implemented in source | 18 visual classes, 72 clips, 8,708 frames exported; 5 XML row discrepancies, precise scale/playback, complete special actions and Unity/runtime validation open |
 | CK-12.8 | Planned | Shadows, transparency and draw order |
 | CK-12.9 | Planned | Original-style interface |
 | CK-12.10 | Planned | Visual comparison and acceptance |
@@ -29,6 +29,20 @@ CK-13.7–13.14 temporarily paused at user's direction; supply/transport
 implementation remains unchanged. Original assets must remain local and are
 not distributed. See `docs/ck/CK-12_01_03_ASSET_IMPORT.md` and
 `docs/ck/ASSET_DECODE_VALIDATION.json`.
+
+## CK-12.7 delivery gate (0.4.3)
+
+- [x] Resolve original class-to-entity mappings from the actual data pack, and body image/offset/timing from entity XML.
+- [x] Export 18 visual class variants with 72 directional idle/walk/attack-or-defence/death atlases; independently validate 8,708 frames and PNG/hash/manifest bounds.
+- [x] Verify original direction order visually for swordsman and horseman samples; implement 8/12-direction selection, time sampling, shared projected anchors and per-atlas instancing.
+- [x] Integrate the existing local graphics preference, lazy bounded clip cache, independent fallback, visible retirement death snapshots and an isolated selectable animation gallery.
+- [x] Execute 48 Python regression tests; author Unity EditMode cases.
+- [ ] Compile Unity/C# and run EditMode/PlayMode; smoke-test absent/corrupt local packs, all class/pose transitions, fog, deaths and repeated match teardown.
+- [ ] Confirm precise original direction/row timing across all classes, remaining five XML discrepancies, special actions, character-specific heroes, transport/neutral art, exact camera/world scale and authoritative presentation death events.
+- [ ] Profile synchronous first-use loading, GPU texture residency and instanced draw cost at 20,000 active units; no benchmark result claimed.
+- [ ] CK-12.8: original shadows, palette/team colors, alpha, final inter-object depth order; visual acceptance in CK-12.10.
+
+See `docs/ck/CK-12_07_UNITS_ANIMATIONS.md` and `docs/ck/CK-12_07_VALIDATION.json`.
 
 ## CK-12.6 delivery gate (0.4.2)
 
@@ -41,7 +55,7 @@ not distributed. See `docs/ck/CK-12_01_03_ASSET_IMPORT.md` and
 - [ ] Compile Unity and shader; verify normal and missing/corrupt local packs, ownership HUD, fog, camera and terrain depth interaction.
 - [ ] Measure original unit-to-building scale; validate exact layer order, variations and complete settlement compositions.
 - [ ] Integrate independent wall/tower/gate objects when matching simulation/topology exists; current samples are gallery only. Gate state animation and original shadow/team-color/occlusion semantics remain open (CK-12.7/12.8).
-- Next: CK-12.7 units and animations; keep all outstanding visual/runtime gates tracked.
+- CK-12.7 source integration subsequently delivered in 0.4.3; keep all outstanding visual/runtime gates tracked.
 
 See `docs/ck/CK-12_06_ARCHITECTURE.md` and `docs/ck/CK-12_06_VALIDATION.json`.
 

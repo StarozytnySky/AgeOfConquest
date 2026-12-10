@@ -940,7 +940,7 @@ namespace Aoc.Prototype
         {
             if (useClassicSprites && !useEntitiesGraphics)
             {
-                try { spriteRenderer = new ClassicSpriteArmyRenderer(); return; }
+                try { spriteRenderer = new ClassicSpriteArmyRenderer(frontendAttached ? preferences.localClassicTerrain : useLocalClassicTerrain); return; }
                 catch (Exception ex) { Debug.LogWarning("Classic sprites unavailable; using legacy unit visuals: " + ex.Message); }
             }
             if (!useEntitiesGraphics) return;
@@ -1194,7 +1194,7 @@ namespace Aoc.Prototype
                 battleHud.Label(Line(150), $"Seed: {EffectiveMapSeed} | attempts: {MapGenerationAttempts}", 12 * scale);
                 battleHud.Label(Line(190), chunkRenderer != null && chunkRenderer.UsesClassicSurface ? "Terrain: classic diffuse" : UsesLayeredTerrain ? "Terrain: layered PBR" : "Terrain: fallback/override", 12 * scale);
                 battleHud.Label(Line(210), $"Vegetation triangles: {VegetationTriangles}", 12 * scale);
-                battleHud.Label(Line(230), spriteRenderer == null ? "Units: legacy 3D" : $"Sprites: {RenderedSpriteCount} | batches: {spriteRenderer.BatchCount}", 12 * scale);
+                battleHud.Label(Line(230), spriteRenderer == null ? "Units: legacy 3D" : $"Sprites: {RenderedSpriteCount} | local: {spriteRenderer.LocalVisibleCount} | deaths: {spriteRenderer.VisibleCorpseCount} | batches: {spriteRenderer.BatchCount}", 12 * scale);
                 if (MapValidation != null)
                     battleHud.Label(Line(170), $"Map warnings: {MapValidation.WarningCount} | {MapValidation.Fingerprint}", 12 * scale);
             }

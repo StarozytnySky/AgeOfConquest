@@ -225,7 +225,7 @@ namespace Aoc.Frontend
             panel.Add(Text("Display changes apply in the Windows player; explicit launcher overrides win at startup.", "muted"));
             Flag(panel, "Reduce environmental effects", draft.reduceEnvironmentEffects, v => draft.reduceEnvironmentEffects = v);
             Flag(panel, "Bright environment lighting", draft.brightEnvironment, v => draft.brightEnvironment = v);
-            Flag(panel, "Local original CK terrain / buildings (next match)", draft.localClassicTerrain, v => draft.localClassicTerrain = v);
+            Flag(panel, "Local original CK terrain / buildings / units (next match)", draft.localClassicTerrain, v => draft.localClassicTerrain = v);
             Flag(panel, "Local measured camera profile (next match)", draft.localCameraProfile, v => draft.localCameraProfile = v);
             panel.Add(Text("Audio", "settings-heading"));
             Range(panel, "Master volume", 0, 100, draft.masterVolume * 100, v => draft.masterVolume = v / 100, "%");

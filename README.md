@@ -1,7 +1,19 @@
-# Age of Conquest — 0.4.2 Celtic Kings Visual Fidelity
+# Age of Conquest — 0.4.3 Celtic Kings Visual Fidelity
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## CK-12.7 — Local original unit animations (0.4.3)
+
+Export the local directional body atlases with `tools/prepare-ck-units.py` using
+your authorized `assets.pak`, `data.pak` and `rle.mmp`. Enable the existing local
+graphics preference before a new match. The instanced Classic Sprites renderer
+selects 8/12 directions and original timing for 18 visual class variants,
+with per-clip fallback to packaged graphics. The editor gallery is available
+under **Age of Conquest → Classic Unit Comparison**. See
+[unit animation instructions](docs/ck/CK-12_07_UNITS_ANIMATIONS.md).
+Original shadows, team colors, final scale, Unity compilation and runtime
+validation remain open. No original graphics are bundled.
 
 ## CK-12.6 — Local original architecture (0.4.2)
 
@@ -45,7 +57,7 @@ Reopen Unity, check the Console, and run the existing EditMode, PlayMode and .NE
 
 ## CK fidelity — current development direction
 
-The sole reference is the original Celtic Kings: Rage of War supplied in `CK_RageOfWar.rar`. CK-01–03 deliver the archive inventory, reference mechanics and source gap audit under `docs/ck/`. The project now includes the CK-04–12 presentation foundations and CK-13.1–13.6 gameplay foundations. ART-05/RTS-03 are paused. No original assets or executable are bundled. Next: CK-13.7/13.8; local compilation verification remains open. The IMGUI text problem was addressed in source in 0.3.1; visual confirmation remains open.
+The sole reference is the original Celtic Kings: Rage of War supplied in `CK_RageOfWar.rar`. CK-01–03 deliver the archive inventory, reference mechanics and source gap audit under `docs/ck/`. The project now includes the CK-04–12 presentation foundations and CK-13.1–13.6 gameplay foundations. ART-05/RTS-03 are paused. No original assets or executable are bundled. Next: CK-12.8 shadows, palette and draw order; CK-13.7/13.8 remain paused until visual integration. Local compilation verification remains open. The IMGUI text problem was addressed in source in 0.3.1; visual confirmation remains open.
 
 ## Unity compilation hotfix (0.2.18)
 

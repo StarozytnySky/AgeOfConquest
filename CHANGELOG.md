@@ -1,3 +1,10 @@
+# 0.4.3 — CK-12.7 original unit animation integration
+
+- Export 18 local original body-art class variants from class/entity XML and RLE2, 72 clips and 8,708 directional frames; retain source timing, crop and anchor metadata.
+- Add validated lazy per-clip texture cache, grouped instancing, 8/12 directions, simulation-tick playback and bounded visible retirement death snapshots with independent fallback.
+- Add a selectable local animation comparison gallery and HUD counters; retain existing selection and provisional shadows, no simulation or package changes.
+- Execute 48 Python regression tests and validate all real exports; Unity compilation, exact source scale/timing, first-use performance and CK-12.8 visual semantics remain open.
+
 # 0.4.2 — CK-12.6 local original architecture
 
 - Decode external RLE2 frames with 32-bit row offsets; exercise 216 of 260 observed wide frames, leaving unsupported headers tracked.

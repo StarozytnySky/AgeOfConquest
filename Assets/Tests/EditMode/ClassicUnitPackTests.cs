@@ -1,0 +1,98 @@
+using Aoc.Prototype;
+using Aoc.Simulation;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace Aoc.Tests
+{
+    public sealed class ClassicUnitPackTests
+    {
+        /// <summary>Known source classes map to stable visual identities; unsupported gameplay classes fall back.</summary>
+        [TestCase(ClassicUnitClass.GSwordsman, 1, 0)]
+        [TestCase(ClassicUnitClass.RLiberatus, 0, 14)]
+        [TestCase(ClassicUnitClass.Hero, 0, 16)]
+        [TestCase(ClassicUnitClass.Hero, 1, 17)]
+        [TestCase(ClassicUnitClass.Wagon, 0, -1)]
+        [TestCase(ClassicUnitClass.Legacy, 0, -1)]
+        public void ClassMapping(ClassicUnitClass id, int faction, int expected) =>
+            Assert.That(LocalClassicUnitPack.ClassIndex(id,faction),Is.EqualTo(expected));
+
+        /// <summary>Original columns are ordered down, left, up and right for both observed direction counts.</summary>
+        [TestCase(180f,8,0)]
+        [TestCase(-90f,8,2)]
+        [TestCase(0f,8,4)]
+        [TestCase(90f,8,6)]
+        [TestCase(180f,12,0)]
+        [TestCase(-90f,12,3)]
+        [TestCase(0f,12,6)]
+        [TestCase(90f,12,9)]
+        public void DirectionMapping(float heading,int directions,int expected) =>
+            Assert.That(LocalClassicUnitPack.Direction(heading,directions),Is.EqualTo(expected));
+
+        /// <summary>Build a small synthetic atlas with two source rows and an unequal timeline.</summary>
+        private static LocalClassicUnitPack.Descriptor Descriptor()
+        {
+            var d = new LocalClassicUnitPack.Descriptor
+            {
+                schema=1, pose="walk", width=128, height=128, rows=2, directions=8,
+                duration=150, actionTime=0, sha256=new string('a',64), pixelsPerWorldUnit=44,
+                durations=new[] { 50,100 }, timelineRows=new[] { 0,1 },
+                entries=new LocalClassicUnitPack.Entry[16]
+            };
+            for(int i=0;i<16;i++)
+                d.entries[i]=new LocalClassicUnitPack.Entry { x=2+i%4*30,y=2+i/4*30,
+                    width=20,height=20,left=-10,top=-20 };
+            return d;
+        }
+
+        /// <summary>Check exact boundary, loop, one-shot clamp and a repeated source row.</summary>
+        [Test]
+        public void Timeline()
+        {
+            var d=Descriptor();
+            Assert.That(LocalClassicUnitPack.FrameIndex(d,0,180,true),Is.EqualTo(0));
+            Assert.That(LocalClassicUnitPack.FrameIndex(d,1,180,true),Is.EqualTo(8));
+            Assert.That(LocalClassicUnitPack.FrameIndex(d,3,180,true),Is.EqualTo(0));
+            Assert.That(LocalClassicUnitPack.FrameIndex(d,3,180,false),Is.EqualTo(8));
+            d.timelineRows=new[] { 1,0 };
+            Assert.That(LocalClassicUnitPack.FrameIndex(d,0,180,true),Is.EqualTo(8));
+        }
+
+        /// <summary>Reject malformed timelines, crops, overlapping rectangles and scale before texture upload.</summary>
+        [Test]
+        public void Validation()
+        {
+            var d=Descriptor();
+            Assert.That(LocalClassicUnitPack.Valid(d,"walk"),Is.True);
+            Assert.That(LocalClassicUnitPack.Valid(d,"death"),Is.False);
+            d.timelineRows[1]=2;
+            Assert.That(LocalClassicUnitPack.Valid(d,"walk"),Is.False);
+            d=Descriptor(); d.entries[1].x=d.entries[0].x;
+            Assert.That(LocalClassicUnitPack.Valid(d,"walk"),Is.False);
+            d=Descriptor(); d.duration++;
+            Assert.That(LocalClassicUnitPack.Valid(d,"walk"),Is.False);
+            d=Descriptor(); d.pixelsPerWorldUnit=float.NaN;
+            Assert.That(LocalClassicUnitPack.Valid(d,"walk"),Is.False);
+        }
+
+        /// <summary>Verify projected original crop origin independently of depth lift.</summary>
+        [Test]
+        public void ProjectedOrigin()
+        {
+            var go=new GameObject("Unit comparison camera");
+            try
+            {
+                var camera=go.AddComponent<Camera>();
+                camera.orthographic=true;
+                camera.transform.rotation=Quaternion.Euler(45,45,0);
+                var e=Descriptor().entries[0];
+                var origin=new Vector3(3,2,4);
+                Matrix4x4 m=e.Matrix(origin,camera,44);
+                Vector3 topLeft=m.MultiplyPoint3x4(new Vector3(-.5f,.875f,0));
+                Assert.That(Vector3.Dot(topLeft-origin,camera.transform.right),Is.EqualTo(e.left/44f).Within(.0001f));
+                Assert.That(Vector3.Dot(topLeft-origin,camera.transform.up),Is.EqualTo(-e.top/44f).Within(.0001f));
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+    }
+}
