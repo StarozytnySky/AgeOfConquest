@@ -32,6 +32,9 @@ namespace Aoc.Simulation
         }
     }
 
+    // The private reference arrays are initialized once and never mutated or exposed.
+    // Keep this engine-free assembly independent of Unity.Scripting; no play-mode reset is needed.
+#pragma warning disable UAL0010, UAL0013
     /// <summary>Typed snapshot of docs/ck/UNIT_REFERENCE.csv, with a provisional world-unit conversion.
     /// Naval, neutral and utility classes are catalogued but cannot enter the land recruitment pipeline.</summary>
     public static class ClassicUnitCatalog
@@ -125,6 +128,8 @@ namespace Aoc.Simulation
             (unit.Kind == UnitKind.Hero ? 8 : unit.Kind == UnitKind.Cavalry ? 7 : 5) :
             (Get(unit.ClassId).Sight * MillimetersPerReferenceUnit + WorldFog.CellSize - 1) / WorldFog.CellSize;
     }
+
+#pragma warning restore UAL0010, UAL0013
 
     /// <summary>Deterministic provisional combat rules, independent of the renderer.
     /// The original level/defense formula is not yet verified; specialities are data only.</summary>

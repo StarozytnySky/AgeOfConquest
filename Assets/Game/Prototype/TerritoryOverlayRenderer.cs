@@ -4,11 +4,14 @@ using UnityEngine;
 using Unity.Profiling;
 using UnityEngine.Rendering;
 
+using Unity.Scripting.LifecycleManagement;
+
 namespace Aoc.Prototype
 {
     /// <summary>One immutable region texture and a small dynamic palette; no per-region geometry or material instances.</summary>
     internal sealed class TerritoryOverlayRenderer : IDisposable
     {
+        [NoAutoStaticsCleanup] // Process-wide profiler marker; no match state.
         private static readonly ProfilerMarker PaletteMarker = new ProfilerMarker("AOC.World.TerritoryPalette");
         private readonly WorldTerritories territories;
         private readonly WorldOverlayGeometry geometry;

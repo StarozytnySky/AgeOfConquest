@@ -1,7 +1,24 @@
 # Roadmap — Age of Conquest
 
-Version: 0.3.6 (CK-13.3/13.4 local economy and population foundation; runtime validation open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.3.6.2 (Unity screen capture and lifecycle hotfix after CK-13.3/13.4; runtime validation open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
+
+## Local compilation gate (0.3.6.2)
+
+- [x] Add built-in screen capture module to the package manifest to resolve reported CS0103.
+- [x] Declare explicit static lifecycle policy for `PreferenceRuntime` (manual reset) and `LocalText` (read-only lookup).
+- [x] Review remaining Prototype static fields; annotate fixed tables and profiler markers individually.
+- [x] Replace stale capture report version with `Application.version`.
+- [ ] Verify Unity package resolution, compilation and analyzer output.
+- [ ] Verify settings across repeated Play Mode transitions with and without domain reload, and confirm F8 writes PNG and JSON.
+- [ ] Run existing .NET, EditMode and PlayMode tests. CK-13.5/13.6 remain next.
+
+## Local compilation gate (0.3.6.1)
+
+- [x] Correct both reported CS0051 signatures by making classic renderer `Render` methods internal; terrain renderer stays internal.
+- [x] Scope UAL0010/UAL0013 exceptions to immutable/reference-only data in `ClassicUnitCatalog` and `WorldLayout`; preserve engine-free simulation and document the reason.
+- [ ] Verify Unity 6000.7 compilation and absence of the six reported diagnostics in the local Console.
+- [ ] Run .NET, EditMode and PlayMode regression tests. CK-13.5/13.6 remain next; no gameplay progress claimed by this hotfix.
 
 ## Current priority: Celtic Kings fidelity (CK)
 

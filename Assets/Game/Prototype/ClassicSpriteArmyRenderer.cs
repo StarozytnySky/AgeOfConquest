@@ -70,7 +70,7 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Draw only visible, currently known living units; strategic presentation remains separate.</summary>
-        public void Render(Match match, HashSet<int> selected, Camera camera, ChunkTerrainRenderer chunks, bool strategic)
+        internal void Render(Match match, HashSet<int> selected, Camera camera, ChunkTerrainRenderer chunks, bool strategic)
         {
             VisibleCount = BatchCount = count = 0;
             if (strategic) return;

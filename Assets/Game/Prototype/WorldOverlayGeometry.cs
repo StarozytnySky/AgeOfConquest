@@ -5,12 +5,16 @@ using UnityEngine;
 using Unity.Profiling;
 using UnityEngine.Rendering;
 
+using Unity.Scripting.LifecycleManagement;
+
 namespace Aoc.Prototype
 {
     /// <summary>One resident terrain-aligned mesh per chunk, shared by fog and territory passes.</summary>
     internal sealed class WorldOverlayGeometry : IDisposable
     {
+        [NoAutoStaticsCleanup] // Process-wide profiler marker; no match state.
         private static readonly ProfilerMarker OverlayDrawMarker = new ProfilerMarker("AOC.World.OverlayDraw");
+        [NoAutoStaticsCleanup] // Process-wide profiler marker; no match state.
         private static readonly ProfilerMarker OverlayMeshMarker = new ProfilerMarker("AOC.World.OverlayMesh");
         private readonly WorldLayout world;
         private readonly ProceduralTerrain terrain;

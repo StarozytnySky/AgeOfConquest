@@ -10,7 +10,7 @@ namespace Aoc.Prototype
         [Serializable]
         private sealed class Report
         {
-            public string version = "0.3.4", mapFingerprint, cameraMode;
+            public string version, mapFingerprint, cameraMode;
             public int width, height, requestedSeed, effectiveSeed, tick;
             public float pitch, yaw, orthographicSize, pixelsPerWorldUnit, axisXLength, axisZLength;
             public float topBarPixels, bottomBarPixels, infantryCardPixels, fortressCardPixels;
@@ -38,6 +38,7 @@ namespace Aoc.Prototype
             float pixels = camera.pixelHeight / (2f * camera.orthographicSize);
             var report = new Report
             {
+                version = Application.version,
                 width = Screen.width, height = Screen.height, requestedSeed = requested, effectiveSeed = effective,
                 tick = tick, mapFingerprint = fingerprint, cameraMode = rig.IsStrategic ? "strategic" : "tactical",
                 pitch = Mathf.DeltaAngle(0, camera.transform.eulerAngles.x), yaw = Mathf.DeltaAngle(0, camera.transform.eulerAngles.y),

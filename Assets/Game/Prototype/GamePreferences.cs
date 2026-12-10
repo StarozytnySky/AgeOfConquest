@@ -1,6 +1,8 @@
 using System;
 using UnityEngine;
 
+using Unity.Scripting.LifecycleManagement;
+
 namespace Aoc.Prototype
 {
     /// <summary>Local presentation preferences, never part of authoritative match state.</summary>
@@ -50,6 +52,7 @@ namespace Aoc.Prototype
     }
 
     /// <summary>Apply local settings to Unity; the direct developer prototype remains independent.</summary>
+    [NoAutoStaticsCleanup] // Reset explicitly at SubsystemRegistration.
     public static class PreferenceRuntime
     {
         private static GamePreferences current = new GamePreferences();
@@ -60,7 +63,12 @@ namespace Aoc.Prototype
 
         /// <summary>Reset static state when entering Play Mode, including with domain reload disabled.</summary>
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void Reset() { current = new GamePreferences(); initialized = false; }
+        private static void Reset()
+        {
+            current = new GamePreferences();
+            initialQuality = 0;
+            initialized = false;
+        }
 
         /// <summary>Capture the baseline quality level before the first profile applies changes.</summary>
         public static void Initialize()

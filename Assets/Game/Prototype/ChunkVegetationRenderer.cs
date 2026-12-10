@@ -5,11 +5,14 @@ using UnityEngine;
 using Unity.Profiling;
 using UnityEngine.Rendering;
 
+using Unity.Scripting.LifecycleManagement;
+
 namespace Aoc.Prototype
 {
     /// <summary>Static chunk batches with shared meshes, tactical detail and aggregated strategic canopy patches.</summary>
     public sealed class ChunkVegetationRenderer : IDisposable
     {
+        [NoAutoStaticsCleanup] // Process-wide profiler marker; no match state.
         private static readonly ProfilerMarker VegetationMarker = new ProfilerMarker("AOC.World.Vegetation");
         private const int Trunk = 5, Patch = 6, BatchKinds = 7;
         private readonly Mesh[] meshes = new Mesh[BatchKinds];

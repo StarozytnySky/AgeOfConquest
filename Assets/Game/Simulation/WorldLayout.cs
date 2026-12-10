@@ -2,6 +2,9 @@ using System;
 
 namespace Aoc.Simulation
 {
+    // Prototype is an immutable value object, independent of any match or Unity play session.
+    // Do not introduce Unity.Scripting into the engine-free simulation assembly.
+#pragma warning disable UAL0010, UAL0013
     /// <summary>Immutable centered rectangular world, measured in integer simulation millimeters.</summary>
     public sealed class WorldLayout
     {
@@ -66,4 +69,5 @@ namespace Aoc.Simulation
             maximum = new Position(Math.Min(HalfWidth, x + ChunkSize), Math.Min(HalfDepth, z + ChunkSize));
         }
     }
+#pragma warning restore UAL0010, UAL0013
 }

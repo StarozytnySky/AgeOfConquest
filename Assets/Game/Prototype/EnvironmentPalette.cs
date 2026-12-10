@@ -1,17 +1,21 @@
 using Aoc.Simulation;
 using UnityEngine;
 
+using Unity.Scripting.LifecycleManagement;
+
 namespace Aoc.Prototype
 {
     /// <summary>Shared seasonal colors and optional animation uniforms, never part of game rules.</summary>
     internal static class EnvironmentPalette
     {
+        [NoAutoStaticsCleanup] // Read-only seasonal palette; no match state.
         private static readonly Color[][] Ground = {
             new[] { C(.32f,.48f,.25f), C(.46f,.52f,.30f), C(.47f,.44f,.38f) },
             new[] { C(.27f,.37f,.24f), C(.40f,.43f,.27f), C(.47f,.44f,.38f) },
             new[] { C(.43f,.39f,.21f), C(.52f,.46f,.30f), C(.49f,.43f,.36f) },
             new[] { C(.79f,.84f,.87f), C(.70f,.77f,.81f), C(.61f,.65f,.68f) }
         };
+        [NoAutoStaticsCleanup] // Read-only seasonal palette; no match state.
         private static readonly Color[][] Plants = {
             new[] { C(.32f,.53f,.18f), C(.16f,.34f,.19f), C(.48f,.61f,.23f), C(.40f,.54f,.20f), C(.54f,.68f,.27f), C(.32f,.22f,.12f), C(.25f,.44f,.16f) },
             new[] { C(.22f,.39f,.13f), C(.13f,.29f,.19f), C(.42f,.52f,.18f), C(.33f,.45f,.16f), C(.51f,.56f,.27f), C(.32f,.22f,.12f), C(.19f,.32f,.13f) },

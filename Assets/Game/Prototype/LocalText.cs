@@ -1,9 +1,12 @@
 using System;
 using System.Collections.Generic;
 
+using Unity.Scripting.LifecycleManagement;
+
 namespace Aoc.Prototype
 {
     /// <summary>Source-keyed English/Polish catalog for the current frontend and prototype HUD.</summary>
+    [NoAutoStaticsCleanup] // Read-only translation lookup; no session state.
     public static class LocalText
     {
         private static readonly Dictionary<string, string> Polish = new Dictionary<string, string>(StringComparer.Ordinal)

@@ -1,11 +1,27 @@
-# Age of Conquest — 0.3.6 Classic unit catalog and combat foundations
+# Age of Conquest — 0.3.6.2 Unity compilation hotfix
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
 
+## Unity compilation hotfix (0.3.6.2)
+
+Restore the built-in `com.unity.modules.screencapture` 1.0.0 dependency so F8 can use `UnityEngine.ScreenCapture`. The capture report reads the player version rather than retaining the obsolete 0.3.4 literal; scene setup sets `PlayerSettings.bundleVersion` from `VERSION`.
+
+Use Unity 6000.7 lifecycle attributes for the Prototype assembly. `PreferenceRuntime` retains its existing explicit `SubsystemRegistration` reset (now resets all three static fields); translation tables, palettes, key/layer lookups and profiler markers are retained deliberately. The engine-free simulation exceptions from 0.3.6.1 remain unchanged. No global analyzer suppression.
+
+Allow Package Manager to resolve the updated manifest on reopening the project. Verify that Console has no reported errors or warnings, enter Play Mode twice (including with domain reload disabled), load preferences and press F8. Check both JSON and PNG files in `VisualCaptures`. Unity and .NET test execution remain pending.
+
+## Unity compilation hotfix (0.3.6.1)
+
+The reported Unity 6000.7 import errors CS0051 are addressed by restricting the two classic renderer `Render` methods to the prototype assembly, where all current call sites live. `ChunkTerrainRenderer` remains internal.
+
+UAL0010/UAL0013 are narrowly suppressed around `ClassicUnitCatalog` and `WorldLayout`: their private lookup arrays and immutable prototype layout are persistent reference data, not mutable play-session state. The simulation remains engine-free (`noEngineReferences: true`) and the shared .NET project needs no Unity assemblies. Revisit these exceptions if mutable static state is added. No gameplay changes.
+
+Reopen Unity, check the Console, and run the existing EditMode, PlayMode and .NET tests. Actual compilation and analyzer execution remain pending.
+
 ## CK fidelity — current development direction
 
-The sole reference is the original Celtic Kings: Rage of War supplied in `CK_RageOfWar.rar`. CK-01–03 deliver the archive inventory, reference mechanics and source gap audit under `docs/ck/`. The project remains the 0.2.18 gameplay baseline; this is a documentation and audit-tool release, not a graphics upgrade. ART-05/RTS-03 are paused. No original assets or executable are bundled. Next: CK-04 camera/scale measurement. The previously reported IMGUI text problem remains unresolved.
+The sole reference is the original Celtic Kings: Rage of War supplied in `CK_RageOfWar.rar`. CK-01–03 deliver the archive inventory, reference mechanics and source gap audit under `docs/ck/`. The project now includes the CK-04–12 presentation foundations and CK-13.1–13.4 gameplay foundations. ART-05/RTS-03 are paused. No original assets or executable are bundled. Next: CK-13.5/13.6 after local compilation verification. The IMGUI text problem was addressed in source in 0.3.1; visual confirmation remains open.
 
 ## Unity compilation hotfix (0.2.18)
 

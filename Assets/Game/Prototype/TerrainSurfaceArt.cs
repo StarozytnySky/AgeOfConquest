@@ -3,11 +3,14 @@ using Aoc.Simulation;
 using UnityEngine;
 using UnityEngine.Rendering;
 
+using Unity.Scripting.LifecycleManagement;
+
 namespace Aoc.Prototype
 {
     /// <summary>One immutable presentation mask and shared PBR material for a generated world.</summary>
     internal sealed class TerrainSurfaceArt : IDisposable
     {
+        [NoAutoStaticsCleanup] // Fixed texture layer lookup; no match state.
         private static readonly string[] Layers = { "Grass", "Earth", "Rock", "Snow" };
         public Material Material { get; }
         public bool IsClassic { get; }
@@ -78,6 +81,7 @@ namespace Aoc.Prototype
             return new TerrainSurfaceArt(material, texture);
         }
 
+        [NoAutoStaticsCleanup] // Fixed texture layer lookup; no match state.
         internal static readonly string[] ClassicLayers = { "Grass", "Meadow", "DryGrass", "Earth", "Rock", "Sand", "Road", "Snow" };
 
         /// <summary>Use the classic diffuse layer pack before the legacy PBR fallback.</summary>

@@ -4,12 +4,16 @@ using Aoc.Simulation;
 using UnityEngine;
 using Unity.Profiling;
 
+using Unity.Scripting.LifecycleManagement;
+
 namespace Aoc.Prototype
 {
     /// <summary>Presentation-only chunk visibility and a reusable pool of flat tiles or generated terrain meshes.</summary>
     internal sealed class ChunkTerrainRenderer : IDisposable
     {
+        [NoAutoStaticsCleanup] // Process-wide profiler marker; no match state.
         private static readonly ProfilerMarker TerrainMeshMarker = new ProfilerMarker("AOC.World.TerrainMesh");
+        [NoAutoStaticsCleanup] // Process-wide profiler marker; no match state.
         private static readonly ProfilerMarker StreamingMarker = new ProfilerMarker("AOC.World.Streaming");
         private readonly WorldLayout world;
         private readonly Transform parent;

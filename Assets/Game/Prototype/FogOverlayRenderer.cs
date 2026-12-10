@@ -4,11 +4,14 @@ using UnityEngine;
 using Unity.Profiling;
 using UnityEngine.Rendering;
 
+using Unity.Scripting.LifecycleManagement;
+
 namespace Aoc.Prototype
 {
     /// <summary>Faction-private texture; geometry is streamed and shared with the territory overlay.</summary>
     internal sealed class FogOverlayRenderer : IDisposable
     {
+        [NoAutoStaticsCleanup] // Process-wide profiler marker; no match state.
         private static readonly ProfilerMarker FogMarker = new ProfilerMarker("AOC.World.FogRefresh");
         private readonly WorldFog fog;
         private readonly WorldOverlayGeometry geometry;

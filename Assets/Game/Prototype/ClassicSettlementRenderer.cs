@@ -73,7 +73,7 @@ namespace Aoc.Prototype
             Anchor(center, kind, camera) + camera.transform.up * (CardSize(kind) * .80f);
 
         /// <summary>Submit visible known settlements in one bounded batch; remembered ownership is respected.</summary>
-        public void Render(Match match, Camera camera, ChunkTerrainRenderer chunks, bool strategic)
+        internal void Render(Match match, Camera camera, ChunkTerrainRenderer chunks, bool strategic)
         {
             VisibleCount = 0;
             if (strategic) return;

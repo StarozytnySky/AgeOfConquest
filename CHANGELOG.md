@@ -1,3 +1,16 @@
+# 0.3.6.2 — Unity screen capture and static lifecycle hotfix
+
+- Restore the built-in screen capture module for `ClassicVisualCapture` (CS0103); report the actual player version.
+- Declare lifecycle policy for `PreferenceRuntime` and `LocalText`; keep manual subsystem reset and reset the cached initial quality value.
+- Annotate fixed Prototype lookup tables and profiler markers individually, without disabling analyzer diagnostics globally.
+- No gameplay changes. Unity import, analyzer execution, Play Mode lifecycle and F8 screenshot verification remain pending.
+
+# 0.3.6.1 — Unity compilation hotfix
+
+- Restrict classic settlement and sprite army rendering methods to the prototype assembly to match the internal terrain renderer (CS0051).
+- Document and narrowly suppress UAL0010/UAL0013 for the immutable world prototype and reference-only unit catalog; keep the engine-free simulation assembly and .NET compatibility.
+- No changes to gameplay, assets, public renderer helpers or benchmark logic. Unity compilation and analyzer validation pending.
+
 # 0.3.6 — CK-13.3/13.4 local economy and recruitment
 
 - Store gold, food, population and production remainders per settlement in classic matches; produce at reference two-second intervals and grow at twenty-second intervals.
