@@ -10,7 +10,7 @@ public sealed record LauncherSettings(string? GameDirectory = null, int Width = 
     public LauncherSettings Normalize()
     {
         bool validResolution = (Width == 0 && Height == 0) ||
-            (Width, Height) is (1280, 720) or (1920, 1080) or (2560, 1440) or (3840, 2160);
+            (Width, Height) is (1280, 720) or (1920, 1080) or (2560, 1440) or (3840, 2160) or (2560, 1080) or (3440, 1440);
         return this with
         {
             GameDirectory = string.IsNullOrWhiteSpace(GameDirectory) ? null : GameDirectory.Trim(),

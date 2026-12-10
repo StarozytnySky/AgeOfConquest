@@ -11,14 +11,19 @@ namespace Aoc.Prototype
     {
         public const int CommandCount = 11;
         public readonly float Width, Height, Scale;
-        public ClassicBattleLayout(float width, float height)
+        public ClassicBattleLayout(float width, float height, bool originalSkin = false)
         {
             Width = Mathf.Max(1, width); Height = Mathf.Max(1, height);
-            Scale = Mathf.Max(.01f, Mathf.Min(1.5f, Width / 1024f, Height / 480f));
+            Scale = Mathf.Max(.01f, originalSkin ? Mathf.Min(3f, Width / 1024f, Height / 720f) :
+                Mathf.Min(1.5f, Width / 1024f, Height / 480f));
         }
 
         public Rect Top => new Rect(0, 0, Width, 80 * Scale);
         public Rect Bottom => new Rect(0, Height - 60 * Scale, Width, 60 * Scale);
+        public Rect Portrait => new Rect(3 * Scale, 2 * Scale, 69 * Scale, 76 * Scale);
+        public Rect Minimap => new Rect(Width - 132 * Scale, 4 * Scale, 126 * Scale, 72 * Scale);
+        public Rect Info => new Rect(Portrait.xMax + 6 * Scale, 0,
+            Mathf.Max(0, Minimap.xMin - Portrait.xMax - 12 * Scale), Top.height);
         public Rect Diagnostics => new Rect(Width - 300 * Scale, Top.yMax + 4 * Scale, 300 * Scale, 252 * Scale);
 
         /// <summary>Return the visible slot for a command, leaving gaps non-interactive.</summary>

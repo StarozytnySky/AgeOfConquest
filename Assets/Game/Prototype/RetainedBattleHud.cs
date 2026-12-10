@@ -72,7 +72,7 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Display a shared original command icon without creating a scene object.</summary>
-        public void Icon(Rect rect, Texture2D texture)
+        public void Icon(Rect rect, Texture2D texture, bool stretch = false)
         {
             if (texture == null) return;
             if (iconIndex == icons.Count)
@@ -83,6 +83,7 @@ namespace Aoc.Prototype
             var icon = icons[iconIndex++];
             Place(icon, rect);
             if (icon.image != texture) icon.image = texture;
+            icon.scaleMode = stretch ? ScaleMode.StretchToFill : ScaleMode.ScaleToFit;
             icon.BringToFront();
         }
 
@@ -102,6 +103,16 @@ namespace Aoc.Prototype
             box.style.borderTopColor = box.style.borderBottomColor = box.style.borderLeftColor = box.style.borderRightColor = edge;
             box.BringToFront();
             if (!string.IsNullOrEmpty(text)) Label(new Rect(rect.x+5,rect.y+2,Mathf.Max(0,rect.width-10),Mathf.Min(24,rect.height)),text);
+        }
+
+        /// <summary>Draw a clamped, noninteractive health indicator with pooled rectangles.</summary>
+        public void HealthBar(Rect rect, float fraction)
+        {
+            Box(rect, "");
+            float width = Mathf.Max(0, rect.width - 2);
+            if (fraction <= 0 || width <= 0) return;
+            Box(new Rect(rect.x + 1, rect.y + 1, width * Mathf.Clamp01(fraction), Mathf.Max(0, rect.height - 2)), "", false, true);
+            boxes[boxIndex-1].style.backgroundColor = new Color(.22f,.64f,.18f,1);
         }
 
         /// <summary>Hide surplus pooled elements when fog or visibility removes labels.</summary>

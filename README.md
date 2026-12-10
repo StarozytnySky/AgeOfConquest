@@ -1,7 +1,17 @@
-# Age of Conquest — 0.4.4 Celtic Kings Visual Fidelity
+# Age of Conquest — 0.4.5 Celtic Kings Visual Fidelity
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## CK-12.9 — Local original HUD (0.4.5)
+
+Export authorized original HUD textures with `tools/prepare-ck-hud.py` to
+`LocalClassicArt/hud`. Select **Local original CK graphics and HUD (next match)**.
+The retained interface uses faction skins, portraits, command-state images,
+local resource stock and a fog-filtered read-only minimap. Missing local HUD
+falls back independently. See [HUD instructions](docs/ck/CK-12_09_HUD.md).
+The **Classic HUD Comparison** editor menu previews both skins and command
+states. No original assets are bundled; runtime verification remains open.
 
 ## CK-12.8 — Local shadows and indexed player colors (0.4.4)
 

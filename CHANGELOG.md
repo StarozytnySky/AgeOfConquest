@@ -1,3 +1,10 @@
+# 0.4.5 — CK-12.9 local original HUD
+
+- Export 233 original local HUD textures including two faction skins, 65 three-state command strips, 26 portrait samples and six stat icons.
+- Integrate retained HUD skins, class-aware recruitment icons, health, local resource stock and a bounded fog-filtered minimap; preserve independent packaged fallback and input routing.
+- Add ultrawide resolution presets and an isolated HUD comparison scene.
+- Execute 62 Python tests; verify all exported images against source BMPs and check nine layout resolutions. Unity/.NET compilation, exact original layout and performance remain open.
+
 # 0.4.4 — CK-12.8 original shadows, palette masks and depth foundations
 
 - Export 69 matched unit shadow clips (8,084 frames) and 24 building silhouettes across AS/W; keep three unsupported death clips explicit.

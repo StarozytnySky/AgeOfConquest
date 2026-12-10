@@ -213,9 +213,12 @@ namespace Aoc.Frontend
         {
             var panel = Panel(body, "Settings", "Changes are applied only after saving.");
             panel.Add(Text("Graphics & display", "settings-heading"));
-            var resolutions = new List<string> { "Inherit / current", "1280 × 720", "1600 × 900", "1920 × 1080", "2560 × 1440", "3840 × 2160" };
-            int[] widths = { 0, 1280, 1600, 1920, 2560, 3840 }, heights = { 0, 720, 900, 1080, 1440, 2160 };
-            Choice(panel, "Resolution", resolutions, System.Array.IndexOf(widths, draft.width), i => { draft.width = widths[i]; draft.height = heights[i]; });
+            var resolutions = new List<string> { "Inherit / current", "1280 × 720", "1600 × 900", "1920 × 1080", "2560 × 1440", "3840 × 2160", "2560 × 1080", "3440 × 1440" };
+            int[] widths = { 0, 1280, 1600, 1920, 2560, 3840, 2560, 3440 }, heights = { 0, 720, 900, 1080, 1440, 2160, 1080, 1440 };
+            int resolutionIndex = 0;
+            for (int i = 0; i < widths.Length; i++)
+                if (widths[i] == draft.width && heights[i] == draft.height) { resolutionIndex = i; break; }
+            Choice(panel, "Resolution", resolutions, resolutionIndex, i => { draft.width = widths[i]; draft.height = heights[i]; });
             Choice(panel, "Display mode", new List<string> { "Inherit / current", "Windowed", "Borderless", "Exclusive fullscreen" }, draft.displayMode + 1, i => draft.displayMode = i - 1);
             var quality = new List<string> { "Inherit / current" }; quality.AddRange(QualitySettings.names);
             Choice(panel, "Quality preset", quality, draft.quality + 1, i => draft.quality = i - 1);
@@ -225,7 +228,7 @@ namespace Aoc.Frontend
             panel.Add(Text("Display changes apply in the Windows player; explicit launcher overrides win at startup.", "muted"));
             Flag(panel, "Reduce environmental effects", draft.reduceEnvironmentEffects, v => draft.reduceEnvironmentEffects = v);
             Flag(panel, "Bright environment lighting", draft.brightEnvironment, v => draft.brightEnvironment = v);
-            Flag(panel, "Local original CK terrain / buildings / units (next match)", draft.localClassicTerrain, v => draft.localClassicTerrain = v);
+            Flag(panel, "Local original CK graphics and HUD (next match)", draft.localClassicTerrain, v => draft.localClassicTerrain = v);
             Flag(panel, "Local measured camera profile (next match)", draft.localCameraProfile, v => draft.localCameraProfile = v);
             panel.Add(Text("Audio", "settings-heading"));
             Range(panel, "Master volume", 0, 100, draft.masterVolume * 100, v => draft.masterVolume = v / 100, "%");

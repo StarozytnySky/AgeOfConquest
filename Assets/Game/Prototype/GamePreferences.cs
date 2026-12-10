@@ -46,7 +46,8 @@ namespace Aoc.Prototype
         /// <summary>Restrict persisted resolutions to a bounded list of desktop presets.</summary>
         public static bool SupportedResolution(int w, int h) => (w == 0 && h == 0) ||
             (w == 1280 && h == 720) || (w == 1600 && h == 900) || (w == 1920 && h == 1080) ||
-            (w == 2560 && h == 1440) || (w == 3840 && h == 2160);
+            (w == 2560 && h == 1440) || (w == 3840 && h == 2160) ||
+            (w == 2560 && h == 1080) || (w == 3440 && h == 1440);
 
         /// <summary>Reject non-finite numeric values before clamping.</summary>
         private static float FiniteClamp(float value, float min, float max, float fallback) =>

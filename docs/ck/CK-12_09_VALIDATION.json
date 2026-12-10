@@ -1,0 +1,85 @@
+{
+  "version": "0.4.5",
+  "base": "0.4.4",
+  "stage": "CK-12.9",
+  "pythonTests": {
+    "test-ck-architecture.py": 8,
+    "test-ck-art-import.py": 17,
+    "test-ck-hud.py": 7,
+    "test-ck-shadows.py": 7,
+    "test-ck-terrain-preparation.py": 14,
+    "test-ck-units.py": 9
+  },
+  "pythonTotal": 62,
+  "sourcePack": "assets.pak from original CK Rage of War",
+  "textures": 233,
+  "commandStrips": 65,
+  "commandStates": 195,
+  "portraits": 26,
+  "panelFrames": 6,
+  "statIcons": 6,
+  "nominalRgbaBytes": 4314972,
+  "verifiedPngs": 233,
+  "independentRgbMaxDeltaAtMost": 1,
+  "missingCommands": [
+    {
+      "id": "rome-cmd-wagon",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\CREATE MULE.BMP"
+    }
+  ],
+  "layoutEquationChecks": [
+    {
+      "width": 640,
+      "height": 480,
+      "scale": 0.625
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "scale": 1.0
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "scale": 1.0
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.5
+    },
+    {
+      "width": 2560,
+      "height": 1440,
+      "scale": 2.0
+    },
+    {
+      "width": 2560,
+      "height": 1080,
+      "scale": 1.5
+    },
+    {
+      "width": 3440,
+      "height": 1440,
+      "scale": 2.0
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "scale": 3
+    },
+    {
+      "width": 5120,
+      "height": 1440,
+      "scale": 2.0
+    }
+  ],
+  "unityTestsAuthored": 10,
+  "unityTestsExecuted": false,
+  "dotnetTestsExecuted": false,
+  "unityCompiled": false,
+  "benchmark20kExecuted": false,
+  "simulationJobsAndPackagesUnchanged": true,
+  "visualParityVerified": false,
+  "originalAssetPayloadsDistributed": false
+}

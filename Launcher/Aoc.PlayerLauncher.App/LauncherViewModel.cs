@@ -15,9 +15,9 @@ public sealed class LauncherViewModel : INotifyPropertyChanged
     private bool busy, running, verifying;
     private int progress, resolutionIndex, displayIndex;
     private string directoryText = "", activity = "", installStatus = "Nie wybrano katalogu gry.";
-    private static readonly (int Width, int Height)[] Sizes = [(0, 0), (1280, 720), (1920, 1080), (2560, 1440), (3840, 2160)];
+    private static readonly (int Width, int Height)[] Sizes = [(0, 0), (1280, 720), (1920, 1080), (2560, 1440), (3840, 2160), (2560, 1080), (3440, 1440)];
     private static readonly string[] Modes = ["default", "windowed", "fullscreen"];
-    public string[] Resolutions { get; } = ["Domyślna", "1280 × 720", "1920 × 1080", "2560 × 1440", "3840 × 2160"];
+    public string[] Resolutions { get; } = ["Domyślna", "1280 × 720", "1920 × 1080", "2560 × 1440", "3840 × 2160", "2560 × 1080", "3440 × 1440"];
     public string[] DisplayModes { get; } = ["Domyślny", "Okno", "Pełny ekran"];
     public string Changelog { get; }
     public string LauncherVersion => "v" + (typeof(LauncherViewModel).Assembly.GetName().Version?.ToString(3) ?? "unknown");
