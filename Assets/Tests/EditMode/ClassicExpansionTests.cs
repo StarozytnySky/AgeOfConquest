@@ -1,0 +1,70 @@
+using Aoc.Simulation;
+using NUnit.Framework;
+using System.Collections.Generic;
+
+namespace Aoc.Tests
+{
+    public sealed class ClassicExpansionTests
+    {
+        [Test]
+        public void IndependentNationsAndHomesForFourPlayers()
+        {
+            using var match = new Match(classicRules: true, fogOfWar: true, matchOptions: new ClassicMatchOptions(new[] { Civilization.Roman, Civilization.Roman, Civilization.Gaul, Civilization.Gaul }));
+            Assert.That(match.PlayerCount, Is.EqualTo(4));
+            var sites = new HashSet<int>();
+            for (int p = 0; p < match.PlayerCount; p++)
+            {
+                Assert.That(sites.Add(match.HomeSettlement(p)), Is.True);
+                Assert.That(match.SettlementAt(match.HomeSettlement(p)).Owner, Is.EqualTo(p));
+                Assert.That(match.LivingCount(p), Is.EqualTo(Match.StartingUnitsPerFaction));
+                Assert.That(match.Fog.VisibleCells(p), Is.GreaterThan(0));
+            }
+            Assert.That(match.NationOf(0), Is.EqualTo(Civilization.Roman));
+            Assert.That(match.NationOf(2), Is.EqualTo(Civilization.Gaul));
+        }
+
+        [Test]
+        public void BilateralAllianceDoesNotChangeOtherPlayers()
+        {
+            using var match = new Match(classicRules: true, matchOptions: new ClassicMatchOptions(new[] { Civilization.Gaul, Civilization.Roman, Civilization.Roman }));
+            Assert.That(match.QueueDiplomacy(0, 2, DiplomaticRelation.Ally), Is.True);
+            match.Step();
+            Assert.That(match.Relation(2, 0), Is.EqualTo(DiplomaticRelation.Ally));
+            Assert.That(match.IsHostile(0, 1), Is.True);
+            Assert.That(match.IsHostile(2, 1), Is.True);
+        }
+
+        [Test]
+        public void GarrisonPreservesLivingIdentityAndRemovesFieldVisibility()
+        {
+            var store = new ManagedUnitStore();
+            using var match = new Match(classicRules: true, unitStore: store);
+            int site = match.HomeSettlement(0), count = match.LivingCount(0);
+            UnitState hero = store[0]; hero.Position = hero.Destination = match.SettlementAt(site).Position; store[0] = hero;
+            Assert.That(match.QueueGarrisonEntry(0, new[] { hero.Id }, site), Is.True);
+            match.Step();
+            Assert.That(match.GarrisonCount(0, site), Is.EqualTo(1));
+            Assert.That(match.TryGetUnit(hero.Id, out UnitState hidden), Is.True);
+            Assert.That(hidden.OnField, Is.False);
+            Assert.That(match.CanSeeUnit(0, hidden), Is.False);
+            Assert.That(match.LivingCount(0), Is.EqualTo(count));
+            Assert.That(match.QueueGarrisonExit(0, site), Is.True);
+            match.Step();
+            Assert.That(match.TryGetUnit(hero.Id, out UnitState released) && released.OnField, Is.True);
+            Assert.That(match.GarrisonCount(0, site), Is.Zero);
+        }
+
+        [Test]
+        public void RomanFoodPurchaseDebitsOnlyOwnedLocalStock()
+        {
+            using var match = new Match(classicRules: true, matchOptions: new ClassicMatchOptions(new[] { Civilization.Roman, Civilization.Gaul }));
+            int site = match.HomeSettlement(0); var before = match.SettlementEconomyAt(site);
+            Assert.That(match.QueueTownAction(0, site, TownAction.BuyFood), Is.True);
+            Assert.That(match.QueueTownAction(1, site, TownAction.BuyFood), Is.False);
+            match.Step();
+            var after = match.SettlementEconomyAt(site);
+            Assert.That(after.Gold, Is.EqualTo(before.Gold - 500));
+            Assert.That(after.Food, Is.EqualTo(before.Food + 500));
+        }
+    }
+}

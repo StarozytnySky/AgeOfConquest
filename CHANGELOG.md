@@ -1,3 +1,10 @@
+# 0.5.4 — Complete Classic Gameplay implementation batch
+
+- Generalize offline classic matches to 2–8 participants with independent nations, fog, economy, territory, rendering palette and bilateral diplomacy.
+- Add elimination grace period, town-hall garrisons and ejection, ruin visits and rewards, targeted druid/priest healing and three local economic commands.
+- Extend the existing strategic AI to each opponent. Keep legacy two-player benchmark behavior.
+- Author focused regression cases and verify package reconstruction; runtime, parity, balance and performance tests deferred. Individual buildings, rituals, score modes and network multiplayer remain open.
+
 # 0.5.3 — Combined classic gameplay expansion
 
 - Add four-slot hero inventory, 23 original item records and core behavior of ten active item scripts, with stable IDs, pickup/transfer approaches, passive stats and use budgets.

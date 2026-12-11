@@ -1,0 +1,48 @@
+using System;
+
+namespace Aoc.Simulation
+{
+    public enum TownAction { IncreasePopulation, BuyFood, InvestGold }
+    public sealed partial class Match
+    {
+        private struct TownPlan { public int Owner, Finish; public TownAction Action; }
+        private TownPlan[] townPlans;
+        private bool CanTownAction(int faction, int site, TownAction action)
+        {
+            if (!OwnsGarrison(faction, site) || (uint)action > (uint)TownAction.InvestGold || townPlans[site].Finish != 0) return false;
+            var economy = localEconomies[site];
+            if (action == TownAction.IncreasePopulation) return economy.Food >= (NationOf(faction) == Civilization.Gaul ? 400 : 800) && economy.Population <= ClassicEconomy.PopulationLimit - 10;
+            return NationOf(faction) == Civilization.Roman && economy.Gold >= (action == TownAction.BuyFood ? 500 : 4000);
+        }
+        public int TownActionRemaining(int faction, int site) => OwnsGarrison(faction, site) ? Math.Max(0, townPlans[site].Finish - Tick) : 0;
+        public bool QueueTownAction(int faction, int site, TownAction action)
+        {
+            if (Result != MatchResult.Running || !CanTownAction(faction, site, action)) return false;
+            orders.Add(new Order { Kind = OrderKind.TownAction, Faction = faction, SettlementId = site, TargetId = (int)action }); return true;
+        }
+        private void ApplyTownAction(Order order)
+        {
+            var action = (TownAction)order.TargetId; int site = order.SettlementId, faction = order.Faction;
+            if (!CanTownAction(faction, site, action)) return;
+            var e = localEconomies[site]; int duration;
+            if (action == TownAction.IncreasePopulation) { e.Food -= NationOf(faction) == Civilization.Gaul ? 400 : 800; duration = 10; }
+            else if (action == TownAction.BuyFood) { e.Gold -= 500; e.Food = Math.Min(ClassicEconomy.StockLimit, e.Food + 500); duration = 0; }
+            else { e.Gold -= 4000; duration = 300; }
+            localEconomies[site] = e;
+            if (duration > 0) townPlans[site] = new TownPlan { Owner = faction, Finish = Tick + duration * TicksPerSecond, Action = action };
+        }
+        private void ResolveTownActions()
+        {
+            for (int site = 0; site < townPlans.Length; site++)
+            {
+                var plan = townPlans[site]; if (plan.Finish == 0) continue;
+                if (!OwnsGarrison(plan.Owner, site)) { townPlans[site] = default; continue; }
+                if (Tick < plan.Finish) continue;
+                var e = localEconomies[site];
+                if (plan.Action == TownAction.IncreasePopulation) e.Population = Math.Min(ClassicEconomy.PopulationLimit, e.Population + 10);
+                else if (plan.Action == TownAction.InvestGold) e.Gold = Math.Min(ClassicEconomy.StockLimit, e.Gold + 6000);
+                localEconomies[site] = e; townPlans[site] = default;
+            }
+        }
+    }
+}

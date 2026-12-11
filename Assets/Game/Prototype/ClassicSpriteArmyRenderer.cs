@@ -118,7 +118,7 @@ namespace Aoc.Prototype
             if (delta.sqrMagnitude > 0) h.Facing = delta;
             else if (!exists) h.Facing = Vector3.zero;
             h.Position = unit.Position; h.Tick = match.Tick; h.Pose = pose; h.Cooldown = unit.Cooldown;
-            h.Windup = unit.AttackWindup; h.ClassIndex = LocalClassicUnitPack.ClassIndex(unit.ClassId, unit.Faction);
+            h.Windup = unit.AttackWindup; h.ClassIndex = LocalClassicUnitPack.ClassIndex(unit.ClassId, match.NationOf(unit.Faction) == Civilization.Roman ? 1 : 0);
             h.Faction = unit.Faction;
             history[unit.Id] = h;
             return h;
@@ -191,7 +191,7 @@ namespace Aoc.Prototype
                 float size=unit.Kind==UnitKind.Cavalry ? 2.8f : unit.Kind==UnitKind.Hero ? 2.5f : 2.15f;
                 Vector3 foot=new Vector3(unit.Position.X/1000f,chunks.GroundHeight(unit.Position)+.06f,unit.Position.Z/1000f);
                 float heading = Heading(h.Facing);
-                Color tint=unit.Faction==0 ? new Color(.15f,.55f,.95f) : new Color(.85f,.20f,.12f);
+                Color tint=ClassicPlayerColors.At(unit.Faction);
                 bool isSelected = selected.Contains(unit.Id);
                 var color = new Vector4(tint.r,tint.g,tint.b,isSelected?1:0);
                 int pose = (int)h.Pose;
@@ -206,7 +206,7 @@ namespace Aoc.Prototype
                 {
                     int dir = Mathf.RoundToInt(heading / 45f) & 7;
                     Vector4 frame = ClassicSpriteAnimation.Frame(unit.ClassId == ClassicUnitClass.Wagon ? UnitKind.Cavalry : unit.Kind,
-                        unit.Faction,dir,ClassicSpriteAnimation.Pose(h.Pose,match.Tick-h.StartTick));
+                        match.NationOf(unit.Faction) == Civilization.Roman ? 1 : 0,dir,ClassicSpriteAnimation.Pose(h.Pose,match.Tick-h.StartTick));
                     AddBody(fallback,Matrix4x4.TRS(foot,cameraRotation,Vector3.one*size),frame,color,camera);
                 }
                 if (!hasOriginalShadow || isSelected)
@@ -241,7 +241,7 @@ namespace Aoc.Prototype
                 Position pos = corpse.Last.Position;
                 if (!chunks.IsVisible(pos)) continue;
                 Vector3 foot = new Vector3(pos.X/1000f,chunks.GroundHeight(pos)+.06f,pos.Z/1000f);
-                Color tint = corpse.Last.Faction == 0 ? new Color(.15f,.55f,.95f) : new Color(.85f,.20f,.12f);
+                Color tint = ClassicPlayerColors.At(corpse.Last.Faction);
                 DrawLocal(corpse.Clip,corpse.Last.ClassIndex,3,elapsed,Heading(corpse.Last.Facing),foot,
                     new Vector4(tint.r,tint.g,tint.b,0),camera);
                 VisibleCorpseCount++;

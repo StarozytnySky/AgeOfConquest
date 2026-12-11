@@ -143,6 +143,9 @@ namespace Aoc.Prototype
         private ClassicBattleLayout BattleLayout => new ClassicBattleLayout(Screen.width, Screen.height, localHud != null);
         private readonly HashSet<int> selectedIds = new HashSet<int>();
         private Material player, opponent, neutral, selected, ground, stone;
+        private Material[] factionMaterials;
+        private ClassicMatchOptions matchOptions;
+        public void ConfigurePlayers(ClassicMatchOptions options) { if (match != null) throw new InvalidOperationException("Configure players before Start."); matchOptions = options; }
         private float accumulator;
         private bool paused;
         private bool frontendAttached;
@@ -158,7 +161,7 @@ namespace Aoc.Prototype
         public void Configure(Shader shader) => prototypeShader = shader;
 
         /// <summary>Report current unit count without exposing mutable simulation state.</summary>
-        public int ActiveUnitCount => match == null ? 0 : match.LivingCount(0) + match.LivingCount(1);
+        public int ActiveUnitCount => match == null ? 0 : match.TotalLivingCount;
         public int RenderedEntityCount => armyRenderer?.VisibleCount ?? 0;
         public int EntityTransformWrites => armyRenderer?.TransformWrites ?? 0;
         public int VisibleTerrainChunks => chunkRenderer?.VisibleCount ?? 0;
@@ -314,7 +317,7 @@ namespace Aoc.Prototype
             CreateFogRenderer();
             CreateTerritoryRenderer();
             CreateArmyRenderer();
-            strategicRenderer = new StrategicArmyRenderer(transform, player, opponent, selected, neutral, match.World, Terrain);
+            strategicRenderer = new StrategicArmyRenderer(transform, player, opponent, selected, neutral, match.World, Terrain, factionMaterials);
             battleHud = new RetainedBattleHud(transform);
             if (frontendAttached ? preferences.localClassicTerrain : useLocalClassicTerrain)
             {
@@ -354,6 +357,7 @@ namespace Aoc.Prototype
                             Debug.LogWarning($"Map seed {report.Seed}: {issue.Code}: {issue.Message}");
                     throw new MapGenerationException($"No playable map for requested seed {terrainSeed} after {reports.Count} attempts. Change the seed or map settings.");
                 }
+                if (matchOptions != null && generated.Terrain.Settlements.Count < matchOptions.PlayerCount + (matchOptions.PlayerCount > 2 ? 3 : 0)) throw new MapGenerationException("Not enough valid starting and neutral sites. Select a larger or denser map.");
                 Terrain = generated.Terrain; Vegetation = generated.Vegetation; Roads = generated.Roads;
                 generatedNavigation = generated.Navigation; MapValidation = generated.Validation; MapGenerationAttempts = reports.Count;
                 if (MapGenerationAttempts > 1)
@@ -378,7 +382,7 @@ namespace Aoc.Prototype
                     return Match.CreateBenchmark(count, backend,
                         navigation: navigation, unitStore: store, localAvoidance: useLocalAvoidance, world: world);
                 return new Match(backend, navigation: navigation, unitStore: store, localAvoidance: useLocalAvoidance, world: world, terrain: Terrain, fogOfWar: useFogOfWar,
-                    environment: new WorldEnvironment(EffectiveMapSeed, season, weather, dayNightCycle), classicRules: frontendAttached || useClassicRules, startingPopulation: startingPopulation);
+                    environment: new WorldEnvironment(EffectiveMapSeed, season, weather, dayNightCycle), classicRules: frontendAttached || useClassicRules, startingPopulation: startingPopulation, matchOptions: matchOptions);
             }
             catch
             {
@@ -438,6 +442,8 @@ namespace Aoc.Prototype
             player = MakeMaterial(playerColor, unitTemplate);
             opponent = MakeMaterial(opponentColor, unitTemplate);
             neutral = MakeMaterial(new Color(0.69f, 0.61f, 0.42f), unitTemplate);
+            factionMaterials = new Material[match.PlayerCount]; factionMaterials[0] = player; factionMaterials[1] = opponent;
+            for (int f = 2; f < factionMaterials.Length; f++) factionMaterials[f] = MakeMaterial(ClassicPlayerColors.At(f), unitTemplate);
             selected = MakeMaterial(new Color(0.36f, 0.95f, 0.39f), unitTemplate);
             ground = MakeMaterial(new Color(0.27f, 0.37f, 0.24f), artCatalog == null ? null : artCatalog.groundMaterial);
             stone = MakeMaterial(new Color(0.48f, 0.47f, 0.42f), artCatalog == null ? null : artCatalog.buildingMaterial);
@@ -545,7 +551,7 @@ namespace Aoc.Prototype
             UpdateEnvironment();
         }
 
-        private Material OwnerMaterial(int faction) => faction == 0 ? player : faction == 1 ? opponent : neutral;
+        private Material OwnerMaterial(int faction) => faction >= 0 && faction < factionMaterials.Length ? factionMaterials[faction] : neutral;
         private Vector3 ToWorld(Position p) => new Vector3(p.X / 1000f, Terrain == null ? 0f : Terrain.HeightAt(p) / 1000f, p.Z / 1000f);
 
         private void Update()
@@ -784,7 +790,7 @@ namespace Aoc.Prototype
                             {
                                 selectedSettlement = -1;
                                 pendingTransport = TransportAction.None;
-                                controlGroups.Recall(i, selection, id => match.TryGetUnit(id, out UnitState unit) && unit.Alive && unit.Faction == 0);
+                                controlGroups.Recall(i, selection, id => match.TryGetUnit(id, out UnitState unit) && unit.OnField && unit.Faction == 0);
                                 match.ExpandHeroSelection(0, selection, selectedIds);
                                 pendingTactical = TacticalOrderMode.None; tacticalPage = SelectedHero() < 0;
                                 strategicDirty = true;
@@ -798,8 +804,9 @@ namespace Aoc.Prototype
                     if (UsesClassicGameplay && !control) diplomacyOpen = !diplomacyOpen;
                     else if (!frontendAttached) ResetMatch();
                 }
-                if (UsesClassicGameplay && keys.cKey.wasPressedThisFrame && selection.Count > 0) { pendingCapture = !pendingCapture; pendingExplore = false; ClearItemTarget(); pendingTactical = TacticalOrderMode.None; pendingTransport = TransportAction.None; }
-                if (UsesClassicGameplay && keys.eKey.wasPressedThisFrame && selection.Count > 0) { pendingExplore = !pendingExplore; pendingCapture = false; ClearItemTarget(); pendingTactical = TacticalOrderMode.None; pendingTransport = TransportAction.None; }
+                if (UsesClassicGameplay && keys.gKey.wasPressedThisFrame && selection.Count > 0) { pendingEnter = !pendingEnter; pendingCapture = pendingExplore = false; ClearItemTarget(); pendingTactical = TacticalOrderMode.None; pendingTransport = TransportAction.None; }
+                if (UsesClassicGameplay && keys.cKey.wasPressedThisFrame && selection.Count > 0) { pendingCapture = !pendingCapture; pendingEnter = pendingExplore = false; ClearItemTarget(); pendingTactical = TacticalOrderMode.None; pendingTransport = TransportAction.None; }
+                if (UsesClassicGameplay && keys.eKey.wasPressedThisFrame && selection.Count > 0) { pendingExplore = !pendingExplore; pendingEnter = pendingCapture = false; ClearItemTarget(); pendingTactical = TacticalOrderMode.None; pendingTransport = TransportAction.None; }
                 if (keys.f6Key.wasPressedThisFrame && match.Fog == null) ToggleDynamicObstacle();
                 if (keys.f7Key.wasPressedThisFrame) renderDiagnostics = !renderDiagnostics;
             }
@@ -1003,7 +1010,7 @@ namespace Aoc.Prototype
             for (int i = 0; i < match.UnitCount; i++)
             {
                 UnitState unit = match.UnitAt(i);
-                if (unit.Alive && unit.Faction == 0) selection.Add(unit.Id);
+                if (unit.OnField && unit.Faction == 0) selection.Add(unit.Id);
             }
         }
 
@@ -1018,7 +1025,7 @@ namespace Aoc.Prototype
             for (int i = 0; i < match.UnitCount; i++)
             {
                 UnitState unit = match.UnitAt(i);
-                if (!match.CanSeeUnit(0, unit) || unit.Faction != faction) continue;
+                if (!match.CanSeeUnit(0, unit) || (faction < 0 ? !match.IsHostile(0, unit.Faction) : unit.Faction != faction)) continue;
                 bool hero = faction == 0 && match.HeroCapacity(faction, unit.Id) > 0;
                 if (heroOnly && !hero) continue;
                 Vector3 screen = view.WorldToScreenPoint(ToWorld(unit.Position) + Vector3.up);
@@ -1032,7 +1039,7 @@ namespace Aoc.Prototype
 
         private void SelectAt(Vector2 point, bool additive)
         {
-            ClearItemTarget(); pendingCapture = pendingExplore = false;
+            ClearItemTarget(); pendingEnter = pendingCapture = pendingExplore = false;
             if (!additive) { selection.Clear(); selectedSettlement = -1; }
             selectedIds.Clear();
             foreach (int id in selection) selectedIds.Add(id);
@@ -1043,7 +1050,7 @@ namespace Aoc.Prototype
                 for (int i = 0; i < match.UnitCount; i++)
                 {
                     UnitState unit = match.UnitAt(i);
-                    if (unit.Alive && unit.Faction == 0 && strategicRenderer.IsPicked(unit) && selectedIds.Add(unit.Id))
+                    if (unit.OnField && unit.Faction == 0 && strategicRenderer.IsPicked(unit) && selectedIds.Add(unit.Id))
                         selection.Add(unit.Id);
                 }
             }
@@ -1059,7 +1066,7 @@ namespace Aoc.Prototype
                 for (int i = 0; i < match.UnitCount; i++)
                 {
                     UnitState unit = match.UnitAt(i);
-                    if (!unit.Alive || unit.Faction != 0) continue;
+                    if (!unit.OnField || unit.Faction != 0) continue;
                     Vector3 p = view.WorldToScreenPoint(ToWorld(unit.Position) + Vector3.up);
                     if (p.z > 0 && rect.Contains(new Vector2(p.x, p.y)) && selectedIds.Add(unit.Id))
                         selection.Add(unit.Id);
@@ -1114,7 +1121,7 @@ namespace Aoc.Prototype
             int enemy, friendlyHero = -1;
             if (IsStrategicView)
             {
-                int key = strategicRenderer.Pick(screen, 1, view);
+                int key = strategicRenderer.Pick(screen, -1, view, match);
                 enemy = key < 0 ? -1 : strategicRenderer.Groups.At(key).Representative;
                 // A grouped strategic marker does not identify a particular hero safely.
                 int friendly = strategicRenderer.Pick(screen, 0, view);
@@ -1123,7 +1130,7 @@ namespace Aoc.Prototype
             }
             else
             {
-                enemy = PickUnit(screen, 1, preciseOrder: true);
+                enemy = PickUnit(screen, -1, preciseOrder: true);
                 if (match.ClassicRules && selection.Count > 0)
                 {
                     friendlyHero = PickUnit(screen, 0, heroOnly: true, preciseOrder: true);
@@ -1138,7 +1145,7 @@ namespace Aoc.Prototype
                     }
                 }
             }
-            if (!match.IsHostile(0, 1)) enemy = -1;
+            if (enemy >= 0 && (!match.TryGetUnit(enemy, out UnitState enemyState) || !match.IsHostile(0, enemyState.Faction))) enemy = -1;
             if (HandleConquestOrder(screen, contextualAttach, enemy)) return;
             if (pendingExplore)
             {
@@ -1290,12 +1297,12 @@ namespace Aoc.Prototype
         /// <summary>Start the optional Entities Graphics presentation; fail visibly and retain the reference renderer.</summary>
         private void CreateArmyRenderer()
         {
-            if (useClassicSprites && !useEntitiesGraphics)
+            if (useClassicSprites && (!useEntitiesGraphics || match.PlayerCount > 2))
             {
                 try { spriteRenderer = new ClassicSpriteArmyRenderer(frontendAttached ? preferences.localClassicTerrain : useLocalClassicTerrain, !classicRenderBenchmark || optimizedBenchmarkAtlases); return; }
                 catch (Exception ex) { Debug.LogWarning("Classic sprites unavailable; using legacy unit visuals: " + ex.Message); }
             }
-            if (!useEntitiesGraphics) return;
+            if (!useEntitiesGraphics || match.PlayerCount > 2) return;
             try { armyRenderer = new EntityArmyRenderer(player, opponent, selected, unitArt); }
             catch (Exception exception) { Debug.LogWarning("Entities Graphics unavailable; using GameObjects: " + exception.Message); }
         }
@@ -1323,7 +1330,7 @@ namespace Aoc.Prototype
             Array.Sort(frameSamples);
             double sum = 0;
             foreach (double value in frameSamples) sum += value;
-            Debug.Log(FormattableString.Invariant($"AOC frame sample: generated world={renderStressWorld}; units={match.UnitCount}; alive={match.LivingCount(0)+match.LivingCount(1)}; ECS storage={useEcsUnitStorage}; entities graphics={armyRenderer != null}; low LOD={armyRenderer?.LowDetailCount ?? 0}; mean={sum / frameCount:F3} ms; p95={frameSamples[284]:F3} ms; max={frameSamples[299]:F3} ms; resolution={Screen.width}x{Screen.height}; terrain={ResidentVisibleTerrainChunks}/{VisibleTerrainChunks}; terrain builds={TotalTerrainBuilds}; cache hits={TerrainCacheHits}; vegetation batches={VegetationBatches}; overlay meshes={ResidentOverlayMeshes}. Includes frame cap/VSync."));
+            Debug.Log(FormattableString.Invariant($"AOC frame sample: generated world={renderStressWorld}; units={match.UnitCount}; alive={match.TotalLivingCount}; ECS storage={useEcsUnitStorage}; entities graphics={armyRenderer != null}; low LOD={armyRenderer?.LowDetailCount ?? 0}; mean={sum / frameCount:F3} ms; p95={frameSamples[284]:F3} ms; max={frameSamples[299]:F3} ms; resolution={Screen.width}x{Screen.height}; terrain={ResidentVisibleTerrainChunks}/{VisibleTerrainChunks}; terrain builds={TotalTerrainBuilds}; cache hits={TerrainCacheHits}; vegetation batches={VegetationBatches}; overlay meshes={ResidentOverlayMeshes}. Includes frame cap/VSync."));
         }
 
         private void RefreshViews()
@@ -1332,7 +1339,7 @@ namespace Aoc.Prototype
             fogRenderer?.Refresh();
             if (TerritoryOverlayVisible) territoryRenderer.Refresh();
             if (IsStrategicView && !strategicDirty && strategicTick == match.Tick) return;
-            selection.RemoveAll(id => !match.TryGetUnit(id, out UnitState unit) || !unit.Alive);
+            selection.RemoveAll(id => !match.TryGetUnit(id, out UnitState unit) || !unit.OnField);
             selectedIds.Clear();
             foreach (int id in selection) selectedIds.Add(id);
             TrimUnitViews();
@@ -1453,7 +1460,7 @@ namespace Aoc.Prototype
             bool any = false;
             foreach (int id in selection)
             {
-                if (!match.TryGetUnit(id, out UnitState unit) || !unit.Alive || unit.Faction != 0) continue;
+                if (!match.TryGetUnit(id, out UnitState unit) || !unit.OnField || unit.Faction != 0) continue;
                 if (unit.ClassId != ClassicUnitClass.Wagon) return false;
                 any = true;
             }
@@ -1586,6 +1593,7 @@ namespace Aoc.Prototype
             if (pendingTactical != TacticalOrderMode.None) detail = L(TacticalTitle(pendingTactical)) + " | " + L("Right-click destination (Shift queues)");
             if (pendingTransport != TransportAction.None)
                 detail = L(pendingTransport.ToString()) + " | " + L("Right-click an owned settlement");
+            if (match.ClassicRules && match.EliminationSecondsRemaining(0) >= 0) detail = $"Elimination: {match.EliminationSecondsRemaining(0)}s | " + detail;
             if (selectedSettlement >= 0 && match.ClassicRules && match.TryGetKnownSettlement(0, selectedSettlement, out SettlementState loyaltySite, out bool loyaltyCurrent) && loyaltyCurrent) detail = $"Loyalty: {loyaltySite.Loyalty}% | " + detail;
             if (pendingCapture) detail = "Capture — right-click a settlement";
             if (pendingExplore) detail = "Explore — right-click starting point";
@@ -1695,7 +1703,7 @@ namespace Aoc.Prototype
                         var group = strategicRenderer.Groups.At(key);
                         battleHud.Box(new Rect(Mathf.Clamp(pointer.x + 12, 0, Mathf.Max(0, Screen.width - 190)),
                             Mathf.Clamp(Screen.height - pointer.y + 12, 0, Mathf.Max(0, Screen.height - 28)), 180, 26),
-                            (group.Faction == 0 ? L("Blue") : L("Red")) + " | " + L("Units") + ": " + group.Count);
+                            ClassicPlayerColors.Name(group.Faction) + " | " + L("Units") + ": " + group.Count);
                     }
                 }
             }
@@ -1710,7 +1718,7 @@ namespace Aoc.Prototype
                 // On crowded strategic maps retain all markers, but show neutral labels only on hover.
                 if (IsStrategicView && match.SettlementCount > 20 && s.HomeFaction < 0 && s.CaptureTicks == 0 &&
                     (Mouse.current == null || (Mouse.current.position.ReadValue() - new Vector2(p.x, p.y)).sqrMagnitude > 24f * 24f)) continue;
-                string owner = s.Owner == 0 ? L("Blue") : s.Owner == 1 ? L("Red") : L("Neutral");
+                string owner = ClassicPlayerColors.Name(s.Owner);
                 string capture = match.ClassicRules ? (current && s.Loyalty < Match.MaximumLoyalty ? $" | Loyalty {s.Loyalty}%" : "") : s.CaptureTicks > 0 ? " | " + L("capture") + " " + s.CaptureTicks * 100 / Match.CaptureDuration + "%" : "";
                 Rect labelRect = new Rect(p.x - 65, Screen.height - p.y - 20, 200, 22);
                 if (labelRect.Overlaps(layout.Top) || labelRect.Overlaps(layout.Bottom) ||
@@ -1737,10 +1745,10 @@ namespace Aoc.Prototype
             portrait = ""; healthFraction = -1; progression = "";
             if (selectedSettlement >= 0 && match.TryGetKnownSettlement(0, selectedSettlement, out SettlementState site, out bool current))
             {
-                string nation = site.HomeFaction == 1 ? "rome" : "gaul";
+                string nation = site.HomeFaction >= 0 && match.NationOf(site.HomeFaction) == Civilization.Roman ? "rome" : "gaul";
                 portrait = nation + (site.Kind == SettlementKind.City ? "-city" : site.Fortress ? "-fortress" : "-village");
                 return (site.Kind == SettlementKind.City ? L("City") : site.Fortress ? L("Fort") : L("Village")) +
-                    " | " + (site.Owner == 0 ? L("Blue") : site.Owner == 1 ? L("Red") : L("Neutral")) +
+                    " | " + ClassicPlayerColors.Name(site.Owner) +
                     (current ? "" : " | " + L("Last seen"));
             }
             int count = 0; long health = 0, maximum = 0, food = 0, foodCapacity = 0, cargoFood = 0, cargoGold = 0; int mules = 0;
@@ -1750,7 +1758,7 @@ namespace Aoc.Prototype
             UnitState lastUnit = default;
             foreach (int id in selection)
             {
-                if (!match.TryGetUnit(id, out UnitState unit) || !unit.Alive || unit.Faction != 0) continue;
+                if (!match.TryGetUnit(id, out UnitState unit) || !unit.OnField || unit.Faction != 0) continue;
                 count++; kind = unit.Kind; classId = unit.ClassId; health += unit.Health; maximum += match.GetUnitSpec(unit).Health;
                 if (match.ClassicRules)
                 {
@@ -1863,6 +1871,7 @@ namespace Aoc.Prototype
             hudMinimap?.Dispose();
             localHud?.Dispose();
             match?.Dispose();
+            if (factionMaterials != null) for (int f = 2; f < factionMaterials.Length; f++) if (factionMaterials[f] != null) Destroy(factionMaterials[f]);
             foreach (Material material in new[] { player, opponent, neutral, selected, ground, stone })
                 if (material != null) Destroy(material);
         }

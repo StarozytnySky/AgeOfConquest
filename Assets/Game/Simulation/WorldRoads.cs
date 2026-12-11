@@ -135,7 +135,7 @@ namespace Aoc.Simulation
             if (territories == null) throw new ArgumentNullException(nameof(territories));
             if (territories.World.HalfWidth != Terrain.World.HalfWidth || territories.World.HalfDepth != Terrain.World.HalfDepth)
                 throw new ArgumentException("Territory dimensions must match the road world.", nameof(territories));
-            if (faction < 0 || faction > 1) throw new ArgumentOutOfRangeException(nameof(faction));
+            if (faction < 0 || faction >= territories.PlayerCount) throw new ArgumentOutOfRangeException(nameof(faction));
             int friendly = 0, hostile = 0, neutral = 0, unclaimed = 0, contested = 0;
             foreach (Position p in links[linkIndex].Path)
             {

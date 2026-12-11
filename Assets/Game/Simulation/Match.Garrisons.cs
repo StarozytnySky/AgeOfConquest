@@ -1,0 +1,89 @@
+using System;
+using System.Collections.Generic;
+
+namespace Aoc.Simulation
+{
+    public sealed partial class Match
+    {
+        public const int TownHallCapacity = 10000;
+        private readonly SortedDictionary<int, int> entryOrders = new SortedDictionary<int, int>();
+        private readonly List<int> entryUpdates = new List<int>();
+        private List<int>[] garrisons;
+        private void InitializeGarrisons()
+        {
+            garrisons = new List<int>[settlements.Count];
+            for (int i = 0; i < garrisons.Length; i++) garrisons[i] = new List<int>();
+        }
+        private bool OwnsGarrison(int faction, int site) => ClassicRules && !benchmark && ValidPlayer(faction) && !IsEliminated(faction) &&
+            (uint)site < (uint)settlements.Count && settlements[site].Owner == faction && settlements[site].Kind != SettlementKind.Village;
+        public int GarrisonCount(int faction, int site) => OwnsGarrison(faction, site) ? garrisons[site].Count : 0;
+        /// <summary>Approach a friendly town hall. Villages have no holder capacity in the reference XML.</summary>
+        public bool QueueGarrisonEntry(int faction, IReadOnlyList<int> ids, int site)
+        {
+            if (Result != MatchResult.Running || ids == null || !OwnsGarrison(faction, site) || garrisons[site].Count >= TownHallCapacity) return false;
+            var valid = new SortedSet<int>();
+            foreach (int id in ids) if (OwnsLivingUnit(faction, id)) valid.Add(id);
+            if (valid.Count == 0) return false;
+            var roster = new int[valid.Count]; valid.CopyTo(roster);
+            orders.Add(new Order { Kind = OrderKind.EnterGarrison, Faction = faction, SettlementId = site, Members = roster }); return true;
+        }
+        /// <summary>Release all occupants of an owned town hall to a reachable position near the gate.</summary>
+        public bool QueueGarrisonExit(int faction, int site)
+        {
+            if (Result != MatchResult.Running || GarrisonCount(faction, site) == 0) return false;
+            orders.Add(new Order { Kind = OrderKind.ExitGarrison, Faction = faction, SettlementId = site }); return true;
+        }
+        private void ApplyGarrisonOrder(Order order)
+        {
+            if (!OwnsGarrison(order.Faction, order.SettlementId)) return;
+            if (order.Kind == OrderKind.ExitGarrison) { ReleaseGarrison(order.SettlementId); return; }
+            Position center = settlements[order.SettlementId].Position;
+            foreach (int id in order.Members)
+            {
+                if (!OwnsLivingUnit(order.Faction, id)) continue;
+                CancelTactical(id); SuspendHeroFollow(id); ApplyMoveTo(id, center, 0);
+                var u = units[unitSlots[id]]; u.TacticalMode = TacticalOrderMode.Move; u.TacticalDestination = center; units[unitSlots[id]] = u;
+                entryOrders[id] = order.SettlementId;
+            }
+        }
+        /// <summary>Remove arrived troops from the field while preserving identity, health, XP, inventory and population.</summary>
+        private void ResolveGarrisonEntries()
+        {
+            if (entryOrders.Count == 0) return;
+            entryUpdates.Clear(); foreach (var pair in entryOrders) entryUpdates.Add(pair.Key);
+            foreach (int id in entryUpdates)
+            {
+                int site = entryOrders[id]; Position center = settlements[site].Position;
+                if (!TryGetUnit(id, out UnitState u) || !OwnsLivingUnit(u.Faction, id) || !OwnsGarrison(u.Faction, site) ||
+                    !u.Destination.Equals(center) || garrisons[site].Count >= TownHallCapacity) { entryOrders.Remove(id); continue; }
+                if (u.Position.DistanceSquared(center) > (long)ClassicSupply.ArrivalRadius * ClassicSupply.ArrivalRadius) continue;
+                CancelTactical(id); RetireHeroLinks(id); u = units[unitSlots[id]];
+                int before = World.ChunkAt(u.Position), after = World.ChunkAt(center);
+                if (before != after) { chunkPopulation[before * PlayerCount + u.Faction]--; chunkPopulation[after * PlayerCount + u.Faction]++; }
+                u.HolderSite = site + 1; u.Position = u.Destination = center; u.TacticalMode = TacticalOrderMode.None;
+                u.TargetId = u.PendingAttackTarget = u.TrainingPartnerId = -1; u.AttackWindup = u.SquadMoveSpeed = 0;
+                u.TransportAction = TransportAction.None; u.TransportSite = -1;
+                units[unitSlots[id]] = u; garrisons[site].Add(id);
+            }
+        }
+        /// <summary>Release occupants after an explicit exit or before ownership changes; no units are duplicated.</summary>
+        private void ReleaseGarrison(int site)
+        {
+            Position center = settlements[site].Position;
+            var occupants = garrisons[site];
+            for (int i = 0; i < occupants.Count; i++)
+            {
+                int id = occupants[i]; if (!unitSlots.TryGetValue(id, out int slot)) continue;
+                var u = units[slot]; if (!u.Alive || u.HolderSite != site + 1) continue;
+                int sign = u.Faction == 0 ? 1 : -1;
+                Position requested = World.Clamp(new Position(center.X + sign * (3000 + i % 4 * 700), center.Z + (i % 7 - 3) * 700));
+                if (!TryLocalRecruitPlacement(center, requested, out Position exit)) exit = center;
+                int before = World.ChunkAt(u.Position), after = World.ChunkAt(exit);
+                if (before != after) { chunkPopulation[before * PlayerCount + u.Faction]--; chunkPopulation[after * PlayerCount + u.Faction]++; }
+                u.HolderSite = 0; u.Position = u.Destination = exit; units[slot] = u;
+                if (routeHints != null) routeHints[slot] = default;
+            }
+            occupants.Clear();
+        }
+    }
+}

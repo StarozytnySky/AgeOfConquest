@@ -21,7 +21,8 @@ namespace Aoc.Simulation
         public const int Step = ProceduralTerrain.Step;
         private readonly int[] regions;
         private readonly TerritoryState[] states;
-        private readonly int[] ownerCells = new int[3]; // neutral, player, opponent
+        private readonly int[] ownerCells;
+        public int PlayerCount => ownerCells.Length - 1;
         public WorldLayout World { get; }
         public int Columns { get; }
         public int Rows { get; }
@@ -33,8 +34,9 @@ namespace Aoc.Simulation
 
         /// <summary>Assign each reachable dry cell to its closest settlement by four-neighbor distance.
         /// Equal-distance ties go to the lower stable settlement ID. Water, rock and unseeded islands stay unclaimed.</summary>
-        internal WorldTerritories(WorldLayout world, ProceduralTerrain terrain, IReadOnlyList<SettlementState> settlements)
+        internal WorldTerritories(WorldLayout world, ProceduralTerrain terrain, IReadOnlyList<SettlementState> settlements, int playerCount = 2)
         {
+            ownerCells = new int[playerCount + 1];
             World = world; Columns = world.Columns(Step); Rows = world.Rows(Step);
             regions = new int[Columns * Rows]; Array.Fill(regions, Unclaimed);
             states = new TerritoryState[settlements.Count];
@@ -89,7 +91,7 @@ namespace Aoc.Simulation
         /// <summary>Return cell area belonging to neutral (-1) or either current faction (0, 1).</summary>
         public int OwnedCells(int owner)
         {
-            if (owner < -1 || owner > 1) throw new ArgumentOutOfRangeException(nameof(owner));
+            if (owner < -1 || owner >= ownerCells.Length - 1) throw new ArgumentOutOfRangeException(nameof(owner));
             return ownerCells[owner + 1];
         }
 

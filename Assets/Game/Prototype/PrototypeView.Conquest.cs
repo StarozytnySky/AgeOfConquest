@@ -7,6 +7,8 @@ namespace Aoc.Prototype
     public sealed partial class PrototypeView
     {
         private bool diplomacyOpen, pendingCapture, pendingExplore;
+        private int diplomacyPlayer = 1;
+        private bool pendingEnter;
         private int pendingItemHero = -1, pendingItemSlot = -1, pendingItemId = -1;
         private bool pendingItemTransfer;
         public bool UsesClassicGameplay => match != null && match.ClassicRules && match.Result == MatchResult.Running;
@@ -27,10 +29,17 @@ namespace Aoc.Prototype
             Rect panel = DiplomacyRect(); float s = BattleLayout.Scale;
             return new Rect(panel.x + 4 * s + index * (panel.width - 8 * s) / 3, panel.y + 44 * s, (panel.width - 8 * s) / 3 - 2 * s, 36 * s);
         }
+        private Rect DiplomacyCycleRect() { Rect panel = DiplomacyRect(); return new Rect(panel.x, panel.y, panel.width, 40 * BattleLayout.Scale); }
+        private Rect GarrisonRect() { ClassicBattleLayout layout = BattleLayout; return new Rect(6 * layout.Scale, layout.Top.yMax + 46 * layout.Scale, 190 * layout.Scale, 36 * layout.Scale); }
+        private Rect TownActionRect(int index) { Rect r = GarrisonRect(); r.y += (index + 1) * (r.height + 2 * BattleLayout.Scale); return r; }
+        private int TownActionCount => match.NationOf(0) == Civilization.Roman ? 3 : 1;
+        private bool ShowsGarrison => selectedSettlement >= 0 && match.SettlementAt(selectedSettlement).Owner == 0 && match.SettlementAt(selectedSettlement).Kind != SettlementKind.Village;
         private bool BlocksConquestHud(Vector2 point)
         {
             if (!UsesClassicGameplay) return false;
             if (diplomacyOpen && DiplomacyRect().Contains(point)) return true;
+            if (ShowsGarrison && GarrisonRect().Contains(point)) return true;
+            if (ShowsGarrison) for (int i = 0; i < TownActionCount; i++) if (TownActionRect(i).Contains(point)) return true;
             if (SelectedHero() >= 0) for (int i = 0; i < ClassicItems.Slots; i++) if (InventorySlot(i).Contains(point)) return true;
             return false;
         }
@@ -40,7 +49,7 @@ namespace Aoc.Prototype
         }
         private void ResetConquestControls()
         {
-            diplomacyOpen = pendingCapture = pendingExplore = false; ClearItemTarget();
+            diplomacyOpen = pendingCapture = pendingExplore = pendingEnter = false; diplomacyPlayer = 1; ClearItemTarget();
         }
         private bool HandleConquestHud(Mouse mouse, Keyboard keys, Vector2 screen)
         {
@@ -48,8 +57,22 @@ namespace Aoc.Prototype
             Vector2 point = BattleLayout.PanelPoint(screen);
             if (diplomacyOpen && DiplomacyRect().Contains(point))
             {
-                if (mouse.leftButton.wasPressedThisFrame) for (int i = 0; i < 3; i++)
-                    if (RelationRect(i).Contains(point)) match.QueueDiplomacy(0, 1, (DiplomaticRelation)i);
+                if (mouse.leftButton.wasPressedThisFrame)
+                {
+                    if (DiplomacyCycleRect().Contains(point)) diplomacyPlayer = diplomacyPlayer % (match.PlayerCount - 1) + 1;
+                    else for (int i = 0; i < 3; i++) if (RelationRect(i).Contains(point)) match.QueueDiplomacy(0, diplomacyPlayer, (DiplomaticRelation)i);
+                }
+                return mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame;
+            }
+            if (ShowsGarrison && GarrisonRect().Contains(point))
+            {
+                if (mouse.leftButton.wasPressedThisFrame) match.QueueGarrisonExit(0, selectedSettlement);
+                return mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame;
+            }
+            if (ShowsGarrison) for (int i = 0; i < TownActionCount; i++)
+            {
+                if (!TownActionRect(i).Contains(point)) continue;
+                if (mouse.leftButton.wasPressedThisFrame) match.QueueTownAction(0, selectedSettlement, (TownAction)i);
                 return mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame;
             }
             int hero = SelectedHero(); if (hero < 0) return false;
@@ -79,6 +102,7 @@ namespace Aoc.Prototype
             float s = BattleLayout.Scale;
             return new Rect(p.x - 55 * s, Screen.height - p.y - 14 * s, 110 * s, 23 * s);
         }
+        private Rect RuinRect(RuinState ruin) => GroundItemRect(new GroundItem { Position = ruin.Position });
         private int PickGroundItem(Vector2 screen)
         {
             Vector2 p = BattleLayout.PanelPoint(screen);
@@ -110,6 +134,12 @@ namespace Aoc.Prototype
                 }
                 ClearItemTarget(); return true;
             }
+            if (pendingEnter)
+            {
+                pendingEnter = false; int site = PickKnownSettlement(screen);
+                if (site >= 0) { ExpandOrderSelection(); match.QueueGarrisonEntry(0, orderSelection, site); }
+                return true;
+            }
             if (pendingCapture)
             {
                 pendingCapture = false; int site = PickKnownSettlement(screen);
@@ -120,11 +150,24 @@ namespace Aoc.Prototype
             int hero = SelectedHero();
             if (hero >= 0 && !IsStrategicView)
             {
+                Vector2 point = BattleLayout.PanelPoint(screen);
+                for (int i = 0; i < match.RuinCount; i++)
+                    if (match.CanSeeRuin(0, i) && RuinRect(match.RuinAt(i)).Contains(point)) { match.QueueRuinVisit(0, hero, i); return true; }
                 int item = PickGroundItem(screen);
                 if (item >= 0) { match.QueueItemPickup(0, hero, item); return true; }
             }
             if (enemy < 0 && selection.Count > 0)
             {
+                if (!IsStrategicView)
+                {
+                    int patient = PickUnit(screen, 0, preciseOrder: true);
+                    if (patient >= 0 && PickUnit(screen, 0, heroOnly: true, preciseOrder: true) < 0)
+                    {
+                        bool issued = false;
+                        foreach (int id in selection) issued |= match.QueueHeal(0, id, patient);
+                        if (issued) return true;
+                    }
+                }
                 int site = PickKnownSettlement(screen);
                 if (site >= 0 && match.TryGetKnownSettlement(0, site, out SettlementState target, out _) &&
                     (target.Owner < 0 || match.IsHostile(0, target.Owner)))
@@ -136,6 +179,13 @@ namespace Aoc.Prototype
         {
             if (!UsesClassicGameplay) return;
             float s = BattleLayout.Scale;
+            if (!IsStrategicView) for (int i = 0; i < match.RuinCount; i++)
+            {
+                if (!match.CanSeeRuin(0, i)) continue;
+                var ruin = match.RuinAt(i); Rect rect = RuinRect(ruin);
+                if (rect.width <= 0 || IsOverHud(new Vector2(rect.center.x, Screen.height - rect.center.y))) continue;
+                battleHud.Box(rect, ""); battleHud.Label(rect, $"Ruins Lv {ruin.MinimumLevel}" + (ruin.Occupant >= 0 ? " (busy)" : match.Tick < ruin.ReadyTick ? " (rest)" : ""), 10 * s, true);
+            }
             if (!IsStrategicView) for (int i = 0; i < match.GroundItemCount; i++)
             {
                 GroundItem item = match.GroundItemAt(i);
@@ -154,13 +204,24 @@ namespace Aoc.Prototype
                 string detail = item.Empty ? "" : item.Remaining > 0 ? $"{item.Remaining}" : ClassicItems.Get(item.Kind).Active ? "Use" : "Passive";
                 battleHud.Label(new Rect(rect.x, rect.y + 19 * s, rect.width, 16 * s), detail, 10 * s, true);
             }
+            if (ShowsGarrison)
+            {
+                Rect garrison = GarrisonRect(); battleHud.Box(garrison, $"Exit garrison: {match.GarrisonCount(0, selectedSettlement)}");
+                int remaining = match.TownActionRemaining(0, selectedSettlement);
+                for (int i = 0; i < TownActionCount; i++)
+                {
+                    string label = i == 0 ? $"Population +10 ({(match.NationOf(0) == Civilization.Gaul ? 400 : 800)} food)" : i == 1 ? "Buy food (500 gold)" : "Invest (4000 gold)";
+                    if (remaining > 0) label += $" | {(remaining + Match.TicksPerSecond - 1) / Match.TicksPerSecond}s";
+                    battleHud.Box(TownActionRect(i), label);
+                }
+            }
             if (diplomacyOpen)
             {
                 Rect panel = DiplomacyRect(); battleHud.Box(panel, "");
-                battleHud.Label(new Rect(panel.x + 4 * s, panel.y + 3 * s, panel.width - 8 * s, 33 * s), "Diplomacy: Rome (F5)", 14 * s, true);
+                battleHud.Label(new Rect(panel.x + 4 * s, panel.y + 3 * s, panel.width - 8 * s, 33 * s), $"Diplomacy: P{diplomacyPlayer + 1} {match.NationOf(diplomacyPlayer)} (click to cycle)", 14 * s, true);
                 for (int i = 0; i < 3; i++)
                 {
-                    Rect rect = RelationRect(i); battleHud.Box(rect, "", false, match.Relation(0, 1) == (DiplomaticRelation)i);
+                    Rect rect = RelationRect(i); battleHud.Box(rect, "", false, match.Relation(0, diplomacyPlayer) == (DiplomaticRelation)i);
                     battleHud.Label(rect, ((DiplomaticRelation)i).ToString(), 12 * s, true);
                 }
             }

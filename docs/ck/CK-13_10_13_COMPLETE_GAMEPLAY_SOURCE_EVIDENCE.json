@@ -1,0 +1,42 @@
+{
+  "source": "Original Celtic Kings: Rage of War data.pak",
+  "records_sha256": {
+    "CLASSES\\BASERUINS.SC.XML": "438b55597fcc4273396e5742d798deeace924d911927e4ae0530fb63ab2a9258",
+    "CLASSES\\BASETOWNHALL.SC.XML": "2c65ee84f0141c7834c56148ec5905b958da0fa6fe96f0c36ca1c615f898f134",
+    "CLASSES\\BASEVILLAGE.SC.XML": "082bd5faa936f66d492e5fd3d98d34af260dc7e01c9aeb5e921b7ce7a1fc4717",
+    "COMMANDS.XML": "ed62dd6faea1d3d3a45297122a6d6992f936caf3828193f57d043412cc1eebbd",
+    "GAMESCRIPTS\\1 ELIMINATION.VS": "1bc578c8eee284a5e3e7397a36529a89b02211f8dedf58720b9b6bd95d39e1a0",
+    "SUBAI\\DRUID_HEAL.VS": "d8b2b012ecbfa755fe54dd28294b82ed19f80087c06f33d30b4d714258d85454",
+    "SUBAI\\DRUID_HEAL_VERIFY.VS": "5e3a52ac2116837544fca9cb1fa4785e8daf18d9e6ba45bf7cb22182cd202bf9",
+    "SUBAI\\RUIN_BEHAVIOR.VS": "f3f2b67dac4ab96711f28fab61ffa33e72cdb048022032bc28315ea125d20e5f",
+    "SUBAI\\TAVERN_BUYFOOD.VS": "cdc015e2e4fbe06b645a6c2ccd75f484b1751cef1b393274126fb4389254d145",
+    "VXCONST.INI": "d3510960500e1daa6434313a81b536af88b2181e429511780ca0b6f06b863830"
+  },
+  "reference_values": {
+    "elimination_timeout_seconds": 180,
+    "townhall_holder_capacity": 10000,
+    "village_holder_capacity": 0,
+    "ruin_capacity": 1,
+    "ruin_initial_level": 4,
+    "ruin_level_increment": 4,
+    "ruin_visit_seconds": 10,
+    "ruin_rest_seconds": 600,
+    "heal_base": 19,
+    "gaul_population_food": 400,
+    "roman_population_food": 800,
+    "population_gain": 10,
+    "population_seconds": 10,
+    "roman_buy_food_gold": 500,
+    "roman_buy_food_amount": 500,
+    "roman_invest_gold": 4000,
+    "roman_invest_revenue": 6000,
+    "roman_invest_seconds": 300
+  },
+  "interpretation_limits": [
+    "Townhall/city represented by settlement proxy.",
+    "Heal timing and movement range provisional.",
+    "Ruin placement and deterministic reward rotation provisional.",
+    "Investment and population action queues simplified; prerequisites incomplete.",
+    "Elimination team scoring and surviving asset treatment not reproduced."
+  ]
+}

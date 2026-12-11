@@ -9,12 +9,13 @@ namespace Aoc.Simulation
     public sealed class WorldFog
     {
         public const int CellSize = 2000, RefreshPeriod = 4, AlgorithmVersion = 1;
-        private const int Factions = 2, MaxRadius = 10;
-        private readonly byte[][] sources = new byte[Factions][], previous = new byte[Factions][];
-        private readonly FogState[][] states = new FogState[Factions][];
-        private readonly SettlementState[][] intel = new SettlementState[Factions][];
-        private readonly bool[][] known = new bool[Factions][];
-        private readonly int[] explored = new int[Factions], visible = new int[Factions], revisions = new int[Factions], explorationRevisions = new int[Factions];
+        private const int MaxRadius = 10;
+        private readonly int Factions;
+        private readonly byte[][] sources, previous;
+        private readonly FogState[][] states;
+        private readonly SettlementState[][] intel;
+        private readonly bool[][] known;
+        private readonly int[] explored, visible, revisions, explorationRevisions;
         private readonly int[] spans;
         private readonly int[,] widths = new int[MaxRadius + 1, MaxRadius + 1];
         private bool initialized;
@@ -24,8 +25,12 @@ namespace Aoc.Simulation
         public int CellCount => Columns * Rows;
 
         /// <summary>Allocate reusable grids and integer circle spans for a fixed world and settlement count.</summary>
-        public WorldFog(WorldLayout world, int settlementCount)
+        public WorldFog(WorldLayout world, int settlementCount, int playerCount = 2)
         {
+            if (playerCount < 2 || playerCount > Match.MaximumPlayers) throw new ArgumentOutOfRangeException(nameof(playerCount));
+            Factions = playerCount;
+            sources = new byte[Factions][]; previous = new byte[Factions][]; states = new FogState[Factions][]; intel = new SettlementState[Factions][]; known = new bool[Factions][];
+            explored = new int[Factions]; visible = new int[Factions]; revisions = new int[Factions]; explorationRevisions = new int[Factions];
             World = world ?? throw new ArgumentNullException(nameof(world));
             if (settlementCount < 0) throw new ArgumentOutOfRangeException(nameof(settlementCount));
             Columns = world.Columns(CellSize); Rows = world.Rows(CellSize);
@@ -61,7 +66,7 @@ namespace Aoc.Simulation
         public int VisibleCells(int faction) => visible[faction];
 
         /// <summary>Expose only a living friendly unit or a currently visible hostile unit.</summary>
-        public bool CanSee(int faction, UnitState unit) => unit.Alive && (uint)faction < Factions &&
+        public bool CanSee(int faction, UnitState unit) => unit.OnField && (uint)faction < Factions &&
             (unit.Faction == faction || At(faction, unit.Position) == FogState.Visible);
 
         /// <summary>Read the last observed settlement snapshot, never the live unseen state.</summary>
@@ -81,7 +86,7 @@ namespace Aoc.Simulation
             for (int i = 0; i < units.Count; i++)
             {
                 UnitState u = units[i];
-                if (u.Alive) Add(u.Faction, u.Position, ClassicUnitCatalog.SightCells(u));
+                if (u.OnField) Add(u.Faction, u.Position, ClassicUnitCatalog.SightCells(u));
             }
             for (int i = 0; i < settlements.Count; i++)
             {

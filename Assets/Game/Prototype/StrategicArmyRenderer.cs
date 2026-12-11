@@ -13,17 +13,19 @@ namespace Aoc.Prototype
         private readonly Mesh mesh;
         private readonly List<Vector3> vertices = new List<Vector3>();
         private readonly List<Vector3> normals = new List<Vector3>();
-        private readonly List<int>[] triangles = { new List<int>(), new List<int>(), new List<int>(), new List<int>() };
+        private readonly List<int>[] triangles;
         private readonly bool[] picked;
         private readonly float heightOffset;
         public StrategicGroups Groups { get; }
         public bool Visible => root.activeSelf;
 
         /// <summary>Initialize a single renderer; no objects are created for individual units or groups.</summary>
-        public StrategicArmyRenderer(Transform parent, Material player, Material opponent, Material selected, Material neutral, WorldLayout world, ProceduralTerrain terrain = null)
+        public StrategicArmyRenderer(Transform parent, Material player, Material opponent, Material selected, Material neutral, WorldLayout world, ProceduralTerrain terrain = null, Material[] playerMaterials = null)
         {
             heightOffset = terrain == null ? 0f : ProceduralTerrain.MaximumHeight / 1000f;
-            Groups = new StrategicGroups(-world.HalfWidth, -world.HalfDepth, world.HalfWidth, world.HalfDepth);
+            int players = playerMaterials?.Length ?? 2;
+            triangles = new List<int>[players + 2]; for (int i = 0; i < triangles.Length; i++) triangles[i] = new List<int>();
+            Groups = new StrategicGroups(-world.HalfWidth, -world.HalfDepth, world.HalfWidth, world.HalfDepth, players);
             picked = new bool[Groups.Capacity];
             // Reserve enough for a selected outline and marker for every bucket, plus settlements.
             int maximumQuads = Groups.Capacity * 2 + 16;
@@ -35,7 +37,9 @@ namespace Aoc.Prototype
             mesh.MarkDynamic();
             root.AddComponent<MeshFilter>().sharedMesh = mesh;
             var renderer = root.AddComponent<MeshRenderer>();
-            renderer.sharedMaterials = new[] { player, opponent, selected, neutral };
+            var materials = new Material[players + 2]; materials[0] = player; materials[1] = opponent; materials[2] = selected; materials[3] = neutral;
+            for (int i = 2; i < players; i++) materials[i + 2] = playerMaterials[i];
+            renderer.sharedMaterials = materials;
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             renderer.receiveShadows = false;
             root.SetActive(false);
@@ -62,19 +66,19 @@ namespace Aoc.Prototype
                 float size = Radius(group, camera);
                 Vector3 center = Center(group, camera);
                 if (group.Selected > 0) Quad(center + camera.transform.forward * .04f, size * 1.25f, camera, 2);
-                Quad(center, size, camera, group.Faction);
+                Quad(center, size, camera, group.Faction < 2 ? group.Faction : group.Faction + 2);
             }
             for (int i = 0; i < match.SettlementCount; i++)
             {
                 if (!match.TryGetKnownSettlement(0, i, out SettlementState settlement, out _)) continue;
                 Vector3 center = new Vector3(settlement.Position.X / 1000f, 7f + heightOffset, settlement.Position.Z / 1000f);
                 float size = (settlement.Kind == SettlementKind.City ? 16f : settlement.Fortress ? 12f : 8f) * 2f * camera.orthographicSize / Mathf.Max(1, camera.pixelHeight);
-                Quad(center, size, camera, settlement.Owner == 0 ? 0 : settlement.Owner == 1 ? 1 : 3, true);
+                Quad(center, size, camera, settlement.Owner < 0 ? 3 : settlement.Owner < 2 ? settlement.Owner : settlement.Owner + 2, true);
             }
             mesh.Clear();
             mesh.SetVertices(vertices);
             mesh.SetNormals(normals);
-            mesh.subMeshCount = 4;
+            mesh.subMeshCount = triangles.Length;
             for (int i = 0; i < triangles.Length; i++) mesh.SetTriangles(triangles[i], i, false);
             mesh.RecalculateBounds();
         }
@@ -108,14 +112,14 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Pick the nearest displayed marker of the requested faction, using the same projected center as rendering.</summary>
-        public int Pick(Vector2 point, int faction, Camera camera)
+        public int Pick(Vector2 point, int faction, Camera camera, Match match = null)
         {
             int best = -1;
             float bestDistance = float.PositiveInfinity;
             for (int i = 0; i < Groups.Capacity; i++)
             {
                 var group = Groups.At(i);
-                if (group.Count == 0 || group.Faction != faction) continue;
+                if (group.Count == 0 || (faction < 0 ? match == null || !match.IsHostile(0, group.Faction) : group.Faction != faction)) continue;
                 Vector3 screen = camera.WorldToScreenPoint(Center(group, camera));
                 if (screen.z <= 0) continue;
                 float distance = (point - new Vector2(screen.x, screen.y)).sqrMagnitude;

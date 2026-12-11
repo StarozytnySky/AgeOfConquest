@@ -11,6 +11,7 @@ namespace Aoc.Prototype
         private readonly int minX, minZ, columns, rows, cellSize;
         public int EffectiveCellSize => cellSize;
         private readonly Group[] groups;
+        private readonly int players;
         public int Capacity => groups.Length;
         public int VisibleCount { get; private set; }
         public int LivingCount { get; private set; }
@@ -24,16 +25,16 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Allocate a bounded grid from the current world extents in simulation coordinates.</summary>
-        public StrategicGroups(int minX, int minZ, int maxX, int maxZ)
+        public StrategicGroups(int minX, int minZ, int maxX, int maxZ, int playerCount = 2)
         {
             if (maxX < minX || maxZ < minZ) throw new ArgumentException("Invalid strategic bounds.");
-            this.minX = minX; this.minZ = minZ;
+            this.minX = minX; this.minZ = minZ; players = playerCount;
             // Preserve the classic 234-bucket grid at the default size, scale grouping on larger maps.
             long width = (long)maxX - minX, depth = (long)maxZ - minZ;
             cellSize = checked((int)Math.Max(CellSize, Math.Max((width + 11) / 12, (depth + 7) / 8)));
             columns = checked((int)(((long)maxX - minX) / cellSize + 1));
             rows = checked((int)(((long)maxZ - minZ) / cellSize + 1));
-            groups = new Group[checked(columns * rows * 2)];
+            groups = new Group[checked(columns * rows * players)];
         }
 
         /// <summary>Reset all buckets without creating per-unit objects.</summary>
@@ -46,10 +47,10 @@ namespace Aoc.Prototype
         /// <summary>Map a living two-faction unit to its presentation bucket, including boundary cells.</summary>
         public int Key(UnitState unit)
         {
-            if (!unit.Alive || unit.Faction < 0 || unit.Faction > 1) return -1;
+            if (!unit.OnField || unit.Faction < 0 || unit.Faction >= players) return -1;
             int x = (int)Math.Max(0, Math.Min(columns - 1, ((long)unit.Position.X - minX) / cellSize));
             int z = (int)Math.Max(0, Math.Min(rows - 1, ((long)unit.Position.Z - minZ) / cellSize));
-            return (z * columns + x) * 2 + unit.Faction;
+            return (z * columns + x) * players + unit.Faction;
         }
 
         /// <summary>Accumulate position, selection and lowest stable ID, regardless of iteration order.</summary>

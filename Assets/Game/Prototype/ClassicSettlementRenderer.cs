@@ -43,7 +43,7 @@ namespace Aoc.Prototype
             for (int i = 0; i < match.SettlementCount; i++)
             {
                 SettlementState state = match.SettlementAt(i);
-                nations[i] = FoundingNation(state.Id, state.HomeFaction);
+                nations[i] = state.HomeFaction >= 0 ? (match.NationOf(state.HomeFaction) == Civilization.Roman ? 1 : 0) : FoundingNation(state.Id, -1);
             }
             local = useLocal ? LocalClassicArchitecturePack.TryLoad(match.Environment.Season) : null;
             try
@@ -136,8 +136,7 @@ namespace Aoc.Prototype
                 cards[index] = entry == null ? Matrix4x4.TRS(anchor, camera.transform.rotation, Vector3.one * size)
                     : entry.Matrix(anchor, camera, EffectivePixelsPerUnit);
                 frames[index] = entry == null ? Frame(state.Kind, nations[i]) : entry.Frame(local.Width, local.Height);
-                Color tint = state.Owner == 0 ? new Color(.15f,.55f,.95f) :
-                    state.Owner == 1 ? new Color(.85f,.20f,.12f) : new Color(.75f,.63f,.35f);
+                Color tint = ClassicPlayerColors.At(state.Owner);
                 tints[index] = new Vector4(tint.r,tint.g,tint.b,!current && spriteDepthScale < 1f ? 1f : 0f);
                 if (shadowAtlas != null && camera.transform.forward.y < -.05f)
                 {

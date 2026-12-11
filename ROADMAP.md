@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.5.3 (combined CK-13.10–13.13 gameplay expansion and Explore authored; original parity and runtime verification open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.5.4 (larger CK-13.10–13.13 implementation batch; parity and runtime verification open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Current release sequence — Celtic Kings Fidelity
@@ -30,7 +30,19 @@ implementation remains unchanged; previous visual and measured performance gates
 not distributed. See `docs/ck/CK-12_01_03_ASSET_IMPORT.md` and
 `docs/ck/ASSET_DECODE_VALIDATION.json`.
 
-## Combined gameplay expansion gate (0.5.3)
+## Complete Classic Gameplay gate (0.5.4)
+
+- [x] Author offline 2–8-player data migration: nations, home sites, local economy, player-indexed population, fog, territory, hostility masks, strategic groups, fixed palette, menu, AI per opponent.
+- [x] Author elimination rule with 180-second grace period and immediate defeat without military after losing the last town hall proxy.
+- [x] Author town hall entry/exit-all and capture ejection, single-occupant ruin visits, reward level/rest progression, targeted healer order and three local town actions.
+- [x] Author four focused NUnit cases. Runtime execution deferred, not passed.
+- [ ] Verify multi-player start fairness and connectivity, eight-player performance, UI/atlas colors and all new behaviors in Unity/.NET.
+- [ ] Finish original individual structures, gates, towers, repairs, full city services, research and sacrifice rituals; remaining tavern commands; naval gameplay; score/time victory modes, team semantics, AI parity, original ruin visuals and reward RNG, inventory quest effects, diplomacy negotiation/ally visibility, formation bonuses and all remaining CK-13.9 gaps.
+- [ ] Complete CK-13.14 comparison, stability/performance audit including 20,000 active units. No claim of 1:1 or complete functionality yet.
+
+See `docs/ck/CK-13_10_13_COMPLETE_GAMEPLAY.md` and `docs/ck/CK-13_10_13_COMPLETE_GAMEPLAY_SOURCE_EVIDENCE.json`.
+
+## Combined gameplay expansion gate (0.5.3, historical)
 
 - [x] CK-13.10 compare all 23 item records and numeric metadata with original ITEMS.XML; inspect ten active scripts and retain hashes. Implement four-slot inventory, stable item IDs, ground pickup, transfer approach, use/drop, reversible stat effects, consumption and death drop.
 - [x] CK-13.10 implement core effects of all ten active scripts, including delayed Finger of Death, food/healing budgets and targeted health transfers; deterministic target selection; local text HUD and provisional neutral-site item placement.
@@ -338,10 +350,10 @@ See `docs/ck/CK-01_SOURCE_ANALYSIS.md`, `CK-02_MECHANICS.md` and `CK-03_GAP_AUDI
 | CK-13.7 | Core hero squads implemented in source — runtime validation open | 50 per hero, unique memberships, transfers, detach/death cleanup, four provisional formation layouts, move/attack, contextual HUD; persistent follow, original behavior and AI open |
 | CK-13.8 | Source foundations implemented in 0.5.1 | Personal and borrowed XP, damage interpolation, specialities, paired training and HUD; original formula calibration and runtime acceptance open |
 | CK-13.9 | Advanced orders implemented in source in 0.5.2; parity open | Move, Attack Move, Patrol, Stand Ground, target attacks, finite queues, basic follow/reform, training rendezvous; Explore, bonuses, original geometry, complete queue semantics and runtime verification remain open |
-| CK-13.10 | Core authored in 0.5.3; parity open | Four slots, 23 catalog records, ten active scripts; holder/quest/non-hero scope pending |
-| CK-13.11 | Core authored in 0.5.3; parity open | Explicit orders, loyalty, restoration, ownership; individual buildings pending |
-| CK-13.12 | Partial in 0.5.3 | Two-player diplomacy; eight-player migration and full relations pending |
-| CK-13.13 | Baseline expanded in 0.5.3; parity open | Recruitment, hero army, scouting, defense, capture and food cargo |
+| CK-13.10 | Core authored in 0.5.3; parity open | Four slots, 23 catalog records, ten active scripts; 0.5.4 ruin holder authored; quest/non-hero scope pending |
+| CK-13.11 | Core authored in 0.5.3; parity open | Explicit orders, loyalty, restoration, ownership; 0.5.4 garrison/ejection authored; individual buildings pending |
+| CK-13.12 | Expanded in 0.5.4; runtime open | 0.5.4 offline 2–8-player migration authored; validation, full relations and network play pending |
+| CK-13.13 | Baseline expanded in 0.5.3; parity open | Recruitment, hero army, scouting, defense, capture and food cargo; per-opponent planning in 0.5.4 |
 | CK-13.14 | Deferred until remaining implementation | Gameplay parity and discrepancy checks; runtime verification pending |
 
 The frontend selects classic rules; direct development fixtures and benchmarks retain legacy balance by default. 46 new shared cases authored across CK-13.1–13.6, not executed. See `docs/ck/CK-13_05_06_SUPPLY_TRANSPORT.md`. See also `docs/ck/CK-13_03_04_ECONOMY.md`. Exact world-unit calibration, original damage formula and ability effects are not inferred from other games. See `docs/ck/CK-13_01_02_UNITS_COMBAT.md`.

@@ -143,8 +143,8 @@ namespace Aoc.Frontend
             var panel = Panel(body, "Strategic game", "Select a battlefield");
             panel.Add(new FortressBackdrop());
             panel.Add(Text("Borderlands / Development scenario", "subtitle"));
-            panel.Add(Text("Two factions · Configurable settlements · One local player against AI", "copy"));
-            panel.Add(Text("Victory: capture the enemy fortress. Water blocks land units; naval transport is planned.", "muted"));
+            panel.Add(Text("2–8 local players · One human against AI", "copy"));
+            panel.Add(Text("Elimination: recover a town hall within three minutes of losing the last one.", "muted"));
             if (!string.IsNullOrEmpty(notice)) panel.Add(Text(notice, "notice"));
             var seed = new IntegerField(L("Map seed")) { value = flow.ScenarioSeed };
             var scales = new System.Collections.Generic.List<string> { L("Small"), L("Medium"), L("Large"), L("Huge") };
@@ -165,6 +165,15 @@ namespace Aoc.Frontend
             var season = new DropdownField(L("Season"), new List<string> { L("Spring"), L("Summer"), L("Autumn"), L("Winter") }, (int)flow.ScenarioSeason) { name = "season" };
             var weather = new DropdownField(L("Weather"), new List<string> { L("Clear"), L("Overcast"), L("Rain"), L("Snow"), L("Seasonal weather") }, (int)flow.ScenarioWeather) { name = "weather" };
             var dayNight = new Toggle(L("Day and night cycle")) { value = flow.ScenarioDayNightCycle, name = "day-night-cycle" };
+            var playerCount = new DropdownField("Players", new List<string> { "2", "3", "4", "5", "6", "7", "8" }, flow.ScenarioPlayers.PlayerCount - 2);
+            var victory = new DropdownField("Victory rule", new List<string> { "Elimination", "Home capture (legacy)" }, flow.ScenarioPlayers.VictoryRule == ClassicVictoryRule.Elimination ? 0 : 1);
+            var nationFields = new DropdownField[Match.MaximumPlayers];
+            for (int i = 0; i < nationFields.Length; i++)
+                nationFields[i] = new DropdownField(i == 0 ? "Your nation" : $"AI {i + 1} nation", new List<string> { "Gaul", "Rome" },
+                    (i < flow.ScenarioPlayers.PlayerCount ? flow.ScenarioPlayers.NationAt(i) : (i % 2 == 0 ? Civilization.Gaul : Civilization.Roman)) == Civilization.Roman ? 1 : 0);
+            void UpdatePlayers() { for (int i = 0; i < nationFields.Length; i++) nationFields[i].style.display = i < playerCount.index + 2 ? DisplayStyle.Flex : DisplayStyle.None; }
+            playerCount.RegisterValueChangedCallback(_ => UpdatePlayers());
+            UpdatePlayers();
             var target = Text("", "muted");
             // Update the actual requested target without running the world generator in the menu.
             void UpdateTarget()
@@ -180,13 +189,23 @@ namespace Aoc.Frontend
             settlementCount.RegisterValueChangedCallback(_ => UpdateTarget());
             UpdateTarget();
             panel.Add(family); panel.Add(seed); panel.Add(size); panel.Add(density); panel.Add(settlementDensity); panel.Add(settlementCount); panel.Add(target); panel.Add(population); panel.Add(fog);
-            panel.Add(season); panel.Add(weather); panel.Add(dayNight);
+            panel.Add(season); panel.Add(weather); panel.Add(dayNight); panel.Add(playerCount);
+            foreach (var field in nationFields) panel.Add(field);
+            panel.Add(victory);
             Action(panel, "Start battle", () =>
             {
                 int value = settlementCount.value;
                 if (value != 0 && (value < WorldSettlements.MinimumCount || value > WorldSettlements.MaximumCount)) { UpdateTarget(); return; }
+                int participants = playerCount.index + 2;
+                if (participants > 2)
+                {
+                    int requested = WorldSettlements.TargetCount(WorldLayout.FromScale(1 << size.index), (SettlementDensity)settlementDensity.index, value);
+                    if (requested < participants + 3) { target.text = "Select at least " + (participants + 3) + " settlement sites (larger map recommended)."; return; }
+                }
+                var nations = new Civilization[participants];
+                for (int i = 0; i < participants; i++) nations[i] = nationFields[i].index == 0 ? Civilization.Gaul : Civilization.Roman;
                 flow.SetScenarioOptions(seed.value, 1 << size.index, families[family.index], (ForestDensity)density.index,
-                    (SettlementDensity)settlementDensity.index, value, fog.value, (WorldSeason)season.index, (WeatherMode)weather.index, dayNight.value, (population.index + 1) * 50);
+                    (SettlementDensity)settlementDensity.index, value, fog.value, (WorldSeason)season.index, (WeatherMode)weather.index, dayNight.value, (population.index + 1) * 50, new ClassicMatchOptions(nations, victory.index == 0 ? ClassicVictoryRule.Elimination : ClassicVictoryRule.HomeCapture));
                 flow.StartSkirmish();
             }, true);
             Action(panel, "Back", flow.BackToMenu);

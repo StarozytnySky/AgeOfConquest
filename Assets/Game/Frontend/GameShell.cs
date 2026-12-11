@@ -37,6 +37,7 @@ namespace Aoc.Frontend
 
         public ShellScreen Screen { get; private set; } = ShellScreen.Boot;
         public PrototypeView CurrentMatch => match;
+        public ClassicMatchOptions ScenarioPlayers { get; private set; } = new ClassicMatchOptions(new[] { Civilization.Gaul, Civilization.Roman });
         public int ScenarioSeed { get; private set; } = 1729;
         public int ScenarioScale { get; private set; } = 1;
         public MapFamily ScenarioFamily { get; private set; } = MapFamily.Continent;
@@ -52,7 +53,7 @@ namespace Aoc.Frontend
         /// <summary>Store offline scenario options; restart reuses the same seed, size, family, vegetation and settlement settings.</summary>
         public void SetScenarioOptions(int seed, int scale, MapFamily family = MapFamily.Continent, ForestDensity density = ForestDensity.Normal,
             SettlementDensity settlements = SettlementDensity.Normal, int settlementCount = 0, bool fogOfWar = true, WorldSeason season = WorldSeason.Summer,
-            WeatherMode weather = WeatherMode.Clear, bool dayNightCycle = false, int startingPopulation = ClassicEconomy.DefaultPopulation)
+            WeatherMode weather = WeatherMode.Clear, bool dayNightCycle = false, int startingPopulation = ClassicEconomy.DefaultPopulation, ClassicMatchOptions players = null)
         {
             if (Screen != ShellScreen.Skirmish) return;
             var world = Aoc.Simulation.WorldLayout.FromScale(scale);
@@ -62,6 +63,7 @@ namespace Aoc.Frontend
             _ = ClassicEconomy.Create(true, startingPopulation);
             _ = new WorldEnvironment(seed, season, weather, dayNightCycle);
             ScenarioStartingPopulation = startingPopulation;
+            if (players != null) ScenarioPlayers = players;
             ScenarioSeason = season; ScenarioWeather = weather; ScenarioDayNightCycle = dayNightCycle;
             ScenarioSeed = seed; ScenarioScale = scale; ScenarioFamily = family; ScenarioForestDensity = density;
             ScenarioSettlementDensity = settlements; ScenarioSettlementCount = settlementCount; ScenarioFog = fogOfWar;
@@ -323,6 +325,7 @@ namespace Aoc.Frontend
                 match.ConfigureTerrain(ScenarioSeed, family: ScenarioFamily, density: ScenarioForestDensity, settlements: ScenarioSettlementDensity, settlementCount: ScenarioSettlementCount);
                 match.ConfigureFog(ScenarioFog);
                 match.ConfigureStartingPopulation(ScenarioStartingPopulation);
+                match.ConfigurePlayers(ScenarioPlayers);
                 match.ConfigureEnvironment(ScenarioSeason, ScenarioWeather, ScenarioDayNightCycle);
                 match.AttachFrontend();
                 match.ApplyPreferences(profiles.Active.preferences);

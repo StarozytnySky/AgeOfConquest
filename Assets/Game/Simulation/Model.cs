@@ -70,7 +70,9 @@ namespace Aoc.Simulation
         public TacticalOrderMode TacticalMode;
         public Position TacticalDestination;
         public Position Position, Destination;
+        public int HolderSite; // Zero on the field; positive settlement ID plus one; negative ruin ID plus one (negated).
         public bool Alive => Health > 0;
+        public bool OnField => Alive && HolderSite == 0;
     }
 
     public struct SettlementState

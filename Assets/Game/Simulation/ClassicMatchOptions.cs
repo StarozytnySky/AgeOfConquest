@@ -1,0 +1,106 @@
+using System;
+using System.Collections.Generic;
+
+namespace Aoc.Simulation
+{
+    public enum ClassicVictoryRule { HomeCapture, Elimination }
+
+    /// <summary>Immutable local skirmish configuration; player identity is independent of civilization.</summary>
+    public sealed class ClassicMatchOptions
+    {
+        private readonly Civilization[] nations;
+        public int PlayerCount => nations.Length;
+        public ClassicVictoryRule VictoryRule { get; }
+        public ClassicMatchOptions(IReadOnlyList<Civilization> nations, ClassicVictoryRule victoryRule = ClassicVictoryRule.Elimination)
+        {
+            if (nations == null || nations.Count < 2 || nations.Count > Match.MaximumPlayers) throw new ArgumentOutOfRangeException(nameof(nations));
+            if (victoryRule != ClassicVictoryRule.HomeCapture && victoryRule != ClassicVictoryRule.Elimination) throw new ArgumentOutOfRangeException(nameof(victoryRule));
+            this.nations = new Civilization[nations.Count];
+            for (int i = 0; i < nations.Count; i++)
+            {
+                if (nations[i] != Civilization.Gaul && nations[i] != Civilization.Roman) throw new ArgumentException("Unsupported playable nation.", nameof(nations));
+                this.nations[i] = nations[i];
+            }
+            VictoryRule = victoryRule;
+        }
+        public Civilization NationAt(int index) => nations[index];
+    }
+
+    public sealed partial class Match
+    {
+        public const int MaximumPlayers = 8;
+        public const int EliminationTimeoutSeconds = 180;
+        private Civilization[] nations;
+        private int[] homeSites, eliminationRemaining, militaryCounts;
+        private bool[] eliminated, hasTownHall;
+        public int PlayerCount => nations.Length;
+        public ClassicVictoryRule VictoryRule { get; private set; }
+        public int TotalLivingCount { get { int total = 0; foreach (int count in living) total += count; return total; } }
+        private bool ValidPlayer(int player) => (uint)player < PlayerCount;
+        public int HomeSettlement(int player) => ValidPlayer(player) ? homeSites[player] : -1;
+        public bool IsEliminated(int player) => ValidPlayer(player) && eliminated[player];
+        public int EliminationSecondsRemaining(int player) => ValidPlayer(player) ? eliminationRemaining[player] : -1;
+        public int HostileMask(int player)
+        {
+            int mask = 0;
+            if (!ValidPlayer(player)) return mask;
+            for (int i = 0; i < PlayerCount; i++) if (IsHostile(player, i)) mask |= 1 << i;
+            return mask;
+        }
+        private void InitializePlayers(ClassicMatchOptions options, bool allowOptions)
+        {
+            if (options != null && !allowOptions) throw new ArgumentException("Custom players require a classic non-benchmark match.");
+            nations = new Civilization[options?.PlayerCount ?? 2];
+            VictoryRule = options?.VictoryRule ?? ClassicVictoryRule.HomeCapture;
+            homeSites = new int[PlayerCount]; eliminationRemaining = new int[PlayerCount]; eliminated = new bool[PlayerCount];
+            hasTownHall = new bool[PlayerCount]; militaryCounts = new int[PlayerCount];
+            aiScouts = new int[PlayerCount]; aiDefenseTargets = new int[PlayerCount]; relations = new DiplomaticRelation[PlayerCount, PlayerCount];
+            Array.Fill(homeSites, -1); Array.Fill(eliminationRemaining, -1); Array.Fill(aiScouts, -1); Array.Fill(aiDefenseTargets, -1);
+            for (int i = 0; i < PlayerCount; i++)
+            {
+                nations[i] = options?.NationAt(i) ?? ClassicUnitCatalog.NationForFaction(i);
+                relations[i, i] = DiplomaticRelation.Ally;
+            }
+        }
+        /// <summary>Keep existing two start sites and choose additional separated, already generated settlement pads.</summary>
+        private void AssignPlayerHomes()
+        {
+            if (settlements.Count < PlayerCount) throw new MapGenerationException("Map has too few reachable settlement sites for the selected players. Choose a larger or denser map.");
+            homeSites[0] = 0; homeSites[1] = 1;
+            for (int f = 2; f < PlayerCount; f++)
+            {
+                int best = -1; long bestDistance = -1;
+                for (int i = 2; i < settlements.Count; i++)
+                {
+                    var site = settlements[i]; if (site.Owner >= 0) continue;
+                    long nearest = long.MaxValue;
+                    for (int previous = 0; previous < f; previous++) nearest = Math.Min(nearest, site.Position.DistanceSquared(settlements[homeSites[previous]].Position));
+                    if (nearest > bestDistance) { bestDistance = nearest; best = i; }
+                }
+                if (best < 0) throw new MapGenerationException("No free starting site.");
+                var selected = settlements[best]; selected.Owner = selected.HomeFaction = f; selected.Kind = SettlementKind.Fortress; selected.Fortress = true;
+                settlements[best] = selected; localEconomies[best] = ClassicEconomy.Create(true, startingPopulation); homeSites[f] = best;
+            }
+        }
+        /// <summary>Reference elimination script: a player without a town hall has 180 seconds to recover, or loses immediately without military units.</summary>
+        private void EvaluateClassicVictory()
+        {
+            if (VictoryRule != ClassicVictoryRule.Elimination || Tick % TicksPerSecond != 0 || Result != MatchResult.Running) return;
+            Array.Clear(hasTownHall, 0, PlayerCount); Array.Clear(militaryCounts, 0, PlayerCount);
+            foreach (var site in settlements) if (ValidPlayer(site.Owner) && site.Kind != SettlementKind.Village) hasTownHall[site.Owner] = true;
+            for (int i = 0; i < units.Count; i++) { var u = units[i]; if (u.Alive && ClassicCombat.CanAttack(u.ClassId)) militaryCounts[u.Faction]++; }
+            for (int f = 0; f < PlayerCount; f++)
+            {
+                if (eliminated[f]) continue;
+                if (hasTownHall[f]) { eliminationRemaining[f] = -1; continue; }
+                if (eliminationRemaining[f] < 0) eliminationRemaining[f] = EliminationTimeoutSeconds;
+                else eliminationRemaining[f]--;
+                if (militaryCounts[f] == 0 || eliminationRemaining[f] == 0) { eliminated[f] = true; eliminationRemaining[f] = 0; }
+            }
+            if (eliminated[0]) { Result = MatchResult.PlayerDefeat; return; }
+            bool hadRival = false;
+            for (int f = 1; f < PlayerCount; f++) if (Relation(0, f) != DiplomaticRelation.Ally) { hadRival = true; if (!eliminated[f]) return; }
+            if (hadRival) Result = MatchResult.PlayerVictory;
+        }
+    }
+}

@@ -9,7 +9,7 @@ namespace Aoc.Simulation
 
         /// <summary>Return the original per-hero command capacity, or zero for an ineligible unit.</summary>
         public int HeroCapacity(int faction, int heroId) => ClassicRules && !benchmark &&
-            (uint)faction < 2 && TryGetUnit(heroId, out UnitState hero) && hero.Alive && hero.Faction == faction && hero.ClassId == ClassicUnitClass.Hero
+            (uint)faction < PlayerCount && !IsEliminated(faction) && TryGetUnit(heroId, out UnitState hero) && hero.OnField && hero.Faction == faction && hero.ClassId == ClassicUnitClass.Hero
                 ? ClassicUnitCatalog.Get(hero.ClassId).MaxArmy : 0;
 
         /// <summary>Read the current member count without exposing the authoritative roster.</summary>
@@ -88,7 +88,7 @@ namespace Aoc.Simulation
         /// <summary>Reject heroes, transports, unsupported classes and the original Freedom speciality.</summary>
         internal static bool CanJoinHero(UnitState unit)
         {
-            if (!unit.Alive || (int)unit.ClassId < (int)ClassicUnitClass.GSwordsman || (int)unit.ClassId > (int)ClassicUnitClass.RPriest) return false;
+            if (!unit.OnField || (int)unit.ClassId < (int)ClassicUnitClass.GSwordsman || (int)unit.ClassId > (int)ClassicUnitClass.RPriest) return false;
             return (ClassicSpecialities.For(unit.ClassId) & ClassicSpeciality.Freedom) == 0;
         }
 
@@ -232,7 +232,7 @@ namespace Aoc.Simulation
         /// <summary>Set a march destination using the ordinary movement state and cancellation rules.</summary>
         private void ApplyMoveTo(int id, Position destination, int speed)
         {
-            captureOrders.Remove(id); itemApproaches.Remove(id); targetedItemApproaches.Remove(id); StopExploring(id);
+            entryOrders.Remove(id); healOrders.Remove(id); ruinOrders.Remove(id); captureOrders.Remove(id); itemApproaches.Remove(id); targetedItemApproaches.Remove(id); StopExploring(id);
             if (!unitSlots.TryGetValue(id, out int slot)) return;
             var unit = units[slot];
             unit.TransportAction = TransportAction.None; unit.TransportSite = -1;
@@ -265,7 +265,7 @@ namespace Aoc.Simulation
         /// <summary>Combatants attack normally; support has its own staging order.</summary>
         private void ApplyHeroAttack(int id, UnitState target)
         {
-            captureOrders.Remove(id); itemApproaches.Remove(id); targetedItemApproaches.Remove(id); StopExploring(id);
+            entryOrders.Remove(id); healOrders.Remove(id); ruinOrders.Remove(id); captureOrders.Remove(id); itemApproaches.Remove(id); targetedItemApproaches.Remove(id); StopExploring(id);
             if (!unitSlots.TryGetValue(id, out int slot)) return;
             var unit = units[slot];
             if (!unit.Alive || !ClassicCombat.CanAttack(unit.ClassId)) return;

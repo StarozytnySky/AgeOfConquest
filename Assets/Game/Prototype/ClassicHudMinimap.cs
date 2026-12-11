@@ -82,8 +82,7 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Use existing prototype ownership colors rather than infer an enemy faction.</summary>
-        private static Color32 Owner(int faction) => faction == 0 ? new Color32(60,158,245,255) :
-            faction == 1 ? new Color32(225,67,48,255) : new Color32(210,186,128,255);
+        private static Color32 Owner(int faction) => ClassicPlayerColors.At(faction);
 
         /// <summary>Dispose the one generated texture.</summary>
         public void Dispose()

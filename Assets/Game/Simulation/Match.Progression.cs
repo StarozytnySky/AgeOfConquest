@@ -143,7 +143,7 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Check that a living class can participate in basic combat training below the observed cap.</summary>
-        private static bool CanTrain(UnitState unit) => unit.Alive && ClassicProgression.Eligible(unit.ClassId) &&
+        private static bool CanTrain(UnitState unit) => unit.OnField && ClassicProgression.Eligible(unit.ClassId) &&
             ClassicCombat.CanAttack(unit.ClassId) && ClassicProgression.Level(unit.Experience) < ClassicProgression.TrainingMaximumLevel &&
             unit.Health > TrainingFloor(unit);
 

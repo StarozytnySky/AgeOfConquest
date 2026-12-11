@@ -19,7 +19,7 @@ namespace Aoc.Simulation
         public int GroundItemCount => groundItems.Count;
         public GroundItem GroundItemAt(int index) => groundItems[index];
         public ItemInstance InventoryAt(int faction, int hero, int slot) => (uint)slot < ClassicItems.Slots && HeroCapacity(faction, hero) > 0 && inventories.TryGetValue(hero, out var bag) ? bag[slot] : default;
-        public bool CanSeeItem(int faction, GroundItem item) => (uint)faction < 2 && (Fog == null || Fog.At(faction, item.Position) == FogState.Visible);
+        public bool CanSeeItem(int faction, GroundItem item) => (uint)faction < PlayerCount && (Fog == null || Fog.At(faction, item.Position) == FogState.Visible);
 
         /// <summary>Scenario-authoring entry point; no player order can manufacture an item.</summary>
         internal int PlaceItem(ClassicItem kind, Position position)
@@ -187,7 +187,7 @@ namespace Aoc.Simulation
             if (!unitSlots.TryGetValue(id, out int slot)) return;
             UnitState u = units[slot]; if (!u.Alive || amount <= 0) return;
             u.Health = Math.Max(0, u.Health - amount);
-            if (!u.Alive) { hasCasualties = true; living[u.Faction]--; chunkPopulation[World.ChunkAt(u.Position) * 2 + u.Faction]--; }
+            if (!u.Alive) { hasCasualties = true; living[u.Faction]--; chunkPopulation[World.ChunkAt(u.Position) * PlayerCount + u.Faction]--; }
             units[slot] = u;
         }
         private void CollectItemTargets(UnitState owner, bool hostile)
@@ -196,7 +196,7 @@ namespace Aoc.Simulation
             for (int i = 0; i < units.Count; i++)
             {
                 UnitState u = units[i];
-                if (u.Alive && u.Id != owner.Id && IsHostile(owner.Faction, u.Faction) == hostile &&
+                if (u.OnField && u.Id != owner.Id && IsHostile(owner.Faction, u.Faction) == hostile &&
                     owner.Position.DistanceSquared(u.Position) <= (long)sight * sight && (!hostile || CanSeeUnit(owner.Faction, u))) itemTargets.Add(u.Id);
             }
             itemTargets.Sort();
@@ -257,7 +257,7 @@ namespace Aoc.Simulation
                     return 0;
                 case ClassicItem.BoarTooth:
                 case ClassicItem.ConcentrationStone:
-                    if (!TryGetUnit(targetId, out UnitState target) || !target.Alive || target.Id == owner.Id) return 0;
+                    if (!TryGetUnit(targetId, out UnitState target) || !target.OnField || target.Id == owner.Id) return 0;
                     bool boar = item.Kind == ClassicItem.BoarTooth;
                     int radius = boar ? BoarToothRadius : TacticalSight(owner) * 3 / 2;
                     if (owner.Position.DistanceSquared(target.Position) > (long)radius * radius || IsHostile(owner.Faction, target.Faction) != boar || boar && !CanSeeUnit(owner.Faction, target)) return 0;

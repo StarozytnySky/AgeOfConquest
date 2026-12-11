@@ -60,7 +60,7 @@ namespace Aoc.Simulation
             if (!marchOwners.TryGetValue(id, out FormationMarch owner) || !ReferenceEquals(owner, march) ||
                 !unitSlots.TryGetValue(id, out slot)) return false;
             unit = units[slot];
-            return unit.Alive && unit.SquadMoveSpeed > 0 && unit.TargetId < 0 && unit.TrainingPartnerId < 0;
+            return unit.OnField && unit.SquadMoveSpeed > 0 && unit.TargetId < 0 && unit.TrainingPartnerId < 0;
         }
 
         /// <summary>Translate a member's final offset to the current or next leader position.</summary>

@@ -1,7 +1,11 @@
-# Age of Conquest — 0.5.3 Gameplay Expansion
+# Age of Conquest — 0.5.4 Complete Classic Gameplay (implementation batch)
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## Complete Classic Gameplay (0.5.4)
+
+Strategic Game now offers 2–8 local participants (one human, remaining AI), independent Gaul/Rome choices, a fixed eight-color palette and an elimination option. Select a sufficiently large/dense map with at least player count + 3 settlement sites for more than two players. F5 cycles the other player in the diplomacy panel. Select troops, press G, then right-click an owned town hall to enter; select the settlement and click Exit garrison to release all. Town hall buttons offer population growth, and for Rome, food purchase and investment. Druid/priest right-click on an injured own non-hero to heal; select a hero and right-click a visible ruin label to visit. No art re-export. This is a source implementation batch, not a fully verified classic reproduction: see [scope and limitations](docs/ck/CK-13_10_13_COMPLETE_GAMEPLAY.md).
 
 ## Combined gameplay expansion (0.5.3)
 
