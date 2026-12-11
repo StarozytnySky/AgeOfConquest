@@ -43,6 +43,12 @@ class HudTests(unittest.TestCase):
         self.assertEqual(hud.crop(3,2,pixels,1,0,1,2),pixels[4:8]+pixels[16:20])
         with self.assertRaises(ValueError): hud.crop(3,2,pixels,3,0,1,1)
 
+    def test_hero_commands_use_original_directories(self):
+        self.assertEqual(hud.HERO_COMMANDS["attach"], ("SPECIALS", "ATTACH"))
+        self.assertEqual(hud.HERO_COMMANDS["detach"], ("SPECIALS", "LEAVE ARMY"))
+        self.assertEqual(hud.HERO_COMMANDS["form-horse-wings"], ("STATES", "HORSE WING FORM"))
+        self.assertEqual(len(hud.HERO_COMMANDS), 6)
+
     def test_refuse_existing_output(self):
         with tempfile.TemporaryDirectory() as d:
             with self.assertRaises(ValueError): hud.export(Path(d),Path(d))

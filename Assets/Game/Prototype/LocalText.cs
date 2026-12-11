@@ -11,6 +11,10 @@ namespace Aoc.Prototype
     {
         private static readonly Dictionary<string, string> Polish = new Dictionary<string, string>(StringComparer.Ordinal)
         {
+            ["Squad"] = "Oddział", ["Commander"] = "Dowódca", ["Attach"] = "Przyłącz", ["Detach"] = "Odłącz",
+            ["Formation"] = "Formacja", ["Select army"] = "Oddział", ["Horse Wings"] = "Skrzydła jazdy",
+            ["Ranged Wings"] = "Skrzydła strzelców", ["Line"] = "Linia", ["Block"] = "Blok",
+            ["Hero + soldiers — Attach; select hero — squad orders"] = "Bohater + żołnierze — przyłącz; wybierz bohatera — rozkazy oddziału",
             ["Local original CK graphics and HUD (next match)"] = "Lokalna oryginalna grafika i HUD CK (następna rozgrywka)",
             ["Local original CK terrain (next match)"] = "Lokalny oryginalny teren CK (następna rozgrywka)",
             ["Local measured camera profile (next match)"] = "Lokalny profil pomiarowy kamery (następna rozgrywka)",

@@ -60,6 +60,7 @@ namespace Aoc.Simulation
         public UnitKind Kind;
         public ClassicUnitClass ClassId;
         public int AttackWindup, PendingAttackTarget;
+        public int SquadMoveSpeed; // Zero means ordinary independent movement.
         public int Food, CargoFood, CargoGold, TransportSite;
         public TransportAction TransportAction;
         public Position Position, Destination;

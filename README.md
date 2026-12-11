@@ -1,7 +1,18 @@
-# Age of Conquest — 0.4.7 Celtic Kings Rendering Performance
+# Age of Conquest — 0.5.0 Celtic Kings Hero Squads
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## CK-13.7 — Hero squads (0.5.0)
+
+Select one owned hero plus soldiers and click Attach; the hero now commands up
+to 50 eligible members. Select the hero alone and right-click to command the
+army. Cycle Formation for the next group move, Select army to highlight members,
+or Detach (hero alone disbands; hero plus selected soldiers detaches that subset).
+Select an owned settlement to recruit; independent units and mule cargo retain
+their previous controls. Existing local graphics work without re-export. Optional
+HUD re-export adds original squad/formation icons. See [hero squad notes](docs/ck/CK-13_07_HERO_SQUADS.md).
+Unity/.NET runtime and the 20k performance gate remain unverified here.
 
 ## CK-12.12 — Classic rendering performance (0.4.7)
 

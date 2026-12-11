@@ -1,0 +1,231 @@
+using System;
+using System.Collections.Generic;
+
+namespace Aoc.Simulation
+{
+    public sealed partial class Match
+    {
+        private readonly HeroSquadRoster heroSquads = new HeroSquadRoster();
+
+        /// <summary>Return the original per-hero command capacity, or zero for an ineligible unit.</summary>
+        public int HeroCapacity(int faction, int heroId) => ClassicRules && !benchmark &&
+            (uint)faction < 2 && TryGetUnit(heroId, out UnitState hero) && hero.Alive && hero.Faction == faction && hero.ClassId == ClassicUnitClass.Hero
+                ? ClassicUnitCatalog.Get(hero.ClassId).MaxArmy : 0;
+
+        /// <summary>Read the current member count without exposing the authoritative roster.</summary>
+        public int HeroMemberCount(int faction, int heroId) => HeroCapacity(faction, heroId) > 0 ? heroSquads.Find(heroId)?.Members.Count ?? 0 : 0;
+
+        /// <summary>Read the formation of an owned commander; unassigned heroes use Horse Wings.</summary>
+        public HeroFormation GetHeroFormation(int faction, int heroId) => HeroCapacity(faction, heroId) > 0
+            ? heroSquads.Find(heroId)?.Formation ?? HeroFormation.HorseWings : HeroFormation.HorseWings;
+
+        /// <summary>Read the owning hero of a living friendly member, or -1.</summary>
+        public int HeroCommander(int faction, int memberId) => OwnsLivingUnit(faction, memberId) ? heroSquads.Commander(memberId) : -1;
+
+        /// <summary>Copy owned member IDs into a caller-owned reusable buffer.</summary>
+        public void CopyHeroMembers(int faction, int heroId, List<int> destination)
+        {
+            if (destination == null) throw new ArgumentNullException(nameof(destination));
+            destination.Clear();
+            if (HeroCapacity(faction, heroId) > 0 && heroSquads.Find(heroId) is HeroSquadRoster.Squad squad)
+                destination.AddRange(squad.Members);
+        }
+
+        /// <summary>Reject heroes, transports, unsupported classes and the original Freedom speciality.</summary>
+        internal static bool CanJoinHero(UnitState unit)
+        {
+            if (!unit.Alive || (int)unit.ClassId < (int)ClassicUnitClass.GSwordsman || (int)unit.ClassId > (int)ClassicUnitClass.RPriest) return false;
+            return unit.ClassId != ClassicUnitClass.GVikingLord && unit.ClassId != ClassicUnitClass.RLiberatus;
+        }
+
+        /// <summary>Queue unique eligible soldiers in stable ID order. Capacity is rechecked on the tick.</summary>
+        public void QueueHeroAttach(int faction, int heroId, IReadOnlyList<int> candidates)
+        {
+            if (candidates == null) throw new ArgumentNullException(nameof(candidates));
+            if (Result != MatchResult.Running || HeroCapacity(faction, heroId) == 0) return;
+            var ids = new SortedSet<int>();
+            for (int i = 0; i < candidates.Count; i++)
+                if (OwnsLivingUnit(faction, candidates[i]) && TryGetUnit(candidates[i], out UnitState unit) && CanJoinHero(unit)) ids.Add(unit.Id);
+            foreach (int id in ids) orders.Add(new Order { Kind = OrderKind.HeroAttach, Faction = faction, UnitId = heroId, TargetId = id });
+        }
+
+        /// <summary>Queue removal of selected members or, with no explicit members, disband the army.</summary>
+        public void QueueHeroDetach(int faction, int heroId, IReadOnlyList<int> candidates = null)
+        {
+            if (Result != MatchResult.Running || HeroCapacity(faction, heroId) == 0) return;
+            if (candidates == null)
+            {
+                orders.Add(new Order { Kind = OrderKind.HeroDetach, Faction = faction, UnitId = heroId, TargetId = -1 });
+                return;
+            }
+            var ids = new SortedSet<int>();
+            for (int i = 0; i < candidates.Count; i++) if (candidates[i] != heroId && OwnsLivingUnit(faction, candidates[i])) ids.Add(candidates[i]);
+            foreach (int id in ids) orders.Add(new Order { Kind = OrderKind.HeroDetach, Faction = faction, UnitId = heroId, TargetId = id });
+        }
+
+        /// <summary>Queue a supported formation selection, independently of other commanders.</summary>
+        public void QueueHeroFormation(int faction, int heroId, HeroFormation formation)
+        {
+            if (Result != MatchResult.Running || HeroCapacity(faction, heroId) == 0 || (uint)formation > (uint)HeroFormation.RangedWings) return;
+            orders.Add(new Order { Kind = OrderKind.HeroFormation, Faction = faction, UnitId = heroId, TargetId = (int)formation });
+        }
+
+        /// <summary>Queue a coordinated move. The roster is resolved at execution, not enqueue time.</summary>
+        public void QueueHeroMove(int faction, int heroId, Position destination)
+        {
+            if (Result != MatchResult.Running || HeroCapacity(faction, heroId) == 0) return;
+            destination = World.Clamp(destination);
+            if (navigation != null && !navigation.IsWalkable(destination)) return;
+            orders.Add(new Order { Kind = OrderKind.HeroMove, Faction = faction, UnitId = heroId, Destination = destination });
+        }
+
+        /// <summary>Queue an army attack without targeting hidden or friendly units.</summary>
+        public void QueueHeroAttack(int faction, int heroId, int targetId)
+        {
+            if (Result != MatchResult.Running || HeroCapacity(faction, heroId) == 0 || !TryGetUnit(targetId, out UnitState target) ||
+                target.Faction == faction || !CanSeeUnit(faction, target)) return;
+            orders.Add(new Order { Kind = OrderKind.HeroAttack, Faction = faction, UnitId = heroId, TargetId = targetId });
+        }
+
+        /// <summary>Apply a hero-specific command at the same tick boundary as ordinary orders.</summary>
+        private void ApplyHeroOrder(Order order)
+        {
+            int heroId = order.UnitId;
+            int capacity = HeroCapacity(order.Faction, heroId);
+            if (capacity == 0) return;
+            var squad = heroSquads.Find(heroId);
+            switch (order.Kind)
+            {
+                case OrderKind.HeroAttach:
+                    if (TryGetUnit(order.TargetId, out UnitState candidate) && candidate.Faction == order.Faction && CanJoinHero(candidate))
+                    {
+                        int oldHero = heroSquads.Commander(candidate.Id);
+                        if (heroSquads.Attach(heroId, candidate.Id, capacity))
+                        {
+                            ClearSquadSpeed(candidate.Id);
+                            if (oldHero >= 0 && heroSquads.Find(oldHero)?.Members.Count == 0) ClearSquadSpeed(oldHero);
+                        }
+                    }
+                    break;
+                case OrderKind.HeroDetach:
+                    if (order.TargetId < 0)
+                    {
+                        if (squad == null) break;
+                        while (squad.Members.Count > 0) DetachHeroMember(squad.Members[squad.Members.Count - 1]);
+                        ClearSquadSpeed(heroId);
+                    }
+                    else if (heroSquads.Commander(order.TargetId) == heroId) DetachHeroMember(order.TargetId);
+                    break;
+                case OrderKind.HeroFormation:
+                    heroSquads.SetFormation(heroId, (HeroFormation)order.TargetId);
+                    break;
+                case OrderKind.HeroMove:
+                    ApplyHeroMove(order.Faction, heroId, order.Destination, squad);
+                    break;
+                case OrderKind.HeroAttack:
+                    if (!TryGetUnit(order.TargetId, out UnitState target) || target.Faction == order.Faction || !CanSeeUnit(order.Faction, target)) break;
+                    ApplyHeroAttack(heroId, target);
+                    if (squad != null)
+                    {
+                        foreach (int member in squad.Members) ApplyHeroAttack(member, target);
+                        MoveHeroSupport(heroId, squad, target.Position);
+                    }
+                    break;
+            }
+        }
+
+        /// <summary>Assign distinct destinations and cap march speed to the slowest living member.</summary>
+        private void ApplyHeroMove(int faction, int heroId, Position center, HeroSquadRoster.Squad squad)
+        {
+            if (!TryGetUnit(heroId, out UnitState hero) || navigation != null && !navigation.IsWalkable(center)) return;
+            if (squad == null || squad.Members.Count == 0) { ApplyMoveTo(heroId, center, 0); return; }
+            var members = new List<UnitState>(squad.Members.Count);
+            int speed = GetUnitSpec(hero).Speed;
+            foreach (int id in squad.Members)
+                if (TryGetUnit(id, out UnitState unit) && unit.Alive && unit.Faction == faction)
+                { members.Add(unit); speed = Math.Min(speed, GetUnitSpec(unit).Speed); }
+            if (squad.Formation == HeroFormation.Block)
+                members.Sort((a, b) =>
+                {
+                    int role = ClassicCombat.CanAttack(a.ClassId).CompareTo(ClassicCombat.CanAttack(b.ClassId));
+                    return role != 0 ? role : a.Id.CompareTo(b.Id);
+                });
+            var positions = HeroFormationGeometry.Place(World, navigation, hero.Position, center, members, squad.Formation);
+            // Reject incomplete placements rather than splitting the formation silently.
+            foreach (Position? position in positions) if (!position.HasValue) return;
+            ApplyMoveTo(heroId, positions[0].Value, speed);
+            for (int i = 0; i < members.Count; i++) ApplyMoveTo(members[i].Id, positions[i + 1].Value, speed);
+        }
+
+        /// <summary>Set a march destination using the ordinary movement state and cancellation rules.</summary>
+        private void ApplyMoveTo(int id, Position destination, int speed)
+        {
+            if (!unitSlots.TryGetValue(id, out int slot)) return;
+            var unit = units[slot];
+            unit.TransportAction = TransportAction.None; unit.TransportSite = -1;
+            unit.Destination = destination; unit.TargetId = -1;
+            unit.AttackWindup = 0; unit.PendingAttackTarget = -1; unit.SquadMoveSpeed = speed;
+            units[slot] = unit;
+        }
+
+        /// <summary>Move noncombat support toward a staging area behind the visible target.
+        /// This is a one-shot escort order, never pursuit of a hidden enemy.</summary>
+        private void MoveHeroSupport(int heroId, HeroSquadRoster.Squad squad, Position target)
+        {
+            if (!TryGetUnit(heroId, out UnitState hero)) return;
+            var support = new List<UnitState>();
+            foreach (int id in squad.Members)
+                if (TryGetUnit(id, out UnitState unit) && unit.Alive && !ClassicCombat.CanAttack(unit.ClassId)) support.Add(unit);
+            if (support.Count == 0) return;
+            long dx = (long)hero.Position.X - target.X, dz = (long)hero.Position.Z - target.Z;
+            long distance = Math.Abs(dx) + Math.Abs(dz);
+            // Avoid advancing support into an enemy at very short range.
+            const int stagingDistance = 4000;
+            if (distance <= stagingDistance) return;
+            var center = World.Clamp(new Position(target.X + (int)(dx * stagingDistance / distance),
+                target.Z + (int)(dz * stagingDistance / distance)));
+            var positions = HeroFormationGeometry.Place(World, navigation, hero.Position, center, support, HeroFormation.HorseWings);
+            for (int i = 0; i < support.Count; i++)
+                if (positions[i + 1].HasValue) ApplyMoveTo(support[i].Id, positions[i + 1].Value, 0);
+        }
+
+        /// <summary>Combatants attack normally; support has its own staging order.</summary>
+        private void ApplyHeroAttack(int id, UnitState target)
+        {
+            if (!unitSlots.TryGetValue(id, out int slot)) return;
+            var unit = units[slot];
+            if (!unit.Alive || !ClassicCombat.CanAttack(unit.ClassId)) return;
+            unit.SquadMoveSpeed = 0;
+            unit.TargetId = target.Id; unit.Destination = target.Position;
+            if (unit.PendingAttackTarget != target.Id) { unit.AttackWindup = 0; unit.PendingAttackTarget = -1; }
+            units[slot] = unit;
+        }
+
+        /// <summary>Remove a soldier and release its march-speed cap.</summary>
+        private void DetachHeroMember(int id)
+        {
+            int hero = heroSquads.Commander(id);
+            if (!heroSquads.Detach(id)) return;
+            ClearSquadSpeed(id);
+            if (heroSquads.Find(hero)?.Members.Count == 0) ClearSquadSpeed(hero);
+        }
+
+        /// <summary>Clear a march cap without changing the unit's current destination.</summary>
+        private void ClearSquadSpeed(int id)
+        {
+            if (!unitSlots.TryGetValue(id, out int slot)) return;
+            var unit = units[slot];
+            if (unit.SquadMoveSpeed == 0) return;
+            unit.SquadMoveSpeed = 0; units[slot] = unit;
+        }
+
+        /// <summary>Clean up before dense-slot retirement; surviving members become independent.</summary>
+        private void RetireHeroLinks(int id)
+        {
+            if (heroSquads.Find(id) is HeroSquadRoster.Squad squad)
+                foreach (int member in squad.Members) ClearSquadSpeed(member);
+            DetachHeroMember(id);
+            heroSquads.Retire(id);
+        }
+    }
+}

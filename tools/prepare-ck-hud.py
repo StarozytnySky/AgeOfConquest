@@ -37,6 +37,11 @@ COMMANDS = {
     "sacrifice":"SACRIFICE", "open-gate":"OPEN GATE", "close-gate":"CLOSE GATE",
     "capture":"CAPTURE", "repair":"REPAIR",
 }
+HERO_COMMANDS = {
+    "attach": ("SPECIALS", "ATTACH"), "detach": ("SPECIALS", "LEAVE ARMY"),
+    "form-block": ("STATES", "BLOCK FORM"), "form-line": ("STATES", "LINE FORM"),
+    "form-horse-wings": ("STATES", "HORSE WING FORM"), "form-ranged-wings": ("STATES", "RANGED WINGS FORM"),
+}
 STATS = {"health":"HEART ICO", "food":"FOOD ICO", "gold":"GOLD ICO",
          "population":"POP ICO", "level":"LEVEL ICO", "army":"ARMY ICO"}
 
@@ -102,11 +107,17 @@ def export(source, output):
                     strip(nation+"-cmd-"+id,path)
                 else:
                     missing.append(dict(id=nation+"-cmd-"+id,source=path))
+            for id,(directory,filename) in HERO_COMMANDS.items():
+                path=f"INTERFACE\\{cmd}\\{directory}\\{filename}.BMP"
+                if path in pack.entries:
+                    strip(nation+"-cmd-"+id,path)
+                else:
+                    missing.append(dict(id=nation+"-cmd-"+id,source=path))
         for id,filename in PORTRAITS.items():
             single("portrait-"+id,f"INTERFACE\\ICONS\\{filename}.BMP",(0,255,0))
         for id,filename in STATS.items():
             single("stat-"+id,f"INTERFACE\\INFOBAR\\COMMON\\{filename}.BMP",(0,0,0))
-        ck.require(len(entries) <= 256 and len({e["id"] for e in entries}) == len(entries), "Invalid HUD pack")
+        ck.require(len(entries) <= 320 and len({e["id"] for e in entries}) == len(entries), "Invalid HUD pack")
         (stage/"hud.json").write_text(json.dumps(dict(schema=1,entries=entries,missing=missing),separators=(",",":")),encoding="utf-8")
         stage.rename(output)
     return entries

@@ -1,12 +1,12 @@
 # Roadmap — Age of Conquest
 
-Version: 0.4.7 (CK-12.12 bounded atlas streaming, lossless R8 shadows and classic-world benchmark; measured performance gate open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.5.0 (CK-13.7 hero squad foundations and contextual commands; gameplay/runtime verification open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
-## Current release sequence — Celtic Kings Visual Fidelity
+## Current release sequence — Celtic Kings Fidelity
 
 - 0.4.x: local asset decoding, calibration and renderer integration.
-- 0.5.x: resume CK-13.7–13.14 gameplay fidelity.
+- 0.5.x: CK-13.7 hero squads started in 0.5.0; continue CK-13.8–13.14 gameplay fidelity.
 - 0.6.x: visual acceptance, performance and stability, including 20k active units.
 - 0.7.x: optional independent Remastered HD art pack.
 
@@ -25,10 +25,28 @@ Status: implemented means source exists; verified means actually executed in a s
 | CK-12.11 | Deferred to 0.7.x | Optional independent HD art |
 | CK-12.12 | Bounded CPU atlas preparation, R8 shadow storage, hot-path improvements and full-roster benchmark implemented in source | 82 Python tests; 143 actual atlas PNGs verified offline; Unity compile, GPU validation, profiling and measured 20k target open |
 
-CK-13.7–13.14 temporarily paused at user's direction; supply/transport
-implementation remains unchanged. Original assets must remain local and are
+CK-13.7 resumed at the user's direction in 0.5.0. Supply/transport
+implementation remains unchanged; previous visual and measured performance gates remain open. Original assets must remain local and are
 not distributed. See `docs/ck/CK-12_01_03_ASSET_IMPORT.md` and
 `docs/ck/ASSET_DECODE_VALIDATION.json`.
+
+## CK-13.7 delivery gate (0.5.0)
+
+| Work item | Implementation / evidence | Acceptance |
+| --- | --- | --- |
+| CK-13.7.1 | Source `CLASSES/HERO.SC.XML` max_army=50 and formation_radius=45; `FORMATIONS.XML` four formations, default Horse Wings | Exact attachment semantics and geometry remain uncalibrated |
+| CK-13.7.2 | Match-owned stable-ID membership, one hero per soldier, capacity per hero, atomic transfer, detach/disband, Freedom and transport exclusions | Shared NUnit cases authored; execute C# suite |
+| CK-13.7.3 | Tick-ordered group move/attack and member/hero casualty cleanup | Verify real combat and dense-slot changes in Unity/ECS |
+| CK-13.7.4 | Four role-aware provisional layouts; bounded clearance fallback, common base march-speed cap | Test bottlenecks, terrain/road speed, persistent cohesion and original spacing |
+| CK-13.7.5 | Contextual hero HUD, count, formation, select army, mixed selection deduplication, optional original icon strips | Test local UI and strategic view; old packs compatible |
+| CK-13.7.6 | 83 Python regression tests executed; 266 HUD PNG hashes checked; 27 shared NUnit cases authored | Unity/.NET execution unavailable; 20k gameplay/graphics profiling remains open |
+
+- [x] Deliver versioned source and documented provisional choices; original assets remain local.
+- [ ] Runtime compile and execute shared NUnit, Unity EditMode/PlayMode, original comparison and 20k gameplay measurements.
+- [ ] Persistent escort/follow/reform, attach range/travel, advanced orders, formation bonuses and AI squads; CK-13.8/13.9/13.13 own further work.
+- [ ] Next CK-13.8: experience/levels, hero-army XP, specialities; confirm original formulas before claiming parity.
+
+See `docs/ck/CK-13_07_HERO_SQUADS.md` and `docs/ck/CK-13_07_VALIDATION.json`.
 
 ## CK-12.12 delivery gate (0.4.7)
 
@@ -47,7 +65,7 @@ not distributed. See `docs/ck/CK-12_01_03_ASSET_IMPORT.md` and
 - [ ] Execute Unity EditMode/PlayMode and confirm classic shadows, team colors, first-use loading, normal and strategic views; retain depth and frontend typography fixes.
 - [ ] Run real player/editor benchmarks with 20,000 simultaneously living/active units, actual classic packs, movement/combat, fog, pan/zoom and memory/GC/GPU profiler captures. No measured FPS or GPU VRAM result yet.
 - [ ] Evaluate measured bottlenecks before any additional renderer rewrite. Full 20k gameplay and final fidelity gates remain in 0.6.x/CK-14.
-- [ ] Once 0.4.7 runtime checks pass, resume CK-13.7 (hero squads) in 0.5.x; preserve open performance/visual acceptance items.
+- [x] User approved proceeding to 0.5.0 CK-13.7. No 0.4.7 benchmark measurements were supplied; preserve all open performance/visual acceptance items.
 
 See `docs/ck/CK-12_12_RENDERING_PERFORMANCE.md` and `docs/ck/CK-12_12_VALIDATION.json`.
 
@@ -182,7 +200,7 @@ See `docs/ck/CK-12_04_05_RUNTIME_TERRAIN.md` and `docs/ck/CK-12_04_05_RUNTIME_VA
 - [ ] Execute .NET and Unity tests; verify first-open Entities Graphics exception locally (reported after 0.3.6.2; no fix claimed in this release).
 - [ ] Calibrate original consumption/healing/health threshold, actual mule HP/price/capacity, initial provisions and transfer radii.
 - [ ] Implement naval transports, repeat routes, cargo capture/loot, AI supply and 20k active-unit logistics profiling.
-- [ ] Deferred until visual integration: CK-13.7/13.8 (hero squads, experience and specialities).
+- [x] Resume CK-13.7 in 0.5.0 after visual integration; CK-13.8 experience and specialities remain next.
 
 ## Local compilation gate (0.3.6.2)
 
@@ -219,7 +237,7 @@ ART-05 and RTS-03 onward are paused; the old RTS/ART tables below record histori
 | CK-10 | Partial presentation foundation — validation open | Five existing archetypes × two visual nations, 640 sampled frames; complete class roster, full directional animations, accurate scale and nation selection pending |
 | CK-11 | Partial classic HUD implemented — validation open | Top selection and bottom command bars, original icons, known-site inspection, 9 control groups; local economy and supply/cargo display added; hero inventory, diplomacy, true command queues and full classic key parity pending |
 | CK-12 | Local decoder and capture tooling implemented — integration/acceptance open | F8 capture + JSON projection and HUD metrics; original-game captures, exact scale, art parity, occlusion and visual approval pending |
-| CK-13 | In progress | Typed catalog, combat, local inventory, population recruitment, food/hunger and physical cargo foundations; building prerequisites, loyalty, squads, AI and runtime parity open |
+| CK-13 | In progress | Typed catalog, combat, local inventory, population recruitment, food/hunger, physical cargo and hero squad foundations; building prerequisites, loyalty, XP, AI and runtime parity open |
 | CK-14 | Planned | Performance, regression, 20k gameplay gate, 30k/50k stress |
 
 See `docs/ck/CK-01_SOURCE_ANALYSIS.md`, `CK-02_MECHANICS.md` and `CK-03_GAP_AUDIT.md`. Source measurements and current-code audit are not runtime validation. The reported corrupted IMGUI text is addressed in source by a retained HUD in 0.3.1; visual confirmation remains open. See `docs/ck/CK-04_06_PRESENTATION.md` `docs/ck/CK-07_08_ENVIRONMENT.md` and `docs/ck/CK-09_10_SETTLEMENTS_UNITS.md`.
@@ -234,8 +252,8 @@ See `docs/ck/CK-01_SOURCE_ANALYSIS.md`, `CK-02_MECHANICS.md` and `CK-03_GAP_AUDI
 | CK-13.4 | Population/recruitment foundation implemented — validation open | Home presets 50/100/150, 2500 gold, twenty-second growth, minimum 10, local gold and one civilian per recruit, bounded connected placement; building/equipment unlocks and exact growth formula open |
 | CK-13.5 | Supply foundation implemented — validation open | Individual max_food, ten-second meals, five-second hunger, provisional floor/healing, local food and mule resupply; exact rules and calibration open |
 | CK-13.6 | Physical transport foundation implemented — validation open | Common mule, shared gold/food cargo, arrival-based one-shot commands, stable IDs, local ownership checks, UI; actual mule stats, route automation, ships and cargo capture open |
-| CK-13.7 | Paused | Hero squads |
-| CK-13.8 | Paused | Experience and specialities |
+| CK-13.7 | Core hero squads implemented in source — runtime validation open | 50 per hero, unique memberships, transfers, detach/death cleanup, four provisional formation layouts, move/attack, contextual HUD; persistent follow, original behavior and AI open |
+| CK-13.8 | Next | Experience, levels, hero army XP and specialities; exact formulas and discrepancy checks |
 | CK-13.9 | Planned | Formations and orders |
 | CK-13.10 | Planned | Hero inventory |
 | CK-13.11 | Planned | Capture and loyalty |
@@ -289,7 +307,7 @@ The frontend selects classic rules; direct development fixtures and benchmarks r
 | RTS-04 | Prototype | Basic combat and simultaneous damage; formations, armor, morale, abilities remain |
 | RTS-05 | Prototype | Forts/villages/capture; population, upgrades, ownership systems remain |
 | RTS-06 | Prototype | Gold/food income and recruitment; logistics and supply remain |
-| RTS-07 | Prototype | Hero archetype only; squads, talents, items, experience remain |
+| RTS-07 | Core hero squads authored — runtime verification open | CK-13.7 independent per-hero squads and contextual orders; talents, items, XP and persistent cohesion remain |
 | RTS-08 | Prototype | Basic opponent; economic, tactical and strategic AI remain |
 | RTS-09 | Planned | Distinct civilizations and technology trees |
 | RTS-10 | Prototype | Temporary HUD; final UI Toolkit screens, minimap, accessibility |

@@ -1,0 +1,279 @@
+using System;
+using System.Collections.Generic;
+using Aoc.Simulation;
+using NUnit.Framework;
+
+namespace Aoc.Tests
+{
+    public sealed class HeroSquadTests
+    {
+        /// <summary>Initial commanders are independent and use the observed source default.</summary>
+        [Test]
+        public void ReferenceCapacityAndDefault()
+        {
+            using var match = new Match(classicRules: true);
+            Assert.That(match.HeroCapacity(0, 0), Is.EqualTo(50));
+            Assert.That(match.HeroCapacity(1, 9), Is.EqualTo(50));
+            Assert.That(match.HeroCapacity(0, 9), Is.Zero);
+            Assert.That(match.HeroCapacity(0, 1), Is.Zero);
+            Assert.That(match.HeroMemberCount(0, 0), Is.Zero);
+            Assert.That(match.GetHeroFormation(0, 0), Is.EqualTo(HeroFormation.HorseWings));
+        }
+
+        /// <summary>Orders are applied at the tick boundary and deduplicate invalid and foreign candidates.</summary>
+        [Test]
+        public void AttachChecksOwnershipAndIdentity()
+        {
+            using var match = new Match(classicRules: true);
+            match.QueueHeroAttach(0, 0, new[] { 4, 1, 0, 4, 9, 10, -1, 999 });
+            Assert.That(match.HeroMemberCount(0, 0), Is.Zero);
+            match.Step();
+            var copy = new List<int>();
+            match.CopyHeroMembers(0, 0, copy);
+            Assert.That(copy, Is.EqualTo(new[] { 1, 4 }));
+            copy.Clear();
+            Assert.That(match.HeroMemberCount(0, 0), Is.EqualTo(2));
+            Assert.That(match.HeroCommander(1, 1), Is.EqualTo(-1));
+            match.CopyHeroMembers(1, 0, copy);
+            Assert.That(copy, Is.Empty);
+        }
+
+        /// <summary>Two commanders may recruit separate armies and transfer one unit without duplication.</summary>
+        [Test]
+        public void MultipleHeroesAndTransfer()
+        {
+            using var match = new Match(classicRules: true);
+            match.QueueRecruit(0, ClassicUnitClass.Hero);
+            match.Step();
+            int other = match.UnitAt(match.UnitCount - 1).Id;
+            Assert.That(other, Is.Not.EqualTo(0));
+            match.QueueHeroAttach(0, 0, new[] { 1, 2 });
+            match.QueueHeroAttach(0, other, new[] { 3, 1 });
+            match.QueueHeroFormation(0, other, HeroFormation.Block);
+            match.Step();
+            Assert.That(match.HeroCommander(0, 1), Is.EqualTo(other));
+            Assert.That(match.HeroMemberCount(0, 0), Is.EqualTo(1));
+            Assert.That(match.HeroMemberCount(0, other), Is.EqualTo(2));
+            Assert.That(match.GetHeroFormation(0, 0), Is.EqualTo(HeroFormation.HorseWings));
+            Assert.That(match.GetHeroFormation(0, other), Is.EqualTo(HeroFormation.Block));
+        }
+
+        /// <summary>A full roster rejects transfers without releasing the original membership.</summary>
+        [Test]
+        public void CapacityAndFailedTransferAreAtomic()
+        {
+            var roster = new HeroSquadRoster();
+            for (int i = 100; i < 150; i++) Assert.That(roster.Attach(1, i, 50), Is.True);
+            Assert.That(roster.Attach(2, 200, 50), Is.True);
+            Assert.That(roster.Attach(1, 200, 50), Is.False);
+            Assert.That(roster.Commander(200), Is.EqualTo(2));
+            Assert.That(roster.Find(1).Members.Count, Is.EqualTo(50));
+            Assert.That(roster.Attach(1, 100, 50), Is.False);
+            Assert.That(roster.Attach(2, 100, 50), Is.True);
+            Assert.That(roster.Attach(1, 200, 50), Is.True);
+        }
+
+        /// <summary>Freedom, transport, heroes and legacy classes are never accepted as regular soldiers.</summary>
+        [TestCase(ClassicUnitClass.GVikingLord, false)]
+        [TestCase(ClassicUnitClass.RLiberatus, false)]
+        [TestCase(ClassicUnitClass.Hero, false)]
+        [TestCase(ClassicUnitClass.Wagon, false)]
+        [TestCase(ClassicUnitClass.Legacy, false)]
+        [TestCase(ClassicUnitClass.GDruid, true)]
+        [TestCase(ClassicUnitClass.RPriest, true)]
+        [TestCase(ClassicUnitClass.RHastatus, true)]
+        public void Eligibility(ClassicUnitClass id, bool expected)
+        {
+            Assert.That(Match.CanJoinHero(new UnitState { Health = 1, ClassId = id }), Is.EqualTo(expected));
+            Assert.That(Match.CanJoinHero(new UnitState { Health = 0, ClassId = id }), Is.False);
+        }
+
+        /// <summary>Detach individual soldiers, then disband the remainder without affecting another squad.</summary>
+        [Test]
+        public void DetachAndDisband()
+        {
+            using var match = new Match(classicRules: true);
+            match.QueueHeroAttach(0, 0, new[] { 1, 2, 3 });
+            match.QueueHeroAttach(1, 9, new[] { 10 });
+            match.QueueHeroDetach(0, 0, new[] { 2, 10 });
+            match.Step();
+            Assert.That(match.HeroCommander(0, 2), Is.EqualTo(-1));
+            Assert.That(match.HeroCommander(1, 10), Is.EqualTo(9));
+            match.QueueHeroDetach(0, 0);
+            match.Step();
+            Assert.That(match.HeroMemberCount(0, 0), Is.Zero);
+            Assert.That(match.HeroMemberCount(1, 9), Is.EqualTo(1));
+        }
+
+        /// <summary>Retirement frees a soldier's slot and a commander's surviving members.</summary>
+        [Test]
+        public void RosterRetirementPreservesIndependentArmies()
+        {
+            var roster = new HeroSquadRoster();
+            roster.Attach(1, 10, 50); roster.Attach(1, 20, 50); roster.Attach(2, 30, 50);
+            roster.Retire(10);
+            Assert.That(roster.Find(1).Members, Is.EqualTo(new[] { 20 }));
+            roster.Retire(1);
+            Assert.That(roster.Commander(20), Is.EqualTo(-1));
+            Assert.That(roster.Find(1), Is.Null);
+            Assert.That(roster.Commander(30), Is.EqualTo(2));
+        }
+
+        /// <summary>Actual combat retirement releases the commander's living soldiers and their march cap.</summary>
+        [Test]
+        public void CommanderDeathReleasesMembership()
+        {
+            var store = new ManagedUnitStore();
+            var movement = new ContactFixtureMovement();
+            using var match = new Match(movement: movement, unitStore: store, classicRules: true);
+            match.QueueHeroAttach(0, 0, new[] { 1, 3 });
+            match.QueueHeroMove(0, 0, new Position(-12000, 0));
+            match.Step();
+            var hero = store[0]; hero.Health = 1; store[0] = hero;
+            var enemy = store[9];
+            // Seed a committed adjacent strike within the existing fixed-tick combat contract.
+            enemy.PendingAttackTarget = hero.Id; enemy.AttackWindup = 1;
+            store[9] = enemy;
+            movement.Contact = true;
+            match.Step();
+            Assert.That(match.TryGetUnit(0, out _), Is.False);
+            Assert.That(match.HeroCommander(0, 1), Is.EqualTo(-1));
+            Assert.That(match.TryGetUnit(1, out var survivor), Is.True);
+            Assert.That(survivor.SquadMoveSpeed, Is.Zero);
+        }
+
+        /// <summary>Deterministic fixture moves the enemy into contact while Match updates chunk counts.</summary>
+        private sealed class ContactFixtureMovement : IMovementBackend
+        {
+            public bool Contact;
+            /// <summary>Use the shared kernel except for the scripted one-tick contact fixture.</summary>
+            public void Execute(MovementInput[] input, Position[] output, int count)
+            {
+                for (int i = 0; i < count; i++) output[i] = MovementKernel.Advance(input[i]);
+                if (Contact) output[9] = output[0];
+            }
+            /// <summary>No native resources are allocated.</summary>
+            public void Dispose() { }
+        }
+
+        /// <summary>Each formation reserves distinct destinations and caps common march speed.</summary>
+        [TestCase(HeroFormation.HorseWings)]
+        [TestCase(HeroFormation.Line)]
+        [TestCase(HeroFormation.Block)]
+        [TestCase(HeroFormation.RangedWings)]
+        public void GroupMoveUsesCurrentRosterAndFormation(HeroFormation formation)
+        {
+            using var match = new Match(classicRules: true);
+            int[] ids = { 1, 2, 3, 4 };
+            match.QueueHeroAttach(0, 0, ids);
+            match.QueueHeroFormation(0, 0, formation);
+            match.QueueHeroMove(0, 0, new Position(-12000, 0));
+            match.Step();
+            Assert.That(match.TryGetUnit(0, out var hero), Is.True);
+            Assert.That(hero.SquadMoveSpeed, Is.EqualTo(75));
+            var positions = new HashSet<Position> { hero.Destination };
+            foreach (int id in ids)
+            {
+                Assert.That(match.TryGetUnit(id, out var unit), Is.True);
+                Assert.That(unit.SquadMoveSpeed, Is.EqualTo(75));
+                Assert.That(positions.Add(unit.Destination), Is.True);
+            }
+            match.QueueMove(0, 4, new Position(-14000, 5000));
+            match.Step();
+            Assert.That(match.TryGetUnit(4, out var independent), Is.True);
+            Assert.That(independent.SquadMoveSpeed, Is.Zero);
+            Assert.That(match.HeroCommander(0, 4), Is.EqualTo(0));
+        }
+
+        /// <summary>Role classification moves cavalry or ranged units to the corresponding wings.</summary>
+        [Test]
+        public void WingRolesMatchSourceClasses()
+        {
+            var horse = new UnitState { Kind = UnitKind.Cavalry, ClassId = ClassicUnitClass.GHorseman };
+            var archer = new UnitState { Kind = UnitKind.Archer, ClassId = ClassicUnitClass.GArcher };
+            var support = new UnitState { Kind = UnitKind.Archer, ClassId = ClassicUnitClass.GDruid };
+            Assert.That(HeroFormationGeometry.Role(horse, HeroFormation.HorseWings), Is.EqualTo(1));
+            Assert.That(HeroFormationGeometry.Role(archer, HeroFormation.HorseWings), Is.EqualTo(0));
+            Assert.That(HeroFormationGeometry.Role(archer, HeroFormation.RangedWings), Is.EqualTo(1));
+            Assert.That(HeroFormationGeometry.Role(support, HeroFormation.RangedWings), Is.EqualTo(2));
+        }
+
+        /// <summary>Full formations remain separated and within bounds at a map edge.</summary>
+        [TestCase(HeroFormation.HorseWings)]
+        [TestCase(HeroFormation.Line)]
+        [TestCase(HeroFormation.Block)]
+        [TestCase(HeroFormation.RangedWings)]
+        public void FiftyMembersAtMapEdge(HeroFormation formation)
+        {
+            var members = new List<UnitState>();
+            for (int i = 0; i < 50; i++) members.Add(new UnitState { Id = i + 1, ClassId = ClassicUnitClass.GSwordsman, Kind = UnitKind.Infantry });
+            var world = WorldLayout.Prototype;
+            var nav = new NavigationGrid(new bool[NavigationGrid.Columns * NavigationGrid.Rows]);
+            var slots = HeroFormationGeometry.Place(world, nav, new Position(0, 0), new Position(world.HalfWidth, world.HalfDepth), members, formation);
+            Assert.That(slots.Length, Is.EqualTo(51));
+            for (int i = 0; i < slots.Length; i++)
+            {
+                Assert.That(slots[i].HasValue, Is.True);
+                Assert.That(nav.HasClearance(slots[i].Value, 350), Is.True);
+                for (int j = 0; j < i; j++) Assert.That(slots[i].Value.DistanceSquared(slots[j].Value), Is.GreaterThanOrEqualTo(1400L * 1400));
+            }
+        }
+
+        /// <summary>Attack commands reject friendly targets and fan out to combatant members only.</summary>
+        [Test]
+        public void AttackFansOutAndRejectsFriendlyTargets()
+        {
+            using var match = new Match(classicRules: true);
+            match.QueueHeroAttach(0, 0, new[] { 1, 2 });
+            match.QueueHeroAttack(0, 0, 1);
+            match.Step();
+            Assert.That(match.UnitAt(0).TargetId, Is.EqualTo(-1));
+            match.QueueHeroAttack(0, 0, 9);
+            match.Step();
+            Assert.That(match.UnitAt(0).TargetId, Is.EqualTo(9));
+            Assert.That(match.UnitAt(1).TargetId, Is.EqualTo(9));
+            Assert.That(match.UnitAt(2).TargetId, Is.EqualTo(9));
+            Assert.That(match.UnitAt(3).TargetId, Is.EqualTo(-1));
+        }
+
+        /// <summary>Two full armies can be filled from real spawned classes without global faction limits.</summary>
+        [Test]
+        public void RealMatchEnforcesPerHeroCapacity()
+        {
+            var terrain = new ProceduralTerrain(WorldLayout.FromScale(2), 1729, MapFamily.Continent, SettlementDensity.Normal);
+            var roads = new WorldRoads(new WorldVegetation(terrain, ForestDensity.Normal));
+            using var match = Match.CreateWorldStress(320, terrain, roads.CreateNavigation(), classicRoster: true);
+            var candidates = new List<int>();
+            int second = -1;
+            for (int i = 0; i < match.UnitCount; i++)
+            {
+                var unit = match.UnitAt(i);
+                if (unit.Faction != 0) continue;
+                if (unit.ClassId == ClassicUnitClass.Hero && unit.Id != 0 && second < 0) second = unit.Id;
+                if (Match.CanJoinHero(unit)) candidates.Add(unit.Id);
+            }
+            Assert.That(second, Is.GreaterThan(0));
+            Assert.That(candidates.Count, Is.GreaterThanOrEqualTo(100));
+            match.QueueHeroAttach(0, 0, candidates);
+            match.Step();
+            Assert.That(match.HeroMemberCount(0, 0), Is.EqualTo(50));
+            match.QueueHeroAttach(0, second, candidates.GetRange(50, candidates.Count - 50));
+            match.Step();
+            Assert.That(match.HeroMemberCount(0, second), Is.EqualTo(50));
+            Assert.That(match.HeroMemberCount(0, 0), Is.EqualTo(50));
+        }
+
+        /// <summary>Legacy and isolated benchmarks do not allocate or execute squad gameplay.</summary>
+        [Test]
+        public void LegacyAndBenchmarkRemainIndependent()
+        {
+            using var legacy = new Match();
+            using var benchmark = Match.CreateBenchmark(20, classicRules: true);
+            legacy.QueueHeroAttach(0, 0, new[] { 1 });
+            benchmark.QueueHeroAttach(0, 0, new[] { 1 });
+            legacy.Step(); benchmark.Step();
+            Assert.That(legacy.HeroCapacity(0, 0), Is.Zero);
+            Assert.That(benchmark.HeroMemberCount(0, 0), Is.Zero);
+        }
+    }
+}

@@ -1,0 +1,20 @@
+{
+  "base": "0.4.7",
+  "version": "0.5.0",
+  "source": {
+    "formations_sha256": "b6cde608e6aadc78ebdc175cde26b29654ce39ad42a3d2ee53c4a45ba2c2d76f",
+    "hero_xml_sha256": "b6a46d372cd63b0843a346cf1514fa5b9d6f29146b87536ccd3a726c6a91ffb2",
+    "hero_capacity": 50,
+    "formation_count": 4
+  },
+  "python_tests_passed": 83,
+  "hud_png_sha256_verified": 266,
+  "hud_new_states": 33,
+  "hud_pixels": 1164576,
+  "hud_manifest_bytes": 73253,
+  "nunit_cases_authored_not_executed": 27,
+  "unity_compile_executed": false,
+  "dotnet_test_executed": false,
+  "runtime_20k_benchmark_executed": false,
+  "runtime_acceptance_open": true
+}

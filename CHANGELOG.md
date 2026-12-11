@@ -1,3 +1,10 @@
+# 0.5.0 — CK-13.7 hero squads
+
+- Add independent 50-member hero rosters, tick-ordered attach/transfer/detach/disband and stable-ID casualty cleanup.
+- Add four provisional role-aware formations, common march-speed cap, coordinated move and attack with support staging.
+- Add contextual hero HUD controls, counts and optional original icons while retaining old HUD pack compatibility.
+- Author 27 shared NUnit cases; execute 83 Python tool regressions and verify all 266 exported HUD textures. C# runtime and 20k measurements remain open.
+
 # 0.4.7 — CK-12.12 classic rendering performance
 
 - Prepare bounded, SHA-verified unit and shadow atlas payloads on CPU workers; publish at most one body and one shadow per frame on the Unity thread. Preserve packaged fallback, exact alpha markers, dimensions, and legacy PNG compatibility.

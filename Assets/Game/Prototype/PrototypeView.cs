@@ -116,6 +116,9 @@ namespace Aoc.Prototype
         private readonly List<Renderer> settlementViews = new List<Renderer>();
         private readonly List<GameObject> settlementRoots = new List<GameObject>();
         private readonly List<int> selection = new List<int>();
+        private readonly List<int> squadMembers = new List<int>(50);
+        private readonly List<int> orderSelection = new List<int>();
+        private readonly HashSet<int> orderSelectionIds = new HashSet<int>();
         private readonly ClassicControlGroups controlGroups = new ClassicControlGroups();
         private readonly Texture2D[] commandIcons = new Texture2D[ClassicBattleLayout.CommandCount];
         private int armedCommand = -1, selectedSettlement = -1, rosterPage;
@@ -809,7 +812,9 @@ namespace Aoc.Prototype
             {
                 if (match.Result == MatchResult.Running)
                 {
-                    if (match.ClassicRules && SelectedMulesOnly())
+                    int hero = SelectedHero();
+                    if (hero >= 0) ExecuteHeroCommand(hero, (int)command);
+                    else if (match.ClassicRules && SelectedMulesOnly())
                     {
                         var action = (TransportAction)((int)command + 1);
                         pendingTransport = pendingTransport == action ? TransportAction.None : action;
@@ -1050,21 +1055,106 @@ namespace Aoc.Prototype
             else enemy = PickUnit(screen, 1);
             if (enemy >= 0)
             {
-                foreach (int id in selection) match.QueueAttack(0, id, enemy);
+                int hero = SelectedHero();
+                if (hero >= 0 && IsExclusiveHeroSelection(hero)) match.QueueHeroAttack(0, hero, enemy);
+                else
+                {
+                    ExpandOrderSelection();
+                    foreach (int id in orderSelection) match.QueueAttack(0, id, enemy);
+                }
                 return;
             }
             Ray ray = view.ScreenPointToRay(screen);
             if (Terrain != null)
             {
                 if (TerrainProjection.TryPick(Terrain, ray, out Position hit) && navigation.IsWalkable(hit))
-                    match.QueueFormationMove(0, selection, hit);
+                    IssueMove(hit);
                 return;
             }
             Plane plane = new Plane(Vector3.up, Vector3.zero);
             if (!plane.Raycast(ray, out float distance)) return;
             Vector3 p = ray.GetPoint(distance);
-            match.QueueFormationMove(0, selection, new Position(Mathf.RoundToInt(p.x * 1000), Mathf.RoundToInt(p.z * 1000)));
+            IssueMove(new Position(Mathf.RoundToInt(p.x * 1000), Mathf.RoundToInt(p.z * 1000)));
         }
+
+        /// <summary>Resolve exactly one selected owned commander for contextual commands.</summary>
+        private int SelectedHero()
+        {
+            if (!match.ClassicRules || selectedSettlement >= 0) return -1;
+            int hero = -1;
+            foreach (int id in selection)
+            {
+                if (match.HeroCapacity(0, id) == 0) continue;
+                if (hero >= 0) return -1;
+                hero = id;
+            }
+            return hero;
+        }
+
+        /// <summary>Keep formation orders distinct from mixed selections containing independent soldiers.</summary>
+        private bool IsExclusiveHeroSelection(int hero)
+        {
+            foreach (int id in selection)
+                if (id != hero && match.HeroCommander(0, id) != hero) return false;
+            return true;
+        }
+
+        /// <summary>Expand selected commanders once, deduplicating members and explicit selections.</summary>
+        private void ExpandOrderSelection()
+        {
+            orderSelection.Clear(); orderSelectionIds.Clear();
+            foreach (int id in selection)
+            {
+                if (orderSelectionIds.Add(id)) orderSelection.Add(id);
+                if (match.HeroCapacity(0, id) == 0) continue;
+                match.CopyHeroMembers(0, id, squadMembers);
+                foreach (int member in squadMembers)
+                    if (orderSelectionIds.Add(member)) orderSelection.Add(member);
+            }
+        }
+
+        /// <summary>Dispatch a single squad move or a deduplicated mixed formation move.</summary>
+        private void IssueMove(Position destination)
+        {
+            int hero = SelectedHero();
+            if (hero >= 0 && IsExclusiveHeroSelection(hero)) match.QueueHeroMove(0, hero, destination);
+            else { ExpandOrderSelection(); match.QueueFormationMove(0, orderSelection, destination); }
+        }
+
+        /// <summary>Handle the four contextual hero commands without touching settlement recruitment.</summary>
+        private void ExecuteHeroCommand(int hero, int command)
+        {
+            pendingTransport = TransportAction.None;
+            switch (command)
+            {
+                case 0: match.QueueHeroAttach(0, hero, selection); break;
+                case 1: match.QueueHeroDetach(0, hero, selection.Count == 1 ? null : selection); break;
+                case 2:
+                    match.QueueHeroFormation(0, hero, (HeroFormation)(((int)match.GetHeroFormation(0, hero) + 1) % 4));
+                    break;
+                case 3:
+                    match.CopyHeroMembers(0, hero, squadMembers);
+                    selection.Clear(); selection.Add(hero); selection.AddRange(squadMembers); selection.Sort();
+                    strategicDirty = true;
+                    break;
+            }
+        }
+
+        /// <summary>Resolve the optional original state icon for the active formation.</summary>
+        private static string HeroFormationIcon(HeroFormation formation)
+        {
+            switch (formation)
+            {
+                case HeroFormation.Line: return "form-line";
+                case HeroFormation.Block: return "form-block";
+                case HeroFormation.RangedWings: return "form-ranged-wings";
+                default: return "form-horse-wings";
+            }
+        }
+
+        /// <summary>Localize the original formation names without changing authoritative identities.</summary>
+        private string FormationName(HeroFormation formation) => L(formation == HeroFormation.HorseWings ? "Horse Wings" :
+            formation == HeroFormation.RangedWings ? "Ranged Wings" : formation.ToString());
 
         /// <summary>Start the optional Entities Graphics presentation; fail visibly and retain the reference renderer.</summary>
         private void CreateArmyRenderer()
@@ -1347,6 +1437,11 @@ namespace Aoc.Prototype
             if (MapGenerationAttempts > 1) detail += $" | {L("Map seed")}: {terrainSeed} -> {EffectiveMapSeed}";
             if (PendingTerrainChunks > 0) detail += $" | {L("Loading terrain")}: {ResidentVisibleTerrainChunks}/{VisibleTerrainChunks}";
             if (spriteRenderer != null && spriteRenderer.PendingAtlases > 0) detail += $" | CK atlases: {spriteRenderer.PendingAtlases} pending";
+            int selectedHero = SelectedHero();
+            if (selectedHero >= 0)
+                detail = $"{L("Squad")}: {match.HeroMemberCount(0, selectedHero)}/{match.HeroCapacity(0, selectedHero)} | {FormationName(match.GetHeroFormation(0, selectedHero))}";
+            else if (selection.Count == 1 && match.HeroCommander(0, selection[0]) >= 0)
+                detail = $"{L("Commander")}: #{match.HeroCommander(0, selection[0])} | " + detail;
             if (pendingTransport != TransportAction.None)
                 detail = L(pendingTransport.ToString()) + " | " + L("Right-click an owned settlement");
             battleHud.Label(new Rect(info.x, 51 * scale, info.width, 22 * scale), detail, 12 * scale);
@@ -1362,7 +1457,8 @@ namespace Aoc.Prototype
                 battleHud.Box(slot, "", false, active);
                 float iconSize = 29 * scale;
                 int iconIndex = i;
-                if (match.ClassicRules && i < 4)
+                if (selectedHero >= 0 && i < 4) iconIndex = -1;
+                else if (match.ClassicRules && i < 4)
                 {
                     int index = rosterPage * 4 + i;
                     iconIndex = muleCommands ? -1 : index > ClassicUnitCatalog.PlayableRosterSize ? -1 :
@@ -1376,6 +1472,14 @@ namespace Aoc.Prototype
                     bool hover = mouse != null && slot.Contains(layout.PanelPoint(mouse.position.ReadValue()));
                     int state = active || hover ? 1 : 0;
                     if (command == BattleCommand.Map) originalIcon = localHud.Get(hudNation + "-map-" + state);
+                    else if (selectedHero >= 0 && i < 4)
+                    {
+                        int members = match.HeroMemberCount(0, selectedHero);
+                        if (i == 0 && (selection.Count <= 1 || members >= match.HeroCapacity(0, selectedHero)) || i == 1 && members == 0) state = 2;
+                        string key = i == 0 ? "attach" : i == 1 ? "detach" : i == 2 ?
+                            HeroFormationIcon(match.GetHeroFormation(0, selectedHero)) : null;
+                        originalIcon = key == null ? localHud.Get("stat-army") : localHud.Command(hudNation, key, state);
+                    }
                     else if (match.ClassicRules && i < 4)
                     {
                         if (muleCommands)
@@ -1395,12 +1499,15 @@ namespace Aoc.Prototype
                 }
                 if (originalIcon != null)
                     battleHud.Icon(new Rect(slot.center.x - iconSize / 2, slot.y + 2 * scale, iconSize, iconSize), originalIcon);
+                else if (selectedHero >= 0 && i < 4)
+                    battleHud.Label(new Rect(slot.x + scale, slot.y + 3 * scale, slot.width - 2 * scale, 27 * scale),
+                        i == 0 ? "+" : i == 1 ? "-" : i == 2 ? "F" : "A", 18 * scale, true);
                 else if (muleCommands && i < 4)
                     battleHud.Label(new Rect(slot.x + scale, slot.y + 3 * scale, slot.width - 2 * scale, 27 * scale),
                         L(i < 2 ? "Food" : "Gold"), 12 * scale, true);
                 else if (iconIndex >= 0)
                     battleHud.Icon(new Rect(slot.center.x - iconSize / 2, slot.y + 2 * scale, iconSize, iconSize), commandIcons[iconIndex]);
-                string title = CommandTitle(command, muleCommands);
+                string title = CommandTitle(command, muleCommands, selectedHero);
                 battleHud.Label(new Rect(slot.x + scale, slot.y + 32 * scale, slot.width - 2 * scale, 18 * scale),
                     title, 11 * scale, true);
             }
@@ -1506,12 +1613,22 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Use real prototype recruitment costs and localized command names.</summary>
-        private string CommandTitle(BattleCommand command, bool muleCommands)
+        private string CommandTitle(BattleCommand command, bool muleCommands, int selectedHero)
         {
             if ((int)command <= (int)BattleCommand.Cavalry)
             {
                 if (match.ClassicRules)
                 {
+                    if (selectedHero >= 0)
+                    {
+                        switch ((int)command)
+                        {
+                            case 0: return L("Attach");
+                            case 1: return L("Detach");
+                            case 2: return L("Formation");
+                            default: return L("Select army");
+                        }
+                    }
                     if (muleCommands) return L((int)command % 2 == 0 ? "Load" : "Unload");
                     int index = rosterPage * 4 + (int)command;
                     if (index > ClassicUnitCatalog.PlayableRosterSize) return "—";

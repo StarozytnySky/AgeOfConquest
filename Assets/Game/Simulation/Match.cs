@@ -7,7 +7,7 @@ namespace Aoc.Simulation
     /// Single-authority, fixed-tick prototype simulation. All mutations occur on the simulation thread.
     /// No Unity dependencies, wall clock, floating-point positions or random state.
     /// </summary>
-    public sealed class Match : IDisposable
+    public sealed partial class Match : IDisposable
     {
         public const int TicksPerSecond = 20;
         public const int HalfWidth = 48000;
@@ -26,7 +26,7 @@ namespace Aoc.Simulation
         private const int CaptureRadius = 4500;
         private const int StockLimit = 1000000;
 
-        private enum OrderKind { Move, Attack, Recruit, Transport }
+        private enum OrderKind { Move, Attack, Recruit, Transport, HeroAttach, HeroDetach, HeroFormation, HeroMove, HeroAttack }
         private struct Order
         {
             public OrderKind Kind;
@@ -472,12 +472,14 @@ namespace Aoc.Simulation
                     Recruit(order.Faction, order.SettlementId, order.UnitKind, order.ClassId);
                     continue;
                 }
+                if ((int)order.Kind >= (int)OrderKind.HeroAttach) { ApplyHeroOrder(order); continue; }
                 if (!OwnsLivingUnit(order.Faction, order.UnitId)) continue;
                 int slot = unitSlots[order.UnitId];
                 UnitState unit = units[slot];
                 if (order.Kind == OrderKind.Transport)
                 {
                     if (unit.ClassId != ClassicUnitClass.Wagon || !OwnsTransportSite(unit.Faction, order.SettlementId)) continue;
+                    unit.SquadMoveSpeed = 0;
                     unit.TransportAction = order.TransportAction; unit.TransportSite = order.SettlementId;
                     unit.Destination = settlements[order.SettlementId].Position;
                     unit.TargetId = -1; unit.AttackWindup = 0; unit.PendingAttackTarget = -1;
@@ -486,13 +488,14 @@ namespace Aoc.Simulation
                 }
                 else if (order.Kind == OrderKind.Move)
                 {
+                    unit.SquadMoveSpeed = 0;
                     unit.TransportAction = TransportAction.None; unit.TransportSite = -1;
                     unit.Destination = order.Destination;
                     unit.TargetId = -1;
                     unit.AttackWindup = 0; unit.PendingAttackTarget = -1;
                 }
                 else if (TryGetUnit(order.TargetId, out UnitState target) && CanSeeUnit(unit.Faction, target) && target.Faction != unit.Faction)
-                { unit.TargetId = order.TargetId; unit.Destination = target.Position;
+                { unit.SquadMoveSpeed = 0; unit.TargetId = order.TargetId; unit.Destination = target.Position;
                     if (unit.PendingAttackTarget != order.TargetId) { unit.AttackWindup = 0; unit.PendingAttackTarget = -1; } }
                 units[slot] = unit;
             }
@@ -587,7 +590,7 @@ namespace Aoc.Simulation
                 if (unit.Alive)
                 {
                     UnitSpec spec = GetUnitSpec(unit);
-                    speed = unit.AttackWindup > 0 ? 0 : spec.Speed;
+                    speed = unit.AttackWindup > 0 ? 0 : unit.SquadMoveSpeed > 0 ? Math.Min(spec.Speed, unit.SquadMoveSpeed) : spec.Speed;
                     if (unit.TargetId >= 0)
                     {
                         if (!TryGetUnit(unit.TargetId, out UnitState target) || !CanSeeUnit(unit.Faction, target))
@@ -645,7 +648,7 @@ namespace Aoc.Simulation
             if (disposed) return;
             disposed = true;
             try { movement.Dispose(); }
-            finally { unitSlots.Clear(); if (!ReferenceEquals(movement, units)) units.Dispose(); }
+            finally { heroSquads.Clear(); unitSlots.Clear(); if (!ReferenceEquals(movement, units)) units.Dispose(); }
         }
 
         /// <summary>Accumulate simultaneous damage and record casualties for post-capture retirement.</summary>
@@ -829,6 +832,7 @@ namespace Aoc.Simulation
                 UnitState unit = units[i];
                 if (unit.Alive) continue;
                 int last = units.Count - 1;
+                RetireHeroLinks(unit.Id);
                 unitSlots.Remove(unit.Id);
                 if (i != last)
                 {

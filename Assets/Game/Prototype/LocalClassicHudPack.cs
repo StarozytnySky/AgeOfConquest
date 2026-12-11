@@ -42,7 +42,7 @@ namespace Aoc.Prototype
         internal static bool Valid(Descriptor descriptor)
         {
             if (descriptor == null || descriptor.schema != 1 || descriptor.entries == null ||
-                descriptor.entries.Length < 4 || descriptor.entries.Length > 256) return false;
+                descriptor.entries.Length < 4 || descriptor.entries.Length > 320) return false;
             var ids = new HashSet<string>(StringComparer.Ordinal);
             long pixels = 0;
             foreach (var e in descriptor.entries)
