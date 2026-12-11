@@ -1,7 +1,11 @@
-# Age of Conquest — 0.5.4 Complete Classic Gameplay (implementation batch)
+# Age of Conquest — 0.5.5 Classic Infrastructure (implementation batch)
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## Classic Infrastructure (0.5.5)
+
+Strategic Game now enables original scoped research and timed recruitment by default. Select an owned town hall, click **Town services**, cycle the five service categories, and choose a research command. Recruitment retains the bottom roster but pays and queues local work; completed recruits approach the garrison when safe. Arena training upgrades unlock levels 4/8/12 as applicable. Research Mass Heal or Wrath of Jupiter, select the appropriate religious unit, then use its contextual sacrifice button; Wrath requires a hostile target. Gaul taverns offer loans after Free Beer. Configure teams and optional Shared support (food only) before starting; team matches use Elimination. No art re-export. This batch models services, not individual physical building entities. See [implementation and open gates](docs/ck/CK-13_INFRASTRUCTURE_GAMEPLAY.md).
 
 ## Complete Classic Gameplay (0.5.4)
 

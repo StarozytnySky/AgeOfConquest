@@ -706,7 +706,7 @@ namespace Aoc.Prototype
             {
                 dragging = false;
                 armedCommand = -1;
-                pendingTransport = TransportAction.None;
+                pendingTransport = TransportAction.None; pendingWrath = false;
                 cameraRig.Stop();
                 return;
             }
@@ -778,7 +778,7 @@ namespace Aoc.Prototype
                     }
                     else if (!shift) SetTerritoryOverlay(!TerritoryOverlayVisible);
                 }
-                if (keys.tabKey.wasPressedThisFrame) { pendingTransport = TransportAction.None; pendingTactical = TacticalOrderMode.None; SelectAll(); tacticalPage = SelectedHero() < 0; }
+                if (keys.tabKey.wasPressedThisFrame) { pendingTransport = TransportAction.None; pendingTactical = TacticalOrderMode.None; pendingWrath = false; SelectAll(); tacticalPage = SelectedHero() < 0; }
                 if (!dragging)
                 {
                     bool control = keys.leftCtrlKey.isPressed || keys.rightCtrlKey.isPressed;
@@ -792,7 +792,7 @@ namespace Aoc.Prototype
                                 pendingTransport = TransportAction.None;
                                 controlGroups.Recall(i, selection, id => match.TryGetUnit(id, out UnitState unit) && unit.OnField && unit.Faction == 0);
                                 match.ExpandHeroSelection(0, selection, selectedIds);
-                                pendingTactical = TacticalOrderMode.None; tacticalPage = SelectedHero() < 0;
+                                pendingTactical = TacticalOrderMode.None; pendingWrath = false; tacticalPage = SelectedHero() < 0;
                                 strategicDirty = true;
                             }
                         }
@@ -804,9 +804,9 @@ namespace Aoc.Prototype
                     if (UsesClassicGameplay && !control) diplomacyOpen = !diplomacyOpen;
                     else if (!frontendAttached) ResetMatch();
                 }
-                if (UsesClassicGameplay && keys.gKey.wasPressedThisFrame && selection.Count > 0) { pendingEnter = !pendingEnter; pendingCapture = pendingExplore = false; ClearItemTarget(); pendingTactical = TacticalOrderMode.None; pendingTransport = TransportAction.None; }
-                if (UsesClassicGameplay && keys.cKey.wasPressedThisFrame && selection.Count > 0) { pendingCapture = !pendingCapture; pendingEnter = pendingExplore = false; ClearItemTarget(); pendingTactical = TacticalOrderMode.None; pendingTransport = TransportAction.None; }
-                if (UsesClassicGameplay && keys.eKey.wasPressedThisFrame && selection.Count > 0) { pendingExplore = !pendingExplore; pendingEnter = pendingCapture = false; ClearItemTarget(); pendingTactical = TacticalOrderMode.None; pendingTransport = TransportAction.None; }
+                if (UsesClassicGameplay && keys.gKey.wasPressedThisFrame && selection.Count > 0) { pendingEnter = !pendingEnter; pendingCapture = pendingExplore = false; ClearItemTarget(); pendingTactical = TacticalOrderMode.None; pendingWrath = false; pendingTransport = TransportAction.None; }
+                if (UsesClassicGameplay && keys.cKey.wasPressedThisFrame && selection.Count > 0) { pendingCapture = !pendingCapture; pendingEnter = pendingExplore = false; ClearItemTarget(); pendingTactical = TacticalOrderMode.None; pendingWrath = false; pendingTransport = TransportAction.None; }
+                if (UsesClassicGameplay && keys.eKey.wasPressedThisFrame && selection.Count > 0) { pendingExplore = !pendingExplore; pendingEnter = pendingCapture = false; ClearItemTarget(); pendingTactical = TacticalOrderMode.None; pendingWrath = false; pendingTransport = TransportAction.None; }
                 if (keys.f6Key.wasPressedThisFrame && match.Fog == null) ToggleDynamicObstacle();
                 if (keys.f7Key.wasPressedThisFrame) renderDiagnostics = !renderDiagnostics;
             }
@@ -840,7 +840,7 @@ namespace Aoc.Prototype
                 if (mouse.leftButton.wasReleasedThisFrame)
                 {
                     bool additive = keys != null && (keys.leftShiftKey.isPressed || keys.rightShiftKey.isPressed);
-                    pendingTransport = TransportAction.None; pendingTactical = TacticalOrderMode.None;
+                    pendingTransport = TransportAction.None; pendingTactical = TacticalOrderMode.None; pendingWrath = false;
                     SelectAt(dragEnd, additive);
                     tacticalPage = SelectedHero() < 0;
                     dragging = false;
@@ -855,6 +855,7 @@ namespace Aoc.Prototype
         private void ExecuteBattleCommand(BattleCommand command)
         {
             if (!IsReady || paused) return;
+            pendingWrath = false;
             if ((int)command <= (int)BattleCommand.Cavalry)
             {
                 if (match.Result == MatchResult.Running)
@@ -884,14 +885,14 @@ namespace Aoc.Prototype
             }
             switch (command)
             {
-                case BattleCommand.SelectAll: pendingTransport = TransportAction.None; pendingTactical = TacticalOrderMode.None; SelectAll(); tacticalPage = SelectedHero() < 0; break;
+                case BattleCommand.SelectAll: pendingTransport = TransportAction.None; pendingTactical = TacticalOrderMode.None; pendingWrath = false; SelectAll(); tacticalPage = SelectedHero() < 0; break;
                 case BattleCommand.Focus: SetStrategicView(false); CenterSelection(); break;
                 case BattleCommand.Map: SetStrategicView(!IsStrategicView); break;
                 case BattleCommand.Territory: SetTerritoryOverlay(!TerritoryOverlayVisible); break;
                 case BattleCommand.Diagnostics: renderDiagnostics = !renderDiagnostics; break;
                 case BattleCommand.Capture: captureRequested = true; break;
                 case BattleCommand.Roster:
-                    pendingTransport = TransportAction.None; pendingTactical = TacticalOrderMode.None;
+                    pendingTransport = TransportAction.None; pendingTactical = TacticalOrderMode.None; pendingWrath = false;
                     if (HasTacticalSelection) tacticalPage = !tacticalPage;
                     else if (match.ClassicRules) rosterPage = (rosterPage + 1) % 3;
                     break;
@@ -1437,7 +1438,7 @@ namespace Aoc.Prototype
             foreach (GameObject obj in unitViews) Destroy(obj);
             unitViews.Clear(); unitRenderers.Clear(); unitFilters.Clear(); visualMeshIndices.Clear(); selection.Clear(); selectedIds.Clear();
             moveFeedbackStarted = float.NegativeInfinity;
-            controlGroups.Clear(); rosterPage = 0; tacticalPage = false; pendingTactical = TacticalOrderMode.None; selectedSettlement = armedCommand = -1; captureRequested = false; pendingTransport = TransportAction.None;
+            controlGroups.Clear(); rosterPage = 0; tacticalPage = false; pendingTactical = TacticalOrderMode.None; pendingWrath = false; selectedSettlement = armedCommand = -1; captureRequested = false; pendingTransport = TransportAction.None;
             armyRenderer?.Dispose(); armyRenderer = null;
             spriteRenderer?.Dispose(); spriteRenderer = null;
             if (dynamicObstacle != null) { Destroy(dynamicObstacle); dynamicObstacle = null; }
@@ -1833,7 +1834,7 @@ namespace Aoc.Prototype
                     var d = ClassicUnitCatalog.Get(RecruitmentClass(index));
                     var status = match.GetRecruitmentStatus(0, RecruitmentSite, d.Id);
                     return (status == RecruitmentStatus.Available ? "" : "× ") +
-                        L(d.Id == ClassicUnitClass.Wagon ? "Mule" : d.Name) + " " + ClassicSupply.RecruitmentGold(d.Id);
+                        L(d.Id == ClassicUnitClass.Wagon ? "Mule" : d.Name) + " " + match.RecruitmentPrice(d.Id);
                 }
                 UnitKind kind = (UnitKind)command;
                 UnitSpec spec = Balance.Get(kind);

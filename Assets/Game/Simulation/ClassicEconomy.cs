@@ -11,7 +11,7 @@ namespace Aoc.Simulation
 
     public enum RecruitmentStatus
     {
-        Available, InvalidClass, InvalidSettlement, NotOwned, NoRecruitment, InsufficientGold, InsufficientPopulation
+        Available, InvalidClass, InvalidSettlement, NotOwned, NoRecruitment, InsufficientGold, InsufficientPopulation, MissingEquipment, ServiceBusy, ClassLimit
     }
 
     /// <summary>Reference economy constants with provisional growth and initial neutral stocks.</summary>
@@ -34,7 +34,7 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Advance production and population on their fixed tick boundaries, without pooling inventories.</summary>
-        public static SettlementEconomy Advance(SettlementEconomy state, SettlementKind kind, int tick)
+        public static SettlementEconomy Advance(SettlementEconomy state, SettlementKind kind, int tick, int townFoodRate = 0)
         {
             if (tick <= 0) return state;
             if (tick % ProductionTicks == 0)
@@ -42,7 +42,10 @@ namespace Aoc.Simulation
                 if (kind == SettlementKind.Village)
                     Produce(ref state.Food, ref state.FoodRemainder, state.Population, FoodPerHundred);
                 else
+                {
                     Produce(ref state.Gold, ref state.GoldRemainder, state.Population, GoldPerHundred);
+                    if (townFoodRate > 0) Produce(ref state.Food, ref state.FoodRemainder, state.Population, townFoodRate);
+                }
             }
             if (tick % GrowthTicks == 0 && state.Population < PopulationLimit)
                 state.Population++;

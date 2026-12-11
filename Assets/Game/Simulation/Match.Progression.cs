@@ -143,8 +143,8 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Check that a living class can participate in basic combat training below the observed cap.</summary>
-        private static bool CanTrain(UnitState unit) => unit.OnField && ClassicProgression.Eligible(unit.ClassId) &&
-            ClassicCombat.CanAttack(unit.ClassId) && ClassicProgression.Level(unit.Experience) < ClassicProgression.TrainingMaximumLevel &&
+        private bool CanTrain(UnitState unit) => unit.OnField && ClassicProgression.Eligible(unit.ClassId) &&
+            ClassicCombat.CanAttack(unit.ClassId) && ClassicProgression.Level(unit.Experience) < TrainingLimit(unit.Faction) &&
             unit.Health > TrainingFloor(unit);
 
         /// <summary>Stop friendly training before either participant drops below ten percent of maximum health.</summary>
@@ -246,8 +246,8 @@ namespace Aoc.Simulation
                 a.LastStrikeTargetId = b.LastStrikeTargetId = -1;
                 a.ConsecutiveStrikes = b.ConsecutiveStrikes = 0;
                 units[i] = a; units[j] = b;
-                if (toB > 0) GrantPersonalExperience(i, ClassicProgression.KillExperience(bLevel), ClassicProgression.TrainingMaximumLevel);
-                if (toA > 0) GrantPersonalExperience(j, ClassicProgression.KillExperience(aLevel), ClassicProgression.TrainingMaximumLevel);
+                if (toB > 0) GrantPersonalExperience(i, ClassicProgression.KillExperience(bLevel), TrainingLimit(a.Faction));
+                if (toA > 0) GrantPersonalExperience(j, ClassicProgression.KillExperience(aLevel), TrainingLimit(b.Faction));
             }
             if (keep < activeTraining.Count) activeTraining.RemoveRange(keep, activeTraining.Count - keep);
         }

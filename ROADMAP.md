@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.5.4 (larger CK-13.10–13.13 implementation batch; parity and runtime verification open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.5.5 (classic infrastructure, research, rituals and team support implementation batch; parity and runtime verification open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Current release sequence — Celtic Kings Fidelity
@@ -30,7 +30,20 @@ implementation remains unchanged; previous visual and measured performance gates
 not distributed. See `docs/ck/CK-12_01_03_ASSET_IMPORT.md` and
 `docs/ck/ASSET_DECODE_VALIDATION.json`.
 
-## Complete Classic Gameplay gate (0.5.4)
+## Classic Infrastructure gate (0.5.5)
+
+- [x] Author 36 source-backed research definitions with local/player scopes, prerequisites, independent service work slots, original costs and durations.
+- [x] Author timed recruitment for 17 classes, local payment/population, equipment unlocks, gear, training levels, elite limits and queued release to garrison when safe.
+- [x] Author local loans, food tax and map exploration research; loan accrual and food-rate conversion remain provisional.
+- [x] Author Mass Heal on researched druid death, priest sacrifice and targeted Wrath of Jupiter; exact target/range/timing parity open.
+- [x] Author initial teams, optional shared food, town services HUD and supporting AI hooks. Shared control and allied fog remain open.
+- [x] Author five regression cases; no runtime execution claimed.
+- [ ] Physical individual buildings, gates, towers, wall damage/repair, naval vessels and embarked transport, remaining four religious abilities, tavern feast/services, native score/time modes, Battle tactics, inventory quest effects, complete AI and diplomacy, exact formation bonus semantics.
+- [ ] Full Unity/.NET compilation, runtime tests, reference comparison, 20,000 active-unit benchmark and final CK-13.14 acceptance.
+
+See `docs/ck/CK-13_INFRASTRUCTURE_GAMEPLAY.md` and `docs/ck/CK-13_INFRASTRUCTURE_SOURCE_EVIDENCE.json`.
+
+## Complete Classic Gameplay gate (0.5.4, historical)
 
 - [x] Author offline 2–8-player data migration: nations, home sites, local economy, player-indexed population, fog, territory, hostility masks, strategic groups, fixed palette, menu, AI per opponent.
 - [x] Author elimination rule with 180-second grace period and immediate defeat without military after losing the last town hall proxy.

@@ -109,7 +109,7 @@ namespace Aoc.Simulation
                 {
                     site.Loyalty = valid ? Math.Max(0, site.Loyalty - Math.Min(LoyaltyChangeCap, attackers)) : Math.Min(MaximumLoyalty, site.Loyalty + LoyaltyChangeCap);
                     if (valid && site.Loyalty == 0)
-                    { ReleaseGarrison(i); site.Owner = attacker; site.Loyalty = MaximumLoyalty; site.CaptureFaction = -1; valid = false; }
+                    { ReleaseGarrison(i); CancelInfrastructureWork(i); site.Owner = attacker; site.Loyalty = MaximumLoyalty; site.CaptureFaction = -1; valid = false; }
                 }
                 site.CaptureTicks = valid ? (MaximumLoyalty - site.Loyalty) * LoyaltyInterval / LoyaltyChangeCap : 0;
                 settlements[i] = site; Territories.UpdateControl(i, site.Owner, contested || valid);
@@ -162,10 +162,13 @@ namespace Aoc.Simulation
                 if (settlements[i].Owner == faction && settlements[i].Kind == SettlementKind.Village && localEconomies[i].Food >= 40 &&
                     (foodSite < 0 || localEconomies[i].Food > localEconomies[foodSite].Food)) foodSite = i;
             bool needsFood = home >= 0 && localEconomies[home].Food < 100 && foodSite >= 0;
+            if (home >= 0 && InfrastructureEnabled && GarrisonCount(faction, home) > 0) QueueGarrisonExit(faction, home);
             if (home >= 0 && LivingCount(faction) < 40)
             {
-                ClassicUnitClass recruit = hero < 0 ? ClassicUnitClass.Hero : needsFood && mules.Count == 0 ? ClassicUnitClass.Wagon :
+                ClassicUnitClass recruit = hero < 0 && (!InfrastructureEnabled || CountClassAndPending(faction, ClassicUnitClass.Hero) == 0) ? ClassicUnitClass.Hero : needsFood && mules.Count == 0 ? ClassicUnitClass.Wagon :
                     ClassicUnitCatalog.DefaultClass(NationOf(faction), (UnitKind)((Tick / 100) % 4));
+                PlanInfrastructure(faction, home, recruit);
+                if (InfrastructureEnabled && GetRecruitmentStatus(faction, home, recruit) == RecruitmentStatus.MissingEquipment) recruit = ClassicUnitCatalog.DefaultClass(NationOf(faction), UnitKind.Infantry);
                 QueueRecruit(faction, home, recruit);
             }
             foreach (int id in mules)

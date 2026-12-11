@@ -9,21 +9,29 @@ namespace Aoc.Simulation
     public sealed class ClassicMatchOptions
     {
         private readonly Civilization[] nations;
+        private readonly int[] teams;
+        public bool SharedSupport { get; }
         public int PlayerCount => nations.Length;
         public ClassicVictoryRule VictoryRule { get; }
-        public ClassicMatchOptions(IReadOnlyList<Civilization> nations, ClassicVictoryRule victoryRule = ClassicVictoryRule.Elimination)
+        public bool EnableInfrastructure { get; }
+        public ClassicMatchOptions(IReadOnlyList<Civilization> nations, ClassicVictoryRule victoryRule = ClassicVictoryRule.Elimination, bool enableInfrastructure = true, IReadOnlyList<int> teams = null, bool sharedSupport = false)
         {
             if (nations == null || nations.Count < 2 || nations.Count > Match.MaximumPlayers) throw new ArgumentOutOfRangeException(nameof(nations));
             if (victoryRule != ClassicVictoryRule.HomeCapture && victoryRule != ClassicVictoryRule.Elimination) throw new ArgumentOutOfRangeException(nameof(victoryRule));
-            this.nations = new Civilization[nations.Count];
+            if (teams != null && teams.Count != nations.Count) throw new ArgumentException("Each player requires a team.", nameof(teams));
+            this.nations = new Civilization[nations.Count]; this.teams = new int[nations.Count];
             for (int i = 0; i < nations.Count; i++)
             {
                 if (nations[i] != Civilization.Gaul && nations[i] != Civilization.Roman) throw new ArgumentException("Unsupported playable nation.", nameof(nations));
                 this.nations[i] = nations[i];
+                int team = teams == null ? i : teams[i];
+                if ((uint)team >= Match.MaximumPlayers) throw new ArgumentOutOfRangeException(nameof(teams));
+                this.teams[i] = team;
             }
-            VictoryRule = victoryRule;
+            VictoryRule = victoryRule; EnableInfrastructure = enableInfrastructure; SharedSupport = sharedSupport;
         }
         public Civilization NationAt(int index) => nations[index];
+        public int TeamAt(int index) => teams[index];
     }
 
     public sealed partial class Match
@@ -31,6 +39,18 @@ namespace Aoc.Simulation
         public const int MaximumPlayers = 8;
         public const int EliminationTimeoutSeconds = 180;
         private Civilization[] nations;
+        private int[] initialTeams;
+        public bool SharedSupport { get; private set; }
+        public int TeamOf(int player) => ValidPlayer(player) ? initialTeams[player] : -1;
+        /// <summary>Share food only within the configured team while the alliance remains active.</summary>
+        public int SupplyMask(int player)
+        {
+            if (!ValidPlayer(player)) return 0;
+            int mask = 1 << player;
+            if (SharedSupport) for (int i = 0; i < PlayerCount; i++)
+                if (initialTeams[player] == initialTeams[i] && Relation(player, i) == DiplomaticRelation.Ally) mask |= 1 << i;
+            return mask;
+        }
         private int[] homeSites, eliminationRemaining, militaryCounts;
         private bool[] eliminated, hasTownHall;
         public int PlayerCount => nations.Length;
@@ -52,6 +72,7 @@ namespace Aoc.Simulation
             if (options != null && !allowOptions) throw new ArgumentException("Custom players require a classic non-benchmark match.");
             nations = new Civilization[options?.PlayerCount ?? 2];
             VictoryRule = options?.VictoryRule ?? ClassicVictoryRule.HomeCapture;
+            SharedSupport = options?.SharedSupport ?? false; initialTeams = new int[PlayerCount];
             homeSites = new int[PlayerCount]; eliminationRemaining = new int[PlayerCount]; eliminated = new bool[PlayerCount];
             hasTownHall = new bool[PlayerCount]; militaryCounts = new int[PlayerCount];
             aiScouts = new int[PlayerCount]; aiDefenseTargets = new int[PlayerCount]; relations = new DiplomaticRelation[PlayerCount, PlayerCount];
@@ -59,7 +80,8 @@ namespace Aoc.Simulation
             for (int i = 0; i < PlayerCount; i++)
             {
                 nations[i] = options?.NationAt(i) ?? ClassicUnitCatalog.NationForFaction(i);
-                relations[i, i] = DiplomaticRelation.Ally;
+                initialTeams[i] = options?.TeamAt(i) ?? i;
+                for (int j = 0; j <= i; j++) if (initialTeams[i] == initialTeams[j]) relations[i,j] = relations[j,i] = DiplomaticRelation.Ally;
             }
         }
         /// <summary>Keep existing two start sites and choose additional separated, already generated settlement pads.</summary>

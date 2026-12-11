@@ -1,3 +1,10 @@
+# 0.5.5 — Classic Infrastructure implementation batch
+
+- Add 36 original scoped research commands and five independent service categories; timed recruitment, equipment and training prerequisites.
+- Add local tavern loans and food tax, Mass Heal and Wrath of Jupiter, team setup and optional allied food support.
+- Integrate town services and ritual buttons into the HUD and extend AI to release recruits and pursue upgrades.
+- Author five regression cases; runtime, parity and performance verification remain open. Independent buildings, fortifications, naval gameplay, additional rituals and score modes remain incomplete.
+
 # 0.5.4 — Complete Classic Gameplay implementation batch
 
 - Generalize offline classic matches to 2–8 participants with independent nations, fog, economy, territory, rendering palette and bilateral diplomacy.

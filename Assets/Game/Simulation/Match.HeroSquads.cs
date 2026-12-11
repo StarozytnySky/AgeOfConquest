@@ -232,7 +232,7 @@ namespace Aoc.Simulation
         /// <summary>Set a march destination using the ordinary movement state and cancellation rules.</summary>
         private void ApplyMoveTo(int id, Position destination, int speed)
         {
-            entryOrders.Remove(id); healOrders.Remove(id); ruinOrders.Remove(id); captureOrders.Remove(id); itemApproaches.Remove(id); targetedItemApproaches.Remove(id); StopExploring(id);
+            entryOrders.Remove(id); healOrders.Remove(id); jupiterOrders.Remove(id); ruinOrders.Remove(id); captureOrders.Remove(id); itemApproaches.Remove(id); targetedItemApproaches.Remove(id); StopExploring(id);
             if (!unitSlots.TryGetValue(id, out int slot)) return;
             var unit = units[slot];
             unit.TransportAction = TransportAction.None; unit.TransportSite = -1;
@@ -265,7 +265,7 @@ namespace Aoc.Simulation
         /// <summary>Combatants attack normally; support has its own staging order.</summary>
         private void ApplyHeroAttack(int id, UnitState target)
         {
-            entryOrders.Remove(id); healOrders.Remove(id); ruinOrders.Remove(id); captureOrders.Remove(id); itemApproaches.Remove(id); targetedItemApproaches.Remove(id); StopExploring(id);
+            entryOrders.Remove(id); healOrders.Remove(id); jupiterOrders.Remove(id); ruinOrders.Remove(id); captureOrders.Remove(id); itemApproaches.Remove(id); targetedItemApproaches.Remove(id); StopExploring(id);
             if (!unitSlots.TryGetValue(id, out int slot)) return;
             var unit = units[slot];
             if (!unit.Alive || !ClassicCombat.CanAttack(unit.ClassId)) return;

@@ -168,10 +168,15 @@ namespace Aoc.Frontend
             var playerCount = new DropdownField("Players", new List<string> { "2", "3", "4", "5", "6", "7", "8" }, flow.ScenarioPlayers.PlayerCount - 2);
             var victory = new DropdownField("Victory rule", new List<string> { "Elimination", "Home capture (legacy)" }, flow.ScenarioPlayers.VictoryRule == ClassicVictoryRule.Elimination ? 0 : 1);
             var nationFields = new DropdownField[Match.MaximumPlayers];
+            var teamFields = new DropdownField[Match.MaximumPlayers];
+            var support = new Toggle("Shared support (team food)") { value = flow.ScenarioPlayers.SharedSupport };
             for (int i = 0; i < nationFields.Length; i++)
+            {
+                teamFields[i] = new DropdownField($"Player {i+1} team", new List<string> { "1", "2", "3", "4", "5", "6", "7", "8" }, i < flow.ScenarioPlayers.PlayerCount ? flow.ScenarioPlayers.TeamAt(i) : i);
                 nationFields[i] = new DropdownField(i == 0 ? "Your nation" : $"AI {i + 1} nation", new List<string> { "Gaul", "Rome" },
                     (i < flow.ScenarioPlayers.PlayerCount ? flow.ScenarioPlayers.NationAt(i) : (i % 2 == 0 ? Civilization.Gaul : Civilization.Roman)) == Civilization.Roman ? 1 : 0);
-            void UpdatePlayers() { for (int i = 0; i < nationFields.Length; i++) nationFields[i].style.display = i < playerCount.index + 2 ? DisplayStyle.Flex : DisplayStyle.None; }
+            }
+            void UpdatePlayers() { for (int i = 0; i < nationFields.Length; i++) { var display = i < playerCount.index + 2 ? DisplayStyle.Flex : DisplayStyle.None; nationFields[i].style.display = display; teamFields[i].style.display = display; } }
             playerCount.RegisterValueChangedCallback(_ => UpdatePlayers());
             UpdatePlayers();
             var target = Text("", "muted");
@@ -190,7 +195,8 @@ namespace Aoc.Frontend
             UpdateTarget();
             panel.Add(family); panel.Add(seed); panel.Add(size); panel.Add(density); panel.Add(settlementDensity); panel.Add(settlementCount); panel.Add(target); panel.Add(population); panel.Add(fog);
             panel.Add(season); panel.Add(weather); panel.Add(dayNight); panel.Add(playerCount);
-            foreach (var field in nationFields) panel.Add(field);
+            for (int i=0; i<nationFields.Length; i++) { panel.Add(nationFields[i]); panel.Add(teamFields[i]); }
+            panel.Add(support);
             panel.Add(victory);
             Action(panel, "Start battle", () =>
             {
@@ -203,9 +209,12 @@ namespace Aoc.Frontend
                     if (requested < participants + 3) { target.text = "Select at least " + (participants + 3) + " settlement sites (larger map recommended)."; return; }
                 }
                 var nations = new Civilization[participants];
-                for (int i = 0; i < participants; i++) nations[i] = nationFields[i].index == 0 ? Civilization.Gaul : Civilization.Roman;
+                var teams = new int[participants]; var distinctTeams = new HashSet<int>();
+                for (int i = 0; i < participants; i++) { nations[i] = nationFields[i].index == 0 ? Civilization.Gaul : Civilization.Roman; teams[i] = teamFields[i].index; distinctTeams.Add(teams[i]); }
+                if (distinctTeams.Count < 2) { target.text = "Select at least two opposing teams."; return; }
+                if (victory.index != 0 && distinctTeams.Count != participants) { target.text = "Team matches require Elimination."; return; }
                 flow.SetScenarioOptions(seed.value, 1 << size.index, families[family.index], (ForestDensity)density.index,
-                    (SettlementDensity)settlementDensity.index, value, fog.value, (WorldSeason)season.index, (WeatherMode)weather.index, dayNight.value, (population.index + 1) * 50, new ClassicMatchOptions(nations, victory.index == 0 ? ClassicVictoryRule.Elimination : ClassicVictoryRule.HomeCapture));
+                    (SettlementDensity)settlementDensity.index, value, fog.value, (WorldSeason)season.index, (WeatherMode)weather.index, dayNight.value, (population.index + 1) * 50, new ClassicMatchOptions(nations, victory.index == 0 ? ClassicVictoryRule.Elimination : ClassicVictoryRule.HomeCapture, teams: teams, sharedSupport: support.value));
                 flow.StartSkirmish();
             }, true);
             Action(panel, "Back", flow.BackToMenu);

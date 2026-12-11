@@ -1,0 +1,877 @@
+{
+  "source": "Original Celtic Kings: Rage of War data.pak",
+  "records_sha256": {
+    "COMMANDS.XML": "ed62dd6faea1d3d3a45297122a6d6992f936caf3828193f57d043412cc1eebbd",
+    "VXCONST.INI": "d3510960500e1daa6434313a81b536af88b2181e429511780ca0b6f06b863830",
+    "SUBAI\\RESEARCH.VS": "88d8f29d3b2b1cedaf09ca2a649e845214f09c34b0b4eeda20f116dada2608d3",
+    "SUBAI\\ONFINISH_RESEARCH.VS": "841e4579a67f236a976dd3d2030932e677f2e607a87a66791a87200ff427fd83",
+    "SUBAI\\VERIFY_RESEARCH.VS": "fecee8a20d0e3851781e269990abce35ef4ad2e9168a0210aa2b39cce192a3d2",
+    "SUBAI\\BARRACK_TRAIN.VS": "0d0567c712ccf8309990375d0f8e3a07335ba2d71c155bd4b51a4d7968315128",
+    "SUBAI\\BARRACK_TRAIN_VERIFY.VS": "8b3b7e2dd650929bce0cfc4e846244f4a4b52c2a27c54569f98ed8d09bc2edf0",
+    "SUBAI\\ARENA_BEHAVIOR.VS": "ec6de9ba4b27ff43a12fe969525e0d27691a1b423bd2f85dedc2ea04d3e227f5",
+    "SUBAI\\ARENA_HIREHERO.VS": "b86c5cf2578eda8d3e1f7abc7e653c5e3e78006da4ddca6ce0cf9d52ba472d72",
+    "SUBAI\\DRUID_ONDIE.VS": "55ea8bb5bbe2324be1d1fbce23a63efcac4711e6bd7b34532038b9d68c3c1456",
+    "SUBAI\\DRUID_MASSHEAL.VS": "80db60d912d23f53a07c512bd8c2d14c24881e4b92fee3f35e6c00e041b0efbe",
+    "SUBAI\\PRIEST_ONDIE.VS": "b2a92dd3e3f289520a8b28742e50cfd80541553a8e89a4926bbf003ad01faef5",
+    "SUBAI\\PRIEST_JUPITER_ANGER.VS": "49bd12b55fa8508d70968570ffaa3a69c5702a2df788dc1c40eb1c0fc2f91e6e",
+    "SUBAI\\TAVERN_GETLOAN.VS": "6c603b32e40027de731a992963f21c731432b921e14d208c4b0816b473bf9b94",
+    "SUBAI\\TAVERN_REPAYLOAN.VS": "d5f16ed9f24374c937b834f31457eac441d8a9c42ab857d64f32025807321cd9"
+  },
+  "research": [
+    {
+      "name": "Ritual chamber",
+      "service": "Religion",
+      "nation": "Gaul",
+      "gold": 1000,
+      "seconds": 15,
+      "ops": [
+        [
+          "NameSet",
+          "Ritual chamber",
+          "default"
+        ]
+      ]
+    },
+    {
+      "name": "Mass Heal",
+      "service": "Religion",
+      "nation": "Gaul",
+      "gold": 1500,
+      "seconds": 20,
+      "ops": [
+        [
+          "ReqSet",
+          "Ritual chamber",
+          "default"
+        ],
+        [
+          "NamePlr",
+          "Mass Heal",
+          "default"
+        ]
+      ]
+    },
+    {
+      "name": "Altar of Jupiter",
+      "service": "Religion",
+      "nation": "Roman",
+      "gold": 1000,
+      "seconds": 15,
+      "ops": [
+        [
+          "NameSet",
+          "Altar of Jupiter",
+          "default"
+        ]
+      ]
+    },
+    {
+      "name": "Wrath of Jupiter",
+      "service": "Religion",
+      "nation": "Roman",
+      "gold": 2000,
+      "seconds": 20,
+      "ops": [
+        [
+          "ReqSet",
+          "Altar of Jupiter",
+          "default"
+        ],
+        [
+          "NamePlr",
+          "Wrath of Jupiter",
+          "default"
+        ]
+      ]
+    },
+    {
+      "name": "Roman Archers",
+      "service": "Blacksmith",
+      "nation": "Roman",
+      "gold": 800,
+      "seconds": 30,
+      "ops": [
+        [
+          "NameSet",
+          "RArcher",
+          "Archer equipment ready"
+        ]
+      ]
+    },
+    {
+      "name": "Roman Gladiator",
+      "service": "Blacksmith",
+      "nation": "Roman",
+      "gold": 1800,
+      "seconds": 30,
+      "ops": [
+        [
+          "NameSet",
+          "RGladiator",
+          "Gladiator equipment ready"
+        ]
+      ]
+    },
+    {
+      "name": "Roman Principle",
+      "service": "Blacksmith",
+      "nation": "Roman",
+      "gold": 2000,
+      "seconds": 30,
+      "ops": [
+        [
+          "NameSet",
+          "RSpearman",
+          "Principle equipment ready"
+        ]
+      ]
+    },
+    {
+      "name": "Roman Horseman",
+      "service": "Blacksmith",
+      "nation": "Roman",
+      "gold": 1200,
+      "seconds": 30,
+      "ops": [
+        [
+          "NameSet",
+          "RHorseman",
+          "Scout equipment ready"
+        ]
+      ]
+    },
+    {
+      "name": "Roman Pretorian",
+      "service": "Blacksmith",
+      "nation": "Roman",
+      "gold": 4000,
+      "seconds": 30,
+      "ops": [
+        [
+          "NameSet",
+          "RPretorian",
+          "Praetorian equipment ready"
+        ]
+      ]
+    },
+    {
+      "name": "Steel Weapons",
+      "service": "Blacksmith",
+      "nation": "Gaul",
+      "gold": 800,
+      "seconds": 30,
+      "ops": [
+        [
+          "NameSet",
+          "Steel Weapons",
+          "default"
+        ],
+        [
+          "SetsSet",
+          "levels/GSwordsman",
+          "4"
+        ],
+        [
+          "SetsSet",
+          "levels/GArcher",
+          "4"
+        ]
+      ]
+    },
+    {
+      "name": "Gaul Axeman",
+      "service": "Blacksmith",
+      "nation": "Gaul",
+      "gold": 1500,
+      "seconds": 30,
+      "ops": [
+        [
+          "NameSet",
+          "GAxeman",
+          "Axeman equipment ready"
+        ]
+      ]
+    },
+    {
+      "name": "Gaul Spearman",
+      "service": "Blacksmith",
+      "nation": "Gaul",
+      "gold": 1200,
+      "seconds": 30,
+      "ops": [
+        [
+          "NameSet",
+          "GSpearman",
+          "Spearman equipment ready"
+        ]
+      ]
+    },
+    {
+      "name": "Gaul Horseman",
+      "service": "Blacksmith",
+      "nation": "Gaul",
+      "gold": 1600,
+      "seconds": 30,
+      "ops": [
+        [
+          "NameSet",
+          "GHorseman",
+          "Horseman equipment ready"
+        ]
+      ]
+    },
+    {
+      "name": "Gaul Woman Warrior",
+      "service": "Blacksmith",
+      "nation": "Gaul",
+      "gold": 2200,
+      "seconds": 30,
+      "ops": [
+        [
+          "ReqSet",
+          "Steel Weapons",
+          "default"
+        ],
+        [
+          "NameSet",
+          "GWFighter",
+          "Woman Warrior equipment ready"
+        ]
+      ]
+    },
+    {
+      "name": "Barrack Level 1",
+      "service": "Barracks",
+      "nation": "Common",
+      "gold": 500,
+      "seconds": 20,
+      "ops": [
+        [
+          "NameSet",
+          "Barrack Level 1",
+          ""
+        ],
+        [
+          "SetsSet",
+          "BarrackTrainTimeDecrease",
+          "50"
+        ]
+      ]
+    },
+    {
+      "name": "Barrack Level 2",
+      "service": "Barracks",
+      "nation": "Common",
+      "gold": 500,
+      "seconds": 20,
+      "ops": [
+        [
+          "ReqSet",
+          "Barrack Level 1",
+          ""
+        ],
+        [
+          "NameSet",
+          "Barrack Level 2",
+          ""
+        ],
+        [
+          "SetsSet",
+          "BarrackTrainTimeDecrease",
+          "75"
+        ]
+      ]
+    },
+    {
+      "name": "GBarrack Level 3",
+      "service": "Barracks",
+      "nation": "Gaul",
+      "gold": 500,
+      "seconds": 20,
+      "ops": [
+        [
+          "ReqSet",
+          "Barrack Level 2",
+          ""
+        ],
+        [
+          "ReqSet",
+          "Fights",
+          "default"
+        ],
+        [
+          "NameSet",
+          "Barrack Level 3",
+          "Fastest warrior equipment complete"
+        ],
+        [
+          "SetsSet",
+          "BarrackTrainTimeDecrease",
+          "87"
+        ]
+      ]
+    },
+    {
+      "name": "RBarrack Level 3",
+      "service": "Barracks",
+      "nation": "Roman",
+      "gold": 500,
+      "seconds": 20,
+      "ops": [
+        [
+          "ReqSet",
+          "Barrack Level 2",
+          ""
+        ],
+        [
+          "ReqSet",
+          "Gladiator Shows",
+          "default"
+        ],
+        [
+          "NameSet",
+          "Barrack Level 3",
+          "Fastest warrior equipment complete"
+        ],
+        [
+          "SetsSet",
+          "BarrackTrainTimeDecrease",
+          "87"
+        ]
+      ]
+    },
+    {
+      "name": "Free Beer",
+      "service": "Tavern",
+      "nation": "Gaul",
+      "gold": 1000,
+      "seconds": 15,
+      "ops": [
+        [
+          "NameSet",
+          "Free Beer",
+          "default"
+        ]
+      ]
+    },
+    {
+      "name": "Free Wine",
+      "service": "Tavern",
+      "nation": "Roman",
+      "gold": 1000,
+      "seconds": 15,
+      "ops": [
+        [
+          "NameSet",
+          "Free Wine",
+          "default"
+        ]
+      ]
+    },
+    {
+      "name": "Import horses",
+      "service": "Tavern",
+      "nation": "Roman",
+      "gold": 1200,
+      "seconds": 15,
+      "ops": [
+        [
+          "NameSet",
+          "Import horses",
+          "default"
+        ],
+        [
+          "SetsSet",
+          "levels/RHorseman",
+          "10"
+        ],
+        [
+          "ReqSet",
+          "Free Wine",
+          "default"
+        ]
+      ]
+    },
+    {
+      "name": "Buy map",
+      "service": "Tavern",
+      "nation": "Roman",
+      "gold": 2000,
+      "seconds": 200,
+      "ops": [
+        [
+          "ReqSet",
+          "Free Wine",
+          "default"
+        ],
+        [
+          "NamePlr",
+          "Buy map",
+          "default"
+        ]
+      ]
+    },
+    {
+      "name": "Food Tax",
+      "service": "Tavern",
+      "nation": "Gaul",
+      "gold": 2000,
+      "seconds": 20,
+      "ops": [
+        [
+          "ReqSet",
+          "Free Beer",
+          "default"
+        ],
+        [
+          "NameSet",
+          "Food Tax",
+          "default"
+        ]
+      ]
+    },
+    {
+      "name": "Nordic trade routes",
+      "service": "Tavern",
+      "nation": "Gaul",
+      "gold": 2000,
+      "seconds": 20,
+      "ops": [
+        [
+          "ReqSet",
+          "Free Beer",
+          "default"
+        ],
+        [
+          "NameSet",
+          "Nordic trade routes",
+          "default"
+        ],
+        [
+          "SetsSet",
+          "items/Bear teeth amulet",
+          "1"
+        ]
+      ]
+    },
+    {
+      "name": "Herb Amulets of Luck",
+      "service": "Tavern",
+      "nation": "Gaul",
+      "gold": 400,
+      "seconds": 20,
+      "ops": [
+        [
+          "ReqSet",
+          "Nordic trade routes",
+          "default"
+        ],
+        [
+          "NameSet",
+          "Herb Amulets of Luck",
+          "default"
+        ],
+        [
+          "SetsSet",
+          "items/Herb amulet of luck",
+          "1"
+        ]
+      ]
+    },
+    {
+      "name": "Belts of Might",
+      "service": "Tavern",
+      "nation": "Gaul",
+      "gold": 400,
+      "seconds": 20,
+      "ops": [
+        [
+          "ReqSet",
+          "Nordic trade routes",
+          "default"
+        ],
+        [
+          "NameSet",
+          "Belts of Might",
+          "default"
+        ],
+        [
+          "SetsSet",
+          "items/Belt of might",
+          "1"
+        ]
+      ]
+    },
+    {
+      "name": "Fights",
+      "service": "Arena",
+      "nation": "Gaul",
+      "gold": 2000,
+      "seconds": 25,
+      "ops": [
+        [
+          "NameSet",
+          "Fights",
+          "default"
+        ]
+      ]
+    },
+    {
+      "name": "Gladiator Shows",
+      "service": "Arena",
+      "nation": "Roman",
+      "gold": 2000,
+      "seconds": 25,
+      "ops": [
+        [
+          "NameSet",
+          "Gladiator Shows",
+          "default"
+        ]
+      ]
+    },
+    {
+      "name": "Gaul Training 1",
+      "service": "Arena",
+      "nation": "Gaul",
+      "gold": 1000,
+      "seconds": 25,
+      "ops": [
+        [
+          "ReqSet",
+          "Fights",
+          "default"
+        ],
+        [
+          "SetsPlr",
+          "maxtrainlevel",
+          "4"
+        ],
+        [
+          "NamePlr",
+          "Training",
+          ""
+        ]
+      ]
+    },
+    {
+      "name": "Rome Training 1",
+      "service": "Arena",
+      "nation": "Roman",
+      "gold": 1000,
+      "seconds": 25,
+      "ops": [
+        [
+          "ReqSet",
+          "Gladiator Shows",
+          "default"
+        ],
+        [
+          "SetsPlr",
+          "maxtrainlevel",
+          "4"
+        ],
+        [
+          "NamePlr",
+          "Training",
+          ""
+        ]
+      ]
+    },
+    {
+      "name": "Gaul Training 2",
+      "service": "Arena",
+      "nation": "Gaul",
+      "gold": 1500,
+      "seconds": 25,
+      "ops": [
+        [
+          "ReqSet",
+          "Fights",
+          ""
+        ],
+        [
+          "ReqPlr",
+          "Training",
+          ""
+        ],
+        [
+          "SetsPlr",
+          "maxtrainlevel",
+          "8"
+        ],
+        [
+          "NamePlr",
+          "Advanced Training",
+          ""
+        ]
+      ]
+    },
+    {
+      "name": "Rome Training 2",
+      "service": "Arena",
+      "nation": "Roman",
+      "gold": 1500,
+      "seconds": 25,
+      "ops": [
+        [
+          "ReqSet",
+          "Gladiator Shows",
+          ""
+        ],
+        [
+          "ReqPlr",
+          "Training",
+          ""
+        ],
+        [
+          "SetsPlr",
+          "maxtrainlevel",
+          "8"
+        ],
+        [
+          "NamePlr",
+          "Advanced Training",
+          "default"
+        ]
+      ]
+    },
+    {
+      "name": "Gaul Training 3",
+      "service": "Arena",
+      "nation": "Gaul",
+      "gold": 2000,
+      "seconds": 15,
+      "ops": [
+        [
+          "ReqSet",
+          "Fights",
+          ""
+        ],
+        [
+          "ReqPlr",
+          "Advanced Training",
+          ""
+        ],
+        [
+          "SetsPlr",
+          "maxtrainlevel",
+          "12"
+        ],
+        [
+          "NamePlr",
+          "Special training",
+          "default"
+        ]
+      ]
+    },
+    {
+      "name": "Shrine of Thor",
+      "service": "Arena",
+      "nation": "Gaul",
+      "gold": 2000,
+      "seconds": 20,
+      "ops": [
+        [
+          "ReqSet",
+          "Fights",
+          "default"
+        ],
+        [
+          "NameSet",
+          "Shrine of Thor",
+          "default"
+        ],
+        [
+          "SetsSet",
+          "levels/GVikingLord",
+          "6"
+        ]
+      ]
+    },
+    {
+      "name": "Liberati guild",
+      "service": "Arena",
+      "nation": "Roman",
+      "gold": 1600,
+      "seconds": 25,
+      "ops": [
+        [
+          "ReqSet",
+          "Gladiator Shows",
+          "default"
+        ],
+        [
+          "NameSet",
+          "Liberati guild",
+          "default"
+        ],
+        [
+          "SetsSet",
+          "levels/RLiberatus",
+          "3"
+        ]
+      ]
+    },
+    {
+      "name": "Military Academy",
+      "service": "Arena",
+      "nation": "Roman",
+      "gold": 3000,
+      "seconds": 25,
+      "ops": [
+        [
+          "ReqSet",
+          "Gladiator Shows",
+          "default"
+        ],
+        [
+          "SetsSet",
+          "levels/Hero",
+          "12"
+        ],
+        [
+          "NameSet",
+          "Military Academy",
+          "default"
+        ]
+      ]
+    }
+  ],
+  "deferred_research": [
+    "Battle tactics",
+    "Beast control",
+    "Cloud of Plague",
+    "Ghoul Summoning",
+    "Invisibility"
+  ],
+  "recruitment_implementation": [
+    {
+      "class": "GSwordsman",
+      "service": "Barracks",
+      "gold": 60,
+      "population": 1,
+      "seconds": 6
+    },
+    {
+      "class": "GArcher",
+      "service": "Barracks",
+      "gold": 40,
+      "population": 1,
+      "seconds": 10
+    },
+    {
+      "class": "GAxeman",
+      "service": "Barracks",
+      "gold": 150,
+      "population": 1,
+      "seconds": 16
+    },
+    {
+      "class": "GSpearman",
+      "service": "Barracks",
+      "gold": 120,
+      "population": 1,
+      "seconds": 16
+    },
+    {
+      "class": "GHorseman",
+      "service": "Barracks",
+      "gold": 160,
+      "population": 1,
+      "seconds": 20
+    },
+    {
+      "class": "GWFighter",
+      "service": "Barracks",
+      "gold": 220,
+      "population": 1,
+      "seconds": 20
+    },
+    {
+      "class": "GVikingLord",
+      "service": "Arena",
+      "gold": 1000,
+      "population": 0,
+      "seconds": 20
+    },
+    {
+      "class": "GDruid",
+      "service": "Religion",
+      "gold": 200,
+      "population": 0,
+      "seconds": 10
+    },
+    {
+      "class": "RHastatus",
+      "service": "Barracks",
+      "gold": 100,
+      "population": 1,
+      "seconds": 6
+    },
+    {
+      "class": "RArcher",
+      "service": "Barracks",
+      "gold": 80,
+      "population": 1,
+      "seconds": 10
+    },
+    {
+      "class": "RGladiator",
+      "service": "Barracks",
+      "gold": 180,
+      "population": 1,
+      "seconds": 14
+    },
+    {
+      "class": "RPrinciple",
+      "service": "Barracks",
+      "gold": 200,
+      "population": 1,
+      "seconds": 16
+    },
+    {
+      "class": "RScout",
+      "service": "Barracks",
+      "gold": 120,
+      "population": 1,
+      "seconds": 20
+    },
+    {
+      "class": "RPraetorian",
+      "service": "Barracks",
+      "gold": 400,
+      "population": 1,
+      "seconds": 20
+    },
+    {
+      "class": "RLiberatus",
+      "service": "Arena",
+      "gold": 2000,
+      "population": 0,
+      "seconds": 20
+    },
+    {
+      "class": "RPriest",
+      "service": "Religion",
+      "gold": 200,
+      "population": 0,
+      "seconds": 10
+    },
+    {
+      "class": "Hero",
+      "service": "Arena",
+      "gold": 800,
+      "population": 0,
+      "seconds": 10
+    }
+  ],
+  "manual_sha256": "4dad1e8950d1035d6e57a8a52dc674497e4165e555d5ad038fb2bb63fdbce48d",
+  "manual_notes": [
+    "Strategic game team selection and optional shared food support; shared control remains open."
+  ],
+  "limitations": [
+    "Implementation fields are derived or interpreted from source records; no original runtime comparison or C# execution.",
+    "Loan compounding, food rate, map radius, ritual target ordering, recruitment placement and team defeat semantics require validation."
+  ]
+}

@@ -33,7 +33,7 @@ namespace Aoc.Simulation
         private const int CaptureRadius = 4500;
         private const int StockLimit = 1000000;
 
-        private enum OrderKind { Move, Attack, Recruit, Transport, Train, StopTraining, GroupMarch, HeroAttach, HeroDetach, HeroFormation, HeroMove, HeroAttack, Tactical, ItemPickup, ItemDrop, ItemTransfer, ItemUse, Capture, Diplomacy, Explore, Heal, EnterGarrison, ExitGarrison, VisitRuin, TownAction }
+        private enum OrderKind { Move, Attack, Recruit, Transport, Train, StopTraining, GroupMarch, HeroAttach, HeroDetach, HeroFormation, HeroMove, HeroAttack, Tactical, ItemPickup, ItemDrop, ItemTransfer, ItemUse, Capture, Diplomacy, Explore, Heal, EnterGarrison, ExitGarrison, VisitRuin, TownAction, Research, MassHeal, Jupiter }
         private struct Order
         {
             public OrderKind Kind;
@@ -136,7 +136,7 @@ namespace Aoc.Simulation
             if ((uint)settlementId >= (uint)settlements.Count) return RecruitmentStatus.InvalidSettlement;
             SettlementState site = settlements[settlementId];
             if (site.Owner != faction) return RecruitmentStatus.NotOwned;
-            return ClassicEconomy.Check(site.Kind, localEconomies[settlementId], ClassicSupply.RecruitmentGold(id), id == ClassicUnitClass.Wagon);
+            return InfrastructureEnabled ? InfrastructureRecruitmentStatus(faction, settlementId, id) : ClassicEconomy.Check(site.Kind, localEconomies[settlementId], ClassicSupply.RecruitmentGold(id), id == ClassicUnitClass.Wagon);
         }
 
         /// <summary>Build a reproducible sandbox with two home forts, three neutral villages and two armies.</summary>
@@ -272,7 +272,7 @@ namespace Aoc.Simulation
                     i < 2 ? SettlementKind.Fortress : SettlementKind.Village, ProceduralTerrain.PrototypeSettlement(World, i));
             }
             AssignPlayerHomes();
-            if (ClassicRules) { InitializeGarrisons(); townPlans = new TownPlan[settlements.Count]; }
+            if (ClassicRules) { InitializeGarrisons(); townPlans = new TownPlan[settlements.Count]; InitializeInfrastructure(matchOptions?.EnableInfrastructure ?? false); InitializeLoans(); }
             Territories = new WorldTerritories(World, terrain, settlements, PlayerCount);
             for (int faction = 0; faction < PlayerCount; faction++)
             {
@@ -485,13 +485,14 @@ namespace Aoc.Simulation
             if (useSpatialGrid) grid.Rebuild(units);
             ResolveCombat();
             if (!benchmark) { if (ClassicRules) ResolveClassicCapture(); else CaptureSettlements(); }
-            if (ClassicRules && !benchmark) { ResolveItemApproaches(); ResolveReligiousOrders(); ResolveTownActions(); EvaluateClassicVictory(); }
+            if (ClassicRules && !benchmark) { ResolveItemApproaches(); ResolveReligiousOrders(); ResolveTownActions(); ResolveInfrastructure(); ResolveJupiterOrders(); ResolveLoans(); EvaluateClassicVictory(); }
             // The spatial grid still refers to the current dense slots here.
             if (ClassicRules && !benchmark)
             {
                 ResolveTransports();
                 if (Tick % ClassicSupply.HungerTicks == 0) ResolveSupply();
             }
+            if (ClassicRules && !benchmark && hasCasualties) ResolveMassHealDeaths();
             RetireCasualties();
             if (Result == MatchResult.Running) { AdvanceTacticalPlans(); AdvanceExplorers(); }
             if (Fog != null && Tick % WorldFog.RefreshPeriod == 0) Fog.Refresh(units, settlements);
@@ -500,7 +501,7 @@ namespace Aoc.Simulation
             {
                 if (Tick % ClassicEconomy.ProductionTicks == 0)
                     for (int i = 0; i < settlements.Count; i++)
-                        localEconomies[i] = ClassicEconomy.Advance(localEconomies[i], settlements[i].Kind, Tick);
+                        localEconomies[i] = ClassicEconomy.Advance(localEconomies[i], settlements[i].Kind, Tick, LocalResearch(i, "Food Tax") != 0 ? 10 : 0);
             }
             else if (Tick % TicksPerSecond == 0) Produce();
             if (Result == MatchResult.Running && Tick % (TicksPerSecond * 5) == 0) PlanOpponent();
@@ -521,6 +522,8 @@ namespace Aoc.Simulation
                 if (order.Kind == OrderKind.Tactical) { ApplyTacticalOrder(order); continue; }
                 if (order.Kind == OrderKind.Capture) { ApplyCaptureOrder(order); continue; }
                 if (order.Kind == OrderKind.TownAction) { ApplyTownAction(order); continue; }
+                if (order.Kind == OrderKind.Research) { ApplyResearch(order); continue; }
+                if (order.Kind == OrderKind.MassHeal || order.Kind == OrderKind.Jupiter) { ApplySacrifice(order); continue; }
                 if (order.Kind == OrderKind.VisitRuin) { ApplyRuinOrder(order); continue; }
                 if (order.Kind == OrderKind.Heal) { ApplyHealOrder(order); continue; }
                 if (order.Kind == OrderKind.EnterGarrison || order.Kind == OrderKind.ExitGarrison) { ApplyGarrisonOrder(order); continue; }
@@ -572,6 +575,7 @@ namespace Aoc.Simulation
                     classId = ClassicUnitCatalog.DefaultClass(NationOf(faction), kind);
                 }
                 if (GetRecruitmentStatus(faction, settlementId, classId) != RecruitmentStatus.Available) return;
+                if (InfrastructureEnabled && classId != ClassicUnitClass.Wagon) { BeginRecruitment(faction, settlementId, classId); return; }
                 kind = ClassicUnitCatalog.Get(classId).Archetype;
                 SettlementState site = settlements[settlementId];
                 int offset = nextUnitId % 9;
@@ -889,11 +893,12 @@ namespace Aoc.Simulation
         /// <summary>Choose the closest stocked friendly settlement within the provisional supply radius.</summary>
         private int FindFoodSettlement(UnitState unit)
         {
+            int mask = SupplyMask(unit.Faction);
             int result = -1;
             long best = (long)ClassicSupply.SupplyRadius * ClassicSupply.SupplyRadius;
             for (int i = 0; i < settlements.Count; i++)
             {
-                if (settlements[i].Owner != unit.Faction || localEconomies[i].Food <= 0) continue;
+                if (settlements[i].Owner < 0 || (mask & (1 << settlements[i].Owner)) == 0 || localEconomies[i].Food <= 0) continue;
                 long distance = unit.Position.DistanceSquared(settlements[i].Position);
                 if (distance > best || (distance == best && result >= 0)) continue;
                 result = i; best = distance;
@@ -904,13 +909,14 @@ namespace Aoc.Simulation
         /// <summary>Find a stocked friendly mule; the reference scan uses the same distance and ID tie break.</summary>
         private int FindFoodMule(UnitState unit)
         {
-            if (useSpatialGrid) return grid.FindFoodMule(units, unit, ClassicSupply.SupplyRadius);
+            int mask = SupplyMask(unit.Faction);
+            if (useSpatialGrid) return grid.FindFoodMule(units, unit, ClassicSupply.SupplyRadius, mask);
             int result = -1;
             long best = (long)ClassicSupply.SupplyRadius * ClassicSupply.SupplyRadius;
             for (int i = 0; i < units.Count; i++)
             {
                 UnitState mule = units[i];
-                if (!mule.OnField || mule.Faction != unit.Faction || mule.ClassId != ClassicUnitClass.Wagon || mule.CargoFood <= 0) continue;
+                if (!mule.OnField || (mask & (1 << mule.Faction)) == 0 || mule.ClassId != ClassicUnitClass.Wagon || mule.CargoFood <= 0) continue;
                 long distance = mule.Position.DistanceSquared(unit.Position);
                 if (distance > best || (distance == best && result >= 0 && mule.Id >= units[result].Id)) continue;
                 result = i; best = distance;
@@ -931,6 +937,7 @@ namespace Aoc.Simulation
                 CancelTactical(unit.Id);
                 RetireHeroLinks(unit.Id);
                 if (unit.HolderSite > 0) garrisons[unit.HolderSite - 1].Remove(unit.Id);
+                if (InfrastructureEnabled && unit.ClassId == ClassicUnitClass.RLiberatus) bestLiberatus[unit.Faction] = Math.Max(bestLiberatus[unit.Faction], ClassicProgression.Level(unit.Experience));
                 RetireItems(unit); captureOrders.Remove(unit.Id);
                 firstStrikeHistory.Remove(unit.Id);
                 unitSlots.Remove(unit.Id);

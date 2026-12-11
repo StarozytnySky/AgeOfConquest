@@ -108,6 +108,24 @@ namespace Aoc.Simulation
             initialized = true;
         }
 
+        /// <summary>Reveal terrain and current settlement locations without granting persistent active vision.</summary>
+        public void ExploreCircle(int faction, Position center, int radius, IReadOnlyList<SettlementState> settlements)
+        {
+            if ((uint)faction >= Factions || radius < 0) return;
+            long squared = (long)radius * radius; bool changed = false;
+            for (int z = 0; z < Rows; z++) for (int x = 0; x < Columns; x++)
+            {
+                int i = z * Columns + x;
+                if (states[faction][i] != FogState.Unexplored) continue;
+                var p = World.Clamp(new Position(-World.HalfWidth + x * CellSize + CellSize / 2, -World.HalfDepth + z * CellSize + CellSize / 2));
+                if (center.DistanceSquared(p) > squared) continue;
+                states[faction][i] = FogState.Remembered; explored[faction]++; changed = true;
+            }
+            for (int i = 0; i < settlements.Count; i++) if (center.DistanceSquared(settlements[i].Position) <= squared)
+            { intel[faction][i] = settlements[i]; known[faction][i] = true; }
+            if (changed) { revisions[faction]++; explorationRevisions[faction]++; }
+        }
+
         /// <summary>Record a sight radius in cell units; neutral sources grant no vision.</summary>
         private void Add(int faction, Position position, int radius)
         {

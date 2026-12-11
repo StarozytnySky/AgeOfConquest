@@ -1,0 +1,154 @@
+using System;
+using System.Collections.Generic;
+
+namespace Aoc.Simulation
+{
+    public readonly struct ClassicRecruitmentSpec
+    {
+        public readonly SettlementService Service;
+        public readonly int Gold, Population, Seconds, Count, Limit;
+        public readonly string Prerequisite, LevelKey;
+        public ClassicRecruitmentSpec(SettlementService service, int gold, int population, int seconds, string key = "", string levelKey = "", int count = 1, int limit = 0)
+        { Service = service; Gold = gold; Population = population; Seconds = seconds; Prerequisite = key; LevelKey = levelKey; Count = count; Limit = limit; }
+    }
+    public static class ClassicRecruitment
+    {
+        /// <summary>Original COMMANDS.XML recruitment costs and delays; the existing mule remains a provisional immediate service.</summary>
+        public static ClassicRecruitmentSpec Spec(ClassicUnitClass id)
+        {
+            switch (id)
+            {
+                case ClassicUnitClass.GSwordsman: return new ClassicRecruitmentSpec(SettlementService.Barracks, 60, 1, 6, levelKey: "GSwordsman");
+                case ClassicUnitClass.GArcher: return new ClassicRecruitmentSpec(SettlementService.Barracks, 40, 1, 10, levelKey: "GArcher");
+                case ClassicUnitClass.GAxeman: return new ClassicRecruitmentSpec(SettlementService.Barracks, 150, 1, 16, "GAxeman", "GAxeman");
+                case ClassicUnitClass.GSpearman: return new ClassicRecruitmentSpec(SettlementService.Barracks, 120, 1, 16, "GSpearman", "GSpearman");
+                case ClassicUnitClass.GHorseman: return new ClassicRecruitmentSpec(SettlementService.Barracks, 160, 1, 20, "GHorseman", "GHorseman");
+                case ClassicUnitClass.GWFighter: return new ClassicRecruitmentSpec(SettlementService.Barracks, 220, 1, 20, "GWFighter", "GWFighter");
+                case ClassicUnitClass.GVikingLord: return new ClassicRecruitmentSpec(SettlementService.Arena, 1000, 0, 20, "Fights", "GVikingLord", 1, 4);
+                case ClassicUnitClass.GDruid: return new ClassicRecruitmentSpec(SettlementService.Religion, 200, 0, 10, levelKey: "GDruid");
+                case ClassicUnitClass.RHastatus: return new ClassicRecruitmentSpec(SettlementService.Barracks, 100, 1, 6, levelKey: "RSwordsman");
+                case ClassicUnitClass.RArcher: return new ClassicRecruitmentSpec(SettlementService.Barracks, 80, 1, 10, "RArcher", "RArcher");
+                case ClassicUnitClass.RGladiator: return new ClassicRecruitmentSpec(SettlementService.Barracks, 180, 1, 14, "RGladiator", "RGladiator");
+                case ClassicUnitClass.RPrinciple: return new ClassicRecruitmentSpec(SettlementService.Barracks, 200, 1, 16, "RSpearman", "RSpearman");
+                case ClassicUnitClass.RScout: return new ClassicRecruitmentSpec(SettlementService.Barracks, 120, 1, 20, "RHorseman", "RHorseman");
+                case ClassicUnitClass.RPraetorian: return new ClassicRecruitmentSpec(SettlementService.Barracks, 400, 1, 20, "RPretorian", "RPretorian");
+                case ClassicUnitClass.RLiberatus: return new ClassicRecruitmentSpec(SettlementService.Arena, 2000, 0, 20, "Gladiator Shows", "RLiberatus", 10, 20);
+                case ClassicUnitClass.RPriest: return new ClassicRecruitmentSpec(SettlementService.Religion, 200, 0, 10, levelKey: "RPriest");
+                case ClassicUnitClass.Hero: return new ClassicRecruitmentSpec(SettlementService.Arena, 800, 0, 10, levelKey: "Hero");
+                default: return new ClassicRecruitmentSpec(SettlementService.Tavern, ClassicSupply.RecruitmentGold(id), 1, 0);
+            }
+        }
+    }
+    public sealed partial class Match
+    {
+        public const int RecruitmentQueueLimit = 16;
+        private struct RecruitmentJob { public int Owner, Finish, Remaining, Level; public ClassicUnitClass Class; }
+        private Queue<RecruitmentJob>[,] recruitmentJobs;
+        private int[] bestLiberatus, nextVikingLevel;
+        private void InitializeRecruitment()
+        {
+            recruitmentJobs = new Queue<RecruitmentJob>[settlements.Count, ClassicResearch.ServiceCount];
+            bestLiberatus = new int[PlayerCount]; nextVikingLevel = new int[PlayerCount];
+        }
+        private bool ServiceHasRecruitment(int site, SettlementService service) => recruitmentJobs[site,(int)service]?.Count > 0;
+        public int RecruitmentPrice(ClassicUnitClass id) => InfrastructureEnabled ? ClassicRecruitment.Spec(id).Gold : ClassicSupply.RecruitmentGold(id);
+        public int RecruitmentPending(int faction, int site, SettlementService service) => InfrastructureEnabled && OwnsGarrison(faction, site) && (uint)service < ClassicResearch.ServiceCount ? recruitmentJobs[site,(int)service]?.Count ?? 0 : 0;
+        private int CountClassAndPending(int faction, ClassicUnitClass id)
+        {
+            int count = 0;
+            for (int i = 0; i < units.Count; i++) if (units[i].Alive && units[i].Faction == faction && units[i].ClassId == id) count++;
+            for (int site = 0; site < settlements.Count; site++) for (int b = 0; b < ClassicResearch.ServiceCount; b++)
+                if (recruitmentJobs[site,b] != null) foreach (var job in recruitmentJobs[site,b]) if (job.Owner == faction && job.Class == id) count += job.Remaining;
+            return count;
+        }
+        private RecruitmentStatus InfrastructureRecruitmentStatus(int faction, int site, ClassicUnitClass id)
+        {
+            if (id == ClassicUnitClass.Wagon) return ClassicEconomy.Check(settlements[site].Kind, localEconomies[site], ClassicSupply.RecruitmentGold(id), true);
+            if (!OwnsGarrison(faction, site)) return RecruitmentStatus.NoRecruitment;
+            var spec = ClassicRecruitment.Spec(id); var e = localEconomies[site];
+            if (!string.IsNullOrEmpty(spec.Prerequisite) && LocalResearch(site, spec.Prerequisite) == 0) return RecruitmentStatus.MissingEquipment;
+            if (researchJobs[site,(int)spec.Service].Finish != 0 || RecruitmentPending(faction, site, spec.Service) >= RecruitmentQueueLimit) return RecruitmentStatus.ServiceBusy;
+            if (e.Gold < spec.Gold) return RecruitmentStatus.InsufficientGold;
+            if (spec.Population > 0 && e.Population - spec.Population < ClassicEconomy.MinimumPopulation) return RecruitmentStatus.InsufficientPopulation;
+            if (spec.Limit > 0 && CountClassAndPending(faction, id) + spec.Count > spec.Limit) return RecruitmentStatus.ClassLimit;
+            return RecruitmentStatus.Available;
+        }
+        /// <summary>Reserve local payment once, then serialize work within the selected service.</summary>
+        private void BeginRecruitment(int faction, int site, ClassicUnitClass id)
+        {
+            if (GetRecruitmentStatus(faction, site, id) != RecruitmentStatus.Available) return;
+            var spec = ClassicRecruitment.Spec(id); var e = localEconomies[site];
+            e.Gold -= spec.Gold; e.Population -= spec.Population; localEconomies[site] = e;
+            var queue = recruitmentJobs[site,(int)spec.Service] ?? (recruitmentJobs[site,(int)spec.Service] = new Queue<RecruitmentJob>());
+            queue.Enqueue(new RecruitmentJob { Owner = faction, Class = id, Remaining = spec.Count, Level = -1, Finish = queue.Count == 0 ? Tick + RecruitmentDuration(site, spec) : 0 });
+        }
+        private int RecruitmentDuration(int site, ClassicRecruitmentSpec spec) => Math.Max(1, spec.Seconds * TicksPerSecond * (spec.Service == SettlementService.Barracks ? 100 - LocalResearch(site, "BarrackTrainTimeDecrease") : 100) / 100);
+        private void CancelRecruitment(int site)
+        {
+            for (int b = 0; b < ClassicResearch.ServiceCount; b++) recruitmentJobs[site,b]?.Clear();
+        }
+        private int RecruitmentLevel(int site, RecruitmentJob job, ClassicRecruitmentSpec spec)
+        {
+            int level = Math.Max(1, LocalResearch(site, "levels/" + spec.LevelKey));
+            if (job.Class == ClassicUnitClass.GVikingLord && LocalResearch(site, "Shrine of Thor") != 0)
+            { level = Math.Max(level, nextVikingLevel[job.Owner]); nextVikingLevel[job.Owner] = level + 2; siteResearch[site]["levels/GVikingLord"] = level + 2; }
+            if (job.Class == ClassicUnitClass.RLiberatus && LocalResearch(site, "Liberati guild") != 0)
+            {
+                for (int i = 0; i < units.Count; i++) if (units[i].Alive && units[i].Faction == job.Owner && units[i].ClassId == ClassicUnitClass.RLiberatus)
+                    bestLiberatus[job.Owner] = Math.Max(bestLiberatus[job.Owner], ClassicProgression.Level(units[i].Experience));
+                level = Math.Max(level + 1, bestLiberatus[job.Owner]); siteResearch[site]["levels/RLiberatus"] = level;
+            }
+            return level;
+        }
+        private void ApplyRecruitmentGear(int site, int id)
+        {
+            if (LocalResearch(site,"items/Bear teeth amulet") != 0) GrantRecruitmentItem(id, ClassicItem.BearTeethAmulet);
+            if (LocalResearch(site,"items/Herb amulet of luck") != 0) GrantRecruitmentItem(id, ClassicItem.HerbAmulet);
+            if (LocalResearch(site,"items/Belt of might") != 0) GrantRecruitmentItem(id, ClassicItem.BeltOfMight);
+        }
+        private void GrantRecruitmentItem(int id, ClassicItem kind)
+        {
+            int slot = FreeItemSlot(id); if (slot < 0) return;
+            Bag(id)[slot] = new ItemInstance { Id = nextItemId++, Kind = kind, Remaining = ClassicItems.Get(kind).Uses }; RefreshItemBonuses(id);
+        }
+        /// <summary>Finish one ready recruit per service per tick; retain paid work if no safe placement exists.</summary>
+        private void ResolveRecruitment()
+        {
+            for (int site = 0; site < settlements.Count; site++) for (int b = 0; b < ClassicResearch.ServiceCount; b++)
+            {
+                var queue = recruitmentJobs[site,b]; if (queue == null || queue.Count == 0) continue;
+                var job = queue.Peek(); if (!OwnsGarrison(job.Owner, site)) { queue.Clear(); continue; }
+                if (job.Finish == 0) { job.Finish = Tick + RecruitmentDuration(site, ClassicRecruitment.Spec(job.Class)); ReplaceRecruitmentHead(queue, job); continue; }
+                if (Tick < job.Finish) continue;
+                var spec = ClassicRecruitment.Spec(job.Class); var center = settlements[site].Position;
+                int offset = nextUnitId % 9;
+                Position requested = World.Clamp(new Position(center.X + (job.Owner == 0 ? 1 : -1) * (4000 + offset % 3 * 1000), center.Z + (offset / 3 - 1) * 1400));
+                if (!TryLocalRecruitPlacement(center, requested, out Position placement) || !Spawn(job.Owner, ClassicUnitCatalog.Get(job.Class).Archetype, placement, job.Class)) continue;
+                int id = nextUnitId - 1; int slot = unitSlots[id]; var unit = units[slot];
+                if (job.Level < 0) job.Level = RecruitmentLevel(site, job, spec);
+                ClassicProgression.Grant(ref unit, ClassicProgression.Threshold(job.Level)); units[slot] = unit;
+                if (spec.Service == SettlementService.Barracks) ApplyRecruitmentGear(site, id);
+                // The original recruits enter the town hall when safe; normal garrison orders handle approach and ownership.
+                bool safe = true;
+                for (int i = 0; i < units.Count; i++) { var other = units[i]; if (other.OnField && IsHostile(job.Owner, other.Faction) && other.Position.DistanceSquared(center) <= 16000L * 16000 && CanSeeUnit(job.Owner, other)) { safe = false; break; } }
+                if (safe && garrisons[site].Count < TownHallCapacity) QueueGarrisonEntry(job.Owner, new[] { id }, site);
+                job.Remaining--; if (job.Remaining == 0) queue.Dequeue(); else { job.Finish = Tick + TicksPerSecond; ReplaceRecruitmentHead(queue, job); }
+            }
+        }
+        private static void ReplaceRecruitmentHead(Queue<RecruitmentJob> queue, RecruitmentJob job)
+        {
+            queue.Dequeue(); int n = queue.Count; queue.Enqueue(job); for (int i = 0; i < n; i++) queue.Enqueue(queue.Dequeue());
+        }
+        private void PlanInfrastructure(int faction, int site, ClassicUnitClass wanted)
+        {
+            if (!InfrastructureEnabled || !OwnsGarrison(faction, site)) return;
+            if (GarrisonCount(faction, site) > 0) QueueGarrisonExit(faction, site);
+            var spec = ClassicRecruitment.Spec(wanted);
+            if (!string.IsNullOrEmpty(spec.Prerequisite) && LocalResearch(site, spec.Prerequisite) == 0)
+                for (int i = 0; i < ClassicResearch.Count; i++) foreach (var op in ClassicResearch.At(i).Operations)
+                    if (op.Kind == ResearchOperationKind.NameSet && op.Key == spec.Prerequisite && QueueResearch(faction, site, i)) return;
+            if (localEconomies[site].Gold >= 3500)
+                for (int i = 0; i < ClassicResearch.Count; i++) if (ClassicResearch.At(i).Service != spec.Service && QueueResearch(faction, site, i)) break;
+        }
+    }
+}

@@ -2,14 +2,18 @@ using System;
 
 namespace Aoc.Simulation
 {
-    public enum TownAction { IncreasePopulation, BuyFood, InvestGold }
+    public enum TownAction { IncreasePopulation, BuyFood, InvestGold, TakeLoan, RepayLoan }
     public sealed partial class Match
     {
         private struct TownPlan { public int Owner, Finish; public TownAction Action; }
         private TownPlan[] townPlans;
-        private bool CanTownAction(int faction, int site, TownAction action)
+        public bool CanTownAction(int faction, int site, TownAction action)
         {
-            if (!OwnsGarrison(faction, site) || (uint)action > (uint)TownAction.InvestGold || townPlans[site].Finish != 0) return false;
+            if (!OwnsGarrison(faction, site) || (uint)action > (uint)TownAction.RepayLoan) return false;
+            if (InfrastructureEnabled && ResearchRemaining(faction, site, SettlementService.Tavern) > 0) return false;
+            if (townPlans[site].Finish != 0) return false;
+            if (action == TownAction.TakeLoan || action == TownAction.RepayLoan) return CanLoanAction(faction, site, action);
+            if (InfrastructureEnabled && action == TownAction.InvestGold && LocalResearch(site, "Free Wine") == 0) return false;
             var economy = localEconomies[site];
             if (action == TownAction.IncreasePopulation) return economy.Food >= (NationOf(faction) == Civilization.Gaul ? 400 : 800) && economy.Population <= ClassicEconomy.PopulationLimit - 10;
             return NationOf(faction) == Civilization.Roman && economy.Gold >= (action == TownAction.BuyFood ? 500 : 4000);
@@ -24,6 +28,7 @@ namespace Aoc.Simulation
         {
             var action = (TownAction)order.TargetId; int site = order.SettlementId, faction = order.Faction;
             if (!CanTownAction(faction, site, action)) return;
+            if (action == TownAction.TakeLoan || action == TownAction.RepayLoan) { ApplyLoanAction(site, action); return; }
             var e = localEconomies[site]; int duration;
             if (action == TownAction.IncreasePopulation) { e.Food -= NationOf(faction) == Civilization.Gaul ? 400 : 800; duration = 10; }
             else if (action == TownAction.BuyFood) { e.Gold -= 500; e.Food = Math.Min(ClassicEconomy.StockLimit, e.Food + 500); duration = 0; }
