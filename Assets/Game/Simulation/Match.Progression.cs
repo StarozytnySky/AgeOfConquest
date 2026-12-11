@@ -242,7 +242,7 @@ namespace Aoc.Simulation
                 int toB = Math.Min(b.Health - TrainingFloor(b), ClassicCombat.LevelDamage(a.ClassId, b.ClassId, aLevel, bLevel));
                 int toA = Math.Min(a.Health - TrainingFloor(a), ClassicCombat.LevelDamage(b.ClassId, a.ClassId, bLevel, aLevel));
                 a.Health -= toA; b.Health -= toB;
-                a.Cooldown = b.Cooldown = ClassicCombat.AttackPeriodTicks;
+                a.Cooldown = ClassicCombat.PeriodFor(a.ClassId); b.Cooldown = ClassicCombat.PeriodFor(b.ClassId);
                 // Practice consumes a charge and breaks a previous hostile attack chain.
                 a.LastStrikeTick = b.LastStrikeTick = Tick;
                 a.LastStrikeTargetId = b.LastStrikeTargetId = -1;

@@ -76,6 +76,37 @@ namespace Aoc.Tests
             Assert.That(ClassicCombat.Damage(ClassicUnitClass.GDruid, ClassicUnitClass.RHastatus, 1, 2, 100), Is.Zero);
         }
 
+        [TestCase(ClassicUnitClass.GArcher, 20, 16)]
+        [TestCase(ClassicUnitClass.RPrinciple, 17, 5)]
+        [TestCase(ClassicUnitClass.Hero, 18, 8)]
+        [TestCase(ClassicUnitClass.Wolf, 14, 13)]
+        public void AttackTimingUsesReferenceClip(ClassicUnitClass id, int period, int action)
+        {
+            Assert.That(ClassicCombat.PeriodFor(id), Is.EqualTo(period));
+            Assert.That(ClassicCombat.ActionFor(id), Is.EqualTo(action));
+        }
+
+        [TestCase(ClassicUnitClass.GDruid, 12)]
+        [TestCase(ClassicUnitClass.RPriest, 6)]
+        public void MageLearnsAtActionMomentWithoutTakingTeacherExperience(ClassicUnitClass id, int actionTicks)
+        {
+            var store = new ManagedUnitStore();
+            using var match = new Match(classicRules: true, unitStore: store);
+            var teacher = store[0]; teacher.Experience = 3; store[0] = teacher;
+            var learner = store[1]; learner.ClassId = id; learner.Health = ClassicUnitCatalog.Get(id).Health;
+            learner.Position = learner.Destination = teacher.Position; store[1] = learner;
+            Assert.That(match.QueueLearn(0, learner.Id, teacher.Id), Is.True);
+            match.Step();
+            for (int i = 1; i < actionTicks; i++) match.Step();
+            Assert.That(store[1].Experience, Is.Zero);
+            match.Step();
+            Assert.That(store[1].Experience, Is.EqualTo(1));
+            Assert.That(store[0].Experience, Is.EqualTo(3));
+            match.QueueMove(0, learner.Id, learner.Position);
+            match.Step();
+            Assert.That(match.IsLearning(0, learner.Id), Is.False);
+        }
+
         [Test]
         public void LegacyMatchRemainsUnchanged()
         {
@@ -105,19 +136,23 @@ namespace Aoc.Tests
         }
 
         [Test]
-        public void AttackCommitsBeforeActionAndAppliesSimultaneously()
+        public void AttackCommitsBeforeClassSpecificAction()
         {
             var store = new ManagedUnitStore();
             using var match = Match.CreateBenchmark(2, classicRules: true, unitStore: store);
-            // Use an opponent without first-strike immunity to isolate simultaneous damage.
+            // Use an opponent without first-strike immunity to isolate damage timing.
             var opponent = store[1]; opponent.ClassId = ClassicUnitClass.RGladiator; opponent.Health = 300; store[1] = opponent;
             AdvanceToWindup(match);
             int a = match.UnitAt(0).Health, b = match.UnitAt(1).Health;
-            for (int i = 1; i < ClassicCombat.ActionTicks; i++) match.Step();
+            int early = ClassicCombat.ActionFor(ClassicUnitClass.RGladiator);
+            int late = ClassicCombat.ActionFor(ClassicUnitClass.GSwordsman);
+            for (int i = 1; i < early; i++) match.Step();
             Assert.That(match.UnitAt(0).Health, Is.EqualTo(a));
             Assert.That(match.UnitAt(1).Health, Is.EqualTo(b));
             match.Step();
             Assert.That(match.UnitAt(0).Health, Is.LessThan(a));
+            Assert.That(match.UnitAt(1).Health, Is.EqualTo(b));
+            for (int i = early; i < late; i++) match.Step();
             Assert.That(match.UnitAt(1).Health, Is.LessThan(b));
         }
 
@@ -166,8 +201,8 @@ namespace Aoc.Tests
             for (int i = 0; i < 200; i++)
             {
                 match.Step();
-                if (match.UnitAt(0).AttackWindup == ClassicCombat.ActionTicks &&
-                    match.UnitAt(1).AttackWindup == ClassicCombat.ActionTicks) return;
+                if (match.UnitAt(0).AttackWindup == ClassicCombat.ActionFor(match.UnitAt(0).ClassId) &&
+                    match.UnitAt(1).AttackWindup == ClassicCombat.ActionFor(match.UnitAt(1).ClassId)) return;
             }
             Assert.Fail("Both infantry units should commit an attack in their shared melee range.");
         }

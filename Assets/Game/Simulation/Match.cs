@@ -33,7 +33,7 @@ namespace Aoc.Simulation
         private const int CaptureRadius = 4500;
         private const int StockLimit = 1000000;
 
-        private enum OrderKind { Move, Attack, Recruit, Transport, Train, StopTraining, GroupMarch, HeroAttach, HeroDetach, HeroFormation, HeroMove, HeroAttack, Tactical, ItemPickup, ItemDrop, ItemTransfer, ItemUse, Capture, Diplomacy, Explore, Heal, EnterGarrison, ExitGarrison, VisitRuin, TownAction, Research, MassHeal, Jupiter, GateMode, StructureRepair, StructureAttack, BuildCatapult, DisbandCatapult, CatapultAttack, BuildShip, ShipMove, ShipAttack, BoardShip, UnloadShip, Ritual, JoinCatapult, CatapultGround, CatapultUnit, CatapultStop, AnimalFlight, CreateCargoBoat, CreateCargoMule, Tribute, DiplomaticPolicy }
+        private enum OrderKind { Move, Attack, Recruit, Transport, Train, StopTraining, GroupMarch, HeroAttach, HeroDetach, HeroFormation, HeroMove, HeroAttack, Tactical, ItemPickup, ItemDrop, ItemTransfer, ItemUse, Capture, Diplomacy, Explore, Heal, EnterGarrison, ExitGarrison, VisitRuin, TownAction, Research, MassHeal, Jupiter, GateMode, StructureRepair, StructureAttack, BuildCatapult, DisbandCatapult, CatapultAttack, BuildShip, ShipMove, ShipAttack, BoardShip, UnloadShip, Ritual, JoinCatapult, CatapultGround, CatapultUnit, CatapultStop, AnimalFlight, CreateCargoBoat, CreateCargoMule, Tribute, DiplomaticPolicy, Learn }
         private struct Order
         {
             public OrderKind Kind;
@@ -138,6 +138,7 @@ namespace Aoc.Simulation
             if ((uint)settlementId >= (uint)settlements.Count) return RecruitmentStatus.InvalidSettlement;
             SettlementState site = settlements[settlementId];
             if (site.Owner != faction) return RecruitmentStatus.NotOwned;
+            if (id == ClassicUnitClass.Peasant && !InfrastructureEnabled) return RecruitmentStatus.NoRecruitment;
             return InfrastructureEnabled ? InfrastructureRecruitmentStatus(faction, settlementId, id) : ClassicEconomy.Check(site.Kind, localEconomies[settlementId], ClassicSupply.RecruitmentGold(id), id == ClassicUnitClass.Wagon);
         }
 
@@ -546,6 +547,7 @@ namespace Aoc.Simulation
                 if (order.Kind == OrderKind.MassHeal || order.Kind == OrderKind.Jupiter) { ApplySacrifice(order); continue; }
                 if (order.Kind == OrderKind.VisitRuin) { ApplyRuinOrder(order); continue; }
                 if (order.Kind == OrderKind.Heal) { ApplyHealOrder(order); continue; }
+                if (order.Kind == OrderKind.Learn) { ApplyLearnOrder(order); continue; }
                 if (order.Kind == OrderKind.EnterGarrison || order.Kind == OrderKind.ExitGarrison) { ApplyGarrisonOrder(order); continue; }
                 if (order.Kind == OrderKind.Explore) { ApplyExploreOrder(order); continue; }
                 if (order.Kind == OrderKind.Diplomacy) { ApplyDiplomacy(order); continue; }
@@ -817,7 +819,11 @@ namespace Aoc.Simulation
             if (!ClassicCombat.CanAttack(unit.ClassId)) return;
             UnitSpec spec = GetUnitSpec(unit);
             // Reference Move ignores hostiles until arrival; Stand Ground only fires within weapon range.
-            if ((unit.TacticalMode == TacticalOrderMode.Move || unit.TacticalMode == TacticalOrderMode.StandGround) && !unit.Position.Equals(unit.TacticalDestination)) return;
+            if ((unit.TacticalMode == TacticalOrderMode.Move || unit.TacticalMode == TacticalOrderMode.StandGround) && !unit.Position.Equals(unit.TacticalDestination))
+            {
+                unit.AttackWindup = 0; unit.PendingAttackTarget = -1;
+                return;
+            }
             if ((unit.TacticalMode == TacticalOrderMode.AttackMove || unit.TacticalMode == TacticalOrderMode.Patrol) && unit.TargetId < 0)
             {
                 int nearby = (Tick + unit.Id) % 5 == 0 ? FindEnemy(unit, TacticalSight(unit)) : unit.Cooldown == 0 ? FindEnemy(unit, spec.Range) : -1;
@@ -847,11 +853,12 @@ namespace Aoc.Simulation
             else candidate = FindEnemy(unit, spec.Range);
             if (candidate < 0) return;
             unit.RitualHidden = false;
+            hiddenOwners.Remove(unit.Id);
             if (unit.TrainingPartnerId >= 0) unit.Destination = unit.Position;
             unit.TrainingPartnerId = -1;
             unit.PendingAttackTarget = units[candidate].Id;
-            unit.AttackWindup = ClassicCombat.ActionTicks;
-            unit.Cooldown = ClassicCombat.AttackPeriodTicks;
+            unit.AttackWindup = ClassicCombat.ActionFor(unit.ClassId);
+            unit.Cooldown = ClassicCombat.PeriodFor(unit.ClassId);
         }
 
         /// <summary>Resolve active cargo orders in stable-ID order; dead, cancelled or captured destinations never transfer.</summary>

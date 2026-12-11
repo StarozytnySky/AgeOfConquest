@@ -87,7 +87,7 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Return faction-presence bits within radius, ignoring casualties since rebuild.</summary>
-        public int Presence(IUnitStore units, Position center, int range)
+        public int Presence(IUnitStore units, Position center, int range, bool includeCivilians = false)
         {
             long radius = (long)range * range;
             int presence = 0;
@@ -97,7 +97,7 @@ namespace Aoc.Simulation
             for (int i = heads[z * Columns + x]; i >= 0; i = next[i])
             {
                 UnitState unit = units[i];
-                if (unit.OnField && !Match.IsWaterUnit(unit.ClassId) && !Match.IsWildlife(unit.ClassId) && unit.ClassId != ClassicUnitClass.Wagon && unit.Position.DistanceSquared(center) <= radius)
+                if (unit.OnField && !Match.IsWaterUnit(unit.ClassId) && !Match.IsWildlife(unit.ClassId) && unit.ClassId != ClassicUnitClass.Wagon && (includeCivilians || unit.ClassId != ClassicUnitClass.Peasant) && unit.Position.DistanceSquared(center) <= radius)
                     presence |= 1 << unit.Faction;
 
             }

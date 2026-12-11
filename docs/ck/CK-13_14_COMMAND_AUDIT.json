@@ -2,8 +2,8 @@
   "reference": "Celtic Kings: Rage of War",
   "command_sha256": "ed62dd6faea1d3d3a45297122a6d6992f936caf3828193f57d043412cc1eebbd",
   "counts": {
-    "partial": 129,
-    "missing": 14,
+    "partial": 132,
+    "missing": 11,
     "unresolved": 6,
     "scenario": 1
   },
@@ -386,9 +386,9 @@
       "objects": [
         "BaseMage"
       ],
-      "status": "missing",
+      "status": "partial",
       "area": "mage learning",
-      "representative_source": null,
+      "representative_source": "Assets/Game/Simulation/Match.Religion.cs",
       "script_references": []
     },
     {
@@ -687,9 +687,9 @@
         "RTavern",
         "RTavern2"
       ],
-      "status": "missing",
+      "status": "partial",
       "area": "peasant recruitment",
-      "representative_source": null,
+      "representative_source": "Assets/Game/Simulation/Match.Recruitment.cs",
       "script_references": []
     },
     {
@@ -699,9 +699,9 @@
         "Village",
         "Tavern"
       ],
-      "status": "missing",
+      "status": "partial",
       "area": "peasant recruitment",
-      "representative_source": null,
+      "representative_source": "Assets/Game/Simulation/Match.Recruitment.cs",
       "script_references": []
     },
     {

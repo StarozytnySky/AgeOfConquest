@@ -1,7 +1,11 @@
-# Age of Conquest — 0.6.0 Gameplay Fidelity Audit
+# Age of Conquest — 0.6.1 Combat & Unit Fidelity
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## Combat & Unit Fidelity (0.6.1)
+
+Class-specific attack duration/action moments now use the original entity animation records, quantized to 20 Hz. Select a druid or priest, press L and right-click a visible non-hostile unit with higher personal XP to Learn. Select an owned village or town and press C to call five peasants (5 population, no gold, 25 s); right-click an eligible non-hostile settlement with the civilians selected to join its population. Existing art packs remain compatible; civilian art, teaching/healing animation integration and several native rules remain open. See [combat fidelity checkpoint](docs/ck/CK-13_14_COMBAT_UNIT_FIDELITY.md).
 
 ## Gameplay Fidelity Audit (0.6.0)
 

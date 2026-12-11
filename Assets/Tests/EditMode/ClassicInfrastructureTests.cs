@@ -54,6 +54,27 @@ namespace Aoc.Tests
             Assert.That(match.RecruitmentPending(0, site, SettlementService.Barracks), Is.Zero);
         }
 
+        [TestCase(Civilization.Gaul)]
+        [TestCase(Civilization.Roman)]
+        public void CallPeasantsReservesFivePopulationWithoutGold(Civilization nation)
+        {
+            using var match = new Match(classicRules: true, matchOptions: new ClassicMatchOptions(new[] { nation, Civilization.Roman }));
+            int site = match.HomeSettlement(0);
+            var before = match.SettlementEconomyAt(site);
+            Assert.That(match.GetRecruitmentStatus(0, site, ClassicUnitClass.Peasant), Is.EqualTo(RecruitmentStatus.Available));
+            match.QueueRecruit(0, site, ClassicUnitClass.Peasant);
+            match.Step();
+            var after = match.SettlementEconomyAt(site);
+            Assert.That(after.Gold, Is.EqualTo(before.Gold));
+            Assert.That(after.Population, Is.EqualTo(before.Population - 5));
+            Assert.That(match.RecruitmentPending(0, site, SettlementService.Tavern), Is.EqualTo(1));
+            for (int i = 0; i < 25 * Match.TicksPerSecond + 20; i++) match.Step();
+            int peasants = 0;
+            for (int i = 0; i < match.UnitCount; i++)
+                if (match.UnitAt(i).Faction == 0 && match.UnitAt(i).ClassId == ClassicUnitClass.Peasant) peasants++;
+            Assert.That(peasants, Is.EqualTo(5));
+        }
+
         [Test]
         public void LoanRequiresLocalFreeBeer()
         {

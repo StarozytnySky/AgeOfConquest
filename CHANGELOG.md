@@ -1,3 +1,11 @@
+# 0.6.1 — Combat & Unit Fidelity
+
+- Use original per-class attack duration and action timing for land combat and training; preserve provisional damage formula and unsupported ship fallback.
+- Implement mage Learn, personal experience transfer-free gain, class-specific Teach timing and timed targeted healing.
+- Call five peasants from towns/villages, reserve local population, allow resettlement and exclude civilians from military capture presence without blocking friendly gates.
+- Cancel stale attack windups and learning on replacement orders; reveal attackers/healers.
+- Update command ledger (132 partial, 11 missing, six unresolved, one scenario), timing verifier and acceptance backlog. Runtime verification remains open.
+
 # 0.6.0 — Gameplay Fidelity Audit
 
 - Start CK-13.14 with a pinned inventory of all 150 original commands and a staged discrepancy/acceptance backlog.

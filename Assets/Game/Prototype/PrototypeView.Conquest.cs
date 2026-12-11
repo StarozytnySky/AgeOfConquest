@@ -59,7 +59,7 @@ namespace Aoc.Prototype
         }
         private void ResetConquestControls()
         {
-            diplomacyOpen = pendingCapture = pendingExplore = pendingEnter = researchOpen = pendingWrath = false; researchPage=0; diplomacyPlayer = 1; selectedStructure = -1; pendingCatapult = false; ClearItemTarget();
+            diplomacyOpen = pendingLearn = pendingCapture = pendingExplore = pendingEnter = researchOpen = pendingWrath = false; researchPage=0; diplomacyPlayer = 1; selectedStructure = -1; pendingCatapult = false; ClearItemTarget();
         }
         private bool HandleConquestHud(Mouse mouse, Keyboard keys, Vector2 screen)
         {
@@ -195,6 +195,12 @@ namespace Aoc.Prototype
                     }
                 }
                 int site = PickKnownSettlement(screen);
+                if (site >= 0)
+                {
+                    bool civilians = true;
+                    foreach (int id in selection) if (!match.TryGetUnit(id, out UnitState selected) || selected.ClassId != ClassicUnitClass.Peasant) { civilians = false; break; }
+                    if (civilians && match.QueueGarrisonEntry(0, selection, site)) return true;
+                }
                 if (site >= 0 && match.TryGetKnownSettlement(0, site, out SettlementState target, out _) &&
                     (target.Owner < 0 || match.IsHostile(0, target.Owner)))
                 { ExpandOrderSelection(); if (match.QueueCapture(0, orderSelection, site)) return true; }

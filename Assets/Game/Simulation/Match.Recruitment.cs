@@ -35,6 +35,7 @@ namespace Aoc.Simulation
                 case ClassicUnitClass.RLiberatus: return new ClassicRecruitmentSpec(SettlementService.Arena, 2000, 0, 20, "Gladiator Shows", "RLiberatus", 10, 20);
                 case ClassicUnitClass.RPriest: return new ClassicRecruitmentSpec(SettlementService.Religion, 200, 0, 10, levelKey: "RPriest");
                 case ClassicUnitClass.Hero: return new ClassicRecruitmentSpec(SettlementService.Arena, 800, 0, 10, levelKey: "Hero");
+                case ClassicUnitClass.Peasant: return new ClassicRecruitmentSpec(SettlementService.Tavern, 0, 5, 25, count: 5);
                 default: return new ClassicRecruitmentSpec(SettlementService.Tavern, ClassicSupply.RecruitmentGold(id), 1, 0);
             }
         }
@@ -50,9 +51,13 @@ namespace Aoc.Simulation
             recruitmentJobs = new Queue<RecruitmentJob>[settlements.Count, ClassicResearch.ServiceCount];
             bestLiberatus = new int[PlayerCount]; nextVikingLevel = new int[PlayerCount];
         }
+        /// <summary>Peasants are called from villages or town taverns, never ports.</summary>
+        private bool OwnsPeasantRecruitment(int faction, int site) => InfrastructureEnabled && ValidPlayer(faction) && !IsEliminated(faction) &&
+            (uint)site < (uint)settlements.Count && settlements[site].Owner == faction && settlements[site].Kind != SettlementKind.Shipyard;
+
         private bool ServiceHasRecruitment(int site, SettlementService service) => recruitmentJobs[site,(int)service]?.Count > 0;
         public int RecruitmentPrice(ClassicUnitClass id) => InfrastructureEnabled ? ClassicRecruitment.Spec(id).Gold : ClassicSupply.RecruitmentGold(id);
-        public int RecruitmentPending(int faction, int site, SettlementService service) => InfrastructureEnabled && OwnsGarrison(faction, site) && (uint)service < ClassicResearch.ServiceCount ? recruitmentJobs[site,(int)service]?.Count ?? 0 : 0;
+        public int RecruitmentPending(int faction, int site, SettlementService service) => InfrastructureEnabled && (OwnsGarrison(faction, site) || service == SettlementService.Tavern && OwnsPeasantRecruitment(faction, site)) && (uint)service < ClassicResearch.ServiceCount ? recruitmentJobs[site,(int)service]?.Count ?? 0 : 0;
         private int CountClassAndPending(int faction, ClassicUnitClass id)
         {
             int count = 0;
@@ -64,11 +69,11 @@ namespace Aoc.Simulation
         private RecruitmentStatus InfrastructureRecruitmentStatus(int faction, int site, ClassicUnitClass id)
         {
             if (id == ClassicUnitClass.Wagon) return ClassicEconomy.Check(settlements[site].Kind, localEconomies[site], ClassicSupply.RecruitmentGold(id), true);
-            if (!OwnsGarrison(faction, site)) return RecruitmentStatus.NoRecruitment;
+            if (id == ClassicUnitClass.Peasant ? !OwnsPeasantRecruitment(faction, site) : !OwnsGarrison(faction, site)) return RecruitmentStatus.NoRecruitment;
             var spec = ClassicRecruitment.Spec(id); var e = localEconomies[site];
             if (!ServiceOperational(site,spec.Service)) return RecruitmentStatus.ServiceBusy;
             if (!string.IsNullOrEmpty(spec.Prerequisite) && LocalResearch(site, spec.Prerequisite) == 0) return RecruitmentStatus.MissingEquipment;
-            if (researchJobs[site,(int)spec.Service].Finish != 0 || RecruitmentPending(faction, site, spec.Service) >= RecruitmentQueueLimit) return RecruitmentStatus.ServiceBusy;
+            if (spec.Service == SettlementService.Tavern && TownActionRemaining(faction, site) > 0 || researchJobs[site,(int)spec.Service].Finish != 0 || (recruitmentJobs[site,(int)spec.Service]?.Count ?? 0) >= RecruitmentQueueLimit) return RecruitmentStatus.ServiceBusy;
             if (e.Gold < spec.Gold) return RecruitmentStatus.InsufficientGold;
             if (spec.Population > 0 && e.Population - spec.Population < ClassicEconomy.MinimumPopulation) return RecruitmentStatus.InsufficientPopulation;
             if (spec.Limit > 0 && CountClassAndPending(faction, id) + spec.Count > spec.Limit) return RecruitmentStatus.ClassLimit;
@@ -118,7 +123,7 @@ namespace Aoc.Simulation
             for (int site = 0; site < settlements.Count; site++) for (int b = 0; b < ClassicResearch.ServiceCount; b++)
             {
                 var queue = recruitmentJobs[site,b]; if (queue == null || queue.Count == 0) continue;
-                var job = queue.Peek(); if (!OwnsGarrison(job.Owner, site)) { queue.Clear(); continue; }
+                var job = queue.Peek(); if (job.Class == ClassicUnitClass.Peasant ? !OwnsPeasantRecruitment(job.Owner, site) : !OwnsGarrison(job.Owner, site)) { queue.Clear(); continue; }
                 if (!ServiceOperational(site,(SettlementService)b)) { if (job.Finish > 0) { job.Finish++; ReplaceRecruitmentHead(queue,job); } continue; }
                 if (job.Finish == 0) { job.Finish = Tick + RecruitmentDuration(site, ClassicRecruitment.Spec(job.Class)); ReplaceRecruitmentHead(queue, job); continue; }
                 if (Tick < job.Finish) continue;
@@ -127,6 +132,15 @@ namespace Aoc.Simulation
                 Position requested = World.Clamp(new Position(center.X + (job.Owner == 0 ? 1 : -1) * (4000 + offset % 3 * 1000), center.Z + (offset / 3 - 1) * 1400));
                 if (!TryLocalRecruitPlacement(center, requested, out Position placement) || !Spawn(job.Owner, ClassicUnitCatalog.Get(job.Class).Archetype, placement, job.Class)) continue;
                 int id = nextUnitId - 1; int slot = unitSlots[id]; var unit = units[slot];
+                if (job.Class == ClassicUnitClass.Peasant)
+                {
+                    int target = TributeTarget(site);
+                    if (CanSettlePeasant(job.Owner, target)) QueueGarrisonEntry(job.Owner, new[] { id }, target);
+                    job.Remaining--;
+                    if (job.Remaining == 0) queue.Dequeue();
+                    else { job.Finish = Tick + ClassicCombat.AnimationTicks(150); ReplaceRecruitmentHead(queue, job); }
+                    continue;
+                }
                 if (job.Level < 0) job.Level = RecruitmentLevel(site, job, spec);
                 ClassicProgression.Grant(ref unit, ClassicProgression.Threshold(job.Level)); units[slot] = unit;
                 if (spec.Service == SettlementService.Barracks) ApplyRecruitmentGear(site, id);

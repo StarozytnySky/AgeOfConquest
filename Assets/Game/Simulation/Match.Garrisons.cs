@@ -17,12 +17,22 @@ namespace Aoc.Simulation
         private bool OwnsGarrison(int faction, int site) => ClassicRules && !benchmark && ValidPlayer(faction) && !IsEliminated(faction) &&
             (uint)site < (uint)settlements.Count && settlements[site].Owner == faction && IsTownHall(settlements[site].Kind);
         public int GarrisonCount(int faction, int site) => OwnsGarrison(faction, site) ? garrisons[site].Count : 0;
+        /// <summary>Original peasants join civilian population when entering a non-hostile populated settlement.</summary>
+        private bool CanSettlePeasant(int faction, int site) => ValidPlayer(faction) && !IsEliminated(faction) &&
+            (uint)site < (uint)settlements.Count && ValidPlayer(settlements[site].Owner) &&
+            !IsHostile(faction, settlements[site].Owner) && settlements[site].Kind != SettlementKind.Shipyard &&
+            localEconomies[site].Population < ClassicEconomy.PopulationLimit;
+
+        /// <summary>Validate the destination according to whether the entrant is a civilian or soldier.</summary>
+        private bool CanEnterSettlement(UnitState unit, int site) => unit.ClassId == ClassicUnitClass.Peasant ?
+            CanSettlePeasant(unit.Faction, site) : OwnsGarrison(unit.Faction, site) && garrisons[site].Count < TownHallCapacity;
+
         /// <summary>Approach a friendly town hall. Villages have no holder capacity in the reference XML.</summary>
         public bool QueueGarrisonEntry(int faction, IReadOnlyList<int> ids, int site)
         {
-            if (Result != MatchResult.Running || ids == null || !OwnsGarrison(faction, site) || garrisons[site].Count >= TownHallCapacity) return false;
+            if (!ClassicRules || benchmark || Result != MatchResult.Running || ids == null || (uint)site >= (uint)settlements.Count) return false;
             var valid = new SortedSet<int>();
-            foreach (int id in ids) if (OwnsLivingUnit(faction, id) && !IsWaterUnit(units[unitSlots[id]].ClassId) && !IsWildlife(units[unitSlots[id]].ClassId)) valid.Add(id);
+            foreach (int id in ids) if (OwnsLivingUnit(faction, id) && !IsWaterUnit(units[unitSlots[id]].ClassId) && !IsWildlife(units[unitSlots[id]].ClassId) && CanEnterSettlement(units[unitSlots[id]], site)) valid.Add(id);
             if (valid.Count == 0) return false;
             var roster = new int[valid.Count]; valid.CopyTo(roster);
             orders.Add(new Order { Kind = OrderKind.EnterGarrison, Faction = faction, SettlementId = site, Members = roster }); return true;
@@ -35,12 +45,12 @@ namespace Aoc.Simulation
         }
         private void ApplyGarrisonOrder(Order order)
         {
-            if (!OwnsGarrison(order.Faction, order.SettlementId)) return;
-            if (order.Kind == OrderKind.ExitGarrison) { ReleaseGarrison(order.SettlementId); return; }
+            if (order.Kind == OrderKind.ExitGarrison) { if (OwnsGarrison(order.Faction, order.SettlementId)) ReleaseGarrison(order.SettlementId); return; }
+            if ((uint)order.SettlementId >= (uint)settlements.Count) return;
             Position center = settlements[order.SettlementId].Position;
             foreach (int id in order.Members)
             {
-                if (!OwnsLivingUnit(order.Faction, id) || IsWaterUnit(units[unitSlots[id]].ClassId) || IsWildlife(units[unitSlots[id]].ClassId)) continue;
+                if (!OwnsLivingUnit(order.Faction, id) || IsWaterUnit(units[unitSlots[id]].ClassId) || IsWildlife(units[unitSlots[id]].ClassId) || !CanEnterSettlement(units[unitSlots[id]], order.SettlementId)) continue;
                 CancelTactical(id); SuspendHeroFollow(id); ApplyMoveTo(id, center, 0);
                 var u = units[unitSlots[id]]; u.TacticalMode = TacticalOrderMode.Move; u.TacticalDestination = center; units[unitSlots[id]] = u;
                 entryOrders[id] = order.SettlementId;
@@ -54,10 +64,17 @@ namespace Aoc.Simulation
             foreach (int id in entryUpdates)
             {
                 int site = entryOrders[id]; Position center = settlements[site].Position;
-                if (!TryGetUnit(id, out UnitState u) || !OwnsLivingUnit(u.Faction, id) || !OwnsGarrison(u.Faction, site) ||
-                    !u.Destination.Equals(center) || garrisons[site].Count >= TownHallCapacity) { entryOrders.Remove(id); continue; }
+                if (!TryGetUnit(id, out UnitState u) || !OwnsLivingUnit(u.Faction, id) || !CanEnterSettlement(u, site) ||
+                    !u.Destination.Equals(center)) { entryOrders.Remove(id); continue; }
                 if (u.Position.DistanceSquared(center) > (long)ClassicSupply.ArrivalRadius * ClassicSupply.ArrivalRadius) continue;
-                CancelTactical(id); RetireHeroLinks(id); u = units[unitSlots[id]];
+                CancelTactical(id);
+                if (u.ClassId == ClassicUnitClass.Peasant)
+                {
+                    var economy = localEconomies[site]; economy.Population++; localEconomies[site] = economy;
+                    DamageItemTarget(id, int.MaxValue);
+                    continue;
+                }
+                RetireHeroLinks(id); u = units[unitSlots[id]];
                 int before = World.ChunkAt(u.Position), after = World.ChunkAt(center);
                 if (before != after) { chunkPopulation[before * PlayerCount + u.Faction]--; chunkPopulation[after * PlayerCount + u.Faction]++; }
                 u.HolderSite = site + 1; u.Position = u.Destination = center; u.TacticalMode = TacticalOrderMode.None;

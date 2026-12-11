@@ -248,7 +248,7 @@ namespace Aoc.Simulation
         private void ApplyMoveTo(int id, Position destination, int speed)
         {
             automaticTributeCarriers.Remove(id);
-            CancelRitual(id); CancelNavalOrders(id); CancelStructureOrders(id); entryOrders.Remove(id); healOrders.Remove(id); jupiterOrders.Remove(id); ruinOrders.Remove(id); captureOrders.Remove(id); itemApproaches.Remove(id); targetedItemApproaches.Remove(id); StopExploring(id);
+            CancelRitual(id); CancelNavalOrders(id); CancelStructureOrders(id); entryOrders.Remove(id); healOrders.Remove(id); learnOrders.Remove(id); jupiterOrders.Remove(id); ruinOrders.Remove(id); captureOrders.Remove(id); itemApproaches.Remove(id); targetedItemApproaches.Remove(id); StopExploring(id);
             if (!unitSlots.TryGetValue(id, out int slot)) return;
             var unit = units[slot];
             unit.TransportAction = TransportAction.None; unit.TransportSite = -1;
@@ -283,7 +283,7 @@ namespace Aoc.Simulation
         private void ApplyHeroAttack(int id, UnitState target)
         {
             automaticTributeCarriers.Remove(id);
-            CancelRitual(id); CancelNavalOrders(id); CancelStructureOrders(id); entryOrders.Remove(id); healOrders.Remove(id); jupiterOrders.Remove(id); ruinOrders.Remove(id); captureOrders.Remove(id); itemApproaches.Remove(id); targetedItemApproaches.Remove(id); StopExploring(id);
+            CancelRitual(id); CancelNavalOrders(id); CancelStructureOrders(id); entryOrders.Remove(id); healOrders.Remove(id); learnOrders.Remove(id); jupiterOrders.Remove(id); ruinOrders.Remove(id); captureOrders.Remove(id); itemApproaches.Remove(id); targetedItemApproaches.Remove(id); StopExploring(id);
             if (!unitSlots.TryGetValue(id, out int slot)) return;
             var unit = units[slot];
             if (!unit.Alive || !ClassicCombat.CanAttack(unit.ClassId)) return;

@@ -126,6 +126,7 @@ namespace Aoc.Prototype
         private readonly ClassicControlGroups controlGroups = new ClassicControlGroups();
         private readonly Texture2D[] commandIcons = new Texture2D[ClassicBattleLayout.CommandCount];
         private int armedCommand = -1, selectedSettlement = -1, rosterPage;
+        private bool pendingLearn;
         private TransportAction pendingTransport;
         private bool tacticalPage;
         private TacticalOrderMode pendingTactical;
@@ -806,10 +807,17 @@ namespace Aoc.Prototype
                     if (UsesClassicGameplay && !control) diplomacyOpen = !diplomacyOpen;
                     else if (!frontendAttached) ResetMatch();
                 }
-                if (UsesClassicGameplay && match.StructuresEnabled && keys.bKey.wasPressedThisFrame && selection.Count > 0) { pendingRitual = null; pendingCatapult = !pendingCatapult; pendingEnter = pendingCapture = pendingExplore = pendingWrath = false; ClearItemTarget(); pendingTactical = TacticalOrderMode.None; pendingTransport = TransportAction.None; }
-                if (UsesClassicGameplay && keys.gKey.wasPressedThisFrame && selection.Count > 0) { pendingRitual = null; pendingCatapult = false; pendingEnter = !pendingEnter; pendingCapture = pendingExplore = false; ClearItemTarget(); pendingTactical = TacticalOrderMode.None; pendingWrath = false; pendingRitual = null; pendingTransport = TransportAction.None; }
-                if (UsesClassicGameplay && keys.cKey.wasPressedThisFrame && selection.Count > 0) { pendingRitual = null; pendingCatapult = false; pendingCapture = !pendingCapture; pendingEnter = pendingExplore = false; ClearItemTarget(); pendingTactical = TacticalOrderMode.None; pendingWrath = false; pendingRitual = null; pendingTransport = TransportAction.None; }
-                if (UsesClassicGameplay && keys.eKey.wasPressedThisFrame && selection.Count > 0) { pendingRitual = null; pendingCatapult = false; pendingExplore = !pendingExplore; pendingEnter = pendingCapture = false; ClearItemTarget(); pendingTactical = TacticalOrderMode.None; pendingWrath = false; pendingRitual = null; pendingTransport = TransportAction.None; }
+                if (UsesClassicGameplay && match.StructuresEnabled && keys.bKey.wasPressedThisFrame && selection.Count > 0) { pendingLearn = false; pendingRitual = null; pendingCatapult = !pendingCatapult; pendingEnter = pendingCapture = pendingExplore = pendingWrath = false; ClearItemTarget(); pendingTactical = TacticalOrderMode.None; pendingTransport = TransportAction.None; }
+                if (UsesClassicGameplay && keys.gKey.wasPressedThisFrame && selection.Count > 0) { pendingLearn = false; pendingRitual = null; pendingCatapult = false; pendingEnter = !pendingEnter; pendingCapture = pendingExplore = false; ClearItemTarget(); pendingTactical = TacticalOrderMode.None; pendingWrath = false; pendingRitual = null; pendingTransport = TransportAction.None; }
+                if (UsesClassicGameplay && keys.lKey.wasPressedThisFrame && selection.Count > 0)
+                {
+                    pendingLearn = !pendingLearn; pendingRitual = null; pendingCatapult = pendingEnter = pendingCapture = pendingExplore = pendingWrath = false;
+                    ClearItemTarget(); pendingTactical = TacticalOrderMode.None; pendingTransport = TransportAction.None;
+                }
+                if (UsesClassicGameplay && keys.cKey.wasPressedThisFrame && selection.Count == 0 && selectedSettlement >= 0)
+                    match.QueueRecruit(0, selectedSettlement, ClassicUnitClass.Peasant);
+                if (UsesClassicGameplay && keys.cKey.wasPressedThisFrame && selection.Count > 0) { pendingLearn = false; pendingRitual = null; pendingCatapult = false; pendingCapture = !pendingCapture; pendingEnter = pendingExplore = false; ClearItemTarget(); pendingTactical = TacticalOrderMode.None; pendingWrath = false; pendingRitual = null; pendingTransport = TransportAction.None; }
+                if (UsesClassicGameplay && keys.eKey.wasPressedThisFrame && selection.Count > 0) { pendingLearn = false; pendingRitual = null; pendingCatapult = false; pendingExplore = !pendingExplore; pendingEnter = pendingCapture = false; ClearItemTarget(); pendingTactical = TacticalOrderMode.None; pendingWrath = false; pendingRitual = null; pendingTransport = TransportAction.None; }
                 if (keys.f6Key.wasPressedThisFrame && match.Fog == null) ToggleDynamicObstacle();
                 if (keys.f7Key.wasPressedThisFrame) renderDiagnostics = !renderDiagnostics;
             }
@@ -1042,9 +1050,28 @@ namespace Aoc.Prototype
             return bestId;
         }
 
+        /// <summary>Pick the closest visible non-hostile teacher for any selected mage.</summary>
+        private int PickLearningTarget(Vector2 point)
+        {
+            float radius = Mathf.Clamp(view.pixelHeight / (2f * view.orthographicSize) * .65f, 6f, 18f);
+            float best = radius * radius; int result = -1;
+            for (int i = 0; i < match.UnitCount; i++)
+            {
+                UnitState unit = match.UnitAt(i);
+                if (!match.CanSeeUnit(0, unit) || match.IsHostile(0, unit.Faction)) continue;
+                Vector3 screenPoint = view.WorldToScreenPoint(ToWorld(unit.Position) + Vector3.up);
+                if (screenPoint.z <= 0) continue;
+                float distance = (new Vector2(screenPoint.x, screenPoint.y) - point).sqrMagnitude;
+                if (distance >= best) continue;
+                foreach (int id in selection)
+                    if (match.CanLearnFrom(0, id, unit.Id)) { result = unit.Id; best = distance; break; }
+            }
+            return result;
+        }
+
         private void SelectAt(Vector2 point, bool additive)
         {
-            ClearItemTarget(); pendingEnter = pendingCapture = pendingExplore = pendingCatapult = false; pendingRitual = null;
+            ClearItemTarget(); pendingLearn = pendingEnter = pendingCapture = pendingExplore = pendingCatapult = false; pendingRitual = null;
             selectedStructure = -1;
             if (!additive) { selection.Clear(); selectedSettlement = -1; }
             selectedIds.Clear();
@@ -1107,6 +1134,16 @@ namespace Aoc.Prototype
 
         private void IssueOrder(Vector2 screen)
         {
+            if (pendingLearn)
+            {
+                pendingLearn = false;
+                if (!IsStrategicView)
+                {
+                    int teacher = PickLearningTarget(screen);
+                    if (teacher >= 0) foreach (int id in selection) match.QueueLearn(0, id, teacher);
+                }
+                return;
+            }
             if (HandleRitualGround(screen)) return;
             Keyboard keys = Keyboard.current;
             bool append = keys != null && (keys.leftShiftKey.isPressed || keys.rightShiftKey.isPressed);
@@ -1625,6 +1662,10 @@ namespace Aoc.Prototype
             if (match.ClassicRules && match.EliminationSecondsRemaining(0) >= 0) detail = $"Elimination: {match.EliminationSecondsRemaining(0)}s | " + detail;
             if (selectedSettlement >= 0 && match.ClassicRules && match.TryGetKnownSettlement(0, selectedSettlement, out SettlementState loyaltySite, out bool loyaltyCurrent) && loyaltyCurrent) detail = $"Loyalty: {loyaltySite.Loyalty}% | " + detail;
             if (pendingCapture) detail = "Capture — right-click a settlement";
+            if (pendingLearn) detail = "Learn — right-click a more experienced friendly unit";
+            else if (selection.Count == 1 && match.IsLearning(0, selection[0])) detail = "Learning | " + detail;
+            if (selectedSettlement >= 0 && selection.Count == 0 && match.GetRecruitmentStatus(0, selectedSettlement, ClassicUnitClass.Peasant) == RecruitmentStatus.Available)
+                detail += " | C: Call peasants";
             if (pendingExplore) detail = "Explore — right-click starting point";
             if (selection.Count == 1 && match.IsExploring(0, selection[0])) detail = "Exploring | " + detail;
             if (pendingItemHero >= 0) detail = pendingItemTransfer ? "Transfer — right-click a friendly hero" : "Use item — right-click target";

@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.0 (CK-13.14 started; command audit, targeted corrections and staged acceptance backlog; runtime verification open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.1 (CK-13.14 combat/unit source implementation expanded; runtime and original behavior acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Current release sequence — Celtic Kings Fidelity
@@ -29,6 +29,17 @@ CK-13.7 resumed at the user's direction in 0.5.0. Supply/transport
 implementation remains unchanged; previous visual and measured performance gates remain open. Original assets must remain local and are
 not distributed. See `docs/ck/CK-12_01_03_ASSET_IMPORT.md` and
 `docs/ck/ASSET_DECODE_VALIDATION.json`.
+
+## Combat & Unit Fidelity checkpoint (0.6.1)
+
+- [x] Verify 24 attack/Heal/Teach animation records from original data and assets packs; schedule direct combat with class-specific 20 Hz action and period ticks, and use class period for training. Ship attack fallback, projectile timing and native modifiers remain provisional.
+- [x] Implement Learn for both mage classes, teacher eligibility, capped personal XP, retargeting and cancellation; targeted healing now uses the original Heal animation timing. Native target selection and presentation remain open.
+- [x] Implement both Call peasants commands (five population, zero gold, 25 s), service queue, civilian arrival/population transfer and capture exclusion. Generic civilian class/placement, neutral/zero-capacity holders and original art remain open.
+- [x] Reclassify three command declarations from missing to partial: 132 partial, 11 missing, six unresolved, one scenario. Add eight NUnit test cases; runtime not executed.
+- [ ] FA-C01–C07: compile and run full regression; exact damage, XP thresholds/hero share, specialities, formation bonuses, limited melee Stand Ground pursuit/return, mage stationary healing, movement/ritual/ship/structure/catapult parity and paired original tests. No parity acceptance yet.
+- [ ] Next major source batch: 0.6.2 Economy & Strategic Fidelity; carry unresolved FA-C items into final acceptance and prioritize verified mechanics over guesses.
+
+See `docs/ck/CK-13_14_COMBAT_UNIT_FIDELITY.md`, `docs/ck/CK-13_14_COMBAT_TIMING.json` and the updated command ledger. The following 0.6.0 checkpoint is historical.
 
 ## Gameplay Fidelity Audit checkpoint (0.6.0)
 
@@ -441,7 +452,7 @@ See `docs/ck/CK-01_SOURCE_ANALYSIS.md`, `CK-02_MECHANICS.md` and `CK-03_GAP_AUDI
 | CK-13.11 | Core authored in 0.5.3; parity open | Explicit orders, loyalty, restoration, ownership; 0.5.4 garrison/ejection authored; individual buildings pending |
 | CK-13.12 | Expanded in 0.5.4; runtime open | 0.5.4 offline 2–8-player migration authored; validation, full relations and network play pending |
 | CK-13.13 | Baseline expanded in 0.5.3; parity open | Recruitment, hero army, scouting, defense, capture and food cargo; per-opponent planning in 0.5.4 |
-| CK-13.14 | Started in 0.6.0; partial command-level audit and fixes | FA-C/E/V/P/A acceptance gates open; compile, paired reference tests and measured 20k pending |
+| CK-13.14 | Started in 0.6.0; 0.6.1 combat timing, learning and civilian recruitment implemented in source | FA-C/E/V/P/A acceptance gates open; compile, paired reference tests and measured 20k pending |
 
 The frontend selects classic rules; direct development fixtures and benchmarks retain legacy balance by default. 46 new shared cases authored across CK-13.1–13.6, not executed. See `docs/ck/CK-13_05_06_SUPPLY_TRANSPORT.md`. See also `docs/ck/CK-13_03_04_ECONOMY.md`. Exact world-unit calibration, original damage formula and ability effects are not inferred from other games. See `docs/ck/CK-13_01_02_UNITS_COMBAT.md`.
 

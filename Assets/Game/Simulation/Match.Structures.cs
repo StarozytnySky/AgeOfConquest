@@ -240,7 +240,7 @@ namespace Aoc.Simulation
                 if (!building.Alive || !ValidPlayer(owner) || IsEliminated(owner)) continue;
                 if (building.Kind == ClassicStructureKind.Gate)
                 {
-                    int presence = useSpatialGrid ? grid.Presence(units, building.Position, 350 * ReferenceScale) : StructurePresence(building.Position, 350 * ReferenceScale);
+                    int presence = useSpatialGrid ? grid.Presence(units, building.Position, 350 * ReferenceScale, includeCivilians: true) : StructurePresence(building.Position, 350 * ReferenceScale);
                     bool open = building.GateMode == ClassicGateMode.Open || building.GateMode == ClassicGateMode.Automatic && (presence & HostileMask(owner)) == 0 && (presence & GateFriendlyMask(owner)) != 0;
                     SetGateOpen(id, open);
                 }

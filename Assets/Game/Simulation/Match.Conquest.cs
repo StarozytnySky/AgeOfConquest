@@ -135,7 +135,7 @@ namespace Aoc.Simulation
             int presence = 0;
             for (int i = 0; i < units.Count; i++)
             {
-                UnitState u = units[i]; if (u.OnField && !IsWaterUnit(u.ClassId) && !IsWildlife(u.ClassId) && u.ClassId != ClassicUnitClass.Wagon && u.Position.DistanceSquared(position) <= (long)CaptureRadius * CaptureRadius) presence |= 1 << u.Faction;
+                UnitState u = units[i]; if (u.OnField && !IsWaterUnit(u.ClassId) && !IsWildlife(u.ClassId) && u.ClassId != ClassicUnitClass.Wagon && u.ClassId != ClassicUnitClass.Peasant && u.Position.DistanceSquared(position) <= (long)CaptureRadius * CaptureRadius) presence |= 1 << u.Faction;
 
             }
             return presence;

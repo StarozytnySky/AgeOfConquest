@@ -108,7 +108,7 @@ namespace Aoc.Simulation
         {
             if (nation != Civilization.Gaul && nation != Civilization.Roman) return false;
             if ((int)id <= 0 || (int)id >= Entries.Length) return false;
-            return id == ClassicUnitClass.Hero || id == ClassicUnitClass.Wagon || Entries[(int)id].Nation == nation;
+            return id == ClassicUnitClass.Hero || id == ClassicUnitClass.Wagon || id == ClassicUnitClass.Peasant || Entries[(int)id].Nation == nation;
         }
 
         /// <summary>Map the old visual archetype to its standard class for a playable nation.</summary>
@@ -143,6 +143,43 @@ namespace Aoc.Simulation
         // GSwordsman reference timing, rounded up to the fixed 20 Hz simulation clock.
         public const int AttackPeriodTicks = 22;
         public const int ActionTicks = 13;
+
+        /// <summary>Round the original animation milliseconds upward to the fixed simulation clock.</summary>
+        public static int AnimationTicks(int milliseconds) => Math.Max(1, (milliseconds * Match.TicksPerSecond + 999) / 1000);
+
+        /// <summary>Return the original attack clip duration and action moment. Ships retain the provisional fallback.</summary>
+        public static (int Duration, int Action) AttackTiming(ClassicUnitClass id)
+        {
+            switch (id)
+            {
+                case ClassicUnitClass.GSwordsman:
+                case ClassicUnitClass.GAxeman:
+                case ClassicUnitClass.GVikingLord:
+                case ClassicUnitClass.RLiberatus: return (1065, 639);
+                case ClassicUnitClass.GArcher: return (994, 781);
+                case ClassicUnitClass.GSpearman: return (1065, 497);
+                case ClassicUnitClass.GHorseman: return (1065, 568);
+                case ClassicUnitClass.GWFighter: return (923, 639);
+                case ClassicUnitClass.RHastatus: return (994, 426);
+                case ClassicUnitClass.RArcher: return (1065, 781);
+                case ClassicUnitClass.RGladiator: return (1065, 426);
+                case ClassicUnitClass.RPrinciple: return (840, 240);
+                case ClassicUnitClass.RScout: return (710, 284);
+                case ClassicUnitClass.RPraetorian: return (1095, 584);
+                case ClassicUnitClass.Hero: return (892, 375);
+                case ClassicUnitClass.TeutonWolf:
+                case ClassicUnitClass.TeutonMetal: return (994, 639);
+                case ClassicUnitClass.TeutonArcher: return (1065, 568);
+                case ClassicUnitClass.Wolf: return (675, 639);
+                default: return (1100, 650);
+            }
+        }
+
+        /// <summary>Get the quantized recovery duration for the current unit class.</summary>
+        public static int PeriodFor(ClassicUnitClass id) => AnimationTicks(AttackTiming(id).Duration);
+
+        /// <summary>Get the quantized strike moment for the current unit class.</summary>
+        public static int ActionFor(ClassicUnitClass id) => AnimationTicks(AttackTiming(id).Action);
 
         /// <summary>Return whether this reference class has a supported direct damage type.</summary>
         public static bool CanAttack(ClassicUnitClass id)

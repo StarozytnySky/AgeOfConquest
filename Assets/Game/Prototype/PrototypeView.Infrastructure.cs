@@ -80,6 +80,7 @@ namespace Aoc.Prototype
             if (!BlocksInfrastructureHud(point)) return false;
             if (mouse.leftButton.wasPressedThisFrame)
             {
+                pendingLearn = false;
                 if (BlocksRitualHud(point))
                 {
                     for (int i=0;i<4;i++) if (HasRitualSelection((ClassicRitual)i) && RitualRect((ClassicRitual)i).Contains(point)) { pendingRitual = (ClassicRitual)i; break; }

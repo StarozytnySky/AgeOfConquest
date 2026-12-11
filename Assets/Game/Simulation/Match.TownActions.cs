@@ -11,7 +11,7 @@ namespace Aoc.Simulation
         {
             if (!OwnsGarrison(faction, site) || (uint)action > (uint)TownAction.RepayLoan) return false;
             if (InfrastructureEnabled && !ServiceOperational(site,SettlementService.Tavern)) return false;
-            if (InfrastructureEnabled && ResearchRemaining(faction, site, SettlementService.Tavern) > 0) return false;
+            if (InfrastructureEnabled && (ResearchRemaining(faction, site, SettlementService.Tavern) > 0 || ServiceHasRecruitment(site, SettlementService.Tavern))) return false;
             if (townPlans[site].Finish != 0) return false;
             if (action == TownAction.TakeLoan || action == TownAction.RepayLoan) return CanLoanAction(faction, site, action);
             if (InfrastructureEnabled && action == TownAction.InvestGold && LocalResearch(site, "Free Wine") == 0) return false;
