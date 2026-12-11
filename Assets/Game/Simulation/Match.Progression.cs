@@ -13,7 +13,7 @@ namespace Aoc.Simulation
         internal const int DefensiveHistoryLimit = 64;
         private int[] retaliationDamage, healing, killerSlot, killerDamage;
         private readonly List<int> activeTraining = new List<int>();
-        public const int TrainingRange = 2500; // Provisional proximity for paired training; no automatic approach yet.
+        public const int TrainingRange = 2500; // Provisional distance for paired training.
 
         /// <summary>Read the effective combat level, including only a living same-owner commander's reversible bonus.</summary>
         public int EffectiveLevel(UnitState unit)
@@ -150,7 +150,7 @@ namespace Aoc.Simulation
         /// <summary>Stop friendly training before either participant drops below ten percent of maximum health.</summary>
         private static int TrainingFloor(UnitState unit) => (ClassicProgression.MaximumHealth(unit.ClassId, unit.Experience) + 9) / 10;
 
-        /// <summary>Pair unique selected friendly combatants by stable ID; validate proximity again when executing.</summary>
+        /// <summary>Pair unique selected friendly combatants by stable ID; validate participants again when executing.</summary>
         public void QueueTraining(int faction, IReadOnlyList<int> candidates)
         {
             if (!ClassicRules || Result != MatchResult.Running || candidates == null) return;
@@ -177,18 +177,26 @@ namespace Aoc.Simulation
                 if (OwnsLivingUnit(faction, id)) orders.Add(new Order { Kind = OrderKind.StopTraining, Faction = faction, UnitId = id });
         }
 
-        /// <summary>Recheck reciprocal ownership, capability and proximity at the tick boundary; preserve combat recovery.</summary>
+        /// <summary>Recheck reciprocal ownership and capability at the tick boundary; approach before training and preserve combat recovery.</summary>
         private void ApplyTrainingOrder(Order order)
         {
             if (!OwnsLivingUnit(order.Faction, order.UnitId)) return;
             int slot = unitSlots[order.UnitId];
             UnitState unit = units[slot];
-            if (order.Kind == OrderKind.StopTraining) { unit.TrainingPartnerId = -1; units[slot] = unit; return; }
+            if (order.Kind == OrderKind.StopTraining) { if (unit.TrainingPartnerId >= 0) unit.Destination = unit.Position; unit.TrainingPartnerId = -1; units[slot] = unit; return; }
             if (order.UnitId == order.TargetId || !OwnsLivingUnit(order.Faction, order.TargetId)) return;
             int otherSlot = unitSlots[order.TargetId];
             UnitState other = units[otherSlot];
-            if (!CanTrain(unit) || !CanTrain(other) || unit.Position.DistanceSquared(other.Position) > (long)TrainingRange * TrainingRange) return;
+            if (!CanTrain(unit) || !CanTrain(other)) return;
+            bool approach = unit.Position.DistanceSquared(other.Position) > (long)TrainingRange * TrainingRange;
+            Position rendezvous = new Position((int)(((long)unit.Position.X + other.Position.X) / 2), (int)(((long)unit.Position.Z + other.Position.Z) / 2));
+            if (approach && navigation != null && !navigation.IsWalkable(rendezvous)) rendezvous = other.Position;
+            if (approach && navigation != null && !navigation.IsWalkable(rendezvous)) return;
+            CancelTactical(unit.Id); CancelTactical(other.Id);
+            SuspendHeroFollow(unit.Id); SuspendHeroFollow(other.Id);
+            unit.TacticalMode = other.TacticalMode = TacticalOrderMode.None;
             StartTraining(ref unit, other.Id); StartTraining(ref other, unit.Id);
+            if (approach) unit.Destination = other.Destination = rendezvous;
             units[slot] = unit; units[otherSlot] = other;
             TrackTraining(unit.Id); TrackTraining(other.Id);
         }
@@ -219,13 +227,14 @@ namespace Aoc.Simulation
                 if (!unitSlots.TryGetValue(id, out int i)) continue;
                 UnitState a = units[i];
                 if (!a.Alive || a.TrainingPartnerId < 0) continue;
-                if (!unitSlots.TryGetValue(a.TrainingPartnerId, out int j)) { a.TrainingPartnerId = -1; units[i] = a; continue; }
+                if (!unitSlots.TryGetValue(a.TrainingPartnerId, out int j)) { a.TrainingPartnerId = -1; a.Destination = a.Position; units[i] = a; continue; }
                 UnitState b = units[j];
                 if (b.TrainingPartnerId != a.Id || a.Faction != b.Faction || !CanTrain(a) || !CanTrain(b) ||
-                    a.Position.DistanceSquared(b.Position) > (long)TrainingRange * TrainingRange ||
                     a.AttackWindup > 0 || b.AttackWindup > 0 || a.TargetId >= 0 || b.TargetId >= 0)
-                { a.TrainingPartnerId = -1; units[i] = a; continue; }
+                { a.TrainingPartnerId = -1; a.Destination = a.Position; units[i] = a; continue; }
                 activeTraining[keep++] = id;
+                if (a.Position.DistanceSquared(b.Position) > (long)TrainingRange * TrainingRange) continue;
+                a.Destination = a.Position; units[i] = a;
                 if (a.Id > b.Id || a.Cooldown != 0 || b.Cooldown != 0) continue;
                 int aLevel = ClassicProgression.Level(a.Experience), bLevel = ClassicProgression.Level(b.Experience);
                 int toB = Math.Min(b.Health - TrainingFloor(b), ClassicCombat.LevelDamage(a.ClassId, b.ClassId, aLevel, bLevel));

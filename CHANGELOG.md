@@ -1,3 +1,11 @@
+# 0.5.2 — Advanced formations and orders
+
+- Add simulation-owned Move, Attack Move, Patrol, Stand Ground and targeted attack plans with Shift queueing.
+- Distinguish ordinary movement from sight-based pursuit and stationary combat; resume the destination after contact.
+- Assemble attached troops and reform complete hero squads after explicit target loss.
+- Approach friendly training partners automatically; preserve independent movement and terrain blockers.
+- Add contextual order controls and regression cases. Original formation bonus interpretation, Explore and broader parity remain open. Unity and .NET runtime verification pending.
+
 # 0.5.1.3 — Formation march and precise ground orders
 
 - Coordinate hero squads and ordinary selections of up to 128 units using local assembly and shared displacement while space permits. Preserve ordinary movement through bottlenecks, combat interruption, newer individual orders and permanent hero membership.

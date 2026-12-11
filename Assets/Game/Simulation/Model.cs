@@ -66,6 +66,8 @@ namespace Aoc.Simulation
         public int SquadMoveSpeed; // Zero means ordinary independent movement.
         public int Food, CargoFood, CargoGold, TransportSite;
         public TransportAction TransportAction;
+        public TacticalOrderMode TacticalMode;
+        public Position TacticalDestination;
         public Position Position, Destination;
         public bool Alive => Health > 0;
     }

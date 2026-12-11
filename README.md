@@ -1,7 +1,23 @@
-# Age of Conquest — 0.5.1.3 Formation March and Precise Orders
+# Age of Conquest — 0.5.2 Advanced Formations and Orders
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## CK-13.9 advanced orders (0.5.2)
+
+Select soldiers to show Move, Attack, Patrol and Stand ground in the first
+four HUD buttons. With a hero selected, use **Orders** (last bottom button)
+to switch from army management to tactical commands. Arm a command, then
+right-click its destination. Default ground right-click issues Move;
+Ctrl+right-click ground issues Attack Move. Shift+right-click appends ground
+or target commands to the same selection's finite plan. Patrol and Stand
+ground are ongoing terminal orders; replace them with a normal command.
+Attach with a regular right-click on a friendly hero, select the hero to
+select its army. Training (Shift+T) now approaches a friendly partner before
+practice. No local graphics re-export is required.
+
+See [advanced orders notes](docs/ck/CK-13_09_ADVANCED_ORDERS.md) for precise
+scope, original evidence and open parity / runtime gates.
 
 ## CK-13.9 formation march and precise orders (0.5.1.3)
 

@@ -1,0 +1,34 @@
+{
+  "version": "0.5.2",
+  "base": "0.5.1.3",
+  "source": "original Celtic Kings: Rage of War, CK_RageOfWar.rar",
+  "reference_manual_pages": [
+    27,
+    28,
+    31
+  ],
+  "source_hashes": {
+    "Manual.pdf": "32e79b76e0797f30ffef907ca1535426a8e74b0fca395445b649de4c3abf8576",
+    "data.pak": "763580361887d7a330cf3f332e406303734412d85e23fca22365452246f3a7d4",
+    "FORMATIONS.XML": "b6cde608e6aadc78ebdc175cde26b29654ce39ad42a3d2ee53c4a45ba2c2d76f"
+  },
+  "python_tool_tests": {
+    "executed": 88,
+    "passed": 88,
+    "scripts": 10,
+    "scope": "existing Python import and verification tools, not C# runtime"
+  },
+  "nunit_cases_authored": 14,
+  "nunit_executed": false,
+  "unity_compile_executed": false,
+  "original_game_runtime_comparison_executed": false,
+  "benchmark_20000_executed": false,
+  "source_limitations": [
+    "Universal Shift semantics and Explore not implemented",
+    "Formation bonuses and geometry require original runtime calibration",
+    "Mixed/multi-hero orders use ordinary formation placement",
+    "Formation march synchronization remains limited to groups of at most 128",
+    "Follow and training approach thresholds provisional",
+    "No Unity or dotnet installed in build environment"
+  ]
+}

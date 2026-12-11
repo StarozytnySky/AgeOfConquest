@@ -32,7 +32,7 @@ namespace Aoc.Simulation
         private const int CaptureRadius = 4500;
         private const int StockLimit = 1000000;
 
-        private enum OrderKind { Move, Attack, Recruit, Transport, Train, StopTraining, GroupMarch, HeroAttach, HeroDetach, HeroFormation, HeroMove, HeroAttack }
+        private enum OrderKind { Move, Attack, Recruit, Transport, Train, StopTraining, GroupMarch, HeroAttach, HeroDetach, HeroFormation, HeroMove, HeroAttack, Tactical }
         private struct Order
         {
             public OrderKind Kind;
@@ -42,6 +42,8 @@ namespace Aoc.Simulation
             public ClassicUnitClass ClassId;
             public TransportAction TransportAction;
             public int[] Members;
+            public TacticalStep Tactical;
+            public bool Append;
         }
 
         private readonly IUnitStore units;
@@ -464,6 +466,7 @@ namespace Aoc.Simulation
             if (Result != MatchResult.Running) return;
             Tick++;
             ApplyOrders();
+            UpdateHeroFollow();
             MoveUnits();
             if (useSpatialGrid) grid.Rebuild(units);
             ResolveCombat();
@@ -475,6 +478,7 @@ namespace Aoc.Simulation
                 if (Tick % ClassicSupply.HungerTicks == 0) ResolveSupply();
             }
             RetireCasualties();
+            if (Result == MatchResult.Running) AdvanceTacticalPlans();
             if (Fog != null && Tick % WorldFog.RefreshPeriod == 0) Fog.Refresh(units, settlements);
             if (benchmark) return;
             if (ClassicRules)
@@ -499,6 +503,7 @@ namespace Aoc.Simulation
                 }
                 if (order.Kind == OrderKind.Train || order.Kind == OrderKind.StopTraining) { ApplyTrainingOrder(order); continue; }
                 if (order.Kind == OrderKind.GroupMarch) { ApplyGroupMarch(order.Faction, order.Members); continue; }
+                if (order.Kind == OrderKind.Tactical) { ApplyTacticalOrder(order); continue; }
                 if ((int)order.Kind >= (int)OrderKind.HeroAttach) { ApplyHeroOrder(order); continue; }
                 if (!OwnsLivingUnit(order.Faction, order.UnitId)) continue;
                 int slot = unitSlots[order.UnitId];
@@ -506,6 +511,7 @@ namespace Aoc.Simulation
                 if (order.Kind == OrderKind.Transport)
                 {
                     if (unit.ClassId != ClassicUnitClass.Wagon || !OwnsTransportSite(unit.Faction, order.SettlementId)) continue;
+                    CancelTactical(unit.Id); SuspendHeroFollow(unit.Id); unit.TacticalMode = TacticalOrderMode.None;
                     unit.TrainingPartnerId = -1;
                     unit.SquadMoveSpeed = 0;
                     unit.TransportAction = order.TransportAction; unit.TransportSite = order.SettlementId;
@@ -516,6 +522,7 @@ namespace Aoc.Simulation
                 }
                 else if (order.Kind == OrderKind.Move)
                 {
+                    CancelTactical(unit.Id); SuspendHeroFollow(unit.Id); unit.TacticalMode = TacticalOrderMode.None;
                     unit.TrainingPartnerId = -1;
                     unit.SquadMoveSpeed = 0;
                     unit.TransportAction = TransportAction.None; unit.TransportSite = -1;
@@ -524,7 +531,7 @@ namespace Aoc.Simulation
                     unit.AttackWindup = 0; unit.PendingAttackTarget = -1;
                 }
                 else if (TryGetUnit(order.TargetId, out UnitState target) && CanSeeUnit(unit.Faction, target) && target.Faction != unit.Faction)
-                { unit.TrainingPartnerId = -1; unit.SquadMoveSpeed = 0; unit.TargetId = order.TargetId; unit.Destination = target.Position;
+                { CancelTactical(unit.Id); SuspendHeroFollow(unit.Id); unit.TacticalMode = TacticalOrderMode.None; unit.TrainingPartnerId = -1; unit.SquadMoveSpeed = 0; unit.TargetId = order.TargetId; unit.Destination = target.Position;
                     if (unit.PendingAttackTarget != order.TargetId) { unit.AttackWindup = 0; unit.PendingAttackTarget = -1; } }
                 units[slot] = unit;
             }
@@ -622,11 +629,13 @@ namespace Aoc.Simulation
                     speed = unit.AttackWindup > 0 ? 0 : unit.SquadMoveSpeed > 0 ? Math.Min(spec.Speed, unit.SquadMoveSpeed) : spec.Speed;
                     if (unit.TargetId >= 0)
                     {
-                        if (!TryGetUnit(unit.TargetId, out UnitState target) || !CanSeeUnit(unit.Faction, target))
+                        if (!TryGetUnit(unit.TargetId, out UnitState target) || !CanSeeUnit(unit.Faction, target) ||
+                            (unit.TacticalMode == TacticalOrderMode.AttackMove || unit.TacticalMode == TacticalOrderMode.Patrol) && unit.Position.DistanceSquared(target.Position) > (long)TacticalSight(unit) * TacticalSight(unit))
                         {
                             unit.TargetId = -1;
                             // Pursue only the last observed location, never a hidden or retired target.
                             if (Fog == null) unit.Destination = unit.Position;
+                            EndTacticalPursuit(ref unit);
                         }
                         else
                         {
@@ -693,7 +702,7 @@ namespace Aoc.Simulation
             if (disposed) return;
             disposed = true;
             try { movement.Dispose(); }
-            finally { formationMarches.Clear(); marchOwners.Clear(); heroSquads.Clear(); firstStrikeHistory.Clear(); activeTraining.Clear(); unitSlots.Clear(); if (!ReferenceEquals(movement, units)) units.Dispose(); }
+            finally { followingHeroes.Clear(); followingMembers.Clear(); dirtyHeroFormations.Clear(); tacticalPlans.Clear(); tacticalOwners.Clear(); formationMarches.Clear(); marchOwners.Clear(); heroSquads.Clear(); firstStrikeHistory.Clear(); activeTraining.Clear(); unitSlots.Clear(); if (!ReferenceEquals(movement, units)) units.Dispose(); }
         }
 
         /// <summary>Accumulate simultaneous damage and record casualties for post-capture retirement.</summary>
@@ -733,6 +742,7 @@ namespace Aoc.Simulation
                 if (damage[i] == 0) continue;
                 UnitState unit = units[i];
                 bool wasAlive = unit.Alive;
+                if (unit.TrainingPartnerId >= 0) unit.Destination = unit.Position;
                 unit.TrainingPartnerId = -1;
                 unit.Health = Math.Max(0, unit.Health - damage[i]);
                 if (wasAlive && !unit.Alive)
@@ -752,6 +762,13 @@ namespace Aoc.Simulation
         {
             if (!ClassicCombat.CanAttack(unit.ClassId)) return;
             UnitSpec spec = GetUnitSpec(unit);
+            // Reference Move ignores hostiles until arrival; Stand Ground only fires within weapon range.
+            if ((unit.TacticalMode == TacticalOrderMode.Move || unit.TacticalMode == TacticalOrderMode.StandGround) && !unit.Position.Equals(unit.TacticalDestination)) return;
+            if ((unit.TacticalMode == TacticalOrderMode.AttackMove || unit.TacticalMode == TacticalOrderMode.Patrol) && unit.TargetId < 0)
+            {
+                int nearby = (Tick + unit.Id) % 5 == 0 ? FindEnemy(unit, TacticalSight(unit)) : unit.Cooldown == 0 ? FindEnemy(unit, spec.Range) : -1;
+                if (nearby >= 0) { unit.TargetId = units[nearby].Id; unit.Destination = units[nearby].Position; }
+            }
             if (unit.AttackWindup > 0)
             {
                 if (--unit.AttackWindup == 0)
@@ -768,8 +785,14 @@ namespace Aoc.Simulation
                 return;
             }
             if (unit.Cooldown != 0) return;
-            int candidate = FindEnemy(unit, spec.Range);
+            int candidate;
+            if (unit.TacticalMode == TacticalOrderMode.AttackTarget || unit.TacticalMode == TacticalOrderMode.AttackMove || unit.TacticalMode == TacticalOrderMode.Patrol)
+            {
+                if (!unitSlots.TryGetValue(unit.TargetId, out candidate) || !CanSeeUnit(unit.Faction, units[candidate]) || units[candidate].Faction == unit.Faction || unit.Position.DistanceSquared(units[candidate].Position) > (long)spec.Range * spec.Range) return;
+            }
+            else candidate = FindEnemy(unit, spec.Range);
             if (candidate < 0) return;
+            if (unit.TrainingPartnerId >= 0) unit.Destination = unit.Position;
             unit.TrainingPartnerId = -1;
             unit.PendingAttackTarget = units[candidate].Id;
             unit.AttackWindup = ClassicCombat.ActionTicks;
@@ -882,6 +905,7 @@ namespace Aoc.Simulation
                 UnitState unit = units[i];
                 if (unit.Alive) continue;
                 int last = units.Count - 1;
+                CancelTactical(unit.Id);
                 RetireHeroLinks(unit.Id);
                 firstStrikeHistory.Remove(unit.Id);
                 unitSlots.Remove(unit.Id);

@@ -1,0 +1,205 @@
+using Aoc.Simulation;
+using NUnit.Framework;
+
+namespace Aoc.Tests
+{
+    public sealed class ClassicTacticalOrdersTests
+    {
+        /// <summary>Shift preserves the first movement goal and starts the second only after arrival.</summary>
+        [Test]
+        public void ShiftQueuesGroundWaypoints()
+        {
+            using var match = new Match(classicRules: true);
+            Position start = match.UnitAt(1).Position;
+            Position first = new Position(start.X + 600, start.Z);
+            Position second = new Position(start.X + 1200, start.Z);
+            Assert.That(match.QueueTacticalGround(0, new[] { 1 }, TacticalOrderMode.Move, first), Is.True);
+            Assert.That(match.QueueTacticalGround(0, new[] { 1, 1 }, TacticalOrderMode.Move, second, true), Is.True);
+            match.Step();
+            Assert.That(match.UnitAt(1).Destination, Is.EqualTo(first));
+            Assert.That(match.PendingTacticalOrders(0, 1), Is.EqualTo(1));
+            bool reachedFirst = false;
+            for (int i = 0; i < 30; i++) { match.Step(); reachedFirst |= match.UnitAt(1).Position.Equals(first); }
+            Assert.That(reachedFirst, Is.True);
+            Assert.That(match.UnitAt(1).Position, Is.EqualTo(second));
+            Assert.That(match.GetTacticalMode(0, 1), Is.EqualTo(TacticalOrderMode.None));
+        }
+
+        /// <summary>A new ordinary order replaces a plan, without executing the old queued destination later.</summary>
+        [Test]
+        public void IndependentOrderCancelsQueue()
+        {
+            using var match = new Match(classicRules: true);
+            Position start = match.UnitAt(1).Position;
+            match.QueueTacticalGround(0, new[] { 1 }, TacticalOrderMode.Move, new Position(start.X + 3000, start.Z));
+            match.QueueTacticalGround(0, new[] { 1 }, TacticalOrderMode.Move, new Position(start.X + 4000, start.Z), true);
+            match.Step();
+            match.QueueMove(0, 1, start);
+            for (int i = 0; i < 20; i++) match.Step();
+            Assert.That(match.UnitAt(1).Position, Is.EqualTo(start));
+            Assert.That(match.PendingTacticalOrders(0, 1), Is.Zero);
+        }
+
+        /// <summary>A queued attack does not replace movement until the preceding waypoint has been reached.</summary>
+        [Test]
+        public void ShiftQueuesExplicitAttack()
+        {
+            using var match = new Match(classicRules: true);
+            Position start = match.UnitAt(1).Position;
+            Position first = new Position(start.X + 600, start.Z);
+            match.QueueTacticalGround(0, new[] { 1 }, TacticalOrderMode.Move, first);
+            Assert.That(match.QueueTacticalAttack(0, new[] { 1 }, 9, true), Is.True);
+            match.Step();
+            Assert.That(match.UnitAt(1).TargetId, Is.EqualTo(-1));
+            Assert.That(match.PendingTacticalOrders(0, 1), Is.EqualTo(1));
+            for (int i = 0; i < 10; i++) match.Step();
+            Assert.That(match.UnitAt(1).TargetId, Is.EqualTo(9));
+            Assert.That(match.GetTacticalMode(0, 1), Is.EqualTo(TacticalOrderMode.AttackTarget));
+        }
+
+        /// <summary>A slain explicit target is retired and a complete hero roster starts reforming.</summary>
+        [Test]
+        public void HeroReformsAfterTargetDies()
+        {
+            var movement = new ContactFixture { Distance = 500, Enabled = false };
+            var store = new ManagedUnitStore();
+            using var match = new Match(classicRules: true, movement: movement, unitStore: store);
+            match.QueueHeroAttach(0, 0, new[] { 1, 2 });
+            match.Step();
+            UnitState target = store[9]; target.Health = 1; store[9] = target;
+            match.QueueTacticalAttack(0, new[] { 0, 1, 2 }, 9, hero: 0);
+            movement.Enabled = true;
+            for (int i = 0; i < 40 && match.TryGetUnit(9, out _); i++) match.Step();
+            movement.Enabled = false;
+            Assert.That(match.TryGetUnit(9, out _), Is.False);
+            for (int i = 0; i < 20; i++) match.Step();
+            Assert.That(match.HeroCommander(0, 1), Is.EqualTo(0));
+            Assert.That(match.UnitAt(1).TargetId, Is.EqualTo(-1));
+            Assert.That(match.UnitAt(1).Destination, Is.Not.EqualTo(match.UnitAt(2).Destination));
+        }
+
+        /// <summary>A patrol visits its destination and returns to the original location repeatedly.</summary>
+        [Test]
+        public void PatrolReturnsToOrigin()
+        {
+            using var match = new Match(classicRules: true);
+            Position start = match.UnitAt(1).Position;
+            Position end = new Position(start.X + 500, start.Z);
+            match.QueueTacticalGround(0, new[] { 1 }, TacticalOrderMode.Patrol, end);
+            int endpoints = 0, origins = 0;
+            for (int i = 0; i < 40; i++)
+            {
+                match.Step();
+                if (match.UnitAt(1).Position.Equals(end)) endpoints++;
+                if (match.UnitAt(1).Position.Equals(start)) origins++;
+            }
+            Assert.That(endpoints, Is.GreaterThanOrEqualTo(2));
+            Assert.That(origins, Is.GreaterThanOrEqualTo(2));
+            Assert.That(match.GetTacticalMode(0, 1), Is.EqualTo(TacticalOrderMode.Patrol));
+        }
+
+        /// <summary>Move ignores an adjacent enemy while attack-move acquires it; stand-ground never pursues beyond range.</summary>
+        [TestCase(TacticalOrderMode.Move, 500, false)]
+        [TestCase(TacticalOrderMode.AttackMove, 4000, true)]
+        [TestCase(TacticalOrderMode.Patrol, 4000, true)]
+        [TestCase(TacticalOrderMode.StandGround, 4000, false)]
+        public void DistinctCombatPolicies(TacticalOrderMode mode, int enemyDistance, bool pursues)
+        {
+            var movement = new ContactFixture { Distance = enemyDistance };
+            using var match = new Match(classicRules: true, movement: movement);
+            Position start = match.UnitAt(1).Position;
+            Position goal = mode == TacticalOrderMode.StandGround ? start : new Position(start.X + 5000, start.Z);
+            match.QueueTacticalGround(0, new[] { 1 }, mode, goal);
+            for (int i = 0; i < 6; i++) match.Step();
+            UnitState unit = match.UnitAt(1);
+            Assert.That(unit.TargetId >= 0, Is.EqualTo(pursues));
+            if (mode == TacticalOrderMode.Move) Assert.That(unit.AttackWindup, Is.Zero);
+            if (mode == TacticalOrderMode.StandGround) Assert.That(unit.Position, Is.EqualTo(start));
+        }
+
+        /// <summary>Stand-ground permits a strike within weapon range without changing the order destination.</summary>
+        [Test]
+        public void StandGroundAttacksWithoutChase()
+        {
+            var movement = new ContactFixture { Distance = 500 };
+            using var match = new Match(classicRules: true, movement: movement);
+            Position start = match.UnitAt(1).Position;
+            match.QueueTacticalGround(0, new[] { 1 }, TacticalOrderMode.StandGround, start);
+            match.Step();
+            Assert.That(match.UnitAt(1).AttackWindup, Is.GreaterThan(0));
+            Assert.That(match.UnitAt(1).Position, Is.EqualTo(start));
+            Assert.That(match.UnitAt(1).Destination, Is.EqualTo(start));
+        }
+
+        /// <summary>One newer independent order leaves other members of the old plan and their pending steps intact.</summary>
+        [Test]
+        public void PartialOverridePreservesOtherParticipants()
+        {
+            using var match = new Match(classicRules: true);
+            Position start = match.UnitAt(1).Position;
+            Position end = new Position(start.X + 6000, start.Z);
+            match.QueueTacticalGround(0, new[] { 1, 2 }, TacticalOrderMode.Move, end);
+            match.QueueTacticalGround(0, new[] { 1, 2 }, TacticalOrderMode.Move, start, true);
+            match.Step();
+            match.QueueMove(0, 1, start);
+            match.Step();
+            Assert.That(match.PendingTacticalOrders(0, 1), Is.Zero);
+            Assert.That(match.PendingTacticalOrders(0, 2), Is.EqualTo(1));
+        }
+
+        /// <summary>Newly attached soldiers receive an assembly goal and independent commands remain respected.</summary>
+        [Test]
+        public void IdleAttachAssemblesAndRespectsOverride()
+        {
+            using var match = new Match(classicRules: true);
+            Position start = match.UnitAt(1).Position;
+            match.QueueHeroAttach(0, 0, new[] { 1 });
+            for (int i = 0; i < 6; i++) match.Step();
+            Assert.That(match.UnitAt(1).Destination, Is.Not.EqualTo(start));
+            match.QueueMove(0, 1, start);
+            for (int i = 0; i < 20; i++) match.Step();
+            Assert.That(match.UnitAt(1).Destination, Is.EqualTo(start));
+            Assert.That(match.HeroCommander(0, 1), Is.EqualTo(0));
+        }
+
+        /// <summary>Distant friendly soldiers approach a shared location, then practice without lethal damage.</summary>
+        [Test]
+        public void DistantTrainingPartnersApproach()
+        {
+            using var match = new Match(classicRules: true);
+            Assert.That(match.UnitAt(1).Position.DistanceSquared(match.UnitAt(7).Position), Is.GreaterThan((long)Match.TrainingRange * Match.TrainingRange));
+            match.QueueTraining(0, new[] { 1, 7 });
+            match.Step();
+            Assert.That(match.UnitAt(1).TrainingPartnerId, Is.EqualTo(7));
+            Assert.That(match.UnitAt(1).Experience, Is.Zero);
+            for (int i = 0; i < 60; i++) match.Step();
+            Assert.That(match.UnitAt(1).Experience, Is.GreaterThan(0));
+            Assert.That(match.UnitAt(7).Experience, Is.GreaterThan(0));
+        }
+
+        /// <summary>Reject foreign identities, unsupported modes and friendly targets without changing a plan.</summary>
+        [Test]
+        public void InvalidCommandsDoNotEnqueue()
+        {
+            using var match = new Match(classicRules: true);
+            Position start = match.UnitAt(1).Position;
+            Assert.That(match.QueueTacticalGround(0, new[] { 9 }, TacticalOrderMode.Move, start), Is.False);
+            Assert.That(match.QueueTacticalGround(0, new[] { 1 }, TacticalOrderMode.AttackTarget, start), Is.False);
+            Assert.That(match.QueueTacticalAttack(0, new[] { 1 }, 2), Is.False);
+            Assert.That(match.QueueTacticalAttack(-1, new[] { 1 }, 9), Is.False);
+        }
+
+        private sealed class ContactFixture : IMovementBackend
+        {
+            public int Distance;
+            public bool Enabled = true;
+            /// <summary>Place an opponent at a stable relative position while preserving authoritative chunk bookkeeping.</summary>
+            public void Execute(MovementInput[] input, Position[] output, int count)
+            {
+                for (int i = 0; i < count; i++) output[i] = MovementKernel.Advance(input[i]);
+                if (Enabled && count > 9) output[9] = new Position(output[1].X + Distance, output[1].Z);
+            }
+            public void Dispose() { }
+        }
+    }
+}

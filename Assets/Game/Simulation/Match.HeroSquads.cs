@@ -157,6 +157,10 @@ namespace Aoc.Simulation
                         int oldHero = heroSquads.Commander(candidate.Id);
                         if (heroSquads.Attach(heroId, candidate.Id, capacity))
                         {
+                            CancelTactical(candidate.Id);
+                            ApplyMoveTo(candidate.Id, candidate.Position, 0);
+                            BeginHeroFollow(heroId, candidate.Id);
+                            if (oldHero >= 0) dirtyHeroFormations.Add(oldHero);
                             ClearSquadSpeed(candidate.Id);
                             if (oldHero >= 0 && heroSquads.Find(oldHero)?.Members.Count == 0) ClearSquadSpeed(oldHero);
                         }
@@ -173,27 +177,31 @@ namespace Aoc.Simulation
                     break;
                 case OrderKind.HeroFormation:
                     heroSquads.SetFormation(heroId, (HeroFormation)order.TargetId);
+                    if (squad != null && squad.Members.Count > 0) dirtyHeroFormations.Add(heroId);
                     break;
                 case OrderKind.HeroMove:
-                    ApplyHeroMove(order.Faction, heroId, order.Destination, squad);
+                    if (ApplyHeroMove(order.Faction, heroId, order.Destination, squad))
+                    { CancelTactical(heroId); if (squad != null) foreach (int member in squad.Members) CancelTactical(member); }
                     break;
                 case OrderKind.HeroAttack:
                     if (!TryGetUnit(order.TargetId, out UnitState target) || target.Faction == order.Faction || !CanSeeUnit(order.Faction, target)) break;
+                    CancelTactical(heroId);
                     ApplyHeroAttack(heroId, target);
                     if (squad != null)
                     {
-                        foreach (int member in squad.Members) ApplyHeroAttack(member, target);
+                        foreach (int member in squad.Members) { CancelTactical(member); ApplyHeroAttack(member, target); }
                         MoveHeroSupport(heroId, squad, target.Position);
+                        ResumeHeroFollow(heroId, squad, true);
                     }
                     break;
             }
         }
 
         /// <summary>Assign distinct destinations and cap march speed to the slowest living member.</summary>
-        private void ApplyHeroMove(int faction, int heroId, Position center, HeroSquadRoster.Squad squad)
+        private bool ApplyHeroMove(int faction, int heroId, Position center, HeroSquadRoster.Squad squad)
         {
-            if (!TryGetUnit(heroId, out UnitState hero) || navigation != null && !navigation.IsWalkable(center)) return;
-            if (squad == null || squad.Members.Count == 0) { ApplyMoveTo(heroId, center, 0); return; }
+            if (!TryGetUnit(heroId, out UnitState hero) || navigation != null && !navigation.IsWalkable(center)) return false;
+            if (squad == null || squad.Members.Count == 0) { ApplyMoveTo(heroId, center, 0); return true; }
             var members = new List<UnitState>(squad.Members.Count);
             int speed = GetUnitSpec(hero).Speed;
             foreach (int id in squad.Members)
@@ -207,7 +215,7 @@ namespace Aoc.Simulation
                 });
             var positions = HeroFormationGeometry.Place(World, navigation, hero.Position, center, members, squad.Formation);
             // Reject incomplete placements rather than splitting the formation silently.
-            foreach (Position? position in positions) if (!position.HasValue) return;
+            foreach (Position? position in positions) if (!position.HasValue) return false;
             ApplyMoveTo(heroId, positions[0].Value, speed);
             var ids = new int[members.Count + 1];
             ids[0] = heroId;
@@ -217,6 +225,8 @@ namespace Aoc.Simulation
                 ApplyMoveTo(members[i].Id, positions[i + 1].Value, speed);
             }
             RegisterFormationMarch(ids);
+            ResumeHeroFollow(heroId, squad, false);
+            return true;
         }
 
         /// <summary>Set a march destination using the ordinary movement state and cancellation rules.</summary>
@@ -268,6 +278,9 @@ namespace Aoc.Simulation
         {
             int hero = heroSquads.Commander(id);
             if (!heroSquads.Detach(id)) return;
+            CancelTactical(id);
+            SuspendHeroFollow(id);
+            if (hero >= 0) dirtyHeroFormations.Add(hero);
             ClearSquadSpeed(id);
             if (heroSquads.Find(hero)?.Members.Count == 0) ClearSquadSpeed(hero);
         }
@@ -285,9 +298,10 @@ namespace Aoc.Simulation
         private void RetireHeroLinks(int id)
         {
             if (heroSquads.Find(id) is HeroSquadRoster.Squad squad)
-                foreach (int member in squad.Members) ClearSquadSpeed(member);
+                foreach (int member in squad.Members) { ClearSquadSpeed(member); SuspendHeroFollow(member); }
             DetachHeroMember(id);
             heroSquads.Retire(id);
+            followingHeroes.Remove(id); dirtyHeroFormations.Remove(id); SuspendHeroFollow(id);
         }
     }
 }

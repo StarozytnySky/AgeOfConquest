@@ -1,12 +1,12 @@
 # Roadmap — Age of Conquest
 
-Version: 0.5.1.3 (CK-13.9 formation march and precise ground orders; gameplay/runtime verification open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.5.2 (CK-13.9 advanced tactical orders implemented in source; original parity and runtime verification open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Current release sequence — Celtic Kings Fidelity
 
 - 0.4.x: local asset decoding, calibration and renderer integration.
-- 0.5.x: CK-13.7 hero squads started in 0.5.0; CK-13.8 progression implemented in 0.5.1; 0.5.1.1 contextual hero selection/attach and nonblocking movement; 0.5.1.2 road-neutral routing and uniform land speed; 0.5.1.3 coordinated marches, direct steering and click feedback; continue CK-13.9–13.14 gameplay fidelity.
+- 0.5.x: CK-13.7 hero squads started in 0.5.0; CK-13.8 progression implemented in 0.5.1; 0.5.1.1 contextual hero selection/attach and nonblocking movement; 0.5.1.2 road-neutral routing and uniform land speed; 0.5.1.3 coordinated marches, direct steering and click feedback; 0.5.2 advanced orders, queueing, follow/reform and training approach; continue CK-13.10–13.14 gameplay fidelity, retain outstanding CK-13.9 parity gates.
 - 0.6.x: visual acceptance, performance and stability, including 20k active units.
 - 0.7.x: optional independent Remastered HD art pack.
 
@@ -30,6 +30,22 @@ implementation remains unchanged; previous visual and measured performance gates
 not distributed. See `docs/ck/CK-12_01_03_ASSET_IMPORT.md` and
 `docs/ck/ASSET_DECODE_VALIDATION.json`.
 
+## CK-13.9 advanced orders gate (0.5.2)
+
+- [x] Reopen original Rage of War manual pp. 27–28, 31 and FORMATIONS.XML from data.pak; distinguish observed commands from uncertain implementation details.
+- [x] Author simulation-owned Move, Attack Move, Patrol, Stand Ground and explicit target attack plans; validate ownership, visibility, walkability and stable IDs at tick boundaries.
+- [x] Add finite ground/attack queues (32 pending steps per unchanged selection), persistent patrol/stand-ground terminal orders and cancellation by newer individual commands.
+- [x] Separate ordinary ground move from sight-based attack/patrol acquisition and in-range-only stand-ground combat. Restore planned destination after pursuit; reform eligible full hero rosters after explicit attack.
+- [x] Track attached soldiers for idle assembly and approach during active hero movement; re-enable following on full hero orders and respect independent overrides. Formation selection can reapply active ground order when safe.
+- [x] Add automatic training rendezvous, preserving nonlethal practice, experience cap and cancellation.
+- [x] Expose tactical command buttons, Ctrl+PPM, Shift+PPM and current order/queue information in HUD. No graphic pack update required.
+- [x] Author 14 NUnit cases and run 88 existing Python tooling tests. Verify release patch and project archive.
+- [ ] Execute C# tests, compile Unity and exercise all commands against original game. Measure sight acquisition and group-plan cost at 20k active units.
+- [ ] CK-13.9 parity remaining: Explore, exact formation bonus semantics (XML/description discrepancy), original rotation/spacing, precise follow geometry and attach radius, mixed/multi-hero orders, all-command Shift semantics including partial selections, synchronized groups >128, training target selection/animations, original command icons. Keep separate from the next milestone; do not claim 1:1 until verified.
+- [ ] Next feature milestone CK-13.10: hero inventory, item pickup/use/transfer, effect rules and HUD; retain CK-13.9 unresolved gates for final fidelity audit.
+
+See `docs/ck/CK-13_09_ADVANCED_ORDERS.md`.
+
 ## CK-13.9 formation march and precise orders gate (0.5.1.3)
 
 - [x] Add an authoritative temporary march roster independent of permanent hero membership; coordinate hero squads and ordinary selections up to 128 living units in local open space.
@@ -39,7 +55,7 @@ not distributed. See `docs/ck/CK-12_01_03_ASSET_IMPORT.md` and
 - [x] Add noninteractive world-anchored expanding green/red ground-click pulse (650 ms) and tighten contextual tactical right-click hit radius. Green means queued, not route completion.
 - [x] Author six NUnit regression cases for moving formation offsets, individual cancellation, exact steering, corner/revision and obstacle fallback. Execute 88 existing Python tool tests.
 - [ ] Execute C# tests, compile Unity and confirm movement and visual feedback in gameplay. Measure 20k load; coordinated march benchmark not yet implemented.
-- [ ] Remaining CK-13.9: persistent idle follow/attach approach, formation recovery after explicit attack orders, original formation geometry/rotation, multi-hero command semantics, large-group coordination, patrol/attack-move/hold/stand-ground, order queue, bonuses and training presentation.
+- [ ] Historical remaining CK-13.9 scope: see the 0.5.2 advanced orders gate above for updated implementation status and open items.
 
 See `docs/ck/CK-13_09_FORMATION_MARCH.md`.
 
@@ -57,7 +73,7 @@ See `docs/ck/CK-13_09_FORMATION_MARCH.md`.
 - [x] Remove unit-vs-unit blocking from classic movement, retaining navigation topology, static and dynamic obstacles, combat and distinct formation destinations. Explicit legacy benchmarks may still enable their old avoidance resolver.
 - [x] Author eight NUnit cases for contextual orders, selection, transfers, pass-through and terrain restrictions; extend full-roster regression. Existing Python tool suite: 88/88 executed.
 - [ ] Execute Unity/.NET tests and manual tactical click/selection, dense allied and enemy traffic, terrain and 20k measurements. Do not treat authored tests as executed.
-- [ ] Full CK-13.9 (0.5.2): persistent follow/reform, attach approach, additional orders, patrol, attack-move, hold/stand-ground, order queues, formation bonuses and training presentation.
+- [ ] Full CK-13.9 parity: updated in the 0.5.2 advanced orders gate; runtime acceptance and remaining mechanisms still open.
 
 See `docs/ck/CK-13_09_CONTROLS_HOTFIX.md`.
 
@@ -75,7 +91,7 @@ See `docs/ck/CK-13_09_CONTROLS_HOTFIX.md`.
 
 - [x] Deliver versioned 0.5.1 source, updated roadmap, changed files and exact patch.
 - [ ] Original combat/XP experiments and all runtime acceptance, including source discrepancies, remain open. No original assets are distributed.
-- [ ] Next CK-13.9: persistent cohesion, additional orders, patrol, attack-move, stand-ground, formation bonuses and full training command presentation; CK-13.10+ items, rituals and other mechanics as scheduled.
+- [ ] CK-13.9 status updated in 0.5.2 gate above; CK-13.10+ items, rituals and other mechanics remain scheduled.
 
 See `docs/ck/CK-13_08_PROGRESSION.md` and `docs/ck/CK-13_08_VALIDATION.json`.
 
@@ -303,7 +319,7 @@ See `docs/ck/CK-01_SOURCE_ANALYSIS.md`, `CK-02_MECHANICS.md` and `CK-03_GAP_AUDI
 | CK-13.6 | Physical transport foundation implemented — validation open | Common mule, shared gold/food cargo, arrival-based one-shot commands, stable IDs, local ownership checks, UI; actual mule stats, route automation, ships and cargo capture open |
 | CK-13.7 | Core hero squads implemented in source — runtime validation open | 50 per hero, unique memberships, transfers, detach/death cleanup, four provisional formation layouts, move/attack, contextual HUD; persistent follow, original behavior and AI open |
 | CK-13.8 | Source foundations implemented in 0.5.1 | Personal and borrowed XP, damage interpolation, specialities, paired training and HUD; original formula calibration and runtime acceptance open |
-| CK-13.9 | Partial controls and movement foundations delivered in 0.5.1.1–0.5.1.3 | Direct attach, auto selection, nonblocking movement, uniform land speed, local synchronized march and click feedback; persistent follow and advanced orders remain planned for 0.5.2 |
+| CK-13.9 | Advanced orders implemented in source in 0.5.2; parity open | Move, Attack Move, Patrol, Stand Ground, target attacks, finite queues, basic follow/reform, training rendezvous; Explore, bonuses, original geometry, complete queue semantics and runtime verification remain open |
 | CK-13.10 | Planned | Hero inventory |
 | CK-13.11 | Planned | Capture and loyalty |
 | CK-13.12 | Planned | Players, alliances and diplomacy |
