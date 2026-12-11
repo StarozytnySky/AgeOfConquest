@@ -61,8 +61,8 @@ namespace Aoc.Tests
             {
                 int slash = ClassicCombat.Damage(ClassicUnitClass.GSwordsman, ClassicUnitClass.RHastatus, 1, 2, tick);
                 int pierce = ClassicCombat.Damage(ClassicUnitClass.GArcher, ClassicUnitClass.RHastatus, 1, 2, tick);
-                Assert.That(slash, Is.EqualTo(1));
-                Assert.That(pierce, Is.InRange(4, 16));
+                Assert.That(slash, Is.EqualTo(6));
+                Assert.That(pierce, Is.EqualTo(16));
                 Assert.That(pierce, Is.EqualTo(ClassicCombat.Damage(ClassicUnitClass.GArcher, ClassicUnitClass.RHastatus, 1, 2, tick)));
             }
         }
@@ -107,7 +107,10 @@ namespace Aoc.Tests
         [Test]
         public void AttackCommitsBeforeActionAndAppliesSimultaneously()
         {
-            using var match = Match.CreateBenchmark(2, classicRules: true);
+            var store = new ManagedUnitStore();
+            using var match = Match.CreateBenchmark(2, classicRules: true, unitStore: store);
+            // Use an opponent without first-strike immunity to isolate simultaneous damage.
+            var opponent = store[1]; opponent.ClassId = ClassicUnitClass.RGladiator; opponent.Health = 300; store[1] = opponent;
             AdvanceToWindup(match);
             int a = match.UnitAt(0).Health, b = match.UnitAt(1).Health;
             for (int i = 1; i < ClassicCombat.ActionTicks; i++) match.Step();
@@ -147,6 +150,9 @@ namespace Aoc.Tests
                     var a = grid.UnitAt(j); var b = scan.UnitAt(j);
                     Assert.That(a.Id, Is.EqualTo(b.Id));
                     Assert.That(a.Health, Is.EqualTo(b.Health));
+                    Assert.That(a.Experience, Is.EqualTo(b.Experience));
+                    Assert.That(a.LastStrikeTargetId, Is.EqualTo(b.LastStrikeTargetId));
+                    Assert.That(a.ConsecutiveStrikes, Is.EqualTo(b.ConsecutiveStrikes));
                     Assert.That(a.Position, Is.EqualTo(b.Position));
                     Assert.That(a.PendingAttackTarget, Is.EqualTo(b.PendingAttackTarget));
                     Assert.That(a.AttackWindup, Is.EqualTo(b.AttackWindup));

@@ -35,7 +35,7 @@ namespace Aoc.Simulation
         internal static bool CanJoinHero(UnitState unit)
         {
             if (!unit.Alive || (int)unit.ClassId < (int)ClassicUnitClass.GSwordsman || (int)unit.ClassId > (int)ClassicUnitClass.RPriest) return false;
-            return unit.ClassId != ClassicUnitClass.GVikingLord && unit.ClassId != ClassicUnitClass.RLiberatus;
+            return (ClassicSpecialities.For(unit.ClassId) & ClassicSpeciality.Freedom) == 0;
         }
 
         /// <summary>Queue unique eligible soldiers in stable ID order. Capacity is rechecked on the tick.</summary>
@@ -163,7 +163,7 @@ namespace Aoc.Simulation
             if (!unitSlots.TryGetValue(id, out int slot)) return;
             var unit = units[slot];
             unit.TransportAction = TransportAction.None; unit.TransportSite = -1;
-            unit.Destination = destination; unit.TargetId = -1;
+            unit.Destination = destination; unit.TargetId = -1; unit.TrainingPartnerId = -1;
             unit.AttackWindup = 0; unit.PendingAttackTarget = -1; unit.SquadMoveSpeed = speed;
             units[slot] = unit;
         }
@@ -196,7 +196,7 @@ namespace Aoc.Simulation
             var unit = units[slot];
             if (!unit.Alive || !ClassicCombat.CanAttack(unit.ClassId)) return;
             unit.SquadMoveSpeed = 0;
-            unit.TargetId = target.Id; unit.Destination = target.Position;
+            unit.TargetId = target.Id; unit.Destination = target.Position; unit.TrainingPartnerId = -1;
             if (unit.PendingAttackTarget != target.Id) { unit.AttackWindup = 0; unit.PendingAttackTarget = -1; }
             units[slot] = unit;
         }

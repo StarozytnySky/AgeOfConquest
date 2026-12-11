@@ -1,7 +1,20 @@
-# Age of Conquest — 0.5.0 Celtic Kings Hero Squads
+# Age of Conquest — 0.5.1 Celtic Kings Experience and Specialities
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## CK-13.8 — Experience, levels and specialities (0.5.1)
+
+Classic units now earn personal experience on credited kills; heroes gain a
+fraction of their army's earned XP and soldiers borrow a reversible effective
+combat level. Inherent levels increase maximum health. The HUD shows personal
+level, borrowed level bonus, cumulative XP and specialities. Select nearby
+friendly combatants and press Shift+T for basic nonlethal paired training (up to
+level four); Ctrl+Shift+T or an ordinary move/attack cancels it. Selecting a lone
+hero expands the selection to his squad for these commands. T alone still
+switches the territory overlay. All existing local art remains compatible.
+See [progression reference and provisional decisions](docs/ck/CK-13_08_PROGRESSION.md).
+Unity/.NET execution and original combat parity are not verified here.
 
 ## CK-13.7 — Hero squads (0.5.0)
 

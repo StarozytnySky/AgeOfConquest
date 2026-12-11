@@ -132,7 +132,7 @@ namespace Aoc.Simulation
 #pragma warning restore UAL0010, UAL0013
 
     /// <summary>Deterministic provisional combat rules, independent of the renderer.
-    /// The original level/defense formula is not yet verified; specialities are data only.</summary>
+    /// Level/defense interpolation follows manual page 12; rounding is provisional.</summary>
     public static class ClassicCombat
     {
         // GSwordsman reference timing, rounded up to the fixed 20 Hz simulation clock.
@@ -146,17 +146,18 @@ namespace Aoc.Simulation
             return d.DamageType == DamageType.Slash || d.DamageType == DamageType.Pierce;
         }
 
-        /// <summary>Stable bounded attack roll keyed by permanent IDs and action tick, then typed flat defense.
-        /// This is a testable placeholder, not a reconstruction of the original level-dependent equation.</summary>
-        public static int Damage(ClassicUnitClass attacker, ClassicUnitClass defender, int attackerId, int defenderId, int tick)
+        /// <summary>Compute typed damage from the manual's 20-level interpolation band; floor rounding is provisional.</summary>
+        public static int LevelDamage(ClassicUnitClass attacker, ClassicUnitClass defender, int attackerLevel, int defenderLevel)
         {
             var a = ClassicUnitCatalog.Get(attacker); var d = ClassicUnitCatalog.Get(defender);
             if (!CanAttack(attacker)) return 0;
-            uint h = unchecked((uint)attackerId * 0x9E3779B9u ^ (uint)defenderId * 0x85EBCA6Bu ^ (uint)tick * 0xC2B2AE35u);
-            unchecked { h ^= h >> 16; h *= 0x7FEB352Du; h ^= h >> 15; h *= 0x846CA68Bu; h ^= h >> 16; }
-            int raw = a.MinAttack + (int)(h % (uint)(a.MaxAttack - a.MinAttack + 1));
             int defense = a.DamageType == DamageType.Slash ? d.SlashDefense : d.PierceDefense;
-            return Math.Max(1, raw - defense);
+            long interpolation = Math.Max(0L, Math.Min(20L, 20L + attackerLevel - defenderLevel - defense));
+            return a.MinAttack + (int)((a.MaxAttack - a.MinAttack) * interpolation / 20);
         }
+
+        /// <summary>Compatibility entry point for equal-level reference damage; IDs and tick no longer randomize a strike.</summary>
+        public static int Damage(ClassicUnitClass attacker, ClassicUnitClass defender, int attackerId, int defenderId, int tick) =>
+            LevelDamage(attacker, defender, 1, 1);
     }
 }

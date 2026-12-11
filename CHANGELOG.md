@@ -1,3 +1,10 @@
+# 0.5.1 — CK-13.8 experience, levels and specialities
+
+- Add cumulative personal XP, level-based maximum health, reversible hero XP bonus and fractional squad-to-hero experience; credit a kill once after simultaneous damage.
+- Replace classic random flat-defense damage with manual-based twenty-level interpolation; implement typed first-hit blocks, attack chains, charge, death blow, spread, non-recursive spike/trample, vampire restoration and Freedom.
+- Add queued nearby friendly training to level four, nonlethal health floor, cancellation and HUD progression details; preserve legacy combat and existing art packs.
+- Recheck 15 original constants, hero leadership property and 20 class records; author 37 NUnit cases and run 88 Python tool/reference regressions. C# and gameplay validation remain open.
+
 # 0.5.0 — CK-13.7 hero squads
 
 - Add independent 50-member hero rosters, tick-ordered attach/transfer/detach/disband and stable-ID casualty cleanup.

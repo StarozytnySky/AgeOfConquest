@@ -1,12 +1,12 @@
 # Roadmap — Age of Conquest
 
-Version: 0.5.0 (CK-13.7 hero squad foundations and contextual commands; gameplay/runtime verification open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.5.1 (CK-13.8 personal progression, speciality combat and basic training foundations; gameplay/runtime verification open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Current release sequence — Celtic Kings Fidelity
 
 - 0.4.x: local asset decoding, calibration and renderer integration.
-- 0.5.x: CK-13.7 hero squads started in 0.5.0; continue CK-13.8–13.14 gameplay fidelity.
+- 0.5.x: CK-13.7 hero squads started in 0.5.0; CK-13.8 progression implemented in 0.5.1; continue CK-13.9–13.14 gameplay fidelity.
 - 0.6.x: visual acceptance, performance and stability, including 20k active units.
 - 0.7.x: optional independent Remastered HD art pack.
 
@@ -20,7 +20,7 @@ Status: implemented means source exists; verified means actually executed in a s
 | CK-12.6 | Local architecture exporter, settlement atlas and comparison gallery implemented in source | Two actual seasonal exports; Unity, original scale/order, complete settlement layouts, animated gates and independent wall entities open |
 | CK-12.7 | Local class-aware body clip exporter, instanced renderer and comparison gallery implemented in source | 18 visual classes, 72 clips, 8,708 frames exported; 5 XML row discrepancies, precise scale/playback, complete special actions and Unity/runtime validation open |
 | CK-12.8 | Local shadow exporter/renderer, indexed team mask, alpha and common origin depth implemented in source | 69/72 unit shadow clips, 24 architecture samples, 60 marked unit body atlases; exact alpha/ramp, terrain relief, multi-layer occlusion and Unity validation open |
-| CK-12.9 | Local HUD exporter, faction skins, portraits, command states and fog-filtered minimap implemented in source | 233 real textures verified; 62 Python tests; exact original layout, complete contextual panels, XP and Unity/runtime acceptance open |
+| CK-12.9 | Local HUD exporter, faction skins, portraits, command states and fog-filtered minimap implemented in source | 233 real textures verified; 62 Python tests; exact original layout, complete contextual panels, XP icon/layout and Unity/runtime acceptance open |
 | CK-12.10 | Fidelity Lab, measured profile preview, local foliage and comparison tools; user reports 0.4.6 works well | 77 Python tests, 36 real foliage cards verified; paired original screenshot measurements and final visual sign-off remain open |
 | CK-12.11 | Deferred to 0.7.x | Optional independent HD art |
 | CK-12.12 | Bounded CPU atlas preparation, R8 shadow storage, hot-path improvements and full-roster benchmark implemented in source | 82 Python tests; 143 actual atlas PNGs verified offline; Unity compile, GPU validation, profiling and measured 20k target open |
@@ -29,6 +29,24 @@ CK-13.7 resumed at the user's direction in 0.5.0. Supply/transport
 implementation remains unchanged; previous visual and measured performance gates remain open. Original assets must remain local and are
 not distributed. See `docs/ck/CK-12_01_03_ASSET_IMPORT.md` and
 `docs/ck/ASSET_DECODE_VALIDATION.json`.
+
+## CK-13.8 delivery gate (0.5.1)
+
+| Work item | Implementation / evidence | Acceptance |
+| --- | --- | --- |
+| CK-13.8.1 | Reopened original Manual pp.12–13,21–24, VXCONST.INI, Hero class, training scripts; 15 integer constants, 25% hero property, 20 class records checked | Resolve source discrepancies D01–D04 by controlled original-game experiments |
+| CK-13.8.2 | Cumulative XP and personal levels, +5/+20 maximum HP per attained level above one, bounded XP and stable-ID kill attribution after simultaneous hits | Verify XP scaling/indexing, spawn levels, health policy and maximum level in original game |
+| CK-13.8.3 | Reversible 25% commander XP for effective combat level; 1/10 earned XP to living hero with remainder, no permanent borrowed XP or health | Validate sharing formulas, training cap and detach/death behavior in Unity |
+| CK-13.8.4 | Manual's 20-level damage band and typed defense; nine observed flags (including existing Freedom) implemented; deterministic nonrecursive retaliation and overkill-capped healing | Check rounding, threshold conflict, spread/trample formula, first-hit reset behavior, original action timing |
+| CK-13.8.5 | Basic nearby paired friendly training, queue/ownership checks, level-four cap, 10% floor, Shift+T / Ctrl+Shift+T; no travel or dedicated practice animation | Full original Train command, automatic partner choice/approach, animations and higher research unlocks remain open |
+| CK-13.8.6 | HUD personal/effective levels, exact cumulative XP, speciality names, training status, localized labels; all art packs compatible | Test narrow resolutions and 20k selection performance |
+| CK-13.8.7 | 88 Python tool/reference cases executed; 37 new shared NUnit cases authored and earlier combat test expectations updated | Execute .NET and Unity EditMode/PlayMode; confirm real battles, training, hero XP and 20k profiling |
+
+- [x] Deliver versioned 0.5.1 source, updated roadmap, changed files and exact patch.
+- [ ] Original combat/XP experiments and all runtime acceptance, including source discrepancies, remain open. No original assets are distributed.
+- [ ] Next CK-13.9: persistent cohesion, additional orders, patrol, attack-move, stand-ground, formation bonuses and full training command presentation; CK-13.10+ items, rituals and other mechanics as scheduled.
+
+See `docs/ck/CK-13_08_PROGRESSION.md` and `docs/ck/CK-13_08_VALIDATION.json`.
 
 ## CK-13.7 delivery gate (0.5.0)
 
@@ -44,7 +62,7 @@ not distributed. See `docs/ck/CK-12_01_03_ASSET_IMPORT.md` and
 - [x] Deliver versioned source and documented provisional choices; original assets remain local.
 - [ ] Runtime compile and execute shared NUnit, Unity EditMode/PlayMode, original comparison and 20k gameplay measurements.
 - [ ] Persistent escort/follow/reform, attach range/travel, advanced orders, formation bonuses and AI squads; CK-13.8/13.9/13.13 own further work.
-- [ ] Next CK-13.8: experience/levels, hero-army XP, specialities; confirm original formulas before claiming parity.
+- [x] CK-13.8 progression and specialities foundations delivered in 0.5.1; formula parity and runtime verification remain open.
 
 See `docs/ck/CK-13_07_HERO_SQUADS.md` and `docs/ck/CK-13_07_VALIDATION.json`.
 
@@ -200,7 +218,7 @@ See `docs/ck/CK-12_04_05_RUNTIME_TERRAIN.md` and `docs/ck/CK-12_04_05_RUNTIME_VA
 - [ ] Execute .NET and Unity tests; verify first-open Entities Graphics exception locally (reported after 0.3.6.2; no fix claimed in this release).
 - [ ] Calibrate original consumption/healing/health threshold, actual mule HP/price/capacity, initial provisions and transfer radii.
 - [ ] Implement naval transports, repeat routes, cargo capture/loot, AI supply and 20k active-unit logistics profiling.
-- [x] Resume CK-13.7 in 0.5.0 after visual integration; CK-13.8 experience and specialities remain next.
+- [x] Resume CK-13.7 in 0.5.0 after visual integration; CK-13.8 experience and specialities foundations delivered in 0.5.1.
 
 ## Local compilation gate (0.3.6.2)
 
@@ -253,7 +271,7 @@ See `docs/ck/CK-01_SOURCE_ANALYSIS.md`, `CK-02_MECHANICS.md` and `CK-03_GAP_AUDI
 | CK-13.5 | Supply foundation implemented — validation open | Individual max_food, ten-second meals, five-second hunger, provisional floor/healing, local food and mule resupply; exact rules and calibration open |
 | CK-13.6 | Physical transport foundation implemented — validation open | Common mule, shared gold/food cargo, arrival-based one-shot commands, stable IDs, local ownership checks, UI; actual mule stats, route automation, ships and cargo capture open |
 | CK-13.7 | Core hero squads implemented in source — runtime validation open | 50 per hero, unique memberships, transfers, detach/death cleanup, four provisional formation layouts, move/attack, contextual HUD; persistent follow, original behavior and AI open |
-| CK-13.8 | Next | Experience, levels, hero army XP and specialities; exact formulas and discrepancy checks |
+| CK-13.8 | Source foundations implemented in 0.5.1 | Personal and borrowed XP, damage interpolation, specialities, paired training and HUD; original formula calibration and runtime acceptance open |
 | CK-13.9 | Planned | Formations and orders |
 | CK-13.10 | Planned | Hero inventory |
 | CK-13.11 | Planned | Capture and loyalty |

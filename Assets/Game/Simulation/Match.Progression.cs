@@ -1,0 +1,246 @@
+using System;
+using System.Collections.Generic;
+
+namespace Aoc.Simulation
+{
+    public sealed partial class Match
+    {
+        // All scratch data uses dense slots only until retirement. Persistent history uses stable IDs.
+        private struct DirectHit { public int Attacker, Defender, Damage; public bool Melee; }
+        private readonly List<DirectHit> classicHits = new List<DirectHit>(128);
+        private readonly List<int> touchedDamageSlots = new List<int>(128);
+        private readonly Dictionary<int, List<int>> firstStrikeHistory = new Dictionary<int, List<int>>();
+        internal const int DefensiveHistoryLimit = 64;
+        private int[] retaliationDamage, healing, killerSlot, killerDamage;
+        private readonly List<int> activeTraining = new List<int>();
+        public const int TrainingRange = 2500; // Provisional proximity for paired training; no automatic approach yet.
+
+        /// <summary>Read the effective combat level, including only a living same-owner commander's reversible bonus.</summary>
+        public int EffectiveLevel(UnitState unit)
+        {
+            if (!ClassicRules || !ClassicProgression.Eligible(unit.ClassId)) return 1;
+            int xp = unit.Experience;
+            int commander = heroSquads.Commander(unit.Id);
+            if (commander >= 0 && TryGetUnit(commander, out UnitState hero) && hero.Alive && hero.Faction == unit.Faction && hero.ClassId == ClassicUnitClass.Hero)
+                xp = ClassicProgression.EffectiveExperience(xp, hero.Experience);
+            return ClassicProgression.Level(xp);
+        }
+
+        /// <summary>Prepare reusable per-tick arrays only for classic matches, before any direct attacks.</summary>
+        private void PrepareClassicHitBuffers()
+        {
+            touchedDamageSlots.Clear();
+            if (killerSlot == null || killerSlot.Length < units.Count)
+            {
+                int capacity = damage.Length;
+                retaliationDamage = new int[capacity]; healing = new int[capacity];
+                killerSlot = new int[capacity]; killerDamage = new int[capacity];
+            }
+            Array.Clear(retaliationDamage, 0, units.Count);
+            Array.Clear(healing, 0, units.Count);
+            Array.Fill(killerSlot, -1, 0, units.Count);
+            Array.Clear(killerDamage, 0, units.Count);
+        }
+
+        /// <summary>Block the first direct hit from an attacker against a defensive target; keep bounded stable-ID history.</summary>
+        internal bool FirstDefensiveStrike(int attacker, int defender)
+        {
+            if (!firstStrikeHistory.TryGetValue(attacker, out var targets))
+                firstStrikeHistory.Add(attacker, targets = new List<int>(4));
+            if (targets.Contains(defender)) return false;
+            if (targets.Count == DefensiveHistoryLimit) targets.RemoveAt(0);
+            targets.Add(defender);
+            return true;
+        }
+
+        /// <summary>Accumulate a direct strike and record credit without changing any target health during acquisition.</summary>
+        private void RecordClassicStrike(int attackerSlot, ref UnitState attacker, int targetSlot, UnitState target)
+        {
+            var flags = ClassicSpecialities.For(target.ClassId);
+            int hit = ClassicCombat.LevelDamage(attacker.ClassId, target.ClassId, EffectiveLevel(attacker), EffectiveLevel(target));
+            hit = ClassicSpecialities.StrikeDamage(attacker, target, hit, Tick);
+            ClassicSpecialities.RecordStrike(ref attacker, target.Id, Tick);
+            if ((flags & ClassicSpeciality.DefensiveStand) != 0 && FirstDefensiveStrike(attacker.Id, target.Id)) return;
+            if (hit <= 0) return;
+            if (classicHits.Count == 0) PrepareClassicHitBuffers();
+            damage[targetSlot] += hit;
+            classicHits.Add(new DirectHit { Attacker = attackerSlot, Defender = targetSlot, Damage = hit,
+                Melee = ClassicUnitCatalog.Get(attacker.ClassId).Range < 100 });
+            RecordKillCandidate(targetSlot, attackerSlot, hit);
+        }
+
+        /// <summary>Choose one deterministic kill credit: largest contributing hit, then lowest stable attacker ID.</summary>
+        private void RecordKillCandidate(int victim, int attacker, int hit)
+        {
+            if (hit <= 0) return;
+            int previous = killerSlot[victim];
+            if (previous < 0) touchedDamageSlots.Add(victim);
+            if (hit > killerDamage[victim] || hit == killerDamage[victim] && (previous < 0 || units[attacker].Id < units[previous].Id))
+            { killerSlot[victim] = attacker; killerDamage[victim] = hit; }
+        }
+
+        /// <summary>Resolve non-recursive counters and vampire healing from proportional actual direct damage, excluding overkill.</summary>
+        private void FinishClassicHits()
+        {
+            foreach (DirectHit hit in classicHits)
+            {
+                UnitState attacker = units[hit.Attacker], defender = units[hit.Defender];
+                int received = damage[hit.Defender] > defender.Health ?
+                    (int)((long)hit.Damage * defender.Health / damage[hit.Defender]) : hit.Damage;
+                int counter = Math.Min(attacker.Health, ClassicSpecialities.Retaliation(defender.ClassId, received, hit.Melee));
+                if (counter > 0)
+                {
+                    retaliationDamage[hit.Attacker] += counter;
+                    RecordKillCandidate(hit.Attacker, hit.Defender, counter);
+                }
+                // The original description excludes vampire restoration against spike/trample opponents.
+                var defenderFlags = ClassicSpecialities.For(defender.ClassId);
+                if ((ClassicSpecialities.For(attacker.ClassId) & ClassicSpeciality.VampireBlow) != 0 &&
+                    (defenderFlags & (ClassicSpeciality.SpikeDamage | ClassicSpeciality.TrampleDamage)) == 0)
+                    healing[hit.Attacker] += received * ClassicSpecialities.VampirePercent / 100;
+            }
+            foreach (int i in touchedDamageSlots) damage[i] += retaliationDamage[i];
+        }
+
+        /// <summary>Apply healing and one kill reward after simultaneous casualties; dead attackers cannot be resurrected or earn XP.</summary>
+        private void ApplyClassicRewards()
+        {
+            if (classicHits.Count == 0) return;
+            // Each attacker can commit at most one direct hit per tick.
+            foreach (DirectHit hit in classicHits)
+            {
+                int i = hit.Attacker;
+                if (healing[i] == 0 || !units[i].Alive) continue;
+                UnitState unit = units[i];
+                unit.Health = Math.Min(ClassicProgression.MaximumHealth(unit.ClassId, unit.Experience), unit.Health + healing[i]);
+                units[i] = unit;
+            }
+            foreach (int victim in touchedDamageSlots)
+            {
+                int attacker = killerSlot[victim];
+                if (attacker < 0 || units[victim].Alive || !units[attacker].Alive) continue;
+                UnitState dead = units[victim];
+                // Use inherent target level to avoid a dead commander's removal changing XP inside the same tick.
+                GrantPersonalExperience(attacker, ClassicProgression.KillExperience(ClassicProgression.Level(dead.Experience)));
+            }
+        }
+
+        /// <summary>Grant earned personal XP and transfer one tenth of the actual gain to a living commander.</summary>
+        private void GrantPersonalExperience(int slot, int xp, int capLevel = ClassicProgression.MaximumLevel)
+        {
+            UnitState unit = units[slot];
+            int before = unit.Experience;
+            ClassicProgression.Grant(ref unit, xp, capLevel);
+            int earned = unit.Experience - before;
+            if (earned <= 0) return;
+            units[slot] = unit;
+            int commander = heroSquads.Commander(unit.Id);
+            if (commander < 0 || !unitSlots.TryGetValue(commander, out int heroSlot)) return;
+            UnitState hero = units[heroSlot];
+            if (!hero.Alive || hero.Faction != unit.Faction) return;
+            ClassicProgression.GrantArmyExperience(ref hero, earned);
+            units[heroSlot] = hero;
+        }
+
+        /// <summary>Check that a living class can participate in basic combat training below the observed cap.</summary>
+        private static bool CanTrain(UnitState unit) => unit.Alive && ClassicProgression.Eligible(unit.ClassId) &&
+            ClassicCombat.CanAttack(unit.ClassId) && ClassicProgression.Level(unit.Experience) < ClassicProgression.TrainingMaximumLevel &&
+            unit.Health > TrainingFloor(unit);
+
+        /// <summary>Stop friendly training before either participant drops below ten percent of maximum health.</summary>
+        private static int TrainingFloor(UnitState unit) => (ClassicProgression.MaximumHealth(unit.ClassId, unit.Experience) + 9) / 10;
+
+        /// <summary>Pair unique selected friendly combatants by stable ID; validate proximity again when executing.</summary>
+        public void QueueTraining(int faction, IReadOnlyList<int> candidates)
+        {
+            if (!ClassicRules || Result != MatchResult.Running || candidates == null) return;
+            var ids = new SortedSet<int>();
+            foreach (int id in candidates)
+                if (OwnsLivingUnit(faction, id) && TryGetUnit(id, out UnitState unit) && CanTrain(unit)) ids.Add(id);
+            int previous = -1;
+            foreach (int id in ids)
+            {
+                if (previous < 0) previous = id;
+                else
+                {
+                    orders.Add(new Order { Kind = OrderKind.Train, Faction = faction, UnitId = previous, TargetId = id });
+                    previous = -1;
+                }
+            }
+        }
+
+        /// <summary>Queue cancellation for owned selected units; their former partners stop when reciprocity is lost.</summary>
+        public void QueueStopTraining(int faction, IReadOnlyList<int> candidates)
+        {
+            if (!ClassicRules || Result != MatchResult.Running || candidates == null) return;
+            foreach (int id in candidates)
+                if (OwnsLivingUnit(faction, id)) orders.Add(new Order { Kind = OrderKind.StopTraining, Faction = faction, UnitId = id });
+        }
+
+        /// <summary>Recheck reciprocal ownership, capability and proximity at the tick boundary; preserve combat recovery.</summary>
+        private void ApplyTrainingOrder(Order order)
+        {
+            if (!OwnsLivingUnit(order.Faction, order.UnitId)) return;
+            int slot = unitSlots[order.UnitId];
+            UnitState unit = units[slot];
+            if (order.Kind == OrderKind.StopTraining) { unit.TrainingPartnerId = -1; units[slot] = unit; return; }
+            if (order.UnitId == order.TargetId || !OwnsLivingUnit(order.Faction, order.TargetId)) return;
+            int otherSlot = unitSlots[order.TargetId];
+            UnitState other = units[otherSlot];
+            if (!CanTrain(unit) || !CanTrain(other) || unit.Position.DistanceSquared(other.Position) > (long)TrainingRange * TrainingRange) return;
+            StartTraining(ref unit, other.Id); StartTraining(ref other, unit.Id);
+            units[slot] = unit; units[otherSlot] = other;
+            TrackTraining(unit.Id); TrackTraining(other.Id);
+        }
+
+        /// <summary>Track active trainees by stable ID without scanning the entire army when no one is training.</summary>
+        private void TrackTraining(int id)
+        {
+            int index = activeTraining.BinarySearch(id);
+            if (index < 0) activeTraining.Insert(~index, id);
+        }
+
+        /// <summary>Enter stationary practice without refreshing cooldown or changing squad membership.</summary>
+        private static void StartTraining(ref UnitState unit, int partner)
+        {
+            unit.TrainingPartnerId = partner;
+            unit.Destination = unit.Position; unit.SquadMoveSpeed = 0;
+            unit.TargetId = -1; unit.PendingAttackTarget = -1; unit.AttackWindup = 0;
+        }
+
+        /// <summary>Apply one simultaneous nonlethal practice exchange per reciprocal pair, using ordinary recovery ticks.</summary>
+        private void ResolveTraining()
+        {
+            // Compact stale entries in one pass rather than repeatedly shifting a large list.
+            int keep = 0;
+            for (int entry = 0; entry < activeTraining.Count; entry++)
+            {
+                int id = activeTraining[entry];
+                if (!unitSlots.TryGetValue(id, out int i)) continue;
+                UnitState a = units[i];
+                if (!a.Alive || a.TrainingPartnerId < 0) continue;
+                if (!unitSlots.TryGetValue(a.TrainingPartnerId, out int j)) { a.TrainingPartnerId = -1; units[i] = a; continue; }
+                UnitState b = units[j];
+                if (b.TrainingPartnerId != a.Id || a.Faction != b.Faction || !CanTrain(a) || !CanTrain(b) ||
+                    a.Position.DistanceSquared(b.Position) > (long)TrainingRange * TrainingRange ||
+                    a.AttackWindup > 0 || b.AttackWindup > 0 || a.TargetId >= 0 || b.TargetId >= 0)
+                { a.TrainingPartnerId = -1; units[i] = a; continue; }
+                activeTraining[keep++] = id;
+                if (a.Id > b.Id || a.Cooldown != 0 || b.Cooldown != 0) continue;
+                int aLevel = ClassicProgression.Level(a.Experience), bLevel = ClassicProgression.Level(b.Experience);
+                int toB = Math.Min(b.Health - TrainingFloor(b), ClassicCombat.LevelDamage(a.ClassId, b.ClassId, aLevel, bLevel));
+                int toA = Math.Min(a.Health - TrainingFloor(a), ClassicCombat.LevelDamage(b.ClassId, a.ClassId, bLevel, aLevel));
+                a.Health -= toA; b.Health -= toB;
+                a.Cooldown = b.Cooldown = ClassicCombat.AttackPeriodTicks;
+                // Practice consumes a charge and breaks a previous hostile attack chain.
+                a.LastStrikeTick = b.LastStrikeTick = Tick;
+                a.LastStrikeTargetId = b.LastStrikeTargetId = -1;
+                a.ConsecutiveStrikes = b.ConsecutiveStrikes = 0;
+                units[i] = a; units[j] = b;
+                if (toB > 0) GrantPersonalExperience(i, ClassicProgression.KillExperience(bLevel), ClassicProgression.TrainingMaximumLevel);
+                if (toA > 0) GrantPersonalExperience(j, ClassicProgression.KillExperience(aLevel), ClassicProgression.TrainingMaximumLevel);
+            }
+            if (keep < activeTraining.Count) activeTraining.RemoveRange(keep, activeTraining.Count - keep);
+        }
+    }
+}

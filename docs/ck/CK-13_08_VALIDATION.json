@@ -1,0 +1,138 @@
+{
+  "version": "0.5.1",
+  "base": "0.5.0",
+  "stage": "CK-13.8",
+  "python_tests": {
+    "test-ck-architecture.py": 8,
+    "test-ck-art-import.py": 17,
+    "test-ck-atlas-streaming.py": 5,
+    "test-ck-fidelity.py": 11,
+    "test-ck-hud.py": 8,
+    "test-ck-progression-reference.py": 5,
+    "test-ck-shadows.py": 7,
+    "test-ck-sprite-depth.py": 4,
+    "test-ck-terrain-preparation.py": 14,
+    "test-ck-units.py": 9
+  },
+  "python_total_passed": 88,
+  "original_source": {
+    "source": "Celtic Kings: Rage of War data.pak",
+    "vxconst_sha256": "d3510960500e1daa6434313a81b536af88b2181e429511780ca0b6f06b863830",
+    "hero_xml_sha256": "b6a46d372cd63b0843a346cf1514fa5b9d6f29146b87536ccd3a726c6a91ffb2",
+    "constants": {
+      "LevelExpDivider": 8,
+      "ExpA": 100,
+      "ExpB": 180,
+      "ExpT": 10,
+      "ExpFromArmyDivider": 10,
+      "HealthPerLevel": 5,
+      "HeroHealthPerLevel": 20,
+      "DeathBlowPerc": 40,
+      "SpreadPerc": 20,
+      "ChargeTime": 10000,
+      "ChargeBonusPerc": 600,
+      "SpikePerc": 100,
+      "TramplePerc": 50,
+      "VampireBlowPerc": 50,
+      "MaxTrain1Level": 4
+    },
+    "heroarmyexpgain": 25,
+    "classes": [
+      {
+        "class": "GSwordsman",
+        "speciality": ""
+      },
+      {
+        "class": "GArcher",
+        "speciality": "spread damage"
+      },
+      {
+        "class": "GAxeman",
+        "speciality": "attack skill"
+      },
+      {
+        "class": "GSpearman",
+        "speciality": "defensive stand"
+      },
+      {
+        "class": "GHorseman",
+        "speciality": "charge"
+      },
+      {
+        "class": "GWFighter",
+        "speciality": "death blow"
+      },
+      {
+        "class": "GVikingLord",
+        "speciality": "freedom,vampire blow"
+      },
+      {
+        "class": "GDruid",
+        "speciality": ""
+      },
+      {
+        "class": "RHastatus",
+        "speciality": "defensive stand"
+      },
+      {
+        "class": "RArcher",
+        "speciality": "spread damage"
+      },
+      {
+        "class": "RGladiator",
+        "speciality": ""
+      },
+      {
+        "class": "RPrinciple",
+        "speciality": "attack skill"
+      },
+      {
+        "class": "RScout",
+        "speciality": "charge"
+      },
+      {
+        "class": "RPraetorian",
+        "speciality": "spike damage"
+      },
+      {
+        "class": "RLiberatus",
+        "speciality": "freedom,trample damage"
+      },
+      {
+        "class": "RPriest",
+        "speciality": ""
+      },
+      {
+        "class": "TeutonWolf",
+        "speciality": ""
+      },
+      {
+        "class": "TeutonMetal",
+        "speciality": ""
+      },
+      {
+        "class": "TeutonArcher",
+        "speciality": ""
+      },
+      {
+        "class": "Hero",
+        "speciality": ""
+      }
+    ]
+  },
+  "rar_crc32_verified": {
+    "data.pak": "B85B84D7",
+    "Manual.pdf": "4E4A54F6"
+  },
+  "nunit_cases_authored": 37,
+  "nunit_executed": false,
+  "unity_compiled": false,
+  "original_game_runtime_verified": false,
+  "benchmark_20000_executed": false,
+  "art_reexport_required": false,
+  "changed_files": 24,
+  "project_files": 573,
+  "patch_apply_check": "passed on clean 0.5.0",
+  "archive_integrity": "passed",
+  "patched_project_byte_match": "all 573 tracked files"
+}

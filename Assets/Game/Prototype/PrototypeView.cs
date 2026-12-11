@@ -741,7 +741,24 @@ namespace Aoc.Prototype
                     SetStrategicView(false);
                     CenterSelection();
                 }
-                if (!dragging && keys.tKey.wasPressedThisFrame) SetTerritoryOverlay(!TerritoryOverlayVisible);
+                if (!dragging && keys.tKey.wasPressedThisFrame)
+                {
+                    bool shift = keys.leftShiftKey.isPressed || keys.rightShiftKey.isPressed;
+                    if (shift && match.ClassicRules && !IsStrategicView)
+                    {
+                        bool stop = keys.leftCtrlKey.isPressed || keys.rightCtrlKey.isPressed;
+                        var trainees = new List<int>(selection);
+                        int hero = SelectedHero();
+                        if (hero >= 0 && selection.Count == 1)
+                        {
+                            match.CopyHeroMembers(0, hero, trainees);
+                            trainees.Add(hero);
+                        }
+                        if (stop) match.QueueStopTraining(0, trainees);
+                        else match.QueueTraining(0, trainees);
+                    }
+                    else if (!shift) SetTerritoryOverlay(!TerritoryOverlayVisible);
+                }
                 if (keys.tabKey.wasPressedThisFrame) { pendingTransport = TransportAction.None; SelectAll(); }
                 if (!dragging)
                 {
@@ -1404,7 +1421,7 @@ namespace Aoc.Prototype
                 battleHud.Icon(layout.Bottom, localHud.Get(hudNation + "-bottom"), true);
             }
             Rect info = original ? layout.Info : new Rect(8 * scale, 0, layout.Width - 16 * scale, layout.Top.height);
-            string summary = SelectionSummary(out string portrait, out float healthFraction);
+            string summary = SelectionSummary(out string portrait, out float healthFraction, out string progression);
             if (original)
             {
                 battleHud.Icon(layout.Portrait, localHud.Get(hudNation + "-frame"), true);
@@ -1442,6 +1459,8 @@ namespace Aoc.Prototype
                 detail = $"{L("Squad")}: {match.HeroMemberCount(0, selectedHero)}/{match.HeroCapacity(0, selectedHero)} | {FormationName(match.GetHeroFormation(0, selectedHero))}";
             else if (selection.Count == 1 && match.HeroCommander(0, selection[0]) >= 0)
                 detail = $"{L("Commander")}: #{match.HeroCommander(0, selection[0])} | " + detail;
+            if (!string.IsNullOrEmpty(progression))
+                detail = selectedHero >= 0 ? detail + " | " + progression : progression + (selection.Count == 1 && match.HeroCommander(0, selection[0]) >= 0 ? $" | {L("Commander")}: #{match.HeroCommander(0, selection[0])}" : "");
             if (pendingTransport != TransportAction.None)
                 detail = L(pendingTransport.ToString()) + " | " + L("Right-click an owned settlement");
             battleHud.Label(new Rect(info.x, 51 * scale, info.width, 22 * scale), detail, 12 * scale);
@@ -1578,9 +1597,9 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Read only living selected units or the fog-filtered site snapshot.</summary>
-        private string SelectionSummary(out string portrait, out float healthFraction)
+        private string SelectionSummary(out string portrait, out float healthFraction, out string progression)
         {
-            portrait = ""; healthFraction = -1;
+            portrait = ""; healthFraction = -1; progression = "";
             if (selectedSettlement >= 0 && match.TryGetKnownSettlement(0, selectedSettlement, out SettlementState site, out bool current))
             {
                 string nation = site.HomeFaction == 1 ? "rome" : "gaul";
@@ -1592,6 +1611,8 @@ namespace Aoc.Prototype
             int count = 0; long health = 0, maximum = 0, food = 0, foodCapacity = 0, cargoFood = 0, cargoGold = 0; int mules = 0;
             UnitKind kind = UnitKind.Infantry;
             ClassicUnitClass classId = ClassicUnitClass.Legacy;
+            int progressing = 0, levelTotal = 0, effectiveTotal = 0, trainingCount = 0;
+            UnitState lastUnit = default;
             foreach (int id in selection)
             {
                 if (!match.TryGetUnit(id, out UnitState unit) || !unit.Alive || unit.Faction != 0) continue;
@@ -1599,6 +1620,12 @@ namespace Aoc.Prototype
                 if (match.ClassicRules)
                 {
                     food += unit.Food; foodCapacity += ClassicSupply.FoodCapacity(unit.ClassId);
+                    if (ClassicProgression.Eligible(unit.ClassId))
+                    {
+                        progressing++; levelTotal += ClassicProgression.Level(unit.Experience);
+                        effectiveTotal += match.EffectiveLevel(unit); lastUnit = unit;
+                        if (unit.TrainingPartnerId >= 0) trainingCount++;
+                    }
                     if (unit.ClassId == ClassicUnitClass.Wagon)
                     { mules++; cargoFood += unit.CargoFood; cargoGold += unit.CargoGold; }
                 }
@@ -1606,8 +1633,27 @@ namespace Aoc.Prototype
             if (count == 0) return L("No selection") + " | " + L("Ctrl+1–9: store group");
             portrait = count > 1 ? "multi" : LocalClassicHudPack.ClassKey(classId,match.NationOf(0));
             healthFraction = maximum > 0 ? Mathf.Clamp01((float)health / maximum) : 0;
+            string levelLabel = "";
+            if (progressing > 0)
+            {
+                if (count == 1)
+                {
+                    int level = ClassicProgression.Level(lastUnit.Experience), effective = match.EffectiveLevel(lastUnit);
+                    levelLabel = $" | {L("Level")}: {level}" + (effective > level ? $" (+{effective - level})" : "");
+                    progression = level >= ClassicProgression.MaximumLevel ? $"XP: {lastUnit.Experience} ({L("Max level")})" :
+                        $"XP: {lastUnit.Experience}/{ClassicProgression.Threshold(level + 1)}";
+                    string speciality = ClassicUnitCatalog.Get(lastUnit.ClassId).Speciality;
+                    if (!string.IsNullOrEmpty(speciality)) progression += " | " + L(speciality);
+                }
+                else
+                {
+                    levelLabel = $" | {L("Avg. level")}: {(float)levelTotal / progressing:F1}";
+                    progression = $"{L("Effective level")}: {(float)effectiveTotal / progressing:F1} | Shift+T: {L("Train")}";
+                }
+                if (trainingCount > 0) progression += $" | {L("Training")}: {trainingCount}";
+            }
             return (count == 1 ? L(classId == ClassicUnitClass.Wagon ? "Mule" : classId == ClassicUnitClass.Legacy ? kind.ToString() : ClassicUnitCatalog.Get(classId).Name) : L("Selected") + ": " + count) +
-                $" | {L("Health")}: {health}/{maximum}" +
+                levelLabel + $" | {L("Health")}: {health}/{maximum}" +
                 (foodCapacity > 0 ? $" | {L("Food")}: {food}/{foodCapacity}" : "") +
                 (mules > 0 ? $" | {L("Cargo")}: {L("Food")} {cargoFood}, {L("Gold")} {cargoGold} / {(long)mules * ClassicSupply.CargoCapacity}" : "");
         }

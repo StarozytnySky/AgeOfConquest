@@ -20,13 +20,19 @@ namespace Aoc.Simulation
         public Civilization NationOf(int faction) => ClassicUnitCatalog.NationForFaction(faction);
 
         /// <summary>Resolve actual health, movement and range for a stored class or legacy archetype.</summary>
-        public UnitSpec GetUnitSpec(UnitState unit) => unit.ClassId == ClassicUnitClass.Legacy ? Balance.Get(unit.Kind) : ClassicUnitCatalog.Spec(unit.ClassId);
+        public UnitSpec GetUnitSpec(UnitState unit)
+        {
+            if (unit.ClassId == ClassicUnitClass.Legacy) return Balance.Get(unit.Kind);
+            UnitSpec spec = ClassicUnitCatalog.Spec(unit.ClassId);
+            if (unit.Experience < ClassicProgression.ExperienceB || !ClassicProgression.Eligible(unit.ClassId)) return spec;
+            return new UnitSpec(ClassicProgression.MaximumHealth(unit.ClassId, unit.Experience), spec.Damage, spec.Range, spec.Speed, spec.Gold, spec.Food);
+        }
         public const int CaptureDuration = 100;
         private const int CombatPeriod = 20;
         private const int CaptureRadius = 4500;
         private const int StockLimit = 1000000;
 
-        private enum OrderKind { Move, Attack, Recruit, Transport, HeroAttach, HeroDetach, HeroFormation, HeroMove, HeroAttack }
+        private enum OrderKind { Move, Attack, Recruit, Transport, Train, StopTraining, HeroAttach, HeroDetach, HeroFormation, HeroMove, HeroAttack }
         private struct Order
         {
             public OrderKind Kind;
@@ -298,7 +304,7 @@ namespace Aoc.Simulation
             UnitSpec spec = classId == ClassicUnitClass.Legacy ? Balance.Get(kind) : ClassicUnitCatalog.Spec(classId);
             units.Add(new UnitState { Id = nextUnitId, Faction = faction, Kind = kind, ClassId = classId,
                 Health = spec.Health, Food = ClassicRules && !benchmark ? ClassicSupply.FoodCapacity(classId) : 0, TransportSite = -1,
-                Position = World.Clamp(position), Destination = World.Clamp(position), TargetId = -1, PendingAttackTarget = -1 });
+                Position = World.Clamp(position), Destination = World.Clamp(position), TargetId = -1, PendingAttackTarget = -1, TrainingPartnerId = -1, LastStrikeTargetId = -1, LastStrikeTick = -ClassicSpecialities.ChargeTicks });
             unitSlots.Add(nextUnitId++, slot);
             if (routeHints != null) routeHints[slot] = default;
             living[faction]++;
@@ -472,6 +478,7 @@ namespace Aoc.Simulation
                     Recruit(order.Faction, order.SettlementId, order.UnitKind, order.ClassId);
                     continue;
                 }
+                if (order.Kind == OrderKind.Train || order.Kind == OrderKind.StopTraining) { ApplyTrainingOrder(order); continue; }
                 if ((int)order.Kind >= (int)OrderKind.HeroAttach) { ApplyHeroOrder(order); continue; }
                 if (!OwnsLivingUnit(order.Faction, order.UnitId)) continue;
                 int slot = unitSlots[order.UnitId];
@@ -479,6 +486,7 @@ namespace Aoc.Simulation
                 if (order.Kind == OrderKind.Transport)
                 {
                     if (unit.ClassId != ClassicUnitClass.Wagon || !OwnsTransportSite(unit.Faction, order.SettlementId)) continue;
+                    unit.TrainingPartnerId = -1;
                     unit.SquadMoveSpeed = 0;
                     unit.TransportAction = order.TransportAction; unit.TransportSite = order.SettlementId;
                     unit.Destination = settlements[order.SettlementId].Position;
@@ -488,6 +496,7 @@ namespace Aoc.Simulation
                 }
                 else if (order.Kind == OrderKind.Move)
                 {
+                    unit.TrainingPartnerId = -1;
                     unit.SquadMoveSpeed = 0;
                     unit.TransportAction = TransportAction.None; unit.TransportSite = -1;
                     unit.Destination = order.Destination;
@@ -495,7 +504,7 @@ namespace Aoc.Simulation
                     unit.AttackWindup = 0; unit.PendingAttackTarget = -1;
                 }
                 else if (TryGetUnit(order.TargetId, out UnitState target) && CanSeeUnit(unit.Faction, target) && target.Faction != unit.Faction)
-                { unit.SquadMoveSpeed = 0; unit.TargetId = order.TargetId; unit.Destination = target.Position;
+                { unit.TrainingPartnerId = -1; unit.SquadMoveSpeed = 0; unit.TargetId = order.TargetId; unit.Destination = target.Position;
                     if (unit.PendingAttackTarget != order.TargetId) { unit.AttackWindup = 0; unit.PendingAttackTarget = -1; } }
                 units[slot] = unit;
             }
@@ -648,13 +657,14 @@ namespace Aoc.Simulation
             if (disposed) return;
             disposed = true;
             try { movement.Dispose(); }
-            finally { heroSquads.Clear(); unitSlots.Clear(); if (!ReferenceEquals(movement, units)) units.Dispose(); }
+            finally { heroSquads.Clear(); firstStrikeHistory.Clear(); activeTraining.Clear(); unitSlots.Clear(); if (!ReferenceEquals(movement, units)) units.Dispose(); }
         }
 
         /// <summary>Accumulate simultaneous damage and record casualties for post-capture retirement.</summary>
         private void ResolveCombat()
         {
             Array.Clear(damage, 0, units.Count);
+            if (ClassicRules) classicHits.Clear();
             for (int i = 0; i < units.Count; i++)
             {
                 UnitState unit = units[i];
@@ -662,7 +672,7 @@ namespace Aoc.Simulation
                 if (unit.Cooldown > 0) unit.Cooldown--;
                 if (ClassicRules)
                 {
-                    ResolveClassicAttack(ref unit);
+                    ResolveClassicAttack(i, ref unit);
                     units[i] = unit;
                     continue;
                 }
@@ -680,12 +690,14 @@ namespace Aoc.Simulation
                 }
                 units[i] = unit;
             }
+            if (ClassicRules && classicHits.Count > 0) FinishClassicHits();
             // Apply all hits after target acquisition to prevent first-iteration kill advantage.
             for (int i = 0; i < units.Count; i++)
             {
                 if (damage[i] == 0) continue;
                 UnitState unit = units[i];
                 bool wasAlive = unit.Alive;
+                unit.TrainingPartnerId = -1;
                 unit.Health = Math.Max(0, unit.Health - damage[i]);
                 if (wasAlive && !unit.Alive)
                 {
@@ -695,11 +707,12 @@ namespace Aoc.Simulation
                 }
                 units[i] = unit;
             }
+            if (ClassicRules) { ApplyClassicRewards(); ResolveTraining(); }
         }
 
         /// <summary>Schedule and resolve one committed attack at a fixed action tick.
         /// Target loss cancels the hit, while simultaneous damage is still applied after the scan.</summary>
-        private void ResolveClassicAttack(ref UnitState unit)
+        private void ResolveClassicAttack(int attackerSlot, ref UnitState unit)
         {
             if (!ClassicCombat.CanAttack(unit.ClassId)) return;
             UnitSpec spec = GetUnitSpec(unit);
@@ -712,7 +725,7 @@ namespace Aoc.Simulation
                         UnitState target = units[slot];
                         if (target.Alive && target.Faction != unit.Faction && CanSeeUnit(unit.Faction, target) &&
                             unit.Position.DistanceSquared(target.Position) <= (long)spec.Range * spec.Range)
-                            damage[slot] += ClassicCombat.Damage(unit.ClassId, target.ClassId, unit.Id, target.Id, Tick);
+                            RecordClassicStrike(attackerSlot, ref unit, slot, target);
                     }
                     unit.PendingAttackTarget = -1;
                 }
@@ -721,6 +734,7 @@ namespace Aoc.Simulation
             if (unit.Cooldown != 0) return;
             int candidate = FindEnemy(unit, spec.Range);
             if (candidate < 0) return;
+            unit.TrainingPartnerId = -1;
             unit.PendingAttackTarget = units[candidate].Id;
             unit.AttackWindup = ClassicCombat.ActionTicks;
             unit.Cooldown = ClassicCombat.AttackPeriodTicks;
@@ -833,6 +847,7 @@ namespace Aoc.Simulation
                 if (unit.Alive) continue;
                 int last = units.Count - 1;
                 RetireHeroLinks(unit.Id);
+                firstStrikeHistory.Remove(unit.Id);
                 unitSlots.Remove(unit.Id);
                 if (i != last)
                 {

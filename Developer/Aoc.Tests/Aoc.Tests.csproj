@@ -13,6 +13,7 @@
     <Compile Include="../../Assets/Tests/EditMode/HeroSquadTests.cs" Link="Tests/HeroSquadTests.cs" />
     <Compile Include="../../Assets/Tests/EditMode/ClassicSupplyTests.cs" Link="Tests/ClassicSupplyTests.cs" />
     <Compile Include="../../Assets/Tests/EditMode/ClassicEconomyTests.cs" Link="Tests/ClassicEconomyTests.cs" />
+    <Compile Include="../../Assets/Tests/EditMode/ClassicProgressionTests.cs" Link="Tests/ClassicProgressionTests.cs" />
     <Compile Include="../../Assets/Tests/EditMode/ClassicCombatTests.cs" Link="Tests/ClassicCombatTests.cs" />
     <Compile Include="../../Assets/Tests/EditMode/MatchTests.cs" Link="Tests/MatchTests.cs" />
     <Compile Include="../../Assets/Tests/EditMode/SimulationFoundationTests.cs" Link="Tests/SimulationFoundationTests.cs" />

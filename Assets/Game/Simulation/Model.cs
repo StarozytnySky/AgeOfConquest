@@ -60,6 +60,9 @@ namespace Aoc.Simulation
         public UnitKind Kind;
         public ClassicUnitClass ClassId;
         public int AttackWindup, PendingAttackTarget;
+        public int Experience, ArmyExperienceRemainder;
+        public int LastStrikeTargetId, LastStrikeTick, ConsecutiveStrikes;
+        public int TrainingPartnerId; // -1 when not training.
         public int SquadMoveSpeed; // Zero means ordinary independent movement.
         public int Food, CargoFood, CargoGold, TransportSite;
         public TransportAction TransportAction;
