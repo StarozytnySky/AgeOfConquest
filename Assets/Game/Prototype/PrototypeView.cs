@@ -1586,7 +1586,7 @@ namespace Aoc.Prototype
                     layout.Minimap.width-6*scale,layout.Minimap.height-6*scale),hudMinimap.Texture);
             }
             if ((int)match.VictoryRule >= (int)ClassicVictoryRule.ScoreLimit)
-                summary += $" | Rating: {match.TeamRating(0)}" + (match.InSuddenDeath ? $" | Sudden death {match.VictorySecondsRemaining}s" : match.VictoryRule == ClassicVictoryRule.ScoreLimit ? $" / {match.VictoryLimit}" : $" | {match.VictorySecondsRemaining}s left");
+                summary += $" | Rating (provisional): {match.TeamRating(0)}" + (match.InSuddenDeath ? $" | Sudden death {match.VictorySecondsRemaining}s" : match.VictoryRule == ClassicVictoryRule.ScoreLimit ? $" / {match.VictoryLimit}" : $" | {match.VictorySecondsRemaining}s left");
             battleHud.Label(new Rect(info.x, 2 * scale, info.width, 24 * scale), summary, 16 * scale);
             if (original)
                 DrawClassicEconomy(info,scale);

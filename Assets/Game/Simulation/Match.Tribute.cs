@@ -40,7 +40,7 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Native scripts check supply every three seconds, gold before food, with a large transport.
-        /// This implementation bounds outstanding dispatches to one per source and never transfers resources without a carrier.</summary>
+        /// This implementation bounds active automatic dispatches to one per source and never transfers resources without a carrier.</summary>
         private void ResolveTribute()
         {
             if (tributeTargets == null || Tick % TributeInterval != 0 || Result != MatchResult.Running) return;
@@ -49,7 +49,10 @@ namespace Aoc.Simulation
                 int destination = tributeTargets[source], owner = tributeOwners[source];
                 if (destination < 0) continue;
                 if (!CanSetTribute(owner,source,destination)) { tributeTargets[source] = tributeOwners[source] = -1; continue; }
-                if (TryGetUnit(tributeCarriers[source],out UnitState existing) && existing.Alive && (existing.TransportAction != TransportAction.None || existing.CargoGold > 0 || existing.CargoFood > 0)) continue;
+                int previous = tributeCarriers[source];
+                if (automaticTributeCarriers.Contains(previous) && TryGetUnit(previous,out UnitState existing) && existing.OnField &&
+                    existing.Faction == owner && existing.TransportAction != TransportAction.None) continue;
+                tributeCarriers[source] = -1;
                 var stock = localEconomies[source]; var target = localEconomies[destination];
                 int cap = ClassicEconomy.Capacity(settlements[destination].Kind);
                 // Avoid launching into a full destination. Remaining cargo is retained if capacity changes en route.

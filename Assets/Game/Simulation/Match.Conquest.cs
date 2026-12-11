@@ -22,17 +22,22 @@ namespace Aoc.Simulation
         /// <summary>Queue a bilateral relation change; negotiation and multi-player treaties are later work.</summary>
         public bool QueueDiplomacy(int faction, int other, DiplomaticRelation next)
         {
-            if (!ClassicRules || benchmark || Result != MatchResult.Running || (uint)faction >= PlayerCount || (uint)other >= PlayerCount || faction == other || (uint)next > (uint)DiplomaticRelation.Ally) return false;
+            if (!ClassicRules || benchmark || Result != MatchResult.Running || (uint)faction >= PlayerCount || (uint)other >= PlayerCount || faction == other || IsEliminated(faction) || IsEliminated(other) || (uint)next > (uint)DiplomaticRelation.Ally) return false;
             orders.Add(new Order { Kind = OrderKind.Diplomacy, Faction = faction, TargetId = other, SettlementId = (int)next }); return true;
         }
         private void ApplyDiplomacy(Order order)
         {
+            if (!ValidPlayer(order.Faction) || !ValidPlayer(order.TargetId) || IsEliminated(order.Faction) || IsEliminated(order.TargetId)) return;
             relations[order.Faction, order.TargetId] = relations[order.TargetId, order.Faction] = (DiplomaticRelation)order.SettlementId;
             if (relations[order.Faction, order.TargetId] == DiplomaticRelation.Enemy) return;
             // Cancel hostile capture intents on a new ceasefire; allied and neutral players are not valid capture targets.
             expiredCaptureOrders.Clear();
             foreach (var pair in captureOrders) if (TryGetUnit(pair.Key, out UnitState captor) && settlements[pair.Value].Owner >= 0 && !IsHostile(captor.Faction, settlements[pair.Value].Owner)) expiredCaptureOrders.Add(pair.Key);
-            foreach (int id in expiredCaptureOrders) captureOrders.Remove(id);
+            foreach (int id in expiredCaptureOrders)
+            {
+                if (TryGetUnit(id, out UnitState captor)) ApplyMoveTo(id, captor.Position, 0);
+                captureOrders.Remove(id);
+            }
             // Cease fire immediately, including committed strikes. Ordinary ground orders continue.
             for (int i = 0; i < units.Count; i++)
             {
@@ -85,7 +90,16 @@ namespace Aoc.Simulation
             {
                 if (!TryGetUnit(pair.Key, out UnitState u) || !u.OnField || !CanCapture(u.Faction, pair.Value) || !u.Destination.Equals(settlements[pair.Value].Position))
                 { expiredCaptureOrders.Add(pair.Key); continue; }
-                if (u.Position.DistanceSquared(settlements[pair.Value].Position) <= (long)CaptureRadius * CaptureRadius) capturePresence[pair.Value * PlayerCount + u.Faction]++;
+                if (u.Position.DistanceSquared(settlements[pair.Value].Position) <= (long)CaptureRadius * CaptureRadius)
+                {
+                    // Native UNIT_CAPTURE reveals an invisible soldier before its loyalty-reducing taunt.
+                    if (u.RitualHidden)
+                    {
+                        if (hiddenOwners.TryGetValue(u.Id, out var hiding)) RevealRitualUnit(u.Id, hiding);
+                        u.RitualHidden = false; units[unitSlots[u.Id]] = u;
+                    }
+                    capturePresence[pair.Value * PlayerCount + u.Faction]++;
+                }
             }
             foreach (int id in expiredCaptureOrders) captureOrders.Remove(id);
             for (int i = 0; i < settlements.Count; i++)

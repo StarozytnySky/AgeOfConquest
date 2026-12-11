@@ -70,6 +70,7 @@ namespace Aoc.Simulation
             new ResearchDefinition("Invisibility", SettlementService.Religion, Civilization.Gaul, 500, 10, new ResearchOperation(ResearchOperationKind.ReqSet, "Ritual chamber", 0), new ResearchOperation(ResearchOperationKind.NamePlr, "Invisibility", 0)),
             new ResearchDefinition("Cloud of Plague", SettlementService.Religion, Civilization.Roman, 2000, 20, new ResearchOperation(ResearchOperationKind.ReqSet, "Altar of Jupiter", 0), new ResearchOperation(ResearchOperationKind.NamePlr, "Cloud of Plague", 0)),
             new ResearchDefinition("Beast control", SettlementService.Religion, Civilization.Gaul, 250, 20, new ResearchOperation(ResearchOperationKind.ReqSet, "Ritual chamber", 0), new ResearchOperation(ResearchOperationKind.NamePlr, "Beast control", 0)),
+            new ResearchDefinition("Battle tactics", SettlementService.Arena, Civilization.Gaul, 2000, 25, new ResearchOperation(ResearchOperationKind.ReqSet, "Fights", 0), new ResearchOperation(ResearchOperationKind.NamePlr, "Battle tactics", 0)),
         };
         public const int ServiceCount = 5;
         public static int Count => Entries.Length;

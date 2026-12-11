@@ -181,7 +181,10 @@ namespace Aoc.Simulation
                     break;
                 case OrderKind.HeroMove:
                     if (ApplyHeroMove(order.Faction, heroId, order.Destination, squad))
-                    { CancelTactical(heroId); if (squad != null) foreach (int member in squad.Members) CancelTactical(member); }
+                    {
+                        SetDirectHeroMarchMode(heroId);
+                        if (squad != null) foreach (int member in squad.Members) SetDirectHeroMarchMode(member);
+                    }
                     break;
                 case OrderKind.HeroAttack:
                     if (!TryGetUnit(order.TargetId, out UnitState target) || !IsHostile(order.Faction, target.Faction) || !CanSeeUnit(order.Faction, target)) break;
@@ -195,6 +198,18 @@ namespace Aoc.Simulation
                     }
                     break;
             }
+        }
+
+        /// <summary>Direct hero march APIs use the same non-engaging movement stance as tactical Move.</summary>
+        private void SetDirectHeroMarchMode(int id)
+        {
+            CancelTactical(id);
+            if (!unitSlots.TryGetValue(id, out int slot)) return;
+            var unit = units[slot];
+            if (!unit.OnField) return;
+            unit.TacticalMode = TacticalOrderMode.Move;
+            unit.TacticalDestination = unit.Destination;
+            units[slot] = unit;
         }
 
         /// <summary>Assign distinct destinations and cap march speed to the slowest living member.</summary>
@@ -232,10 +247,12 @@ namespace Aoc.Simulation
         /// <summary>Set a march destination using the ordinary movement state and cancellation rules.</summary>
         private void ApplyMoveTo(int id, Position destination, int speed)
         {
+            automaticTributeCarriers.Remove(id);
             CancelRitual(id); CancelNavalOrders(id); CancelStructureOrders(id); entryOrders.Remove(id); healOrders.Remove(id); jupiterOrders.Remove(id); ruinOrders.Remove(id); captureOrders.Remove(id); itemApproaches.Remove(id); targetedItemApproaches.Remove(id); StopExploring(id);
             if (!unitSlots.TryGetValue(id, out int slot)) return;
             var unit = units[slot];
             unit.TransportAction = TransportAction.None; unit.TransportSite = -1;
+            unit.TacticalMode = TacticalOrderMode.None; unit.TacticalDestination = destination;
             unit.Destination = destination; unit.TargetId = -1; unit.TrainingPartnerId = -1;
             unit.AttackWindup = 0; unit.PendingAttackTarget = -1; unit.SquadMoveSpeed = speed;
             units[slot] = unit;
@@ -265,11 +282,13 @@ namespace Aoc.Simulation
         /// <summary>Combatants attack normally; support has its own staging order.</summary>
         private void ApplyHeroAttack(int id, UnitState target)
         {
-            CancelNavalOrders(id); CancelStructureOrders(id); entryOrders.Remove(id); healOrders.Remove(id); jupiterOrders.Remove(id); ruinOrders.Remove(id); captureOrders.Remove(id); itemApproaches.Remove(id); targetedItemApproaches.Remove(id); StopExploring(id);
+            automaticTributeCarriers.Remove(id);
+            CancelRitual(id); CancelNavalOrders(id); CancelStructureOrders(id); entryOrders.Remove(id); healOrders.Remove(id); jupiterOrders.Remove(id); ruinOrders.Remove(id); captureOrders.Remove(id); itemApproaches.Remove(id); targetedItemApproaches.Remove(id); StopExploring(id);
             if (!unitSlots.TryGetValue(id, out int slot)) return;
             var unit = units[slot];
             if (!unit.Alive || !ClassicCombat.CanAttack(unit.ClassId)) return;
-            unit.SquadMoveSpeed = 0;
+            unit.SquadMoveSpeed = 0; unit.TransportAction = TransportAction.None; unit.TransportSite = -1;
+            unit.TacticalMode = TacticalOrderMode.None; unit.TacticalDestination = target.Position;
             unit.TargetId = target.Id; unit.Destination = target.Position; unit.TrainingPartnerId = -1;
             if (unit.PendingAttackTarget != target.Id) { unit.AttackWindup = 0; unit.PendingAttackTarget = -1; }
             units[slot] = unit;

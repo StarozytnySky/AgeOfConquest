@@ -90,6 +90,31 @@ namespace Aoc.Tests
         }
 
         [Test]
+        public void HiddenCaptorRevealsOnArrival()
+        {
+            var store = new ManagedUnitStore();
+            using var match = new Match(unitStore: store, classicRules: true);
+            var hero = store[0]; hero.Position = hero.Destination = match.SettlementAt(2).Position;
+            hero.RitualHidden = true; store[0] = hero;
+            Assert.That(match.QueueCapture(0, new[] { hero.Id }, 2), Is.True);
+            match.Step();
+            Assert.That(store[0].RitualHidden, Is.False);
+            Assert.That(match.CaptureTarget(0, hero.Id), Is.EqualTo(2));
+        }
+
+        [Test]
+        public void CeasefireStopsMarchTowardHostileSettlement()
+        {
+            using var match = new Match(classicRules: true);
+            int hero = match.UnitAt(0).Id;
+            Assert.That(match.QueueCapture(0, new[] { hero }, match.HomeSettlement(1)), Is.True);
+            Assert.That(match.QueueDiplomacy(0, 1, DiplomaticRelation.Neutral), Is.True);
+            match.Step();
+            Assert.That(match.CaptureTarget(0, hero), Is.EqualTo(-1));
+            Assert.That(match.UnitAt(0).Destination, Is.EqualTo(match.UnitAt(0).Position));
+        }
+
+        [Test]
         public void ExploreRejectsCommanderWithArmy()
         {
             using var match = new Match(classicRules: true, fogOfWar: true);

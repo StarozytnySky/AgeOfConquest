@@ -1,13 +1,13 @@
 # Roadmap — Age of Conquest
 
-Version: 0.5.10 (independent ports, automatic logistics and directional policies; remaining implementation, parity and runtime verification open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.0 (CK-13.14 started; command audit, targeted corrections and staged acceptance backlog; runtime verification open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Current release sequence — Celtic Kings Fidelity
 
 - 0.4.x: local asset decoding, calibration and renderer integration.
 - 0.5.x: CK-13.7 hero squads started in 0.5.0; CK-13.8 progression implemented in 0.5.1; 0.5.1.1 contextual hero selection/attach and nonblocking movement; 0.5.1.2 road-neutral routing and uniform land speed; 0.5.1.3 coordinated marches, direct steering and click feedback; 0.5.2 advanced orders, queueing, follow/reform and training approach; 0.5.3 combines CK-13.10 inventory, CK-13.11 explicit capture/loyalty, two-player CK-13.12 diplomacy, CK-13.13 baseline AI and CK-13.9 Explore. Continue larger implementation batches; defer full runtime tests to final audit at user request.
-- 0.6.x: visual acceptance, performance and stability, including 20k active units.
+- 0.6.x: CK-13.14 gameplay fidelity, missing implementation, visual acceptance, performance and stability, including 20k active units.
 - 0.7.x: optional independent Remastered HD art pack.
 
 | Stage | Status | Gate |
@@ -29,6 +29,20 @@ CK-13.7 resumed at the user's direction in 0.5.0. Supply/transport
 implementation remains unchanged; previous visual and measured performance gates remain open. Original assets must remain local and are
 not distributed. See `docs/ck/CK-12_01_03_ASSET_IMPORT.md` and
 `docs/ck/ASSET_DECODE_VALIDATION.json`.
+
+## Gameplay Fidelity Audit checkpoint (0.6.0)
+
+- [x] Inventory all 150 original command declarations with pinned source hash and explicit manual classification: 129 partial, 14 missing, six unresolved, one adventure-specific. No verified 1:1 command claims. Inventory covers 286 class XML and 277 SUBAI records by count only; full behavior audit is still open.
+- [x] Correct direct non-engaging Move and hero march stance, stale transport/order cancellation, stuck automatic tribute dispatches, concealed capture and ceasefire movement, invalid queries and score/time rating APIs in source. Add Battle tactics (2000 gold, 25 s, local Fights, global unlock; doubles direct kill XP, not training).
+- [x] Record missing Stonehenge rituals, outposts, peasants, mage learning, Scout Area and primary settlement repairs; separate unconfirmed native formula and scenario scope gaps.
+- [x] Run all 90 offline Python tests and source verifiers for items/progression; generate command ledger. Nine NUnit cases authored, not executed.
+- [ ] 0.6.1 Combat & Unit Fidelity: compile, resolve P0 findings, original combat/formations/orders and remaining unit mechanics.
+- [ ] 0.6.2 Economy & Strategic Fidelity: Stonehenge, outposts, local economy/services, capture, items, negotiation, exact scoring and AI.
+- [ ] 0.6.3 Visual & Interface Fidelity: reference captures, original layouts, effects, animation, HUD and depth calibration.
+- [ ] 0.6.4 Performance & Stability: measured full-world 20,000-active-unit gameplay, multi-player load and long-running stability.
+- [ ] 0.6.5 Final Classic Acceptance: complete regression, compare original gameplay, explicit residual/scope review including Adventure, editor, saving and network multiplayer. No complete/parity claim before acceptance.
+
+See `docs/ck/CK-13_14_FIDELITY_AUDIT.md` for finding IDs and acceptance evidence, and `docs/ck/CK-13_14_COMMAND_AUDIT.json` for the reproducible command ledger. Earlier checkpoint sections are historical.
 
 ## Classic logistics & fidelity preparation checkpoint (0.5.10)
 
@@ -427,7 +441,7 @@ See `docs/ck/CK-01_SOURCE_ANALYSIS.md`, `CK-02_MECHANICS.md` and `CK-03_GAP_AUDI
 | CK-13.11 | Core authored in 0.5.3; parity open | Explicit orders, loyalty, restoration, ownership; 0.5.4 garrison/ejection authored; individual buildings pending |
 | CK-13.12 | Expanded in 0.5.4; runtime open | 0.5.4 offline 2–8-player migration authored; validation, full relations and network play pending |
 | CK-13.13 | Baseline expanded in 0.5.3; parity open | Recruitment, hero army, scouting, defense, capture and food cargo; per-opponent planning in 0.5.4 |
-| CK-13.14 | Deferred until remaining implementation | Gameplay parity and discrepancy checks; runtime verification pending |
+| CK-13.14 | Started in 0.6.0; partial command-level audit and fixes | FA-C/E/V/P/A acceptance gates open; compile, paired reference tests and measured 20k pending |
 
 The frontend selects classic rules; direct development fixtures and benchmarks retain legacy balance by default. 46 new shared cases authored across CK-13.1–13.6, not executed. See `docs/ck/CK-13_05_06_SUPPLY_TRANSPORT.md`. See also `docs/ck/CK-13_03_04_ECONOMY.md`. Exact world-unit calibration, original damage formula and ability effects are not inferred from other games. See `docs/ck/CK-13_01_02_UNITS_COMBAT.md`.
 

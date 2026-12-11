@@ -83,11 +83,13 @@ namespace Aoc.Simulation
         public WorldEnvironment Environment { get; }
 
         /// <summary>Check faction visibility; reference matches without fog retain full information.</summary>
-        public bool CanSeeUnit(int faction, UnitState unit) => unit.OnField && (unit.Faction == faction || !unit.RitualHidden) && (Fog == null || Fog.CanSee(faction, unit));
+        public bool CanSeeUnit(int faction, UnitState unit) => ValidPlayer(faction) && unit.OnField && (unit.Faction == faction || !unit.RitualHidden) && (Fog == null || Fog.CanSee(faction, unit));
 
         /// <summary>Read the visible settlement or its last observed snapshot, suppressing stale capture progress.</summary>
         public bool TryGetKnownSettlement(int faction, int index, out SettlementState state, out bool current)
         {
+            state = default; current = false;
+            if (!ValidPlayer(faction) || (uint)index >= (uint)settlements.Count) return false;
             state = settlements[index];
             current = Fog == null || state.Owner == faction || Fog.At(faction, state.Position) == FogState.Visible;
             if (current) return true;
@@ -575,9 +577,10 @@ namespace Aoc.Simulation
                     unit.Destination = order.Destination;
                     unit.TargetId = -1;
                     unit.AttackWindup = 0; unit.PendingAttackTarget = -1;
+                    if (ClassicRules && !benchmark) { unit.TacticalMode = TacticalOrderMode.Move; unit.TacticalDestination = order.Destination; }
                 }
                 else if (TryGetUnit(order.TargetId, out UnitState target) && CanSeeUnit(unit.Faction, target) && IsHostile(unit.Faction, target.Faction))
-                { CancelTactical(unit.Id); SuspendHeroFollow(unit.Id); unit.TacticalMode = TacticalOrderMode.None; unit.TrainingPartnerId = -1; unit.SquadMoveSpeed = 0; unit.TargetId = order.TargetId; unit.Destination = target.Position;
+                { CancelTactical(unit.Id); SuspendHeroFollow(unit.Id); unit.TacticalMode = TacticalOrderMode.None; unit.TrainingPartnerId = -1; unit.SquadMoveSpeed = 0; unit.TransportAction = TransportAction.None; unit.TransportSite = -1; unit.TargetId = order.TargetId; unit.Destination = target.Position;
                     if (unit.PendingAttackTarget != order.TargetId) { unit.AttackWindup = 0; unit.PendingAttackTarget = -1; } }
                 units[slot] = unit;
             }
@@ -859,7 +862,7 @@ namespace Aoc.Simulation
                 int id = activeTransports[i];
                 if (!unitSlots.TryGetValue(id, out int slot) || !units[slot].Alive ||
                     units[slot].TransportAction == TransportAction.None)
-                { activeTransports.RemoveAt(i); continue; }
+                { automaticTributeCarriers.Remove(id); activeTransports.RemoveAt(i); continue; }
                 UnitState mule = units[slot];
                 int siteId = mule.TransportSite;
                 bool owned = mule.OnField && CanTransportAt(mule, siteId);
@@ -876,7 +879,9 @@ namespace Aoc.Simulation
                 mule.Destination = mule.Position;
                 units[slot] = mule;
                 activeTransports.RemoveAt(i);
-                if (owned && mule.CargoGold == 0 && mule.CargoFood == 0 && automaticTributeCarriers.Remove(id))
+                bool automatic = automaticTributeCarriers.Remove(id);
+                // A failed or partial delivery leaves a manually recoverable carrier, not a stuck tribute route.
+                if (automatic && owned && mule.CargoGold == 0 && mule.CargoFood == 0)
                     DamageItemTarget(id, int.MaxValue);
             }
         }

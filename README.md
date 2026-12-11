@@ -1,7 +1,11 @@
-# Age of Conquest — 0.5.10 Classic Logistics & Fidelity Preparation
+# Age of Conquest — 0.6.0 Gameplay Fidelity Audit
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## Gameplay Fidelity Audit (0.6.0)
+
+CK-13.14 is now active. The original command ledger inventories all 150 declarations; 129 have a partial equivalent, 14 are missing, six have unresolved semantics and one is adventure-specific. This is not a completion percentage. Direct movement, order cancellation, automatic tribute, concealed capture, ceasefire and rating/visibility handling receive targeted corrections; Battle tactics is now a research with combat kill XP doubled. No new art import required. See [audit and acceptance backlog](docs/ck/CK-13_14_FIDELITY_AUDIT.md) and [command ledger](docs/ck/CK-13_14_COMMAND_AUDIT.json). Compilation, original gameplay comparison and measured 20k acceptance remain open.
 
 ## Classic Logistics & Fidelity Preparation (0.5.10)
 

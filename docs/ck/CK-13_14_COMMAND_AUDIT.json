@@ -1,0 +1,1930 @@
+{
+  "reference": "Celtic Kings: Rage of War",
+  "command_sha256": "ed62dd6faea1d3d3a45297122a6d6992f936caf3828193f57d043412cc1eebbd",
+  "counts": {
+    "partial": 129,
+    "missing": 14,
+    "unresolved": 6,
+    "scenario": 1
+  },
+  "source_inventory": {
+    "commands": 150,
+    "class_xml": 286,
+    "subai_scripts": 277,
+    "victory_scripts": 4
+  },
+  "note": "Manual command-level classification, not a feature completion percentage or runtime verification. Script hashes attest identity, not analysis of every script.",
+  "commands": [
+    {
+      "index": 0,
+      "name": "wind_of_wisdom",
+      "objects": [
+        "Stonehenge"
+      ],
+      "status": "missing",
+      "area": "Stonehenge global rituals",
+      "representative_source": null,
+      "script_references": [
+        "SUBAI\\STONEHENGE_WIND_OF_WISDOM.VS",
+        "SUBAI\\STONEHENGE_WIND_OF_WISDOM_VERIFY.VS"
+      ]
+    },
+    {
+      "index": 1,
+      "name": "starvation",
+      "objects": [
+        "Stonehenge"
+      ],
+      "status": "missing",
+      "area": "Stonehenge global rituals",
+      "representative_source": null,
+      "script_references": [
+        "SUBAI\\STONEHENGE_STARVATION.VS",
+        "SUBAI\\STONEHENGE_STARVATION_VERIFY.VS"
+      ]
+    },
+    {
+      "index": 2,
+      "name": "golden_rain",
+      "objects": [
+        "Stonehenge"
+      ],
+      "status": "missing",
+      "area": "Stonehenge global rituals",
+      "representative_source": null,
+      "script_references": [
+        "SUBAI\\STONEHENGE_GOLDEN_RAIN.VS",
+        "SUBAI\\STONEHENGE_GOLDEN_RAIN_VERIFY.VS"
+      ]
+    },
+    {
+      "index": 3,
+      "name": "death_wish",
+      "objects": [
+        "Stonehenge"
+      ],
+      "status": "missing",
+      "area": "Stonehenge global rituals",
+      "representative_source": null,
+      "script_references": [
+        "SUBAI\\STONEHENGE_DEATH_WISH.VS",
+        "SUBAI\\STONEHENGE_DEATH_WISH_VERIFY.VS"
+      ]
+    },
+    {
+      "index": 4,
+      "name": "bloodlust",
+      "objects": [
+        "Stonehenge"
+      ],
+      "status": "missing",
+      "area": "Stonehenge global rituals",
+      "representative_source": null,
+      "script_references": [
+        "SUBAI\\STONEHENGE_BLOODLUST.VS",
+        "SUBAI\\STONEHENGE_BLOODLUST_VERIFY.VS"
+      ]
+    },
+    {
+      "index": 5,
+      "name": "teuton_disaster",
+      "objects": [
+        "Stonehenge"
+      ],
+      "status": "missing",
+      "area": "Stonehenge global rituals",
+      "representative_source": null,
+      "script_references": [
+        "SUBAI\\STONEHENGE_TEUTON_DISASTER.VS",
+        "SUBAI\\STONEHENGE_TEUTON_DISASTER_VERIFY.VS"
+      ]
+    },
+    {
+      "index": 6,
+      "name": "transport_request",
+      "objects": [
+        "Inn"
+      ],
+      "status": "scenario",
+      "area": "adventure transport",
+      "representative_source": null,
+      "script_references": []
+    },
+    {
+      "index": 7,
+      "name": "stand_position",
+      "objects": [
+        "Unit",
+        "Hero"
+      ],
+      "status": "partial",
+      "area": "movement",
+      "representative_source": "Assets/Game/Simulation/Match.TacticalOrders.cs",
+      "script_references": []
+    },
+    {
+      "index": 8,
+      "name": "move",
+      "objects": [
+        "Unit",
+        "Deer",
+        "Wolf",
+        "Crow"
+      ],
+      "status": "partial",
+      "area": "movement",
+      "representative_source": "Assets/Game/Simulation/Match.TacticalOrders.cs",
+      "script_references": []
+    },
+    {
+      "index": 9,
+      "name": "transport",
+      "objects": [
+        "Unit"
+      ],
+      "status": "unresolved",
+      "area": "command semantics",
+      "representative_source": null,
+      "script_references": []
+    },
+    {
+      "index": 10,
+      "name": "attack",
+      "objects": [
+        "Military",
+        "Wolf"
+      ],
+      "status": "partial",
+      "area": "combat",
+      "representative_source": "Assets/Game/Simulation/Match.cs",
+      "script_references": []
+    },
+    {
+      "index": 11,
+      "name": "attack_unit_type",
+      "objects": [
+        "Unit"
+      ],
+      "status": "unresolved",
+      "area": "command semantics",
+      "representative_source": null,
+      "script_references": []
+    },
+    {
+      "index": 12,
+      "name": "approach",
+      "objects": [
+        "Obj"
+      ],
+      "status": "unresolved",
+      "area": "command semantics",
+      "representative_source": null,
+      "script_references": []
+    },
+    {
+      "index": 13,
+      "name": "capture",
+      "objects": [
+        "Military",
+        "ShipL"
+      ],
+      "status": "partial",
+      "area": "capture",
+      "representative_source": "Assets/Game/Simulation/Match.Conquest.cs",
+      "script_references": []
+    },
+    {
+      "index": 14,
+      "name": "explore",
+      "objects": [
+        "Military"
+      ],
+      "status": "partial",
+      "area": "exploration",
+      "representative_source": "Assets/Game/Simulation/Match.Exploration.cs",
+      "script_references": []
+    },
+    {
+      "index": 15,
+      "name": "attach",
+      "objects": [],
+      "status": "partial",
+      "area": "hero squads",
+      "representative_source": "Assets/Game/Simulation/Match.HeroSquads.cs",
+      "script_references": []
+    },
+    {
+      "index": 16,
+      "name": "teleport",
+      "objects": [],
+      "status": "unresolved",
+      "area": "command semantics",
+      "representative_source": null,
+      "script_references": []
+    },
+    {
+      "index": 17,
+      "name": "enter",
+      "objects": [],
+      "status": "partial",
+      "area": "garrisons",
+      "representative_source": "Assets/Game/Simulation/Match.Garrisons.cs",
+      "script_references": []
+    },
+    {
+      "index": 18,
+      "name": "advance",
+      "objects": [
+        "Military",
+        "Wolf"
+      ],
+      "status": "partial",
+      "area": "movement",
+      "representative_source": "Assets/Game/Simulation/Match.TacticalOrders.cs",
+      "script_references": []
+    },
+    {
+      "index": 19,
+      "name": "train",
+      "objects": [
+        "Military",
+        "ShipL"
+      ],
+      "status": "partial",
+      "area": "training",
+      "representative_source": "Assets/Game/Simulation/Match.Progression.cs",
+      "script_references": [
+        "SUBAI\\UNIT_TRAIN_VERIFY.VS"
+      ]
+    },
+    {
+      "index": 20,
+      "name": "getitems",
+      "objects": [],
+      "status": "partial",
+      "area": "inventory",
+      "representative_source": "Assets/Game/Simulation/Match.Inventory.cs",
+      "script_references": []
+    },
+    {
+      "index": 21,
+      "name": "patrol",
+      "objects": [
+        "Military"
+      ],
+      "status": "partial",
+      "area": "movement",
+      "representative_source": "Assets/Game/Simulation/Match.TacticalOrders.cs",
+      "script_references": []
+    },
+    {
+      "index": 22,
+      "name": "build_catapult",
+      "objects": [
+        "Military",
+        "Hero",
+        "ShipL"
+      ],
+      "status": "partial",
+      "area": "siege",
+      "representative_source": "Assets/Game/Simulation/Match.Catapults.cs",
+      "script_references": [
+        "SUBAI\\BUILD_CATAPULT.VS",
+        "SUBAI\\BUILD_CATAPULT_VERIFY.VS"
+      ]
+    },
+    {
+      "index": 23,
+      "name": "stand_ground",
+      "objects": [
+        "Hero"
+      ],
+      "status": "partial",
+      "area": "movement",
+      "representative_source": "Assets/Game/Simulation/Match.TacticalOrders.cs",
+      "script_references": []
+    },
+    {
+      "index": 24,
+      "name": "boardshiphero",
+      "objects": [],
+      "status": "partial",
+      "area": "naval",
+      "representative_source": "Assets/Game/Simulation/Match.Naval.cs",
+      "script_references": []
+    },
+    {
+      "index": 25,
+      "name": "form-line",
+      "objects": [
+        "Hero"
+      ],
+      "status": "partial",
+      "area": "hero squads",
+      "representative_source": "Assets/Game/Simulation/Match.HeroSquads.cs",
+      "script_references": []
+    },
+    {
+      "index": 26,
+      "name": "form-block",
+      "objects": [
+        "Hero"
+      ],
+      "status": "partial",
+      "area": "hero squads",
+      "representative_source": "Assets/Game/Simulation/Match.HeroSquads.cs",
+      "script_references": []
+    },
+    {
+      "index": 27,
+      "name": "form-horse-wings",
+      "objects": [
+        "Hero"
+      ],
+      "status": "partial",
+      "area": "hero squads",
+      "representative_source": "Assets/Game/Simulation/Match.HeroSquads.cs",
+      "script_references": []
+    },
+    {
+      "index": 28,
+      "name": "leavearmy",
+      "objects": [
+        "Hero"
+      ],
+      "status": "partial",
+      "area": "hero squads",
+      "representative_source": "Assets/Game/Simulation/Match.HeroSquads.cs",
+      "script_references": []
+    },
+    {
+      "index": 29,
+      "name": "moveinfight",
+      "objects": [
+        "Hero"
+      ],
+      "status": "unresolved",
+      "area": "command semantics",
+      "representative_source": null,
+      "script_references": []
+    },
+    {
+      "index": 30,
+      "name": "help-sacrifice",
+      "objects": [],
+      "status": "unresolved",
+      "area": "command semantics",
+      "representative_source": null,
+      "script_references": [
+        "SUBAI\\HELPSACRIFICE_ONADDREMOVE.VS",
+        "SUBAI\\VERIFY_ISRESEARCHED.VS"
+      ]
+    },
+    {
+      "index": 31,
+      "name": "learn",
+      "objects": [
+        "BaseMage"
+      ],
+      "status": "missing",
+      "area": "mage learning",
+      "representative_source": null,
+      "script_references": []
+    },
+    {
+      "index": 32,
+      "name": "heal",
+      "objects": [
+        "BaseMage"
+      ],
+      "status": "partial",
+      "area": "religion",
+      "representative_source": "Assets/Game/Simulation/Match.Rituals.cs",
+      "script_references": []
+    },
+    {
+      "index": 33,
+      "name": "cloud_of_plague",
+      "objects": [
+        "RPriest",
+        "DLleldoryn"
+      ],
+      "status": "partial",
+      "area": "religion",
+      "representative_source": "Assets/Game/Simulation/Match.Rituals.cs",
+      "script_references": [
+        "SUBAI\\GROUP_MIST.VS",
+        "SUBAI\\VERIFY_ISRESEARCHED.VS"
+      ]
+    },
+    {
+      "index": 34,
+      "name": "ghoul_summoning",
+      "objects": [
+        "GDruid",
+        "DLleldoryn"
+      ],
+      "status": "partial",
+      "area": "religion",
+      "representative_source": "Assets/Game/Simulation/Match.Rituals.cs",
+      "script_references": [
+        "SUBAI\\GROUP_GHOST.VS",
+        "SUBAI\\VERIFY_ISRESEARCHED.VS"
+      ]
+    },
+    {
+      "index": 35,
+      "name": "beast_control",
+      "objects": [
+        "GDruid",
+        "DLleldoryn"
+      ],
+      "status": "partial",
+      "area": "religion",
+      "representative_source": "Assets/Game/Simulation/Match.Rituals.cs",
+      "script_references": [
+        "SUBAI\\VERIFY_ISRESEARCHED.VS"
+      ]
+    },
+    {
+      "index": 36,
+      "name": "mass_heal",
+      "objects": [
+        "GDruid"
+      ],
+      "status": "partial",
+      "area": "religion",
+      "representative_source": "Assets/Game/Simulation/Match.Rituals.cs",
+      "script_references": [
+        "SUBAI\\VERIFY_ISRESEARCHED.VS"
+      ]
+    },
+    {
+      "index": 37,
+      "name": "hide",
+      "objects": [
+        "GDruid",
+        "DLleldoryn"
+      ],
+      "status": "partial",
+      "area": "religion",
+      "representative_source": "Assets/Game/Simulation/Match.Rituals.cs",
+      "script_references": [
+        "SUBAI\\GROUP_HIDE.VS",
+        "SUBAI\\HELPSACRIFICE_ONADDREMOVE.VS",
+        "SUBAI\\VERIFY_ISRESEARCHED.VS"
+      ]
+    },
+    {
+      "index": 38,
+      "name": "wrath_of_jupiter",
+      "objects": [
+        "RPriest"
+      ],
+      "status": "partial",
+      "area": "religion",
+      "representative_source": "Assets/Game/Simulation/Match.Rituals.cs",
+      "script_references": [
+        "SUBAI\\VERIFY_ISRESEARCHED.VS"
+      ]
+    },
+    {
+      "index": 39,
+      "name": "unload",
+      "objects": [
+        "Wagon"
+      ],
+      "status": "partial",
+      "area": "cargo",
+      "representative_source": "Assets/Game/Simulation/Match.cs",
+      "script_references": []
+    },
+    {
+      "index": 40,
+      "name": "loadgold1",
+      "objects": [
+        "Wagon"
+      ],
+      "status": "partial",
+      "area": "cargo",
+      "representative_source": "Assets/Game/Simulation/Match.cs",
+      "script_references": []
+    },
+    {
+      "index": 41,
+      "name": "loadgold2",
+      "objects": [
+        "Wagon"
+      ],
+      "status": "partial",
+      "area": "cargo",
+      "representative_source": "Assets/Game/Simulation/Match.cs",
+      "script_references": []
+    },
+    {
+      "index": 42,
+      "name": "loadfood1",
+      "objects": [
+        "Wagon"
+      ],
+      "status": "partial",
+      "area": "cargo",
+      "representative_source": "Assets/Game/Simulation/Match.cs",
+      "script_references": []
+    },
+    {
+      "index": 43,
+      "name": "loadfood2",
+      "objects": [
+        "Wagon"
+      ],
+      "status": "partial",
+      "area": "cargo",
+      "representative_source": "Assets/Game/Simulation/Match.cs",
+      "script_references": []
+    },
+    {
+      "index": 44,
+      "name": "follow",
+      "objects": [],
+      "status": "partial",
+      "area": "hero squads",
+      "representative_source": "Assets/Game/Simulation/Match.HeroSquads.cs",
+      "script_references": []
+    },
+    {
+      "index": 45,
+      "name": "boardship",
+      "objects": [
+        "Unit",
+        "Trader"
+      ],
+      "status": "partial",
+      "area": "naval",
+      "representative_source": "Assets/Game/Simulation/Match.Naval.cs",
+      "script_references": []
+    },
+    {
+      "index": 46,
+      "name": "catapult_attack",
+      "objects": [
+        "Catapult"
+      ],
+      "status": "partial",
+      "area": "siege",
+      "representative_source": "Assets/Game/Simulation/Match.Catapults.cs",
+      "script_references": []
+    },
+    {
+      "index": 47,
+      "name": "attack_ground",
+      "objects": [],
+      "status": "partial",
+      "area": "siege",
+      "representative_source": "Assets/Game/Simulation/Match.Catapults.cs",
+      "script_references": []
+    },
+    {
+      "index": 48,
+      "name": "autofire",
+      "objects": [
+        "Catapult"
+      ],
+      "status": "partial",
+      "area": "siege",
+      "representative_source": "Assets/Game/Simulation/Match.Catapults.cs",
+      "script_references": []
+    },
+    {
+      "index": 49,
+      "name": "stop",
+      "objects": [
+        "Catapult"
+      ],
+      "status": "partial",
+      "area": "siege",
+      "representative_source": "Assets/Game/Simulation/Match.Catapults.cs",
+      "script_references": []
+    },
+    {
+      "index": 50,
+      "name": "disband",
+      "objects": [
+        "Catapult"
+      ],
+      "status": "partial",
+      "area": "siege",
+      "representative_source": "Assets/Game/Simulation/Match.Catapults.cs",
+      "script_references": []
+    },
+    {
+      "index": 51,
+      "name": "repair village",
+      "objects": [
+        "BaseVillage"
+      ],
+      "status": "missing",
+      "area": "settlement repair",
+      "representative_source": null,
+      "script_references": []
+    },
+    {
+      "index": 52,
+      "name": "tribute",
+      "objects": [
+        "BaseVillage",
+        "Outpost",
+        "BaseShipyard"
+      ],
+      "status": "partial",
+      "area": "tribute",
+      "representative_source": "Assets/Game/Simulation/Match.Tribute.cs",
+      "script_references": []
+    },
+    {
+      "index": 53,
+      "name": "tribute_default",
+      "objects": [
+        "BaseVillage",
+        "Outpost",
+        "BaseShipyard"
+      ],
+      "status": "partial",
+      "area": "tribute",
+      "representative_source": "Assets/Game/Simulation/Match.Tribute.cs",
+      "script_references": []
+    },
+    {
+      "index": 54,
+      "name": "stoptribute",
+      "objects": [
+        "BaseVillage",
+        "Outpost",
+        "BaseShipyard"
+      ],
+      "status": "partial",
+      "area": "tribute",
+      "representative_source": "Assets/Game/Simulation/Match.Tribute.cs",
+      "script_references": []
+    },
+    {
+      "index": 55,
+      "name": "buyfoodforgold",
+      "objects": [
+        "RTavern",
+        "RTavern2"
+      ],
+      "status": "partial",
+      "area": "town services",
+      "representative_source": "Assets/Game/Simulation/Match.TownActions.cs",
+      "script_references": []
+    },
+    {
+      "index": 56,
+      "name": "trainpeasantr",
+      "objects": [
+        "RVillage",
+        "RTavern",
+        "RTavern2"
+      ],
+      "status": "missing",
+      "area": "peasant recruitment",
+      "representative_source": null,
+      "script_references": []
+    },
+    {
+      "index": 57,
+      "name": "trainpeasantg",
+      "objects": [
+        "Village",
+        "Tavern"
+      ],
+      "status": "missing",
+      "area": "peasant recruitment",
+      "representative_source": null,
+      "script_references": []
+    },
+    {
+      "index": 58,
+      "name": "createfoodmule1",
+      "objects": [
+        "BaseVillage",
+        "BaseTownhall",
+        "Outpost",
+        "BaseShipyard"
+      ],
+      "status": "partial",
+      "area": "cargo",
+      "representative_source": "Assets/Game/Simulation/Match.cs",
+      "script_references": [
+        "SUBAI\\CREATE_FOOD_MULE_VERIFY.VS"
+      ]
+    },
+    {
+      "index": 59,
+      "name": "createfoodmule2",
+      "objects": [
+        "BaseVillage",
+        "BaseTownhall",
+        "Outpost",
+        "BaseShipyard"
+      ],
+      "status": "partial",
+      "area": "cargo",
+      "representative_source": "Assets/Game/Simulation/Match.cs",
+      "script_references": [
+        "SUBAI\\CREATE_FOOD_MULE_VERIFY.VS"
+      ]
+    },
+    {
+      "index": 60,
+      "name": "creategoldmule1",
+      "objects": [
+        "BaseVillage",
+        "BaseTownhall",
+        "Outpost",
+        "BaseShipyard"
+      ],
+      "status": "partial",
+      "area": "cargo",
+      "representative_source": "Assets/Game/Simulation/Match.cs",
+      "script_references": [
+        "SUBAI\\CREATE_GOLD_MULE_VERIFY.VS"
+      ]
+    },
+    {
+      "index": 61,
+      "name": "creategoldmule2",
+      "objects": [
+        "BaseVillage",
+        "BaseTownhall",
+        "Outpost",
+        "BaseShipyard"
+      ],
+      "status": "partial",
+      "area": "cargo",
+      "representative_source": "Assets/Game/Simulation/Match.cs",
+      "script_references": [
+        "SUBAI\\CREATE_GOLD_MULE_VERIFY.VS"
+      ]
+    },
+    {
+      "index": 62,
+      "name": "goutpost_sellfood",
+      "objects": [
+        "GOutpost"
+      ],
+      "status": "missing",
+      "area": "outpost services",
+      "representative_source": null,
+      "script_references": [
+        "SUBAI\\GROUP_GOUTPOST_SELL_FOOD_VERIFIY.VS"
+      ]
+    },
+    {
+      "index": 63,
+      "name": "goutpost_no_sellfood",
+      "objects": [
+        "GOutpost"
+      ],
+      "status": "missing",
+      "area": "outpost services",
+      "representative_source": null,
+      "script_references": [
+        "SUBAI\\GROUP_GOUTPOST_NO_SELL_FOOD_VERIFIY.VS"
+      ]
+    },
+    {
+      "index": 64,
+      "name": "repair druid house",
+      "objects": [
+        "DruidHouse"
+      ],
+      "status": "partial",
+      "area": "structures",
+      "representative_source": "Assets/Game/Simulation/Match.Structures.cs",
+      "script_references": []
+    },
+    {
+      "index": 65,
+      "name": "trainGDruid",
+      "objects": [
+        "DruidHouse"
+      ],
+      "status": "partial",
+      "area": "recruitment",
+      "representative_source": "Assets/Game/Simulation/Match.Recruitment.cs",
+      "script_references": []
+    },
+    {
+      "index": 66,
+      "name": "Ritual chamber",
+      "objects": [
+        "DruidHouse"
+      ],
+      "status": "partial",
+      "area": "research",
+      "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+      "script_references": [
+        "SUBAI\\VERIFY_RESEARCH.VS"
+      ]
+    },
+    {
+      "index": 67,
+      "name": "Ghoul Summoning",
+      "objects": [
+        "DruidHouse"
+      ],
+      "status": "partial",
+      "area": "research",
+      "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+      "script_references": [
+        "SUBAI\\VERIFY_RESEARCH.VS"
+      ]
+    },
+    {
+      "index": 68,
+      "name": "Mass Heal",
+      "objects": [
+        "DruidHouse"
+      ],
+      "status": "partial",
+      "area": "research",
+      "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+      "script_references": [
+        "SUBAI\\VERIFY_RESEARCH.VS"
+      ]
+    },
+    {
+      "index": 69,
+      "name": "Beast control",
+      "objects": [
+        "DruidHouse"
+      ],
+      "status": "partial",
+      "area": "research",
+      "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+      "script_references": [
+        "SUBAI\\VERIFY_RESEARCH.VS"
+      ]
+    },
+    {
+      "index": 70,
+      "name": "Invisibility",
+      "objects": [
+        "DruidHouse"
+      ],
+      "status": "partial",
+      "area": "research",
+      "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+      "script_references": [
+        "SUBAI\\VERIFY_RESEARCH.VS"
+      ]
+    },
+    {
+      "index": 71,
+      "name": "repair temple",
+      "objects": [
+        "RTemple"
+      ],
+      "status": "partial",
+      "area": "structures",
+      "representative_source": "Assets/Game/Simulation/Match.Structures.cs",
+      "script_references": []
+    },
+    {
+      "index": 72,
+      "name": "trainRPriest",
+      "objects": [
+        "RTemple"
+      ],
+      "status": "partial",
+      "area": "recruitment",
+      "representative_source": "Assets/Game/Simulation/Match.Recruitment.cs",
+      "script_references": []
+    },
+    {
+      "index": 73,
+      "name": "Altar of Jupiter",
+      "objects": [
+        "RTemple"
+      ],
+      "status": "partial",
+      "area": "research",
+      "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+      "script_references": [
+        "SUBAI\\VERIFY_RESEARCH.VS"
+      ]
+    },
+    {
+      "index": 74,
+      "name": "Cloud of Plague",
+      "objects": [
+        "RTemple"
+      ],
+      "status": "partial",
+      "area": "research",
+      "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+      "script_references": [
+        "SUBAI\\VERIFY_RESEARCH.VS"
+      ]
+    },
+    {
+      "index": 75,
+      "name": "Wrath of Jupiter",
+      "objects": [
+        "RTemple"
+      ],
+      "status": "partial",
+      "area": "research",
+      "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+      "script_references": [
+        "SUBAI\\VERIFY_RESEARCH.VS"
+      ]
+    },
+    {
+      "index": 76,
+      "name": "repair rblacksmith",
+      "objects": [
+        "RBlacksmith"
+      ],
+      "status": "partial",
+      "area": "structures",
+      "representative_source": "Assets/Game/Simulation/Match.Structures.cs",
+      "script_references": []
+    },
+    {
+      "index": 77,
+      "name": "Roman Archers",
+      "objects": [
+        "RBlacksmith"
+      ],
+      "status": "partial",
+      "area": "research",
+      "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+      "script_references": [
+        "SUBAI\\VERIFY_RESEARCH.VS"
+      ]
+    },
+    {
+      "index": 78,
+      "name": "Roman Gladiator",
+      "objects": [
+        "RBlacksmith"
+      ],
+      "status": "partial",
+      "area": "research",
+      "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+      "script_references": [
+        "SUBAI\\VERIFY_RESEARCH.VS"
+      ]
+    },
+    {
+      "index": 79,
+      "name": "Roman Principle",
+      "objects": [
+        "RBlacksmith"
+      ],
+      "status": "partial",
+      "area": "research",
+      "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+      "script_references": [
+        "SUBAI\\VERIFY_RESEARCH.VS"
+      ]
+    },
+    {
+      "index": 80,
+      "name": "Roman Horseman",
+      "objects": [
+        "RBlacksmith"
+      ],
+      "status": "partial",
+      "area": "research",
+      "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+      "script_references": [
+        "SUBAI\\VERIFY_RESEARCH.VS"
+      ]
+    },
+    {
+      "index": 81,
+      "name": "Roman Pretorian",
+      "objects": [
+        "RBlacksmith"
+      ],
+      "status": "partial",
+      "area": "research",
+      "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+      "script_references": [
+        "SUBAI\\VERIFY_RESEARCH.VS"
+      ]
+    },
+    {
+      "index": 82,
+      "name": "repair blacksmith",
+      "objects": [
+        "Blacksmith"
+      ],
+      "status": "partial",
+      "area": "structures",
+      "representative_source": "Assets/Game/Simulation/Match.Structures.cs",
+      "script_references": []
+    },
+    {
+      "index": 83,
+      "name": "Steel Weapons",
+      "objects": [
+        "Blacksmith"
+      ],
+      "status": "partial",
+      "area": "research",
+      "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+      "script_references": [
+        "SUBAI\\VERIFY_RESEARCH.VS"
+      ]
+    },
+    {
+      "index": 84,
+      "name": "Gaul Axeman",
+      "objects": [
+        "Blacksmith"
+      ],
+      "status": "partial",
+      "area": "research",
+      "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+      "script_references": [
+        "SUBAI\\VERIFY_RESEARCH.VS"
+      ]
+    },
+    {
+      "index": 85,
+      "name": "Gaul Spearman",
+      "objects": [
+        "Blacksmith"
+      ],
+      "status": "partial",
+      "area": "research",
+      "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+      "script_references": [
+        "SUBAI\\VERIFY_RESEARCH.VS"
+      ]
+    },
+    {
+      "index": 86,
+      "name": "Gaul Horseman",
+      "objects": [
+        "Blacksmith"
+      ],
+      "status": "partial",
+      "area": "research",
+      "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+      "script_references": [
+        "SUBAI\\VERIFY_RESEARCH.VS"
+      ]
+    },
+    {
+      "index": 87,
+      "name": "Gaul Woman Warrior",
+      "objects": [
+        "Blacksmith"
+      ],
+      "status": "partial",
+      "area": "research",
+      "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+      "script_references": [
+        "SUBAI\\VERIFY_RESEARCH.VS"
+      ]
+    },
+    {
+      "index": 88,
+      "name": "repair barracks",
+      "objects": [
+        "RBarracks",
+        "Barrack"
+      ],
+      "status": "partial",
+      "area": "structures",
+      "representative_source": "Assets/Game/Simulation/Match.Structures.cs",
+      "script_references": []
+    },
+    {
+      "index": 89,
+      "name": "Barrack Level 1",
+      "objects": [
+        "RBarracks",
+        "Barrack"
+      ],
+      "status": "partial",
+      "area": "research",
+      "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+      "script_references": [
+        "SUBAI\\VERIFY_RESEARCH.VS"
+      ]
+    },
+    {
+      "index": 90,
+      "name": "Barrack Level 2",
+      "objects": [
+        "RBarracks",
+        "Barrack"
+      ],
+      "status": "partial",
+      "area": "research",
+      "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+      "script_references": [
+        "SUBAI\\VERIFY_RESEARCH.VS"
+      ]
+    },
+    {
+      "index": 91,
+      "name": "GBarrack Level 3",
+      "objects": [
+        "Barrack"
+      ],
+      "status": "partial",
+      "area": "research",
+      "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+      "script_references": [
+        "SUBAI\\VERIFY_RESEARCH.VS"
+      ]
+    },
+    {
+      "index": 92,
+      "name": "RBarrack Level 3",
+      "objects": [
+        "RBarracks"
+      ],
+      "status": "partial",
+      "area": "research",
+      "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+      "script_references": [
+        "SUBAI\\VERIFY_RESEARCH.VS"
+      ]
+    },
+    {
+      "index": 93,
+      "name": "trainGSwordsman",
+      "objects": [
+        "Barrack"
+      ],
+      "status": "partial",
+      "area": "recruitment",
+      "representative_source": "Assets/Game/Simulation/Match.Recruitment.cs",
+      "script_references": []
+    },
+    {
+      "index": 94,
+      "name": "trainGArcher",
+      "objects": [
+        "Barrack"
+      ],
+      "status": "partial",
+      "area": "recruitment",
+      "representative_source": "Assets/Game/Simulation/Match.Recruitment.cs",
+      "script_references": []
+    },
+    {
+      "index": 95,
+      "name": "trainGAxeman",
+      "objects": [
+        "Barrack"
+      ],
+      "status": "partial",
+      "area": "recruitment",
+      "representative_source": "Assets/Game/Simulation/Match.Recruitment.cs",
+      "script_references": [
+        "SUBAI\\BARRACK_TRAIN_VERIFY.VS"
+      ]
+    },
+    {
+      "index": 96,
+      "name": "trainGSpearman",
+      "objects": [
+        "Barrack"
+      ],
+      "status": "partial",
+      "area": "recruitment",
+      "representative_source": "Assets/Game/Simulation/Match.Recruitment.cs",
+      "script_references": [
+        "SUBAI\\BARRACK_TRAIN_VERIFY.VS"
+      ]
+    },
+    {
+      "index": 97,
+      "name": "trainGHorseman",
+      "objects": [
+        "Barrack"
+      ],
+      "status": "partial",
+      "area": "recruitment",
+      "representative_source": "Assets/Game/Simulation/Match.Recruitment.cs",
+      "script_references": [
+        "SUBAI\\BARRACK_TRAIN_VERIFY.VS"
+      ]
+    },
+    {
+      "index": 98,
+      "name": "trainGWFighter",
+      "objects": [
+        "Barrack"
+      ],
+      "status": "partial",
+      "area": "recruitment",
+      "representative_source": "Assets/Game/Simulation/Match.Recruitment.cs",
+      "script_references": [
+        "SUBAI\\BARRACK_TRAIN_VERIFY.VS"
+      ]
+    },
+    {
+      "index": 99,
+      "name": "trainRSwordsman",
+      "objects": [
+        "RBarracks"
+      ],
+      "status": "partial",
+      "area": "recruitment",
+      "representative_source": "Assets/Game/Simulation/Match.Recruitment.cs",
+      "script_references": []
+    },
+    {
+      "index": 100,
+      "name": "trainRArcher",
+      "objects": [
+        "RBarracks"
+      ],
+      "status": "partial",
+      "area": "recruitment",
+      "representative_source": "Assets/Game/Simulation/Match.Recruitment.cs",
+      "script_references": [
+        "SUBAI\\BARRACK_TRAIN_VERIFY.VS"
+      ]
+    },
+    {
+      "index": 101,
+      "name": "trainRGladiator",
+      "objects": [
+        "RBarracks"
+      ],
+      "status": "partial",
+      "area": "recruitment",
+      "representative_source": "Assets/Game/Simulation/Match.Recruitment.cs",
+      "script_references": [
+        "SUBAI\\BARRACK_TRAIN_VERIFY.VS"
+      ]
+    },
+    {
+      "index": 102,
+      "name": "trainRSpearman",
+      "objects": [
+        "RBarracks"
+      ],
+      "status": "partial",
+      "area": "recruitment",
+      "representative_source": "Assets/Game/Simulation/Match.Recruitment.cs",
+      "script_references": [
+        "SUBAI\\BARRACK_TRAIN_VERIFY.VS"
+      ]
+    },
+    {
+      "index": 103,
+      "name": "trainRHorseman",
+      "objects": [
+        "RBarracks"
+      ],
+      "status": "partial",
+      "area": "recruitment",
+      "representative_source": "Assets/Game/Simulation/Match.Recruitment.cs",
+      "script_references": [
+        "SUBAI\\BARRACK_TRAIN_VERIFY.VS"
+      ]
+    },
+    {
+      "index": 104,
+      "name": "trainRPretorian",
+      "objects": [
+        "RBarracks"
+      ],
+      "status": "partial",
+      "area": "recruitment",
+      "representative_source": "Assets/Game/Simulation/Match.Recruitment.cs",
+      "script_references": [
+        "SUBAI\\BARRACK_TRAIN_VERIFY.VS"
+      ]
+    },
+    {
+      "index": 105,
+      "name": "repair townhall",
+      "objects": [
+        "BaseTownhall"
+      ],
+      "status": "missing",
+      "area": "settlement repair",
+      "representative_source": null,
+      "script_references": []
+    },
+    {
+      "index": 106,
+      "name": "unitsout",
+      "objects": [],
+      "status": "partial",
+      "area": "garrisons",
+      "representative_source": "Assets/Game/Simulation/Match.Garrisons.cs",
+      "script_references": [
+        "SUBAI\\GROUP_UNITSOUT.VS"
+      ]
+    },
+    {
+      "index": 107,
+      "name": "GAddPop",
+      "objects": [
+        "GTavern"
+      ],
+      "status": "partial",
+      "area": "town services",
+      "representative_source": "Assets/Game/Simulation/Match.TownActions.cs",
+      "script_references": []
+    },
+    {
+      "index": 108,
+      "name": "RAddPop",
+      "objects": [
+        "RTavern",
+        "RTavern2"
+      ],
+      "status": "partial",
+      "area": "town services",
+      "representative_source": "Assets/Game/Simulation/Match.TownActions.cs",
+      "script_references": []
+    },
+    {
+      "index": 109,
+      "name": "Free Beer",
+      "objects": [
+        "Tavern"
+      ],
+      "status": "partial",
+      "area": "research",
+      "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+      "script_references": [
+        "SUBAI\\VERIFY_RESEARCH.VS"
+      ]
+    },
+    {
+      "index": 110,
+      "name": "Free Wine",
+      "objects": [
+        "RTavern",
+        "RTavern2"
+      ],
+      "status": "partial",
+      "area": "research",
+      "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+      "script_references": [
+        "SUBAI\\VERIFY_RESEARCH.VS"
+      ]
+    },
+    {
+      "index": 111,
+      "name": "Import horses",
+      "objects": [
+        "RTavern",
+        "RTavern2"
+      ],
+      "status": "partial",
+      "area": "research",
+      "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+      "script_references": [
+        "SUBAI\\VERIFY_RESEARCH.VS"
+      ]
+    },
+    {
+      "index": 112,
+      "name": "repair tavern",
+      "objects": [
+        "BaseTavern"
+      ],
+      "status": "partial",
+      "area": "structures",
+      "representative_source": "Assets/Game/Simulation/Match.Structures.cs",
+      "script_references": []
+    },
+    {
+      "index": 113,
+      "name": "Buy map",
+      "objects": [
+        "RTavern",
+        "RTavern2"
+      ],
+      "status": "partial",
+      "area": "research",
+      "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+      "script_references": [
+        "SUBAI\\VERIFY_RESEARCH.VS"
+      ]
+    },
+    {
+      "index": 114,
+      "name": "Scout Area",
+      "objects": [
+        "RTavern",
+        "RTavern2"
+      ],
+      "status": "missing",
+      "area": "temporary scouting service",
+      "representative_source": null,
+      "script_references": [
+        "SUBAI\\VERIFY_ISRESEARCHED.VS"
+      ]
+    },
+    {
+      "index": 115,
+      "name": "investR",
+      "objects": [
+        "RTavern",
+        "RTavern2"
+      ],
+      "status": "partial",
+      "area": "town services",
+      "representative_source": "Assets/Game/Simulation/Match.TownActions.cs",
+      "script_references": [
+        "SUBAI\\VERIFY_ISRESEARCHED.VS"
+      ]
+    },
+    {
+      "index": 116,
+      "name": "Food Tax",
+      "objects": [
+        "Tavern"
+      ],
+      "status": "partial",
+      "area": "research",
+      "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+      "script_references": [
+        "SUBAI\\VERIFY_RESEARCH.VS"
+      ]
+    },
+    {
+      "index": 117,
+      "name": "Nordic trade routes",
+      "objects": [
+        "Tavern"
+      ],
+      "status": "partial",
+      "area": "research",
+      "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+      "script_references": [
+        "SUBAI\\VERIFY_RESEARCH.VS"
+      ]
+    },
+    {
+      "index": 118,
+      "name": "Herb Amulets of Luck",
+      "objects": [
+        "Tavern"
+      ],
+      "status": "partial",
+      "area": "research",
+      "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+      "script_references": [
+        "SUBAI\\VERIFY_RESEARCH.VS"
+      ]
+    },
+    {
+      "index": 119,
+      "name": "Belts of Might",
+      "objects": [
+        "Tavern"
+      ],
+      "status": "partial",
+      "area": "research",
+      "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+      "script_references": [
+        "SUBAI\\VERIFY_RESEARCH.VS"
+      ]
+    },
+    {
+      "index": 120,
+      "name": "getloan",
+      "objects": [
+        "Tavern"
+      ],
+      "status": "partial",
+      "area": "town services",
+      "representative_source": "Assets/Game/Simulation/Match.TownActions.cs",
+      "script_references": [
+        "SUBAI\\VERIFY_ISRESEARCHED.VS"
+      ]
+    },
+    {
+      "index": 121,
+      "name": "repayloan",
+      "objects": [
+        "BaseTavern"
+      ],
+      "status": "partial",
+      "area": "town services",
+      "representative_source": "Assets/Game/Simulation/Match.TownActions.cs",
+      "script_references": []
+    },
+    {
+      "index": 122,
+      "name": "repair arena",
+      "objects": [
+        "BaseArena"
+      ],
+      "status": "partial",
+      "area": "structures",
+      "representative_source": "Assets/Game/Simulation/Match.Structures.cs",
+      "script_references": []
+    },
+    {
+      "index": 123,
+      "name": "Fights",
+      "objects": [
+        "Arena 1",
+        "Arena 2"
+      ],
+      "status": "partial",
+      "area": "research",
+      "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+      "script_references": [
+        "SUBAI\\VERIFY_RESEARCH.VS"
+      ]
+    },
+    {
+      "index": 124,
+      "name": "Gladiator Shows",
+      "objects": [
+        "RArena"
+      ],
+      "status": "partial",
+      "area": "research",
+      "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+      "script_references": [
+        "SUBAI\\VERIFY_RESEARCH.VS"
+      ]
+    },
+    {
+      "index": 125,
+      "name": "Gaul Training 1",
+      "objects": [
+        "Arena 2",
+        "Arena 1"
+      ],
+      "status": "partial",
+      "area": "research",
+      "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+      "script_references": [
+        "SUBAI\\VERIFY_RESEARCH.VS"
+      ]
+    },
+    {
+      "index": 126,
+      "name": "Rome Training 1",
+      "objects": [
+        "RArena"
+      ],
+      "status": "partial",
+      "area": "research",
+      "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+      "script_references": [
+        "SUBAI\\VERIFY_RESEARCH.VS"
+      ]
+    },
+    {
+      "index": 127,
+      "name": "Gaul Training 2",
+      "objects": [
+        "Arena 1",
+        "Arena 2"
+      ],
+      "status": "partial",
+      "area": "research",
+      "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+      "script_references": [
+        "SUBAI\\VERIFY_RESEARCH.VS"
+      ]
+    },
+    {
+      "index": 128,
+      "name": "Rome Training 2",
+      "objects": [
+        "RArena"
+      ],
+      "status": "partial",
+      "area": "research",
+      "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+      "script_references": [
+        "SUBAI\\VERIFY_RESEARCH.VS"
+      ]
+    },
+    {
+      "index": 129,
+      "name": "Gaul Training 3",
+      "objects": [
+        "Arena 1",
+        "Arena 2"
+      ],
+      "status": "partial",
+      "area": "research",
+      "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+      "script_references": [
+        "SUBAI\\VERIFY_RESEARCH.VS"
+      ]
+    },
+    {
+      "index": 130,
+      "name": "hireheroR",
+      "objects": [
+        "RArena"
+      ],
+      "status": "partial",
+      "area": "recruitment",
+      "representative_source": "Assets/Game/Simulation/Match.Recruitment.cs",
+      "script_references": []
+    },
+    {
+      "index": 131,
+      "name": "hireheroG",
+      "objects": [
+        "Arena 1",
+        "Arena 2"
+      ],
+      "status": "partial",
+      "area": "recruitment",
+      "representative_source": "Assets/Game/Simulation/Match.Recruitment.cs",
+      "script_references": []
+    },
+    {
+      "index": 132,
+      "name": "Hire Viking Lord",
+      "objects": [
+        "Arena 1",
+        "Arena 2"
+      ],
+      "status": "partial",
+      "area": "recruitment",
+      "representative_source": "Assets/Game/Simulation/Match.Recruitment.cs",
+      "script_references": [
+        "SUBAI\\TRAINEX_ONADDREMOVE.VS",
+        "SUBAI\\VERIFY_TRAINEX.VS"
+      ]
+    },
+    {
+      "index": 133,
+      "name": "Shrine of Thor",
+      "objects": [
+        "Arena 1",
+        "Arena 2"
+      ],
+      "status": "partial",
+      "area": "research",
+      "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+      "script_references": [
+        "SUBAI\\VERIFY_RESEARCH.VS"
+      ]
+    },
+    {
+      "index": 134,
+      "name": "Hire Liberati",
+      "objects": [
+        "RArena"
+      ],
+      "status": "partial",
+      "area": "recruitment",
+      "representative_source": "Assets/Game/Simulation/Match.Recruitment.cs",
+      "script_references": [
+        "SUBAI\\TRAINEX_ONADDREMOVE.VS",
+        "SUBAI\\VERIFY_TRAINEX.VS"
+      ]
+    },
+    {
+      "index": 135,
+      "name": "Liberati guild",
+      "objects": [
+        "RArena"
+      ],
+      "status": "partial",
+      "area": "research",
+      "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+      "script_references": [
+        "SUBAI\\VERIFY_RESEARCH.VS"
+      ]
+    },
+    {
+      "index": 136,
+      "name": "Military Academy",
+      "objects": [
+        "RArena"
+      ],
+      "status": "partial",
+      "area": "research",
+      "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+      "script_references": [
+        "SUBAI\\VERIFY_RESEARCH.VS"
+      ]
+    },
+    {
+      "index": 137,
+      "name": "Battle tactics",
+      "objects": [
+        "Arena 1",
+        "Arena 2"
+      ],
+      "status": "partial",
+      "area": "research",
+      "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+      "script_references": [
+        "SUBAI\\VERIFY_RESEARCH.VS"
+      ]
+    },
+    {
+      "index": 138,
+      "name": "opengate",
+      "objects": [
+        "Gate"
+      ],
+      "status": "partial",
+      "area": "structures",
+      "representative_source": "Assets/Game/Simulation/Match.Structures.cs",
+      "script_references": []
+    },
+    {
+      "index": 139,
+      "name": "closegate",
+      "objects": [
+        "Gate"
+      ],
+      "status": "partial",
+      "area": "structures",
+      "representative_source": "Assets/Game/Simulation/Match.Structures.cs",
+      "script_references": []
+    },
+    {
+      "index": 140,
+      "name": "repair gate",
+      "objects": [
+        "Gate"
+      ],
+      "status": "partial",
+      "area": "structures",
+      "representative_source": "Assets/Game/Simulation/Match.Structures.cs",
+      "script_references": []
+    },
+    {
+      "index": 141,
+      "name": "buildship",
+      "objects": [
+        "BaseShipyard"
+      ],
+      "status": "partial",
+      "area": "naval",
+      "representative_source": "Assets/Game/Simulation/Match.Naval.cs",
+      "script_references": []
+    },
+    {
+      "index": 142,
+      "name": "createfoodboat1",
+      "objects": [
+        "BaseShipyard"
+      ],
+      "status": "partial",
+      "area": "cargo",
+      "representative_source": "Assets/Game/Simulation/Match.cs",
+      "script_references": [
+        "SUBAI\\CREATE_FOOD_BOAT_VERIFY.VS"
+      ]
+    },
+    {
+      "index": 143,
+      "name": "createfoodboat2",
+      "objects": [
+        "BaseShipyard"
+      ],
+      "status": "partial",
+      "area": "cargo",
+      "representative_source": "Assets/Game/Simulation/Match.cs",
+      "script_references": [
+        "SUBAI\\CREATE_FOOD_BOAT_VERIFY.VS"
+      ]
+    },
+    {
+      "index": 144,
+      "name": "creategoldboat1",
+      "objects": [
+        "BaseShipyard"
+      ],
+      "status": "partial",
+      "area": "cargo",
+      "representative_source": "Assets/Game/Simulation/Match.cs",
+      "script_references": [
+        "SUBAI\\CREATE_GOLD_BOAT_VERIFY.VS"
+      ]
+    },
+    {
+      "index": 145,
+      "name": "creategoldboat2",
+      "objects": [
+        "BaseShipyard"
+      ],
+      "status": "partial",
+      "area": "cargo",
+      "representative_source": "Assets/Game/Simulation/Match.cs",
+      "script_references": [
+        "SUBAI\\CREATE_GOLD_BOAT_VERIFY.VS"
+      ]
+    },
+    {
+      "index": 146,
+      "name": "repair tower",
+      "objects": [
+        "Tower"
+      ],
+      "status": "partial",
+      "area": "structures",
+      "representative_source": "Assets/Game/Simulation/Match.Structures.cs",
+      "script_references": []
+    },
+    {
+      "index": 147,
+      "name": "boardunit",
+      "objects": [
+        "ShipL",
+        "Unit",
+        "GGhost",
+        "ShipS",
+        "Hero"
+      ],
+      "status": "partial",
+      "area": "naval",
+      "representative_source": "Assets/Game/Simulation/Match.Naval.cs",
+      "script_references": []
+    },
+    {
+      "index": 148,
+      "name": "unboardall",
+      "objects": [
+        "ShipL",
+        "Unit",
+        "GGhost",
+        "ShipS",
+        "Hero"
+      ],
+      "status": "partial",
+      "area": "naval",
+      "representative_source": "Assets/Game/Simulation/Match.Naval.cs",
+      "script_references": []
+    },
+    {
+      "index": 149,
+      "name": "hover",
+      "objects": [
+        "Eagle"
+      ],
+      "status": "partial",
+      "area": "flight",
+      "representative_source": "Assets/Game/Simulation/Match.Wildlife.cs",
+      "script_references": []
+    }
+  ],
+  "reference_hashes": {
+    "COMMANDS.XML": "ed62dd6faea1d3d3a45297122a6d6992f936caf3828193f57d043412cc1eebbd",
+    "FORMATIONS.XML": "b6cde608e6aadc78ebdc175cde26b29654ce39ad42a3d2ee53c4a45ba2c2d76f",
+    "GAMESCRIPTS\\1 ELIMINATION.VS": "1bc578c8eee284a5e3e7397a36529a89b02211f8dedf58720b9b6bd95d39e1a0",
+    "GAMESCRIPTS\\2 SCORE LIMIT.VS": "4928a2e2a13c72bfc0acbc1944f8a7eb1be1bc269d7b4fc6a85224a918b9ba21",
+    "GAMESCRIPTS\\3 TIME LIMIT (MILITARY RATING).VS": "086d7e1da6640cb93771fc957e9f366bd81a0e6581e5c8dfe49ced4fee61714a",
+    "GAMESCRIPTS\\4 TIME LIMIT (SCORE).VS": "f0b4a4b3b2170688c83d0c0bbf1cc62b84d22e90e1b251eb6faff6ed80d80ba0",
+    "ITEMS.XML": "f8170a195b89fbfc6e6d75a0cc5b7262d52c41487f87a5d46a8bec35ef0de72a",
+    "SUBAI\\BARRACK_TRAIN_VERIFY.VS": "8b3b7e2dd650929bce0cfc4e846244f4a4b52c2a27c54569f98ed8d09bc2edf0",
+    "SUBAI\\BUILD_CATAPULT.VS": "e8a89dde466a8d102c0f161a1f409b0ae93423c5022090f8e4ce66617de99400",
+    "SUBAI\\BUILD_CATAPULT_VERIFY.VS": "2e38d53395eddbfc6bfa758dbaa513ef19bb8b03f282843be18a5dbe7920a15d",
+    "SUBAI\\CREATE_FOOD_BOAT_VERIFY.VS": "700341bd8faeb13e8906b464dbce3923565da83ad9dff1fe48bcf4c164b8edbe",
+    "SUBAI\\CREATE_FOOD_MULE_VERIFY.VS": "700341bd8faeb13e8906b464dbce3923565da83ad9dff1fe48bcf4c164b8edbe",
+    "SUBAI\\CREATE_GOLD_BOAT_VERIFY.VS": "31b19c14fd481cd1ff1de191181ef00a0832c7c3167fceb205769f6aa1dbafd6",
+    "SUBAI\\CREATE_GOLD_MULE_VERIFY.VS": "31b19c14fd481cd1ff1de191181ef00a0832c7c3167fceb205769f6aa1dbafd6",
+    "SUBAI\\GROUP_GHOST.VS": "542dee725a88db7b2d9eb08e14071f00f47ab05fa0bdd0da8d9825c72b9a127d",
+    "SUBAI\\GROUP_GOUTPOST_NO_SELL_FOOD_VERIFIY.VS": "db50431b9b8ed75f5c87e714d61562fae4c1be59bb273e73498b6116ec83e0ff",
+    "SUBAI\\GROUP_GOUTPOST_SELL_FOOD_VERIFIY.VS": "43f1546945b940fb53a46b1c52120c09b1b560eae9cecad294525d56171463f7",
+    "SUBAI\\GROUP_HIDE.VS": "46a43d3139a0f67de5dd28c0acbcec3f6cf3a41c972781dda8effccb743ba15f",
+    "SUBAI\\GROUP_MIST.VS": "ebd8701ca21edfe9cde29a4c1492c5a3de96c1b0171341b345aae42afdb9aede",
+    "SUBAI\\GROUP_UNITSOUT.VS": "9cdde9bf16688a71114d3253316dfa07b90020e5fa91562a84ca793a6cb947ac",
+    "SUBAI\\HELPSACRIFICE_ONADDREMOVE.VS": "5ac276340dee113fd384ae8da8952ecafbc5c2685cc79b5356b1148ce3119c1e",
+    "SUBAI\\STONEHENGE_BLOODLUST.VS": "bcfc20a8b8100eb3291b5848614fd16eecf7bf3c834286a146f2fd5db1883aea",
+    "SUBAI\\STONEHENGE_BLOODLUST_VERIFY.VS": "1343034de8da6e7f7bf635e1b50de1f8c76d5c32ce4cd2e5b3cfa120201bccc1",
+    "SUBAI\\STONEHENGE_DEATH_WISH.VS": "b3dd4596b85bc35679eb262e9e6ddf43a206a6fd8e5d5a0e7f7f3949345bee19",
+    "SUBAI\\STONEHENGE_DEATH_WISH_VERIFY.VS": "abdad11eab99c40f6dcd20b71777a3b3f9993f20a135dfb4d3e2c60b7d12ad55",
+    "SUBAI\\STONEHENGE_GOLDEN_RAIN.VS": "7d0f9973ad4d42ae3a17512e3183bff9e93f8e07e379fded7a667ab7b4870f6e",
+    "SUBAI\\STONEHENGE_GOLDEN_RAIN_VERIFY.VS": "a69a27278e912768a7f39e5b9a54bf6838107d27550ec266c3321f977781fa6c",
+    "SUBAI\\STONEHENGE_STARVATION.VS": "d036d938ee53dadaa0369823e3ea7d24baac5566a9a85d953650a53e8b42e16f",
+    "SUBAI\\STONEHENGE_STARVATION_VERIFY.VS": "9027dad92730a090cb18ef577932767320eb82c6ea7c98a02570fa6709fe9096",
+    "SUBAI\\STONEHENGE_TEUTON_DISASTER.VS": "6267d16c90ac38bc6bf907d979f29aee7257bdbf48176429a59647efa1723599",
+    "SUBAI\\STONEHENGE_TEUTON_DISASTER_VERIFY.VS": "007decd6d89f842a934d7ee76aaeb1db31f011306f9c77a3eb59905775294eb7",
+    "SUBAI\\STONEHENGE_WIND_OF_WISDOM.VS": "101a74c10b9e29437aad3f5e198ed849bcfdf23c3b3b3df52c32063799b0e91b",
+    "SUBAI\\STONEHENGE_WIND_OF_WISDOM_VERIFY.VS": "39b95f5bc1ff00a6f64fb35c8c4a7dd50744d5280130b934eac582d1ee277249",
+    "SUBAI\\TRAINEX_ONADDREMOVE.VS": "a4c7a205a9b367f38e0519bff5065aac1d6cb7eacdfae06465cdb24a0d2de94e",
+    "SUBAI\\UNIT_TRAIN_VERIFY.VS": "c1ce0bd818442d73cb8d87d1dd0c45c4bd32379777ec53bb3ad7c17ef859d234",
+    "SUBAI\\VERIFY_ISRESEARCHED.VS": "c69bae7f1a800e468362eefbd3783403c16dc324e0db5c8bb29597d5cbcccdab",
+    "SUBAI\\VERIFY_RESEARCH.VS": "fecee8a20d0e3851781e269990abce35ef4ad2e9168a0210aa2b39cce192a3d2",
+    "SUBAI\\VERIFY_TRAINEX.VS": "68961740e14cd4514332b6a41c7771dde9b861bcec59d488c7997fd74348be74",
+    "VXCONST.INI": "d3510960500e1daa6434313a81b536af88b2181e429511780ca0b6f06b863830"
+  }
+}

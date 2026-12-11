@@ -1,3 +1,12 @@
+# 0.6.0 — Gameplay Fidelity Audit
+
+- Start CK-13.14 with a pinned inventory of all 150 original commands and a staged discrepancy/acceptance backlog.
+- Align direct move and hero march stance, clear obsolete order state, and prevent cancelled or partial tribute deliveries from blocking new dispatches.
+- Reveal concealed captors, stop capture approaches on ceasefire, reject eliminated diplomacy participants and invalid visibility queries.
+- Correct score/time countdown and eliminated rating display; label native score formula as provisional.
+- Add Battle tactics research and double combat kill XP after the global unlock.
+- All 90 offline Python tests and two original reference verifiers passed; nine new NUnit cases authored, not executed. Unity/.NET and 20k acceptance open.
+
 # 0.5.10 — Classic Logistics & Fidelity Preparation
 
 - Separate coastal shipyards into independent capturable settlement identities with local stocks and no population growth.

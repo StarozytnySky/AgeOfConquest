@@ -10,8 +10,11 @@ namespace Aoc.Simulation
         private readonly bool[] activeRatingTeams = new bool[MaximumPlayers];
         private int suddenDeathEnd = -1;
         public bool InSuddenDeath => suddenDeathEnd >= 0;
-        public int VictorySecondsRemaining => InSuddenDeath ? Math.Max(0, suddenDeathEnd - Tick / TicksPerSecond) : Math.Max(0, VictoryLimit - Tick / TicksPerSecond);
-        public long TeamRating(int player) => ValidPlayer(player) ? teamRatings[TeamOf(player)] : 0;
+        /// <summary>Return a countdown only for a timed rule or sudden death; a score threshold is not time.</summary>
+        public int VictorySecondsRemaining => InSuddenDeath ? Math.Max(0, suddenDeathEnd - Tick / TicksPerSecond) :
+            VictoryRule == ClassicVictoryRule.TimeLimitMilitary || VictoryRule == ClassicVictoryRule.TimeLimitScore ? Math.Max(0, VictoryLimit - Tick / TicksPerSecond) : -1;
+        /// <summary>Expose the provisional team rating of an active participant only.</summary>
+        public long TeamRating(int player) => ValidPlayer(player) && !IsEliminated(player) ? teamRatings[TeamOf(player)] : 0;
 
         /// <summary>Share direct allied sight without leaking visibility through unrelated third-party alliances.</summary>
         private int[] SharedSightMasks()

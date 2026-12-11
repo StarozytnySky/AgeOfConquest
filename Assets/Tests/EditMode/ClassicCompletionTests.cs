@@ -6,6 +6,37 @@ namespace Aoc.Tests
 {
     public sealed class ClassicCompletionTests
     {
+        [TestCase(-1)]
+        [TestCase(8)]
+        public void InvalidViewerCannotReadUnitsOrSettlements(int viewer)
+        {
+            using var match = new Match(classicRules: true);
+            Assert.That(match.CanSeeUnit(viewer, match.UnitAt(0)), Is.False);
+            Assert.That(match.TryGetKnownSettlement(viewer, 0, out _, out _), Is.False);
+            Assert.That(match.TryGetKnownSettlement(0, -1, out _, out _), Is.False);
+        }
+
+        [TestCase(ClassicVictoryRule.Elimination, -1)]
+        [TestCase(ClassicVictoryRule.ScoreLimit, -1)]
+        [TestCase(ClassicVictoryRule.TimeLimitScore, 900)]
+        [TestCase(ClassicVictoryRule.TimeLimitMilitary, 900)]
+        public void OnlyTimedVictoryRulesExposeCountdown(ClassicVictoryRule rule, int expected)
+        {
+            var options = new ClassicMatchOptions(new[] { Civilization.Gaul, Civilization.Roman }, rule, victoryLimit: 900);
+            using var match = new Match(classicRules: true, matchOptions: options);
+            Assert.That(match.VictorySecondsRemaining, Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void BattleTacticsUsesNativeResearchParameters()
+        {
+            var research = ClassicResearch.At(ClassicResearch.Find("Battle tactics"));
+            Assert.That(research.Nation, Is.EqualTo(Civilization.Gaul));
+            Assert.That(research.Service, Is.EqualTo(SettlementService.Arena));
+            Assert.That(research.Gold, Is.EqualTo(2000));
+            Assert.That(research.Seconds, Is.EqualTo(25));
+        }
+
         [Test]
         public void CargoBoatSharesCapacityAndConservesResources()
         {

@@ -121,7 +121,9 @@ namespace Aoc.Simulation
                 if (attacker < 0 || units[victim].Alive || !units[attacker].Alive) continue;
                 UnitState dead = units[victim];
                 // Use inherent target level to avoid a dead commander's removal changing XP inside the same tick.
-                GrantPersonalExperience(attacker, ClassicProgression.KillExperience(ClassicProgression.Level(dead.Experience)));
+                int reward = ClassicProgression.KillExperience(ClassicProgression.Level(dead.Experience));
+                if (HasPlayerResearch(units[attacker].Faction, "Battle tactics")) reward *= 2;
+                GrantPersonalExperience(attacker, reward);
             }
         }
 
