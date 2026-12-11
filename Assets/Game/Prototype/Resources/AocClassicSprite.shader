@@ -9,9 +9,11 @@ Shader "AgeOfConquest/ClassicSprite"
         _Shadow ("Ground shadow", Float) = 0
         _AtlasShadow ("Original shadow atlas", Float) = 0
         _IndexedTeam ("Reserved palette index mask", Float) = 0
+        _RememberedShade ("Settlement memory shading", Float) = 0
         _SrcBlend ("Source blend", Float) = 1
         _DstBlend ("Destination blend", Float) = 0
         _ZWrite ("Depth write", Float) = 1
+        _SpriteDepthScale ("Tactical sprite depth band", Float) = 1
     }
     SubShader
     {
@@ -29,7 +31,7 @@ Shader "AgeOfConquest/ClassicSprite"
             #pragma multi_compile_instancing
             #include "UnityCG.cginc"
             sampler2D _MainTex;
-            float _Shadow, _TeamRemap, _AtlasShadow, _IndexedTeam;
+            float _Shadow, _TeamRemap, _AtlasShadow, _IndexedTeam, _SpriteDepthScale, _RememberedShade;
             UNITY_INSTANCING_BUFFER_START(Props)
                 UNITY_DEFINE_INSTANCED_PROP(float4, _Frame)
                 UNITY_DEFINE_INSTANCED_PROP(float4, _Tint)
@@ -41,6 +43,11 @@ Shader "AgeOfConquest/ClassicSprite"
                 UNITY_SETUP_INSTANCE_ID(input);
                 Varyings output;
                 output.pos = UnityObjectToClipPos(input.vertex);
+                // Move only opaque body depth into the common tactical band. XY, UV,
+                // world anchor and ground-shadow depth remain unchanged. The near clip
+                // constant handles reversed-Z and non-reversed graphics APIs.
+                if (_Shadow < .5 && _AtlasShadow < .5)
+                    output.pos.z = lerp(UNITY_NEAR_CLIP_VALUE * output.pos.w, output.pos.z, _SpriteDepthScale);
                 float4 frame = UNITY_ACCESS_INSTANCED_PROP(Props, _Frame);
                 output.uv = _Shadow > .5 ? input.uv : frame.xy + input.uv * frame.zw;
                 output.tint = UNITY_ACCESS_INSTANCED_PROP(Props, _Tint);
@@ -64,6 +71,8 @@ Shader "AgeOfConquest/ClassicSprite"
                 float indexed = _IndexedTeam * step(c.a,.998);
                 mask = max(mask,indexed);
                 c.rgb = lerp(c.rgb,input.tint.rgb * (.35 + .65*max(c.r,c.b)),mask);
+                // Remembered settlements remain dim even when ground fog can no longer cut their cards.
+                c.rgb = lerp(c.rgb,float3(.025,.035,.04),_RememberedShade * input.tint.a * (145.0/255.0));
                 return float4(c.rgb,1);
             }
             ENDCG

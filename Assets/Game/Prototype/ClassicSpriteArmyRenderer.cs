@@ -45,6 +45,7 @@ namespace Aoc.Prototype
             internal readonly Matrix4x4[] Cards = new Matrix4x4[Capacity];
             internal readonly Vector4[] Frames = new Vector4[Capacity], Tints = new Vector4[Capacity];
             internal int Count;
+            internal float LastDepthScale = 1f;
 
             /// <summary>Allocate reusable arrays once per material, not per unit or draw.</summary>
             internal BodyBatch(Material material) { Material = material; }
@@ -55,6 +56,7 @@ namespace Aoc.Prototype
         public int LocalVisibleCount { get; private set; }
         public int VisibleCorpseCount { get; private set; }
         private int shadowCount, lastPruneTick = -60, lastObservedTick = -1;
+        private float spriteDepthScale = 1f;
 
         /// <summary>Load the independent atlas, shared shadow material and optional local animation cache.</summary>
         public ClassicSpriteArmyRenderer(bool useLocal = false)
@@ -142,8 +144,9 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Draw visible living units and recent local deaths; strategic presentation remains separate.</summary>
-        internal void Render(Match match, HashSet<int> selected, Camera camera, ChunkTerrainRenderer chunks, bool strategic)
+        internal void Render(Match match, HashSet<int> selected, Camera camera, ChunkTerrainRenderer chunks, bool strategic, float depthScale = 1f)
         {
+            spriteDepthScale = depthScale;
             VisibleCount = BatchCount = LocalVisibleCount = VisibleCorpseCount = shadowCount = 0;
             if (strategic)
             {
@@ -247,6 +250,12 @@ namespace Aoc.Prototype
             if (batch.Count == 0) return;
             block.Clear();
             block.SetVectorArray("_Frame",batch.Frames); block.SetVectorArray("_Tint",batch.Tints);
+            // Keep the shared scalar on the material; the property block contains only instanced values.
+            if (batch.LastDepthScale != spriteDepthScale)
+            {
+                batch.Material.SetFloat("_SpriteDepthScale", spriteDepthScale);
+                batch.LastDepthScale = spriteDepthScale;
+            }
             Graphics.DrawMeshInstanced(quad,0,batch.Material,batch.Cards,batch.Count,block,
                 ShadowCastingMode.Off,false,0,camera,LightProbeUsage.Off);
             BatchCount++; batch.Count = 0;

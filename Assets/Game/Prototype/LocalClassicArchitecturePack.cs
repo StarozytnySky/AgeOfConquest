@@ -34,7 +34,7 @@ namespace Aoc.Prototype
                 Vector3 anchor = origin + camera.transform.right * ((left + width * .5f) / pixelsPerUnit)
                     - camera.transform.up * ((top + height * .875f) / pixelsPerUnit);
                 // All opaque pixels share the XML origin depth, independent of crop size.
-                // This aligns unit/building cards with the foliage origin convention.
+                // Tactical shaders remap that depth ahead of ground; do not lift crop geometry.
                 anchor -= camera.transform.forward * .02f;
                 return Matrix4x4.TRS(anchor, camera.transform.rotation, new Vector3(w, h, 1));
             }

@@ -539,11 +539,14 @@ namespace Aoc.Prototype
                 else chunkRenderer.Refresh(view);
             }
             UpdateEnvironment();
-            vegetationRenderer?.Render(view, IsStrategicView, match.Fog, chunkRenderer);
-            territoryRenderer?.Render(view);
+            float spriteDepthScale = IsStrategicView ? 1f : ClassicSpriteDepth.Scale(view, match.World);
+            // Refresh the fog mask before foliage binds it; GPU render queues still govern draw order.
             fogRenderer?.Render(view);
-            classicSettlements?.Render(match, view, chunkRenderer, IsStrategicView);
-            spriteRenderer?.Render(match, selectedIds, view, chunkRenderer, IsStrategicView);
+            vegetationRenderer?.Render(view, IsStrategicView, match.Fog, chunkRenderer, spriteDepthScale,
+                fogRenderer?.Mask, fogRenderer == null ? Vector4.zero : fogRenderer.Bounds);
+            territoryRenderer?.Render(view);
+            classicSettlements?.Render(match, view, chunkRenderer, IsStrategicView, spriteDepthScale);
+            spriteRenderer?.Render(match, selectedIds, view, chunkRenderer, IsStrategicView, spriteDepthScale);
             RefreshHud();
             if (captureRequested)
             {

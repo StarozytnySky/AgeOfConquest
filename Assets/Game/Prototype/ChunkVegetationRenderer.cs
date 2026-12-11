@@ -146,7 +146,8 @@ namespace Aoc.Prototype
         public void Render(Camera camera, bool strategic, WorldFog fog = null) => Render(camera, strategic, fog, null);
 
         /// <summary>Keep vegetation on resident terrain while geometry streams in.</summary>
-        internal void Render(Camera camera, bool strategic, WorldFog fog, ChunkTerrainRenderer terrain)
+        internal void Render(Camera camera, bool strategic, WorldFog fog, ChunkTerrainRenderer terrain,
+            float spriteDepthScale = 1f, Texture2D fogMask = null, Vector4 fogBounds = default)
         {
             using var profile = VegetationMarker.Auto();
             SubmittedInstances = SubmittedBatches = 0;
@@ -162,6 +163,20 @@ namespace Aoc.Prototype
                 RenderStrategic(camera, fog, terrain);
                 return;
             }
+            // The same band as the other tactical cards preserves origin ordering across materials.
+            // Remembered trees use anchor-based fog instead of intersecting a ground fog mesh.
+            if (classicMaterials != null)
+                foreach (Material body in classicMaterials)
+                {
+                    body.SetFloat("_SpriteDepthScale", spriteDepthScale);
+                    bool shade = fogMask != null && spriteDepthScale < 1f;
+                    body.SetFloat("_FogEnabled", shade ? 1f : 0f);
+                    if (shade)
+                    {
+                        body.SetTexture("_FogMask", fogMask);
+                        body.SetVector("_FogBounds", fogBounds);
+                    }
+                }
             // Avoid thrashing between LODs around the threshold during smooth camera motion.
             near = near ? camera.orthographicSize <= 32f : camera.orthographicSize < 28f;
             for (int j = 0; j < visibility.Count; j++)

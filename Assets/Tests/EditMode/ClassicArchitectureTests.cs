@@ -66,7 +66,9 @@ namespace Aoc.Tests
                 Assert.That(Vector3.Dot(topLeft-origin,camera.transform.right), Is.EqualTo(e.left/44f).Within(.0001f));
                 Assert.That(Vector3.Dot(topLeft-origin,camera.transform.up), Is.EqualTo(-e.top/44f).Within(.0001f));
                 Vector3 bottom = m.MultiplyPoint3x4(new Vector3(-.5f,-.125f,0));
-                Assert.That(bottom.y, Is.GreaterThanOrEqualTo(origin.y-.0001f));
+                Assert.That(Vector3.Dot(bottom-origin,camera.transform.up),
+                    Is.EqualTo(-(e.top+e.height)/44f).Within(.0001f));
+                Assert.That(Vector3.Dot(topLeft-bottom,camera.transform.forward),Is.EqualTo(0f).Within(.0001f));
             }
             finally { Object.DestroyImmediate(go); }
         }

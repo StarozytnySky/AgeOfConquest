@@ -51,6 +51,7 @@ namespace Aoc.Prototype
                     shadowPack = new LocalClassicShadowPack(shader);
                     shadowAtlas = shadowPack.Architecture(LocalClassicArchitecturePack.Season(match.Environment.Season),local.PixelsPerUnit);
                 }
+                material.SetFloat("_RememberedShade", 1);
                 card = ClassicFoliageArt.CreateCard();
             }
             catch
@@ -102,14 +103,14 @@ namespace Aoc.Prototype
                 local.At(LocalClassicArchitecturePack.SiteIndex(kind, nations[index])).Label(center + Vector3.up * .08f, camera, local.PixelsPerUnit);
 
         /// <summary>Submit visible known settlements in one bounded batch; remembered ownership is respected.</summary>
-        internal void Render(Match match, Camera camera, ChunkTerrainRenderer chunks, bool strategic)
+        internal void Render(Match match, Camera camera, ChunkTerrainRenderer chunks, bool strategic, float spriteDepthScale = 1f)
         {
             VisibleCount = 0;
             int shadowCount = 0;
             if (strategic) return;
             for (int i = 0; i < match.SettlementCount; i++)
             {
-                if (!Handles(i) || !match.TryGetKnownSettlement(0, i, out SettlementState state, out _)) continue;
+                if (!Handles(i) || !match.TryGetKnownSettlement(0, i, out SettlementState state, out bool current)) continue;
                 float size = CardSize(state.Kind);
                 Vector3 center = new Vector3(state.Position.X / 1000f, chunks.GroundHeight(state.Position), state.Position.Z / 1000f);
                 Vector3 anchor = Anchor(center, state.Kind, camera);
@@ -131,7 +132,7 @@ namespace Aoc.Prototype
                 frames[index] = entry == null ? Frame(state.Kind, nations[i]) : entry.Frame(local.Width, local.Height);
                 Color tint = state.Owner == 0 ? new Color(.15f,.55f,.95f) :
                     state.Owner == 1 ? new Color(.85f,.20f,.12f) : new Color(.75f,.63f,.35f);
-                tints[index] = new Vector4(tint.r,tint.g,tint.b,0);
+                tints[index] = new Vector4(tint.r,tint.g,tint.b,!current && spriteDepthScale < 1f ? 1f : 0f);
                 if (shadowAtlas != null && camera.transform.forward.y < -.05f)
                 {
                     int slot = LocalClassicArchitecturePack.SiteIndex(state.Kind,nations[i]);
@@ -152,6 +153,7 @@ namespace Aoc.Prototype
             block.Clear();
             block.SetVectorArray("_Frame", frames);
             block.SetVectorArray("_Tint", tints);
+            material.SetFloat("_SpriteDepthScale", spriteDepthScale);
             Graphics.DrawMeshInstanced(card, 0, material, cards, VisibleCount, block, ShadowCastingMode.Off,
                 false, 0, camera, LightProbeUsage.Off);
         }

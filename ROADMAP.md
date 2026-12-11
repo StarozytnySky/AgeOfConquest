@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.4.5 (CK-12.9 local HUD skin integration; visual/runtime validation open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.4.5.1 (tactical sprite clipping hotfix; visual/runtime validation open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Current release sequence — Celtic Kings Visual Fidelity
@@ -29,6 +29,18 @@ CK-13.7–13.14 temporarily paused at user's direction; supply/transport
 implementation remains unchanged. Original assets must remain local and are
 not distributed. See `docs/ck/CK-12_01_03_ASSET_IMPORT.md` and
 `docs/ck/ASSET_DECODE_VALIDATION.json`.
+
+## 0.4.5.1 — Tactical architecture clipping hotfix (CK-12.8 follow-up)
+
+- User observed a horizontally cut fortress in live play while the architecture gallery displayed the complete texture; the observed symptom matches ground/overlay intersection of the fixed-anchor card introduced in CK-12.8.
+- [x] Add conservative shared camera depth band for tactical settlement/unit/foliage bodies; leave UVs, actual anchors, shadows, fog visibility rules, and simulation intact.
+- [x] Restore anchor-based remembered shading for known sites and trees; preserve original depth for shadow draws and strategic presentation.
+- [x] Author eight Unity EditMode regression cases (including an analytically reproduced below-anchor crop), and correct the obsolete physical-bottom test expectation. Execute 62 existing Python tests and four new independent numeric depth-model tests (66 passed).
+- [ ] Compile Unity and shaders, confirm the fortress is fully visible at near/far zoom, walk units in front/behind, compare tree overlap, selection rings and remembered/hidden objects; check both fallback and original packs.
+- [ ] Validate mixed authored 3D meshes, steep terrain/relief, exact layer ordering and equal-depth ties during CK-12.10; profile at 20,000 active units in CK-12.12.
+- No local pack re-export required. Next planned release remains 0.4.6 / CK-12.10.
+
+See `docs/ck/CK-12_08_DEPTH_HOTFIX.md`.
 
 ## CK-12.9 delivery gate (0.4.5)
 

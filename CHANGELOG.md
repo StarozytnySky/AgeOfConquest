@@ -1,3 +1,9 @@
+# 0.4.5.1 — Tactical sprite depth hotfix
+
+- Reserve a conservative common camera-depth band ahead of terrain for tactical 2.5D buildings, units and foliage; retain relative anchor ordering and screen geometry.
+- Keep ground shadows and selection rings in the normal depth range; preserve known-object filtering and approximate remembered-object dimming by anchor.
+- Add depth-band and below-anchor regression tests; fix stale VERSION marker. Unity compilation and visual acceptance remain open.
+
 # 0.4.5 — CK-12.9 local original HUD
 
 - Export 233 original local HUD textures including two faction skins, 65 three-state command strips, 26 portrait samples and six stat icons.
