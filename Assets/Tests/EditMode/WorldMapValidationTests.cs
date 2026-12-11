@@ -72,7 +72,7 @@ namespace Aoc.Tests
 
         /// <summary>Incorrect navigation must fail even when the terrain and road objects are otherwise valid.</summary>
         [Test]
-        public void RejectsWrongMaskAndSpeed()
+        public void RejectsWrongMask()
         {
             var terrain = new ProceduralTerrain(WorldLayout.Prototype, 1729);
             var roads = new WorldRoads(new WorldVegetation(terrain));
@@ -80,7 +80,26 @@ namespace Aoc.Tests
             var report = WorldMapValidator.Validate(roads, nav);
             Assert.That(report.IsPlayable, Is.False);
             Assert.That(report.Issues.Any(i => i.Code == "land_mask" && i.IsError), Is.True);
+        }
+
+        /// <summary>Even with the correct terrain mask, old road speed bonuses are no longer valid gameplay data.</summary>
+        [Test]
+        public void RejectsNonuniformRoadSpeed()
+        {
+            var terrain = new ProceduralTerrain(WorldLayout.Prototype, 1729);
+            var roads = new WorldRoads(new WorldVegetation(terrain));
+            var reference = roads.CreateNavigation();
+            var mask = new bool[reference.CellCount]; var speed = new byte[reference.CellCount];
+            for (int z = 0; z < reference.DepthCells; z++) for (int x = 0; x < reference.WidthCells; x++)
+            {
+                int i = z * reference.WidthCells + x;
+                mask[i] = reference.IsBlocked(x, z);
+                speed[i] = (byte)(roads.At(x, z) == RoadKind.None ? 100 : 130);
+            }
+            var report = WorldMapValidator.Validate(roads, new NavigationGrid(mask, terrain.World, speed));
+            Assert.That(report.IsPlayable, Is.False);
             Assert.That(report.Issues.Any(i => i.Code == "road_mask" && i.IsError), Is.True);
+            Assert.That(report.Issues.Any(i => i.Code == "land_mask" && i.IsError), Is.False);
         }
 
         /// <summary>Wrong dimensions must return a diagnostic rather than index outside either grid.</summary>

@@ -19,7 +19,7 @@ internal static class Program
             {
                 "simulate" when args.Length <= 2 => Simulate(ReadNumber(args, 1, 600, 1, 100000)),
                 "benchmark" or "benchmark-nav" or "benchmark-formation" or "benchmark-roads" when args.Length <= 3 => Benchmark(ReadNumber(args, 1, 5000, 2, Match.MaximumBenchmarkUnits),
-                    ReadNumber(args, 2, 120, 1, 100000), mode != "benchmark", mode == "benchmark-formation" || mode == "benchmark-roads", mode == "benchmark-roads"),
+                    ReadNumber(args, 2, 120, 1, 100000), mode != "benchmark", mode == "benchmark-formation" || mode == "benchmark-roads"),
                 "validate-maps" when args.Length <= 5 => ValidateMaps(ReadNumber(args, 1, 3, 1, 128),
                     ReadSeed(args, 2, 1729), args.Length > 3 ? args[3] : "TestResults/map-validation.json",
                     ReadForest(args, 4, ForestDensity.Dense)),
@@ -41,6 +41,7 @@ internal static class Program
     private static int Help()
     {
         Console.WriteLine("play-menu | play | editor | build | player | unity-tests | simulate [ticks] | benchmark [even units] [ticks] | benchmark-nav [even units] [ticks] | benchmark-formation [even units] [ticks] | benchmark-roads [even units] [ticks]");
+        Console.WriteLine("benchmark-roads is a compatibility alias for benchmark-formation (uniform speed).");
         Console.WriteLine("validate-maps [seeds per family/size] [first seed] [JSON path] [forest: None|Sparse|Normal|Dense]");
         Console.WriteLine("validate-map [family] [scale] [seed] [attempts] [JSON path]");
         Console.WriteLine("Set UNITY_EDITOR_PATH to the full editor executable path for a custom Unity installation.");
@@ -306,33 +307,17 @@ internal static class Program
         return 0;
     }
 
-    /// <summary>Build a reproducible synthetic weighted road network without changing benchmark spawn geometry or obstacles.</summary>
-    private static NavigationGrid BenchmarkGrid(WorldLayout world, bool roads)
-    {
-        var reference = NavigationGrid.CreatePrototype(world);
-        if (!roads) return reference;
-        int width = reference.WidthCells, height = reference.DepthCells;
-        var mask = new bool[width * height]; var speed = new byte[mask.Length];
-        for (int z = 0; z < height; z++) for (int x = 0; x < width; x++)
-        {
-            int i = z * width + x;
-            mask[i] = reference.IsBlocked(x, z);
-            speed[i] = (byte)(z % 16 == 8 ? WorldRoads.MainSpeed : x % 16 == 8 ? WorldRoads.LocalSpeed : WorldRoads.OpenSpeed);
-        }
-        return new NavigationGrid(mask, world, speed);
-    }
-
     /// <summary>Measure managed simulation only, excluding Unity rendering and native Jobs.</summary>
-    private static int Benchmark(int count, int ticks, bool navigation, bool formation, bool roads)
+    private static int Benchmark(int count, int ticks, bool navigation, bool formation)
     {
         if (count % 2 != 0)
             throw new ArgumentException("Benchmark requires an even unit count.");
         using var warmup = Match.CreateBenchmark(Math.Min(count, 100),
-            navigation: navigation ? BenchmarkGrid(WorldLayout.Prototype, roads) : null, localAvoidance: navigation);
+            navigation: navigation ? NavigationGrid.CreatePrototype(WorldLayout.Prototype) : null, localAvoidance: navigation);
         for (int i = 0; i < 20; i++)
             warmup.Step();
 
-        NavigationGrid? grid = navigation ? BenchmarkGrid(WorldLayout.ForBenchmark(count), roads) : null;
+        NavigationGrid? grid = navigation ? NavigationGrid.CreatePrototype(WorldLayout.ForBenchmark(count)) : null;
         using var match = Match.CreateBenchmark(count, navigation: grid, localAvoidance: navigation);
         double orderMs = 0;
         if (formation)
@@ -354,7 +339,7 @@ internal static class Program
         Array.Sort(times);
         double p95 = times[(int)Math.Ceiling(times.Length * 0.95) - 1];
         Console.WriteLine(FormattableString.Invariant(
-            $"Managed .NET simulation; units={count}; world={match.World.HalfWidth * 2}x{match.World.HalfDepth * 2} mm; navigation={navigation}; formation={formation}; weighted_roads={roads}; order_ms={orderMs:F3}; fields={fields}; deferred_queries={deferred}; alive_end={match.UnitCount}; ticks={match.Tick}; mean={times.Average():F3} ms; p95={p95:F3} ms; max={times[^1]:F3} ms"));
+            $"Managed .NET simulation; units={count}; world={match.World.HalfWidth * 2}x{match.World.HalfDepth * 2} mm; navigation={navigation}; formation={formation}; weighted_roads=false; order_ms={orderMs:F3}; fields={fields}; deferred_queries={deferred}; alive_end={match.UnitCount}; ticks={match.Tick}; mean={times.Average():F3} ms; p95={p95:F3} ms; max={times[^1]:F3} ms"));
         Console.WriteLine("Not a Unity FPS, Burst or rendering benchmark. Prefer Release configuration for performance measurements.");
         return 0;
     }

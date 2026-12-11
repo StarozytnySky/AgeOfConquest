@@ -4,7 +4,7 @@ using NUnit.Framework;
 
 namespace Aoc.Tests
 {
-    /// <summary>Exercise road geography and weighted movement without Unity or rendering.</summary>
+    /// <summary>Exercise road geography, uniform gameplay movement and isolated custom navigation profiles.</summary>
     public sealed class WorldRoadsTests
     {
         /// <summary>All families retain their land mask, connected transport graph and deterministic roads.</summary>
@@ -24,10 +24,10 @@ namespace Aoc.Tests
                 RoadKind kind = roads.At(x, z);
                 Assert.That(kind, Is.EqualTo(again.At(x, z)));
                 Assert.That(nav.IsBlocked(x, z), Is.EqualTo(original.IsBlocked(x, z)));
+                Assert.That(nav.SpeedPercentAt(nav.GetCellCenter(x, z)), Is.EqualTo(100));
                 if (kind == RoadKind.None) { if (!nav.IsBlocked(x, z)) offRoad++; continue; }
                 paved++;
                 Assert.That(nav.IsBlocked(x, z), Is.False);
-                Assert.That(nav.SpeedPercentAt(nav.GetCellCenter(x, z)), Is.EqualTo(kind == RoadKind.Main ? 130 : 115));
             }
             Assert.That(offRoad, Is.GreaterThan(0)); Assert.That(paved, Is.EqualTo(roads.RoadCellCount));
             for (int i = 0; i < roads.LinkCount; i++)
@@ -75,9 +75,9 @@ namespace Aoc.Tests
             }
         }
 
-        /// <summary>Time-weighted routing favors a longer fast road only when it is actually cheaper; works in both grid sizes.</summary>
+        /// <summary>Explicit custom profiles still support weighted routing; generated roads do not use this API.</summary>
         [TestCase(1)] [TestCase(2)]
-        public void FasterDetourAndShortOffRoadRoute(int scale)
+        public void CustomProfileCanFavorFasterDetour(int scale)
         {
             var world = WorldLayout.FromScale(scale); int w = world.Columns(NavigationGrid.CellSize);
             var mask = new bool[w * world.Rows(NavigationGrid.CellSize)]; var speed = new byte[mask.Length];
@@ -94,9 +94,9 @@ namespace Aoc.Tests
             Assert.That(nav.ScaleSpeed(start, 130), Is.EqualTo(130));
         }
 
-        /// <summary>Road speed reaches the authoritative movement phase rather than only changing displayed data.</summary>
+        /// <summary>An explicitly supplied custom speed profile reaches the movement phase; generated land has no such profile.</summary>
         [Test]
-        public void MovementUsesRoadSpeed()
+        public void MovementUsesExplicitCustomProfile()
         {
             var world = WorldLayout.Prototype; var mask = new bool[NavigationGrid.Columns * NavigationGrid.Rows];
             var speed = new byte[mask.Length]; Array.Fill(speed, (byte)130);
@@ -106,6 +106,63 @@ namespace Aoc.Tests
             Assert.That(match.TryGetUnit(unit.Id, out UnitState moved), Is.True);
             Assert.That(Math.Abs(moved.Position.X - unit.Position.X) + Math.Abs(moved.Position.Z - unit.Position.Z),
                 Is.InRange(Balance.Get(unit.Kind).Speed * 130 / 100 - 1, Balance.Get(unit.Kind).Speed * 130 / 100));
+        }
+
+        /// <summary>On both grid sizes, reference speed and an explicit all-100 profile follow the same direct corridor.</summary>
+        [TestCase(1)] [TestCase(2)]
+        public void UniformRoutingDoesNotSeekADetour(int scale)
+        {
+            var world = WorldLayout.FromScale(scale);
+            var mask = new bool[world.Columns(NavigationGrid.CellSize) * world.Rows(NavigationGrid.CellSize)];
+            mask[mask.Length - 1] = true; // Exercise actual fields, not just the obstacle-free shortcut.
+            var speed = new byte[mask.Length]; Array.Fill(speed, (byte)100);
+            var nav = new NavigationGrid(mask, world);
+            var explicitUniform = new NavigationGrid(mask, world, speed);
+            Position goal = nav.GetCellCenter(12, 4);
+            for (int x = 2; x < 12; x++)
+            {
+                Position start = nav.GetCellCenter(x, 4), expected = nav.GetCellCenter(x + 1, 4);
+                Assert.That(nav.TryGetWaypoint(start, goal, out Position next), Is.True);
+                Assert.That(next, Is.EqualTo(expected));
+                Assert.That(explicitUniform.TryGetWaypoint(start, goal, out Position other), Is.True);
+                Assert.That(other, Is.EqualTo(next));
+                Assert.That(nav.ScaleSpeed(start, 130), Is.EqualTo(130));
+            }
+        }
+
+        /// <summary>Real road geography must have identical movement and routing to the terrain without road metadata.</summary>
+        [TestCase(1)] [TestCase(2)]
+        public void GeneratedRoadsDoNotChangeMovement(int scale)
+        {
+            var terrain = new ProceduralTerrain(WorldLayout.FromScale(scale), 1729);
+            var forest = new WorldVegetation(terrain);
+            var roads = new WorldRoads(forest);
+            var nav = roads.CreateNavigation(); var reference = forest.CreateNavigation();
+            var path = roads.LinkAt(0).Path;
+            Assert.That(path.Length, Is.GreaterThan(1));
+            Position goal = path[path.Length - 1];
+            for (int i = 0; i < path.Length - 1; i++)
+            {
+                bool found = reference.TryGetWaypoint(path[i], goal, out Position expected);
+                Assert.That(nav.TryGetWaypoint(path[i], goal, out Position next), Is.EqualTo(found));
+                Assert.That(next, Is.EqualTo(expected));
+            }
+            using var match = new Match(navigation: nav, terrain: terrain, classicRules: true);
+            using var withoutRoads = new Match(navigation: reference, terrain: terrain, classicRules: true);
+            UnitState hero = match.UnitAt(0);
+            Assert.That(withoutRoads.UnitAt(0).Position, Is.EqualTo(hero.Position));
+            Position destination = path[0];
+            Assert.That(destination, Is.Not.EqualTo(hero.Position));
+            match.QueueMove(0, hero.Id, destination);
+            withoutRoads.QueueMove(0, hero.Id, destination);
+            for (int tick = 0; tick < 20; tick++)
+            {
+                match.Step(); withoutRoads.Step();
+                Assert.That(match.TryGetUnit(hero.Id, out UnitState moved), Is.True);
+                Assert.That(withoutRoads.TryGetUnit(hero.Id, out UnitState baseline), Is.True);
+                Assert.That(moved.Position, Is.EqualTo(baseline.Position));
+            }
+            Assert.That(match.UnitAt(0).Position, Is.Not.EqualTo(hero.Position));
         }
 
         /// <summary>Political exposure is queried from current regions and does not change the road graph or walkability.</summary>

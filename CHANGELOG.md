@@ -1,3 +1,9 @@
+# 0.5.1.2 — Uniform land movement and road-neutral routing
+
+- Remove generated main/local road speed boosts and highland speed penalties; all walkable land uses the unit's normal movement speed and unweighted routing.
+- Preserve road geography, transportation links, terrain restrictions and the prior nonblocking unit movement. Explicit custom weighted navigation remains available for isolated tests only; the old benchmark-roads command is a uniform formation benchmark alias.
+- Update map validation, add five NUnit regression cases and extend the seven map-family cases. Unity/.NET and in-game routing verification remain open.
+
 # 0.5.1.1 — Hero selection, contextual attach and nonblocking movement
 
 - Select soldiers, then right-click a friendly hero to attach or transfer eligible members; retain authoritative capacity and ownership validation.

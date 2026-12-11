@@ -71,7 +71,7 @@ namespace Aoc.Simulation
     /// No pathfinding cache, simulation ticks or floating-point arithmetic are required.</summary>
     public static class WorldMapValidator
     {
-        public const int Version = 1;
+        public const int Version = 2;
 
         /// <summary>Inspect the exact navigation grid that will be passed into the match.</summary>
         public static MapValidationReport Validate(WorldRoads roads, NavigationGrid navigation)
@@ -120,9 +120,7 @@ namespace Aoc.Simulation
                 if (walk[i] != expected || navigation.IsStaticBlocked(x, z) == expected) maskErrors++;
                 RoadKind road = roads.At(x, z);
                 if (road != RoadKind.None) { report.RoadCells++; if (!walk[i]) roadErrors++; }
-                int speed = road == RoadKind.Main ? WorldRoads.MainSpeed : road == RoadKind.Local ? WorldRoads.LocalSpeed :
-                    surface == TerrainSurface.Highland ? WorldRoads.HighlandSpeed : WorldRoads.OpenSpeed;
-                if (navigation.SpeedPercentAt(navigation.GetCellCenter(x, z)) != speed) roadErrors++;
+                if (navigation.SpeedPercentAt(navigation.GetCellCenter(x, z)) != 100) roadErrors++;
                 Mix(ref hash, (int)surface); Mix(ref hash, (int)water); Mix(ref hash, depth); Mix(ref hash, region);
                 Mix(ref hash, tree ? 1 : 0); Mix(ref hash, (int)road); Mix(ref hash, walk[i] ? 1 : 0);
             }
@@ -134,7 +132,7 @@ namespace Aoc.Simulation
                 report.Add("water_family", "Water types do not match the selected map family.");
             if (maskErrors > 0) report.Add("land_mask", $"{maskErrors} navigation cells disagree with terrain or trees.");
             if (roadErrors > 0 || report.RoadCells != roads.RoadCellCount)
-                report.Add("road_mask", $"{roadErrors} road or speed checks failed.");
+                report.Add("road_mask", $"{roadErrors} road mask or uniform-speed checks failed.");
             for (int chunk = 0; chunk < world.ChunkCount; chunk++)
                 foreach (Plant plant in roads.Vegetation.PlantsInChunk(chunk))
                 {

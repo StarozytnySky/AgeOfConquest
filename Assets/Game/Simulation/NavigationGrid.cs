@@ -60,13 +60,19 @@ namespace Aoc.Simulation
             if (speedPercent != null)
             {
                 if (speedPercent.Length != CellCount) throw new ArgumentException("Expected one speed percentage per cell.", nameof(speedPercent));
-                this.speedPercent = (byte[])speedPercent.Clone(); travelCosts = new int[CellCount];
+                bool uniform = true;
                 for (int i = 0; i < CellCount; i++)
                 {
                     if (speedPercent[i] < 1 || speedPercent[i] > 200) throw new ArgumentOutOfRangeException(nameof(speedPercent));
-                    travelCosts[i] = (10000 + speedPercent[i] / 2) / speedPercent[i];
+                    if (speedPercent[i] != 100) uniform = false;
                 }
-                if (CellCount <= Columns * Rows) weightedQueue = new CellMinHeap(CellCount);
+                // A reference-speed profile must use the same routing and memory path as no profile.
+                if (!uniform)
+                {
+                    this.speedPercent = (byte[])speedPercent.Clone(); travelCosts = new int[CellCount];
+                    for (int i = 0; i < CellCount; i++) travelCosts[i] = (10000 + this.speedPercent[i] / 2) / this.speedPercent[i];
+                    if (CellCount <= Columns * Rows) weightedQueue = new CellMinHeap(CellCount);
+                }
             }
             if (CellCount > Columns * Rows) hierarchy = new HierarchicalRoutes(WidthCells, DepthCells, blocked, travelCosts);
             foreach (bool cell in blocked) if (cell) obstacleCount++;
@@ -329,12 +335,14 @@ namespace Aoc.Simulation
         /// <summary>Return the static travel speed multiplier for an on-map position, or the reference speed outside.</summary>
         public int SpeedPercentAt(Position position)
         {
+            if (speedPercent == null) return 100;
             int cell = CellOf(position);
-            return speedPercent == null || cell < 0 ? 100 : speedPercent[cell];
+            return cell < 0 ? 100 : speedPercent[cell];
         }
 
         /// <summary>Scale base movement speed using the current cell, before dispatch to any movement backend.</summary>
-        public int ScaleSpeed(Position position, int speed) => speed <= 0 ? 0 : (int)Math.Max(1L, Math.Min(int.MaxValue, (long)speed * SpeedPercentAt(position) / 100));
+        public int ScaleSpeed(Position position, int speed) => speed <= 0 ? 0 : speedPercent == null ? speed :
+            (int)Math.Max(1L, Math.Min(int.MaxValue, (long)speed * SpeedPercentAt(position) / 100));
 
         /// <summary>Check the reverse distance gradient using the same edge cost as the field builder.</summary>
         private bool Descends(int from, int next, int[] field) => field[next] >= 0 && field[from] == field[next] +

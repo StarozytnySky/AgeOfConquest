@@ -1,12 +1,12 @@
 # RTS-02.10 — Roads & Transportation (0.2.8)
 
-Status: source foundation authored; compile, runtime and visual verification pending.
+Status: historical 0.2.8 foundation; compile, runtime and visual verification pending. **Movement rules superseded in 0.5.1.2:** generated roads and walkable highlands no longer modify speed or route cost. The road graph and generation described below remain unchanged. See [current movement rules](ck/CK-13_09_UNIFORM_MOVEMENT.md).
 
 ## Gameplay contract
 
-Roads improve travel, not eligibility. A walkable grass/highland cell remains walkable regardless of road presence or territorial owner. Water, rock, existing blocking trees and dynamic obstacles remain blocked. Shrubs and grass are visual only and their instances are suppressed on road cells. The planned forest speed penalties, marshes and unit-specific movement profiles are not implemented yet.
+At 0.2.8, roads improved travel, not eligibility. This speed rule is removed in 0.5.1.2. A walkable grass/highland cell remains walkable regardless of road presence or territorial owner. Water, rock, existing blocking trees and dynamic obstacles remain blocked. Shrubs and grass are visual only and their instances are suppressed on road cells. The planned forest speed penalties, marshes and unit-specific movement profiles are not implemented yet.
 
-| Cell | Initial speed |
+| Cell | Historical speed (removed in 0.5.1.2) |
 | --- | ---: |
 | Main road | 130% |
 | Local road | 115% |
@@ -19,7 +19,9 @@ Roads improve travel, not eligibility. A walkable grass/highland cell remains wa
 
 `TryGetTransportRoute` returns ordered link IDs. `GetExposure` reads current region states along an individual link, counting friendly/hostile/neutral/unclaimed cells and overlapping contested cells; it does not restrict orders. `PortAt` returns dry shore candidates connected to a nearby non-village settlement (16 m search, only the home land component). `CrossingAt` returns eligible dry-bank short river crossing candidates adjacent to an existing road; it does not create a bridge. Candidate counts may be zero. There are no caravans, ports, ships or resource delivery yet.
 
-## Navigation
+## Navigation (historical weighted prototype)
+
+Since 0.5.1.2, generated gameplay uses the unweighted grid path and the generic profile API below is retained for explicit custom test inputs, not roads.
 
 The optional immutable `NavigationGrid` speed profile uses 1–200 percent values and integer inverse-speed costs. Full-grid reverse Dijkstra on small maps and region-local Dijkstra on larger maps use the sum of endpoint costs for each cardinal edge. Hierarchical coarse fields use the mean walkable-cell cost of each region as an approximate travel cost; the selected portal lane remains stable per unit. This is not an exact global fastest route on larger maps. The per-tick budgets remain 32 full, 8 coarse and 128 local new fields, with the original cache budgets and rotating deferred-request priority. Unweighted reference/benchmark/water navigation remains supported.
 
@@ -38,7 +40,7 @@ dotnet test Developer/AgeOfConquest.Dev.sln -c Release --filter FullyQualifiedNa
 ./scripts/verify-rts01.ps1 -UnityEditor "C:/Program Files/Unity/Hub/Editor/6000.7.0f1/Editor/Unity.exe"
 ```
 
-No Unity or .NET SDK was available in the authoring environment. The acceptance gates remain: C# compilation, execution of all tests, visual inspection (URP/built-in, both camera views), large-map route quality, pathfinding and generation profiling, and the 20,000-active-unit gameplay target. The new `benchmark-roads` managed command uses synthetic weighted road corridors and distributed formation targets. It does not measure procedural road generation, Unity rendering or complete logistics.
+No Unity or .NET SDK was available in the authoring environment. The acceptance gates remain: C# compilation, execution of all tests, visual inspection (URP/built-in, both camera views), large-map route quality, pathfinding and generation profiling, and the 20,000-active-unit gameplay target. The original `benchmark-roads` managed command used synthetic weighted road corridors and distributed formation targets; since 0.5.1.2 it is an alias for the uniform-speed `benchmark-formation` command. It does not measure procedural road generation, Unity rendering or complete logistics.
 
 ```powershell
 dotnet run --project Developer/Aoc.Launcher -c Release -- benchmark-roads 20000 120

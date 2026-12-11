@@ -1,12 +1,12 @@
 # Roadmap — Age of Conquest
 
-Version: 0.5.1.1 (CK-13.7 / CK-13.9 contextual hero controls and nonblocking classic movement; gameplay/runtime verification open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.5.1.2 (CK-13.9 uniform land movement; gameplay/runtime verification open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Current release sequence — Celtic Kings Fidelity
 
 - 0.4.x: local asset decoding, calibration and renderer integration.
-- 0.5.x: CK-13.7 hero squads started in 0.5.0; CK-13.8 progression implemented in 0.5.1; 0.5.1.1 contextual hero selection/attach and nonblocking movement; continue CK-13.9–13.14 gameplay fidelity.
+- 0.5.x: CK-13.7 hero squads started in 0.5.0; CK-13.8 progression implemented in 0.5.1; 0.5.1.1 contextual hero selection/attach and nonblocking movement; 0.5.1.2 road-neutral routing and uniform land speed; continue CK-13.9–13.14 gameplay fidelity.
 - 0.6.x: visual acceptance, performance and stability, including 20k active units.
 - 0.7.x: optional independent Remastered HD art pack.
 
@@ -29,6 +29,13 @@ CK-13.7 resumed at the user's direction in 0.5.0. Supply/transport
 implementation remains unchanged; previous visual and measured performance gates remain open. Original assets must remain local and are
 not distributed. See `docs/ck/CK-12_01_03_ASSET_IMPORT.md` and
 `docs/ck/ASSET_DECODE_VALIDATION.json`.
+
+## CK-13.9 uniform land movement gate (0.5.1.2)
+
+- [x] Remove main/local road speed multipliers and generated highland slowdown; all generated walkable land uses the reference 100% movement speed.
+- [x] Remove road-dependent travel costs from generated navigation and the old road benchmark. Keep the road mask, transport graph, terrain and obstacle behavior intact; generic custom weighted profiles remain isolated from generated gameplay.
+- [x] Require uniform speed in world validation (validator version 2); author five new shared NUnit cases and extend the seven existing map-family cases.
+- [ ] Execute Unity/.NET regressions and confirm route choice in normal gameplay. Unweighted grid/hierarchical routing still may turn around obstacles; exact straight-line steering and broader CK-13.9 work remain open.
 
 ## CK-13.7 / CK-13.9 controls hotfix gate (0.5.1.1)
 
@@ -66,7 +73,7 @@ See `docs/ck/CK-13_08_PROGRESSION.md` and `docs/ck/CK-13_08_VALIDATION.json`.
 | CK-13.7.1 | Source `CLASSES/HERO.SC.XML` max_army=50 and formation_radius=45; `FORMATIONS.XML` four formations, default Horse Wings | Exact attachment semantics and geometry remain uncalibrated |
 | CK-13.7.2 | Match-owned stable-ID membership, one hero per soldier, capacity per hero, atomic transfer, detach/disband, Freedom and transport exclusions | Shared NUnit cases authored; execute C# suite |
 | CK-13.7.3 | Tick-ordered group move/attack and member/hero casualty cleanup | Verify real combat and dense-slot changes in Unity/ECS |
-| CK-13.7.4 | Four role-aware provisional layouts; bounded clearance fallback, common base march-speed cap | Test bottlenecks, terrain/road speed, persistent cohesion and original spacing |
+| CK-13.7.4 | Four role-aware provisional layouts; bounded clearance fallback, common base march-speed cap | Test bottlenecks, uniform land speed (0.5.1.2), persistent cohesion and original spacing |
 | CK-13.7.5 | Contextual hero HUD, count, formation, select army, mixed selection deduplication, optional original icon strips | Test local UI and strategic view; old packs compatible |
 | CK-13.7.6 | 83 Python regression tests executed; 266 HUD PNG hashes checked; 27 shared NUnit cases authored | Unity/.NET execution unavailable; 20k gameplay/graphics profiling remains open |
 
@@ -327,7 +334,7 @@ The frontend selects classic rules; direct development fixtures and benchmarks r
 | RTS-02.7 | Implemented — verification pending | Deterministic forest density, five plant kinds, isolated tree obstacles, instanced chunk rendering and strategic canopy aggregation |
 | RTS-02.8 | Implemented — verification pending | Versioned variable settlement layout, three kinds, configurable target, reachable clear sites, capture/income and UI integration; full fairness/naval distribution pending |
 | RTS-02.9 | Implemented — verification pending | Deterministic settlement catchments, capture/dispute synchronization, incremental area statistics, tactical/strategic territory overlay and EN/PL HUD |
-| RTS-02.10 | Implemented — verification pending | Deterministic main/local roads, settlement transport graph, optional road travel speed, weighted local and approximate coarse routing, shore/crossing candidates and chunk materials |
+| RTS-02.10 | Implemented — verification pending | Deterministic main/local roads, settlement transport graph, historical weighted routing (superseded by uniform land movement in 0.5.1.2), shore/crossing candidates and chunk materials |
 | RTS-02.11 | Implemented — verification pending | Faction-private exploration, remembered settlement intel, visibility-gated attacks, fog texture and tactical/strategic filtering |
 | RTS-02.12 | Implemented — verification pending | Fixed seasonal palettes, deterministic weather and optional day/night clock, shared animated materials, bounded precipitation and local effects controls |
 | RTS-02.13 | Implemented foundation — verification pending | World rendering optimization |
@@ -479,7 +486,7 @@ Run `scripts/verify-rts01.ps1` in a closed Unity project with .NET 10 SDK and Un
 - [x] RTS-02.9 Author 11 shared cases and extend both strategic PlayMode paths; update verification gates; independently cross-check 102 flat/synthetic partitions and 16 border masks.
 - [ ] RTS-02.9 Compile/run shared and Unity tests, verify URP/built-in shader, inspect large-map border readability, profile lazy mesh construction and draw costs, validate future fog visibility and multi-faction extensions.
 - [x] RTS-02.10 Versioned road layer over the immutable terrain/vegetation mask, connected settlement backbone with main and local routes, deterministic slope-aware search and existing-road reuse.
-- [x] RTS-02.10 Optional road speed (main 130%, local 115%, grass 100%, highland 90%) applied in the shared movement phase; weighted reverse fields on small maps, weighted local fields and approximate mean-cost coarse regions on large maps. Off-road movement remains legal.
+- [x] RTS-02.10 Historical road speed prototype (main 130%, local 115%, grass 100%, highland 90%) superseded by 0.5.1.2: uniform 100% generated land speed, unweighted routing. Off-road movement remains legal.
 - [x] RTS-02.10 Stable transport link IDs and paths, route queries, current territory exposure, dry shore approaches and candidate river crossings; no actual bridges, vessels or caravan entities.
 - [x] RTS-02.10 Road materials in pooled terrain meshes, no per-cell objects, suppress nonblocking decorative plants on roads, restart preservation and localized HUD link count; 15 shared cases authored, existing restart PlayMode test extended; managed synthetic weighted-road benchmark command; independent weighted-field model matched 120 randomized oracle cases.
 - [ ] RTS-02.10 Compile/run tests and inspect paths and road appearance in both views; measure world generation, route budgets and 20k active-unit travel. Exact global travel-time optimization on large maps, smoother/variable-width road art, transport gameplay and dynamic bridges remain future work.

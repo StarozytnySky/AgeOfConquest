@@ -1,0 +1,69 @@
+{
+  "base_version": "0.5.1.1",
+  "version": "0.5.1.2",
+  "stage": "CK-13.9 uniform land movement hotfix",
+  "python_suites": [
+    {
+      "suite": "test-ck-architecture.py",
+      "exit_code": 0,
+      "tests": 8
+    },
+    {
+      "suite": "test-ck-art-import.py",
+      "exit_code": 0,
+      "tests": 17
+    },
+    {
+      "suite": "test-ck-atlas-streaming.py",
+      "exit_code": 0,
+      "tests": 5
+    },
+    {
+      "suite": "test-ck-fidelity.py",
+      "exit_code": 0,
+      "tests": 11
+    },
+    {
+      "suite": "test-ck-hud.py",
+      "exit_code": 0,
+      "tests": 8
+    },
+    {
+      "suite": "test-ck-progression-reference.py",
+      "exit_code": 0,
+      "tests": 5
+    },
+    {
+      "suite": "test-ck-shadows.py",
+      "exit_code": 0,
+      "tests": 7
+    },
+    {
+      "suite": "test-ck-sprite-depth.py",
+      "exit_code": 0,
+      "tests": 4
+    },
+    {
+      "suite": "test-ck-terrain-preparation.py",
+      "exit_code": 0,
+      "tests": 14
+    },
+    {
+      "suite": "test-ck-units.py",
+      "exit_code": 0,
+      "tests": 9
+    }
+  ],
+  "python_tests_passed": 88,
+  "new_nunit_cases_authored": 5,
+  "existing_nunit_map_family_cases_extended": 7,
+  "nunit_executed": false,
+  "unity_compiled": false,
+  "runtime_tested": false,
+  "benchmark_20000_executed": false,
+  "notes": [
+    "All ten Python suites were executed in this release; these validate existing asset/reference tooling, not the new C# behavior.",
+    "No shipped gameplay or launcher benchmark supplies a nonuniform speed profile. The generic custom-profile API remains covered by isolated C# tests.",
+    "Uniform land speed includes highlands; original geography, obstacle masks and art packs unchanged. Validator version increment changes report fingerprints."
+  ]
+}

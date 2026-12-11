@@ -626,6 +626,7 @@ namespace Aoc.Simulation
                     speed = 0;
                     if (deferred && firstDeferred < 0) firstDeferred = i;
                 }
+                // Generated land grids use reference speed; custom test grids may explicitly supply a profile.
                 if (navigation != null && speed > 0) speed = navigation.ScaleSpeed(unit.Position, speed);
                 movementInput[i] = new MovementInput { From = unit.Position, To = waypoint, Speed = speed };
             }

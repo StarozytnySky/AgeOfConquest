@@ -1,7 +1,16 @@
-# Age of Conquest — 0.5.1.1 Hero Controls and Nonblocking Movement
+# Age of Conquest — 0.5.1.2 Uniform Land Movement
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## CK-13.9 uniform land movement (0.5.1.2)
+
+Generated roads are now visual and transport-graph features only: main roads,
+local roads, grass and walkable highlands all use 100% of the unit's normal
+speed. Unit routing uses unweighted land fields rather than road travel-time
+costs. Water, rock, blocking trees, map limits and dynamic obstacles still
+matter; existing grid/hierarchical pathfinding may still turn around obstacles.
+No asset re-export is required. See [movement hotfix](docs/ck/CK-13_09_UNIFORM_MOVEMENT.md).
 
 ## CK-13.7 / CK-13.9 controls and movement hotfix (0.5.1.1)
 
@@ -355,7 +364,7 @@ Every settlement has a stable region of four-connected eligible land assigned by
 ## Drogi i transport (RTS-02.10)
 
 - Generowane mapy mają główne i lokalne drogi pomiędzy osadami; sieć zachowuje istniejące przeszkody, wodę i drzewa. Jednostki nadal mogą poruszać się poza drogami.
-- Droga główna: 130% prędkości, lokalna: 115%, trawa: 100%, wyżyny: 90%. Wartości są prototypowe. Małe mapy korzystają z ważonych pól odległości, duże z hierarchicznego przybliżenia czasu podróży.
+- Od 0.5.1.2 drogi główne, lokalne, trawa i przejezdne wyżyny mają 100% prędkości bazowej jednostki. Nawigacja nie preferuje dróg; małe mapy korzystają z nieważonych pól odległości, duże z nawigacji hierarchicznej.
 - Graf transportowy pozwala odczytać połączenia i aktualną ekspozycję terytorialną. Kandydaci pod porty i mosty nie tworzą jeszcze przepraw.
 - Drogi są widoczne w obu trybach kamery, a restart zachowuje konfigurację. Szczegóły: `docs/RTS-02.10_ROADS.md`.
 
@@ -363,7 +372,7 @@ Every settlement has a stable region of four-connected eligible land assigned by
 dotnet test Developer/AgeOfConquest.Dev.sln -c Release --filter FullyQualifiedName~WorldRoadsTests
 ```
 
-Benchmark syntetycznych dróg i formacji: `dotnet run --project Developer/Aoc.Launcher -c Release -- benchmark-roads 20000 120`.
+Benchmark formacji: `dotnet run --project Developer/Aoc.Launcher -c Release -- benchmark-formation 20000 120`. Stara komenda `benchmark-roads` jest aliasem bez premii prędkości.
 
 ## Mgła wojny (RTS-02.11)
 

@@ -38,7 +38,6 @@ namespace Aoc.Simulation
     public sealed class WorldRoads
     {
         public const int GeneratorVersion = 1;
-        public const int MainSpeed = 130, LocalSpeed = 115, OpenSpeed = 100, HighlandSpeed = 90;
         private const int ShoreSearchRadius = 16000;
         private readonly RoadKind[] cells;
         private readonly bool[] blocked;
@@ -149,14 +148,8 @@ namespace Aoc.Simulation
             return new RoadExposure(friendly, hostile, neutral, unclaimed, contested);
         }
 
-        /// <summary>Build a land navigation grid with immutable road/terrain speed percentages. Off-road cells remain legal.</summary>
-        public NavigationGrid CreateNavigation()
-        {
-            var speed = new byte[cells.Length];
-            for (int i = 0; i < cells.Length; i++) speed[i] = (byte)(cells[i] == RoadKind.Main ? MainSpeed : cells[i] == RoadKind.Local ? LocalSpeed :
-                Terrain.SurfaceAt(i % Columns, i / Columns) == TerrainSurface.Highland ? HighlandSpeed : OpenSpeed);
-            return new NavigationGrid(blocked, Terrain.World, speed);
-        }
+        /// <summary>Build an unweighted land grid. Roads and highlands do not change movement speed or routing costs.</summary>
+        public NavigationGrid CreateNavigation() => new NavigationGrid(blocked, Terrain.World);
 
         /// <summary>Update the closest already-connected site, using stable settlement order for ties.</summary>
         private void UpdateNearest(int id, bool[] joined, long[] nearest, int[] source)

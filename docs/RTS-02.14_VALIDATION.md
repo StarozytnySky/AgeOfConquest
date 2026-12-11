@@ -15,7 +15,7 @@ Gameplay accepts the first playable map. Attempt zero uses the requested seed. O
 | `vegetation` | In-world, correctly indexed chunk and unique cell, dry accessible surface, tree obstacle and counts agree |
 | `settlement_count`, `settlement_sites` | Minimum five, no excess over target, stable IDs, two distinct home forts, neutral extra sites, water proximity consistency, extra-site pad/relief/separation |
 | `settlement_connectivity`, `starting_units` | All settlement centers and starting formations share walkable land; opposite factions do not share initial cells |
-| `road_mask`, `transport_graph`, `offroad_access` | Road speed and mask match, cardinal ordered links and connected graph, dry port approaches and river-crossing candidates, off-road land remains |
+| `road_mask`, `transport_graph`, `offroad_access` | Uniform generated land speed (since validator v2 / 0.5.1.2) and road mask match, cardinal ordered links and connected graph, dry port approaches and river-crossing candidates, off-road land remains |
 | `territories` | Initial region seeds, ownership, excluded cells and accounting agree |
 | `generation_feasibility` | Known generator could not place the required sites or connect their roads |
 
