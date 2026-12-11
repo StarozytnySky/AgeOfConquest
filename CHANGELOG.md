@@ -1,3 +1,10 @@
+# 0.4.6 — CK-12.10 visual fidelity lab and local foliage
+
+- Add an editor-only comparison lab, deterministic gameplay-renderer fixture, initial-tick freeze, tactical camera and bounded local body/shadow scale preview, and explicit measured profile export.
+- Add native-pixel screenshot overlay, manual basis/object/HUD measurements, aligned RGB ROI diff and capture schema 2 diagnostics.
+- Export 36 original static seasonal foliage cards across four plant groups, retain original XML anchors and independent fallback; integrate local foliage atlas and shader path without changing navigation or simulation.
+- Preserve user-confirmed clipping and frontend text hotfixes; execute 77 Python tests and verify 36/36 source-derived atlas crops. Author 10 new Unity EditMode cases; Unity compilation, original screenshot acceptance and the 20k benchmark remain open.
+
 # 0.4.5.2 — Frontend text visibility hotfix
 
 - Explicitly select the Unity built-in runtime font and Standard text generator for the frontend menu, including nested text controls on screen rebuild.

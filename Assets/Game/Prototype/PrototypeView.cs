@@ -25,6 +25,7 @@ namespace Aoc.Prototype
         [SerializeField] private bool useClassicFoliage = true;
         [SerializeField] private bool useLocalClassicTerrain;
         [SerializeField] private bool useLocalCameraProfile;
+        [SerializeField] private bool fidelityFixture, freezeFidelityFixture;
         [SerializeField, Range(20f,80f)] private float classicPitch = ClassicCameraRig.Pitch;
         [SerializeField, Range(-180f,180f)] private float classicYaw = ClassicCameraRig.Yaw;
         [SerializeField, Range(ClassicCameraRig.MinimumZoom,ClassicCameraRig.MaximumZoom)] private float classicZoom = ClassicCameraRig.DefaultZoom;
@@ -118,6 +119,7 @@ namespace Aoc.Prototype
         private static readonly Key[] GroupKeys = { Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4,
             Key.Digit5, Key.Digit6, Key.Digit7, Key.Digit8, Key.Digit9 };
         private bool captureRequested;
+        private float fidelitySpriteScale = 1f;
         private ClassicBattleLayout BattleLayout => new ClassicBattleLayout(Screen.width, Screen.height, localHud != null);
         private readonly HashSet<int> selectedIds = new HashSet<int>();
         private Material player, opponent, neutral, selected, ground, stone;
@@ -236,6 +238,22 @@ namespace Aoc.Prototype
             useFogOfWar = enabled;
         }
 
+        /// <summary>Configure the isolated developer fidelity fixture using the normal game renderer.</summary>
+        public void ConfigureFidelityFixture(bool localArt, WorldSeason fixtureSeason, bool fog, bool freezeAtStart = true)
+        {
+            if (match != null) throw new InvalidOperationException("Configure fidelity before Start.");
+            ConfigureWorldScale(1);
+            ConfigureTerrain(1729);
+            ConfigureFog(fog);
+            ConfigureEnvironment(fixtureSeason, WeatherMode.Clear, false);
+            useClassicRules = true;
+            useClassicSprites = true;
+            useClassicFoliage = true;
+            useLocalClassicTerrain = localArt;
+            useLocalCameraProfile = false;
+            fidelityFixture = true; freezeFidelityFixture = freezeAtStart;
+        }
+
         /// <summary>Configure a reproducible environment before creating the match.</summary>
         public void ConfigureEnvironment(WorldSeason value, WeatherMode mode, bool cycle)
         {
@@ -275,6 +293,7 @@ namespace Aoc.Prototype
                 commandIcons[i] = Resources.Load<Texture2D>("AocBattleIcons/" + ((BattleCommand)i));
             RefreshViews();
             IsReady = true;
+            if (fidelityFixture && freezeFidelityFixture) SetPaused(true);
         }
 
         /// <summary>Create a fresh match with the selected backend and the scene's static map.</summary>
@@ -390,7 +409,8 @@ namespace Aoc.Prototype
             chunkRenderer = new ChunkTerrainRenderer(match.World, transform, ground, Terrain, Roads, match.Environment.Season, chunkVisibility, overlayGeometry,
                 artCatalog == null || artCatalog.groundMaterial == null,
                 frontendAttached ? preferences.localClassicTerrain : useLocalClassicTerrain);
-            if (Vegetation != null && Vegetation.PlantCount > 0) vegetationRenderer = new ChunkVegetationRenderer(Vegetation, ground, Roads, match.Environment.Season, chunkVisibility, artCatalog, useClassicFoliage);
+            if (Vegetation != null && Vegetation.PlantCount > 0) vegetationRenderer = new ChunkVegetationRenderer(Vegetation, ground, Roads, match.Environment.Season, chunkVisibility, artCatalog, useClassicFoliage,
+                frontendAttached ? preferences.localClassicTerrain : useLocalClassicTerrain);
             if (navigation != null && Terrain == null)
             {
                 for (int z = 0; z < navigation.DepthCells; z++)
@@ -473,6 +493,7 @@ namespace Aoc.Prototype
                 ClassicCameraCalibration.TryLoad(out var profile))
             {
                 pitch = profile.pitch; yaw = profile.yaw; zoom = profile.zoom;
+                fidelitySpriteScale = profile.SpriteScale;
             }
             cameraRig = new ClassicCameraRig(new Rect(-halfWidth, -halfDepth, halfWidth * 2f, halfDepth * 2f),
                 HomeFocus(), Terrain == null ? 0f : 12f, pitch, yaw, zoom);
@@ -540,6 +561,8 @@ namespace Aoc.Prototype
             }
             UpdateEnvironment();
             float spriteDepthScale = IsStrategicView ? 1f : ClassicSpriteDepth.Scale(view, match.World);
+            if (classicSettlements != null) classicSettlements.VisualScale = fidelitySpriteScale;
+            if (spriteRenderer != null) spriteRenderer.VisualScale = fidelitySpriteScale;
             // Refresh the fog mask before foliage binds it; GPU render queues still govern draw order.
             fogRenderer?.Render(view);
             vegetationRenderer?.Render(view, IsStrategicView, match.Fog, chunkRenderer, spriteDepthScale,
@@ -555,12 +578,63 @@ namespace Aoc.Prototype
                 {
                     string path = ClassicVisualCapture.Capture(view, cameraRig, BattleLayout, terrainSeed,
                         EffectiveMapSeed, match.Tick, MapValidation == null ? "" : MapValidation.Fingerprint.ToString(),
-                        chunkRenderer.UsesLocalClassicSurface ? "local-classic" : chunkRenderer.UsesClassicSurface ? "packaged-classic" : "fallback");
+                        chunkRenderer.UsesLocalClassicSurface ? "local-classic" : chunkRenderer.UsesClassicSurface ? "packaged-classic" : "fallback",
+                        FidelitySnapshot());
                     Debug.Log("AOC visual capture requested: " + path);
                 }
                 catch (Exception ex) { Debug.LogWarning("AOC visual capture failed: " + ex.Message); }
             }
         }
+
+        /// <summary>Identify the isolated developer scene; never toggle the normal frontend pause state from the lab.</summary>
+        public bool IsFidelityFixture => fidelityFixture;
+
+        /// <summary>Read the effective tactical camera and local-art scale for developer comparison.</summary>
+        public ClassicFidelityPose FidelityPose => view == null || cameraRig == null ? default :
+            new ClassicFidelityPose(Mathf.DeltaAngle(0, view.transform.eulerAngles.x),
+                Mathf.DeltaAngle(0, view.transform.eulerAngles.y), cameraRig.Zoom, fidelitySpriteScale);
+
+        /// <summary>Apply a bounded preview only in an editor tactical match, preserving the world and focus.</summary>
+        public bool TryPreviewFidelity(ClassicFidelityPose pose)
+        {
+            if (!Application.isEditor || !IsReady || IsStrategicView || !pose.IsValid) return false;
+            float halfWidth = match.World.HalfWidth / 1000f, halfDepth = match.World.HalfDepth / 1000f;
+            cameraRig = new ClassicCameraRig(new Rect(-halfWidth,-halfDepth,halfWidth*2f,halfDepth*2f),
+                cameraRig.Focus, Terrain == null ? 0f : 12f, pose.Pitch, pose.Yaw, pose.Zoom);
+            fidelitySpriteScale = pose.SpriteScale;
+            if (classicSettlements != null) classicSettlements.VisualScale = fidelitySpriteScale;
+            if (spriteRenderer != null) spriteRenderer.VisualScale = fidelitySpriteScale;
+            dragging = false; armedCommand = -1; suppressInputThroughFrame = Time.frameCount + 1;
+            cameraRig.Apply(view);
+            RefreshViews();
+            return true;
+        }
+
+        /// <summary>Request the existing end-of-frame capture without issuing a simulation command.</summary>
+        public bool RequestFidelityCapture()
+        {
+            if (!Application.isEditor || !IsReady) return false;
+            captureRequested = true;
+            return true;
+        }
+
+        /// <summary>Report actual submitted renderer counts, not inferred original sprite dimensions.</summary>
+        public ClassicVisualCapture.Presentation FidelitySnapshot() => new ClassicVisualCapture.Presentation
+        {
+            season = season.ToString(), weather = weather.ToString(), fog = FogEnabled,
+            localHud = localHud != null, localArchitecture = classicSettlements?.UsesLocalArt ?? false,
+            localArchitectureShadows = classicSettlements?.UsesLocalShadows ?? false,
+            vegetationArt = vegetationRenderer == null ? "none" : vegetationRenderer.UsesLocalFoliage ? "local-classic (grass fallback)" : vegetationRenderer.UsesClassicSprites ? "packaged-classic" : "mesh",
+            localUnits = spriteRenderer?.LocalVisibleCount ?? 0, spriteUnits = RenderedSpriteCount,
+            localUnitShadows = spriteRenderer?.LocalShadowCount ?? 0, corpseSprites = spriteRenderer?.VisibleCorpseCount ?? 0,
+            spriteBatches = spriteRenderer?.BatchCount ?? 0, settlementSprites = classicSettlements?.VisibleCount ?? 0,
+            activeUnits = ActiveUnitCount, vegetationInstances = VegetationInstances, vegetationBatches = VegetationBatches,
+            terrainChunks = ResidentVisibleTerrainChunks, spriteScale = fidelitySpriteScale,
+            frameMilliseconds = Time.unscaledDeltaTime * 1000f,
+            graphicsDevice = SystemInfo.graphicsDeviceType.ToString(),
+            allocatedBytes = UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong(),
+            reservedBytes = UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong()
+        };
 
         /// <summary>Resolve camera input before projection-dependent selection and orders.</summary>
         private void ReadControls()

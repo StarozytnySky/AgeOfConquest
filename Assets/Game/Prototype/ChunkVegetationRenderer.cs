@@ -33,6 +33,8 @@ namespace Aoc.Prototype
         private readonly Mesh classicCard;
         private readonly Material[] classicMaterials;
         private readonly Material classicShadow;
+        private readonly Texture2D localFoliage;
+        public bool UsesLocalFoliage => localFoliage != null;
         public bool UsesClassicSprites => classicCard != null;
         private readonly Material[] distantMaterials = new Material[3];
         private readonly Mesh[] distantCrowns = new Mesh[3];
@@ -44,7 +46,7 @@ namespace Aoc.Prototype
         public int StrategicPatchCount { get; }
 
         /// <summary>Build immutable instance arrays once; no scene object or collider per plant.</summary>
-        public ChunkVegetationRenderer(WorldVegetation vegetation, Material template, WorldRoads roads = null, WorldSeason season = WorldSeason.Summer, WorldChunkVisibility visibility = null, WorldArtCatalog art = null, bool useClassicSprites = true)
+        public ChunkVegetationRenderer(WorldVegetation vegetation, Material template, WorldRoads roads = null, WorldSeason season = WorldSeason.Summer, WorldChunkVisibility visibility = null, WorldArtCatalog art = null, bool useClassicSprites = true, bool useLocalArt = false)
         {
             var terrain = vegetation.Terrain;
             var world = terrain.World;
@@ -63,9 +65,19 @@ namespace Aoc.Prototype
             {
                 classicCard = ClassicFoliageArt.CreateCard();
                 classicMaterials = new Material[5];
+                localFoliage = useLocalArt ? LocalClassicFoliagePack.TryLoad(season) : null;
                 for (int i = 0; i < classicMaterials.Length; i++)
-                    classicMaterials[i] = ClassicFoliageArt.CreateMaterial(classicShader,atlas,season,i,supported);
+                {
+                    bool original = localFoliage != null && i < 4;
+                    classicMaterials[i] = ClassicFoliageArt.CreateMaterial(classicShader,original ? localFoliage : atlas,season,i,supported);
+                    if (original)
+                    {
+                        classicMaterials[i].SetFloat("_LocalFoliage",1);
+                        classicMaterials[i].color = Color.white;
+                    }
+                }
                 classicShadow = ClassicFoliageArt.CreateMaterial(classicShader,atlas,season,0,supported,true);
+                if (UsesLocalFoliage) classicShadow.SetFloat("_LocalFoliage",1);
             }
             for (int i = 0; i < BatchKinds; i++)
                 materials[i] = EnvironmentPalette.CreateAnimated(template, EnvironmentPalette.PlantColor(season, i), i == Trunk || i == Patch ? 2 : 0, supported);
@@ -116,7 +128,7 @@ namespace Aoc.Prototype
                     if (plant.IsTree)
                     {
                         if (UsesClassicSprites)
-                            lists[(int)plant.Kind].Add(Matrix4x4.TRS(origin, Quaternion.identity, ClassicFoliageArt.CardScale(plant.Kind,h)));
+                            lists[(int)plant.Kind].Add(Matrix4x4.TRS(origin, Quaternion.identity, FoliageScale(plant.Kind,h)));
                         else
                         {
                             lists[Trunk].Add(Matrix4x4.TRS(origin, rotation, new Vector3(h*.15f,h*.58f,h*.15f)));
@@ -125,7 +137,7 @@ namespace Aoc.Prototype
                         int bucket = Math.Min(3,(p.Z-min.Z)/8000)*4 + Math.Min(3,(p.X-min.X)/8000);
                         if (patchCounts[bucket]++ == 0) patchPositions[bucket] = p;
                     }
-                    else lists[(int)plant.Kind].Add(Matrix4x4.TRS(origin, rotation, UsesClassicSprites ? ClassicFoliageArt.CardScale(plant.Kind,h) : new Vector3(h*1.1f,h,h*1.1f)));
+                    else lists[(int)plant.Kind].Add(Matrix4x4.TRS(origin, rotation, UsesClassicSprites ? FoliageScale(plant.Kind,h) : new Vector3(h*1.1f,h,h*1.1f)));
                 }
                 for (int k = 0; k < patchCounts.Length; k++)
                 {
@@ -141,6 +153,10 @@ namespace Aoc.Prototype
             }
             StrategicPatchCount = patches;
         }
+
+        /// <summary>Keep original cards square in source pixels; leave unsupported grass on the existing path.</summary>
+        private Vector3 FoliageScale(PlantKind kind,float height) => UsesLocalFoliage && (int)kind < 4 ?
+            LocalClassicFoliagePack.CardScale(kind,height) : ClassicFoliageArt.CardScale(kind,height);
 
         /// <summary>Submit visible chunk batches each frame, including while the simulation is paused.</summary>
         public void Render(Camera camera, bool strategic, WorldFog fog = null) => Render(camera, strategic, fog, null);
@@ -293,6 +309,7 @@ namespace Aoc.Prototype
         public void Dispose()
         {
             if (classicCard != null) UnityEngine.Object.Destroy(classicCard);
+            if (localFoliage != null) UnityEngine.Object.Destroy(localFoliage);
             if (classicShadow != null) UnityEngine.Object.Destroy(classicShadow);
             if (classicMaterials != null)
                 foreach (Material material in classicMaterials) UnityEngine.Object.Destroy(material);

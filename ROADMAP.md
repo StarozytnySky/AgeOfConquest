@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.4.5.2 (frontend text hotfix; Unity/runtime validation open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.4.6 (Classic Fidelity Lab, local static foliage and visual acceptance tooling; Unity/runtime acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Current release sequence — Celtic Kings Visual Fidelity
@@ -21,7 +21,7 @@ Status: implemented means source exists; verified means actually executed in a s
 | CK-12.7 | Local class-aware body clip exporter, instanced renderer and comparison gallery implemented in source | 18 visual classes, 72 clips, 8,708 frames exported; 5 XML row discrepancies, precise scale/playback, complete special actions and Unity/runtime validation open |
 | CK-12.8 | Local shadow exporter/renderer, indexed team mask, alpha and common origin depth implemented in source | 69/72 unit shadow clips, 24 architecture samples, 60 marked unit body atlases; exact alpha/ramp, terrain relief, multi-layer occlusion and Unity validation open |
 | CK-12.9 | Local HUD exporter, faction skins, portraits, command states and fog-filtered minimap implemented in source | 233 real textures verified; 62 Python tests; exact original layout, complete contextual panels, XP and Unity/runtime acceptance open |
-| CK-12.10 | Planned | Visual comparison and acceptance |
+| CK-12.10 | Fidelity Lab, measured profile preview, local foliage and comparison tools implemented in source | 77 Python tests, 36 real foliage cards verified; original screenshot comparison, Unity compilation, exact calibration and visual acceptance open |
 | CK-12.11 | Deferred to 0.7.x | Optional independent HD art |
 | CK-12.12 | Planned | Rendering optimization with active 20k target |
 
@@ -30,13 +30,38 @@ implementation remains unchanged. Original assets must remain local and are
 not distributed. See `docs/ck/CK-12_01_03_ASSET_IMPORT.md` and
 `docs/ck/ASSET_DECODE_VALIDATION.json`.
 
+## CK-12.10 delivery gate (0.4.6)
+
+User confirmed the previous building/unit clipping and frontend menu text symptoms are resolved in 0.4.5.2. Preserve both fixes; full local regression and new runtime checks remain open.
+
+| Substage | Implementation / evidence | Acceptance |
+| --- | --- | --- |
+| CK-12.10.1 | Signed basis fit, live tactical preview, explicit optional camera profile | Original measured world distance, screenshots and Unity controls open |
+| CK-12.10.2 | Manual matching object bounds and bounded shared local unit/architecture scale | Original proportions, zoom, labels and overlap open |
+| CK-12.10.3 | Existing terrain gallery linked; RGB ROI difference tool | Actual CK color/orientation/blend/tiling and animated water open |
+| CK-12.10.4 | Native static foliage atlas, 12 cards per season × 3, source pixels/anchors validated; loader/shader integrated in source | Unity compile/play, plant scaling, original animation/shadows and grass open |
+| CK-12.10.5 | Existing directional animation gallery linked and common screenshot/measurement workflow | Actual original timing, anchors and five unresolved XML row differences open |
+| CK-12.10.6 | Existing palette/shadow shader preserved; availability counters and pixel diff | Original ramp, exact alpha, incomplete shadow clips open |
+| CK-12.10.7 | Preserve common depth band and hotfix; fixed-tick fixture | Unity overlap, terrain slopes, equal-depth ties and custom 3D meshes open |
+| CK-12.10.8 | Existing HUD/typography preserved; normalized panel fractions | Actual original layout, full contextual panels and hit-test regression open |
+| CK-12.10.9 | Classic Fidelity Lab, actual-match fixture, freeze/resume, preview/restore, PNG/JSON overlay/measurement and capture diagnostics implemented | Unity editor compile, Play Mode, Windows player capture and local UI verification open |
+| CK-12.10.10 | Acceptance worksheet authored, 77 Python tests and 36/36 original foliage crops verified | Paired actual CK/AoC screenshots, local regression and final visual sign-off open |
+
+- [x] Deliver source and tooling, local-only foliage import, versioned documentation and regression cases.
+- [ ] Run ten new Unity EditMode cases and all previous tests; test shaders, capture, fixture and preview in actual Unity.
+- [ ] Complete `docs/ck/CK-12_10_ACCEPTANCE_TEMPLATE.md` from actual screenshots. Do not mark CK-12.10 fully accepted on the strength of the tooling or Python tests.
+- [ ] Resume CK-12.12 / 0.4.7 optimization after visual regression review. No benchmark or 20k capacity claim in 0.4.6.
+
+See `docs/ck/CK-12_10_VISUAL_FIDELITY.md` and `docs/ck/CK-12_10_VALIDATION.json`.
+
 ## 0.4.5.2 — Frontend text visibility hotfix (CK-12.9 follow-up)
 
 - User confirmed buildings and units are now rendered correctly in 0.4.5.1, but reported a frontend menu with visible controls/background and no text.
 - [x] Inspect the actual 0.4.5.1 frontend and prior hotfix diff: no explicit font or text generator; no frontend code changed in the depth hotfix.
 - [x] Explicitly bind the built-in runtime font and Standard generator to the frontend root and text controls at screen rebuild. No changes to battle HUD, simulation or depth shaders.
 - [x] Author Play Mode regression for font resolution and positive glyph metrics during navigation.
-- [ ] Compile Unity, run the regression, verify menu, settings, pause and return to menu visually in Editor and Windows player; establish actual cause if text remains invisible.
+- User reports that all previously observed problems are resolved in 0.4.5.2, including frontend text.
+- [ ] Formal Unity regression, Editor and Windows player coverage for menu/settings/pause/return remain open.
 - Next planned feature release remains 0.4.6 / CK-12.10. Full visual acceptance and 20k benchmark remain open.
 
 See `docs/ck/CK-12_09_MENU_TEXT_HOTFIX.md`.

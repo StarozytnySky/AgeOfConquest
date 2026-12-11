@@ -1,0 +1,56 @@
+{
+  "version": "0.4.6",
+  "base": "0.4.5.2",
+  "stage": "CK-12.10",
+  "reference": "Celtic Kings: Rage of War (CK_RageOfWar.rar)",
+  "source_archive_crc32": {
+    "assets.pak": "1c2e8f18",
+    "rle.mmp": "3b4061eb"
+  },
+  "python_tests": {
+    "passed": 77,
+    "failed": 0,
+    "scripts": {
+      "test-ck-architecture.py": 8,
+      "test-ck-art-import.py": 17,
+      "test-ck-fidelity.py": 11,
+      "test-ck-hud.py": 7,
+      "test-ck-shadows.py": 7,
+      "test-ck-sprite-depth.py": 4,
+      "test-ck-terrain-preparation.py": 14,
+      "test-ck-units.py": 9
+    }
+  },
+  "foliage": {
+    "seasons": {
+      "S": {
+        "cards": 12,
+        "bytes": 486521,
+        "sha256": "0a2ebcadde44a7d9cc728e529f4ed43239ee2fb635dad78657d467c9759c7aaa"
+      },
+      "A": {
+        "cards": 12,
+        "bytes": 480421,
+        "sha256": "cfcc6fd8c6b727d15d13edf31d8f447f483a19b9499fe8a30a4f68b298e410e8"
+      },
+      "W": {
+        "cards": 12,
+        "bytes": 324911,
+        "sha256": "01931a4ee6f2f198dc7ec2900da6267a662fa951a7d5112693095e14626e2778"
+      }
+    },
+    "cards_verified_against_decoded_rgba": 36,
+    "native_anchor_and_bounds_verified": true,
+    "original_pixels_distributed": false
+  },
+  "unity_editmode_cases_authored": 10,
+  "unity_compilation": "not run (Unity and .NET SDK unavailable)",
+  "unity_shader_compilation": "not run",
+  "unity_tests": "not run",
+  "original_runtime": "not run",
+  "original_screenshot_comparison": "not run (paired original PNGs unavailable)",
+  "visual_acceptance": "open",
+  "20k_performance": "not run",
+  "previous_hotfixes": "user confirmed working in 0.4.5.2; regression of new build pending",
+  "simulation_jobs_dependencies_changed": false
+}

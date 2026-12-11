@@ -23,6 +23,10 @@ namespace Aoc.Prototype
         private readonly Matrix4x4[] shadowCards = new Matrix4x4[Capacity];
         private readonly Vector4[] shadowFrames = new Vector4[Capacity];
         public int VisibleCount { get; private set; }
+        internal bool UsesLocalArt => local != null;
+        internal bool UsesLocalShadows => shadowAtlas != null;
+        internal float VisualScale { get; set; } = 1f;
+        private float EffectivePixelsPerUnit => local.PixelsPerUnit / VisualScale;
 
         /// <summary>Load the original asset pack; failure allows the existing legacy buildings to remain visible.</summary>
         public ClassicSettlementRenderer(Match match, bool useLocal = false)
@@ -100,7 +104,7 @@ namespace Aoc.Prototype
         /// <summary>Use the actual cropped body top when local architecture is active.</summary>
         internal Vector3 SiteLabel(int index, Vector3 center, SettlementKind kind, Camera camera) =>
             local == null ? LabelAnchor(center, kind, camera) :
-                local.At(LocalClassicArchitecturePack.SiteIndex(kind, nations[index])).Label(center + Vector3.up * .08f, camera, local.PixelsPerUnit);
+                local.At(LocalClassicArchitecturePack.SiteIndex(kind, nations[index])).Label(center + Vector3.up * .08f, camera, EffectivePixelsPerUnit);
 
         /// <summary>Submit visible known settlements in one bounded batch; remembered ownership is respected.</summary>
         internal void Render(Match match, Camera camera, ChunkTerrainRenderer chunks, bool strategic, float spriteDepthScale = 1f)
@@ -119,7 +123,7 @@ namespace Aoc.Prototype
                 {
                     anchor = center + Vector3.up * .08f;
                     size = 2f * Mathf.Max(Mathf.Max(Mathf.Abs(entry.left), Mathf.Abs(entry.left + entry.width)),
-                        Mathf.Max(Mathf.Abs(entry.top), Mathf.Abs(entry.top + entry.height))) / local.PixelsPerUnit;
+                        Mathf.Max(Mathf.Abs(entry.top), Mathf.Abs(entry.top + entry.height))) / EffectivePixelsPerUnit;
                 }
                 Vector3 viewport = camera.WorldToViewportPoint(anchor);
                 float yMargin = size / (2f * camera.orthographicSize);
@@ -128,7 +132,7 @@ namespace Aoc.Prototype
                     viewport.y < -yMargin || viewport.y > 1 + yMargin) continue;
                 int index = VisibleCount++;
                 cards[index] = entry == null ? Matrix4x4.TRS(anchor, camera.transform.rotation, Vector3.one * size)
-                    : entry.Matrix(anchor, camera, local.PixelsPerUnit);
+                    : entry.Matrix(anchor, camera, EffectivePixelsPerUnit);
                 frames[index] = entry == null ? Frame(state.Kind, nations[i]) : entry.Frame(local.Width, local.Height);
                 Color tint = state.Owner == 0 ? new Color(.15f,.55f,.95f) :
                     state.Owner == 1 ? new Color(.85f,.20f,.12f) : new Color(.75f,.63f,.35f);
@@ -137,7 +141,7 @@ namespace Aoc.Prototype
                 {
                     int slot = LocalClassicArchitecturePack.SiteIndex(state.Kind,nations[i]);
                     shadowCards[shadowCount] = LocalClassicShadowPack.GroundMatrix(shadowAtlas.Data.entries[slot],
-                        center + Vector3.up*.025f,camera,local.PixelsPerUnit);
+                        center + Vector3.up*.025f,camera,EffectivePixelsPerUnit);
                     shadowFrames[shadowCount++] = shadowAtlas.Frames[slot];
                 }
                 if (VisibleCount == Capacity) break;

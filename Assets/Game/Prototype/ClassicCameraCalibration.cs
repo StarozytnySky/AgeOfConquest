@@ -9,14 +9,16 @@ namespace Aoc.Prototype
     internal sealed class ClassicCameraCalibration
     {
         public int schema;
-        public float pitch, yaw, zoom, relativeResidual, referenceHeight, worldDistance;
+        public float pitch, yaw, zoom, relativeResidual, referenceHeight, worldDistance, spriteScale;
+        // Missing field in legacy schema-1 profiles is zero.
+        internal float SpriteScale => spriteScale == 0f ? 1f : spriteScale;
 
         /// <summary>Reject measurements outside the camera rig's supported range.</summary>
         internal bool IsValid() => schema == 1 && Finite(pitch) && pitch >= 20f && pitch <= 80f &&
             Finite(yaw) && yaw >= -180f && yaw <= 180f && Finite(zoom) &&
             zoom >= ClassicCameraRig.MinimumZoom && zoom <= ClassicCameraRig.MaximumZoom &&
             Finite(relativeResidual) && relativeResidual >= 0f && relativeResidual <= .025f &&
-            Finite(referenceHeight) && referenceHeight > 0f && Finite(worldDistance) && worldDistance > 0f;
+            Finite(referenceHeight) && referenceHeight > 0f && Finite(worldDistance) && worldDistance > 0f && SpriteScale >= .75f && SpriteScale <= 1.25f;
 
         /// <summary>Read a bounded local profile; preserve the inspector defaults on failure.</summary>
         internal static bool TryLoad(out ClassicCameraCalibration profile)

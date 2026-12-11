@@ -38,10 +38,27 @@ def metrics(data):
 
 def compare(reference, capture):
     a, b = metrics(reference), metrics(capture)
-    return {key: {"reference": a[key], "prototype": b[key],
+    result = {key: {"reference": a[key], "prototype": b[key],
                   "difference": ((b[key] - a[key] + 180) % 360 - 180)
                   if key.endswith("heading_degrees") else b[key] - a[key]}
             for key in a}
+    # Object dimensions are optional manual annotations, never nominal card estimates.
+    if reference.get("hasObjectMeasurement") and capture.get("hasObjectMeasurement"):
+        label = reference.get("objectLabel")
+        if not label or capture.get("objectLabel") != label:
+            raise ValueError("Compare only matching annotated object labels and poses.")
+        for axis in ("x", "y"):
+            def fraction(data):
+                value = float(data["objectSizePixels"][axis])
+                extent = float(data["width"] if axis == "x" else data["height"])
+                if not math.isfinite(value) or not math.isfinite(extent) or not 0 < value <= extent:
+                    raise ValueError("Invalid object bounds.")
+                return value / extent
+            first, second = fraction(reference), fraction(capture)
+            result["object_" + ("width" if axis == "x" else "height") + "_fraction"] = {
+                "reference": first, "prototype": second, "difference": second - first,
+                "candidate_reference_ratio": second / first}
+    return result
 
 
 def camera_profile(axis_x, axis_z, distance, height):

@@ -1,7 +1,22 @@
-# Age of Conquest — 0.4.5.2 Celtic Kings Visual Fidelity
+# Age of Conquest — 0.4.6 Celtic Kings Visual Fidelity
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## CK-12.10 — Classic Fidelity Lab and original foliage (0.4.6)
+
+Open **Age of Conquest → Classic Fidelity Lab** in Unity. The lab links the four
+existing galleries, creates an isolated normal-renderer reference fixture
+(seed 1729, optional initial-tick freeze), supports live tactical camera and
+local unit/building scale preview, original/candidate PNG overlay, manual
+basis/object/HUD measurements and explicit local camera profile export.
+F8 captures now include actual local-art status and renderer diagnostics.
+The optional local seasonal foliage exporter adds original static tree/shrub
+cards with independent fallback. Existing packs do not require re-export.
+See [instructions and limitations](docs/ck/CK-12_10_VISUAL_FIDELITY.md) and
+[acceptance worksheet](docs/ck/CK-12_10_ACCEPTANCE_TEMPLATE.md). Actual original
+screenshot comparison and Unity/shader acceptance remain open; no visual parity
+or 20k performance claim.
 
 ## Frontend text visibility hotfix (0.4.5.2)
 

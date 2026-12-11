@@ -4,6 +4,7 @@ Shader "AgeOfConquest/ClassicFoliage"
     {
         _MainTex ("Foliage atlas", 2D) = "white" {}
         _Kind ("Plant kind", Float) = 0
+        _LocalFoliage ("Original native pixel atlas", Float) = 0
         _Color ("Season tint", Color) = (1,1,1,1)
         _EnvironmentLight ("Environment light", Float) = 1
         _EnvironmentPhase ("Simulation seconds", Float) = 0
@@ -33,7 +34,7 @@ Shader "AgeOfConquest/ClassicFoliage"
             #pragma multi_compile_instancing
             #include "UnityCG.cginc"
             sampler2D _MainTex, _FogMask;
-            float _Kind, _EnvironmentLight, _EnvironmentPhase, _EffectStrength, _Shadow, _SpriteDepthScale, _FogEnabled;
+            float _Kind, _LocalFoliage, _EnvironmentLight, _EnvironmentPhase, _EffectStrength, _Shadow, _SpriteDepthScale, _FogEnabled;
             float4 _FogBounds;
             float4 _Color;
             struct Attributes { float4 vertex : POSITION; float2 uv : TEXCOORD0; UNITY_VERTEX_INPUT_INSTANCE_ID };
@@ -48,15 +49,18 @@ Shader "AgeOfConquest/ClassicFoliage"
                 float sy = length(mul((float3x3)unity_ObjectToWorld,float3(0,1,0)));
                 if (_Shadow > .5)
                 {
-                    float3 world = origin+float3(v.vertex.x*sx*.78,.035,(v.uv.y-.5)*sy*.55);
+                    // Original tiles contain more transparent padding; keep the approximate ground shadow bounded.
+                    float shrink = _LocalFoliage > .5 ? .45 : 1;
+                    float3 world = origin+float3(v.vertex.x*sx*.78*shrink,.035,(v.uv.y-.5)*sy*.55*shrink);
                     o.pos = mul(UNITY_MATRIX_VP,float4(world,1));
                     o.uv = v.uv;
                 }
                 else
                 {
                     float3 view = mul(UNITY_MATRIX_V,float4(origin,1)).xyz;
-                    float bend = sin(_EnvironmentPhase*1.7+origin.x*.37+origin.z*.23)*.025*_EffectStrength;
-                    view.xy += float2((v.vertex.x+bend*saturate(v.vertex.y))*sx,v.vertex.y*sy);
+                    float bend = _LocalFoliage > .5 ? 0 : sin(_EnvironmentPhase*1.7+origin.x*.37+origin.z*.23)*.025*_EffectStrength;
+                    float anchorY = v.vertex.y - (_LocalFoliage > .5 ? .125 : 0);
+                    view.xy += float2((v.vertex.x+bend*saturate(v.vertex.y))*sx,anchorY*sy);
                     o.pos = mul(UNITY_MATRIX_P,float4(view,1));
                     // Same monotonic depth band as the unit and settlement body shader.
                     o.pos.z = lerp(UNITY_NEAR_CLIP_VALUE * o.pos.w, o.pos.z, _SpriteDepthScale);
@@ -66,7 +70,9 @@ Shader "AgeOfConquest/ClassicFoliage"
                         o.fog = tex2Dlod(_FogMask,float4(saturate(fogUv),0,0)).a;
                     }
                     float variant = floor(frac(sin(dot(origin.xz,float2(12.9898,78.233)))*43758.5453)*3);
-                    o.uv = (float2(variant,7-_Kind)+(.5+v.uv*255)/256)/float2(4,8);
+                    o.uv = _LocalFoliage > .5
+                        ? (float2(variant,3-_Kind)+(.5+v.uv*511)/512)/4
+                        : (float2(variant,7-_Kind)+(.5+v.uv*255)/256)/float2(4,8);
                 }
                 return o;
             }

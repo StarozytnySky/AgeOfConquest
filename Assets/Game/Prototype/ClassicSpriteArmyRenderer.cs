@@ -55,6 +55,8 @@ namespace Aoc.Prototype
         public int BatchCount { get; private set; }
         public int LocalVisibleCount { get; private set; }
         public int VisibleCorpseCount { get; private set; }
+        public int LocalShadowCount { get; private set; }
+        internal float VisualScale { get; set; } = 1f;
         private int shadowCount, lastPruneTick = -60, lastObservedTick = -1;
         private float spriteDepthScale = 1f;
 
@@ -147,7 +149,7 @@ namespace Aoc.Prototype
         internal void Render(Match match, HashSet<int> selected, Camera camera, ChunkTerrainRenderer chunks, bool strategic, float depthScale = 1f)
         {
             spriteDepthScale = depthScale;
-            VisibleCount = BatchCount = LocalVisibleCount = VisibleCorpseCount = shadowCount = 0;
+            VisibleCount = BatchCount = LocalVisibleCount = VisibleCorpseCount = LocalShadowCount = shadowCount = 0;
             if (strategic)
             {
                 history.Clear(); corpses.Clear(); lastObservedTick = -1;
@@ -224,15 +226,16 @@ namespace Aoc.Prototype
             int slot = classIndex * 4 + pose;
             BodyBatch batch = batches[slot];
             if (batch == null) batches[slot] = batch = new BodyBatch(clip.Material);
-            AddBody(batch,clip.Data.entries[index].Matrix(foot,camera,clip.Data.pixelsPerWorldUnit),
+            AddBody(batch,clip.Data.entries[index].Matrix(foot,camera,clip.Data.pixelsPerWorldUnit / VisualScale),
                 clip.Frames[index],color,camera);
             if (camera.transform.forward.y >= -.05f) return false;
             var atlas = originalShadows?.Unit(classIndex,pose,clip);
             if (atlas == null) return false;
+            LocalShadowCount++;
             BodyBatch shadowBatch = shadowBatches[slot];
             if (shadowBatch == null) shadowBatches[slot] = shadowBatch = new BodyBatch(atlas.Material);
             AddBody(shadowBatch,LocalClassicShadowPack.GroundMatrix(atlas.Data.entries[index],
-                foot - Vector3.up*.035f,camera,atlas.Data.pixelsPerWorldUnit),atlas.Frames[index],Vector4.zero,camera);
+                foot - Vector3.up*.035f,camera,atlas.Data.pixelsPerWorldUnit / VisualScale),atlas.Frames[index],Vector4.zero,camera);
             return true;
         }
 

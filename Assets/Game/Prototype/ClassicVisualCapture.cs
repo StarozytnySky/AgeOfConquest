@@ -8,9 +8,22 @@ namespace Aoc.Prototype
     public static class ClassicVisualCapture
     {
         [Serializable]
+        public sealed class Presentation
+        {
+            public string season, weather, vegetationArt, graphicsDevice;
+            public bool fog, localHud, localArchitecture, localArchitectureShadows;
+            public int localUnits, spriteUnits, localUnitShadows, corpseSprites, spriteBatches, settlementSprites,
+                activeUnits, vegetationInstances, vegetationBatches, terrainChunks;
+            public float spriteScale, frameMilliseconds;
+            public long allocatedBytes, reservedBytes;
+        }
+
+        [Serializable]
         private sealed class Report
         {
-            public string version, mapFingerprint, cameraMode, terrainArt;
+            public int schema = 2;
+            public string version, mapFingerprint, cameraMode, terrainArt, cardMeasurement = "nominal fallback geometry; not opaque sprite bounds";
+            public Presentation presentation;
             public int width, height, requestedSeed, effectiveSeed, tick;
             public float pitch, yaw, orthographicSize, pixelsPerWorldUnit, axisXLength, axisZLength;
             public float topBarPixels, bottomBarPixels, infantryCardPixels, fortressCardPixels;
@@ -27,7 +40,7 @@ namespace Aoc.Prototype
 
         /// <summary>Write a local JSON report and request an end-of-frame screenshot in the same resolution.</summary>
         public static string Capture(Camera camera, ClassicCameraRig rig, ClassicBattleLayout layout,
-            int requested, int effective, int tick, string fingerprint, string terrainArt = "unspecified")
+            int requested, int effective, int tick, string fingerprint, string terrainArt = "unspecified", Presentation presentation = null)
         {
             string folder = Path.Combine(Application.persistentDataPath, "VisualCaptures");
             Directory.CreateDirectory(folder);
@@ -38,7 +51,7 @@ namespace Aoc.Prototype
             float pixels = camera.pixelHeight / (2f * camera.orthographicSize);
             var report = new Report
             {
-                version = Application.version,
+                version = Application.version, presentation = presentation,
                 width = Screen.width, height = Screen.height, requestedSeed = requested, effectiveSeed = effective,
                 tick = tick, mapFingerprint = fingerprint, terrainArt = terrainArt, cameraMode = rig.IsStrategic ? "strategic" : "tactical",
                 pitch = Mathf.DeltaAngle(0, camera.transform.eulerAngles.x), yaw = Mathf.DeltaAngle(0, camera.transform.eulerAngles.y),
