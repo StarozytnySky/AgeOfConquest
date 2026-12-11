@@ -198,7 +198,7 @@ namespace Aoc.Frontend
             var panel = Panel(body, "Controls", "Current development battlefield");
             foreach (string line in new[] { "LMB / drag — select units", "Shift + LMB — add units", "RMB — move or attack",
                 (flow.Preferences.panKeys == 1 ? "WASD — pan camera" : flow.Preferences.panKeys == 2 ? "Arrows — pan camera" : "WASD / arrows — pan camera"), "Mouse wheel — smooth zoom at cursor", "Home — center on home fortress", "Space — toggle strategic view", "T — toggle territory overlay", "F — focus selected units", "Tab — select all own units",
-                "Bottom bar — recruit units", "Hero + soldiers — Attach; select hero — squad orders", "Ctrl+1–9 — store selection; 1–9 — recall", "F8 — visual capture", "F5 — confirm restart", "F6 — toggle test obstacle", "Esc — pause / resume" })
+                "Bottom bar — recruit units", "Soldiers + right-click hero — Attach; click hero — select army", "Ctrl+1–9 — store selection; 1–9 — recall", "F8 — visual capture", "F5 — confirm restart", "F6 — toggle test obstacle", "Esc — pause / resume" })
                 panel.Add(Text(line, "copy"));
             Action(panel, "Back", flow.BackToMenu, true);
         }

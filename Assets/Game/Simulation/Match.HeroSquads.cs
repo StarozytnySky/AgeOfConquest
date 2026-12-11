@@ -31,6 +31,60 @@ namespace Aoc.Simulation
                 destination.AddRange(squad.Members);
         }
 
+        /// <summary>Expand selected living commanders into their current rosters, once per selection action.
+        /// The caller-owned set is rebuilt alongside the sorted list, without duplicate identities.</summary>
+        public void ExpandHeroSelection(int faction, List<int> selection, HashSet<int> selected)
+        {
+            if (selection == null) throw new ArgumentNullException(nameof(selection));
+            if (selected == null) throw new ArgumentNullException(nameof(selected));
+            selected.Clear();
+            int write = 0;
+            for (int i = 0; i < selection.Count; i++)
+                if (OwnsLivingUnit(faction, selection[i]) && selected.Add(selection[i])) selection[write++] = selection[i];
+            if (write < selection.Count) selection.RemoveRange(write, selection.Count - write);
+            int originalCount = selection.Count;
+            for (int i = 0; i < originalCount; i++)
+            {
+                int heroId = selection[i];
+                if (HeroCapacity(faction, heroId) == 0) continue;
+                var squad = heroSquads.Find(heroId);
+                if (squad == null) continue;
+                foreach (int member in squad.Members)
+                    if (OwnsLivingUnit(faction, member) && selected.Add(member)) selection.Add(member);
+            }
+            selection.Sort();
+        }
+
+        /// <summary>Handle a contextual right-click on a friendly hero using the currently selected soldiers.
+        /// A full or already assigned roster consumes the attach gesture rather than issuing a move.</summary>
+        public bool TryQueueHeroAttachFromSelection(int faction, int heroId, IReadOnlyList<int> selection)
+        {
+            if (selection == null) throw new ArgumentNullException(nameof(selection));
+            if (Result != MatchResult.Running || HeroCapacity(faction, heroId) == 0 || selection.Count == 0) return false;
+            var candidates = new List<int>();
+            bool handled = false;
+            for (int i = 0; i < selection.Count; i++)
+            {
+                int id = selection[i];
+                if (!TryGetUnit(id, out UnitState unit) || unit.Faction != faction || !CanJoinHero(unit)) continue;
+                int commander = heroSquads.Commander(id);
+                handled = true;
+                if (commander != heroId) candidates.Add(id);
+            }
+            if (candidates.Count > 0) QueueHeroAttach(faction, heroId, candidates);
+            return handled;
+        }
+
+        /// <summary>Whether the current selection includes a new eligible soldier for the contextual Attach button.</summary>
+        public bool HasHeroAttachCandidates(int faction, int heroId, IReadOnlyList<int> candidates)
+        {
+            if (HeroCapacity(faction, heroId) <= HeroMemberCount(faction, heroId)) return false;
+            for (int i = 0; i < candidates.Count; i++)
+                if (TryGetUnit(candidates[i], out UnitState unit) && unit.Faction == faction && CanJoinHero(unit) &&
+                    heroSquads.Commander(unit.Id) != heroId) return true;
+            return false;
+        }
+
         /// <summary>Reject heroes, transports, unsupported classes and the original Freedom speciality.</summary>
         internal static bool CanJoinHero(UnitState unit)
         {

@@ -1,12 +1,12 @@
 # Roadmap — Age of Conquest
 
-Version: 0.5.1 (CK-13.8 personal progression, speciality combat and basic training foundations; gameplay/runtime verification open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.5.1.1 (CK-13.7 / CK-13.9 contextual hero controls and nonblocking classic movement; gameplay/runtime verification open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Current release sequence — Celtic Kings Fidelity
 
 - 0.4.x: local asset decoding, calibration and renderer integration.
-- 0.5.x: CK-13.7 hero squads started in 0.5.0; CK-13.8 progression implemented in 0.5.1; continue CK-13.9–13.14 gameplay fidelity.
+- 0.5.x: CK-13.7 hero squads started in 0.5.0; CK-13.8 progression implemented in 0.5.1; 0.5.1.1 contextual hero selection/attach and nonblocking movement; continue CK-13.9–13.14 gameplay fidelity.
 - 0.6.x: visual acceptance, performance and stability, including 20k active units.
 - 0.7.x: optional independent Remastered HD art pack.
 
@@ -29,6 +29,17 @@ CK-13.7 resumed at the user's direction in 0.5.0. Supply/transport
 implementation remains unchanged; previous visual and measured performance gates remain open. Original assets must remain local and are
 not distributed. See `docs/ck/CK-12_01_03_ASSET_IMPORT.md` and
 `docs/ck/ASSET_DECODE_VALIDATION.json`.
+
+## CK-13.7 / CK-13.9 controls hotfix gate (0.5.1.1)
+
+- [x] User-requested direct soldier selection + right-click on friendly commander; queue attachment through the existing authoritative roster checks.
+- [x] Selecting a commander includes the current living roster in the actual selection; maintain deduplicated IDs, control-group recall, contextual HUD and coordinated movement.
+- [x] Remove unit-vs-unit blocking from classic movement, retaining navigation topology, static and dynamic obstacles, combat and distinct formation destinations. Explicit legacy benchmarks may still enable their old avoidance resolver.
+- [x] Author eight NUnit cases for contextual orders, selection, transfers, pass-through and terrain restrictions; extend full-roster regression. Existing Python tool suite: 88/88 executed.
+- [ ] Execute Unity/.NET tests and manual tactical click/selection, dense allied and enemy traffic, terrain and 20k measurements. Do not treat authored tests as executed.
+- [ ] Full CK-13.9 (0.5.2): persistent follow/reform, attach approach, additional orders, patrol, attack-move, hold/stand-ground, order queues, formation bonuses and training presentation.
+
+See `docs/ck/CK-13_09_CONTROLS_HOTFIX.md`.
 
 ## CK-13.8 delivery gate (0.5.1)
 
@@ -272,7 +283,7 @@ See `docs/ck/CK-01_SOURCE_ANALYSIS.md`, `CK-02_MECHANICS.md` and `CK-03_GAP_AUDI
 | CK-13.6 | Physical transport foundation implemented — validation open | Common mule, shared gold/food cargo, arrival-based one-shot commands, stable IDs, local ownership checks, UI; actual mule stats, route automation, ships and cargo capture open |
 | CK-13.7 | Core hero squads implemented in source — runtime validation open | 50 per hero, unique memberships, transfers, detach/death cleanup, four provisional formation layouts, move/attack, contextual HUD; persistent follow, original behavior and AI open |
 | CK-13.8 | Source foundations implemented in 0.5.1 | Personal and borrowed XP, damage interpolation, specialities, paired training and HUD; original formula calibration and runtime acceptance open |
-| CK-13.9 | Planned | Formations and orders |
+| CK-13.9 | Partial controls foundations delivered in 0.5.1.1 | Direct attach, auto squad selection, nonblocking unit movement; persistent cohesion and advanced orders still planned for 0.5.2 |
 | CK-13.10 | Planned | Hero inventory |
 | CK-13.11 | Planned | Capture and loyalty |
 | CK-13.12 | Planned | Players, alliances and diplomacy |

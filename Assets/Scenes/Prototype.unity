@@ -161,7 +161,7 @@ MonoBehaviour:
   classicPitch: 45
   classicYaw: 45
   classicZoom: 18
-  useLocalAvoidance: 1
+  useLocalAvoidance: 0
   stressUnits: 0
   renderStressWorld: 0
   worldScale: 1

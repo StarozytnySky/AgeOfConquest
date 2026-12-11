@@ -1,7 +1,20 @@
-# Age of Conquest — 0.5.1 Celtic Kings Experience and Specialities
+# Age of Conquest — 0.5.1.1 Hero Controls and Nonblocking Movement
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## CK-13.7 / CK-13.9 controls and movement hotfix (0.5.1.1)
+
+Select friendly soldiers and right-click a friendly hero in tactical view to
+attach or transfer them. Left-clicking a hero selects the hero and all current
+living members; a right-click on terrain moves that squad in its formation.
+Existing Attach/Detach buttons remain available. A full roster never detaches a
+soldier from its old commander. Classic movement no longer treats units as
+obstacles: friendly and enemy bodies may overlap, while actual combat and
+terrain restrictions still apply. Grouped strategic markers are ambiguous;
+use tactical view to attach to a specific hero. No art re-export is needed.
+See [hotfix notes](docs/ck/CK-13_09_CONTROLS_HOTFIX.md). Persistent cohesion,
+patrol, attack-move, order queues and other CK-13.9 work remain open.
 
 ## CK-13.8 — Experience, levels and specialities (0.5.1)
 
@@ -18,10 +31,11 @@ Unity/.NET execution and original combat parity are not verified here.
 
 ## CK-13.7 — Hero squads (0.5.0)
 
-Select one owned hero plus soldiers and click Attach; the hero now commands up
-to 50 eligible members. Select the hero alone and right-click to command the
+Select one owned hero plus soldiers and click Attach; the hero commands up
+to 50 eligible members. Since 0.5.1.1, right-click attachment and automatic
+roster selection are available as described above. Select the hero alone and right-click to command the
 army. Cycle Formation for the next group move, Select army to highlight members,
-or Detach (hero alone disbands; hero plus selected soldiers detaches that subset).
+or Detach (with the whole army selected, all selected members detach).
 Select an owned settlement to recruit; independent units and mule cargo retain
 their previous controls. Existing local graphics work without re-export. Optional
 HUD re-export adds original squad/formation icons. See [hero squad notes](docs/ck/CK-13_07_HERO_SQUADS.md).

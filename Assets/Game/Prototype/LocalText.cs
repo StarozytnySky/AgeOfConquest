@@ -14,7 +14,7 @@ namespace Aoc.Prototype
             ["Squad"] = "Oddział", ["Commander"] = "Dowódca", ["Attach"] = "Przyłącz", ["Detach"] = "Odłącz",
             ["Formation"] = "Formacja", ["Select army"] = "Oddział", ["Horse Wings"] = "Skrzydła jazdy",
             ["Ranged Wings"] = "Skrzydła strzelców", ["Line"] = "Linia", ["Block"] = "Blok",
-            ["Hero + soldiers — Attach; select hero — squad orders"] = "Bohater + żołnierze — przyłącz; wybierz bohatera — rozkazy oddziału",
+            ["Soldiers + right-click hero — Attach; click hero — select army"] = "Żołnierze + PPM na bohaterze — przyłącz; LPM na bohaterze — wybierz oddział",
             ["Local original CK graphics and HUD (next match)"] = "Lokalna oryginalna grafika i HUD CK (następna rozgrywka)",
             ["Local original CK terrain (next match)"] = "Lokalny oryginalny teren CK (następna rozgrywka)",
             ["Local measured camera profile (next match)"] = "Lokalny profil pomiarowy kamery (następna rozgrywka)",

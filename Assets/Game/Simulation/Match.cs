@@ -224,7 +224,9 @@ namespace Aoc.Simulation
             int capacity = benchmark ? stressUnits : initialUnitCapacity;
             units = unitStore ?? new ManagedUnitStore();
             if (units.Count != 0) throw new ArgumentException("Unit storage must be empty.", nameof(unitStore));
-            avoidance = localAvoidance ? new LocalAvoidance(capacity, World) : null;
+            // Classic soldiers are not navigation obstacles, regardless of old serialized settings.
+            // Keep the legacy resolver available for explicit prototype/benchmark comparisons.
+            avoidance = localAvoidance && !ClassicRules ? new LocalAvoidance(capacity, World) : null;
             damage = new int[capacity];
             if (navigation != null) routeHints = new NavigationGrid.RouteHint[capacity];
             movementInput = new MovementInput[capacity];
@@ -639,6 +641,9 @@ namespace Aoc.Simulation
                 Position next = movementOutput[i];
                 if (unit.Alive)
                 {
+                    // Preserve terrain and dynamic obstacle safety without testing other soldiers.
+                    if (ClassicRules && navigation != null && !next.Equals(unit.Position) &&
+                        !navigation.CanTraverse(unit.Position, next)) next = unit.Position;
                     int before = World.ChunkAt(unit.Position), after = World.ChunkAt(next);
                     if (after < 0) throw new InvalidOperationException("Movement backend returned an out-of-world position.");
                     if (before != after)

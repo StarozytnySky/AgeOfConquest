@@ -38,6 +38,117 @@ namespace Aoc.Tests
             Assert.That(copy, Is.Empty);
         }
 
+        /// <summary>Right-clicking a friendly commander queues selected soldiers, without selecting the hero first.</summary>
+        [Test]
+        public void ContextualAttachAcceptsSoldiersOnly()
+        {
+            using var match = new Match(classicRules: true);
+            Assert.That(match.TryQueueHeroAttachFromSelection(0, 0, new[] { 1, 2, 1, 9, -1 }), Is.True);
+            Assert.That(match.HeroMemberCount(0, 0), Is.Zero);
+            match.Step();
+            Assert.That(match.HeroMemberCount(0, 0), Is.EqualTo(2));
+            Assert.That(match.HeroCommander(0, 1), Is.EqualTo(0));
+            Assert.That(match.HeroCommander(0, 2), Is.EqualTo(0));
+            Assert.That(match.HasHeroAttachCandidates(0, 0, new[] { 0, 1, 2 }), Is.False);
+            Assert.That(match.TryQueueHeroAttachFromSelection(0, 0, new[] { 0, 1, 2 }), Is.True);
+            match.Step();
+            Assert.That(match.HeroMemberCount(0, 0), Is.EqualTo(2));
+        }
+
+        /// <summary>Invalid heroes and non-soldier selections do not consume the contextual attachment command.</summary>
+        [Test]
+        public void ContextualAttachRejectsInvalidTargets()
+        {
+            using var match = new Match(classicRules: true);
+            Assert.That(match.TryQueueHeroAttachFromSelection(0, 9, new[] { 1 }), Is.False);
+            Assert.That(match.TryQueueHeroAttachFromSelection(0, 1, new[] { 2 }), Is.False);
+            Assert.That(match.TryQueueHeroAttachFromSelection(0, 0, new[] { 0, 9, 10 }), Is.False);
+            match.Step();
+            Assert.That(match.HeroMemberCount(0, 0), Is.Zero);
+        }
+
+        /// <summary>Clicking a commander expands selection to living members, deduplicates and removes foreign IDs.</summary>
+        [Test]
+        public void HeroSelectionExpandsCurrentRoster()
+        {
+            using var match = new Match(classicRules: true);
+            match.QueueHeroAttach(0, 0, new[] { 1, 2 });
+            match.Step();
+            var selection = new List<int> { 2, 0, 2, 9, -1, 4 };
+            var selected = new HashSet<int> { 999 };
+            match.ExpandHeroSelection(0, selection, selected);
+            Assert.That(selection, Is.EqualTo(new[] { 0, 1, 2, 4 }));
+            Assert.That(selected, Is.EquivalentTo(selection));
+            match.QueueHeroDetach(0, 0, new[] { 1 });
+            match.Step();
+            selection.Clear(); selection.Add(0);
+            match.ExpandHeroSelection(0, selection, selected);
+            Assert.That(selection, Is.EqualTo(new[] { 0, 2 }));
+            Assert.That(selected, Is.EquivalentTo(selection));
+            selection.Clear(); selection.Add(2);
+            match.ExpandHeroSelection(0, selection, selected);
+            Assert.That(selection, Is.EqualTo(new[] { 2 }));
+        }
+
+        /// <summary>Selected soldiers can transfer using the same contextual attachment path.</summary>
+        [Test]
+        public void ContextualAttachTransfersSelectedSoldiers()
+        {
+            using var match = new Match(classicRules: true);
+            match.QueueRecruit(0, ClassicUnitClass.Hero);
+            match.Step();
+            int other = match.UnitAt(match.UnitCount - 1).Id;
+            match.QueueHeroAttach(0, 0, new[] { 1, 2 });
+            match.Step();
+            Assert.That(match.TryQueueHeroAttachFromSelection(0, other, new[] { 1, 1 }), Is.True);
+            match.Step();
+            Assert.That(match.HeroCommander(0, 1), Is.EqualTo(other));
+            Assert.That(match.HeroCommander(0, 2), Is.EqualTo(0));
+        }
+
+        /// <summary>Friendly soldiers may share a destination even with an old avoidance setting enabled.</summary>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ClassicSoldierCanReachOccupiedPosition(bool withNavigation)
+        {
+            var navigation = withNavigation ? new NavigationGrid(new bool[NavigationGrid.Columns * NavigationGrid.Rows]) : null;
+            using var match = new Match(navigation: navigation, classicRules: true, localAvoidance: true);
+            Position destination = match.UnitAt(2).Position;
+            match.QueueMove(0, 1, destination);
+            for (int tick = 0; tick < 40; tick++) match.Step();
+            Assert.That(match.UnitAt(1).Position, Is.EqualTo(destination));
+            Assert.That(match.UnitAt(2).Position, Is.EqualTo(destination));
+        }
+
+        /// <summary>Two opposing movement directions do not cause friendly units to wait or sidestep.</summary>
+        [Test]
+        public void ClassicSoldiersCanCrossInOppositeDirections()
+        {
+            using var match = new Match(classicRules: true, localAvoidance: true);
+            Position first = match.UnitAt(1).Position, second = match.UnitAt(2).Position;
+            match.QueueMove(0, 1, second);
+            match.QueueMove(0, 2, first);
+            for (int tick = 0; tick < 40; tick++) match.Step();
+            Assert.That(match.UnitAt(1).Position, Is.EqualTo(second));
+            Assert.That(match.UnitAt(2).Position, Is.EqualTo(first));
+        }
+
+        /// <summary>Removing unit separation does not make an impassable terrain barrier traversable.</summary>
+        [Test]
+        public void ClassicTerrainBarrierStillBlocksMovement()
+        {
+            var blocked = new bool[NavigationGrid.Columns * NavigationGrid.Rows];
+            for (int z = 0; z < NavigationGrid.Rows; z++) blocked[z * NavigationGrid.Columns + NavigationGrid.Columns / 2] = true;
+            var navigation = new NavigationGrid(blocked);
+            using var match = new Match(navigation: navigation, classicRules: true, localAvoidance: true);
+            Position start = match.UnitAt(1).Position;
+            Assert.That(start.X, Is.LessThan(0));
+            match.QueueMove(0, 1, new Position(5000, start.Z));
+            for (int tick = 0; tick < 40; tick++) match.Step();
+            Assert.That(match.UnitAt(1).Position, Is.EqualTo(start));
+            Assert.That(navigation.IsWalkable(match.UnitAt(1).Position), Is.True);
+        }
+
         /// <summary>Two commanders may recruit separate armies and transfer one unit without duplication.</summary>
         [Test]
         public void MultipleHeroesAndTransfer()
@@ -260,6 +371,12 @@ namespace Aoc.Tests
             match.QueueHeroAttach(0, second, candidates.GetRange(50, candidates.Count - 50));
             match.Step();
             Assert.That(match.HeroMemberCount(0, second), Is.EqualTo(50));
+            Assert.That(match.HeroMemberCount(0, 0), Is.EqualTo(50));
+            int member = candidates[50];
+            Assert.That(match.HeroCommander(0, member), Is.EqualTo(second));
+            Assert.That(match.TryQueueHeroAttachFromSelection(0, 0, new[] { member }), Is.True);
+            match.Step();
+            Assert.That(match.HeroCommander(0, member), Is.EqualTo(second));
             Assert.That(match.HeroMemberCount(0, 0), Is.EqualTo(50));
         }
 

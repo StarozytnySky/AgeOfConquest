@@ -36,7 +36,7 @@ namespace Aoc.Prototype
         private ClassicHudMinimap hudMinimap;
         private string hudNation;
         public int RenderedSpriteCount => spriteRenderer?.VisibleCount ?? 0;
-        [SerializeField] private bool useLocalAvoidance = true;
+        [SerializeField] private bool useLocalAvoidance = false; // Legacy prototype/benchmark only; classic rules ignore this.
         [SerializeField, Range(0, Match.MaximumBenchmarkUnits)] private int stressUnits;
         [SerializeField] private bool renderStressWorld;
         [SerializeField] private bool classicRenderBenchmark;
@@ -772,6 +772,7 @@ namespace Aoc.Prototype
                                 selectedSettlement = -1;
                                 pendingTransport = TransportAction.None;
                                 controlGroups.Recall(i, selection, id => match.TryGetUnit(id, out UnitState unit) && unit.Alive && unit.Faction == 0);
+                                match.ExpandHeroSelection(0, selection, selectedIds);
                                 strategicDirty = true;
                             }
                         }
@@ -974,18 +975,23 @@ namespace Aoc.Prototype
             }
         }
 
-        private int PickUnit(Vector2 point, int faction)
+        /// <summary>Pick the nearest visible unit; optionally consider eligible friendly commanders only.</summary>
+        private int PickUnit(Vector2 point, int faction, bool heroOnly = false)
         {
             int bestId = -1;
+            bool bestHero = false;
             float best = 28 * 28;
             for (int i = 0; i < match.UnitCount; i++)
             {
                 UnitState unit = match.UnitAt(i);
                 if (!match.CanSeeUnit(0, unit) || unit.Faction != faction) continue;
+                bool hero = faction == 0 && match.HeroCapacity(faction, unit.Id) > 0;
+                if (heroOnly && !hero) continue;
                 Vector3 screen = view.WorldToScreenPoint(ToWorld(unit.Position) + Vector3.up);
                 if (screen.z <= 0) continue;
                 float distance = (new Vector2(screen.x, screen.y) - point).sqrMagnitude;
-                if (distance < best) { best = distance; bestId = unit.Id; }
+                if (distance < best || (bestId >= 0 && distance == best && hero && !bestHero))
+                { best = distance; bestId = unit.Id; bestHero = hero; }
             }
             return bestId;
         }
@@ -1027,7 +1033,7 @@ namespace Aoc.Prototype
             if (selection.Count == 0 && !additive && (dragStart - point).sqrMagnitude < 64)
                 selectedSettlement = PickKnownSettlement(point);
             if (selection.Count > 0) selectedSettlement = -1;
-            selection.Sort();
+            match.ExpandHeroSelection(0, selection, selectedIds);
         }
 
         /// <summary>Inspect only known sites; never reveal an unseen owner or hidden capture progress.</summary>
@@ -1063,13 +1069,34 @@ namespace Aoc.Prototype
                 pendingTransport = TransportAction.None;
                 return;
             }
-            int enemy;
+            int enemy, friendlyHero = -1;
             if (IsStrategicView)
             {
                 int key = strategicRenderer.Pick(screen, 1, view);
                 enemy = key < 0 ? -1 : strategicRenderer.Groups.At(key).Representative;
+                // A grouped strategic marker does not identify a particular hero safely.
+                int friendly = strategicRenderer.Pick(screen, 0, view);
+                if (enemy < 0 && friendly >= 0 && strategicRenderer.Groups.At(friendly).Count == 1)
+                    friendlyHero = strategicRenderer.Groups.At(friendly).Representative;
             }
-            else enemy = PickUnit(screen, 1);
+            else
+            {
+                enemy = PickUnit(screen, 1);
+                if (match.ClassicRules && selection.Count > 0)
+                {
+                    friendlyHero = PickUnit(screen, 0, heroOnly: true);
+                    // Preserve explicit enemy clicks when a hostile is closer to the pointer.
+                    if (friendlyHero >= 0 && enemy >= 0 &&
+                        match.TryGetUnit(friendlyHero, out UnitState commander) && match.TryGetUnit(enemy, out UnitState hostile))
+                    {
+                        Vector3 heroPoint = view.WorldToScreenPoint(ToWorld(commander.Position) + Vector3.up);
+                        Vector3 enemyPoint = view.WorldToScreenPoint(ToWorld(hostile.Position) + Vector3.up);
+                        if ((screen - new Vector2(enemyPoint.x, enemyPoint.y)).sqrMagnitude <
+                            (screen - new Vector2(heroPoint.x, heroPoint.y)).sqrMagnitude) friendlyHero = -1;
+                    }
+                }
+            }
+            if (friendlyHero >= 0 && match.TryQueueHeroAttachFromSelection(0, friendlyHero, selection)) return;
             if (enemy >= 0)
             {
                 int hero = SelectedHero();
@@ -1494,7 +1521,7 @@ namespace Aoc.Prototype
                     else if (selectedHero >= 0 && i < 4)
                     {
                         int members = match.HeroMemberCount(0, selectedHero);
-                        if (i == 0 && (selection.Count <= 1 || members >= match.HeroCapacity(0, selectedHero)) || i == 1 && members == 0) state = 2;
+                        if (i == 0 && !match.HasHeroAttachCandidates(0, selectedHero, selection) || i == 1 && members == 0) state = 2;
                         string key = i == 0 ? "attach" : i == 1 ? "detach" : i == 2 ?
                             HeroFormationIcon(match.GetHeroFormation(0, selectedHero)) : null;
                         originalIcon = key == null ? localHud.Get("stat-army") : localHud.Command(hudNation, key, state);
@@ -1633,6 +1660,14 @@ namespace Aoc.Prototype
             if (count == 0) return L("No selection") + " | " + L("Ctrl+1–9: store group");
             portrait = count > 1 ? "multi" : LocalClassicHudPack.ClassKey(classId,match.NationOf(0));
             healthFraction = maximum > 0 ? Mathf.Clamp01((float)health / maximum) : 0;
+            int selectedHero = SelectedHero();
+            bool armySelection = selectedHero >= 0 && IsExclusiveHeroSelection(selectedHero);
+            if (armySelection && match.TryGetUnit(selectedHero, out UnitState commander))
+            {
+                portrait = LocalClassicHudPack.ClassKey(commander.ClassId, match.NationOf(0));
+                int heroHealth = match.GetUnitSpec(commander).Health;
+                healthFraction = heroHealth > 0 ? Mathf.Clamp01((float)commander.Health / heroHealth) : 0;
+            }
             string levelLabel = "";
             if (progressing > 0)
             {

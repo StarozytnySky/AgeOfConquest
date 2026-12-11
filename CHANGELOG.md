@@ -1,3 +1,10 @@
+# 0.5.1.1 — Hero selection, contextual attach and nonblocking movement
+
+- Select soldiers, then right-click a friendly hero to attach or transfer eligible members; retain authoritative capacity and ownership validation.
+- Selecting a hero expands the actual selection to its current living roster. Preserve independent selection, group recalls, formation movement, attacks and the existing contextual buttons.
+- Disable inter-unit local avoidance in classic matches, including old scene settings; retain terrain/dynamic obstacle checks and distinct formation destinations. Legacy avoidance remains explicitly available for comparison.
+- Add eight shared NUnit cases and extend the full-roster test; run 88 existing Python tool tests. Unity/.NET execution and large-army performance remain unverified.
+
 # 0.5.1 — CK-13.8 experience, levels and specialities
 
 - Add cumulative personal XP, level-based maximum health, reversible hero XP bonus and fractional squad-to-hero experience; credit a kill once after simultaneous damage.

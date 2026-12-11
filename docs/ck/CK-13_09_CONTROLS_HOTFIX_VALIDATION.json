@@ -1,0 +1,68 @@
+{
+  "base_version": "0.5.1",
+  "version": "0.5.1.1",
+  "stage": "CK-13.7 / CK-13.9 controls hotfix",
+  "python_suites": [
+    {
+      "suite": "test-ck-architecture.py",
+      "exit_code": 0,
+      "tests": 8
+    },
+    {
+      "suite": "test-ck-art-import.py",
+      "exit_code": 0,
+      "tests": 17
+    },
+    {
+      "suite": "test-ck-atlas-streaming.py",
+      "exit_code": 0,
+      "tests": 5
+    },
+    {
+      "suite": "test-ck-fidelity.py",
+      "exit_code": 0,
+      "tests": 11
+    },
+    {
+      "suite": "test-ck-hud.py",
+      "exit_code": 0,
+      "tests": 8
+    },
+    {
+      "suite": "test-ck-progression-reference.py",
+      "exit_code": 0,
+      "tests": 5
+    },
+    {
+      "suite": "test-ck-shadows.py",
+      "exit_code": 0,
+      "tests": 7
+    },
+    {
+      "suite": "test-ck-sprite-depth.py",
+      "exit_code": 0,
+      "tests": 4
+    },
+    {
+      "suite": "test-ck-terrain-preparation.py",
+      "exit_code": 0,
+      "tests": 14
+    },
+    {
+      "suite": "test-ck-units.py",
+      "exit_code": 0,
+      "tests": 9
+    }
+  ],
+  "python_tests_passed": 88,
+  "new_nunit_cases_authored": 8,
+  "existing_nunit_cases_extended": 1,
+  "nunit_executed": false,
+  "unity_compiled": false,
+  "runtime_tested": false,
+  "benchmark_20000_executed": false,
+  "notes": [
+    "Python tests are existing asset/reference tool regressions, not execution of changed C# code.",
+    "Original assets unchanged; no re-export required."
+  ]
+}
