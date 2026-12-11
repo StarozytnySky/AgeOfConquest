@@ -38,7 +38,7 @@ namespace Aoc.Simulation
         /// <summary>Queue a visible hostile target, with no tracking of unexplored or hidden targets.</summary>
         public bool QueueTacticalAttack(int faction, IReadOnlyList<int> ids, int target, bool append = false, int hero = -1)
         {
-            if ((uint)faction >= 2 || !TryGetUnit(target, out UnitState enemy) || enemy.Faction == faction || !CanSeeUnit(faction, enemy)) return false;
+            if ((uint)faction >= 2 || !TryGetUnit(target, out UnitState enemy) || !IsHostile(faction, enemy.Faction) || !CanSeeUnit(faction, enemy)) return false;
             return QueueTactical(faction, ids, new TacticalStep { Mode = TacticalOrderMode.AttackTarget, Destination = enemy.Position, Target = target }, append, hero);
         }
 
@@ -63,6 +63,7 @@ namespace Aoc.Simulation
         /// <summary>Remove ownership of one unit, without cancelling unrelated participants.</summary>
         private void CancelTactical(int id)
         {
+            captureOrders.Remove(id); itemApproaches.Remove(id); targetedItemApproaches.Remove(id); StopExploring(id);
             if (!tacticalOwners.Remove(id)) return;
             if (!unitSlots.TryGetValue(id, out int slot)) return;
             UnitState unit = units[slot];
@@ -127,7 +128,7 @@ namespace Aoc.Simulation
         {
             if (step.Mode == TacticalOrderMode.AttackTarget)
             {
-                if (!TryGetUnit(step.Target, out UnitState target) || target.Faction == plan.Faction || !CanSeeUnit(plan.Faction, target)) return false;
+                if (!TryGetUnit(step.Target, out UnitState target) || !IsHostile(plan.Faction, target.Faction) || !CanSeeUnit(plan.Faction, target)) return false;
                 bool attackers = false;
                 foreach (int id in plan.Ids) if (TryGetUnit(id, out UnitState unit) && ClassicCombat.CanAttack(unit.ClassId)) { attackers = true; break; }
                 if (!attackers) return false;

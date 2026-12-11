@@ -11,7 +11,7 @@ using Unity.Scripting.LifecycleManagement;
 namespace Aoc.Prototype
 {
     /// <summary>Temporary presentation and controls for the fixed-tick sandbox.</summary>
-    public sealed class PrototypeView : MonoBehaviour
+    public sealed partial class PrototypeView : MonoBehaviour
     {
         [SerializeField] private Shader prototypeShader;
         [SerializeField] private bool useBurstMovement;
@@ -709,6 +709,7 @@ namespace Aoc.Prototype
             Vector2 point = mouse != null ? mouse.position.ReadValue() : Vector2.zero;
             bool inside = mouse != null && view.pixelRect.Contains(point);
             bool overHud = inside && IsOverHud(point);
+            if (inside && !dragging && HandleConquestHud(mouse, keys, point)) { cameraRig.Stop(); return; }
             if (mouse == null) { dragging = false; armedCommand = -1; }
             if (mouse != null && !dragging && mouse.leftButton.wasPressedThisFrame)
                 armedCommand = inside ? BattleLayout.HitCommand(BattleLayout.PanelPoint(point)) : -1;
@@ -791,7 +792,14 @@ namespace Aoc.Prototype
                         }
                 }
                 if (keys.f8Key.wasPressedThisFrame) captureRequested = true;
-                if (!frontendAttached && keys.f5Key.wasPressedThisFrame) ResetMatch();
+                if (keys.f5Key.wasPressedThisFrame)
+                {
+                    bool control = keys.leftCtrlKey.isPressed || keys.rightCtrlKey.isPressed;
+                    if (UsesClassicGameplay && !control) diplomacyOpen = !diplomacyOpen;
+                    else if (!frontendAttached) ResetMatch();
+                }
+                if (UsesClassicGameplay && keys.cKey.wasPressedThisFrame && selection.Count > 0) { pendingCapture = !pendingCapture; pendingExplore = false; ClearItemTarget(); pendingTactical = TacticalOrderMode.None; pendingTransport = TransportAction.None; }
+                if (UsesClassicGameplay && keys.eKey.wasPressedThisFrame && selection.Count > 0) { pendingExplore = !pendingExplore; pendingCapture = false; ClearItemTarget(); pendingTactical = TacticalOrderMode.None; pendingTransport = TransportAction.None; }
                 if (keys.f6Key.wasPressedThisFrame && match.Fog == null) ToggleDynamicObstacle();
                 if (keys.f7Key.wasPressedThisFrame) renderDiagnostics = !renderDiagnostics;
             }
@@ -884,7 +892,7 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Use the exact layout rectangles for both rendering and world pointer blocking.</summary>
-        private bool IsOverHud(Vector2 point) => BattleLayout.Blocks(BattleLayout.PanelPoint(point), renderDiagnostics);
+        private bool IsOverHud(Vector2 point) => BattleLayout.Blocks(BattleLayout.PanelPoint(point), renderDiagnostics) || BlocksConquestHud(BattleLayout.PanelPoint(point));
 
         /// <summary>Reserve both information and command bars for strategic fit.</summary>
         private Rect StrategicViewport() => BattleLayout.StrategicViewport();
@@ -1024,6 +1032,7 @@ namespace Aoc.Prototype
 
         private void SelectAt(Vector2 point, bool additive)
         {
+            ClearItemTarget(); pendingCapture = pendingExplore = false;
             if (!additive) { selection.Clear(); selectedSettlement = -1; }
             selectedIds.Clear();
             foreach (int id in selection) selectedIds.Add(id);
@@ -1128,6 +1137,17 @@ namespace Aoc.Prototype
                             (screen - new Vector2(heroPoint.x, heroPoint.y)).sqrMagnitude) friendlyHero = -1;
                     }
                 }
+            }
+            if (!match.IsHostile(0, 1)) enemy = -1;
+            if (HandleConquestOrder(screen, contextualAttach, enemy)) return;
+            if (pendingExplore)
+            {
+                pendingExplore = false;
+                Ray exploreRay = view.ScreenPointToRay(screen);
+                if (Terrain != null && TerrainProjection.TryPick(Terrain, exploreRay, out Position exploreStart)) match.QueueExplore(0, selection, exploreStart);
+                else if (Terrain == null && new Plane(Vector3.up, Vector3.zero).Raycast(exploreRay, out float exploreDistance))
+                { Vector3 p = exploreRay.GetPoint(exploreDistance); match.QueueExplore(0, selection, new Position(Mathf.RoundToInt(p.x * 1000), Mathf.RoundToInt(p.z * 1000))); }
+                return;
             }
             if (contextualAttach && friendlyHero >= 0 && match.TryQueueHeroAttachFromSelection(0, friendlyHero, selection)) return;
             if (!explicitGround && enemy >= 0)
@@ -1404,6 +1424,7 @@ namespace Aoc.Prototype
 
         private void ResetMatch()
         {
+            ResetConquestControls();
             SetStrategicView(false);
             strategicTick = -1; strategicDirty = true;
             foreach (GameObject obj in unitViews) Destroy(obj);
@@ -1565,6 +1586,11 @@ namespace Aoc.Prototype
             if (pendingTactical != TacticalOrderMode.None) detail = L(TacticalTitle(pendingTactical)) + " | " + L("Right-click destination (Shift queues)");
             if (pendingTransport != TransportAction.None)
                 detail = L(pendingTransport.ToString()) + " | " + L("Right-click an owned settlement");
+            if (selectedSettlement >= 0 && match.ClassicRules && match.TryGetKnownSettlement(0, selectedSettlement, out SettlementState loyaltySite, out bool loyaltyCurrent) && loyaltyCurrent) detail = $"Loyalty: {loyaltySite.Loyalty}% | " + detail;
+            if (pendingCapture) detail = "Capture — right-click a settlement";
+            if (pendingExplore) detail = "Explore — right-click starting point";
+            if (selection.Count == 1 && match.IsExploring(0, selection[0])) detail = "Exploring | " + detail;
+            if (pendingItemHero >= 0) detail = pendingItemTransfer ? "Transfer — right-click a friendly hero" : "Use item — right-click target";
             battleHud.Label(new Rect(info.x, 51 * scale, info.width, 22 * scale), detail, 12 * scale);
             bool muleCommands = match.ClassicRules && SelectedMulesOnly();
             for (int i = 0; i < ClassicBattleLayout.CommandCount; i++)
@@ -1685,13 +1711,14 @@ namespace Aoc.Prototype
                 if (IsStrategicView && match.SettlementCount > 20 && s.HomeFaction < 0 && s.CaptureTicks == 0 &&
                     (Mouse.current == null || (Mouse.current.position.ReadValue() - new Vector2(p.x, p.y)).sqrMagnitude > 24f * 24f)) continue;
                 string owner = s.Owner == 0 ? L("Blue") : s.Owner == 1 ? L("Red") : L("Neutral");
-                string capture = s.CaptureTicks > 0 ? " | " + L("capture") + " " + s.CaptureTicks + "%" : "";
+                string capture = match.ClassicRules ? (current && s.Loyalty < Match.MaximumLoyalty ? $" | Loyalty {s.Loyalty}%" : "") : s.CaptureTicks > 0 ? " | " + L("capture") + " " + s.CaptureTicks * 100 / Match.CaptureDuration + "%" : "";
                 Rect labelRect = new Rect(p.x - 65, Screen.height - p.y - 20, 200, 22);
                 if (labelRect.Overlaps(layout.Top) || labelRect.Overlaps(layout.Bottom) ||
                     (renderDiagnostics && labelRect.Overlaps(layout.Diagnostics))) continue;
                 battleHud.Label(labelRect,
                     (s.Kind == SettlementKind.City ? L("City") : s.Fortress ? L("Fort") : L("Village")) + " / " + owner + capture + (current ? "" : " | " + L("Last seen")));
             }
+            DrawConquestHud();
             DrawMoveFeedback();
             if (dragging)
             {

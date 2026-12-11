@@ -1,0 +1,398 @@
+{
+  "source": "Celtic Kings: Rage of War data.pak",
+  "items_xml_sha256": "f8170a195b89fbfc6e6d75a0cc5b7262d52c41487f87a5d46a8bec35ef0de72a",
+  "items": [
+    {
+      "item": "Bear teeth amulet",
+      "uses": 0,
+      "bonus": {
+        "health": 0,
+        "attack": 0,
+        "maxattack": 4,
+        "defense_slash": 0,
+        "defense_pierce": 0,
+        "level": 0,
+        "experience": 0
+      },
+      "active": false,
+      "targeted": false,
+      "cursed": false
+    },
+    {
+      "item": "Herb amulet of luck",
+      "uses": 0,
+      "bonus": {
+        "health": 0,
+        "attack": 0,
+        "maxattack": 0,
+        "defense_slash": 0,
+        "defense_pierce": 4,
+        "level": 0,
+        "experience": 0
+      },
+      "active": false,
+      "targeted": false,
+      "cursed": false
+    },
+    {
+      "item": "Belt of might",
+      "uses": 0,
+      "bonus": {
+        "health": 0,
+        "attack": 0,
+        "maxattack": 0,
+        "defense_slash": 4,
+        "defense_pierce": 0,
+        "level": 0,
+        "experience": 0
+      },
+      "active": false,
+      "targeted": false,
+      "cursed": false
+    },
+    {
+      "item": "Rye spikes",
+      "uses": 200,
+      "bonus": {
+        "health": 0,
+        "attack": 0,
+        "maxattack": 0,
+        "defense_slash": 0,
+        "defense_pierce": 0,
+        "level": 0,
+        "experience": 0
+      },
+      "active": true,
+      "targeted": false,
+      "cursed": false
+    },
+    {
+      "item": "Snake skin",
+      "uses": 0,
+      "bonus": {
+        "health": 0,
+        "attack": 10,
+        "maxattack": 0,
+        "defense_slash": 0,
+        "defense_pierce": 0,
+        "level": 0,
+        "experience": 0
+      },
+      "active": false,
+      "targeted": false,
+      "cursed": false
+    },
+    {
+      "item": "Belt of snakes",
+      "uses": 0,
+      "bonus": {
+        "health": 0,
+        "attack": 30,
+        "maxattack": 0,
+        "defense_slash": 0,
+        "defense_pierce": 0,
+        "level": 0,
+        "experience": 0
+      },
+      "active": false,
+      "targeted": false,
+      "cursed": false
+    },
+    {
+      "item": "Eagle feather",
+      "uses": 0,
+      "bonus": {
+        "health": 200,
+        "attack": 0,
+        "maxattack": 0,
+        "defense_slash": 0,
+        "defense_pierce": 0,
+        "level": 0,
+        "experience": 0
+      },
+      "active": false,
+      "targeted": false,
+      "cursed": false
+    },
+    {
+      "item": "Feather amulet",
+      "uses": 0,
+      "bonus": {
+        "health": 400,
+        "attack": 0,
+        "maxattack": 0,
+        "defense_slash": 0,
+        "defense_pierce": 0,
+        "level": 0,
+        "experience": 0
+      },
+      "active": false,
+      "targeted": false,
+      "cursed": false
+    },
+    {
+      "item": "King's belt",
+      "uses": 0,
+      "bonus": {
+        "health": 600,
+        "attack": 0,
+        "maxattack": 0,
+        "defense_slash": 10,
+        "defense_pierce": 10,
+        "level": 0,
+        "experience": 0
+      },
+      "active": false,
+      "targeted": false,
+      "cursed": false
+    },
+    {
+      "item": "Poison mushroom",
+      "uses": 1,
+      "bonus": {
+        "health": 0,
+        "attack": 0,
+        "maxattack": 0,
+        "defense_slash": 0,
+        "defense_pierce": 0,
+        "level": 0,
+        "experience": 0
+      },
+      "active": true,
+      "targeted": false,
+      "cursed": false
+    },
+    {
+      "item": "Healing herbs",
+      "uses": 1,
+      "bonus": {
+        "health": 0,
+        "attack": 0,
+        "maxattack": 0,
+        "defense_slash": 0,
+        "defense_pierce": 0,
+        "level": 0,
+        "experience": 0
+      },
+      "active": true,
+      "targeted": false,
+      "cursed": false
+    },
+    {
+      "item": "Healing water",
+      "uses": 1000,
+      "bonus": {
+        "health": 0,
+        "attack": 0,
+        "maxattack": 0,
+        "defense_slash": 0,
+        "defense_pierce": 0,
+        "level": 0,
+        "experience": 0
+      },
+      "active": true,
+      "targeted": false,
+      "cursed": false
+    },
+    {
+      "item": "Boar tooth",
+      "uses": 0,
+      "bonus": {
+        "health": 0,
+        "attack": 0,
+        "maxattack": 0,
+        "defense_slash": 0,
+        "defense_pierce": 0,
+        "level": 0,
+        "experience": 16
+      },
+      "active": true,
+      "targeted": true,
+      "cursed": false
+    },
+    {
+      "item": "Boar teeth",
+      "uses": 0,
+      "bonus": {
+        "health": 0,
+        "attack": 0,
+        "maxattack": 0,
+        "defense_slash": 0,
+        "defense_pierce": 0,
+        "level": 5,
+        "experience": 0
+      },
+      "active": false,
+      "targeted": false,
+      "cursed": false
+    },
+    {
+      "item": "Horn of victory",
+      "uses": 10,
+      "bonus": {
+        "health": 0,
+        "attack": 0,
+        "maxattack": 0,
+        "defense_slash": 0,
+        "defense_pierce": 0,
+        "level": 0,
+        "experience": 0
+      },
+      "active": true,
+      "targeted": false,
+      "cursed": false
+    },
+    {
+      "item": "Ash of druid heart",
+      "uses": 10,
+      "bonus": {
+        "health": 0,
+        "attack": 0,
+        "maxattack": 0,
+        "defense_slash": 0,
+        "defense_pierce": 0,
+        "level": 0,
+        "experience": 0
+      },
+      "active": true,
+      "targeted": false,
+      "cursed": false
+    },
+    {
+      "item": "Finger of death",
+      "uses": 6,
+      "bonus": {
+        "health": 0,
+        "attack": 0,
+        "maxattack": 0,
+        "defense_slash": 0,
+        "defense_pierce": 0,
+        "level": 0,
+        "experience": 0
+      },
+      "active": true,
+      "targeted": false,
+      "cursed": false
+    },
+    {
+      "item": "Fur gloves of health",
+      "uses": 0,
+      "bonus": {
+        "health": 1200,
+        "attack": 0,
+        "maxattack": 0,
+        "defense_slash": 0,
+        "defense_pierce": 0,
+        "level": 0,
+        "experience": 0
+      },
+      "active": true,
+      "targeted": false,
+      "cursed": false
+    },
+    {
+      "item": "Concentration stone",
+      "uses": 0,
+      "bonus": {
+        "health": 0,
+        "attack": 0,
+        "maxattack": 60,
+        "defense_slash": 0,
+        "defense_pierce": 0,
+        "level": 0,
+        "experience": 0
+      },
+      "active": true,
+      "targeted": true,
+      "cursed": false
+    },
+    {
+      "item": "Bloodstone",
+      "uses": 0,
+      "bonus": {
+        "health": 0,
+        "attack": 0,
+        "maxattack": 0,
+        "defense_slash": 0,
+        "defense_pierce": 0,
+        "level": 0,
+        "experience": 0
+      },
+      "active": false,
+      "targeted": false,
+      "cursed": false
+    },
+    {
+      "item": "Faded gem",
+      "uses": 0,
+      "bonus": {
+        "health": 0,
+        "attack": 0,
+        "maxattack": 0,
+        "defense_slash": 0,
+        "defense_pierce": 0,
+        "level": 0,
+        "experience": 0
+      },
+      "active": false,
+      "targeted": false,
+      "cursed": true
+    },
+    {
+      "item": "Glowing gem",
+      "uses": 0,
+      "bonus": {
+        "health": 0,
+        "attack": 0,
+        "maxattack": 0,
+        "defense_slash": 0,
+        "defense_pierce": 0,
+        "level": 0,
+        "experience": 0
+      },
+      "active": false,
+      "targeted": false,
+      "cursed": true
+    },
+    {
+      "item": "Gem of power",
+      "uses": 0,
+      "bonus": {
+        "health": 0,
+        "attack": 0,
+        "maxattack": 0,
+        "defense_slash": 0,
+        "defense_pierce": 0,
+        "level": 0,
+        "experience": 0
+      },
+      "active": false,
+      "targeted": false,
+      "cursed": true
+    }
+  ],
+  "constants": {
+    "LoyaltyInterval": 2000,
+    "LoyaltyUnitsOutTreshold": 151,
+    "LoyaltyCapInterval": 2000,
+    "LoyaltyChangeCap": 10,
+    "LoyaltyIncreasePerUnit": 10,
+    "BoarToothUseRadius": 400
+  },
+  "script_sha256": {
+    "ITEMSCRIPTS\\ASH OF DRUID HEART.VS": "28f274efe53ba9f3bdce71fc2dfd1140fbbfc65e2b3f9984245f8f5b3620a8fa",
+    "ITEMSCRIPTS\\BOAR TOOTH.VS": "ba2c6fbfe9da9a443706cb5958e76554ddf78398a9f5f42d93e8e426f581e0fd",
+    "ITEMSCRIPTS\\CONCENTRATION STONE.VS": "29e451b82c8a7e43325104f9fc83a7d8d02d0a2b5a91355bf5f7e8f4298e0a8c",
+    "ITEMSCRIPTS\\FINGER OF DEATH.VS": "7412dc840cbfdd3cd076ccd060e4a59fb495eee424116f4ad8f64af2e85b7807",
+    "ITEMSCRIPTS\\FUR GLOVES OF HEALTH.VS": "113d31186f0b9663e36da6ae91683894e664749f9c9b9499bbe3140218031e55",
+    "ITEMSCRIPTS\\HEALING HERBS.VS": "fde460dacd50c3c5062d816cbee54002996260473be821b95deb4c443d776a31",
+    "ITEMSCRIPTS\\HEALING WATER.VS": "5acbd1146d16d69ffc5b6067af1aaa68daa2b46a08ffb550defcfe5f2ac4961e",
+    "ITEMSCRIPTS\\HORN OF VICTORY.VS": "5ed9ca3f18c19d72b8c5eefdae1e20180a9446462c15df460f816a81b737f304",
+    "ITEMSCRIPTS\\MUSHROOM.VS": "9a4a111e9a1bb99b965a860e586845e56a5e6c0db7d28e2d421d38847c865d57",
+    "ITEMSCRIPTS\\RYE SPIKES.VS": "01c07897484d7779eaea5c564dbca0393de7db4ac0543d95b58de875afe51013",
+    "SUBAI\\HERO_CAPTURE.VS": "52b953f9934b0cfe6a28a3d14fc13330c2d063b860374935b748c26bff5ee44a",
+    "SUBAI\\UNIT_CAPTURE.VS": "154b8b752d2cc084129f3586e0d5c5380d41ef1408b2d4851afe1bea821c8cd2",
+    "SUBAI\\UNIT_CAPTURE_VERIFY.VS": "694f114348a7b9256ba11f1452332dbe47c74258dc3220c62c16be200b6f7260",
+    "SUBAI\\UNIT_EXPLORE.VS": "1aa04537b9038571b856e275e21f88a23b8df7f58f5da02175d498acac5d23f8"
+  }
+}

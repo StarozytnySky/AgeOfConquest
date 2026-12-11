@@ -214,8 +214,8 @@ namespace Aoc.Tests
             Assert.That(match.SettlementAt(3).Owner, Is.EqualTo(-1));
             Assert.That(match.SettlementEconomyAt(3).Gold, Is.Zero);
             // A combat-capable unit captures the village; the mule can then unload.
-            match.QueueMove(0, 0, village);
-            for (int i = 0; i < 500 && match.SettlementAt(3).Owner != 0; i++) StepWithPassiveOpponent(match);
+            match.QueueCapture(0, new[] { 0, 1, 2, 3, 4, 5, 6, 7, 8 }, 3);
+            for (int i = 0; i < 1800 && match.SettlementAt(3).Owner != 0; i++) StepWithPassiveOpponent(match);
             Assert.That(match.SettlementAt(3).Owner, Is.Zero);
             Assert.That(match.SettlementEconomyAt(3).Gold, Is.Zero);
             match.QueueTransport(0, id, 3, TransportAction.UnloadGold);

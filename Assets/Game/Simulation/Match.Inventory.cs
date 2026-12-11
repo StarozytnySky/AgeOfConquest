@@ -1,0 +1,282 @@
+using System;
+using System.Collections.Generic;
+
+namespace Aoc.Simulation
+{
+    public sealed partial class Match
+    {
+        private const int ItemReach = 2000;
+        private const int BoarToothRadius = 400 * ClassicUnitCatalog.MillimetersPerReferenceUnit;
+        private readonly Dictionary<int, ItemInstance[]> inventories = new Dictionary<int, ItemInstance[]>();
+        private readonly List<GroundItem> groundItems = new List<GroundItem>();
+        private readonly SortedDictionary<int, int> itemApproaches = new SortedDictionary<int, int>();
+        private readonly List<int> finishedItemApproaches = new List<int>();
+        private readonly SortedDictionary<int, Order> targetedItemApproaches = new SortedDictionary<int, Order>();
+        private readonly List<int> itemTargets = new List<int>();
+        private readonly List<(int Tick, int Target)> pendingFingerDeaths = new List<(int, int)>();
+        private int nextItemId = 1;
+
+        public int GroundItemCount => groundItems.Count;
+        public GroundItem GroundItemAt(int index) => groundItems[index];
+        public ItemInstance InventoryAt(int faction, int hero, int slot) => (uint)slot < ClassicItems.Slots && HeroCapacity(faction, hero) > 0 && inventories.TryGetValue(hero, out var bag) ? bag[slot] : default;
+        public bool CanSeeItem(int faction, GroundItem item) => (uint)faction < 2 && (Fog == null || Fog.At(faction, item.Position) == FogState.Visible);
+
+        /// <summary>Scenario-authoring entry point; no player order can manufacture an item.</summary>
+        internal int PlaceItem(ClassicItem kind, Position position)
+        {
+            if (kind == ClassicItem.None || !World.Contains(position) || navigation != null && !navigation.IsWalkable(position)) return -1;
+            var item = new ItemInstance { Id = nextItemId++, Kind = kind, Remaining = ClassicItems.Get(kind).Uses };
+            groundItems.Add(new GroundItem { Item = item, Position = position });
+            return item.Id;
+        }
+
+        /// <summary>Provisional skirmish item placement, independent of the original campaign scripts.</summary>
+        private void SeedSkirmishItems()
+        {
+            ClassicItem[] types = { ClassicItem.HealingHerbs, ClassicItem.BearTeethAmulet, ClassicItem.EagleFeather, ClassicItem.RyeSpikes, ClassicItem.HealingWater, ClassicItem.BeltOfMight, ClassicItem.BoarTeeth, ClassicItem.HornOfVictory, ClassicItem.HerbAmulet, ClassicItem.PoisonMushroom, ClassicItem.SnakeSkin, ClassicItem.BeltOfSnakes, ClassicItem.FeatherAmulet, ClassicItem.KingsBelt, ClassicItem.BoarTooth, ClassicItem.DruidAsh, ClassicItem.FingerOfDeath, ClassicItem.FurGloves, ClassicItem.ConcentrationStone };
+            for (int i = 2; i < settlements.Count; i++)
+            {
+                Position p = World.Clamp(new Position(settlements[i].Position.X + 2800, settlements[i].Position.Z));
+                if (navigation == null || navigation.TryFindPlacement(p, 0, out p)) PlaceItem(types[(i - 2) % types.Length], p);
+            }
+        }
+
+        public bool QueueItemPickup(int faction, int hero, int item)
+        {
+            if (!ClassicRules || benchmark || Result != MatchResult.Running || HeroCapacity(faction, hero) == 0) return false;
+            int index = GroundIndex(item);
+            if (index < 0 || !CanSeeItem(faction, groundItems[index]) || FreeItemSlot(hero) < 0) return false;
+            orders.Add(new Order { Kind = OrderKind.ItemPickup, Faction = faction, UnitId = hero, TargetId = item }); return true;
+        }
+        public bool QueueItemDrop(int faction, int hero, int slot) => QueueItemSlot(OrderKind.ItemDrop, faction, hero, slot, -1);
+        public bool QueueItemTransfer(int faction, int hero, int slot, int recipient) => QueueItemSlot(OrderKind.ItemTransfer, faction, hero, slot, recipient);
+        public bool QueueItemUse(int faction, int hero, int slot, int target = -1) => QueueItemSlot(OrderKind.ItemUse, faction, hero, slot, target);
+
+        private bool QueueItemSlot(OrderKind kind, int faction, int hero, int slot, int target)
+        {
+            ItemInstance item = InventoryAt(faction, hero, slot);
+            if (!ClassicRules || Result != MatchResult.Running || item.Empty) return false;
+            orders.Add(new Order { Kind = kind, Faction = faction, UnitId = hero, SettlementId = slot, TargetId = target, ExpectedItem = item.Id }); return true;
+        }
+        private int GroundIndex(int item) { for (int i = 0; i < groundItems.Count; i++) if (groundItems[i].Item.Id == item) return i; return -1; }
+        private int FreeItemSlot(int hero)
+        {
+            if (!inventories.TryGetValue(hero, out var bag)) return 0;
+            for (int i = 0; i < bag.Length; i++) if (bag[i].Empty) return i;
+            return -1;
+        }
+        private ItemInstance[] Bag(int hero)
+        {
+            if (!inventories.TryGetValue(hero, out var bag)) inventories.Add(hero, bag = new ItemInstance[ClassicItems.Slots]);
+            return bag;
+        }
+        private void ApplyItemOrder(Order order)
+        {
+            if (HeroCapacity(order.Faction, order.UnitId) == 0) return;
+            int hero = order.UnitId;
+            if (order.Kind == OrderKind.ItemPickup)
+            {
+                int index = GroundIndex(order.TargetId);
+                if (index < 0 || FreeItemSlot(hero) < 0 || !CanSeeItem(order.Faction, groundItems[index])) return;
+                CancelTactical(hero); SuspendHeroFollow(hero);
+                ApplyMoveTo(hero, groundItems[index].Position, 0);
+                itemApproaches[hero] = order.TargetId;
+                return;
+            }
+            int slot = order.SettlementId;
+            ItemInstance item = InventoryAt(order.Faction, hero, slot);
+            if (item.Empty || item.Id != order.ExpectedItem) return;
+            var spec = ClassicItems.Get(item.Kind);
+            UnitState owner = units[unitSlots[hero]];
+            if (order.Kind == OrderKind.ItemDrop || order.Kind == OrderKind.ItemTransfer)
+            {
+                if (spec.Cursed) return;
+                if (order.Kind == OrderKind.ItemTransfer)
+                {
+                    if (order.TargetId == hero || HeroCapacity(order.Faction, order.TargetId) == 0 || FreeItemSlot(order.TargetId) < 0 ||
+                        !TryGetUnit(order.TargetId, out UnitState recipient)) return;
+                    if (owner.Position.DistanceSquared(recipient.Position) > (long)ItemReach * ItemReach) { ApproachItemTarget(order, recipient); return; }
+                    Bag(order.TargetId)[FreeItemSlot(order.TargetId)] = item;
+                    RefreshItemBonuses(order.TargetId);
+                }
+                else groundItems.Add(new GroundItem { Item = item, Position = owner.Position });
+                Bag(hero)[slot] = default; RefreshItemBonuses(hero); return;
+            }
+            if (!spec.Active) return;
+            if (item.Kind == ClassicItem.BoarTooth && TryGetUnit(order.TargetId, out UnitState victim) && victim.Alive &&
+                IsHostile(owner.Faction, victim.Faction) && CanSeeUnit(owner.Faction, victim) &&
+                owner.Position.DistanceSquared(victim.Position) >= (long)BoarToothRadius * BoarToothRadius)
+            { ApproachItemTarget(order, victim); return; }
+            int spent = UseItem(owner, item, order.TargetId);
+            if (spent <= 0 || spec.Uses == 0) return;
+            item.Remaining = Math.Max(0, item.Remaining - spent);
+            Bag(hero)[slot] = item.Remaining == 0 ? default : item;
+            RefreshItemBonuses(hero);
+        }
+        private void ResolveItemApproaches()
+        {
+            finishedItemApproaches.Clear();
+            foreach (var pair in itemApproaches)
+            {
+                int index = GroundIndex(pair.Value);
+                if (index < 0 || !TryGetUnit(pair.Key, out UnitState hero) || !hero.Alive || FreeItemSlot(pair.Key) < 0 || !hero.Destination.Equals(groundItems[index].Position)) { finishedItemApproaches.Add(pair.Key); continue; }
+                GroundItem ground = groundItems[index];
+                if (hero.Position.DistanceSquared(ground.Position) > (long)ItemReach * ItemReach) continue;
+                Bag(pair.Key)[FreeItemSlot(pair.Key)] = ground.Item;
+                groundItems.RemoveAt(index); RefreshItemBonuses(pair.Key); finishedItemApproaches.Add(pair.Key);
+            }
+            foreach (int id in finishedItemApproaches) itemApproaches.Remove(id);
+            ResolveTargetedItemApproaches();
+        }
+        private void ApproachItemTarget(Order order, UnitState target)
+        {
+            CancelTactical(order.UnitId); SuspendHeroFollow(order.UnitId);
+            ApplyMoveTo(order.UnitId, target.Position, 0);
+            targetedItemApproaches[order.UnitId] = order;
+        }
+        private readonly List<Order> readyItemActions = new List<Order>();
+        private void ResolveTargetedItemApproaches()
+        {
+            finishedItemApproaches.Clear(); readyItemActions.Clear();
+            foreach (var pair in targetedItemApproaches)
+            {
+                Order order = pair.Value;
+                if (!TryGetUnit(pair.Key, out UnitState hero) || !hero.Alive || InventoryAt(order.Faction, pair.Key, order.SettlementId).Id != order.ExpectedItem ||
+                    !TryGetUnit(order.TargetId, out UnitState target) || !target.Alive ||
+                    (order.Kind == OrderKind.ItemTransfer ? target.Faction != hero.Faction || HeroCapacity(hero.Faction, target.Id) == 0 || FreeItemSlot(target.Id) < 0 :
+                        !IsHostile(hero.Faction, target.Faction) || !CanSeeUnit(hero.Faction, target)))
+                { finishedItemApproaches.Add(pair.Key); if (hero.Alive) { hero.Destination = hero.Position; units[unitSlots[hero.Id]] = hero; } continue; }
+                long distance = hero.Position.DistanceSquared(target.Position);
+                bool reached = order.Kind == OrderKind.ItemTransfer ? distance <= (long)ItemReach * ItemReach : distance < (long)BoarToothRadius * BoarToothRadius;
+                if (reached) { finishedItemApproaches.Add(pair.Key); readyItemActions.Add(order); hero.Destination = hero.Position; }
+                else hero.Destination = target.Position;
+                units[unitSlots[hero.Id]] = hero;
+            }
+            foreach (int id in finishedItemApproaches) targetedItemApproaches.Remove(id);
+            foreach (Order order in readyItemActions) ApplyItemOrder(order);
+        }
+        private void RefreshItemBonuses(int hero)
+        {
+            if (!unitSlots.TryGetValue(hero, out int slot)) return;
+            UnitState unit = units[slot]; int old = ClassicProgression.MaximumHealth(unit);
+            unit.ItemHealth = unit.ItemAttack = unit.ItemMaxAttack = unit.ItemSlash = unit.ItemPierce = unit.ItemLevel = unit.ItemExperience = 0;
+            if (inventories.TryGetValue(hero, out var bag)) foreach (var item in bag)
+            {
+                var s = ClassicItems.Get(item.Kind);
+                unit.ItemHealth += s.Health; unit.ItemAttack += s.Attack; unit.ItemMaxAttack += s.MaxAttack;
+                unit.ItemSlash += s.Slash; unit.ItemPierce += s.Pierce; unit.ItemLevel += s.Level; unit.ItemExperience += s.Experience;
+            }
+            if (unit.Alive) unit.Health = Math.Max(1, Math.Min(ClassicProgression.MaximumHealth(unit), unit.Health + ClassicProgression.MaximumHealth(unit) - old));
+            units[slot] = unit;
+        }
+        private void RetireItems(UnitState unit)
+        {
+            itemApproaches.Remove(unit.Id); targetedItemApproaches.Remove(unit.Id);
+            if (!inventories.TryGetValue(unit.Id, out var bag)) return;
+            foreach (ItemInstance item in bag) if (!item.Empty) groundItems.Add(new GroundItem { Item = item, Position = unit.Position });
+            inventories.Remove(unit.Id);
+        }
+        private void HealItemTarget(int id, int amount)
+        {
+            if (!unitSlots.TryGetValue(id, out int slot)) return;
+            UnitState u = units[slot]; if (!u.Alive || amount <= 0) return;
+            u.Health = (int)Math.Min(GetUnitSpec(u).Health, (long)u.Health + amount); units[slot] = u;
+        }
+        private void DamageItemTarget(int id, int amount)
+        {
+            if (!unitSlots.TryGetValue(id, out int slot)) return;
+            UnitState u = units[slot]; if (!u.Alive || amount <= 0) return;
+            u.Health = Math.Max(0, u.Health - amount);
+            if (!u.Alive) { hasCasualties = true; living[u.Faction]--; chunkPopulation[World.ChunkAt(u.Position) * 2 + u.Faction]--; }
+            units[slot] = u;
+        }
+        private void CollectItemTargets(UnitState owner, bool hostile)
+        {
+            itemTargets.Clear(); int sight = TacticalSight(owner);
+            for (int i = 0; i < units.Count; i++)
+            {
+                UnitState u = units[i];
+                if (u.Alive && u.Id != owner.Id && IsHostile(owner.Faction, u.Faction) == hostile &&
+                    owner.Position.DistanceSquared(u.Position) <= (long)sight * sight && (!hostile || CanSeeUnit(owner.Faction, u))) itemTargets.Add(u.Id);
+            }
+            itemTargets.Sort();
+        }
+        private void RandomizeItemTargets(UnitState owner, ItemInstance item)
+        {
+            // Stable deterministic random permutation; original random selection semantics, not its proprietary RNG.
+            uint state = unchecked((uint)(Tick * 397 ^ owner.Id * 7919 ^ item.Id * 104729)) | 1u;
+            for (int i = itemTargets.Count - 1; i > 0; i--)
+            {
+                state ^= state << 13; state ^= state >> 17; state ^= state << 5;
+                int j = (int)(state % (uint)(i + 1));
+                int temp = itemTargets[i]; itemTargets[i] = itemTargets[j]; itemTargets[j] = temp;
+            }
+        }
+        private int UseItem(UnitState owner, ItemInstance item, int targetId)
+        {
+            int max = GetUnitSpec(owner).Health;
+            switch (item.Kind)
+            {
+                case ClassicItem.HealingHerbs: HealItemTarget(owner.Id, max); return 1;
+                case ClassicItem.PoisonMushroom:
+                    if (owner.Health <= max * 9 / 10 || ClassicProgression.Level(owner.Experience) >= ClassicProgression.MaximumLevel) return 0;
+                    ClassicProgression.Grant(ref owner, ClassicProgression.Threshold(ClassicProgression.Level(owner.Experience) + 1) - owner.Experience);
+                    owner.Health = Math.Min(GetUnitSpec(owner).Health, GetUnitSpec(owner).Health / 10 + 5); units[unitSlots[owner.Id]] = owner; return 1;
+                case ClassicItem.HealingWater:
+                case ClassicItem.RyeSpikes:
+                    CollectItemTargets(owner, false); itemTargets.Insert(0, owner.Id);
+                    int remaining = item.Remaining;
+                    foreach (int id in itemTargets)
+                    {
+                        UnitState u = units[unitSlots[id]];
+                        int give = item.Kind == ClassicItem.HealingWater ? Math.Min(remaining, GetUnitSpec(u).Health - u.Health) : Math.Min(remaining, Math.Min(20, ClassicSupply.FoodCapacity(u.ClassId)) - u.Food);
+                        if (give <= 0) continue;
+                        if (item.Kind == ClassicItem.HealingWater) HealItemTarget(id, give);
+                        else { u.Food += give; units[unitSlots[id]] = u; }
+                        remaining -= give; if (remaining == 0) break;
+                    }
+                    return item.Remaining - remaining;
+                case ClassicItem.DruidAsh:
+                    CollectItemTargets(owner, false); RandomizeItemTargets(owner, item); int healed = 0;
+                    if (owner.Health < max) { HealItemTarget(owner.Id, max); healed++; }
+                    foreach (int id in itemTargets) { if (healed >= 8) break; HealItemTarget(id, int.MaxValue); healed++; }
+                    return 1;
+                case ClassicItem.HornOfVictory:
+                    CollectItemTargets(owner, true); RandomizeItemTargets(owner, item); for (int i = 0; i < Math.Min(12, itemTargets.Count); i++) DamageItemTarget(itemTargets[i], 60); return 1;
+                case ClassicItem.FingerOfDeath:
+                    CollectItemTargets(owner, true); RandomizeItemTargets(owner, item); int count = 0;
+                    foreach (int id in itemTargets) { if (units[unitSlots[id]].ClassId == ClassicUnitClass.Hero) continue; pendingFingerDeaths.Add((Tick + 5 * TicksPerSecond, id)); if (++count == 3) break; }
+                    return 1;
+                case ClassicItem.FurGloves:
+                    CollectItemTargets(owner, false); RandomizeItemTargets(owner, item);
+                    foreach (int id in itemTargets)
+                    {
+                        UnitState friend = units[unitSlots[id]]; int amount = Math.Min(owner.Health - max / 10, GetUnitSpec(friend).Health - friend.Health);
+                        if (amount <= 0) continue; HealItemTarget(id, amount); DamageItemTarget(owner.Id, amount); break;
+                    }
+                    return 0;
+                case ClassicItem.BoarTooth:
+                case ClassicItem.ConcentrationStone:
+                    if (!TryGetUnit(targetId, out UnitState target) || !target.Alive || target.Id == owner.Id) return 0;
+                    bool boar = item.Kind == ClassicItem.BoarTooth;
+                    int radius = boar ? BoarToothRadius : TacticalSight(owner) * 3 / 2;
+                    if (owner.Position.DistanceSquared(target.Position) > (long)radius * radius || IsHostile(owner.Faction, target.Faction) != boar || boar && !CanSeeUnit(owner.Faction, target)) return 0;
+                    int floor = target.ClassId == ClassicUnitClass.Hero ? GetUnitSpec(target).Health / (boar ? 2 : 5) : 0;
+                    int transfer = Math.Min(target.Health - floor, boar ? owner.Health - max / 5 : max - owner.Health);
+                    if (transfer <= 0) return 0;
+                    DamageItemTarget(target.Id, transfer);
+                    if (boar) DamageItemTarget(owner.Id, transfer); else HealItemTarget(owner.Id, transfer);
+                    return 0;
+                default: return 0;
+            }
+        }
+        private void ResolveDelayedItems()
+        {
+            for (int i = 0; i < pendingFingerDeaths.Count;)
+            {
+                var hit = pendingFingerDeaths[i]; if (hit.Tick > Tick) { i++; continue; }
+                DamageItemTarget(hit.Target, 100000); pendingFingerDeaths.RemoveAt(i);
+            }
+        }
+    }
+}

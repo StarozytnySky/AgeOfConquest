@@ -156,6 +156,16 @@ namespace Aoc.Simulation
             return a.MinAttack + (int)((a.MaxAttack - a.MinAttack) * interpolation / 20);
         }
 
+        /// <summary>Apply reversible item bonuses to the existing typed interpolation.</summary>
+        public static int EquippedDamage(UnitState attacker, UnitState defender, int attackerLevel, int defenderLevel)
+        {
+            var a = ClassicUnitCatalog.Get(attacker.ClassId); var d = ClassicUnitCatalog.Get(defender.ClassId);
+            if (!CanAttack(attacker.ClassId)) return 0;
+            int defense = a.DamageType == DamageType.Slash ? d.SlashDefense + defender.ItemSlash : d.PierceDefense + defender.ItemPierce;
+            long interpolation = Math.Max(0L, Math.Min(20L, 20L + attackerLevel - defenderLevel - defense));
+            return a.MinAttack + attacker.ItemAttack + (int)((a.MaxAttack - a.MinAttack + attacker.ItemMaxAttack) * interpolation / 20);
+        }
+
         /// <summary>Compatibility entry point for equal-level reference damage; IDs and tick no longer randomize a strike.</summary>
         public static int Damage(ClassicUnitClass attacker, ClassicUnitClass defender, int attackerId, int defenderId, int tick) =>
             LevelDamage(attacker, defender, 1, 1);

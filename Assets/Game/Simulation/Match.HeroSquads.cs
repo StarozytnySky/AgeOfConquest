@@ -138,7 +138,7 @@ namespace Aoc.Simulation
         public void QueueHeroAttack(int faction, int heroId, int targetId)
         {
             if (Result != MatchResult.Running || HeroCapacity(faction, heroId) == 0 || !TryGetUnit(targetId, out UnitState target) ||
-                target.Faction == faction || !CanSeeUnit(faction, target)) return;
+                !IsHostile(faction, target.Faction) || !CanSeeUnit(faction, target)) return;
             orders.Add(new Order { Kind = OrderKind.HeroAttack, Faction = faction, UnitId = heroId, TargetId = targetId });
         }
 
@@ -184,7 +184,7 @@ namespace Aoc.Simulation
                     { CancelTactical(heroId); if (squad != null) foreach (int member in squad.Members) CancelTactical(member); }
                     break;
                 case OrderKind.HeroAttack:
-                    if (!TryGetUnit(order.TargetId, out UnitState target) || target.Faction == order.Faction || !CanSeeUnit(order.Faction, target)) break;
+                    if (!TryGetUnit(order.TargetId, out UnitState target) || !IsHostile(order.Faction, target.Faction) || !CanSeeUnit(order.Faction, target)) break;
                     CancelTactical(heroId);
                     ApplyHeroAttack(heroId, target);
                     if (squad != null)
@@ -232,6 +232,7 @@ namespace Aoc.Simulation
         /// <summary>Set a march destination using the ordinary movement state and cancellation rules.</summary>
         private void ApplyMoveTo(int id, Position destination, int speed)
         {
+            captureOrders.Remove(id); itemApproaches.Remove(id); targetedItemApproaches.Remove(id); StopExploring(id);
             if (!unitSlots.TryGetValue(id, out int slot)) return;
             var unit = units[slot];
             unit.TransportAction = TransportAction.None; unit.TransportSite = -1;
@@ -264,6 +265,7 @@ namespace Aoc.Simulation
         /// <summary>Combatants attack normally; support has its own staging order.</summary>
         private void ApplyHeroAttack(int id, UnitState target)
         {
+            captureOrders.Remove(id); itemApproaches.Remove(id); targetedItemApproaches.Remove(id); StopExploring(id);
             if (!unitSlots.TryGetValue(id, out int slot)) return;
             var unit = units[slot];
             if (!unit.Alive || !ClassicCombat.CanAttack(unit.ClassId)) return;

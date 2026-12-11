@@ -1,7 +1,11 @@
-# Age of Conquest — 0.5.2 Advanced Formations and Orders
+# Age of Conquest — 0.5.3 Gameplay Expansion
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## Combined gameplay expansion (0.5.3)
+
+Hero inventory (four slots), ground item pickup, transfer, drop and active/passive effects are available in source. Select a hero and right-click a visible item label. Left-click a slot to use, right-click to drop, Shift+left-click then right-click another friendly hero to transfer. Targeted items require a subsequent right-click on the target. Ordinary classic units no longer capture automatically: right-click a known hostile/neutral settlement, or arm Capture with C and right-click a non-owned site. Loyalty changes at two-second boundaries. E then right-click starts Explore with fog enabled; a hero with an army cannot explore. F5 opens diplomacy; Ctrl+F5 restarts. Two-player diplomacy only. AI uses local recruitment, known-site capture, scouting, defense and food transport. See [combined gameplay notes](docs/ck/CK-13_10_13_GAMEPLAY_EXPANSION.md) for all limitations and the reference evidence. Full Unity/.NET tests and original comparison deferred; no new local art export required.
 
 ## CK-13.9 advanced orders (0.5.2)
 

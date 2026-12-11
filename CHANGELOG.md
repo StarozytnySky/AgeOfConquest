@@ -1,3 +1,11 @@
+# 0.5.3 — Combined classic gameplay expansion
+
+- Add four-slot hero inventory, 23 original item records and core behavior of ten active item scripts, with stable IDs, pickup/transfer approaches, passive stats and use budgets.
+- Replace classic proximity capture with explicit conquest orders and interval-based settlement loyalty; preserve local economy and legacy capture.
+- Add two-player diplomacy integrated with combat, pursuit, target validation, items and AI. F5 diplomacy, Ctrl+F5 restart.
+- Add bounded Explore and expand classic AI recruitment, hero squads, visible defense, known-site capture and local food transport.
+- Verify original source item metadata and package integrity; defer full runtime tests and parity acceptance. Eight-player support and complete original infrastructure remain open.
+
 # 0.5.2 — Advanced formations and orders
 
 - Add simulation-owned Move, Attack Move, Patrol, Stand Ground and targeted attack plans with Shift queueing.

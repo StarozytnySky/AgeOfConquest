@@ -24,15 +24,16 @@ namespace Aoc.Simulation
         {
             if (unit.ClassId == ClassicUnitClass.Legacy) return Balance.Get(unit.Kind);
             UnitSpec spec = ClassicUnitCatalog.Spec(unit.ClassId);
-            if (unit.Experience < ClassicProgression.ExperienceB || !ClassicProgression.Eligible(unit.ClassId)) return spec;
-            return new UnitSpec(ClassicProgression.MaximumHealth(unit.ClassId, unit.Experience), spec.Damage, spec.Range, spec.Speed, spec.Gold, spec.Food);
+            if (!ClassicProgression.Eligible(unit.ClassId)) return spec;
+            if (unit.Experience < ClassicProgression.ExperienceB && unit.ItemHealth == 0) return spec;
+            return new UnitSpec(ClassicProgression.MaximumHealth(unit), spec.Damage, spec.Range, spec.Speed, spec.Gold, spec.Food);
         }
         public const int CaptureDuration = 100;
         private const int CombatPeriod = 20;
         private const int CaptureRadius = 4500;
         private const int StockLimit = 1000000;
 
-        private enum OrderKind { Move, Attack, Recruit, Transport, Train, StopTraining, GroupMarch, HeroAttach, HeroDetach, HeroFormation, HeroMove, HeroAttack, Tactical }
+        private enum OrderKind { Move, Attack, Recruit, Transport, Train, StopTraining, GroupMarch, HeroAttach, HeroDetach, HeroFormation, HeroMove, HeroAttack, Tactical, ItemPickup, ItemDrop, ItemTransfer, ItemUse, Capture, Diplomacy, Explore }
         private struct Order
         {
             public OrderKind Kind;
@@ -44,6 +45,7 @@ namespace Aoc.Simulation
             public int[] Members;
             public TacticalStep Tactical;
             public bool Append;
+            public int ExpectedItem;
         }
 
         private readonly IUnitStore units;
@@ -274,6 +276,7 @@ namespace Aoc.Simulation
                     Spawn(faction, i == 0 ? UnitKind.Hero : (UnitKind)((i - 1) % 4), StartingUnitPosition(home, faction, i, coastalStarts));
             }
             if (fogOfWar) { Fog = new WorldFog(World, settlements.Count); Fog.Refresh(units, settlements); }
+            if (ClassicRules) SeedSkirmishItems();
         }
 
         public const int StartingUnitsPerFaction = 9;
@@ -292,7 +295,7 @@ namespace Aoc.Simulation
         private void AddSettlement(int owner, int home, SettlementKind kind, Position position)
         {
             settlements.Add(new SettlementState { Id = settlements.Count, Owner = owner, HomeFaction = home,
-                Fortress = kind == SettlementKind.Fortress, Kind = kind, Position = position, CaptureFaction = -1 });
+                Fortress = kind == SettlementKind.Fortress, Kind = kind, Position = position, CaptureFaction = -1, Loyalty = MaximumLoyalty });
             if (ClassicRules) localEconomies.Add(ClassicEconomy.Create(home >= 0, startingPopulation));
         }
 
@@ -406,7 +409,7 @@ namespace Aoc.Simulation
         public void QueueAttack(int faction, int id, int target)
         {
             if (Result != MatchResult.Running || !OwnsLivingUnit(faction, id) ||
-                !TryGetUnit(target, out UnitState targetUnit) || !CanSeeUnit(faction, targetUnit) || targetUnit.Faction == faction) return;
+                !TryGetUnit(target, out UnitState targetUnit) || !CanSeeUnit(faction, targetUnit) || !IsHostile(faction, targetUnit.Faction)) return;
             if (ClassicRules && TryGetUnit(id, out UnitState attacker) && !ClassicCombat.CanAttack(attacker.ClassId)) return;
             orders.Add(new Order { Kind = OrderKind.Attack, Faction = faction, UnitId = id, TargetId = target });
         }
@@ -466,11 +469,13 @@ namespace Aoc.Simulation
             if (Result != MatchResult.Running) return;
             Tick++;
             ApplyOrders();
+            ResolveDelayedItems();
             UpdateHeroFollow();
             MoveUnits();
             if (useSpatialGrid) grid.Rebuild(units);
             ResolveCombat();
-            if (!benchmark) CaptureSettlements();
+            if (!benchmark) { if (ClassicRules) ResolveClassicCapture(); else CaptureSettlements(); }
+            if (ClassicRules && !benchmark) ResolveItemApproaches();
             // The spatial grid still refers to the current dense slots here.
             if (ClassicRules && !benchmark)
             {
@@ -478,7 +483,7 @@ namespace Aoc.Simulation
                 if (Tick % ClassicSupply.HungerTicks == 0) ResolveSupply();
             }
             RetireCasualties();
-            if (Result == MatchResult.Running) AdvanceTacticalPlans();
+            if (Result == MatchResult.Running) { AdvanceTacticalPlans(); AdvanceExplorers(); }
             if (Fog != null && Tick % WorldFog.RefreshPeriod == 0) Fog.Refresh(units, settlements);
             if (benchmark) return;
             if (ClassicRules)
@@ -504,6 +509,10 @@ namespace Aoc.Simulation
                 if (order.Kind == OrderKind.Train || order.Kind == OrderKind.StopTraining) { ApplyTrainingOrder(order); continue; }
                 if (order.Kind == OrderKind.GroupMarch) { ApplyGroupMarch(order.Faction, order.Members); continue; }
                 if (order.Kind == OrderKind.Tactical) { ApplyTacticalOrder(order); continue; }
+                if (order.Kind == OrderKind.Capture) { ApplyCaptureOrder(order); continue; }
+                if (order.Kind == OrderKind.Explore) { ApplyExploreOrder(order); continue; }
+                if (order.Kind == OrderKind.Diplomacy) { ApplyDiplomacy(order); continue; }
+                if ((int)order.Kind >= (int)OrderKind.ItemPickup && (int)order.Kind <= (int)OrderKind.ItemUse) { ApplyItemOrder(order); continue; }
                 if ((int)order.Kind >= (int)OrderKind.HeroAttach) { ApplyHeroOrder(order); continue; }
                 if (!OwnsLivingUnit(order.Faction, order.UnitId)) continue;
                 int slot = unitSlots[order.UnitId];
@@ -530,7 +539,7 @@ namespace Aoc.Simulation
                     unit.TargetId = -1;
                     unit.AttackWindup = 0; unit.PendingAttackTarget = -1;
                 }
-                else if (TryGetUnit(order.TargetId, out UnitState target) && CanSeeUnit(unit.Faction, target) && target.Faction != unit.Faction)
+                else if (TryGetUnit(order.TargetId, out UnitState target) && CanSeeUnit(unit.Faction, target) && IsHostile(unit.Faction, target.Faction))
                 { CancelTactical(unit.Id); SuspendHeroFollow(unit.Id); unit.TacticalMode = TacticalOrderMode.None; unit.TrainingPartnerId = -1; unit.SquadMoveSpeed = 0; unit.TargetId = order.TargetId; unit.Destination = target.Position;
                     if (unit.PendingAttackTarget != order.TargetId) { unit.AttackWindup = 0; unit.PendingAttackTarget = -1; } }
                 units[slot] = unit;
@@ -629,7 +638,7 @@ namespace Aoc.Simulation
                     speed = unit.AttackWindup > 0 ? 0 : unit.SquadMoveSpeed > 0 ? Math.Min(spec.Speed, unit.SquadMoveSpeed) : spec.Speed;
                     if (unit.TargetId >= 0)
                     {
-                        if (!TryGetUnit(unit.TargetId, out UnitState target) || !CanSeeUnit(unit.Faction, target) ||
+                        if (!TryGetUnit(unit.TargetId, out UnitState target) || !CanSeeUnit(unit.Faction, target) || !IsHostile(unit.Faction, target.Faction) ||
                             (unit.TacticalMode == TacticalOrderMode.AttackMove || unit.TacticalMode == TacticalOrderMode.Patrol) && unit.Position.DistanceSquared(target.Position) > (long)TacticalSight(unit) * TacticalSight(unit))
                         {
                             unit.TargetId = -1;
@@ -776,7 +785,7 @@ namespace Aoc.Simulation
                     if (unitSlots.TryGetValue(unit.PendingAttackTarget, out int slot))
                     {
                         UnitState target = units[slot];
-                        if (target.Alive && target.Faction != unit.Faction && CanSeeUnit(unit.Faction, target) &&
+                        if (target.Alive && IsHostile(unit.Faction, target.Faction) && CanSeeUnit(unit.Faction, target) &&
                             unit.Position.DistanceSquared(target.Position) <= (long)spec.Range * spec.Range)
                             RecordClassicStrike(attackerSlot, ref unit, slot, target);
                     }
@@ -788,7 +797,7 @@ namespace Aoc.Simulation
             int candidate;
             if (unit.TacticalMode == TacticalOrderMode.AttackTarget || unit.TacticalMode == TacticalOrderMode.AttackMove || unit.TacticalMode == TacticalOrderMode.Patrol)
             {
-                if (!unitSlots.TryGetValue(unit.TargetId, out candidate) || !CanSeeUnit(unit.Faction, units[candidate]) || units[candidate].Faction == unit.Faction || unit.Position.DistanceSquared(units[candidate].Position) > (long)spec.Range * spec.Range) return;
+                if (!unitSlots.TryGetValue(unit.TargetId, out candidate) || !CanSeeUnit(unit.Faction, units[candidate]) || !IsHostile(unit.Faction, units[candidate].Faction) || unit.Position.DistanceSquared(units[candidate].Position) > (long)spec.Range * spec.Range) return;
             }
             else candidate = FindEnemy(unit, spec.Range);
             if (candidate < 0) return;
@@ -907,6 +916,7 @@ namespace Aoc.Simulation
                 int last = units.Count - 1;
                 CancelTactical(unit.Id);
                 RetireHeroLinks(unit.Id);
+                RetireItems(unit); captureOrders.Remove(unit.Id);
                 firstStrikeHistory.Remove(unit.Id);
                 unitSlots.Remove(unit.Id);
                 if (i != last)
@@ -927,15 +937,15 @@ namespace Aoc.Simulation
             if (unitSlots.TryGetValue(source.TargetId, out int targetSlot))
             {
                 UnitState explicitTarget = units[targetSlot];
-                if (explicitTarget.Alive && explicitTarget.Faction != source.Faction &&
+                if (explicitTarget.Alive && IsHostile(source.Faction, explicitTarget.Faction) &&
                     (!ClassicRules || CanSeeUnit(source.Faction, explicitTarget)) && source.Position.DistanceSquared(explicitTarget.Position) <= best) return targetSlot;
             }
-            if (useSpatialGrid) return grid.FindEnemy(units, source, range, ClassicRules ? Fog : null);
+            if (useSpatialGrid) return grid.FindEnemy(units, source, range, ClassicRules ? Fog : null, ClassicRules && relation != DiplomaticRelation.Enemy);
             int result = -1;
             for (int i = 0; i < units.Count; i++)
             {
                 UnitState target = units[i];
-                if (!target.Alive || target.Faction == source.Faction || (ClassicRules && !CanSeeUnit(source.Faction, target))) continue;
+                if (!target.Alive || !IsHostile(source.Faction, target.Faction) || (ClassicRules && !CanSeeUnit(source.Faction, target))) continue;
                 long distance = source.Position.DistanceSquared(target.Position);
                 if (distance <= best && (result < 0 || distance < best || target.Id < units[result].Id))
                 {
@@ -997,6 +1007,7 @@ namespace Aoc.Simulation
         /// <summary>Queue the scripted opponent orders using stable IDs after casualty retirement.</summary>
         private void PlanOpponent()
         {
+            if (ClassicRules) { PlanClassicOpponent(); return; }
             // A simple scripted baseline, not the final strategic AI.
             if (LivingCount(1) < 14) QueueRecruit(1, (UnitKind)((Tick / 100) % 4));
             Position goal = Fog == null ? settlements[0].Position : new Position(-World.HalfWidth / 2,

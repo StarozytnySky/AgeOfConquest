@@ -104,7 +104,8 @@ namespace Aoc.Frontend
         private void Update()
         {
             if (screens == null || Keyboard.current == null) return;
-            if (Screen == ShellScreen.Playing && Keyboard.current.f5Key.wasPressedThisFrame)
+            if (Screen == ShellScreen.Playing && Keyboard.current.f5Key.wasPressedThisFrame &&
+                (match == null || !match.UsesClassicGameplay || Keyboard.current.leftCtrlKey.isPressed || Keyboard.current.rightCtrlKey.isPressed))
             {
                 Pause();
                 AskRestart();

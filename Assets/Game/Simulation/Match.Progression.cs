@@ -19,11 +19,11 @@ namespace Aoc.Simulation
         public int EffectiveLevel(UnitState unit)
         {
             if (!ClassicRules || !ClassicProgression.Eligible(unit.ClassId)) return 1;
-            int xp = unit.Experience;
+            int xp = unit.Experience + unit.ItemExperience;
             int commander = heroSquads.Commander(unit.Id);
             if (commander >= 0 && TryGetUnit(commander, out UnitState hero) && hero.Alive && hero.Faction == unit.Faction && hero.ClassId == ClassicUnitClass.Hero)
                 xp = ClassicProgression.EffectiveExperience(xp, hero.Experience);
-            return ClassicProgression.Level(xp);
+            return Math.Min(ClassicProgression.MaximumLevel, ClassicProgression.Level(xp) + unit.ItemLevel);
         }
 
         /// <summary>Prepare reusable per-tick arrays only for classic matches, before any direct attacks.</summary>
@@ -57,7 +57,7 @@ namespace Aoc.Simulation
         private void RecordClassicStrike(int attackerSlot, ref UnitState attacker, int targetSlot, UnitState target)
         {
             var flags = ClassicSpecialities.For(target.ClassId);
-            int hit = ClassicCombat.LevelDamage(attacker.ClassId, target.ClassId, EffectiveLevel(attacker), EffectiveLevel(target));
+            int hit = ClassicCombat.EquippedDamage(attacker, target, EffectiveLevel(attacker), EffectiveLevel(target));
             hit = ClassicSpecialities.StrikeDamage(attacker, target, hit, Tick);
             ClassicSpecialities.RecordStrike(ref attacker, target.Id, Tick);
             if ((flags & ClassicSpeciality.DefensiveStand) != 0 && FirstDefensiveStrike(attacker.Id, target.Id)) return;
@@ -112,7 +112,7 @@ namespace Aoc.Simulation
                 int i = hit.Attacker;
                 if (healing[i] == 0 || !units[i].Alive) continue;
                 UnitState unit = units[i];
-                unit.Health = Math.Min(ClassicProgression.MaximumHealth(unit.ClassId, unit.Experience), unit.Health + healing[i]);
+                unit.Health = Math.Min(ClassicProgression.MaximumHealth(unit), unit.Health + healing[i]);
                 units[i] = unit;
             }
             foreach (int victim in touchedDamageSlots)
@@ -148,7 +148,7 @@ namespace Aoc.Simulation
             unit.Health > TrainingFloor(unit);
 
         /// <summary>Stop friendly training before either participant drops below ten percent of maximum health.</summary>
-        private static int TrainingFloor(UnitState unit) => (ClassicProgression.MaximumHealth(unit.ClassId, unit.Experience) + 9) / 10;
+        private static int TrainingFloor(UnitState unit) => (ClassicProgression.MaximumHealth(unit) + 9) / 10;
 
         /// <summary>Pair unique selected friendly combatants by stable ID; validate participants again when executing.</summary>
         public void QueueTraining(int faction, IReadOnlyList<int> candidates)

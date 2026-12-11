@@ -1,0 +1,214 @@
+using System;
+using System.Collections.Generic;
+
+namespace Aoc.Simulation
+{
+    public enum DiplomaticRelation { Enemy, Neutral, Ally }
+
+    public sealed partial class Match
+    {
+        public const int MaximumLoyalty = 100;
+        public const int LoyaltyInterval = 2 * TicksPerSecond;
+        public const int LoyaltyChangeCap = 10;
+        private DiplomaticRelation relation = DiplomaticRelation.Enemy;
+        private readonly SortedDictionary<int, int> captureOrders = new SortedDictionary<int, int>();
+        private readonly List<int> expiredCaptureOrders = new List<int>();
+        private int[] capturePresence; // Two counts per settlement, not just faction bits.
+
+        /// <summary>Current two-player diplomacy. Ownership, recruitment and supply remain private.</summary>
+        public DiplomaticRelation Relation(int first, int second) => first == second && (uint)first < 2 ? DiplomaticRelation.Ally : (uint)first < 2 && (uint)second < 2 ? relation : DiplomaticRelation.Neutral;
+        public bool IsHostile(int first, int second) => first != second && (uint)first < 2 && (uint)second < 2 && (!ClassicRules || relation == DiplomaticRelation.Enemy);
+
+        /// <summary>Queue a bilateral relation change; negotiation and multi-player treaties are later work.</summary>
+        public bool QueueDiplomacy(int faction, int other, DiplomaticRelation next)
+        {
+            if (!ClassicRules || benchmark || Result != MatchResult.Running || (uint)faction >= 2 || (uint)other >= 2 || faction == other || (uint)next > (uint)DiplomaticRelation.Ally) return false;
+            orders.Add(new Order { Kind = OrderKind.Diplomacy, Faction = faction, TargetId = other, SettlementId = (int)next }); return true;
+        }
+        private void ApplyDiplomacy(Order order)
+        {
+            relation = (DiplomaticRelation)order.SettlementId;
+            if (relation == DiplomaticRelation.Enemy) return;
+            // Cancel hostile capture intents on a new ceasefire; later explicit capture may still target allied sites.
+            expiredCaptureOrders.Clear();
+            foreach (var pair in captureOrders) if (settlements[pair.Value].Owner >= 0) expiredCaptureOrders.Add(pair.Key);
+            foreach (int id in expiredCaptureOrders) captureOrders.Remove(id);
+            // Cease fire immediately, including committed strikes. Ordinary ground orders continue.
+            for (int i = 0; i < units.Count; i++)
+            {
+                UnitState u = units[i];
+                if (u.TargetId >= 0 && TryGetUnit(u.TargetId, out UnitState target) && !IsHostile(u.Faction, target.Faction))
+                { u.TargetId = -1; u.Destination = u.Position; EndTacticalPursuit(ref u); }
+                if (u.PendingAttackTarget >= 0 && TryGetUnit(u.PendingAttackTarget, out UnitState pending) && !IsHostile(u.Faction, pending.Faction))
+                { u.PendingAttackTarget = -1; u.AttackWindup = 0; }
+                units[i] = u;
+            }
+        }
+        private bool CanCapture(int faction, int siteId) => (uint)faction < 2 && (uint)siteId < (uint)settlements.Count &&
+            settlements[siteId].Owner != faction;
+        public int CaptureTarget(int faction, int unit) => OwnsLivingUnit(faction, unit) && captureOrders.TryGetValue(unit, out int site) ? site : -1;
+
+        /// <summary>Only an explicit capture order can reduce classic settlement loyalty.</summary>
+        public bool QueueCapture(int faction, IReadOnlyList<int> ids, int siteId)
+        {
+            if (!ClassicRules || benchmark || Result != MatchResult.Running || ids == null || !TryKnownCapturable(faction, siteId)) return false;
+            var valid = new SortedSet<int>();
+            foreach (int id in ids) if (OwnsLivingUnit(faction, id) && ClassicCombat.CanAttack(units[unitSlots[id]].ClassId))
+            {
+                valid.Add(id);
+                var squad = heroSquads.Find(id);
+                if (squad != null) foreach (int member in squad.Members) if (OwnsLivingUnit(faction, member) && ClassicCombat.CanAttack(units[unitSlots[member]].ClassId)) valid.Add(member);
+            }
+            if (valid.Count == 0) return false;
+            int[] roster = new int[valid.Count]; valid.CopyTo(roster);
+            orders.Add(new Order { Kind = OrderKind.Capture, Faction = faction, SettlementId = siteId, Members = roster }); return true;
+        }
+        private bool TryKnownCapturable(int faction, int siteId) => (uint)faction < 2 && (uint)siteId < (uint)settlements.Count &&
+            TryGetKnownSettlement(faction, siteId, out SettlementState site, out _) && site.Owner != faction;
+        private void ApplyCaptureOrder(Order order)
+        {
+            if (!TryKnownCapturable(order.Faction, order.SettlementId)) return;
+            Position center = settlements[order.SettlementId].Position;
+            foreach (int id in order.Members)
+            {
+                if (!OwnsLivingUnit(order.Faction, id) || !ClassicCombat.CanAttack(units[unitSlots[id]].ClassId)) continue;
+                CancelTactical(id); SuspendHeroFollow(id); ApplyMoveTo(id, center, 0);
+                captureOrders[id] = order.SettlementId;
+            }
+        }
+        private void ResolveClassicCapture()
+        {
+            if (capturePresence == null) capturePresence = new int[settlements.Count * 2];
+            Array.Clear(capturePresence, 0, capturePresence.Length);
+            expiredCaptureOrders.Clear();
+            foreach (var pair in captureOrders)
+            {
+                if (!TryGetUnit(pair.Key, out UnitState u) || !u.Alive || !CanCapture(u.Faction, pair.Value) || !u.Destination.Equals(settlements[pair.Value].Position))
+                { expiredCaptureOrders.Add(pair.Key); continue; }
+                if (u.Position.DistanceSquared(settlements[pair.Value].Position) <= (long)CaptureRadius * CaptureRadius) capturePresence[pair.Value * 2 + u.Faction]++;
+            }
+            foreach (int id in expiredCaptureOrders) captureOrders.Remove(id);
+            for (int i = 0; i < settlements.Count; i++)
+            {
+                SettlementState site = settlements[i];
+                int presence = useSpatialGrid ? grid.Presence(units, site.Position, CaptureRadius) : LocalCapturePresence(site.Position);
+                int a = capturePresence[i * 2], b = capturePresence[i * 2 + 1];
+                int attacker = a > 0 && b == 0 ? 0 : b > 0 && a == 0 ? 1 : -1;
+                bool contested = presence == 3 && (a > 0 || b > 0 || relation == DiplomaticRelation.Enemy);
+                bool valid = attacker >= 0 && CanCapture(attacker, i) && !contested && (presence & (1 << attacker)) != 0;
+                site.CaptureFaction = valid ? attacker : -1;
+                if (Tick % LoyaltyInterval == 0)
+                {
+                    site.Loyalty = valid ? Math.Max(0, site.Loyalty - Math.Min(LoyaltyChangeCap, attacker == 0 ? a : b)) : Math.Min(MaximumLoyalty, site.Loyalty + LoyaltyChangeCap);
+                    if (valid && site.Loyalty == 0)
+                    { site.Owner = attacker; site.Loyalty = MaximumLoyalty; site.CaptureFaction = -1; valid = false; }
+                }
+                site.CaptureTicks = valid ? (MaximumLoyalty - site.Loyalty) * LoyaltyInterval / LoyaltyChangeCap : 0;
+                settlements[i] = site; Territories.UpdateControl(i, site.Owner, contested || valid);
+            }
+            UpdateHomeVictory();
+        }
+        private int LocalCapturePresence(Position position)
+        {
+            int presence = 0;
+            for (int i = 0; i < units.Count; i++)
+            {
+                UnitState u = units[i]; if (u.Alive && u.ClassId != ClassicUnitClass.Wagon && u.Position.DistanceSquared(position) <= (long)CaptureRadius * CaptureRadius) presence |= 1 << u.Faction;
+                if (presence == 3) break;
+            }
+            return presence;
+        }
+        private void UpdateHomeVictory()
+        {
+            bool lost = settlements[0].Owner != 0, won = settlements[1].Owner != 1;
+            if (lost || won) Result = lost && won ? MatchResult.Draw : lost ? MatchResult.PlayerDefeat : MatchResult.PlayerVictory;
+        }
+
+        private int aiScout = -1, aiDefenseTarget = -1;
+
+        /// <summary>Local economy-aware baseline opponent; no hidden target or stock information.</summary>
+        private void PlanClassicOpponent()
+        {
+            const int faction = 1;
+            int home = -1;
+            for (int i = 0; i < settlements.Count; i++)
+                if (settlements[i].Owner == faction && settlements[i].Kind == SettlementKind.Fortress) { home = i; break; }
+            var army = new List<int>(64); var mules = new List<int>(4); int hero = -1;
+            if (!TryGetUnit(aiScout, out UnitState scout) || !scout.Alive) aiScout = -1;
+            int scoutCandidate = -1;
+            for (int i = 0; i < units.Count; i++)
+            {
+                UnitState u = units[i]; if (!u.Alive || u.Faction != faction) continue;
+                if (u.ClassId == ClassicUnitClass.Wagon) { if (mules.Count < 8) mules.Add(u.Id); continue; }
+                if (!ClassicCombat.CanAttack(u.ClassId) || u.Id == aiScout) continue;
+                if (u.ClassId == ClassicUnitClass.Hero && hero < 0) hero = u.Id;
+                if (u.ClassId == ClassicUnitClass.RScout && heroSquads.Commander(u.Id) < 0 && scoutCandidate < 0) scoutCandidate = u.Id;
+                // The normal AI army is small. Never feed an entire 50k stress world into one formation allocator.
+                if (army.Count < 128) army.Add(u.Id);
+            }
+            if (hero >= 0 && !army.Contains(hero)) { if (army.Count == 128) army.RemoveAt(army.Count - 1); army.Add(hero); }
+            int foodSite = -1;
+            for (int i = 0; i < settlements.Count; i++)
+                if (settlements[i].Owner == faction && settlements[i].Kind == SettlementKind.Village && localEconomies[i].Food >= 40 &&
+                    (foodSite < 0 || localEconomies[i].Food > localEconomies[foodSite].Food)) foodSite = i;
+            bool needsFood = home >= 0 && localEconomies[home].Food < 100 && foodSite >= 0;
+            if (home >= 0 && LivingCount(faction) < 40)
+            {
+                ClassicUnitClass recruit = hero < 0 ? ClassicUnitClass.Hero : needsFood && mules.Count == 0 ? ClassicUnitClass.Wagon :
+                    ClassicUnitCatalog.DefaultClass(NationOf(faction), (UnitKind)((Tick / 100) % 4));
+                QueueRecruit(faction, home, recruit);
+            }
+            foreach (int id in mules)
+            {
+                if (!TryGetUnit(id, out UnitState mule) || mule.TransportAction != TransportAction.None || home < 0) continue;
+                if (mule.CargoFood > 0) QueueTransport(faction, id, home, TransportAction.UnloadFood);
+                else if (needsFood) QueueTransport(faction, id, foodSite, TransportAction.LoadFood);
+            }
+            if (army.Count == 0) return;
+            if (Fog != null && aiScout < 0 && scoutCandidate >= 0 && TryGetUnit(scoutCandidate, out UnitState newScout))
+            {
+                aiScout = scoutCandidate; army.Remove(aiScout); QueueExplore(faction, new[] { aiScout }, newScout.Position);
+            }
+            if (army.Count == 0) return;
+            if (hero >= 0 && HeroMemberCount(faction, hero) < HeroCapacity(faction, hero)) TryQueueHeroAttachFromSelection(faction, hero, army);
+            // Defend an owned fortress against visible nearby hostiles before expanding.
+            int threat = -1; long threatDistance = 16000L * 16000;
+            if (home >= 0 && IsHostile(faction, 0)) for (int i = 0; i < units.Count; i++)
+            {
+                UnitState u = units[i]; if (!u.Alive || !IsHostile(faction, u.Faction) || !CanSeeUnit(faction, u)) continue;
+                long distance = u.Position.DistanceSquared(settlements[home].Position);
+                if (distance < threatDistance || distance == threatDistance && (threat < 0 || u.Id < threat)) { threat = u.Id; threatDistance = distance; }
+            }
+            if (threat >= 0)
+            {
+                var defenders = new List<int>();
+                foreach (int id in army) if (aiDefenseTarget != threat || GetTacticalMode(faction, id) == TacticalOrderMode.None) defenders.Add(id);
+                if (defenders.Count > 0) QueueTacticalAttack(faction, defenders, threat, hero: defenders.Contains(hero) ? hero : -1);
+                aiDefenseTarget = threat; return;
+            }
+            aiDefenseTarget = -1;
+            Position origin = hero >= 0 && TryGetUnit(hero, out UnitState h) ? h.Position : units[unitSlots[army[0]]].Position;
+            int goal = -1; long best = long.MaxValue;
+            for (int i = 0; i < settlements.Count; i++)
+            {
+                if (!TryGetKnownSettlement(faction, i, out SettlementState site, out _) || site.Owner >= 0 && !IsHostile(faction, site.Owner)) continue;
+                long score = origin.DistanceSquared(site.Position);
+                // Prefer a neutral site before an enemy stronghold when both are similarly accessible.
+                if (site.Owner >= 0) score += 16000L * 16000;
+                if (score < best) { best = score; goal = i; }
+            }
+            if (goal >= 0)
+            {
+                var idle = new List<int>(); foreach (int id in army) if (CaptureTarget(faction, id) != goal) idle.Add(id);
+                if (idle.Count > 0) QueueCapture(faction, idle, goal);
+                return;
+            }
+            if (!IsHostile(faction, 0)) return;
+            // Do not cancel an in-progress sweep merely because another five seconds elapsed.
+            foreach (int id in army) if (GetTacticalMode(faction, id) == TacticalOrderMode.AttackMove) return;
+            Position destination = new Position(-World.HalfWidth / 2, ((Tick / (TicksPerSecond * 5)) % 5 - 2) * (World.HalfDepth / 3));
+            if (navigation != null && !navigation.TryFindPlacement(destination, 0, out destination)) return;
+            QueueTacticalGround(faction, army, TacticalOrderMode.AttackMove, destination, false, hero);
+        }
+    }
+}

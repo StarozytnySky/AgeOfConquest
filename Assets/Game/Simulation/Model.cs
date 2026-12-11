@@ -61,6 +61,7 @@ namespace Aoc.Simulation
         public ClassicUnitClass ClassId;
         public int AttackWindup, PendingAttackTarget;
         public int Experience, ArmyExperienceRemainder;
+        public int ItemHealth, ItemAttack, ItemMaxAttack, ItemSlash, ItemPierce, ItemLevel, ItemExperience;
         public int LastStrikeTargetId, LastStrikeTick, ConsecutiveStrikes;
         public int TrainingPartnerId; // -1 when not training.
         public int SquadMoveSpeed; // Zero means ordinary independent movement.
@@ -74,7 +75,7 @@ namespace Aoc.Simulation
 
     public struct SettlementState
     {
-        public int Id, Owner, HomeFaction, CaptureFaction, CaptureTicks;
+        public int Id, Owner, HomeFaction, CaptureFaction, CaptureTicks, Loyalty;
         public bool Fortress;
         public SettlementKind Kind;
         public Position Position;

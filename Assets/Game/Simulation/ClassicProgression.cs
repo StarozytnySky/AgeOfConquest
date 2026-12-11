@@ -45,6 +45,9 @@ namespace Aoc.Simulation
             return basic + (Level(experience) - 1) * (id == ClassicUnitClass.Hero ? HeroHealthPerLevel : HealthPerLevel);
         }
 
+        /// <summary>Include reversible equipment health in all health-dependent rules.</summary>
+        public static int MaximumHealth(UnitState unit) => MaximumHealth(unit.ClassId, unit.Experience) + unit.ItemHealth;
+
         /// <summary>Use the target-level XP formula recorded in VXCONST.INI.</summary>
         public static int KillExperience(int targetLevel) => Math.Max(1, Math.Min(MaximumLevel, targetLevel)) / LevelExperienceDivider + 1;
 
@@ -58,9 +61,9 @@ namespace Aoc.Simulation
             if (!unit.Alive || amount <= 0 || !Eligible(unit.ClassId)) return;
             int cap = Threshold(capLevel);
             if (unit.Experience >= cap) return;
-            int previous = MaximumHealth(unit.ClassId, unit.Experience);
+            int previous = MaximumHealth(unit);
             unit.Experience = (int)Math.Min(cap, (long)Math.Max(0, unit.Experience) + amount);
-            int next = MaximumHealth(unit.ClassId, unit.Experience);
+            int next = MaximumHealth(unit);
             unit.Health = Math.Min(next, unit.Health + next - previous);
         }
 
@@ -121,12 +124,12 @@ namespace Aoc.Simulation
             // Spread's exact curve is unknown: use 20% minimum of the interpolated damage, up to 100% at full HP.
             if ((flags & ClassicSpeciality.SpreadDamage) != 0)
             {
-                int maxHealth = ClassicProgression.MaximumHealth(target.ClassId, target.Experience);
+                int maxHealth = ClassicProgression.MaximumHealth(target);
                 hit = Math.Max(1L, hit * (SpreadPercent * (long)maxHealth + (100 - SpreadPercent) * (long)Math.Min(target.Health, maxHealth)) / (100L * maxHealth));
             }
             // The archive threshold takes precedence over the contradictory 50% manual description.
             if ((flags & ClassicSpeciality.DeathBlow) != 0 &&
-                (long)target.Health * 100 < (long)ClassicProgression.MaximumHealth(target.ClassId, target.Experience) * DeathBlowPercent)
+                (long)target.Health * 100 < (long)ClassicProgression.MaximumHealth(target) * DeathBlowPercent)
                 hit = target.Health;
             return (int)Math.Min(target.Health, hit);
         }
