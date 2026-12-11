@@ -479,6 +479,7 @@ namespace Aoc.Prototype
                 SettlementState state = match.SettlementAt(i);
                 var root = new GameObject("Settlement " + i); root.transform.SetParent(transform, false);
                 settlementRoots.Add(root);
+                if (state.Kind == SettlementKind.Shipyard) { settlementViews.Add(null); continue; }
                 Vector3 p = ToWorld(state.Position);
                 float width = state.Kind == SettlementKind.City ? 10f : state.Fortress ? 7f : 4f;
                 Mesh custom = WorldArtCatalog.At(artCatalog == null ? null : artCatalog.settlements,
@@ -1126,6 +1127,14 @@ namespace Aoc.Prototype
                 pendingTransport = TransportAction.None;
                 return;
             }
+            if (contextualAttach && selection.Count == 0 && selectedSettlement >= 0 && match.ClassicRules)
+            {
+                int destinationSite = PickKnownSettlement(screen);
+                int targetStructure = PickStructure(screen);
+                if (targetStructure >= 0 && match.StructureAt(targetStructure).Kind == ClassicStructureKind.Shipyard) destinationSite = match.StructureAt(targetStructure).Site;
+                if (destinationSite >= 0 && match.TryGetKnownSettlement(0,destinationSite,out SettlementState tributeSite,out bool visible) && visible && tributeSite.Owner == 0 &&
+                    match.QueueTribute(0,selectedSettlement,destinationSite == selectedSettlement ? -1 : destinationSite)) return;
+            }
             if (HandleStructureOrder(screen,contextualAttach)) return;
             int enemy, friendlyHero = -1;
             if (IsStrategicView)
@@ -1744,7 +1753,7 @@ namespace Aoc.Prototype
                 if (labelRect.Overlaps(layout.Top) || labelRect.Overlaps(layout.Bottom) ||
                     (renderDiagnostics && labelRect.Overlaps(layout.Diagnostics))) continue;
                 battleHud.Label(labelRect,
-                    (s.Kind == SettlementKind.City ? L("City") : s.Fortress ? L("Fort") : L("Village")) + " / " + owner + capture + (current ? "" : " | " + L("Last seen")));
+                    (s.Kind == SettlementKind.Shipyard ? "Shipyard" : s.Kind == SettlementKind.City ? L("City") : s.Fortress ? L("Fort") : L("Village")) + " / " + owner + capture + (current ? "" : " | " + L("Last seen")));
             }
             DrawConquestHud();
             DrawMoveFeedback();
@@ -1767,7 +1776,7 @@ namespace Aoc.Prototype
             {
                 string nation = site.HomeFaction >= 0 && match.NationOf(site.HomeFaction) == Civilization.Roman ? "rome" : "gaul";
                 portrait = nation + (site.Kind == SettlementKind.City ? "-city" : site.Fortress ? "-fortress" : "-village");
-                return (site.Kind == SettlementKind.City ? L("City") : site.Fortress ? L("Fort") : L("Village")) +
+                return (site.Kind == SettlementKind.Shipyard ? "Shipyard" : site.Kind == SettlementKind.City ? L("City") : site.Fortress ? L("Fort") : L("Village")) +
                     " | " + ClassicPlayerColors.Name(site.Owner) +
                     (current ? "" : " | " + L("Last seen"));
             }

@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.5.9 (supplemental asset integration, neutral behavior and loaded transport; remaining implementation, parity and runtime verification open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.5.10 (independent ports, automatic logistics and directional policies; remaining implementation, parity and runtime verification open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Current release sequence — Celtic Kings Fidelity
@@ -29,6 +29,17 @@ CK-13.7 resumed at the user's direction in 0.5.0. Supply/transport
 implementation remains unchanged; previous visual and measured performance gates remain open. Original assets must remain local and are
 not distributed. See `docs/ck/CK-12_01_03_ASSET_IMPORT.md` and
 `docs/ck/ASSET_DECODE_VALIDATION.json`.
+
+## Classic logistics & fidelity preparation checkpoint (0.5.10)
+
+- [x] CK-13.6/13.11: independent shipyard settlement identity, separate ownership/loyalty/stock, no population or production, 10,000 gold/food capacity, water endpoint, port construction and cargo use local stock. Generated port placement, automatic repair, capture details and native starting ownership remain unverified.
+- [x] CK-13.6: persistent physical tribute routes, 3-second dispatch check, gold before food, minimum stock >100, large loaded carrier. Boats between reachable ports on the same water region; land mule otherwise. One active carrier per source, complete automatic unloading consumes carrier, partial cargo retained. Native dispatch concurrency, manual carrier deletion, ownership and settlement classes require comparison. Town hall dispatch is an extension for port funding.
+- [x] CK-13.3: source-backed separate stock limits (town hall 100,000, village 5,000, port 10,000). Existing production rates and population rules remain provisional.
+- [x] CK-13.12: directional per-ally vision/support/tactical-control permissions; same-team scenario defaults retained, grant revalidation and cancellation of delegated orders. Bilateral negotiation, allied victory and complete shared economy/inventory/naval control open.
+- [x] CK-13.13: AI can fund independent ports by land delivery and operate existing cargo boats using port stocks. Native routing/strategy and complete siege/naval AI open.
+- [ ] CK-12.6/12.8/12.9: original full city layouts, supplemental shadows, reflections, effect sprites and complete HUD. Observed ritual MMP layout needs additional decoder work; no new art exported in 0.5.10.
+- [ ] CK-13.10/13.11/13.12: remaining quest items, native tavern services, wolf hunting, bilateral negotiation, exact formation bonus semantics and native rating functions. No substitute parity claim.
+- [ ] CK-13.14: compile and run all deferred tests; audit original gameplay including ports and directional policies; implement residual gaps; capture paired reference results; benchmark 20,000 active units. Six NUnit cases added, not run; all 90 offline Python tests passed, package verification separate. Do not mark the game complete before these gates.
 
 ## Classic gameplay & asset integration checkpoint (0.5.9)
 

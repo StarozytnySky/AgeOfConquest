@@ -8,13 +8,20 @@ namespace Aoc.Simulation
         private void PlanExtendedOpponent(int faction, int home, List<int> army)
         {
             if (!InfrastructureEnabled || home < 0) return;
-            int yard = ShipyardAt(home), battleShip = -1, healer = -1;
+            int port = NearestOwnedPort(faction,home);
+            int yard = ShipyardAt(port), battleShip = -1, healer = -1;
             foreach (int id in ShipIds)
             {
                 if (!TryGetUnit(id,out UnitState ship) || !ship.OnField || ship.Faction != faction) continue;
                 if (ship.ClassId == ClassicUnitClass.ShipL) { battleShip = id; break; }
             }
-            if (NavalEnabled && battleShip < 0 && localEconomies[home].Gold >= 3500 && CanBuildShip(faction,yard)) QueueBuildShip(faction,yard);
+            if (port >= 0 && battleShip < 0)
+            {
+                if (CanBuildShip(faction,yard)) QueueBuildShip(faction,yard);
+                else if (localEconomies[port].Gold < ShipGold && localEconomies[home].Gold >= 3500 && TributeTarget(home) != port)
+                    QueueTribute(faction,home,port);
+                if (localEconomies[port].Gold >= ShipGold && TributeTarget(home) == port) QueueTribute(faction,home,-1);
+            }
             if (battleShip >= 0 && TryGetUnit(battleShip,out UnitState vessel))
             {
                 int target = -1; long best = long.MaxValue;
@@ -27,7 +34,7 @@ namespace Aoc.Simulation
                 }
                 if (target >= 0 && vessel.TargetId != target) QueueShipAttack(faction,battleShip,target);
             }
-            PlanNavalCargo(faction,home);
+            if (port >= 0) PlanNavalCargo(faction,port);
             ClassicUnitClass mage = NationOf(faction) == Civilization.Gaul ? ClassicUnitClass.GDruid : ClassicUnitClass.RPriest;
             for (int i = 0; i < units.Count; i++)
             {

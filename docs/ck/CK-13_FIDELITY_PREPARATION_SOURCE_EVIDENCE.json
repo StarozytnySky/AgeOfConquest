@@ -1,0 +1,96 @@
+{
+  "reference": "Original Celtic Kings: Rage of War",
+  "pack": "data.pak",
+  "pack_sha256": "763580361887d7a330cf3f332e406303734412d85e23fca22365452246f3a7d4",
+  "entries": [
+    {
+      "name": "CLASSES\\BASESHIPYARD.SC.XML",
+      "sha256": "d2236a84a34ee60582c16e40ddbee9116ef59d44400d531b58f52e1e6c2fafcf",
+      "bytes": 3240
+    },
+    {
+      "name": "CLASSES\\BASETOWNHALL.SC.XML",
+      "sha256": "2c65ee84f0141c7834c56148ec5905b958da0fa6fe96f0c36ca1c615f898f134",
+      "bytes": 1418
+    },
+    {
+      "name": "CLASSES\\BASEVILLAGE.SC.XML",
+      "sha256": "082bd5faa936f66d492e5fd3d98d34af260dc7e01c9aeb5e921b7ce7a1fc4717",
+      "bytes": 2709
+    },
+    {
+      "name": "INTERFACE\\MENU\\DIPLOMACY.INI",
+      "sha256": "4c4f9032f745db0aa576f4921fdbbf776dde0ff21a83e63858288c58ae04cdc1",
+      "bytes": 12040
+    },
+    {
+      "name": "SUBAI\\SHIPYARD_IDLE.VS",
+      "sha256": "362d6bab25ddd08518667f315542303613515afe1434be9979e7f65d2d277daa",
+      "bytes": 831
+    },
+    {
+      "name": "SUBAI\\VILLAGE_IDLE.VS",
+      "sha256": "7de948430c9f2e3bfe194030ff486a02f96fb9d5ab2a6bdc1ab8952c4d857a9c",
+      "bytes": 541
+    },
+    {
+      "name": "SUBAI\\VILLAGE_STOPTRIBUTE.VS",
+      "sha256": "ba06cd2c87313bfb12f359a1d5e749e6b2016fc8449be84de67c8c4186180900",
+      "bytes": 63
+    },
+    {
+      "name": "SUBAI\\VILLAGE_TRIBUTEFOOD.VS",
+      "sha256": "e32f12e361f48528b6be004c55c4600ebc496eb43e7db1a98281960090f82ea1",
+      "bytes": 98
+    },
+    {
+      "name": "SUBAI\\WAGON_UNLOAD.VS",
+      "sha256": "9dc36de842f729193992f6ff208294c93a1dab632df46176e4570c9e507872b4",
+      "bytes": 435
+    },
+    {
+      "name": "VXCONST.INI",
+      "sha256": "d3510960500e1daa6434313a81b536af88b2181e429511780ca0b6f06b863830",
+      "bytes": 10192
+    }
+  ],
+  "observations": {
+    "shipyard": {
+      "health": 5000,
+      "sight": 900,
+      "initial_food": 150,
+      "initial_gold": 0,
+      "population": 0,
+      "stock_cap": 10000
+    },
+    "town_stock_cap": 100000,
+    "village_stock_cap": 5000,
+    "tribute_interval_ms": 3000,
+    "minimum_stock_exclusive": 100,
+    "priority": [
+      "gold",
+      "food"
+    ],
+    "full_load": 1000,
+    "unload_script_erases_carrier": true,
+    "diplomacy": "separate your/their policy"
+  },
+  "provisional": [
+    "procedural port placement and initial owner",
+    "one in-flight carrier per source",
+    "town hall tribute extension",
+    "partial unloading",
+    "manual reusable carriers",
+    "AI funding",
+    "directional grants gated on symmetric alliance"
+  ],
+  "unresolved": [
+    "native formation arithmetic",
+    "native score functions",
+    "native treaty negotiation",
+    "native city layouts",
+    "remaining item and service scripts",
+    "supplemental effect decoding",
+    "native auto repair"
+  ]
+}

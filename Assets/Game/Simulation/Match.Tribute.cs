@@ -1,0 +1,78 @@
+using System;
+using System.Collections.Generic;
+
+namespace Aoc.Simulation
+{
+    public sealed partial class Match
+    {
+        public const int TributeInterval = 3 * TicksPerSecond;
+        private int[] tributeTargets, tributeOwners, tributeCarriers;
+        private readonly HashSet<int> automaticTributeCarriers = new HashSet<int>();
+
+        /// <summary>Allocate one persistent supply destination and one in-flight carrier per settlement.</summary>
+        private void InitializeTribute()
+        {
+            tributeTargets = new int[settlements.Count]; tributeOwners = new int[settlements.Count]; tributeCarriers = new int[settlements.Count];
+            Array.Fill(tributeTargets,-1); Array.Fill(tributeOwners,-1); Array.Fill(tributeCarriers,-1);
+        }
+
+        public int TributeTarget(int site) => tributeTargets != null && (uint)site < tributeTargets.Length ? tributeTargets[site] : -1;
+
+        /// <summary>Validate both current owners and the available route domain. A negative destination stops future dispatch.</summary>
+        private bool CanSetTribute(int faction,int source,int destination)
+        {
+            if (!ClassicRules || benchmark || !ValidPlayer(faction) || IsEliminated(faction) || !OwnsTransportSite(faction,source)) return false;
+            return destination == -1 || source != destination && OwnsTransportSite(faction,destination);
+        }
+
+        /// <summary>Start or stop a persistent physical supply route; existing dispatched carriers are not recalled.</summary>
+        public bool QueueTribute(int faction,int source,int destination)
+        {
+            if (Result != MatchResult.Running || !CanSetTribute(faction,source,destination)) return false;
+            orders.Add(new Order { Kind = OrderKind.Tribute, Faction = faction, SettlementId = source, TargetId = destination }); return true;
+        }
+
+        private void ApplyTribute(Order order)
+        {
+            int source = order.SettlementId;
+            if (!CanSetTribute(order.Faction,source,order.TargetId)) return;
+            tributeTargets[source] = order.TargetId; tributeOwners[source] = order.TargetId < 0 ? -1 : order.Faction;
+        }
+
+        /// <summary>Native scripts check supply every three seconds, gold before food, with a large transport.
+        /// This implementation bounds outstanding dispatches to one per source and never transfers resources without a carrier.</summary>
+        private void ResolveTribute()
+        {
+            if (tributeTargets == null || Tick % TributeInterval != 0 || Result != MatchResult.Running) return;
+            for (int source = 0; source < tributeTargets.Length; source++)
+            {
+                int destination = tributeTargets[source], owner = tributeOwners[source];
+                if (destination < 0) continue;
+                if (!CanSetTribute(owner,source,destination)) { tributeTargets[source] = tributeOwners[source] = -1; continue; }
+                if (TryGetUnit(tributeCarriers[source],out UnitState existing) && existing.Alive && (existing.TransportAction != TransportAction.None || existing.CargoGold > 0 || existing.CargoFood > 0)) continue;
+                var stock = localEconomies[source]; var target = localEconomies[destination];
+                int cap = ClassicEconomy.Capacity(settlements[destination].Kind);
+                // Avoid launching into a full destination. Remaining cargo is retained if capacity changes en route.
+                bool gold = stock.Gold > MinimumCargoCreationStock && target.Gold < cap;
+                if (!gold && (stock.Food <= MinimumCargoCreationStock || target.Food >= cap)) continue;
+                int yard = ShipyardAt(source), targetYard = ShipyardAt(destination);
+                bool boat = NavalEnabled && shipyardDocks.TryGetValue(yard,out DockPair from) && shipyardDocks.TryGetValue(targetYard,out DockPair to) &&
+                    structures[yard].Alive && structures[targetYard].Alive && WaterRegion(from.Water) == WaterRegion(to.Water);
+                var hint = new NavigationGrid.RouteHint();
+                if (!boat && navigation != null && !navigation.TryGetWaypointForTick(settlements[source].Position,settlements[destination].Position,source,ref hint,out _,out _)) continue;
+                int id = nextUnitId;
+                var creation = new Order { Faction = owner, SettlementId = source, TargetId = yard, ExpectedItem = LargeCargoLoad, Append = gold };
+                if (boat) ApplyCreateCargoBoat(creation); else ApplyCreateCargoMule(creation);
+                if (nextUnitId == id || !TryGetUnit(id,out UnitState carrier)) continue;
+                if (!CanTransportAt(carrier,destination)) continue;
+                // Start unloading immediately, using the same physical transfer pipeline as manual orders.
+                int slot = unitSlots[id];
+                carrier.TransportAction = gold ? TransportAction.UnloadGold : TransportAction.UnloadFood;
+                carrier.TransportSite = destination; carrier.Destination = CargoDestination(carrier,destination);
+                carrier.TacticalMode = TacticalOrderMode.None; units[slot] = carrier;
+                int index = activeTransports.BinarySearch(id); if (index < 0) activeTransports.Insert(~index,id);
+                tributeCarriers[source] = id; automaticTributeCarriers.Add(id);
+            }
+        }
+    }
+}

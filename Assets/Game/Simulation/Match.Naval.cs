@@ -28,8 +28,11 @@ namespace Aoc.Simulation
         public int ShipyardAt(int site) => shipyardStructures != null && (uint)site < shipyardStructures.Length ? shipyardStructures[site] : -1;
         public int ShipBuildRemaining(int id) => shipJobs.TryGetValue(id, out var job) ? Math.Max(0, job.Finish - Tick) : 0;
 
-        /// <summary>Create one water-only navigation graph and cardinal dry-land/water pairs.</summary>
-        private void InitializeNaval(ProceduralTerrain terrain, HashSet<Position> occupied)
+        private readonly SortedDictionary<int, DockPair> independentPorts = new SortedDictionary<int, DockPair>();
+        public static bool IsTownHall(SettlementKind kind) => kind == SettlementKind.Fortress || kind == SettlementKind.City;
+
+        /// <summary>Create independent coastal settlement identities before sizing any site-indexed arrays.</summary>
+        private void PrepareIndependentPorts(ProceduralTerrain terrain)
         {
             waterTopology = terrain.Hydrology;
             if (waterTopology.WaterCellCount == 0) return;
@@ -45,23 +48,57 @@ namespace Aoc.Simulation
                     docks.Add(new DockPair { Land = shore, Water = waterNavigation.GetCellCenter(nx, nz) });
                 }
             }
-            // Provisional generated shipyards: coastal town services, not yet independent settlements.
-            for (int site = 0; site < settlements.Count; site++)
+            int originalCount = settlements.Count;
+            // Generated placement is provisional; avoid overlapping town seeds or another port.
+            for (int site = 0; site < originalCount; site++)
             {
-                if (settlements[site].Kind == SettlementKind.Village) continue;
+                if (!IsTownHall(settlements[site].Kind)) continue;
                 Position center = settlements[site].Position;
                 long best = 30000L * 30000; int chosen = -1;
                 for (int i = 0; i < docks.Count; i++)
                 {
                     var dock = docks[i]; long distance = dock.Land.DistanceSquared(center);
-                    if (distance >= best || occupied.Contains(dock.Land)) continue;
+                    if (distance >= best) continue;
+                    bool clear = true;
+                    foreach (var other in settlements)
+                        if (other.Position.DistanceSquared(dock.Land) < 8000L * 8000) { clear = false; break; }
+                    if (!clear) continue;
                     best = distance; chosen = i;
                 }
                 if (chosen < 0) continue;
-                var selected = docks[chosen]; occupied.Add(selected.Land);
-                int id = AddStructure(ClassicStructureKind.Shipyard,site,settlements[site].Owner,selected.Land,BuildingHealth);
-                shipyardStructures[site] = id; shipyardDocks.Add(id,selected);
+                var selected = docks[chosen];
+                if (!navigation.TryGetWaypoint(center,selected.Land,out _)) continue;
+                int port = settlements.Count;
+                AddSettlement(settlements[site].Owner, -1, SettlementKind.Shipyard, selected.Land);
+                localEconomies[port] = new SettlementEconomy { Food = 150 };
+                independentPorts.Add(port, selected);
             }
+        }
+
+        /// <summary>Bind each independent port to its own building and water endpoint.</summary>
+        private void InitializeNaval()
+        {
+            foreach (var pair in independentPorts)
+            {
+                int site = pair.Key;
+                int id = AddStructure(ClassicStructureKind.Shipyard, site, settlements[site].Owner, pair.Value.Land, BuildingHealth);
+                shipyardStructures[site] = id; shipyardDocks.Add(id, pair.Value);
+            }
+        }
+
+        /// <summary>Find a functioning owned port nearest a town; never alias its stock to the town.</summary>
+        public int NearestOwnedPort(int faction, int site)
+        {
+            if (!ValidPlayer(faction) || (uint)site >= settlements.Count) return -1;
+            int bestSite = -1; long best = long.MaxValue;
+            foreach (var pair in independentPorts)
+            {
+                int yard = ShipyardAt(pair.Key);
+                if (!OwnsStructure(faction,yard) || !structures[yard].Alive) continue;
+                long distance = settlements[site].Position.DistanceSquared(pair.Value.Land);
+                if (distance < best) { best = distance; bestSite = pair.Key; }
+            }
+            return bestSite;
         }
         private int WaterRegion(Position position) => waterTopology.RegionAt(World.XCell(position.X,NavigationGrid.CellSize),World.ZCell(position.Z,NavigationGrid.CellSize));
         private bool TryDock(Position requested, Position vessel, long maximumDistance, out DockPair result)

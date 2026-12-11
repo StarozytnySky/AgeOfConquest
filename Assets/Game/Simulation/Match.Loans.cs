@@ -31,7 +31,7 @@ namespace Aoc.Simulation
             for (int site = 0; site < loans.Length; site++)
             {
                 var loan = loans[site]; if (loan.Principal <= 0 || Tick < loan.Due) continue;
-                loan.Principal = (int)Math.Min(ClassicEconomy.StockLimit, (long)loan.Principal + (long)loan.Principal * LoanInterestPercent / 100);
+                loan.Principal = (int)Math.Min(1000000, (long)loan.Principal + (long)loan.Principal * LoanInterestPercent / 100);
                 loan.Due += LoanPeriod; loans[site] = loan;
             }
         }

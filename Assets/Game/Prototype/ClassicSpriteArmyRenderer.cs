@@ -319,7 +319,7 @@ namespace Aoc.Prototype
                 var structure = match.StructureAt(i);
                 if (!structure.Alive || !match.CanSeeStructure(0,i) || !chunks.IsVisible(structure.Position)) continue;
                 int owner = match.StructureOwner(i);
-                int founder = structure.Site >= 0 ? match.SettlementAt(structure.Site).HomeFaction : owner;
+                int founder = structure.Kind == ClassicStructureKind.Shipyard ? structure.Owner : structure.Site >= 0 ? match.SettlementAt(structure.Site).HomeFaction : owner;
                 bool roman = founder >= 0 && match.NationOf(founder) == Civilization.Roman;
                 // Match the settlement renderer's stable founding nation when a neutral site has no founding player.
                 if (founder < 0 && structure.Site >= 0) roman = ClassicSettlementRenderer.FoundingNation(match.SettlementAt(structure.Site).Id,-1) == 1;

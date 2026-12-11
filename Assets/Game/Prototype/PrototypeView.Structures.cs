@@ -43,6 +43,7 @@ namespace Aoc.Prototype
             int id = PickStructure(screen); if (id < 0) return false;
             selectedStructure = id;
             var structure = match.StructureAt(id);
+            if (structure.Kind == ClassicStructureKind.Shipyard) selectedSettlement = structure.Site;
             if ((int)structure.Kind < ClassicResearch.ServiceCount && match.StructureOwner(id) == 0)
             {
                 selectedSettlement = structure.Site; researchService = (SettlementService)structure.Kind; researchOpen = true; researchPage = 0;
@@ -109,6 +110,9 @@ namespace Aoc.Prototype
             int target = PickStructure(screen);
             if (target >= 0 && selection.Count > 0 && match.StructureOwner(target) == 0 && match.StructureAt(target).Kind == ClassicStructureKind.Catapult)
             { ExpandOrderSelection(); if (match.QueueCatapultCrew(0,orderSelection,target)) return true; }
+            if (target >= 0 && selection.Count > 0 && match.StructureAt(target).Kind == ClassicStructureKind.Shipyard &&
+                (match.StructureOwner(target) < 0 || match.IsHostile(0,match.StructureOwner(target))))
+            { ExpandOrderSelection(); if (match.QueueCapture(0,orderSelection,match.StructureAt(target).Site)) return true; }
             if (target >= 0 && match.IsHostile(0,match.StructureOwner(target)) && match.StructureAt(target).Alive)
             {
                 if (OwnStructureSelection && match.StructureAt(selectedStructure).Kind == ClassicStructureKind.Catapult)
@@ -147,7 +151,14 @@ namespace Aoc.Prototype
             if (HasStructureSelection)
             {
                 var s = match.StructureAt(selectedStructure);
-                battleHud.Box(StructurePanelRect(0),$"{s.Kind} | {s.Health}/{s.MaximumHealth}");
+                string detail = $"{s.Kind} | {s.Health}/{s.MaximumHealth}";
+                if (s.Kind == ClassicStructureKind.Shipyard && OwnStructureSelection)
+                {
+                    var stock = match.SettlementEconomyAt(s.Site);
+                    int tribute = match.TributeTarget(s.Site);
+                    detail = $"Port: {stock.Gold} gold / {stock.Food} food | {s.Health} HP" + (tribute >= 0 ? $" | Supply #{tribute + 1}" : "");
+                }
+                battleHud.Box(StructurePanelRect(0),detail);
                 if (OwnStructureSelection)
                 {
                     string text = "Repair (500 gold)";

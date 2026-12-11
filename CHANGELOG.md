@@ -1,3 +1,15 @@
+# 0.5.10 — Classic Logistics & Fidelity Preparation
+
+- Separate coastal shipyards into independent capturable settlement identities with local stocks and no population growth.
+- Add bounded persistent physical tribute routes with source/destination validation, same-water-region boats, land mules and removal after complete automatic unloading.
+- Apply native per-type stock caps to production and unloading; direct diplomacy grants separate vision, food support and tactical control.
+- Adapt AI port funding, cargo routing, HUD, fog, recruitment and elimination checks.
+- Author six NUnit cases; runtime, native parity and measured 20k performance remain open.
+
+# 0.5.9 — Classic Gameplay & Asset Integration
+
+- Add optional local supplemental sprites, neutral wildlife behavior, and loaded cargo creation commands.
+
 # 0.5.8 — Classic Gameplay Final Expansion
 
 - Add optional team-scoped tactical Shared Control with command-time checks and revocation when alliance ends.

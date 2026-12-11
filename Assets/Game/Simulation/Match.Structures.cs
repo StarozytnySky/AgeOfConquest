@@ -50,10 +50,11 @@ namespace Aoc.Simulation
             shipyardStructures = new int[settlements.Count];
             Array.Fill(shipyardStructures, -1);
             var occupied = new HashSet<Position>();
+            foreach (var site in settlements) occupied.Add(site.Position);
             for (int site = 0; site < settlements.Count; site++)
             {
                 for (int service = 0; service < ClassicResearch.ServiceCount; service++) serviceStructures[site, service] = -1;
-                if (settlements[site].Kind == SettlementKind.Village) continue;
+                if (!IsTownHall(settlements[site].Kind)) continue;
                 Position center = settlements[site].Position;
                 occupied.Add(center);
                 for (int service = 0; service < ClassicResearch.ServiceCount; service++)
@@ -76,7 +77,7 @@ namespace Aoc.Simulation
                     occupied.Add(position);
                 }
             }
-            if (terrain != null) InitializeNaval(terrain, occupied);
+            if (terrain != null) InitializeNaval();
         }
 
         private bool TryStructurePlacement(Position request, Position center, HashSet<Position> occupied, out Position position)

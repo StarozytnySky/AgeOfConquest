@@ -84,7 +84,7 @@ namespace Aoc.Simulation
             if (!NavalEnabled) return;
             for (int faction = 0; faction < PlayerCount; faction++)
             {
-                int yard = ShipyardAt(HomeSettlement(faction));
+                int yard = ShipyardAt(NearestOwnedPort(faction,HomeSettlement(faction)));
                 if (!shipyardDocks.TryGetValue(yard,out var dock)) continue;
                 if (Spawn(faction,UnitKind.Infantry,dock.Water,ClassicUnitClass.ShipS))
                     shipPassengers.Add(nextUnitId-1,new System.Collections.Generic.List<int>(0));

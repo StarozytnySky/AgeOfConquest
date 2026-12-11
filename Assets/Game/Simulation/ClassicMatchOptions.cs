@@ -52,13 +52,13 @@ namespace Aoc.Simulation
         public bool SharedControl { get; private set; }
         public int VictoryLimit { get; private set; }
         public int TeamOf(int player) => ValidPlayer(player) ? initialTeams[player] : -1;
-        /// <summary>Share food only within the configured team while the alliance remains active.</summary>
+        /// <summary>Share food only from active allies who grant support.</summary>
         public int SupplyMask(int player)
         {
             if (!ValidPlayer(player)) return 0;
             int mask = 1 << player;
-            if (SharedSupport) for (int i = 0; i < PlayerCount; i++)
-                if (initialTeams[player] == initialTeams[i] && Relation(player, i) == DiplomaticRelation.Ally) mask |= 1 << i;
+            for (int i = 0; i < PlayerCount; i++)
+                if (HasDiplomaticGrant(i,player,DiplomaticPolicy.Support)) mask |= 1 << i;
             return mask;
         }
         private int[] homeSites, eliminationRemaining, militaryCounts;
@@ -93,6 +93,7 @@ namespace Aoc.Simulation
                 initialTeams[i] = options?.TeamAt(i) ?? i;
                 for (int j = 0; j <= i; j++) if (initialTeams[i] == initialTeams[j]) relations[i,j] = relations[j,i] = DiplomaticRelation.Ally;
             }
+            InitializeDiplomaticPolicies();
         }
         /// <summary>Keep existing two start sites and choose additional separated, already generated settlement pads.</summary>
         private void AssignPlayerHomes()
@@ -119,7 +120,7 @@ namespace Aoc.Simulation
         {
             if (VictoryRule == ClassicVictoryRule.HomeCapture || Tick % TicksPerSecond != 0 || Result != MatchResult.Running) return;
             Array.Clear(hasTownHall, 0, PlayerCount); Array.Clear(militaryCounts, 0, PlayerCount);
-            foreach (var site in settlements) if (ValidPlayer(site.Owner) && site.Kind != SettlementKind.Village) hasTownHall[site.Owner] = true;
+            foreach (var site in settlements) if (ValidPlayer(site.Owner) && IsTownHall(site.Kind)) hasTownHall[site.Owner] = true;
             for (int i = 0; i < units.Count; i++) { var u = units[i]; if (u.Alive && !IsWildlife(u.ClassId) && ClassicCombat.CanAttack(u.ClassId)) militaryCounts[u.Faction]++; }
             for (int f = 0; f < PlayerCount; f++)
             {

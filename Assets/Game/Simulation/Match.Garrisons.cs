@@ -15,7 +15,7 @@ namespace Aoc.Simulation
             for (int i = 0; i < garrisons.Length; i++) garrisons[i] = new List<int>();
         }
         private bool OwnsGarrison(int faction, int site) => ClassicRules && !benchmark && ValidPlayer(faction) && !IsEliminated(faction) &&
-            (uint)site < (uint)settlements.Count && settlements[site].Owner == faction && settlements[site].Kind != SettlementKind.Village;
+            (uint)site < (uint)settlements.Count && settlements[site].Owner == faction && IsTownHall(settlements[site].Kind);
         public int GarrisonCount(int faction, int site) => OwnsGarrison(faction, site) ? garrisons[site].Count : 0;
         /// <summary>Approach a friendly town hall. Villages have no holder capacity in the reference XML.</summary>
         public bool QueueGarrisonEntry(int faction, IReadOnlyList<int> ids, int site)

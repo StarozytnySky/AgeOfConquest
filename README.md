@@ -1,7 +1,13 @@
-# Age of Conquest — 0.5.9 Classic Gameplay & Asset Integration
+# Age of Conquest — 0.5.10 Classic Logistics & Fidelity Preparation
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## Classic Logistics & Fidelity Preparation (0.5.10)
+
+Independent coastal ports own stock, loyalty and a water endpoint; ports have no civilian production or recruitment. Select an owned settlement and right-click another owned settlement to start automatic supply, or itself to stop dispatch. Port building and loaded cargo commands use the port's own stock. F5 diplomacy exposes directional vision, support and tactical control policies. Existing local art packs remain compatible; no new art import is required.
+
+See `docs/ck/CK-13_FIDELITY_PREPARATION.md` for source-backed rules, provisional placement/dispatch, and the still-open parity gates.
 
 ## Classic Gameplay & Asset Integration (0.5.9)
 

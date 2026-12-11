@@ -16,12 +16,11 @@ namespace Aoc.Simulation
         /// <summary>Share direct allied sight without leaking visibility through unrelated third-party alliances.</summary>
         private int[] SharedSightMasks()
         {
-            if (!SharedVision) return null;
             for (int owner = 0; owner < PlayerCount; owner++)
             {
                 int mask = 1 << owner;
                 for (int viewer = 0; viewer < PlayerCount; viewer++)
-                    if (!IsEliminated(viewer) && Relation(owner, viewer) == DiplomaticRelation.Ally) mask |= 1 << viewer;
+                    if (HasDiplomaticGrant(owner,viewer,DiplomaticPolicy.Vision)) mask |= 1 << viewer;
                 sharedSight[owner] = mask;
             }
             return sharedSight;

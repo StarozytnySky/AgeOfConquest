@@ -33,7 +33,7 @@ namespace Aoc.Simulation
         private const int CaptureRadius = 4500;
         private const int StockLimit = 1000000;
 
-        private enum OrderKind { Move, Attack, Recruit, Transport, Train, StopTraining, GroupMarch, HeroAttach, HeroDetach, HeroFormation, HeroMove, HeroAttack, Tactical, ItemPickup, ItemDrop, ItemTransfer, ItemUse, Capture, Diplomacy, Explore, Heal, EnterGarrison, ExitGarrison, VisitRuin, TownAction, Research, MassHeal, Jupiter, GateMode, StructureRepair, StructureAttack, BuildCatapult, DisbandCatapult, CatapultAttack, BuildShip, ShipMove, ShipAttack, BoardShip, UnloadShip, Ritual, JoinCatapult, CatapultGround, CatapultUnit, CatapultStop, AnimalFlight, CreateCargoBoat, CreateCargoMule }
+        private enum OrderKind { Move, Attack, Recruit, Transport, Train, StopTraining, GroupMarch, HeroAttach, HeroDetach, HeroFormation, HeroMove, HeroAttack, Tactical, ItemPickup, ItemDrop, ItemTransfer, ItemUse, Capture, Diplomacy, Explore, Heal, EnterGarrison, ExitGarrison, VisitRuin, TownAction, Research, MassHeal, Jupiter, GateMode, StructureRepair, StructureAttack, BuildCatapult, DisbandCatapult, CatapultAttack, BuildShip, ShipMove, ShipAttack, BoardShip, UnloadShip, Ritual, JoinCatapult, CatapultGround, CatapultUnit, CatapultStop, AnimalFlight, CreateCargoBoat, CreateCargoMule, Tribute, DiplomaticPolicy }
         private struct Order
         {
             public OrderKind Kind;
@@ -272,7 +272,8 @@ namespace Aoc.Simulation
                     i < 2 ? SettlementKind.Fortress : SettlementKind.Village, ProceduralTerrain.PrototypeSettlement(World, i));
             }
             AssignPlayerHomes();
-            if (ClassicRules) { InitializeGarrisons(); townPlans = new TownPlan[settlements.Count]; InitializeInfrastructure(matchOptions?.EnableInfrastructure ?? false); InitializeLoans(); }
+            if (ClassicRules && matchOptions?.EnableInfrastructure == true && terrain != null) PrepareIndependentPorts(terrain);
+            if (ClassicRules) { InitializeGarrisons(); townPlans = new TownPlan[settlements.Count]; InitializeInfrastructure(matchOptions?.EnableInfrastructure ?? false); InitializeLoans(); InitializeTribute(); }
             Territories = new WorldTerritories(World, terrain, settlements, PlayerCount);
             for (int faction = 0; faction < PlayerCount; faction++)
             {
@@ -503,6 +504,7 @@ namespace Aoc.Simulation
             }
             if (ClassicRules && !benchmark && hasCasualties) { ResolveSinking(); ResolveMassHealDeaths(); }
             RetireCasualties();
+            if (ClassicRules && !benchmark) ResolveTribute();
             if (Result == MatchResult.Running) { AdvanceTacticalPlans(); AdvanceExplorers(); }
             if (Fog != null && Tick % WorldFog.RefreshPeriod == 0) Fog.Refresh(units, settlements, structures, SharedSightMasks());
             if (benchmark) return;
@@ -545,6 +547,8 @@ namespace Aoc.Simulation
                 if (order.Kind == OrderKind.EnterGarrison || order.Kind == OrderKind.ExitGarrison) { ApplyGarrisonOrder(order); continue; }
                 if (order.Kind == OrderKind.Explore) { ApplyExploreOrder(order); continue; }
                 if (order.Kind == OrderKind.Diplomacy) { ApplyDiplomacy(order); continue; }
+                if (order.Kind == OrderKind.DiplomaticPolicy) { ApplyDiplomaticPolicy(order); continue; }
+                if (order.Kind == OrderKind.Tribute) { ApplyTribute(order); continue; }
                 if ((int)order.Kind >= (int)OrderKind.ItemPickup && (int)order.Kind <= (int)OrderKind.ItemUse) { ApplyItemOrder(order); continue; }
                 if ((int)order.Kind >= (int)OrderKind.HeroAttach) { ApplyHeroOrder(order); continue; }
                 if (!OwnsLivingUnit(order.Faction, order.UnitId)) continue;
@@ -865,13 +869,15 @@ namespace Aoc.Simulation
                 if (owned)
                 {
                     SettlementEconomy site = localEconomies[siteId];
-                    ClassicSupply.Transfer(ref site, ref mule, mule.TransportAction);
+                    ClassicSupply.Transfer(ref site, ref mule, mule.TransportAction, ClassicEconomy.Capacity(settlements[siteId].Kind));
                     localEconomies[siteId] = site;
                 }
                 mule.TransportAction = TransportAction.None; mule.TransportSite = -1;
                 mule.Destination = mule.Position;
                 units[slot] = mule;
                 activeTransports.RemoveAt(i);
+                if (owned && mule.CargoGold == 0 && mule.CargoFood == 0 && automaticTributeCarriers.Remove(id))
+                    DamageItemTarget(id, int.MaxValue);
             }
         }
 
@@ -955,7 +961,7 @@ namespace Aoc.Simulation
                 UnitState unit = units[i];
                 if (unit.Alive) continue;
                 int last = units.Count - 1;
-                CancelTactical(unit.Id);
+                CancelTactical(unit.Id); automaticTributeCarriers.Remove(unit.Id);
                 RetireHeroLinks(unit.Id); RetireVehicleMember(unit);
                 if (unit.HolderSite > 0) garrisons[unit.HolderSite - 1].Remove(unit.Id);
                 if (InfrastructureEnabled && unit.ClassId == ClassicUnitClass.RLiberatus) bestLiberatus[unit.Faction] = Math.Max(bestLiberatus[unit.Faction], ClassicProgression.Level(unit.Experience));

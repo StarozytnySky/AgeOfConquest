@@ -43,9 +43,7 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Grant tactical land control only to living, direct allies on the configured team.</summary>
-        public bool CanShareTacticalControl(int controller, int owner) => SharedControl && ClassicRules && !benchmark &&
-            ValidPlayer(controller) && ValidPlayer(owner) && controller != owner && !IsEliminated(controller) && !IsEliminated(owner) &&
-            TeamOf(controller) == TeamOf(owner) && Relation(controller, owner) == DiplomaticRelation.Ally;
+        public bool CanShareTacticalControl(int controller, int owner) => ClassicRules && !benchmark && HasDiplomaticGrant(owner,controller,DiplomaticPolicy.Control);
 
         /// <summary>Selection permission is deliberately narrower than ownership; allied ships and logistics stay owner-only.</summary>
         public bool CanControlUnit(int controller, UnitState unit) => unit.OnField && ValidPlayer(controller) && !IsEliminated(controller) &&

@@ -94,13 +94,13 @@ namespace Aoc.Simulation
             for (int i = 0; i < settlements.Count; i++)
             {
                 SettlementState s = settlements[i];
-                Add(s.Owner, s.Position, s.Kind == SettlementKind.City ? 10 : s.Fortress ? 9 : 7);
+                Add(s.Owner, s.Position, s.Kind == SettlementKind.Shipyard ? (900 * ClassicUnitCatalog.MillimetersPerReferenceUnit + CellSize - 1) / CellSize : s.Kind == SettlementKind.City ? 10 : s.Fortress ? 9 : 7);
             }
             if (structures != null) foreach (var building in structures)
             {
                 if (!building.Alive) continue;
                 int owner = building.Site >= 0 ? settlements[building.Site].Owner : building.Owner;
-                int sight = building.Kind == ClassicStructureKind.Tower ? 500 : building.Kind == ClassicStructureKind.Catapult ? (building.Built ? 850 : 150) : 600;
+                int sight = building.Kind == ClassicStructureKind.Shipyard ? 900 : building.Kind == ClassicStructureKind.Tower ? 500 : building.Kind == ClassicStructureKind.Catapult ? (building.Built ? 850 : 150) : 600;
                 Add(owner, building.Position, (sight * ClassicUnitCatalog.MillimetersPerReferenceUnit + CellSize - 1) / CellSize);
             }
             for (int f = 0; f < Factions; f++)

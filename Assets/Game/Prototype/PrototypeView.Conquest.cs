@@ -22,19 +22,24 @@ namespace Aoc.Prototype
         private Rect DiplomacyRect()
         {
             ClassicBattleLayout layout = BattleLayout; float s = layout.Scale;
-            return new Rect(layout.Width - 302 * s, layout.Top.yMax + 46 * s, 296 * s, 88 * s);
+            return new Rect(layout.Width - 302 * s, layout.Top.yMax + 46 * s, 296 * s, 172 * s);
         }
         private Rect RelationRect(int index)
         {
             Rect panel = DiplomacyRect(); float s = BattleLayout.Scale;
             return new Rect(panel.x + 4 * s + index * (panel.width - 8 * s) / 3, panel.y + 44 * s, (panel.width - 8 * s) / 3 - 2 * s, 36 * s);
         }
+        private Rect PolicyRect(int index)
+        {
+            Rect panel = DiplomacyRect(); float s = BattleLayout.Scale;
+            return new Rect(panel.x + 4*s + index*(panel.width-8*s)/3, panel.y+102*s,(panel.width-8*s)/3-2*s,32*s);
+        }
         private Rect DiplomacyCycleRect() { Rect panel = DiplomacyRect(); return new Rect(panel.x, panel.y, panel.width, 40 * BattleLayout.Scale); }
         private Rect GarrisonRect() { ClassicBattleLayout layout = BattleLayout; return new Rect(6 * layout.Scale, layout.Top.yMax + 46 * layout.Scale, 190 * layout.Scale, 36 * layout.Scale); }
         private Rect TownActionRect(int index) { Rect r = GarrisonRect(); r.y += (index + 1) * (r.height + 2 * BattleLayout.Scale); return r; }
         private int TownActionCount => match.InfrastructureEnabled ? 3 : (match.NationOf(0) == Civilization.Roman ? 3 : 1);
         private TownAction TownActionAt(int index) => match.NationOf(0) == Civilization.Gaul && index > 0 ? (index == 1 ? TownAction.TakeLoan : TownAction.RepayLoan) : (index == 3 ? TownAction.RepayLoan : (TownAction)index);
-        private bool ShowsGarrison => selectedSettlement >= 0 && match.SettlementAt(selectedSettlement).Owner == 0 && match.SettlementAt(selectedSettlement).Kind != SettlementKind.Village;
+        private bool ShowsGarrison => selectedSettlement >= 0 && match.SettlementAt(selectedSettlement).Owner == 0 && Match.IsTownHall(match.SettlementAt(selectedSettlement).Kind);
         private bool ShowsLoadedMules => selectedSettlement >= 0 && match.SettlementAt(selectedSettlement).Owner == 0;
         private Rect LoadedMuleRect(int index) => TownActionRect((ShowsGarrison ? TownActionCount : 0) + index);
         private bool BlocksConquestHud(Vector2 point)
@@ -65,7 +70,11 @@ namespace Aoc.Prototype
                 if (mouse.leftButton.wasPressedThisFrame)
                 {
                     if (DiplomacyCycleRect().Contains(point)) diplomacyPlayer = diplomacyPlayer % (match.PlayerCount - 1) + 1;
-                    else for (int i = 0; i < 3; i++) if (RelationRect(i).Contains(point)) match.QueueDiplomacy(0, diplomacyPlayer, (DiplomaticRelation)i);
+                    else for (int i = 0; i < 3; i++)
+                    {
+                        if (RelationRect(i).Contains(point)) match.QueueDiplomacy(0,diplomacyPlayer,(DiplomaticRelation)i);
+                        if (PolicyRect(i).Contains(point)) match.QueueDiplomaticPolicy(0,diplomacyPlayer,match.Policy(0,diplomacyPlayer) ^ (DiplomaticPolicy)(1 << i));
+                    }
                 }
                 return mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame;
             }
@@ -250,7 +259,12 @@ namespace Aoc.Prototype
                 {
                     Rect rect = RelationRect(i); battleHud.Box(rect, "", false, match.Relation(0, diplomacyPlayer) == (DiplomaticRelation)i);
                     battleHud.Label(rect, ((DiplomaticRelation)i).ToString(), 12 * s, true);
+                    var permission = (DiplomaticPolicy)(1 << i);
+                    Rect policyRect = PolicyRect(i);
+                    battleHud.Box(policyRect,permission.ToString(),false,(match.Policy(0,diplomacyPlayer) & permission) != 0);
                 }
+                battleHud.Label(new Rect(panel.x+4*s,panel.y+82*s,panel.width-8*s,18*s),"Your grants (while allied)",11*s,true);
+                battleHud.Label(new Rect(panel.x+4*s,panel.y+137*s,panel.width-8*s,30*s),$"Their grants: {match.Policy(diplomacyPlayer,0)}",11*s,true);
             }
         }
     }

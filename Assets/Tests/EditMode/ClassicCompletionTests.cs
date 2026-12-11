@@ -75,5 +75,58 @@ namespace Aoc.Tests
             Assert.That(new ClassicMatchOptions(nations, ClassicVictoryRule.TimeLimitMilitary, victoryLimit: 900).VictoryLimit, Is.EqualTo(900));
             Assert.That(Match.SuddenDeathSeconds, Is.EqualTo(300));
         }
+        [TestCase(SettlementKind.Village, 5000)]
+        [TestCase(SettlementKind.City, 100000)]
+        [TestCase(SettlementKind.Shipyard, 10000)]
+        public void SettlementStockLimitsBoundUnloading(SettlementKind kind, int limit)
+        {
+            Assert.That(ClassicEconomy.Capacity(kind), Is.EqualTo(limit));
+            var site = new SettlementEconomy { Food = limit - 10 };
+            var mule = new UnitState { ClassId = ClassicUnitClass.Wagon, CargoFood = 250, Health = 100 };
+            Assert.That(ClassicSupply.Transfer(ref site, ref mule, TransportAction.UnloadFood, limit), Is.EqualTo(10));
+            Assert.That(site.Food, Is.EqualTo(limit));
+            Assert.That(mule.CargoFood, Is.EqualTo(240));
+        }
+
+        [Test]
+        public void PortDoesNotProduceOrGrowAndCannotRecruitSoldiers()
+        {
+            var site = new SettlementEconomy { Food = 150 };
+            site = ClassicEconomy.Advance(site, SettlementKind.Shipyard, ClassicEconomy.GrowthTicks);
+            Assert.That(site.Food, Is.EqualTo(150));
+            Assert.That(site.Gold, Is.Zero);
+            Assert.That(site.Population, Is.Zero);
+            Assert.That(ClassicEconomy.Check(SettlementKind.Shipyard, site, 60), Is.EqualTo(RecruitmentStatus.NoRecruitment));
+            Assert.That(Match.IsTownHall(SettlementKind.Shipyard), Is.False);
+        }
+
+        [Test]
+        public void DiplomaticGrantIsDirectionalAndChangesAtTickBoundary()
+        {
+            var options = new ClassicMatchOptions(new[] { Civilization.Gaul, Civilization.Roman },
+                ClassicVictoryRule.HomeCapture, enableInfrastructure: false, teams: new[] { 0, 0 });
+            using var match = new Match(classicRules: true, matchOptions: options);
+            Assert.That(match.QueueDiplomaticPolicy(1, 0, DiplomaticPolicy.Support | DiplomaticPolicy.Control), Is.True);
+            Assert.That(match.HasDiplomaticGrant(1, 0, DiplomaticPolicy.Control), Is.False);
+            match.Step();
+            Assert.That(match.CanShareTacticalControl(0, 1), Is.True);
+            Assert.That(match.CanShareTacticalControl(1, 0), Is.False);
+            Assert.That(match.SupplyMask(0), Is.EqualTo(3));
+            Assert.That(match.SupplyMask(1), Is.EqualTo(2));
+            Assert.That(match.QueueDiplomaticPolicy(1, 0, DiplomaticPolicy.None), Is.True);
+            match.Step();
+            Assert.That(match.CanShareTacticalControl(0, 1), Is.False);
+        }
+
+        [Test]
+        public void TributeRejectsForeignAndSelfDestinations()
+        {
+            using var match = new Match(classicRules: true);
+            Assert.That(match.QueueTribute(0, 0, 1), Is.False);
+            Assert.That(match.QueueTribute(0, 0, 0), Is.False);
+            Assert.That(match.QueueTribute(0, 0, -1), Is.True);
+            match.Step();
+            Assert.That(match.TributeTarget(0), Is.EqualTo(-1));
+        }
     }
 }
