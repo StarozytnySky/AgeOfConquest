@@ -1,3 +1,10 @@
+# 0.5.1.3 — Formation march and precise ground orders
+
+- Coordinate hero squads and ordinary selections of up to 128 units using local assembly and shared displacement while space permits. Preserve ordinary movement through bottlenecks, combat interruption, newer individual orders and permanent hero membership.
+- Prefer bounded exact direct segments on unweighted classic land; preserve safe grid fallback, dynamic obstacle invalidation and reference speed. Single selections preserve exact click coordinates; small group lattices anchor at the requested point where clearance permits.
+- Tighten tactical right-click hit radii and show a short retained green/red ground pulse. No original art changes or re-export.
+- Author six NUnit regression cases; all 88 existing Python tool tests passed. Unity compilation, C# execution, in-game acceptance and large-army performance remain open.
+
 # 0.5.1.2 — Uniform land movement and road-neutral routing
 
 - Remove generated main/local road speed boosts and highland speed penalties; all walkable land uses the unit's normal movement speed and unweighted routing.

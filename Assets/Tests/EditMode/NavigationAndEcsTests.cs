@@ -22,6 +22,65 @@ namespace Aoc.Tests
             Assert.That(grid.IsWalkable(new Position(Match.HalfWidth + 1, 0)), Is.False);
         }
 
+        /// <summary>Classic movement retains the exact click and uses a diagonal on open terrain, even when other cells are blocked.</summary>
+        [Test]
+        public void ClassicSingleSelectionUsesExactDirectDestination()
+        {
+            var mask = new bool[NavigationGrid.Columns * NavigationGrid.Rows];
+            mask[0] = true;
+            var grid = new NavigationGrid(mask);
+            using var match = new Match(navigation: grid, classicRules: true);
+            Position start = match.UnitAt(1).Position;
+            Position goal = new Position(start.X + 4321, start.Z + 2345);
+            Assert.That(match.QueueFormationMove(0, new[] { 1 }, goal), Is.True);
+            match.Step();
+            UnitState unit = match.UnitAt(1);
+            Assert.That(unit.Destination, Is.EqualTo(goal));
+            Assert.That(unit.Position.X, Is.GreaterThan(start.X));
+            Assert.That(unit.Position.Z, Is.GreaterThan(start.Z));
+            for (int tick = 0; tick < 100 && !match.UnitAt(1).Position.Equals(goal); tick++) match.Step();
+            Assert.That(match.UnitAt(1).Position, Is.EqualTo(goal));
+        }
+
+        /// <summary>Exact segment checks reject blocked corners and refresh after topology changes.</summary>
+        [Test]
+        public void DirectRouteRespectsCornerAndRevision()
+        {
+            var grid = new NavigationGrid(new bool[NavigationGrid.Columns * NavigationGrid.Rows]);
+            Position start = grid.GetCellCenter(8, 8), goal = grid.GetCellCenter(12, 12);
+            Assert.That(grid.HasDirectRoute(start, goal), Is.True);
+            grid.SetDynamicBlocked(9, 8, true);
+            Assert.That(grid.HasDirectRoute(start, goal), Is.False);
+            var hint = new NavigationGrid.RouteHint();
+            grid.BeginTick();
+            Assert.That(grid.TryGetWaypointForTick(start, goal, 0, ref hint, out Position detour, out _, true), Is.True);
+            Assert.That(detour, Is.Not.EqualTo(goal));
+            grid.SetDynamicBlocked(9, 8, false);
+            grid.BeginTick();
+            Assert.That(grid.TryGetWaypointForTick(start, goal, 0, ref hint, out Position direct, out _, true), Is.True);
+            Assert.That(direct, Is.EqualTo(goal));
+        }
+
+        /// <summary>Block a cell on an otherwise clear segment and verify a route reaches the exact destination safely.</summary>
+        [Test]
+        public void ClassicDirectRouteFallsBackAroundObstacle()
+        {
+            var mask = new bool[NavigationGrid.Columns * NavigationGrid.Rows];
+            mask[16 * NavigationGrid.Columns + 13] = true;
+            var grid = new NavigationGrid(mask);
+            using var match = new Match(navigation: grid, classicRules: true);
+            Position goal = new Position(-17543, 123);
+            match.QueueMove(0, 0, goal);
+            for (int tick = 0; tick < 180 && !match.UnitAt(0).Position.Equals(goal); tick++)
+            {
+                Position before = match.UnitAt(0).Position;
+                match.Step();
+                Position after = match.UnitAt(0).Position;
+                Assert.That(grid.CanTraverse(before, after), Is.True);
+            }
+            Assert.That(match.UnitAt(0).Position, Is.EqualTo(goal));
+        }
+
         /// <summary>Follow an entire route around a static wall without entering any blocked cell.</summary>
         [Test]
         public void RouteAroundWallReachesExactGoal()

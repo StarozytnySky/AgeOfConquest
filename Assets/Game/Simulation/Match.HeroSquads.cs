@@ -125,12 +125,13 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Queue a coordinated move. The roster is resolved at execution, not enqueue time.</summary>
-        public void QueueHeroMove(int faction, int heroId, Position destination)
+        public bool QueueHeroMove(int faction, int heroId, Position destination)
         {
-            if (Result != MatchResult.Running || HeroCapacity(faction, heroId) == 0) return;
+            if (Result != MatchResult.Running || HeroCapacity(faction, heroId) == 0) return false;
             destination = World.Clamp(destination);
-            if (navigation != null && !navigation.IsWalkable(destination)) return;
+            if (navigation != null && !navigation.IsWalkable(destination)) return false;
             orders.Add(new Order { Kind = OrderKind.HeroMove, Faction = faction, UnitId = heroId, Destination = destination });
+            return true;
         }
 
         /// <summary>Queue an army attack without targeting hidden or friendly units.</summary>
@@ -208,7 +209,14 @@ namespace Aoc.Simulation
             // Reject incomplete placements rather than splitting the formation silently.
             foreach (Position? position in positions) if (!position.HasValue) return;
             ApplyMoveTo(heroId, positions[0].Value, speed);
-            for (int i = 0; i < members.Count; i++) ApplyMoveTo(members[i].Id, positions[i + 1].Value, speed);
+            var ids = new int[members.Count + 1];
+            ids[0] = heroId;
+            for (int i = 0; i < members.Count; i++)
+            {
+                ids[i + 1] = members[i].Id;
+                ApplyMoveTo(members[i].Id, positions[i + 1].Value, speed);
+            }
+            RegisterFormationMarch(ids);
         }
 
         /// <summary>Set a march destination using the ordinary movement state and cancellation rules.</summary>

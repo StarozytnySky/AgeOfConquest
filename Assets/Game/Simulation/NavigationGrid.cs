@@ -42,7 +42,8 @@ namespace Aoc.Simulation
         internal struct RouteHint
         {
             public int Start, Goal, Revision, Next;
-            public bool Valid;
+            public bool Valid, Direct;
+            public Position ExactGoal;
         }
 
         /// <summary>Copy a row-major obstacle mask. Static terrain is immutable; dynamic changes invalidate cached fields.</summary>
@@ -200,6 +201,38 @@ namespace Aoc.Simulation
             return ax == bx || az == bz || (!blocked[az * WidthCells + bx] && !blocked[bz * WidthCells + ax]);
         }
 
+        /// <summary>Test the exact segment against grid boundaries with integer cross-products.
+        /// The bounded search rejects blocked corner cuts and never changes the navigation topology.</summary>
+        internal bool HasDirectRoute(Position from, Position to, int maximumCells = 256)
+        {
+            int start = CellOf(from), goal = CellOf(to);
+            if (start < 0 || goal < 0 || blocked[start] || blocked[goal]) return false;
+            if (start == goal || obstacleCount == 0) return true;
+            int x = start % WidthCells, z = start / WidthCells;
+            int gx = goal % WidthCells, gz = goal / WidthCells;
+            if (Math.Abs(gx - x) + Math.Abs(gz - z) > maximumCells) return false;
+            long dx = (long)to.X - from.X, dz = (long)to.Z - from.Z;
+            int sx = Math.Sign(dx), sz = Math.Sign(dz);
+            long ax = Math.Abs(dx), az = Math.Abs(dz);
+            long bx = sx > 0 ? (long)(x + 1) * CellSize - World.HalfWidth - from.X : (long)from.X - ((long)x * CellSize - World.HalfWidth);
+            long bz = sz > 0 ? (long)(z + 1) * CellSize - World.HalfDepth - from.Z : (long)from.Z - ((long)z * CellSize - World.HalfDepth);
+            while (x != gx || z != gz)
+            {
+                // Stop crossing an axis when its destination cell has been reached.
+                long tx = x == gx ? long.MaxValue : bx * az;
+                long tz = z == gz ? long.MaxValue : bz * ax;
+                if (tx == tz)
+                {
+                    if (blocked[z * WidthCells + x + sx] || blocked[(z + sz) * WidthCells + x]) return false;
+                    x += sx; z += sz; bx += CellSize; bz += CellSize;
+                }
+                else if (tx < tz) { x += sx; bx += CellSize; }
+                else { z += sz; bz += CellSize; }
+                if (blocked[z * WidthCells + x]) return false;
+            }
+            return true;
+        }
+
         /// <summary>Check whether a position lies on the map in an unblocked cell.</summary>
         public bool IsWalkable(Position position)
         {
@@ -225,10 +258,10 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Resolve a waypoint under the tick budget; distinguish deferred work from unreachable routes.</summary>
-        internal bool TryGetWaypointForTick(Position from, Position destination, int laneKey, ref RouteHint hint, out Position waypoint, out bool deferred)
+        internal bool TryGetWaypointForTick(Position from, Position destination, int laneKey, ref RouteHint hint, out Position waypoint, out bool deferred, bool preferDirect = false)
         {
             int before = remainingFull + remainingCoarse + remainingLocal;
-            bool result = ResolveWaypoint(from, destination, laneKey, ref hint, ref remainingFull, ref remainingCoarse, ref remainingLocal, out waypoint, out deferred);
+            bool result = ResolveWaypoint(from, destination, laneKey, ref hint, ref remainingFull, ref remainingCoarse, ref remainingLocal, out waypoint, out deferred, preferDirect);
             FieldsBuiltThisTick += before - remainingFull - remainingCoarse - remainingLocal;
             if (deferred) DeferredQueries++;
             return result;
@@ -236,7 +269,7 @@ namespace Aoc.Simulation
 
         /// <summary>Reuse valid per-unit waypoints; route only on a cell, target, or topology change.</summary>
         private bool ResolveWaypoint(Position from, Position destination, int laneKey, ref RouteHint hint, ref int fullBudget,
-            ref int coarseBudget, ref int localBudget, out Position waypoint, out bool deferred)
+            ref int coarseBudget, ref int localBudget, out Position waypoint, out bool deferred, bool preferDirect = false)
         {
             waypoint = from; deferred = false;
             int start = CellOf(from), goal = CellOf(destination);
@@ -247,12 +280,24 @@ namespace Aoc.Simulation
                 hint.Valid = false;
                 return true;
             }
-            if (hint.Valid && hint.Start == start && hint.Goal == goal && hint.Revision == Revision)
+            bool matchingHint = hint.Valid && hint.Start == start && hint.Goal == goal && hint.Revision == Revision;
+            if (matchingHint && hint.Direct && preferDirect && hint.ExactGoal.Equals(destination))
+            {
+                waypoint = destination;
+                return true;
+            }
+            if (matchingHint && !hint.Direct && (!preferDirect || hint.ExactGoal.Equals(destination)))
             {
                 waypoint = GetCellCenter(hint.Next % WidthCells, hint.Next / WidthCells);
                 return true;
             }
             hint.Valid = false;
+            if (preferDirect && travelCosts == null && HasDirectRoute(from, destination))
+            {
+                hint = new RouteHint { Valid = true, Direct = true, Start = start, Goal = goal, Revision = Revision, ExactGoal = destination };
+                waypoint = destination;
+                return true;
+            }
             int next = -1;
             if (hierarchy != null)
             {
@@ -275,7 +320,7 @@ namespace Aoc.Simulation
                 else if (z + 1 < DepthCells && Descends(start, start + WidthCells, field)) next = start + WidthCells;
                 if (next < 0) return false;
             }
-            hint = new RouteHint { Valid = true, Start = start, Goal = goal, Revision = Revision, Next = next };
+            hint = new RouteHint { Valid = true, Start = start, Goal = goal, Revision = Revision, Next = next, ExactGoal = destination };
             waypoint = GetCellCenter(next % WidthCells, next / WidthCells);
             return true;
         }

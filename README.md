@@ -1,7 +1,21 @@
-# Age of Conquest — 0.5.1.2 Uniform Land Movement
+# Age of Conquest — 0.5.1.3 Formation March and Precise Orders
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## CK-13.9 formation march and precise orders (0.5.1.3)
+
+Right-click a point on walkable ground to move a single unit to that exact
+coordinate. For classic hero squads and ordinary selections of up to 128
+units, the match assembles the current formation around its leader, then
+translates the relative positions together at a shared march speed. Narrow
+passages and combat use safe ordinary routes and the group can reform when
+space permits. Standalone orders still override formation movement.
+Classic unweighted navigation attempts direct segments before grid detours.
+A green expanding pulse confirms a queued ground move; a red pulse indicates
+an immediately rejected destination. These are local input feedback, not
+proof of path reachability or arrival. No art re-export is required.
+See [formation march notes](docs/ck/CK-13_09_FORMATION_MARCH.md).
 
 ## CK-13.9 uniform land movement (0.5.1.2)
 

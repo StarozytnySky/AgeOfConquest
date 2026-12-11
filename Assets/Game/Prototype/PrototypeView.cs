@@ -32,6 +32,10 @@ namespace Aoc.Prototype
         private ClassicSpriteArmyRenderer spriteRenderer;
         private ClassicSettlementRenderer classicSettlements;
         private RetainedBattleHud battleHud;
+        private Position moveFeedbackPosition;
+        private float moveFeedbackStarted = float.NegativeInfinity;
+        private bool moveFeedbackAccepted;
+        private const float MoveFeedbackDuration = .65f;
         private LocalClassicHudPack localHud;
         private ClassicHudMinimap hudMinimap;
         private string hudNation;
@@ -976,11 +980,13 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Pick the nearest visible unit; optionally consider eligible friendly commanders only.</summary>
-        private int PickUnit(Vector2 point, int faction, bool heroOnly = false)
+        private int PickUnit(Vector2 point, int faction, bool heroOnly = false, bool preciseOrder = false)
         {
             int bestId = -1;
             bool bestHero = false;
-            float best = 28 * 28;
+            // Contextual right-clicks should not capture nearby empty ground at a fixed 28 pixels.
+            float radius = preciseOrder ? Mathf.Clamp(view.pixelHeight / (2f * view.orthographicSize) * .65f, 6f, 18f) : 28f;
+            float best = radius * radius;
             for (int i = 0; i < match.UnitCount; i++)
             {
                 UnitState unit = match.UnitAt(i);
@@ -1081,10 +1087,10 @@ namespace Aoc.Prototype
             }
             else
             {
-                enemy = PickUnit(screen, 1);
+                enemy = PickUnit(screen, 1, preciseOrder: true);
                 if (match.ClassicRules && selection.Count > 0)
                 {
-                    friendlyHero = PickUnit(screen, 0, heroOnly: true);
+                    friendlyHero = PickUnit(screen, 0, heroOnly: true, preciseOrder: true);
                     // Preserve explicit enemy clicks when a hostile is closer to the pointer.
                     if (friendlyHero >= 0 && enemy >= 0 &&
                         match.TryGetUnit(friendlyHero, out UnitState commander) && match.TryGetUnit(enemy, out UnitState hostile))
@@ -1111,14 +1117,15 @@ namespace Aoc.Prototype
             Ray ray = view.ScreenPointToRay(screen);
             if (Terrain != null)
             {
-                if (TerrainProjection.TryPick(Terrain, ray, out Position hit) && navigation.IsWalkable(hit))
+                if (TerrainProjection.TryPick(Terrain, ray, out Position hit))
                     IssueMove(hit);
                 return;
             }
             Plane plane = new Plane(Vector3.up, Vector3.zero);
             if (!plane.Raycast(ray, out float distance)) return;
             Vector3 p = ray.GetPoint(distance);
-            IssueMove(new Position(Mathf.RoundToInt(p.x * 1000), Mathf.RoundToInt(p.z * 1000)));
+            var destination = new Position(Mathf.RoundToInt(p.x * 1000), Mathf.RoundToInt(p.z * 1000));
+            if (match.World.Clamp(destination).Equals(destination)) IssueMove(destination);
         }
 
         /// <summary>Resolve exactly one selected owned commander for contextual commands.</summary>
@@ -1157,12 +1164,35 @@ namespace Aoc.Prototype
             }
         }
 
-        /// <summary>Dispatch a single squad move or a deduplicated mixed formation move.</summary>
+        /// <summary>Dispatch a move and show immediate local feedback for the ground click.</summary>
         private void IssueMove(Position destination)
         {
+            if (selection.Count == 0 || match.Result != MatchResult.Running) return;
             int hero = SelectedHero();
-            if (hero >= 0 && IsExclusiveHeroSelection(hero)) match.QueueHeroMove(0, hero, destination);
-            else { ExpandOrderSelection(); match.QueueFormationMove(0, orderSelection, destination); }
+            bool queued;
+            if (hero >= 0 && IsExclusiveHeroSelection(hero)) queued = match.QueueHeroMove(0, hero, destination);
+            else { ExpandOrderSelection(); queued = match.QueueFormationMove(0, orderSelection, destination); }
+            moveFeedbackPosition = destination;
+            moveFeedbackStarted = Time.unscaledTime;
+            moveFeedbackAccepted = queued;
+        }
+
+        /// <summary>Project the short-lived order pulse from the clicked world location, even while the camera pans.</summary>
+        private void DrawMoveFeedback()
+        {
+            float progress = (Time.unscaledTime - moveFeedbackStarted) / MoveFeedbackDuration;
+            if (progress < 0f || progress >= 1f) return;
+            Vector3 world = ToWorld(moveFeedbackPosition);
+            if (Terrain != null) world.y = Terrain.SurfaceHeightAt(moveFeedbackPosition) / 1000f;
+            Vector3 point = view.WorldToScreenPoint(world);
+            var screen = new Vector2(point.x, point.y);
+            if (point.z <= 0f || !view.pixelRect.Contains(screen) || IsOverHud(screen)) return;
+            float radius = Mathf.Lerp(7f, 22f, progress);
+            var rect = new Rect(screen.x - radius, Screen.height - screen.y - radius, radius * 2f, radius * 2f);
+            // Avoid covering command bars even near their edges.
+            if (rect.Overlaps(BattleLayout.Top) || rect.Overlaps(BattleLayout.Bottom) ||
+                (renderDiagnostics && rect.Overlaps(BattleLayout.Diagnostics))) return;
+            battleHud.MovePulse(rect, moveFeedbackAccepted, 1f - progress);
         }
 
         /// <summary>Handle the four contextual hero commands without touching settlement recruitment.</summary>
@@ -1341,6 +1371,7 @@ namespace Aoc.Prototype
             strategicTick = -1; strategicDirty = true;
             foreach (GameObject obj in unitViews) Destroy(obj);
             unitViews.Clear(); unitRenderers.Clear(); unitFilters.Clear(); visualMeshIndices.Clear(); selection.Clear(); selectedIds.Clear();
+            moveFeedbackStarted = float.NegativeInfinity;
             controlGroups.Clear(); rosterPage = 0; selectedSettlement = armedCommand = -1; captureRequested = false; pendingTransport = TransportAction.None;
             armyRenderer?.Dispose(); armyRenderer = null;
             spriteRenderer?.Dispose(); spriteRenderer = null;
@@ -1612,6 +1643,7 @@ namespace Aoc.Prototype
                 battleHud.Label(labelRect,
                     (s.Kind == SettlementKind.City ? L("City") : s.Fortress ? L("Fort") : L("Village")) + " / " + owner + capture + (current ? "" : " | " + L("Last seen")));
             }
+            DrawMoveFeedback();
             if (dragging)
             {
                 Rect rect = DragRect(dragStart, dragEnd);

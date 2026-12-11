@@ -296,6 +296,60 @@ namespace Aoc.Tests
             Assert.That(match.HeroCommander(0, 4), Is.EqualTo(0));
         }
 
+        /// <summary>Verify the relative slots during actual displacement, not just at arrival.</summary>
+        [TestCase(true)]
+        [TestCase(false)]
+        public void FormationMaintainsOffsetsDuringMarch(bool heroSquad)
+        {
+            using var match = new Match(classicRules: true);
+            int[] ids = heroSquad ? new[] { 0, 1, 2, 3 } : new[] { 1, 2, 3 };
+            if (heroSquad)
+            {
+                match.QueueHeroAttach(0, 0, new[] { 1, 2, 3 });
+                match.QueueHeroFormation(0, 0, HeroFormation.Line);
+                match.QueueHeroMove(0, 0, new Position(-12000, 6000));
+            }
+            else match.QueueFormationMove(0, ids, new Position(-12000, 6000));
+            Position previous = match.UnitAt(ids[0]).Position;
+            int coherentSteps = 0;
+            for (int tick = 0; tick < 160; tick++)
+            {
+                match.Step();
+                Assert.That(match.TryGetUnit(ids[0], out UnitState leader), Is.True);
+                if (!leader.Position.Equals(previous) && !leader.Position.Equals(leader.Destination))
+                {
+                    bool aligned = true;
+                    for (int i = 1; i < ids.Length; i++)
+                    {
+                        Assert.That(match.TryGetUnit(ids[i], out UnitState member), Is.True);
+                        aligned &= member.Position.X - leader.Position.X == member.Destination.X - leader.Destination.X &&
+                            member.Position.Z - leader.Position.Z == member.Destination.Z - leader.Destination.Z;
+                    }
+                    if (aligned) coherentSteps++;
+                    else Assert.Fail("Formation moved before its members assembled on open ground.");
+                }
+                previous = leader.Position;
+            }
+            Assert.That(coherentSteps, Is.GreaterThan(10));
+        }
+
+        /// <summary>A newer individual order overrides a temporary march without detaching the soldier.</summary>
+        [Test]
+        public void IndividualOrderOverridesFormationMarch()
+        {
+            using var match = new Match(classicRules: true);
+            match.QueueHeroAttach(0, 0, new[] { 1, 2 });
+            match.QueueHeroMove(0, 0, new Position(-12000, 0));
+            match.Step();
+            Position target = new Position(-28000, 5000);
+            match.QueueMove(0, 1, target);
+            for (int tick = 0; tick < 10; tick++) match.Step();
+            Assert.That(match.TryGetUnit(1, out UnitState soldier), Is.True);
+            Assert.That(soldier.Destination, Is.EqualTo(target));
+            Assert.That(soldier.SquadMoveSpeed, Is.Zero);
+            Assert.That(match.HeroCommander(0, 1), Is.EqualTo(0));
+        }
+
         /// <summary>Role classification moves cavalry or ranged units to the corresponding wings.</summary>
         [Test]
         public void WingRolesMatchSourceClasses()

@@ -15,6 +15,7 @@ namespace Aoc.Prototype
         private readonly List<VisualElement> boxes = new List<VisualElement>();
         private readonly List<Image> icons = new List<Image>();
         private int labelIndex, boxIndex, iconIndex;
+        private VisualElement moveRing, moveDot;
 
         /// <summary>Create a dedicated runtime panel below the frontend pause/menu panel.</summary>
         public RetainedBattleHud(Transform parent)
@@ -38,6 +39,8 @@ namespace Aoc.Prototype
         {
             root.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
             labelIndex = boxIndex = iconIndex = 0;
+            if (moveRing != null) moveRing.style.display = DisplayStyle.None;
+            if (moveDot != null) moveDot.style.display = DisplayStyle.None;
         }
 
         /// <summary>Set a top-left screen rectangle in the panel's constant pixel coordinate space.</summary>
@@ -103,6 +106,30 @@ namespace Aoc.Prototype
             box.style.borderTopColor = box.style.borderBottomColor = box.style.borderLeftColor = box.style.borderRightColor = edge;
             box.BringToFront();
             if (!string.IsNullOrEmpty(text)) Label(new Rect(rect.x+5,rect.y+2,Mathf.Max(0,rect.width-10),Mathf.Min(24,rect.height)),text);
+        }
+
+        /// <summary>Display one noninteractive expanding ground-click pulse using two retained elements.</summary>
+        public void MovePulse(Rect rect, bool accepted, float alpha)
+        {
+            if (moveRing == null)
+            {
+                moveRing = new VisualElement { pickingMode = PickingMode.Ignore };
+                moveDot = new VisualElement { pickingMode = PickingMode.Ignore };
+                moveRing.style.borderTopWidth = moveRing.style.borderBottomWidth =
+                    moveRing.style.borderLeftWidth = moveRing.style.borderRightWidth = 2;
+                root.Add(moveRing); root.Add(moveDot);
+            }
+            Color color = accepted ? new Color(.55f, 1f, .32f) : new Color(1f, .3f, .23f);
+            color.a = Mathf.Clamp01(alpha);
+            Place(moveRing, rect);
+            float radius = rect.width * .5f;
+            moveRing.style.borderTopLeftRadius = moveRing.style.borderTopRightRadius =
+                moveRing.style.borderBottomLeftRadius = moveRing.style.borderBottomRightRadius = radius;
+            moveRing.style.borderTopColor = moveRing.style.borderBottomColor =
+                moveRing.style.borderLeftColor = moveRing.style.borderRightColor = color;
+            Place(moveDot, new Rect(rect.center.x - 2, rect.center.y - 2, 4, 4));
+            moveDot.style.backgroundColor = color;
+            moveRing.BringToFront(); moveDot.BringToFront();
         }
 
         /// <summary>Draw a clamped, noninteractive health indicator with pooled rectangles.</summary>

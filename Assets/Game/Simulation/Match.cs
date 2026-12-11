@@ -32,7 +32,7 @@ namespace Aoc.Simulation
         private const int CaptureRadius = 4500;
         private const int StockLimit = 1000000;
 
-        private enum OrderKind { Move, Attack, Recruit, Transport, Train, StopTraining, HeroAttach, HeroDetach, HeroFormation, HeroMove, HeroAttack }
+        private enum OrderKind { Move, Attack, Recruit, Transport, Train, StopTraining, GroupMarch, HeroAttach, HeroDetach, HeroFormation, HeroMove, HeroAttack }
         private struct Order
         {
             public OrderKind Kind;
@@ -41,6 +41,7 @@ namespace Aoc.Simulation
             public UnitKind UnitKind;
             public ClassicUnitClass ClassId;
             public TransportAction TransportAction;
+            public int[] Members;
         }
 
         private readonly IUnitStore units;
@@ -355,17 +356,33 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Queue centered formation slots with bounded obstacle clearance and unique destinations.</summary>
-        public void QueueFormationMove(int faction, IReadOnlyList<int> ids, Position center)
+        public bool QueueFormationMove(int faction, IReadOnlyList<int> ids, Position center)
         {
             if (ids == null) throw new ArgumentNullException(nameof(ids));
-            if (Result != MatchResult.Running) return;
+            if (Result != MatchResult.Running) return false;
+            center = World.Clamp(center);
+            if (ClassicRules && !benchmark && navigation != null && !navigation.IsWalkable(center)) return false;
             var valid = new List<int>(ids.Count);
             var seen = new HashSet<int>();
             for (int i = 0; i < ids.Count; i++)
                 if (OwnsLivingUnit(faction, ids[i]) && seen.Add(ids[i])) valid.Add(ids[i]);
             valid.Sort();
-            List<Position> slots = FormationSlots.Find(World, navigation, center, valid.Count);
+            if (valid.Count == 0) return false;
+            // Single-unit commands preserve the clicked coordinate, not a formation lattice cell.
+            if (ClassicRules && !benchmark && valid.Count == 1)
+            {
+                QueueMove(faction, valid[0], center);
+                return true;
+            }
+            List<Position> slots = FormationSlots.Find(World, navigation, center, valid.Count, ClassicRules && !benchmark);
+            if (slots.Count == 0) return false;
             for (int i = 0; i < slots.Count; i++) QueueMove(faction, valid[i], slots[i]);
+            if (ClassicRules && !benchmark && slots.Count > 1 && slots.Count <= 128)
+            {
+                if (slots.Count < valid.Count) valid.RemoveRange(slots.Count, valid.Count - slots.Count);
+                orders.Add(new Order { Kind = OrderKind.GroupMarch, Faction = faction, Members = valid.ToArray() });
+            }
+            return true;
         }
 
         /// <summary>Queue distributed opposing formation goals in an isolated benchmark match.</summary>
@@ -481,6 +498,7 @@ namespace Aoc.Simulation
                     continue;
                 }
                 if (order.Kind == OrderKind.Train || order.Kind == OrderKind.StopTraining) { ApplyTrainingOrder(order); continue; }
+                if (order.Kind == OrderKind.GroupMarch) { ApplyGroupMarch(order.Faction, order.Members); continue; }
                 if ((int)order.Kind >= (int)OrderKind.HeroAttach) { ApplyHeroOrder(order); continue; }
                 if (!OwnsLivingUnit(order.Faction, order.UnitId)) continue;
                 int slot = unitSlots[order.UnitId];
@@ -621,17 +639,29 @@ namespace Aoc.Simulation
                 }
                 Position waypoint = unit.Destination;
                 if (speed > 0 && navigation != null &&
-                    !navigation.TryGetWaypointForTick(unit.Position, unit.Destination, unit.Id, ref routeHints[i], out waypoint, out bool deferred))
+                    !navigation.TryGetWaypointForTick(unit.Position, unit.Destination, unit.Id, ref routeHints[i], out waypoint, out bool deferred, ClassicRules && !benchmark))
                 {
                     speed = 0;
                     if (deferred && firstDeferred < 0) firstDeferred = i;
                 }
                 // Generated land grids use reference speed; custom test grids may explicitly supply a profile.
                 if (navigation != null && speed > 0) speed = navigation.ScaleSpeed(unit.Position, speed);
+                // Rounding near a corner can make a cached direct segment unsafe. Fall back immediately.
+                if (navigation != null && speed > 0 && routeHints[i].Valid && routeHints[i].Direct &&
+                    !navigation.CanTraverse(unit.Position, MovementKernel.Advance(new MovementInput { From = unit.Position, To = waypoint, Speed = speed })))
+                {
+                    routeHints[i] = default;
+                    if (!navigation.TryGetWaypointForTick(unit.Position, unit.Destination, unit.Id, ref routeHints[i], out waypoint, out bool deferredFallback))
+                    {
+                        speed = 0;
+                        if (deferredFallback && firstDeferred < 0) firstDeferred = i;
+                    }
+                }
                 movementInput[i] = new MovementInput { From = unit.Position, To = waypoint, Speed = speed };
             }
 
             routeCursor = firstDeferred >= 0 ? firstDeferred : count == 0 ? 0 : (first + 1) % count;
+            CoordinateFormationMarches();
             movement.Execute(movementInput, movementOutput, units.Count);
             avoidance?.Resolve(units, movementOutput, navigation, Tick);
 
@@ -663,7 +693,7 @@ namespace Aoc.Simulation
             if (disposed) return;
             disposed = true;
             try { movement.Dispose(); }
-            finally { heroSquads.Clear(); firstStrikeHistory.Clear(); activeTraining.Clear(); unitSlots.Clear(); if (!ReferenceEquals(movement, units)) units.Dispose(); }
+            finally { formationMarches.Clear(); marchOwners.Clear(); heroSquads.Clear(); firstStrikeHistory.Clear(); activeTraining.Clear(); unitSlots.Clear(); if (!ReferenceEquals(movement, units)) units.Dispose(); }
         }
 
         /// <summary>Accumulate simultaneous damage and record casualties for post-capture retirement.</summary>

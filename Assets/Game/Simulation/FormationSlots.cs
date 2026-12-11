@@ -11,13 +11,22 @@ namespace Aoc.Simulation
 
         /// <summary>Find up to count distinct slots nearest the requested center in square-ring order.
         /// Every candidate is inspected at most once; no pairwise reservation scans are needed.</summary>
-        public static List<Position> Find(WorldLayout world, NavigationGrid navigation, Position center, int count)
+        public static List<Position> Find(WorldLayout world, NavigationGrid navigation, Position center, int count, bool anchorAtClick = false)
         {
             var result = new List<Position>(count);
             center = world.Clamp(center);
             int columns = (world.HalfWidth * 2 - Radius * 2) / Spacing + 1;
             int rows = (world.HalfDepth * 2 - Radius * 2) / Spacing + 1;
             int originX = -world.HalfWidth + Radius, originZ = -world.HalfDepth + Radius;
+            if (anchorAtClick)
+            {
+                // Shift the lattice to the exact click whenever its clearance footprint fits the world.
+                int x = Math.Max(originX, Math.Min(world.HalfWidth - Radius, center.X));
+                int z = Math.Max(originZ, Math.Min(world.HalfDepth - Radius, center.Z));
+                originX += (x - originX) % Spacing; originZ += (z - originZ) % Spacing;
+                columns = (world.HalfWidth - Radius - originX) / Spacing + 1;
+                rows = (world.HalfDepth - Radius - originZ) / Spacing + 1;
+            }
             int cx = Math.Max(0, Math.Min(columns - 1, (center.X - originX + Spacing / 2) / Spacing));
             int cz = Math.Max(0, Math.Min(rows - 1, (center.Z - originZ + Spacing / 2) / Spacing));
             int maxRing = Math.Max(Math.Max(cx, columns - 1 - cx), Math.Max(cz, rows - 1 - cz));

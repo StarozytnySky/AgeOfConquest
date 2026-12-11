@@ -1,12 +1,12 @@
 # Roadmap — Age of Conquest
 
-Version: 0.5.1.2 (CK-13.9 uniform land movement; gameplay/runtime verification open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.5.1.3 (CK-13.9 formation march and precise ground orders; gameplay/runtime verification open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Current release sequence — Celtic Kings Fidelity
 
 - 0.4.x: local asset decoding, calibration and renderer integration.
-- 0.5.x: CK-13.7 hero squads started in 0.5.0; CK-13.8 progression implemented in 0.5.1; 0.5.1.1 contextual hero selection/attach and nonblocking movement; 0.5.1.2 road-neutral routing and uniform land speed; continue CK-13.9–13.14 gameplay fidelity.
+- 0.5.x: CK-13.7 hero squads started in 0.5.0; CK-13.8 progression implemented in 0.5.1; 0.5.1.1 contextual hero selection/attach and nonblocking movement; 0.5.1.2 road-neutral routing and uniform land speed; 0.5.1.3 coordinated marches, direct steering and click feedback; continue CK-13.9–13.14 gameplay fidelity.
 - 0.6.x: visual acceptance, performance and stability, including 20k active units.
 - 0.7.x: optional independent Remastered HD art pack.
 
@@ -30,12 +30,25 @@ implementation remains unchanged; previous visual and measured performance gates
 not distributed. See `docs/ck/CK-12_01_03_ASSET_IMPORT.md` and
 `docs/ck/ASSET_DECODE_VALIDATION.json`.
 
+## CK-13.9 formation march and precise orders gate (0.5.1.3)
+
+- [x] Add an authoritative temporary march roster independent of permanent hero membership; coordinate hero squads and ordinary selections up to 128 living units in local open space.
+- [x] Assemble relative slots before moving; translate the entire aligned group by the leader's step, preserve final destinations, allow ordinary safe movement in bottlenecks and reassembly when local space permits.
+- [x] Preserve independent orders, death/retirement, terrain safety, unit pass-through and uniform land movement. Large selections beyond the coordination limit retain ordinary formation destinations.
+- [x] Prefer exact direct routes in classic non-benchmark unweighted navigation; cache by start/goal cell, exact destination and topology revision, preserve field budgets and short-step safety. Exact individual clicks and click-anchored group lattice when clearance permits.
+- [x] Add noninteractive world-anchored expanding green/red ground-click pulse (650 ms) and tighten contextual tactical right-click hit radius. Green means queued, not route completion.
+- [x] Author six NUnit regression cases for moving formation offsets, individual cancellation, exact steering, corner/revision and obstacle fallback. Execute 88 existing Python tool tests.
+- [ ] Execute C# tests, compile Unity and confirm movement and visual feedback in gameplay. Measure 20k load; coordinated march benchmark not yet implemented.
+- [ ] Remaining CK-13.9: persistent idle follow/attach approach, formation recovery after explicit attack orders, original formation geometry/rotation, multi-hero command semantics, large-group coordination, patrol/attack-move/hold/stand-ground, order queue, bonuses and training presentation.
+
+See `docs/ck/CK-13_09_FORMATION_MARCH.md`.
+
 ## CK-13.9 uniform land movement gate (0.5.1.2)
 
 - [x] Remove main/local road speed multipliers and generated highland slowdown; all generated walkable land uses the reference 100% movement speed.
 - [x] Remove road-dependent travel costs from generated navigation and the old road benchmark. Keep the road mask, transport graph, terrain and obstacle behavior intact; generic custom weighted profiles remain isolated from generated gameplay.
 - [x] Require uniform speed in world validation (validator version 2); author five new shared NUnit cases and extend the seven existing map-family cases.
-- [ ] Execute Unity/.NET regressions and confirm route choice in normal gameplay. Unweighted grid/hierarchical routing still may turn around obstacles; exact straight-line steering and broader CK-13.9 work remain open.
+- [ ] Execute Unity/.NET regressions and confirm route choice in normal gameplay. Unweighted grid/hierarchical routing still may turn around obstacles; exact straight-line steering foundation added in 0.5.1.3; runtime verification and broader CK-13.9 work remain open.
 
 ## CK-13.7 / CK-13.9 controls hotfix gate (0.5.1.1)
 
@@ -290,7 +303,7 @@ See `docs/ck/CK-01_SOURCE_ANALYSIS.md`, `CK-02_MECHANICS.md` and `CK-03_GAP_AUDI
 | CK-13.6 | Physical transport foundation implemented — validation open | Common mule, shared gold/food cargo, arrival-based one-shot commands, stable IDs, local ownership checks, UI; actual mule stats, route automation, ships and cargo capture open |
 | CK-13.7 | Core hero squads implemented in source — runtime validation open | 50 per hero, unique memberships, transfers, detach/death cleanup, four provisional formation layouts, move/attack, contextual HUD; persistent follow, original behavior and AI open |
 | CK-13.8 | Source foundations implemented in 0.5.1 | Personal and borrowed XP, damage interpolation, specialities, paired training and HUD; original formula calibration and runtime acceptance open |
-| CK-13.9 | Partial controls foundations delivered in 0.5.1.1 | Direct attach, auto squad selection, nonblocking unit movement; persistent cohesion and advanced orders still planned for 0.5.2 |
+| CK-13.9 | Partial controls and movement foundations delivered in 0.5.1.1–0.5.1.3 | Direct attach, auto selection, nonblocking movement, uniform land speed, local synchronized march and click feedback; persistent follow and advanced orders remain planned for 0.5.2 |
 | CK-13.10 | Planned | Hero inventory |
 | CK-13.11 | Planned | Capture and loyalty |
 | CK-13.12 | Planned | Players, alliances and diplomacy |
