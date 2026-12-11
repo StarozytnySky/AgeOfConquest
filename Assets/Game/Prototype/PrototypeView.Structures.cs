@@ -92,6 +92,8 @@ namespace Aoc.Prototype
             }
             if (!contextual || pendingExplore || pendingCapture || pendingEnter || pendingWrath || pendingItemHero >= 0) return false;
             int target = PickStructure(screen);
+            if (target >= 0 && selection.Count > 0 && match.StructureOwner(target) == 0 && match.StructureAt(target).Kind == ClassicStructureKind.Catapult)
+            { ExpandOrderSelection(); if (match.QueueCatapultCrew(0,orderSelection,target)) return true; }
             if (target >= 0 && match.IsHostile(0,match.StructureOwner(target)) && match.StructureAt(target).Alive)
             {
                 if (OwnStructureSelection && match.StructureAt(selectedStructure).Kind == ClassicStructureKind.Catapult)
@@ -138,7 +140,7 @@ namespace Aoc.Prototype
                 if (!match.TryGetUnit(id,out UnitState ship) || !match.CanSeeUnit(0,ship)) continue;
                 Vector3 p = view.WorldToScreenPoint(ToWorld(ship.Position)+Vector3.up*1.6f);
                 if (p.z <= 0 || !view.pixelRect.Contains(new Vector2(p.x,p.y)) || IsOverHud(new Vector2(p.x,p.y))) continue;
-                string label = ship.Faction == 0 ? $"Ship {match.ShipPassengerCount(id)}/60" : "Ship";
+                string label = ship.ClassId == ClassicUnitClass.ShipS ? (ship.Faction == 0 ? $"Boat {ship.CargoFood} food / {ship.CargoGold} gold" : "Boat") : ship.Faction == 0 ? $"Ship {match.ShipPassengerCount(id)}/60" : "Ship";
                 battleHud.Label(new Rect(p.x-60*scale,Screen.height-p.y-24*scale,120*scale,20*scale),label,12*scale,true);
             }
         }
@@ -158,7 +160,7 @@ namespace Aoc.Prototype
                 }
                 Vector3 direction = new Vector3(u.Destination.X-u.Position.X,0,u.Destination.Z-u.Position.Z);
                 Quaternion rotation = direction.sqrMagnitude > 1f ? Quaternion.LookRotation(direction) : Quaternion.identity;
-                Graphics.DrawMesh(shipHull,Matrix4x4.TRS(ToWorld(u.Position)+Vector3.up*.12f,rotation,Vector3.one),selectedIds.Contains(id)?selected:OwnerMaterial(u.Faction),0,view);
+                Graphics.DrawMesh(shipHull,Matrix4x4.TRS(ToWorld(u.Position)+Vector3.up*.12f,rotation,u.ClassId == ClassicUnitClass.ShipS ? Vector3.one*.5f : Vector3.one),selectedIds.Contains(id)?selected:OwnerMaterial(u.Faction),0,view);
             }
         }
     }

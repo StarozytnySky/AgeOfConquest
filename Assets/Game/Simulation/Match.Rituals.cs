@@ -1,0 +1,191 @@
+using System;
+using System.Collections.Generic;
+
+namespace Aoc.Simulation
+{
+    public enum ClassicRitual { GhoulSummoning, Invisibility, CloudOfPlague }
+
+    public sealed partial class Match
+    {
+        public const int GhostToll = 5, GhostDamage = 10, HideToll = 5, MistToll = 20, MistDamage = 35;
+        private const int RitualApproach = 350 * ReferenceScale, HideRadius = 400 * ReferenceScale;
+        private const int HideReleaseRadius = 2000 * ReferenceScale, MistRadius = 550 * ReferenceScale;
+        private sealed class RitualPlan
+        {
+            public int Owner, Ghost = -1, NextPulse;
+            public ClassicRitual Kind;
+            public Position Center;
+            public bool Active;
+            public readonly List<int> Casters = new List<int>();
+            public readonly List<int> Hidden = new List<int>();
+        }
+        private readonly List<RitualPlan> rituals = new List<RitualPlan>();
+        private readonly Dictionary<int, RitualPlan> hiddenOwners = new Dictionary<int, RitualPlan>();
+        private readonly Dictionary<int, RitualPlan> ritualCasters = new Dictionary<int, RitualPlan>();
+        public int ActiveRitualCount => rituals.Count;
+        public bool IsChannelingRitual(int id) => ritualCasters.ContainsKey(id);
+
+        public bool CanCastRitual(int faction, int id, ClassicRitual kind)
+        {
+            if (!InfrastructureEnabled || !OwnsLivingUnit(faction,id) || (uint)kind > (uint)ClassicRitual.CloudOfPlague) return false;
+            var unit = units[unitSlots[id]];
+            string research = kind == ClassicRitual.GhoulSummoning ? "Ghoul Summoning" : kind == ClassicRitual.Invisibility ? "Invisibility" : "Cloud of Plague";
+            return unit.ClassId == (kind == ClassicRitual.CloudOfPlague ? ClassicUnitClass.RPriest : ClassicUnitClass.GDruid) &&
+                unit.Health > GetUnitSpec(unit).Health / 10 && HasPlayerResearch(faction,research);
+        }
+
+        /// <summary>Queue one shared ritual, using selected eligible mages as contributors.</summary>
+        public bool QueueRitual(int faction, IReadOnlyList<int> ids, ClassicRitual kind, Position center)
+        {
+            if (Result != MatchResult.Running || ids == null || !World.Contains(center) || navigation != null && !navigation.IsWalkable(center)) return false;
+            var unique = new SortedSet<int>();
+            foreach (int id in ids) if (CanCastRitual(faction,id,kind)) unique.Add(id);
+            if (unique.Count == 0) return false;
+            var members = new int[unique.Count]; unique.CopyTo(members);
+            orders.Add(new Order { Kind = OrderKind.Ritual, Faction = faction, Members = members, TargetId = (int)kind, Destination = center });
+            return true;
+        }
+        private void ApplyRitual(Order order)
+        {
+            var kind = (ClassicRitual)order.TargetId;
+            if (navigation != null && !navigation.IsWalkable(order.Destination)) return;
+            var plan = new RitualPlan { Owner = order.Faction, Kind = kind, Center = order.Destination };
+            foreach (int id in order.Members)
+            {
+                if (!CanCastRitual(order.Faction,id,kind)) continue;
+                CancelTactical(id); SuspendHeroFollow(id); ApplyMoveTo(id,plan.Center,0);
+                var unit = units[unitSlots[id]];
+                unit.TacticalMode = TacticalOrderMode.Move; unit.TacticalDestination = plan.Center; units[unitSlots[id]] = unit;
+                plan.Casters.Add(id); ritualCasters[id] = plan;
+            }
+            if (plan.Casters.Count != 0) rituals.Add(plan);
+        }
+        private void CancelRitual(int id)
+        {
+            if (!ritualCasters.TryGetValue(id,out var plan)) return;
+            ritualCasters.Remove(id); plan.Casters.Remove(id);
+            RevealRitualUnit(id,plan);
+        }
+        private void RevealRitualUnit(int id, RitualPlan plan)
+        {
+            if (!hiddenOwners.TryGetValue(id,out var owner) || owner != plan) return;
+            hiddenOwners.Remove(id);
+            if (!unitSlots.TryGetValue(id,out int slot)) return;
+            var unit = units[slot]; unit.RitualHidden = false; units[slot] = unit;
+        }
+        private void FinishRitual(RitualPlan plan)
+        {
+            foreach (int id in plan.Hidden) RevealRitualUnit(id,plan);
+            foreach (int id in plan.Casters)
+            {
+                ritualCasters.Remove(id);
+                if (!TryGetUnit(id,out UnitState unit) || !unit.OnField) continue;
+                unit.Destination = unit.Position; unit.TacticalMode = TacticalOrderMode.None;
+                units[unitSlots[id]] = unit;
+            }
+            if (plan.Ghost >= 0) DamageItemTarget(plan.Ghost,int.MaxValue);
+        }
+        private bool StartRitual(RitualPlan plan)
+        {
+            if (plan.Kind == ClassicRitual.GhoulSummoning)
+            {
+                if (!Spawn(plan.Owner,UnitKind.Infantry,plan.Center,ClassicUnitClass.GGhost)) return false;
+                plan.Ghost = nextUnitId - 1;
+            }
+            if (plan.Kind == ClassicRitual.Invisibility)
+            {
+                // The original selects a snapshot of friendly units and includes a selected hero's army.
+                var targets = new SortedSet<int>();
+                for (int i = 0; i < units.Count; i++)
+                {
+                    var unit = units[i];
+                    if (!unit.OnField || unit.RitualHidden || IsWaterUnit(unit.ClassId) || Relation(plan.Owner,unit.Faction) != DiplomaticRelation.Ally || unit.Position.DistanceSquared(plan.Center) > (long)HideRadius*HideRadius) continue;
+                    targets.Add(unit.Id);
+                    if (unit.ClassId == ClassicUnitClass.Hero)
+                    {
+                        var squad = heroSquads.Find(unit.Id);
+                        if (squad != null) foreach (int member in squad.Members) targets.Add(member);
+                    }
+                }
+                foreach (int id in targets)
+                {
+                    if (!TryGetUnit(id,out UnitState u) || !u.OnField || u.RitualHidden || Relation(plan.Owner,u.Faction) != DiplomaticRelation.Ally || ritualCasters.TryGetValue(id,out var otherRitual) && otherRitual != plan) continue;
+                    // Contributors continue channeling; other affected units become idle.
+                    if (!ritualCasters.ContainsKey(id))
+                    {
+                        CancelTactical(id); SuspendHeroFollow(id); ApplyMoveTo(id,u.Position,0); u = units[unitSlots[id]]; u.TacticalMode = TacticalOrderMode.None;
+                    }
+                    u.RitualHidden = true; units[unitSlots[id]] = u; plan.Hidden.Add(id); hiddenOwners[id] = plan;
+                }
+            }
+            plan.Active = true; plan.NextPulse = Tick + TicksPerSecond; return true;
+        }
+        /// <summary>Drain a shared health budget once per second; exact native sacrifice distribution and animation cadence remain provisional.</summary>
+        private bool PayRitual(RitualPlan plan, int toll)
+        {
+            int available = 0;
+            foreach (int id in plan.Casters)
+                if (TryGetUnit(id,out UnitState u) && u.OnField && u.Position.DistanceSquared(plan.Center) <= (long)RitualApproach*RitualApproach)
+                    available += Math.Max(0,u.Health - (plan.Kind == ClassicRitual.CloudOfPlague ? 0 : 1));
+            if (available < toll) return false;
+            foreach (int id in plan.Casters)
+            {
+                if (!TryGetUnit(id,out UnitState u) || !u.OnField || u.Position.DistanceSquared(plan.Center) > (long)RitualApproach*RitualApproach) continue;
+                int spend = Math.Min(toll,Math.Max(0,u.Health - (plan.Kind == ClassicRitual.CloudOfPlague ? 0 : 1)));
+                DamageItemTarget(id,spend); toll -= spend;
+                if (toll == 0) return true;
+            }
+            return false;
+        }
+        private void ResolveRituals()
+        {
+            for (int index = rituals.Count-1; index >= 0; index--)
+            {
+                var plan = rituals[index]; bool arrived = false;
+                for (int i = plan.Casters.Count-1; i >= 0; i--)
+                {
+                    int id = plan.Casters[i];
+                    if (!TryGetUnit(id,out UnitState u) || !OwnsLivingUnit(plan.Owner,id) || !u.Destination.Equals(plan.Center))
+                    { ritualCasters.Remove(id); plan.Casters.RemoveAt(i); RevealRitualUnit(id,plan); continue; }
+                    if (u.Position.DistanceSquared(plan.Center) <= (long)RitualApproach*RitualApproach) arrived = true;
+                }
+                if (plan.Casters.Count == 0 || IsEliminated(plan.Owner) || plan.Ghost >= 0 && (!TryGetUnit(plan.Ghost,out UnitState summoned) || !summoned.Alive))
+                { FinishRitual(plan); rituals.RemoveAt(index); continue; }
+                if (!plan.Active)
+                {
+                    if (!arrived) continue;
+                    if (!StartRitual(plan)) { FinishRitual(plan); rituals.RemoveAt(index); }
+                    continue;
+                }
+                if (Tick < plan.NextPulse) continue;
+                plan.NextPulse += TicksPerSecond;
+                int toll = plan.Kind == ClassicRitual.GhoulSummoning ? GhostToll : plan.Kind == ClassicRitual.Invisibility ? HideToll : MistToll;
+                if (!PayRitual(plan,toll)) { FinishRitual(plan); rituals.RemoveAt(index); continue; }
+                if (plan.Kind == ClassicRitual.Invisibility)
+                {
+                    for (int i = plan.Hidden.Count-1; i >= 0; i--)
+                    {
+                        int id = plan.Hidden[i];
+                        if (!TryGetUnit(id,out UnitState u) || !u.OnField || !u.RitualHidden || !hiddenOwners.TryGetValue(id,out var hiddenOwner) || hiddenOwner != plan || Relation(plan.Owner,u.Faction) != DiplomaticRelation.Ally || u.Position.DistanceSquared(plan.Center) > (long)HideReleaseRadius*HideReleaseRadius)
+                        { RevealRitualUnit(id,plan); plan.Hidden.RemoveAt(i); }
+                    }
+                    continue;
+                }
+                Position center = plan.Center; int radius = MistRadius, damage = MistDamage;
+                if (plan.Kind == ClassicRitual.GhoulSummoning)
+                {
+                    if (!TryGetUnit(plan.Ghost,out UnitState ghost) || !ghost.OnField) continue;
+                    center = ghost.Position; radius = 250 * ReferenceScale; damage = GhostDamage;
+                }
+                // Native MistAction/Ghost damage cadence is not exposed: one second is a documented provisional interval.
+                for (int i = 0; i < units.Count; i++)
+                {
+                    var target = units[i];
+                    if (!target.OnField || target.ClassId == ClassicUnitClass.GGhost || IsWaterUnit(target.ClassId) || ritualCasters.ContainsKey(target.Id) || target.Position.DistanceSquared(center) > (long)radius*radius) continue;
+                    if (plan.Kind == ClassicRitual.GhoulSummoning && !IsHostile(plan.Owner,target.Faction)) continue;
+                    DamageItemTarget(target.Id,damage);
+                }
+            }
+        }
+    }
+}

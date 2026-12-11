@@ -166,7 +166,16 @@ namespace Aoc.Frontend
             var weather = new DropdownField(L("Weather"), new List<string> { L("Clear"), L("Overcast"), L("Rain"), L("Snow"), L("Seasonal weather") }, (int)flow.ScenarioWeather) { name = "weather" };
             var dayNight = new Toggle(L("Day and night cycle")) { value = flow.ScenarioDayNightCycle, name = "day-night-cycle" };
             var playerCount = new DropdownField("Players", new List<string> { "2", "3", "4", "5", "6", "7", "8" }, flow.ScenarioPlayers.PlayerCount - 2);
-            var victory = new DropdownField("Victory rule", new List<string> { "Elimination", "Home capture (legacy)" }, flow.ScenarioPlayers.VictoryRule == ClassicVictoryRule.Elimination ? 0 : 1);
+            var victoryRules = new[] { ClassicVictoryRule.Elimination, ClassicVictoryRule.HomeCapture, ClassicVictoryRule.ScoreLimit, ClassicVictoryRule.TimeLimitMilitary, ClassicVictoryRule.TimeLimitScore };
+            var victory = new DropdownField("Victory rule", new List<string> { "Elimination", "Home capture (legacy)", "Score limit (provisional score)", "Time limit (military rating)", "Time limit (score)" }, System.Array.IndexOf(victoryRules, flow.ScenarioPlayers.VictoryRule));
+            var scoreLimits = new[] { 1000, 2000, 3000, 5000, 10000, 20000 };
+            var timeLimits = new[] { 900, 1800, 2700, 3600, 5400, 7200, 9000, 10800 };
+            var scoreLimit = new DropdownField("Score target", new List<string> { "1000", "2000", "3000", "5000", "10000", "20000" }, Mathf.Max(0, System.Array.IndexOf(scoreLimits, flow.ScenarioPlayers.VictoryRule == ClassicVictoryRule.ScoreLimit ? flow.ScenarioPlayers.VictoryLimit : 5000)));
+            var timeLimit = new DropdownField("Time limit", new List<string> { "15 min", "30 min", "45 min", "1 h", "1 h 30 min", "2 h", "2 h 30 min", "3 h" }, Mathf.Max(0, System.Array.IndexOf(timeLimits, (int)flow.ScenarioPlayers.VictoryRule >= (int)ClassicVictoryRule.TimeLimitMilitary ? flow.ScenarioPlayers.VictoryLimit : 1800)));
+            void UpdateVictoryFields() { scoreLimit.style.display = victory.index == 2 ? DisplayStyle.Flex : DisplayStyle.None; timeLimit.style.display = victory.index >= 3 ? DisplayStyle.Flex : DisplayStyle.None; }
+            victory.RegisterValueChangedCallback(_ => UpdateVictoryFields()); UpdateVictoryFields();
+            var sharedVision = new Toggle("Shared allied vision") { value = flow.ScenarioPlayers.SharedVision };
+            var cargoBoats = new Toggle("Scenario cargo boats (experimental start)") { value = flow.ScenarioPlayers.ScenarioCargoBoats };
             var nationFields = new DropdownField[Match.MaximumPlayers];
             var teamFields = new DropdownField[Match.MaximumPlayers];
             var support = new Toggle("Shared support (team food)") { value = flow.ScenarioPlayers.SharedSupport };
@@ -197,7 +206,7 @@ namespace Aoc.Frontend
             panel.Add(season); panel.Add(weather); panel.Add(dayNight); panel.Add(playerCount);
             for (int i=0; i<nationFields.Length; i++) { panel.Add(nationFields[i]); panel.Add(teamFields[i]); }
             panel.Add(support);
-            panel.Add(victory);
+            panel.Add(sharedVision); panel.Add(cargoBoats); panel.Add(victory); panel.Add(scoreLimit); panel.Add(timeLimit);
             Action(panel, "Start battle", () =>
             {
                 int value = settlementCount.value;
@@ -212,9 +221,9 @@ namespace Aoc.Frontend
                 var teams = new int[participants]; var distinctTeams = new HashSet<int>();
                 for (int i = 0; i < participants; i++) { nations[i] = nationFields[i].index == 0 ? Civilization.Gaul : Civilization.Roman; teams[i] = teamFields[i].index; distinctTeams.Add(teams[i]); }
                 if (distinctTeams.Count < 2) { target.text = "Select at least two opposing teams."; return; }
-                if (victory.index != 0 && distinctTeams.Count != participants) { target.text = "Team matches require Elimination."; return; }
+                if (victory.index == 1 && (participants != 2 || distinctTeams.Count != participants)) { target.text = "Legacy home capture requires two opposing players."; return; }
                 flow.SetScenarioOptions(seed.value, 1 << size.index, families[family.index], (ForestDensity)density.index,
-                    (SettlementDensity)settlementDensity.index, value, fog.value, (WorldSeason)season.index, (WeatherMode)weather.index, dayNight.value, (population.index + 1) * 50, new ClassicMatchOptions(nations, victory.index == 0 ? ClassicVictoryRule.Elimination : ClassicVictoryRule.HomeCapture, teams: teams, sharedSupport: support.value));
+                    (SettlementDensity)settlementDensity.index, value, fog.value, (WorldSeason)season.index, (WeatherMode)weather.index, dayNight.value, (population.index + 1) * 50, new ClassicMatchOptions(nations, victoryRules[victory.index], teams: teams, sharedSupport: support.value, victoryLimit: victory.index == 2 ? scoreLimits[scoreLimit.index] : timeLimits[timeLimit.index], sharedVision: sharedVision.value, scenarioCargoBoats: cargoBoats.value));
                 flow.StartSkirmish();
             }, true);
             Action(panel, "Back", flow.BackToMenu);

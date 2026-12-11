@@ -216,6 +216,7 @@ namespace Aoc.Simulation
                 if (unit.Position.DistanceSquared(building.Position) > (long)range * range || Tick < plan.NextHit) continue;
                 // Building defense is zero in the base definition; unit-versus-building rounding remains provisional.
                 var definition = ClassicUnitCatalog.Get(unit.ClassId);
+                if (unit.RitualHidden) { unit.RitualHidden = false; units[unitSlots[id]] = unit; }
                 DamageStructure(plan.Target, Math.Max(1, definition.MaxAttack + unit.ItemAttack + unit.ItemMaxAttack));
                 plan.NextHit = Tick + ClassicCombat.AttackPeriodTicks; structureAttacks[id] = plan;
             }

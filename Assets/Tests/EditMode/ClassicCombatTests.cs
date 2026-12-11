@@ -10,7 +10,7 @@ namespace Aoc.Tests
         [Test]
         public void ReferenceCatalogContainsAllKnownClasses()
         {
-            Assert.That(ClassicUnitCatalog.Count, Is.EqualTo(25));
+            Assert.That(ClassicUnitCatalog.Count, Is.EqualTo(26));
             for (int i = 1; i <= ClassicUnitCatalog.Count; i++)
             {
                 var d = ClassicUnitCatalog.Get((ClassicUnitClass)i);

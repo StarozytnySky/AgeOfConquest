@@ -1,3 +1,11 @@
+# 0.5.7 — Classic Gameplay Completion
+
+- Add three score/time victory modes with provisional ratings and reference sudden-death settings.
+- Add optional direct allied visibility, three health-funded religious rituals, and the Ghoul class.
+- Add scenario cargo boats and port-to-port cargo orders; reinforce catapult crews.
+- Extend AI with basic warship production, naval combat, healing, researched rituals and catapult reinforcement.
+- Author eight regression cases. No Unity/.NET compilation, runtime tests or parity/performance sign-off. Beast Control, Shared Control, exact native scores, formation bonuses and other completion gates remain open.
+
 # 0.5.6 — Classic Structures, Siege & Naval Gameplay
 
 - Add independent service buildings with health, explicit attacks, repair and paused service jobs; sample walls, automatic/manual gates and defensive towers.

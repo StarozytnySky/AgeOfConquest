@@ -33,7 +33,7 @@ namespace Aoc.Simulation
         private const int CaptureRadius = 4500;
         private const int StockLimit = 1000000;
 
-        private enum OrderKind { Move, Attack, Recruit, Transport, Train, StopTraining, GroupMarch, HeroAttach, HeroDetach, HeroFormation, HeroMove, HeroAttack, Tactical, ItemPickup, ItemDrop, ItemTransfer, ItemUse, Capture, Diplomacy, Explore, Heal, EnterGarrison, ExitGarrison, VisitRuin, TownAction, Research, MassHeal, Jupiter, GateMode, StructureRepair, StructureAttack, BuildCatapult, DisbandCatapult, CatapultAttack, BuildShip, ShipMove, ShipAttack, BoardShip, UnloadShip }
+        private enum OrderKind { Move, Attack, Recruit, Transport, Train, StopTraining, GroupMarch, HeroAttach, HeroDetach, HeroFormation, HeroMove, HeroAttack, Tactical, ItemPickup, ItemDrop, ItemTransfer, ItemUse, Capture, Diplomacy, Explore, Heal, EnterGarrison, ExitGarrison, VisitRuin, TownAction, Research, MassHeal, Jupiter, GateMode, StructureRepair, StructureAttack, BuildCatapult, DisbandCatapult, CatapultAttack, BuildShip, ShipMove, ShipAttack, BoardShip, UnloadShip, Ritual, JoinCatapult }
         private struct Order
         {
             public OrderKind Kind;
@@ -83,7 +83,7 @@ namespace Aoc.Simulation
         public WorldEnvironment Environment { get; }
 
         /// <summary>Check faction visibility; reference matches without fog retain full information.</summary>
-        public bool CanSeeUnit(int faction, UnitState unit) => unit.OnField && (Fog == null || Fog.CanSee(faction, unit));
+        public bool CanSeeUnit(int faction, UnitState unit) => unit.OnField && (unit.Faction == faction || !unit.RitualHidden) && (Fog == null || Fog.CanSee(faction, unit));
 
         /// <summary>Read the visible settlement or its last observed snapshot, suppressing stale capture progress.</summary>
         public bool TryGetKnownSettlement(int faction, int index, out SettlementState state, out bool current)
@@ -285,7 +285,8 @@ namespace Aoc.Simulation
                 }
             }
             InitializeStructures(terrain);
-            if (fogOfWar) { Fog = new WorldFog(World, settlements.Count, PlayerCount); Fog.Refresh(units, settlements, structures); }
+            if (matchOptions?.ScenarioCargoBoats == true) SpawnScenarioCargoBoats();
+            if (fogOfWar) { Fog = new WorldFog(World, settlements.Count, PlayerCount); Fog.Refresh(units, settlements, structures, SharedSightMasks()); }
             if (ClassicRules) { SeedSkirmishItems(); SeedRuins(); }
         }
 
@@ -451,7 +452,7 @@ namespace Aoc.Simulation
             if (!ClassicRules || benchmark || Result != MatchResult.Running ||
                 (uint)action < (uint)TransportAction.LoadFood || (uint)action > (uint)TransportAction.UnloadGold ||
                 !OwnsLivingUnit(faction, unitId) || !TryGetUnit(unitId, out UnitState mule) ||
-                mule.ClassId != ClassicUnitClass.Wagon || !OwnsTransportSite(faction, settlementId)) return;
+                !CanTransportAt(mule, settlementId)) return;
             orders.Add(new Order { Kind = OrderKind.Transport, Faction = faction, UnitId = unitId,
                 SettlementId = settlementId, TransportAction = action });
         }
@@ -490,7 +491,7 @@ namespace Aoc.Simulation
             ResolveCombat();
             if (ClassicRules && !benchmark) ResolveStructures();
             if (!benchmark) { if (ClassicRules) ResolveClassicCapture(); else CaptureSettlements(); }
-            if (ClassicRules && !benchmark) { ResolveItemApproaches(); ResolveReligiousOrders(); ResolveTownActions(); ResolveInfrastructure(); ResolveJupiterOrders(); ResolveLoans(); EvaluateClassicVictory(); }
+            if (ClassicRules && !benchmark) { ResolveItemApproaches(); ResolveReligiousOrders(); ResolveTownActions(); ResolveInfrastructure(); ResolveJupiterOrders(); ResolveRituals(); ResolveLoans(); EvaluateClassicVictory(); }
             // The spatial grid still refers to the current dense slots here.
             if (ClassicRules && !benchmark)
             {
@@ -500,7 +501,7 @@ namespace Aoc.Simulation
             if (ClassicRules && !benchmark && hasCasualties) { ResolveSinking(); ResolveMassHealDeaths(); }
             RetireCasualties();
             if (Result == MatchResult.Running) { AdvanceTacticalPlans(); AdvanceExplorers(); }
-            if (Fog != null && Tick % WorldFog.RefreshPeriod == 0) Fog.Refresh(units, settlements, structures);
+            if (Fog != null && Tick % WorldFog.RefreshPeriod == 0) Fog.Refresh(units, settlements, structures, SharedSightMasks());
             if (benchmark) return;
             if (ClassicRules)
             {
@@ -527,8 +528,9 @@ namespace Aoc.Simulation
                 if (order.Kind == OrderKind.Tactical) { ApplyTacticalOrder(order); continue; }
                 if (order.Kind == OrderKind.Capture) { ApplyCaptureOrder(order); continue; }
                 if (order.Kind == OrderKind.GateMode || order.Kind == OrderKind.StructureRepair || order.Kind == OrderKind.StructureAttack) { ApplyStructureOrder(order); continue; }
-                if (order.Kind == OrderKind.BuildCatapult || order.Kind == OrderKind.DisbandCatapult || order.Kind == OrderKind.CatapultAttack) { ApplyCatapultOrder(order); continue; }
+                if (order.Kind == OrderKind.BuildCatapult || order.Kind == OrderKind.DisbandCatapult || order.Kind == OrderKind.CatapultAttack || order.Kind == OrderKind.JoinCatapult) { ApplyCatapultOrder(order); continue; }
                 if (order.Kind == OrderKind.BuildShip || order.Kind == OrderKind.ShipMove || order.Kind == OrderKind.ShipAttack || order.Kind == OrderKind.BoardShip || order.Kind == OrderKind.UnloadShip) { ApplyNavalOrder(order); continue; }
+                if (order.Kind == OrderKind.Ritual) { ApplyRitual(order); continue; }
                 if (order.Kind == OrderKind.TownAction) { ApplyTownAction(order); continue; }
                 if (order.Kind == OrderKind.Research) { ApplyResearch(order); continue; }
                 if (order.Kind == OrderKind.MassHeal || order.Kind == OrderKind.Jupiter) { ApplySacrifice(order); continue; }
@@ -544,12 +546,12 @@ namespace Aoc.Simulation
                 UnitState unit = units[slot];
                 if (order.Kind == OrderKind.Transport)
                 {
-                    if (unit.ClassId != ClassicUnitClass.Wagon || !OwnsTransportSite(unit.Faction, order.SettlementId)) continue;
+                    if (!CanTransportAt(unit, order.SettlementId)) continue;
                     CancelTactical(unit.Id); SuspendHeroFollow(unit.Id); unit.TacticalMode = TacticalOrderMode.None;
                     unit.TrainingPartnerId = -1;
                     unit.SquadMoveSpeed = 0;
                     unit.TransportAction = order.TransportAction; unit.TransportSite = order.SettlementId;
-                    unit.Destination = settlements[order.SettlementId].Position;
+                    unit.Destination = CargoDestination(unit, order.SettlementId);
                     unit.TargetId = -1; unit.AttackWindup = 0; unit.PendingAttackTarget = -1;
                     int index = activeTransports.BinarySearch(unit.Id);
                     if (index < 0) activeTransports.Insert(~index, unit.Id);
@@ -829,6 +831,7 @@ namespace Aoc.Simulation
             }
             else candidate = FindEnemy(unit, spec.Range);
             if (candidate < 0) return;
+            unit.RitualHidden = false;
             if (unit.TrainingPartnerId >= 0) unit.Destination = unit.Position;
             unit.TrainingPartnerId = -1;
             unit.PendingAttackTarget = units[candidate].Id;
@@ -847,8 +850,8 @@ namespace Aoc.Simulation
                 { activeTransports.RemoveAt(i); continue; }
                 UnitState mule = units[slot];
                 int siteId = mule.TransportSite;
-                bool owned = OwnsTransportSite(mule.Faction, siteId);
-                if (owned && mule.Position.DistanceSquared(settlements[siteId].Position) >
+                bool owned = mule.OnField && CanTransportAt(mule, siteId);
+                if (owned && mule.Position.DistanceSquared(CargoDestination(mule, siteId)) >
                     (long)ClassicSupply.ArrivalRadius * ClassicSupply.ArrivalRadius)
                 { i++; continue; }
                 if (owned)

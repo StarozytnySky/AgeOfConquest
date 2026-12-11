@@ -63,7 +63,7 @@ namespace Aoc.Simulation
         /// <summary>Remove ownership of one unit, without cancelling unrelated participants.</summary>
         private void CancelTactical(int id)
         {
-            CancelNavalOrders(id); CancelStructureOrders(id); entryOrders.Remove(id); healOrders.Remove(id); jupiterOrders.Remove(id); ruinOrders.Remove(id); captureOrders.Remove(id); itemApproaches.Remove(id); targetedItemApproaches.Remove(id); StopExploring(id);
+            CancelRitual(id); CancelNavalOrders(id); CancelStructureOrders(id); entryOrders.Remove(id); healOrders.Remove(id); jupiterOrders.Remove(id); ruinOrders.Remove(id); captureOrders.Remove(id); itemApproaches.Remove(id); targetedItemApproaches.Remove(id); StopExploring(id);
             if (!tacticalOwners.Remove(id)) return;
             if (!unitSlots.TryGetValue(id, out int slot)) return;
             UnitState unit = units[slot];

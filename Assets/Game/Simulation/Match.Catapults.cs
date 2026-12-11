@@ -21,6 +21,16 @@ namespace Aoc.Simulation
             if (builders.Count > CatapultCapacity) builders.RemoveRange(CatapultCapacity, builders.Count - CatapultCapacity);
             orders.Add(new Order { Kind = OrderKind.BuildCatapult, Faction = faction, Members = builders.ToArray(), Destination = position }); return true;
         }
+        /// <summary>Send additional soldiers to an existing friendly catapult without replacing its current crew.</summary>
+        public bool QueueCatapultCrew(int faction, IReadOnlyList<int> ids, int catapult)
+        {
+            if (Result != MatchResult.Running || ids == null || !OwnsStructure(faction,catapult) || structures[catapult].Kind != ClassicStructureKind.Catapult || !structures[catapult].Alive || CatapultCrewCount(catapult) >= CatapultCapacity) return false;
+            var candidates = new SortedSet<int>();
+            foreach (int id in ids) if (CanBuildCatapult(faction,id)) candidates.Add(id);
+            if (candidates.Count == 0) return false;
+            var members = new int[candidates.Count]; candidates.CopyTo(members);
+            orders.Add(new Order { Kind = OrderKind.JoinCatapult, Faction = faction, TargetId = catapult, Members = members }); return true;
+        }
         public bool QueueCatapultDisband(int faction, int id)
         {
             if (Result != MatchResult.Running || !OwnsStructure(faction,id) || structures[id].Kind != ClassicStructureKind.Catapult || !structures[id].Alive) return false;
@@ -38,6 +48,24 @@ namespace Aoc.Simulation
         }
         private void ApplyCatapultOrder(Order order)
         {
+            if (order.Kind == OrderKind.JoinCatapult)
+            {
+                int cat = order.TargetId;
+                if (!OwnsStructure(order.Faction,cat) || structures[cat].Kind != ClassicStructureKind.Catapult || !structures[cat].Alive) return;
+                int free = CatapultCapacity - CatapultCrewCount(cat);
+                foreach (var pending in catapultEntries) if (pending.Value == cat) free--;
+                if (free <= 0) return;
+                Position position = structures[cat].Position;
+                foreach (int member in order.Members)
+                {
+                    if (!CanBuildCatapult(order.Faction,member) || catapultEntries.ContainsKey(member)) continue;
+                    CancelTactical(member); SuspendHeroFollow(member); ApplyMoveTo(member,position,0);
+                    var u = units[unitSlots[member]]; u.TacticalMode = TacticalOrderMode.Move; u.TacticalDestination = position; units[unitSlots[member]] = u;
+                    catapultEntries[member] = cat;
+                    if (--free == 0) break;
+                }
+                return;
+            }
             if (order.Kind == OrderKind.DisbandCatapult)
             {
                 if (!OwnsStructure(order.Faction,order.TargetId) || structures[order.TargetId].Kind != ClassicStructureKind.Catapult) return;

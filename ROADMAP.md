@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.5.6 (structures, siege and naval source implementation; parity and runtime verification open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.5.7 (remaining gameplay implementation batch; parity and runtime verification open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Current release sequence — Celtic Kings Fidelity
@@ -29,6 +29,17 @@ CK-13.7 resumed at the user's direction in 0.5.0. Supply/transport
 implementation remains unchanged; previous visual and measured performance gates remain open. Original assets must remain local and are
 not distributed. See `docs/ck/CK-12_01_03_ASSET_IMPORT.md` and
 `docs/ck/ASSET_DECODE_VALIDATION.json`.
+
+## Gameplay completion checkpoint (0.5.7)
+
+- [x] CK-13.12/13.14 Score Limit, Time Limit Military Rating, Time Limit Score in menu and simulation, with original selectable limits and 300-second sudden death. Native rating functions and precise script parity remain open; current score is a provisional cost/stock model.
+- [x] CK-13.12 Optional allied vision, direct current alliances and retained exploration after revocation. Shared Control and diplomacy negotiations remain open.
+- [x] CK-13.8/13.11 Ghoul Summoning, Invisibility and Cloud of Plague research and channelled health-funded effects; provisional cadence, radius/target interpretation and visual effects. Beast Control needs neutral animal/eagle ownership and flight; open.
+- [x] CK-13.6 Optional ShipS cargo units at coastal starting shipyards, water routing between owned reachable ports, shared gold/food capacity. Native boat acquisition, independent ports and exact transport semantics remain open.
+- [x] CK-13.9 Catapult crew reinforcement. Native projectile spread, splash, aiming, siege AI and full fortress layouts remain open.
+- [x] CK-13.13 Basic AI warship building/attacks, healer recruitment/healing, researched ritual use and reinforcement. No claim of parity.
+- [ ] Remaining gameplay: Beast Control, Shared Control, independent shipyards, original item/quest effects, outstanding tavern services, native formation bonuses, more siege/naval AI, exact scoring and elimination semantics. Source evidence preserves ambiguities rather than guessing bonuses.
+- [ ] CK-13.14 full audit: compile, execute all regression cases, compare original gameplay, calibrate visual assets and benchmark 20,000 active units. Full runtime testing deferred at user request; source implementation is not acceptance.
 
 ## Structures, Siege & Naval gate (0.5.6)
 

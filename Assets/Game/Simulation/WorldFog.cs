@@ -19,6 +19,7 @@ namespace Aoc.Simulation
         private readonly int[] spans;
         private readonly int[,] widths = new int[MaxRadius + 1, MaxRadius + 1];
         private bool initialized;
+        private IReadOnlyList<int> sightMasks;
         public WorldLayout World { get; }
         public int Columns { get; }
         public int Rows { get; }
@@ -67,7 +68,7 @@ namespace Aoc.Simulation
 
         /// <summary>Expose only a living friendly unit or a currently visible hostile unit.</summary>
         public bool CanSee(int faction, UnitState unit) => unit.OnField && (uint)faction < Factions &&
-            (unit.Faction == faction || At(faction, unit.Position) == FogState.Visible);
+            (unit.Faction == faction || (!unit.RitualHidden && At(faction, unit.Position) == FogState.Visible));
 
         /// <summary>Read the last observed settlement snapshot, never the live unseen state.</summary>
         public bool TryRecall(int faction, int index, out SettlementState settlement)
@@ -78,10 +79,12 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Collect living units and owned settlements; collapse co-located sources to their maximum sight radius.</summary>
-        public void Refresh(IUnitStore units, IReadOnlyList<SettlementState> settlements, IReadOnlyList<ClassicStructureState> structures = null)
+        public void Refresh(IUnitStore units, IReadOnlyList<SettlementState> settlements, IReadOnlyList<ClassicStructureState> structures = null, IReadOnlyList<int> sharedSight = null)
         {
             if (units == null) throw new ArgumentNullException(nameof(units));
             if (settlements == null || settlements.Count != intel[0].Length) throw new ArgumentException("Settlement count changed.", nameof(settlements));
+            if (sharedSight != null && sharedSight.Count < Factions) throw new ArgumentException("One sight mask per faction is required.",nameof(sharedSight));
+            sightMasks = sharedSight;
             for (int f = 0; f < Factions; f++) Array.Clear(sources[f], 0, CellCount);
             for (int i = 0; i < units.Count; i++)
             {
@@ -138,7 +141,10 @@ namespace Aoc.Simulation
         {
             if ((uint)faction >= Factions || !World.Contains(position)) return;
             int i = World.ZCell(position.Z, CellSize) * Columns + World.XCell(position.X, CellSize);
-            if (sources[faction][i] < radius) sources[faction][i] = (byte)radius;
+            if (sightMasks == null) { if (sources[faction][i] < radius) sources[faction][i] = (byte)radius; return; }
+            int mask = sightMasks[faction];
+            for (int viewer = 0; viewer < Factions; viewer++)
+                if ((mask & (1 << viewer)) != 0 && sources[viewer][i] < radius) sources[viewer][i] = (byte)radius;
         }
 
         /// <summary>Skip rasterization if no source cell or maximum radius has changed.</summary>

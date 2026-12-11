@@ -8,7 +8,7 @@ namespace Aoc.Tests
         [Test]
         public void ReferenceResearchCostsAndScope()
         {
-            Assert.That(ClassicResearch.Count, Is.EqualTo(36));
+            Assert.That(ClassicResearch.Count, Is.EqualTo(39));
             var d = ClassicResearch.At(ClassicResearch.Find("Mass Heal"));
             Assert.That(d.Gold, Is.EqualTo(1500));
             Assert.That(d.Seconds, Is.EqualTo(20));

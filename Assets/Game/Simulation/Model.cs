@@ -72,6 +72,7 @@ namespace Aoc.Simulation
         public Position Position, Destination;
         public int HolderSite; // Zero on the field; positive settlement ID plus one; negative ruin ID plus one (negated).
         public int VehicleHolder; // Positive ship ID plus one; negative catapult structure ID plus one (negated).
+        public bool RitualHidden;
         public bool Alive => Health > 0;
         public bool OnField => Alive && HolderSite == 0 && VehicleHolder == 0;
     }

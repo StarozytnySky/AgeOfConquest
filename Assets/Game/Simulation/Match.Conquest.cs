@@ -177,6 +177,7 @@ namespace Aoc.Simulation
                 if (mule.CargoFood > 0) QueueTransport(faction, id, home, TransportAction.UnloadFood);
                 else if (needsFood) QueueTransport(faction, id, foodSite, TransportAction.LoadFood);
             }
+            PlanExtendedOpponent(faction,home,army);
             if (army.Count == 0) return;
             if (Fog != null && aiScout < 0 && scoutCandidate >= 0 && TryGetUnit(scoutCandidate, out UnitState newScout))
             {

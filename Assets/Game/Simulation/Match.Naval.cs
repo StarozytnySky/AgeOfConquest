@@ -77,6 +77,7 @@ namespace Aoc.Simulation
             }
             return found;
         }
+        private bool OwnsVessel(int faction, int id) => OwnsLivingUnit(faction,id) && IsWaterUnit(units[unitSlots[id]].ClassId);
         private bool OwnsShip(int faction, int id) => OwnsLivingUnit(faction,id) && units[unitSlots[id]].ClassId == ClassicUnitClass.ShipL;
         public bool CanBuildShip(int faction, int yard) => NavalEnabled && OwnsStructure(faction,yard) && structures[yard].Alive && shipyardDocks.ContainsKey(yard) && !shipJobs.ContainsKey(yard) && localEconomies[structures[yard].Site].Gold >= ShipGold;
         public bool QueueBuildShip(int faction, int yard)
@@ -86,7 +87,7 @@ namespace Aoc.Simulation
         }
         public bool QueueShipMove(int faction, int ship, Position destination)
         {
-            if (Result != MatchResult.Running || !OwnsShip(faction,ship) || !IsNavigableWater(destination) || WaterRegion(units[unitSlots[ship]].Position) != WaterRegion(destination)) return false;
+            if (Result != MatchResult.Running || !OwnsVessel(faction,ship) || !IsNavigableWater(destination) || WaterRegion(units[unitSlots[ship]].Position) != WaterRegion(destination)) return false;
             orders.Add(new Order { Kind = OrderKind.ShipMove, Faction = faction, UnitId = ship, Destination = destination }); return true;
         }
         public bool QueueShipAttack(int faction, int ship, int target)
@@ -124,13 +125,14 @@ namespace Aoc.Simulation
                 shipJobs[order.TargetId] = new ShipJob { Owner = order.Faction, Finish = Tick + ShipBuildSeconds*TicksPerSecond }; return;
             }
             int id = order.UnitId;
-            if (!OwnsShip(order.Faction,id)) return;
+            if (!OwnsVessel(order.Faction,id)) return;
             var ship = units[unitSlots[id]];
             if (order.Kind == OrderKind.ShipMove)
             {
                 if (IsNavigableWater(order.Destination) && WaterRegion(ship.Position) == WaterRegion(order.Destination)) ApplyShipMove(id,order.Destination);
                 return;
             }
+            if (!OwnsShip(order.Faction,id)) return;
             if (order.Kind == OrderKind.ShipAttack)
             {
                 if (!TryGetUnit(order.TargetId,out UnitState enemy) || !IsHostile(order.Faction,enemy.Faction) || !CanSeeUnit(order.Faction,enemy)) return;

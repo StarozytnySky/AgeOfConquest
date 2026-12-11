@@ -22,7 +22,7 @@ namespace Aoc.Simulation
 
         /// <summary>Return the individual food limit, excluding the cargo-only transport prototype.</summary>
         public static int FoodCapacity(ClassicUnitClass id) =>
-            id == ClassicUnitClass.Legacy || id == ClassicUnitClass.Wagon ? 0 :
+            id == ClassicUnitClass.Legacy || id == ClassicUnitClass.Wagon || id == ClassicUnitClass.ShipS ? 0 :
             Math.Max(0, ClassicUnitCatalog.Get(id).MaxFood);
 
         /// <summary>Apply a scheduled meal or starvation check, preserving the reference health floor.</summary>
@@ -45,7 +45,7 @@ namespace Aoc.Simulation
         /// <summary>Transfer as much as possible between one local stock and a living mule, conserving resources.</summary>
         public static int Transfer(ref SettlementEconomy site, ref UnitState mule, TransportAction action)
         {
-            if (!mule.Alive || mule.ClassId != ClassicUnitClass.Wagon) return 0;
+            if (!mule.Alive || (mule.ClassId != ClassicUnitClass.Wagon && mule.ClassId != ClassicUnitClass.ShipS)) return 0;
             int free = Math.Max(0, CargoCapacity - mule.CargoGold - mule.CargoFood);
             switch (action)
             {

@@ -62,7 +62,7 @@ namespace Aoc.Simulation
             for (int i = heads[z * Columns + x]; i >= 0; i = next[i])
             {
                 UnitState target = units[i];
-                if (!target.OnField || target.Faction == source.Faction || (hostileMask & (1 << target.Faction)) == 0 || (fog != null && !fog.CanSee(source.Faction, target))) continue;
+                if (!target.OnField || target.RitualHidden || target.Faction == source.Faction || (hostileMask & (1 << target.Faction)) == 0 || (fog != null && !fog.CanSee(source.Faction, target))) continue;
                 long distance = source.Position.DistanceSquared(target.Position);
                 if (distance >= (long)minimumRange * minimumRange && distance <= best && (result < 0 || distance < best || target.Id < units[result].Id))
                 {

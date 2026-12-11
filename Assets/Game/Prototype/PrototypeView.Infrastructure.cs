@@ -7,6 +7,7 @@ namespace Aoc.Prototype
     public sealed partial class PrototypeView
     {
         private bool researchOpen, pendingWrath;
+        private ClassicRitual? pendingRitual;
         private SettlementService researchService = SettlementService.Blacksmith;
         private int researchPage;
         private const int ResearchPageSize = 5;
@@ -46,7 +47,32 @@ namespace Aoc.Prototype
         {
             var r=GarrisonRect(); r.y += wrath ? 40*BattleLayout.Scale : 0; r.width=230*BattleLayout.Scale; return r;
         }
-        private bool BlocksInfrastructureHud(Vector2 point) =>
+        private bool HasRitualSelection(ClassicRitual kind)
+        {
+            foreach (int id in selection) if (match.CanCastRitual(0,id,kind)) return true;
+            return false;
+        }
+        private Rect RitualRect(ClassicRitual kind)
+        {
+            var r = SacrificeRect(false); r.y += (2 + (int)kind) * 40 * BattleLayout.Scale; return r;
+        }
+        private bool BlocksRitualHud(Vector2 point)
+        {
+            for (int i=0;i<3;i++) if (HasRitualSelection((ClassicRitual)i) && RitualRect((ClassicRitual)i).Contains(point)) return true;
+            return false;
+        }
+        private bool HandleRitualGround(Vector2 screen)
+        {
+            if (!pendingRitual.HasValue) return false;
+            var kind = pendingRitual.Value; pendingRitual = null;
+            if (TryGroundOrderPoint(screen,out Position point))
+            {
+                moveFeedbackAccepted = match.QueueRitual(0,selection,kind,point);
+                moveFeedbackPosition = point; moveFeedbackStarted = Time.unscaledTime;
+            }
+            return true;
+        }
+        private bool BlocksInfrastructureHud(Vector2 point) => BlocksRitualHud(point) ||
             (ShowsResearch && (ResearchToggleRect().Contains(point) || researchOpen && ResearchPanelRect().Contains(point))) ||
             (HasSacrificeSelection(false) && SacrificeRect(false).Contains(point)) || (HasSacrificeSelection(true) && SacrificeRect(true).Contains(point));
         private bool HandleInfrastructureHud(Mouse mouse,Vector2 point)
@@ -54,7 +80,13 @@ namespace Aoc.Prototype
             if (!BlocksInfrastructureHud(point)) return false;
             if (mouse.leftButton.wasPressedThisFrame)
             {
-                if (ShowsResearch && ResearchToggleRect().Contains(point)) { researchOpen=!researchOpen; researchPage=0; }
+                if (BlocksRitualHud(point))
+                {
+                    for (int i=0;i<3;i++) if (HasRitualSelection((ClassicRitual)i) && RitualRect((ClassicRitual)i).Contains(point)) { pendingRitual = (ClassicRitual)i; break; }
+                    pendingWrath = pendingCapture = pendingExplore = pendingEnter = pendingCatapult = false;
+                    pendingTactical = TacticalOrderMode.None; pendingTransport = TransportAction.None; ClearItemTarget();
+                }
+                else if (ShowsResearch && ResearchToggleRect().Contains(point)) { researchOpen=!researchOpen; researchPage=0; }
                 else if (ShowsResearch && researchOpen && ResearchPanelRect().Contains(point))
                 {
                     if (ResearchServiceRect().Contains(point)) { researchService=(SettlementService)(((int)researchService+1)%ClassicResearch.ServiceCount); researchPage=0; }
@@ -101,6 +133,11 @@ namespace Aoc.Prototype
                     battleHud.Box(ResearchPageRect(false),"< Prev"); battleHud.Box(ResearchPageRect(true),"Next >");
                     var panel=ResearchPanelRect(); battleHud.Label(new Rect(panel.x+95*s,panel.y+201*s,panel.width-190*s,36*s),$"{researchPage+1}/{ResearchPageCount()}",12*s,true);
                 }
+            }
+            for (int i=0;i<3;i++)
+            {
+                var kind = (ClassicRitual)i;
+                if (HasRitualSelection(kind)) battleHud.Box(RitualRect(kind),pendingRitual == kind ? kind + ": right-click ground" : kind.ToString(),false,pendingRitual == kind);
             }
             if (HasSacrificeSelection(false)) battleHud.Box(SacrificeRect(false),"Mass Heal (sacrifice druid)");
             if (HasSacrificeSelection(true)) battleHud.Box(SacrificeRect(true),pendingWrath?"Wrath: right-click enemy":"Wrath of Jupiter",false,pendingWrath);

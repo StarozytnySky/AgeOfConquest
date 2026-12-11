@@ -1,7 +1,11 @@
-# Age of Conquest — 0.5.6 Classic Structures, Siege & Naval Gameplay
+# Age of Conquest — 0.5.7 Classic Gameplay Completion
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## Classic Gameplay Completion (0.5.7)
+
+Choose Score Limit, Time Limit Military Rating or Time Limit Score in Strategic Game; score formulas are explicitly provisional. Optional shared allied vision follows current direct alliances. Optional scenario cargo boats are available at coastal starting shipyards; select a boat, choose a cargo action and target an owned coastal settlement with a reachable port. Research Ghoul Summoning, Invisibility or Cloud of Plague and select eligible religious units to use the contextual ritual buttons, then right-click ground. Select soldiers and right-click a friendly catapult to reinforce its crew. No new art import required. See [implementation and open gates](docs/ck/CK-13_GAMEPLAY_COMPLETION.md).
 
 ## Classic Structures, Siege & Naval Gameplay (0.5.6)
 
