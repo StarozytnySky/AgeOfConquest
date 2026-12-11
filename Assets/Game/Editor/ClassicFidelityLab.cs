@@ -178,6 +178,9 @@ namespace Aoc.Editor
             EditorGUILayout.LabelField("Vegetation art", data.vegetationArt);
             EditorGUILayout.LabelField("Sprite / vegetation batches", $"{data.spriteBatches} / {data.vegetationBatches}");
             EditorGUILayout.LabelField("Resident visible terrain chunks", data.terrainChunks.ToString());
+            EditorGUILayout.LabelField("Unit / shadow atlas MiB (nominal)", $"{data.unitAtlasBytes/1048576.0:F2} / {data.shadowAtlasBytes/1048576.0:F2}");
+            EditorGUILayout.LabelField("Atlas pending / failed / R8", $"{data.pendingAtlases} / {data.failedAtlases} / {data.compactShadowAtlases}");
+            EditorGUILayout.LabelField("Sprite CPU / upload ms", $"{data.spriteCpuMilliseconds:F3} / {data.atlasUploadMilliseconds:F3}");
             EditorGUILayout.LabelField("Last frame (ms; not benchmark)", data.frameMilliseconds.ToString("F2"));
             EditorGUILayout.LabelField("Instantaneous FPS (not benchmark)",data.frameMilliseconds > 0 ? (1000f/data.frameMilliseconds).ToString("F1") : "n/a");
             EditorGUILayout.LabelField("Unity allocated / reserved MiB (not VRAM)", $"{data.allocatedBytes/1048576d:F1} / {data.reservedBytes/1048576d:F1}");

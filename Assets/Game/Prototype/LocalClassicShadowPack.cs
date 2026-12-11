@@ -40,18 +40,42 @@ namespace Aoc.Prototype
         }
 
         private readonly Shader shader;
+        private readonly string root;
+        private readonly bool hasGraphics, useR8;
+        private readonly ClassicAtlasQueue<Prepared> queue;
+        internal int Pending => queue?.Pending ?? 0;
+        internal long ResidentBytes => bytes;
+        internal int ResidentCount { get; private set; }
+        internal int SingleChannelCount { get; private set; }
+        internal int FailedCount { get; private set; }
+        private sealed class Prepared
+        {
+            internal Descriptor Data;
+            internal ClassicAtlasPixels Pixels;
+        }
         private readonly Atlas[] atlases = new Atlas[74];
         private readonly bool[] attempted = new bool[74];
         private long bytes;
         private bool disposed;
 
-        internal LocalClassicShadowPack(Shader shader) { this.shader = shader; }
+        /// <summary>Enable lossless R8 only on a device that supports the format; galleries remain synchronous.</summary>
+        internal LocalClassicShadowPack(Shader shader, bool streaming = false, bool compact = false)
+        {
+            this.shader = shader;
+            root = LocalClassicTerrainPack.LocalRoot;
+            hasGraphics = SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null;
+            useR8 = compact && hasGraphics && SystemInfo.SupportsTextureFormat(TextureFormat.R8);
+            if (streaming && hasGraphics) queue = new ClassicAtlasQueue<Prepared>();
+        }
 
         /// <summary>Only fixed identifiers and matched frame counts can select local files.</summary>
         internal Atlas Unit(int classIndex, int pose, LocalClassicUnitPack.Clip body)
         {
             if (body == null || classIndex < 0 || classIndex >= 18 || pose < 0 || pose >= 4) return null;
-            return Get(classIndex * 4 + pose, Path.Combine("units", LocalClassicUnitPack.Ids[classIndex],
+            int slot = classIndex * 4 + pose;
+            // Avoid constructing a path for every visible unit every frame.
+            if (attempted[slot]) return atlases[slot];
+            return Get(slot, Path.Combine("units", LocalClassicUnitPack.Ids[classIndex],
                 LocalClassicUnitPack.Poses[pose]), body.Data.entries.Length, 512, body.Data.pixelsPerWorldUnit);
         }
 
@@ -82,43 +106,87 @@ namespace Aoc.Prototype
             return true;
         }
 
+        /// <summary>Request each slot once; matched shadow descriptors remain tied to their body clip.</summary>
         private Atlas Get(int slot, string relative, int count, int maxCrop, float scale)
         {
-            if (disposed || shader == null || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return null;
+            if (disposed || shader == null || !hasGraphics) return null;
             if (attempted[slot]) return atlases[slot];
             attempted[slot] = true;
+            string path = Path.Combine(root,"shadows",relative);
+            bool alphaOnly = useR8;
+            if (queue != null)
+            {
+                queue.Enqueue(slot, () => Read(path,count,maxCrop,scale,alphaOnly,true));
+                return null;
+            }
+            try { return Install(slot,Read(path,count,maxCrop,scale,alphaOnly,alphaOnly)); }
+            catch (Exception ex) { Fail(ex); return null; }
+        }
+
+        /// <summary>Prepare source data and exact alpha bytes without touching the graphics device.</summary>
+        private static Prepared Read(string path, int count, int maxCrop, float scale, bool alphaOnly, bool fastDecode)
+        {
+            if (!File.Exists(path+".json")) return null;
+            var d = JsonUtility.FromJson<Descriptor>(System.Text.Encoding.UTF8.GetString(
+                LocalClassicTerrainPack.ReadBounded(path+".json",256*1024)));
+            if (!Valid(d,count,maxCrop,scale)) throw new InvalidDataException("Invalid shadow descriptor.");
+            return new Prepared { Data = d, Pixels = ClassicAtlasPixels.Read(path+".png",d.sha256,d.width,d.height,alphaOnly,fastDecode) };
+        }
+
+        /// <summary>Publish at most one completed shadow atlas on the main thread per render frame.</summary>
+        internal void Pump()
+        {
+            if (queue == null || !queue.TryTake(out var result)) return;
+            try
+            {
+                if (result.Error != null) Fail(result.Error);
+                else Install(result.Slot,result.Value);
+            }
+            catch (Exception ex) { Fail(ex); }
+            finally { queue.Advance(); }
+        }
+
+        /// <summary>Charge actual nominal format size and bind the appropriate shader channel.</summary>
+        private Atlas Install(int slot, Prepared value)
+        {
+            if (value == null) { FailedCount++; return null; }
+            Descriptor d = value.Data;
+            long size = value.Pixels.ByteCount(d.width,d.height);
+            if (size > Budget-bytes) throw new InvalidDataException("Shadow cache budget exceeded.");
             Texture2D texture = null;
             Material material = null;
             try
             {
-                string path = Path.Combine(LocalClassicTerrainPack.LocalRoot, "shadows", relative);
-                if (!File.Exists(path + ".json")) return null;
-                var d = JsonUtility.FromJson<Descriptor>(System.Text.Encoding.UTF8.GetString(
-                    LocalClassicTerrainPack.ReadBounded(path+".json",256*1024)));
-                if (!Valid(d,count,maxCrop,scale)) throw new InvalidDataException("Invalid shadow descriptor.");
-                long size = (long)d.width*d.height*4;
-                if (size > Budget-bytes) throw new InvalidDataException("Shadow cache budget exceeded.");
-                texture = LocalClassicTerrainPack.LoadTexture(path+".png",d.sha256,d.width,d.height,false,false);
+                texture = value.Pixels.Upload("Local CK shadow",d.width,d.height);
+                bool compact = texture.format == TextureFormat.R8;
+                size = (long)d.width*d.height*(compact ? 1 : 4);
+                if (size > Budget-bytes) throw new InvalidDataException("Shadow fallback exceeds cache budget.");
                 texture.filterMode = FilterMode.Point; texture.wrapMode = TextureWrapMode.Clamp;
                 material = new Material(shader) { name = "Local CK shadow", mainTexture = texture,
                     enableInstancing = true, renderQueue = 2440 };
                 material.SetFloat("_AtlasShadow",1);
+                material.SetFloat("_AtlasShadowR8",compact ? 1 : 0);
                 material.SetFloat("_ZWrite",0);
                 material.SetFloat("_SrcBlend",(float)BlendMode.SrcAlpha);
                 material.SetFloat("_DstBlend",(float)BlendMode.OneMinusSrcAlpha);
                 var atlas = new Atlas(d,texture,material);
-                atlases[slot] = atlas; bytes += size;
+                atlases[slot] = atlas; bytes += size; ResidentCount++;
+                if (compact) SingleChannelCount++;
                 return atlas;
             }
-            catch (Exception ex) when (ex is IOException || ex is InvalidDataException || ex is UnauthorizedAccessException ||
-                ex is ArgumentException || ex is InvalidOperationException || ex is UnityException ||
-                ex is System.Security.SecurityException)
+            catch
             {
                 if (texture != null) UnityEngine.Object.Destroy(texture);
                 if (material != null) UnityEngine.Object.Destroy(material);
-                Debug.LogWarning("Local CK shadow unavailable; using existing presentation. " + ex.Message);
-                return null;
+                throw;
             }
+        }
+
+        /// <summary>Keep the independent presentation available for failed local shadows.</summary>
+        private void Fail(Exception ex)
+        {
+            FailedCount++;
+            Debug.LogWarning("Local CK shadow unavailable; using existing presentation. " + ex.Message);
         }
 
         /// <summary>Project the original screen crop onto the local horizontal ground plane.
@@ -130,6 +198,12 @@ namespace Aoc.Prototype
             Vector3 up = camera.transform.up;
             right -= forward * (right.y / forward.y);
             up -= forward * (up.y / forward.y);
+            return GroundMatrix(e,origin,right,up,scale);
+        }
+
+        /// <summary>Use the frame-cached ground projection basis without repeated camera transform queries.</summary>
+        internal static Matrix4x4 GroundMatrix(LocalClassicUnitPack.Entry e, Vector3 origin, Vector3 right, Vector3 up, float scale)
+        {
             Vector3 anchor = origin + right * ((e.left + e.width*.5f)/scale)
                 - up * ((e.top + e.height*.875f)/scale);
             Matrix4x4 matrix = Matrix4x4.identity;
@@ -146,9 +220,10 @@ namespace Aoc.Prototype
         {
             if (disposed) return;
             disposed = true;
+            queue?.Dispose();
             foreach (var atlas in atlases) atlas?.Dispose();
             Array.Clear(atlases,0,atlases.Length);
-            bytes = 0;
+            bytes = 0; ResidentCount = SingleChannelCount = 0;
         }
     }
 }

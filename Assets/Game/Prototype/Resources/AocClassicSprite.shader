@@ -8,6 +8,7 @@ Shader "AgeOfConquest/ClassicSprite"
         _TeamRemap ("Prototype palette remap", Float) = 1
         _Shadow ("Ground shadow", Float) = 0
         _AtlasShadow ("Original shadow atlas", Float) = 0
+        _AtlasShadowR8 ("Shadow alpha in red channel", Float) = 0
         _IndexedTeam ("Reserved palette index mask", Float) = 0
         _RememberedShade ("Settlement memory shading", Float) = 0
         _SrcBlend ("Source blend", Float) = 1
@@ -31,7 +32,7 @@ Shader "AgeOfConquest/ClassicSprite"
             #pragma multi_compile_instancing
             #include "UnityCG.cginc"
             sampler2D _MainTex;
-            float _Shadow, _TeamRemap, _AtlasShadow, _IndexedTeam, _SpriteDepthScale, _RememberedShade;
+            float _Shadow, _TeamRemap, _AtlasShadow, _AtlasShadowR8, _IndexedTeam, _SpriteDepthScale, _RememberedShade;
             UNITY_INSTANCING_BUFFER_START(Props)
                 UNITY_DEFINE_INSTANCED_PROP(float4, _Frame)
                 UNITY_DEFINE_INSTANCED_PROP(float4, _Tint)
@@ -64,7 +65,7 @@ Shader "AgeOfConquest/ClassicSprite"
                     return float4(lerp(float3(.04,.04,.025),float3(.15,.95,.18),ring),max(alpha,ring*.8));
                 }
                 float4 c = tex2D(_MainTex, input.uv);
-                if (_AtlasShadow > .5) return float4(0,0,0,c.a);
+                if (_AtlasShadow > .5) return float4(0,0,0,lerp(c.a,c.r,_AtlasShadowR8));
                 clip(c.a - .45);
                 float mask = _TeamRemap * smoothstep(.08,.35,min(c.r,c.b)-c.g);
                 // Alpha 254 marks an explicitly exported reserved palette index, not translucency.

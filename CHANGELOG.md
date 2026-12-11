@@ -1,3 +1,11 @@
+# 0.4.7 — CK-12.12 classic rendering performance
+
+- Prepare bounded, SHA-verified unit and shadow atlas payloads on CPU workers; publish at most one body and one shadow per frame on the Unity thread. Preserve packaged fallback, exact alpha markers, dimensions, and legacy PNG compatibility.
+- Upload supported original shadows as linear R8, including architecture; leave gallery alpha display and RGBA fallback intact. Verify 143 actual exported atlas files offline with an independent image reader.
+- Cache animation timelines and camera basis, avoid per-unit shadow path construction and redundant selection lookups; preserve sprite depth, fog and GPU instancing.
+- Add optional 20k full-roster generated-world classic benchmark, A/B loading and format control, CSV/TXT frame and sprite CPU metrics, and live cache diagnostics.
+- Record user-confirmed 0.4.6 local operation. Execute 82 Python tests; author 11 new Unity EditMode cases. Unity compilation, GPU/shader validation and measured 20k gameplay performance remain open.
+
 # 0.4.6 — CK-12.10 visual fidelity lab and local foliage
 
 - Add an editor-only comparison lab, deterministic gameplay-renderer fixture, initial-tick freeze, tactical camera and bounded local body/shadow scale preview, and explicit measured profile export.

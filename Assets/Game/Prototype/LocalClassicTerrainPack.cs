@@ -122,21 +122,35 @@ namespace Aoc.Prototype
         /// <summary>Validate the exported PNG hash and header before allocating a Unity texture.</summary>
         internal static Texture2D LoadTexture(string path, string digest, int width, int height, bool linear, bool mipmaps)
         {
+            return UploadPng(ReadVerifiedPng(path,digest,width,height),Path.GetFileNameWithoutExtension(path),width,height,linear,mipmaps);
+        }
+
+        /// <summary>Read and verify a local PNG without using Unity graphics APIs; safe for CPU workers.</summary>
+        internal static byte[] ReadVerifiedPng(string path, string digest, int width, int height)
+        {
             byte[] data = ReadBounded(path, 16 * 1024 * 1024);
             using var sha = SHA256.Create();
             string actual = BitConverter.ToString(sha.ComputeHash(data)).Replace("-", "");
             if (!string.Equals(actual, digest, StringComparison.OrdinalIgnoreCase) || data.Length < 33 ||
                 data[0] != 137 || data[1] != 80 || data[2] != 78 || data[3] != 71 ||
+                data[4] != 13 || data[5] != 10 || data[6] != 26 || data[7] != 10 ||
                 data[12] != 73 || data[13] != 72 || data[14] != 68 || data[15] != 82 ||
-                ReadBigEndian(data, 16) != width || ReadBigEndian(data, 20) != height ||
-                width > SystemInfo.maxTextureSize || height > SystemInfo.maxTextureSize)
+                ReadBigEndian(data,16) != width || ReadBigEndian(data,20) != height)
                 throw new InvalidDataException("Local texture checksum or dimensions do not match: " + Path.GetFileName(path));
+            return data;
+        }
+
+        /// <summary>Decode a verified PNG on the main thread, retaining the existing Unity compatibility path.</summary>
+        internal static Texture2D UploadPng(byte[] data, string name, int width, int height, bool linear, bool mipmaps)
+        {
+            if (width > SystemInfo.maxTextureSize || height > SystemInfo.maxTextureSize)
+                throw new InvalidDataException("Local texture exceeds device texture size.");
             var texture = new Texture2D(2, 2, TextureFormat.RGBA32, mipmaps, linear);
             try
             {
                 if (!ImageConversion.LoadImage(texture, data, true) || texture.width != width || texture.height != height)
                     throw new InvalidDataException("PNG decoding failed.");
-                texture.name = Path.GetFileNameWithoutExtension(path);
+                texture.name = name;
                 texture.wrapMode = linear ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
                 texture.filterMode = mipmaps ? FilterMode.Trilinear : FilterMode.Bilinear;
                 return texture;

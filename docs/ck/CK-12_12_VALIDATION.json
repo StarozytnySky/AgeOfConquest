@@ -1,0 +1,51 @@
+{
+  "version": "0.4.7",
+  "base": "0.4.6",
+  "user_confirmed_base_operates": true,
+  "python_tests_passed": 82,
+  "python_tests_failed": 0,
+  "new_unity_editmode_cases_authored": 11,
+  "unity_tests_executed": false,
+  "unity_compile_executed": false,
+  "dotnet_compile_executed": false,
+  "runtime_benchmark_executed": false,
+  "csharp_fast_decoder_executed": false,
+  "original_source_atlas_verification": {
+    "units": {
+      "atlases": 72,
+      "pixels": 76152832,
+      "rgba_bytes": 304611328,
+      "resident_bytes": 304611328,
+      "alpha_254": 2000683
+    },
+    "unit_shadows": {
+      "atlases": 69,
+      "pixels": 42074112,
+      "rgba_bytes": 168296448,
+      "resident_bytes": 42074112,
+      "alpha_254": 0
+    },
+    "architecture_as": {
+      "atlases": 1,
+      "pixels": 4194304,
+      "rgba_bytes": 16777216,
+      "resident_bytes": 4194304,
+      "alpha_254": 0
+    },
+    "architecture_w": {
+      "atlases": 1,
+      "pixels": 4194304,
+      "rgba_bytes": 16777216,
+      "resident_bytes": 4194304,
+      "alpha_254": 0
+    }
+  },
+  "nominal_rgba32_mib_one_architecture_season": 467,
+  "nominal_r8_path_mib_one_architecture_season": 334.625,
+  "nominal_saving_mib": 132.375,
+  "source_asset_redistribution": false,
+  "notes": [
+    "Independent Python/Pillow verification of actual original exported PNGs, not Unity runtime execution.",
+    "Exact original alpha preserved in the offline model. GPU/CPU runtime and real 20k living benchmark remain open."
+  ]
+}

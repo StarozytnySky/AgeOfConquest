@@ -146,14 +146,14 @@ namespace Aoc.Simulation
         /// Added units occupy distinct traversable cells; normal combat, capture, movement and AI remain enabled.</summary>
         public static Match CreateWorldStress(int totalUnits, ProceduralTerrain terrain, NavigationGrid navigation,
             IMovementBackend movement = null, IUnitStore unitStore = null, bool localAvoidance = true,
-            bool fogOfWar = true, WorldEnvironment environment = null)
+            bool fogOfWar = true, WorldEnvironment environment = null, bool classicRoster = false)
         {
             if (totalUnits < 18 || totalUnits > MaximumBenchmarkUnits || totalUnits % 2 != 0)
                 throw new ArgumentOutOfRangeException(nameof(totalUnits));
             if (terrain == null) throw new ArgumentNullException(nameof(terrain));
             if (navigation == null) throw new ArgumentNullException(nameof(navigation));
             var match = new Match(movement, navigation: navigation, unitStore: unitStore, localAvoidance: localAvoidance,
-                world: terrain.World, initialUnitCapacity: totalUnits, terrain: terrain, fogOfWar: fogOfWar, environment: environment);
+                world: terrain.World, initialUnitCapacity: totalUnits, terrain: terrain, fogOfWar: fogOfWar, environment: environment, classicRules: classicRoster);
             try
             {
                 var occupied = new bool[navigation.CellCount];
@@ -174,7 +174,10 @@ namespace Aoc.Simulation
                     Position position = navigation.GetCellCenter(x, z);
                     int faction = position.X < 0 ? 0 : 1;
                     if (match.LivingCount(faction) >= totalUnits / 2) continue;
-                    if (!match.Spawn(faction, (UnitKind)(match.LivingCount(faction) % 4), position)) continue;
+                    int livingCount = match.LivingCount(faction);
+                    ClassicUnitClass classId = classicRoster ? ClassicUnitCatalog.RosterAt(match.NationOf(faction), livingCount % ClassicUnitCatalog.PlayableRosterSize) : ClassicUnitClass.Legacy;
+                    UnitKind kind = classicRoster ? ClassicUnitCatalog.Get(classId).Archetype : (UnitKind)(livingCount % 4);
+                    if (!match.Spawn(faction, kind, position, classId)) continue;
                     occupied[cell] = true;
                 }
                 if (match.UnitCount != totalUnits)

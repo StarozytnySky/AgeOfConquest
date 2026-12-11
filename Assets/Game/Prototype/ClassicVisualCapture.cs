@@ -15,6 +15,9 @@ namespace Aoc.Prototype
             public int localUnits, spriteUnits, localUnitShadows, corpseSprites, spriteBatches, settlementSprites,
                 activeUnits, vegetationInstances, vegetationBatches, terrainChunks;
             public float spriteScale, frameMilliseconds;
+            public int unitAtlases, shadowAtlases, compactShadowAtlases, pendingAtlases, failedAtlases;
+            public long unitAtlasBytes, shadowAtlasBytes;
+            public double atlasUploadMilliseconds, spriteCpuMilliseconds;
             public long allocatedBytes, reservedBytes;
         }
 

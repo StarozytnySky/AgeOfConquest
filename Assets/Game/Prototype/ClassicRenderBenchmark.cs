@@ -1,0 +1,111 @@
+using System;
+using System.Globalization;
+using System.IO;
+using System.Text;
+using UnityEngine;
+
+namespace Aoc.Prototype
+{
+    /// <summary>Developer-only measurement of a running classic world; frame time includes simulation, UI and frame cap.</summary>
+    internal sealed class ClassicRenderBenchmark
+    {
+        private const int MinimumWarmup = 120, StableWarmup = 30, MaximumWarmup = 900, SampleCount = 300;
+        private readonly int requestedUnits;
+        private readonly bool localArt, optimizedAtlases;
+        private double warmupPeakFrameMs, warmupPeakSpriteCpuMs, warmupPeakUploadMs;
+        private int warmupPeakPending;
+        private readonly Sample[] samples = new Sample[SampleCount];
+        private readonly ClassicVisualCapture.Presentation snapshot = new ClassicVisualCapture.Presentation();
+        private int warmup, stable, count;
+        private bool done;
+        internal string ReportPath { get; private set; }
+
+        private struct Sample
+        {
+            internal int Tick, Alive, Sprites, Local, Shadows, Batches, Pending, Failed, R8, Width, Height;
+            internal long UnitBytes, ShadowBytes;
+            internal double FrameMs, SpriteCpuMs, UploadMs;
+        }
+
+        /// <summary>Allocate a bounded sample buffer once per developer fixture.</summary>
+        internal ClassicRenderBenchmark(int units, bool localArt, bool optimizedAtlases)
+        { requestedUnits = units; this.localArt = localArt; this.optimizedAtlases = optimizedAtlases; }
+
+        /// <summary>Capture actual submitted sprite counters after LateUpdate, excluding paused and strategic frames.</summary>
+        internal void Record(PrototypeView view, double spriteCpuMs)
+        {
+            if (done) return;
+            view.FillRenderMetrics(snapshot);
+            var p = snapshot;
+            if (warmup < MaximumWarmup && (warmup < MinimumWarmup || stable < StableWarmup))
+            {
+                warmup++;
+                warmupPeakFrameMs = Math.Max(warmupPeakFrameMs,p.frameMilliseconds);
+                warmupPeakSpriteCpuMs = Math.Max(warmupPeakSpriteCpuMs,spriteCpuMs);
+                warmupPeakUploadMs = Math.Max(warmupPeakUploadMs,p.atlasUploadMilliseconds);
+                warmupPeakPending = Math.Max(warmupPeakPending,p.pendingAtlases);
+                stable = p.pendingAtlases == 0 && view.PendingTerrainChunks == 0 ? stable + 1 : 0;
+                return;
+            }
+            samples[count++] = new Sample
+            {
+                Tick = view.SimulationTick, Alive = p.activeUnits, Sprites = p.spriteUnits, Local = p.localUnits,
+                Shadows = p.localUnitShadows, Batches = p.spriteBatches, Pending = p.pendingAtlases,
+                Failed = p.failedAtlases, R8 = p.compactShadowAtlases, Width = Screen.width, Height = Screen.height,
+                UnitBytes = p.unitAtlasBytes, ShadowBytes = p.shadowAtlasBytes, FrameMs = p.frameMilliseconds,
+                SpriteCpuMs = spriteCpuMs, UploadMs = p.atlasUploadMilliseconds
+            };
+            if (count != SampleCount) return;
+            done = true;
+            try { Write(view); }
+            catch (Exception ex) { Debug.LogWarning("Classic rendering benchmark report failed: " + ex.Message); }
+        }
+
+        /// <summary>Write unaggregated samples and a hardware-tagged summary once, after all measurements are collected.</summary>
+        private void Write(PrototypeView view)
+        {
+            string folder = Path.Combine(Application.persistentDataPath,"Benchmarks");
+            Directory.CreateDirectory(folder);
+            string stem = Path.Combine(folder,"classic-render-"+DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff")+"-"+Guid.NewGuid().ToString("N").Substring(0,8));
+            var csv = new StringBuilder("tick,alive,submitted_sprites,local_sprites,local_shadows,sprite_batches,pending_atlases,failed_atlases,r8_atlases,unit_atlas_bytes,shadow_atlas_bytes,width,height,frame_ms,sprite_cpu_ms,upload_cpu_ms\n");
+            var frame = new double[count]; var cpu = new double[count]; var upload = new double[count];
+            int minAlive = int.MaxValue, maxSprites = 0, maxLocal = 0, maxPending = 0, maxFailed = 0, maxR8 = 0;
+            long maxUnitBytes = 0, maxShadowBytes = 0;
+            for (int i = 0; i < count; i++)
+            {
+                Sample s = samples[i];
+                frame[i] = s.FrameMs; cpu[i] = s.SpriteCpuMs; upload[i] = s.UploadMs;
+                minAlive = Math.Min(minAlive,s.Alive); maxSprites = Math.Max(maxSprites,s.Sprites);
+                maxLocal = Math.Max(maxLocal,s.Local); maxPending = Math.Max(maxPending,s.Pending);
+                maxFailed = Math.Max(maxFailed,s.Failed); maxR8 = Math.Max(maxR8,s.R8);
+                maxUnitBytes = Math.Max(maxUnitBytes,s.UnitBytes); maxShadowBytes = Math.Max(maxShadowBytes,s.ShadowBytes);
+                csv.AppendFormat(CultureInfo.InvariantCulture,"{0},{1},{2},{3},{4},{5},{6},{7},{8},{9},{10},{11},{12},{13:F4},{14:F4},{15:F4}\n",
+                    s.Tick,s.Alive,s.Sprites,s.Local,s.Shadows,s.Batches,s.Pending,s.Failed,s.R8,s.UnitBytes,s.ShadowBytes,s.Width,s.Height,s.FrameMs,s.SpriteCpuMs,s.UploadMs);
+            }
+            File.WriteAllText(stem+".csv",csv.ToString());
+            var text = new StringBuilder();
+            text.AppendLine("CK-12.12 classic world rendering benchmark (not isolated GPU time)");
+            text.AppendLine($"Unity={Application.unityVersion}; game={Application.version}; editor={Application.isEditor}; CPU={SystemInfo.processorType}; GPU={SystemInfo.graphicsDeviceName}; API={SystemInfo.graphicsDeviceType}; VRAM reported MB={SystemInfo.graphicsMemorySize}; OS={SystemInfo.operatingSystem}");
+            text.AppendLine($"Requested={requestedUnits}; min alive={minAlive}; max submitted sprites={maxSprites}; max local sprites={maxLocal}; local art requested={localArt}; optimized loading/format={optimizedAtlases}; fog={view.FogEnabled}; seed={view.EffectiveMapSeed}; samples={count}; warmup frames={warmup}; stable warmup frames={stable}");
+            text.AppendLine($"Resolution first/last={samples[0].Width}x{samples[0].Height}/{samples[count-1].Width}x{samples[count-1].Height}; VSync={QualitySettings.vSyncCount}; targetFrameRate={Application.targetFrameRate}; max pending={maxPending}; max failed={maxFailed}; max R8={maxR8}");
+            text.AppendLine($"Ticks first/last={samples[0].Tick}/{samples[count-1].Tick}; peak nominal body bytes={maxUnitBytes}; peak nominal shadow bytes={maxShadowBytes}");
+            text.AppendLine(FormattableString.Invariant($"Warmup peak full-frame ms={warmupPeakFrameMs:F3}; sprite CPU ms={warmupPeakSpriteCpuMs:F3}; atlas pump ms={warmupPeakUploadMs:F3}; peak pending={warmupPeakPending}"));
+            AppendStats(text,"Full frame (includes frame cap)",frame);
+            AppendStats(text,"Classic sprite CPU submission (includes uploads)",cpu);
+            AppendStats(text,"Atlas pump CPU (sync comparison loads are included in sprite CPU instead)",upload);
+            text.AppendLine("Not a PASS/FAIL threshold. Live population can fall due to normal combat; submitted sprites are camera/chunk-filtered and need not equal living population. Local pack fallback and pending uploads are reported; compare identical resolution, seed, camera path and pack selection.");
+            ReportPath = stem+".txt";
+            File.WriteAllText(ReportPath,text.ToString());
+            Debug.Log("AOC classic rendering benchmark: " + ReportPath + "\n" + text);
+        }
+
+        /// <summary>Report mean, nearest-rank p95/p99 and maximum without claiming a GPU timing.</summary>
+        private static void AppendStats(StringBuilder text, string label, double[] times)
+        {
+            Array.Sort(times);
+            double sum = 0; foreach (double value in times) sum += value;
+            text.AppendFormat(CultureInfo.InvariantCulture,"{0}: mean={1:F3} ms; p95={2:F3}; p99={3:F3}; max={4:F3}\n",
+                label,sum/times.Length,times[(int)Math.Ceiling(times.Length*.95)-1],times[(int)Math.Ceiling(times.Length*.99)-1],times[times.Length-1]);
+        }
+    }
+}

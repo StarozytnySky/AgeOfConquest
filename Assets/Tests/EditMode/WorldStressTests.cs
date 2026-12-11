@@ -35,5 +35,26 @@ namespace Aoc.Tests
                 if (i >= 18) Assert.That(distinct, Is.True);
             }
         }
+        /// <summary>The opt-in CK-12.12 fixture uses every playable visual class and real living units.</summary>
+        [Test]
+        public void ClassicStressUsesCompleteRoster()
+        {
+            var terrain = new ProceduralTerrain(WorldLayout.FromScale(8),1729,MapFamily.Continent,SettlementDensity.Normal);
+            var roads = new WorldRoads(new WorldVegetation(terrain,ForestDensity.Dense));
+            using var match = Match.CreateWorldStress(20000,terrain,roads.CreateNavigation(),classicRoster:true);
+            Assert.That(match.ClassicRules,Is.True);
+            Assert.That(match.LivingCount(0)+match.LivingCount(1),Is.EqualTo(20000));
+            for (int faction=0;faction<2;faction++)
+            {
+                var classes = new HashSet<ClassicUnitClass>();
+                for (int n=0;n<match.UnitCount;n++)
+                {
+                    var unit = match.UnitAt(n);
+                    if (unit.Faction==faction) { Assert.That(unit.Alive,Is.True); classes.Add(unit.ClassId); }
+                }
+                for (int n=0;n<ClassicUnitCatalog.PlayableRosterSize;n++)
+                    Assert.That(classes.Contains(ClassicUnitCatalog.RosterAt(match.NationOf(faction),n)),Is.True);
+            }
+        }
     }
 }

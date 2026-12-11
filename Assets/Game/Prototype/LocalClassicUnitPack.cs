@@ -31,14 +31,18 @@ namespace Aoc.Prototype
                     (width - 1f) / w, (height - 1f) / h);
 
             /// <summary>Keep the original projected origin and crop size in the shared card convention.</summary>
-            internal Matrix4x4 Matrix(Vector3 origin, Camera camera, float pixelsPerUnit)
+            internal Matrix4x4 Matrix(Vector3 origin, Camera camera, float pixelsPerUnit) =>
+                Matrix(origin,camera.transform.right,camera.transform.up,camera.transform.forward,camera.transform.rotation,pixelsPerUnit);
+
+            /// <summary>Use the cached camera basis for repeated unit cards within a frame.</summary>
+            internal Matrix4x4 Matrix(Vector3 origin, Vector3 right, Vector3 up, Vector3 forward, Quaternion rotation, float pixelsPerUnit)
             {
-                Vector3 anchor = origin + camera.transform.right * ((left + width * .5f) / pixelsPerUnit)
-                    - camera.transform.up * ((top + height * .875f) / pixelsPerUnit);
+                Vector3 anchor = origin + right * ((left + width * .5f) / pixelsPerUnit)
+                    - up * ((top + height * .875f) / pixelsPerUnit);
                 // All opaque pixels share the XML origin depth, independent of crop size.
                 // Tactical shaders remap that depth ahead of ground; do not lift crop geometry.
-                anchor -= camera.transform.forward * .02f;
-                return Matrix4x4.TRS(anchor, camera.transform.rotation,
+                anchor -= forward * .02f;
+                return Matrix4x4.TRS(anchor, rotation,
                     new Vector3(width / pixelsPerUnit, height / pixelsPerUnit, 1));
             }
         }
@@ -59,6 +63,7 @@ namespace Aoc.Prototype
             internal readonly Texture2D Texture;
             internal readonly Material Material;
             internal readonly Vector4[] Frames;
+            private readonly byte[] rowsByMillisecond;
 
             /// <summary>Cache atlas UVs once; no frame metadata allocations during rendering.</summary>
             internal Clip(Descriptor data, Texture2D texture, Material material)
@@ -66,7 +71,11 @@ namespace Aoc.Prototype
                 Data = data; Texture = texture; Material = material;
                 Frames = new Vector4[data.entries.Length];
                 for (int i = 0; i < Frames.Length; i++) Frames[i] = data.entries[i].Frame(data.width, data.height);
+                rowsByMillisecond = BuildTimeline(data);
             }
+
+            /// <summary>Resolve the exact precomputed animation row without searching the timeline per unit.</summary>
+            internal int Sample(int ticks, float heading, bool loop) => SampleTimeline(Data, rowsByMillisecond, ticks, heading, loop);
 
             /// <summary>Release owned GPU resources.</summary>
             public void Dispose()
@@ -78,16 +87,33 @@ namespace Aoc.Prototype
 
         private readonly Shader shader;
         private readonly bool hasGraphics;
+        private readonly string root;
+        private readonly ClassicAtlasQueue<Prepared> queue;
+        private readonly bool[] pending = new bool[18 * 4];
+        internal int Pending => queue?.Pending ?? 0;
+        internal long ResidentBytes => bytes;
+        internal int ResidentCount { get; private set; }
+        internal int FailedCount { get; private set; }
+        internal bool IsPending(int classIndex, int pose) => classIndex >= 0 && classIndex < Ids.Length && pose >= 0 && pose < Poses.Length && pending[classIndex * Poses.Length + pose];
+
+        private sealed class Prepared
+        {
+            internal Descriptor Data;
+            internal ClassicAtlasPixels Pixels;
+            internal string Name;
+        }
         private readonly Clip[] clips = new Clip[18 * 4];
         private readonly bool[] attempted = new bool[18 * 4];
         private long bytes;
         private bool disposed;
 
         /// <summary>Create an empty cache; no original asset is required to start a match.</summary>
-        internal LocalClassicUnitPack(Shader shader)
+        internal LocalClassicUnitPack(Shader shader, bool streaming = false)
         {
             this.shader = shader;
             hasGraphics = SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null;
+            root = LocalClassicTerrainPack.LocalRoot;
+            if (streaming && hasGraphics) queue = new ClassicAtlasQueue<Prepared>();
         }
 
         /// <summary>Resolve known classes; legacy, wagon and other unsupported classes retain their independent art.</summary>
@@ -116,6 +142,27 @@ namespace Aoc.Prototype
                 time -= d.durations[i];
             }
             return row * d.directions + Direction(heading, d.directions);
+        }
+
+        /// <summary>Expand the validated timeline once; original durations and repeated/reversed rows are preserved.</summary>
+        internal static byte[] BuildTimeline(Descriptor d)
+        {
+            var rows = new byte[d.duration];
+            int start = 0;
+            for (int i = 0; i < d.durations.Length; i++)
+            {
+                int end = start + d.durations[i];
+                for (; start < end; start++) rows[start] = (byte)d.timelineRows[i];
+            }
+            return rows;
+        }
+
+        /// <summary>Sample the cached row using the same loop and clamp rules as FrameIndex.</summary>
+        internal static int SampleTimeline(Descriptor d, byte[] rows, int ticks, float heading, bool loop)
+        {
+            long ms = (long)Mathf.Max(0,ticks) * 1000 / Match.TicksPerSecond;
+            int time = (int)(loop ? ms % d.duration : Math.Min(ms,d.duration-1L));
+            return rows[time] * d.directions + Direction(heading,d.directions);
         }
 
         /// <summary>Validate all manifest bounds before allocating textures; known identifiers are never taken from paths.</summary>
@@ -156,45 +203,82 @@ namespace Aoc.Prototype
         /// <summary>Only bounded power-of-two atlas dimensions are accepted.</summary>
         private static bool PowerOfTwo(int n) => n >= 64 && n <= 4096 && (n & (n - 1)) == 0;
 
-        /// <summary>Try each known clip at most once per match; invalid, missing or over-budget clips fall back independently.</summary>
+        /// <summary>Request each known clip once per match; gameplay never blocks for pending clips.</summary>
         internal Clip Get(int classIndex, int pose)
         {
-            if (disposed || classIndex < 0 || classIndex >= Ids.Length || pose < 0 || pose >= Poses.Length ||
-                !hasGraphics) return null;
+            if (disposed || classIndex < 0 || classIndex >= Ids.Length || pose < 0 || pose >= Poses.Length || !hasGraphics) return null;
             int slot = classIndex * Poses.Length + pose;
             if (attempted[slot]) return clips[slot];
             attempted[slot] = true;
+            string name = Ids[classIndex] + " " + Poses[pose];
+            string path = Path.Combine(root,"units",Ids[classIndex],Poses[pose]);
+            string poseName = Poses[pose];
+            if (queue != null)
+            {
+                pending[slot] = true;
+                queue.Enqueue(slot, () => Read(path,poseName,name,true));
+                return null;
+            }
+            try { return Install(slot,Read(path,poseName,name,false)); }
+            catch (Exception ex) { Fail(ex); return null; }
+        }
+
+        /// <summary>Read, validate and decode without creating Unity objects; string JsonUtility is worker-safe.</summary>
+        private static Prepared Read(string path, string pose, string name, bool fastDecode)
+        {
+            if (!File.Exists(path + ".json")) return null;
+            var d = JsonUtility.FromJson<Descriptor>(System.Text.Encoding.UTF8.GetString(
+                LocalClassicTerrainPack.ReadBounded(path + ".json",256*1024)));
+            if (!Valid(d,pose)) throw new InvalidDataException("Invalid unit descriptor.");
+            return new Prepared { Data = d, Name = name, Pixels = ClassicAtlasPixels.Read(path+".png",d.sha256,d.width,d.height,false,fastDecode) };
+        }
+
+        /// <summary>Publish at most one completed clip per frame on the main thread.</summary>
+        internal void Pump()
+        {
+            if (queue == null || !queue.TryTake(out var result)) return;
+            pending[result.Slot] = false;
+            try
+            {
+                if (result.Error != null) Fail(result.Error);
+                else Install(result.Slot,result.Value);
+            }
+            catch (Exception ex) { Fail(ex); }
+            finally { queue.Advance(); }
+        }
+
+        /// <summary>Enforce the existing resident budget, then create the immutable shared texture and material.</summary>
+        private Clip Install(int slot, Prepared value)
+        {
+            if (value == null) { FailedCount++; return null; }
+            Descriptor d = value.Data;
+            long size = value.Pixels.ByteCount(d.width,d.height);
+            if (size > Budget-bytes) throw new InvalidDataException("Unit texture cache budget exceeded.");
             Texture2D texture = null;
             Material material = null;
             try
             {
-                string folder = Path.Combine(LocalClassicTerrainPack.LocalRoot, "units", Ids[classIndex]);
-                string path = Path.Combine(folder, Poses[pose]);
-                if (!File.Exists(path + ".json")) return null;
-                var d = JsonUtility.FromJson<Descriptor>(System.Text.Encoding.UTF8.GetString(
-                    LocalClassicTerrainPack.ReadBounded(path + ".json", 256 * 1024)));
-                if (!Valid(d, Poses[pose])) throw new InvalidDataException("Invalid unit descriptor.");
-                long size = (long)d.width * d.height * 4;
-                if (bytes + size > Budget) throw new InvalidDataException("Unit texture cache budget exceeded.");
-                texture = LocalClassicTerrainPack.LoadTexture(path + ".png", d.sha256, d.width, d.height, false, false);
+                texture = value.Pixels.Upload(value.Name,d.width,d.height);
                 texture.filterMode = FilterMode.Point; texture.wrapMode = TextureWrapMode.Clamp;
-                material = new Material(shader) { name = Ids[classIndex] + " " + Poses[pose],
-                    enableInstancing = true, mainTexture = texture };
-                material.SetFloat("_TeamRemap", 0);
-                material.SetFloat("_IndexedTeam", 1);
-                var clip = new Clip(d, texture, material);
-                clips[slot] = clip; bytes += size;
+                material = new Material(shader) { name = value.Name, enableInstancing = true, mainTexture = texture };
+                material.SetFloat("_TeamRemap",0); material.SetFloat("_IndexedTeam",1);
+                var clip = new Clip(d,texture,material);
+                clips[slot] = clip; bytes += size; ResidentCount++;
                 return clip;
             }
-            catch (Exception ex) when (ex is IOException || ex is InvalidDataException || ex is UnauthorizedAccessException ||
-                ex is ArgumentException || ex is InvalidOperationException || ex is UnityException ||
-                ex is System.Security.SecurityException)
+            catch
             {
                 if (material != null) UnityEngine.Object.Destroy(material);
                 if (texture != null) UnityEngine.Object.Destroy(texture);
-                Debug.LogWarning("Local classic unit clip unavailable; using packaged art. " + ex.Message);
-                return null;
+                throw;
             }
+        }
+
+        /// <summary>Keep packaged fallback available for failed local assets.</summary>
+        private void Fail(Exception ex)
+        {
+            FailedCount++;
+            Debug.LogWarning("Local classic unit clip unavailable; using packaged art. " + ex.Message);
         }
 
         /// <summary>Dispose every clip exactly once at match teardown.</summary>
@@ -202,9 +286,11 @@ namespace Aoc.Prototype
         {
             if (disposed) return;
             disposed = true;
+            queue?.Dispose();
+            Array.Clear(pending,0,pending.Length);
             foreach (Clip clip in clips) clip?.Dispose();
             Array.Clear(clips, 0, clips.Length);
-            bytes = 0;
+            bytes = 0; ResidentCount = 0;
         }
     }
 }

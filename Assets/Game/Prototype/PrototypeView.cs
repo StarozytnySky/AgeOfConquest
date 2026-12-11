@@ -39,6 +39,11 @@ namespace Aoc.Prototype
         [SerializeField] private bool useLocalAvoidance = true;
         [SerializeField, Range(0, Match.MaximumBenchmarkUnits)] private int stressUnits;
         [SerializeField] private bool renderStressWorld;
+        [SerializeField] private bool classicRenderBenchmark;
+        [SerializeField] private bool optimizedBenchmarkAtlases = true;
+        private ClassicRenderBenchmark renderingBenchmark;
+        private double spriteCpuMilliseconds;
+        public string RenderingBenchmarkReport => renderingBenchmark?.ReportPath;
         private enum WorldScale { Small = 1, Medium = 2, Large = 4, Huge = 8 }
         [SerializeField] private WorldScale worldScale = WorldScale.Small;
         [SerializeField] private bool useProceduralTerrain = true;
@@ -211,6 +216,22 @@ namespace Aoc.Prototype
             settlementDensity = SettlementDensity.Normal; settlementTarget = 0;
         }
 
+        /// <summary>Exercise the normal classic renderer with a deterministic full-roster living world, not synthetic draw calls.</summary>
+        public void ConfigureClassicRenderBenchmark(int units, bool localArt, bool fog, bool optimizedAtlases = true)
+        {
+            ConfigureRenderStress(units,fog);
+            ConfigureEnvironment(WorldSeason.Spring,WeatherMode.Clear,false);
+            terrainSeed = 1729;
+            useClassicRules = useClassicSprites = useClassicFoliage = true;
+            useLocalClassicTerrain = localArt;
+            useLocalCameraProfile = false;
+            useBurstMovement = true;
+            useEntitiesGraphics = false;
+            useEcsMovement = useEcsUnitStorage = false;
+            classicZoom = ClassicCameraRig.MaximumZoom;
+            classicRenderBenchmark = true; optimizedBenchmarkAtlases = optimizedAtlases;
+        }
+
         /// <summary>Configure a reproducible map family before initialization; false keeps the flat reference scenario.</summary>
         public void ConfigureTerrain(int seed, bool enabled = true, MapFamily family = MapFamily.Continent, ForestDensity density = ForestDensity.Normal,
             SettlementDensity settlements = SettlementDensity.Normal, int settlementCount = 0)
@@ -293,6 +314,7 @@ namespace Aoc.Prototype
                 commandIcons[i] = Resources.Load<Texture2D>("AocBattleIcons/" + ((BattleCommand)i));
             RefreshViews();
             IsReady = true;
+            if (classicRenderBenchmark) renderingBenchmark = new ClassicRenderBenchmark(stressUnits,useLocalClassicTerrain,optimizedBenchmarkAtlases);
             if (fidelityFixture && freezeFidelityFixture) SetPaused(true);
         }
 
@@ -336,7 +358,7 @@ namespace Aoc.Prototype
                     : useBurstMovement ? (IMovementBackend)new BurstMovementBackend() : new ManagedMovementBackend();
                 if (generatedStress)
                     return Match.CreateWorldStress(count, Terrain, navigation, backend, store, useLocalAvoidance, useFogOfWar,
-                        new WorldEnvironment(EffectiveMapSeed, season, weather, dayNightCycle));
+                        new WorldEnvironment(EffectiveMapSeed, season, weather, dayNightCycle), classicRoster: classicRenderBenchmark);
                 if (stressUnits >= 2)
                     return Match.CreateBenchmark(count, backend,
                         navigation: navigation, unitStore: store, localAvoidance: useLocalAvoidance, world: world);
@@ -425,7 +447,7 @@ namespace Aoc.Prototype
             }
             if (match.SettlementCount > 0)
             {
-                try { classicSettlements = new ClassicSettlementRenderer(match, frontendAttached ? preferences.localClassicTerrain : useLocalClassicTerrain); }
+                try { classicSettlements = new ClassicSettlementRenderer(match, frontendAttached ? preferences.localClassicTerrain : useLocalClassicTerrain, !classicRenderBenchmark || optimizedBenchmarkAtlases); }
                 catch (InvalidOperationException exception)
                 {
                     Debug.LogWarning("Classic settlements unavailable; using legacy buildings: " + exception.Message);
@@ -529,7 +551,7 @@ namespace Aoc.Prototype
                 }
             }
             RefreshViews();
-            RecordStressFrame();
+            if (!classicRenderBenchmark) RecordStressFrame();
         }
 
         /// <summary>Sample the authoritative clock and refresh shared visual uniforms only when needed.</summary>
@@ -569,8 +591,12 @@ namespace Aoc.Prototype
                 fogRenderer?.Mask, fogRenderer == null ? Vector4.zero : fogRenderer.Bounds);
             territoryRenderer?.Render(view);
             classicSettlements?.Render(match, view, chunkRenderer, IsStrategicView, spriteDepthScale);
+            long renderStart = System.Diagnostics.Stopwatch.GetTimestamp();
             spriteRenderer?.Render(match, selectedIds, view, chunkRenderer, IsStrategicView, spriteDepthScale);
+            spriteCpuMilliseconds = (System.Diagnostics.Stopwatch.GetTimestamp()-renderStart)*1000.0/System.Diagnostics.Stopwatch.Frequency;
             RefreshHud();
+            if (renderingBenchmark != null && !paused && !IsStrategicView && match.Result == MatchResult.Running)
+                renderingBenchmark.Record(this, spriteCpuMilliseconds);
             if (captureRequested)
             {
                 captureRequested = false;
@@ -619,22 +645,38 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Report actual submitted renderer counts, not inferred original sprite dimensions.</summary>
-        public ClassicVisualCapture.Presentation FidelitySnapshot() => new ClassicVisualCapture.Presentation
+        public ClassicVisualCapture.Presentation FidelitySnapshot()
         {
-            season = season.ToString(), weather = weather.ToString(), fog = FogEnabled,
-            localHud = localHud != null, localArchitecture = classicSettlements?.UsesLocalArt ?? false,
-            localArchitectureShadows = classicSettlements?.UsesLocalShadows ?? false,
-            vegetationArt = vegetationRenderer == null ? "none" : vegetationRenderer.UsesLocalFoliage ? "local-classic (grass fallback)" : vegetationRenderer.UsesClassicSprites ? "packaged-classic" : "mesh",
-            localUnits = spriteRenderer?.LocalVisibleCount ?? 0, spriteUnits = RenderedSpriteCount,
-            localUnitShadows = spriteRenderer?.LocalShadowCount ?? 0, corpseSprites = spriteRenderer?.VisibleCorpseCount ?? 0,
-            spriteBatches = spriteRenderer?.BatchCount ?? 0, settlementSprites = classicSettlements?.VisibleCount ?? 0,
-            activeUnits = ActiveUnitCount, vegetationInstances = VegetationInstances, vegetationBatches = VegetationBatches,
-            terrainChunks = ResidentVisibleTerrainChunks, spriteScale = fidelitySpriteScale,
-            frameMilliseconds = Time.unscaledDeltaTime * 1000f,
-            graphicsDevice = SystemInfo.graphicsDeviceType.ToString(),
-            allocatedBytes = UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong(),
-            reservedBytes = UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong()
-        };
+            var p = new ClassicVisualCapture.Presentation
+            {
+                season = season.ToString(), weather = weather.ToString(), fog = FogEnabled,
+                localHud = localHud != null, localArchitecture = classicSettlements?.UsesLocalArt ?? false,
+                localArchitectureShadows = classicSettlements?.UsesLocalShadows ?? false,
+                vegetationArt = vegetationRenderer == null ? "none" : vegetationRenderer.UsesLocalFoliage ? "local-classic (grass fallback)" : vegetationRenderer.UsesClassicSprites ? "packaged-classic" : "mesh",
+                graphicsDevice = SystemInfo.graphicsDeviceType.ToString(),
+                allocatedBytes = UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong(),
+                reservedBytes = UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong()
+            };
+            FillRenderMetrics(p);
+            return p;
+        }
+
+        /// <summary>Populate reusable numeric counters without allocating a snapshot or formatting strings per benchmark frame.</summary>
+        internal void FillRenderMetrics(ClassicVisualCapture.Presentation p)
+        {
+            p.localUnits = spriteRenderer?.LocalVisibleCount ?? 0; p.spriteUnits = RenderedSpriteCount;
+            p.localUnitShadows = spriteRenderer?.LocalShadowCount ?? 0; p.corpseSprites = spriteRenderer?.VisibleCorpseCount ?? 0;
+            p.unitAtlasBytes = spriteRenderer?.UnitAtlasBytes ?? 0;
+            p.shadowAtlasBytes = (spriteRenderer?.ShadowAtlasBytes ?? 0) + (classicSettlements?.ShadowResidentBytes ?? 0);
+            p.unitAtlases = spriteRenderer?.ResidentUnitAtlases ?? 0; p.shadowAtlases = spriteRenderer?.ResidentShadowAtlases ?? 0;
+            p.compactShadowAtlases = (spriteRenderer?.CompactShadowAtlases ?? 0) + (classicSettlements?.CompactShadowAtlases ?? 0);
+            p.pendingAtlases = spriteRenderer?.PendingAtlases ?? 0; p.failedAtlases = spriteRenderer?.FailedAtlases ?? 0;
+            p.atlasUploadMilliseconds = spriteRenderer?.UploadMilliseconds ?? 0; p.spriteCpuMilliseconds = spriteCpuMilliseconds;
+            p.spriteBatches = spriteRenderer?.BatchCount ?? 0; p.settlementSprites = classicSettlements?.VisibleCount ?? 0;
+            p.activeUnits = ActiveUnitCount; p.vegetationInstances = VegetationInstances; p.vegetationBatches = VegetationBatches;
+            p.terrainChunks = ResidentVisibleTerrainChunks; p.spriteScale = fidelitySpriteScale;
+            p.frameMilliseconds = Time.unscaledDeltaTime * 1000f;
+        }
 
         /// <summary>Resolve camera input before projection-dependent selection and orders.</summary>
         private void ReadControls()
@@ -1029,7 +1071,7 @@ namespace Aoc.Prototype
         {
             if (useClassicSprites && !useEntitiesGraphics)
             {
-                try { spriteRenderer = new ClassicSpriteArmyRenderer(frontendAttached ? preferences.localClassicTerrain : useLocalClassicTerrain); return; }
+                try { spriteRenderer = new ClassicSpriteArmyRenderer(frontendAttached ? preferences.localClassicTerrain : useLocalClassicTerrain, !classicRenderBenchmark || optimizedBenchmarkAtlases); return; }
                 catch (Exception ex) { Debug.LogWarning("Classic sprites unavailable; using legacy unit visuals: " + ex.Message); }
             }
             if (!useEntitiesGraphics) return;
@@ -1304,6 +1346,7 @@ namespace Aoc.Prototype
                     (Roads == null ? "" : $" | {L("Road links")}: {Roads.LinkCount}");
             if (MapGenerationAttempts > 1) detail += $" | {L("Map seed")}: {terrainSeed} -> {EffectiveMapSeed}";
             if (PendingTerrainChunks > 0) detail += $" | {L("Loading terrain")}: {ResidentVisibleTerrainChunks}/{VisibleTerrainChunks}";
+            if (spriteRenderer != null && spriteRenderer.PendingAtlases > 0) detail += $" | CK atlases: {spriteRenderer.PendingAtlases} pending";
             if (pendingTransport != TransportAction.None)
                 detail = L(pendingTransport.ToString()) + " | " + L("Right-click an owned settlement");
             battleHud.Label(new Rect(info.x, 51 * scale, info.width, 22 * scale), detail, 12 * scale);

@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using Aoc.Simulation;
 using UnityEngine;
 using UnityEngine.Rendering;
+using Unity.Profiling;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Aoc.Prototype
 {
@@ -10,6 +12,8 @@ namespace Aoc.Prototype
     public sealed class ClassicSpriteArmyRenderer : IDisposable
     {
         private const int Capacity = 256, MaxCorpses = 4096;
+        [NoAutoStaticsCleanup] private static readonly ProfilerMarker RenderMarker = new ProfilerMarker("AOC.ClassicSprites.Submit");
+        [NoAutoStaticsCleanup] private static readonly ProfilerMarker UploadMarker = new ProfilerMarker("AOC.ClassicSprites.AtlasUpload");
         private readonly Mesh quad;
         private readonly Material body, shadow;
         private readonly LocalClassicUnitPack local;
@@ -57,11 +61,21 @@ namespace Aoc.Prototype
         public int VisibleCorpseCount { get; private set; }
         public int LocalShadowCount { get; private set; }
         internal float VisualScale { get; set; } = 1f;
+        internal long UnitAtlasBytes => local?.ResidentBytes ?? 0;
+        internal long ShadowAtlasBytes => originalShadows?.ResidentBytes ?? 0;
+        internal int ResidentUnitAtlases => local?.ResidentCount ?? 0;
+        internal int ResidentShadowAtlases => originalShadows?.ResidentCount ?? 0;
+        internal int CompactShadowAtlases => originalShadows?.SingleChannelCount ?? 0;
+        internal int PendingAtlases => (local?.Pending ?? 0) + (originalShadows?.Pending ?? 0);
+        internal int FailedAtlases => (local?.FailedCount ?? 0) + (originalShadows?.FailedCount ?? 0);
+        internal double UploadMilliseconds { get; private set; }
+        private Vector3 cameraRight, cameraUp, cameraForward, shadowRight, shadowUp;
+        private Quaternion cameraRotation;
         private int shadowCount, lastPruneTick = -60, lastObservedTick = -1;
         private float spriteDepthScale = 1f;
 
         /// <summary>Load the independent atlas, shared shadow material and optional local animation cache.</summary>
-        public ClassicSpriteArmyRenderer(bool useLocal = false)
+        public ClassicSpriteArmyRenderer(bool useLocal = false, bool optimizedLoading = true)
         {
             Shader shader = Resources.Load<Shader>("AocClassicSprite");
             Texture2D texture = Resources.Load<Texture2D>("AocClassicUnits");
@@ -70,7 +84,7 @@ namespace Aoc.Prototype
                 throw new InvalidOperationException("Classic sprite shader, atlas or instancing unavailable.");
             body = new Material(shader) { name = "Classic unit atlas", enableInstancing = true, mainTexture = texture };
             fallback = new BodyBatch(body);
-            if (useLocal) { local = new LocalClassicUnitPack(shader); originalShadows = new LocalClassicShadowPack(shader); }
+            if (useLocal) { local = new LocalClassicUnitPack(shader, streaming: optimizedLoading); originalShadows = new LocalClassicShadowPack(shader, streaming: optimizedLoading, compact: optimizedLoading); }
             shadow = new Material(shader) { name = "Classic ground shadow", enableInstancing = true, renderQueue = 2460 };
             shadow.SetFloat("_Shadow", 1); shadow.SetFloat("_ZWrite", 0);
             shadow.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
@@ -111,11 +125,11 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Project cached world movement into the current camera plane, preserving all twelve directions.</summary>
-        private static float Heading(Vector3 facing, Camera camera)
+        private float Heading(Vector3 facing)
         {
             if (facing.sqrMagnitude == 0) return 180f;
-            return Mathf.Atan2(Vector3.Dot(facing,camera.transform.right),
-                Vector3.Dot(facing,camera.transform.up)) * Mathf.Rad2Deg;
+            return Mathf.Atan2(Vector3.Dot(facing,cameraRight),
+                Vector3.Dot(facing,cameraUp)) * Mathf.Rad2Deg;
         }
 
         /// <summary>Observe retired visible identities only; corpses are bounded, transient presentation snapshots.</summary>
@@ -136,7 +150,7 @@ namespace Aoc.Prototype
                         (match.Fog == null || match.Fog.At(0,h.Position) == FogState.Visible))
                     {
                         var clip = local.Get(h.ClassIndex,3);
-                        if (clip != null) corpses.Add(new Corpse { Last = h, StartTick = match.Tick, Clip = clip });
+                        if (clip != null || local.IsPending(h.ClassIndex,3)) corpses.Add(new Corpse { Last = h, StartTick = match.Tick, Clip = clip });
                     }
                     retired.Add(pair.Key);
                 }
@@ -148,6 +162,19 @@ namespace Aoc.Prototype
         /// <summary>Draw visible living units and recent local deaths; strategic presentation remains separate.</summary>
         internal void Render(Match match, HashSet<int> selected, Camera camera, ChunkTerrainRenderer chunks, bool strategic, float depthScale = 1f)
         {
+            using var renderProfile = RenderMarker.Auto();
+            // Publish at most one body and one shadow per frame, even when the game is paused.
+            long uploadStart = System.Diagnostics.Stopwatch.GetTimestamp();
+            using (UploadMarker.Auto()) { local?.Pump(); originalShadows?.Pump(); }
+            UploadMilliseconds = (System.Diagnostics.Stopwatch.GetTimestamp()-uploadStart)*1000.0/System.Diagnostics.Stopwatch.Frequency;
+            Transform transform = camera.transform;
+            cameraRight = transform.right; cameraUp = transform.up; cameraForward = transform.forward;
+            cameraRotation = transform.rotation;
+            if (cameraForward.y < -.05f)
+            {
+                shadowRight = cameraRight - cameraForward * (cameraRight.y/cameraForward.y);
+                shadowUp = cameraUp - cameraForward * (cameraUp.y/cameraForward.y);
+            }
             spriteDepthScale = depthScale;
             VisibleCount = BatchCount = LocalVisibleCount = VisibleCorpseCount = LocalShadowCount = shadowCount = 0;
             if (strategic)
@@ -159,13 +186,14 @@ namespace Aoc.Prototype
             for (int i=0;i<match.UnitCount;i++)
             {
                 UnitState unit=match.UnitAt(i);
-                if (!unit.Alive || !match.CanSeeUnit(0,unit) || !chunks.IsVisible(unit.Position)) continue;
+                if (!unit.Alive || !chunks.IsVisible(unit.Position) || !match.CanSeeUnit(0,unit)) continue;
                 History h=Observe(match,unit);
                 float size=unit.Kind==UnitKind.Cavalry ? 2.8f : unit.Kind==UnitKind.Hero ? 2.5f : 2.15f;
                 Vector3 foot=new Vector3(unit.Position.X/1000f,chunks.GroundHeight(unit.Position)+.06f,unit.Position.Z/1000f);
-                float heading = Heading(h.Facing,camera);
+                float heading = Heading(h.Facing);
                 Color tint=unit.Faction==0 ? new Color(.15f,.55f,.95f) : new Color(.85f,.20f,.12f);
-                var color = new Vector4(tint.r,tint.g,tint.b,selected.Contains(unit.Id)?1:0);
+                bool isSelected = selected.Contains(unit.Id);
+                var color = new Vector4(tint.r,tint.g,tint.b,isSelected?1:0);
                 int pose = (int)h.Pose;
                 var clip = local?.Get(h.ClassIndex,pose);
                 bool hasOriginalShadow = false;
@@ -179,9 +207,9 @@ namespace Aoc.Prototype
                     int dir = Mathf.RoundToInt(heading / 45f) & 7;
                     Vector4 frame = ClassicSpriteAnimation.Frame(unit.ClassId == ClassicUnitClass.Wagon ? UnitKind.Cavalry : unit.Kind,
                         unit.Faction,dir,ClassicSpriteAnimation.Pose(h.Pose,match.Tick-h.StartTick));
-                    AddBody(fallback,Matrix4x4.TRS(foot,camera.transform.rotation,Vector3.one*size),frame,color,camera);
+                    AddBody(fallback,Matrix4x4.TRS(foot,cameraRotation,Vector3.one*size),frame,color,camera);
                 }
-                if (!hasOriginalShadow || selected.Contains(unit.Id))
+                if (!hasOriginalShadow || isSelected)
                 {
                     shadows[shadowCount]=Matrix4x4.TRS(foot + Vector3.up*.015f - Vector3.forward*(size*.48f*.375f),
                         Quaternion.Euler(90,0,0),new Vector3(size*.67f,size*.48f,1));
@@ -197,8 +225,14 @@ namespace Aoc.Prototype
             {
                 Corpse corpse = corpses[i];
                 int elapsed = match.Tick - corpse.StartTick;
-                if ((long)elapsed * 1000 / Match.TicksPerSecond >= corpse.Clip.Data.duration ||
-                    (match.Fog != null && match.Fog.At(0,corpse.Last.Position) != FogState.Visible))
+                bool visible = match.Fog == null || match.Fog.At(0,corpse.Last.Position) == FogState.Visible;
+                if (corpse.Clip == null && visible)
+                {
+                    corpse.Clip = local.Get(corpse.Last.ClassIndex,3);
+                    if (corpse.Clip == null && local.IsPending(corpse.Last.ClassIndex,3) && elapsed < 5*Match.TicksPerSecond) continue;
+                    corpses[i] = corpse;
+                }
+                if (corpse.Clip == null || !visible || (long)elapsed * 1000 / Match.TicksPerSecond >= corpse.Clip.Data.duration)
                 {
                     int last = corpses.Count - 1;
                     corpses[i] = corpses[last]; corpses.RemoveAt(last);
@@ -208,7 +242,7 @@ namespace Aoc.Prototype
                 if (!chunks.IsVisible(pos)) continue;
                 Vector3 foot = new Vector3(pos.X/1000f,chunks.GroundHeight(pos)+.06f,pos.Z/1000f);
                 Color tint = corpse.Last.Faction == 0 ? new Color(.15f,.55f,.95f) : new Color(.85f,.20f,.12f);
-                DrawLocal(corpse.Clip,corpse.Last.ClassIndex,3,elapsed,Heading(corpse.Last.Facing,camera),foot,
+                DrawLocal(corpse.Clip,corpse.Last.ClassIndex,3,elapsed,Heading(corpse.Last.Facing),foot,
                     new Vector4(tint.r,tint.g,tint.b,0),camera);
                 VisibleCorpseCount++;
             }
@@ -222,20 +256,20 @@ namespace Aoc.Prototype
         private bool DrawLocal(LocalClassicUnitPack.Clip clip, int classIndex, int pose, int elapsed,
             float heading, Vector3 foot, Vector4 color, Camera camera)
         {
-            int index = LocalClassicUnitPack.FrameIndex(clip.Data,elapsed,heading,pose < 2);
+            int index = clip.Sample(elapsed,heading,pose < 2);
             int slot = classIndex * 4 + pose;
             BodyBatch batch = batches[slot];
             if (batch == null) batches[slot] = batch = new BodyBatch(clip.Material);
-            AddBody(batch,clip.Data.entries[index].Matrix(foot,camera,clip.Data.pixelsPerWorldUnit / VisualScale),
+            AddBody(batch,clip.Data.entries[index].Matrix(foot,cameraRight,cameraUp,cameraForward,cameraRotation,clip.Data.pixelsPerWorldUnit / VisualScale),
                 clip.Frames[index],color,camera);
-            if (camera.transform.forward.y >= -.05f) return false;
+            if (cameraForward.y >= -.05f) return false;
             var atlas = originalShadows?.Unit(classIndex,pose,clip);
             if (atlas == null) return false;
             LocalShadowCount++;
             BodyBatch shadowBatch = shadowBatches[slot];
             if (shadowBatch == null) shadowBatches[slot] = shadowBatch = new BodyBatch(atlas.Material);
             AddBody(shadowBatch,LocalClassicShadowPack.GroundMatrix(atlas.Data.entries[index],
-                foot - Vector3.up*.035f,camera,atlas.Data.pixelsPerWorldUnit / VisualScale),atlas.Frames[index],Vector4.zero,camera);
+                foot - Vector3.up*.035f,shadowRight,shadowUp,atlas.Data.pixelsPerWorldUnit / VisualScale),atlas.Frames[index],Vector4.zero,camera);
             return true;
         }
 

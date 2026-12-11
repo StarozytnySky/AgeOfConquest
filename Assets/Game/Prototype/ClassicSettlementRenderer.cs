@@ -25,11 +25,13 @@ namespace Aoc.Prototype
         public int VisibleCount { get; private set; }
         internal bool UsesLocalArt => local != null;
         internal bool UsesLocalShadows => shadowAtlas != null;
+        internal long ShadowResidentBytes => shadowPack?.ResidentBytes ?? 0;
+        internal int CompactShadowAtlases => shadowPack?.SingleChannelCount ?? 0;
         internal float VisualScale { get; set; } = 1f;
         private float EffectivePixelsPerUnit => local.PixelsPerUnit / VisualScale;
 
         /// <summary>Load the original asset pack; failure allows the existing legacy buildings to remain visible.</summary>
-        public ClassicSettlementRenderer(Match match, bool useLocal = false)
+        public ClassicSettlementRenderer(Match match, bool useLocal = false, bool compactShadows = true)
         {
             Shader shader = Resources.Load<Shader>("AocClassicSprite");
             Texture2D texture = Resources.Load<Texture2D>("AocClassicSettlements");
@@ -52,7 +54,7 @@ namespace Aoc.Prototype
                 {
                     material.SetFloat("_TeamRemap", 0);
                     material.SetFloat("_IndexedTeam", 1);
-                    shadowPack = new LocalClassicShadowPack(shader);
+                    shadowPack = new LocalClassicShadowPack(shader, compact: compactShadows);
                     shadowAtlas = shadowPack.Architecture(LocalClassicArchitecturePack.Season(match.Environment.Season),local.PixelsPerUnit);
                 }
                 material.SetFloat("_RememberedShade", 1);

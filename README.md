@@ -1,7 +1,22 @@
-# Age of Conquest — 0.4.6 Celtic Kings Visual Fidelity
+# Age of Conquest — 0.4.7 Celtic Kings Rendering Performance
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## CK-12.12 — Classic rendering performance (0.4.7)
+
+Existing local packs remain compatible; no re-export is required. Unit bodies
+and silhouettes are prepared on bounded CPU workers and uploaded on the Unity
+thread (up to one body and one shadow per frame). Supported GPUs use lossless
+R8 shadow textures; unit RGBA and exact palette markers are retained. The HUD
+and Fidelity Lab expose pending/failed atlases and nominal texture bytes.
+In Unity open **Age of Conquest → Benchmarks → Classic Rendering (CK-12.12)**,
+select 20,000, original packs and fog, then open the unsaved fixture and press
+Play. Keep the camera and resolution fixed. Reports are written under
+`Application.persistentDataPath/Benchmarks`; repeat with Async loading / R8
+shadows disabled for a synchronous RGBA comparison. See
+[performance notes](docs/ck/CK-12_12_RENDERING_PERFORMANCE.md). The measured
+20k gameplay gate, Unity/shader compilation and final visual parity remain open.
 
 ## CK-12.10 — Classic Fidelity Lab and original foliage (0.4.6)
 

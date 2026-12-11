@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.4.6 (Classic Fidelity Lab, local static foliage and visual acceptance tooling; Unity/runtime acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.4.7 (CK-12.12 bounded atlas streaming, lossless R8 shadows and classic-world benchmark; measured performance gate open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Current release sequence — Celtic Kings Visual Fidelity
@@ -21,14 +21,35 @@ Status: implemented means source exists; verified means actually executed in a s
 | CK-12.7 | Local class-aware body clip exporter, instanced renderer and comparison gallery implemented in source | 18 visual classes, 72 clips, 8,708 frames exported; 5 XML row discrepancies, precise scale/playback, complete special actions and Unity/runtime validation open |
 | CK-12.8 | Local shadow exporter/renderer, indexed team mask, alpha and common origin depth implemented in source | 69/72 unit shadow clips, 24 architecture samples, 60 marked unit body atlases; exact alpha/ramp, terrain relief, multi-layer occlusion and Unity validation open |
 | CK-12.9 | Local HUD exporter, faction skins, portraits, command states and fog-filtered minimap implemented in source | 233 real textures verified; 62 Python tests; exact original layout, complete contextual panels, XP and Unity/runtime acceptance open |
-| CK-12.10 | Fidelity Lab, measured profile preview, local foliage and comparison tools implemented in source | 77 Python tests, 36 real foliage cards verified; original screenshot comparison, Unity compilation, exact calibration and visual acceptance open |
+| CK-12.10 | Fidelity Lab, measured profile preview, local foliage and comparison tools; user reports 0.4.6 works well | 77 Python tests, 36 real foliage cards verified; paired original screenshot measurements and final visual sign-off remain open |
 | CK-12.11 | Deferred to 0.7.x | Optional independent HD art |
-| CK-12.12 | Planned | Rendering optimization with active 20k target |
+| CK-12.12 | Bounded CPU atlas preparation, R8 shadow storage, hot-path improvements and full-roster benchmark implemented in source | 82 Python tests; 143 actual atlas PNGs verified offline; Unity compile, GPU validation, profiling and measured 20k target open |
 
 CK-13.7–13.14 temporarily paused at user's direction; supply/transport
 implementation remains unchanged. Original assets must remain local and are
 not distributed. See `docs/ck/CK-12_01_03_ASSET_IMPORT.md` and
 `docs/ck/ASSET_DECODE_VALIDATION.json`.
+
+## CK-12.12 delivery gate (0.4.7)
+
+| Work item | Implementation / evidence | Acceptance |
+| --- | --- | --- |
+| CK-12.12.1 | Audit local unit/shadow caches, first-use synchronous decode and per-unit draw path | Profile original/optimized workloads on the same GPU |
+| CK-12.12.2 | Lossless linear R8 unit/architecture shadows, RGBA fallback, nominal byte accounting | 71 original shadow atlases checked offline; verify actual R8 sampling and alpha in Unity |
+| CK-12.12.3 | Two bounded single-flight CPU queues; SHA-256, canonical RGBA PNG decompression, exact alpha 254 and bottom-up rows; main-thread publication | 72 body + 71 shadow source atlases checked; execute Unity tests for decoder/queue and device upload |
+| CK-12.12.4 | Cache animation row by millisecond and frame camera basis; avoid per-unit shadow path allocation and duplicate selection membership; check chunk visibility before fog | No simulation/state or depth changes; CPU/GC profiler measurement open |
+| CK-12.12.5 | Retain fixed 256-card batches, clip/shadow budgets, independent fallback, release owned resources at match end | Test repeated scene transitions, late worker completion and missing/damaged packs; no eviction of active clips |
+| CK-12.12.6 | Real mixed 18-class generated-world 5k/10k/20k/50k benchmark, warmup and 300 sampled frames, A/B optimized loading/R8 switch, TXT+CSV and Fidelity Lab counters | Run both local-art variants, record actual alive count, visible sprites, frame/CPU timing and GPU capture |
+| CK-12.12.7 | 82 Python tests passed, including 5 new offline verifier tests; 11 Unity EditMode cases authored | Unity and shader compile/run pending; no claim that the C# decoder or 20k performance has been exercised here |
+| CK-12.12.8 | No lossy GPU compression of body alpha markers; retain proven instancing, movement Jobs and Burst | Profile BCn/texture-array options, spatial presentation indexing, GPU/indirect rendering, Jobs/Burst presentation and bounded cache eviction if residency or CPU measurements justify them |
+
+- [x] Deliver full 0.4.7 source, changed files, versioned patch and local performance instructions.
+- [ ] Execute Unity EditMode/PlayMode and confirm classic shadows, team colors, first-use loading, normal and strategic views; retain depth and frontend typography fixes.
+- [ ] Run real player/editor benchmarks with 20,000 simultaneously living/active units, actual classic packs, movement/combat, fog, pan/zoom and memory/GC/GPU profiler captures. No measured FPS or GPU VRAM result yet.
+- [ ] Evaluate measured bottlenecks before any additional renderer rewrite. Full 20k gameplay and final fidelity gates remain in 0.6.x/CK-14.
+- [ ] Once 0.4.7 runtime checks pass, resume CK-13.7 (hero squads) in 0.5.x; preserve open performance/visual acceptance items.
+
+See `docs/ck/CK-12_12_RENDERING_PERFORMANCE.md` and `docs/ck/CK-12_12_VALIDATION.json`.
 
 ## CK-12.10 delivery gate (0.4.6)
 
@@ -50,7 +71,7 @@ User confirmed the previous building/unit clipping and frontend menu text sympto
 - [x] Deliver source and tooling, local-only foliage import, versioned documentation and regression cases.
 - [ ] Run ten new Unity EditMode cases and all previous tests; test shaders, capture, fixture and preview in actual Unity.
 - [ ] Complete `docs/ck/CK-12_10_ACCEPTANCE_TEMPLATE.md` from actual screenshots. Do not mark CK-12.10 fully accepted on the strength of the tooling or Python tests.
-- [ ] Resume CK-12.12 / 0.4.7 optimization after visual regression review. No benchmark or 20k capacity claim in 0.4.6.
+- [x] User reported 0.4.6 works well and approved proceeding to CK-12.12. This confirms local operation, not measured 1:1 visual parity. No 20k capacity claim.
 
 See `docs/ck/CK-12_10_VISUAL_FIDELITY.md` and `docs/ck/CK-12_10_VALIDATION.json`.
 
