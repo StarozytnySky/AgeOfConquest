@@ -1,7 +1,14 @@
-# Age of Conquest — 0.4.5.1 Celtic Kings Visual Fidelity
+# Age of Conquest — 0.4.5.2 Celtic Kings Visual Fidelity
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## Frontend text visibility hotfix (0.4.5.2)
+
+The frontend explicitly selects Unity's built-in runtime font and Standard
+text generator rather than relying on the theme's implicit typography.
+See [hotfix notes](docs/ck/CK-12_09_MENU_TEXT_HOTFIX.md). No local artwork
+re-export, scene regeneration or settings reset is required.
 
 ## Tactical architecture clipping hotfix (0.4.5.1)
 

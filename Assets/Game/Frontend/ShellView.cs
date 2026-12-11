@@ -11,6 +11,7 @@ namespace Aoc.Frontend
     {
         private readonly VisualElement root;
         private readonly GameShell flow;
+        private readonly Font menuFont;
         private VisualElement progressFill;
         private Label progressText;
         private Label loadingLabel;
@@ -24,6 +25,11 @@ namespace Aoc.Frontend
             this.flow = flow;
             root.style.flexGrow = 1;
             root.styleSheets.Add(style);
+            // Avoid relying on the Unity default theme's implicit font and advanced generator.
+            menuFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            if (menuFont == null)
+                Debug.LogWarning("Frontend built-in font unavailable; retaining the theme font with Standard text generation.");
+            ApplyMenuTypography(root);
         }
 
         /// <summary>Rebuild only when the screen changes; playing has no panel picking surface.</summary>
@@ -71,9 +77,20 @@ namespace Aoc.Frontend
             footer.Add(Text("Development edition  /  Windows x64", "muted"));
             footer.Add(Text("v" + Application.version, "muted"));
             shell.Add(footer);
+            // The default theme can assign fonts directly to nested controls, so override
+            // their text as well as the root. This runs only on a screen rebuild.
+            root.Query<TextElement>().ForEach(ApplyMenuTypography);
             // Focus the first available action after layout; do not focus an unavailable option.
             Button target = firstButton;
             if (target != null) target.schedule.Execute(() => { if (target.panel != null) target.Focus(); });
+        }
+
+        /// <summary>Use an explicit built-in font and the standard text generator for frontend controls only.</summary>
+        private void ApplyMenuTypography(VisualElement element)
+        {
+            element.style.unityTextGenerator = new StyleEnum<TextGeneratorType>(TextGeneratorType.Standard);
+            if (menuFont != null)
+                element.style.unityFontDefinition = FontDefinition.FromFont(menuFont);
         }
 
         /// <summary>Display real AsyncOperation progress, changing only when the integer percentage changes.</summary>

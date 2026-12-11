@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.4.5.1 (tactical sprite clipping hotfix; visual/runtime validation open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.4.5.2 (frontend text hotfix; Unity/runtime validation open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Current release sequence — Celtic Kings Visual Fidelity
@@ -30,13 +30,25 @@ implementation remains unchanged. Original assets must remain local and are
 not distributed. See `docs/ck/CK-12_01_03_ASSET_IMPORT.md` and
 `docs/ck/ASSET_DECODE_VALIDATION.json`.
 
+## 0.4.5.2 — Frontend text visibility hotfix (CK-12.9 follow-up)
+
+- User confirmed buildings and units are now rendered correctly in 0.4.5.1, but reported a frontend menu with visible controls/background and no text.
+- [x] Inspect the actual 0.4.5.1 frontend and prior hotfix diff: no explicit font or text generator; no frontend code changed in the depth hotfix.
+- [x] Explicitly bind the built-in runtime font and Standard generator to the frontend root and text controls at screen rebuild. No changes to battle HUD, simulation or depth shaders.
+- [x] Author Play Mode regression for font resolution and positive glyph metrics during navigation.
+- [ ] Compile Unity, run the regression, verify menu, settings, pause and return to menu visually in Editor and Windows player; establish actual cause if text remains invisible.
+- Next planned feature release remains 0.4.6 / CK-12.10. Full visual acceptance and 20k benchmark remain open.
+
+See `docs/ck/CK-12_09_MENU_TEXT_HOTFIX.md`.
+
 ## 0.4.5.1 — Tactical architecture clipping hotfix (CK-12.8 follow-up)
 
 - User observed a horizontally cut fortress in live play while the architecture gallery displayed the complete texture; the observed symptom matches ground/overlay intersection of the fixed-anchor card introduced in CK-12.8.
 - [x] Add conservative shared camera depth band for tactical settlement/unit/foliage bodies; leave UVs, actual anchors, shadows, fog visibility rules, and simulation intact.
 - [x] Restore anchor-based remembered shading for known sites and trees; preserve original depth for shadow draws and strategic presentation.
 - [x] Author eight Unity EditMode regression cases (including an analytically reproduced below-anchor crop), and correct the obsolete physical-bottom test expectation. Execute 62 existing Python tests and four new independent numeric depth-model tests (66 passed).
-- [ ] Compile Unity and shaders, confirm the fortress is fully visible at near/far zoom, walk units in front/behind, compare tree overlap, selection rings and remembered/hidden objects; check both fallback and original packs.
+- User reports that buildings and units now render correctly in live play. This confirms the reported clipping symptom is resolved on the user’s setup.
+- [ ] Complete formal Unity/shader testing, near/far zoom, front/behind walk, tree overlap, selection rings, remembered/hidden objects and both pack modes.
 - [ ] Validate mixed authored 3D meshes, steep terrain/relief, exact layer ordering and equal-depth ties during CK-12.10; profile at 20,000 active units in CK-12.12.
 - No local pack re-export required. Next planned release remains 0.4.6 / CK-12.10.
 

@@ -1,3 +1,9 @@
+# 0.4.5.2 — Frontend text visibility hotfix
+
+- Explicitly select the Unity built-in runtime font and Standard text generator for the frontend menu, including nested text controls on screen rebuild.
+- Add a Play Mode regression checking actual label/button font styles and glyph metrics across navigation; GPU rendering and Unity compilation remain unverified here.
+- Record user confirmation of the previous sprite clipping fix for buildings and units. No changes to tactical renderer, local artwork or gameplay.
+
 # 0.4.5.1 — Tactical sprite depth hotfix
 
 - Reserve a conservative common camera-depth band ahead of terrain for tactical 2.5D buildings, units and foliage; retain relative anchor ordering and screen geometry.

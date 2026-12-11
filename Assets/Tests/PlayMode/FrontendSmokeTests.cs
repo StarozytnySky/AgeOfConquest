@@ -93,6 +93,43 @@ namespace Aoc.Tests
             yield return null;
         }
 
+        /// <summary>Verify the frontend's explicit font and positive glyph metrics across screen rebuilds.</summary>
+        [UnityTest]
+        public IEnumerator MenuTypographySurvivesNavigation()
+        {
+            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Assert.That(font, Is.Not.Null, "Unity built-in runtime font must be available.");
+            var root = shell.GetComponent<UIDocument>().rootVisualElement;
+            yield return null;
+            AssertMenuText(root, font);
+            shell.OpenSettings();
+            yield return null;
+            AssertMenuText(root, font);
+            shell.CloseSettings();
+            yield return null;
+            AssertMenuText(root, font);
+            shell.OpenControls();
+            yield return null;
+            AssertMenuText(root, font);
+            shell.BackToMenu();
+        }
+
+        /// <summary>Check real label and button styles and measure nonempty glyphs; this is not a GPU pixel test.</summary>
+        private static void AssertMenuText(VisualElement root, Font font)
+        {
+            var button = root.Query<Button>().ToList().First(b => b.enabledInHierarchy && !string.IsNullOrEmpty(b.text));
+            var label = root.Query<Label>().ToList().First(l => !string.IsNullOrEmpty(l.text));
+            foreach (TextElement element in new TextElement[] { button, label })
+            {
+                Assert.That(element.resolvedStyle.unityFontDefinition.font, Is.SameAs(font));
+                Assert.That(element.resolvedStyle.unityTextGenerator, Is.EqualTo(TextGeneratorType.Standard));
+                var size = element.MeasureTextSize(element.text, 0, VisualElement.MeasureMode.Undefined,
+                    0, VisualElement.MeasureMode.Undefined);
+                Assert.That(size.x, Is.GreaterThan(0f));
+                Assert.That(size.y, Is.GreaterThan(0f));
+            }
+        }
+
         /// <summary>Pause freezes authoritative ticks; resume keeps the same match; confirmed return unloads it.</summary>
         [UnityTest]
         public IEnumerator PauseResumeAndReturn()
