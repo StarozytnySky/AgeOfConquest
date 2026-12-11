@@ -11,11 +11,25 @@ namespace Aoc.Prototype
     internal sealed class LocalClassicUnitPack : IDisposable
     {
         private const long Budget = 320L * 1024 * 1024;
+        // Independent cap: supplemental assets must never starve the original unit cache.
+        private const long SupplementBudget = 272L * 1024 * 1024;
+        internal const int BaseClassCount = 18, ClassCount = 53;
         [NoAutoStaticsCleanup] // Fixed reference IDs, never match state.
         internal static readonly string[] Ids = {
             "GSwordsman", "GArcher", "GAxeman", "GSpearman", "GHorseman", "GWFighter",
             "GVikingLord", "GDruid", "RHastatus", "RArcher", "RGladiator", "RPrinciple",
             "RScout", "RPraetorian", "RLiberatus", "RPriest", "HeroGaul", "HeroRoman"
+        };
+        [NoAutoStaticsCleanup] // Fixed supplemental IDs, ordered by kind, nation and season.
+        internal static readonly string[] ExtraIds = {
+            "Wolf", "Deer", "Eagle", "Crow", "GGhost", "ShipL", "ShipS", "Catapult",
+            "BarracksGAS", "BarracksGW", "BarracksRAS", "BarracksRW",
+            "BlacksmithGAS", "BlacksmithGW", "BlacksmithRAS", "BlacksmithRW",
+            "TavernGAS", "TavernGW", "TavernRAS", "TavernRW",
+            "ArenaGAS", "ArenaGW", "ArenaRAS", "ArenaRW",
+            "ReligionGAS", "ReligionGW", "ReligionRAS", "ReligionRW",
+            "ShipyardGAS", "ShipyardGW", "ShipyardRAS", "ShipyardRW",
+            "RuinS", "RuinA", "RuinW"
         };
         [NoAutoStaticsCleanup] // Fixed clip names.
         internal static readonly string[] Poses = { "idle", "walk", "attack", "death" };
@@ -86,15 +100,16 @@ namespace Aoc.Prototype
         }
 
         private readonly Shader shader;
-        private readonly bool hasGraphics;
+        private readonly bool hasGraphics, hasSupplement;
         private readonly string root;
         private readonly ClassicAtlasQueue<Prepared> queue;
-        private readonly bool[] pending = new bool[18 * 4];
+        private readonly bool[] pending = new bool[ClassCount * 4];
         internal int Pending => queue?.Pending ?? 0;
+        internal bool HasSupplement => hasSupplement;
         internal long ResidentBytes => bytes;
         internal int ResidentCount { get; private set; }
         internal int FailedCount { get; private set; }
-        internal bool IsPending(int classIndex, int pose) => classIndex >= 0 && classIndex < Ids.Length && pose >= 0 && pose < Poses.Length && pending[classIndex * Poses.Length + pose];
+        internal bool IsPending(int classIndex, int pose) => classIndex >= 0 && classIndex < ClassCount && pose >= 0 && pose < Poses.Length && pending[classIndex * Poses.Length + pose];
 
         private sealed class Prepared
         {
@@ -102,9 +117,9 @@ namespace Aoc.Prototype
             internal ClassicAtlasPixels Pixels;
             internal string Name;
         }
-        private readonly Clip[] clips = new Clip[18 * 4];
-        private readonly bool[] attempted = new bool[18 * 4];
-        private long bytes;
+        private readonly Clip[] clips = new Clip[ClassCount * 4];
+        private readonly bool[] attempted = new bool[ClassCount * 4];
+        private long bytes, supplementalBytes;
         private bool disposed;
 
         /// <summary>Create an empty cache; no original asset is required to start a match.</summary>
@@ -113,6 +128,7 @@ namespace Aoc.Prototype
             this.shader = shader;
             hasGraphics = SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null;
             root = LocalClassicTerrainPack.LocalRoot;
+            hasSupplement = Directory.Exists(Path.Combine(root,"supplement"));
             if (streaming && hasGraphics) queue = new ClassicAtlasQueue<Prepared>();
         }
 
@@ -123,8 +139,33 @@ namespace Aoc.Prototype
             if (value >= (int)ClassicUnitClass.GSwordsman && value <= (int)ClassicUnitClass.RPriest)
                 return value - (int)ClassicUnitClass.GSwordsman;
             if (id == ClassicUnitClass.Hero) return faction == 1 ? 17 : 16;
-            return -1;
+            switch (id)
+            {
+                case ClassicUnitClass.Wolf: return 18;
+                case ClassicUnitClass.Deer: return 19;
+                case ClassicUnitClass.Eagle: return 20;
+                case ClassicUnitClass.Crow: return 21;
+                case ClassicUnitClass.GGhost: return 22;
+                case ClassicUnitClass.ShipL: return 23;
+                case ClassicUnitClass.ShipS: return 24;
+                default: return -1;
+            }
         }
+
+        /// <summary>Resolve a fixed supplemental structure ID; walls and gates retain the existing atlas.</summary>
+        internal static int StructureIndex(ClassicStructureKind kind, bool roman, WorldSeason season)
+        {
+            if (kind == ClassicStructureKind.Catapult) return 25;
+            int service = kind == ClassicStructureKind.Shipyard ? 5 : (int)kind;
+            if (service < 0 || service >= 6 || (kind != ClassicStructureKind.Shipyard && service >= 5)) return -1;
+            return 26 + service * 4 + (roman ? 2 : 0) + (season == WorldSeason.Winter ? 1 : 0);
+        }
+
+        /// <summary>Choose the original season-specific ruin sample.</summary>
+        internal static int RuinIndex(WorldSeason season) => 50 + (season == WorldSeason.Winter ? 2 : season == WorldSeason.Autumn ? 1 : 0);
+
+        /// <summary>Map absent native attack clips to idle without repeatedly requesting nonexistent files.</summary>
+        internal static int AvailablePose(int classIndex, int pose) => classIndex >= 19 && classIndex <= 24 && pose == 2 ? 0 : pose;
 
         /// <summary>Resolve the original row-major direction column. Zero faces down; indices increase toward screen left.</summary>
         internal static int Direction(float heading, int directions) =>
@@ -166,10 +207,10 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Validate all manifest bounds before allocating textures; known identifiers are never taken from paths.</summary>
-        internal static bool Valid(Descriptor d, string pose)
+        internal static bool Valid(Descriptor d, string pose, bool supplemental = false)
         {
             if (d == null || d.schema != 1 || d.pose != pose || !PowerOfTwo(d.width) || !PowerOfTwo(d.height) ||
-                d.rows < 1 || d.rows > 64 || (d.directions != 8 && d.directions != 12) ||
+                d.rows < 1 || d.rows > 64 || (d.directions != 8 && d.directions != 12 && !(supplemental && d.directions == 1)) ||
                 !(d.pixelsPerWorldUnit >= 16 && d.pixelsPerWorldUnit <= 128) ||
                 string.IsNullOrEmpty(d.sha256) || d.sha256.Length != 64 ||
                 d.duration <= 0 || d.duration > 60000 || d.actionTime < 0 || d.actionTime > d.duration ||
@@ -187,7 +228,7 @@ namespace Aoc.Prototype
             for (int i = 0; i < d.entries.Length; i++)
             {
                 Entry e = d.entries[i];
-                if (e == null || e.width < 1 || e.height < 1 || e.width > 512 || e.height > 512 ||
+                if (e == null || e.width < 1 || e.height < 1 || e.width > (supplemental ? 1024 : 512) || e.height > (supplemental ? 1024 : 512) ||
                     e.x < 2 || e.y < 2 || e.x > d.width - e.width - 2 || e.y > d.height - e.height - 2 ||
                     e.left < -1024 || e.left > 1024 || e.top < -1024 || e.top > 1024) return false;
                 for (int j = 0; j < i; j++)
@@ -206,30 +247,33 @@ namespace Aoc.Prototype
         /// <summary>Request each known clip once per match; gameplay never blocks for pending clips.</summary>
         internal Clip Get(int classIndex, int pose)
         {
-            if (disposed || classIndex < 0 || classIndex >= Ids.Length || pose < 0 || pose >= Poses.Length || !hasGraphics) return null;
+            if (disposed || classIndex < 0 || classIndex >= ClassCount || pose < 0 || pose >= Poses.Length || !hasGraphics) return null;
+            bool extra = classIndex >= BaseClassCount;
+            if (extra && !hasSupplement) return null;
             int slot = classIndex * Poses.Length + pose;
             if (attempted[slot]) return clips[slot];
             attempted[slot] = true;
-            string name = Ids[classIndex] + " " + Poses[pose];
-            string path = Path.Combine(root,"units",Ids[classIndex],Poses[pose]);
+            string id = extra ? ExtraIds[classIndex - BaseClassCount] : Ids[classIndex];
+            string name = id + " " + Poses[pose];
+            string path = Path.Combine(root,extra ? "supplement" : "units",id,Poses[pose]);
             string poseName = Poses[pose];
             if (queue != null)
             {
                 pending[slot] = true;
-                queue.Enqueue(slot, () => Read(path,poseName,name,true));
+                queue.Enqueue(slot, () => Read(path,poseName,name,true,extra));
                 return null;
             }
-            try { return Install(slot,Read(path,poseName,name,false)); }
+            try { return Install(slot,Read(path,poseName,name,false,extra)); }
             catch (Exception ex) { Fail(ex); return null; }
         }
 
         /// <summary>Read, validate and decode without creating Unity objects; string JsonUtility is worker-safe.</summary>
-        private static Prepared Read(string path, string pose, string name, bool fastDecode)
+        private static Prepared Read(string path, string pose, string name, bool fastDecode, bool supplemental)
         {
             if (!File.Exists(path + ".json")) return null;
             var d = JsonUtility.FromJson<Descriptor>(System.Text.Encoding.UTF8.GetString(
                 LocalClassicTerrainPack.ReadBounded(path + ".json",256*1024)));
-            if (!Valid(d,pose)) throw new InvalidDataException("Invalid unit descriptor.");
+            if (!Valid(d,pose,supplemental)) throw new InvalidDataException("Invalid unit descriptor.");
             return new Prepared { Data = d, Name = name, Pixels = ClassicAtlasPixels.Read(path+".png",d.sha256,d.width,d.height,false,fastDecode) };
         }
 
@@ -253,7 +297,9 @@ namespace Aoc.Prototype
             if (value == null) { FailedCount++; return null; }
             Descriptor d = value.Data;
             long size = value.Pixels.ByteCount(d.width,d.height);
-            if (size > Budget-bytes) throw new InvalidDataException("Unit texture cache budget exceeded.");
+            bool extra = slot >= BaseClassCount * Poses.Length;
+            if (size > (extra ? SupplementBudget - supplementalBytes : Budget - (bytes - supplementalBytes)))
+                throw new InvalidDataException("Unit texture cache budget exceeded.");
             Texture2D texture = null;
             Material material = null;
             try
@@ -263,7 +309,7 @@ namespace Aoc.Prototype
                 material = new Material(shader) { name = value.Name, enableInstancing = true, mainTexture = texture };
                 material.SetFloat("_TeamRemap",0); material.SetFloat("_IndexedTeam",1);
                 var clip = new Clip(d,texture,material);
-                clips[slot] = clip; bytes += size; ResidentCount++;
+                clips[slot] = clip; bytes += size; if (extra) supplementalBytes += size; ResidentCount++;
                 return clip;
             }
             catch
@@ -290,7 +336,7 @@ namespace Aoc.Prototype
             Array.Clear(pending,0,pending.Length);
             foreach (Clip clip in clips) clip?.Dispose();
             Array.Clear(clips, 0, clips.Length);
-            bytes = 0; ResidentCount = 0;
+            bytes = supplementalBytes = 0; ResidentCount = 0;
         }
     }
 }

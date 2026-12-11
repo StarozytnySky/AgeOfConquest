@@ -187,6 +187,9 @@ namespace Aoc.Prototype
         /// <summary>Sample the shared height field for tactical rendering; flat reference scenes return zero.</summary>
         public float GroundHeight(Position position) => terrain == null ? 0f : terrain.HeightAt(position) / 1000f;
 
+        /// <summary>Return the visible land or water surface used by supplementary sprites.</summary>
+        public float SurfaceHeight(Position position) => terrain == null ? 0f : terrain.SurfaceHeightAt(position) / 1000f;
+
         /// <summary>Fill a pooled chunk mesh using the global lattice, including matching border normals.</summary>
         private int BuildMesh(Mesh mesh, Position minimum, Position maximum)
         {

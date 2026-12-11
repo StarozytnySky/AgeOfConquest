@@ -612,9 +612,9 @@ namespace Aoc.Prototype
                 fogRenderer?.Mask, fogRenderer == null ? Vector4.zero : fogRenderer.Bounds);
             territoryRenderer?.Render(view);
             classicSettlements?.Render(match, view, chunkRenderer, IsStrategicView, spriteDepthScale);
-            DrawNavalVisuals();
             long renderStart = System.Diagnostics.Stopwatch.GetTimestamp();
             spriteRenderer?.Render(match, selectedIds, view, chunkRenderer, IsStrategicView, spriteDepthScale);
+            DrawNavalVisuals();
             spriteCpuMilliseconds = (System.Diagnostics.Stopwatch.GetTimestamp()-renderStart)*1000.0/System.Diagnostics.Stopwatch.Frequency;
             RefreshHud();
             if (renderingBenchmark != null && !paused && !IsStrategicView && match.Result == MatchResult.Running)

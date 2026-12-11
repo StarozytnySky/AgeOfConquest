@@ -33,7 +33,7 @@ namespace Aoc.Simulation
         private const int CaptureRadius = 4500;
         private const int StockLimit = 1000000;
 
-        private enum OrderKind { Move, Attack, Recruit, Transport, Train, StopTraining, GroupMarch, HeroAttach, HeroDetach, HeroFormation, HeroMove, HeroAttack, Tactical, ItemPickup, ItemDrop, ItemTransfer, ItemUse, Capture, Diplomacy, Explore, Heal, EnterGarrison, ExitGarrison, VisitRuin, TownAction, Research, MassHeal, Jupiter, GateMode, StructureRepair, StructureAttack, BuildCatapult, DisbandCatapult, CatapultAttack, BuildShip, ShipMove, ShipAttack, BoardShip, UnloadShip, Ritual, JoinCatapult, CatapultGround, CatapultUnit, CatapultStop, AnimalFlight }
+        private enum OrderKind { Move, Attack, Recruit, Transport, Train, StopTraining, GroupMarch, HeroAttach, HeroDetach, HeroFormation, HeroMove, HeroAttack, Tactical, ItemPickup, ItemDrop, ItemTransfer, ItemUse, Capture, Diplomacy, Explore, Heal, EnterGarrison, ExitGarrison, VisitRuin, TownAction, Research, MassHeal, Jupiter, GateMode, StructureRepair, StructureAttack, BuildCatapult, DisbandCatapult, CatapultAttack, BuildShip, ShipMove, ShipAttack, BoardShip, UnloadShip, Ritual, JoinCatapult, CatapultGround, CatapultUnit, CatapultStop, AnimalFlight, CreateCargoBoat, CreateCargoMule }
         private struct Order
         {
             public OrderKind Kind;
@@ -490,6 +490,7 @@ namespace Aoc.Simulation
             MoveUnits();
             if (ClassicRules && !benchmark) { ResolveGarrisonEntries(); ResolveRuinVisits(); ResolveNaval(); }
             if (useSpatialGrid) grid.Rebuild(units);
+            if (ClassicRules && !benchmark && wildlife.Count != 0) AdvanceNeutralWildlife();
             ResolveCombat();
             if (ClassicRules && !benchmark) ResolveStructures();
             if (!benchmark) { if (ClassicRules) ResolveClassicCapture(); else CaptureSettlements(); }
@@ -532,6 +533,8 @@ namespace Aoc.Simulation
                 if (order.Kind == OrderKind.GateMode || order.Kind == OrderKind.StructureRepair || order.Kind == OrderKind.StructureAttack) { ApplyStructureOrder(order); continue; }
                 if (order.Kind == OrderKind.BuildCatapult || order.Kind == OrderKind.DisbandCatapult || order.Kind == OrderKind.CatapultAttack || order.Kind == OrderKind.JoinCatapult || order.Kind == OrderKind.CatapultGround || order.Kind == OrderKind.CatapultUnit || order.Kind == OrderKind.CatapultStop) { ApplyCatapultOrder(order); continue; }
                 if (order.Kind == OrderKind.BuildShip || order.Kind == OrderKind.ShipMove || order.Kind == OrderKind.ShipAttack || order.Kind == OrderKind.BoardShip || order.Kind == OrderKind.UnloadShip) { ApplyNavalOrder(order); continue; }
+                if (order.Kind == OrderKind.CreateCargoBoat) { ApplyCreateCargoBoat(order); continue; }
+                if (order.Kind == OrderKind.CreateCargoMule) { ApplyCreateCargoMule(order); continue; }
                 if (order.Kind == OrderKind.AnimalFlight) { ApplyAnimalFlight(order); continue; }
                 if (order.Kind == OrderKind.Ritual) { ApplyRitual(order); continue; }
                 if (order.Kind == OrderKind.TownAction) { ApplyTownAction(order); continue; }

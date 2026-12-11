@@ -24,9 +24,13 @@ namespace Aoc.Prototype
         private readonly Dictionary<int, History> history = new Dictionary<int, History>();
         private readonly List<int> retired = new List<int>();
         private readonly List<Corpse> corpses = new List<Corpse>();
+        private readonly HashSet<int> renderedShips = new HashSet<int>();
+
+        /// <summary>Only suppress the fallback hull once a real body has been submitted in this frame.</summary>
+        internal bool HasShipBody(int id) => renderedShips.Contains(id);
         private readonly BodyBatch fallback;
-        private readonly BodyBatch[] batches = new BodyBatch[18 * 4];
-        private readonly BodyBatch[] shadowBatches = new BodyBatch[18 * 4];
+        private readonly BodyBatch[] batches = new BodyBatch[LocalClassicUnitPack.ClassCount * 4];
+        private readonly BodyBatch[] shadowBatches = new BodyBatch[LocalClassicUnitPack.ClassCount * 4];
 
         private struct History
         {
@@ -147,6 +151,7 @@ namespace Aoc.Prototype
                 if (!match.TryGetUnit(pair.Key,out UnitState u) || !u.Alive)
                 {
                     if (local != null && corpses.Count < MaxCorpses && match.Tick - h.Tick <= 5 &&
+                        !(h.ClassIndex >= 18 && h.ClassIndex <= 21 && match.WasWildlifeReleased(pair.Key)) &&
                         (match.Fog == null || match.Fog.At(0,h.Position) == FogState.Visible))
                     {
                         var clip = local.Get(h.ClassIndex,3);
@@ -177,6 +182,7 @@ namespace Aoc.Prototype
             }
             spriteDepthScale = depthScale;
             VisibleCount = BatchCount = LocalVisibleCount = VisibleCorpseCount = LocalShadowCount = shadowCount = 0;
+            renderedShips.Clear();
             if (strategic)
             {
                 history.Clear(); corpses.Clear(); lastObservedTick = -1;
@@ -186,7 +192,9 @@ namespace Aoc.Prototype
             for (int i=0;i<match.UnitCount;i++)
             {
                 UnitState unit=match.UnitAt(i);
-                if (!unit.Alive || (Match.IsWaterUnit(unit.ClassId) || Match.IsWildlife(unit.ClassId)) || !chunks.IsVisible(unit.Position) || !match.CanSeeUnit(0,unit)) continue;
+                if (!unit.Alive || !chunks.IsVisible(unit.Position) || !match.CanSeeUnit(0,unit)) continue;
+                bool ship = Match.IsWaterUnit(unit.ClassId), animal = Match.IsWildlife(unit.ClassId);
+                if ((ship || animal) && local == null) continue;
                 History h=Observe(match,unit);
                 float size=unit.Kind==UnitKind.Cavalry ? 2.8f : unit.Kind==UnitKind.Hero ? 2.5f : 2.15f;
                 Vector3 foot=new Vector3(unit.Position.X/1000f,chunks.GroundHeight(unit.Position)+.06f,unit.Position.Z/1000f);
@@ -194,13 +202,18 @@ namespace Aoc.Prototype
                 Color tint=ClassicPlayerColors.At(unit.Faction);
                 bool isSelected = selected.Contains(unit.Id);
                 var color = new Vector4(tint.r,tint.g,tint.b,isSelected?1:0);
-                int pose = (int)h.Pose;
+                int pose = LocalClassicUnitPack.AvailablePose(h.ClassIndex,(int)h.Pose);
+                if (ship || Match.IsFlyingAnimal(unit.ClassId)) foot.y = chunks.SurfaceHeight(unit.Position) + (Match.IsFlyingAnimal(unit.ClassId) ? 2f : .12f);
                 var clip = local?.Get(h.ClassIndex,pose);
+                // Idle is a safe temporary body while the requested movement clip streams.
+                if (clip == null && (ship || animal) && pose != 0) { pose = 0; clip = local?.Get(h.ClassIndex,pose); }
+                if (clip == null && (ship || animal)) continue;
                 bool hasOriginalShadow = false;
                 if (clip != null)
                 {
                     hasOriginalShadow = DrawLocal(clip,h.ClassIndex,pose,match.Tick-h.StartTick,heading,foot,color,camera);
                     LocalVisibleCount++;
+                    if (ship) renderedShips.Add(unit.Id);
                 }
                 else
                 {
@@ -209,16 +222,18 @@ namespace Aoc.Prototype
                         match.NationOf(unit.Faction) == Civilization.Roman ? 1 : 0,dir,ClassicSpriteAnimation.Pose(h.Pose,match.Tick-h.StartTick));
                     AddBody(fallback,Matrix4x4.TRS(foot,cameraRotation,Vector3.one*size),frame,color,camera);
                 }
-                if (!hasOriginalShadow || isSelected)
+                if (ship ? isSelected : !hasOriginalShadow || isSelected)
                 {
                     shadows[shadowCount]=Matrix4x4.TRS(foot + Vector3.up*.015f - Vector3.forward*(size*.48f*.375f),
                         Quaternion.Euler(90,0,0),new Vector3(size*.67f,size*.48f,1));
-                    shadowTints[shadowCount] = new Vector4(hasOriginalShadow ? 0 : 1,0,0,color.w);
+                    shadowTints[shadowCount] = new Vector4(hasOriginalShadow || ship ? 0 : 1,0,0,color.w);
                     shadowCount++;
                     if (shadowCount == Capacity) FlushShadows(camera);
                 }
                 VisibleCount++;
             }
+
+            DrawSupplementalWorld(match,camera,chunks);
 
             // Do not infer death for hidden units; only draw while the last location remains visible.
             for (int i = corpses.Count - 1; i >= 0; i--)
@@ -241,6 +256,7 @@ namespace Aoc.Prototype
                 Position pos = corpse.Last.Position;
                 if (!chunks.IsVisible(pos)) continue;
                 Vector3 foot = new Vector3(pos.X/1000f,chunks.GroundHeight(pos)+.06f,pos.Z/1000f);
+                if (corpse.Last.ClassIndex == 23 || corpse.Last.ClassIndex == 24) foot.y = chunks.SurfaceHeight(pos)+.12f;
                 Color tint = ClassicPlayerColors.At(corpse.Last.Faction);
                 DrawLocal(corpse.Clip,corpse.Last.ClassIndex,3,elapsed,Heading(corpse.Last.Facing),foot,
                     new Vector4(tint.r,tint.g,tint.b,0),camera);
@@ -257,6 +273,13 @@ namespace Aoc.Prototype
             float heading, Vector3 foot, Vector4 color, Camera camera)
         {
             int index = clip.Sample(elapsed,heading,pose < 2);
+            return DrawLocalFrame(clip,classIndex,pose,index,foot,color,camera);
+        }
+
+        /// <summary>Submit a known frame without inventing time for construction progress.</summary>
+        private bool DrawLocalFrame(LocalClassicUnitPack.Clip clip, int classIndex, int pose, int index,
+            Vector3 foot, Vector4 color, Camera camera)
+        {
             int slot = classIndex * 4 + pose;
             BodyBatch batch = batches[slot];
             if (batch == null) batches[slot] = batch = new BodyBatch(clip.Material);
@@ -272,6 +295,79 @@ namespace Aoc.Prototype
                 foot - Vector3.up*.035f,shadowRight,shadowUp,atlas.Data.pixelsPerWorldUnit / VisualScale),atlas.Frames[index],Vector4.zero,camera);
             return true;
         }
+
+        /// <summary>Render bounded neutral wildlife, independently owned services, ruins and siege engines.</summary>
+        private void DrawSupplementalWorld(Match match, Camera camera, ChunkTerrainRenderer chunks)
+        {
+            if (local == null || !local.HasSupplement) return;
+            var neutral = new Vector4(1,1,1,0);
+            for (int i = 0; i < match.WildlifeCount; i++)
+            {
+                var animal = match.WildlifeAt(i);
+                if (!animal.Neutral || !chunks.IsVisible(animal.Position) || match.Fog != null && match.Fog.At(0,animal.Position) != FogState.Visible) continue;
+                int index = LocalClassicUnitPack.ClassIndex(animal.ClassId,0);
+                int pose = animal.Wandering ? 1 : 0;
+                var clip = local.Get(index,pose);
+                if (clip == null && pose != 0) { pose = 0; clip = local.Get(index,0); }
+                if (clip == null) continue;
+                var foot = SupplementalFoot(chunks,animal.Position,Match.IsFlyingAnimal(animal.ClassId) ? 2f : .06f);
+                float heading = Heading(new Vector3(animal.Facing.X,0,animal.Facing.Z));
+                DrawLocal(clip,index,pose,match.Tick,heading,foot,neutral,camera);
+            }
+            for (int i = 0; i < match.StructureCount; i++)
+            {
+                var structure = match.StructureAt(i);
+                if (!structure.Alive || !match.CanSeeStructure(0,i) || !chunks.IsVisible(structure.Position)) continue;
+                int owner = match.StructureOwner(i);
+                int founder = structure.Site >= 0 ? match.SettlementAt(structure.Site).HomeFaction : owner;
+                bool roman = founder >= 0 && match.NationOf(founder) == Civilization.Roman;
+                // Match the settlement renderer's stable founding nation when a neutral site has no founding player.
+                if (founder < 0 && structure.Site >= 0) roman = ClassicSettlementRenderer.FoundingNation(match.SettlementAt(structure.Site).Id,-1) == 1;
+                int index = LocalClassicUnitPack.StructureIndex(structure.Kind,roman,match.Environment.Season);
+                if (index < 0) continue;
+                Color tint = ClassicPlayerColors.At(owner);
+                var color = new Vector4(tint.r,tint.g,tint.b,0);
+                Vector3 foot = SupplementalFoot(chunks,structure.Position,.08f);
+                if (structure.Kind == ClassicStructureKind.Catapult)
+                {
+                    float heading = Heading(new Vector3(structure.Aim.X-structure.Position.X,0,structure.Aim.Z-structure.Position.Z));
+                    if (!structure.Built)
+                    {
+                        var build = local.Get(index,1);
+                        if (build != null)
+                        {
+                            int row = Mathf.Clamp((structure.Health-1)*build.Data.rows / structure.MaximumHealth,0,build.Data.rows-1);
+                            DrawLocalFrame(build,index,1,row*build.Data.directions,foot,color,camera);
+                        }
+                        continue;
+                    }
+                    int elapsed = match.Tick-structure.LastShotTick;
+                    if (structure.LastShotTick > 0)
+                    {
+                        var fire = local.Get(index,2);
+                        if (fire != null && (long)elapsed*1000/Match.TicksPerSecond < fire.Data.duration)
+                        { DrawLocal(fire,index,2,elapsed,heading,foot,color,camera); continue; }
+                    }
+                    var idle = local.Get(index,0);
+                    if (idle != null) DrawLocal(idle,index,0,0,heading,foot,color,camera);
+                    continue;
+                }
+                var body = local.Get(index,0);
+                if (body != null) DrawLocal(body,index,0,0,180f,foot,color,camera);
+            }
+            int ruinIndex = LocalClassicUnitPack.RuinIndex(match.Environment.Season);
+            for (int i = 0; i < match.RuinCount; i++)
+            {
+                var ruin = match.RuinAt(i);
+                if (!match.CanSeeRuin(0,i) || !chunks.IsVisible(ruin.Position)) continue;
+                var clip = local.Get(ruinIndex,0);
+                if (clip != null) DrawLocal(clip,ruinIndex,0,0,180f,SupplementalFoot(chunks,ruin.Position,.08f),neutral,camera);
+            }
+        }
+
+        /// <summary>Anchor supplementary cards to the visible surface, including water.</summary>
+        private static Vector3 SupplementalFoot(ChunkTerrainRenderer chunks, Position position, float lift) =>
+            new Vector3(position.X/1000f,chunks.SurfaceHeight(position)+lift,position.Z/1000f);
 
         /// <summary>Append a card to its fixed-capacity material batch.</summary>
         private void AddBody(BodyBatch batch, Matrix4x4 matrix, Vector4 frame, Vector4 tint, Camera camera)

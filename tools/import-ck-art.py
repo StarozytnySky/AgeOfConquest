@@ -147,15 +147,20 @@ class Sprite:
         end = 26 + n * 54
         require(0 < n <= MAX_FRAMES and len(data) >= end, "Invalid frame count")
         tail = data[end:]
-        require(len(tail) == {1: 1028, 2: 1540, 4: 4}[kind],
-                "Unsupported palette layout")
+        # Kind 1 also uses compact palettes (e.g. Tavern canopy and Roman temple door).
+        require(len(tail) >= 4, "Missing palette header")
+        palette_count = struct.unpack_from("<I", tail)[0]
+        if kind == 1:
+            require(1 <= palette_count <= 256 and len(tail) == 4 + palette_count * 4,
+                    "Unsupported compact palette layout")
+        else:
+            require(len(tail) == {2: 1540, 4: 4}[kind], "Unsupported palette layout")
         self.palette = []
         self.team_data = None
         if kind != 4:
-            require(struct.unpack_from("<I", tail)[0] == 256,
-                    "Unsupported palette count")
+            require(kind == 1 or palette_count == 256, "Unsupported palette count")
             self.palette = [(r, g, b, 255) for b, g, r, _ in
-                            struct.iter_unpack("4B", tail[4:1028])]
+                            struct.iter_unpack("4B", tail[4:4 + palette_count * 4])]
             if kind == 2:
                 self.team_data = tail[1028:].hex()
         self.frames = []
@@ -223,6 +228,7 @@ def decode_rows(raw, frame, palette, shadow_alpha=128):
             if frame.encoding == 1:
                 require(pos + count <= end, "Truncated palette run")
                 for i, value in enumerate(raw[pos:pos+count]):
+                    require(value < len(palette), "Palette index outside declared count")
                     at = (y*w+x+i)*4
                     output[at:at+4] = bytes(palette[value])
                 pos += count

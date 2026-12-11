@@ -65,6 +65,47 @@ namespace Aoc.Tests
         }
 
         [Test]
+        public void NeutralMovementIsDeterministicAndBounded()
+        {
+            var options = new ClassicMatchOptions(new[] { Civilization.Gaul, Civilization.Roman });
+            using var first = new Match(classicRules:true,matchOptions:options);
+            using var second = new Match(classicRules:true,matchOptions:options);
+            Assert.That(first.WildlifeCount,Is.GreaterThan(0));
+            var initial = new Position[first.WildlifeCount];
+            for (int i = 0; i < initial.Length; i++) initial[i] = first.WildlifeAt(i).Position;
+            for (int t = 0; t < 120; t++) { first.Step(); second.Step(); }
+            bool moved = false;
+            for (int i = 0; i < initial.Length; i++)
+            {
+                var animal = first.WildlifeAt(i);
+                Assert.That(animal.Position,Is.EqualTo(second.WildlifeAt(i).Position));
+                Assert.That(animal.Position,Is.EqualTo(first.World.Clamp(animal.Position)));
+                moved |= !initial[i].Equals(animal.Position);
+            }
+            Assert.That(moved,Is.True);
+        }
+
+        [Test]
+        public void LoadedMuleTransfersLocalGoldWithoutDuplication()
+        {
+            using var match = new Match(classicRules:true,matchOptions:new ClassicMatchOptions(new[] { Civilization.Gaul, Civilization.Roman }));
+            int site = match.HomeSettlement(0);
+            int before = match.SettlementEconomyAt(site).Gold;
+            Assert.That(match.QueueCreateCargoMule(0,site,true,999),Is.False);
+            Assert.That(match.QueueCreateCargoMule(1,site,true,Match.SmallCargoLoad),Is.False);
+            Assert.That(match.QueueCreateCargoMule(0,site,true,Match.SmallCargoLoad),Is.True);
+            match.Step();
+            int carried = 0;
+            for (int i = 0; i < match.UnitCount; i++)
+            {
+                var u = match.UnitAt(i);
+                if (u.Faction == 0 && u.ClassId == ClassicUnitClass.Wagon) carried += u.CargoGold;
+            }
+            Assert.That(carried,Is.EqualTo(Match.SmallCargoLoad));
+            Assert.That(match.SettlementEconomyAt(site).Gold,Is.EqualTo(before-carried));
+        }
+
+        [Test]
         public void SiegeScatterIsRepeatableAndBounded()
         {
             Position center = new Position(0,0);

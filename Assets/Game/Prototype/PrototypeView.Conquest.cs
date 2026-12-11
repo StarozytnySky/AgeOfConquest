@@ -35,6 +35,8 @@ namespace Aoc.Prototype
         private int TownActionCount => match.InfrastructureEnabled ? 3 : (match.NationOf(0) == Civilization.Roman ? 3 : 1);
         private TownAction TownActionAt(int index) => match.NationOf(0) == Civilization.Gaul && index > 0 ? (index == 1 ? TownAction.TakeLoan : TownAction.RepayLoan) : (index == 3 ? TownAction.RepayLoan : (TownAction)index);
         private bool ShowsGarrison => selectedSettlement >= 0 && match.SettlementAt(selectedSettlement).Owner == 0 && match.SettlementAt(selectedSettlement).Kind != SettlementKind.Village;
+        private bool ShowsLoadedMules => selectedSettlement >= 0 && match.SettlementAt(selectedSettlement).Owner == 0;
+        private Rect LoadedMuleRect(int index) => TownActionRect((ShowsGarrison ? TownActionCount : 0) + index);
         private bool BlocksConquestHud(Vector2 point)
         {
             if (!UsesClassicGameplay) return false;
@@ -42,6 +44,7 @@ namespace Aoc.Prototype
             if (BlocksInfrastructureHud(point) || BlocksStructureHud(point)) return true;
             if (ShowsGarrison && GarrisonRect().Contains(point)) return true;
             if (ShowsGarrison) for (int i = 0; i < TownActionCount; i++) if (TownActionRect(i).Contains(point)) return true;
+            if (ShowsLoadedMules) for (int i = 0; i < 2; i++) if (LoadedMuleRect(i).Contains(point)) return true;
             if (SelectedHero() >= 0) for (int i = 0; i < ClassicItems.Slots; i++) if (InventorySlot(i).Contains(point)) return true;
             return false;
         }
@@ -76,6 +79,16 @@ namespace Aoc.Prototype
             {
                 if (!TownActionRect(i).Contains(point)) continue;
                 if (mouse.leftButton.wasPressedThisFrame) match.QueueTownAction(0, selectedSettlement, TownActionAt(i));
+                return mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame;
+            }
+            if (ShowsLoadedMules) for (int i = 0; i < 2; i++)
+            {
+                if (!LoadedMuleRect(i).Contains(point)) continue;
+                if (mouse.leftButton.wasPressedThisFrame)
+                {
+                    bool small = keys != null && (keys.leftShiftKey.isPressed || keys.rightShiftKey.isPressed);
+                    match.QueueCreateCargoMule(0,selectedSettlement,i == 1,small ? Match.SmallCargoLoad : Match.LargeCargoLoad);
+                }
                 return mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame;
             }
             int hero = SelectedHero(); if (hero < 0) return false;
@@ -220,6 +233,11 @@ namespace Aoc.Prototype
                     if (remaining > 0) label += $" | {(remaining + Match.TicksPerSecond - 1) / Match.TicksPerSecond}s";
                     battleHud.Box(TownActionRect(i), label);
                 }
+            }
+            if (ShowsLoadedMules) for (int i = 0; i < 2; i++)
+            {
+                bool enabled = match.CanCreateCargoMule(0,selectedSettlement,i == 1,Match.LargeCargoLoad);
+                battleHud.Box(LoadedMuleRect(i),(enabled ? "" : "× ") + (i == 0 ? "Food mule" : "Gold mule") + " 1000 / Shift 250");
             }
             DrawInfrastructureHud();
             DrawStructureHud();

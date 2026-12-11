@@ -12,7 +12,8 @@ namespace Aoc.Simulation
     {
         public int Id, Site, Owner, Health, MaximumHealth;
         public ClassicStructureKind Kind;
-        public Position Position;
+        public Position Position, Aim;
+        public int LastShotTick;
         public bool GateOpen, Built;
         public ClassicGateMode GateMode;
         public bool Alive => Health > 0;
@@ -98,7 +99,7 @@ namespace Aoc.Simulation
         private int AddStructure(ClassicStructureKind kind, int site, int owner, Position position, int health, bool built = true)
         {
             int id = structures.Count;
-            structures.Add(new ClassicStructureState { Id = id, Site = site, Owner = owner, Kind = kind, Position = position,
+            structures.Add(new ClassicStructureState { Id = id, Site = site, Owner = owner, Kind = kind, Position = position, Aim = position,
                 Health = built ? health : 1, MaximumHealth = health, Built = built });
             structureFireTick.Add(0); structureRepairTick.Add(0); catapultEmptyTicks.Add(0);
             return id;

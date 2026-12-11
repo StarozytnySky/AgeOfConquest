@@ -49,10 +49,23 @@ namespace Aoc.Prototype
             }
             return true;
         }
-        private bool BlocksStructureHud(Vector2 point) => HasStructureSelection && (StructurePanelRect(0).Contains(point) || OwnStructureSelection && (StructurePanelRect(1).Contains(point) || match.StructureAt(selectedStructure).Kind == ClassicStructureKind.Catapult && StructurePanelRect(2).Contains(point)));
+        /// <summary>Keep structure actions from falling through to world selection or movement.</summary>
+        private bool BlocksStructureHud(Vector2 point) => HasStructureSelection && (StructurePanelRect(0).Contains(point) || OwnStructureSelection &&
+            (StructurePanelRect(1).Contains(point) || match.StructureAt(selectedStructure).Kind == ClassicStructureKind.Catapult && StructurePanelRect(2).Contains(point) ||
+            match.StructureAt(selectedStructure).Kind == ClassicStructureKind.Shipyard && (StructurePanelRect(2).Contains(point) || StructurePanelRect(3).Contains(point))));
         private bool HandleStructureHud(Mouse mouse,Vector2 point)
         {
             if (!BlocksStructureHud(point)) return false;
+            if (OwnStructureSelection && match.StructureAt(selectedStructure).Kind == ClassicStructureKind.Shipyard &&
+                (StructurePanelRect(2).Contains(point) || StructurePanelRect(3).Contains(point)))
+            {
+                if (mouse.leftButton.wasPressedThisFrame)
+                {
+                    bool small = Keyboard.current != null && (Keyboard.current.leftShiftKey.isPressed || Keyboard.current.rightShiftKey.isPressed);
+                    match.QueueCreateCargoBoat(0,selectedStructure,StructurePanelRect(3).Contains(point),small ? Match.SmallCargoLoad : Match.LargeCargoLoad);
+                }
+                return mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame;
+            }
             if (OwnStructureSelection && match.StructureAt(selectedStructure).Kind == ClassicStructureKind.Catapult && StructurePanelRect(2).Contains(point))
             { if (mouse.leftButton.wasPressedThisFrame) match.QueueCatapultStop(0,selectedStructure); return mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame; }
             if (OwnStructureSelection && StructurePanelRect(1).Contains(point))
@@ -143,6 +156,11 @@ namespace Aoc.Prototype
                     if (s.Kind == ClassicStructureKind.Catapult && s.Alive) text = $"Crew {match.CatapultCrewCount(s.Id)}/10 | Disband";
                     battleHud.Box(StructurePanelRect(1),text);
                     if (s.Kind == ClassicStructureKind.Catapult && s.Alive) battleHud.Box(StructurePanelRect(2),"Stop fire");
+                    if (s.Kind == ClassicStructureKind.Shipyard && s.Alive)
+                    {
+                        battleHud.Box(StructurePanelRect(2),"Food boat 1000 (Shift: 250)");
+                        battleHud.Box(StructurePanelRect(3),"Gold boat 1000 (Shift: 250)");
+                    }
                 }
             }
             if (pendingCatapult) battleHud.Box(StructurePanelRect(0),"Catapult: right-click dry ground");
@@ -161,6 +179,7 @@ namespace Aoc.Prototype
             if (IsStrategicView || !match.NavalEnabled) return;
             foreach (int id in match.ShipIds)
             {
+                if (spriteRenderer != null && spriteRenderer.HasShipBody(id)) continue;
                 if (!match.TryGetUnit(id,out UnitState u) || !match.CanSeeUnit(0,u) || !chunkRenderer.IsVisible(u.Position)) continue;
                 if (shipHull == null)
                 {

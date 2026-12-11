@@ -1,7 +1,17 @@
-# Age of Conquest — 0.5.8 Classic Gameplay Final Expansion
+# Age of Conquest — 0.5.9 Classic Gameplay & Asset Integration
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## Classic Gameplay & Asset Integration (0.5.9)
+
+Export the optional supplemental original art locally from the original **Celtic Kings: Rage of War** installation (not Imperivm), from the project root:
+
+```powershell
+py -3 tools/prepare-ck-extra-art.py --source "D:\Games\CK_RageOfWar" --output "LocalClassicArt/supplement"
+```
+
+Keep the previously imported packs. Enable local original CK graphics in settings and start a new match. For a built player copy the supplement into `Application.persistentDataPath/LocalClassicArt/supplement` alongside the existing packs. The exporter refuses an existing output directory. Original assets remain local and are not shipped. The new pack contains both ships, catapult, ghost, four wildlife classes, seasonal ruins and service buildings. Select a friendly settlement or shipyard for loaded food/gold mule or boat commands (1000, Shift-click 250). Native resource threshold is 100; partial-load and fee semantics remain provisional. See [integration notes and remaining gates](docs/ck/CK-13_ASSET_INTEGRATION.md).
 
 ## Classic Gameplay Final Expansion (0.5.8)
 

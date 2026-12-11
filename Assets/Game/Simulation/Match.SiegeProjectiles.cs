@@ -39,6 +39,7 @@ namespace Aoc.Simulation
         /// <summary>Schedule a fixed impact point, independent of subsequent target movement or launcher destruction.</summary>
         private void LaunchCatapultShot(ClassicStructureState source,Position target,int crew)
         {
+            source.Aim = target; source.LastShotTick = Tick; structures[source.Id] = source;
             Position impact = CatapultScatter(World,target,source.Id,Tick);
             int distance = Math.Abs(source.Position.X-impact.X) + Math.Abs(source.Position.Z-impact.Z);
             int flight = Math.Max(1,(distance + SiegeFlightSpeed - 1)/SiegeFlightSpeed);

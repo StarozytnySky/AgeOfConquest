@@ -121,6 +121,19 @@ class ImportTests(unittest.TestCase):
         self.assertEqual(asset.decode(io.BytesIO(raw), 0),
                          bytes((0,0,0,0,255,0,0,255,0,0,255,255,0,0,0,0)))
 
+    def test_compact_palette(self):
+        data, raw = sprite()
+        compact = data[:80] + struct.pack("<I", 3) + data[84:96]
+        self.assertEqual(len(ck.Sprite(compact).palette), 3)
+        self.assertEqual(ck.Sprite(compact).decode(io.BytesIO(raw), 0),
+                         ck.Sprite(data).decode(io.BytesIO(raw), 0))
+
+    def test_compact_palette_rejects_missing_index(self):
+        data, raw = sprite()
+        compact = data[:80] + struct.pack("<I", 2) + data[84:92]
+        with self.assertRaises(ValueError):
+            ck.Sprite(compact).decode(io.BytesIO(raw), 0)
+
     def test_team_data_retained(self):
         data, raw = sprite(2)
         asset = ck.Sprite(data)

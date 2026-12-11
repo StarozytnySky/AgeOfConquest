@@ -1,8 +1,84 @@
+using System;
+using System.Collections.Generic;
+
 namespace Aoc.Simulation
 {
     public sealed partial class Match
     {
-        /// <summary>Optional scenario support for the original ShipS cargo class; production cost is not established by the reference scripts.</summary>
+        public const int MinimumCargoCreationStock = 100, SmallCargoLoad = 250, LargeCargoLoad = 1000;
+
+        /// <summary>Original loaded-boat commands require a functioning owned shipyard and at least 100 local resources.</summary>
+        public bool CanCreateCargoBoat(int faction,int yard,bool gold,int amount)
+        {
+            if (!NavalEnabled || Result != MatchResult.Running || !OwnsStructure(faction,yard) ||
+                structures[yard].Kind != ClassicStructureKind.Shipyard || !structures[yard].Alive ||
+                !shipyardDocks.ContainsKey(yard) || (amount != SmallCargoLoad && amount != LargeCargoLoad)) return false;
+            var stock = localEconomies[structures[yard].Site];
+            return (gold ? stock.Gold : stock.Food) >= MinimumCargoCreationStock;
+        }
+
+        /// <summary>Queue one loaded ShipS; cargo is charged only if spawn succeeds on the authoritative tick.</summary>
+        public bool QueueCreateCargoBoat(int faction,int yard,bool gold,int amount)
+        {
+            if (!CanCreateCargoBoat(faction,yard,gold,amount)) return false;
+            orders.Add(new Order { Kind = OrderKind.CreateCargoBoat, Faction = faction, TargetId = yard,
+                ExpectedItem = amount, Append = gold }); return true;
+        }
+
+        /// <summary>Conserve stock; partial loads are a provisional interpretation of the native minimum verifier.</summary>
+        private void ApplyCreateCargoBoat(Order order)
+        {
+            int yard = order.TargetId;
+            if (!CanCreateCargoBoat(order.Faction,yard,order.Append,order.ExpectedItem)) return;
+            int site = structures[yard].Site;
+            var stock = localEconomies[site];
+            int amount = Math.Min(order.ExpectedItem, order.Append ? stock.Gold : stock.Food);
+            if (!Spawn(order.Faction,UnitKind.Infantry,shipyardDocks[yard].Water,ClassicUnitClass.ShipS)) return;
+            int id = nextUnitId-1;
+            shipPassengers.Add(id,new List<int>(0));
+            var boat = units[unitSlots[id]];
+            if (order.Append) { stock.Gold -= amount; boat.CargoGold = amount; }
+            else { stock.Food -= amount; boat.CargoFood = amount; }
+            localEconomies[site] = stock; units[unitSlots[id]] = boat;
+        }
+
+        /// <summary>Check the native loaded-mule resource threshold and an owned land site.</summary>
+        public bool CanCreateCargoMule(int faction, int site, bool gold, int amount)
+        {
+            if (!ClassicRules || benchmark || Result != MatchResult.Running || !ValidPlayer(faction) || IsEliminated(faction) ||
+                !OwnsTransportSite(faction,site) || (amount != SmallCargoLoad && amount != LargeCargoLoad)) return false;
+            var stock = localEconomies[site];
+            return (gold ? stock.Gold : stock.Food) >= MinimumCargoCreationStock;
+        }
+
+        /// <summary>Request a loaded land carrier; revalidate resources and ownership at execution.</summary>
+        public bool QueueCreateCargoMule(int faction, int site, bool gold, int amount)
+        {
+            if (!CanCreateCargoMule(faction,site,gold,amount)) return false;
+            orders.Add(new Order { Kind = OrderKind.CreateCargoMule, Faction = faction, SettlementId = site,
+                ExpectedItem = amount, Append = gold });
+            return true;
+        }
+
+        /// <summary>Spawn on reachable land before debiting stock; the native creation function's fee remains unverified.</summary>
+        private void ApplyCreateCargoMule(Order order)
+        {
+            int site = order.SettlementId;
+            if (!CanCreateCargoMule(order.Faction,site,order.Append,order.ExpectedItem)) return;
+            var center = settlements[site].Position;
+            var requested = World.Clamp(new Position(center.X + 4000,center.Z + 4000));
+            if (!TryLocalRecruitPlacement(center,requested,out Position placement) ||
+                !Spawn(order.Faction,UnitKind.Infantry,placement,ClassicUnitClass.Wagon)) return;
+            var stock = localEconomies[site];
+            int amount = Math.Min(order.ExpectedItem,order.Append ? stock.Gold : stock.Food);
+            int slot = unitSlots[nextUnitId-1];
+            var mule = units[slot];
+            if (order.Append) { stock.Gold -= amount; mule.CargoGold = amount; }
+            else { stock.Food -= amount; mule.CargoFood = amount; }
+            localEconomies[site] = stock; units[slot] = mule;
+        }
+
+        /// <summary>Optional scenario support for an already existing original ShipS cargo class.</summary>
         private void SpawnScenarioCargoBoats()
         {
             if (!NavalEnabled) return;

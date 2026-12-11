@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.5.8 (final expansion batch; remaining implementation, parity and runtime verification open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.5.9 (supplemental asset integration, neutral behavior and loaded transport; remaining implementation, parity and runtime verification open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Current release sequence — Celtic Kings Fidelity
@@ -29,6 +29,16 @@ CK-13.7 resumed at the user's direction in 0.5.0. Supply/transport
 implementation remains unchanged; previous visual and measured performance gates remain open. Original assets must remain local and are
 not distributed. See `docs/ck/CK-12_01_03_ASSET_IMPORT.md` and
 `docs/ck/ASSET_DECODE_VALIDATION.json`.
+
+## Classic gameplay & asset integration checkpoint (0.5.9)
+
+- [x] CK-12.6/12.7: optional local supplemental pack with 35 IDs, 52 atlases and 2,982 frames/cards; original Wolf, Deer, Eagle, Crow, GGhost, ShipL, ShipS, Catapult, six service building types per nation and AS/W season, and three ruin seasons. All export crops checked against source decoding/composition; Unity visual/runtime acceptance open. Existing packs remain compatible; original files are never distributed.
+- [x] CK-12.2: bounded compact kind-1 palette decoding; two new synthetic regression cases; targeted Python importer/architecture/unit tests 36/36 passed.
+- [x] CK-13.11/13.8: deterministic neutral roaming, deer threat escape, wolf pack following and bird movement; native predation, complex idle/flight/landing transitions and exact AI remain open.
+- [x] CK-13.6: original small/large food/gold creation commands for loaded ShipS and mules (250/1000; minimum stock 100). Source implementation revalidates ownership/stock at the tick and debits only after spawn. Native fee, partial-load semantics, automatic selection and departure vector remain open.
+- [ ] CK-12.6/12.8/12.9: original city/fortress layout, ship reflections, additional native shadows, original ritual effect cards and complete contextual HUD; catapult idle sampling/fire timing and supplemental scales require calibration. Native sailing/fire/death transitions and wildlife graphics are not accepted yet.
+- [ ] CK-13.10/13.11/13.12/13.13: quest-item effects, remaining settlement services, independent shipyards, negotiations and wider shared control, full siege/naval/wildlife AI. Formation bonus arithmetic and native score functions remain unverified; no invented parity claim.
+- [ ] CK-13.14: perform full compile, gameplay regression, original comparison, 20k benchmark and remaining source-backed implementation. Two new NUnit cases authored, not run; targeted offline art checks only. The next batch should prioritize unfinished systems and audit gates rather than declare completion.
 
 ## Final expansion checkpoint (0.5.8)
 
