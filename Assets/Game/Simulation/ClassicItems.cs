@@ -14,6 +14,9 @@ namespace Aoc.Simulation
         { Name = name; Uses = uses; Health = health; Attack = attack; MaxAttack = maxAttack; Slash = slash; Pierce = pierce; Level = level; Experience = experience; Active = active; Targeted = targeted; Cursed = cursed; }
     }
 
+    // Fixed reference definitions, never mutated or reset between matches.
+    // Keep the engine-free simulation independent of Unity.Scripting.
+#pragma warning disable UAL0010, UAL0013
     public static class ClassicItems
     {
         public const int Slots = 4;
@@ -45,6 +48,8 @@ namespace Aoc.Simulation
         };
         public static ClassicItemSpec Get(ClassicItem item) => (uint)item < (uint)Specs.Length ? Specs[(int)item] : throw new ArgumentOutOfRangeException(nameof(item));
     }
+
+#pragma warning restore UAL0010, UAL0013
 
     public struct ItemInstance
     {

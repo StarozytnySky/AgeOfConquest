@@ -1,3 +1,9 @@
+# 0.5.5.1 — Compilation hotfix
+
+- Fix CS0136 in the Explore order fallback by using a distinct local variable name.
+- Scope UAL0010/UAL0013 exemptions to fixed item and research catalogs; retain engine-free .NET compatibility and static lookup performance.
+- No gameplay changes. Unity compilation and analyzer output require local confirmation.
+
 # 0.5.5 — Classic Infrastructure implementation batch
 
 - Add 36 original scoped research commands and five independent service categories; timed recruitment, equipment and training prerequisites.

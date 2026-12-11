@@ -1154,7 +1154,10 @@ namespace Aoc.Prototype
                 Ray exploreRay = view.ScreenPointToRay(screen);
                 if (Terrain != null && TerrainProjection.TryPick(Terrain, exploreRay, out Position exploreStart)) match.QueueExplore(0, selection, exploreStart);
                 else if (Terrain == null && new Plane(Vector3.up, Vector3.zero).Raycast(exploreRay, out float exploreDistance))
-                { Vector3 p = exploreRay.GetPoint(exploreDistance); match.QueueExplore(0, selection, new Position(Mathf.RoundToInt(p.x * 1000), Mathf.RoundToInt(p.z * 1000))); }
+                {
+                    Vector3 explorePoint = exploreRay.GetPoint(exploreDistance);
+                    match.QueueExplore(0, selection, new Position(Mathf.RoundToInt(explorePoint.x * 1000), Mathf.RoundToInt(explorePoint.z * 1000)));
+                }
                 return;
             }
             if (contextualAttach && friendlyHero >= 0 && match.TryQueueHeroAttachFromSelection(0, friendlyHero, selection)) return;

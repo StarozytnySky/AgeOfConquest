@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.5.5 (classic infrastructure, research, rituals and team support implementation batch; parity and runtime verification open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.5.5.1 (compilation hotfix for 0.5.5; parity and runtime verification open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Current release sequence — Celtic Kings Fidelity
@@ -29,6 +29,13 @@ CK-13.7 resumed at the user's direction in 0.5.0. Supply/transport
 implementation remains unchanged; previous visual and measured performance gates remain open. Original assets must remain local and are
 not distributed. See `docs/ck/CK-12_01_03_ASSET_IMPORT.md` and
 `docs/ck/ASSET_DECODE_VALIDATION.json`.
+
+## Compilation hotfix (0.5.5.1)
+
+- [x] Correct CS0136 in `PrototypeView.IssueOrder` (Explore fallback).
+- [x] Scope UAL0010/UAL0013 exemptions to the immutable-in-use item and research reference catalogs, consistent with `ClassicUnitCatalog` and `WorldLayout`. Keep the simulation assembly engine-free and leave the analyzer enabled elsewhere.
+- [ ] Confirm Unity compilation and absence of the five reported diagnostics in the actual editor. No runtime tests executed here.
+- [ ] Continue 0.5.6 structures, siege and naval gameplay; all existing parity and performance gates remain open.
 
 ## Classic Infrastructure gate (0.5.5)
 

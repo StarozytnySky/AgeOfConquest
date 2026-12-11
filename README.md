@@ -1,7 +1,11 @@
-# Age of Conquest — 0.5.5 Classic Infrastructure (implementation batch)
+# Age of Conquest — 0.5.5.1 Classic Infrastructure (compilation hotfix)
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## Compilation hotfix (0.5.5.1)
+
+Fix the local name collision in the Explore fallback and scope Unity's UAL0010/UAL0013 diagnostic exemptions to the fixed item and research catalogs, following the existing engine-free catalog convention. No gameplay or asset changes. Unity compilation remains to be confirmed.
 
 ## Classic Infrastructure (0.5.5)
 

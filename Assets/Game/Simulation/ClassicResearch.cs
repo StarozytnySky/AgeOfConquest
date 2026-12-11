@@ -22,6 +22,9 @@ namespace Aoc.Simulation
         internal ResearchDefinition(string name, SettlementService service, Civilization nation, int gold, int seconds, params ResearchOperation[] operations)
         { Name = name; Service = service; Nation = nation; Gold = gold; Seconds = seconds; Operations = operations; }
     }
+    // Fixed research definitions and operation tables, read-only after initialization.
+    // Keep the engine-free simulation independent of Unity.Scripting.
+#pragma warning disable UAL0010, UAL0013
     /// <summary>Supported original research commands, with original costs, durations and scoped prerequisites.</summary>
     public static class ClassicResearch
     {
@@ -69,4 +72,5 @@ namespace Aoc.Simulation
         public static ResearchDefinition At(int index) => Entries[index];
         public static int Find(string name) { for (int i = 0; i < Entries.Length; i++) if (Entries[i].Name == name) return i; return -1; }
     }
+#pragma warning restore UAL0010, UAL0013
 }
