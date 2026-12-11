@@ -791,7 +791,7 @@ namespace Aoc.Prototype
                             {
                                 selectedSettlement = -1; selectedStructure = -1; pendingCatapult = false; pendingRitual = null;
                                 pendingTransport = TransportAction.None;
-                                controlGroups.Recall(i, selection, id => match.TryGetUnit(id, out UnitState unit) && unit.OnField && unit.Faction == 0);
+                                controlGroups.Recall(i, selection, id => match.TryGetUnit(id, out UnitState unit) && match.CanControlUnit(0,unit));
                                 match.ExpandHeroSelection(0, selection, selectedIds);
                                 pendingTactical = TacticalOrderMode.None; pendingWrath = false; pendingRitual = null; tacticalPage = SelectedHero() < 0;
                                 strategicDirty = true;
@@ -1014,7 +1014,7 @@ namespace Aoc.Prototype
             for (int i = 0; i < match.UnitCount; i++)
             {
                 UnitState unit = match.UnitAt(i);
-                if (unit.OnField && unit.Faction == 0) selection.Add(unit.Id);
+                if (match.CanControlUnit(0,unit)) selection.Add(unit.Id);
             }
         }
 
@@ -1029,7 +1029,7 @@ namespace Aoc.Prototype
             for (int i = 0; i < match.UnitCount; i++)
             {
                 UnitState unit = match.UnitAt(i);
-                if (!match.CanSeeUnit(0, unit) || (faction < 0 ? !match.IsHostile(0, unit.Faction) : unit.Faction != faction)) continue;
+                if (!match.CanSeeUnit(0, unit) || (faction == -2 ? !match.CanControlUnit(0,unit) : faction < 0 ? !match.IsHostile(0, unit.Faction) : unit.Faction != faction)) continue;
                 bool hero = faction == 0 && match.HeroCapacity(faction, unit.Id) > 0;
                 if (heroOnly && !hero) continue;
                 Vector3 screen = view.WorldToScreenPoint(ToWorld(unit.Position) + Vector3.up);
@@ -1051,17 +1051,17 @@ namespace Aoc.Prototype
             strategicDirty = true;
             if (IsStrategicView)
             {
-                strategicRenderer.PickSelection(point, DragRect(dragStart, point), (dragStart - point).sqrMagnitude < 64, view);
+                strategicRenderer.PickSelection(point, DragRect(dragStart, point), (dragStart - point).sqrMagnitude < 64, view, match);
                 for (int i = 0; i < match.UnitCount; i++)
                 {
                     UnitState unit = match.UnitAt(i);
-                    if (unit.OnField && unit.Faction == 0 && strategicRenderer.IsPicked(unit) && selectedIds.Add(unit.Id))
+                    if (match.CanControlUnit(0,unit) && strategicRenderer.IsPicked(unit) && selectedIds.Add(unit.Id))
                         selection.Add(unit.Id);
                 }
             }
             else if ((dragStart - point).sqrMagnitude < 64)
             {
-                int id = PickUnit(point, 0);
+                int id = PickUnit(point, -2);
                 if (id >= 0 && selectedIds.Add(id)) selection.Add(id);
 
             }
@@ -1071,7 +1071,7 @@ namespace Aoc.Prototype
                 for (int i = 0; i < match.UnitCount; i++)
                 {
                     UnitState unit = match.UnitAt(i);
-                    if (!unit.OnField || unit.Faction != 0) continue;
+                    if (!match.CanControlUnit(0,unit)) continue;
                     Vector3 p = view.WorldToScreenPoint(ToWorld(unit.Position) + Vector3.up);
                     if (p.z > 0 && rect.Contains(new Vector2(p.x, p.y)) && selectedIds.Add(unit.Id))
                         selection.Add(unit.Id);
@@ -1246,8 +1246,11 @@ namespace Aoc.Prototype
             {
                 ExpandOrderSelection();
                 queued = match.QueueTacticalGround(0, orderSelection, mode, destination, append, hero >= 0 && IsExclusiveHeroSelection(hero) ? hero : -1);
-                foreach (int id in orderSelection) if (match.TryGetUnit(id,out UnitState vessel) && Match.IsWaterUnit(vessel.ClassId))
-                    queued |= match.IsNavigableWater(destination) ? match.QueueShipMove(0,id,destination) : match.QueueUnloadShip(0,id,destination);
+                foreach (int id in orderSelection) if (match.TryGetUnit(id,out UnitState vessel))
+                {
+                    if (Match.IsFlyingAnimal(vessel.ClassId)) queued |= match.QueueAnimalFlight(0,id,destination);
+                    else if (Match.IsWaterUnit(vessel.ClassId)) queued |= match.IsNavigableWater(destination) ? match.QueueShipMove(0,id,destination) : match.QueueUnloadShip(0,id,destination);
+                }
             }
             else if (hero >= 0 && IsExclusiveHeroSelection(hero)) queued = match.QueueHeroMove(0, hero, destination);
             else { ExpandOrderSelection(); queued = match.QueueFormationMove(0, orderSelection, destination); }
@@ -1354,7 +1357,7 @@ namespace Aoc.Prototype
             fogRenderer?.Refresh();
             if (TerritoryOverlayVisible) territoryRenderer.Refresh();
             if (IsStrategicView && !strategicDirty && strategicTick == match.Tick) return;
-            selection.RemoveAll(id => !match.TryGetUnit(id, out UnitState unit) || !unit.OnField);
+            selection.RemoveAll(id => !match.TryGetUnit(id, out UnitState unit) || !match.CanControlUnit(0,unit));
             selectedIds.Clear();
             foreach (int id in selection) selectedIds.Add(id);
             TrimUnitViews();
@@ -1385,7 +1388,7 @@ namespace Aoc.Prototype
                 {
                     UnitState state = match.UnitAt(i);
                     GameObject obj = unitViews[i];
-                    if (Match.IsWaterUnit(state.ClassId) || !match.CanSeeUnit(0, state) || !chunkRenderer.IsVisible(state.Position))
+                    if ((Match.IsWaterUnit(state.ClassId) || Match.IsWildlife(state.ClassId)) || !match.CanSeeUnit(0, state) || !chunkRenderer.IsVisible(state.Position))
                     {
                         if (obj != null && obj.activeSelf) obj.SetActive(false);
                         continue;
@@ -1775,7 +1778,7 @@ namespace Aoc.Prototype
             UnitState lastUnit = default;
             foreach (int id in selection)
             {
-                if (!match.TryGetUnit(id, out UnitState unit) || !unit.OnField || unit.Faction != 0) continue;
+                if (!match.TryGetUnit(id, out UnitState unit) || !match.CanControlUnit(0,unit)) continue;
                 count++; kind = unit.Kind; classId = unit.ClassId; health += unit.Health; maximum += match.GetUnitSpec(unit).Health;
                 if (match.ClassicRules)
                 {

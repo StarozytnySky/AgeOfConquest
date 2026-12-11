@@ -1,3 +1,11 @@
+# 0.5.8 — Classic Gameplay Final Expansion
+
+- Add optional team-scoped tactical Shared Control with command-time checks and revocation when alliance ends.
+- Add Beast Control research, neutral wildlife records, four animal classes and direct aerial movement.
+- Add catapult ground/unit targeting, stop, delayed scattered splash impacts and provisional projectile markers.
+- Extend AI with bounded siege construction and cargo routing between reachable owned ports.
+- Author five regression cases; Unity/.NET compilation, runtime tests, original parity and performance verification remain open.
+
 # 0.5.7 — Classic Gameplay Completion
 
 - Add three score/time victory modes with provisional ratings and reference sudden-death settings.

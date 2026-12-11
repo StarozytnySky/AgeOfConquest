@@ -223,6 +223,7 @@ namespace Aoc.Prototype
             }
             DrawInfrastructureHud();
             DrawStructureHud();
+            DrawWildlifeAndSiegeHud();
             if (diplomacyOpen)
             {
                 Rect panel = DiplomacyRect(); battleHud.Box(panel, "");

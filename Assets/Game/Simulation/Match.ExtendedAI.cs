@@ -27,15 +27,20 @@ namespace Aoc.Simulation
                 }
                 if (target >= 0 && vessel.TargetId != target) QueueShipAttack(faction,battleShip,target);
             }
+            PlanNavalCargo(faction,home);
             ClassicUnitClass mage = NationOf(faction) == Civilization.Gaul ? ClassicUnitClass.GDruid : ClassicUnitClass.RPriest;
             for (int i = 0; i < units.Count; i++)
             {
                 var unit = units[i];
-                if (unit.OnField && unit.Faction == faction && unit.ClassId == mage && !IsChannelingRitual(unit.Id)) { healer = unit.Id; break; }
+                if (unit.OnField && unit.Faction == faction && unit.ClassId == mage && !IsChannelingRitual(unit.Id) && !HasDelegatedTacticalOrder(unit.Id)) { healer = unit.Id; break; }
             }
             if (army.Count >= 12 && healer < 0 && localEconomies[home].Gold >= 2500 && CountClassAndPending(faction,mage) == 0) QueueRecruit(faction,home,mage);
             if (healer >= 0 && TryGetUnit(healer,out UnitState caster))
             {
+                string ritualResearch = mage == ClassicUnitClass.GDruid ? "Ghoul Summoning" : "Cloud of Plague";
+                string prerequisite = mage == ClassicUnitClass.GDruid ? "Ritual chamber" : "Altar of Jupiter";
+                if (localEconomies[home].Gold >= 3500 && !HasPlayerResearch(faction,ritualResearch))
+                    QueueResearch(faction,home,ClassicResearch.Find(HasResearch(faction,home,prerequisite) ? ritualResearch : prerequisite));
                 int target = FindVisibleRitualThreat(faction,caster.Position);
                 if (target >= 0 && TryGetUnit(target,out UnitState threat))
                 {
@@ -54,6 +59,7 @@ namespace Aoc.Simulation
                     }
                 }
             }
+            PlanSiegeConstruction(faction,army);
             // Reinforce a visible friendly catapult with a few nearby idle soldiers. Do not steal a hero or its active formation.
             foreach (var structure in structures)
             {
@@ -67,6 +73,64 @@ namespace Aoc.Simulation
                 if (crew.Count != 0) { QueueCatapultCrew(faction,crew,structure.Id); foreach (int id in crew) army.Remove(id); }
                 break;
             }
+        }
+        /// <summary>Deliver food or gold using existing scenario cargo boats; route selection is conservative and provisional.</summary>
+        private void PlanNavalCargo(int faction,int home)
+        {
+            if (!NavalEnabled || home < 0 || !OwnsStructure(faction,ShipyardAt(home))) return;
+            foreach (int id in ShipIds)
+            {
+                if (!TryGetUnit(id,out UnitState boat) || !boat.OnField || boat.Faction != faction || boat.ClassId != ClassicUnitClass.ShipS || boat.TransportAction != TransportAction.None || !CanTransportAt(boat,home)) continue;
+                if (boat.CargoFood > 0) { QueueTransport(faction,id,home,TransportAction.UnloadFood); continue; }
+                if (boat.CargoGold > 0) { QueueTransport(faction,id,home,TransportAction.UnloadGold); continue; }
+                bool needsFood = localEconomies[home].Food < 300;
+                int source = -1; int best = needsFood ? 600 : 3000;
+                for (int site = 0; site < settlements.Count; site++)
+                {
+                    if (site == home || !CanTransportAt(boat,site)) continue;
+                    int amount = needsFood ? localEconomies[site].Food : localEconomies[site].Gold;
+                    if (amount > best) { best = amount; source = site; }
+                }
+                if (source >= 0 && (needsFood || localEconomies[home].Gold < 1000))
+                    QueueTransport(faction,id,source,needsFood ? TransportAction.LoadFood : TransportAction.LoadGold);
+            }
+        }
+
+        /// <summary>Build one siege engine from independent soldiers at a reachable firing position near a known target.</summary>
+        private void PlanSiegeConstruction(int faction,List<int> army)
+        {
+            if (!StructuresEnabled || army.Count < 8) return;
+            foreach (var building in structures)
+                if (building.Alive && building.Kind == ClassicStructureKind.Catapult && building.Owner == faction) return;
+            var crew = new List<int>(CatapultCapacity);
+            foreach (int id in army)
+                if (TryGetUnit(id,out UnitState soldier) && soldier.ClassId != ClassicUnitClass.Hero && heroSquads.Commander(id) < 0 && CanBuildCatapult(faction,id) && !HasDelegatedTacticalOrder(id))
+                { crew.Add(id); if (crew.Count == CatapultCapacity) break; }
+            if (crew.Count < 4) return;
+            Position start = units[unitSlots[crew[0]]].Position;
+            int target = -1; long best = 40000L*40000;
+            foreach (var building in structures)
+            {
+                if (!CanAttackStructure(faction,building.Id)) continue;
+                long distance = building.Position.DistanceSquared(start);
+                if (distance < best) { best = distance; target = building.Id; }
+            }
+            if (target < 0) return;
+            Position center = structures[target].Position;
+            int radius = 500*ReferenceScale;
+            Position location = default; bool found = false; best = long.MaxValue;
+            for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++)
+            {
+                if (x == 0 && z == 0) continue;
+                Position point = new Position(center.X+x*radius,center.Z+z*radius);
+                if (!World.Contains(point) || navigation != null && (!navigation.IsWalkable(point) || !navigation.HasDirectRoute(start,point,32))) continue;
+                bool occupied = false;
+                foreach (var building in structures) if (building.Alive && building.Position.DistanceSquared(point) < 2000L*2000) { occupied = true; break; }
+                if (occupied) continue;
+                long distance = point.DistanceSquared(start); if (distance >= best) continue;
+                location = point; best = distance; found = true;
+            }
+            if (found && QueueBuildCatapult(faction,crew,location)) foreach (int id in crew) army.Remove(id);
         }
         /// <summary>Use the current dense store, not a spatial index that may predate retirement.</summary>
         private int FindVisibleRitualThreat(int faction, Position center)

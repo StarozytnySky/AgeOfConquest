@@ -22,7 +22,7 @@ namespace Aoc.Simulation
         {
             if (Result != MatchResult.Running || ids == null || !OwnsGarrison(faction, site) || garrisons[site].Count >= TownHallCapacity) return false;
             var valid = new SortedSet<int>();
-            foreach (int id in ids) if (OwnsLivingUnit(faction, id) && !IsWaterUnit(units[unitSlots[id]].ClassId)) valid.Add(id);
+            foreach (int id in ids) if (OwnsLivingUnit(faction, id) && !IsWaterUnit(units[unitSlots[id]].ClassId) && !IsWildlife(units[unitSlots[id]].ClassId)) valid.Add(id);
             if (valid.Count == 0) return false;
             var roster = new int[valid.Count]; valid.CopyTo(roster);
             orders.Add(new Order { Kind = OrderKind.EnterGarrison, Faction = faction, SettlementId = site, Members = roster }); return true;
@@ -40,7 +40,7 @@ namespace Aoc.Simulation
             Position center = settlements[order.SettlementId].Position;
             foreach (int id in order.Members)
             {
-                if (!OwnsLivingUnit(order.Faction, id) || IsWaterUnit(units[unitSlots[id]].ClassId)) continue;
+                if (!OwnsLivingUnit(order.Faction, id) || IsWaterUnit(units[unitSlots[id]].ClassId) || IsWildlife(units[unitSlots[id]].ClassId)) continue;
                 CancelTactical(id); SuspendHeroFollow(id); ApplyMoveTo(id, center, 0);
                 var u = units[unitSlots[id]]; u.TacticalMode = TacticalOrderMode.Move; u.TacticalDestination = center; units[unitSlots[id]] = u;
                 entryOrders[id] = order.SettlementId;

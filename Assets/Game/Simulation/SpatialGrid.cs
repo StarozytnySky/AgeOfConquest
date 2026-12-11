@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace Aoc.Simulation
 {
@@ -73,6 +74,18 @@ namespace Aoc.Simulation
             return result;
         }
 
+        /// <summary>Collect current field slots in an exact circle, reusing caller storage. No dense-slot retirement may occur before consumption.</summary>
+        public void CollectWithin(IUnitStore units,Position center,int range,List<int> slots)
+        {
+            slots.Clear();
+            long radius = (long)range*range;
+            Bounds(center,range,out int x0,out int z0,out int x1,out int z1);
+            for (int z = z0; z <= z1; z++) for (int x = x0; x <= x1; x++)
+                for (int slot = heads[z*Columns+x]; slot >= 0; slot = next[slot])
+                    if (units[slot].OnField && units[slot].Position.DistanceSquared(center) <= radius) slots.Add(slot);
+            slots.Sort();
+        }
+
         /// <summary>Return faction-presence bits within radius, ignoring casualties since rebuild.</summary>
         public int Presence(IUnitStore units, Position center, int range)
         {
@@ -84,7 +97,7 @@ namespace Aoc.Simulation
             for (int i = heads[z * Columns + x]; i >= 0; i = next[i])
             {
                 UnitState unit = units[i];
-                if (unit.OnField && !Match.IsWaterUnit(unit.ClassId) && unit.ClassId != ClassicUnitClass.Wagon && unit.Position.DistanceSquared(center) <= radius)
+                if (unit.OnField && !Match.IsWaterUnit(unit.ClassId) && !Match.IsWildlife(unit.ClassId) && unit.ClassId != ClassicUnitClass.Wagon && unit.Position.DistanceSquared(center) <= radius)
                     presence |= 1 << unit.Faction;
 
             }

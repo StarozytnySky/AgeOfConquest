@@ -1,0 +1,46 @@
+{
+  "source": "Original Celtic Kings: Rage of War, data.pak (local reference only)",
+  "sha256": {
+    "COMMANDS.XML": "ed62dd6faea1d3d3a45297122a6d6992f936caf3828193f57d043412cc1eebbd",
+    "VXCONST.INI": "d3510960500e1daa6434313a81b536af88b2181e429511780ca0b6f06b863830",
+    "FORMATIONS.XML": "b6cde608e6aadc78ebdc175cde26b29654ce39ad42a3d2ee53c4a45ba2c2d76f",
+    "CLASSES\\CATAPULT.SC.XML": "c9b4f52acfce2cb1308d07774661416ed3c9467921eddf525cab4bd8c0077aca",
+    "SUBAI\\CATAPULT_ATTACK_GROUND.VS": "fed89d7d24cf96b765b81ed1cd68db09addf9dbe6a63ca392848717947768b68",
+    "SUBAI\\CATAPULT_ATTACK.VS": "dbca9bf5f2249e6b9e128639ea79485f1db5cbbc5b5ae306ed61a2dd90f3733e",
+    "SUBAI\\CATAPULT_AUTOFIRE.VS": "3211f6483676c29507d0c58d466258e1ba833b6eb9ca019d4f1074583712eef5",
+    "SUBAI\\CATAPULT_STOP.VS": "3e45cffcac0ba512d66b019bfea6f5b1dc196a14a1b2ed2fe1a012ede0df3967",
+    "SUBAI\\DRUID_POSSESS.VS": "c72e03336e081a1d2a4aeccc85ae25295fe99fa2f58110939b08ea24e8f366a5",
+    "SUBAI\\POSSESS_IDLE.VS": "14d0314c5e3b7d0e23c4b2b95f5d65ab18b623f089d393ebacb363922e36b3cb",
+    "CLASSES\\ANIMAL.SC.XML": "3de6dcf9cb218612dea025c8503b9df3dd5762da3e24ddaaade23251f519287d",
+    "CLASSES\\OBJECT.SC.XML": "2181ffe59a9d1e7c809316ee180c4a041d1f118c9703f513dff766d0e681b1cc",
+    "CLASSES\\WOLF.SC.XML": "f9d078a7589adfc70e4e3fefb8015563b471a1d9f3b2aae17dc5d39bf752d706",
+    "CLASSES\\DEER.SC.XML": "541203de3c6b49bbead1ced4ca4fb3bf5d8ba8b4ce0359027892608e503e87e6",
+    "CLASSES\\EAGLE.SC.XML": "49ec633c28f1fe9ec4c5db96f4a2567fa23a3fad481d1f54218c9479c3bd8f26",
+    "CLASSES\\CROW.SC.XML": "8c351c1a2a84f7d50701959934de38362ccaed1fa0e1bfb5c5375a84312ad841"
+  },
+  "constants": {
+    "PossessSight": 1500,
+    "PossessToll": 2,
+    "CatapultMaxUnits": 10,
+    "CatapultVariationRadius": 200,
+    "CatapultBaseFireRate": 40,
+    "CatapultAddFireRate": 28
+  },
+  "catapult": {
+    "splash_radius": 100,
+    "range": 800,
+    "min_range": 301
+  },
+  "research": {
+    "Beast control": {
+      "gold": 250,
+      "duration_ms": 20000,
+      "prerequisite": "Ritual chamber"
+    }
+  },
+  "interpretation_limits": [
+    "Native projectile flight speed, damage falloff and random distribution not verified.",
+    "Wildlife placement, exact grouping and channel toll distribution not verified.",
+    "Native formation modifier arithmetic and score functions remain unresolved."
+  ]
+}

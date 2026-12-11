@@ -49,10 +49,12 @@ namespace Aoc.Prototype
             }
             return true;
         }
-        private bool BlocksStructureHud(Vector2 point) => HasStructureSelection && (StructurePanelRect(0).Contains(point) || OwnStructureSelection && StructurePanelRect(1).Contains(point));
+        private bool BlocksStructureHud(Vector2 point) => HasStructureSelection && (StructurePanelRect(0).Contains(point) || OwnStructureSelection && (StructurePanelRect(1).Contains(point) || match.StructureAt(selectedStructure).Kind == ClassicStructureKind.Catapult && StructurePanelRect(2).Contains(point)));
         private bool HandleStructureHud(Mouse mouse,Vector2 point)
         {
             if (!BlocksStructureHud(point)) return false;
+            if (OwnStructureSelection && match.StructureAt(selectedStructure).Kind == ClassicStructureKind.Catapult && StructurePanelRect(2).Contains(point))
+            { if (mouse.leftButton.wasPressedThisFrame) match.QueueCatapultStop(0,selectedStructure); return mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame; }
             if (OwnStructureSelection && StructurePanelRect(1).Contains(point))
             {
                 var s = match.StructureAt(selectedStructure);
@@ -100,6 +102,14 @@ namespace Aoc.Prototype
                 { match.QueueCatapultAttack(0,selectedStructure,target); return true; }
                 if (selection.Count > 0) { ExpandOrderSelection(); if (match.QueueStructureAttack(0,orderSelection,target)) return true; }
             }
+            if (OwnStructureSelection && match.StructureAt(selectedStructure).Kind == ClassicStructureKind.Catapult)
+            {
+                int enemy = PickUnit(screen,-1,preciseOrder:true);
+                if (enemy >= 0) { match.QueueCatapultUnit(0,selectedStructure,enemy); return true; }
+                if (TryGroundOrderPoint(screen,out Position impact))
+                { moveFeedbackAccepted = match.QueueCatapultGround(0,selectedStructure,impact); moveFeedbackPosition = impact; moveFeedbackStarted = Time.unscaledTime; }
+                return true;
+            }
             if (!IsStrategicView && selection.Count > 0 && match.NavalEnabled)
             {
                 int ship = PickUnit(screen,0,preciseOrder:true);
@@ -132,6 +142,7 @@ namespace Aoc.Prototype
                     if (s.Kind == ClassicStructureKind.Shipyard && s.Alive) text = match.ShipBuildRemaining(s.Id) > 0 ? $"Building: {(match.ShipBuildRemaining(s.Id)+19)/20}s" : "Build ship (1000 gold)";
                     if (s.Kind == ClassicStructureKind.Catapult && s.Alive) text = $"Crew {match.CatapultCrewCount(s.Id)}/10 | Disband";
                     battleHud.Box(StructurePanelRect(1),text);
+                    if (s.Kind == ClassicStructureKind.Catapult && s.Alive) battleHud.Box(StructurePanelRect(2),"Stop fire");
                 }
             }
             if (pendingCatapult) battleHud.Box(StructurePanelRect(0),"Catapult: right-click dry ground");

@@ -58,7 +58,7 @@ namespace Aoc.Prototype
         }
         private bool BlocksRitualHud(Vector2 point)
         {
-            for (int i=0;i<3;i++) if (HasRitualSelection((ClassicRitual)i) && RitualRect((ClassicRitual)i).Contains(point)) return true;
+            for (int i=0;i<4;i++) if (HasRitualSelection((ClassicRitual)i) && RitualRect((ClassicRitual)i).Contains(point)) return true;
             return false;
         }
         private bool HandleRitualGround(Vector2 screen)
@@ -82,7 +82,7 @@ namespace Aoc.Prototype
             {
                 if (BlocksRitualHud(point))
                 {
-                    for (int i=0;i<3;i++) if (HasRitualSelection((ClassicRitual)i) && RitualRect((ClassicRitual)i).Contains(point)) { pendingRitual = (ClassicRitual)i; break; }
+                    for (int i=0;i<4;i++) if (HasRitualSelection((ClassicRitual)i) && RitualRect((ClassicRitual)i).Contains(point)) { pendingRitual = (ClassicRitual)i; break; }
                     pendingWrath = pendingCapture = pendingExplore = pendingEnter = pendingCatapult = false;
                     pendingTactical = TacticalOrderMode.None; pendingTransport = TransportAction.None; ClearItemTarget();
                 }
@@ -134,7 +134,7 @@ namespace Aoc.Prototype
                     var panel=ResearchPanelRect(); battleHud.Label(new Rect(panel.x+95*s,panel.y+201*s,panel.width-190*s,36*s),$"{researchPage+1}/{ResearchPageCount()}",12*s,true);
                 }
             }
-            for (int i=0;i<3;i++)
+            for (int i=0;i<4;i++)
             {
                 var kind = (ClassicRitual)i;
                 if (HasRitualSelection(kind)) battleHud.Box(RitualRect(kind),pendingRitual == kind ? kind + ": right-click ground" : kind.ToString(),false,pendingRitual == kind);

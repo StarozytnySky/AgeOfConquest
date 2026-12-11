@@ -100,7 +100,7 @@ namespace Aoc.Simulation
         {
             if (Result != MatchResult.Running || !OwnsShip(faction,ship) || ids == null || ShipPassengerCount(ship) >= ShipCapacity) return false;
             var valid = new SortedSet<int>();
-            foreach (int id in ids) if (OwnsLivingUnit(faction,id) && !IsWaterUnit(units[unitSlots[id]].ClassId)) valid.Add(id);
+            foreach (int id in ids) if (OwnsLivingUnit(faction,id) && !IsWaterUnit(units[unitSlots[id]].ClassId) && !IsWildlife(units[unitSlots[id]].ClassId)) valid.Add(id);
             if (valid.Count == 0) return false;
             var members = new int[valid.Count]; valid.CopyTo(members);
             orders.Add(new Order { Kind = OrderKind.BoardShip, Faction = faction, UnitId = ship, Members = members }); return true;
@@ -143,13 +143,13 @@ namespace Aoc.Simulation
                 if (ShipPassengerCount(id) == 0 || !navigation.IsWalkable(order.Destination) || !TryDock(order.Destination,ship.Position,4000L*4000,out DockPair exit)) return;
                 ApplyShipMove(id,exit.Water); unloading[id] = exit; return;
             }
-            int lead = -1; foreach (int member in order.Members) if (OwnsLivingUnit(order.Faction,member) && !IsWaterUnit(units[unitSlots[member]].ClassId)) { lead = member; break; }
+            int lead = -1; foreach (int member in order.Members) if (OwnsLivingUnit(order.Faction,member) && !IsWaterUnit(units[unitSlots[member]].ClassId) && !IsWildlife(units[unitSlots[member]].ClassId)) { lead = member; break; }
             if (lead < 0 || !TryDock(units[unitSlots[lead]].Position,ship.Position,long.MaxValue,out DockPair boardingDock)) return;
             int capacity = ShipCapacity - ShipPassengerCount(id); if (capacity <= 0) return;
             ApplyShipMove(id,boardingDock.Water);
             foreach (int member in order.Members)
             {
-                if (!OwnsLivingUnit(order.Faction,member) || IsWaterUnit(units[unitSlots[member]].ClassId)) continue;
+                if (!OwnsLivingUnit(order.Faction,member) || IsWaterUnit(units[unitSlots[member]].ClassId) || IsWildlife(units[unitSlots[member]].ClassId)) continue;
                 CancelTactical(member); SuspendHeroFollow(member); ApplyMoveTo(member,boardingDock.Land,0);
                 var u = units[unitSlots[member]]; u.TacticalMode = TacticalOrderMode.Move; u.TacticalDestination = boardingDock.Land; units[unitSlots[member]] = u;
                 boarding[member] = new BoardingPlan { Ship = id, Dock = boardingDock };

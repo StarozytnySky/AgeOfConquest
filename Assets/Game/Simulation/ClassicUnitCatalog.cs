@@ -7,7 +7,7 @@ namespace Aoc.Simulation
     public enum DamageType { None, Slash, Pierce, Siege }
 
     /// <summary>Stable reference class identities, separate from the five visual archetypes.</summary>
-    public enum ClassicUnitClass { Legacy = 0, GSwordsman, GArcher, GAxeman, GSpearman, GHorseman, GWFighter, GVikingLord, GDruid, RHastatus, RArcher, RGladiator, RPrinciple, RScout, RPraetorian, RLiberatus, RPriest, TeutonWolf, TeutonMetal, TeutonArcher, Hero, ShipL, ShipS, Wagon, Peasant, Catapult, GGhost }
+    public enum ClassicUnitClass { Legacy = 0, GSwordsman, GArcher, GAxeman, GSpearman, GHorseman, GWFighter, GVikingLord, GDruid, RHastatus, RArcher, RGladiator, RPrinciple, RScout, RPraetorian, RLiberatus, RPriest, TeutonWolf, TeutonMetal, TeutonArcher, Hero, ShipL, ShipS, Wagon, Peasant, Catapult, GGhost, Wolf, Deer, Eagle, Crow }
 
     /// <summary>Immutable values observed in the original class definitions and manual.
     /// Missing manual costs and optional fields are represented by -1, not invented values.</summary>
@@ -69,6 +69,10 @@ namespace Aoc.Simulation
             new ClassicUnitDefinition(ClassicUnitClass.Peasant, Civilization.Common, UnitKind.Infantry, "Peasant (base)", DamageType.None, 100, 0, 0, 0, 0, 60, 150, 15, 2, 17, -1, -1, 20, ""),
             new ClassicUnitDefinition(ClassicUnitClass.Catapult, Civilization.Common, UnitKind.Archer, "Catapult", DamageType.Siege, 1000, 60, 60, 0, 0, 10, 850, 50, 301, 800, -1, -1, -1, ""),
             new ClassicUnitDefinition(ClassicUnitClass.GGhost, Civilization.Common, UnitKind.Infantry, "Ghoul", DamageType.None, 600, 1, 1, 4, 4, 60, 400, 15, 2, 250, -1, -1, 0, ""),
+            new ClassicUnitDefinition(ClassicUnitClass.Wolf, Civilization.Common, UnitKind.Cavalry, "Wolf", DamageType.Pierce, 240, 6, 16, 2, 2, 150, 600, 19, 5, 15, -1, -1, 0, ""),
+            new ClassicUnitDefinition(ClassicUnitClass.Deer, Civilization.Common, UnitKind.Cavalry, "Deer", DamageType.None, 100, 0, 0, 0, 0, 150, 500, 20, 2, 17, -1, -1, 0, ""),
+            new ClassicUnitDefinition(ClassicUnitClass.Eagle, Civilization.Common, UnitKind.Infantry, "Eagle", DamageType.None, 30, 0, 0, 0, 0, 180, 900, 25, 5, 15, -1, -1, 0, ""),
+            new ClassicUnitDefinition(ClassicUnitClass.Crow, Civilization.Common, UnitKind.Infantry, "Crow", DamageType.None, 30, 0, 0, 0, 0, 160, 900, 9, 5, 15, -1, -1, 0, ""),
         };
         private static readonly ClassicUnitClass[] Gauls = { ClassicUnitClass.GSwordsman, ClassicUnitClass.GSpearman,
             ClassicUnitClass.GArcher, ClassicUnitClass.GHorseman, ClassicUnitClass.GAxeman, ClassicUnitClass.GWFighter,

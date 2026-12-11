@@ -1,7 +1,11 @@
-# Age of Conquest — 0.5.7 Classic Gameplay Completion
+# Age of Conquest — 0.5.8 Classic Gameplay Final Expansion
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## Classic Gameplay Final Expansion (0.5.8)
+
+Enable Shared tactical control (team land units) in Strategic Game to select and issue land tactical orders to current allies in the same configured team. Research Beast control after Ritual chamber; select eligible druids, choose the ritual button and right-click ground. Neutral wildlife is represented by provisional labels; controlled birds can fly directly across land or water. Select a catapult and right-click ground or a hostile unit/building to target it; use Stop to cancel further shots. Launched shots persist until impact. Basic AI siege construction and scenario cargo routing are included. No art re-export. See [implementation and open gates](docs/ck/CK-13_FINAL_EXPANSION.md).
 
 ## Classic Gameplay Completion (0.5.7)
 

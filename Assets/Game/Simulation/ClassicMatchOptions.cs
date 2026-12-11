@@ -12,18 +12,19 @@ namespace Aoc.Simulation
         private readonly int[] teams;
         public bool SharedSupport { get; }
         public bool SharedVision { get; }
+        public bool SharedControl { get; }
         public bool ScenarioCargoBoats { get; }
         public int VictoryLimit { get; }
         public int PlayerCount => nations.Length;
         public ClassicVictoryRule VictoryRule { get; }
         public bool EnableInfrastructure { get; }
-        public ClassicMatchOptions(IReadOnlyList<Civilization> nations, ClassicVictoryRule victoryRule = ClassicVictoryRule.Elimination, bool enableInfrastructure = true, IReadOnlyList<int> teams = null, bool sharedSupport = false, int victoryLimit = 0, bool sharedVision = false, bool scenarioCargoBoats = false)
+        public ClassicMatchOptions(IReadOnlyList<Civilization> nations, ClassicVictoryRule victoryRule = ClassicVictoryRule.Elimination, bool enableInfrastructure = true, IReadOnlyList<int> teams = null, bool sharedSupport = false, int victoryLimit = 0, bool sharedVision = false, bool scenarioCargoBoats = false, bool sharedControl = false)
         {
             if (nations == null || nations.Count < 2 || nations.Count > Match.MaximumPlayers) throw new ArgumentOutOfRangeException(nameof(nations));
             if ((uint)victoryRule > (uint)ClassicVictoryRule.TimeLimitScore) throw new ArgumentOutOfRangeException(nameof(victoryRule));
             if (victoryLimit < 0 || victoryLimit > 1000000) throw new ArgumentOutOfRangeException(nameof(victoryLimit));
             VictoryLimit = victoryLimit == 0 ? (victoryRule == ClassicVictoryRule.ScoreLimit ? 5000 : 1800) : victoryLimit;
-            SharedVision = sharedVision; ScenarioCargoBoats = scenarioCargoBoats;
+            SharedVision = sharedVision; ScenarioCargoBoats = scenarioCargoBoats; SharedControl = sharedControl;
             if (teams != null && teams.Count != nations.Count) throw new ArgumentException("Each player requires a team.", nameof(teams));
             this.nations = new Civilization[nations.Count]; this.teams = new int[nations.Count];
             for (int i = 0; i < nations.Count; i++)
@@ -48,6 +49,7 @@ namespace Aoc.Simulation
         private int[] initialTeams;
         public bool SharedSupport { get; private set; }
         public bool SharedVision { get; private set; }
+        public bool SharedControl { get; private set; }
         public int VictoryLimit { get; private set; }
         public int TeamOf(int player) => ValidPlayer(player) ? initialTeams[player] : -1;
         /// <summary>Share food only within the configured team while the alliance remains active.</summary>
@@ -80,7 +82,7 @@ namespace Aoc.Simulation
             if (options != null && !allowOptions) throw new ArgumentException("Custom players require a classic non-benchmark match.");
             nations = new Civilization[options?.PlayerCount ?? 2];
             VictoryRule = options?.VictoryRule ?? ClassicVictoryRule.HomeCapture;
-            SharedSupport = options?.SharedSupport ?? false; SharedVision = options?.SharedVision ?? false; VictoryLimit = options?.VictoryLimit ?? 0; initialTeams = new int[PlayerCount];
+            SharedControl = options?.SharedControl ?? false; SharedSupport = options?.SharedSupport ?? false; SharedVision = options?.SharedVision ?? false; VictoryLimit = options?.VictoryLimit ?? 0; initialTeams = new int[PlayerCount];
             homeSites = new int[PlayerCount]; eliminationRemaining = new int[PlayerCount]; eliminated = new bool[PlayerCount];
             hasTownHall = new bool[PlayerCount]; militaryCounts = new int[PlayerCount];
             aiScouts = new int[PlayerCount]; aiDefenseTargets = new int[PlayerCount]; relations = new DiplomaticRelation[PlayerCount, PlayerCount];
@@ -118,7 +120,7 @@ namespace Aoc.Simulation
             if (VictoryRule == ClassicVictoryRule.HomeCapture || Tick % TicksPerSecond != 0 || Result != MatchResult.Running) return;
             Array.Clear(hasTownHall, 0, PlayerCount); Array.Clear(militaryCounts, 0, PlayerCount);
             foreach (var site in settlements) if (ValidPlayer(site.Owner) && site.Kind != SettlementKind.Village) hasTownHall[site.Owner] = true;
-            for (int i = 0; i < units.Count; i++) { var u = units[i]; if (u.Alive && ClassicCombat.CanAttack(u.ClassId)) militaryCounts[u.Faction]++; }
+            for (int i = 0; i < units.Count; i++) { var u = units[i]; if (u.Alive && !IsWildlife(u.ClassId) && ClassicCombat.CanAttack(u.ClassId)) militaryCounts[u.Faction]++; }
             for (int f = 0; f < PlayerCount; f++)
             {
                 if (eliminated[f]) continue;

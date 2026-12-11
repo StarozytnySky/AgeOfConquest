@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.5.7 (remaining gameplay implementation batch; parity and runtime verification open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.5.8 (final expansion batch; remaining implementation, parity and runtime verification open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Current release sequence — Celtic Kings Fidelity
@@ -29,6 +29,15 @@ CK-13.7 resumed at the user's direction in 0.5.0. Supply/transport
 implementation remains unchanged; previous visual and measured performance gates remain open. Original assets must remain local and are
 not distributed. See `docs/ck/CK-12_01_03_ASSET_IMPORT.md` and
 `docs/ck/ASSET_DECODE_VALIDATION.json`.
+
+## Final expansion checkpoint (0.5.8)
+
+- [x] CK-13.12 Opt-in Shared Control for same-team direct allies: selection, ground tactical movement, explicit unit attacks, queued tactical commands, execution-time permissions and revocation. No shared economy, structures, inventory, naval control, capture or diplomacy negotiations.
+- [x] CK-13.8/13.11 Beast Control research, health-funded channel, neutral records, Wolf/Deer/Eagle/Crow, same-class nearby pack control or eagle fallback, release and death bookkeeping. Native neutral movement, neutral attacks, aerial altitude/turning, exact pack selection and original graphics remain open.
+- [x] CK-13.9 Catapult explicit ground/unit/building targets, stop, bounded deterministic scatter, delayed splash and temporary impact visualization. Native projectile flight, falloff, targeting rules and animations remain open.
+- [x] CK-13.13 Bounded AI siege construction and scenario cargo routing; protect active delegated tactical plans from ordinary army planning. Native AI and complete naval logistics remain open.
+- [ ] Remaining large implementation gates: independent shipyards, additional town services, quest item effects, diplomatic negotiations and broader shared control, full city/fortress layouts, original wildlife/ship/catapult/ritual art, neutral wildlife behavior, formation bonus arithmetic and native score functions. Do not mark the game complete merely because base systems exist.
+- [ ] CK-13.14: compile and execute all tests, compare each mechanic against original, calibrate visuals, benchmark 20,000 active units. No runtime or 1:1 acceptance in this batch.
 
 ## Gameplay completion checkpoint (0.5.7)
 

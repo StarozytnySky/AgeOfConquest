@@ -21,7 +21,7 @@ namespace Aoc.Simulation
             int[] roster = new int[valid.Count]; valid.CopyTo(roster);
             orders.Add(new Order { Kind = OrderKind.Explore, Faction = faction, Members = roster, Destination = start }); return true;
         }
-        private bool CanExplore(UnitState unit) => unit.OnField && !IsWaterUnit(unit.ClassId) && unit.ClassId != ClassicUnitClass.Wagon &&
+        private bool CanExplore(UnitState unit) => unit.OnField && !IsWaterUnit(unit.ClassId) && !IsFlyingAnimal(unit.ClassId) && unit.ClassId != ClassicUnitClass.Wagon &&
             (unit.ClassId != ClassicUnitClass.Hero || HeroMemberCount(unit.Faction, unit.Id) == 0);
         private void ApplyExploreOrder(Order order)
         {

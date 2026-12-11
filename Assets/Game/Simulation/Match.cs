@@ -33,11 +33,11 @@ namespace Aoc.Simulation
         private const int CaptureRadius = 4500;
         private const int StockLimit = 1000000;
 
-        private enum OrderKind { Move, Attack, Recruit, Transport, Train, StopTraining, GroupMarch, HeroAttach, HeroDetach, HeroFormation, HeroMove, HeroAttack, Tactical, ItemPickup, ItemDrop, ItemTransfer, ItemUse, Capture, Diplomacy, Explore, Heal, EnterGarrison, ExitGarrison, VisitRuin, TownAction, Research, MassHeal, Jupiter, GateMode, StructureRepair, StructureAttack, BuildCatapult, DisbandCatapult, CatapultAttack, BuildShip, ShipMove, ShipAttack, BoardShip, UnloadShip, Ritual, JoinCatapult }
+        private enum OrderKind { Move, Attack, Recruit, Transport, Train, StopTraining, GroupMarch, HeroAttach, HeroDetach, HeroFormation, HeroMove, HeroAttack, Tactical, ItemPickup, ItemDrop, ItemTransfer, ItemUse, Capture, Diplomacy, Explore, Heal, EnterGarrison, ExitGarrison, VisitRuin, TownAction, Research, MassHeal, Jupiter, GateMode, StructureRepair, StructureAttack, BuildCatapult, DisbandCatapult, CatapultAttack, BuildShip, ShipMove, ShipAttack, BoardShip, UnloadShip, Ritual, JoinCatapult, CatapultGround, CatapultUnit, CatapultStop, AnimalFlight }
         private struct Order
         {
             public OrderKind Kind;
-            public int Faction, UnitId, TargetId, SettlementId;
+            public int Faction, UnitId, TargetId, SettlementId, Controller;
             public Position Destination;
             public UnitKind UnitKind;
             public ClassicUnitClass ClassId;
@@ -287,7 +287,7 @@ namespace Aoc.Simulation
             InitializeStructures(terrain);
             if (matchOptions?.ScenarioCargoBoats == true) SpawnScenarioCargoBoats();
             if (fogOfWar) { Fog = new WorldFog(World, settlements.Count, PlayerCount); Fog.Refresh(units, settlements, structures, SharedSightMasks()); }
-            if (ClassicRules) { SeedSkirmishItems(); SeedRuins(); }
+            if (ClassicRules) { SeedSkirmishItems(); SeedRuins(); if (InfrastructureEnabled) SeedWildlife(terrain?.Seed ?? 0); }
         }
 
         public const int StartingUnitsPerFaction = 9;
@@ -316,7 +316,7 @@ namespace Aoc.Simulation
             // Identities never repeat; dense slots are reclaimed after combat.
             EnsureCapacity(units.Count + 1);
             position = World.Clamp(position);
-            NavigationGrid spawnGrid = IsWaterUnit(classId) ? waterNavigation : navigation;
+            NavigationGrid spawnGrid = IsFlyingAnimal(classId) ? null : IsWaterUnit(classId) ? waterNavigation : navigation;
             if (IsWaterUnit(classId) && spawnGrid == null || spawnGrid != null && !spawnGrid.TryFindPlacement(position, 0, out position)) return false;
             if (nextUnitId == int.MaxValue) throw new InvalidOperationException("Unit identity space exhausted.");
             int slot = units.Count;
@@ -352,6 +352,7 @@ namespace Aoc.Simulation
         {
             if (Result != MatchResult.Running || !OwnsLivingUnit(faction, id)) return;
             destination = World.Clamp(destination);
+            if (IsFlyingAnimal(units[unitSlots[id]].ClassId)) { QueueAnimalFlight(faction,id,destination); return; }
             if (IsWaterUnit(units[unitSlots[id]].ClassId)) { QueueShipMove(faction,id,destination); return; }
             if (navigation != null && !navigation.IsWalkable(destination)) return;
             orders.Add(new Order { Kind = OrderKind.Move, Faction = faction, UnitId = id,
@@ -383,7 +384,7 @@ namespace Aoc.Simulation
             var valid = new List<int>(ids.Count);
             var seen = new HashSet<int>();
             for (int i = 0; i < ids.Count; i++)
-                if (OwnsLivingUnit(faction, ids[i]) && !IsWaterUnit(units[unitSlots[ids[i]]].ClassId) && seen.Add(ids[i])) valid.Add(ids[i]);
+                if (OwnsLivingUnit(faction, ids[i]) && !IsWaterUnit(units[unitSlots[ids[i]]].ClassId) && !IsFlyingAnimal(units[unitSlots[ids[i]]].ClassId) && seen.Add(ids[i])) valid.Add(ids[i]);
             valid.Sort();
             if (valid.Count == 0) return false;
             // Single-unit commands preserve the clicked coordinate, not a formation lattice cell.
@@ -483,6 +484,7 @@ namespace Aoc.Simulation
             if (Result != MatchResult.Running) return;
             Tick++;
             ApplyOrders();
+            RevokeInvalidDelegatedOrders();
             ResolveDelayedItems();
             UpdateHeroFollow();
             MoveUnits();
@@ -528,8 +530,9 @@ namespace Aoc.Simulation
                 if (order.Kind == OrderKind.Tactical) { ApplyTacticalOrder(order); continue; }
                 if (order.Kind == OrderKind.Capture) { ApplyCaptureOrder(order); continue; }
                 if (order.Kind == OrderKind.GateMode || order.Kind == OrderKind.StructureRepair || order.Kind == OrderKind.StructureAttack) { ApplyStructureOrder(order); continue; }
-                if (order.Kind == OrderKind.BuildCatapult || order.Kind == OrderKind.DisbandCatapult || order.Kind == OrderKind.CatapultAttack || order.Kind == OrderKind.JoinCatapult) { ApplyCatapultOrder(order); continue; }
+                if (order.Kind == OrderKind.BuildCatapult || order.Kind == OrderKind.DisbandCatapult || order.Kind == OrderKind.CatapultAttack || order.Kind == OrderKind.JoinCatapult || order.Kind == OrderKind.CatapultGround || order.Kind == OrderKind.CatapultUnit || order.Kind == OrderKind.CatapultStop) { ApplyCatapultOrder(order); continue; }
                 if (order.Kind == OrderKind.BuildShip || order.Kind == OrderKind.ShipMove || order.Kind == OrderKind.ShipAttack || order.Kind == OrderKind.BoardShip || order.Kind == OrderKind.UnloadShip) { ApplyNavalOrder(order); continue; }
+                if (order.Kind == OrderKind.AnimalFlight) { ApplyAnimalFlight(order); continue; }
                 if (order.Kind == OrderKind.Ritual) { ApplyRitual(order); continue; }
                 if (order.Kind == OrderKind.TownAction) { ApplyTownAction(order); continue; }
                 if (order.Kind == OrderKind.Research) { ApplyResearch(order); continue; }
@@ -659,6 +662,8 @@ namespace Aoc.Simulation
             {
                 int i = (first + offset) % count;
                 UnitState unit = units[i];
+                if (IsFlyingAnimal(unit.ClassId))
+                { movementInput[i] = new MovementInput { From = unit.Position, To = unit.Destination, Speed = unit.OnField ? GetUnitSpec(unit).Speed : 0 }; continue; }
                 if (waterNavigation != null && IsWaterUnit(unit.ClassId)) { PrepareNavalMovement(i,unit); continue; }
                 int speed = 0;
                 if (unit.OnField)
@@ -720,7 +725,7 @@ namespace Aoc.Simulation
                 if (unit.Alive)
                 {
                     // Preserve terrain and dynamic obstacle safety without testing other soldiers.
-                    NavigationGrid movementGrid = IsWaterUnit(unit.ClassId) ? waterNavigation : navigation;
+                    NavigationGrid movementGrid = IsFlyingAnimal(unit.ClassId) ? null : IsWaterUnit(unit.ClassId) ? waterNavigation : navigation;
                     if (ClassicRules && movementGrid != null && !next.Equals(unit.Position) &&
                         !movementGrid.CanTraverse(unit.Position, next)) next = unit.Position;
                     int before = World.ChunkAt(unit.Position), after = World.ChunkAt(next);
@@ -951,7 +956,7 @@ namespace Aoc.Simulation
                 RetireHeroLinks(unit.Id); RetireVehicleMember(unit);
                 if (unit.HolderSite > 0) garrisons[unit.HolderSite - 1].Remove(unit.Id);
                 if (InfrastructureEnabled && unit.ClassId == ClassicUnitClass.RLiberatus) bestLiberatus[unit.Faction] = Math.Max(bestLiberatus[unit.Faction], ClassicProgression.Level(unit.Experience));
-                RetireItems(unit); captureOrders.Remove(unit.Id);
+                MarkWildlifeDeath(unit); RetireItems(unit); captureOrders.Remove(unit.Id);
                 firstStrikeHistory.Remove(unit.Id);
                 unitSlots.Remove(unit.Id);
                 if (i != last)

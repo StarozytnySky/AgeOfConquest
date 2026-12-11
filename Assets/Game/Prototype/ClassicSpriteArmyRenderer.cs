@@ -186,7 +186,7 @@ namespace Aoc.Prototype
             for (int i=0;i<match.UnitCount;i++)
             {
                 UnitState unit=match.UnitAt(i);
-                if (!unit.Alive || Match.IsWaterUnit(unit.ClassId) || !chunks.IsVisible(unit.Position) || !match.CanSeeUnit(0,unit)) continue;
+                if (!unit.Alive || (Match.IsWaterUnit(unit.ClassId) || Match.IsWildlife(unit.ClassId)) || !chunks.IsVisible(unit.Position) || !match.CanSeeUnit(0,unit)) continue;
                 History h=Observe(match,unit);
                 float size=unit.Kind==UnitKind.Cavalry ? 2.8f : unit.Kind==UnitKind.Hero ? 2.5f : 2.15f;
                 Vector3 foot=new Vector3(unit.Position.X/1000f,chunks.GroundHeight(unit.Position)+.06f,unit.Position.Z/1000f);

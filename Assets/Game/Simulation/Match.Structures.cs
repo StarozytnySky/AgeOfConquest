@@ -205,6 +205,7 @@ namespace Aoc.Simulation
         private void ResolveStructures()
         {
             if (!StructuresEnabled) return;
+            ResolveSiegeProjectiles();
             structureUpdates.Clear(); foreach (var pair in structureAttacks) structureUpdates.Add(pair.Key);
             foreach (int id in structureUpdates)
             {
@@ -277,7 +278,7 @@ namespace Aoc.Simulation
             int mask = 0;
             for (int i = 0; i < units.Count; i++)
             {
-                var u = units[i]; if (u.OnField && !IsWaterUnit(u.ClassId) && u.ClassId != ClassicUnitClass.Wagon && u.Position.DistanceSquared(position) <= (long)range*range) mask |= 1 << u.Faction;
+                var u = units[i]; if (u.OnField && !IsWaterUnit(u.ClassId) && !IsWildlife(u.ClassId) && u.ClassId != ClassicUnitClass.Wagon && u.Position.DistanceSquared(position) <= (long)range*range) mask |= 1 << u.Faction;
             }
             return mask;
         }

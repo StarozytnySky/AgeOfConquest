@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Aoc.Simulation
 {
-    public enum ClassicRitual { GhoulSummoning, Invisibility, CloudOfPlague }
+    public enum ClassicRitual { GhoulSummoning, Invisibility, CloudOfPlague, BeastControl }
 
     public sealed partial class Match
     {
@@ -18,6 +18,7 @@ namespace Aoc.Simulation
             public bool Active;
             public readonly List<int> Casters = new List<int>();
             public readonly List<int> Hidden = new List<int>();
+            public readonly List<int> Beasts = new List<int>();
         }
         private readonly List<RitualPlan> rituals = new List<RitualPlan>();
         private readonly Dictionary<int, RitualPlan> hiddenOwners = new Dictionary<int, RitualPlan>();
@@ -27,9 +28,9 @@ namespace Aoc.Simulation
 
         public bool CanCastRitual(int faction, int id, ClassicRitual kind)
         {
-            if (!InfrastructureEnabled || !OwnsLivingUnit(faction,id) || (uint)kind > (uint)ClassicRitual.CloudOfPlague) return false;
+            if (!InfrastructureEnabled || !OwnsLivingUnit(faction,id) || (uint)kind > (uint)ClassicRitual.BeastControl) return false;
             var unit = units[unitSlots[id]];
-            string research = kind == ClassicRitual.GhoulSummoning ? "Ghoul Summoning" : kind == ClassicRitual.Invisibility ? "Invisibility" : "Cloud of Plague";
+            string research = kind == ClassicRitual.GhoulSummoning ? "Ghoul Summoning" : kind == ClassicRitual.Invisibility ? "Invisibility" : kind == ClassicRitual.BeastControl ? "Beast control" : "Cloud of Plague";
             return unit.ClassId == (kind == ClassicRitual.CloudOfPlague ? ClassicUnitClass.RPriest : ClassicUnitClass.GDruid) &&
                 unit.Health > GetUnitSpec(unit).Health / 10 && HasPlayerResearch(faction,research);
         }
@@ -84,9 +85,11 @@ namespace Aoc.Simulation
                 units[unitSlots[id]] = unit;
             }
             if (plan.Ghost >= 0) DamageItemTarget(plan.Ghost,int.MaxValue);
+            if (plan.Kind == ClassicRitual.BeastControl) ReleaseBeasts(plan);
         }
         private bool StartRitual(RitualPlan plan)
         {
+            if (plan.Kind == ClassicRitual.BeastControl && !StartBeastControl(plan)) return false;
             if (plan.Kind == ClassicRitual.GhoulSummoning)
             {
                 if (!Spawn(plan.Owner,UnitKind.Infantry,plan.Center,ClassicUnitClass.GGhost)) return false;
@@ -99,7 +102,7 @@ namespace Aoc.Simulation
                 for (int i = 0; i < units.Count; i++)
                 {
                     var unit = units[i];
-                    if (!unit.OnField || unit.RitualHidden || IsWaterUnit(unit.ClassId) || Relation(plan.Owner,unit.Faction) != DiplomaticRelation.Ally || unit.Position.DistanceSquared(plan.Center) > (long)HideRadius*HideRadius) continue;
+                    if (!unit.OnField || unit.RitualHidden || IsWaterUnit(unit.ClassId) || IsWildlife(unit.ClassId) || Relation(plan.Owner,unit.Faction) != DiplomaticRelation.Ally || unit.Position.DistanceSquared(plan.Center) > (long)HideRadius*HideRadius) continue;
                     targets.Add(unit.Id);
                     if (unit.ClassId == ClassicUnitClass.Hero)
                     {
@@ -109,7 +112,7 @@ namespace Aoc.Simulation
                 }
                 foreach (int id in targets)
                 {
-                    if (!TryGetUnit(id,out UnitState u) || !u.OnField || u.RitualHidden || Relation(plan.Owner,u.Faction) != DiplomaticRelation.Ally || ritualCasters.TryGetValue(id,out var otherRitual) && otherRitual != plan) continue;
+                    if (!TryGetUnit(id,out UnitState u) || !u.OnField || u.RitualHidden || IsWildlife(u.ClassId) || Relation(plan.Owner,u.Faction) != DiplomaticRelation.Ally || ritualCasters.TryGetValue(id,out var otherRitual) && otherRitual != plan) continue;
                     // Contributors continue channeling; other affected units become idle.
                     if (!ritualCasters.ContainsKey(id))
                     {
@@ -159,7 +162,15 @@ namespace Aoc.Simulation
                 }
                 if (Tick < plan.NextPulse) continue;
                 plan.NextPulse += TicksPerSecond;
-                int toll = plan.Kind == ClassicRitual.GhoulSummoning ? GhostToll : plan.Kind == ClassicRitual.Invisibility ? HideToll : MistToll;
+                int toll = plan.Kind == ClassicRitual.GhoulSummoning ? GhostToll : plan.Kind == ClassicRitual.Invisibility ? HideToll : plan.Kind == ClassicRitual.BeastControl ? BeastControlToll : MistToll;
+                if (plan.Kind == ClassicRitual.BeastControl)
+                {
+                    bool any = false;
+                    foreach (int id in plan.Beasts)
+                        if (wildlife[id].ControlledUnit >= 0 && TryGetUnit(wildlife[id].ControlledUnit,out UnitState beast) && beast.Alive) { any = true; break; }
+                    if (!any || !PayRitual(plan,toll)) { FinishRitual(plan); rituals.RemoveAt(index); }
+                    continue;
+                }
                 if (!PayRitual(plan,toll)) { FinishRitual(plan); rituals.RemoveAt(index); continue; }
                 if (plan.Kind == ClassicRitual.Invisibility)
                 {
@@ -182,7 +193,7 @@ namespace Aoc.Simulation
                 {
                     var target = units[i];
                     if (!target.OnField || target.ClassId == ClassicUnitClass.GGhost || IsWaterUnit(target.ClassId) || ritualCasters.ContainsKey(target.Id) || target.Position.DistanceSquared(center) > (long)radius*radius) continue;
-                    if (plan.Kind == ClassicRitual.GhoulSummoning && !IsHostile(plan.Owner,target.Faction)) continue;
+                    if (plan.Kind == ClassicRitual.GhoulSummoning && (IsWildlife(target.ClassId) || !IsHostile(plan.Owner,target.Faction))) continue;
                     DamageItemTarget(target.Id,damage);
                 }
             }

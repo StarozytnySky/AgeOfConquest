@@ -11,7 +11,7 @@ namespace Aoc.Simulation
         private const int MaxQueuedTacticalSteps = 32;
         private sealed class TacticalPlan
         {
-            public int Faction, Hero;
+            public int Faction, Hero, Controller;
             public readonly List<int> Ids = new List<int>();
             public readonly Queue<TacticalStep> Pending = new Queue<TacticalStep>();
             public TacticalStep Current;
@@ -42,23 +42,56 @@ namespace Aoc.Simulation
             return QueueTactical(faction, ids, new TacticalStep { Mode = TacticalOrderMode.AttackTarget, Destination = enemy.Position, Target = target }, append, hero);
         }
 
-        /// <summary>Copy and deduplicate caller-owned identities before entering the simulation queue.</summary>
+        /// <summary>Grant tactical land control only to living, direct allies on the configured team.</summary>
+        public bool CanShareTacticalControl(int controller, int owner) => SharedControl && ClassicRules && !benchmark &&
+            ValidPlayer(controller) && ValidPlayer(owner) && controller != owner && !IsEliminated(controller) && !IsEliminated(owner) &&
+            TeamOf(controller) == TeamOf(owner) && Relation(controller, owner) == DiplomaticRelation.Ally;
+
+        /// <summary>Selection permission is deliberately narrower than ownership; allied ships and logistics stay owner-only.</summary>
+        public bool CanControlUnit(int controller, UnitState unit) => unit.OnField && ValidPlayer(controller) && !IsEliminated(controller) &&
+            (unit.Faction == controller || CanShareTacticalControl(controller, unit.Faction) && !IsWaterUnit(unit.ClassId) &&
+             unit.ClassId != ClassicUnitClass.Wagon && !IsWildlife(unit.ClassId) && CanSeeUnit(controller, unit));
+
+        /// <summary>Keep AI from replacing an allied player's currently delegated tactical plan.</summary>
+        private bool HasDelegatedTacticalOrder(int id) => tacticalOwners.TryGetValue(id, out TacticalPlan plan) && plan.Controller != plan.Faction && CanShareTacticalControl(plan.Controller, plan.Faction);
+
+        /// <summary>Copy and partition controlled identities by their actual owner; never transfer ownership.</summary>
         private bool QueueTactical(int faction, IReadOnlyList<int> ids, TacticalStep step, bool append, int hero)
         {
             if (!ClassicRules || benchmark || Result != MatchResult.Running || ids == null) return false;
-            var valid = new SortedSet<int>();
-            foreach (int id in ids) if (OwnsLivingUnit(faction, id) && !IsWaterUnit(units[unitSlots[id]].ClassId)) valid.Add(id);
-            if (valid.Count == 0) return false;
-            var roster = new int[valid.Count]; valid.CopyTo(roster);
-            orders.Add(new Order { Kind = OrderKind.Tactical, Faction = faction, UnitId = hero, Members = roster, Tactical = step, Append = append });
-            return true;
+            if (!ValidPlayer(faction) || IsEliminated(faction)) return false;
+            var byOwner = new SortedSet<int>[PlayerCount];
+            foreach (int id in ids)
+            {
+                if (!TryGetUnit(id, out UnitState unit) || !CanControlUnit(faction, unit) || IsWaterUnit(unit.ClassId) || IsFlyingAnimal(unit.ClassId)) continue;
+                if (step.Mode == TacticalOrderMode.AttackTarget && (!TryGetUnit(step.Target, out UnitState target) || !IsHostile(unit.Faction, target.Faction) || !CanSeeUnit(unit.Faction, target))) continue;
+                var group = byOwner[unit.Faction] ?? (byOwner[unit.Faction] = new SortedSet<int>());
+                group.Add(id);
+                // A delegated commander receives his complete living roster, not a transfer.
+                if (unit.Faction != faction && unit.ClassId == ClassicUnitClass.Hero && heroSquads.Find(id) is HeroSquadRoster.Squad squad)
+                    foreach (int member in squad.Members)
+                        if (OwnsLivingUnit(unit.Faction, member)) group.Add(member);
+            }
+            bool queued = false;
+            for (int owner = 0; owner < byOwner.Length; owner++)
+            {
+                var group = byOwner[owner]; if (group == null || group.Count == 0) continue;
+                var roster = new int[group.Count]; group.CopyTo(roster);
+                int commander = group.Contains(hero) ? hero : -1;
+                if (owner != faction && commander < 0)
+                    foreach (int id in roster)
+                        if (HeroCapacity(owner,id) > 0) { if (commander >= 0) { commander = -1; break; } commander = id; }
+                orders.Add(new Order { Kind = OrderKind.Tactical, Faction = owner, Controller = faction, UnitId = commander, Members = roster, Tactical = step, Append = append });
+                queued = true;
+            }
+            return queued;
         }
 
         /// <summary>Expose current command and pending count for presentation without mutable plan access.</summary>
-        public TacticalOrderMode GetTacticalMode(int faction, int id) => OwnsLivingUnit(faction, id) && TryGetUnit(id, out UnitState unit) ? unit.TacticalMode : TacticalOrderMode.None;
+        public TacticalOrderMode GetTacticalMode(int faction, int id) => TryGetUnit(id, out UnitState unit) && CanControlUnit(faction, unit) ? unit.TacticalMode : TacticalOrderMode.None;
 
         /// <summary>Return the number of unstarted steps in the unit's current group plan.</summary>
-        public int PendingTacticalOrders(int faction, int id) => OwnsLivingUnit(faction, id) && tacticalOwners.TryGetValue(id, out TacticalPlan plan) ? plan.Pending.Count : 0;
+        public int PendingTacticalOrders(int faction, int id) => TryGetUnit(id,out UnitState unit) && CanControlUnit(faction,unit) && tacticalOwners.TryGetValue(id, out TacticalPlan plan) ? plan.Pending.Count : 0;
 
         /// <summary>Remove ownership of one unit, without cancelling unrelated participants.</summary>
         private void CancelTactical(int id)
@@ -74,14 +107,15 @@ namespace Aoc.Simulation
         /// <summary>Append only to an identical living group; reject ambiguous queues rather than overwrite existing orders.</summary>
         private void ApplyTacticalOrder(Order order)
         {
+            if (order.Controller != order.Faction && !CanShareTacticalControl(order.Controller,order.Faction)) return;
             var valid = new List<int>(order.Members.Length);
-            foreach (int id in order.Members) if (OwnsLivingUnit(order.Faction, id) && !IsWaterUnit(units[unitSlots[id]].ClassId)) valid.Add(id);
+            foreach (int id in order.Members) if (OwnsLivingUnit(order.Faction, id) && !IsWaterUnit(units[unitSlots[id]].ClassId) && !IsFlyingAnimal(units[unitSlots[id]].ClassId)) valid.Add(id);
             if (valid.Count == 0) return;
             if (order.Append && tacticalOwners.TryGetValue(valid[0], out TacticalPlan existing))
             {
                 int count = 0;
                 foreach (int id in existing.Ids) if (OwnsTactical(existing, id)) count++;
-                if (count != valid.Count || existing.Hero != order.UnitId || existing.Pending.Count >= MaxQueuedTacticalSteps || TerminalStep(existing.Current.Mode)) return;
+                if (existing.Controller != order.Controller || count != valid.Count || existing.Hero != order.UnitId || existing.Pending.Count >= MaxQueuedTacticalSteps || TerminalStep(existing.Current.Mode)) return;
                 foreach (int id in valid) if (!OwnsTactical(existing, id)) return;
                 foreach (TacticalStep queued in existing.Pending) if (TerminalStep(queued.Mode)) return;
                 existing.Pending.Enqueue(order.Tactical);
@@ -89,7 +123,7 @@ namespace Aoc.Simulation
             }
             // Shift on a selection with partially existing orders must not silently cancel them.
             if (order.Append) foreach (int id in valid) if (tacticalOwners.ContainsKey(id)) return;
-            var plan = new TacticalPlan { Faction = order.Faction, Hero = order.UnitId, Current = order.Tactical };
+            var plan = new TacticalPlan { Faction = order.Faction, Controller = order.Controller, Hero = order.UnitId, Current = order.Tactical };
             plan.Ids.AddRange(valid);
             plan.PatrolOrigin = TacticalCenter(plan);
             if (!StartTacticalStep(plan, order.Tactical)) return;
@@ -167,6 +201,20 @@ namespace Aoc.Simulation
             }
             plan.Current = step;
             return true;
+        }
+
+        /// <summary>Stop delegated plans whose permissions expired; never disturb a newer order from the owner.</summary>
+        private void RevokeInvalidDelegatedOrders()
+        {
+            for (int index = tacticalPlans.Count - 1; index >= 0; index--)
+            {
+                var plan = tacticalPlans[index];
+                if (plan.Controller == plan.Faction || CanShareTacticalControl(plan.Controller,plan.Faction)) continue;
+                foreach (int id in plan.Ids)
+                    if (OwnsTactical(plan,id) && TryGetUnit(id,out UnitState unit))
+                    { CancelTactical(id); SuspendHeroFollow(id); ApplyMoveTo(id,unit.Position,0); }
+                tacticalPlans.RemoveAt(index);
+            }
         }
 
         /// <summary>Advance completed plans and patrol legs once per tick, never run multiple commands in one tick.</summary>

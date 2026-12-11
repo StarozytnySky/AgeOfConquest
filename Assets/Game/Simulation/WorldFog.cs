@@ -9,7 +9,7 @@ namespace Aoc.Simulation
     public sealed class WorldFog
     {
         public const int CellSize = 2000, RefreshPeriod = 4, AlgorithmVersion = 1;
-        private const int MaxRadius = 10;
+        private const int MaxRadius = 12;
         private readonly int Factions;
         private readonly byte[][] sources, previous;
         private readonly FogState[][] states;

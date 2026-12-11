@@ -119,7 +119,7 @@ namespace Aoc.Prototype
             for (int i = 0; i < Groups.Capacity; i++)
             {
                 var group = Groups.At(i);
-                if (group.Count == 0 || (faction < 0 ? match == null || !match.IsHostile(0, group.Faction) : group.Faction != faction)) continue;
+                if (group.Count == 0 || (faction == -2 ? match == null || group.Faction != 0 && !match.CanShareTacticalControl(0,group.Faction) : faction < 0 ? match == null || !match.IsHostile(0, group.Faction) : group.Faction != faction)) continue;
                 Vector3 screen = camera.WorldToScreenPoint(Center(group, camera));
                 if (screen.z <= 0) continue;
                 float distance = (point - new Vector2(screen.x, screen.y)).sqrMagnitude;
@@ -130,19 +130,19 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Resolve a click or drag into a reusable mask of player marker buckets.</summary>
-        public void PickSelection(Vector2 point, Rect rect, bool click, Camera camera)
+        public void PickSelection(Vector2 point, Rect rect, bool click, Camera camera, Match match = null)
         {
             Array.Clear(picked, 0, picked.Length);
             if (click)
             {
-                int key = Pick(point, 0, camera);
+                int key = Pick(point, match == null ? 0 : -2, camera, match);
                 if (key >= 0) picked[key] = true;
                 return;
             }
             for (int i = 0; i < Groups.Capacity; i++)
             {
                 var group = Groups.At(i);
-                if (group.Count == 0 || group.Faction != 0) continue;
+                if (group.Count == 0 || group.Faction != 0 && (match == null || !match.CanShareTacticalControl(0,group.Faction))) continue;
                 Vector3 screen = camera.WorldToScreenPoint(Center(group, camera));
                 picked[i] = screen.z > 0 && rect.Contains(new Vector2(screen.x, screen.y));
             }

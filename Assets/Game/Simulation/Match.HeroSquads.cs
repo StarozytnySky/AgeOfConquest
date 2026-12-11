@@ -40,17 +40,17 @@ namespace Aoc.Simulation
             selected.Clear();
             int write = 0;
             for (int i = 0; i < selection.Count; i++)
-                if (OwnsLivingUnit(faction, selection[i]) && selected.Add(selection[i])) selection[write++] = selection[i];
+                if (TryGetUnit(selection[i],out UnitState candidate) && CanControlUnit(faction,candidate) && selected.Add(selection[i])) selection[write++] = selection[i];
             if (write < selection.Count) selection.RemoveRange(write, selection.Count - write);
             int originalCount = selection.Count;
             for (int i = 0; i < originalCount; i++)
             {
                 int heroId = selection[i];
-                if (HeroCapacity(faction, heroId) == 0) continue;
+                if (!TryGetUnit(heroId,out UnitState hero) || HeroCapacity(hero.Faction, heroId) == 0) continue;
                 var squad = heroSquads.Find(heroId);
                 if (squad == null) continue;
                 foreach (int member in squad.Members)
-                    if (OwnsLivingUnit(faction, member) && selected.Add(member)) selection.Add(member);
+                    if (TryGetUnit(member,out UnitState soldier) && CanControlUnit(faction,soldier) && selected.Add(member)) selection.Add(member);
             }
             selection.Sort();
         }
