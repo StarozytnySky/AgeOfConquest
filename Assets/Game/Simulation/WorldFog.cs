@@ -78,7 +78,7 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Collect living units and owned settlements; collapse co-located sources to their maximum sight radius.</summary>
-        public void Refresh(IUnitStore units, IReadOnlyList<SettlementState> settlements)
+        public void Refresh(IUnitStore units, IReadOnlyList<SettlementState> settlements, IReadOnlyList<ClassicStructureState> structures = null)
         {
             if (units == null) throw new ArgumentNullException(nameof(units));
             if (settlements == null || settlements.Count != intel[0].Length) throw new ArgumentException("Settlement count changed.", nameof(settlements));
@@ -92,6 +92,13 @@ namespace Aoc.Simulation
             {
                 SettlementState s = settlements[i];
                 Add(s.Owner, s.Position, s.Kind == SettlementKind.City ? 10 : s.Fortress ? 9 : 7);
+            }
+            if (structures != null) foreach (var building in structures)
+            {
+                if (!building.Alive) continue;
+                int owner = building.Site >= 0 ? settlements[building.Site].Owner : building.Owner;
+                int sight = building.Kind == ClassicStructureKind.Tower ? 500 : building.Kind == ClassicStructureKind.Catapult ? (building.Built ? 850 : 150) : 600;
+                Add(owner, building.Position, (sight * ClassicUnitCatalog.MillimetersPerReferenceUnit + CellSize - 1) / CellSize);
             }
             for (int f = 0; f < Factions; f++)
             {

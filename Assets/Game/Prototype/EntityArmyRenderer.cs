@@ -86,7 +86,7 @@ namespace Aoc.Prototype
                     visualKeys[i] = -1; enabled[i] = false; transformWritten[i] = false;
                     continue;
                 }
-                if (!match.CanSeeUnit(0, unit) || !chunks.IsVisible(unit.Position))
+                if (Match.IsWaterUnit(unit.ClassId) || !match.CanSeeUnit(0, unit) || !chunks.IsVisible(unit.Position))
                 {
                     if (entity != Entity.Null && enabled[i]) { manager.SetEnabled(entity, false); enabled[i] = false; }
                     continue;

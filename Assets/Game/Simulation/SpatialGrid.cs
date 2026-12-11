@@ -51,7 +51,7 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Find nearest hostile; ties preserve lowest stable ID regardless of cell traversal.</summary>
-        public int FindEnemy(IUnitStore units, UnitState source, int range, WorldFog fog = null, bool ceasefire = false, int hostileMask = -1)
+        public int FindEnemy(IUnitStore units, UnitState source, int range, WorldFog fog = null, bool ceasefire = false, int hostileMask = -1, int minimumRange = 0)
         {
             if (ceasefire) return -1;
             long best = (long)range * range;
@@ -64,7 +64,7 @@ namespace Aoc.Simulation
                 UnitState target = units[i];
                 if (!target.OnField || target.Faction == source.Faction || (hostileMask & (1 << target.Faction)) == 0 || (fog != null && !fog.CanSee(source.Faction, target))) continue;
                 long distance = source.Position.DistanceSquared(target.Position);
-                if (distance <= best && (result < 0 || distance < best || target.Id < units[result].Id))
+                if (distance >= (long)minimumRange * minimumRange && distance <= best && (result < 0 || distance < best || target.Id < units[result].Id))
                 {
                     best = distance;
                     result = i;
@@ -84,7 +84,7 @@ namespace Aoc.Simulation
             for (int i = heads[z * Columns + x]; i >= 0; i = next[i])
             {
                 UnitState unit = units[i];
-                if (unit.OnField && unit.ClassId != ClassicUnitClass.Wagon && unit.Position.DistanceSquared(center) <= radius)
+                if (unit.OnField && !Match.IsWaterUnit(unit.ClassId) && unit.ClassId != ClassicUnitClass.Wagon && unit.Position.DistanceSquared(center) <= radius)
                     presence |= 1 << unit.Faction;
 
             }

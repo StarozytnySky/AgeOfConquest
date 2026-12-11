@@ -3,7 +3,7 @@ using System;
 namespace Aoc.Simulation
 {
     public enum SettlementService { Barracks, Blacksmith, Tavern, Arena, Religion }
-    public enum ResearchStatus { Available, Invalid, NotOwned, Completed, Busy, MissingPrerequisite, InsufficientGold }
+    public enum ResearchStatus { Available, Invalid, NotOwned, Completed, Busy, MissingPrerequisite, InsufficientGold, ServiceUnavailable }
     internal enum ResearchOperationKind { NameSet, NamePlr, ReqSet, ReqPlr, SetsSet, SetsPlr }
     internal readonly struct ResearchOperation
     {

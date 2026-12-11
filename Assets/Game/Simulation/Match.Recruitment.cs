@@ -66,6 +66,7 @@ namespace Aoc.Simulation
             if (id == ClassicUnitClass.Wagon) return ClassicEconomy.Check(settlements[site].Kind, localEconomies[site], ClassicSupply.RecruitmentGold(id), true);
             if (!OwnsGarrison(faction, site)) return RecruitmentStatus.NoRecruitment;
             var spec = ClassicRecruitment.Spec(id); var e = localEconomies[site];
+            if (!ServiceOperational(site,spec.Service)) return RecruitmentStatus.ServiceBusy;
             if (!string.IsNullOrEmpty(spec.Prerequisite) && LocalResearch(site, spec.Prerequisite) == 0) return RecruitmentStatus.MissingEquipment;
             if (researchJobs[site,(int)spec.Service].Finish != 0 || RecruitmentPending(faction, site, spec.Service) >= RecruitmentQueueLimit) return RecruitmentStatus.ServiceBusy;
             if (e.Gold < spec.Gold) return RecruitmentStatus.InsufficientGold;
@@ -118,6 +119,7 @@ namespace Aoc.Simulation
             {
                 var queue = recruitmentJobs[site,b]; if (queue == null || queue.Count == 0) continue;
                 var job = queue.Peek(); if (!OwnsGarrison(job.Owner, site)) { queue.Clear(); continue; }
+                if (!ServiceOperational(site,(SettlementService)b)) { if (job.Finish > 0) { job.Finish++; ReplaceRecruitmentHead(queue,job); } continue; }
                 if (job.Finish == 0) { job.Finish = Tick + RecruitmentDuration(site, ClassicRecruitment.Spec(job.Class)); ReplaceRecruitmentHead(queue, job); continue; }
                 if (Tick < job.Finish) continue;
                 var spec = ClassicRecruitment.Spec(job.Class); var center = settlements[site].Position;

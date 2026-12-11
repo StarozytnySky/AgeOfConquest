@@ -1,0 +1,165 @@
+using Aoc.Simulation;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Aoc.Prototype
+{
+    public sealed partial class PrototypeView
+    {
+        private int selectedStructure = -1;
+        private bool pendingCatapult;
+        private Mesh shipHull;
+
+        private Rect StructureRect(ClassicStructureState structure)
+        {
+            Vector3 point = view.WorldToScreenPoint(ToWorld(structure.Position) + Vector3.up * .5f);
+            if (point.z <= 0 || !view.pixelRect.Contains(new Vector2(point.x,point.y))) return default;
+            float scale = BattleLayout.Scale;
+            return new Rect(point.x-64*scale,Screen.height-point.y-15*scale,128*scale,28*scale);
+        }
+        private Rect StructurePanelRect(int row)
+        {
+            float s = BattleLayout.Scale;
+            return new Rect(Screen.width-254*s,BattleLayout.Top.yMax+(6+row*34)*s,248*s,32*s);
+        }
+        private bool HasStructureSelection => match != null && selectedStructure >= 0 && selectedStructure < match.StructureCount && selection.Count == 0 && match.CanSeeStructure(0,selectedStructure);
+        private bool OwnStructureSelection => HasStructureSelection && match.StructureOwner(selectedStructure) == 0;
+        private int PickStructure(Vector2 screen)
+        {
+            if (!match.StructuresEnabled || IsStrategicView) return -1;
+            Vector2 point = BattleLayout.PanelPoint(screen); int result = -1; float best = float.PositiveInfinity;
+            for (int i = 0; i < match.StructureCount; i++)
+            {
+                if (!match.CanSeeStructure(0,i)) continue;
+                Rect rect = StructureRect(match.StructureAt(i));
+                if (rect.width <= 0 || !rect.Contains(point)) continue;
+                float distance = (rect.center-point).sqrMagnitude;
+                if (distance < best) { result = i; best = distance; }
+            }
+            return result;
+        }
+        private bool SelectStructureAt(Vector2 screen)
+        {
+            int id = PickStructure(screen); if (id < 0) return false;
+            selectedStructure = id;
+            var structure = match.StructureAt(id);
+            if ((int)structure.Kind < ClassicResearch.ServiceCount && match.StructureOwner(id) == 0)
+            {
+                selectedSettlement = structure.Site; researchService = (SettlementService)structure.Kind; researchOpen = true; researchPage = 0;
+            }
+            return true;
+        }
+        private bool BlocksStructureHud(Vector2 point) => HasStructureSelection && (StructurePanelRect(0).Contains(point) || OwnStructureSelection && StructurePanelRect(1).Contains(point));
+        private bool HandleStructureHud(Mouse mouse,Vector2 point)
+        {
+            if (!BlocksStructureHud(point)) return false;
+            if (OwnStructureSelection && StructurePanelRect(1).Contains(point))
+            {
+                var s = match.StructureAt(selectedStructure);
+                if (mouse.leftButton.wasPressedThisFrame)
+                {
+                    if (s.Kind == ClassicStructureKind.Gate && s.Alive) match.QueueGateMode(0,s.Id,(ClassicGateMode)(((int)s.GateMode+1)%3));
+                    else if (s.Kind == ClassicStructureKind.Shipyard && s.Alive) match.QueueBuildShip(0,s.Id);
+                    else if (s.Kind == ClassicStructureKind.Catapult && s.Alive) match.QueueCatapultDisband(0,s.Id);
+                    else match.QueueStructureRepair(0,s.Id);
+                }
+                else if (mouse.rightButton.wasPressedThisFrame && s.Site >= 0) match.QueueStructureRepair(0,s.Id);
+            }
+            return mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame;
+        }
+        private bool TryGroundOrderPoint(Vector2 screen,out Position position)
+        {
+            Ray ray = view.ScreenPointToRay(screen);
+            if (Terrain != null) return TerrainProjection.TryPick(Terrain,ray,out position);
+            position = default;
+            if (!new Plane(Vector3.up,Vector3.zero).Raycast(ray,out float distance)) return false;
+            Vector3 world = ray.GetPoint(distance);
+            position = new Position(Mathf.RoundToInt(world.x*1000),Mathf.RoundToInt(world.z*1000));
+            return match.World.Clamp(position).Equals(position);
+        }
+        private bool HandleStructureOrder(Vector2 screen,bool contextual)
+        {
+            if (!match.StructuresEnabled) return false;
+            if (pendingCatapult)
+            {
+                pendingCatapult = false;
+                if (TryGroundOrderPoint(screen,out Position destination))
+                {
+                    ExpandOrderSelection(); moveFeedbackAccepted = match.QueueBuildCatapult(0,orderSelection,destination);
+                    moveFeedbackPosition = destination; moveFeedbackStarted = Time.unscaledTime;
+                }
+                return true;
+            }
+            if (!contextual || pendingExplore || pendingCapture || pendingEnter || pendingWrath || pendingItemHero >= 0) return false;
+            int target = PickStructure(screen);
+            if (target >= 0 && match.IsHostile(0,match.StructureOwner(target)) && match.StructureAt(target).Alive)
+            {
+                if (OwnStructureSelection && match.StructureAt(selectedStructure).Kind == ClassicStructureKind.Catapult)
+                { match.QueueCatapultAttack(0,selectedStructure,target); return true; }
+                if (selection.Count > 0) { ExpandOrderSelection(); if (match.QueueStructureAttack(0,orderSelection,target)) return true; }
+            }
+            if (!IsStrategicView && selection.Count > 0 && match.NavalEnabled)
+            {
+                int ship = PickUnit(screen,0,preciseOrder:true);
+                if (ship >= 0 && match.TryGetUnit(ship,out UnitState vessel) && vessel.ClassId == ClassicUnitClass.ShipL)
+                { ExpandOrderSelection(); if (match.QueueBoardShip(0,orderSelection,ship)) return true; }
+            }
+            return false;
+        }
+        private void DrawStructureHud()
+        {
+            if (!match.StructuresEnabled) return;
+            float scale = BattleLayout.Scale;
+            if (!IsStrategicView) for (int i = 0; i < match.StructureCount; i++)
+            {
+                if (!match.CanSeeStructure(0,i)) continue;
+                var s = match.StructureAt(i); var rect = StructureRect(s);
+                if (rect.width <= 0 || IsOverHud(new Vector2(rect.center.x,Screen.height-rect.center.y))) continue;
+                string label = s.Kind + (s.Alive ? s.Kind == ClassicStructureKind.Gate && s.GateOpen ? " (open)" : " " + s.Health : " (ruined)");
+                battleHud.Box(rect,"",false,selectedStructure == i && HasStructureSelection);
+                battleHud.Label(rect,label,10*scale,true);
+            }
+            if (HasStructureSelection)
+            {
+                var s = match.StructureAt(selectedStructure);
+                battleHud.Box(StructurePanelRect(0),$"{s.Kind} | {s.Health}/{s.MaximumHealth}");
+                if (OwnStructureSelection)
+                {
+                    string text = "Repair (500 gold)";
+                    if (s.Kind == ClassicStructureKind.Gate && s.Alive) text = $"Gate: {s.GateMode} (RMB repair)";
+                    if (s.Kind == ClassicStructureKind.Shipyard && s.Alive) text = match.ShipBuildRemaining(s.Id) > 0 ? $"Building: {(match.ShipBuildRemaining(s.Id)+19)/20}s" : "Build ship (1000 gold)";
+                    if (s.Kind == ClassicStructureKind.Catapult && s.Alive) text = $"Crew {match.CatapultCrewCount(s.Id)}/10 | Disband";
+                    battleHud.Box(StructurePanelRect(1),text);
+                }
+            }
+            if (pendingCatapult) battleHud.Box(StructurePanelRect(0),"Catapult: right-click dry ground");
+            if (!IsStrategicView) foreach (int id in match.ShipIds)
+            {
+                if (!match.TryGetUnit(id,out UnitState ship) || !match.CanSeeUnit(0,ship)) continue;
+                Vector3 p = view.WorldToScreenPoint(ToWorld(ship.Position)+Vector3.up*1.6f);
+                if (p.z <= 0 || !view.pixelRect.Contains(new Vector2(p.x,p.y)) || IsOverHud(new Vector2(p.x,p.y))) continue;
+                string label = ship.Faction == 0 ? $"Ship {match.ShipPassengerCount(id)}/60" : "Ship";
+                battleHud.Label(new Rect(p.x-60*scale,Screen.height-p.y-24*scale,120*scale,20*scale),label,12*scale,true);
+            }
+        }
+        /// <summary>Independent provisional ship hull, never reuse the infantry sprite on the water.</summary>
+        private void DrawNavalVisuals()
+        {
+            if (IsStrategicView || !match.NavalEnabled) return;
+            foreach (int id in match.ShipIds)
+            {
+                if (!match.TryGetUnit(id,out UnitState u) || !match.CanSeeUnit(0,u) || !chunkRenderer.IsVisible(u.Position)) continue;
+                if (shipHull == null)
+                {
+                    shipHull = new Mesh { name = "Provisional ship hull" };
+                    shipHull.vertices = new[] { new Vector3(0,.35f,2.4f),new Vector3(-.85f,.35f,1.1f),new Vector3(-.85f,.35f,-1.5f),new Vector3(0,.35f,-2.1f),new Vector3(.85f,.35f,-1.5f),new Vector3(.85f,.35f,1.1f), new Vector3(0,-.15f,0),new Vector3(0,.35f,0),new Vector3(0,2.6f,0),new Vector3(-.9f,.7f,0),new Vector3(.9f,.7f,0) };
+                    shipHull.triangles = new[] { 0,7,1,1,7,2,2,7,3,3,7,4,4,7,5,5,7,0,0,1,6,1,2,6,2,3,6,3,4,6,4,5,6,5,0,6,8,9,10,8,10,9 };
+                    shipHull.RecalculateNormals(); shipHull.RecalculateBounds();
+                }
+                Vector3 direction = new Vector3(u.Destination.X-u.Position.X,0,u.Destination.Z-u.Position.Z);
+                Quaternion rotation = direction.sqrMagnitude > 1f ? Quaternion.LookRotation(direction) : Quaternion.identity;
+                Graphics.DrawMesh(shipHull,Matrix4x4.TRS(ToWorld(u.Position)+Vector3.up*.12f,rotation,Vector3.one),selectedIds.Contains(id)?selected:OwnerMaterial(u.Faction),0,view);
+            }
+        }
+    }
+}

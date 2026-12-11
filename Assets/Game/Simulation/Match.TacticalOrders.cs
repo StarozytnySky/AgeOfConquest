@@ -47,7 +47,7 @@ namespace Aoc.Simulation
         {
             if (!ClassicRules || benchmark || Result != MatchResult.Running || ids == null) return false;
             var valid = new SortedSet<int>();
-            foreach (int id in ids) if (OwnsLivingUnit(faction, id)) valid.Add(id);
+            foreach (int id in ids) if (OwnsLivingUnit(faction, id) && !IsWaterUnit(units[unitSlots[id]].ClassId)) valid.Add(id);
             if (valid.Count == 0) return false;
             var roster = new int[valid.Count]; valid.CopyTo(roster);
             orders.Add(new Order { Kind = OrderKind.Tactical, Faction = faction, UnitId = hero, Members = roster, Tactical = step, Append = append });
@@ -63,7 +63,7 @@ namespace Aoc.Simulation
         /// <summary>Remove ownership of one unit, without cancelling unrelated participants.</summary>
         private void CancelTactical(int id)
         {
-            entryOrders.Remove(id); healOrders.Remove(id); jupiterOrders.Remove(id); ruinOrders.Remove(id); captureOrders.Remove(id); itemApproaches.Remove(id); targetedItemApproaches.Remove(id); StopExploring(id);
+            CancelNavalOrders(id); CancelStructureOrders(id); entryOrders.Remove(id); healOrders.Remove(id); jupiterOrders.Remove(id); ruinOrders.Remove(id); captureOrders.Remove(id); itemApproaches.Remove(id); targetedItemApproaches.Remove(id); StopExploring(id);
             if (!tacticalOwners.Remove(id)) return;
             if (!unitSlots.TryGetValue(id, out int slot)) return;
             UnitState unit = units[slot];
@@ -75,7 +75,7 @@ namespace Aoc.Simulation
         private void ApplyTacticalOrder(Order order)
         {
             var valid = new List<int>(order.Members.Length);
-            foreach (int id in order.Members) if (OwnsLivingUnit(order.Faction, id)) valid.Add(id);
+            foreach (int id in order.Members) if (OwnsLivingUnit(order.Faction, id) && !IsWaterUnit(units[unitSlots[id]].ClassId)) valid.Add(id);
             if (valid.Count == 0) return;
             if (order.Append && tacticalOwners.TryGetValue(valid[0], out TacticalPlan existing))
             {

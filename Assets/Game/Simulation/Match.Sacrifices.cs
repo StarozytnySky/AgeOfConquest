@@ -66,7 +66,7 @@ namespace Aoc.Simulation
             deathHealers.Clear();
             for (int i = 0; i < units.Count; i++)
             {
-                var u = units[i]; if (!u.Alive && u.HolderSite == 0 && u.ClassId == ClassicUnitClass.GDruid && HasPlayerResearch(u.Faction,"Mass Heal")) deathHealers.Add(u.Id);
+                var u = units[i]; if (!u.Alive && u.HolderSite == 0 && u.VehicleHolder == 0 && u.ClassId == ClassicUnitClass.GDruid && HasPlayerResearch(u.Faction,"Mass Heal")) deathHealers.Add(u.Id);
             }
             deathHealers.Sort();
             foreach (int id in deathHealers)

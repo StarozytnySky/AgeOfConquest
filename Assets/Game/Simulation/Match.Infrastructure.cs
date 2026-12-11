@@ -30,6 +30,7 @@ namespace Aoc.Simulation
             if (!InfrastructureEnabled || (uint)index >= ClassicResearch.Count) return ResearchStatus.Invalid;
             if (!OwnsGarrison(faction, site)) return ResearchStatus.NotOwned;
             var d = ClassicResearch.At(index);
+            if (!ServiceOperational(site,d.Service)) return ResearchStatus.ServiceUnavailable;
             if (d.Nation != Civilization.Common && d.Nation != NationOf(faction)) return ResearchStatus.Invalid;
             foreach (var op in d.Operations)
             {
@@ -67,6 +68,7 @@ namespace Aoc.Simulation
             {
                 var job = researchJobs[site,b]; if (job.Finish == 0) continue;
                 if (!OwnsGarrison(job.Owner, site)) { researchJobs[site,b] = default; continue; }
+                if (!ServiceOperational(site,(SettlementService)b)) { job.Finish++; researchJobs[site,b] = job; continue; }
                 if (Tick < job.Finish) continue;
                 foreach (var op in ClassicResearch.At(job.Index).Operations)
                 {

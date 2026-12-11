@@ -53,7 +53,7 @@ namespace Aoc.Simulation
         {
             if (!ClassicRules || benchmark || Result != MatchResult.Running || ids == null || !TryKnownCapturable(faction, siteId)) return false;
             var valid = new SortedSet<int>();
-            foreach (int id in ids) if (OwnsLivingUnit(faction, id) && ClassicCombat.CanAttack(units[unitSlots[id]].ClassId))
+            foreach (int id in ids) if (OwnsLivingUnit(faction, id) && !IsWaterUnit(units[unitSlots[id]].ClassId) && ClassicCombat.CanAttack(units[unitSlots[id]].ClassId))
             {
                 valid.Add(id);
                 var squad = heroSquads.Find(id);
@@ -71,7 +71,7 @@ namespace Aoc.Simulation
             Position center = settlements[order.SettlementId].Position;
             foreach (int id in order.Members)
             {
-                if (!OwnsLivingUnit(order.Faction, id) || !ClassicCombat.CanAttack(units[unitSlots[id]].ClassId)) continue;
+                if (!OwnsLivingUnit(order.Faction, id) || IsWaterUnit(units[unitSlots[id]].ClassId) || !ClassicCombat.CanAttack(units[unitSlots[id]].ClassId)) continue;
                 CancelTactical(id); SuspendHeroFollow(id); ApplyMoveTo(id, center, 0);
                 captureOrders[id] = order.SettlementId;
             }
@@ -121,7 +121,7 @@ namespace Aoc.Simulation
             int presence = 0;
             for (int i = 0; i < units.Count; i++)
             {
-                UnitState u = units[i]; if (u.OnField && u.ClassId != ClassicUnitClass.Wagon && u.Position.DistanceSquared(position) <= (long)CaptureRadius * CaptureRadius) presence |= 1 << u.Faction;
+                UnitState u = units[i]; if (u.OnField && !IsWaterUnit(u.ClassId) && u.ClassId != ClassicUnitClass.Wagon && u.Position.DistanceSquared(position) <= (long)CaptureRadius * CaptureRadius) presence |= 1 << u.Faction;
 
             }
             return presence;
@@ -150,7 +150,7 @@ namespace Aoc.Simulation
             {
                 UnitState u = units[i]; if (!u.OnField || u.Faction != faction) continue;
                 if (u.ClassId == ClassicUnitClass.Wagon) { if (mules.Count < 8) mules.Add(u.Id); continue; }
-                if (!ClassicCombat.CanAttack(u.ClassId) || u.Id == aiScout) continue;
+                if (!ClassicCombat.CanAttack(u.ClassId) || IsWaterUnit(u.ClassId) || u.Id == aiScout) continue;
                 if (u.ClassId == ClassicUnitClass.Hero && hero < 0) hero = u.Id;
                 if ((u.ClassId == ClassicUnitClass.RScout || u.ClassId == ClassicUnitClass.GHorseman) && heroSquads.Commander(u.Id) < 0 && scoutCandidate < 0) scoutCandidate = u.Id;
                 // The normal AI army is small. Never feed an entire 50k stress world into one formation allocator.

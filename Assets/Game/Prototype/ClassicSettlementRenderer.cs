@@ -147,7 +147,7 @@ namespace Aoc.Prototype
                 }
                 if (VisibleCount == Capacity) break;
             }
-            if (VisibleCount == 0) return;
+            if (VisibleCount == 0) { RenderFortifications(match,camera,chunks,spriteDepthScale); return; }
             if (shadowCount > 0)
             {
                 block.Clear();
@@ -161,6 +161,47 @@ namespace Aoc.Prototype
             material.SetFloat("_SpriteDepthScale", spriteDepthScale);
             Graphics.DrawMeshInstanced(card, 0, material, cards, VisibleCount, block, ShadowCastingMode.Off,
                 false, 0, camera, LightProbeUsage.Off);
+            RenderFortifications(match,camera,chunks,spriteDepthScale);
+        }
+
+        /// <summary>Render the already exported independent original fortification cards in bounded batches.</summary>
+        private void RenderFortifications(Match match, Camera camera, ChunkTerrainRenderer chunks, float depthScale)
+        {
+            if (local == null || !match.StructuresEnabled) return;
+            int count = 0, shadows = 0;
+            for (int i = 0; i < match.StructureCount; i++)
+            {
+                var s = match.StructureAt(i);
+                if (!s.Alive || !match.CanSeeStructure(0,i) || !chunks.IsVisible(s.Position)) continue;
+                int baseIndex = s.Kind == ClassicStructureKind.Tower ? 6 : s.Kind == ClassicStructureKind.Wall ? 8 : s.Kind == ClassicStructureKind.Gate && !s.GateOpen ? 10 : -1;
+                if (baseIndex < 0 || s.Site < 0) continue;
+                int slot = baseIndex + nations[s.Site];
+                Vector3 center = new Vector3(s.Position.X/1000f,chunks.GroundHeight(s.Position),s.Position.Z/1000f);
+                var entry = local.At(slot);
+                cards[count] = entry.Matrix(center+Vector3.up*.08f,camera,EffectivePixelsPerUnit);
+                frames[count] = entry.Frame(local.Width,local.Height);
+                Color tint = ClassicPlayerColors.At(match.StructureOwner(i));
+                tints[count++] = new Vector4(tint.r,tint.g,tint.b,0);
+                if (shadowAtlas != null && camera.transform.forward.y < -.05f)
+                {
+                    shadowCards[shadows] = LocalClassicShadowPack.GroundMatrix(shadowAtlas.Data.entries[slot],center+Vector3.up*.025f,camera,EffectivePixelsPerUnit);
+                    shadowFrames[shadows++] = shadowAtlas.Frames[slot];
+                }
+                if (count == Capacity) { FlushFortifications(camera,depthScale,count,shadows); count = shadows = 0; }
+            }
+            FlushFortifications(camera,depthScale,count,shadows);
+        }
+        private void FlushFortifications(Camera camera,float depthScale,int count,int shadows)
+        {
+            if (shadows > 0)
+            {
+                block.Clear(); block.SetVectorArray("_Frame",shadowFrames);
+                Graphics.DrawMeshInstanced(card,0,shadowAtlas.Material,shadowCards,shadows,block,ShadowCastingMode.Off,false,0,camera,LightProbeUsage.Off);
+            }
+            if (count == 0) return;
+            block.Clear(); block.SetVectorArray("_Frame",frames); block.SetVectorArray("_Tint",tints);
+            material.SetFloat("_SpriteDepthScale",depthScale);
+            Graphics.DrawMeshInstanced(card,0,material,cards,count,block,ShadowCastingMode.Off,false,0,camera,LightProbeUsage.Off);
         }
 
         /// <summary>Release match-owned mesh and shared material; the resource texture is borrowed.</summary>

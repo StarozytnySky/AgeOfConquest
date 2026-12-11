@@ -1,0 +1,285 @@
+using System;
+using System.Collections.Generic;
+
+namespace Aoc.Simulation
+{
+    // The first five values intentionally match SettlementService.
+    public enum ClassicStructureKind { Barracks, Blacksmith, Tavern, Arena, Religion, Wall, Gate, Tower, Shipyard, Catapult }
+    public enum ClassicGateMode { Automatic, Open, Closed }
+
+    /// <summary>Stable independent building identity. Settlement-linked structures inherit current ownership.</summary>
+    public struct ClassicStructureState
+    {
+        public int Id, Site, Owner, Health, MaximumHealth;
+        public ClassicStructureKind Kind;
+        public Position Position;
+        public bool GateOpen, Built;
+        public ClassicGateMode GateMode;
+        public bool Alive => Health > 0;
+    }
+
+    public sealed partial class Match
+    {
+        public const int BuildingHealth = 5000, TowerHealth = 1500, CatapultHealth = 1000;
+        public const int CatapultCapacity = 10, CatapultMinimumCrew = 1;
+        public const int CatapultBuildPercent = 15, CatapultDecayPercent = 10;
+        private const int ReferenceScale = ClassicUnitCatalog.MillimetersPerReferenceUnit;
+        private const int RepairInterval = 2 * TicksPerSecond;
+        private const int StructureRepairGold = 500; // Provisional service price, not a verified general repair command.
+        private struct StructureAttack { public int Target, NextHit; public Position Approach; }
+        private readonly List<ClassicStructureState> structures = new List<ClassicStructureState>();
+        private readonly List<int> structureFireTick = new List<int>();
+        private readonly List<int> structureRepairTick = new List<int>();
+        private readonly List<int> catapultEmptyTicks = new List<int>();
+        private readonly Dictionary<int, List<int>> catapultCrew = new Dictionary<int, List<int>>();
+        private readonly SortedDictionary<int, int> catapultEntries = new SortedDictionary<int, int>();
+        private readonly SortedDictionary<int, StructureAttack> structureAttacks = new SortedDictionary<int, StructureAttack>();
+        private readonly List<int> structureUpdates = new List<int>();
+        private int[,] serviceStructures;
+        private int[] shipyardStructures;
+        public int StructureCount => structures.Count;
+        public ClassicStructureState StructureAt(int id) => structures[id];
+        public bool StructuresEnabled => serviceStructures != null;
+
+        /// <summary>Generate deterministic service locations and a small defensive perimeter sample on existing land.</summary>
+        private void InitializeStructures(ProceduralTerrain terrain)
+        {
+            if (!InfrastructureEnabled) return;
+            serviceStructures = new int[settlements.Count, ClassicResearch.ServiceCount];
+            shipyardStructures = new int[settlements.Count];
+            Array.Fill(shipyardStructures, -1);
+            var occupied = new HashSet<Position>();
+            for (int site = 0; site < settlements.Count; site++)
+            {
+                for (int service = 0; service < ClassicResearch.ServiceCount; service++) serviceStructures[site, service] = -1;
+                if (settlements[site].Kind == SettlementKind.Village) continue;
+                Position center = settlements[site].Position;
+                occupied.Add(center);
+                for (int service = 0; service < ClassicResearch.ServiceCount; service++)
+                {
+                    Position request = World.Clamp(new Position(center.X + (service - 2) * 2400, center.Z - 4000));
+                    if (!TryStructurePlacement(request, center, occupied, out Position position)) continue;
+                    serviceStructures[site, service] = AddStructure((ClassicStructureKind)service, site, settlements[site].Owner, position, BuildingHealth);
+                }
+                // Do not block a town centre or replace the authored map connectivity. These are sample independent fortifications.
+                if (navigation == null || terrain == null || settlements[site].Kind != SettlementKind.Fortress) continue;
+                for (int part = 0; part < 3; part++)
+                {
+                    Position request = World.Clamp(new Position(center.X + (part - 1) * 4000, center.Z + 6000));
+                    int x = World.XCell(request.X, NavigationGrid.CellSize), z = World.ZCell(request.Z, NavigationGrid.CellSize);
+                    Position position = navigation.GetCellCenter(x, z);
+                    if (occupied.Contains(position) || !navigation.IsWalkable(position) || position.DistanceSquared(center) < 4000L * 4000) continue;
+                    var kind = part == 0 ? ClassicStructureKind.Wall : part == 1 ? ClassicStructureKind.Gate : ClassicStructureKind.Tower;
+                    if (kind != ClassicStructureKind.Tower && !TrySetObstacle(x, z, true)) continue;
+                    AddStructure(kind, site, settlements[site].Owner, position, kind == ClassicStructureKind.Tower ? TowerHealth : BuildingHealth);
+                    occupied.Add(position);
+                }
+            }
+            if (terrain != null) InitializeNaval(terrain, occupied);
+        }
+
+        private bool TryStructurePlacement(Position request, Position center, HashSet<Position> occupied, out Position position)
+        {
+            position = request;
+            if (navigation == null) return occupied.Add(position);
+            int cx = World.XCell(request.X, NavigationGrid.CellSize), cz = World.ZCell(request.Z, NavigationGrid.CellSize);
+            long best = long.MaxValue;
+            for (int z = Math.Max(0, cz - 2); z <= Math.Min(navigation.DepthCells - 1, cz + 2); z++)
+                for (int x = Math.Max(0, cx - 2); x <= Math.Min(navigation.WidthCells - 1, cx + 2); x++)
+                {
+                    Position candidate = navigation.GetCellCenter(x, z);
+                    long distance = candidate.DistanceSquared(request);
+                    if (distance >= best || occupied.Contains(candidate) || !navigation.IsWalkable(candidate) || candidate.DistanceSquared(center) < 2000L * 2000) continue;
+                    best = distance; position = candidate;
+                }
+            return best != long.MaxValue && occupied.Add(position);
+        }
+
+        private int AddStructure(ClassicStructureKind kind, int site, int owner, Position position, int health, bool built = true)
+        {
+            int id = structures.Count;
+            structures.Add(new ClassicStructureState { Id = id, Site = site, Owner = owner, Kind = kind, Position = position,
+                Health = built ? health : 1, MaximumHealth = health, Built = built });
+            structureFireTick.Add(0); structureRepairTick.Add(0); catapultEmptyTicks.Add(0);
+            return id;
+        }
+
+        public int ServiceStructure(int site, SettlementService service) => StructuresEnabled && (uint)site < settlements.Count && (uint)service < ClassicResearch.ServiceCount ? serviceStructures[site, (int)service] : -1;
+        private bool ServiceOperational(int site, SettlementService service)
+        {
+            int id = ServiceStructure(site, service);
+            // Maps lacking room retain the previous logical service instead of becoming unplayable.
+            return id < 0 || structures[id].Alive;
+        }
+        private int StructureOwner(ClassicStructureState structure) => structure.Site >= 0 ? settlements[structure.Site].Owner : structure.Owner;
+        public int StructureOwner(int id) => (uint)id < structures.Count ? StructureOwner(structures[id]) : -1;
+        public bool CanSeeStructure(int faction, int id) => ValidPlayer(faction) && (uint)id < structures.Count &&
+            (StructureOwner(id) == faction || Fog == null || Fog.At(faction, structures[id].Position) == FogState.Visible);
+        private bool OwnsStructure(int faction, int id) => ValidPlayer(faction) && !IsEliminated(faction) && (uint)id < structures.Count && StructureOwner(id) == faction;
+
+        /// <summary>Manual open/closed and automatic gate policies; actual closing waits for a vacant cell.</summary>
+        public bool QueueGateMode(int faction, int id, ClassicGateMode mode)
+        {
+            if (Result != MatchResult.Running || !OwnsStructure(faction, id) || !structures[id].Alive || structures[id].Kind != ClassicStructureKind.Gate || (uint)mode > (uint)ClassicGateMode.Closed) return false;
+            orders.Add(new Order { Kind = OrderKind.GateMode, Faction = faction, TargetId = id, ExpectedItem = (int)mode }); return true;
+        }
+        public bool QueueStructureRepair(int faction, int id)
+        {
+            if (Result != MatchResult.Running || !CanRepairStructure(faction, id)) return false;
+            orders.Add(new Order { Kind = OrderKind.StructureRepair, Faction = faction, TargetId = id }); return true;
+        }
+        private bool CanRepairStructure(int faction, int id) => OwnsStructure(faction, id) && structures[id].Site >= 0 &&
+            structures[id].Health < structures[id].MaximumHealth && structureRepairTick[id] == 0 && localEconomies[structures[id].Site].Gold >= StructureRepairGold;
+
+        /// <summary>Queue an attack on a currently visible hostile structure with stable unit identities.</summary>
+        public bool QueueStructureAttack(int faction, IReadOnlyList<int> ids, int target)
+        {
+            if (Result != MatchResult.Running || !CanAttackStructure(faction, target) || ids == null) return false;
+            var valid = new SortedSet<int>();
+            foreach (int id in ids) if (OwnsLivingUnit(faction, id) && !IsWaterUnit(units[unitSlots[id]].ClassId) && ClassicCombat.CanAttack(units[unitSlots[id]].ClassId)) valid.Add(id);
+            if (valid.Count == 0) return false;
+            var roster = new int[valid.Count]; valid.CopyTo(roster);
+            orders.Add(new Order { Kind = OrderKind.StructureAttack, Faction = faction, TargetId = target, Members = roster }); return true;
+        }
+        private bool CanAttackStructure(int faction, int target) => CanSeeStructure(faction, target) && structures[target].Alive && IsHostile(faction, StructureOwner(target));
+        private void ApplyStructureOrder(Order order)
+        {
+            int id = order.TargetId;
+            if (order.Kind == OrderKind.GateMode)
+            {
+                if (!OwnsStructure(order.Faction, id) || !structures[id].Alive || structures[id].Kind != ClassicStructureKind.Gate) return;
+                var gate = structures[id]; gate.GateMode = (ClassicGateMode)order.ExpectedItem; structures[id] = gate; return;
+            }
+            if (order.Kind == OrderKind.StructureRepair)
+            {
+                if (!CanRepairStructure(order.Faction, id)) return;
+                int site = structures[id].Site; var economy = localEconomies[site]; economy.Gold -= StructureRepairGold; localEconomies[site] = economy;
+                structureRepairTick[id] = Tick + RepairInterval; return;
+            }
+            if (!CanAttackStructure(order.Faction, id)) return;
+            Position center = structures[id].Position;
+            foreach (int member in order.Members)
+            {
+                if (!OwnsLivingUnit(order.Faction, member)) continue;
+                var unit = units[unitSlots[member]];
+                if (IsWaterUnit(unit.ClassId) || !ClassicCombat.CanAttack(unit.ClassId)) continue;
+                if (!TryStructureApproach(unit.Position, center, out Position approach)) continue;
+                CancelTactical(member); SuspendHeroFollow(member); ApplyMoveTo(member, approach, 0);
+                unit = units[unitSlots[member]]; unit.TacticalMode = TacticalOrderMode.Move; unit.TacticalDestination = approach; units[unitSlots[member]] = unit;
+                structureAttacks[member] = new StructureAttack { Target = id, Approach = approach, NextHit = Tick };
+            }
+        }
+        private bool TryStructureApproach(Position origin, Position center, out Position approach)
+        {
+            approach = center;
+            if (navigation == null || navigation.IsWalkable(center)) return true;
+            int cx = World.XCell(center.X, NavigationGrid.CellSize), cz = World.ZCell(center.Z, NavigationGrid.CellSize);
+            long best = long.MaxValue;
+            for (int z = Math.Max(0, cz - 1); z <= Math.Min(navigation.DepthCells - 1, cz + 1); z++)
+                for (int x = Math.Max(0, cx - 1); x <= Math.Min(navigation.WidthCells - 1, cx + 1); x++)
+                {
+                    Position candidate = navigation.GetCellCenter(x,z); long distance = candidate.DistanceSquared(origin);
+                    if (distance >= best || !navigation.IsWalkable(candidate)) continue;
+                    best = distance; approach = candidate;
+                }
+            return best != long.MaxValue;
+        }
+        private void SetGateOpen(int id, bool open)
+        {
+            var gate = structures[id];
+            if (navigation == null || gate.GateOpen == open) return;
+            int x = World.XCell(gate.Position.X, NavigationGrid.CellSize), z = World.ZCell(gate.Position.Z, NavigationGrid.CellSize);
+            if (!TrySetObstacle(x, z, !open)) return;
+            gate.GateOpen = open; structures[id] = gate;
+        }
+        private void DamageStructure(int id, int amount)
+        {
+            var building = structures[id]; if (!building.Alive || amount <= 0) return;
+            building.Health = Math.Max(0, building.Health - amount); structures[id] = building;
+            if (building.Alive) return;
+            if (building.Kind == ClassicStructureKind.Gate) SetGateOpen(id, true);
+            else if (building.Kind == ClassicStructureKind.Wall && navigation != null)
+                TrySetObstacle(World.XCell(building.Position.X, NavigationGrid.CellSize), World.ZCell(building.Position.Z, NavigationGrid.CellSize), false);
+            if (building.Kind == ClassicStructureKind.Catapult) ReleaseCatapult(id);
+        }
+        private void ResolveStructures()
+        {
+            if (!StructuresEnabled) return;
+            structureUpdates.Clear(); foreach (var pair in structureAttacks) structureUpdates.Add(pair.Key);
+            foreach (int id in structureUpdates)
+            {
+                if (!structureAttacks.TryGetValue(id,out var plan)) continue;
+                if (!TryGetUnit(id, out UnitState unit) || !OwnsLivingUnit(unit.Faction, id) || !CanAttackStructure(unit.Faction, plan.Target) || !unit.Destination.Equals(plan.Approach))
+                { structureAttacks.Remove(id); continue; }
+                var building = structures[plan.Target];
+                int range = Math.Max(GetUnitSpec(unit).Range, NavigationGrid.CellSize + 500);
+                if (unit.Position.DistanceSquared(building.Position) > (long)range * range || Tick < plan.NextHit) continue;
+                // Building defense is zero in the base definition; unit-versus-building rounding remains provisional.
+                var definition = ClassicUnitCatalog.Get(unit.ClassId);
+                DamageStructure(plan.Target, Math.Max(1, definition.MaxAttack + unit.ItemAttack + unit.ItemMaxAttack));
+                plan.NextHit = Tick + ClassicCombat.AttackPeriodTicks; structureAttacks[id] = plan;
+            }
+            if (Tick % (TicksPerSecond / 2) != 0) return;
+            ResolveCatapultEntries();
+            for (int id = 0; id < structures.Count; id++)
+            {
+                var building = structures[id]; int owner = StructureOwner(building);
+                if (building.Site >= 0 && building.Owner != owner)
+                { building.Owner = owner; building.GateMode = ClassicGateMode.Automatic; structures[id] = building; structureRepairTick[id] = 0; }
+                if (structureRepairTick[id] > 0 && Tick >= structureRepairTick[id])
+                {
+                    bool restoring = !building.Alive;
+                    if (restoring && building.Kind == ClassicStructureKind.Wall && navigation != null && !TrySetObstacle(World.XCell(building.Position.X, NavigationGrid.CellSize), World.ZCell(building.Position.Z, NavigationGrid.CellSize), true)) continue;
+                    building.Health = Math.Min(building.MaximumHealth, building.Health + 250); structures[id] = building;
+                    structureRepairTick[id] = building.Health == building.MaximumHealth ? 0 : Tick + RepairInterval;
+                }
+                if (!building.Alive || !ValidPlayer(owner) || IsEliminated(owner)) continue;
+                if (building.Kind == ClassicStructureKind.Gate)
+                {
+                    int presence = useSpatialGrid ? grid.Presence(units, building.Position, 350 * ReferenceScale) : StructurePresence(building.Position, 350 * ReferenceScale);
+                    bool open = building.GateMode == ClassicGateMode.Open || building.GateMode == ClassicGateMode.Automatic && (presence & HostileMask(owner)) == 0 && (presence & GateFriendlyMask(owner)) != 0;
+                    SetGateOpen(id, open);
+                }
+                else if (building.Kind == ClassicStructureKind.Tower && Tick >= structureFireTick[id])
+                {
+                    int target = FindStructureTarget(owner, building.Position, 250 * ReferenceScale, 500 * ReferenceScale);
+                    if (target >= 0) { DamageItemTarget(target, 40); structureFireTick[id] = Tick + 8; }
+                }
+                else if (building.Kind == ClassicStructureKind.Catapult) ResolveCatapult(id);
+            }
+        }
+        private int FindStructureTarget(int owner, Position center, int minimumRange, int maximumRange)
+        {
+            if (useSpatialGrid)
+            {
+                int slot = grid.FindEnemy(units,new UnitState { Faction = owner, Position = center },maximumRange,Fog,hostileMask:HostileMask(owner),minimumRange:minimumRange);
+                return slot < 0 ? -1 : units[slot].Id;
+            }
+            int target = -1; long best = (long)maximumRange * maximumRange;
+            for (int i = 0; i < units.Count; i++)
+            {
+                var u = units[i]; if (!u.OnField || !IsHostile(owner, u.Faction) || !CanSeeUnit(owner, u)) continue;
+                long distance = u.Position.DistanceSquared(center);
+                if (distance < (long)minimumRange * minimumRange || distance > best || distance == best && target >= 0 && target < u.Id) continue;
+                best = distance; target = u.Id;
+            }
+            return target;
+        }
+        private int GateFriendlyMask(int owner)
+        {
+            int mask = 1 << owner;
+            for (int faction = 0; faction < PlayerCount; faction++) if (Relation(owner,faction) == DiplomaticRelation.Ally) mask |= 1 << faction;
+            return mask;
+        }
+        private int StructurePresence(Position position,int range)
+        {
+            int mask = 0;
+            for (int i = 0; i < units.Count; i++)
+            {
+                var u = units[i]; if (u.OnField && !IsWaterUnit(u.ClassId) && u.ClassId != ClassicUnitClass.Wagon && u.Position.DistanceSquared(position) <= (long)range*range) mask |= 1 << u.Faction;
+            }
+            return mask;
+        }
+        private void CancelStructureOrders(int id) { structureAttacks.Remove(id); catapultEntries.Remove(id); }
+    }
+}

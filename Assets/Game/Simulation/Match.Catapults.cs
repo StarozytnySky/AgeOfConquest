@@ -1,0 +1,120 @@
+using System;
+using System.Collections.Generic;
+
+namespace Aoc.Simulation
+{
+    public sealed partial class Match
+    {
+        private readonly Dictionary<int, int> catapultTargets = new Dictionary<int, int>();
+        private readonly List<int> catapultEntryUpdates = new List<int>();
+        public int CatapultCrewCount(int id) => catapultCrew.TryGetValue(id, out var crew) ? crew.Count : 0;
+        private bool CanBuildCatapult(int faction, int id) => OwnsLivingUnit(faction, id) && ClassicProgression.Eligible(units[unitSlots[id]].ClassId) && ClassicCombat.CanAttack(units[unitSlots[id]].ClassId);
+
+        /// <summary>Assign at most ten nearest selected soldiers to a stationary catapult construction site.</summary>
+        public bool QueueBuildCatapult(int faction, IReadOnlyList<int> ids, Position position)
+        {
+            if (!StructuresEnabled || Result != MatchResult.Running || !ValidPlayer(faction) || ids == null || !World.Clamp(position).Equals(position) || navigation != null && !navigation.IsWalkable(position)) return false;
+            var builders = new List<int>();
+            foreach (int id in ids) if (CanBuildCatapult(faction, id) && !builders.Contains(id)) builders.Add(id);
+            if (builders.Count < CatapultMinimumCrew) return false;
+            builders.Sort((a,b) => { int compare = units[unitSlots[a]].Position.DistanceSquared(position).CompareTo(units[unitSlots[b]].Position.DistanceSquared(position)); return compare != 0 ? compare : a.CompareTo(b); });
+            if (builders.Count > CatapultCapacity) builders.RemoveRange(CatapultCapacity, builders.Count - CatapultCapacity);
+            orders.Add(new Order { Kind = OrderKind.BuildCatapult, Faction = faction, Members = builders.ToArray(), Destination = position }); return true;
+        }
+        public bool QueueCatapultDisband(int faction, int id)
+        {
+            if (Result != MatchResult.Running || !OwnsStructure(faction,id) || structures[id].Kind != ClassicStructureKind.Catapult || !structures[id].Alive) return false;
+            orders.Add(new Order { Kind = OrderKind.DisbandCatapult, Faction = faction, TargetId = id }); return true;
+        }
+        public bool QueueCatapultAttack(int faction, int id, int target)
+        {
+            if (Result != MatchResult.Running || !OwnsStructure(faction,id) || structures[id].Kind != ClassicStructureKind.Catapult || !structures[id].Built || !structures[id].Alive || !CanAttackStructure(faction,target) || !CatapultInRange(structures[id],structures[target].Position)) return false;
+            orders.Add(new Order { Kind = OrderKind.CatapultAttack, Faction = faction, UnitId = id, TargetId = target }); return true;
+        }
+        private bool CatapultInRange(ClassicStructureState catapult, Position target)
+        {
+            long distance = catapult.Position.DistanceSquared(target);
+            return distance >= 301L * ReferenceScale * 301 * ReferenceScale && distance <= 800L * ReferenceScale * 800 * ReferenceScale;
+        }
+        private void ApplyCatapultOrder(Order order)
+        {
+            if (order.Kind == OrderKind.DisbandCatapult)
+            {
+                if (!OwnsStructure(order.Faction,order.TargetId) || structures[order.TargetId].Kind != ClassicStructureKind.Catapult) return;
+                ReleaseCatapult(order.TargetId); DamageStructure(order.TargetId,int.MaxValue); return;
+            }
+            if (order.Kind == OrderKind.CatapultAttack)
+            {
+                int id = order.UnitId;
+                if (OwnsStructure(order.Faction,id) && structures[id].Kind == ClassicStructureKind.Catapult && structures[id].Built && structures[id].Alive && CanAttackStructure(order.Faction,order.TargetId) && CatapultInRange(structures[id],structures[order.TargetId].Position)) catapultTargets[id] = order.TargetId;
+                return;
+            }
+            if (!StructuresEnabled || order.Members == null || navigation != null && !navigation.IsWalkable(order.Destination)) return;
+            int count = 0; foreach (int id in order.Members) if (CanBuildCatapult(order.Faction,id)) count++;
+            if (count < CatapultMinimumCrew) return;
+            foreach (var s in structures) if (s.Alive && s.Position.DistanceSquared(order.Destination) < 2000L * 2000) return;
+            int catapult = AddStructure(ClassicStructureKind.Catapult,-1,order.Faction,order.Destination,CatapultHealth,false);
+            catapultCrew.Add(catapult,new List<int>(CatapultCapacity));
+            foreach (int id in order.Members)
+            {
+                if (!CanBuildCatapult(order.Faction,id)) continue;
+                CancelTactical(id); SuspendHeroFollow(id); ApplyMoveTo(id,order.Destination,0);
+                var u = units[unitSlots[id]]; u.TacticalMode = TacticalOrderMode.Move; u.TacticalDestination = order.Destination; units[unitSlots[id]] = u;
+                catapultEntries[id] = catapult;
+            }
+        }
+        private void ResolveCatapultEntries()
+        {
+            if (catapultEntries.Count == 0) return;
+            catapultEntryUpdates.Clear(); foreach (var pair in catapultEntries) catapultEntryUpdates.Add(pair.Key);
+            foreach (int id in catapultEntryUpdates)
+            {
+                if (!catapultEntries.TryGetValue(id,out int target)) continue;
+                var catapult = structures[target]; var crew = catapultCrew[target];
+                if (!TryGetUnit(id,out UnitState u) || !CanBuildCatapult(u.Faction,id) || u.Faction != catapult.Owner || !catapult.Alive || !u.Destination.Equals(catapult.Position) || crew.Count >= CatapultCapacity) { catapultEntries.Remove(id); continue; }
+                if (u.Position.DistanceSquared(catapult.Position) > 2000L*2000) continue;
+                EnterVehicle(id,-target-1,catapult.Position); crew.Add(id);
+            }
+        }
+        private void ResolveCatapult(int id)
+        {
+            var catapult = structures[id]; var crew = catapultCrew[id];
+            if (crew.Count == 0)
+            {
+                catapultEmptyTicks[id] += TicksPerSecond/2;
+                if (catapultEmptyTicks[id] > 20*TicksPerSecond) DamageStructure(id,CatapultHealth*CatapultDecayPercent/200);
+                return;
+            }
+            catapultEmptyTicks[id] = 0;
+            if (!catapult.Built)
+            {
+                catapult.Health = Math.Min(catapult.MaximumHealth,catapult.Health + CatapultHealth*CatapultBuildPercent*crew.Count/(CatapultCapacity*200));
+                catapult.Built = catapult.Health == catapult.MaximumHealth; structures[id] = catapult; return;
+            }
+            if (Tick < structureFireTick[id]) return;
+            if (!catapultTargets.TryGetValue(id,out int target) || !CanAttackStructure(catapult.Owner,target) || !CatapultInRange(catapult,structures[target].Position))
+            {
+                target = -1; long nearest = long.MaxValue;
+                foreach (var s in structures)
+                {
+                    if (!CanAttackStructure(catapult.Owner,s.Id) || !CatapultInRange(catapult,s.Position)) continue;
+                    long distance = catapult.Position.DistanceSquared(s.Position); if (distance >= nearest) continue; nearest = distance; target = s.Id;
+                }
+            }
+            if (target >= 0)
+            {
+                DamageStructure(target,60); structureFireTick[id] = Tick + Math.Max(1,600*TicksPerSecond/(40+28*crew.Count)); return;
+            }
+            int unit = FindStructureTarget(catapult.Owner,catapult.Position,301*ReferenceScale,800*ReferenceScale);
+            if (unit >= 0) { DamageItemTarget(unit,60); structureFireTick[id] = Tick + Math.Max(1,600*TicksPerSecond/(40+28*crew.Count)); }
+        }
+        private void ReleaseCatapult(int id)
+        {
+            if (!catapultCrew.TryGetValue(id,out var crew)) return;
+            foreach (int member in crew)
+                if (TryGetUnit(member,out UnitState u) && u.Alive && u.VehicleHolder == -id-1)
+                    ExitVehicle(member,structures[id].Position);
+            crew.Clear(); catapultTargets.Remove(id);
+        }
+    }
+}

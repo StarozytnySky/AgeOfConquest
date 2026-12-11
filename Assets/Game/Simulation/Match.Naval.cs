@@ -1,0 +1,246 @@
+using System;
+using System.Collections.Generic;
+
+namespace Aoc.Simulation
+{
+    public sealed partial class Match
+    {
+        public const int ShipCapacity = 60, ShipGold = 1000, ShipBuildSeconds = 20;
+        private const int DockArrival = 1400;
+        private NavigationGrid waterNavigation;
+        private WorldHydrology waterTopology;
+        private struct DockPair { public Position Land, Water; }
+        private struct BoardingPlan { public int Ship; public DockPair Dock; }
+        private struct ShipJob { public int Owner, Finish; }
+        private readonly List<DockPair> docks = new List<DockPair>();
+        private readonly Dictionary<int, DockPair> shipyardDocks = new Dictionary<int, DockPair>();
+        private readonly SortedDictionary<int, ShipJob> shipJobs = new SortedDictionary<int, ShipJob>();
+        private readonly SortedDictionary<int, List<int>> shipPassengers = new SortedDictionary<int, List<int>>();
+        private readonly SortedDictionary<int, BoardingPlan> boarding = new SortedDictionary<int, BoardingPlan>();
+        private readonly SortedDictionary<int, DockPair> unloading = new SortedDictionary<int, DockPair>();
+        private readonly List<int> navalUpdates = new List<int>();
+        private readonly List<int> sunkShips = new List<int>();
+        public bool NavalEnabled => waterNavigation != null;
+        public static bool IsWaterUnit(ClassicUnitClass id) => id == ClassicUnitClass.ShipL || id == ClassicUnitClass.ShipS;
+        public bool IsNavigableWater(Position position) => waterNavigation != null && waterNavigation.IsWalkable(position);
+        public IEnumerable<int> ShipIds => shipPassengers.Keys;
+        public int ShipPassengerCount(int id) => shipPassengers.TryGetValue(id, out var passengers) ? passengers.Count : 0;
+        public int ShipyardAt(int site) => shipyardStructures != null && (uint)site < shipyardStructures.Length ? shipyardStructures[site] : -1;
+        public int ShipBuildRemaining(int id) => shipJobs.TryGetValue(id, out var job) ? Math.Max(0, job.Finish - Tick) : 0;
+
+        /// <summary>Create one water-only navigation graph and cardinal dry-land/water pairs.</summary>
+        private void InitializeNaval(ProceduralTerrain terrain, HashSet<Position> occupied)
+        {
+            waterTopology = terrain.Hydrology;
+            if (waterTopology.WaterCellCount == 0) return;
+            waterNavigation = waterTopology.CreateNavigation();
+            foreach (Position shore in waterTopology.ShoreSites())
+            {
+                if (!navigation.IsWalkable(shore)) continue;
+                int x = World.XCell(shore.X, NavigationGrid.CellSize), z = World.ZCell(shore.Z, NavigationGrid.CellSize);
+                for (int direction = 0; direction < 4; direction++)
+                {
+                    int nx = x + (direction == 0 ? -1 : direction == 1 ? 1 : 0), nz = z + (direction == 2 ? -1 : direction == 3 ? 1 : 0);
+                    if ((uint)nx >= waterNavigation.WidthCells || (uint)nz >= waterNavigation.DepthCells || !waterTopology.IsNavigable(nx, nz)) continue;
+                    docks.Add(new DockPair { Land = shore, Water = waterNavigation.GetCellCenter(nx, nz) });
+                }
+            }
+            // Provisional generated shipyards: coastal town services, not yet independent settlements.
+            for (int site = 0; site < settlements.Count; site++)
+            {
+                if (settlements[site].Kind == SettlementKind.Village) continue;
+                Position center = settlements[site].Position;
+                long best = 30000L * 30000; int chosen = -1;
+                for (int i = 0; i < docks.Count; i++)
+                {
+                    var dock = docks[i]; long distance = dock.Land.DistanceSquared(center);
+                    if (distance >= best || occupied.Contains(dock.Land)) continue;
+                    best = distance; chosen = i;
+                }
+                if (chosen < 0) continue;
+                var selected = docks[chosen]; occupied.Add(selected.Land);
+                int id = AddStructure(ClassicStructureKind.Shipyard,site,settlements[site].Owner,selected.Land,BuildingHealth);
+                shipyardStructures[site] = id; shipyardDocks.Add(id,selected);
+            }
+        }
+        private int WaterRegion(Position position) => waterTopology.RegionAt(World.XCell(position.X,NavigationGrid.CellSize),World.ZCell(position.Z,NavigationGrid.CellSize));
+        private bool TryDock(Position requested, Position vessel, long maximumDistance, out DockPair result)
+        {
+            result = default; if (waterNavigation == null || !waterNavigation.IsWalkable(vessel)) return false;
+            int region = WaterRegion(vessel); long best = maximumDistance;
+            bool found = false;
+            foreach (var dock in docks)
+            {
+                long distance = requested.DistanceSquared(dock.Land);
+                if (distance > best || (found && distance == best) || !navigation.IsWalkable(dock.Land) || WaterRegion(dock.Water) != region) continue;
+                best = distance; result = dock; found = true;
+            }
+            return found;
+        }
+        private bool OwnsShip(int faction, int id) => OwnsLivingUnit(faction,id) && units[unitSlots[id]].ClassId == ClassicUnitClass.ShipL;
+        public bool CanBuildShip(int faction, int yard) => NavalEnabled && OwnsStructure(faction,yard) && structures[yard].Alive && shipyardDocks.ContainsKey(yard) && !shipJobs.ContainsKey(yard) && localEconomies[structures[yard].Site].Gold >= ShipGold;
+        public bool QueueBuildShip(int faction, int yard)
+        {
+            if (Result != MatchResult.Running || !CanBuildShip(faction,yard)) return false;
+            orders.Add(new Order { Kind = OrderKind.BuildShip, Faction = faction, TargetId = yard }); return true;
+        }
+        public bool QueueShipMove(int faction, int ship, Position destination)
+        {
+            if (Result != MatchResult.Running || !OwnsShip(faction,ship) || !IsNavigableWater(destination) || WaterRegion(units[unitSlots[ship]].Position) != WaterRegion(destination)) return false;
+            orders.Add(new Order { Kind = OrderKind.ShipMove, Faction = faction, UnitId = ship, Destination = destination }); return true;
+        }
+        public bool QueueShipAttack(int faction, int ship, int target)
+        {
+            if (Result != MatchResult.Running || !OwnsShip(faction,ship) || !TryGetUnit(target,out UnitState enemy) || !CanSeeUnit(faction,enemy) || !IsHostile(faction,enemy.Faction)) return false;
+            orders.Add(new Order { Kind = OrderKind.ShipAttack, Faction = faction, UnitId = ship, TargetId = target }); return true;
+        }
+        /// <summary>Move the ship and the selected land units to a shared shoreline pair before boarding.</summary>
+        public bool QueueBoardShip(int faction, IReadOnlyList<int> ids, int ship)
+        {
+            if (Result != MatchResult.Running || !OwnsShip(faction,ship) || ids == null || ShipPassengerCount(ship) >= ShipCapacity) return false;
+            var valid = new SortedSet<int>();
+            foreach (int id in ids) if (OwnsLivingUnit(faction,id) && !IsWaterUnit(units[unitSlots[id]].ClassId)) valid.Add(id);
+            if (valid.Count == 0) return false;
+            var members = new int[valid.Count]; valid.CopyTo(members);
+            orders.Add(new Order { Kind = OrderKind.BoardShip, Faction = faction, UnitId = ship, Members = members }); return true;
+        }
+        /// <summary>Unload only onto a valid dry shore, preserving passengers on invalid destinations.</summary>
+        public bool QueueUnloadShip(int faction, int ship, Position destination)
+        {
+            if (Result != MatchResult.Running || !OwnsShip(faction,ship) || ShipPassengerCount(ship) == 0 || !World.Clamp(destination).Equals(destination) || !navigation.IsWalkable(destination) || !TryDock(destination,units[unitSlots[ship]].Position,4000L*4000,out _)) return false;
+            orders.Add(new Order { Kind = OrderKind.UnloadShip, Faction = faction, UnitId = ship, Destination = destination }); return true;
+        }
+        private void ApplyShipMove(int id, Position goal)
+        {
+            CancelTactical(id); SuspendHeroFollow(id); ApplyMoveTo(id,goal,0);
+            var ship = units[unitSlots[id]]; ship.TacticalMode = TacticalOrderMode.Move; ship.TacticalDestination = goal; units[unitSlots[id]] = ship;
+        }
+        private void ApplyNavalOrder(Order order)
+        {
+            if (order.Kind == OrderKind.BuildShip)
+            {
+                if (!CanBuildShip(order.Faction,order.TargetId)) return;
+                int site = structures[order.TargetId].Site; var economy = localEconomies[site]; economy.Gold -= ShipGold; localEconomies[site] = economy;
+                shipJobs[order.TargetId] = new ShipJob { Owner = order.Faction, Finish = Tick + ShipBuildSeconds*TicksPerSecond }; return;
+            }
+            int id = order.UnitId;
+            if (!OwnsShip(order.Faction,id)) return;
+            var ship = units[unitSlots[id]];
+            if (order.Kind == OrderKind.ShipMove)
+            {
+                if (IsNavigableWater(order.Destination) && WaterRegion(ship.Position) == WaterRegion(order.Destination)) ApplyShipMove(id,order.Destination);
+                return;
+            }
+            if (order.Kind == OrderKind.ShipAttack)
+            {
+                if (!TryGetUnit(order.TargetId,out UnitState enemy) || !IsHostile(order.Faction,enemy.Faction) || !CanSeeUnit(order.Faction,enemy)) return;
+                ApplyShipMove(id,ship.Position); ship = units[unitSlots[id]]; ship.TargetId = enemy.Id; ship.TacticalMode = TacticalOrderMode.AttackTarget; units[unitSlots[id]] = ship; return;
+            }
+            if (order.Kind == OrderKind.UnloadShip)
+            {
+                if (ShipPassengerCount(id) == 0 || !navigation.IsWalkable(order.Destination) || !TryDock(order.Destination,ship.Position,4000L*4000,out DockPair exit)) return;
+                ApplyShipMove(id,exit.Water); unloading[id] = exit; return;
+            }
+            int lead = -1; foreach (int member in order.Members) if (OwnsLivingUnit(order.Faction,member) && !IsWaterUnit(units[unitSlots[member]].ClassId)) { lead = member; break; }
+            if (lead < 0 || !TryDock(units[unitSlots[lead]].Position,ship.Position,long.MaxValue,out DockPair boardingDock)) return;
+            int capacity = ShipCapacity - ShipPassengerCount(id); if (capacity <= 0) return;
+            ApplyShipMove(id,boardingDock.Water);
+            foreach (int member in order.Members)
+            {
+                if (!OwnsLivingUnit(order.Faction,member) || IsWaterUnit(units[unitSlots[member]].ClassId)) continue;
+                CancelTactical(member); SuspendHeroFollow(member); ApplyMoveTo(member,boardingDock.Land,0);
+                var u = units[unitSlots[member]]; u.TacticalMode = TacticalOrderMode.Move; u.TacticalDestination = boardingDock.Land; units[unitSlots[member]] = u;
+                boarding[member] = new BoardingPlan { Ship = id, Dock = boardingDock };
+                if (--capacity == 0) break;
+            }
+        }
+        /// <summary>Route vessels through water only. Explicit attacks pursue the last visible water position.</summary>
+        private void PrepareNavalMovement(int slot, UnitState ship)
+        {
+            int speed = ship.OnField && ship.AttackWindup == 0 ? GetUnitSpec(ship).Speed : 0;
+            if (ship.OnField && ship.TargetId >= 0)
+            {
+                if (!TryGetUnit(ship.TargetId,out UnitState target) || !CanSeeUnit(ship.Faction,target) || !IsHostile(ship.Faction,target.Faction))
+                { ship.TargetId = -1; ship.Destination = ship.Position; ship.TacticalMode = TacticalOrderMode.None; }
+                else if (ship.Position.DistanceSquared(target.Position) <= (long)GetUnitSpec(ship).Range*GetUnitSpec(ship).Range) { ship.Destination = ship.Position; speed = 0; }
+                else if (waterNavigation.IsWalkable(target.Position) && WaterRegion(ship.Position) == WaterRegion(target.Position)) ship.Destination = target.Position;
+                else { ship.Destination = ship.Position; speed = 0; } // Shore targets can be fired on only from range.
+            }
+            units[slot] = ship;
+            Position waypoint = ship.Destination;
+            if (speed > 0 && !waterNavigation.TryGetWaypointForTick(ship.Position,ship.Destination,ship.Id,ref routeHints[slot],out waypoint,out _,true)) speed = 0;
+            movementInput[slot] = new MovementInput { From = ship.Position, To = waypoint, Speed = speed };
+        }
+        /// <summary>Store a passenger in a vessel or catapult without creating a replacement unit.</summary>
+        private void EnterVehicle(int id, int holder, Position position)
+        {
+            CancelTactical(id); RetireHeroLinks(id); var u = units[unitSlots[id]];
+            MoveHeldUnit(ref u,position); u.VehicleHolder = holder; u.TacticalMode = TacticalOrderMode.None;
+            u.TargetId = u.PendingAttackTarget = u.TrainingPartnerId = -1; u.AttackWindup = u.SquadMoveSpeed = 0;
+            u.TransportAction = TransportAction.None; u.TransportSite = -1; units[unitSlots[id]] = u;
+        }
+        private void MoveHeldUnit(ref UnitState u, Position position)
+        {
+            int from = World.ChunkAt(u.Position), to = World.ChunkAt(position);
+            if (from != to && u.Alive) { chunkPopulation[from*PlayerCount+u.Faction]--; chunkPopulation[to*PlayerCount+u.Faction]++; }
+            u.Position = u.Destination = position;
+        }
+        private void ExitVehicle(int id, Position position)
+        {
+            var u = units[unitSlots[id]]; MoveHeldUnit(ref u,position); u.VehicleHolder = 0; u.TacticalDestination = position; units[unitSlots[id]] = u;
+            if (routeHints != null) routeHints[unitSlots[id]] = default;
+        }
+        private void ResolveNaval()
+        {
+            if (!NavalEnabled) return;
+            navalUpdates.Clear(); foreach (var pair in shipJobs) navalUpdates.Add(pair.Key);
+            foreach (int id in navalUpdates)
+            {
+                var job = shipJobs[id]; if (!OwnsStructure(job.Owner,id) || !structures[id].Alive) { shipJobs.Remove(id); continue; }
+                if (Tick < job.Finish) continue;
+                if (Spawn(job.Owner,UnitKind.Archer,shipyardDocks[id].Water,ClassicUnitClass.ShipL))
+                { shipPassengers.Add(nextUnitId-1,new List<int>(ShipCapacity)); shipJobs.Remove(id); }
+            }
+            foreach (var pair in shipPassengers)
+                if (TryGetUnit(pair.Key,out UnitState ship) && ship.Alive)
+                    foreach (int member in pair.Value) if (TryGetUnit(member,out UnitState u) && u.Alive) { MoveHeldUnit(ref u,ship.Position); units[unitSlots[member]] = u; }
+            navalUpdates.Clear(); foreach (var pair in boarding) navalUpdates.Add(pair.Key);
+            foreach (int id in navalUpdates)
+            {
+                if (!boarding.TryGetValue(id,out var plan)) continue;
+                if (!TryGetUnit(id,out UnitState u) || !OwnsLivingUnit(u.Faction,id) || !OwnsShip(u.Faction,plan.Ship) || !u.Destination.Equals(plan.Dock.Land) || ShipPassengerCount(plan.Ship) >= ShipCapacity)
+                { boarding.Remove(id); continue; }
+                var ship = units[unitSlots[plan.Ship]];
+                if (!ship.Destination.Equals(plan.Dock.Water) || ship.TargetId >= 0) { boarding.Remove(id); continue; }
+                if (ship.Position.DistanceSquared(plan.Dock.Water) > (long)DockArrival*DockArrival || u.Position.DistanceSquared(plan.Dock.Land) > (long)DockArrival*DockArrival) continue;
+                EnterVehicle(id,plan.Ship+1,ship.Position); shipPassengers[plan.Ship].Add(id);
+            }
+            navalUpdates.Clear(); foreach (var pair in unloading) navalUpdates.Add(pair.Key);
+            foreach (int id in navalUpdates)
+            {
+                var dock = unloading[id];
+                if (!TryGetUnit(id,out UnitState ship) || !ship.OnField || !ship.Destination.Equals(dock.Water) || !navigation.IsWalkable(dock.Land)) { unloading.Remove(id); continue; }
+                if (ship.Position.DistanceSquared(dock.Water) > (long)DockArrival*DockArrival) continue;
+                foreach (int member in shipPassengers[id]) if (TryGetUnit(member,out UnitState u) && u.Alive) ExitVehicle(member,dock.Land);
+                shipPassengers[id].Clear(); unloading.Remove(id);
+            }
+        }
+        /// <summary>Resolve drowning before dense-slot retirement so each passenger is accounted for once.</summary>
+        private void ResolveSinking()
+        {
+            if (!NavalEnabled || !hasCasualties) return;
+            sunkShips.Clear(); foreach (var pair in shipPassengers) if (!TryGetUnit(pair.Key,out UnitState ship) || !ship.Alive) sunkShips.Add(pair.Key);
+            foreach (int id in sunkShips)
+            {
+                foreach (int member in shipPassengers[id]) DamageItemTarget(member,int.MaxValue);
+                shipPassengers.Remove(id); unloading.Remove(id);
+            }
+        }
+        private void RetireVehicleMember(UnitState unit)
+        {
+            if (unit.VehicleHolder > 0 && shipPassengers.TryGetValue(unit.VehicleHolder-1,out var passengers)) passengers.Remove(unit.Id);
+            if (unit.VehicleHolder < 0 && catapultCrew.TryGetValue(-unit.VehicleHolder-1,out var crew)) crew.Remove(unit.Id);
+        }
+        private void CancelNavalOrders(int id) { boarding.Remove(id); unloading.Remove(id); }
+    }
+}

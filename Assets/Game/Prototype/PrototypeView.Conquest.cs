@@ -39,7 +39,7 @@ namespace Aoc.Prototype
         {
             if (!UsesClassicGameplay) return false;
             if (diplomacyOpen && DiplomacyRect().Contains(point)) return true;
-            if (BlocksInfrastructureHud(point)) return true;
+            if (BlocksInfrastructureHud(point) || BlocksStructureHud(point)) return true;
             if (ShowsGarrison && GarrisonRect().Contains(point)) return true;
             if (ShowsGarrison) for (int i = 0; i < TownActionCount; i++) if (TownActionRect(i).Contains(point)) return true;
             if (SelectedHero() >= 0) for (int i = 0; i < ClassicItems.Slots; i++) if (InventorySlot(i).Contains(point)) return true;
@@ -51,7 +51,7 @@ namespace Aoc.Prototype
         }
         private void ResetConquestControls()
         {
-            diplomacyOpen = pendingCapture = pendingExplore = pendingEnter = researchOpen = pendingWrath = false; researchPage=0; diplomacyPlayer = 1; ClearItemTarget();
+            diplomacyOpen = pendingCapture = pendingExplore = pendingEnter = researchOpen = pendingWrath = false; researchPage=0; diplomacyPlayer = 1; selectedStructure = -1; pendingCatapult = false; ClearItemTarget();
         }
         private bool HandleConquestHud(Mouse mouse, Keyboard keys, Vector2 screen)
         {
@@ -66,7 +66,7 @@ namespace Aoc.Prototype
                 }
                 return mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame;
             }
-            if (HandleInfrastructureHud(mouse, point)) return true;
+            if (HandleStructureHud(mouse,point) || HandleInfrastructureHud(mouse, point)) return true;
             if (ShowsGarrison && GarrisonRect().Contains(point))
             {
                 if (mouse.leftButton.wasPressedThisFrame) match.QueueGarrisonExit(0, selectedSettlement);
@@ -222,6 +222,7 @@ namespace Aoc.Prototype
                 }
             }
             DrawInfrastructureHud();
+            DrawStructureHud();
             if (diplomacyOpen)
             {
                 Rect panel = DiplomacyRect(); battleHud.Box(panel, "");

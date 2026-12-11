@@ -10,6 +10,7 @@ namespace Aoc.Simulation
         public bool CanTownAction(int faction, int site, TownAction action)
         {
             if (!OwnsGarrison(faction, site) || (uint)action > (uint)TownAction.RepayLoan) return false;
+            if (InfrastructureEnabled && !ServiceOperational(site,SettlementService.Tavern)) return false;
             if (InfrastructureEnabled && ResearchRemaining(faction, site, SettlementService.Tavern) > 0) return false;
             if (townPlans[site].Finish != 0) return false;
             if (action == TownAction.TakeLoan || action == TownAction.RepayLoan) return CanLoanAction(faction, site, action);
@@ -42,6 +43,7 @@ namespace Aoc.Simulation
             {
                 var plan = townPlans[site]; if (plan.Finish == 0) continue;
                 if (!OwnsGarrison(plan.Owner, site)) { townPlans[site] = default; continue; }
+                if (InfrastructureEnabled && !ServiceOperational(site,SettlementService.Tavern)) { plan.Finish++; townPlans[site] = plan; continue; }
                 if (Tick < plan.Finish) continue;
                 var e = localEconomies[site];
                 if (plan.Action == TownAction.IncreasePopulation) e.Population = Math.Min(ClassicEconomy.PopulationLimit, e.Population + 10);

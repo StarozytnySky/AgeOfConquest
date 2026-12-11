@@ -1,7 +1,11 @@
-# Age of Conquest — 0.5.5.1 Classic Infrastructure (compilation hotfix)
+# Age of Conquest — 0.5.6 Classic Structures, Siege & Naval Gameplay
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## Classic Structures, Siege & Naval Gameplay (0.5.6)
+
+In Strategic Game, select an individual building label to open its service or structure controls. Right-click a visible hostile structure with selected troops to attack it. Gates have automatic/open/closed modes, walls and gates affect land navigation, and damaged services pause work. Select infantry, press **B**, and right-click dry ground to place a crew-built catapult; select its label to disband or right-click a hostile structure in range to target it. Select a coastal shipyard label to build a warship. Right-click a friendly warship with selected land troops to board via a shore rendezvous, then select the ship and right-click water to sail or nearby dry land to unload. These are source implementations, not runtime-verified features. Town service labels and ship/catapult visuals are provisional; only existing fortification cards are reused. No new art import required. See [scope and open gates](docs/ck/CK-13_STRUCTURES_SIEGE_NAVAL.md).
 
 ## Compilation hotfix (0.5.5.1)
 

@@ -1,3 +1,11 @@
+# 0.5.6 — Classic Structures, Siege & Naval Gameplay
+
+- Add independent service buildings with health, explicit attacks, repair and paused service jobs; sample walls, automatic/manual gates and defensive towers.
+- Add crew-built stationary catapults, construction/decay, target selection and disbanding.
+- Add coastal shipyard proxies, timed warship construction, water-only movement, boarding, unloading and sinking cleanup.
+- Integrate structure fog, contextual controls and reuse existing fortification sprites; ship hull and structure labels remain provisional.
+- Author three regression cases; no C# execution, Unity compilation, parity or performance verification. Full fortification layouts, cargo boats, remaining rituals and native score/time modes are still open.
+
 # 0.5.5.1 — Compilation hotfix
 
 - Fix CS0136 in the Explore order fallback by using a distinct local variable name.

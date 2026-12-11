@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.5.5.1 (compilation hotfix for 0.5.5; parity and runtime verification open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.5.6 (structures, siege and naval source implementation; parity and runtime verification open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Current release sequence — Celtic Kings Fidelity
@@ -30,12 +30,24 @@ implementation remains unchanged; previous visual and measured performance gates
 not distributed. See `docs/ck/CK-12_01_03_ASSET_IMPORT.md` and
 `docs/ck/ASSET_DECODE_VALIDATION.json`.
 
-## Compilation hotfix (0.5.5.1)
+## Structures, Siege & Naval gate (0.5.6)
+
+- [x] CK-13.11 independent service identity/health, visible hostile structure attack, paid repair, service pause/resume, sample wall/gate obstacles, automatic/manual gates, tower attack and fog contribution.
+- [x] CK-13.9/13.11 stationary crew-built catapult, 1–10 crew, construction and empty decay, bounded siege range, disband and automatic/explicit targeting. Exact projectile, splash, aiming, stop and crew rules open.
+- [x] CK-13.6/13.11 water-only navigation, generated coastal shipyard proxy, timed ShipL recruitment, 60-place boarding/unloading, preserved unit identity/stats and sinking cleanup. Full ShipS cargo transport and independent shipyard economy/capture open.
+- [x] Integrate contextual HUD labels, existing wall/gate/tower cards and provisional ship hull. Retain prior land collision/road rules; original independent service/ship/catapult graphics, full perimeter and city layout remain open.
+- [x] Author three NUnit regression cases and record original file hashes. No tests or C# compilation executed in this environment.
+- [ ] 0.5.7 combined remaining gameplay: independent shipyards and cargo boats, full siege/fortification semantics, four religious abilities, tavern services, native score/time modes, formation bonuses, diplomacy/shared control, AI for naval/siege and remaining inventory effects. Native engine semantics must be confirmed, not assumed.
+- [ ] CK-13.14 complete Unity/.NET compilation, reference comparison, gameplay/stability regression, 20,000 active-unit benchmark and visual verification. No 1:1 claim yet.
+
+See `docs/ck/CK-13_STRUCTURES_SIEGE_NAVAL.md` and `docs/ck/CK-13_STRUCTURES_SIEGE_NAVAL_SOURCE_EVIDENCE.json`.
+
+## Compilation hotfix (0.5.5.1, historical)
 
 - [x] Correct CS0136 in `PrototypeView.IssueOrder` (Explore fallback).
 - [x] Scope UAL0010/UAL0013 exemptions to the immutable-in-use item and research reference catalogs, consistent with `ClassicUnitCatalog` and `WorldLayout`. Keep the simulation assembly engine-free and leave the analyzer enabled elsewhere.
 - [ ] Confirm Unity compilation and absence of the five reported diagnostics in the actual editor. No runtime tests executed here.
-- [ ] Continue 0.5.6 structures, siege and naval gameplay; all existing parity and performance gates remain open.
+- [x] Continue 0.5.6 structures, siege and naval gameplay in source; all existing parity and performance gates remain open.
 
 ## Classic Infrastructure gate (0.5.5)
 

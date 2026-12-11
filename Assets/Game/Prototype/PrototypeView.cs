@@ -552,7 +552,7 @@ namespace Aoc.Prototype
         }
 
         private Material OwnerMaterial(int faction) => faction >= 0 && faction < factionMaterials.Length ? factionMaterials[faction] : neutral;
-        private Vector3 ToWorld(Position p) => new Vector3(p.X / 1000f, Terrain == null ? 0f : Terrain.HeightAt(p) / 1000f, p.Z / 1000f);
+        private Vector3 ToWorld(Position p) => new Vector3(p.X / 1000f, Terrain == null ? 0f : Terrain.SurfaceHeightAt(p) / 1000f, p.Z / 1000f);
 
         private void Update()
         {
@@ -612,6 +612,7 @@ namespace Aoc.Prototype
                 fogRenderer?.Mask, fogRenderer == null ? Vector4.zero : fogRenderer.Bounds);
             territoryRenderer?.Render(view);
             classicSettlements?.Render(match, view, chunkRenderer, IsStrategicView, spriteDepthScale);
+            DrawNavalVisuals();
             long renderStart = System.Diagnostics.Stopwatch.GetTimestamp();
             spriteRenderer?.Render(match, selectedIds, view, chunkRenderer, IsStrategicView, spriteDepthScale);
             spriteCpuMilliseconds = (System.Diagnostics.Stopwatch.GetTimestamp()-renderStart)*1000.0/System.Diagnostics.Stopwatch.Frequency;
@@ -788,7 +789,7 @@ namespace Aoc.Prototype
                             if (control) controlGroups.Store(i, selection);
                             else
                             {
-                                selectedSettlement = -1;
+                                selectedSettlement = -1; selectedStructure = -1; pendingCatapult = false;
                                 pendingTransport = TransportAction.None;
                                 controlGroups.Recall(i, selection, id => match.TryGetUnit(id, out UnitState unit) && unit.OnField && unit.Faction == 0);
                                 match.ExpandHeroSelection(0, selection, selectedIds);
@@ -804,9 +805,10 @@ namespace Aoc.Prototype
                     if (UsesClassicGameplay && !control) diplomacyOpen = !diplomacyOpen;
                     else if (!frontendAttached) ResetMatch();
                 }
-                if (UsesClassicGameplay && keys.gKey.wasPressedThisFrame && selection.Count > 0) { pendingEnter = !pendingEnter; pendingCapture = pendingExplore = false; ClearItemTarget(); pendingTactical = TacticalOrderMode.None; pendingWrath = false; pendingTransport = TransportAction.None; }
-                if (UsesClassicGameplay && keys.cKey.wasPressedThisFrame && selection.Count > 0) { pendingCapture = !pendingCapture; pendingEnter = pendingExplore = false; ClearItemTarget(); pendingTactical = TacticalOrderMode.None; pendingWrath = false; pendingTransport = TransportAction.None; }
-                if (UsesClassicGameplay && keys.eKey.wasPressedThisFrame && selection.Count > 0) { pendingExplore = !pendingExplore; pendingEnter = pendingCapture = false; ClearItemTarget(); pendingTactical = TacticalOrderMode.None; pendingWrath = false; pendingTransport = TransportAction.None; }
+                if (UsesClassicGameplay && match.StructuresEnabled && keys.bKey.wasPressedThisFrame && selection.Count > 0) { pendingCatapult = !pendingCatapult; pendingEnter = pendingCapture = pendingExplore = pendingWrath = false; ClearItemTarget(); pendingTactical = TacticalOrderMode.None; pendingTransport = TransportAction.None; }
+                if (UsesClassicGameplay && keys.gKey.wasPressedThisFrame && selection.Count > 0) { pendingCatapult = false; pendingEnter = !pendingEnter; pendingCapture = pendingExplore = false; ClearItemTarget(); pendingTactical = TacticalOrderMode.None; pendingWrath = false; pendingTransport = TransportAction.None; }
+                if (UsesClassicGameplay && keys.cKey.wasPressedThisFrame && selection.Count > 0) { pendingCatapult = false; pendingCapture = !pendingCapture; pendingEnter = pendingExplore = false; ClearItemTarget(); pendingTactical = TacticalOrderMode.None; pendingWrath = false; pendingTransport = TransportAction.None; }
+                if (UsesClassicGameplay && keys.eKey.wasPressedThisFrame && selection.Count > 0) { pendingCatapult = false; pendingExplore = !pendingExplore; pendingEnter = pendingCapture = false; ClearItemTarget(); pendingTactical = TacticalOrderMode.None; pendingWrath = false; pendingTransport = TransportAction.None; }
                 if (keys.f6Key.wasPressedThisFrame && match.Fog == null) ToggleDynamicObstacle();
                 if (keys.f7Key.wasPressedThisFrame) renderDiagnostics = !renderDiagnostics;
             }
@@ -1005,6 +1007,7 @@ namespace Aoc.Prototype
 
         private void SelectAll()
         {
+            selectedStructure = -1; pendingCatapult = false;
             strategicDirty = true;
             selectedSettlement = -1;
             selection.Clear();
@@ -1040,7 +1043,8 @@ namespace Aoc.Prototype
 
         private void SelectAt(Vector2 point, bool additive)
         {
-            ClearItemTarget(); pendingEnter = pendingCapture = pendingExplore = false;
+            ClearItemTarget(); pendingEnter = pendingCapture = pendingExplore = pendingCatapult = false;
+            selectedStructure = -1;
             if (!additive) { selection.Clear(); selectedSettlement = -1; }
             selectedIds.Clear();
             foreach (int id in selection) selectedIds.Add(id);
@@ -1074,7 +1078,7 @@ namespace Aoc.Prototype
                 }
             }
             if (selection.Count == 0 && !additive && (dragStart - point).sqrMagnitude < 64)
-                selectedSettlement = PickKnownSettlement(point);
+                { if (!SelectStructureAt(point)) selectedSettlement = PickKnownSettlement(point); }
             if (selection.Count > 0) selectedSettlement = -1;
             match.ExpandHeroSelection(0, selection, selectedIds);
         }
@@ -1119,6 +1123,7 @@ namespace Aoc.Prototype
                 pendingTransport = TransportAction.None;
                 return;
             }
+            if (HandleStructureOrder(screen,contextualAttach)) return;
             int enemy, friendlyHero = -1;
             if (IsStrategicView)
             {
@@ -1168,6 +1173,7 @@ namespace Aoc.Prototype
                 {
                     ExpandOrderSelection();
                     match.QueueTacticalAttack(0, orderSelection, enemy, append, hero >= 0 && IsExclusiveHeroSelection(hero) ? hero : -1);
+                    foreach (int id in orderSelection) if (match.TryGetUnit(id,out UnitState vessel) && vessel.ClassId == ClassicUnitClass.ShipL) match.QueueShipAttack(0,id,enemy);
                 }
                 else if (hero >= 0 && IsExclusiveHeroSelection(hero)) match.QueueHeroAttack(0, hero, enemy);
                 else
@@ -1237,6 +1243,8 @@ namespace Aoc.Prototype
             {
                 ExpandOrderSelection();
                 queued = match.QueueTacticalGround(0, orderSelection, mode, destination, append, hero >= 0 && IsExclusiveHeroSelection(hero) ? hero : -1);
+                foreach (int id in orderSelection) if (match.TryGetUnit(id,out UnitState vessel) && vessel.ClassId == ClassicUnitClass.ShipL)
+                    queued |= match.IsNavigableWater(destination) ? match.QueueShipMove(0,id,destination) : match.QueueUnloadShip(0,id,destination);
             }
             else if (hero >= 0 && IsExclusiveHeroSelection(hero)) queued = match.QueueHeroMove(0, hero, destination);
             else { ExpandOrderSelection(); queued = match.QueueFormationMove(0, orderSelection, destination); }
@@ -1374,7 +1382,7 @@ namespace Aoc.Prototype
                 {
                     UnitState state = match.UnitAt(i);
                     GameObject obj = unitViews[i];
-                    if (!match.CanSeeUnit(0, state) || !chunkRenderer.IsVisible(state.Position))
+                    if (Match.IsWaterUnit(state.ClassId) || !match.CanSeeUnit(0, state) || !chunkRenderer.IsVisible(state.Position))
                     {
                         if (obj != null && obj.activeSelf) obj.SetActive(false);
                         continue;
@@ -1872,6 +1880,7 @@ namespace Aoc.Prototype
             spriteRenderer?.Dispose();
             classicSettlements?.Dispose();
             battleHud?.Dispose();
+            if (shipHull != null) Destroy(shipHull);
             hudMinimap?.Dispose();
             localHud?.Dispose();
             match?.Dispose();
