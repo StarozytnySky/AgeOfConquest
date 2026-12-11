@@ -8,6 +8,12 @@ namespace Aoc.Simulation
         private void PlanExtendedOpponent(int faction, int home, List<int> army)
         {
             if (!InfrastructureEnabled || home < 0) return;
+            for (int site = 0; site < settlements.Count; site++)
+            {
+                if (settlements[site].Owner != faction || !ClassicEconomy.IsOutpost(settlements[site].Kind)) continue;
+                if (settlements[site].Kind == SettlementKind.GallicOutpost && !OutpostSellsFood(faction,site)) QueueOutpostSales(faction,site,true);
+                if (TributeTarget(site) < 0) QueueTribute(faction,site,home);
+            }
             int port = NearestOwnedPort(faction,home);
             int yard = ShipyardAt(port), battleShip = -1, healer = -1;
             foreach (int id in ShipIds)

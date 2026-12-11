@@ -199,12 +199,12 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Apply reversible item bonuses to the existing typed interpolation.</summary>
-        public static int EquippedDamage(UnitState attacker, UnitState defender, int attackerLevel, int defenderLevel)
+        public static int EquippedDamage(UnitState attacker, UnitState defender, int attackerLevel, int defenderLevel, bool maximumDamage = false)
         {
             var a = ClassicUnitCatalog.Get(attacker.ClassId); var d = ClassicUnitCatalog.Get(defender.ClassId);
             if (!CanAttack(attacker.ClassId)) return 0;
             int defense = a.DamageType == DamageType.Slash ? d.SlashDefense + defender.ItemSlash : d.PierceDefense + defender.ItemPierce;
-            long interpolation = Math.Max(0L, Math.Min(20L, 20L + attackerLevel - defenderLevel - defense));
+            long interpolation = maximumDamage ? 20 : Math.Max(0L, Math.Min(20L, 20L + attackerLevel - defenderLevel - defense));
             return a.MinAttack + attacker.ItemAttack + (int)((a.MaxAttack - a.MinAttack + attacker.ItemMaxAttack) * interpolation / 20);
         }
 

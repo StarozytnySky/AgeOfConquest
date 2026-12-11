@@ -1,3 +1,10 @@
+# 0.6.2 — Economy & Strategic Fidelity
+
+- Add Gallic and Roman outpost economy, capture, garrisons, tribute and AI integration.
+- Add Roman Scout Area with paid temporary visibility and settlement center repair.
+- Add a partial Bloodlust ritual and source-backed metadata for remaining global rituals.
+- Update command ledger to 138 partial, five missing, six unresolved and one scenario. Runtime acceptance open.
+
 # 0.6.1 — Combat & Unit Fidelity
 
 - Use original per-class attack duration and action timing for land combat and training; preserve provisional damage formula and unsupported ship fallback.

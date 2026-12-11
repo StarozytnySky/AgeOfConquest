@@ -23,7 +23,8 @@ namespace Aoc.Simulation
         public const int MinimumPopulation = 10, DefaultPopulation = 100;
         public const int InitialGold = 2500, InitialFood = 220;
         public const int ShipyardStockLimit = 10000, VillageStockLimit = 5000;
-        public static int Capacity(SettlementKind kind) => kind == SettlementKind.Shipyard ? ShipyardStockLimit : kind == SettlementKind.Village ? VillageStockLimit : StockLimit;
+        public static bool IsOutpost(SettlementKind kind) => kind == SettlementKind.GallicOutpost || kind == SettlementKind.RomanOutpost;
+        public static int Capacity(SettlementKind kind) => kind == SettlementKind.Shipyard || IsOutpost(kind) ? ShipyardStockLimit : kind == SettlementKind.Village ? VillageStockLimit : StockLimit;
         public const int StockLimit = 100000, PopulationLimit = 1000000;
 
         /// <summary>Initialize a home or neutral settlement; neutral starting population and food are provisional.</summary>
@@ -38,7 +39,7 @@ namespace Aoc.Simulation
         /// <summary>Advance production and population on their fixed tick boundaries, without pooling inventories.</summary>
         public static SettlementEconomy Advance(SettlementEconomy state, SettlementKind kind, int tick, int townFoodRate = 0)
         {
-            if (tick <= 0 || kind == SettlementKind.Shipyard) return state;
+            if (tick <= 0 || kind == SettlementKind.Shipyard || IsOutpost(kind)) return state;
             if (tick % ProductionTicks == 0)
             {
                 if (kind == SettlementKind.Village)
@@ -66,7 +67,7 @@ namespace Aoc.Simulation
         /// <summary>Check the local prerequisites without mutating stock or population.</summary>
         public static RecruitmentStatus Check(SettlementKind kind, SettlementEconomy state, int gold, bool transport = false)
         {
-            if (kind == SettlementKind.Shipyard || kind == SettlementKind.Village && !transport) return RecruitmentStatus.NoRecruitment;
+            if (kind == SettlementKind.Shipyard || IsOutpost(kind) || kind == SettlementKind.Village && !transport) return RecruitmentStatus.NoRecruitment;
             if (gold < 0) return RecruitmentStatus.InvalidClass;
             if (state.Population <= MinimumPopulation) return RecruitmentStatus.InsufficientPopulation;
             if (state.Gold < gold) return RecruitmentStatus.InsufficientGold;

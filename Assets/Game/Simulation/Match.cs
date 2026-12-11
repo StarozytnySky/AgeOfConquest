@@ -33,7 +33,7 @@ namespace Aoc.Simulation
         private const int CaptureRadius = 4500;
         private const int StockLimit = 1000000;
 
-        private enum OrderKind { Move, Attack, Recruit, Transport, Train, StopTraining, GroupMarch, HeroAttach, HeroDetach, HeroFormation, HeroMove, HeroAttack, Tactical, ItemPickup, ItemDrop, ItemTransfer, ItemUse, Capture, Diplomacy, Explore, Heal, EnterGarrison, ExitGarrison, VisitRuin, TownAction, Research, MassHeal, Jupiter, GateMode, StructureRepair, StructureAttack, BuildCatapult, DisbandCatapult, CatapultAttack, BuildShip, ShipMove, ShipAttack, BoardShip, UnloadShip, Ritual, JoinCatapult, CatapultGround, CatapultUnit, CatapultStop, AnimalFlight, CreateCargoBoat, CreateCargoMule, Tribute, DiplomaticPolicy, Learn }
+        private enum OrderKind { Move, Attack, Recruit, Transport, Train, StopTraining, GroupMarch, HeroAttach, HeroDetach, HeroFormation, HeroMove, HeroAttack, Tactical, ItemPickup, ItemDrop, ItemTransfer, ItemUse, Capture, Diplomacy, Explore, Heal, EnterGarrison, ExitGarrison, VisitRuin, TownAction, Research, MassHeal, Jupiter, GateMode, StructureRepair, StructureAttack, BuildCatapult, DisbandCatapult, CatapultAttack, BuildShip, ShipMove, ShipAttack, BoardShip, UnloadShip, Ritual, JoinCatapult, CatapultGround, CatapultUnit, CatapultStop, AnimalFlight, CreateCargoBoat, CreateCargoMule, Tribute, DiplomaticPolicy, Learn, OutpostSales, ScoutArea, Bloodlust }
         private struct Order
         {
             public OrderKind Kind;
@@ -275,8 +275,9 @@ namespace Aoc.Simulation
                     i < 2 ? SettlementKind.Fortress : SettlementKind.Village, ProceduralTerrain.PrototypeSettlement(World, i));
             }
             AssignPlayerHomes();
+            if (ClassicRules && matchOptions?.EnableInfrastructure == true && terrain != null) PrepareOutposts();
             if (ClassicRules && matchOptions?.EnableInfrastructure == true && terrain != null) PrepareIndependentPorts(terrain);
-            if (ClassicRules) { InitializeGarrisons(); townPlans = new TownPlan[settlements.Count]; InitializeInfrastructure(matchOptions?.EnableInfrastructure ?? false); InitializeLoans(); InitializeTribute(); }
+            if (ClassicRules) { InitializeGarrisons(); townPlans = new TownPlan[settlements.Count]; InitializeInfrastructure(matchOptions?.EnableInfrastructure ?? false); InitializeLoans(); InitializeTribute(); InitializeStrategicServices(); }
             Territories = new WorldTerritories(World, terrain, settlements, PlayerCount);
             for (int faction = 0; faction < PlayerCount; faction++)
             {
@@ -291,7 +292,7 @@ namespace Aoc.Simulation
             InitializeStructures(terrain);
             if (matchOptions?.ScenarioCargoBoats == true) SpawnScenarioCargoBoats();
             if (fogOfWar) { Fog = new WorldFog(World, settlements.Count, PlayerCount); Fog.Refresh(units, settlements, structures, SharedSightMasks()); }
-            if (ClassicRules) { SeedSkirmishItems(); SeedRuins(); if (InfrastructureEnabled) SeedWildlife(terrain?.Seed ?? 0); }
+            if (ClassicRules) { SeedSkirmishItems(); SeedRuins(); SeedStonehenge(); if (InfrastructureEnabled) SeedWildlife(terrain?.Seed ?? 0); }
         }
 
         public const int StartingUnitsPerFaction = 9;
@@ -498,7 +499,7 @@ namespace Aoc.Simulation
             ResolveCombat();
             if (ClassicRules && !benchmark) ResolveStructures();
             if (!benchmark) { if (ClassicRules) ResolveClassicCapture(); else CaptureSettlements(); }
-            if (ClassicRules && !benchmark) { ResolveItemApproaches(); ResolveReligiousOrders(); ResolveTownActions(); ResolveInfrastructure(); ResolveJupiterOrders(); ResolveRituals(); ResolveLoans(); EvaluateClassicVictory(); }
+            if (ClassicRules && !benchmark) { ResolveItemApproaches(); ResolveReligiousOrders(); ResolveTownActions(); ResolveInfrastructure(); ResolveJupiterOrders(); ResolveRituals(); ResolveGlobalRitual(); ResolveLoans(); EvaluateClassicVictory(); }
             // The spatial grid still refers to the current dense slots here.
             if (ClassicRules && !benchmark)
             {
@@ -507,9 +508,9 @@ namespace Aoc.Simulation
             }
             if (ClassicRules && !benchmark && hasCasualties) { ResolveSinking(); ResolveMassHealDeaths(); }
             RetireCasualties();
-            if (ClassicRules && !benchmark) ResolveTribute();
+            if (ClassicRules && !benchmark) { ResolveStrategicServices(); ResolveTribute(); }
             if (Result == MatchResult.Running) { AdvanceTacticalPlans(); AdvanceExplorers(); }
-            if (Fog != null && Tick % WorldFog.RefreshPeriod == 0) Fog.Refresh(units, settlements, structures, SharedSightMasks());
+            if (Fog != null && Tick % WorldFog.RefreshPeriod == 0) Fog.Refresh(units, settlements, structures, SharedSightMasks(), scoutSight);
             if (benchmark) return;
             if (ClassicRules)
             {
@@ -548,6 +549,8 @@ namespace Aoc.Simulation
                 if (order.Kind == OrderKind.VisitRuin) { ApplyRuinOrder(order); continue; }
                 if (order.Kind == OrderKind.Heal) { ApplyHealOrder(order); continue; }
                 if (order.Kind == OrderKind.Learn) { ApplyLearnOrder(order); continue; }
+                if (order.Kind == OrderKind.Bloodlust) { ApplyBloodlust(order); continue; }
+                if (order.Kind == OrderKind.OutpostSales || order.Kind == OrderKind.ScoutArea) { ApplyStrategicService(order); continue; }
                 if (order.Kind == OrderKind.EnterGarrison || order.Kind == OrderKind.ExitGarrison) { ApplyGarrisonOrder(order); continue; }
                 if (order.Kind == OrderKind.Explore) { ApplyExploreOrder(order); continue; }
                 if (order.Kind == OrderKind.Diplomacy) { ApplyDiplomacy(order); continue; }

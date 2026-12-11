@@ -1,0 +1,95 @@
+{
+  "reference": "Celtic Kings: Rage of War",
+  "constants": {
+    "OutpostRefresh": 2000,
+    "GOutpostFoodSales": 20,
+    "GOutpostGoldReturn": 10,
+    "ROutpostRequiredGold": 2000,
+    "ROutpostGoldReturn": 8,
+    "ScoutAreaDuration": 30000,
+    "RepairInterval": 2000,
+    "PopulationRepairBase": 2,
+    "StonehengeStarvation": 3,
+    "StonehengeGoldenRain": 5,
+    "StonehengeFinalSacrifice": 6,
+    "StonehengeBloodlust": 8,
+    "StonehengeTeutonDisaster": 10,
+    "StonehengeDurationWindOfWisdom": 0,
+    "StonehengeDurationStarvation": 300,
+    "StonehengeDurationGoldenRain": 120,
+    "StonehengeDurationFinalSacrifice": 60,
+    "StonehengeDurationBloodlust": 360,
+    "StonehengeDurationTeutonDisaster": 300,
+    "WindOfWisdomLimit": 20
+  },
+  "commands": {
+    "51": {
+      "name": "repair village",
+      "costgold": "500",
+      "execdelay": "60000"
+    },
+    "105": {
+      "name": "repair townhall",
+      "costgold": "500",
+      "execdelay": "60000"
+    },
+    "114": {
+      "name": "Scout Area",
+      "costgold": "200",
+      "param": "Free Wine"
+    },
+    "62": {
+      "name": "goutpost_sellfood",
+      "param": "yes"
+    },
+    "63": {
+      "name": "goutpost_no_sellfood",
+      "param": "no"
+    }
+  },
+  "bloodlust": {
+    "mages": 8,
+    "seconds": 360,
+    "effect": "maximum damage"
+  },
+  "sha256": {
+    "CLASSES\\GOUTPOST.SC.XML": "d83f256e6b3ac1fcc308e8002d9e3e59293a274c951563ba70747de61a14b53f",
+    "CLASSES\\OUTPOST.SC.XML": "e82e15975c70fd076e4c9849ab46ec15f7072b0970f768aea1a81f42dbd33f9f",
+    "CLASSES\\ROUTPOST.SC.XML": "5ebad7c2896aef3ebab0a91fee0f106ea0b2b7de01edd7257dc3771ab8da96fb",
+    "CLASSES\\STONEHENGE.SC.XML": "7f0a0804dd9d0557d357034671cbac4d3838d956f3e47e6471e0b3efe793490a",
+    "CLASSES\\STONEHENGE1.SC.XML": "0e19b67a73b86faad72ce974a072a458eda3dd813f0ace0a92c75ecb9733dc28",
+    "CLASSES\\STONEHENGE2.SC.XML": "b1fd968fc24d99a91b7e305b52265a6f1847359ed60b3a7dda07113a1f7a6081",
+    "COMMANDS.XML": "ed62dd6faea1d3d3a45297122a6d6992f936caf3828193f57d043412cc1eebbd",
+    "INTERFACE\\MENU\\DIPLOMACY.INI": "4c4f9032f745db0aa576f4921fdbbf776dde0ff21a83e63858288c58ae04cdc1",
+    "SUBAI\\BUILDING_REPAIR.VS": "ea71eb50c0a92c04627d3a7d9eb001763dc5db6248f2fe1df5a74ba0b75f566e",
+    "SUBAI\\BUILDING_REPAIR_VERIFY.VS": "2f2e586c2d56801b73e104dff4a74729b6302c07c92835a55eabd4000e67777b",
+    "SUBAI\\GOUTPOST_SELLFOOD.VS": "fb569a473527663178ab6e843abdcba783eee124217cdbaad630e024d6870486",
+    "SUBAI\\GROUP_GOUTPOST_NO_SELL_FOOD_VERIFIY.VS": "db50431b9b8ed75f5c87e714d61562fae4c1be59bb273e73498b6116ec83e0ff",
+    "SUBAI\\GROUP_GOUTPOST_SELL_FOOD_VERIFIY.VS": "43f1546945b940fb53a46b1c52120c09b1b560eae9cecad294525d56171463f7",
+    "SUBAI\\GROUP_ROUTPOST_INTEREST_VERIFIY.VS": "2042c1ce55d09f1c1ecc5b2a069fd8ec736b0eb0a3d7a19469297fc61da5f0fe",
+    "SUBAI\\GROUP_ROUTPOST_NO_INTEREST_VERIFIY.VS": "9b12993cfe4b2f1e41038c32335dac0ae75729fce04ecfa3d909bdcc15eb61c6",
+    "SUBAI\\OUTPOST_BEHAVIOR_GUARD.VS": "b0f1be61f5ee56ac16216bd5e1b7f2524eb8166709fe6ea9f63b69e3489c16c6",
+    "SUBAI\\OUTPOST_BEHAVIOR_WATCH.VS": "86d0ff81eba721dfa691aeb294816a483d9a92c6aa33da90b552ffca053e6771",
+    "SUBAI\\OUTPOST_IDLE.VS": "d04bce27aad40f08af13f43016ba18aa5e1079c67fa45990cff08148a92f9567",
+    "SUBAI\\ROUTPOST_INTEREST.VS": "6191d1487173440c58db83d7aebd73c4561634c630b4cea61b18f55d0750ae08",
+    "SUBAI\\STONEHENGE_BLOODLUST.VS": "bcfc20a8b8100eb3291b5848614fd16eecf7bf3c834286a146f2fd5db1883aea",
+    "SUBAI\\STONEHENGE_BLOODLUST_VERIFY.VS": "1343034de8da6e7f7bf635e1b50de1f8c76d5c32ce4cd2e5b3cfa120201bccc1",
+    "SUBAI\\STONEHENGE_DEATH_WISH.VS": "b3dd4596b85bc35679eb262e9e6ddf43a206a6fd8e5d5a0e7f7f3949345bee19",
+    "SUBAI\\STONEHENGE_DEATH_WISH_VERIFY.VS": "abdad11eab99c40f6dcd20b71777a3b3f9993f20a135dfb4d3e2c60b7d12ad55",
+    "SUBAI\\STONEHENGE_GOLDEN_RAIN.VS": "7d0f9973ad4d42ae3a17512e3183bff9e93f8e07e379fded7a667ab7b4870f6e",
+    "SUBAI\\STONEHENGE_GOLDEN_RAIN_VERIFY.VS": "a69a27278e912768a7f39e5b9a54bf6838107d27550ec266c3321f977781fa6c",
+    "SUBAI\\STONEHENGE_STARVATION.VS": "d036d938ee53dadaa0369823e3ea7d24baac5566a9a85d953650a53e8b42e16f",
+    "SUBAI\\STONEHENGE_STARVATION_VERIFY.VS": "9027dad92730a090cb18ef577932767320eb82c6ea7c98a02570fa6709fe9096",
+    "SUBAI\\STONEHENGE_TEUTON_DISASTER.VS": "6267d16c90ac38bc6bf907d979f29aee7257bdbf48176429a59647efa1723599",
+    "SUBAI\\STONEHENGE_TEUTON_DISASTER_VERIFY.VS": "007decd6d89f842a934d7ee76aaeb1db31f011306f9c77a3eb59905775294eb7",
+    "SUBAI\\STONEHENGE_WAIT_FOR_FINISH_SACRIFICE.VS": "0084d6a4313c115a94f29eb1f25e052dc99db3bfc92735651ecb8f084c43c164",
+    "SUBAI\\STONEHENGE_WIND_OF_WISDOM.VS": "101a74c10b9e29437aad3f5e198ed849bcfdf23c3b3b3df52c32063799b0e91b",
+    "SUBAI\\STONEHENGE_WIND_OF_WISDOM_VERIFY.VS": "39b95f5bc1ff00a6f64fb35c8c4a7dd50744d5280130b934eac582d1ee277249",
+    "VXCONST.INI": "d3510960500e1daa6434313a81b536af88b2181e429511780ca0b6f06b863830"
+  },
+  "limitations": [
+    "Native global spell effects are not exposed by the scripts.",
+    "Scout radius and native repair processing remain unverified.",
+    "Starvation command description and duration constant disagree."
+  ]
+}

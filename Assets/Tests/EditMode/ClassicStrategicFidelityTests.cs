@@ -1,0 +1,70 @@
+using System;
+using Aoc.Simulation;
+using NUnit.Framework;
+
+namespace Aoc.Tests
+{
+    public sealed class ClassicStrategicFidelityTests
+    {
+        [TestCase(20, true, 20, 500)]
+        [TestCase(21, true, 1, 510)]
+        [TestCase(100, false, 100, 500)]
+        public void GallicSalesRespectThresholdAndPolicy(int food, bool enabled, int expectedFood, int expectedGold)
+        {
+            var stock = ClassicOutposts.Advance(new SettlementEconomy { Food = food, Gold = 500 }, SettlementKind.GallicOutpost, enabled);
+            Assert.That(stock.Food, Is.EqualTo(expectedFood));
+            Assert.That(stock.Gold, Is.EqualTo(expectedGold));
+        }
+
+        [TestCase(1999, 1999)]
+        [TestCase(2000, 2008)]
+        [TestCase(9999, 10000)]
+        public void RomanInterestRespectsReserveAndCapacity(int gold, int expected)
+        {
+            var stock = ClassicOutposts.Advance(new SettlementEconomy { Gold = gold }, SettlementKind.RomanOutpost, false);
+            Assert.That(stock.Gold, Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void FullGoldStoreDoesNotConsumeFood()
+        {
+            var stock = ClassicOutposts.Advance(new SettlementEconomy { Gold = 9999, Food = 100 }, SettlementKind.GallicOutpost, true);
+            Assert.That(stock.Food, Is.EqualTo(100));
+            Assert.That(stock.Gold, Is.EqualTo(9999));
+        }
+
+        [TestCase(GlobalRitual.WindOfWisdom, 1, 0)]
+        [TestCase(GlobalRitual.Starvation, 3, 300)]
+        [TestCase(GlobalRitual.GoldenRain, 5, 120)]
+        [TestCase(GlobalRitual.DeathWish, 6, 60)]
+        [TestCase(GlobalRitual.Bloodlust, 8, 360)]
+        [TestCase(GlobalRitual.TeutonUprising, 10, 300)]
+        public void RitualMetadataMatchesReference(GlobalRitual ritual, int mages, int seconds)
+        {
+            Assert.That(ClassicGlobalRituals.RequiredMages(ritual), Is.EqualTo(mages));
+            Assert.That(ClassicGlobalRituals.DurationSeconds(ritual), Is.EqualTo(seconds));
+        }
+
+        [Test]
+        public void BloodlustUsesMaximumEquippedDamage()
+        {
+            var attacker = new UnitState { ClassId = ClassicUnitClass.GSwordsman, ItemAttack = 3, ItemMaxAttack = 4 };
+            var defender = new UnitState { ClassId = ClassicUnitClass.RHastatus };
+            Assert.That(ClassicCombat.EquippedDamage(attacker, defender, 1, 100, true),
+                Is.EqualTo(ClassicUnitCatalog.Get(attacker.ClassId).MaxAttack + 7));
+        }
+
+        [Test]
+        public void TemporarySightIsPrivateAndLeavesExploration()
+        {
+            var fog = new WorldFog(WorldLayout.Prototype, 0);
+            using var units = new ManagedUnitStore();
+            var point = new Position(0,0);
+            fog.Refresh(units, Array.Empty<SettlementState>(), temporarySight: new[] { new ScoutSight { Owner = 0, Center = point } });
+            Assert.That(fog.At(0,point), Is.EqualTo(FogState.Visible));
+            Assert.That(fog.At(1,point), Is.EqualTo(FogState.Unexplored));
+            fog.Refresh(units, Array.Empty<SettlementState>());
+            Assert.That(fog.At(0,point), Is.EqualTo(FogState.Remembered));
+        }
+    }
+}

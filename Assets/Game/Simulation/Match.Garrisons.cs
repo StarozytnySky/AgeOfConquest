@@ -16,16 +16,18 @@ namespace Aoc.Simulation
         }
         private bool OwnsGarrison(int faction, int site) => ClassicRules && !benchmark && ValidPlayer(faction) && !IsEliminated(faction) &&
             (uint)site < (uint)settlements.Count && settlements[site].Owner == faction && IsTownHall(settlements[site].Kind);
-        public int GarrisonCount(int faction, int site) => OwnsGarrison(faction, site) ? garrisons[site].Count : 0;
+        private bool OwnsHolder(int faction, int site) => OwnsGarrison(faction, site) || ClassicRules && !benchmark && ValidPlayer(faction) && !IsEliminated(faction) &&
+            (uint)site < (uint)settlements.Count && settlements[site].Owner == faction && ClassicEconomy.IsOutpost(settlements[site].Kind);
+        public int GarrisonCount(int faction, int site) => OwnsHolder(faction, site) ? garrisons[site].Count : 0;
         /// <summary>Original peasants join civilian population when entering a non-hostile populated settlement.</summary>
         private bool CanSettlePeasant(int faction, int site) => ValidPlayer(faction) && !IsEliminated(faction) &&
             (uint)site < (uint)settlements.Count && ValidPlayer(settlements[site].Owner) &&
-            !IsHostile(faction, settlements[site].Owner) && settlements[site].Kind != SettlementKind.Shipyard &&
+            !IsHostile(faction, settlements[site].Owner) && settlements[site].Kind != SettlementKind.Shipyard && !ClassicEconomy.IsOutpost(settlements[site].Kind) &&
             localEconomies[site].Population < ClassicEconomy.PopulationLimit;
 
         /// <summary>Validate the destination according to whether the entrant is a civilian or soldier.</summary>
         private bool CanEnterSettlement(UnitState unit, int site) => unit.ClassId == ClassicUnitClass.Peasant ?
-            CanSettlePeasant(unit.Faction, site) : OwnsGarrison(unit.Faction, site) && garrisons[site].Count < TownHallCapacity;
+            CanSettlePeasant(unit.Faction, site) : OwnsHolder(unit.Faction, site) && garrisons[site].Count < TownHallCapacity;
 
         /// <summary>Approach a friendly town hall. Villages have no holder capacity in the reference XML.</summary>
         public bool QueueGarrisonEntry(int faction, IReadOnlyList<int> ids, int site)
@@ -45,7 +47,7 @@ namespace Aoc.Simulation
         }
         private void ApplyGarrisonOrder(Order order)
         {
-            if (order.Kind == OrderKind.ExitGarrison) { if (OwnsGarrison(order.Faction, order.SettlementId)) ReleaseGarrison(order.SettlementId); return; }
+            if (order.Kind == OrderKind.ExitGarrison) { if (OwnsHolder(order.Faction, order.SettlementId)) ReleaseGarrison(order.SettlementId); return; }
             if ((uint)order.SettlementId >= (uint)settlements.Count) return;
             Position center = settlements[order.SettlementId].Position;
             foreach (int id in order.Members)

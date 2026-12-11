@@ -13,6 +13,7 @@ namespace Aoc.Simulation
         private DiplomaticRelation[,] relations;
         private readonly SortedDictionary<int, int> captureOrders = new SortedDictionary<int, int>();
         private readonly List<int> expiredCaptureOrders = new List<int>();
+        private readonly List<int> weakenCaptureOrders = new List<int>();
         private int[] capturePresence; // One count per player per settlement, not just faction bits.
 
         /// <summary>Read the symmetric relation between two participating players.</summary>
@@ -51,6 +52,11 @@ namespace Aoc.Simulation
         }
         private bool CanCapture(int faction, int siteId) => ValidPlayer(faction) && !IsEliminated(faction) && (uint)siteId < (uint)settlements.Count &&
             (settlements[siteId].Owner < 0 || IsHostile(faction, settlements[siteId].Owner));
+        public bool OutpostNeedsWeakening(int site)
+        {
+            int center = SettlementCenterAt(site);
+            return center >= 0 && ClassicEconomy.IsOutpost(settlements[site].Kind) && structures[center].Health * 2 > structures[center].MaximumHealth;
+        }
         public int CaptureTarget(int faction, int unit) => OwnsLivingUnit(faction, unit) && captureOrders.TryGetValue(unit, out int site) ? site : -1;
 
         /// <summary>Only an explicit capture order can reduce classic settlement loyalty.</summary>
@@ -73,6 +79,8 @@ namespace Aoc.Simulation
         private void ApplyCaptureOrder(Order order)
         {
             if (!TryKnownCapturable(order.Faction, order.SettlementId)) return;
+            if (OutpostNeedsWeakening(order.SettlementId) && CanSeeStructure(order.Faction,SettlementCenterAt(order.SettlementId)))
+            { ApplyStructureOrder(new Order { Kind = OrderKind.StructureAttack, Faction = order.Faction, TargetId = SettlementCenterAt(order.SettlementId), Members = order.Members, Append = true }); return; }
             Position center = settlements[order.SettlementId].Position;
             foreach (int id in order.Members)
             {
@@ -85,13 +93,19 @@ namespace Aoc.Simulation
         {
             if (capturePresence == null) capturePresence = new int[settlements.Count * PlayerCount];
             Array.Clear(capturePresence, 0, capturePresence.Length);
-            expiredCaptureOrders.Clear();
+            expiredCaptureOrders.Clear(); weakenCaptureOrders.Clear();
             foreach (var pair in captureOrders)
             {
                 if (!TryGetUnit(pair.Key, out UnitState u) || !u.OnField || !CanCapture(u.Faction, pair.Value) || !u.Destination.Equals(settlements[pair.Value].Position))
                 { expiredCaptureOrders.Add(pair.Key); continue; }
                 if (u.Position.DistanceSquared(settlements[pair.Value].Position) <= (long)CaptureRadius * CaptureRadius)
                 {
+                    if (OutpostNeedsWeakening(pair.Value))
+                    {
+                        // Convert an arrived capture intent after iteration, avoiding mutation of the sorted order map.
+                        if (CanSeeStructure(u.Faction,SettlementCenterAt(pair.Value))) weakenCaptureOrders.Add(pair.Key);
+                        continue;
+                    }
                     // Native UNIT_CAPTURE reveals an invisible soldier before its loyalty-reducing taunt.
                     if (u.RitualHidden)
                     {
@@ -102,6 +116,9 @@ namespace Aoc.Simulation
                 }
             }
             foreach (int id in expiredCaptureOrders) captureOrders.Remove(id);
+            foreach (int id in weakenCaptureOrders)
+                if (captureOrders.TryGetValue(id,out int targetSite) && TryGetUnit(id,out UnitState captor))
+                    ApplyStructureOrder(new Order { Kind = OrderKind.StructureAttack, Faction = captor.Faction, TargetId = SettlementCenterAt(targetSite), Members = new[] { id }, Append = true });
             for (int i = 0; i < settlements.Count; i++)
             {
                 SettlementState site = settlements[i];
@@ -117,13 +134,13 @@ namespace Aoc.Simulation
                     if (f == attacker) attackers += count;
                 }
                 if (attacker >= 0 && (presence & HostileMask(attacker)) != 0) contested = true;
-                bool valid = attacker >= 0 && CanCapture(attacker, i) && !contested && (presence & (1 << attacker)) != 0;
+                bool valid = attacker >= 0 && CanCapture(attacker, i) && !OutpostNeedsWeakening(i) && !contested && (presence & (1 << attacker)) != 0;
                 site.CaptureFaction = valid ? attacker : -1;
                 if (Tick % LoyaltyInterval == 0)
                 {
                     site.Loyalty = valid ? Math.Max(0, site.Loyalty - Math.Min(LoyaltyChangeCap, attackers)) : Math.Min(MaximumLoyalty, site.Loyalty + LoyaltyChangeCap);
                     if (valid && site.Loyalty == 0)
-                    { ReleaseGarrison(i); CancelInfrastructureWork(i); site.Owner = attacker; site.Loyalty = MaximumLoyalty; site.CaptureFaction = -1; valid = false; }
+                    { ReleaseGarrison(i); CancelInfrastructureWork(i); ResetOutpostPolicy(i); site.Owner = attacker; site.Loyalty = MaximumLoyalty; site.CaptureFaction = -1; valid = false; }
                 }
                 site.CaptureTicks = valid ? (MaximumLoyalty - site.Loyalty) * LoyaltyInterval / LoyaltyChangeCap : 0;
                 settlements[i] = site; Territories.UpdateControl(i, site.Owner, contested || valid);
@@ -227,7 +244,7 @@ namespace Aoc.Simulation
             }
             if (goal >= 0)
             {
-                var idle = new List<int>(); foreach (int id in army) if (CaptureTarget(faction, id) != goal) idle.Add(id);
+                var idle = new List<int>(); foreach (int id in army) if (CaptureTarget(faction, id) != goal && (!structureAttacks.TryGetValue(id,out var attack) || !attack.CaptureAfter || structures[attack.Target].Site != goal)) idle.Add(id);
                 if (idle.Count > 0) QueueCapture(faction, idle, goal);
                 return;
             }

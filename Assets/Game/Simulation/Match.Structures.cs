@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Aoc.Simulation
 {
     // The first five values intentionally match SettlementService.
-    public enum ClassicStructureKind { Barracks, Blacksmith, Tavern, Arena, Religion, Wall, Gate, Tower, Shipyard, Catapult }
+    public enum ClassicStructureKind { Barracks, Blacksmith, Tavern, Arena, Religion, Wall, Gate, Tower, Shipyard, Catapult, SettlementCenter }
     public enum ClassicGateMode { Automatic, Open, Closed }
 
     /// <summary>Stable independent building identity. Settlement-linked structures inherit current ownership.</summary>
@@ -27,7 +27,7 @@ namespace Aoc.Simulation
         private const int ReferenceScale = ClassicUnitCatalog.MillimetersPerReferenceUnit;
         private const int RepairInterval = 2 * TicksPerSecond;
         private const int StructureRepairGold = 500; // Provisional service price, not a verified general repair command.
-        private struct StructureAttack { public int Target, NextHit; public Position Approach; }
+        private struct StructureAttack { public int Target, NextHit; public Position Approach; public bool CaptureAfter; }
         private readonly List<ClassicStructureState> structures = new List<ClassicStructureState>();
         private readonly List<int> structureFireTick = new List<int>();
         private readonly List<int> structureRepairTick = new List<int>();
@@ -37,7 +37,9 @@ namespace Aoc.Simulation
         private readonly SortedDictionary<int, StructureAttack> structureAttacks = new SortedDictionary<int, StructureAttack>();
         private readonly List<int> structureUpdates = new List<int>();
         private int[,] serviceStructures;
-        private int[] shipyardStructures;
+        private int[] shipyardStructures, settlementCenters;
+        public const int SettlementRepairGold = 500, SettlementRepairTicks = 60 * TicksPerSecond;
+        public int SettlementCenterAt(int site) => settlementCenters != null && (uint)site < settlementCenters.Length ? settlementCenters[site] : -1;
         public int StructureCount => structures.Count;
         public ClassicStructureState StructureAt(int id) => structures[id];
         public bool StructuresEnabled => serviceStructures != null;
@@ -49,13 +51,17 @@ namespace Aoc.Simulation
             serviceStructures = new int[settlements.Count, ClassicResearch.ServiceCount];
             shipyardStructures = new int[settlements.Count];
             Array.Fill(shipyardStructures, -1);
+            settlementCenters = new int[settlements.Count]; Array.Fill(settlementCenters,-1);
             var occupied = new HashSet<Position>();
             foreach (var site in settlements) occupied.Add(site.Position);
             for (int site = 0; site < settlements.Count; site++)
             {
                 for (int service = 0; service < ClassicResearch.ServiceCount; service++) serviceStructures[site, service] = -1;
-                if (!IsTownHall(settlements[site].Kind)) continue;
-                Position center = settlements[site].Position;
+                var siteState = settlements[site];
+                if (siteState.Kind != SettlementKind.Shipyard)
+                    settlementCenters[site] = AddStructure(ClassicStructureKind.SettlementCenter,site,siteState.Owner,siteState.Position,ClassicEconomy.IsOutpost(siteState.Kind) ? 10000 : BuildingHealth);
+                if (!IsTownHall(siteState.Kind)) continue;
+                Position center = siteState.Position;
                 occupied.Add(center);
                 for (int service = 0; service < ClassicResearch.ServiceCount; service++)
                 {
@@ -131,7 +137,18 @@ namespace Aoc.Simulation
             orders.Add(new Order { Kind = OrderKind.StructureRepair, Faction = faction, TargetId = id }); return true;
         }
         private bool CanRepairStructure(int faction, int id) => OwnsStructure(faction, id) && structures[id].Site >= 0 &&
-            structures[id].Health < structures[id].MaximumHealth && structureRepairTick[id] == 0 && localEconomies[structures[id].Site].Gold >= StructureRepairGold;
+            structures[id].Health < structures[id].MaximumHealth && structureRepairTick[id] == 0 &&
+            (structures[id].Kind != ClassicStructureKind.SettlementCenter || !ClassicEconomy.IsOutpost(settlements[structures[id].Site].Kind)) &&
+            localEconomies[structures[id].Site].Gold >= StructureRepairPrice(id);
+
+        private int StructureRepairPrice(int id) => structures[id].Kind == ClassicStructureKind.Tower ? 250 : StructureRepairGold;
+        public bool CanRepairSettlement(int faction,int site) => CanRepairStructure(faction,SettlementCenterAt(site));
+        public bool QueueSettlementRepair(int faction,int site) => QueueStructureRepair(faction,SettlementCenterAt(site));
+        public int SettlementRepairRemaining(int faction,int site)
+        {
+            int id = SettlementCenterAt(site);
+            return OwnsStructure(faction,id) ? Math.Max(0,structureRepairTick[id]-Tick) : 0;
+        }
 
         /// <summary>Queue an attack on a currently visible hostile structure with stable unit identities.</summary>
         public bool QueueStructureAttack(int faction, IReadOnlyList<int> ids, int target)
@@ -143,7 +160,9 @@ namespace Aoc.Simulation
             var roster = new int[valid.Count]; valid.CopyTo(roster);
             orders.Add(new Order { Kind = OrderKind.StructureAttack, Faction = faction, TargetId = target, Members = roster }); return true;
         }
-        private bool CanAttackStructure(int faction, int target) => CanSeeStructure(faction, target) && structures[target].Alive && IsHostile(faction, StructureOwner(target));
+        private bool CanAttackStructure(int faction, int target) => CanSeeStructure(faction, target) && structures[target].Alive &&
+            (structures[target].Kind != ClassicStructureKind.SettlementCenter || structures[target].Health > 1) &&
+            (IsHostile(faction, StructureOwner(target)) || StructureOwner(target) < 0 && structures[target].Kind == ClassicStructureKind.SettlementCenter && ClassicEconomy.IsOutpost(settlements[structures[target].Site].Kind));
         private void ApplyStructureOrder(Order order)
         {
             int id = order.TargetId;
@@ -155,8 +174,8 @@ namespace Aoc.Simulation
             if (order.Kind == OrderKind.StructureRepair)
             {
                 if (!CanRepairStructure(order.Faction, id)) return;
-                int site = structures[id].Site; var economy = localEconomies[site]; economy.Gold -= StructureRepairGold; localEconomies[site] = economy;
-                structureRepairTick[id] = Tick + RepairInterval; return;
+                int site = structures[id].Site; var economy = localEconomies[site]; economy.Gold -= StructureRepairPrice(id); localEconomies[site] = economy;
+                structureRepairTick[id] = Tick + (structures[id].Kind == ClassicStructureKind.SettlementCenter ? SettlementRepairTicks : RepairInterval); return;
             }
             if (!CanAttackStructure(order.Faction, id)) return;
             Position center = structures[id].Position;
@@ -168,7 +187,7 @@ namespace Aoc.Simulation
                 if (!TryStructureApproach(unit.Position, center, out Position approach)) continue;
                 CancelTactical(member); SuspendHeroFollow(member); ApplyMoveTo(member, approach, 0);
                 unit = units[unitSlots[member]]; unit.TacticalMode = TacticalOrderMode.Move; unit.TacticalDestination = approach; units[unitSlots[member]] = unit;
-                structureAttacks[member] = new StructureAttack { Target = id, Approach = approach, NextHit = Tick };
+                structureAttacks[member] = new StructureAttack { Target = id, Approach = approach, NextHit = Tick, CaptureAfter = order.Append };
             }
         }
         private bool TryStructureApproach(Position origin, Position center, out Position approach)
@@ -197,7 +216,8 @@ namespace Aoc.Simulation
         private void DamageStructure(int id, int amount)
         {
             var building = structures[id]; if (!building.Alive || amount <= 0) return;
-            building.Health = Math.Max(0, building.Health - amount); structures[id] = building;
+            // Central buildings retain a repairable minimum until native destruction/ownership semantics are established.
+            building.Health = Math.Max(building.Kind == ClassicStructureKind.SettlementCenter ? 1 : 0, building.Health - amount); structures[id] = building;
             if (building.Alive) return;
             if (building.Kind == ClassicStructureKind.Gate) SetGateOpen(id, true);
             else if (building.Kind == ClassicStructureKind.Wall && navigation != null)
@@ -212,8 +232,15 @@ namespace Aoc.Simulation
             foreach (int id in structureUpdates)
             {
                 if (!structureAttacks.TryGetValue(id,out var plan)) continue;
-                if (!TryGetUnit(id, out UnitState unit) || !OwnsLivingUnit(unit.Faction, id) || !CanAttackStructure(unit.Faction, plan.Target) || !unit.Destination.Equals(plan.Approach))
+                if (!TryGetUnit(id, out UnitState unit) || !OwnsLivingUnit(unit.Faction, id) || !unit.Destination.Equals(plan.Approach))
                 { structureAttacks.Remove(id); continue; }
+                if (plan.CaptureAfter && !OutpostNeedsWeakening(structures[plan.Target].Site))
+                {
+                    structureAttacks.Remove(id);
+                    ApplyCaptureOrder(new Order { Kind = OrderKind.Capture, Faction = unit.Faction, SettlementId = structures[plan.Target].Site, Members = new[] { id } });
+                    continue;
+                }
+                if (!CanAttackStructure(unit.Faction, plan.Target)) { structureAttacks.Remove(id); continue; }
                 var building = structures[plan.Target];
                 int range = Math.Max(GetUnitSpec(unit).Range, NavigationGrid.CellSize + 500);
                 if (unit.Position.DistanceSquared(building.Position) > (long)range * range || Tick < plan.NextHit) continue;
@@ -232,6 +259,10 @@ namespace Aoc.Simulation
                 { building.Owner = owner; building.GateMode = ClassicGateMode.Automatic; structures[id] = building; structureRepairTick[id] = 0; }
                 if (structureRepairTick[id] > 0 && Tick >= structureRepairTick[id])
                 {
+                    if (building.Kind == ClassicStructureKind.SettlementCenter)
+                    {
+                        building.Health = building.MaximumHealth; structures[id] = building; structureRepairTick[id] = 0; continue;
+                    }
                     bool restoring = !building.Alive;
                     if (restoring && building.Kind == ClassicStructureKind.Wall && navigation != null && !TrySetObstacle(World.XCell(building.Position.X, NavigationGrid.CellSize), World.ZCell(building.Position.Z, NavigationGrid.CellSize), true)) continue;
                     building.Health = Math.Min(building.MaximumHealth, building.Health + 250); structures[id] = building;

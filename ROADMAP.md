@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.1 (CK-13.14 combat/unit source implementation expanded; runtime and original behavior acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.2 (CK-13.14 strategic source implementation expanded; runtime and original behavior acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Current release sequence — Celtic Kings Fidelity
@@ -29,6 +29,17 @@ CK-13.7 resumed at the user's direction in 0.5.0. Supply/transport
 implementation remains unchanged; previous visual and measured performance gates remain open. Original assets must remain local and are
 not distributed. See `docs/ck/CK-12_01_03_ASSET_IMPORT.md` and
 `docs/ck/ASSET_DECODE_VALIDATION.json`.
+
+## Economy & Strategic Fidelity checkpoint (0.6.2)
+
+- [x] Add source-backed outpost exchange and interest, transport, garrison, capture and basic AI integration.
+- [x] Add paid Roman Scout Area, independent center health and timed settlement repair; native radius and repair effects remain provisional.
+- [x] Add Bloodlust partial effect and metadata for all six global rituals.
+- [x] Update command ledger: 138 partial, five missing, six unresolved, one scenario.
+- [ ] Implement remaining five global rituals, original outpost watch/guard and city layouts, native repair/destruction, diplomatic negotiations, inventory story effects and native score formula.
+- [ ] Runtime compilation, original gameplay comparison, performance and final acceptance. Next: 0.6.3 Visual & Interface Fidelity.
+
+See `docs/ck/CK-13_14_ECONOMY_STRATEGIC_FIDELITY.md`.
 
 ## Combat & Unit Fidelity checkpoint (0.6.1)
 

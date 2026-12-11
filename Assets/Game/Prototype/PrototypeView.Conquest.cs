@@ -9,6 +9,11 @@ namespace Aoc.Prototype
         private bool diplomacyOpen, pendingCapture, pendingExplore;
         private int diplomacyPlayer = 1;
         private bool pendingEnter;
+        private int pendingScoutSite = -1;
+        private bool stonehengeSelected;
+        private Rect StonehengeMarker() => GroundItemRect(new GroundItem { Position = match.StonehengePosition });
+        private bool ShowsStonehenge => !IsStrategicView && match.CanSeeStonehenge(0);
+        private bool BlocksStonehenge(Vector2 point) => ShowsStonehenge && (StonehengeMarker().Contains(point) || stonehengeSelected && GarrisonRect().Contains(point));
         private int pendingItemHero = -1, pendingItemSlot = -1, pendingItemId = -1;
         private bool pendingItemTransfer;
         public bool UsesClassicGameplay => match != null && match.ClassicRules && match.Result == MatchResult.Running;
@@ -40,14 +45,19 @@ namespace Aoc.Prototype
         private int TownActionCount => match.InfrastructureEnabled ? 3 : (match.NationOf(0) == Civilization.Roman ? 3 : 1);
         private TownAction TownActionAt(int index) => match.NationOf(0) == Civilization.Gaul && index > 0 ? (index == 1 ? TownAction.TakeLoan : TownAction.RepayLoan) : (index == 3 ? TownAction.RepayLoan : (TownAction)index);
         private bool ShowsGarrison => selectedSettlement >= 0 && match.SettlementAt(selectedSettlement).Owner == 0 && Match.IsTownHall(match.SettlementAt(selectedSettlement).Kind);
+        private bool ShowsOutpost => selectedSettlement >= 0 && match.SettlementAt(selectedSettlement).Owner == 0 && ClassicEconomy.IsOutpost(match.SettlementAt(selectedSettlement).Kind);
+        private bool ShowsScoutService => ShowsGarrison && match.InfrastructureEnabled && match.NationOf(0) == Civilization.Roman;
+        private Rect StrategicServiceRect() => TownActionRect((ShowsGarrison ? TownActionCount : 0) + 2);
         private bool ShowsLoadedMules => selectedSettlement >= 0 && match.SettlementAt(selectedSettlement).Owner == 0;
         private Rect LoadedMuleRect(int index) => TownActionRect((ShowsGarrison ? TownActionCount : 0) + index);
         private bool BlocksConquestHud(Vector2 point)
         {
             if (!UsesClassicGameplay) return false;
             if (diplomacyOpen && DiplomacyRect().Contains(point)) return true;
+            if (BlocksStonehenge(point)) return true;
             if (BlocksInfrastructureHud(point) || BlocksStructureHud(point)) return true;
-            if (ShowsGarrison && GarrisonRect().Contains(point)) return true;
+            if ((ShowsGarrison || ShowsOutpost) && GarrisonRect().Contains(point)) return true;
+            if ((ShowsOutpost || ShowsScoutService) && StrategicServiceRect().Contains(point)) return true;
             if (ShowsGarrison) for (int i = 0; i < TownActionCount; i++) if (TownActionRect(i).Contains(point)) return true;
             if (ShowsLoadedMules) for (int i = 0; i < 2; i++) if (LoadedMuleRect(i).Contains(point)) return true;
             if (SelectedHero() >= 0) for (int i = 0; i < ClassicItems.Slots; i++) if (InventorySlot(i).Contains(point)) return true;
@@ -59,7 +69,7 @@ namespace Aoc.Prototype
         }
         private void ResetConquestControls()
         {
-            diplomacyOpen = pendingLearn = pendingCapture = pendingExplore = pendingEnter = researchOpen = pendingWrath = false; researchPage=0; diplomacyPlayer = 1; selectedStructure = -1; pendingCatapult = false; ClearItemTarget();
+            stonehengeSelected = false; pendingScoutSite = -1; diplomacyOpen = pendingLearn = pendingCapture = pendingExplore = pendingEnter = researchOpen = pendingWrath = false; researchPage=0; diplomacyPlayer = 1; selectedStructure = -1; pendingCatapult = false; ClearItemTarget();
         }
         private bool HandleConquestHud(Mouse mouse, Keyboard keys, Vector2 screen)
         {
@@ -79,7 +89,25 @@ namespace Aoc.Prototype
                 return mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame;
             }
             if (HandleStructureHud(mouse,point) || HandleInfrastructureHud(mouse, point)) return true;
-            if (ShowsGarrison && GarrisonRect().Contains(point))
+            if (BlocksStonehenge(point))
+            {
+                if (mouse.leftButton.wasPressedThisFrame)
+                {
+                    if (stonehengeSelected && GarrisonRect().Contains(point)) match.QueueBloodlust(0);
+                    else { selection.Clear(); selectedSettlement = selectedStructure = -1; pendingScoutSite = -1; stonehengeSelected = true; pendingLearn = pendingEnter = pendingCapture = pendingExplore = pendingCatapult = pendingWrath = false; pendingRitual = null; pendingTactical = TacticalOrderMode.None; pendingTransport = TransportAction.None; ClearItemTarget(); }
+                }
+                return mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame;
+            }
+            if ((ShowsOutpost || ShowsScoutService) && StrategicServiceRect().Contains(point))
+            {
+                if (mouse.leftButton.wasPressedThisFrame)
+                {
+                    if (ShowsScoutService && match.CanScoutArea(0,selectedSettlement)) pendingScoutSite = selectedSettlement;
+                    else if (ShowsOutpost) match.QueueOutpostSales(0,selectedSettlement,!match.OutpostSellsFood(0,selectedSettlement));
+                }
+                return mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame;
+            }
+            if ((ShowsGarrison || ShowsOutpost) && GarrisonRect().Contains(point))
             {
                 if (mouse.leftButton.wasPressedThisFrame) match.QueueGarrisonExit(0, selectedSettlement);
                 return mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame;
@@ -253,6 +281,22 @@ namespace Aoc.Prototype
             {
                 bool enabled = match.CanCreateCargoMule(0,selectedSettlement,i == 1,Match.LargeCargoLoad);
                 battleHud.Box(LoadedMuleRect(i),(enabled ? "" : "× ") + (i == 0 ? "Food mule" : "Gold mule") + " 1000 / Shift 250");
+            }
+            if (ShowsOutpost)
+            {
+                battleHud.Box(GarrisonRect(), $"Exit garrison: {match.GarrisonCount(0,selectedSettlement)}");
+                battleHud.Box(StrategicServiceRect(), match.SettlementAt(selectedSettlement).Kind == SettlementKind.RomanOutpost ? "Interest: +8 / 2s at 2000 gold" : match.OutpostSellsFood(0,selectedSettlement) ? "Stop selling food" : "Sell food");
+            }
+            if (ShowsScoutService) battleHud.Box(StrategicServiceRect(), (match.CanScoutArea(0,selectedSettlement) ? "" : "× ") + "Scout area (200 gold)",false,pendingScoutSite == selectedSettlement);
+            if (ShowsStonehenge)
+            {
+                Rect marker = StonehengeMarker();
+                if (marker.width > 0) battleHud.Box(marker,"Stonehenge",false,stonehengeSelected);
+                if (stonehengeSelected)
+                {
+                    int count = match.StonehengeMageCount(0);
+                    battleHud.Box(GarrisonRect(),match.BloodlustActive ? $"Bloodlust: {(match.BloodlustRemaining+19)/20}s" : $"Bloodlust — sacrifice 8 ({count}/8)");
+                }
             }
             DrawInfrastructureHud();
             DrawStructureHud();

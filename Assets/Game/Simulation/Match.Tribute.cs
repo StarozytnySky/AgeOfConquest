@@ -43,9 +43,11 @@ namespace Aoc.Simulation
         /// This implementation bounds active automatic dispatches to one per source and never transfers resources without a carrier.</summary>
         private void ResolveTribute()
         {
-            if (tributeTargets == null || Tick % TributeInterval != 0 || Result != MatchResult.Running) return;
+            if (tributeTargets == null || Result != MatchResult.Running || Tick % TributeInterval != 0 && Tick % ClassicOutposts.RefreshTicks != 0) return;
             for (int source = 0; source < tributeTargets.Length; source++)
             {
+                bool outpost = ClassicEconomy.IsOutpost(settlements[source].Kind);
+                if (Tick % (outpost ? ClassicOutposts.RefreshTicks : TributeInterval) != 0) continue;
                 int destination = tributeTargets[source], owner = tributeOwners[source];
                 if (destination < 0) continue;
                 if (!CanSetTribute(owner,source,destination)) { tributeTargets[source] = tributeOwners[source] = -1; continue; }
@@ -56,16 +58,23 @@ namespace Aoc.Simulation
                 var stock = localEconomies[source]; var target = localEconomies[destination];
                 int cap = ClassicEconomy.Capacity(settlements[destination].Kind);
                 // Avoid launching into a full destination. Remaining cargo is retained if capacity changes en route.
-                bool gold = stock.Gold > MinimumCargoCreationStock && target.Gold < cap;
-                if (!gold && (stock.Food <= MinimumCargoCreationStock || target.Food >= cap)) continue;
+                int availableGold = stock.Gold; int availableFood = stock.Food;
+                if (outpost)
+                {
+                    if (settlements[source].Kind == SettlementKind.RomanOutpost) availableGold = Math.Max(0, availableGold - ClassicOutposts.RomanRequiredGold);
+                    if (garrisons[source].Count > 0) availableFood = Math.Max(0, availableFood - 100);
+                    if (OutpostSellsFood(owner,source)) availableFood = 0;
+                }
+                bool gold = availableGold > MinimumCargoCreationStock && target.Gold < cap;
+                if (!gold && (availableFood <= MinimumCargoCreationStock || target.Food >= cap)) continue;
                 int yard = ShipyardAt(source), targetYard = ShipyardAt(destination);
                 bool boat = NavalEnabled && shipyardDocks.TryGetValue(yard,out DockPair from) && shipyardDocks.TryGetValue(targetYard,out DockPair to) &&
                     structures[yard].Alive && structures[targetYard].Alive && WaterRegion(from.Water) == WaterRegion(to.Water);
                 var hint = new NavigationGrid.RouteHint();
                 if (!boat && navigation != null && !navigation.TryGetWaypointForTick(settlements[source].Position,settlements[destination].Position,source,ref hint,out _,out _)) continue;
                 int id = nextUnitId;
-                var creation = new Order { Faction = owner, SettlementId = source, TargetId = yard, ExpectedItem = LargeCargoLoad, Append = gold };
-                if (boat) ApplyCreateCargoBoat(creation); else ApplyCreateCargoMule(creation);
+                var creation = new Order { Faction = owner, SettlementId = source, TargetId = yard, ExpectedItem = outpost ? Math.Min(LargeCargoLoad,gold ? availableGold : availableFood) : LargeCargoLoad, Append = gold };
+                if (boat) ApplyCreateCargoBoat(creation); else if (outpost) CreateLoadedMule(creation); else ApplyCreateCargoMule(creation);
                 if (nextUnitId == id || !TryGetUnit(id,out UnitState carrier)) continue;
                 if (!CanTransportAt(carrier,destination)) continue;
                 // Start unloading immediately, using the same physical transfer pipeline as manual orders.

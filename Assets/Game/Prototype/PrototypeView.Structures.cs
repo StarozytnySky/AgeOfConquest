@@ -43,6 +43,7 @@ namespace Aoc.Prototype
             int id = PickStructure(screen); if (id < 0) return false;
             selectedStructure = id;
             var structure = match.StructureAt(id);
+            if (structure.Kind == ClassicStructureKind.SettlementCenter) { selectedSettlement = structure.Site; selectedStructure = -1; return true; }
             if (structure.Kind == ClassicStructureKind.Shipyard) selectedSettlement = structure.Site;
             if ((int)structure.Kind < ClassicResearch.ServiceCount && match.StructureOwner(id) == 0)
             {
@@ -113,6 +114,19 @@ namespace Aoc.Prototype
             if (target >= 0 && selection.Count > 0 && match.StructureAt(target).Kind == ClassicStructureKind.Shipyard &&
                 (match.StructureOwner(target) < 0 || match.IsHostile(0,match.StructureOwner(target))))
             { ExpandOrderSelection(); if (match.QueueCapture(0,orderSelection,match.StructureAt(target).Site)) return true; }
+            if (target >= 0 && match.StructureAt(target).Kind == ClassicStructureKind.SettlementCenter && selection.Count > 0)
+            {
+                var center = match.StructureAt(target);
+                bool hostile = match.IsHostile(0,match.StructureOwner(target));
+                bool neutral = match.StructureOwner(target) < 0;
+                if (hostile || neutral)
+                {
+                    ExpandOrderSelection();
+                    bool attack = Keyboard.current != null && (Keyboard.current.leftAltKey.isPressed || Keyboard.current.rightAltKey.isPressed);
+                    if (attack && match.QueueStructureAttack(0,orderSelection,target)) return true;
+                    if (match.QueueCapture(0,orderSelection,center.Site)) return true;
+                }
+            }
             if (target >= 0 && match.IsHostile(0,match.StructureOwner(target)) && match.StructureAt(target).Alive)
             {
                 if (OwnStructureSelection && match.StructureAt(selectedStructure).Kind == ClassicStructureKind.Catapult)
@@ -144,7 +158,7 @@ namespace Aoc.Prototype
                 if (!match.CanSeeStructure(0,i)) continue;
                 var s = match.StructureAt(i); var rect = StructureRect(s);
                 if (rect.width <= 0 || IsOverHud(new Vector2(rect.center.x,Screen.height-rect.center.y))) continue;
-                string label = s.Kind + (s.Alive ? s.Kind == ClassicStructureKind.Gate && s.GateOpen ? " (open)" : " " + s.Health : " (ruined)");
+                string label = (s.Kind == ClassicStructureKind.SettlementCenter ? "Center" : s.Kind.ToString()) + (s.Alive ? s.Kind == ClassicStructureKind.Gate && s.GateOpen ? " (open)" : " " + s.Health : " (ruined)");
                 battleHud.Box(rect,"",false,selectedStructure == i && HasStructureSelection);
                 battleHud.Label(rect,label,10*scale,true);
             }

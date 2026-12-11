@@ -57,7 +57,7 @@ namespace Aoc.Simulation
         private void RecordClassicStrike(int attackerSlot, ref UnitState attacker, int targetSlot, UnitState target)
         {
             var flags = ClassicSpecialities.For(target.ClassId);
-            int hit = ClassicCombat.EquippedDamage(attacker, target, EffectiveLevel(attacker), EffectiveLevel(target));
+            int hit = ClassicCombat.EquippedDamage(attacker, target, EffectiveLevel(attacker), EffectiveLevel(target), BloodlustActive);
             hit = ClassicSpecialities.StrikeDamage(attacker, target, hit, Tick);
             ClassicSpecialities.RecordStrike(ref attacker, target.Id, Tick);
             if ((flags & ClassicSpeciality.DefensiveStand) != 0 && FirstDefensiveStrike(attacker.Id, target.Id)) return;

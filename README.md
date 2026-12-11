@@ -1,7 +1,11 @@
-# Age of Conquest — 0.6.1 Combat & Unit Fidelity
+# Age of Conquest — 0.6.2 Economy & Strategic Fidelity
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## Economy & Strategic Fidelity (0.6.2)
+
+Outpost exchange and interest, paid temporary Scout Area, independent settlement center health and repair, and a partial Bloodlust ritual are implemented. The other five global rituals retain metadata only. Select an owned settlement and press R for repair; Alt+right-click attacks a hostile center rather than capturing. No new art import. See [strategic fidelity checkpoint](docs/ck/CK-13_14_ECONOMY_STRATEGIC_FIDELITY.md).
 
 ## Combat & Unit Fidelity (0.6.1)
 

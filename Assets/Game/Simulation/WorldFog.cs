@@ -5,6 +5,13 @@ namespace Aoc.Simulation
 {
     public enum FogState : byte { Unexplored, Remembered, Visible }
 
+    /// <summary>Temporary sight source; lifetime is managed by the simulation.</summary>
+    public struct ScoutSight
+    {
+        public int Owner, EndTick;
+        public Position Center;
+    }
+
     /// <summary>Deterministic, faction-private cell visibility. No camera, physics, or Unity dependency.</summary>
     public sealed class WorldFog
     {
@@ -79,7 +86,7 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Collect living units and owned settlements; collapse co-located sources to their maximum sight radius.</summary>
-        public void Refresh(IUnitStore units, IReadOnlyList<SettlementState> settlements, IReadOnlyList<ClassicStructureState> structures = null, IReadOnlyList<int> sharedSight = null)
+        public void Refresh(IUnitStore units, IReadOnlyList<SettlementState> settlements, IReadOnlyList<ClassicStructureState> structures = null, IReadOnlyList<int> sharedSight = null, IReadOnlyList<ScoutSight> temporarySight = null)
         {
             if (units == null) throw new ArgumentNullException(nameof(units));
             if (settlements == null || settlements.Count != intel[0].Length) throw new ArgumentException("Settlement count changed.", nameof(settlements));
@@ -94,15 +101,16 @@ namespace Aoc.Simulation
             for (int i = 0; i < settlements.Count; i++)
             {
                 SettlementState s = settlements[i];
-                Add(s.Owner, s.Position, s.Kind == SettlementKind.Shipyard ? (900 * ClassicUnitCatalog.MillimetersPerReferenceUnit + CellSize - 1) / CellSize : s.Kind == SettlementKind.City ? 10 : s.Fortress ? 9 : 7);
+                Add(s.Owner, s.Position, s.Kind == SettlementKind.Shipyard || ClassicEconomy.IsOutpost(s.Kind) ? (900 * ClassicUnitCatalog.MillimetersPerReferenceUnit + CellSize - 1) / CellSize : s.Kind == SettlementKind.City ? 10 : s.Fortress ? 9 : 7);
             }
             if (structures != null) foreach (var building in structures)
             {
-                if (!building.Alive) continue;
+                if (!building.Alive || building.Kind == ClassicStructureKind.SettlementCenter) continue;
                 int owner = building.Site >= 0 ? settlements[building.Site].Owner : building.Owner;
                 int sight = building.Kind == ClassicStructureKind.Shipyard ? 900 : building.Kind == ClassicStructureKind.Tower ? 500 : building.Kind == ClassicStructureKind.Catapult ? (building.Built ? 850 : 150) : 600;
                 Add(owner, building.Position, (sight * ClassicUnitCatalog.MillimetersPerReferenceUnit + CellSize - 1) / CellSize);
             }
+            if (temporarySight != null) foreach (var scout in temporarySight) Add(scout.Owner, scout.Center, Match.ScoutAreaRadiusCells);
             for (int f = 0; f < Factions; f++)
             {
                 if (!initialized || SourcesChanged(f)) Rebuild(f);

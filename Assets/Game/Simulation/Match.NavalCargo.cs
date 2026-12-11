@@ -63,8 +63,15 @@ namespace Aoc.Simulation
         /// <summary>Spawn on reachable land before debiting stock; the native creation function's fee remains unverified.</summary>
         private void ApplyCreateCargoMule(Order order)
         {
+            if (!CanCreateCargoMule(order.Faction,order.SettlementId,order.Append,order.ExpectedItem)) return;
+            CreateLoadedMule(order);
+        }
+
+        /// <summary>Create an already validated physical carrier, including reserved-stock tribute loads.</summary>
+        private void CreateLoadedMule(Order order)
+        {
             int site = order.SettlementId;
-            if (!CanCreateCargoMule(order.Faction,site,order.Append,order.ExpectedItem)) return;
+            if (!OwnsTransportSite(order.Faction,site) || order.ExpectedItem <= 0 || order.ExpectedItem > LargeCargoLoad) return;
             var center = settlements[site].Position;
             var requested = World.Clamp(new Position(center.X + 4000,center.Z + 4000));
             if (!TryLocalRecruitPlacement(center,requested,out Position placement) ||

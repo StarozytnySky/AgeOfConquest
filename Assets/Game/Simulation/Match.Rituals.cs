@@ -24,7 +24,7 @@ namespace Aoc.Simulation
         private readonly Dictionary<int, RitualPlan> hiddenOwners = new Dictionary<int, RitualPlan>();
         private readonly Dictionary<int, RitualPlan> ritualCasters = new Dictionary<int, RitualPlan>();
         public int ActiveRitualCount => rituals.Count;
-        public bool IsChannelingRitual(int id) => ritualCasters.ContainsKey(id);
+        public bool IsChannelingRitual(int id) => ritualCasters.ContainsKey(id) || globalCasters.Contains(id);
 
         public bool CanCastRitual(int faction, int id, ClassicRitual kind)
         {
@@ -63,6 +63,7 @@ namespace Aoc.Simulation
         }
         private void CancelRitual(int id)
         {
+            CancelGlobalRitual(id);
             if (!ritualCasters.TryGetValue(id,out var plan)) return;
             ritualCasters.Remove(id); plan.Casters.Remove(id);
             RevealRitualUnit(id,plan);

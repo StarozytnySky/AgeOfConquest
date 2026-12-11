@@ -814,6 +814,8 @@ namespace Aoc.Prototype
                     pendingLearn = !pendingLearn; pendingRitual = null; pendingCatapult = pendingEnter = pendingCapture = pendingExplore = pendingWrath = false;
                     ClearItemTarget(); pendingTactical = TacticalOrderMode.None; pendingTransport = TransportAction.None;
                 }
+                if (UsesClassicGameplay && keys.rKey.wasPressedThisFrame && selection.Count == 0 && selectedSettlement >= 0)
+                    match.QueueSettlementRepair(0,selectedSettlement);
                 if (UsesClassicGameplay && keys.cKey.wasPressedThisFrame && selection.Count == 0 && selectedSettlement >= 0)
                     match.QueueRecruit(0, selectedSettlement, ClassicUnitClass.Peasant);
                 if (UsesClassicGameplay && keys.cKey.wasPressedThisFrame && selection.Count > 0) { pendingLearn = false; pendingRitual = null; pendingCatapult = false; pendingCapture = !pendingCapture; pendingEnter = pendingExplore = false; ClearItemTarget(); pendingTactical = TacticalOrderMode.None; pendingWrath = false; pendingRitual = null; pendingTransport = TransportAction.None; }
@@ -1071,7 +1073,7 @@ namespace Aoc.Prototype
 
         private void SelectAt(Vector2 point, bool additive)
         {
-            ClearItemTarget(); pendingLearn = pendingEnter = pendingCapture = pendingExplore = pendingCatapult = false; pendingRitual = null;
+            stonehengeSelected = false; pendingScoutSite = -1; ClearItemTarget(); pendingLearn = pendingEnter = pendingCapture = pendingExplore = pendingCatapult = false; pendingRitual = null;
             selectedStructure = -1;
             if (!additive) { selection.Clear(); selectedSettlement = -1; }
             selectedIds.Clear();
@@ -1134,6 +1136,16 @@ namespace Aoc.Prototype
 
         private void IssueOrder(Vector2 screen)
         {
+            if (pendingScoutSite >= 0)
+            {
+                int site = pendingScoutSite; pendingScoutSite = -1;
+                if (TryGroundOrderPoint(screen,out Position scoutPoint))
+                {
+                    moveFeedbackAccepted = match.QueueScoutArea(0,site,scoutPoint);
+                    moveFeedbackPosition = scoutPoint; moveFeedbackStarted = Time.unscaledTime;
+                }
+                return;
+            }
             if (pendingLearn)
             {
                 pendingLearn = false;
@@ -1662,7 +1674,10 @@ namespace Aoc.Prototype
             if (match.ClassicRules && match.EliminationSecondsRemaining(0) >= 0) detail = $"Elimination: {match.EliminationSecondsRemaining(0)}s | " + detail;
             if (selectedSettlement >= 0 && match.ClassicRules && match.TryGetKnownSettlement(0, selectedSettlement, out SettlementState loyaltySite, out bool loyaltyCurrent) && loyaltyCurrent) detail = $"Loyalty: {loyaltySite.Loyalty}% | " + detail;
             if (pendingCapture) detail = "Capture — right-click a settlement";
+            if (pendingScoutSite >= 0) detail = "Scout area — right-click the terrain";
             if (pendingLearn) detail = "Learn — right-click a more experienced friendly unit";
+            if (selectedSettlement >= 0 && match.CanRepairSettlement(0,selectedSettlement)) detail += " | R: Repair (500 gold)";
+            if (selectedSettlement >= 0 && match.SettlementRepairRemaining(0,selectedSettlement) > 0) detail += $" | Repair: {(match.SettlementRepairRemaining(0,selectedSettlement)+Match.TicksPerSecond-1)/Match.TicksPerSecond}s";
             else if (selection.Count == 1 && match.IsLearning(0, selection[0])) detail = "Learning | " + detail;
             if (selectedSettlement >= 0 && selection.Count == 0 && match.GetRecruitmentStatus(0, selectedSettlement, ClassicUnitClass.Peasant) == RecruitmentStatus.Available)
                 detail += " | C: Call peasants";
@@ -1794,7 +1809,7 @@ namespace Aoc.Prototype
                 if (labelRect.Overlaps(layout.Top) || labelRect.Overlaps(layout.Bottom) ||
                     (renderDiagnostics && labelRect.Overlaps(layout.Diagnostics))) continue;
                 battleHud.Label(labelRect,
-                    (s.Kind == SettlementKind.Shipyard ? "Shipyard" : s.Kind == SettlementKind.City ? L("City") : s.Fortress ? L("Fort") : L("Village")) + " / " + owner + capture + (current ? "" : " | " + L("Last seen")));
+                    (s.Kind == SettlementKind.Shipyard ? "Shipyard" : s.Kind == SettlementKind.GallicOutpost ? "Wooden outpost" : s.Kind == SettlementKind.RomanOutpost ? "Stone outpost" : s.Kind == SettlementKind.City ? L("City") : s.Fortress ? L("Fort") : L("Village")) + " / " + owner + capture + (current ? "" : " | " + L("Last seen")));
             }
             DrawConquestHud();
             DrawMoveFeedback();
@@ -1817,7 +1832,7 @@ namespace Aoc.Prototype
             {
                 string nation = site.HomeFaction >= 0 && match.NationOf(site.HomeFaction) == Civilization.Roman ? "rome" : "gaul";
                 portrait = nation + (site.Kind == SettlementKind.City ? "-city" : site.Fortress ? "-fortress" : "-village");
-                return (site.Kind == SettlementKind.Shipyard ? "Shipyard" : site.Kind == SettlementKind.City ? L("City") : site.Fortress ? L("Fort") : L("Village")) +
+                return (site.Kind == SettlementKind.Shipyard ? "Shipyard" : site.Kind == SettlementKind.GallicOutpost ? "Wooden outpost" : site.Kind == SettlementKind.RomanOutpost ? "Stone outpost" : site.Kind == SettlementKind.City ? L("City") : site.Fortress ? L("Fort") : L("Village")) +
                     " | " + ClassicPlayerColors.Name(site.Owner) +
                     (current ? "" : " | " + L("Last seen"));
             }

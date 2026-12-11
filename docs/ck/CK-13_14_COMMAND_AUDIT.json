@@ -2,8 +2,8 @@
   "reference": "Celtic Kings: Rage of War",
   "command_sha256": "ed62dd6faea1d3d3a45297122a6d6992f936caf3828193f57d043412cc1eebbd",
   "counts": {
-    "partial": 132,
-    "missing": 11,
+    "partial": 138,
+    "missing": 5,
     "unresolved": 6,
     "scenario": 1
   },
@@ -77,9 +77,9 @@
       "objects": [
         "Stonehenge"
       ],
-      "status": "missing",
-      "area": "Stonehenge global rituals",
-      "representative_source": null,
+      "status": "partial",
+      "area": "Stonehenge Bloodlust",
+      "representative_source": "Assets/Game/Simulation/Match.Stonehenge.cs",
       "script_references": [
         "SUBAI\\STONEHENGE_BLOODLUST.VS",
         "SUBAI\\STONEHENGE_BLOODLUST_VERIFY.VS"
@@ -623,9 +623,9 @@
       "objects": [
         "BaseVillage"
       ],
-      "status": "missing",
+      "status": "partial",
       "area": "settlement repair",
-      "representative_source": null,
+      "representative_source": "Assets/Game/Simulation/Match.Structures.cs",
       "script_references": []
     },
     {
@@ -774,9 +774,9 @@
       "objects": [
         "GOutpost"
       ],
-      "status": "missing",
+      "status": "partial",
       "area": "outpost services",
-      "representative_source": null,
+      "representative_source": "Assets/Game/Simulation/Match.StrategicServices.cs",
       "script_references": [
         "SUBAI\\GROUP_GOUTPOST_SELL_FOOD_VERIFIY.VS"
       ]
@@ -787,9 +787,9 @@
       "objects": [
         "GOutpost"
       ],
-      "status": "missing",
+      "status": "partial",
       "area": "outpost services",
-      "representative_source": null,
+      "representative_source": "Assets/Game/Simulation/Match.StrategicServices.cs",
       "script_references": [
         "SUBAI\\GROUP_GOUTPOST_NO_SELL_FOOD_VERIFIY.VS"
       ]
@@ -1316,9 +1316,9 @@
       "objects": [
         "BaseTownhall"
       ],
-      "status": "missing",
+      "status": "partial",
       "area": "settlement repair",
-      "representative_source": null,
+      "representative_source": "Assets/Game/Simulation/Match.Structures.cs",
       "script_references": []
     },
     {
@@ -1428,9 +1428,9 @@
         "RTavern",
         "RTavern2"
       ],
-      "status": "missing",
+      "status": "partial",
       "area": "temporary scouting service",
-      "representative_source": null,
+      "representative_source": "Assets/Game/Simulation/Match.StrategicServices.cs",
       "script_references": [
         "SUBAI\\VERIFY_ISRESEARCHED.VS"
       ]

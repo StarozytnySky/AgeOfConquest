@@ -53,7 +53,7 @@ namespace Aoc.Simulation
         }
         /// <summary>Peasants are called from villages or town taverns, never ports.</summary>
         private bool OwnsPeasantRecruitment(int faction, int site) => InfrastructureEnabled && ValidPlayer(faction) && !IsEliminated(faction) &&
-            (uint)site < (uint)settlements.Count && settlements[site].Owner == faction && settlements[site].Kind != SettlementKind.Shipyard;
+            (uint)site < (uint)settlements.Count && settlements[site].Owner == faction && settlements[site].Kind != SettlementKind.Shipyard && !ClassicEconomy.IsOutpost(settlements[site].Kind);
 
         private bool ServiceHasRecruitment(int site, SettlementService service) => recruitmentJobs[site,(int)service]?.Count > 0;
         public int RecruitmentPrice(ClassicUnitClass id) => InfrastructureEnabled ? ClassicRecruitment.Spec(id).Gold : ClassicSupply.RecruitmentGold(id);

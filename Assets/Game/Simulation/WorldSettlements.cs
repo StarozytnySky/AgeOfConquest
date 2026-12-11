@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Aoc.Simulation
 {
     public enum SettlementDensity : byte { Classic, Sparse, Normal, Dense }
-    public enum SettlementKind : byte { Village, Fortress, City, Shipyard }
+    public enum SettlementKind : byte { Village, Fortress, City, Shipyard, GallicOutpost, RomanOutpost }
 
     /// <summary>Immutable settlement site with stable identity, type and environmental metadata.</summary>
     public readonly struct SettlementSite
