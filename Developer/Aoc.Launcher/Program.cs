@@ -82,6 +82,7 @@ internal static class Program
         var times = new double[ticks];
         var timer = new Stopwatch();
         int samples = 0, minimum = initial, peak = initial;
+        var wall = Stopwatch.StartNew();
         long allocated = GC.GetTotalAllocatedBytes(true);
         long memoryStart = GC.GetTotalMemory(false);
         int gen0 = GC.CollectionCount(0), gen1 = GC.CollectionCount(1), gen2 = GC.CollectionCount(2);
@@ -95,6 +96,7 @@ internal static class Program
             minimum = Math.Min(minimum, active);
             peak = Math.Max(peak, active);
         }
+        wall.Stop();
         long allocationDelta = GC.GetTotalAllocatedBytes(true) - allocated;
         long memoryEnd = GC.GetTotalMemory(false);
         Array.Sort(times, 0, samples);
@@ -111,6 +113,7 @@ internal static class Program
             LogicalProcessors = Environment.ProcessorCount,
             RequestedUnits = count, InitialActive = initial, MinimumActive = minimum, PeakActive = peak, MoveRequests = moveRequests,
             FinalActive = Population(), RequestedTicks = ticks, ExecutedTicks = samples,
+            WallMs = wall.Elapsed.TotalMilliseconds, SimulatedSeconds = (double)samples / Match.TicksPerSecond,
             SetupMs = setup.Elapsed.TotalMilliseconds, MeanMs = samples == 0 ? 0 : sum / samples,
             P95Ms = p95, P99Ms = p99, MaxMs = samples == 0 ? 0 : times[samples - 1],
             AllocatedBytes = allocationDelta, ManagedMemoryStart = memoryStart, ManagedMemoryEnd = memoryEnd,

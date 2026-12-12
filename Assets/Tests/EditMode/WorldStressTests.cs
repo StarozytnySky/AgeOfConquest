@@ -56,6 +56,23 @@ namespace Aoc.Tests
             Assert.That(grid.FindEnemy(units, source, 2000, hostileMask: 2), Is.EqualTo(-1));
         }
 
+        /// <summary>Presence pruning must not count civilians, carriers or dead soldiers as combat presence.</summary>
+        [Test]
+        public void SpatialPresenceAndFoodMasksPreserveFilters()
+        {
+            using var units = new ManagedUnitStore();
+            var source = new UnitState { Id = 0, Faction = 0, Health = 100, Position = new Position(0, 0), ClassId = ClassicUnitClass.GSwordsman };
+            units.Add(source);
+            units.Add(new UnitState { Id = 1, Faction = 1, Health = 100, Position = new Position(1000, 0), ClassId = ClassicUnitClass.Peasant });
+            units.Add(new UnitState { Id = 2, Faction = 1, Health = 100, Position = new Position(2000, 0), ClassId = ClassicUnitClass.Wagon, CargoFood = 10 });
+            var grid = new SpatialGrid(3, WorldLayout.Prototype);
+            grid.Rebuild(units);
+            Assert.That(grid.Presence(units, source.Position, 4000), Is.EqualTo(1));
+            Assert.That(grid.Presence(units, source.Position, 4000, true), Is.EqualTo(3));
+            Assert.That(grid.FindFoodMule(units, source, 4000), Is.EqualTo(-1));
+            Assert.That(grid.FindFoodMule(units, source, 4000, 3), Is.EqualTo(2));
+        }
+
         /// <summary>The opt-in CK-12.12 fixture uses every playable visual class and real living units.</summary>
         [Test]
         public void ClassicStressUsesCompleteRoster()

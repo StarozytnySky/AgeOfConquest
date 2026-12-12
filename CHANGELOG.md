@@ -1,3 +1,9 @@
+# 0.6.4.1 — Performance diagnostics continuation
+
+- Prune redundant faction-presence and friendly food-carrier cell scans.
+- Record benchmark wall and simulated time; add local acceptance runner.
+- Runtime verification and 0.6.5 acceptance remain open.
+
 # 0.6.4 — Performance & Stability (source candidate)
 
 - Skip spatial cells without hostile factions during target selection, retaining exact distance, visibility and stable-ID tie rules.

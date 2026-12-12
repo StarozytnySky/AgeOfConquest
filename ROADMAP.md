@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.4 (performance source candidate; measured runtime and final acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.4.1 (performance source candidate; measured runtime and final acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Current release sequence — Celtic Kings Fidelity
@@ -29,6 +29,13 @@ CK-13.7 resumed at the user's direction in 0.5.0. Supply/transport
 implementation remains unchanged; previous visual and measured performance gates remain open. Original assets must remain local and are
 not distributed. See `docs/ck/CK-12_01_03_ASSET_IMPORT.md` and
 `docs/ck/ASSET_DECODE_VALIDATION.json`.
+
+## Performance & Stability continuation (0.6.4.1 — source candidate)
+
+- [x] Skip faction-presence chains that cannot add new faction bits and food-carrier cells without friendly factions.
+- [x] Record benchmark wall duration and simulated duration separately.
+- [x] Add local acceptance runner with separate logs, exit codes and explicit blocked status; final Classic acceptance stays open.
+- [ ] Execute managed and Unity tests, sustained combat/logistics workload, multi-faction and player profiling; paired original acceptance remains open.
 
 ## Performance & Stability checkpoint (0.6.4 — source candidate)
 

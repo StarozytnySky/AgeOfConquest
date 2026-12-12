@@ -108,12 +108,16 @@ namespace Aoc.Simulation
             Bounds(center, range, out int x0, out int z0, out int x1, out int z1);
             for (int z = z0; z <= z1; z++)
             for (int x = x0; x <= x1; x++)
-            for (int i = heads[z * Columns + x]; i >= 0; i = next[i])
             {
-                UnitState unit = units[i];
-                if (unit.OnField && !Match.IsWaterUnit(unit.ClassId) && !Match.IsWildlife(unit.ClassId) && unit.ClassId != ClassicUnitClass.Wagon && (includeCivilians || unit.ClassId != ClassicUnitClass.Peasant) && unit.Position.DistanceSquared(center) <= radius)
-                    presence |= 1 << unit.Faction;
-
+                int cell = z * Columns + x;
+                // Presence is a bitwise union; a cell cannot add already observed factions.
+                if ((factionMasks[cell] & ~presence) == 0) continue;
+                for (int i = heads[cell]; i >= 0; i = next[i])
+                {
+                    UnitState unit = units[i];
+                    if (unit.OnField && !Match.IsWaterUnit(unit.ClassId) && !Match.IsWildlife(unit.ClassId) && unit.ClassId != ClassicUnitClass.Wagon && (includeCivilians || unit.ClassId != ClassicUnitClass.Peasant) && unit.Position.DistanceSquared(center) <= radius)
+                        presence |= 1 << unit.Faction;
+                }
             }
             return presence;
         }
@@ -127,13 +131,17 @@ namespace Aoc.Simulation
             Bounds(source.Position, range, out int x0, out int z0, out int x1, out int z1);
             for (int z = z0; z <= z1; z++)
             for (int x = x0; x <= x1; x++)
-            for (int i = muleHeads[z * Columns + x]; i >= 0; i = muleNext[i])
             {
-                UnitState mule = units[i];
-                if (!mule.OnField || (friendlyMask & (1 << mule.Faction)) == 0 || mule.ClassId != ClassicUnitClass.Wagon || mule.CargoFood <= 0) continue;
-                long distance = source.Position.DistanceSquared(mule.Position);
-                if (distance > best || (distance == best && result >= 0 && mule.Id >= units[result].Id)) continue;
-                result = i; best = distance;
+                int cell = z * Columns + x;
+                if ((factionMasks[cell] & friendlyMask) == 0) continue;
+                for (int i = muleHeads[cell]; i >= 0; i = muleNext[i])
+                {
+                    UnitState mule = units[i];
+                    if (!mule.OnField || (friendlyMask & (1 << mule.Faction)) == 0 || mule.ClassId != ClassicUnitClass.Wagon || mule.CargoFood <= 0) continue;
+                    long distance = source.Position.DistanceSquared(mule.Position);
+                    if (distance > best || (distance == best && result >= 0 && mule.Id >= units[result].Id)) continue;
+                    result = i; best = distance;
+                }
             }
             return result;
         }
