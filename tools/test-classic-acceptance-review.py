@@ -1,0 +1,105 @@
+"""Regression tests for the conservative final acceptance review."""
+import importlib.util
+import json
+from pathlib import Path
+import tempfile
+import unittest
+import zipfile
+
+spec = importlib.util.spec_from_file_location("review", Path(__file__).with_name("review-classic-acceptance.py"))
+review = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(review)
+
+
+class ReviewTests(unittest.TestCase):
+    def test_all_commands_remain_open(self):
+        ledger = review.load(review.LEDGER)
+        cases = review.ledger_cases(ledger, review.ROOT)
+        self.assertEqual(len(cases), 150)
+        self.assertEqual(len({case["id"] for case in cases}), 150)
+        self.assertTrue(all(case["status"] == "open" for case in cases))
+
+    def test_duplicate_command_rejected(self):
+        ledger = review.load(review.LEDGER)
+        ledger["commands"][1]["index"] = 0
+        with self.assertRaises(ValueError):
+            review.ledger_cases(ledger, review.ROOT)
+
+    def test_wrong_reference_rejected(self):
+        ledger = review.load(review.LEDGER)
+        ledger["reference"] = "Other game"
+        with self.assertRaises(ValueError):
+            review.ledger_cases(ledger, review.ROOT)
+
+    def test_source_exclusions(self):
+        for name in ("Assets/LocalClassicArt/a.png", "LocalClassicArt/a.png",
+                     "Assets/LocalClassicArt.meta", "Library/cache", "x/DATA.PAK",
+                     "../file", "C:/file", "x\\file"):
+            self.assertTrue(review.forbidden_source(name), name)
+        self.assertFalse(review.forbidden_source("Assets/Game/Simulation/Match.cs"))
+
+    def test_incomplete_zip_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "source.zip"
+            with zipfile.ZipFile(path, "w") as archive:
+                archive.writestr("VERSION", "0.6.5")
+                archive.writestr("Library/cache", "cache")
+            result = review.review_archive(path, "0.6.5")
+            self.assertEqual(result["status"], "failed")
+            self.assertIn("Library/cache", result["forbidden"])
+
+    def test_fixed_population_is_not_natural_gameplay(self):
+        data = {"Passed": True, "Completed": True, "Mode": "fixed", "Players": 2,
+                "Workload": "distributed", "RequestedUnits": 20000, "RequestedTicks": 1200,
+                "ExecutedTicks": 1200, "InitialActive": 20000, "TickBudget": True,
+                "P99Ms": 20, "SustainedPopulation": True, "MinimumActive": 20000,
+                "ReplacementFailures": 0}
+        self.assertTrue(review.benchmark_passes(data, 20000, 1200, "fixed", 2, "distributed"))
+        data["MinimumActive"] = 19999
+        self.assertFalse(review.benchmark_passes(data, 20000, 1200, "fixed", 2, "distributed"))
+        data["Mode"] = "gameplay"
+        data["SustainedPopulation"] = False
+        self.assertTrue(review.benchmark_passes(data, 20000, 1200, "gameplay", 2, "distributed"))
+        self.assertFalse(review.benchmark_passes(data, 20000, 1200, "gameplay", 4, "distributed"))
+        data["P99Ms"] = 51
+        self.assertFalse(review.benchmark_passes(data, 20000, 1200, "gameplay", 2, "distributed"))
+
+    def test_unity_xml_requires_discovery_and_no_failures(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "results.xml"
+            path.write_text('<test-run result="Passed" passed="26" failed="0"/>')
+            self.assertTrue(review.unity_report(path, 26))
+            self.assertFalse(review.unity_report(path, 27))
+            path.write_text('<test-run result="Passed" passed="26" failed="1"/>')
+            self.assertFalse(review.unity_report(path, 26))
+
+    def test_quick_run_never_closes_final(self):
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp)
+            (directory / "summary.json").write_text(json.dumps({"version": "0.6.5", "options": {"quick": True}}))
+            self.assertEqual(review.review_run(directory, "0.6.5")["status"], "open")
+
+    def test_missing_final_jobs_fail(self):
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp)
+            (directory / "summary.json").write_text(json.dumps({"version": "0.6.5", "options": {"final": True, "ticks": 1200}, "jobs": []}))
+            self.assertEqual(review.review_run(directory, "0.6.5")["status"], "failed")
+
+    def test_manifest_verifies_content_and_extras(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            exe = root / "AgeOfConquest.exe"
+            exe.write_bytes(b"synthetic fixture")
+            manifest = {"schemaVersion": 1, "version": "0.6.5", "platform": "win-x64",
+                        "files": [{"path": exe.name, "size": exe.stat().st_size, "sha256": review.sha256(exe)}]}
+            (root / "aoc-build.json").write_text(json.dumps(manifest))
+            self.assertEqual(review.review_player(root, "0.6.5")["status"], "passed")
+            (root / "extra.txt").write_text("extra")
+            self.assertEqual(review.review_player(root, "0.6.5")["status"], "failed")
+            (root / "extra.txt").unlink()
+            exe.write_bytes(b"changed")
+            self.assertEqual(review.review_player(root, "0.6.5")["status"], "failed")
+
+
+if __name__ == "__main__":
+    unittest.main()

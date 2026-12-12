@@ -1,7 +1,16 @@
-# Age of Conquest — 0.6.4 Performance & Stability
+# Age of Conquest — 0.6.5 Final Classic Acceptance candidate
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## Final Classic Acceptance (0.6.5, candidate)
+
+Run `python tools/run-classic-acceptance.py --final` for standard managed/stress,
+launcher, Unity EditMode/PlayMode and Windows build checks. The review tool
+`tools/review-classic-acceptance.py` prepares evidence for all 150 original
+command declarations and checks the selected reports, source archive and
+player manifest. Final acceptance is open; see
+[acceptance instructions](docs/ck/CK-13_14_FINAL_CLASSIC_ACCEPTANCE.md).
 
 ## Performance & Stability (0.6.4, source candidate)
 

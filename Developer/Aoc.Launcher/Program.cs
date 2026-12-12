@@ -29,7 +29,8 @@ internal static class Program
                     ReadSeed(args, 2, 1729), args.Length > 3 ? args[3] : "TestResults/map-validation.json",
                     ReadForest(args, 4, ForestDensity.Dense)),
                 "validate-map" when args.Length <= 6 => ValidateMap(args),
-                "play-menu" or "play" or "editor" or "build" or "unity-tests" or "player" when args.Length <= 1
+                "unity-tests" when args.Length <= 2 => RunUnityTests(FindProjectRoot(), args.Length == 2 ? args[1] : "TestResults"),
+                "play-menu" or "play" or "editor" or "build" or "player" when args.Length <= 1
                     => RunUnityCommand(mode, FindProjectRoot()),
                 "help" or "--help" or "-h" => Help(),
                 _ => throw new ArgumentException("Unknown command or arguments. Use help to list the supported commands.")
@@ -45,7 +46,7 @@ internal static class Program
     /// <summary>Print the supported launcher modes.</summary>
     private static int Help()
     {
-        Console.WriteLine("play-menu | play | editor | build | player | unity-tests | simulate [ticks] | benchmark [even units] [ticks] | benchmark-nav [even units] [ticks] | benchmark-formation [even units] [ticks] | benchmark-roads [even units] [ticks]");
+        Console.WriteLine("play-menu | play | editor | build | player | unity-tests [results directory] | simulate [ticks] | benchmark [even units] [ticks] | benchmark-nav [even units] [ticks] | benchmark-formation [even units] [ticks] | benchmark-roads [even units] [ticks]");
         Console.WriteLine("benchmark-classic [even units] [ticks] [JSON path] [gameplay|fixed|profile] [warmup ticks] [players] [distributed|battle|orders|economy]");
         Console.WriteLine("benchmark-roads is a compatibility alias for benchmark-formation (uniform speed).");
         Console.WriteLine("validate-maps [seeds per family/size] [first seed] [JSON path] [forest: None|Sparse|Normal|Dense]");
@@ -219,6 +220,7 @@ internal static class Program
             AllocatedBytes = allocationDelta, ManagedMemoryStart = memoryStart, ManagedMemoryEnd = memoryEnd,
             Gen0 = GC.CollectionCount(0) - gen0, Gen1 = GC.CollectionCount(1) - gen1, Gen2 = GC.CollectionCount(2) - gen2,
             SustainedPopulation = sustained, TickBudget = tickBudget, MatchResult = match.Result.ToString(),
+            InfrastructureEnabled = match.InfrastructureEnabled, FogEnabled = match.Fog != null,
             RenderingMeasured = false, MultiplayerMeasured = false
         });
         Console.WriteLine($"Mode={mode}; completed={completed}; initial={initial}; minimum={minimum}; raw minimum={rawMinimum}; P99={p99:F2}ms; over budget={overBudget}; replacements={replacements}; replacement failures={replacementFailures}; passed={passed}");
@@ -415,7 +417,6 @@ internal static class Program
         Directory.CreateDirectory(logs);
         string log = Path.Combine(logs, "rider-" + mode + ".log");
         var arguments = new List<string> { "-projectPath", root, "-logFile", log };
-        string? reportPath = null;
         switch (mode)
         {
             case "play-menu":
@@ -428,14 +429,6 @@ internal static class Program
                 arguments.AddRange(new[] { "-batchmode", "-quit", "-buildTarget", "Win64",
                     "-executeMethod", "Aoc.Editor.PrototypeSetup.BuildWindowsFromCommandLine" });
                 break;
-            case "unity-tests":
-                string results = Path.Combine(root, "TestResults");
-                Directory.CreateDirectory(results);
-                reportPath = Path.Combine(results, "EditMode.xml");
-                File.Delete(reportPath);
-                arguments.AddRange(new[] { "-batchmode", "-nographics", "-runTests", "-testPlatform", "EditMode",
-                    "-testResults", reportPath });
-                break;
         }
 
         Console.WriteLine($"Unity: {unity}\nProject: {root}\nLog: {log}");
@@ -447,17 +440,6 @@ internal static class Program
             return exitCode;
         }
 
-        if (reportPath != null)
-        {
-            if (!File.Exists(reportPath))
-                throw new IOException("Unity did not create an EditMode result file. See " + log);
-            XElement? report = XDocument.Load(reportPath).Root;
-            if (report?.Name.LocalName != "test-run" ||
-                (string?)report.Attribute("result") != "Passed" ||
-                !int.TryParse((string?)report.Attribute("passed"), out int passed) || passed < 339)
-                throw new InvalidOperationException("Unity tests failed or too few were discovered. See " + reportPath);
-            Console.WriteLine($"Unity EditMode tests passed: {passed}. Results: {reportPath}");
-        }
         if (mode == "build")
         {
             if (!File.Exists(player))
@@ -465,6 +447,48 @@ internal static class Program
             Console.WriteLine("Windows player: " + player);
         }
         return 0;
+    }
+
+    /// <summary>Run EditMode and PlayMode in separate Unity processes with independent logs and fresh XML results.</summary>
+    private static int RunUnityTests(string root, string resultsDirectory)
+    {
+        string unity = FindUnityEditor(root);
+        string results = Path.GetFullPath(resultsDirectory, root);
+        Directory.CreateDirectory(results);
+        bool success = true;
+        foreach (var (platform, minimum) in new[] { ("EditMode", 339), ("PlayMode", 26) })
+        {
+            string log = Path.Combine(results, platform + ".log");
+            string xml = Path.Combine(results, platform + ".xml");
+            File.Delete(xml);
+            File.Delete(log);
+            var arguments = new List<string> { "-projectPath", root, "-logFile", log,
+                "-batchmode", "-runTests", "-testPlatform", platform, "-testResults", xml };
+            // PlayMode must be able to exercise the real graphics device.
+            if (platform == "EditMode") arguments.Add("-nographics");
+            Console.WriteLine($"Unity {platform}: {unity}. Close other editors using this project.");
+            try
+            {
+                int code = RunProcess(unity, root, arguments);
+                XElement? report = File.Exists(xml) ? XDocument.Load(xml).Root : null;
+                if (code != 0 || report?.Name.LocalName != "test-run" ||
+                    (string?)report.Attribute("result") != "Passed" ||
+                    !int.TryParse((string?)report.Attribute("passed"), out int passed) || passed < minimum ||
+                    (string?)report.Attribute("failed") != "0")
+                {
+                    Console.Error.WriteLine($"{platform} failed or incomplete (exit {code}). See {log} and {xml}.");
+                    success = false;
+                    continue;
+                }
+                Console.WriteLine($"{platform} passed: {passed}. Results: {xml}");
+            }
+            catch (Exception exception)
+            {
+                Console.Error.WriteLine($"{platform}: {exception.Message}. See {log}");
+                success = false;
+            }
+        }
+        return success ? 0 : 1;
     }
 
     /// <summary>Exercise the same managed game simulation without Unity or rendering.</summary>

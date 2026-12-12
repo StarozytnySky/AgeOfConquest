@@ -1,3 +1,12 @@
+# 0.6.5 — Final Classic Acceptance candidate
+
+- Re-run the original command audit against the supplied Celtic Kings data.pak; unchanged ledger.
+- Execute Unity EditMode and PlayMode independently, with fresh XML and per-run logs.
+- Add standard final runner mode, player-launcher tests, Windows build and run provenance.
+- Report actual benchmark infrastructure/fog settings.
+- Add source archive and player manifest checks, 150 command comparison cases and manual gate template.
+- Preserve missing/unresolved command classifications and explicit scope decisions. Acceptance remains open.
+
 # 0.6.4.3 — Performance finalization candidate
 
 - Extend world stress fixtures to multiple factions and add battle convergence, repeated movement and recruitment request workloads.

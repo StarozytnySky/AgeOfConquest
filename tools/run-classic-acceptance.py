@@ -1,6 +1,7 @@
 """Run separately reported managed performance and acceptance workloads."""
 import argparse
 import json
+import platform
 from pathlib import Path
 import subprocess
 import sys
@@ -9,6 +10,7 @@ import time
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--final", action="store_true", help="Run standard, stress, profiling, both Unity test modes, launcher tests and Windows build; manual gates remain open")
     parser.add_argument("--soak", action="store_true", help="Include the long gameplay workload")
     parser.add_argument("--soak-minutes", type=int, choices=(5, 15, 30, 180), default=180)
     parser.add_argument("--unity", action="store_true")
@@ -21,11 +23,17 @@ def main():
     args = parser.parse_args()
     if not 1 <= args.ticks <= 1000000 or not 0 <= args.warmup <= 1000:
         parser.error("ticks or warmup outside launcher bounds")
+    if args.final and (args.quick or args.ticks < 1200):
+        parser.error("--final requires the standard workload with at least 1200 ticks")
+    if args.final:
+        args.profile = args.stress = args.unity = True
     root = Path(__file__).resolve().parents[1]
     output = root / "TestResults" / ("classic-acceptance-" + time.strftime("%Y%m%d-%H%M%S") + f"-{time.time_ns() % 1000000000:09d}")
     output.mkdir(parents=True, exist_ok=False)
     launcher = ["dotnet", "run", "--project", "Developer/Aoc.Launcher", "-c", "Release", "--"]
     jobs = [("managed-tests", ["dotnet", "test", "Developer/AgeOfConquest.Dev.sln", "-c", "Release"], True, None)]
+    if args.final:
+        jobs.append(("player-launcher-tests", ["dotnet", "test", "Launcher/Aoc.PlayerLauncher.Tests/Aoc.PlayerLauncher.Tests.csproj", "-c", "Release"], True, None))
     counts = [5000, 20000] if args.quick else [5000, 10000, 20000]
     if args.extreme:
         counts += [30000, 50000]
@@ -49,12 +57,18 @@ def main():
     if args.soak:
         add("gameplay", 20000, args.soak_minutes * 60 * 20, True, "soak")
     if args.unity:
-        jobs.append(("unity-tests", launcher + ["unity-tests"], True, None))
+        jobs.append(("unity-tests", launcher + ["unity-tests", str(output / "unity")], True, None))
+    if args.final:
+        jobs.append(("windows-build", launcher + ["build"], True, None))
     results = []
+    metadata = {"version": (root / "VERSION").read_text(encoding="utf-8").strip(),
+                "host": {"platform": platform.platform(), "machine": platform.machine(), "processor": platform.processor()},
+                "options": vars(args), "plannedJobs": [name for name, *_ in jobs]}
 
     def save():
-        (output / "summary.json").write_text(json.dumps({"jobs": results, "finalClassicAcceptance": "open"}, indent=2), encoding="utf-8")
+        (output / "summary.json").write_text(json.dumps({**metadata, "jobs": results, "finalClassicAcceptance": "open"}, indent=2), encoding="utf-8")
 
+    save()
     for name, command, required, report in jobs:
         start = time.monotonic()
         code, status, detail = None, "interrupted", ""
@@ -66,7 +80,7 @@ def main():
                 except OSError as exc:
                     log.write(str(exc))
                     status, detail = "blocked", str(exc)
-            if report is not None:
+            if report is not None and status != "blocked":
                 try:
                     data = json.loads(report.read_text(encoding="utf-8"))
                     detail = (f"ticks={data['ExecutedTicks']}/{data['RequestedTicks']}, "

@@ -1,7 +1,20 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.4.3 (performance finalization source candidate; final acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.5 (Final Classic Acceptance candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
+
+## 0.6.5 Final Classic Acceptance
+
+- [x] Re-run original `data.pak` command ledger audit (150 entries and reference hashes match the checked-in ledger).
+- [x] Add full automated candidate runner, both Unity test platforms, launcher tests, Windows build, source ZIP and manifest review.
+- [x] Generate 150 command evidence cases plus manual gates and explicit scope decisions.
+- [x] Execute all 11 offline Python suites: 100/100 tests passed (10 new review tests).
+- [x] User-reported Release build of 0.6.4.3 Aoc.Launcher succeeded; 0.6.4.2 quick performance evidence retained as historical.
+- [ ] Execute 0.6.5 standard suite, actual full Unity 20k gameplay/rendering, long stability, clean packaging/startup.
+- [ ] Paired original scenarios and evidence; five missing rituals, six unresolved commands, native economy/score and visual layout remain open.
+- [ ] Agree Adventure/campaign, map editor, save/load and network scope before full-game parity claim.
+
+See `docs/ck/CK-13_14_FINAL_CLASSIC_ACCEPTANCE.md`. 4/8 player benchmarks disable infrastructure; source candidate does not prove complete-game performance or 1:1 fidelity.
 
 ## 0.6.4.3 performance finalization
 
