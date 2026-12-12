@@ -28,6 +28,33 @@ namespace Aoc.Tests
             Assert.That(layout.Scale,Is.LessThanOrEqualTo(3f));
         }
 
+        [TestCase(false, 18f)]
+        [TestCase(true, 20f)]
+        public void OriginalPortraitAndCommandBarUseReferenceGeometry(bool roman, float thumbnailX)
+        {
+            var layout = new ClassicBattleLayout(1024, 768, true, roman);
+            Assert.That(layout.Top.height, Is.EqualTo(80f));
+            Assert.That(layout.Bottom.height, Is.EqualTo(53f));
+            Assert.That(layout.PortraitImage.x, Is.EqualTo(thumbnailX));
+            Assert.That(layout.PortraitImage.width, Is.EqualTo(70f));
+            Assert.That(layout.PortraitImage.height, Is.EqualTo(76f));
+            Assert.That(layout.Info.x, Is.EqualTo(114f));
+            Assert.That(layout.CommandRect(0).height, Is.EqualTo(51f));
+        }
+
+        [TestCase(.5f)]
+        [TestCase(1f)]
+        [TestCase(2f)]
+        public void MinimapImageKeepsWorldAspect(float aspect)
+        {
+            var layout = new ClassicBattleLayout(1024, 768, true);
+            Rect image = layout.MinimapImage(aspect);
+            Assert.That(image.width / image.height, Is.EqualTo(aspect).Within(.0001f));
+            Assert.That(image.center, Is.EqualTo(layout.Minimap.center));
+            Assert.That(image.width, Is.LessThan(layout.Minimap.width));
+            Assert.That(image.height, Is.LessThan(layout.Minimap.height));
+        }
+
         [Test]
         public void ManifestRejectsUnsafeIdsDuplicateEntriesAndExcessPixels()
         {

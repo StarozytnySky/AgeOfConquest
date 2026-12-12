@@ -1,3 +1,9 @@
+# 0.6.7 — Complete Classic Visuals (candidate)
+
+- Match the original upper/command-bar and nation-specific portrait reference geometry in the optional local Classic HUD; preserve responsive layout, fallback skin and shared input geometry. Fit the minimap without distorting its aspect ratio.
+- Add capture schema 3 with explicit ground-axis span and HUD rectangle measurements, plus backward-compatible normalized comparison and regression tests.
+- Preserve the existing provisional camera orientation; exact original runtime geometry, complete art and visual acceptance remain open. No gameplay or HD changes.
+
 # 0.6.6.7 — Complete Gameplay Audit (candidate)
 
 - Re-extract the original data.pak and regenerate the pinned 150-command ledger. Resolve transport and transport_request as Adventure-only party travel through an open inn, retaining both in the inventory.

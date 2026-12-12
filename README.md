@@ -1,7 +1,11 @@
-# Age of Conquest — 0.6.6.7 Complete Gameplay Audit (candidate)
+# Age of Conquest — 0.6.7 Complete Classic Visuals (candidate)
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## Complete Classic Visuals (0.6.7, candidate)
+
+The local Classic HUD now uses source-backed bar and portrait geometry for Gaul and Rome and preserves the minimap aspect ratio. F8 capture schema 3 adds explicit ground-axis distance and HUD rectangle measurements; matching original measurements are still needed. See [visual checkpoint](docs/ck/CK-0.6.7_VISUAL_CHECKPOINT.md). No HD work or Adventure implementation is included.
 
 ## Complete Classic Gameplay (0.6.6.7, candidate)
 

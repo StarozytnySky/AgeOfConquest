@@ -74,6 +74,33 @@ namespace Aoc.Tests
             Assert.That(rig.Zoom, Is.LessThan(ClassicCameraRig.DefaultZoom));
         }
 
+        /// <summary>Keep measured non-default profiles consistent with actual Unity projection.</summary>
+        [TestCase(35f, 20f)]
+        [TestCase(65f, -35f)]
+        public void CalibratedProjectionMatchesRayAndZoom(float pitch, float yaw)
+        {
+            var go = new GameObject("Calibrated camera test");
+            try
+            {
+                var camera = go.AddComponent<Camera>();
+                camera.aspect = 16f / 9f;
+                var rig = new ClassicCameraRig(new Rect(-100, -100, 200, 200), Vector3.zero,
+                    pitch: pitch, yaw: yaw, startZoom: 20f);
+                var cursor = new Vector2(.66f, .31f);
+                Vector3 anchor = rig.Focus + rig.Offset(cursor, camera.aspect, rig.Zoom);
+                rig.ZoomAt(2, cursor, camera.aspect, 1);
+                for (int i = 0; i < 60; i++)
+                {
+                    rig.Advance(1f / 60f);
+                    rig.Apply(camera);
+                    Ray ray = camera.ViewportPointToRay(new Vector3(cursor.x, cursor.y, 0));
+                    Assert.That(new Plane(Vector3.up, Vector3.zero).Raycast(ray, out float distance), Is.True);
+                    Assert.That(Vector3.Distance(anchor, ray.GetPoint(distance)), Is.LessThan(.002f));
+                }
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
         /// <summary>Clamp zoom to the tactical range even with repeated scroll events.</summary>
         [Test]
         public void ZoomLimits()

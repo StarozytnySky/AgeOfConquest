@@ -27,12 +27,33 @@ def metrics(data):
     height = float(data["height"])
     if height <= 0 or not math.isfinite(height):
         raise ValueError("Invalid image height.")
-    result = axis_metrics(vector("axisX"), vector("axisZ"))
+    x, z = vector("axisX"), vector("axisZ")
+    result = axis_metrics(x, z)
+    # A relative angle alone cannot detect a change in tactical world scale.
+    # Require an explicit, independently measured world span on both sides.
+    if "groundAxisWorldDistance" in data:
+        span = float(data["groundAxisWorldDistance"])
+        if not math.isfinite(span) or span <= 0:
+            raise ValueError("Invalid measured ground-axis distance.")
+        result["ground_horizontal_span_per_world_unit_fraction"] = math.hypot(x[0], z[0]) / (span * height)
+        result["ground_vertical_span_per_world_unit_fraction"] = math.hypot(x[1], z[1]) / (span * height)
     for name in ("topBarPixels", "bottomBarPixels"):
         pixels = float(data[name])
         if not math.isfinite(pixels) or not 0 <= pixels <= height:
             raise ValueError("Invalid HUD height.")
         result[name + "_fraction"] = pixels / height
+    for name in ("portraitFrame", "portraitImage", "infoRect", "minimapRect"):
+        if name not in data:
+            continue
+        rect = data[name]
+        width = float(data["width"])
+        if not math.isfinite(width) or width <= 0:
+            raise ValueError("Invalid image width.")
+        x, y, w, h = (float(rect[k]) for k in ("x", "y", "width", "height"))
+        if not all(math.isfinite(v) for v in (x, y, w, h)) or min(x, y, w, h) < 0 or x + w > width + .01 or y + h > height + .01:
+            raise ValueError("Invalid HUD rectangle: " + name)
+        for key, value in (("x", x / width), ("y", y / height), ("width", w / width), ("height", h / height)):
+            result[name + "_" + key + "_fraction"] = value
     return result
 
 
@@ -41,7 +62,7 @@ def compare(reference, capture):
     result = {key: {"reference": a[key], "prototype": b[key],
                   "difference": ((b[key] - a[key] + 180) % 360 - 180)
                   if key.endswith("heading_degrees") else b[key] - a[key]}
-            for key in a}
+            for key in a if key in b}
     # Object dimensions are optional manual annotations, never nominal card estimates.
     if reference.get("hasObjectMeasurement") and capture.get("hasObjectMeasurement"):
         label = reference.get("objectLabel")

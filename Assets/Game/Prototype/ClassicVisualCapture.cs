@@ -22,14 +22,28 @@ namespace Aoc.Prototype
         }
 
         [Serializable]
+        private struct CaptureRect
+        {
+            public float x, y, width, height;
+
+            internal CaptureRect(Rect rect)
+            {
+                x = rect.x; y = rect.y; width = rect.width; height = rect.height;
+            }
+        }
+
+        [Serializable]
         private sealed class Report
         {
-            public int schema = 2;
+            public int schema = 3;
             public string version, mapFingerprint, cameraMode, terrainArt, cardMeasurement = "nominal fallback geometry; not opaque sprite bounds";
             public Presentation presentation;
             public int width, height, requestedSeed, effectiveSeed, tick;
+            public bool originalHudSkin;
             public float pitch, yaw, orthographicSize, pixelsPerWorldUnit, axisXLength, axisZLength;
             public float topBarPixels, bottomBarPixels, infantryCardPixels, fortressCardPixels;
+            public float groundAxisWorldDistance = 1f;
+            public CaptureRect portraitFrame, portraitImage, infoRect, minimapRect;
             public Vector2 axisX, axisZ;
             public Vector3 focus;
         }
@@ -61,6 +75,9 @@ namespace Aoc.Prototype
                 orthographicSize = camera.orthographicSize, focus = rig.Focus, pixelsPerWorldUnit = pixels,
                 axisX = x, axisZ = z, axisXLength = x.magnitude, axisZLength = z.magnitude,
                 topBarPixels = layout.Top.height, bottomBarPixels = layout.Bottom.height,
+                originalHudSkin = layout.OriginalSkin, portraitFrame = new CaptureRect(layout.Portrait),
+                portraitImage = new CaptureRect(layout.PortraitImage), infoRect = new CaptureRect(layout.Info),
+                minimapRect = new CaptureRect(layout.Minimap),
                 infantryCardPixels = 2.15f * pixels,
                 fortressCardPixels = ClassicSettlementRenderer.CardSize(Aoc.Simulation.SettlementKind.Fortress) * pixels
             };

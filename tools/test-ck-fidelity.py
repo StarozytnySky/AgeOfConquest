@@ -92,6 +92,36 @@ class GeometryTests(unittest.TestCase):
     def test_mismatched_labels(self):
         with self.assertRaises(ValueError): geometry.compare(self.sample(100), self.sample(120,'unit'))
 
+    def test_camera_scale_with_explicit_world_spans(self):
+        ref = self.sample(100)
+        candidate = self.sample(100)
+        ref["groundAxisWorldDistance"] = 2
+        candidate["groundAxisWorldDistance"] = 1
+        key = "ground_horizontal_span_per_world_unit_fraction"
+        result = geometry.compare(ref, candidate)
+        self.assertAlmostEqual(result[key]["prototype"], result[key]["reference"] * 2)
+        del ref["groundAxisWorldDistance"]
+        self.assertNotIn(key, geometry.compare(ref, candidate))
+        self.assertNotIn(key, geometry.compare(candidate, ref))
+
+    def test_invalid_camera_span_rejected(self):
+        for span in (0, -1, float("nan"), float("inf")):
+            data = self.sample(100)
+            data["groundAxisWorldDistance"] = span
+            with self.assertRaises(ValueError):
+                geometry.metrics(data)
+
+    def test_hud_rectangles_are_optional_and_normalized(self):
+        ref = self.sample(100)
+        candidate = self.sample(100)
+        ref["portraitImage"] = dict(x=18, y=2, width=70, height=76)
+        candidate["portraitImage"] = dict(x=20, y=2, width=70, height=76)
+        result = geometry.compare(ref, candidate)
+        self.assertAlmostEqual(result["portraitImage_x_fraction"]["difference"], 2 / 1024)
+        candidate["portraitImage"]["width"] = 2000
+        with self.assertRaises(ValueError):
+            geometry.compare(ref, candidate)
+
     def test_legacy_capture(self):
         candidate = self.sample(120); candidate.pop('hasObjectMeasurement')
         result = geometry.compare(self.sample(100), candidate)

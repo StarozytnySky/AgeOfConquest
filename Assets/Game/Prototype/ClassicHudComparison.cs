@@ -23,13 +23,13 @@ namespace Aoc.Prototype
                     "Export LocalClassicArt/hud using tools/prepare-ck-hud.py. No original HUD is embedded.");
                 return;
             }
-            var layout = new ClassicBattleLayout(Screen.width,Screen.height,true);
+            var layout = new ClassicBattleLayout(Screen.width,Screen.height,true,nation == 1);
             float s = layout.Scale;
             string key = nation == 0 ? "gaul" : "rome";
             Draw(layout.Top,pack.Get(key+"-top"),ScaleMode.StretchToFill);
             Draw(layout.Bottom,pack.Get(key+"-bottom"),ScaleMode.StretchToFill);
             Draw(layout.Portrait,pack.Get(key+"-frame"),ScaleMode.StretchToFill);
-            Draw(layout.Portrait,pack.Get(nation == 0 ? "portrait-gswordsman" : "portrait-rhastatus"));
+            Draw(layout.PortraitImage,pack.Get(nation == 0 ? "portrait-gswordsman" : "portrait-rhastatus"));
             GUI.Label(layout.Info,"Original skin | layout preview (no live simulation)");
             for (int i=0;i<ClassicBattleLayout.CommandCount;i++)
             {

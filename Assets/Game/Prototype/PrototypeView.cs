@@ -142,7 +142,7 @@ namespace Aoc.Prototype
             Key.Digit5, Key.Digit6, Key.Digit7, Key.Digit8, Key.Digit9 };
         private bool captureRequested;
         private float fidelitySpriteScale = 1f;
-        private ClassicBattleLayout BattleLayout => new ClassicBattleLayout(Screen.width, Screen.height, localHud != null);
+        private ClassicBattleLayout BattleLayout => new ClassicBattleLayout(Screen.width, Screen.height, localHud != null, hudNation == "rome");
         private readonly HashSet<int> selectedIds = new HashSet<int>();
         private Material player, opponent, neutral, selected, ground, stone;
         private Material[] factionMaterials;
@@ -1648,15 +1648,14 @@ namespace Aoc.Prototype
             if (original)
             {
                 battleHud.Icon(layout.Portrait, localHud.Get(hudNation + "-frame"), true);
-                Rect inner = new Rect(layout.Portrait.x+3*scale, layout.Portrait.y+2*scale,
-                    layout.Portrait.width-6*scale, layout.Portrait.height-4*scale);
+                Rect inner = layout.PortraitImage;
                 battleHud.Icon(inner, localHud.Get("portrait-" + portrait));
                 if (healthFraction >= 0)
                     battleHud.HealthBar(new Rect(inner.x,inner.yMax-6*scale,inner.width,6*scale),healthFraction);
                 hudMinimap.Refresh(match,Time.unscaledTime);
                 battleHud.Box(layout.Minimap,"");
-                battleHud.Icon(new Rect(layout.Minimap.x+3*scale,layout.Minimap.y+3*scale,
-                    layout.Minimap.width-6*scale,layout.Minimap.height-6*scale),hudMinimap.Texture);
+                if (hudMinimap.Texture != null)
+                    battleHud.Icon(layout.MinimapImage((float)hudMinimap.Texture.width / hudMinimap.Texture.height),hudMinimap.Texture);
             }
             if ((int)match.VictoryRule >= (int)ClassicVictoryRule.ScoreLimit)
                 summary += $" | Rating (provisional): {match.TeamRating(0)}" + (match.InSuddenDeath ? $" | Sudden death {match.VictorySecondsRemaining}s" : match.VictoryRule == ClassicVictoryRule.ScoreLimit ? $" / {match.VictoryLimit}" : $" | {match.VictorySecondsRemaining}s left");

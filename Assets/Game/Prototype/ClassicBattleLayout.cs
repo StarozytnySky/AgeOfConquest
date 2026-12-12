@@ -11,27 +11,50 @@ namespace Aoc.Prototype
     {
         public const int CommandCount = 11;
         public readonly float Width, Height, Scale;
-        public ClassicBattleLayout(float width, float height, bool originalSkin = false)
+        public readonly bool OriginalSkin;
+        private readonly bool roman;
+        public ClassicBattleLayout(float width, float height, bool originalSkin = false, bool roman = false)
         {
+            OriginalSkin = originalSkin; this.roman = roman;
             Width = Mathf.Max(1, width); Height = Mathf.Max(1, height);
             Scale = Mathf.Max(.01f, originalSkin ? Mathf.Min(3f, Width / 1024f, Height / 720f) :
                 Mathf.Min(1.5f, Width / 1024f, Height / 480f));
         }
 
         public Rect Top => new Rect(0, 0, Width, 80 * Scale);
-        public Rect Bottom => new Rect(0, Height - 60 * Scale, Width, 60 * Scale);
-        public Rect Portrait => new Rect(3 * Scale, 2 * Scale, 69 * Scale, 76 * Scale);
+        private float BottomHeight => (OriginalSkin ? 53f : 60f) * Scale;
+        public Rect Bottom => new Rect(0, Height - BottomHeight, Width, BottomHeight);
+        // INFOBAR_GAUL/ROME: the frame is 104x80, with a separate 70x76 thumbnail.
+        // Clip the frame to the 80px bar rather than overlap the playable area.
+        public Rect Portrait => OriginalSkin
+            ? new Rect((roman ? 2f : 0f) * Scale, 2 * Scale, 104 * Scale, 78 * Scale)
+            : new Rect(3 * Scale, 2 * Scale, 69 * Scale, 76 * Scale);
+        public Rect PortraitImage => OriginalSkin
+            ? new Rect((roman ? 20f : 18f) * Scale, 2 * Scale, 70 * Scale, 76 * Scale)
+            : new Rect(Portrait.x + 3 * Scale, Portrait.y + 2 * Scale, Portrait.width - 6 * Scale, Portrait.height - 4 * Scale);
         public Rect Minimap => new Rect(Width - 132 * Scale, 4 * Scale, 126 * Scale, 72 * Scale);
-        public Rect Info => new Rect(Portrait.xMax + 6 * Scale, 0,
-            Mathf.Max(0, Minimap.xMin - Portrait.xMax - 12 * Scale), Top.height);
+        private float InfoLeft => OriginalSkin ? 114 * Scale : Portrait.xMax + 6 * Scale;
+        public Rect Info => new Rect(InfoLeft, 0, Mathf.Max(0, Minimap.xMin - InfoLeft - 6 * Scale), Top.height);
+
+        /// <summary>Fit a rectangular map without stretching its world aspect ratio.</summary>
+        public Rect MinimapImage(float aspect)
+        {
+            Rect area = new Rect(Minimap.x + 3 * Scale, Minimap.y + 3 * Scale,
+                Minimap.width - 6 * Scale, Minimap.height - 6 * Scale);
+            aspect = Mathf.Max(.001f, aspect);
+            float width = Mathf.Min(area.width, area.height * aspect);
+            float height = width / aspect;
+            return new Rect(area.center.x - width * .5f, area.center.y - height * .5f, width, height);
+        }
         public Rect Diagnostics => new Rect(Width - 300 * Scale, Top.yMax + 4 * Scale, 300 * Scale, 252 * Scale);
 
         /// <summary>Return the visible slot for a command, leaving gaps non-interactive.</summary>
         public Rect CommandRect(int index)
         {
             float slot = Width / CommandCount;
-            return new Rect(index * slot + 2 * Scale, Bottom.y + 3 * Scale,
-                Mathf.Max(0, slot - 4 * Scale), Bottom.height - 6 * Scale);
+            float verticalInset = (OriginalSkin ? 1f : 3f) * Scale;
+            return new Rect(index * slot + 2 * Scale, Bottom.y + verticalInset,
+                Mathf.Max(0, slot - 4 * Scale), Bottom.height - 2 * verticalInset);
         }
 
         /// <summary>Identify a command only within its actual drawn rectangle.</summary>
