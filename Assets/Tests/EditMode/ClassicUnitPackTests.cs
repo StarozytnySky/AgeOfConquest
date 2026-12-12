@@ -14,7 +14,7 @@ namespace Aoc.Tests
         [TestCase(ClassicUnitClass.Hero, 1, 17)]
         [TestCase(ClassicUnitClass.TeutonArcher, 0, 62)]
         [TestCase(ClassicUnitClass.TeutonMetal, 1, 63)]
-        [TestCase(ClassicUnitClass.Wagon, 0, -1)]
+        [TestCase(ClassicUnitClass.Wagon, 0, 64)]
         [TestCase(ClassicUnitClass.Legacy, 0, -1)]
         public void ClassMapping(ClassicUnitClass id, int faction, int expected) =>
             Assert.That(LocalClassicUnitPack.ClassIndex(id,faction),Is.EqualTo(expected));
@@ -39,6 +39,32 @@ namespace Aoc.Tests
             Assert.That(ClassicUnitComparison.GalleryClassIndex(19),Is.EqualTo(LocalClassicUnitPack.TeutonMetalIndex));
             Assert.That(LocalClassicUnitPack.AvailablePose(LocalClassicUnitPack.TeutonArcherIndex,2),Is.EqualTo(2));
             Assert.That(LocalClassicUnitPack.FidelityIds.Length+LocalClassicUnitPack.FidelityStart,Is.EqualTo(LocalClassicUnitPack.ClassCount));
+        }
+
+        /// <summary>Preserve appended slots and avoid loading absent attack clips for transport and arrows.</summary>
+        [Test]
+        public void TraderAndProjectileMapping()
+        {
+            Assert.That(ClassicUnitComparison.GalleryClassIndex(20),Is.EqualTo(LocalClassicUnitPack.TraderIndex));
+            Assert.That(ClassicUnitComparison.GalleryClassIndex(21),Is.EqualTo(LocalClassicUnitPack.Arrow1Index));
+            Assert.That(ClassicUnitComparison.GalleryClassIndex(24),Is.EqualTo(LocalClassicUnitPack.FireArrowIndex));
+            Assert.That(LocalClassicUnitPack.AvailablePose(LocalClassicUnitPack.TraderIndex,2),Is.Zero);
+            Assert.That(LocalClassicUnitPack.AvailablePose(LocalClassicUnitPack.FireArrowIndex,3),Is.Zero);
+            Assert.That(LocalClassicUnitPack.IsProjectile(LocalClassicUnitPack.TraderIndex),Is.False);
+        }
+
+        /// <summary>Only projectile slots may accept a complete 32-direction source grid.</summary>
+        [Test]
+        public void ProjectileGridValidation()
+        {
+            var d = Descriptor();
+            d.pose = "idle"; d.rows = 16; d.directions = 32; d.width = 256; d.height = 256;
+            d.entries = new LocalClassicUnitPack.Entry[512];
+            for (int i=0;i<512;i++) d.entries[i]=new LocalClassicUnitPack.Entry { x=2+i%32*6,y=2+i/32*6,width=2,height=2 };
+            Assert.That(LocalClassicUnitPack.Valid(d,"idle",true,true),Is.True);
+            Assert.That(LocalClassicUnitPack.Valid(d,"idle",true),Is.False);
+            d.rows=15;
+            Assert.That(LocalClassicUnitPack.Valid(d,"idle",true,true),Is.False);
         }
 
         /// <summary>Camp-local IDs must never collide across independent camps.</summary>
@@ -72,6 +98,10 @@ namespace Aoc.Tests
         [TestCase(-90f,12,3)]
         [TestCase(0f,12,6)]
         [TestCase(90f,12,9)]
+        [TestCase(180f,32,0)]
+        [TestCase(-90f,32,8)]
+        [TestCase(0f,32,16)]
+        [TestCase(90f,32,24)]
         public void DirectionMapping(float heading,int directions,int expected) =>
             Assert.That(LocalClassicUnitPack.Direction(heading,directions),Is.EqualTo(expected));
 

@@ -106,6 +106,19 @@ def export_teutons(assets, data, stream, stage, evidence):
         evidence['bodies'].append(record)
 
 
+def export_trader(assets, data, stream, stage, evidence):
+    """Export the original Mule (Trader inherits Wagon) and its three matched shadows."""
+    key, entity, record = extra.entity_for(data, assets, 'Trader')
+    record.update(id='Trader', clips=[])
+    for pose, aliases in POSES:
+        clip = extra.body_clip(assets, stream, key, entity, pose, aliases, stage/'Trader')
+        shadow = shadows.unit_clip(assets, stream, key, entity, aliases, stage/'shadows'/'Trader', pose)
+        ck.require(len(shadow['entries']) == clip['frames'], 'Trader shadow/body mismatch')
+        record['clips'].append(clip)
+        evidence['shadows'].append(dict(id='Trader', pose=pose, frames=len(shadow['entries'])))
+    evidence['bodies'].append(record)
+
+
 def export_projectiles(assets, stream, stage, evidence):
     """Export native projectile poses and matched shadows for later trajectory calibration."""
     for id, key, alias in PROJECTILES:
@@ -132,6 +145,7 @@ def export(source, output):
         with (source/'rle.mmp').open('rb') as stream:
             export_teutons(assets, data, stream, stage, evidence)
             export_projectiles(assets, stream, stage, evidence)
+            export_trader(assets, data, stream, stage, evidence)
             for id in VILLAGERS:
                 key, entity, record = extra.entity_for(data, assets, id)
                 record.update(id=id, clips=[extra.body_clip(assets,stream,key,entity,pose,aliases,stage/id)

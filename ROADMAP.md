@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.3 (Complete Classic Visuals candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.7.4 (Complete Classic Visuals candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Active Classic-only release sequence (supersedes historical next-stage labels)
@@ -10,7 +10,7 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 | Stage | Remaining scope | Status |
 | --- | --- | --- |
 | 0.6.6 | Complete Classic Gameplay | Audit source batch complete; two core rituals missing, 146 partial command cases awaiting paired observation; runtime acceptance open |
-| 0.6.7 | Complete Classic Visuals | In progress; native HUD geometry, measured scale comparison, full water-strip export/playback, original camp/cave bodies and directional Teuton field troops authored; paired visual acceptance open |
+| 0.6.7 | Complete Classic Visuals | In progress; native HUD geometry, measured scale comparison, full water-strip export/playback, original camp/cave bodies, camp silhouettes, directional Teuton field troops and Trader graphics authored; paired visual acceptance open |
 | 0.6.8 | Save, Load & Replay | Open; authoritative state, command boundary, schema, integrity, autosave, replay and migrations |
 | 0.6.9 | Map & Scenario Editor | Open; original map/scenario semantics, validation, trigger and event editing |
 | 0.6.10 | Audio, Tutorial & Classic Polish | Open; tutorial, audio and original multiplayer modes before parity gate |
@@ -28,10 +28,13 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 - [ ] 0.6.7.3: towns, walls, gates, service structures, Teuton tents and caves; correct art, geometry and occlusion.
 - [x] 0.6.7.4/0.6.7.5 source batch (0.6.7.2): export eight original Teuton body and eight matched shadow clips (1320 frames each), all eight source body timelines exact according to exporter metadata. Render visible independent Teuton field troops with observed facing/movement/strike metadata and camp-local identity; preserve labels until actual body submission. Extend gallery and bounded atlas budgets. Neutral wolf attack presentation uses the existing strike clock and faces prey. No gameplay timing changes.
 - [x] 0.6.7.4/0.6.7.5 source batch (0.6.7.3): retain bounded neutral Teuton casualty snapshots at death; render original one-shot death clips and matching shadows when visible, with an exclusive 8800ms expiry and original ownership/facing. Export and independently verify four 32-direction arrow grids and matching shadows (2048 body frames and 2048 shadow frames); source-only until native trajectories are established. Add explicit Pillow dependency instructions and report unmatched shadow identity/reason.
-- [ ] 0.6.7.4: native unit animation coverage, direction, shadows and timing; Teuton death presentation runtime, native attack anticipation, neutral controls, wagon graphics and paired observations remain open.
-- [ ] 0.6.7.5: combat effects and projectiles; runtime arrows, original timing and placement.
+- [x] 0.6.7.3/0.6.7.4/0.6.7.5 source batch (0.6.7.4): export and independently verify Trader's three native body and three shadow grids (504 frames each); use the Wagon visual slot with fallback. Suppress false corpses after successful cargo delivery via short-lived retirement evidence. Append the original camp silhouette to both seasonal architecture shadow atlases; keep legacy 12-entry packs valid. Load original 32-direction arrow assets and shadows in the shared atlas loader and gallery. No invented live trajectories or cave silhouettes.
+- [ ] 0.6.7.4: native unit animation coverage, direction, shadows and timing; Teuton and Trader runtime presentation, native attack anticipation, neutral controls and paired observations remain open.
+- [ ] 0.6.7.5: combat effects and projectiles; runtime arrows, original timing and placement (loader/gallery ready).
 - [ ] 0.6.7.6: full contextual HUD, original icons, health geometry, native button layout and interaction, all resolutions.
 - [ ] 0.6.7.7: paired original/candidate visual audit, Unity runtime and 20k full-render verification. Gameplay audit gaps remain mandatory; Adventure deferred; HD blocked.
+
+Offline regression for 0.6.7.4: 125 Python cases passed across 14 suites (the new Trader suite passed after correcting a test-file syntax error). Targeted real source exports and independent PNG verification passed for three Trader body and three shadow clips and two seasonal architecture shadow atlases. Ten additional Unity EditMode cases authored and an existing cargo test extended; Unity and C# execution remain open. See `docs/ck/CK-0.6.7.4_VISUAL_CHECKPOINT.md`. Full pack re-export and paired runtime acceptance remain open.
 
 Offline regression for 0.6.7.1: 117/117 Python tests passed across 12 suites, run separately; real CK source exports succeeded for three terrain seasons, two architecture seasons and three foliage seasons. Seven additional Unity cases authored, not executed. No Unity or C# execution. See `docs/ck/CK-0.6.7.1_VISUAL_CHECKPOINT.md`. Prior 0.6.7 results remain documented in `docs/ck/CK-0.6.7_VISUAL_CHECKPOINT.md`.
 

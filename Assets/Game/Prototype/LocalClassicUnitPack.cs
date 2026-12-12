@@ -15,14 +15,18 @@ namespace Aoc.Prototype
         private const long SupplementBudget = 272L * 1024 * 1024;
         private const long FidelityBudget = 160L * 1024 * 1024;
         private const long TeutonBudget = 80L * 1024 * 1024;
-        internal const int BaseClassCount = 18, FidelityStart = 53, ClassCount = 64;
+        internal const int BaseClassCount = 18, FidelityStart = 53, ClassCount = 69;
         internal const int StonehengeIndex = 57, FeedbackIndex = 58, SiegeStoneIndex = 59;
         internal const int ShipLReflectionIndex = 60, ShipSReflectionIndex = 61;
         internal const int TeutonArcherIndex = 62, TeutonMetalIndex = 63;
+        internal const int TraderIndex = 64, Arrow1Index = 65, FireArrowIndex = 68;
+        private const long TraderBudget = 32L * 1024 * 1024;
+        private const long ProjectileBudget = 48L * 1024 * 1024;
         [NoAutoStaticsCleanup] // Stable local-only extension IDs.
         internal static readonly string[] FidelityIds = {
             "GVillager", "GWVillager", "RVillager", "RWVillager", "Stonehenge",
-            "Feedback", "SiegeStone", "ShipLReflection", "ShipSReflection", "TeutonArcher", "TeutonMetal"
+            "Feedback", "SiegeStone", "ShipLReflection", "ShipSReflection", "TeutonArcher", "TeutonMetal",
+            "Trader", "Arrow1", "Arrow2", "Arrow3", "FireArrow"
         };
         [NoAutoStaticsCleanup] // Fixed reference IDs, never match state.
         internal static readonly string[] Ids = {
@@ -130,7 +134,7 @@ namespace Aoc.Prototype
         }
         private readonly Clip[] clips = new Clip[ClassCount * 4];
         private readonly bool[] attempted = new bool[ClassCount * 4];
-        private long bytes, supplementalBytes, fidelityBytes, teutonBytes;
+        private long bytes, supplementalBytes, fidelityBytes, teutonBytes, traderBytes, projectileBytes;
         private bool disposed;
 
         /// <summary>Create an empty cache; no original asset is required to start a match.</summary>
@@ -144,7 +148,7 @@ namespace Aoc.Prototype
             if (streaming && hasGraphics) queue = new ClassicAtlasQueue<Prepared>();
         }
 
-        /// <summary>Resolve known classes; legacy, wagon and other unsupported classes retain their independent art.</summary>
+        /// <summary>Resolve known classes; legacy and other unsupported classes retain their independent art.</summary>
         internal static int ClassIndex(ClassicUnitClass id, int faction, int unitId = 0)
         {
             int value = (int)id;
@@ -154,6 +158,7 @@ namespace Aoc.Prototype
             switch (id)
             {
                 case ClassicUnitClass.Peasant: return FidelityStart + (faction == 1 ? 2 : 0) + (unitId & 1);
+                case ClassicUnitClass.Wagon: return TraderIndex;
                 case ClassicUnitClass.TeutonArcher: return TeutonArcherIndex;
                 case ClassicUnitClass.TeutonMetal: return TeutonMetalIndex;
                 case ClassicUnitClass.Wolf: return 18;
@@ -180,7 +185,12 @@ namespace Aoc.Prototype
         internal static int RuinIndex(WorldSeason season) => 50 + (season == WorldSeason.Winter ? 2 : season == WorldSeason.Autumn ? 1 : 0);
 
         /// <summary>Map absent native attack clips to idle without repeatedly requesting nonexistent files.</summary>
-        internal static int AvailablePose(int classIndex, int pose) => ((classIndex >= 19 && classIndex <= 24) || (classIndex >= FidelityStart && classIndex < StonehengeIndex)) && pose == 2 ? 0 : pose;
+        internal static int AvailablePose(int classIndex, int pose) =>
+            IsProjectile(classIndex) ? 0 :
+            ((classIndex >= 19 && classIndex <= 24) || (classIndex >= FidelityStart && classIndex < StonehengeIndex) || classIndex == TraderIndex) && pose == 2 ? 0 : pose;
+
+        /// <summary>Recognize only the four fixed source projectile assets.</summary>
+        internal static bool IsProjectile(int classIndex) => classIndex >= Arrow1Index && classIndex <= FireArrowIndex;
 
         /// <summary>Resolve the original row-major direction column. Zero faces down; indices increase toward screen left.</summary>
         internal static int Direction(float heading, int directions) =>
@@ -222,10 +232,10 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Validate all manifest bounds before allocating textures; known identifiers are never taken from paths.</summary>
-        internal static bool Valid(Descriptor d, string pose, bool supplemental = false)
+        internal static bool Valid(Descriptor d, string pose, bool supplemental = false, bool projectile = false)
         {
             if (d == null || d.schema != 1 || d.pose != pose || !PowerOfTwo(d.width) || !PowerOfTwo(d.height) ||
-                d.rows < 1 || d.rows > 64 || (d.directions != 8 && d.directions != 12 && !(supplemental && d.directions == 1)) ||
+                d.rows < 1 || d.rows > 64 || (projectile ? d.directions != 32 || d.rows != 16 || pose != "idle" : d.directions != 8 && d.directions != 12 && !(supplemental && d.directions == 1)) ||
                 !(d.pixelsPerWorldUnit >= 16 && d.pixelsPerWorldUnit <= 128) ||
                 string.IsNullOrEmpty(d.sha256) || d.sha256.Length != 64 ||
                 d.duration <= 0 || d.duration > 60000 || d.actionTime < 0 || d.actionTime > d.duration ||
@@ -265,6 +275,7 @@ namespace Aoc.Prototype
             if (disposed || classIndex < 0 || classIndex >= ClassCount || pose < 0 || pose >= Poses.Length || !hasGraphics) return null;
             bool extra = classIndex >= BaseClassCount;
             bool fidelity = classIndex >= FidelityStart;
+            if (IsProjectile(classIndex) && pose != 0 || classIndex == TraderIndex && pose == 2) return null;
             if (fidelity ? !hasFidelity : extra && !hasSupplement) return null;
             int slot = classIndex * Poses.Length + pose;
             if (attempted[slot]) return clips[slot];
@@ -276,20 +287,20 @@ namespace Aoc.Prototype
             if (queue != null)
             {
                 pending[slot] = true;
-                queue.Enqueue(slot, () => Read(path,poseName,name,true,extra));
+                queue.Enqueue(slot, () => Read(path,poseName,name,true,extra,IsProjectile(classIndex)));
                 return null;
             }
-            try { return Install(slot,Read(path,poseName,name,false,extra)); }
+            try { return Install(slot,Read(path,poseName,name,false,extra,IsProjectile(classIndex))); }
             catch (Exception ex) { Fail(ex); return null; }
         }
 
         /// <summary>Read, validate and decode without creating Unity objects; string JsonUtility is worker-safe.</summary>
-        private static Prepared Read(string path, string pose, string name, bool fastDecode, bool supplemental)
+        private static Prepared Read(string path, string pose, string name, bool fastDecode, bool supplemental, bool projectile)
         {
             if (!File.Exists(path + ".json")) return null;
             var d = JsonUtility.FromJson<Descriptor>(System.Text.Encoding.UTF8.GetString(
                 LocalClassicTerrainPack.ReadBounded(path + ".json",256*1024)));
-            if (!Valid(d,pose,supplemental)) throw new InvalidDataException("Invalid unit descriptor.");
+            if (!Valid(d,pose,supplemental,projectile)) throw new InvalidDataException("Invalid unit descriptor.");
             return new Prepared { Data = d, Name = name, Pixels = ClassicAtlasPixels.Read(path+".png",d.sha256,d.width,d.height,false,fastDecode) };
         }
 
@@ -315,8 +326,12 @@ namespace Aoc.Prototype
             long size = value.Pixels.ByteCount(d.width,d.height);
             bool extra = slot >= BaseClassCount * Poses.Length;
             bool fidelity = slot >= FidelityStart * Poses.Length;
-            bool teuton = slot / Poses.Length >= TeutonArcherIndex;
-            if (size > (teuton ? TeutonBudget - teutonBytes : fidelity ? FidelityBudget - fidelityBytes : extra ? SupplementBudget - supplementalBytes : Budget - (bytes - supplementalBytes - fidelityBytes - teutonBytes)))
+            int classIndex = slot / Poses.Length;
+            bool teuton = classIndex == TeutonArcherIndex || classIndex == TeutonMetalIndex;
+            bool trader = classIndex == TraderIndex, projectile = IsProjectile(classIndex);
+            if (size > (projectile ? ProjectileBudget - projectileBytes : trader ? TraderBudget - traderBytes : teuton ? TeutonBudget - teutonBytes :
+                fidelity ? FidelityBudget - fidelityBytes : extra ? SupplementBudget - supplementalBytes :
+                Budget - (bytes - supplementalBytes - fidelityBytes - teutonBytes - traderBytes - projectileBytes)))
                 throw new InvalidDataException("Unit texture cache budget exceeded.");
             Texture2D texture = null;
             Material material = null;
@@ -326,7 +341,6 @@ namespace Aoc.Prototype
                 texture.filterMode = FilterMode.Point; texture.wrapMode = TextureWrapMode.Clamp;
                 material = new Material(shader) { name = value.Name, enableInstancing = true, mainTexture = texture };
                 material.SetFloat("_TeamRemap",0); material.SetFloat("_IndexedTeam",1);
-                int classIndex = slot / Poses.Length;
                 if (classIndex == ShipLReflectionIndex || classIndex == ShipSReflectionIndex)
                 {
                     material.renderQueue = 2445;
@@ -337,7 +351,7 @@ namespace Aoc.Prototype
                 }
                 var clip = new Clip(d,texture,material);
                 clips[slot] = clip; bytes += size;
-                if (teuton) teutonBytes += size; else if (fidelity) fidelityBytes += size; else if (extra) supplementalBytes += size;
+                if (projectile) projectileBytes += size; else if (trader) traderBytes += size; else if (teuton) teutonBytes += size; else if (fidelity) fidelityBytes += size; else if (extra) supplementalBytes += size;
                 ResidentCount++;
                 return clip;
             }
@@ -365,7 +379,7 @@ namespace Aoc.Prototype
             Array.Clear(pending,0,pending.Length);
             foreach (Clip clip in clips) clip?.Dispose();
             Array.Clear(clips, 0, clips.Length);
-            bytes = supplementalBytes = fidelityBytes = teutonBytes = 0; ResidentCount = 0;
+            bytes = supplementalBytes = fidelityBytes = teutonBytes = traderBytes = projectileBytes = 0; ResidentCount = 0;
         }
     }
 }

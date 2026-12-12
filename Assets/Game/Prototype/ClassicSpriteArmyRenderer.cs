@@ -172,6 +172,7 @@ namespace Aoc.Prototype
                 if (!match.TryGetUnit(pair.Key,out UnitState u) || !u.Alive)
                 {
                     if (local != null && corpses.Count < MaxCorpses && match.Tick - h.Tick <= 5 &&
+                        !match.WasCargoDelivered(pair.Key) &&
                         !(h.ClassIndex >= 18 && h.ClassIndex <= 21 && match.WasWildlifeReleased(pair.Key)) &&
                         (match.Fog == null || match.Fog.At(0,h.Position) == FogState.Visible))
                     {
@@ -215,6 +216,7 @@ namespace Aoc.Prototype
                 UnitState unit=match.UnitAt(i);
                 if (!unit.Alive || !chunks.IsVisible(unit.Position) || !match.CanSeeUnit(0,unit)) continue;
                 bool ship = Match.IsWaterUnit(unit.ClassId), animal = Match.IsWildlife(unit.ClassId);
+                bool mule = unit.ClassId == ClassicUnitClass.Wagon;
                 if ((ship || animal) && local == null) continue;
                 History h=Observe(match,unit);
                 float size=unit.Kind==UnitKind.Cavalry ? 2.8f : unit.Kind==UnitKind.Hero ? 2.5f : 2.15f;
@@ -227,7 +229,7 @@ namespace Aoc.Prototype
                 if (ship || Match.IsFlyingAnimal(unit.ClassId)) foot.y = chunks.SurfaceHeight(unit.Position) + (Match.IsFlyingAnimal(unit.ClassId) ? 2f : .12f);
                 var clip = local?.Get(h.ClassIndex,pose);
                 // Idle is a safe temporary body while the requested movement clip streams.
-                if (clip == null && (ship || animal) && pose != 0) { pose = 0; clip = local?.Get(h.ClassIndex,pose); }
+                if (clip == null && (ship || animal || mule) && pose != 0) { pose = 0; clip = local?.Get(h.ClassIndex,pose); }
                 if (clip == null && (ship || animal)) continue;
                 bool hasOriginalShadow = false;
                 if (clip != null)

@@ -106,6 +106,12 @@ def export(source, output):
                 for id, stem in arch.ENTITIES:
                     _, _, layers = arch.load_entity(assets, stream, stem, season)
                     items.append(compose_shadow(layers))
+                # The two original cave definitions have no shadow layers. Append only the camp,
+                # preserving every legacy slot and avoiding invented silhouettes.
+                camp_id, camp_key = arch.EXTRA_ENTITIES[0]
+                ck.require(camp_id == "teuton-camp", "Unexpected architecture slot")
+                _, _, layers = arch.load_entity_key(assets, stream, camp_key.format(season=season))
+                items.append(compose_shadow(layers))
                 height, positions, rgba = arch.build_atlas(items)
                 entries = [dict(x=x,y=y,width=w,height=h,left=left,top=top)
                            for (x,y),(left,top,w,h,_) in zip(positions,items)]

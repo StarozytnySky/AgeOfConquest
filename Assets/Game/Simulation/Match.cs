@@ -60,6 +60,12 @@ namespace Aoc.Simulation
         private readonly List<Order> orders = new List<Order>(128);
         // Sorted stable IDs, independent of dense slot retirement or render order.
         private readonly List<int> activeTransports = new List<int>();
+        // Presentation-only retirement evidence, retained for the renderer's five-tick observation window.
+        private readonly Queue<(int Id, int Tick)> cargoRetirements = new Queue<(int Id, int Tick)>();
+        private readonly HashSet<int> recentCargoRetirements = new HashSet<int>();
+
+        /// <summary>Distinguish successful cargo consumption from a combat casualty.</summary>
+        public bool WasCargoDelivered(int id) => recentCargoRetirements.Contains(id);
         private readonly Stock[] stock;
         private int[] damage;
         private NavigationGrid.RouteHint[] routeHints;
@@ -944,6 +950,8 @@ namespace Aoc.Simulation
         /// <summary>Resolve active cargo orders in stable-ID order; dead, cancelled or captured destinations never transfer.</summary>
         private void ResolveTransports()
         {
+            while (cargoRetirements.Count > 0 && (long)Tick - cargoRetirements.Peek().Tick > 5)
+                recentCargoRetirements.Remove(cargoRetirements.Dequeue().Id);
             for (int i = 0; i < activeTransports.Count;)
             {
                 int id = activeTransports[i];
@@ -973,7 +981,11 @@ namespace Aoc.Simulation
                 bool automatic = automaticTributeCarriers.Remove(id);
                 // ShipS inherits Wagon.unload in the original class hierarchy. Preserve overflow and no-op orders.
                 if (owned && unloading && transferred > 0 && (automatic || mule.ClassId == ClassicUnitClass.Wagon || mule.ClassId == ClassicUnitClass.ShipS) && mule.CargoGold == 0 && mule.CargoFood == 0)
+                {
+                    recentCargoRetirements.Add(id);
+                    cargoRetirements.Enqueue((id, Tick));
                     DamageItemTarget(id, int.MaxValue);
+                }
             }
         }
 

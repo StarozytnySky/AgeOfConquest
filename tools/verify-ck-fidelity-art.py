@@ -61,6 +61,11 @@ def verify(pack):
         if key in body_frames or key in shadow_frames:
             require(body_frames.get(key) == shadow_frames.get(key) == 512,
                     f'Incomplete projectile body/shadow grid: {id}')
+    for pose in ('idle', 'walk', 'death'):
+        key = ('Trader', pose)
+        if any(id == 'Trader' for id, _ in body_frames) or any(id == 'Trader' for id, _ in shadow_frames):
+            require(body_frames.get(key) == shadow_frames.get(key) == {'idle':84,'walk':180,'death':240}[pose],
+                    f'Incomplete Trader body/shadow grid: {pose}')
     hud=json.loads((pack/'hud'/'hud.json').read_text(encoding='utf-8'))
     require(hud['schema']==1 and hud['entries']==evidence['hud'],'HUD manifest mismatch')
     for d in hud['entries']:

@@ -1,7 +1,11 @@
-# Age of Conquest — 0.6.7.3 Complete Classic Visuals (candidate)
+# Age of Conquest — 0.6.7.4 Complete Classic Visuals (candidate)
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## Classic Mule, Camp Shadows & Projectile Preview (0.6.7.4, candidate)
+
+The original `Trader` (Mule) is now wired to the Wagon class with directional idle, walk and death clips and matched shadows. Successful cargo consumption no longer produces a corpse. Seasonal architecture shadow atlases append the original camp silhouette; legacy twelve-entry shadow packs remain valid. The unit comparison gallery can inspect the four native 32-direction arrow grids through the gameplay atlas loader; live arrow trajectories remain unresolved. Re-export `fidelity` and `shadows` into fresh local directories to see the new assets. See [visual checkpoint](docs/ck/CK-0.6.7.4_VISUAL_CHECKPOINT.md).
 
 ## Classic Projectile Source Art & Neutral Death Presentation (0.6.7.3, candidate)
 

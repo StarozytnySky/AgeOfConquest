@@ -1,3 +1,11 @@
+# 0.6.7.4 — Classic Mule, Camp Shadows & Projectile Preview (candidate)
+
+- Export original Trader idle, walk and death bodies and matched shadows, and bind the Wagon class to the new visual slot; preserve packaged fallback and original unit slots.
+- Record recent successful cargo retirements to prevent false death animations after delivery; do not change resource transfer or combat rules.
+- Append the source Teuton camp shadow to each seasonal architecture atlas; keep the twelve legacy slots valid and omit unsupported cave shadows.
+- Load four native 32-direction arrow atlases and shadows in the common loader and comparison gallery. Flight, launch and impact timing in live gameplay remain open.
+- Add independent cache budgets and regression coverage. No Adventure or HD work.
+
 # 0.6.7.3 — Classic Projectile Source Art & Neutral Death Presentation (candidate)
 
 - Export four native 32-direction arrow variants and matching shadows in the local fidelity pack, with source hashes and timing metadata. Verify projectile grid sizes independently; runtime flight remains open.

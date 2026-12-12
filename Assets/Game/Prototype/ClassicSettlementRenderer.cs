@@ -203,12 +203,12 @@ namespace Aoc.Prototype
         private void RenderMapObjects(Match match, Camera camera, ChunkTerrainRenderer chunks, float depthScale)
         {
             if (!UsesLocalMapObjects) return;
-            int count = 0;
+            int count = 0, shadows = 0;
             for (int i = 0; i < match.TeutonCampCount; i++)
             {
                 var camp = match.TeutonCampAt(i);
                 if (match.Fog != null && match.Fog.At(0,camp.Position) != FogState.Visible) continue;
-                AddMapObject(camp.Position, LocalClassicArchitecturePack.TeutonCampIndex, camera, chunks, depthScale, ref count);
+                AddMapObject(camp.Position, LocalClassicArchitecturePack.TeutonCampIndex, camera, chunks, depthScale, ref count, ref shadows);
             }
             for (int i = 0; i < match.CaveCount; i++)
             {
@@ -216,13 +216,13 @@ namespace Aoc.Prototype
                 var cave = match.CaveAt(i);
                 int slot = cave.Facing == ClassicCaveFacing.SouthWest ? LocalClassicArchitecturePack.CaveSouthWestIndex :
                     LocalClassicArchitecturePack.CaveSouthEastIndex;
-                AddMapObject(cave.Position, slot, camera, chunks, depthScale, ref count);
+                AddMapObject(cave.Position, slot, camera, chunks, depthScale, ref count, ref shadows);
             }
-            FlushFortifications(camera,depthScale,count,0);
+            FlushFortifications(camera,depthScale,count,shadows);
         }
 
         /// <summary>Keep object placement anchored at the simulation position and respect chunk residency.</summary>
-        private void AddMapObject(Position position, int slot, Camera camera, ChunkTerrainRenderer chunks, float depthScale, ref int count)
+        private void AddMapObject(Position position, int slot, Camera camera, ChunkTerrainRenderer chunks, float depthScale, ref int count, ref int shadows)
         {
             if (!chunks.IsVisible(position)) return;
             var center = new Vector3(position.X / 1000f, chunks.GroundHeight(position), position.Z / 1000f);
@@ -230,10 +230,16 @@ namespace Aoc.Prototype
             cards[count] = entry.Matrix(center + Vector3.up * .08f, camera, EffectivePixelsPerUnit);
             frames[count] = entry.Frame(local.Width, local.Height);
             tints[count++] = new Vector4(1,1,1,0);
+            if (shadowAtlas != null && slot < shadowAtlas.Data.entries.Length && camera.transform.forward.y < -.05f)
+            {
+                shadowCards[shadows] = LocalClassicShadowPack.GroundMatrix(shadowAtlas.Data.entries[slot],
+                    center+Vector3.up*.025f,camera,EffectivePixelsPerUnit);
+                shadowFrames[shadows++] = shadowAtlas.Frames[slot];
+            }
             if (count == Capacity)
             {
-                FlushFortifications(camera,depthScale,count,0);
-                count = 0;
+                FlushFortifications(camera,depthScale,count,shadows);
+                count = shadows = 0;
             }
         }
 

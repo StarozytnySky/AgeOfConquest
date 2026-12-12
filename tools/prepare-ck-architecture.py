@@ -29,7 +29,7 @@ ENTITIES = (
     ("gaul-gate", r"GWALLS\GWALLL00\GWALLL00"),
     ("roman-gate", r"RWALLS\RWALLL00\RWALLL00"),
 )
-# Separate from ENTITIES: shadow exporter retains its established twelve-entry contract.
+# Separate from ENTITIES: legacy architecture slots stay fixed; the shadow exporter appends only the camp.
 EXTRA_ENTITIES = (
     ("teuton-camp", r"ENTITIES\BUILDINGS\TEUTON_CAMP\TEUTON_CAMP_{season}.ENT.XML"),
     ("cave-south-west", r"ENTITIES\MAPOBJECTS\TELEPORT_1\TELEPORT_1.ENT.XML"),

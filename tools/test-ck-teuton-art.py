@@ -43,5 +43,28 @@ class TeutonArtTests(unittest.TestCase):
         self.assertEqual(evidence["shadows"], [])
 
 
+class TraderArtTests(unittest.TestCase):
+    def test_trader_matches_all_three_source_poses(self):
+        evidence = dict(bodies=[], shadows=[])
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp)
+            with patch.object(module.extra, "entity_for", return_value=("key", object(), {})), \
+                 patch.object(module.extra, "body_clip", side_effect=lambda a,s,k,e,p,al,folder: dict(pose=p,frames=12)) as body, \
+                 patch.object(module.shadows, "unit_clip", return_value={"entries": [{}]*12}) as shadow:
+                module.export_trader(None,None,None,path,evidence)
+            self.assertEqual([x["pose"] for x in evidence["bodies"][0]["clips"]], ["idle","walk","death"])
+            self.assertEqual([x["pose"] for x in evidence["shadows"]], ["idle","walk","death"])
+            self.assertEqual(body.call_count,3)
+            self.assertEqual(shadow.call_count,3)
+
+    def test_trader_shadow_mismatch_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            with patch.object(module.extra, "entity_for", return_value=("key", object(), {})), \
+                 patch.object(module.extra, "body_clip", return_value={"frames": 12}), \
+                 patch.object(module.shadows, "unit_clip", return_value={"entries": [{}]*11}):
+                with self.assertRaisesRegex(ValueError,"Trader shadow/body mismatch"):
+                    module.export_trader(None,None,None,Path(temp),dict(bodies=[],shadows=[]))
+
+
 if __name__ == "__main__":
     unittest.main()

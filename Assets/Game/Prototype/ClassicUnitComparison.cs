@@ -13,7 +13,7 @@ namespace Aoc.Prototype
             "GSwordsman", "GArcher", "GAxeman", "GSpearman", "GHorseman", "GWFighter",
             "GVikingLord", "GDruid", "RHastatus", "RArcher", "RGladiator", "RPrinciple",
             "RScout", "RPraetorian", "RLiberatus", "RPriest", "HeroGaul", "HeroRoman",
-            "TeutonArcher", "TeutonMetal"
+            "TeutonArcher", "TeutonMetal", "Trader (Mule)", "Arrow1", "Arrow2", "Arrow3", "FireArrow"
         };
 
         /// <summary>Map the final gallery entries to their appended local atlas slots.</summary>
@@ -49,7 +49,7 @@ namespace Aoc.Prototype
         {
             GUI.Label(new Rect(12, 8, Screen.width - 24, 22), "CK unit comparison | local source bodies | yellow crosses = XML origins");
             int nextClass = GUI.SelectionGrid(new Rect(12, 34, Mathf.Max(1,Screen.width - 24), 90),
-                selectedClass, classes, 7);
+                selectedClass, classes, 9);
             int nextPose = GUI.SelectionGrid(new Rect(12, 128, Mathf.Max(1,Screen.width - 260), 26),
                 selectedPose, LocalClassicUnitPack.Poses, 4);
             if (nextClass != selectedClass || nextPose != selectedPose)
@@ -61,7 +61,8 @@ namespace Aoc.Prototype
                 if (!paused) startTime = Time.unscaledTime - tick / (float)Match.TicksPerSecond;
             }
             int classIndex = GalleryClassIndex(selectedClass);
-            var clip = pack?.Get(classIndex, selectedPose);
+            int pose = LocalClassicUnitPack.AvailablePose(classIndex, selectedPose);
+            var clip = pack?.Get(classIndex, pose);
             if (clip == null)
             {
                 GUI.Label(new Rect(12, 164, Screen.width - 24, 50),
@@ -69,9 +70,10 @@ namespace Aoc.Prototype
                 return;
             }
             var d = clip.Data;
-            var shadow = shadows?.Unit(classIndex,selectedPose,clip);
-            float cellWidth = Mathf.Max(1, (Screen.width - 24f) / 4f);
-            int rows = (d.directions + 3) / 4;
+            var shadow = shadows?.Unit(classIndex,pose,clip);
+            int columns = LocalClassicUnitPack.IsProjectile(classIndex) ? 8 : 4;
+            float cellWidth = Mathf.Max(1, (Screen.width - 24f) / columns);
+            int rows = (d.directions + columns - 1) / columns;
             float cellHeight = Mathf.Max(1, (Screen.height - 212f) / rows);
             float scale = Mathf.Min(cellWidth / 170f, Mathf.Max(1,cellHeight - 22f) / 170f);
             GUI.Label(new Rect(12, 160, Screen.width - 24, 22),
@@ -79,9 +81,9 @@ namespace Aoc.Prototype
             for (int direction = 0; direction < d.directions; direction++)
             {
                 float heading = direction * 360f / d.directions - 180f;
-                int index = LocalClassicUnitPack.FrameIndex(d,tick,heading,selectedPose < 2);
+                int index = LocalClassicUnitPack.FrameIndex(d,tick,heading,pose < 2 && !LocalClassicUnitPack.IsProjectile(classIndex));
                 var entry = d.entries[index];
-                float left = 12 + direction % 4 * cellWidth, top = 184 + direction / 4 * cellHeight;
+                float left = 12 + direction % columns * cellWidth, top = 184 + direction / columns * cellHeight;
                 float ox = left + cellWidth * .5f, oy = top + (cellHeight - 22f) * .75f;
                 GUI.Box(new Rect(left,top,cellWidth-2,cellHeight-2),GUIContent.none);
                 var rect = new Rect(ox+entry.left*scale,oy+entry.top*scale,entry.width*scale,entry.height*scale);

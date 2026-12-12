@@ -17,7 +17,7 @@ namespace Aoc.Prototype
 
         internal const int TeutonCampIndex = 12, CaveSouthWestIndex = 13, CaveSouthEastIndex = 14;
 
-        /// <summary>Keep the original twelve-entry contract for independent shadow packs.</summary>
+        /// <summary>Keep the original twelve-entry prefix; independent shadows may append the camp.</summary>
         internal static string EntryId(int index) => index >= 0 && index < Ids.Length ? Ids[index] :
             index == TeutonCampIndex ? "teuton-camp" : index == CaveSouthWestIndex ? "cave-south-west" :
             index == CaveSouthEastIndex ? "cave-south-east" : null;

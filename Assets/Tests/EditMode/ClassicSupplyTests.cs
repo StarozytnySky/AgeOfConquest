@@ -176,7 +176,10 @@ namespace Aoc.Tests
             match.QueueTransport(0, id, 0, TransportAction.UnloadFood);
             match.Step();
             Assert.That(match.TryGetUnit(id, out mule), Is.False);
+            Assert.That(match.WasCargoDelivered(id), Is.True);
             Assert.That(match.SettlementEconomyAt(0).Food, Is.EqualTo(food));
+            for (int i = 0; i < 6; i++) match.Step();
+            Assert.That(match.WasCargoDelivered(id), Is.False);
         }
 
         /// <summary>Foreign sites and units are rejected, and a later movement order cancels loading.</summary>

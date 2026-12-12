@@ -21,6 +21,22 @@ namespace Aoc.Tests
             Assert.That(LocalClassicShadowPack.Valid(d,1,512,44),Is.False);
         }
 
+        /// <summary>Only the legacy architecture prefix or its appended camp slot is valid.</summary>
+        [TestCase(12,true)]
+        [TestCase(13,true)]
+        [TestCase(14,false)]
+        [TestCase(15,false)]
+        public void ArchitectureShadowCount(int count,bool expected)
+        {
+            var d = new LocalClassicShadowPack.Descriptor
+            {
+                schema=1,width=128,height=128,sha256=new string('a',64),pixelsPerWorldUnit=44,
+                entries=new LocalClassicUnitPack.Entry[count]
+            };
+            for (int i=0;i<count;i++) d.entries[i]=new LocalClassicUnitPack.Entry { x=2+i%4*24,y=2+i/4*24,width=20,height=20 };
+            Assert.That(LocalClassicShadowPack.Valid(d,0,1024,44),Is.EqualTo(expected));
+        }
+
         [Test]
         public void GroundProjectionPreservesScreenCrop()
         {

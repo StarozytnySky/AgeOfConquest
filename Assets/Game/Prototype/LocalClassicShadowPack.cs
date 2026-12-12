@@ -11,6 +11,8 @@ namespace Aoc.Prototype
         private const long Budget = 192L * 1024 * 1024;
         private const long FidelityBudget = 48L * 1024 * 1024;
         private const long TeutonBudget = 48L * 1024 * 1024;
+        private const long TraderBudget = 32L * 1024 * 1024;
+        private const long ProjectileBudget = 48L * 1024 * 1024;
         [Serializable]
         internal sealed class Descriptor
         {
@@ -57,7 +59,7 @@ namespace Aoc.Prototype
         }
         private readonly Atlas[] atlases = new Atlas[74 + LocalClassicUnitPack.ClassCount * 4];
         private readonly bool[] attempted = new bool[74 + LocalClassicUnitPack.ClassCount * 4];
-        private long bytes, fidelityBytes, teutonBytes;
+        private long bytes, fidelityBytes, teutonBytes, traderBytes, projectileBytes;
         private bool disposed;
 
         /// <summary>Enable lossless R8 only on a device that supports the format; galleries remain synchronous.</summary>
@@ -77,7 +79,7 @@ namespace Aoc.Prototype
             if (classIndex >= 18)
             {
                 bool animal = classIndex <= 22;
-                bool added = classIndex >= LocalClassicUnitPack.FidelityStart && (classIndex <= LocalClassicUnitPack.StonehengeIndex || classIndex == LocalClassicUnitPack.TeutonArcherIndex || classIndex == LocalClassicUnitPack.TeutonMetalIndex);
+                bool added = classIndex >= LocalClassicUnitPack.FidelityStart && (classIndex <= LocalClassicUnitPack.StonehengeIndex || classIndex == LocalClassicUnitPack.TeutonArcherIndex || classIndex == LocalClassicUnitPack.TeutonMetalIndex || classIndex == LocalClassicUnitPack.TraderIndex || LocalClassicUnitPack.IsProjectile(classIndex));
                 if (!animal && !added) return null;
                 if (classIndex == 21 && pose == 3) return null; // No matching source crow death shadow.
                 int extraSlot = 74 + classIndex * 4 + pose;
@@ -96,10 +98,16 @@ namespace Aoc.Prototype
 
         internal Atlas Architecture(string season, float scale) =>
             Get(season == "W" ? 73 : 72, Path.Combine("architecture-" + season.ToLowerInvariant(), "shadows"),
-                LocalClassicArchitecturePack.Ids.Length, 1024, scale);
+                0, 1024, scale);
 
         internal static bool Valid(Descriptor d, int count, int maxCrop, float scale)
         {
+            // Architecture has a fixed twelve-entry prefix; the optional thirteenth entry is the camp.
+            if (count == 0)
+            {
+                if (d?.entries == null || (d.entries.Length != 12 && d.entries.Length != 13)) return false;
+                count = d.entries.Length;
+            }
             if (d == null || d.schema != 1 || d.width < 64 || d.width > 4096 ||
                 d.height < 64 || d.height > 4096 || (d.width & (d.width-1)) != 0 ||
                 (d.height & (d.height-1)) != 0 || !(scale >= 16 && scale <= 128) ||
@@ -169,8 +177,12 @@ namespace Aoc.Prototype
             Descriptor d = value.Data;
             long size = value.Pixels.ByteCount(d.width,d.height);
             bool fidelity = slot >= 74;
-            bool teuton = slot >= 74 + LocalClassicUnitPack.TeutonArcherIndex * 4;
-            long available = teuton ? TeutonBudget-teutonBytes : fidelity ? FidelityBudget-fidelityBytes : Budget-(bytes-fidelityBytes-teutonBytes);
+            int classIndex = fidelity ? (slot - 74) / 4 : -1;
+            bool teuton = classIndex == LocalClassicUnitPack.TeutonArcherIndex || classIndex == LocalClassicUnitPack.TeutonMetalIndex;
+            bool trader = classIndex == LocalClassicUnitPack.TraderIndex, projectile = LocalClassicUnitPack.IsProjectile(classIndex);
+            long available = projectile ? ProjectileBudget-projectileBytes : trader ? TraderBudget-traderBytes :
+                teuton ? TeutonBudget-teutonBytes : fidelity ? FidelityBudget-fidelityBytes :
+                Budget-(bytes-fidelityBytes-teutonBytes-traderBytes-projectileBytes);
             if (size > available) throw new InvalidDataException("Shadow cache budget exceeded.");
             Texture2D texture = null;
             Material material = null;
@@ -189,7 +201,7 @@ namespace Aoc.Prototype
                 material.SetFloat("_SrcBlend",(float)BlendMode.SrcAlpha);
                 material.SetFloat("_DstBlend",(float)BlendMode.OneMinusSrcAlpha);
                 var atlas = new Atlas(d,texture,material);
-                atlases[slot] = atlas; bytes += size; if (teuton) teutonBytes += size; else if (fidelity) fidelityBytes += size; ResidentCount++;
+                atlases[slot] = atlas; bytes += size; if (projectile) projectileBytes += size; else if (trader) traderBytes += size; else if (teuton) teutonBytes += size; else if (fidelity) fidelityBytes += size; ResidentCount++;
                 if (compact) SingleChannelCount++;
                 return atlas;
             }
@@ -242,7 +254,7 @@ namespace Aoc.Prototype
             queue?.Dispose();
             foreach (var atlas in atlases) atlas?.Dispose();
             Array.Clear(atlases,0,atlases.Length);
-            bytes = fidelityBytes = teutonBytes = 0; ResidentCount = SingleChannelCount = 0;
+            bytes = fidelityBytes = teutonBytes = traderBytes = projectileBytes = 0; ResidentCount = SingleChannelCount = 0;
         }
     }
 }
