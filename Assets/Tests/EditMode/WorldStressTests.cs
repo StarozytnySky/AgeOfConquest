@@ -35,6 +35,27 @@ namespace Aoc.Tests
                 if (i >= 18) Assert.That(distinct, Is.True);
             }
         }
+        /// <summary>Faction masks must preserve stable-ID ties and be cleared when cells are reused.</summary>
+        [Test]
+        public void SpatialFactionMaskPreservesHostileSearch()
+        {
+            using var units = new ManagedUnitStore();
+            var source = new UnitState { Id = 0, Faction = 0, Health = 100, Position = new Position(0, 0) };
+            units.Add(source);
+            units.Add(new UnitState { Id = 1, Faction = 1, Health = 100, Position = new Position(1000, 0) });
+            units.Add(new UnitState { Id = 2, Faction = 1, Health = 100, Position = new Position(-1000, 0) });
+            var grid = new SpatialGrid(3, WorldLayout.Prototype);
+            grid.Rebuild(units);
+            Assert.That(grid.FindEnemy(units, source, 2000, hostileMask: 2), Is.EqualTo(1));
+            Assert.That(grid.FindEnemy(units, source, 2000, hostileMask: 1), Is.EqualTo(-1));
+            var dead = units[1]; dead.Health = 0; units[1] = dead;
+            Assert.That(grid.FindEnemy(units, source, 2000, hostileMask: 2), Is.EqualTo(2));
+            units.RemoveAtSwap(1);
+            units.RemoveAtSwap(1);
+            grid.Rebuild(units);
+            Assert.That(grid.FindEnemy(units, source, 2000, hostileMask: 2), Is.EqualTo(-1));
+        }
+
         /// <summary>The opt-in CK-12.12 fixture uses every playable visual class and real living units.</summary>
         [Test]
         public void ClassicStressUsesCompleteRoster()

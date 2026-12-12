@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.3 (CK-13.14 visual source integration expanded; paired visual and runtime acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.4 (performance source candidate; measured runtime and final acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Current release sequence — Celtic Kings Fidelity
@@ -29,6 +29,15 @@ CK-13.7 resumed at the user's direction in 0.5.0. Supply/transport
 implementation remains unchanged; previous visual and measured performance gates remain open. Original assets must remain local and are
 not distributed. See `docs/ck/CK-12_01_03_ASSET_IMPORT.md` and
 `docs/ck/ASSET_DECODE_VALIDATION.json`.
+
+## Performance & Stability checkpoint (0.6.4 — source candidate)
+
+- [x] Add conservative per-cell faction masks to skip irrelevant chains during enemy acquisition; preserve exact distance and stable-ID selection.
+- [x] Add managed generated-world Classic diagnostic with active population floor, timing percentiles, GC, allocation and explicit gate exit code.
+- [x] Author spatial mask regression (not executed); rerun existing offline Python suite: 90/90 passed.
+- [ ] Compile Unity and .NET, execute regression and measure 5k/10k/20k/30k/50k workloads; no measured throughput claim.
+- [ ] Run long soak, multi-faction workload, player rendering, repeated restart and memory cleanup. Save/load and network support are not validated.
+- [ ] 0.6.5 Final Classic Acceptance: all runtime and paired-original gates remain open; see `docs/ck/CK-13_14_PERFORMANCE_ACCEPTANCE.md`.
 
 ## Visual & Interface Fidelity checkpoint (0.6.3)
 

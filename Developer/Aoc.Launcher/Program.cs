@@ -20,6 +20,10 @@ internal static class Program
                 "simulate" when args.Length <= 2 => Simulate(ReadNumber(args, 1, 600, 1, 100000)),
                 "benchmark" or "benchmark-nav" or "benchmark-formation" or "benchmark-roads" when args.Length <= 3 => Benchmark(ReadNumber(args, 1, 5000, 2, Match.MaximumBenchmarkUnits),
                     ReadNumber(args, 2, 120, 1, 100000), mode != "benchmark", mode == "benchmark-formation" || mode == "benchmark-roads"),
+                "benchmark-classic" when args.Length <= 4 => BenchmarkClassic(
+                    ReadNumber(args, 1, 20000, 18, Match.MaximumBenchmarkUnits),
+                    ReadNumber(args, 2, 1200, 1, 1000000),
+                    args.Length > 3 ? args[3] : "TestResults/classic-performance.json"),
                 "validate-maps" when args.Length <= 5 => ValidateMaps(ReadNumber(args, 1, 3, 1, 128),
                     ReadSeed(args, 2, 1729), args.Length > 3 ? args[3] : "TestResults/map-validation.json",
                     ReadForest(args, 4, ForestDensity.Dense)),
@@ -41,11 +45,80 @@ internal static class Program
     private static int Help()
     {
         Console.WriteLine("play-menu | play | editor | build | player | unity-tests | simulate [ticks] | benchmark [even units] [ticks] | benchmark-nav [even units] [ticks] | benchmark-formation [even units] [ticks] | benchmark-roads [even units] [ticks]");
+        Console.WriteLine("benchmark-classic [even units] [ticks] [JSON path]");
         Console.WriteLine("benchmark-roads is a compatibility alias for benchmark-formation (uniform speed).");
         Console.WriteLine("validate-maps [seeds per family/size] [first seed] [JSON path] [forest: None|Sparse|Normal|Dense]");
         Console.WriteLine("validate-map [family] [scale] [seed] [attempts] [JSON path]");
         Console.WriteLine("Set UNITY_EDITOR_PATH to the full editor executable path for a custom Unity installation.");
         return 0;
+    }
+
+    /// <summary>Measure the generated Classic world with normal AI, fog, combat and economy enabled.</summary>
+    private static int BenchmarkClassic(int count, int ticks, string path)
+    {
+        if (count % 2 != 0) throw new ArgumentException("Unit count must be even.");
+        var setup = Stopwatch.StartNew();
+        var terrain = new ProceduralTerrain(WorldLayout.FromScale(8), 1729, MapFamily.Continent, SettlementDensity.Normal);
+        var roads = new WorldRoads(new WorldVegetation(terrain, ForestDensity.Dense));
+        var navigation = roads.CreateNavigation();
+        using var match = Match.CreateWorldStress(count, terrain, navigation, classicRoster: true);
+        setup.Stop();
+        int Population()
+        {
+            int active = 0;
+            for (int i = 0; i < match.UnitCount; i++) if (match.UnitAt(i).OnField) active++;
+            return active;
+        }
+        int initial = Population();
+        int moveRequests = 0;
+        // Direct orders are deliberately issued outside the measured tick loop.
+        for (int i = 0; i < match.UnitCount; i++)
+        {
+            var unit = match.UnitAt(i);
+            if (!unit.OnField) continue;
+            var target = match.World.Clamp(new Position(-unit.Position.X, unit.Position.Z));
+            if (navigation.IsWalkable(target)) { match.QueueMove(unit.Faction, unit.Id, target); moveRequests++; }
+        }
+        var times = new double[ticks];
+        var timer = new Stopwatch();
+        int samples = 0, minimum = initial, peak = initial;
+        long allocated = GC.GetTotalAllocatedBytes(true);
+        long memoryStart = GC.GetTotalMemory(false);
+        int gen0 = GC.CollectionCount(0), gen1 = GC.CollectionCount(1), gen2 = GC.CollectionCount(2);
+        while (samples < ticks && match.Result == MatchResult.Running)
+        {
+            timer.Restart();
+            match.Step();
+            timer.Stop();
+            times[samples++] = timer.Elapsed.TotalMilliseconds;
+            int active = Population();
+            minimum = Math.Min(minimum, active);
+            peak = Math.Max(peak, active);
+        }
+        long allocationDelta = GC.GetTotalAllocatedBytes(true) - allocated;
+        long memoryEnd = GC.GetTotalMemory(false);
+        Array.Sort(times, 0, samples);
+        double Percentile(double q) => samples == 0 ? 0 : times[(int)Math.Ceiling(samples * q) - 1];
+        double sum = 0;
+        for (int i = 0; i < samples; i++) sum += times[i];
+        double p95 = Percentile(.95), p99 = Percentile(.99);
+        bool sustained = samples == ticks && minimum >= count;
+        bool tickBudget = samples == ticks && p99 <= 1000.0 / Match.TicksPerSecond;
+        WriteValidationJson(path, new
+        {
+            Workload = "Classic generated continent, managed simulation, two factions, seed 1729",
+            Runtime = Environment.Version.ToString(), OS = Environment.OSVersion.ToString(),
+            LogicalProcessors = Environment.ProcessorCount,
+            RequestedUnits = count, InitialActive = initial, MinimumActive = minimum, PeakActive = peak, MoveRequests = moveRequests,
+            FinalActive = Population(), RequestedTicks = ticks, ExecutedTicks = samples,
+            SetupMs = setup.Elapsed.TotalMilliseconds, MeanMs = samples == 0 ? 0 : sum / samples,
+            P95Ms = p95, P99Ms = p99, MaxMs = samples == 0 ? 0 : times[samples - 1],
+            AllocatedBytes = allocationDelta, ManagedMemoryStart = memoryStart, ManagedMemoryEnd = memoryEnd,
+            Gen0 = GC.CollectionCount(0) - gen0, Gen1 = GC.CollectionCount(1) - gen1, Gen2 = GC.CollectionCount(2) - gen2,
+            SustainedPopulation = sustained, TickBudget = tickBudget, MatchResult = match.Result.ToString(),
+            RenderingMeasured = false, MultiplayerMeasured = false
+        });
+        return sustained && tickBudget ? 0 : 1;
     }
 
     /// <summary>Parse a bounded positive integer or use the supplied default.</summary>
@@ -141,7 +214,7 @@ internal static class Program
             WriteIndented = true,
             Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() }
         }));
-        Console.WriteLine("Map report: " + full);
+        Console.WriteLine("Diagnostic report: " + full);
     }
 
     /// <summary>Find the Unity root relative to the launcher output or current directory.</summary>

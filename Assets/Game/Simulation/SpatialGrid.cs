@@ -9,7 +9,7 @@ namespace Aoc.Simulation
         private const int CellSize = 4000;
         private readonly WorldLayout world;
         private readonly int Columns, Rows;
-        private readonly int[] heads, muleHeads;
+        private readonly int[] heads, muleHeads, factionMasks;
         private int[] next, muleNext;
         private readonly int[] occupied;
         private int occupiedCount;
@@ -19,6 +19,7 @@ namespace Aoc.Simulation
             this.world = world; Columns = world.Columns(CellSize); Rows = world.Rows(CellSize);
             heads = new int[Columns * Rows]; Array.Fill(heads, -1);
             muleHeads = new int[heads.Length]; Array.Fill(muleHeads, -1);
+            factionMasks = new int[heads.Length];
             occupied = new int[heads.Length]; next = new int[capacity]; muleNext = new int[capacity];
         }
 
@@ -28,7 +29,12 @@ namespace Aoc.Simulation
         /// <summary>Rebuild once after movement; dead units are omitted.</summary>
         public void Rebuild(IUnitStore units)
         {
-            for (int i = 0; i < occupiedCount; i++) heads[occupied[i]] = muleHeads[occupied[i]] = -1;
+            for (int i = 0; i < occupiedCount; i++)
+            {
+                int cell = occupied[i];
+                heads[cell] = muleHeads[cell] = -1;
+                factionMasks[cell] = 0;
+            }
             occupiedCount = 0;
             if (next.Length < units.Count)
             {
@@ -43,6 +49,7 @@ namespace Aoc.Simulation
                 if (heads[cell] < 0) occupied[occupiedCount++] = cell;
                 next[i] = heads[cell];
                 heads[cell] = i;
+                factionMasks[cell] |= 1 << unit.Faction;
                 if (unit.ClassId == ClassicUnitClass.Wagon)
                 {
                     muleNext[i] = muleHeads[cell];
@@ -55,20 +62,27 @@ namespace Aoc.Simulation
         public int FindEnemy(IUnitStore units, UnitState source, int range, WorldFog fog = null, bool ceasefire = false, int hostileMask = -1, int minimumRange = 0)
         {
             if (ceasefire) return -1;
+            hostileMask &= ~(1 << source.Faction);
+            if (hostileMask == 0) return -1;
             long best = (long)range * range;
             int result = -1;
             Bounds(source.Position, range, out int x0, out int z0, out int x1, out int z1);
             for (int z = z0; z <= z1; z++)
             for (int x = x0; x <= x1; x++)
-            for (int i = heads[z * Columns + x]; i >= 0; i = next[i])
             {
-                UnitState target = units[i];
-                if (!target.OnField || target.RitualHidden || target.Faction == source.Faction || (hostileMask & (1 << target.Faction)) == 0 || (fog != null && !fog.CanSee(source.Faction, target))) continue;
-                long distance = source.Position.DistanceSquared(target.Position);
-                if (distance >= (long)minimumRange * minimumRange && distance <= best && (result < 0 || distance < best || target.Id < units[result].Id))
+                int cell = z * Columns + x;
+                // The mask is conservative until the next rebuild: casualties may leave bits set.
+                if ((factionMasks[cell] & hostileMask) == 0) continue;
+                for (int i = heads[cell]; i >= 0; i = next[i])
                 {
-                    best = distance;
-                    result = i;
+                    UnitState target = units[i];
+                    if (!target.OnField || target.RitualHidden || target.Faction == source.Faction || (hostileMask & (1 << target.Faction)) == 0 || (fog != null && !fog.CanSee(source.Faction, target))) continue;
+                    long distance = source.Position.DistanceSquared(target.Position);
+                    if (distance >= (long)minimumRange * minimumRange && distance <= best && (result < 0 || distance < best || target.Id < units[result].Id))
+                    {
+                        best = distance;
+                        result = i;
+                    }
                 }
             }
             return result;

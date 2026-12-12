@@ -1,3 +1,10 @@
+# 0.6.4 — Performance & Stability (source candidate)
+
+- Skip spatial cells without hostile factions during target selection, retaining exact distance, visibility and stable-ID tie rules.
+- Add a generated-world Classic managed benchmark reporting actual on-field population, timing percentiles, allocations and GC; nonzero exit on unmet population or tick budget.
+- Add a spatial mask regression case and explicit final acceptance gates.
+- Existing Python regression suite: 90/90 passed. C# compilation, runtime measurements, soak, rendering and original comparison remain unverified; 0.6.5 is not accepted.
+
 # 0.6.3 — Visual & Interface Fidelity
 
 - Add local original civilian variants, Stonehenge, feedback and siege stone art, ship reflections and matched additional shadows.

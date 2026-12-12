@@ -1,7 +1,17 @@
-# Age of Conquest — 0.6.3 Visual & Interface Fidelity
+# Age of Conquest — 0.6.4 Performance & Stability
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## Performance & Stability (0.6.4, source candidate)
+
+Run the generated-world Classic managed benchmark from the project root:
+
+```powershell
+dotnet run --project Developer/Aoc.Launcher -c Release -- benchmark-classic 20000 1200 TestResults/classic-performance-20k.json
+```
+
+The report records actual on-field population, completed ticks, P95/P99, maximum tick time, allocations and GC. A failed gate returns a nonzero exit code. This is not a GPU/player-build or multiplayer benchmark. See [performance and final acceptance gates](docs/ck/CK-13_14_PERFORMANCE_ACCEPTANCE.md). Final Classic Acceptance (0.6.5) remains open.
 
 ## Visual & Interface Fidelity (0.6.3)
 
