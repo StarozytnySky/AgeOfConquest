@@ -1,3 +1,10 @@
+# 0.6.7.5 — Classic Shoreline Transitions & Airborne Shadows (candidate)
+
+- Activate original shore rock and wave textures and build a separate global water transition lattice. Blend shallow/deep water and shore materials with original masks; wave timing and blend remain provisional.
+- Expand the terrain comparison gallery to include both newly used layers.
+- Ground airborne bird and siege-stone shadows; unify native/fallback siege presentation without changing simulation.
+- Preserve local pack compatibility and reduced motion. 125 Python tests passed; new Unity cases authored but not executed.
+
 # 0.6.7.4 — Classic Mule, Camp Shadows & Projectile Preview (candidate)
 
 - Export original Trader idle, walk and death bodies and matched shadows, and bind the Wagon class to the new visual slot; preserve packaged fallback and original unit slots.

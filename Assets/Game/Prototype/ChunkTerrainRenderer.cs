@@ -219,7 +219,7 @@ namespace Aoc.Prototype
                 TerrainSurface surface = terrain.SurfaceAt(x0 + x, z0 + z);
                 RoadKind road = roads?.At(x0 + x, z0 + z) ?? RoadKind.None;
                 cellMaterials[z * columns + x] = surface == TerrainSurface.Water
-                    ? (terrain.Hydrology.DepthAt(x0 + x, z0 + z) >= 2000 ? 4 : 3)
+                    ? (terrain.Hydrology.DepthAt(x0 + x, z0 + z) >= ClassicTerrainCorners.DeepWaterDepth ? 4 : 3)
                     : road == RoadKind.Main ? 6 : road == RoadKind.Local ? 5 : (int)surface;
             }
             for (int z = 0; z < rows; z++)

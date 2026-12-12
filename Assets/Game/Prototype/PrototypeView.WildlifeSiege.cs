@@ -32,11 +32,13 @@ namespace Aoc.Prototype
             if (spriteRenderer == null || !spriteRenderer.HasSiegeStoneArt) for (int i = 0; i < match.SiegeProjectileCount; i++)
             {
                 var shot = match.SiegeProjectileAt(i);
-                float t = Mathf.Clamp01((match.Tick-shot.LaunchTick)/(float)(shot.ImpactTick-shot.LaunchTick));
-                Vector3 point = Vector3.Lerp(ToWorld(shot.Origin),ToWorld(shot.Impact),t);
-                var ground = new Position(Mathf.RoundToInt(point.x*1000),Mathf.RoundToInt(point.z*1000));
+                float t = ClassicSpriteArmyRenderer.SiegeProgress(shot,match.Tick);
+                Position ground = ClassicSpriteArmyRenderer.SiegeGround(shot,t);
+                if (chunkRenderer != null && !chunkRenderer.IsVisible(ground)) continue;
                 if (match.Fog != null && match.Fog.At(0,ground) != FogState.Visible) continue;
-                point.y += 1+Mathf.Sin(t*Mathf.PI)*4;
+                Vector3 point = ToWorld(ground);
+                if (chunkRenderer != null) point.y = chunkRenderer.SurfaceHeight(ground);
+                point.y += ClassicSpriteArmyRenderer.SiegeLift(t);
                 Vector3 screen = view.WorldToScreenPoint(point);
                 if (screen.z <= 0 || !view.pixelRect.Contains(new Vector2(screen.x,screen.y)) || IsOverHud(new Vector2(screen.x,screen.y))) continue;
                 float scale = BattleLayout.Scale;

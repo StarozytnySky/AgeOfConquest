@@ -14,16 +14,17 @@ namespace Aoc.Prototype
         private static readonly string[] Layers = { "Grass", "Earth", "Rock", "Snow" };
         public Material Material { get; }
         public bool IsClassic { get; }
-        private readonly Texture2D mask;
+        private readonly Texture2D mask, waterMask;
         private readonly LocalClassicTerrainPack localPack;
         public bool IsLocalClassic => localPack != null;
         internal bool HasAnimatedLocalWater => localPack?.HasAnimatedWater == true;
 
         /// <summary>Own the per-match material and mask; source textures remain shared Resources assets.</summary>
-        private TerrainSurfaceArt(Material material, Texture2D mask, bool classic = false, LocalClassicTerrainPack localPack = null)
+        private TerrainSurfaceArt(Material material, Texture2D mask, bool classic = false, LocalClassicTerrainPack localPack = null, Texture2D waterMask = null)
         {
             Material = material;
             this.mask = mask;
+            this.waterMask = waterMask;
             IsClassic = classic;
             this.localPack = localPack;
         }
@@ -97,22 +98,25 @@ namespace Aoc.Prototype
             if (terrain.Columns + 1 > SystemInfo.maxTextureSize || terrain.Rows + 1 > SystemInfo.maxTextureSize) return null;
             var pack = LocalClassicTerrainPack.TryLoad(season);
             if (pack == null) return null;
-            Texture2D corners = null;
+            Texture2D corners = null, waterCorners = null;
             Material material = null;
             try
             {
                 corners = ClassicTerrainCorners.CreateTexture(terrain.Columns + 1, terrain.Rows + 1,
                     ClassicTerrainCorners.Build(terrain, roads));
+                waterCorners = ClassicTerrainCorners.CreateTexture(terrain.Columns + 1, terrain.Rows + 1,
+                    ClassicTerrainCorners.BuildWater(terrain));
                 float step = ProceduralTerrain.Step / 1000f;
                 material = pack.CreateMaterial(corners, new Vector2(-terrain.World.HalfWidth / 1000f - step * .5f,
                     -terrain.World.HalfDepth / 1000f - step * .5f), step);
                 if (material == null) throw new InvalidOperationException("Local terrain shader is unavailable.");
-                return new TerrainSurfaceArt(material, corners, true, pack);
+                return new TerrainSurfaceArt(material, corners, true, pack, waterCorners);
             }
             catch (Exception ex) when (ex is InvalidOperationException || ex is ArgumentException || ex is UnityException)
             {
                 if (material != null) UnityEngine.Object.Destroy(material);
                 if (corners != null) UnityEngine.Object.Destroy(corners);
+                if (waterCorners != null) UnityEngine.Object.Destroy(waterCorners);
                 pack.Dispose();
                 Debug.LogWarning("Local terrain material unavailable; using packaged art. " + ex.Message);
                 return null;
@@ -125,6 +129,11 @@ namespace Aoc.Prototype
             if (!IsLocalClassic) return null;
             var material = new Material(Material) { name = deep ? "Local CK deep water" : "Local CK shallow water" };
             material.SetFloat("_WaterMode", deep ? 2f : 1f);
+            if (waterMask != null)
+            {
+                material.SetTexture("_Corners", waterMask);
+                material.SetFloat("_WaterTransitionsEnabled", 1f);
+            }
             return material;
         }
 
@@ -172,6 +181,7 @@ namespace Aoc.Prototype
         {
             UnityEngine.Object.Destroy(Material);
             UnityEngine.Object.Destroy(mask);
+            if (waterMask != null) UnityEngine.Object.Destroy(waterMask);
             localPack?.Dispose();
         }
     }

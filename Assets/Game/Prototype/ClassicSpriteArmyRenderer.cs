@@ -234,7 +234,8 @@ namespace Aoc.Prototype
                 bool hasOriginalShadow = false;
                 if (clip != null)
                 {
-                    hasOriginalShadow = DrawLocal(clip,h.ClassIndex,pose,match.Tick-h.StartTick,heading,foot,color,camera);
+                    hasOriginalShadow = DrawLocal(clip,h.ClassIndex,pose,match.Tick-h.StartTick,heading,foot,color,camera,
+                        Match.IsFlyingAnimal(unit.ClassId) ? SupplementalFoot(chunks,unit.Position,.06f) : (Vector3?)null);
                     LocalVisibleCount++;
                     if (ship) renderedShips.Add(unit.Id);
                 }
@@ -247,7 +248,8 @@ namespace Aoc.Prototype
                 }
                 if (ship ? isSelected : !hasOriginalShadow || isSelected)
                 {
-                    shadows[shadowCount]=Matrix4x4.TRS(foot + Vector3.up*.015f - Vector3.forward*(size*.48f*.375f),
+                    Vector3 shadowOrigin = Match.IsFlyingAnimal(unit.ClassId) ? SupplementalFoot(chunks,unit.Position,.06f) : foot;
+                    shadows[shadowCount]=Matrix4x4.TRS(shadowOrigin + Vector3.up*.015f - Vector3.forward*(size*.48f*.375f),
                         Quaternion.Euler(90,0,0),new Vector3(size*.67f,size*.48f,1));
                     shadowTints[shadowCount] = new Vector4(hasOriginalShadow || ship ? 0 : 1,0,0,color.w);
                     shadowCount++;
@@ -295,7 +297,7 @@ namespace Aoc.Prototype
 
         /// <summary>Select a directional frame and batch by the actual shared atlas, independent of dense slot order.</summary>
         private bool DrawLocal(LocalClassicUnitPack.Clip clip, int classIndex, int pose, int elapsed,
-            float heading, Vector3 foot, Vector4 color, Camera camera)
+            float heading, Vector3 foot, Vector4 color, Camera camera, Vector3? shadowFoot = null)
         {
             int index = clip.Sample(elapsed,heading,pose < 2);
             if (classIndex == 23 || classIndex == 24)
@@ -305,12 +307,12 @@ namespace Aoc.Prototype
                 if (reflection != null && reflection.Data.rows == clip.Data.rows && reflection.Data.directions == clip.Data.directions)
                     DrawLocalFrame(reflection,reflectionIndex,pose,index,foot,color,camera);
             }
-            return DrawLocalFrame(clip,classIndex,pose,index,foot,color,camera);
+            return DrawLocalFrame(clip,classIndex,pose,index,foot,color,camera,shadowFoot);
         }
 
         /// <summary>Submit a known frame without inventing time for construction progress.</summary>
         private bool DrawLocalFrame(LocalClassicUnitPack.Clip clip, int classIndex, int pose, int index,
-            Vector3 foot, Vector4 color, Camera camera)
+            Vector3 foot, Vector4 color, Camera camera, Vector3? shadowFoot = null)
         {
             int slot = classIndex * 4 + pose;
             BodyBatch batch = batches[slot];
@@ -324,7 +326,7 @@ namespace Aoc.Prototype
             BodyBatch shadowBatch = shadowBatches[slot];
             if (shadowBatch == null) shadowBatches[slot] = shadowBatch = new BodyBatch(atlas.Material);
             AddBody(shadowBatch,LocalClassicShadowPack.GroundMatrix(atlas.Data.entries[index],
-                foot - Vector3.up*.035f,shadowRight,shadowUp,atlas.Data.pixelsPerWorldUnit / VisualScale),atlas.Frames[index],Vector4.zero,camera);
+                (shadowFoot ?? foot) - Vector3.up*.035f,shadowRight,shadowUp,atlas.Data.pixelsPerWorldUnit / VisualScale),atlas.Frames[index],Vector4.zero,camera);
             return true;
         }
 
@@ -353,7 +355,8 @@ namespace Aoc.Prototype
                 if (clip == null) continue;
                 var foot = SupplementalFoot(chunks,animal.Position,Match.IsFlyingAnimal(animal.ClassId) ? 2f : .06f);
                 float heading = Heading(new Vector3(animal.Facing.X,0,animal.Facing.Z));
-                DrawLocal(clip,index,pose,elapsed,heading,foot,neutral,camera);
+                DrawLocal(clip,index,pose,elapsed,heading,foot,neutral,camera,
+                    Match.IsFlyingAnimal(animal.ClassId) ? SupplementalFoot(chunks,animal.Position,.06f) : (Vector3?)null);
                 renderedWildlife.Add(animal.Id);
             }
             for (int i = 0; i < match.StructureCount; i++)
@@ -412,13 +415,12 @@ namespace Aoc.Prototype
                 if (stone != null) for (int i = 0; i < match.SiegeProjectileCount; i++)
                 {
                     var shot = match.SiegeProjectileAt(i);
-                    float progress = Mathf.Clamp01((match.Tick-shot.LaunchTick)/(float)Mathf.Max(1,shot.ImpactTick-shot.LaunchTick));
-                    var ground = new Position(
-                        Mathf.RoundToInt(Mathf.Lerp(shot.Origin.X,shot.Impact.X,progress)),
-                        Mathf.RoundToInt(Mathf.Lerp(shot.Origin.Z,shot.Impact.Z,progress)));
+                    float progress = SiegeProgress(shot,match.Tick);
+                    var ground = SiegeGround(shot,progress);
                     if (!chunks.IsVisible(ground) || match.Fog != null && match.Fog.At(0,ground) != FogState.Visible) continue;
-                    Vector3 point = SupplementalFoot(chunks,ground,1+Mathf.Sin(progress*Mathf.PI)*4);
-                    DrawLocal(stone,stoneIndex,0,match.Tick-shot.LaunchTick,180f,point,neutral,camera);
+                    Vector3 point = SupplementalFoot(chunks,ground,SiegeLift(progress));
+                    DrawLocal(stone,stoneIndex,0,match.Tick-shot.LaunchTick,180f,point,neutral,camera,
+                        SupplementalFoot(chunks,ground,.06f));
                 }
             }
             int ruinIndex = LocalClassicUnitPack.RuinIndex(match.Environment.Season);
@@ -495,6 +497,18 @@ namespace Aoc.Prototype
             FlushBody(batches[index*4],camera);
             return true;
         }
+
+        /// <summary>Share the existing provisional siege trajectory between original sprites and fallback markers.</summary>
+        internal static float SiegeProgress(SiegeProjectile shot, int tick) =>
+            Mathf.Clamp01((tick-shot.LaunchTick)/(float)Mathf.Max(1,shot.ImpactTick-shot.LaunchTick));
+
+        /// <summary>Interpolate the horizontal footprint, independently of the visual height.</summary>
+        internal static Position SiegeGround(SiegeProjectile shot,float progress) => new Position(
+            Mathf.RoundToInt(Mathf.Lerp(shot.Origin.X,shot.Impact.X,progress)),
+            Mathf.RoundToInt(Mathf.Lerp(shot.Origin.Z,shot.Impact.Z,progress)));
+
+        /// <summary>Keep the current provisional arc; this does not change impact timing or damage.</summary>
+        internal static float SiegeLift(float progress) => 1+Mathf.Sin(Mathf.Clamp01(progress)*Mathf.PI)*4;
 
         /// <summary>Anchor supplementary cards to the visible surface, including water.</summary>
         private static Vector3 SupplementalFoot(ChunkTerrainRenderer chunks, Position position, float lift) =>

@@ -10,6 +10,8 @@ Shader "AgeOfConquest/LocalClassicTerrain"
         _Layer7 ("CK layer 7", 2D) = "white" {}
         _Layer8 ("CK layer 8", 2D) = "white" {}
         _Layer9 ("CK layer 9", 2D) = "white" {}
+        _Layer10 ("CK waves", 2D) = "white" {}
+        _Layer11 ("CK shore rocks", 2D) = "white" {}
         _Layer12 ("CK layer 12", 2D) = "white" {}
         _Layer13 ("CK layer 13", 2D) = "white" {}
         _Layer14 ("CK layer 14", 2D) = "white" {}
@@ -19,6 +21,8 @@ Shader "AgeOfConquest/LocalClassicTerrain"
         _GridSize ("Grid size and inverse", Vector) = (1,1,1,1)
         _EnvironmentLight ("Environment light", Float) = 1
         _WaterMode ("Water mode", Float) = 0
+        _WaterTransitionsEnabled ("Water transition lattice", Float) = 0
+        _WavePhase ("Shore animation phase", Float) = 0
     }
     SubShader
     {
@@ -39,6 +43,8 @@ Shader "AgeOfConquest/LocalClassicTerrain"
             TEXTURE2D(_Layer7);
             TEXTURE2D(_Layer8);
             TEXTURE2D(_Layer9);
+            TEXTURE2D(_Layer10);
+            TEXTURE2D(_Layer11);
             TEXTURE2D(_Layer12);
             TEXTURE2D(_Layer13);
             TEXTURE2D(_Layer14);
@@ -47,8 +53,8 @@ Shader "AgeOfConquest/LocalClassicTerrain"
             TEXTURE2D(_Transitions); SAMPLER(sampler_Transitions);
             CBUFFER_START(UnityPerMaterial)
                 float4 _Grid, _GridSize;
-                float _EnvironmentLight, _WaterMode;
-                float4 _Layer0_TexelSize; float4 _Layer3_TexelSize; float4 _Layer4_TexelSize; float4 _Layer5_TexelSize; float4 _Layer6_TexelSize; float4 _Layer7_TexelSize; float4 _Layer8_TexelSize; float4 _Layer9_TexelSize; float4 _Layer12_TexelSize; float4 _Layer13_TexelSize; float4 _Layer14_TexelSize;
+                float _EnvironmentLight, _WaterMode, _WaterTransitionsEnabled, _WavePhase;
+                float4 _Layer0_TexelSize; float4 _Layer3_TexelSize; float4 _Layer4_TexelSize; float4 _Layer5_TexelSize; float4 _Layer6_TexelSize; float4 _Layer7_TexelSize; float4 _Layer8_TexelSize; float4 _Layer9_TexelSize; float4 _Layer10_TexelSize; float4 _Layer11_TexelSize; float4 _Layer12_TexelSize; float4 _Layer13_TexelSize; float4 _Layer14_TexelSize;
             CBUFFER_END
             struct Attributes { float4 positionOS : POSITION; };
             struct Varyings { float4 positionCS : SV_POSITION; float2 world : TEXCOORD0; };
@@ -73,6 +79,8 @@ Shader "AgeOfConquest/LocalClassicTerrain"
                 if (layer == 7) return SAMPLE_TEXTURE2D_GRAD(_Layer7, sampler_Layer0, p * _Layer7_TexelSize.xy, dx * _Layer7_TexelSize.xy, dy * _Layer7_TexelSize.xy).rgb;
                 if (layer == 8) return SAMPLE_TEXTURE2D_GRAD(_Layer8, sampler_Layer0, p * _Layer8_TexelSize.xy, dx * _Layer8_TexelSize.xy, dy * _Layer8_TexelSize.xy).rgb;
                 if (layer == 9) return SAMPLE_TEXTURE2D_GRAD(_Layer9, sampler_Layer0, p * _Layer9_TexelSize.xy, dx * _Layer9_TexelSize.xy, dy * _Layer9_TexelSize.xy).rgb;
+                if (layer == 10) return SAMPLE_TEXTURE2D_GRAD(_Layer10, sampler_Layer0, p * _Layer10_TexelSize.xy + float2(_WavePhase,0), dx * _Layer10_TexelSize.xy, dy * _Layer10_TexelSize.xy).rgb;
+                if (layer == 11) return SAMPLE_TEXTURE2D_GRAD(_Layer11, sampler_Layer0, p * _Layer11_TexelSize.xy, dx * _Layer11_TexelSize.xy, dy * _Layer11_TexelSize.xy).rgb;
                 if (layer == 12) return SAMPLE_TEXTURE2D_GRAD(_Layer12, sampler_Layer0, p * _Layer12_TexelSize.xy, dx * _Layer12_TexelSize.xy, dy * _Layer12_TexelSize.xy).rgb;
                 if (layer == 13) return SAMPLE_TEXTURE2D_GRAD(_Layer13, sampler_Layer0, p * _Layer13_TexelSize.xy, dx * _Layer13_TexelSize.xy, dy * _Layer13_TexelSize.xy).rgb;
                 if (layer == 14) return SAMPLE_TEXTURE2D_GRAD(_Layer14, sampler_Layer0, p * _Layer14_TexelSize.xy, dx * _Layer14_TexelSize.xy, dy * _Layer14_TexelSize.xy).rgb;
@@ -97,15 +105,41 @@ Shader "AgeOfConquest/LocalClassicTerrain"
                 return SAMPLE_TEXTURE2D_LOD(_Transitions, sampler_Transitions, pixel/float2(1024,184), 0).r;
             }
 
+            // A presentation-only approximation: use the original masks, sand, waves and water layers.
+            // Water geometry stays on existing wet cells; no transparency or simulation changes.
+            half3 ReadWater(int4 c, int family, float2 local, float2 world, float2 dx, float2 dy)
+            {
+                if (all(c == 12)) return ReadLayer(12,world,dx,dy);
+                if (all(c == 13)) return ReadLayer(13,world,dx,dy);
+                if (all(c == 9)) return ReadLayer(9,world,dx,dy);
+                if (all(c == 11)) return ReadLayer(11,world,dx,dy);
+                int4 wet = int4(c.x >= 12 ? 12 : 9, c.y >= 12 ? 12 : 9,
+                                c.z >= 12 ? 12 : 9, c.w >= 12 ? 12 : 9);
+                half waterCoverage = Coverage(wet,12,family,local);
+                half deepCoverage = Coverage(c,13,family,local);
+                half3 water = lerp(ReadLayer(12,world,dx,dy),ReadLayer(13,world,dx,dy),deepCoverage);
+                half3 shore = ReadLayer(9,world,dx,dy);
+                if (any(c == 11))
+                    shore = lerp(shore,ReadLayer(11,world,dx,dy),Coverage(c,11,family,local));
+                half3 color = lerp(shore,water,waterCoverage);
+                // Layer 10 is the native shallow-water transition texture. Native blend/phase is unknown.
+                half waveBand = 4 * waterCoverage * (1-waterCoverage) * (1-deepCoverage);
+                if (any(c == 12) && waveBand > .001)
+                    color = lerp(color,ReadLayer(10,world,dx,dy),waveBand * .35);
+                return color;
+            }
+
             half4 Frag(Varyings i) : SV_Target
             {
                 float2 dx = ddx(i.world), dy = ddy(i.world);
-                if (_WaterMode > .5)
+                if (_WaterMode > .5 && _WaterTransitionsEnabled < .5)
                     return half4(ReadLayer(_WaterMode > 1.5 ? 13 : 12, i.world, dx, dy) * _EnvironmentLight, 1);
                 float2 grid = clamp((i.world-_Grid.xy)*_Grid.z, 0, _GridSize.xy-.0001);
                 float2 uv = (floor(grid)+.5)*_GridSize.zw;
                 int4 c = (int4)round(SAMPLE_TEXTURE2D_LOD(_Corners,sampler_Corners,uv,0)*255);
                 int family = c.x / 16; c.x = c.x - family * 16;
+                if (_WaterMode > .5)
+                    return half4(ReadWater(c,family,frac(grid),i.world,dx,dy) * _EnvironmentLight,1);
                 int a = c.x, b = c.y, d = c.z, e = c.w;
                 SortPair(a,b); SortPair(d,e); SortPair(a,d); SortPair(b,e); SortPair(b,d);
                 half3 color = ReadLayer(a, i.world, dx, dy);
@@ -129,8 +163,8 @@ Shader "AgeOfConquest/LocalClassicTerrain"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             CBUFFER_START(UnityPerMaterial)
                 float4 _Grid, _GridSize;
-                float _EnvironmentLight, _WaterMode;
-                float4 _Layer0_TexelSize; float4 _Layer3_TexelSize; float4 _Layer4_TexelSize; float4 _Layer5_TexelSize; float4 _Layer6_TexelSize; float4 _Layer7_TexelSize; float4 _Layer8_TexelSize; float4 _Layer9_TexelSize; float4 _Layer12_TexelSize; float4 _Layer13_TexelSize; float4 _Layer14_TexelSize;
+                float _EnvironmentLight, _WaterMode, _WaterTransitionsEnabled, _WavePhase;
+                float4 _Layer0_TexelSize; float4 _Layer3_TexelSize; float4 _Layer4_TexelSize; float4 _Layer5_TexelSize; float4 _Layer6_TexelSize; float4 _Layer7_TexelSize; float4 _Layer8_TexelSize; float4 _Layer9_TexelSize; float4 _Layer10_TexelSize; float4 _Layer11_TexelSize; float4 _Layer12_TexelSize; float4 _Layer13_TexelSize; float4 _Layer14_TexelSize;
             CBUFFER_END
             float4 VertDepth(float4 positionOS : POSITION) : SV_POSITION { return TransformObjectToHClip(positionOS.xyz); }
             half4 FragDepth() : SV_Target { return 0; }

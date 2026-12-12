@@ -65,6 +65,21 @@ namespace Aoc.Tests
             Assert.That(ClassicSpriteAnimation.AttackMilliseconds,Is.EqualTo(1065));
         }
 
+        /// <summary>Fallback and native siege sprites share a clamped, presentation-only trajectory.</summary>
+        [TestCase(8,0f,0,0,1f)]
+        [TestCase(10,0f,0,0,1f)]
+        [TestCase(12,.5f,1000,2000,5f)]
+        [TestCase(14,1f,2000,4000,1f)]
+        [TestCase(15,1f,2000,4000,1f)]
+        public void SiegeVisualTrajectory(int tick,float progress,int x,int z,float lift)
+        {
+            var shot = new SiegeProjectile(0,10,14,new Position(0,0),new Position(2000,4000));
+            float actual = ClassicSpriteArmyRenderer.SiegeProgress(shot,tick);
+            Assert.That(actual,Is.EqualTo(progress));
+            Assert.That(ClassicSpriteArmyRenderer.SiegeGround(shot,actual),Is.EqualTo(new Position(x,z)));
+            Assert.That(ClassicSpriteArmyRenderer.SiegeLift(actual),Is.EqualTo(lift).Within(.0001f));
+        }
+
         /// <summary>The original sample atlas and shader must be addressable through Resources in player builds.</summary>
         [Test]
         public void ResourcesArePresent()

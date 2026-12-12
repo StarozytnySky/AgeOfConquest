@@ -7,7 +7,7 @@ namespace Aoc.Prototype
     /// <summary>Isolated developer map using exactly the same local terrain shader as gameplay.</summary>
     public sealed class ClassicTerrainComparison : MonoBehaviour
     {
-        public const int Columns = 8, Rows = 9, PatchCount = 70;
+        public const int Columns = 8, Rows = 9, PatchCount = 72;
         private const float Step = 2f;
         [SerializeField] private WorldSeason season = WorldSeason.Spring;
         [SerializeField] private bool showLabels = true;
@@ -21,7 +21,7 @@ namespace Aoc.Prototype
         private float aspect;
         private string error;
 
-        /// <summary>Build every original mask family and six representative layer pairs.</summary>
+        /// <summary>Build every original mask family and eight representative layer pairs.</summary>
         internal static Color32[] BuildGrid()
         {
             var result = new Color32[Columns * Rows];
@@ -50,7 +50,9 @@ namespace Aoc.Prototype
                 case 2: lower = 3; upper = 9; break;
                 case 3: lower = 9; upper = 12; break;
                 case 4: lower = 12; upper = 13; break;
-                default: lower = 3; upper = 14; break;
+                case 5: lower = 3; upper = 14; break;
+                case 6: lower = 9; upper = 10; break;
+                default: lower = 9; upper = 11; break;
             }
         }
 
@@ -71,7 +73,7 @@ namespace Aoc.Prototype
                 return;
             }
             mesh = CreateMesh();
-            var surface = new GameObject("70 local terrain comparison patches");
+            var surface = new GameObject("72 local terrain comparison patches");
             surface.transform.SetParent(transform, false);
             surface.AddComponent<MeshFilter>().sharedMesh = mesh;
             surface.AddComponent<MeshRenderer>().sharedMaterial = material;
@@ -133,7 +135,7 @@ namespace Aoc.Prototype
         {
             if (error != null) { GUI.Label(new Rect(16, 16, Screen.width - 32, 60), error); return; }
             if (view == null) return;
-            GUI.Label(new Rect(12, 8, Screen.width - 24, 25), "CK terrain comparison | " + season + " | A-D masks + six layer pairs");
+            GUI.Label(new Rect(12, 8, Screen.width - 24, 25), "CK terrain comparison | " + season + " | A-D masks + eight layer pairs");
             GUI.Label(new Rect(12, Screen.height - 30, Screen.width - 24, 24), "Synthetic grid, provisional blend and scale; not a decoded CK scenario.");
             if (!showLabels) return;
             for (int i = 0; i < PatchCount; i++)

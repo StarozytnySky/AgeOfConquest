@@ -1,7 +1,11 @@
-# Age of Conquest — 0.6.7.4 Complete Classic Visuals (candidate)
+# Age of Conquest — 0.6.7.5 Complete Classic Visuals (candidate)
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## Classic Shoreline Transitions & Airborne Shadows (0.6.7.5, candidate)
+
+The local renderer now uses original waves and shore-rock layers already included in the exported terrain packs. A separate world-aligned water mask blends shallow/deep water and shoreline materials without modifying the simulation or geometry. Wave blending and motion are provisional; reduced motion freezes the phase. Bird and siege-stone shadow anchors now remain at surface height. Complete older terrain packs require no re-export for these changes. See [visual checkpoint](docs/ck/CK-0.6.7.5_VISUAL_CHECKPOINT.md).
 
 ## Classic Mule, Camp Shadows & Projectile Preview (0.6.7.4, candidate)
 

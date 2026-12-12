@@ -67,9 +67,8 @@ namespace Aoc.Prototype
                     if (layer == null || layer.layer != i || layer.width < 1 || layer.height < 1 ||
                         layer.width > 1024 || layer.height > 1024)
                         throw new InvalidDataException("Unexpected terrain layer metadata.");
-                    // Waves, invalid, duplicate ground and shore detail are retained by the exporter;
-                    // only the layers supported by the current world presentation are loaded.
-                    if (i == 1 || i == 2 || i == 10 || i == 11 || i == 15) continue;
+                    // Duplicate ground and invalid terrain are not used by the runtime mapping.
+                    if (i == 1 || i == 2 || i == 15) continue;
                     if (!ValidTexturePath(layer.path))
                         throw new InvalidDataException("Invalid terrain texture path.");
                     if (!pack.files.TryGetValue(layer.path, out Texture2D texture))
@@ -137,12 +136,18 @@ namespace Aoc.Prototype
         /// <summary>Bind the current shallow and deep water frames without allocating textures or modifying geometry.</summary>
         internal void ApplyWaterFrame(Material material, float phase)
         {
-            if (waterFrames == null || material == null) return;
+            if (material == null) return;
+            material.SetFloat("_WavePhase", WavePhaseAt(phase));
+            if (waterFrames == null) return;
             int index = WaterFrameAt(phase);
             Texture2D shallow = waterFrames[index], deep = waterFrames[WaterFrameCount + index];
             if (material.GetTexture("_Layer12") != shallow) material.SetTexture("_Layer12", shallow);
             if (material.GetTexture("_Layer13") != deep) material.SetTexture("_Layer13", deep);
         }
+
+        /// <summary>Repeat the provisional shoreline animation every four presentation seconds.</summary>
+        internal static float WavePhaseAt(float phase) =>
+            float.IsNaN(phase) || float.IsInfinity(phase) || phase <= 0f ? 0f : (phase % 4f) / 4f;
 
         /// <summary>Accept only direct PNG children of the exported textures directory.</summary>
         internal static bool ValidTexturePath(string path)
@@ -248,6 +253,23 @@ namespace Aoc.Prototype
     /// <summary>Presentation-only conversion from gameplay surfaces to CK corner masks.</summary>
     internal static class ClassicTerrainCorners
     {
+        internal const int DeepWaterDepth = 2000;
+
+        /// <summary>Classify wet cells consistently with the chunk water mesh; dry cells use the sand transition layer.</summary>
+        internal static int WaterLayer(TerrainSurface surface, int depth) =>
+            surface == TerrainSurface.Water ? (depth >= DeepWaterDepth ? 13 : 12) : surface == TerrainSurface.Rock ? 11 : 9;
+
+        /// <summary>Build a separate global water lattice without altering land masks or hydrology.</summary>
+        internal static Color32[] BuildWater(ProceduralTerrain terrain)
+        {
+            int w = terrain.Columns, h = terrain.Rows;
+            var cells = new byte[w * h];
+            for (int z = 0; z < h; z++)
+            for (int x = 0; x < w; x++)
+                cells[z * w + x] = (byte)WaterLayer(terrain.SurfaceAt(x,z), terrain.Hydrology.DepthAt(x,z));
+            return BuildFromCells(cells,w,h);
+        }
+
         /// <summary>Encode four ordered layer IDs and one mask family (A-D) into a linear RGBA texel.</summary>
         internal static Color32 Encode(int tl, int tr, int br, int bl, int variant = 0) =>
             new Color32((byte)(tl + variant * 16), (byte)tr, (byte)br, (byte)bl);
@@ -262,7 +284,7 @@ namespace Aoc.Prototype
             if (surface == TerrainSurface.Water) return 9;
             if (road == RoadKind.Main) return 14;
             if (road == RoadKind.Local) return 7;
-            if (surface == TerrainSurface.Rock) return 8;
+            if (surface == TerrainSurface.Rock) return shore ? 11 : 8;
             if (surface == TerrainSurface.Highland) return 6;
             return shore ? 9 : 3;
         }

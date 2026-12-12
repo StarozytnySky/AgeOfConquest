@@ -50,10 +50,40 @@ namespace Aoc.Tests
             Assert.That(ClassicTerrainCorners.Layer(TerrainSurface.Grass, RoadKind.None, true), Is.EqualTo(9));
             Assert.That(ClassicTerrainCorners.Layer(TerrainSurface.Highland, RoadKind.None, false), Is.EqualTo(6));
             Assert.That(ClassicTerrainCorners.Layer(TerrainSurface.Rock, RoadKind.None, false), Is.EqualTo(8));
+            Assert.That(ClassicTerrainCorners.Layer(TerrainSurface.Rock, RoadKind.None, true), Is.EqualTo(11));
             Assert.That(ClassicTerrainCorners.Layer(TerrainSurface.Grass, RoadKind.Local, false), Is.EqualTo(7));
             Assert.That(ClassicTerrainCorners.Layer(TerrainSurface.Grass, RoadKind.Main, false), Is.EqualTo(14));
             Assert.That(ClassicTerrainCorners.Layer(TerrainSurface.Water, RoadKind.Main, false), Is.EqualTo(9));
         }
+
+        /// <summary>Wet classifications share the existing chunk depth threshold; land never becomes water.</summary>
+        [TestCase(TerrainSurface.Grass, 5000, 9)]
+        [TestCase(TerrainSurface.Rock, 0, 11)]
+        [TestCase(TerrainSurface.Water, 1999, 12)]
+        [TestCase(TerrainSurface.Water, 2000, 13)]
+        public void WaterLayerMapping(TerrainSurface surface, int depth, int expected) =>
+            Assert.That(ClassicTerrainCorners.WaterLayer(surface,depth), Is.EqualTo(expected));
+
+        /// <summary>Global water masks share the same corners and duplicate the world edge.</summary>
+        [Test]
+        public void WaterLatticeSharesCorners()
+        {
+            var lattice = ClassicTerrainCorners.BuildFromCells(new byte[] { 9, 12, 12, 13 },2,2);
+            Assert.That(lattice[4], Is.EqualTo(new Color32(12,13,12,9)));
+            Assert.That(lattice[0], Is.EqualTo(new Color32(9,9,9,9)));
+            Assert.That(lattice[8], Is.EqualTo(new Color32(13,13,13,13)));
+            Assert.That(lattice[3].g, Is.EqualTo(lattice[4].r));
+            Assert.That(lattice[3].b, Is.EqualTo(lattice[4].a));
+        }
+
+        /// <summary>Shore movement is bounded, loops, and freezes for reduced-motion or invalid time.</summary>
+        [TestCase(0f,0f)]
+        [TestCase(1f,.25f)]
+        [TestCase(4f,0f)]
+        [TestCase(5f,.25f)]
+        [TestCase(-1f,0f)]
+        public void WavePhase(float phase,float expected) =>
+            Assert.That(LocalClassicTerrainPack.WavePhaseAt(phase), Is.EqualTo(expected));
 
         /// <summary>Check all four mask families and all 16 corner patterns in the comparison scene.</summary>
         [Test]
@@ -67,7 +97,9 @@ namespace Aoc.Tests
                 Assert.That(c.r / 16, Is.EqualTo(i / 16));
                 Assert.That(ClassicTerrainCorners.Mask(c.r % 16, c.g, c.b, c.a, 3), Is.EqualTo(i % 16));
             }
-            Assert.That(ClassicTerrainComparison.PatchCount, Is.EqualTo(70));
+            Assert.That(ClassicTerrainComparison.PatchCount, Is.EqualTo(72));
+            Assert.That(grid[70], Is.EqualTo(new Color32(10,10,9,9)));
+            Assert.That(grid[71], Is.EqualTo(new Color32(11,11,9,9)));
         }
 
         /// <summary>Only exported local filenames can be consumed by the loader.</summary>
