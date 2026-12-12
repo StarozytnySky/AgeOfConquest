@@ -20,11 +20,11 @@ internal static class Program
                 "simulate" when args.Length <= 2 => Simulate(ReadNumber(args, 1, 600, 1, 100000)),
                 "benchmark" or "benchmark-nav" or "benchmark-formation" or "benchmark-roads" when args.Length <= 3 => Benchmark(ReadNumber(args, 1, 5000, 2, Match.MaximumBenchmarkUnits),
                     ReadNumber(args, 2, 120, 1, 100000), mode != "benchmark", mode == "benchmark-formation" || mode == "benchmark-roads"),
-                "benchmark-classic" when args.Length <= 6 => BenchmarkClassic(
+                "benchmark-classic" when args.Length <= 8 => BenchmarkClassic(
                     ReadNumber(args, 1, 20000, 18, Match.MaximumBenchmarkUnits),
                     ReadNumber(args, 2, 1200, 1, 1000000),
                     args.Length > 3 ? args[3] : "TestResults/classic-performance.json",
-                    args.Length > 4 ? args[4] : "gameplay", ReadNumber(args, 5, 40, 0, 1000)),
+                    args.Length > 4 ? args[4] : "gameplay", ReadNumber(args, 5, 40, 0, 1000), ReadNumber(args, 6, 2, 2, 8), args.Length > 7 ? args[7] : "distributed"),
                 "validate-maps" when args.Length <= 5 => ValidateMaps(ReadNumber(args, 1, 3, 1, 128),
                     ReadSeed(args, 2, 1729), args.Length > 3 ? args[3] : "TestResults/map-validation.json",
                     ReadForest(args, 4, ForestDensity.Dense)),
@@ -46,7 +46,7 @@ internal static class Program
     private static int Help()
     {
         Console.WriteLine("play-menu | play | editor | build | player | unity-tests | simulate [ticks] | benchmark [even units] [ticks] | benchmark-nav [even units] [ticks] | benchmark-formation [even units] [ticks] | benchmark-roads [even units] [ticks]");
-        Console.WriteLine("benchmark-classic [even units] [ticks] [JSON path] [gameplay|fixed|profile] [warmup ticks]");
+        Console.WriteLine("benchmark-classic [even units] [ticks] [JSON path] [gameplay|fixed|profile] [warmup ticks] [players] [distributed|battle|orders|economy]");
         Console.WriteLine("benchmark-roads is a compatibility alias for benchmark-formation (uniform speed).");
         Console.WriteLine("validate-maps [seeds per family/size] [first seed] [JSON path] [forest: None|Sparse|Normal|Dense]");
         Console.WriteLine("validate-map [family] [scale] [seed] [attempts] [JSON path]");
@@ -55,11 +55,17 @@ internal static class Program
     }
 
     /// <summary>Measure the generated Classic world with normal AI, fog, combat and economy enabled.</summary>
-    private static int BenchmarkClassic(int count, int ticks, string path, string mode, int warmupTicks)
+    private static int BenchmarkClassic(int count, int ticks, string path, string mode, int warmupTicks, int players, string workload)
     {
         if (mode != "gameplay" && mode != "fixed" && mode != "profile") throw new ArgumentException("Unknown benchmark mode.");
         bool fixedPopulation = mode == "fixed";
-        if (count % 2 != 0) throw new ArgumentException("Unit count must be even.");
+        if (count % players != 0 || count < players * Match.StartingUnitsPerFaction)
+            throw new ArgumentException("Unit count must be divisible by the number of players and cover starting armies.");
+        if (workload != "distributed" && workload != "battle" && workload != "orders" && workload != "economy")
+            throw new ArgumentException("Unknown workload.");
+        var options = players == 2 ? null : new ClassicMatchOptions(
+            Enumerable.Range(0, players).Select(i => i % 2 == 0 ? Civilization.Gaul : Civilization.Roman).ToArray(),
+            enableInfrastructure: false);
         var setup = Stopwatch.StartNew();
         var terrain = new ProceduralTerrain(WorldLayout.FromScale(8), 1729, MapFamily.Continent, SettlementDensity.Normal);
         var roads = new WorldRoads(new WorldVegetation(terrain, ForestDensity.Dense));
@@ -69,7 +75,7 @@ internal static class Program
             using var warmup = Match.CreateWorldStress(Math.Min(count, 1000), terrain, roads.CreateNavigation(), classicRoster: true);
             for (int i = 0; i < warmupTicks && warmup.Result == MatchResult.Running; i++) warmup.Step();
         }
-        using var match = Match.CreateWorldStress(count, terrain, navigation, classicRoster: true);
+        using var match = Match.CreateWorldStress(count, terrain, navigation, classicRoster: true, matchOptions: options);
         setup.Stop();
         int Population()
         {
@@ -79,15 +85,20 @@ internal static class Program
         }
         int initial = Population();
         int moveRequests = 0;
+        int recruitRequests = 0;
+        var battleCenter = new Position(0, 0);
+        if (workload == "battle" && !navigation.TryFindPlacement(battleCenter, 0, out battleCenter))
+            throw new InvalidOperationException("No walkable battle center.");
         // Direct orders are deliberately issued outside the measured tick loop.
         for (int i = 0; i < match.UnitCount; i++)
         {
             var unit = match.UnitAt(i);
             if (!unit.OnField) continue;
-            var target = match.World.Clamp(new Position(-unit.Position.X, unit.Position.Z));
+            var target = workload == "battle" ? battleCenter : match.World.Clamp(new Position(-unit.Position.X, unit.Position.Z));
+            if (workload == "economy") continue;
             if (navigation.IsWalkable(target)) { match.QueueMove(unit.Faction, unit.Id, target); moveRequests++; }
         }
-        var templates = new List<UnitState>[] { new(), new() };
+        var templates = Enumerable.Range(0, players).Select(_ => new List<UnitState>()).ToArray();
         for (int i = 0; i < match.UnitCount; i++)
         {
             var unit = match.UnitAt(i);
@@ -107,6 +118,10 @@ internal static class Program
             phaseStart = now;
         } : null;
         var times = new double[ticks];
+        var spikes = new List<object>(32);
+        var memorySamples = new List<object>();
+        int populationDecrease = 0, populationIncrease = 0, previousActive = initial;
+        int previousGc0 = GC.CollectionCount(0), previousGc1 = GC.CollectionCount(1), previousGc2 = GC.CollectionCount(2);
         var timer = new Stopwatch();
         int samples = 0, minimum = initial, peak = initial;
         var wall = Stopwatch.StartNew();
@@ -116,9 +131,23 @@ internal static class Program
         while (samples < ticks && match.Result == MatchResult.Running)
         {
             timer.Restart();
+            if (workload == "orders" && samples % 20 == 0)
+            {
+                for (int i = 0; i < match.UnitCount; i++)
+                {
+                    var unit = match.UnitAt(i);
+                    if (!unit.OnField) continue;
+                    var target = match.World.Clamp(new Position(-unit.Position.X, -unit.Position.Z));
+                    if (navigation.IsWalkable(target)) { match.QueueMove(unit.Faction, unit.Id, target); moveRequests++; }
+                }
+            }
+            if (workload == "economy" && samples % 20 == 0)
+                for (int f = 0; f < players; f++) { match.QueueRecruit(f, UnitKind.Infantry); recruitRequests++; }
             match.Step(observer);
             int active = Population();
             rawMinimum = Math.Min(rawMinimum, active);
+            populationDecrease += Math.Max(0, previousActive - active);
+            populationIncrease += Math.Max(0, active - previousActive);
             if (fixedPopulation && match.Result == MatchResult.Running)
             {
                 long refillStart = Stopwatch.GetTimestamp();
@@ -143,7 +172,19 @@ internal static class Program
             }
             timer.Stop();
             times[samples++] = timer.Elapsed.TotalMilliseconds;
-            if (timer.Elapsed.TotalMilliseconds > 1000.0 / Match.TicksPerSecond) overBudget++;
+            int currentGc0 = GC.CollectionCount(0), currentGc1 = GC.CollectionCount(1), currentGc2 = GC.CollectionCount(2);
+            if (timer.Elapsed.TotalMilliseconds > 1000.0 / Match.TicksPerSecond)
+            {
+                overBudget++;
+                if (spikes.Count < 32)
+                    spikes.Add(new { Tick = match.Tick, Ms = timer.Elapsed.TotalMilliseconds, Active = active,
+                        Gen0 = currentGc0 - previousGc0, Gen1 = currentGc1 - previousGc1, Gen2 = currentGc2 - previousGc2 });
+            }
+            previousGc0 = currentGc0; previousGc1 = currentGc1; previousGc2 = currentGc2;
+            previousActive = active;
+            if (samples == 1 || samples % 200 == 0 || samples == ticks)
+                memorySamples.Add(new { Tick = match.Tick, Active = active, ManagedBytes = GC.GetTotalMemory(false),
+                    AllocatedBytes = GC.GetTotalAllocatedBytes(false) - allocated });
             minimum = Math.Min(minimum, active);
             peak = Math.Max(peak, active);
         }
@@ -164,7 +205,10 @@ internal static class Program
             Mode = mode, WarmupTicks = warmupTicks, Passed = passed, Completed = completed,
             RawMinimumActive = rawMinimum, Replacements = replacements, ReplacementFailures = replacementFailures,
             RefillMs = refillMs, OverBudgetTicks = overBudget, PhaseTotalsMs = phaseTotals,
-            Workload = "Classic generated continent, managed simulation, two factions, seed 1729",
+            Workload = workload, Players = players, Seed = 1729, RecruitRequests = recruitRequests,
+            PopulationNetDecrease = populationDecrease, PopulationNetIncrease = populationIncrease,
+            SpikeSamples = spikes, MemorySamples = memorySamples,
+            FinalFactionPopulation = Enumerable.Range(0, players).Select(match.LivingCount).ToArray(),
             Runtime = Environment.Version.ToString(), OS = Environment.OSVersion.ToString(),
             LogicalProcessors = Environment.ProcessorCount,
             RequestedUnits = count, InitialActive = initial, MinimumActive = minimum, PeakActive = peak, MoveRequests = moveRequests,

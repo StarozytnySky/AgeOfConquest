@@ -161,14 +161,17 @@ namespace Aoc.Simulation
         /// Added units occupy distinct traversable cells; normal combat, capture, movement and AI remain enabled.</summary>
         public static Match CreateWorldStress(int totalUnits, ProceduralTerrain terrain, NavigationGrid navigation,
             IMovementBackend movement = null, IUnitStore unitStore = null, bool localAvoidance = true,
-            bool fogOfWar = true, WorldEnvironment environment = null, bool classicRoster = false)
+            bool fogOfWar = true, WorldEnvironment environment = null, bool classicRoster = false, ClassicMatchOptions matchOptions = null)
         {
             if (totalUnits < 18 || totalUnits > MaximumBenchmarkUnits || totalUnits % 2 != 0)
+                throw new ArgumentOutOfRangeException(nameof(totalUnits));
+            int playerCount = matchOptions?.PlayerCount ?? 2;
+            if (totalUnits % playerCount != 0 || totalUnits < StartingUnitsPerFaction * playerCount)
                 throw new ArgumentOutOfRangeException(nameof(totalUnits));
             if (terrain == null) throw new ArgumentNullException(nameof(terrain));
             if (navigation == null) throw new ArgumentNullException(nameof(navigation));
             var match = new Match(movement, navigation: navigation, unitStore: unitStore, localAvoidance: localAvoidance,
-                world: terrain.World, initialUnitCapacity: totalUnits, terrain: terrain, fogOfWar: fogOfWar, environment: environment, classicRules: classicRoster);
+                world: terrain.World, initialUnitCapacity: totalUnits, terrain: terrain, fogOfWar: fogOfWar, environment: environment, classicRules: classicRoster, matchOptions: matchOptions);
             try
             {
                 var occupied = new bool[navigation.CellCount];
@@ -188,7 +191,19 @@ namespace Aoc.Simulation
                     if (occupied[cell] || navigation.IsBlocked(x, z)) continue;
                     Position position = navigation.GetCellCenter(x, z);
                     int faction = position.X < 0 ? 0 : 1;
-                    if (match.LivingCount(faction) >= totalUnits / 2) continue;
+                    if (playerCount > 2)
+                    {
+                        faction = -1;
+                        long nearest = long.MaxValue;
+                        for (int f = 0; f < playerCount; f++)
+                        {
+                            if (match.LivingCount(f) >= totalUnits / playerCount) continue;
+                            long distance = position.DistanceSquared(match.SettlementAt(match.HomeSettlement(f)).Position);
+                            if (distance < nearest) { nearest = distance; faction = f; }
+                        }
+                        if (faction < 0) break;
+                    }
+                    if (match.LivingCount(faction) >= totalUnits / playerCount) continue;
                     int livingCount = match.LivingCount(faction);
                     ClassicUnitClass classId = classicRoster ? ClassicUnitCatalog.RosterAt(match.NationOf(faction), livingCount % ClassicUnitCatalog.PlayableRosterSize) : ClassicUnitClass.Legacy;
                     UnitKind kind = classicRoster ? ClassicUnitCatalog.Get(classId).Archetype : (UnitKind)(livingCount % 4);

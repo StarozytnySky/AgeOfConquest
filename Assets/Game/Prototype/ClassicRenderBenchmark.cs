@@ -23,7 +23,7 @@ namespace Aoc.Prototype
         private struct Sample
         {
             internal int Tick, Alive, Sprites, Local, Shadows, Batches, Pending, Failed, R8, Width, Height;
-            internal long UnitBytes, ShadowBytes;
+            internal long UnitBytes, ShadowBytes, ManagedBytes, TotalAllocatedBytes;
             internal double FrameMs, SpriteCpuMs, UploadMs;
         }
 
@@ -53,7 +53,8 @@ namespace Aoc.Prototype
                 Shadows = p.localUnitShadows, Batches = p.spriteBatches, Pending = p.pendingAtlases,
                 Failed = p.failedAtlases, R8 = p.compactShadowAtlases, Width = Screen.width, Height = Screen.height,
                 UnitBytes = p.unitAtlasBytes, ShadowBytes = p.shadowAtlasBytes, FrameMs = p.frameMilliseconds,
-                SpriteCpuMs = spriteCpuMs, UploadMs = p.atlasUploadMilliseconds
+                SpriteCpuMs = spriteCpuMs, UploadMs = p.atlasUploadMilliseconds,
+                ManagedBytes = UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong(), TotalAllocatedBytes = UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong()
             };
             if (count != SampleCount) return;
             done = true;
@@ -67,7 +68,7 @@ namespace Aoc.Prototype
             string folder = Path.Combine(Application.persistentDataPath,"Benchmarks");
             Directory.CreateDirectory(folder);
             string stem = Path.Combine(folder,"classic-render-"+DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff")+"-"+Guid.NewGuid().ToString("N").Substring(0,8));
-            var csv = new StringBuilder("tick,alive,submitted_sprites,local_sprites,local_shadows,sprite_batches,pending_atlases,failed_atlases,r8_atlases,unit_atlas_bytes,shadow_atlas_bytes,width,height,frame_ms,sprite_cpu_ms,upload_cpu_ms\n");
+            var csv = new StringBuilder("tick,alive,submitted_sprites,local_sprites,local_shadows,sprite_batches,pending_atlases,failed_atlases,r8_atlases,unit_atlas_bytes,shadow_atlas_bytes,width,height,frame_ms,sprite_cpu_ms,upload_cpu_ms,managed_bytes,total_unity_allocated_bytes\n");
             var frame = new double[count]; var cpu = new double[count]; var upload = new double[count];
             int minAlive = int.MaxValue, maxSprites = 0, maxLocal = 0, maxPending = 0, maxFailed = 0, maxR8 = 0;
             long maxUnitBytes = 0, maxShadowBytes = 0;
@@ -79,8 +80,8 @@ namespace Aoc.Prototype
                 maxLocal = Math.Max(maxLocal,s.Local); maxPending = Math.Max(maxPending,s.Pending);
                 maxFailed = Math.Max(maxFailed,s.Failed); maxR8 = Math.Max(maxR8,s.R8);
                 maxUnitBytes = Math.Max(maxUnitBytes,s.UnitBytes); maxShadowBytes = Math.Max(maxShadowBytes,s.ShadowBytes);
-                csv.AppendFormat(CultureInfo.InvariantCulture,"{0},{1},{2},{3},{4},{5},{6},{7},{8},{9},{10},{11},{12},{13:F4},{14:F4},{15:F4}\n",
-                    s.Tick,s.Alive,s.Sprites,s.Local,s.Shadows,s.Batches,s.Pending,s.Failed,s.R8,s.UnitBytes,s.ShadowBytes,s.Width,s.Height,s.FrameMs,s.SpriteCpuMs,s.UploadMs);
+                csv.AppendFormat(CultureInfo.InvariantCulture,"{0},{1},{2},{3},{4},{5},{6},{7},{8},{9},{10},{11},{12},{13:F4},{14:F4},{15:F4},{16},{17}\n",
+                    s.Tick,s.Alive,s.Sprites,s.Local,s.Shadows,s.Batches,s.Pending,s.Failed,s.R8,s.UnitBytes,s.ShadowBytes,s.Width,s.Height,s.FrameMs,s.SpriteCpuMs,s.UploadMs,s.ManagedBytes,s.TotalAllocatedBytes);
             }
             File.WriteAllText(stem+".csv",csv.ToString());
             var text = new StringBuilder();
@@ -90,6 +91,9 @@ namespace Aoc.Prototype
             text.AppendLine($"Resolution first/last={samples[0].Width}x{samples[0].Height}/{samples[count-1].Width}x{samples[count-1].Height}; VSync={QualitySettings.vSyncCount}; targetFrameRate={Application.targetFrameRate}; max pending={maxPending}; max failed={maxFailed}; max R8={maxR8}");
             text.AppendLine($"Ticks first/last={samples[0].Tick}/{samples[count-1].Tick}; peak nominal body bytes={maxUnitBytes}; peak nominal shadow bytes={maxShadowBytes}");
             text.AppendLine(FormattableString.Invariant($"Warmup peak full-frame ms={warmupPeakFrameMs:F3}; sprite CPU ms={warmupPeakSpriteCpuMs:F3}; atlas pump ms={warmupPeakUploadMs:F3}; peak pending={warmupPeakPending}"));
+            text.AppendLine($"Managed bytes first/last={samples[0].ManagedBytes}/{samples[count-1].ManagedBytes}; Unity allocated bytes first/last={samples[0].TotalAllocatedBytes}/{samples[count-1].TotalAllocatedBytes}");
+            double frameTotal = 0; foreach (double value in frame) frameTotal += value;
+            text.AppendLine(FormattableString.Invariant($"Observed mean FPS (includes frame cap)={(frameTotal > 0 ? 1000 * count / frameTotal : 0):F2}"));
             AppendStats(text,"Full frame (includes frame cap)",frame);
             AppendStats(text,"Classic sprite CPU submission (includes uploads)",cpu);
             AppendStats(text,"Atlas pump CPU (sync comparison loads are included in sprite CPU instead)",upload);

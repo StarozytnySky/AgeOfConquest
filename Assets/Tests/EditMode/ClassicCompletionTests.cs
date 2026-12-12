@@ -6,6 +6,22 @@ namespace Aoc.Tests
 {
     public sealed class ClassicCompletionTests
     {
+        [TestCase(4)]
+        [TestCase(8)]
+        public void WorldStressDistributesPopulationAcrossPlayers(int players)
+        {
+            var nations = new Civilization[players];
+            for (int i = 0; i < players; i++) nations[i] = i % 2 == 0 ? Civilization.Gaul : Civilization.Roman;
+            var options = new ClassicMatchOptions(nations, enableInfrastructure: false);
+            var terrain = new ProceduralTerrain(WorldLayout.FromScale(8), 1729, MapFamily.Continent, SettlementDensity.Normal);
+            var roads = new WorldRoads(new WorldVegetation(terrain, ForestDensity.Dense));
+            using var match = Match.CreateWorldStress(800, terrain, roads.CreateNavigation(), classicRoster: true, matchOptions: options);
+            Assert.That(match.PlayerCount, Is.EqualTo(players));
+            for (int i = 0; i < players; i++) Assert.That(match.LivingCount(i), Is.EqualTo(800 / players));
+            match.Step();
+            Assert.That(match.Tick, Is.EqualTo(1));
+        }
+
         [TestCase(-1)]
         [TestCase(8)]
         public void InvalidViewerCannotReadUnitsOrSettlements(int viewer)

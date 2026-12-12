@@ -1,7 +1,15 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.4.2 (performance diagnostics source candidate; final acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.4.3 (performance finalization source candidate; final acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
+
+## 0.6.4.3 performance finalization
+
+- User-reported 0.6.4.2 quick suite: six jobs passed; fixed 20,000 minimum population 20,000, P99 27.21 ms, 1/300 over budget. Gameplay P99 22.82 ms; profiling P99 23.99 ms. Managed tests passed; detailed new JSON not supplied.
+- Added opt-in `--stress`: fixed 20k with four/eight factions; converging battle orders, repeated movement orders, and recruitment requests. Source implemented, not compiled or benchmarked here. Battle intensity and recruitment success still need measurement.
+- Added bounded first 32 tick-spike records with GC deltas and periodic managed memory samples; net population changes are not a death-cause breakdown.
+- Extended existing Unity rendering fixture with observed FPS and Unity/managed memory counters. GPU time, long soak, and actual render acceptance remain open.
+- Run `python tools/run-classic-acceptance.py --quick --profile --stress` first; then standard suite and optional five-minute soak. 0.6.5 remains open until actual performance and classic fidelity acceptance.
 
 ## Current release sequence — Celtic Kings Fidelity
 

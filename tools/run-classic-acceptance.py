@@ -17,6 +17,7 @@ def main():
     parser.add_argument("--ticks", type=int, default=1200)
     parser.add_argument("--warmup", type=int, default=40)
     parser.add_argument("--profile", action="store_true")
+    parser.add_argument("--stress", action="store_true", help="Include multi-faction, battle, orders and economy workloads")
     args = parser.parse_args()
     if not 1 <= args.ticks <= 1000000 or not 0 <= args.warmup <= 1000:
         parser.error("ticks or warmup outside launcher bounds")
@@ -30,16 +31,21 @@ def main():
         counts += [30000, 50000]
     ticks = 300 if args.quick else args.ticks
 
-    def add(mode, count, duration, required, label=None):
+    def add(mode, count, duration, required, label=None, players=2, workload="distributed"):
         name = f"{label or mode}-{count}-{duration}"
         report = output / (name + ".json")
-        jobs.append((name, launcher + ["benchmark-classic", str(count), str(duration), str(report), mode, str(args.warmup)], required, report))
+        jobs.append((name, launcher + ["benchmark-classic", str(count), str(duration), str(report), mode, str(args.warmup), str(players), workload], required, report))
 
     for count in counts:
         for mode in ("fixed", "gameplay"):
             add(mode, count, ticks, count <= 20000)
     if args.profile:
         add("profile", 20000, ticks, False)
+    if args.stress:
+        for players in (4, 8):
+            add("fixed", 20000, ticks, True, f"fixed-{players}players", players)
+        for workload in ("battle", "orders", "economy"):
+            add("gameplay", 20000, ticks, True, workload, 2, workload)
     if args.soak:
         add("gameplay", 20000, args.soak_minutes * 60 * 20, True, "soak")
     if args.unity:

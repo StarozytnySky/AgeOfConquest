@@ -1,3 +1,10 @@
+# 0.6.4.3 — Performance finalization candidate
+
+- Extend world stress fixtures to multiple factions and add battle convergence, repeated movement and recruitment request workloads.
+- Report bounded tick spikes, GC deltas, net population changes and periodic memory samples.
+- Extend Unity render benchmark with observed FPS and memory counters.
+- Add multi-faction regression cases; C# and Unity execution pending.
+
 # 0.6.4.2 — Performance diagnostics
 
 - Separate natural gameplay and boundary-replenished stress workloads; include replenishment and population accounting in measured tick time.
