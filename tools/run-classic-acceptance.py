@@ -1,11 +1,24 @@
 """Run separately reported managed performance and acceptance workloads."""
 import argparse
 import json
+import os
+import shutil
 import platform
 from pathlib import Path
 import subprocess
 import sys
 import time
+
+
+def matching_observable_state(first, second):
+    """Check the same workload and observable snapshot, never timing equality."""
+    keys = ("Seed", "Mode", "Players", "Workload", "RequestedUnits", "RequestedTicks", "ExecutedTicks", "InfrastructureEnabled", "FogEnabled")
+    digest = first.get("ObservableStateSha256")
+    return (all(key in first and key in second and first[key] == second[key] for key in keys)
+            and first.get("Completed") is True and second.get("Completed") is True
+            and isinstance(digest, str) and len(digest) == 64
+            and all(c in "0123456789abcdef" for c in digest)
+            and second.get("ObservableStateSha256") == digest)
 
 
 def main():
@@ -20,13 +33,14 @@ def main():
     parser.add_argument("--warmup", type=int, default=40)
     parser.add_argument("--profile", action="store_true")
     parser.add_argument("--stress", action="store_true", help="Include multi-faction, battle, orders and economy workloads")
+    parser.add_argument("--repeat", action="store_true", help="Repeat the 20k gameplay workload and compare observable state")
     args = parser.parse_args()
     if not 1 <= args.ticks <= 1000000 or not 0 <= args.warmup <= 1000:
         parser.error("ticks or warmup outside launcher bounds")
     if args.final and (args.quick or args.ticks < 1200):
         parser.error("--final requires the standard workload with at least 1200 ticks")
     if args.final:
-        args.profile = args.stress = args.unity = True
+        args.profile = args.stress = args.unity = args.repeat = True
     root = Path(__file__).resolve().parents[1]
     output = root / "TestResults" / ("classic-acceptance-" + time.strftime("%Y%m%d-%H%M%S") + f"-{time.time_ns() % 1000000000:09d}")
     output.mkdir(parents=True, exist_ok=False)
@@ -47,6 +61,8 @@ def main():
     for count in counts:
         for mode in ("fixed", "gameplay"):
             add(mode, count, ticks, count <= 20000)
+    if args.repeat:
+        add("gameplay", 20000, ticks, True, "repeat")
     if args.profile:
         add("profile", 20000, ticks, False)
     if args.stress:
@@ -60,10 +76,12 @@ def main():
         jobs.append(("unity-tests", launcher + ["unity-tests", str(output / "unity")], True, None))
     if args.final:
         jobs.append(("windows-build", launcher + ["build"], True, None))
+    build_output = root / "Builds" / "Acceptance" / output.name
     results = []
     metadata = {"version": (root / "VERSION").read_text(encoding="utf-8").strip(),
                 "host": {"platform": platform.platform(), "machine": platform.machine(), "processor": platform.processor()},
-                "options": vars(args), "plannedJobs": [name for name, *_ in jobs]}
+                "options": vars(args), "plannedJobs": [name for name, *_ in jobs],
+                "buildDirectory": build_output.relative_to(root).as_posix() if args.final else None}
 
     def save():
         (output / "summary.json").write_text(json.dumps({**metadata, "jobs": results, "finalClassicAcceptance": "open"}, indent=2), encoding="utf-8")
@@ -75,7 +93,11 @@ def main():
         try:
             with (output / (name + ".log")).open("w", encoding="utf-8") as log:
                 try:
-                    code = subprocess.run(command, cwd=root, stdout=log, stderr=subprocess.STDOUT).returncode
+                    env = os.environ.copy()
+                    env.pop("AOC_ACCEPTANCE_BUILD_OUTPUT", None)
+                    if name == "windows-build":
+                        env["AOC_ACCEPTANCE_BUILD_OUTPUT"] = str(build_output)
+                    code = subprocess.run(command, cwd=root, stdout=log, stderr=subprocess.STDOUT, env=env).returncode
                     status = "passed" if code == 0 else "failed"
                 except OSError as exc:
                     log.write(str(exc))
@@ -87,12 +109,29 @@ def main():
                               f"initial={data['InitialActive']}, min={data['MinimumActive']}, "
                               f"P99={data['P99Ms']:.2f}ms, over-budget={data['OverBudgetTicks']}, "
                               f"population={data['SustainedPopulation']}, tick-budget={data['TickBudget']}")
-                    if data["Passed"] is not True:
+                    if (data["Passed"] is not True or data.get("InfrastructureEnabled") is not (int(command[-2]) == 2)
+                            or data.get("FogEnabled") is not True):
                         status = "failed"
+                        detail += ", workload settings or benchmark failed"
+                    if name.startswith("repeat-"):
+                        original = json.loads((output / f"gameplay-20000-{ticks}.json").read_text(encoding="utf-8"))
+                        same = matching_observable_state(original, data)
+                        detail += f", observable-state-match={same}"
+                        if not same:
+                            status = "failed"
                 except (OSError, ValueError, KeyError, TypeError) as exc:
                     detail = f"Missing or invalid benchmark report: {exc}"
                     if status == "passed":
                         status = "failed"
+            if name == "windows-build" and status != "blocked":
+                try:
+                    shutil.copyfile(root / "Logs" / "rider-build.log", output / "unity-build.log")
+                    if status == "passed":
+                        shutil.copyfile(build_output / "aoc-build.json", output / "aoc-build.json")
+                        detail = f"Fresh build: {build_output}"
+                except OSError as exc:
+                    if status == "passed":
+                        status, detail = "failed", f"Missing build evidence: {exc}"
             if status != "passed" and not detail:
                 detail = f"See {name}.log"
         except KeyboardInterrupt:

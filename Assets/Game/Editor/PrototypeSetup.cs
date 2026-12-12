@@ -75,7 +75,10 @@ namespace Aoc.Editor
             if (!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Standalone, BuildTarget.StandaloneWindows64))
                 throw new System.InvalidOperationException("Windows Build Support is not installed.");
             FrontendSetup.PrepareGameScenes();
-            const string output = "Builds/Windows";
+            string requestedOutput = System.Environment.GetEnvironmentVariable("AOC_ACCEPTANCE_BUILD_OUTPUT");
+            string output = string.IsNullOrWhiteSpace(requestedOutput) ? "Builds/Windows" : Path.GetFullPath(requestedOutput);
+            if (!string.IsNullOrWhiteSpace(requestedOutput) && Directory.Exists(output) && Directory.GetFileSystemEntries(output).Length != 0)
+                throw new System.InvalidOperationException("Acceptance build directory must be empty: " + output);
             Directory.CreateDirectory(output);
             string manifest = Path.Combine(output, PlayerBuildManifest.FileName);
             if (File.Exists(manifest)) File.Delete(manifest);
@@ -83,7 +86,7 @@ namespace Aoc.Editor
             PlayerSettings.productName = "AgeOfConquest";
             PlayerSettings.bundleVersion = version;
             var report = BuildPipeline.BuildPlayer(new[] { GameShell.FrontendScenePath, ScenePath },
-                "Builds/Windows/AgeOfConquest.exe", BuildTarget.StandaloneWindows64, BuildOptions.None);
+                Path.Combine(output, "AgeOfConquest.exe"), BuildTarget.StandaloneWindows64, BuildOptions.None);
             if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
                 throw new System.InvalidOperationException("Windows build failed: " + report.summary.result);
             PlayerBuildManifest.Write(output, version);

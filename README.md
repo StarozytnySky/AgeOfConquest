@@ -1,16 +1,16 @@
-# Age of Conquest — 0.6.5 Final Classic Acceptance candidate
+# Age of Conquest — 0.6.5.1 Classic Acceptance continuation
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
 
-## Final Classic Acceptance (0.6.5, candidate)
+## Final Classic Acceptance (0.6.5.1, candidate)
 
 Run `python tools/run-classic-acceptance.py --final` for standard managed/stress,
 launcher, Unity EditMode/PlayMode and Windows build checks. The review tool
 `tools/review-classic-acceptance.py` prepares evidence for all 150 original
 command declarations and checks the selected reports, source archive and
-player manifest. Final acceptance is open; see
-[acceptance instructions](docs/ck/CK-13_14_FINAL_CLASSIC_ACCEPTANCE.md).
+player manifest. The final runner repeats the 20k gameplay workload and uses a unique build directory. Two-player fixtures explicitly enable infrastructure; 4/8 player fixtures still do not. Final acceptance is open; see
+[current acceptance instructions](docs/ck/CK-13_14_ACCEPTANCE_CONTINUATION.md).
 
 ## Performance & Stability (0.6.4, source candidate)
 
@@ -35,7 +35,7 @@ See [visual fidelity checkpoint](docs/ck/CK-13_14_VISUAL_INTERFACE_FIDELITY.md).
 
 ## Economy & Strategic Fidelity (0.6.2)
 
-Outpost exchange and interest, paid temporary Scout Area, independent settlement center health and repair, and a partial Bloodlust ritual are implemented. The other five global rituals retain metadata only. Select an owned settlement and press R for repair; Alt+right-click attacks a hostile center rather than capturing. No new art import. See [strategic fidelity checkpoint](docs/ck/CK-13_14_ECONOMY_STRATEGIC_FIDELITY.md).
+Outpost exchange and interest, paid temporary Scout Area, independent settlement center health and repair, and a partial Bloodlust ritual are implemented. As of 0.6.5.1, Wind of Wisdom, Golden Rain and Death Wish have partial manual-backed effects; Starvation and Teuton Uprising retain metadata only. Select the visible Stonehenge with eligible nearby mages to access the ritual HUD. Exact native targeting and timing remain open. Select an owned settlement and press R for repair; Alt+right-click attacks a hostile center rather than capturing. No new art import. See [strategic fidelity checkpoint](docs/ck/CK-13_14_ECONOMY_STRATEGIC_FIDELITY.md).
 
 ## Combat & Unit Fidelity (0.6.1)
 

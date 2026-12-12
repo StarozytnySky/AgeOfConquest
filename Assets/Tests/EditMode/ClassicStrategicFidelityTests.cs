@@ -45,6 +45,36 @@ namespace Aoc.Tests
             Assert.That(ClassicGlobalRituals.DurationSeconds(ritual), Is.EqualTo(seconds));
         }
 
+        [TestCase(1, 2, 3)]
+        [TestCase(39, 5, 40)]
+        [TestCase(41, 5, 41)]
+        public void WindOfWisdomGrantsPersonalLevelsWithinManualCap(int level, int sacrifices, int expected)
+        {
+            var unit = new UnitState { ClassId = ClassicUnitClass.GSwordsman, Health = 10,
+                Experience = ClassicProgression.Threshold(level) };
+            ClassicGlobalRituals.ApplyWindOfWisdom(ref unit, sacrifices);
+            Assert.That(ClassicProgression.Level(unit.Experience), Is.EqualTo(expected));
+        }
+
+        [TestCase(SettlementKind.Fortress, 100, 120)]
+        [TestCase(SettlementKind.City, 100, 120)]
+        [TestCase(SettlementKind.Village, 100, 100)]
+        public void GoldenRainOnlyChangesStrongholdGold(SettlementKind kind, int gold, int expected)
+        {
+            var stock = ClassicGlobalRituals.ApplyGoldenRain(new SettlementEconomy { Gold = gold, Food = 50 }, kind);
+            Assert.That(stock.Gold, Is.EqualTo(expected));
+            Assert.That(stock.Food, Is.EqualTo(50));
+        }
+
+        [TestCase(GlobalRitual.Starvation)]
+        [TestCase(GlobalRitual.TeutonUprising)]
+        public void UnconfirmedNativeRitualsRemainUnavailable(GlobalRitual ritual)
+        {
+            Assert.That(ClassicGlobalRituals.IsImplemented(ritual), Is.False);
+            using var match = new Match(classicRules: true);
+            Assert.That(match.QueueGlobalRitual(0, ritual), Is.False);
+        }
+
         [Test]
         public void BloodlustUsesMaximumEquippedDamage()
         {
@@ -52,6 +82,21 @@ namespace Aoc.Tests
             var defender = new UnitState { ClassId = ClassicUnitClass.RHastatus };
             Assert.That(ClassicCombat.EquippedDamage(attacker, defender, 1, 100, true),
                 Is.EqualTo(ClassicUnitCatalog.Get(attacker.ClassId).MaxAttack + 7));
+        }
+
+        [TestCase(-1)]
+        [TestCase(2)]
+        [TestCase(int.MaxValue)]
+        public void InvalidRecruitmentPlayerDoesNotChangePopulationOrStock(int player)
+        {
+            using var match = new Match(classicRules: true);
+            using var control = new Match(classicRules: true);
+            match.QueueRecruit(player, UnitKind.Infantry);
+            match.QueueRecruit(player, ClassicUnitClass.GSwordsman);
+            match.Step(); control.Step();
+            Assert.That(match.UnitCount, Is.EqualTo(control.UnitCount));
+            Assert.That(match.GetStock(0).Gold, Is.EqualTo(control.GetStock(0).Gold));
+            Assert.That(match.GetStock(0).Food, Is.EqualTo(control.GetStock(0).Food));
         }
 
         [Test]

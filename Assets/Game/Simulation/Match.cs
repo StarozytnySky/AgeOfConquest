@@ -33,7 +33,7 @@ namespace Aoc.Simulation
         private const int CaptureRadius = 4500;
         private const int StockLimit = 1000000;
 
-        private enum OrderKind { Move, Attack, Recruit, Transport, Train, StopTraining, GroupMarch, HeroAttach, HeroDetach, HeroFormation, HeroMove, HeroAttack, Tactical, ItemPickup, ItemDrop, ItemTransfer, ItemUse, Capture, Diplomacy, Explore, Heal, EnterGarrison, ExitGarrison, VisitRuin, TownAction, Research, MassHeal, Jupiter, GateMode, StructureRepair, StructureAttack, BuildCatapult, DisbandCatapult, CatapultAttack, BuildShip, ShipMove, ShipAttack, BoardShip, UnloadShip, Ritual, JoinCatapult, CatapultGround, CatapultUnit, CatapultStop, AnimalFlight, CreateCargoBoat, CreateCargoMule, Tribute, DiplomaticPolicy, Learn, OutpostSales, ScoutArea, Bloodlust }
+        private enum OrderKind { Move, Attack, Recruit, Transport, Train, StopTraining, GroupMarch, HeroAttach, HeroDetach, HeroFormation, HeroMove, HeroAttack, Tactical, ItemPickup, ItemDrop, ItemTransfer, ItemUse, Capture, Diplomacy, Explore, Heal, EnterGarrison, ExitGarrison, VisitRuin, TownAction, Research, MassHeal, Jupiter, GateMode, StructureRepair, StructureAttack, BuildCatapult, DisbandCatapult, CatapultAttack, BuildShip, ShipMove, ShipAttack, BoardShip, UnloadShip, Ritual, JoinCatapult, CatapultGround, CatapultUnit, CatapultStop, AnimalFlight, CreateCargoBoat, CreateCargoMule, Tribute, DiplomaticPolicy, Learn, OutpostSales, ScoutArea, GlobalRitual }
         private struct Order
         {
             public OrderKind Kind;
@@ -41,6 +41,7 @@ namespace Aoc.Simulation
             public Position Destination;
             public UnitKind UnitKind;
             public ClassicUnitClass ClassId;
+            public GlobalRitual GlobalRitual;
             public TransportAction TransportAction;
             public int[] Members;
             public TacticalStep Tactical;
@@ -464,12 +465,16 @@ namespace Aoc.Simulation
 
         public void QueueRecruit(int faction, UnitKind kind)
         {
-            if (!benchmark && Result == MatchResult.Running && faction >= 0 && faction < PlayerCount && Balance.CanRecruit(kind))
+            if (!benchmark && Result == MatchResult.Running && faction >= 0 && faction < PlayerCount && !IsEliminated(faction) && Balance.CanRecruit(kind))
                 orders.Add(new Order { Kind = OrderKind.Recruit, Faction = faction, UnitKind = kind, SettlementId = HomeSettlement(faction) });
         }
 
         /// <summary>Queue recruitment of an actual nation-specific land class; unavailable or foreign classes are ignored.</summary>
-        public void QueueRecruit(int faction, ClassicUnitClass id) => QueueRecruit(faction, HomeSettlement(faction), id);
+        public void QueueRecruit(int faction, ClassicUnitClass id)
+        {
+            if (!ValidPlayer(faction) || IsEliminated(faction)) return;
+            QueueRecruit(faction, HomeSettlement(faction), id);
+        }
 
         /// <summary>Queue an exact class at a specific owned site; revalidate prerequisites at execution.</summary>
         public void QueueRecruit(int faction, int settlementId, ClassicUnitClass id)
@@ -587,7 +592,7 @@ namespace Aoc.Simulation
                 if (order.Kind == OrderKind.VisitRuin) { ApplyRuinOrder(order); continue; }
                 if (order.Kind == OrderKind.Heal) { ApplyHealOrder(order); continue; }
                 if (order.Kind == OrderKind.Learn) { ApplyLearnOrder(order); continue; }
-                if (order.Kind == OrderKind.Bloodlust) { ApplyBloodlust(order); continue; }
+                if (order.Kind == OrderKind.GlobalRitual) { ApplyGlobalRitual(order); continue; }
                 if (order.Kind == OrderKind.OutpostSales || order.Kind == OrderKind.ScoutArea) { ApplyStrategicService(order); continue; }
                 if (order.Kind == OrderKind.EnterGarrison || order.Kind == OrderKind.ExitGarrison) { ApplyGarrisonOrder(order); continue; }
                 if (order.Kind == OrderKind.Explore) { ApplyExploreOrder(order); continue; }

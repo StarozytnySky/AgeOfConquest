@@ -15,6 +15,7 @@ namespace Aoc.Prototype
         private double warmupPeakFrameMs, warmupPeakSpriteCpuMs, warmupPeakUploadMs;
         private int warmupPeakPending;
         private readonly Sample[] samples = new Sample[SampleCount];
+        private readonly FrameTiming[] frameTimings = new FrameTiming[1];
         private readonly ClassicVisualCapture.Presentation snapshot = new ClassicVisualCapture.Presentation();
         private int warmup, stable, count;
         private bool done;
@@ -24,7 +25,7 @@ namespace Aoc.Prototype
         {
             internal int Tick, Alive, Sprites, Local, Shadows, Batches, Pending, Failed, R8, Width, Height;
             internal long UnitBytes, ShadowBytes, ManagedBytes, TotalAllocatedBytes;
-            internal double FrameMs, SpriteCpuMs, UploadMs;
+            internal double FrameMs, SpriteCpuMs, UploadMs, DeviceCpuMs, DeviceGpuMs;
         }
 
         /// <summary>Allocate a bounded sample buffer once per developer fixture.</summary>
@@ -37,6 +38,11 @@ namespace Aoc.Prototype
             if (done) return;
             view.FillRenderMetrics(snapshot);
             var p = snapshot;
+            FrameTimingManager.CaptureFrameTimings();
+            uint timingCount = FrameTimingManager.GetLatestTimings(1, frameTimings);
+            // Unity can return older completed timings, or no timing at all on unsupported backends.
+            double deviceCpu = timingCount > 0 ? frameTimings[0].cpuFrameTime : 0;
+            double deviceGpu = timingCount > 0 ? frameTimings[0].gpuFrameTime : 0;
             if (warmup < MaximumWarmup && (warmup < MinimumWarmup || stable < StableWarmup))
             {
                 warmup++;
@@ -53,7 +59,7 @@ namespace Aoc.Prototype
                 Shadows = p.localUnitShadows, Batches = p.spriteBatches, Pending = p.pendingAtlases,
                 Failed = p.failedAtlases, R8 = p.compactShadowAtlases, Width = Screen.width, Height = Screen.height,
                 UnitBytes = p.unitAtlasBytes, ShadowBytes = p.shadowAtlasBytes, FrameMs = p.frameMilliseconds,
-                SpriteCpuMs = spriteCpuMs, UploadMs = p.atlasUploadMilliseconds,
+                SpriteCpuMs = spriteCpuMs, UploadMs = p.atlasUploadMilliseconds, DeviceCpuMs = deviceCpu, DeviceGpuMs = deviceGpu,
                 ManagedBytes = UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong(), TotalAllocatedBytes = UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong()
             };
             if (count != SampleCount) return;
@@ -68,7 +74,7 @@ namespace Aoc.Prototype
             string folder = Path.Combine(Application.persistentDataPath,"Benchmarks");
             Directory.CreateDirectory(folder);
             string stem = Path.Combine(folder,"classic-render-"+DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff")+"-"+Guid.NewGuid().ToString("N").Substring(0,8));
-            var csv = new StringBuilder("tick,alive,submitted_sprites,local_sprites,local_shadows,sprite_batches,pending_atlases,failed_atlases,r8_atlases,unit_atlas_bytes,shadow_atlas_bytes,width,height,frame_ms,sprite_cpu_ms,upload_cpu_ms,managed_bytes,total_unity_allocated_bytes\n");
+            var csv = new StringBuilder("tick,alive,submitted_sprites,local_sprites,local_shadows,sprite_batches,pending_atlases,failed_atlases,r8_atlases,unit_atlas_bytes,shadow_atlas_bytes,width,height,frame_ms,sprite_cpu_ms,upload_cpu_ms,managed_bytes,total_unity_allocated_bytes,device_cpu_ms,device_gpu_ms\n");
             var frame = new double[count]; var cpu = new double[count]; var upload = new double[count];
             int minAlive = int.MaxValue, maxSprites = 0, maxLocal = 0, maxPending = 0, maxFailed = 0, maxR8 = 0;
             long maxUnitBytes = 0, maxShadowBytes = 0;
@@ -80,14 +86,14 @@ namespace Aoc.Prototype
                 maxLocal = Math.Max(maxLocal,s.Local); maxPending = Math.Max(maxPending,s.Pending);
                 maxFailed = Math.Max(maxFailed,s.Failed); maxR8 = Math.Max(maxR8,s.R8);
                 maxUnitBytes = Math.Max(maxUnitBytes,s.UnitBytes); maxShadowBytes = Math.Max(maxShadowBytes,s.ShadowBytes);
-                csv.AppendFormat(CultureInfo.InvariantCulture,"{0},{1},{2},{3},{4},{5},{6},{7},{8},{9},{10},{11},{12},{13:F4},{14:F4},{15:F4},{16},{17}\n",
-                    s.Tick,s.Alive,s.Sprites,s.Local,s.Shadows,s.Batches,s.Pending,s.Failed,s.R8,s.UnitBytes,s.ShadowBytes,s.Width,s.Height,s.FrameMs,s.SpriteCpuMs,s.UploadMs,s.ManagedBytes,s.TotalAllocatedBytes);
+                csv.AppendFormat(CultureInfo.InvariantCulture,"{0},{1},{2},{3},{4},{5},{6},{7},{8},{9},{10},{11},{12},{13:F4},{14:F4},{15:F4},{16},{17},{18:F4},{19:F4}\n",
+                    s.Tick,s.Alive,s.Sprites,s.Local,s.Shadows,s.Batches,s.Pending,s.Failed,s.R8,s.UnitBytes,s.ShadowBytes,s.Width,s.Height,s.FrameMs,s.SpriteCpuMs,s.UploadMs,s.ManagedBytes,s.TotalAllocatedBytes,s.DeviceCpuMs,s.DeviceGpuMs);
             }
             File.WriteAllText(stem+".csv",csv.ToString());
             var text = new StringBuilder();
-            text.AppendLine("CK-12.12 classic world rendering benchmark (not isolated GPU time)");
+            text.AppendLine("CK-12.12 classic world rendering benchmark (device timings may be delayed or unsupported)");
             text.AppendLine($"Unity={Application.unityVersion}; game={Application.version}; editor={Application.isEditor}; CPU={SystemInfo.processorType}; GPU={SystemInfo.graphicsDeviceName}; API={SystemInfo.graphicsDeviceType}; VRAM reported MB={SystemInfo.graphicsMemorySize}; OS={SystemInfo.operatingSystem}");
-            text.AppendLine($"Requested={requestedUnits}; min alive={minAlive}; max submitted sprites={maxSprites}; max local sprites={maxLocal}; local art requested={localArt}; optimized loading/format={optimizedAtlases}; fog={view.FogEnabled}; seed={view.EffectiveMapSeed}; samples={count}; warmup frames={warmup}; stable warmup frames={stable}");
+            text.AppendLine($"Requested={requestedUnits}; min alive={minAlive}; max submitted sprites={maxSprites}; max local sprites={maxLocal}; local art requested={localArt}; optimized loading/format={optimizedAtlases}; fog={view.FogEnabled}; infrastructure={view.InfrastructureEnabled}; seed={view.EffectiveMapSeed}; samples={count}; warmup frames={warmup}; stable warmup frames={stable}");
             text.AppendLine($"Resolution first/last={samples[0].Width}x{samples[0].Height}/{samples[count-1].Width}x{samples[count-1].Height}; VSync={QualitySettings.vSyncCount}; targetFrameRate={Application.targetFrameRate}; max pending={maxPending}; max failed={maxFailed}; max R8={maxR8}");
             text.AppendLine($"Ticks first/last={samples[0].Tick}/{samples[count-1].Tick}; peak nominal body bytes={maxUnitBytes}; peak nominal shadow bytes={maxShadowBytes}");
             text.AppendLine(FormattableString.Invariant($"Warmup peak full-frame ms={warmupPeakFrameMs:F3}; sprite CPU ms={warmupPeakSpriteCpuMs:F3}; atlas pump ms={warmupPeakUploadMs:F3}; peak pending={warmupPeakPending}"));
@@ -97,13 +103,28 @@ namespace Aoc.Prototype
             AppendStats(text,"Full frame (includes frame cap)",frame);
             AppendStats(text,"Classic sprite CPU submission (includes uploads)",cpu);
             AppendStats(text,"Atlas pump CPU (sync comparison loads are included in sprite CPU instead)",upload);
+            AppendDeviceStats(text, "Unity device CPU", samples, count, false);
+            AppendDeviceStats(text, "Unity device GPU", samples, count, true);
             text.AppendLine("Not a PASS/FAIL threshold. Live population can fall due to normal combat; submitted sprites are camera/chunk-filtered and need not equal living population. Local pack fallback and pending uploads are reported; compare identical resolution, seed, camera path and pack selection.");
             ReportPath = stem+".txt";
             File.WriteAllText(ReportPath,text.ToString());
             Debug.Log("AOC classic rendering benchmark: " + ReportPath + "\n" + text);
         }
 
-        /// <summary>Report mean, nearest-rank p95/p99 and maximum without claiming a GPU timing.</summary>
+        /// <summary>Exclude unavailable device timings instead of reporting zero as a successful measurement.</summary>
+        private static void AppendDeviceStats(StringBuilder text, string label, Sample[] source, int count, bool gpu)
+        {
+            var valid = new System.Collections.Generic.List<double>(count);
+            for (int i = 0; i < count; i++)
+            {
+                double value = gpu ? source[i].DeviceGpuMs : source[i].DeviceCpuMs;
+                if (value > 0 && !double.IsNaN(value) && !double.IsInfinity(value)) valid.Add(value);
+            }
+            text.AppendLine($"{label}: available samples={valid.Count}/{count} (may be delayed/repeated by Unity)");
+            if (valid.Count > 0) AppendStats(text, label, valid.ToArray());
+        }
+
+        /// <summary>Report mean, nearest-rank p95/p99 and maximum for the supplied samples.</summary>
         private static void AppendStats(StringBuilder text, string label, double[] times)
         {
             Array.Sort(times);

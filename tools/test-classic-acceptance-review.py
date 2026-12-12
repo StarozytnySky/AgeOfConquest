@@ -52,7 +52,7 @@ class ReviewTests(unittest.TestCase):
         data = {"Passed": True, "Completed": True, "Mode": "fixed", "Players": 2,
                 "Workload": "distributed", "RequestedUnits": 20000, "RequestedTicks": 1200,
                 "ExecutedTicks": 1200, "InitialActive": 20000, "TickBudget": True,
-                "P99Ms": 20, "SustainedPopulation": True, "MinimumActive": 20000,
+                "P99Ms": 20, "InfrastructureEnabled": True, "FogEnabled": True, "SustainedPopulation": True, "MinimumActive": 20000,
                 "ReplacementFailures": 0}
         self.assertTrue(review.benchmark_passes(data, 20000, 1200, "fixed", 2, "distributed"))
         data["MinimumActive"] = 19999

@@ -1,3 +1,13 @@
+# 0.6.5.1 — Classic Acceptance continuation (candidate)
+
+- Guard invalid/eliminated recruitment requests and add three shared regression cases.
+- Explicitly enable full infrastructure for the two-faction managed and classic rendering fixtures; preserve multi-faction limitation.
+- Repeat natural 20k gameplay and compare observable snapshot hashes outside timed ticks.
+- Record available Unity device CPU/GPU frame timings and missing-sample counts.
+- Record visual comparison evidence and validate imported manual review records.
+- Use unique final build output, run-linked manifest/log and validated clean source extraction.
+- Implement three partial manual-backed global rituals (Wind of Wisdom, Golden Rain, Death Wish), expose all six HUD entries, revise command coverage and author eight shared regression cases. Two rituals remain unavailable. Runtime and manual acceptance remain open.
+
 # 0.6.5 — Final Classic Acceptance candidate
 
 - Re-run the original command audit against the supplied Celtic Kings data.pak; unchanged ledger.

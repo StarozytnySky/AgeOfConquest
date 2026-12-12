@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Xml.Linq;
 using System.Text.Json;
+using System.Security.Cryptography;
 using Aoc.Simulation;
 
 namespace Aoc.Launcher;
@@ -64,16 +65,18 @@ internal static class Program
             throw new ArgumentException("Unit count must be divisible by the number of players and cover starting armies.");
         if (workload != "distributed" && workload != "battle" && workload != "orders" && workload != "economy")
             throw new ArgumentException("Unknown workload.");
-        var options = players == 2 ? null : new ClassicMatchOptions(
+        // Match's null options disable infrastructure, so the former two-player fixture did not exercise it.
+        var options = new ClassicMatchOptions(
             Enumerable.Range(0, players).Select(i => i % 2 == 0 ? Civilization.Gaul : Civilization.Roman).ToArray(),
-            enableInfrastructure: false);
+            victoryRule: players == 2 ? ClassicVictoryRule.HomeCapture : ClassicVictoryRule.Elimination,
+            enableInfrastructure: players == 2);
         var setup = Stopwatch.StartNew();
         var terrain = new ProceduralTerrain(WorldLayout.FromScale(8), 1729, MapFamily.Continent, SettlementDensity.Normal);
         var roads = new WorldRoads(new WorldVegetation(terrain, ForestDensity.Dense));
         var navigation = roads.CreateNavigation();
         if (warmupTicks > 0)
         {
-            using var warmup = Match.CreateWorldStress(Math.Min(count, 1000), terrain, roads.CreateNavigation(), classicRoster: true);
+            using var warmup = Match.CreateWorldStress(Math.Min(count, 1000), terrain, roads.CreateNavigation(), classicRoster: true, matchOptions: new ClassicMatchOptions(new[] { Civilization.Gaul, Civilization.Roman }, ClassicVictoryRule.HomeCapture, enableInfrastructure: players == 2));
             for (int i = 0; i < warmupTicks && warmup.Result == MatchResult.Running; i++) warmup.Step();
         }
         using var match = Match.CreateWorldStress(count, terrain, navigation, classicRoster: true, matchOptions: options);
@@ -221,10 +224,27 @@ internal static class Program
             Gen0 = GC.CollectionCount(0) - gen0, Gen1 = GC.CollectionCount(1) - gen1, Gen2 = GC.CollectionCount(2) - gen2,
             SustainedPopulation = sustained, TickBudget = tickBudget, MatchResult = match.Result.ToString(),
             InfrastructureEnabled = match.InfrastructureEnabled, FogEnabled = match.Fog != null,
+            ObservableStateSha256 = ObservableStateHash(match),
             RenderingMeasured = false, MultiplayerMeasured = false
         });
         Console.WriteLine($"Mode={mode}; completed={completed}; initial={initial}; minimum={minimum}; raw minimum={rawMinimum}; P99={p99:F2}ms; over budget={overBudget}; replacements={replacements}; replacement failures={replacementFailures}; passed={passed}");
         return passed ? 0 : 1;
+    }
+
+    /// <summary>Hash a stable projection of public simulation state after timing, not a complete save or replay hash.</summary>
+    private static string ObservableStateHash(Match match)
+    {
+        var snapshot = new
+        {
+            match.Tick, match.Result, match.ActiveGlobalRitual, match.GlobalRitualRemaining,
+            Units = Enumerable.Range(0, match.UnitCount).Select(match.UnitAt).OrderBy(unit => unit.Id).ToArray(),
+            Settlements = Enumerable.Range(0, match.SettlementCount).Select(match.SettlementAt).OrderBy(site => site.Id)
+                .Select(site => new { Site = site, Economy = match.SettlementEconomyAt(site.Id) }).ToArray(),
+            Stocks = Enumerable.Range(0, match.PlayerCount).Select(match.GetStock).ToArray(),
+            Living = Enumerable.Range(0, match.PlayerCount).Select(match.LivingCount).ToArray()
+        };
+        byte[] bytes = JsonSerializer.SerializeToUtf8Bytes(snapshot, new JsonSerializerOptions { IncludeFields = true });
+        return Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
     }
 
     /// <summary>Parse a bounded positive integer or use the supplied default.</summary>
@@ -399,7 +419,10 @@ internal static class Program
     /// <summary>Open Unity, enter Play Mode, build a player or execute Unity's full test suite.</summary>
     private static int RunUnityCommand(string mode, string root)
     {
-        string player = Path.Combine(root, "Builds", "Windows", "AgeOfConquest.exe");
+        string? acceptanceOutput = mode == "build" ? Environment.GetEnvironmentVariable("AOC_ACCEPTANCE_BUILD_OUTPUT") : null;
+        string player = string.IsNullOrWhiteSpace(acceptanceOutput)
+            ? Path.Combine(root, "Builds", "Windows", "AgeOfConquest.exe")
+            : Path.Combine(Path.GetFullPath(acceptanceOutput), "AgeOfConquest.exe");
         if (mode == "player")
         {
             if (!OperatingSystem.IsWindows())
@@ -416,6 +439,7 @@ internal static class Program
         string logs = Path.Combine(root, "Logs");
         Directory.CreateDirectory(logs);
         string log = Path.Combine(logs, "rider-" + mode + ".log");
+        if (mode == "build") File.Delete(log);
         var arguments = new List<string> { "-projectPath", root, "-logFile", log };
         switch (mode)
         {
@@ -442,8 +466,8 @@ internal static class Program
 
         if (mode == "build")
         {
-            if (!File.Exists(player))
-                throw new IOException("Unity did not produce the expected player. See " + log);
+            if (!File.Exists(player) || !File.Exists(Path.Combine(Path.GetDirectoryName(player)!, "aoc-build.json")))
+                throw new IOException("Unity did not produce the expected player and manifest. See " + log);
             Console.WriteLine("Windows player: " + player);
         }
         return 0;

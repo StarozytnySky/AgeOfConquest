@@ -79,7 +79,9 @@ namespace Aoc.Tests
         {
             var terrain = new ProceduralTerrain(WorldLayout.FromScale(8),1729,MapFamily.Continent,SettlementDensity.Normal);
             var roads = new WorldRoads(new WorldVegetation(terrain,ForestDensity.Dense));
-            using var match = Match.CreateWorldStress(20000,terrain,roads.CreateNavigation(),classicRoster:true);
+            using var match = Match.CreateWorldStress(20000,terrain,roads.CreateNavigation(),classicRoster:true,
+                matchOptions: new ClassicMatchOptions(new[] { Civilization.Gaul, Civilization.Roman }, ClassicVictoryRule.HomeCapture, enableInfrastructure:true));
+            Assert.That(match.InfrastructureEnabled, Is.True);
             Assert.That(match.ClassicRules,Is.True);
             Assert.That(match.LivingCount(0)+match.LivingCount(1),Is.EqualTo(20000));
             for (int faction=0;faction<2;faction++)

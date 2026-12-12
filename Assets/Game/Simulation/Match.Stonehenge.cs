@@ -5,9 +5,35 @@ namespace Aoc.Simulation
 {
     public enum GlobalRitual { WindOfWisdom, Starvation, GoldenRain, DeathWish, Bloodlust, TeutonUprising }
 
-    /// <summary>Source-backed mage requirements and durations. Only Bloodlust has an executable effect in this release.</summary>
+    /// <summary>Source-backed mage requirements and durations; partial effects use the original manual and scripts.</summary>
     public static class ClassicGlobalRituals
     {
+        public const int WindManualLevelCap = 40, GoldenRainGold = 20, DeathWishDamage = 40;
+        public const int PulseSeconds = 2;
+
+        /// <summary>Only expose executable rituals; ambiguous food drain and Teuton tent behavior remain unavailable.</summary>
+        public static bool IsImplemented(GlobalRitual ritual) => ritual == GlobalRitual.WindOfWisdom || ritual == GlobalRitual.GoldenRain ||
+            ritual == GlobalRitual.DeathWish || ritual == GlobalRitual.Bloodlust;
+
+        /// <summary>Apply personal level gains per sacrificed mage, capped at the manual's level 40. Native limit semantics remain open.</summary>
+        public static void ApplyWindOfWisdom(ref UnitState unit, int sacrifices)
+        {
+            if (!unit.Alive || !ClassicProgression.Eligible(unit.ClassId) || sacrifices <= 0) return;
+            int level = ClassicProgression.Level(unit.Experience);
+            if (level >= WindManualLevelCap) return;
+            int target = level + Math.Min(sacrifices, WindManualLevelCap - level);
+            int increase = ClassicProgression.Threshold(target) - ClassicProgression.Threshold(level);
+            ClassicProgression.Grant(ref unit, increase, WindManualLevelCap);
+        }
+
+        /// <summary>Increase only the gold store of a stronghold, clamping to the existing storage capacity.</summary>
+        public static SettlementEconomy ApplyGoldenRain(SettlementEconomy stock, SettlementKind kind)
+        {
+            if (kind == SettlementKind.Fortress || kind == SettlementKind.City)
+                stock.Gold = (int)Math.Min(ClassicEconomy.Capacity(kind), (long)stock.Gold + GoldenRainGold);
+            return stock;
+        }
+
         public static int RequiredMages(GlobalRitual ritual) => ritual switch
         {
             GlobalRitual.WindOfWisdom => 1, GlobalRitual.Starvation => 3, GlobalRitual.GoldenRain => 5,
@@ -26,11 +52,15 @@ namespace Aoc.Simulation
     {
         private const int StonehengeSight = 900 * ReferenceScale;
         private readonly List<int> globalCasters = new List<int>(8);
-        private int globalRitualEnd, globalRitualOwner = -1;
+        private int globalRitualEnd, globalRitualOwner = -1, globalRitualNextPulse;
+        private GlobalRitual globalRitualKind;
         public bool HasStonehenge { get; private set; }
         public Position StonehengePosition { get; private set; }
-        public bool BloodlustActive => globalRitualEnd > Tick && globalCasters.Count > 0;
-        public int BloodlustRemaining => BloodlustActive ? globalRitualEnd - Tick : 0;
+        public bool GlobalRitualActive => globalRitualEnd > Tick && globalCasters.Count > 0;
+        public GlobalRitual? ActiveGlobalRitual => GlobalRitualActive ? globalRitualKind : (GlobalRitual?)null;
+        public int GlobalRitualRemaining => GlobalRitualActive ? globalRitualEnd - Tick : 0;
+        public bool BloodlustActive => GlobalRitualActive && globalRitualKind == GlobalRitual.Bloodlust;
+        public int BloodlustRemaining => BloodlustActive ? GlobalRitualRemaining : 0;
 
         /// <summary>Choose a reachable, unoccupied point near a neutral site; native map placement remains open.</summary>
         private void SeedStonehenge()
@@ -64,45 +94,106 @@ namespace Aoc.Simulation
         private bool EligibleGlobalMage(int faction,UnitState mage) => CanControlUnit(faction,mage) && IsHealer(mage) &&
             !IsChannelingRitual(mage.Id) && mage.Position.DistanceSquared(StonehengePosition) <= (long)StonehengeSight*StonehengeSight;
 
-        /// <summary>Queue the one implemented ritual, whose original command description specifies maximum damage for six minutes.</summary>
-        public bool QueueBloodlust(int faction)
+        /// <summary>Queue an implemented ritual with enough visible controllable mages; revalidate at the tick boundary.</summary>
+        public bool QueueGlobalRitual(int faction, GlobalRitual ritual)
         {
-            if (Result != MatchResult.Running || !CanSeeStonehenge(faction) || globalCasters.Count != 0 ||
-                StonehengeMageCount(faction) < ClassicGlobalRituals.RequiredMages(GlobalRitual.Bloodlust)) return false;
-            orders.Add(new Order { Kind = OrderKind.Bloodlust, Faction = faction }); return true;
+            if (!ClassicGlobalRituals.IsImplemented(ritual) || Result != MatchResult.Running || !CanSeeStonehenge(faction) || globalCasters.Count != 0 ||
+                StonehengeMageCount(faction) < ClassicGlobalRituals.RequiredMages(ritual)) return false;
+            orders.Add(new Order { Kind = OrderKind.GlobalRitual, Faction = faction, GlobalRitual = ritual }); return true;
         }
 
-        private void ApplyBloodlust(Order order)
+        /// <summary>Preserve the existing Bloodlust entry point.</summary>
+        public bool QueueBloodlust(int faction) => QueueGlobalRitual(faction, GlobalRitual.Bloodlust);
+
+        /// <summary>Use stable mage IDs; Wind sacrifices every eligible mage immediately, timed rituals use their required count.</summary>
+        private void ApplyGlobalRitual(Order order)
         {
-            if (!CanSeeStonehenge(order.Faction) || globalCasters.Count != 0 || StonehengeMageCount(order.Faction) < 8) return;
+            GlobalRitual ritual = order.GlobalRitual;
+            if (!ClassicGlobalRituals.IsImplemented(ritual) || !CanSeeStonehenge(order.Faction) || globalCasters.Count != 0) return;
+            int required = ClassicGlobalRituals.RequiredMages(ritual);
             var candidates = new List<int>();
             for (int i = 0; i < units.Count; i++) if (EligibleGlobalMage(order.Faction,units[i])) candidates.Add(units[i].Id);
+            if (candidates.Count < required) return;
             candidates.Sort();
-            for (int i = 0; i < 8; i++)
+            if (ritual == GlobalRitual.WindOfWisdom)
+            {
+                // The native script passes every eligible mage count and sacrifices the complete list.
+                foreach (int id in candidates) { CancelTactical(id); DamageItemTarget(id,int.MaxValue); }
+                for (int i = 0; i < units.Count; i++)
+                {
+                    UnitState unit = units[i];
+                    ClassicGlobalRituals.ApplyWindOfWisdom(ref unit,candidates.Count);
+                    units[i] = unit;
+                }
+                return;
+            }
+            for (int i = 0; i < required; i++)
             {
                 int id = candidates[i]; CancelTactical(id); SuspendHeroFollow(id);
                 var mage = units[unitSlots[id]]; ApplyMoveTo(id,mage.Position,0);
-                mage = units[unitSlots[id]]; mage.TacticalMode = TacticalOrderMode.StandGround; units[unitSlots[id]] = mage;
+                mage = units[unitSlots[id]]; mage.TacticalMode = TacticalOrderMode.StandGround; mage.TacticalDestination = mage.Position; units[unitSlots[id]] = mage;
                 globalCasters.Add(id);
             }
+            globalRitualKind = ritual;
             globalRitualOwner = order.Faction;
-            globalRitualEnd = Tick + ClassicGlobalRituals.DurationSeconds(GlobalRitual.Bloodlust) * TicksPerSecond;
+            globalRitualEnd = Tick + ClassicGlobalRituals.DurationSeconds(ritual) * TicksPerSecond;
+            globalRitualNextPulse = Tick; // Original wait script starts with a zero countdown.
         }
 
         /// <summary>Replacement orders release a contributor; an empty ritual cannot continue.</summary>
         private void CancelGlobalRitual(int id) => globalCasters.Remove(id);
 
-        /// <summary>End early when no casters survive; at the reference deadline sacrifice the remaining contributors.</summary>
-        private void ResolveGlobalRitual()
+        /// <summary>Remove dead or no-longer-controllable contributors without modifying the unit store.</summary>
+        private void PruneGlobalCasters()
         {
-            if (globalCasters.Count == 0) { globalRitualEnd = 0; globalRitualOwner = -1; return; }
             for (int i = globalCasters.Count - 1; i >= 0; i--)
                 if (!TryGetUnit(globalCasters[i],out UnitState mage) || !CanControlUnit(globalRitualOwner,mage)) globalCasters.RemoveAt(i);
-            if (globalCasters.Count == 0) { globalRitualEnd = 0; globalRitualOwner = -1; return; }
-            if (Tick < globalRitualEnd) return;
-            // Remove the channel before applying death effects, so no callback can mutate the list being iterated.
-            int[] sacrificed = globalCasters.ToArray(); globalCasters.Clear(); globalRitualEnd = 0; globalRitualOwner = -1;
-            foreach (int id in sacrificed) DamageItemTarget(id,int.MaxValue);
+        }
+
+        /// <summary>Reset the active ritual after cancellation or expiration.</summary>
+        private void ResetGlobalRitual()
+        {
+            globalCasters.Clear(); globalRitualEnd = 0; globalRitualOwner = -1; globalRitualNextPulse = 0;
+        }
+
+        /// <summary>Apply periodic manual-backed effects to all eligible targets, including both factions.</summary>
+        private void PulseGlobalRitual()
+        {
+            if (globalRitualKind == GlobalRitual.GoldenRain)
+            {
+                for (int i = 0; i < settlements.Count; i++)
+                    localEconomies[i] = ClassicGlobalRituals.ApplyGoldenRain(localEconomies[i],settlements[i].Kind);
+            }
+            else if (globalRitualKind == GlobalRitual.DeathWish)
+            {
+                // Casualties are retired later in the authoritative tick, so dense slots stay stable.
+                for (int i = 0; i < units.Count; i++)
+                {
+                    UnitState unit = units[i];
+                    if (unit.Alive && IsHealer(unit)) DamageItemTarget(unit.Id,ClassicGlobalRituals.DeathWishDamage);
+                }
+            }
+        }
+
+        /// <summary>Resolve timed pulses, early cancellation, and deadline sacrifice on fixed simulation ticks.</summary>
+        private void ResolveGlobalRitual()
+        {
+            if (globalCasters.Count == 0) { ResetGlobalRitual(); return; }
+            PruneGlobalCasters();
+            if (globalCasters.Count == 0) { ResetGlobalRitual(); return; }
+            if (Tick >= globalRitualEnd)
+            {
+                int[] sacrificed = globalCasters.ToArray(); ResetGlobalRitual();
+                foreach (int id in sacrificed) DamageItemTarget(id,int.MaxValue);
+                return;
+            }
+            if ((globalRitualKind == GlobalRitual.GoldenRain || globalRitualKind == GlobalRitual.DeathWish) && Tick >= globalRitualNextPulse)
+            {
+                PulseGlobalRitual();
+                globalRitualNextPulse = Tick + ClassicGlobalRituals.PulseSeconds * TicksPerSecond;
+                PruneGlobalCasters();
+                if (globalCasters.Count == 0) ResetGlobalRitual();
+            }
         }
     }
 }

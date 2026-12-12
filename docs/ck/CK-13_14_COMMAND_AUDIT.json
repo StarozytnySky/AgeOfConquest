@@ -2,8 +2,8 @@
   "reference": "Celtic Kings: Rage of War",
   "command_sha256": "ed62dd6faea1d3d3a45297122a6d6992f936caf3828193f57d043412cc1eebbd",
   "counts": {
-    "partial": 138,
-    "missing": 5,
+    "partial": 141,
+    "missing": 2,
     "unresolved": 6,
     "scenario": 1
   },
@@ -21,9 +21,9 @@
       "objects": [
         "Stonehenge"
       ],
-      "status": "missing",
-      "area": "Stonehenge global rituals",
-      "representative_source": null,
+      "status": "partial",
+      "area": "Stonehenge manual-backed rituals",
+      "representative_source": "Assets/Game/Simulation/Match.Stonehenge.cs",
       "script_references": [
         "SUBAI\\STONEHENGE_WIND_OF_WISDOM.VS",
         "SUBAI\\STONEHENGE_WIND_OF_WISDOM_VERIFY.VS"
@@ -49,9 +49,9 @@
       "objects": [
         "Stonehenge"
       ],
-      "status": "missing",
-      "area": "Stonehenge global rituals",
-      "representative_source": null,
+      "status": "partial",
+      "area": "Stonehenge manual-backed rituals",
+      "representative_source": "Assets/Game/Simulation/Match.Stonehenge.cs",
       "script_references": [
         "SUBAI\\STONEHENGE_GOLDEN_RAIN.VS",
         "SUBAI\\STONEHENGE_GOLDEN_RAIN_VERIFY.VS"
@@ -63,9 +63,9 @@
       "objects": [
         "Stonehenge"
       ],
-      "status": "missing",
-      "area": "Stonehenge global rituals",
-      "representative_source": null,
+      "status": "partial",
+      "area": "Stonehenge manual-backed rituals",
+      "representative_source": "Assets/Game/Simulation/Match.Stonehenge.cs",
       "script_references": [
         "SUBAI\\STONEHENGE_DEATH_WISH.VS",
         "SUBAI\\STONEHENGE_DEATH_WISH_VERIFY.VS"

@@ -67,6 +67,7 @@ namespace Aoc.Prototype
         public bool PrecipitationVisible => environmentPresentation?.PrecipitationVisible ?? false;
         private FogOverlayRenderer fogRenderer;
         public bool FogEnabled => match?.Fog != null;
+        public bool InfrastructureEnabled => match?.InfrastructureEnabled == true;
         public int ExploredCellCount => match?.Fog?.ExploredCells(0) ?? 0;
         /// <summary>Count living units currently exposed to the local player, including friendlies.</summary>
         public int VisiblePlayerUnits
@@ -378,7 +379,9 @@ namespace Aoc.Prototype
                     : useBurstMovement ? (IMovementBackend)new BurstMovementBackend() : new ManagedMovementBackend();
                 if (generatedStress)
                     return Match.CreateWorldStress(count, Terrain, navigation, backend, store, useLocalAvoidance, useFogOfWar,
-                        new WorldEnvironment(EffectiveMapSeed, season, weather, dayNightCycle), classicRoster: classicRenderBenchmark);
+                        new WorldEnvironment(EffectiveMapSeed, season, weather, dayNightCycle), classicRoster: classicRenderBenchmark,
+                        matchOptions: classicRenderBenchmark ? new ClassicMatchOptions(new[] { Civilization.Gaul, Civilization.Roman },
+                            ClassicVictoryRule.HomeCapture, enableInfrastructure: true) : null);
                 if (stressUnits >= 2)
                     return Match.CreateBenchmark(count, backend,
                         navigation: navigation, unitStore: store, localAvoidance: useLocalAvoidance, world: world);

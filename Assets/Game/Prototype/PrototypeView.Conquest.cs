@@ -13,7 +13,20 @@ namespace Aoc.Prototype
         private bool stonehengeSelected;
         private Rect StonehengeMarker() => GroundItemRect(new GroundItem { Position = match.StonehengePosition });
         private bool ShowsStonehenge => !IsStrategicView && match.CanSeeStonehenge(0);
-        private bool BlocksStonehenge(Vector2 point) => ShowsStonehenge && (StonehengeMarker().Contains(point) || stonehengeSelected && GarrisonRect().Contains(point));
+        private Rect StonehengeRitualRect(int index)
+        {
+            Rect rect = GarrisonRect();
+            rect.y += index * (rect.height + 2 * BattleLayout.Scale);
+            rect.width = 230 * BattleLayout.Scale;
+            return rect;
+        }
+        private int StonehengeRitualAt(Vector2 point)
+        {
+            if (!stonehengeSelected) return -1;
+            for (int i = 0; i < 6; i++) if (StonehengeRitualRect(i).Contains(point)) return i;
+            return -1;
+        }
+        private bool BlocksStonehenge(Vector2 point) => ShowsStonehenge && (StonehengeRitualAt(point) >= 0 || StonehengeMarker().Contains(point));
         private int pendingItemHero = -1, pendingItemSlot = -1, pendingItemId = -1;
         private bool pendingItemTransfer;
         public bool UsesClassicGameplay => match != null && match.ClassicRules && match.Result == MatchResult.Running;
@@ -93,7 +106,8 @@ namespace Aoc.Prototype
             {
                 if (mouse.leftButton.wasPressedThisFrame)
                 {
-                    if (stonehengeSelected && GarrisonRect().Contains(point)) match.QueueBloodlust(0);
+                    int ritual = StonehengeRitualAt(point);
+                    if (ritual >= 0) match.QueueGlobalRitual(0,(GlobalRitual)ritual);
                     else { selection.Clear(); selectedSettlement = selectedStructure = -1; pendingScoutSite = -1; stonehengeSelected = true; pendingLearn = pendingEnter = pendingCapture = pendingExplore = pendingCatapult = pendingWrath = false; pendingRitual = null; pendingTactical = TacticalOrderMode.None; pendingTransport = TransportAction.None; ClearItemTarget(); }
                 }
                 return mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame;
@@ -240,7 +254,7 @@ namespace Aoc.Prototype
         {
             var mouse = Mouse.current;
             bool hover = mouse != null && rect.Contains(BattleLayout.PanelPoint(mouse.position.ReadValue()));
-            var icon = localHud?.Command(LocalClassicHudPack.Nation(match.NationOf(0)),key,enabled ? (active || hover ? 1 : 0) : 2);
+            var icon = string.IsNullOrEmpty(key) ? null : localHud?.Command(LocalClassicHudPack.Nation(match.NationOf(0)),key,enabled ? (active || hover ? 1 : 0) : 2);
             if (icon == null) { battleHud.Box(rect,title,false,active); return; }
             battleHud.Box(rect,"",false,active);
             float size = rect.height-4*BattleLayout.Scale;
@@ -312,7 +326,19 @@ namespace Aoc.Prototype
                 if (stonehengeSelected)
                 {
                     int count = match.StonehengeMageCount(0);
-                    DrawFidelityCommand(GarrisonRect(),match.BloodlustActive ? $"Bloodlust: {(match.BloodlustRemaining+19)/20}s" : $"Bloodlust — sacrifice 8 ({count}/8)","bloodlust",match.BloodlustActive,!match.BloodlustActive && count >= 8);
+                    for (int i = 0; i < 6; i++)
+                    {
+                        GlobalRitual ritual = (GlobalRitual)i;
+                        int needed = ClassicGlobalRituals.RequiredMages(ritual);
+                        bool supported = ClassicGlobalRituals.IsImplemented(ritual);
+                        bool active = match.ActiveGlobalRitual == ritual;
+                        bool enabled = supported && !match.GlobalRitualActive && count >= needed;
+                        string name = ritual == GlobalRitual.WindOfWisdom ? "Wind of Wisdom" : ritual == GlobalRitual.GoldenRain ? "Golden Rain" :
+                            ritual == GlobalRitual.DeathWish ? "Death Wish" : ritual == GlobalRitual.TeutonUprising ? "Teuton Uprising" : ritual.ToString();
+                        string label = active ? $"{name}: {(match.GlobalRitualRemaining+19)/20}s" :
+                            !supported ? $"{name} — unavailable" : $"{(enabled ? "" : "× ")}{name} ({count}/{needed})";
+                        DrawFidelityCommand(StonehengeRitualRect(i),label,ritual == GlobalRitual.Bloodlust ? "bloodlust" : "",active,enabled);
+                    }
                 }
             }
             DrawInfrastructureHud();

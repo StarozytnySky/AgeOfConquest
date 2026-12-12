@@ -1,7 +1,22 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.5 (Final Classic Acceptance candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.5.1 (Classic Acceptance continuation; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
+
+## 0.6.5.1–0.6.5.4 — Combined Classic Acceptance continuation (0.6.5.1 candidate)
+
+- [x] 0.6.5.1 Gameplay: guard invalid/eliminated recruitment requests; add three shared recruitment regression cases; implement manual-backed partial Wind of Wisdom, Golden Rain and Death Wish, eight new regression cases and revised ledger (141 partial, 2 missing, 6 unresolved, 1 scenario).
+- [ ] 0.6.5.1 Gameplay: Starvation and Teuton Uprising, exact ritual targeting/timing, unresolved commands, actual paired gameplay; no 1:1 claim.
+- [x] 0.6.5.2 Visual: add version/resolution/camera-checked paired capture geometry tool, evidence hashes and Stonehenge HUD with four available partial rituals.
+- [ ] 0.6.5.2 Visual: actual original/candidate paired captures, animation/terrain/HUD/art tuning; no style changes claimed.
+- [x] 0.6.5.3 Runtime: correct two-player managed and Unity render fixtures to explicitly enable infrastructure (previous null options disabled it), retain 4/8 faction limitation, add observable snapshot repeat, device CPU/GPU sample reporting and regression fixture.
+- [ ] 0.6.5.3 Runtime: run fresh managed/Unity tests, full benchmark, long soak, complete player and independent profiler; observable hash is not full deterministic-state proof.
+- [x] 0.6.5.4 Release: isolate final build output, retain run-linked manifest/log, validate imported manual evidence, stage clean source extraction without changing existing project.
+- [ ] 0.6.5.4 Release: clean Unity import/startup/player, original assets/license audit and explicit scope decisions. Acceptance remains OPEN.
+
+- [x] Run all 12 offline Python suites: 107/107 passed. Eleven new shared NUnit cases authored, not executed.
+
+See `docs/ck/CK-13_14_ACCEPTANCE_CONTINUATION.md`. Historical 0.6.4.2 quick performance is not current infrastructure-enabled evidence. C# and Unity were not executed here.
 
 ## 0.6.5 Final Classic Acceptance
 

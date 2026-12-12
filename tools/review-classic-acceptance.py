@@ -3,6 +3,8 @@
 import argparse
 from collections import Counter
 import hashlib
+import importlib.util
+import stat
 import json
 from pathlib import Path, PurePosixPath
 import time
@@ -12,6 +14,9 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER = ROOT / "docs/ck/CK-13_14_COMMAND_AUDIT.json"
 REFERENCE = "Celtic Kings: Rage of War"
+_runner_spec = importlib.util.spec_from_file_location("acceptance_runner", Path(__file__).with_name("run-classic-acceptance.py"))
+_runner = importlib.util.module_from_spec(_runner_spec)
+_runner_spec.loader.exec_module(_runner)
 SOURCE_HASH = "ed62dd6faea1d3d3a45297122a6d6992f936caf3828193f57d043412cc1eebbd"
 EXCLUDED = {"library", "temp", "obj", "bin", "logs", "usersettings", "builds",
             "testresults", ".git", ".idea", ".vs", "__pycache__", "localclassicart", "localclassicart.meta"}
@@ -69,7 +74,8 @@ def review_archive(path, version):
         files = [entry.filename for entry in archive.infolist() if not entry.is_dir()]
         directories = [entry.filename.rstrip("/") for entry in archive.infolist() if entry.is_dir()]
         denied = sorted(name for name in files + directories if forbidden_source(name))
-        duplicates = len({name.casefold() for name in files}) != len(files)
+        duplicates = len({name.casefold() for name in files + directories}) != len(files + directories)
+        denied.extend(entry.filename for entry in archive.infolist() if stat.S_ISLNK(entry.external_attr >> 16))
         required = {"VERSION", "Assets/Game/Simulation/Match.cs", "Packages/manifest.json",
                     "ProjectSettings/ProjectVersion.txt", "Developer/AgeOfConquest.Dev.sln",
                     "Launcher/AgeOfConquest.Launcher.sln"}
@@ -99,6 +105,7 @@ def benchmark_passes(data, count, ticks, mode, players, workload):
             and data.get("Mode") == mode and data.get("Players") == players
             and data.get("Workload") == workload and data.get("RequestedUnits") == count
             and data.get("RequestedTicks") == ticks and data.get("ExecutedTicks") == ticks
+            and data.get("InfrastructureEnabled") is (players == 2) and data.get("FogEnabled") is True
             and data.get("InitialActive", -1) >= count and data.get("TickBudget") is True
             and 0 <= data.get("P99Ms", float("inf")) <= 50
             and (mode != "fixed" or (data.get("SustainedPopulation") is True
@@ -120,6 +127,7 @@ def review_run(directory, version):
     for count in (5000, 10000, 20000):
         for mode in ("fixed", "gameplay"):
             fixtures[f"{mode}-{count}-{ticks}"] = (count, ticks, mode, 2, "distributed")
+    fixtures[f"repeat-20000-{ticks}"] = (20000, ticks, "gameplay", 2, "distributed")
     for players in (4, 8):
         fixtures[f"fixed-{players}players-20000-{ticks}"] = (20000, ticks, "fixed", players, "distributed")
     for workload in ("battle", "orders", "economy"):
@@ -140,6 +148,17 @@ def review_run(directory, version):
                 failed.append(name + " measurement")
         except (OSError, ValueError, KeyError, TypeError):
             failed.append(name + " missing or invalid measurement")
+    try:
+        if not _runner.matching_observable_state(load(directory / f"gameplay-20000-{ticks}.json"), load(directory / f"repeat-20000-{ticks}.json")):
+            failed.append("observable state repeat mismatch")
+    except (OSError, ValueError, TypeError):
+        failed.append("missing or invalid observable state repeat")
+    try:
+        build = load(directory / "aoc-build.json")
+        if build.get("version") != version or build.get("platform") != "win-x64" or not (directory / "unity-build.log").is_file():
+            failed.append("fresh build evidence")
+    except (OSError, ValueError, TypeError):
+        failed.append("missing build evidence")
     for mode, minimum in (("EditMode", 339), ("PlayMode", 26)):
         if not unity_report(directory / "unity" / (mode + ".xml"), minimum):
             failed.append(mode + " XML")
@@ -202,12 +221,74 @@ def checked(action, *args):
         return {"status": "failed", "reason": str(exc)}
 
 
+def import_manual_evidence(report, path):
+    """Preserve current-version observations without trusting supplied gate identities or automated statuses."""
+    previous = load(path)
+    if previous.get("version") != report["version"] or previous.get("reference") != report["reference"]:
+        raise ValueError("Evidence must match the candidate version and original reference")
+    root = path.resolve().parent
+    errors, pending = [], []
+    for group, fields in (("commandCases", ("originalObservation", "expectedBehavior", "actualBehavior", "reproductionSteps", "gameVersion", "environment")),
+                          ("manualGates", ("environment", "reproductionSteps", "expected", "actual"))):
+        incoming = previous[group]
+        lookup = {row["id"]: row for row in incoming}
+        if len(lookup) != len(incoming) or set(lookup) != {row["id"] for row in report[group]}:
+            raise ValueError(f"Invalid or incomplete {group} identifiers")
+        for row in report[group]:
+            old = lookup[row["id"]]
+            status = old.get("status", "open")
+            if status not in ("open", "observed-match", "observed-difference", "blocked"):
+                errors.append(row["id"] + ": unsupported status")
+                continue
+            for key in fields + ("evidencePaths", "intentionalDifference"):
+                if key in old and key in row:
+                    row[key] = old[key]
+            row["status"] = status
+            if status in ("open", "blocked"):
+                pending.append(row["id"])
+                continue
+            if status == "observed-match" and row.get("implementation") in ("missing", "unresolved", "scenario"):
+                errors.append(row["id"] + ": update the implementation ledger before claiming a match")
+            if any(not isinstance(row.get(key), str) or not row[key].strip() for key in fields):
+                errors.append(row["id"] + ": incomplete observations")
+            if group == "commandCases" and row.get("gameVersion") != report["version"]:
+                errors.append(row["id"] + ": candidate version mismatch")
+            paths = row.get("evidencePaths")
+            if not isinstance(paths, list) or not paths:
+                errors.append(row["id"] + ": missing evidence files")
+                continue
+            hashes = []
+            for name in paths:
+                if not isinstance(name, str) or not safe_relative(name):
+                    errors.append(row["id"] + ": invalid evidence path")
+                    continue
+                evidence = root / name
+                if not evidence.resolve().is_relative_to(root) or not evidence.is_file() or evidence.stat().st_size == 0:
+                    errors.append(row["id"] + ": missing or empty evidence " + name)
+                    continue
+                hashes.append({"path": name, "sha256": sha256(evidence)})
+            row["evidenceHashes"] = hashes
+    scope = previous.get("scopeDecisions", {})
+    if set(scope) != set(report["scopeDecisions"]):
+        raise ValueError("Unexpected scope identifiers")
+    for key, decision in scope.items():
+        if decision == "undecided":
+            pending.append(key)
+        elif not isinstance(decision, dict) or decision.get("decision") not in ("included", "deferred") or not all(isinstance(decision.get(k), str) and decision[k].strip() for k in ("rationale", "approvedBy")):
+            errors.append(key + ": explicit rationale and approval required")
+        else:
+            report["scopeDecisions"][key] = decision
+    return {"status": "failed" if errors else "open" if pending else "recorded", "errors": errors, "pending": pending,
+            "evidenceRoot": str(root), "limit": "Checks completeness, not authenticity or parity; observed differences remain reviewable."}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run", type=Path, help="Directory generated by run-classic-acceptance.py --final")
     parser.add_argument("--archive", type=Path, help="Source ZIP without local original art or caches")
     parser.add_argument("--player", type=Path, help="Windows build directory containing aoc-build.json")
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--evidence", type=Path, help="Previously filled review JSON; relative evidence paths are resolved beside it")
     args = parser.parse_args()
     version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
     ledger = load(LEDGER)
@@ -217,6 +298,12 @@ def main():
         "sourceArchive": checked(review_archive, args.archive, version) if args.archive else {"status": "open"},
         "playerManifest": checked(review_player, args.player, version) if args.player else {"status": "open"},
     }
+    if args.run and args.player and automated["playerManifest"]["status"] == "passed":
+        try:
+            if sha256(args.run / "aoc-build.json") != sha256(args.player / "aoc-build.json"):
+                automated["playerManifest"] = {"status": "failed", "reason": "Player manifest differs from the selected run"}
+        except OSError as exc:
+            automated["playerManifest"] = {"status": "failed", "reason": str(exc)}
     manual = [
         ("FA-P01", "20k full Unity gameplay including economy, fog, combat and active orders"),
         ("FA-P02", "CPU/GPU frame pacing, memory, resolution, quality and hardware"),
@@ -232,8 +319,13 @@ def main():
               "commandCases": cases, "scopeDecisions": {key: "undecided" for key in
                    ("Adventure", "Map editor", "Save/load", "Network multiplayer")},
               "finalClassicAcceptance": "open",
-              "note": "The review generates a blank manual evidence matrix; it never certifies parity or closes gates automatically."}
-    output = args.output or ROOT / "TestResults" / ("classic-review-" + time.strftime("%Y%m%d-%H%M%S") + f"-{time.time_ns() % 1000000000:09d}.json")
+              "note": "Manual evidence can be imported and checked for completeness; this never certifies parity or approves scope automatically."}
+    if args.evidence:
+        report["manualEvidenceValidation"] = checked(import_manual_evidence, report, args.evidence)
+    default_folder = args.evidence.resolve().parent if args.evidence else ROOT / "TestResults"
+    output = args.output or default_folder / ("classic-review-" + time.strftime("%Y%m%d-%H%M%S") + f"-{time.time_ns() % 1000000000:09d}.json")
+    if args.evidence and output.resolve().parent != default_folder:
+        parser.error("Imported evidence reports must stay beside their relative evidence files")
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("x", encoding="utf-8") as stream:
         json.dump(report, stream, indent=2, ensure_ascii=False)
@@ -241,7 +333,8 @@ def main():
     for key, result in automated.items():
         print(f"{key}: {result['status']}")
     print("Final Classic Acceptance: OPEN (manual evidence required)")
-    return 1 if any(result["status"] == "failed" for result in automated.values()) else 0
+    return 1 if (any(result["status"] == "failed" for result in automated.values()) or
+                 report.get("manualEvidenceValidation", {}).get("status") == "failed") else 0
 
 
 if __name__ == "__main__":
