@@ -731,7 +731,11 @@ namespace Aoc.Prototype
             if (inside && !dragging && HandleConquestHud(mouse, keys, point)) { cameraRig.Stop(); return; }
             if (mouse == null) { dragging = false; armedCommand = -1; }
             if (mouse != null && !dragging && mouse.leftButton.wasPressedThisFrame)
+            {
                 armedCommand = inside ? BattleLayout.HitCommand(BattleLayout.PanelPoint(point)) : -1;
+                if (HasGateSelection && (armedCommand < 4 || armedCommand == (int)BattleCommand.Roster))
+                    armedCommand = -1;
+            }
             if (mouse != null && armedCommand >= 0)
             {
                 if (mouse.leftButton.wasReleasedThisFrame)
@@ -824,9 +828,10 @@ namespace Aoc.Prototype
                     pendingLearn = !pendingLearn; pendingRitual = null; pendingCatapult = pendingEnter = pendingCapture = pendingExplore = pendingWrath = false;
                     ClearItemTarget(); pendingTactical = TacticalOrderMode.None; pendingTransport = TransportAction.None;
                 }
-                if (UsesClassicGameplay && keys.rKey.wasPressedThisFrame && selection.Count == 0 && selectedSettlement >= 0)
+                if (UsesClassicGameplay && HasGateSelection && !dragging) HandleGateHotkeys(keys);
+                if (UsesClassicGameplay && !HasGateSelection && keys.rKey.wasPressedThisFrame && selection.Count == 0 && selectedSettlement >= 0)
                     match.QueueSettlementRepair(0,selectedSettlement);
-                if (UsesClassicGameplay && keys.cKey.wasPressedThisFrame && selection.Count == 0 && selectedSettlement >= 0)
+                if (UsesClassicGameplay && !HasGateSelection && keys.cKey.wasPressedThisFrame && selection.Count == 0 && selectedSettlement >= 0)
                     match.QueueRecruit(0, selectedSettlement, ClassicUnitClass.Peasant);
                 if (UsesClassicGameplay && keys.cKey.wasPressedThisFrame && selection.Count > 0) { pendingLearn = false; pendingRitual = null; pendingCatapult = false; pendingCapture = !pendingCapture; pendingEnter = pendingExplore = false; ClearItemTarget(); pendingTactical = TacticalOrderMode.None; pendingWrath = false; pendingRitual = null; pendingTransport = TransportAction.None; }
                 if (UsesClassicGameplay && keys.eKey.wasPressedThisFrame && selection.Count > 0) { pendingLearn = false; pendingRitual = null; pendingCatapult = false; pendingExplore = !pendingExplore; pendingEnter = pendingCapture = false; ClearItemTarget(); pendingTactical = TacticalOrderMode.None; pendingWrath = false; pendingRitual = null; pendingTransport = TransportAction.None; }
@@ -881,6 +886,7 @@ namespace Aoc.Prototype
             pendingWrath = false;
             if ((int)command <= (int)BattleCommand.Cavalry)
             {
+                if (HasGateSelection) return;
                 if (match.Result == MatchResult.Running)
                 {
                     int hero = SelectedHero();
@@ -915,6 +921,7 @@ namespace Aoc.Prototype
                 case BattleCommand.Diagnostics: renderDiagnostics = !renderDiagnostics; break;
                 case BattleCommand.Capture: captureRequested = true; break;
                 case BattleCommand.Roster:
+                    if (HasGateSelection) break;
                     pendingTransport = TransportAction.None; pendingTactical = TacticalOrderMode.None; pendingWrath = false; pendingRitual = null;
                     if (HasTacticalSelection) tacticalPage = !tacticalPage;
                     else if (match.ClassicRules) rosterPage = (rosterPage + 1) % 3;
@@ -1723,6 +1730,8 @@ namespace Aoc.Prototype
             {
                 var command = (BattleCommand)i;
                 Rect slot = layout.CommandRect(i);
+                // Gate actions are contextual; do not advertise home recruitment beneath a gate selection.
+                if (HasGateSelection && (i < 4 || command == BattleCommand.Roster)) continue;
                 bool active = armedCommand == i || (command == BattleCommand.Map && IsStrategicView) ||
                     (command == BattleCommand.Territory && TerritoryOverlayVisible) ||
                     (command == BattleCommand.Diagnostics && renderDiagnostics) ||

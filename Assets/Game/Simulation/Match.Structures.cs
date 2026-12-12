@@ -5,7 +5,7 @@ namespace Aoc.Simulation
 {
     // The first five values intentionally match SettlementService.
     public enum ClassicStructureKind { Barracks, Blacksmith, Tavern, Arena, Religion, Wall, Gate, Tower, Shipyard, Catapult, SettlementCenter }
-    public enum ClassicGateMode { Automatic, Open, Closed }
+    public enum ClassicGateMode { Automatic, Open, Closed, TemporaryOpen, TemporaryClosed }
 
     /// <summary>Stable independent building identity. Settlement-linked structures inherit current ownership.</summary>
     public struct ClassicStructureState
@@ -14,6 +14,7 @@ namespace Aoc.Simulation
         public ClassicStructureKind Kind;
         public Position Position, Aim;
         public int LastShotTick;
+        public int GateOverrideUntilTick;
         public bool GateOpen, Built;
         public ClassicGateMode GateMode;
         public bool Alive => Health > 0;
@@ -21,6 +22,7 @@ namespace Aoc.Simulation
 
     public sealed partial class Match
     {
+        public const int GateOverrideTicks = 10 * TicksPerSecond;
         public const int BuildingHealth = 5000, TowerHealth = 1500, CatapultHealth = 1000;
         public const int CatapultCapacity = 10, CatapultMinimumCrew = 1;
         public const int CatapultBuildPercent = 15, CatapultDecayPercent = 10;
@@ -128,7 +130,7 @@ namespace Aoc.Simulation
         /// <summary>Manual open/closed and automatic gate policies; actual closing waits for a vacant cell.</summary>
         public bool QueueGateMode(int faction, int id, ClassicGateMode mode)
         {
-            if (Result != MatchResult.Running || !OwnsStructure(faction, id) || !structures[id].Alive || structures[id].Kind != ClassicStructureKind.Gate || (uint)mode > (uint)ClassicGateMode.Closed) return false;
+            if (Result != MatchResult.Running || !OwnsStructure(faction, id) || !structures[id].Alive || structures[id].Kind != ClassicStructureKind.Gate || (uint)mode > (uint)ClassicGateMode.TemporaryClosed) return false;
             orders.Add(new Order { Kind = OrderKind.GateMode, Faction = faction, TargetId = id, ExpectedItem = (int)mode }); return true;
         }
         public bool QueueStructureRepair(int faction, int id)
@@ -136,7 +138,8 @@ namespace Aoc.Simulation
             if (Result != MatchResult.Running || !CanRepairStructure(faction, id)) return false;
             orders.Add(new Order { Kind = OrderKind.StructureRepair, Faction = faction, TargetId = id }); return true;
         }
-        private bool CanRepairStructure(int faction, int id) => OwnsStructure(faction, id) && structures[id].Site >= 0 &&
+        /// <summary>Check repair ownership, local funds, damage and an existing repair job.</summary>
+        public bool CanRepairStructure(int faction, int id) => OwnsStructure(faction, id) && structures[id].Site >= 0 &&
             structures[id].Health < structures[id].MaximumHealth && structureRepairTick[id] == 0 &&
             (structures[id].Kind != ClassicStructureKind.SettlementCenter || !ClassicEconomy.IsOutpost(settlements[structures[id].Site].Kind)) &&
             localEconomies[structures[id].Site].Gold >= StructureRepairPrice(id);
@@ -169,7 +172,17 @@ namespace Aoc.Simulation
             if (order.Kind == OrderKind.GateMode)
             {
                 if (!OwnsStructure(order.Faction, id) || !structures[id].Alive || structures[id].Kind != ClassicStructureKind.Gate) return;
-                var gate = structures[id]; gate.GateMode = (ClassicGateMode)order.ExpectedItem; structures[id] = gate; return;
+                var gate = structures[id];
+                if (gate.Owner != order.Faction)
+                {
+                    gate.Owner = order.Faction; structureRepairTick[id] = 0;
+                }
+                gate.GateMode = (ClassicGateMode)order.ExpectedItem;
+                gate.GateOverrideUntilTick = IsTemporaryGateMode(gate.GateMode) ? Tick + GateOverrideTicks : 0;
+                structures[id] = gate;
+                if (gate.GateMode != ClassicGateMode.Automatic)
+                    SetGateOpen(id, gate.GateMode == ClassicGateMode.Open || gate.GateMode == ClassicGateMode.TemporaryOpen);
+                return;
             }
             if (order.Kind == OrderKind.StructureRepair)
             {
@@ -205,6 +218,20 @@ namespace Aoc.Simulation
                 }
             return best != long.MaxValue;
         }
+        /// <summary>Identify the original ten-second gate overrides, distinct from permanent policies.</summary>
+        public static bool IsTemporaryGateMode(ClassicGateMode mode) =>
+            mode == ClassicGateMode.TemporaryOpen || mode == ClassicGateMode.TemporaryClosed;
+
+        /// <summary>Return the remaining override time without exposing mutable gate state.</summary>
+        public int GateOverrideRemaining(int id) => (uint)id < structures.Count &&
+            structures[id].Alive && IsTemporaryGateMode(structures[id].GateMode)
+            ? Math.Max(0, structures[id].GateOverrideUntilTick - Tick) : 0;
+
+        /// <summary>Resolve expired manual actions back to the original automatic policy.</summary>
+        public static ClassicGateMode EffectiveGateMode(ClassicGateMode mode, int until, int tick) =>
+            IsTemporaryGateMode(mode) && tick >= until ? ClassicGateMode.Automatic : mode;
+
+        /// <summary>Change passability only when the navigation grid accepts the new obstacle.</summary>
         private void SetGateOpen(int id, bool open)
         {
             var gate = structures[id];
@@ -219,7 +246,11 @@ namespace Aoc.Simulation
             // Central buildings retain a repairable minimum until native destruction/ownership semantics are established.
             building.Health = Math.Max(building.Kind == ClassicStructureKind.SettlementCenter ? 1 : 0, building.Health - amount); structures[id] = building;
             if (building.Alive) return;
-            if (building.Kind == ClassicStructureKind.Gate) SetGateOpen(id, true);
+            if (building.Kind == ClassicStructureKind.Gate)
+            {
+                building.GateMode = ClassicGateMode.Automatic; building.GateOverrideUntilTick = 0;
+                structures[id] = building; SetGateOpen(id, true);
+            }
             else if (building.Kind == ClassicStructureKind.Wall && navigation != null)
                 TrySetObstacle(World.XCell(building.Position.X, NavigationGrid.CellSize), World.ZCell(building.Position.Z, NavigationGrid.CellSize), false);
             if (building.Kind == ClassicStructureKind.Catapult) ReleaseCatapult(id);
@@ -256,7 +287,7 @@ namespace Aoc.Simulation
             {
                 var building = structures[id]; int owner = StructureOwner(building);
                 if (building.Site >= 0 && building.Owner != owner)
-                { building.Owner = owner; building.GateMode = ClassicGateMode.Automatic; structures[id] = building; structureRepairTick[id] = 0; }
+                { building.Owner = owner; building.GateMode = ClassicGateMode.Automatic; building.GateOverrideUntilTick = 0; structures[id] = building; structureRepairTick[id] = 0; }
                 if (structureRepairTick[id] > 0 && Tick >= structureRepairTick[id])
                 {
                     if (building.Kind == ClassicStructureKind.SettlementCenter)
@@ -271,8 +302,17 @@ namespace Aoc.Simulation
                 if (!building.Alive || !ValidPlayer(owner) || IsEliminated(owner)) continue;
                 if (building.Kind == ClassicStructureKind.Gate)
                 {
-                    int presence = useSpatialGrid ? grid.Presence(units, building.Position, 350 * ReferenceScale, includeCivilians: true) : StructurePresence(building.Position, 350 * ReferenceScale);
-                    bool open = building.GateMode == ClassicGateMode.Open || building.GateMode == ClassicGateMode.Automatic && (presence & HostileMask(owner)) == 0 && (presence & GateFriendlyMask(owner)) != 0;
+                    ClassicGateMode mode = EffectiveGateMode(building.GateMode, building.GateOverrideUntilTick, Tick);
+                    if (mode != building.GateMode)
+                    {
+                        building.GateMode = mode; building.GateOverrideUntilTick = 0; structures[id] = building;
+                    }
+                    bool open = mode == ClassicGateMode.Open || mode == ClassicGateMode.TemporaryOpen;
+                    if (mode == ClassicGateMode.Automatic)
+                    {
+                        int presence = useSpatialGrid ? grid.Presence(units, building.Position, 350 * ReferenceScale, includeCivilians: true) : StructurePresence(building.Position, 350 * ReferenceScale);
+                        open = (presence & HostileMask(owner)) == 0 && (presence & GateFriendlyMask(owner)) != 0;
+                    }
                     SetGateOpen(id, open);
                 }
                 else if (building.Kind == ClassicStructureKind.Tower && Tick >= structureFireTick[id])

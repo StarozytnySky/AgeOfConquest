@@ -27,6 +27,7 @@ namespace Aoc.Prototype
         {
             public string id;
             public int x, y, width, height, left, top;
+            public int wallIndex, layerIndex, sortX, sortY, layerZ;
 
             /// <summary>Convert top-down image coordinates to Unity UVs with half-texel inset.</summary>
             internal Vector4 Frame(int atlasWidth, int atlasHeight) =>
@@ -34,7 +35,7 @@ namespace Aoc.Prototype
                     (width - 1f) / atlasWidth, (height - 1f) / atlasHeight);
 
             /// <summary>Position a cropped card relative to the original XML origin, without moving the site.</summary>
-            internal Matrix4x4 Matrix(Vector3 origin, Camera camera, float pixelsPerUnit)
+            internal Matrix4x4 Matrix(Vector3 origin, Camera camera, float pixelsPerUnit, bool layered = false)
             {
                 float w = width / pixelsPerUnit, h = height / pixelsPerUnit;
                 // The shared card spans [-.125,.875] vertically; its center is .375.
@@ -43,6 +44,8 @@ namespace Aoc.Prototype
                 // All opaque pixels share the XML origin depth, independent of crop size.
                 // Tactical shaders remap that depth ahead of ground; do not lift crop geometry.
                 anchor -= camera.transform.forward * .02f;
+                if (layered)
+                    anchor += camera.transform.forward * SortDepthOffset(camera, pixelsPerUnit, sortY);
                 return Matrix4x4.TRS(anchor, camera.transform.rotation, new Vector3(w, h, 1));
             }
 
@@ -69,6 +72,11 @@ namespace Aoc.Prototype
                 origin + camera.transform.up * (-top / pixelsPerUnit + .3f);
         }
 
+        /// <summary>Approximate a source sort point on the ground plane without moving the projected crop.</summary>
+        internal static float SortDepthOffset(Camera camera, float pixelsPerUnit, int sortY) =>
+            camera.orthographic && camera.transform.forward.y < -.05f
+                ? -sortY / pixelsPerUnit * camera.transform.up.y / -camera.transform.forward.y : 0f;
+
         [Serializable]
         internal sealed class Descriptor
         {
@@ -84,6 +92,7 @@ namespace Aoc.Prototype
         internal int Width => descriptor.width;
         internal int Height => descriptor.height;
         internal bool HasMapObjects => descriptor.schema == 2;
+        internal bool IsLayered => descriptor.schema == 4;
         internal int EntryCount => descriptor.entries.Length;
 
         /// <summary>Take ownership of the validated texture.</summary>
@@ -101,20 +110,27 @@ namespace Aoc.Prototype
                 File.Exists(Path.Combine(folder,"shadows.json")) && File.Exists(Path.Combine(folder,"shadows.png"));
         }
 
-        /// <summary>Use the known local folder and fail closed to the independent packaged art.</summary>
-        internal static LocalClassicArchitecturePack TryLoad(WorldSeason season, bool fortifications = false, bool silhouettes = false)
+        /// <summary>Check the optional source layer atlas independently of the older composite.</summary>
+        internal static bool HasWallLayers(WorldSeason season)
         {
-            if (silhouettes && !fortifications) return null;
+            string folder = Path.Combine(LocalClassicTerrainPack.LocalRoot,"fortifications-" + Season(season).ToLowerInvariant());
+            return File.Exists(Path.Combine(folder,"body-layers.json")) && File.Exists(Path.Combine(folder,"body-layers.png"));
+        }
+
+        /// <summary>Use the known local folder and fail closed to the independent packaged art.</summary>
+        internal static LocalClassicArchitecturePack TryLoad(WorldSeason season, bool fortifications = false, bool silhouettes = false, bool layered = false)
+        {
+            if ((silhouettes || layered) && !fortifications || silhouettes && layered) return null;
             if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return null;
             Texture2D texture = null;
             try
             {
                 string key = Season(season);
                 string folder = Path.Combine(LocalClassicTerrainPack.LocalRoot, (fortifications ? "fortifications-" : "architecture-") + key.ToLowerInvariant());
-                string stem = silhouettes ? "shadows" : "architecture";
+                string stem = layered ? "body-layers" : silhouettes ? "shadows" : "architecture";
                 byte[] json = LocalClassicTerrainPack.ReadBounded(Path.Combine(folder, stem + ".json"), 65536);
                 var value = JsonUtility.FromJson<Descriptor>(System.Text.Encoding.UTF8.GetString(json));
-                if (!Valid(value, key, fortifications)) throw new InvalidDataException("Invalid architecture descriptor.");
+                if (!Valid(value, key, fortifications, layered)) throw new InvalidDataException("Invalid architecture descriptor.");
                 texture = LocalClassicTerrainPack.LoadTexture(Path.Combine(folder, stem + ".png"),
                     value.sha256, value.width, value.height, false, false);
                 texture.wrapMode = TextureWrapMode.Clamp;
@@ -132,17 +148,25 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Reject wrong seasons, missing IDs, invalid crops, overlap and unreasonable scale.</summary>
-        internal static bool Valid(Descriptor value, string season, bool fortifications = false)
+        internal static bool Valid(Descriptor value, string season, bool fortifications = false, bool layered = false)
         {
-            if (value == null || (fortifications ? value.schema != 3 : (value.schema != 1 && value.schema != 2)) || value.season != season || value.width != 2048 ||
+            if (layered && !fortifications) return false;
+            if (value == null || (fortifications ? value.schema != (layered ? 4 : 3) : (value.schema != 1 && value.schema != 2)) || value.season != season || value.width != 2048 ||
                 (value.height != 512 && value.height != 1024 && value.height != 2048 && value.height != 4096) ||
                 !(value.pixelsPerWorldUnit >= 16 && value.pixelsPerWorldUnit <= 128) ||
                 string.IsNullOrEmpty(value.sha256) || value.sha256.Length != 64 ||
-                value.entries == null || value.entries.Length != (fortifications ? 32 : value.schema == 2 ? 15 : Ids.Length)) return false;
+                value.entries == null || value.entries.Length != (fortifications ? layered ? 72 : 32 : value.schema == 2 ? 15 : Ids.Length)) return false;
+            int wall = 0;
             for (int i = 0; i < value.entries.Length; i++)
             {
                 Entry e = value.entries[i];
-                if (e == null || e.id != (fortifications ? FortificationEntryId(i) : EntryId(i)) || e.width < 1 || e.height < 1 || e.width > 1024 || e.height > 1024 ||
+                if (layered && i == WallLayerStart(wall) + WallLayerCount(wall)) wall++;
+                if (layered && (e == null || e.wallIndex != wall || e.layerIndex < 1 || e.layerIndex > 16 ||
+                    e.layerZ != 1000 || e.sortX < -1024 || e.sortX > 1024 || e.sortY < -1024 || e.sortY > 1024 ||
+                    i > WallLayerStart(wall) && e.layerIndex <= value.entries[i-1].layerIndex)) return false;
+                string expected = layered ? FortificationEntryId(wall) + "-layer-" + e.layerIndex :
+                    fortifications ? FortificationEntryId(i) : EntryId(i);
+                if (e == null || e.id != expected || e.width < 1 || e.height < 1 || e.width > 1024 || e.height > 1024 ||
                     e.x < 2 || e.y < 2 || e.x > value.width - e.width - 2 || e.y > value.height - e.height - 2 ||
                     e.left < -1024 || e.left > 1024 || e.top < -1024 || e.top > 1024) return false;
                 for (int j = 0; j < i; j++)
@@ -154,6 +178,15 @@ namespace Aoc.Prototype
             }
             return true;
         }
+
+        /// <summary>Count original non-shadow layers for a directional wall slot.</summary>
+        internal static int WallLayerCount(int slot) => slot < 0 || slot >= 32 ? 0 :
+            slot % 16 < 8 ? 1 : slot < 16 ? 3 : 4;
+
+        /// <summary>Compute the stable first layer index in the schema-4 atlas.</summary>
+        internal static int WallLayerStart(int slot) =>
+            slot < 8 ? slot : slot < 16 ? 8 + (slot-8)*3 :
+            slot < 24 ? 32 + slot-16 : 40 + (slot-24)*4;
 
         /// <summary>Resolve the separate directional reference atlas without changing gameplay slot IDs.</summary>
         internal static string FortificationEntryId(int index) =>

@@ -1,3 +1,10 @@
+# 0.6.7.8 — Classic Layered Fortifications & Timed Gate Commands (candidate)
+
+- Export independent source wall layers and render them with provisional projected sort depth; keep the composite and shadow fallback.
+- Implement ten-second temporary gate overrides and source O/C/R hotkeys; separate repair and suppress unintended recruitment in gate context.
+- Verify 144 original source layer crops and legacy atlas compatibility; 128 Python tests passed, eleven C# cases authored but not executed.
+- Native fortress geometry, actual gate animation, arrow synchronization and paired visual acceptance remain open.
+
 # 0.6.7.7 — Classic Runtime Visuals & Audit (candidate)
 
 - Record visible committed bow attacks in optional bounded presentation history; submit original Arrow1 sprites and shadows with a provisional ten-tick trace, leaving combat timing and damage unchanged.

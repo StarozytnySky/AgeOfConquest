@@ -153,6 +153,26 @@ def build_atlas(items):
     return height, placements, bytes(rgba)
 
 
+def build_body_layers(sources, season):
+    """Preserve each wall's original body crop and sort origin in a separate optional atlas."""
+    items, entries = [], []
+    for wall_index, (id, (_, _, layers)) in enumerate(sources):
+        for layer in sorted((l for l in layers if l["mode"] != "shadow"), key=lambda l: l["index"]):
+            left, top, w, h, pixels = compose([layer])
+            items.append((left, top, w, h, pixels))
+            entries.append(dict(id=f"{id}-layer-{layer['index']}", wallIndex=wall_index,
+                                layerIndex=layer["index"], sortX=layer.get("sortX", 0),
+                                sortY=layer["sortY"], layerZ=layer["z"],
+                                left=left, top=top, width=w, height=h))
+    height, positions, rgba = build_atlas(items)
+    for entry, (x, y) in zip(entries, positions):
+        entry.update(x=x, y=y)
+    image = ck.png_bytes(ATLAS_WIDTH, height, rgba)
+    return dict(schema=4, season=season, width=ATLAS_WIDTH, height=height,
+                sha256=hashlib.sha256(image).hexdigest(),
+                pixelsPerWorldUnit=44.0, entries=entries), image
+
+
 def export(source, output, season, fortifications=False):
     """Publish a complete atlas plus source provenance atomically into a fresh folder."""
     ck.require(season in ("AS", "W"), "Expected AS or W")
@@ -189,6 +209,7 @@ def export(source, output, season, fortifications=False):
     descriptor = dict(schema=3 if fortifications else 2, season=season, width=ATLAS_WIDTH, height=height,
                       sha256=hashlib.sha256(image).hexdigest(), pixelsPerWorldUnit=44.0, entries=entries)
     if fortifications:
+        layer_descriptor, layer_image = build_body_layers(sources, season)
         shadow_height, shadow_positions, shadow_rgba = build_atlas(shadow_bodies)
         shadow_image = ck.png_bytes(ATLAS_WIDTH, shadow_height, shadow_rgba)
         shadow_entries = [
@@ -206,6 +227,8 @@ def export(source, output, season, fortifications=False):
         (staging/"architecture.json").write_text(json.dumps(descriptor, indent=2), encoding="utf-8")
         (staging/"layers.json").write_text(json.dumps(provenance, indent=2), encoding="utf-8")
         if fortifications:
+            (staging/"body-layers.png").write_bytes(layer_image)
+            (staging/"body-layers.json").write_text(json.dumps(layer_descriptor, indent=2), encoding="utf-8")
             (staging/"shadows.png").write_bytes(shadow_image)
             (staging/"shadows.json").write_text(json.dumps(shadow_descriptor, indent=2), encoding="utf-8")
         staging.rename(output)

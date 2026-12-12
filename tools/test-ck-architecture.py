@@ -90,6 +90,17 @@ class ArchitectureTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             arch.compose_shadow([layers[2]])
 
+    def test_body_layers_keep_independent_sort_and_crops(self):
+        a = layer(3, -5, 6, [1,2,3,255], sort=-40)
+        b = layer(1, 4, -7, [4,5,6,255], sort=80)
+        shadow = layer(2, 0, 0, [0,0,0,128], mode="shadow")
+        descriptor, png = arch.build_body_layers([("wall", ("key", "hash", [a, shadow, b]))], "AS")
+        self.assertEqual(descriptor["schema"], 4)
+        self.assertEqual([e["id"] for e in descriptor["entries"]], ["wall-layer-1", "wall-layer-3"])
+        self.assertEqual([e["sortY"] for e in descriptor["entries"]], [80, -40])
+        self.assertEqual([(e["left"],e["top"]) for e in descriptor["entries"]], [(4,-7),(-5,6)])
+        self.assertEqual(descriptor["sha256"], arch.hashlib.sha256(png).hexdigest())
+
     def test_atlas_padding_and_determinism(self):
         item=(0,0,1,1,bytes([255,0,0,255]))
         h, positions, pixels=arch.build_atlas([item,item])

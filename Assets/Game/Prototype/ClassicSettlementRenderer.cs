@@ -64,7 +64,12 @@ namespace Aoc.Prototype
                     shadowPack = new LocalClassicShadowPack(shader, compact: compactShadows);
                     shadowAtlas = shadowPack.Architecture(LocalClassicArchitecturePack.Season(match.Environment.Season),local.PixelsPerUnit);
                     if (LocalClassicArchitecturePack.HasFortificationPack(match.Environment.Season))
-                        wallBodies = LocalClassicArchitecturePack.TryLoad(match.Environment.Season, fortifications: true);
+                    {
+                        if (LocalClassicArchitecturePack.HasWallLayers(match.Environment.Season))
+                            wallBodies = LocalClassicArchitecturePack.TryLoad(match.Environment.Season, fortifications: true, layered: true);
+                        if (wallBodies == null)
+                            wallBodies = LocalClassicArchitecturePack.TryLoad(match.Environment.Season, fortifications: true);
+                    }
                     if (wallBodies != null)
                         wallSilhouettes = LocalClassicArchitecturePack.TryLoad(match.Environment.Season, fortifications: true, silhouettes: true);
                     if (wallBodies != null && wallSilhouettes != null &&
@@ -209,7 +214,8 @@ namespace Aoc.Prototype
                 var s = match.StructureAt(i);
                 if (!s.Alive || !match.CanSeeStructure(0,i) || !chunks.IsVisible(s.Position)) continue;
                 int baseIndex = s.Kind == ClassicStructureKind.Tower ? 6 : s.Kind == ClassicStructureKind.Wall ? 8 : s.Kind == ClassicStructureKind.Gate && !s.GateOpen ? 10 : -1;
-                if (baseIndex < 0 || s.Site < 0 || UsesDirectionalWalls && s.Kind == ClassicStructureKind.Wall) continue;
+                if (baseIndex < 0 || s.Site < 0 || UsesDirectionalWalls &&
+                    (s.Kind == ClassicStructureKind.Wall || s.Kind == ClassicStructureKind.Gate && wallBodies.IsLayered)) continue;
                 int slot = baseIndex + nations[s.Site];
                 Vector3 center = new Vector3(s.Position.X/1000f,chunks.GroundHeight(s.Position),s.Position.Z/1000f);
                 var entry = local.At(slot);
@@ -248,16 +254,25 @@ namespace Aoc.Prototype
             for (int i = 0; i < match.StructureCount; i++)
             {
                 var s = match.StructureAt(i);
-                if (s.Kind != ClassicStructureKind.Wall || !s.Alive || s.Site < 0 ||
+                bool gateProxy = s.Kind == ClassicStructureKind.Gate && !s.GateOpen && wallBodies.IsLayered;
+                if ((!gateProxy && s.Kind != ClassicStructureKind.Wall) || !s.Alive || s.Site < 0 ||
                     !match.CanSeeStructure(0,i) || !chunks.IsVisible(s.Position)) continue;
-                int slot = ShortWallIndex(nations[s.Site],axis);
+                // Keep the existing long-wall gate placeholder. It is not a native animated gate.
+                int slot = gateProxy ? (nations[s.Site] == 1 ? 24 : 8) : ShortWallIndex(nations[s.Site],axis);
                 Vector3 center = new Vector3(s.Position.X/1000f,chunks.GroundHeight(s.Position),s.Position.Z/1000f);
-                var entry = wallBodies.At(slot);
-                cards[count] = entry.Matrix(center+Vector3.up*.08f,camera,EffectivePixelsPerUnit);
-                frames[count] = entry.Frame(wallBodies.Width,wallBodies.Height);
                 Color tint = ClassicPlayerColors.At(match.StructureOwner(i));
-                tints[count++] = new Vector4(tint.r,tint.g,tint.b,0);
-                VisibleDirectionalWallCount++;
+                if (!gateProxy) VisibleDirectionalWallCount++;
+                int start = wallBodies.IsLayered ? LocalClassicArchitecturePack.WallLayerStart(slot) : slot;
+                int layers = wallBodies.IsLayered ? LocalClassicArchitecturePack.WallLayerCount(slot) : 1;
+                // A structure's layers fit in one batch; its union shadow is submitted only once.
+                if (count + layers > Capacity) { FlushDirectionalWalls(camera,depthScale,count,shadows); count = shadows = 0; }
+                for (int layer = 0; layer < layers; layer++)
+                {
+                    var entry = wallBodies.At(start+layer);
+                    cards[count] = entry.Matrix(center+Vector3.up*.08f,camera,EffectivePixelsPerUnit,wallBodies.IsLayered);
+                    frames[count] = entry.Frame(wallBodies.Width,wallBodies.Height);
+                    tints[count++] = new Vector4(tint.r,tint.g,tint.b,0);
+                }
                 if (camera.transform.forward.y < -.05f)
                 {
                     var se = wallSilhouettes.At(slot);

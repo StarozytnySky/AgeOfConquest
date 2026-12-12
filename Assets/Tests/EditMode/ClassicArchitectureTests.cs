@@ -108,8 +108,72 @@ namespace Aoc.Tests
         [TestCase(1, ClassicGateMode.Automatic)]
         [TestCase(2, ClassicGateMode.Open)]
         [TestCase(3, ClassicGateMode.Closed)]
+        [TestCase(4, ClassicGateMode.TemporaryOpen)]
+        [TestCase(5, ClassicGateMode.TemporaryClosed)]
         public void GateActionMapping(int row, ClassicGateMode expected) =>
             Assert.That(PrototypeView.GatePanelMode(row), Is.EqualTo(expected));
+
+        /// <summary>Every directional slot addresses exactly its own source layers.</summary>
+        [Test]
+        public void LayeredWallSlotsCoverAtlas()
+        {
+            int next = 0;
+            for (int slot = 0; slot < 32; slot++)
+            {
+                Assert.That(LocalClassicArchitecturePack.WallLayerStart(slot), Is.EqualTo(next));
+                next += LocalClassicArchitecturePack.WallLayerCount(slot);
+            }
+            Assert.That(next, Is.EqualTo(72));
+        }
+
+        /// <summary>Reject mixed layer slots, missing rows, and unsupported source depth bands.</summary>
+        [Test]
+        public void LayeredWallDescriptorChecks()
+        {
+            var value = Descriptor();
+            value.schema = 4;
+            value.entries = new LocalClassicArchitecturePack.Entry[72];
+            for (int slot = 0; slot < 32; slot++)
+                for (int j = 0; j < LocalClassicArchitecturePack.WallLayerCount(slot); j++)
+                {
+                    int i = LocalClassicArchitecturePack.WallLayerStart(slot) + j;
+                    value.entries[i] = new LocalClassicArchitecturePack.Entry
+                    {
+                        id = LocalClassicArchitecturePack.FortificationEntryId(slot) + "-layer-" + (j+1),
+                        wallIndex = slot, layerIndex = j+1, layerZ = 1000,
+                        x = 2 + i%24*40, y = 2 + i/24*60, width = 32, height = 48
+                    };
+                }
+            Assert.That(LocalClassicArchitecturePack.Valid(value,"AS",true,true), Is.True);
+            Assert.That(LocalClassicArchitecturePack.Valid(value,"AS",true), Is.False);
+            value.entries[71].wallIndex = 0;
+            Assert.That(LocalClassicArchitecturePack.Valid(value,"AS",true,true), Is.False);
+            value.entries[71].wallIndex = 31;
+            value.entries[71].layerZ = 999;
+            Assert.That(LocalClassicArchitecturePack.Valid(value,"AS",true,true), Is.False);
+        }
+
+        /// <summary>Depth offsets do not move the image in the projected plane.</summary>
+        [Test]
+        public void LayerSortPreservesScreenCrop()
+        {
+            var go = new GameObject("Layer sort test");
+            try
+            {
+                var camera = go.AddComponent<Camera>();
+                camera.orthographic = true;
+                camera.transform.rotation = Quaternion.Euler(45,45,0);
+                var e = Descriptor().entries[0];
+                e.sortY = 44;
+                Vector3 origin = new Vector3(3,2,4);
+                Vector3 a = e.Matrix(origin,camera,44).MultiplyPoint3x4(Vector3.zero);
+                Vector3 b = e.Matrix(origin,camera,44,true).MultiplyPoint3x4(Vector3.zero);
+                Assert.That(Vector3.Dot(b-a,camera.transform.right), Is.EqualTo(0f).Within(.0001f));
+                Assert.That(Vector3.Dot(b-a,camera.transform.up), Is.EqualTo(0f).Within(.0001f));
+                Assert.That(Vector3.Dot(b-a,camera.transform.forward), Is.EqualTo(-1f).Within(.0001f));
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
 
         /// <summary>Map the source top-left to its screen-plane offset regardless of depth lift.</summary>
         [Test]

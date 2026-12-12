@@ -7,6 +7,47 @@ namespace Aoc.Tests
 {
     public sealed class ClassicStructuresTests
     {
+        /// <summary>Only temporary policies return to automatic at their source-derived deadline.</summary>
+        [TestCase(ClassicGateMode.TemporaryOpen, ClassicGateMode.Automatic)]
+        [TestCase(ClassicGateMode.TemporaryClosed, ClassicGateMode.Automatic)]
+        [TestCase(ClassicGateMode.Open, ClassicGateMode.Open)]
+        [TestCase(ClassicGateMode.Closed, ClassicGateMode.Closed)]
+        [TestCase(ClassicGateMode.Automatic, ClassicGateMode.Automatic)]
+        public void GatePolicyExpiresAtDeadline(ClassicGateMode mode, ClassicGateMode expired)
+        {
+            Assert.That(Match.GateOverrideTicks, Is.EqualTo(10 * Match.TicksPerSecond));
+            Assert.That(Match.EffectiveGateMode(mode, 300, 299), Is.EqualTo(mode));
+            Assert.That(Match.EffectiveGateMode(mode, 300, 300), Is.EqualTo(expired));
+        }
+
+        /// <summary>A queued temporary open action changes navigation and expires without modifying permanent policies.</summary>
+        [Test]
+        public void QueuedGateOverrideExpiresOnAutomaticPoll()
+        {
+            var navigation = new NavigationGrid(new bool[NavigationGrid.Columns * NavigationGrid.Rows]);
+            using var match = new Match(classicRules:true, navigation:navigation,
+                matchOptions:new ClassicMatchOptions(new[] { Civilization.Gaul, Civilization.Roman }));
+            int x = 0, z = 0;
+            Assert.That(match.TrySetObstacle(x,z,true), Is.True);
+            var add = typeof(Match).GetMethod("AddStructure",BindingFlags.Instance | BindingFlags.NonPublic);
+            int gate = (int)add.Invoke(match,new object[] { ClassicStructureKind.Gate, match.HomeSettlement(0),
+                0, navigation.GetCellCenter(x,z), Match.BuildingHealth, true });
+            for (int i = 0; i < Match.TicksPerSecond/2-1; i++) match.Step();
+            Assert.That(match.QueueGateMode(1,gate,ClassicGateMode.TemporaryOpen), Is.False);
+            Assert.That(match.QueueGateMode(0,gate,(ClassicGateMode)99), Is.False);
+            Assert.That(match.QueueGateMode(0,gate,ClassicGateMode.TemporaryOpen), Is.True);
+            match.Step();
+            Assert.That(match.StructureAt(gate).GateMode, Is.EqualTo(ClassicGateMode.TemporaryOpen));
+            Assert.That(match.StructureAt(gate).GateOpen, Is.True);
+            Assert.That(navigation.IsBlocked(x,z), Is.False);
+            Assert.That(match.GateOverrideRemaining(gate), Is.EqualTo(Match.GateOverrideTicks));
+            for (int i = 0; i < Match.GateOverrideTicks-1; i++) match.Step();
+            Assert.That(match.GateOverrideRemaining(gate), Is.EqualTo(1));
+            match.Step();
+            Assert.That(match.StructureAt(gate).GateMode, Is.EqualTo(ClassicGateMode.Automatic));
+            Assert.That(match.GateOverrideRemaining(gate), Is.Zero);
+        }
+
         [Test]
         public void TeutonCampUsesNativeRosterLimitsAndDoesNotDuplicateUnits()
         {

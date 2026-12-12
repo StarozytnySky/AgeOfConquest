@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.7 (Complete Classic Visuals candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.7.8 (Complete Classic Visuals candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Active Classic-only release sequence (supersedes historical next-stage labels)
@@ -10,7 +10,7 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 | Stage | Remaining scope | Status |
 | --- | --- | --- |
 | 0.6.6 | Complete Classic Gameplay | Audit source batch complete; two core rituals missing, 146 partial command cases awaiting paired observation; runtime acceptance open |
-| 0.6.7 | Complete Classic Visuals | In progress; native HUD geometry, measured scale comparison, full water-strip export/playback, original camp/cave bodies, camp silhouettes, directional Teuton field troops and Trader graphics, shoreline transition textures, airborne shadow anchors, directional fortification gallery and explicit gate policies authored; paired visual acceptance open |
+| 0.6.7 | Complete Classic Visuals | In progress; native HUD geometry, measured scale comparison, full water-strip export/playback, original camp/cave bodies, camp silhouettes, directional Teuton field troops and Trader graphics, shoreline transition textures, airborne shadow anchors, directional fortification gallery, independent source wall layers and timed gate policies authored; paired visual acceptance open |
 | 0.6.8 | Save, Load & Replay | Open; authoritative state, command boundary, schema, integrity, autosave, replay and migrations |
 | 0.6.9 | Map & Scenario Editor | Open; original map/scenario semantics, validation, trigger and event editing |
 | 0.6.10 | Audio, Tutorial & Classic Polish | Open; tutorial, audio and original multiplayer modes before parity gate |
@@ -34,9 +34,12 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 - [ ] 0.6.7.4: native unit animation coverage, direction, shadows and timing; Teuton and Trader runtime presentation, native attack anticipation, neutral controls and paired observations remain open.
 - [x] 0.6.7.3/0.6.7.5 source batch (0.6.7.7): use optional directional short-wall bodies and matched silhouettes for the existing prototype wall sample, with a provisional projection-to-axis mapping and fallback to the legacy architecture pack; record and render bounded visible bow action traces from original Arrow1 art without altering damage. Record actual arrow/wall submissions in F8 diagnostics and nominal additional atlas bytes.
 - [ ] 0.6.7.5: native arrow launch/impact timing, trajectories, per-class arrow selection, neutral camp/tower/ship shots, fire arrows and hit effects. Current cosmetic traces begin at the existing damage action and do not prove native flight.
-- [ ] 0.6.7.3: native connected fortress geometry, separately rendered architecture layers, exact sort/occlusion and gate animation. Current short-wall sample mapping is provisional.
+- [x] 0.6.7.3/0.6.7.6 source batch (0.6.7.8): export and independently verify 72 source body layers per season with original sort metadata; prefer the optional schema-4 atlas in the existing short-wall and closed-gate placeholder renderer. Preserve the composite fallback and union shadows. Implement source ten-second temporary gate overrides, distinct repair action, original O/C/R hotkeys and gate-context recruitment guards.
+- [ ] 0.6.7.3: native connected fortress geometry, exact native sort/occlusion and actual gate animation. Current short-wall sample and long-wall gate placeholder geometry remain provisional; independent layer sort-depth interpretation is unverified.
 - [ ] 0.6.7.6: full contextual HUD, original icons, health geometry, native button layout and interaction, all resolutions.
 - [ ] 0.6.7.7: paired original/candidate visual audit, Unity runtime and 20k full-render verification. Gameplay audit gaps remain mandatory; Adventure deferred; HD blocked.
+
+Offline regression for 0.6.7.8: 128/128 Python tests across 14 suites; 144 original body layer crops pixel-verified in both seasons; previous composite and shadow files unchanged. Eleven C# cases authored, not run. See `docs/ck/CK-0.6.7.8_VISUAL_CHECKPOINT.md`. Arrow timing, full geometry and visual acceptance remain open.
 
 Offline regression for 0.6.7.6: 127 Python tests passed across 14 suites; real exports and independent PNG verification passed for four seasonal fortification atlases (64 bodies and 64 silhouettes total). Four Unity EditMode cases authored, not executed. See `docs/ck/CK-0.6.7.6_VISUAL_CHECKPOINT.md`. Native wall geometry, runtime sorting, gate animation and paired visual acceptance remain open.
 
