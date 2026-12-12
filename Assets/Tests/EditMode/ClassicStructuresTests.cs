@@ -37,6 +37,54 @@ namespace Aoc.Tests
             Assert.That(camp.InsideCount, Is.EqualTo(40));
         }
 
+        /// <summary>Authored tents start with the source roster without occupying player population or enabling random placement.</summary>
+        [Test]
+        public void AuthoredTeutonCampStartsShelteredAndDeploysAgainstNearbyPlayers()
+        {
+            var nations = new[] { Civilization.Gaul,Civilization.Roman };
+            using var baseline = new Match(classicRules:true,matchOptions:new ClassicMatchOptions(nations));
+            Assert.That(baseline.TeutonCampCount,Is.Zero);
+            var home = baseline.UnitAt(0).Position;
+            var point = new Position(home.X,home.Z+1000);
+            using var match = new Match(classicRules:true,matchOptions:new ClassicMatchOptions(nations,teutonCamps:new[] { point }));
+            Assert.That(match.TeutonCampCount,Is.EqualTo(1));
+            Assert.That(match.TeutonCampAt(0).Owner,Is.EqualTo(-1));
+            Assert.That(match.TeutonCampAt(0).Count,Is.EqualTo(18));
+            Assert.That(match.TeutonCampAt(0).OutsideCount,Is.Zero);
+            Assert.That(match.TotalLivingCount,Is.EqualTo(baseline.TotalLivingCount));
+            for (int i = 0; i < Match.TicksPerSecond; i++) match.Step();
+            Assert.That(match.TeutonCampAt(0).OutsideCount,Is.EqualTo(ClassicTeutonCamp.ActiveArmy));
+            Assert.That(match.TeutonTroopCount(0),Is.EqualTo(match.TeutonCampAt(0).Count));
+        }
+
+        /// <summary>Scenario tent definitions cannot alias each other or be configured without infrastructure.</summary>
+        [Test]
+        public void AuthoredTeutonCampOptionsRejectInvalidDefinitions()
+        {
+            var nations = new[] { Civilization.Gaul,Civilization.Roman };
+            var point = new Position(1000,1000);
+            Assert.Throws<System.ArgumentException>(() => new ClassicMatchOptions(nations,teutonCamps:new[] { point,point }));
+            Assert.Throws<System.ArgumentException>(() => new ClassicMatchOptions(nations,enableInfrastructure:false,teutonCamps:new[] { point }));
+            Assert.Throws<System.ArgumentException>(() => new Match(classicRules:true,matchOptions:new ClassicMatchOptions(nations,teutonCamps:new[] { new Position(int.MaxValue,0) })));
+        }
+
+        /// <summary>Repeated authored tent simulations retain identical roster order, movement and health.</summary>
+        [Test]
+        public void AuthoredTeutonPatrolIsDeterministic()
+        {
+            var options = new ClassicMatchOptions(new[] { Civilization.Gaul,Civilization.Roman },teutonCamps:new[] { new Position(-27000,1000) });
+            using var first = new Match(classicRules:true,matchOptions:options);
+            using var second = new Match(classicRules:true,matchOptions:options);
+            for (int t = 0; t < 80; t++) { first.Step(); second.Step(); }
+            Assert.That(first.TeutonTroopCount(0),Is.EqualTo(second.TeutonTroopCount(0)));
+            for (int i = 0; i < first.TeutonTroopCount(0); i++)
+            {
+                var a = first.TeutonTroopAt(0,i); var b = second.TeutonTroopAt(0,i);
+                Assert.That(a.Id,Is.EqualTo(b.Id)); Assert.That(a.Health,Is.EqualTo(b.Health));
+                Assert.That(a.Position,Is.EqualTo(b.Position)); Assert.That(a.Outside,Is.EqualTo(b.Outside));
+            }
+        }
+
         [Test]
         public void BoardingAllowsNonHostileVesselsButDoesNotGrantShipControl()
         {

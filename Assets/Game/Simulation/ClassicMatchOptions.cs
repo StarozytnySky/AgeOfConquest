@@ -12,6 +12,10 @@ namespace Aoc.Simulation
         private readonly int[] teams;
         private readonly ClassicCaveDefinition[] caves;
         private readonly bool[] helpSacrificePlayers;
+        private readonly Position[] teutonCamps;
+        public int TeutonCampCount => teutonCamps.Length;
+        /// <summary>Read an authored Teuton tent location.</summary>
+        public Position TeutonCampAt(int index) => teutonCamps[index];
         public int CaveCount => caves.Length;
         /// <summary>Read an immutable authored cave endpoint.</summary>
         public ClassicCaveDefinition CaveAt(int index) => caves[index];
@@ -26,7 +30,7 @@ namespace Aoc.Simulation
         public ClassicVictoryRule VictoryRule { get; }
         public bool EnableInfrastructure { get; }
         /// <summary>Validate and copy all match options, including optional authored caves and research grants.</summary>
-        public ClassicMatchOptions(IReadOnlyList<Civilization> nations, ClassicVictoryRule victoryRule = ClassicVictoryRule.Elimination, bool enableInfrastructure = true, IReadOnlyList<int> teams = null, bool sharedSupport = false, int victoryLimit = 0, bool sharedVision = false, bool scenarioCargoBoats = false, bool sharedControl = false, IReadOnlyList<ClassicCaveDefinition> caves = null, IReadOnlyList<int> helpSacrificePlayers = null)
+        public ClassicMatchOptions(IReadOnlyList<Civilization> nations, ClassicVictoryRule victoryRule = ClassicVictoryRule.Elimination, bool enableInfrastructure = true, IReadOnlyList<int> teams = null, bool sharedSupport = false, int victoryLimit = 0, bool sharedVision = false, bool scenarioCargoBoats = false, bool sharedControl = false, IReadOnlyList<ClassicCaveDefinition> caves = null, IReadOnlyList<int> helpSacrificePlayers = null, IReadOnlyList<Position> teutonCamps = null)
         {
             if (nations == null || nations.Count < 2 || nations.Count > Match.MaximumPlayers) throw new ArgumentOutOfRangeException(nameof(nations));
             if ((uint)victoryRule > (uint)ClassicVictoryRule.TimeLimitScore) throw new ArgumentOutOfRangeException(nameof(victoryRule));
@@ -58,6 +62,17 @@ namespace Aoc.Simulation
             {
                 if ((uint)player >= nations.Count || !enableInfrastructure) throw new ArgumentException("Help Sacrifice requires a valid player and infrastructure.", nameof(helpSacrificePlayers));
                 this.helpSacrificePlayers[player] = true;
+            }
+            if ((teutonCamps?.Count ?? 0) > 32 || !enableInfrastructure && (teutonCamps?.Count ?? 0) != 0)
+                throw new ArgumentException("Teuton tents require infrastructure and at most 32 authored sites.", nameof(teutonCamps));
+            this.teutonCamps = new Position[teutonCamps?.Count ?? 0];
+            var campPositions = new HashSet<Position>();
+            for (int i = 0; i < this.teutonCamps.Length; i++)
+            {
+                Position point = teutonCamps[i];
+                if (!campPositions.Add(point) || cavePositions.Contains(point))
+                    throw new ArgumentException("Teuton tents require distinct locations.", nameof(teutonCamps));
+                this.teutonCamps[i] = point;
             }
             VictoryRule = victoryRule; EnableInfrastructure = enableInfrastructure; SharedSupport = sharedSupport;
         }

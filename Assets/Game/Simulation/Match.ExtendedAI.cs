@@ -94,6 +94,35 @@ namespace Aoc.Simulation
                 break;
             }
         }
+        /// <summary>Preserve independently commanded hero squads and assign distinct known capture sites where possible.</summary>
+        private void PlanSecondaryAiArmies(int faction,int primaryHero,int primarySite,List<int> army)
+        {
+            var leaders = new List<int>();
+            foreach (int id in army) if (id != primaryHero && TryGetUnit(id,out UnitState unit) && unit.ClassId == ClassicUnitClass.Hero) leaders.Add(id);
+            leaders.Sort();
+            var reserved = new HashSet<int> { primarySite };
+            foreach (int leader in leaders)
+            {
+                if (!TryGetUnit(leader,out UnitState hero) || heroSquads.Find(leader) == null) continue;
+                int goal = -1; long best = long.MaxValue;
+                for (int site = 0; site < settlements.Count; site++)
+                {
+                    if (reserved.Contains(site) || !TryKnownCapturable(faction,site) || !TryGetKnownSettlement(faction,site,out SettlementState known,out _)) continue;
+                    long score = hero.Position.DistanceSquared(known.Position);
+                    if (known.Owner >= 0) score += 16000L*16000;
+                    if (score < best) { best = score; goal = site; }
+                }
+                if (goal < 0) continue;
+                var group = new List<int> { leader };
+                foreach (int id in army) if (heroSquads.Commander(id) == leader) group.Add(id);
+                bool already = true;
+                foreach (int id in group) if (CaptureTarget(faction,id) != goal && (!structureAttacks.TryGetValue(id,out var attack) || !attack.CaptureAfter || structures[attack.Target].Site != goal)) { already = false; break; }
+                if (!already && !QueueCapture(faction,group,goal)) continue;
+                reserved.Add(goal);
+                foreach (int id in group) army.Remove(id);
+            }
+        }
+
         /// <summary>Deliver food or gold using existing scenario cargo boats; route selection is conservative and provisional.</summary>
         private void PlanNavalCargo(int faction,int home)
         {

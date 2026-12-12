@@ -1,3 +1,11 @@
+# 0.6.6.5 — Classic Teuton camps, wildlife & AI (candidate)
+
+- Wire explicitly authored Teuton tents into Match without extending faction-indexed player arrays; validate positions, initialize shelter rosters, deploy bounded field troops, respawn, retire, return, feed and provisionally transfer ownership after the roster is exhausted.
+- Add provisional two-way neutral field combat and wolf pursuit of nearby deer and vulnerable land units using reference class damage and cooldowns. Ordinary player combat has priority; exact native target ranking, animation, rewards and combat simultaneity remain open.
+- Preserve existing independent AI hero rosters, and assign secondary hero groups distinct known capture objectives where available.
+- Show visible camp and field troop labels. No automatic random placement, native tent art, direct player control of captured camp units or guessed global ritual effects are enabled.
+- Record source hashes, add four NUnit cases and retain all manual Classic acceptance gates.
+
 # 0.6.6.4 — Classic siege, naval & wildlife (candidate)
 
 - Retain legal automatic catapult targets and use the original one-second idle search interval; preserve explicit stop and projectile behavior.

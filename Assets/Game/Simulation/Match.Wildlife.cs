@@ -5,7 +5,7 @@ namespace Aoc.Simulation
 {
     public struct WildlifeState
     {
-        public int Id, Health, ControlledUnit, PackId, NextDecisionTick, SpeedPercent, LastReleasedUnit;
+        public int Id, Health, ControlledUnit, PackId, NextDecisionTick, SpeedPercent, LastReleasedUnit, HuntAnimal, HuntUnit, NextHuntStrike;
         public ClassicUnitClass ClassId;
         public Position Position, Destination, Facing;
         public bool Grazing, LongDeerMovePending;
@@ -59,7 +59,7 @@ namespace Aoc.Simulation
             // Bound records without recycling stable wildlife identities.
             if (wildlife.Count >= WildlifeLimit) return -1;
             int index = wildlife.Count;
-            wildlife.Add(new WildlifeState { Id = index, ClassId = kind, Position = point, Destination = point, Health = ClassicUnitCatalog.Get(kind).Health, ControlledUnit = -1, LastReleasedUnit = -1, PackId = pack, NextDecisionTick = Tick + 1 + index % TicksPerSecond, SpeedPercent = 100 });
+            wildlife.Add(new WildlifeState { Id = index, ClassId = kind, Position = point, Destination = point, Health = ClassicUnitCatalog.Get(kind).Health, ControlledUnit = -1, LastReleasedUnit = -1, HuntAnimal = -1, HuntUnit = -1, PackId = pack, NextDecisionTick = Tick + 1 + index % TicksPerSecond, SpeedPercent = 100 });
             return index;
         }
         /// <summary>Claim a nearby animal's visible same-class pack, or place an eagle when no neutral animal is nearby.</summary>
@@ -103,7 +103,7 @@ namespace Aoc.Simulation
                 controlledWildlife.Remove(id); animal.ControlledUnit = -1;
                 if (TryGetUnit(id,out UnitState unit) && unit.Alive)
                 {
-                    animal.LastReleasedUnit = id; animal.Health = unit.Health; animal.Grazing = animal.LongDeerMovePending = false; animal.Position = animal.Destination = unit.Position; animal.NextDecisionTick = Tick + TicksPerSecond;
+                    animal.LastReleasedUnit = id; animal.Health = unit.Health; animal.Grazing = animal.LongDeerMovePending = false; animal.HuntAnimal = animal.HuntUnit = -1; animal.Position = animal.Destination = unit.Position; animal.NextDecisionTick = Tick + TicksPerSecond;
                     CancelTactical(id); DamageItemTarget(id,int.MaxValue);
                 }
                 else animal.Health = 0;
@@ -133,9 +133,12 @@ namespace Aoc.Simulation
                 if (Tick >= animal.NextDecisionTick)
                 {
                     animal.NextDecisionTick = Tick + 2 * TicksPerSecond;
-                    ChooseWildlifeDestination(ref animal);
+                    if (animal.ClassId == ClassicUnitClass.Wolf) SelectWolfPrey(ref animal);
+                    if (animal.ClassId != ClassicUnitClass.Wolf || animal.HuntAnimal < 0 && animal.HuntUnit < 0) ChooseWildlifeDestination(ref animal);
                 }
-                if (animal.Wandering)
+                if (animal.ClassId == ClassicUnitClass.Wolf && (animal.HuntAnimal >= 0 || animal.HuntUnit >= 0))
+                    AdvanceWolfHunt(ref animal);
+                if (animal.Neutral && animal.Wandering)
                 {
                     int speed = Math.Max(1, ClassicUnitCatalog.Spec(animal.ClassId).Speed * animal.SpeedPercent / 100);
                     Position next = MovementKernel.Advance(new MovementInput { From = animal.Position, To = animal.Destination, Speed = speed });

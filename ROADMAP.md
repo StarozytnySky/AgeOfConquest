@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.6.4 (Classic Siege, Naval & Wildlife candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.6.5 (Classic Teuton Camps, Wildlife & AI candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Active Classic-only release sequence (supersedes historical next-stage labels)
@@ -9,7 +9,7 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 
 | Stage | Remaining scope | Status |
 | --- | --- | --- |
-| 0.6.6 | Complete Classic Gameplay | In progress; siege/naval/animal behavior, direct diplomacy HUD, isolated Teuton roster and bounded AI extensions added |
+| 0.6.6 | Complete Classic Gameplay | In progress; siege/naval/animal behavior, direct diplomacy HUD, authored Teuton roster integration, wolf hunting and independent AI hero objectives added |
 | 0.6.7 | Complete Classic Visuals | Open; paired camera, terrain, architecture, units, effects, HUD and animations |
 | 0.6.8 | Save, Load & Replay | Open; authoritative state, command boundary, schema, integrity, autosave, replay and migrations |
 | 0.6.9 | Map & Scenario Editor | Open; original map/scenario semantics, validation, trigger and event editing |
@@ -32,7 +32,8 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 - [ ] 0.6.6.4 remaining: paired original diplomacy interaction, actual relation and grant semantics, Allied victory toggle and team grouping, native score formulas, original multiplayer semantics. AI treaty responses are not a requirement unless verified in the original.
 - [x] 0.6.6.4 siege/naval/wildlife source batch: retain valid automatic catapult targets, one-second idle search; non-hostile passenger boarding with reservations and cancel/revalidate; ShipS inherited full unload retirement, provisional same-water non-hostile port delivery; deer grazing/long movement/flee centroid, wolf avoidance/rest healing.
 - [x] 0.6.6.4 neutral camp component: native roster limits, initial spawn credit, pair respawn, reserve/patrol roster, retirement and capture guard implemented in isolated `ClassicTeutonCamp` and regression cases.
-- [ ] 0.6.6.5: native siege prioritization, holder geometry and allied vessel edge cases, full wolf hunting and bird flight, neutral Teuton camp placement/rendering/combat and integration of camp roster with Match; Teuton Uprising and Starvation still missing. The camp component is not a playable neutral camp yet.
+- [x] 0.6.6.5 source batch: authored Teuton camp options, independent live roster, initial shelter, bounded field deployment/return, pair respawn, shelter feeding value, casualty retirement, provisional capture, basic typed combat/retaliation and visible HUD labels; wolf hunting against deer and vulnerable land targets; protect existing secondary hero rosters and assign separate known AI capture sites. Four NUnit cases added, not executed here.
+- [ ] 0.6.6.5 remaining: native random placement, tent art/selection, neutral unit targeting and player control after capture, full patrol/holder/feeding/hunger and combat timing/rewards, Teuton Uprising and Starvation (native effects and timing unresolved), wolf pack engagement/split/towers and bird flight, siege geometry and allied vessel edge cases. New neutral combat is provisional and not covered by existing 20k benchmarks unless authored camps are supplied.
 - [x] 0.6.6.4 AI source batch: all battle ships with fleet-only target lookup, preserve embark/disembark plans; recreate loaded cargo boat at compatible owned port when needed; reserve catapult crew slots and prioritize closed hostile gates.
 - [ ] 0.6.6.6: native strategic squad, naval transport and siege/entry state machine; multiple armies, difficulty and original behavior; performance of the new paths unmeasured.
 - [ ] 0.6.6.7: complete gameplay audit; execute current C# tests, stress and paired scenarios before declaring complete.

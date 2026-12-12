@@ -85,6 +85,25 @@ namespace Aoc.Tests
             Assert.That(moved,Is.True);
         }
 
+        /// <summary>Close deer prey is damaged by a neutral wolf without adding either animal to player population.</summary>
+        [Test]
+        public void NeutralWolfHuntsNearbyDeer()
+        {
+            using var match = new Match(world:WorldLayout.FromScale(4),classicRules:true,
+                matchOptions:new ClassicMatchOptions(new[] { Civilization.Gaul,Civilization.Roman }));
+            var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            var animals = (System.Collections.Generic.List<WildlifeState>)typeof(Match).GetField("wildlife",flags).GetValue(match);
+            animals.Clear();
+            var add = typeof(Match).GetMethod("AddNeutralAnimal",flags);
+            var point = new Position(0,match.World.HalfDepth-1000);
+            add.Invoke(match,new object[] { ClassicUnitClass.Wolf,point,0 });
+            add.Invoke(match,new object[] { ClassicUnitClass.Deer,point,1 });
+            int before = match.TotalLivingCount;
+            match.Step();
+            Assert.That(match.WildlifeAt(1).Health,Is.LessThan(ClassicUnitCatalog.Get(ClassicUnitClass.Deer).Health));
+            Assert.That(match.TotalLivingCount,Is.EqualTo(before));
+        }
+
         [Test]
         public void LoadedMuleTransfersLocalGoldWithoutDuplication()
         {

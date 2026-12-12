@@ -320,6 +320,7 @@ namespace Aoc.Simulation
             }
             InitializeStructures(terrain);
             InitializeCaves(matchOptions);
+            InitializeTeutonCamps(matchOptions);
             if (matchOptions?.ScenarioCargoBoats == true) SpawnScenarioCargoBoats();
             if (fogOfWar) { Fog = new WorldFog(World, settlements.Count, PlayerCount); Fog.Refresh(units, settlements, structures, SharedSightMasks()); }
             if (ClassicRules) { SeedSkirmishItems(); SeedRuins(); SeedStonehenge(); if (InfrastructureEnabled) SeedWildlife(terrain?.Seed ?? 0); }
@@ -534,9 +535,10 @@ namespace Aoc.Simulation
             MoveUnits();
             if (ClassicRules && !benchmark) { ResolveGarrisonEntries(); ResolveRuinVisits(); ResolveNaval(); ResolveCaveTravel(); }
             if (useSpatialGrid) grid.Rebuild(units);
-            if (ClassicRules && !benchmark && wildlife.Count != 0) AdvanceNeutralWildlife();
             phase?.Invoke("movement-spatial");
             ResolveCombat();
+            if (ClassicRules && !benchmark && wildlife.Count != 0) AdvanceNeutralWildlife();
+            if (ClassicRules && !benchmark && teutonCamps.Count != 0) AdvanceTeutonCamps();
             if (ClassicRules && !benchmark) ResolveStructures();
             if (!benchmark) { if (ClassicRules) ResolveClassicCapture(); else CaptureSettlements(); }
             if (ClassicRules && !benchmark) { ResolveItemApproaches(); ResolveReligiousOrders(); ResolveTownActions(); ResolveInfrastructure(); ResolveJupiterOrders(); ResolveRituals(); ResolveGlobalRitual(); ResolveLoans(); EvaluateClassicVictory(); }

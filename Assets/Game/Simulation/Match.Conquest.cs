@@ -223,7 +223,12 @@ namespace Aoc.Simulation
                 aiScout = scoutCandidate; army.Remove(aiScout); QueueExplore(faction, new[] { aiScout }, newScout.Position);
             }
             if (army.Count == 0) return;
-            if (hero >= 0 && HeroMemberCount(faction, hero) < HeroCapacity(faction, hero)) TryQueueHeroAttachFromSelection(faction, hero, army);
+            if (hero >= 0 && HeroMemberCount(faction, hero) < HeroCapacity(faction, hero))
+            {
+                var unassigned = new List<int>();
+                foreach (int id in army) if (heroSquads.Commander(id) < 0) unassigned.Add(id);
+                TryQueueHeroAttachFromSelection(faction, hero, unassigned);
+            }
             // Defend an owned fortress against visible nearby hostiles before expanding.
             int threat = -1; long threatDistance = 16000L * 16000;
             if (home >= 0) for (int i = 0; i < units.Count; i++)
@@ -252,6 +257,7 @@ namespace Aoc.Simulation
             }
             if (goal >= 0)
             {
+                PlanSecondaryAiArmies(faction,hero,goal,army);
                 var idle = new List<int>(); foreach (int id in army) if (CaptureTarget(faction, id) != goal && (!structureAttacks.TryGetValue(id,out var attack) || !attack.CaptureAfter || structures[attack.Target].Site != goal)) idle.Add(id);
                 if (idle.Count > 0) QueueCapture(faction, idle, goal);
                 return;
