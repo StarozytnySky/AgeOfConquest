@@ -4,8 +4,8 @@
   "counts": {
     "partial": 146,
     "missing": 2,
-    "unresolved": 1,
-    "scenario": 1
+    "unresolved": 0,
+    "scenario": 2
   },
   "source_inventory": {
     "commands": 150,
@@ -106,9 +106,11 @@
         "Inn"
       ],
       "status": "scenario",
-      "area": "adventure transport",
+      "area": "adventure party transport",
       "representative_source": null,
-      "script_references": []
+      "script_references": [
+        "SUBAI\\INN_TRANSPORT_REQUEST.VS"
+      ]
     },
     {
       "index": 7,
@@ -142,11 +144,12 @@
       "objects": [
         "Unit"
       ],
-      "status": "unresolved",
-      "area": "command semantics",
+      "status": "scenario",
+      "area": "adventure party transport",
       "representative_source": null,
       "script_references": [
         "SUBAI\\HERO_TRANSPORT.VS",
+        "SUBAI\\INN_TRANSPORT_REQUEST.VS",
         "SUBAI\\UNIT_TRANSPORT.VS",
         "SUBAI\\UNIT_TRANSPORT_VERIFY.VS"
       ]
@@ -1945,6 +1948,7 @@
     "SUBAI\\HERO_MOVEINFIGHT_VERIFY.VS": "ca14f7128961d524ad904d65c2edf063bd508dc534c6fc6f6ab74ddc98f1f080",
     "SUBAI\\HERO_TELEPORT.VS": "52b3a186350d361ec87ff64e5249fc841f2069471de761aa081f3b901fcb483b",
     "SUBAI\\HERO_TRANSPORT.VS": "25f9d231004ff4627c7c3bab390898d8e51315aa3dcf69fb172f75a83edb819f",
+    "SUBAI\\INN_TRANSPORT_REQUEST.VS": "b601a5b55879e0ddfa712ec5436c9d3331480b280f4af9a6f8b9003a677efe5a",
     "SUBAI\\STONEHENGE_BLOODLUST.VS": "bcfc20a8b8100eb3291b5848614fd16eecf7bf3c834286a146f2fd5db1883aea",
     "SUBAI\\STONEHENGE_BLOODLUST_VERIFY.VS": "1343034de8da6e7f7bf635e1b50de1f8c76d5c32ce4cd2e5b3cfa120201bccc1",
     "SUBAI\\STONEHENGE_DEATH_WISH.VS": "b3dd4596b85bc35679eb262e9e6ddf43a206a6fd8e5d5a0e7f7f3949345bee19",

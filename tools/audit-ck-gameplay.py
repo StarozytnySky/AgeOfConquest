@@ -51,8 +51,7 @@ GROUPS = (
     ('partial', 'hero combat reposition', 'Match.TacticalOrders.cs', [29]),
     ('partial', 'ritual joining (explicit native research gate)', 'Match.Rituals.cs', [30]),
     ('partial', 'authored cave travel', 'Match.Caves.cs', [16]),
-    ('unresolved', 'command semantics', None, [9]),
-    ('scenario', 'adventure transport', None, [6]),
+    ('scenario', 'adventure party transport', None, [6,9]),
 )
 
 
@@ -99,6 +98,10 @@ def audit(source):
             key = 'SUBAI\\' + method + '.VS'
             if key not in pack.entries:
                 raise ValueError(f'Missing original method script: {key}')
+            refs.append(key)
+            scripts[key] = hashlib.sha256(pack.read(key)).hexdigest()
+        if index in (6, 9):
+            key = 'SUBAI\\INN_TRANSPORT_REQUEST.VS'
             refs.append(key)
             scripts[key] = hashlib.sha256(pack.read(key)).hexdigest()
         if index == 16:

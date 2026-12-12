@@ -19,6 +19,48 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(len({case["id"] for case in cases}), 150)
         self.assertTrue(all(case["status"] == "open" for case in cases))
 
+    def test_adventure_scope_preserves_full_inventory(self):
+        cases = review.ledger_cases(review.load(review.LEDGER), review.ROOT)
+        progress = review.gameplay_progress(cases)
+        self.assertEqual(progress["required"], 148)
+        self.assertEqual(progress["deferred"], 2)
+        self.assertEqual(progress["implementation"], {"partial": 146, "missing": 2})
+        self.assertEqual(len(progress["pending"]), 148)
+        self.assertEqual({row["id"] for row in cases if row["scope"] == "adventure-deferred"},
+                         {"CMD-006", "CMD-009"})
+
+    def test_difference_and_missing_implementation_remain_open(self):
+        cases = review.ledger_cases(review.load(review.LEDGER), review.ROOT)
+        for row in cases:
+            row["status"] = "observed-match"
+        cases[7]["status"] = "observed-difference"
+        progress = review.gameplay_progress(cases)
+        self.assertEqual(set(progress["pending"]), {"CMD-001", "CMD-005", "CMD-007"})
+        self.assertEqual(progress["status"], "open")
+
+    def test_import_difference_not_closed_and_scope_cannot_be_overwritten(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "review.json"
+            (path.parent / "note.txt").write_text("paired observation")
+            def template():
+                return {"version": "0.6.6.7", "reference": review.REFERENCE,
+                        "commandCases": review.ledger_cases(review.load(review.LEDGER), review.ROOT),
+                        "manualGates": [], "scopeDecisions": dict(review.SCOPE_DECISIONS)}
+            old = template()
+            row = old["commandCases"][7]
+            row.update(status="observed-difference", originalObservation="original", expectedBehavior="expected",
+                       actualBehavior="different", reproductionSteps="steps", gameVersion=old["version"],
+                       environment="Windows", evidencePaths=["note.txt"], scope="adventure-deferred")
+            path.write_text(json.dumps(old))
+            result = template()
+            verdict = review.import_manual_evidence(result, path)
+            self.assertIn("CMD-007", verdict["pending"])
+            self.assertNotIn("CMD-006", verdict["pending"])
+            self.assertEqual(result["commandCases"][7]["scope"], "classic-required")
+            old["scopeDecisions"]["Adventure"] = "undecided"
+            path.write_text(json.dumps(old))
+            self.assertEqual(review.import_manual_evidence(template(), path)["status"], "failed")
+
     def test_partial_cave_and_help_commands_remain_open(self):
         ledger = review.load(review.LEDGER)
         commands = {entry["index"]: entry for entry in ledger["commands"]}
@@ -27,7 +69,7 @@ class ReviewTests(unittest.TestCase):
         self.assertIn("CLASSES\\TELEPORT_1.SC.XML", commands[16]["script_references"])
         self.assertEqual(commands[30]["status"], "partial")
         self.assertIn("SUBAI\\DRUID_HELP_VERIFY.VS", commands[30]["script_references"])
-        self.assertEqual(commands[9]["status"], "unresolved")
+        self.assertEqual(commands[9]["status"], "scenario")
         self.assertTrue(all(case["status"] == "open" for case in review.ledger_cases(ledger, review.ROOT)))
 
     def test_duplicate_command_rejected(self):

@@ -1,28 +1,29 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.6.6 (Classic Map Objects, Wildlife & AI Profiles candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.6.7 (Complete Gameplay Audit candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Active Classic-only release sequence (supersedes historical next-stage labels)
 
-User reported that all requested 0.6.5.1 tests passed. No individual logs were supplied in that message; do not infer manual, GPU or soak acceptance. Complete remaining 0.6.x stages without per-stage approval. Classic fidelity is a hard prerequisite for Remastered HD. No original feature may be silently dropped from the parity scope; original multiplayer modes are included in the eventual Classic acceptance scope, while new online features are outside it.
+User reported that all requested 0.6.5.1 tests passed. No individual logs were supplied in that message; do not infer manual, GPU or soak acceptance. Complete remaining 0.6.x stages without per-stage approval. Classic fidelity is a hard prerequisite for Remastered HD. On 2026-12-12 the project owner deferred Adventure/campaign as an optional add-on. Only confirmed campaign-exclusive features are excluded; original multiplayer modes are included in eventual Classic acceptance, while new online features are outside it.
 
 | Stage | Remaining scope | Status |
 | --- | --- | --- |
-| 0.6.6 | Complete Classic Gameplay | In progress; siege/naval/animal behavior, direct diplomacy HUD, authored Teuton roster integration, wolf hunting, generated tents, wildlife group ranges and source difficulty profiles added |
+| 0.6.6 | Complete Classic Gameplay | Audit source batch complete; two core rituals missing, 146 partial command cases awaiting paired observation; runtime acceptance open |
 | 0.6.7 | Complete Classic Visuals | Open; paired camera, terrain, architecture, units, effects, HUD and animations |
 | 0.6.8 | Save, Load & Replay | Open; authoritative state, command boundary, schema, integrity, autosave, replay and migrations |
 | 0.6.9 | Map & Scenario Editor | Open; original map/scenario semantics, validation, trigger and event editing |
-| 0.6.10 | Adventure, Audio & Polish | Open; original campaign, tutorial, audio and original multiplayer modes before parity gate |
+| 0.6.10 | Audio, Tutorial & Classic Polish | Open; tutorial, audio and original multiplayer modes before parity gate |
 | 0.6.11 | Final Classic Release Audit | Open; original-versus-candidate evidence, 20k full game, soak, clean packaging and license audit |
-| 0.7.x | Remastered HD | BLOCKED until full Classic acceptance |
+| 0.7.x | Remastered HD | BLOCKED until full in-scope Classic acceptance |
+| Optional expansion | Adventure | Deferred by owner; no core acceptance dependency |
 
 ### 0.6.6 — Complete Classic Gameplay
 
 - [x] Re-read original COMMANDS.XML and Stonehenge scripts; implement partial `attack_unit_type`, positional unit `approach` and `moveinfight` (hero-only combat reposition with seven-second hold). Stable IDs, visibility and hostile checks, selection ownership and existing tactical queues retained. Ctrl modifier for typed attack is source-backed; approach binding is provisional.
 - [x] Enable infrastructure in all managed stress faction counts and matching warmup; require it in runner and review. Add four tactical and two multi-faction NUnit cases and one Python regression method. All 108 offline Python tests passed; new managed benchmarks not measured here.
 - [x] 0.6.6.1 source batch: moving-unit approach with visibility revalidation and queue continuation, Help Sacrifice late join for same-owner active ritual (requires explicit scenario research grant), authored linked cave travel including selected hero army and cancellation. Added shared regression coverage. No random-map cave placement or inferred default ritual unlock.
-- [ ] 0.6.6.1 remaining: exact typed attack/approach/combat reposition semantics, allied ritual joining and native Help Sacrifice unlock/contribution behavior, native cave holder/exit geometry and random placement, Adventure `transport`, Starvation amount/timing and Teuton tent behavior; paired observation required.
+- [ ] 0.6.6.1 remaining: exact typed attack/approach/combat reposition semantics, allied ritual joining and native Help Sacrifice unlock/contribution behavior, native cave holder/exit geometry and random placement, Starvation amount/timing and Teuton tent behavior; paired observation required.
 - [x] 0.6.6.2 source batch: melee stand-ground 120-reference-unit guard area, target-loss return and strike revalidation; stationary mage healing with original animation timing; civilian escort/central placement and mounted ranged class role; separate immediate tavern transactions from timed service jobs and correct HUD timer labels. Source-backed constants and provisional behavior documented.
 - [ ] 0.6.6.2: exact native guard target ranking, queued-command exit, path/animation semantics, mage target ranking and hero stance behavior; combat, formation bonuses, hero command and progression parity still require paired original observations.
 - [x] 0.6.6.3 source batch: 250/1000 loads and return to origin, full successful land unload retires wagon, partial delivery preserves overflow; ceasefire-gated foreign outpost tribute and land unloading (not foreign withdrawals); revalidate relation on arrival.
@@ -38,9 +39,11 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 - [ ] 0.6.6.6: native strategic squad, naval transport and siege/entry state machine; multiple armies, difficulty and original behavior; performance of the new paths unmeasured.
 - [x] 0.6.6.6 source batch: optional generated Teuton tents with source count bounds, provisional deterministic placement and four original map restriction switches; seed whole wildlife groups using size-specific source ranges; split local wolf packs larger than four, avoid nearby towers/tents, preliminary crow following. Add per-AI Easy/Normal/Hard profiles from `AI/AI.INI` with combined dispatch cadence, candidate count/attention limits, mage ratios and Hard healing item use; remove arbitrary 40-unit recruitment cap. Eight NUnit cases prepared, not executed here.
 - [ ] 0.6.6.6 remaining: native influence-based placement and other restrictions, cave pairing, captured tent army player control, full neutral combat, fish/bird flight, full pack dynamics, independent AI schedulers, rating caps, strategic recruitment/transport and defense personality; current runtime and stress results required. See `docs/ck/CK-0.6.6.6_GAMEPLAY_CHECKPOINT.md`.
-- [ ] 0.6.6.7: complete gameplay audit; execute current C# tests, stress and paired scenarios before declaring complete.
+- [x] 0.6.6.7: regenerate the original command ledger from data.pak; resolve party-only transport (CMD-006, CMD-009) as deferred Adventure scope. Separate scoped implementation and manual observations, keep observed differences pending and protect the recorded scope decision from evidence imports.
+- [ ] 0.6.6.7: implement the two missing global rituals when their native effects are known; execute current C# tests, stress and paired scenarios before declaring Classic gameplay complete. See `docs/ck/CK-0.6.6.7_GAMEPLAY_AUDIT.md`.
+- [ ] 0.6.7 visual implementation may proceed in parallel with unresolved gameplay verification; no Classic or HD release sign-off until the in-scope gaps close.
 
-Ledger: 146 partial, 2 missing, 1 unresolved, 1 scenario; all 150 manual acceptance cases remain open. See `docs/ck/CK-0.6.6.4_GAMEPLAY_CHECKPOINT.md` and preceding checkpoints. Offline Python regression: 109/109 passed across 12 suites; eight new NUnit cases authored for 0.6.6.6; managed and Unity execution not available in the authoring environment.
+Ledger: 150 inventory entries; 148 required core cases (146 partial, 2 missing), 2 deferred Adventure cases, 0 unresolved classifications. All 148 core manual acceptance cases remain open. 0.6.6.7 offline Python regression: 112/112 passed (three new audit tests); no C# runtime execution. See `docs/ck/CK-0.6.6.4_GAMEPLAY_CHECKPOINT.md` and preceding checkpoints. Offline Python regression: 109/109 passed across 12 suites; eight new NUnit cases authored for 0.6.6.6; managed and Unity execution not available in the authoring environment.
 
 ## 0.6.5.1–0.6.5.4 — Combined Classic Acceptance continuation (0.6.5.1 candidate)
 
@@ -83,7 +86,7 @@ See `docs/ck/CK-13_14_FINAL_CLASSIC_ACCEPTANCE.md`. 4/8 player benchmarks disabl
 - 0.4.x: local asset decoding, calibration and renderer integration.
 - 0.5.x: CK-13.7 hero squads started in 0.5.0; CK-13.8 progression implemented in 0.5.1; 0.5.1.1 contextual hero selection/attach and nonblocking movement; 0.5.1.2 road-neutral routing and uniform land speed; 0.5.1.3 coordinated marches, direct steering and click feedback; 0.5.2 advanced orders, queueing, follow/reform and training approach; 0.5.3 combines CK-13.10 inventory, CK-13.11 explicit capture/loyalty, two-player CK-13.12 diplomacy, CK-13.13 baseline AI and CK-13.9 Explore. Continue larger implementation batches; defer full runtime tests to final audit at user request.
 - 0.6.x: CK-13.14 gameplay fidelity, missing implementation, visual acceptance, performance and stability, including 20k active units.
-- 0.7.x: BLOCKED until every original Classic gameplay, visual and original-mode acceptance gate is verified; no HD development before full original fidelity.
+- 0.7.x: BLOCKED until every in-scope original Classic gameplay, visual and original-mode acceptance gate is verified; no HD development before full original fidelity.
 
 | Stage | Status | Gate |
 | --- | --- | --- |

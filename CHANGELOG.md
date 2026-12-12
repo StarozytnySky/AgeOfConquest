@@ -1,3 +1,10 @@
+# 0.6.6.7 — Complete Gameplay Audit (candidate)
+
+- Re-extract the original data.pak and regenerate the pinned 150-command ledger. Resolve transport and transport_request as Adventure-only party travel through an open inn, retaining both in the inventory.
+- Record the owner's Adventure deferral in the acceptance scope. Keep 148 core command cases mandatory, including cave travel and strategic cargo; 146 have partial implementations, two rituals remain missing.
+- Report command coverage, observed matches and pending differences separately, per area and globally. Prevent imported evidence from changing the recorded Adventure scope; observed differences remain pending.
+- Record remaining source/runtime evidence gaps and keep the Classic and Remastered HD gates open/blocked respectively. No new gameplay effects are invented; this batch changes audit tools, source inventory and documentation, not simulation logic.
+
 # 0.6.6.6 — Classic map objects, wildlife & AI profiles (candidate)
 
 - Generate optional Teuton camps with original size-dependent count bounds and bounded deterministic placement; expose four original map restriction toggles.

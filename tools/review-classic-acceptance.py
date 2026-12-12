@@ -17,6 +17,13 @@ REFERENCE = "Celtic Kings: Rage of War"
 _runner_spec = importlib.util.spec_from_file_location("acceptance_runner", Path(__file__).with_name("run-classic-acceptance.py"))
 _runner = importlib.util.module_from_spec(_runner_spec)
 _runner_spec.loader.exec_module(_runner)
+# The project owner deferred Adventure on 2026-12-12. Ordinals are pinned to COMMANDS.XML.
+DEFERRED_COMMANDS = {6: "Adventure inn transportation UI (party travel)",
+                     9: "Adventure party travel to an open inn"}
+SCOPE_DECISIONS = {
+    "Adventure": {"decision": "deferred", "rationale": "Optional campaign add-on after Classic; party-only transportation excluded.",
+                  "approvedBy": "Project owner (2026-12-12)"},
+}
 SOURCE_HASH = "ed62dd6faea1d3d3a45297122a6d6992f936caf3828193f57d043412cc1eebbd"
 EXCLUDED = {"library", "temp", "obj", "bin", "logs", "usersettings", "builds",
             "testresults", ".git", ".idea", ".vs", "__pycache__", "localclassicart", "localclassicart.meta"}
@@ -34,11 +41,14 @@ def ledger_cases(ledger, root):
     commands = ledger["commands"]
     if sorted(row["index"] for row in commands) != list(range(150)):
         raise ValueError("Command ledger does not cover 150 unique original ordinals")
-    counts = dict(Counter(row["status"] for row in commands))
-    if counts != ledger["counts"] or set(counts) - {"partial", "missing", "unresolved", "scenario"}:
+    allowed = {"partial", "missing", "unresolved", "scenario"}
+    counts = Counter(row["status"] for row in commands)
+    if set(counts) - allowed or dict((key, counts[key]) for key in allowed) != ledger["counts"]:
         raise ValueError("Command classification totals do not match ledger")
     cases = []
     for row in sorted(commands, key=lambda row: row["index"]):
+        if (row["index"] in DEFERRED_COMMANDS) != (row["status"] == "scenario"):
+            raise ValueError(f"Unexpected campaign scope classification for {row['index']}")
         source = row["representative_source"]
         if row["status"] == "partial" and (not source or not (root / source).is_file()):
             raise ValueError(f"Missing representative implementation for {row['index']}")
@@ -46,11 +56,32 @@ def ledger_cases(ledger, root):
             "id": f"CMD-{row['index']:03d}", "name": row["name"], "objects": row["objects"],
             "area": row["area"], "implementation": row["status"], "source": source,
             "referenceScripts": row["script_references"], "status": "open",
+            "scope": "adventure-deferred" if row["index"] in DEFERRED_COMMANDS else "classic-required",
+            "scopeReason": DEFERRED_COMMANDS.get(row["index"], ""),
             "originalObservation": "", "expectedBehavior": "", "actualBehavior": "",
             "reproductionSteps": "", "gameVersion": "", "environment": "",
             "evidencePaths": [], "intentionalDifference": ""
         })
     return cases
+
+
+def gameplay_progress(cases):
+    """Count coverage and evidence separately; deferred cases never imply a verified match."""
+    required = [row for row in cases if row["scope"] == "classic-required"]
+    deferred = [row for row in cases if row["scope"] == "adventure-deferred"]
+    implementation = dict(Counter(row["implementation"] for row in required))
+    observations = dict(Counter(row["status"] for row in required))
+    pending = [row["id"] for row in required if row["implementation"] != "partial" or row["status"] != "observed-match"]
+    areas = {}
+    for area in sorted({row["area"] for row in required}):
+        rows = [row for row in required if row["area"] == area]
+        areas[area] = {"required": len(rows),
+                       "implementation": dict(Counter(row["implementation"] for row in rows)),
+                       "pending": [row["id"] for row in rows if row["id"] in pending]}
+    return {"required": len(required), "deferred": len(deferred),
+            "implementation": implementation, "observations": observations, "areas": areas,
+            "pending": pending, "status": "open" if pending else "observations-recorded",
+            "limit": "Observations are not an automatic parity certification."}
 
 
 def safe_relative(name):
@@ -244,9 +275,13 @@ def import_manual_evidence(report, path):
                 if key in old and key in row:
                     row[key] = old[key]
             row["status"] = status
+            required = row.get("scope") != "adventure-deferred"
             if status in ("open", "blocked"):
-                pending.append(row["id"])
+                if required:
+                    pending.append(row["id"])
                 continue
+            if status == "observed-difference" and required:
+                pending.append(row["id"])
             if status == "observed-match" and row.get("implementation") in ("missing", "unresolved", "scenario"):
                 errors.append(row["id"] + ": update the implementation ledger before claiming a match")
             if any(not isinstance(row.get(key), str) or not row[key].strip() for key in fields):
@@ -272,6 +307,11 @@ def import_manual_evidence(report, path):
     if set(scope) != set(report["scopeDecisions"]):
         raise ValueError("Unexpected scope identifiers")
     for key, decision in scope.items():
+        pinned = SCOPE_DECISIONS.get(key)
+        if pinned and report["scopeDecisions"].get(key) == pinned:
+            if decision != pinned:
+                errors.append(key + ": conflicts with recorded project-owner scope decision")
+            continue
         if decision == "undecided":
             pending.append(key)
         elif not isinstance(decision, dict) or decision.get("decision") not in ("included", "deferred") or not all(isinstance(decision.get(k), str) and decision[k].strip() for k in ("rationale", "approvedBy")):
@@ -310,18 +350,21 @@ def main():
         ("FA-P03", "Long soak, deterministic repeat and restart/cleanup"),
         ("FA-A01", "Paired original combat, economy, diplomacy, terrain and HUD comparison"),
         ("FA-A02", "Clean Rider/Unity startup, original-art-free player, Windows launch and license review"),
-        ("FA-A03", "Explicit Adventure, map editor, save/load and multiplayer scope decisions"),
+        ("FA-A03", "Confirm map editor, save/load and original multiplayer scope; Adventure is deferred"),
     ]
     report = {"version": version, "reference": REFERENCE, "commandCounts": ledger["counts"],
               "automated": automated, "manualGates": [{"id": key, "description": text, "status": "open",
                    "environment": "", "reproductionSteps": "", "expected": "", "actual": "", "evidencePaths": []}
                    for key, text in manual],
-              "commandCases": cases, "scopeDecisions": {key: "undecided" for key in
-                   ("Adventure", "Map editor", "Save/load", "Network multiplayer")},
+              "commandCases": cases, "scopeDecisions": {**{key: "undecided" for key in
+                   ("Map editor", "Save/load", "Network multiplayer")}, **SCOPE_DECISIONS},
               "finalClassicAcceptance": "open",
               "note": "Manual evidence can be imported and checked for completeness; this never certifies parity or approves scope automatically."}
     if args.evidence:
         report["manualEvidenceValidation"] = checked(import_manual_evidence, report, args.evidence)
+    report["gameplayProgress"] = gameplay_progress(cases)
+    if report.get("manualEvidenceValidation", {}).get("status") == "failed":
+        report["gameplayProgress"]["status"] = "invalid-evidence"
     default_folder = args.evidence.resolve().parent if args.evidence else ROOT / "TestResults"
     output = args.output or default_folder / ("classic-review-" + time.strftime("%Y%m%d-%H%M%S") + f"-{time.time_ns() % 1000000000:09d}.json")
     if args.evidence and output.resolve().parent != default_folder:
@@ -332,6 +375,9 @@ def main():
     print(f"Review: {output}")
     for key, result in automated.items():
         print(f"{key}: {result['status']}")
+    progress = report["gameplayProgress"]
+    print(f"Classic gameplay: {progress['required']} required, {progress['deferred']} Adventure-deferred, "
+          f"{len(progress['pending'])} required cases open")
     print("Final Classic Acceptance: OPEN (manual evidence required)")
     return 1 if (any(result["status"] == "failed" for result in automated.values()) or
                  report.get("manualEvidenceValidation", {}).get("status") == "failed") else 0
