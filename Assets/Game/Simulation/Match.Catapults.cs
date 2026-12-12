@@ -9,6 +9,8 @@ namespace Aoc.Simulation
         private readonly Dictionary<int, int> catapultUnitTargets = new Dictionary<int, int>();
         private readonly HashSet<int> stoppedCatapults = new HashSet<int>();
         private readonly Dictionary<int, int> catapultTargets = new Dictionary<int, int>();
+        private readonly Dictionary<int, int> catapultAutoUnits = new Dictionary<int, int>();
+        private readonly Dictionary<int, int> catapultAutoStructures = new Dictionary<int, int>();
         private readonly List<int> catapultEntryUpdates = new List<int>();
         public int CatapultCrewCount(int id) => catapultCrew.TryGetValue(id, out var crew) ? crew.Count : 0;
         private bool CanBuildCatapult(int faction, int id) => OwnsLivingUnit(faction, id) && ClassicProgression.Eligible(units[unitSlots[id]].ClassId) && ClassicCombat.CanAttack(units[unitSlots[id]].ClassId);
@@ -64,7 +66,7 @@ namespace Aoc.Simulation
         }
         private bool CanCommandCatapult(int faction,int id) => Result == MatchResult.Running && OwnsStructure(faction,id) && structures[id].Kind == ClassicStructureKind.Catapult && structures[id].Built && structures[id].Alive;
         private void ClearCatapultTarget(int id)
-        { catapultTargets.Remove(id); catapultGroundTargets.Remove(id); catapultUnitTargets.Remove(id); stoppedCatapults.Remove(id); }
+        { catapultTargets.Remove(id); catapultGroundTargets.Remove(id); catapultUnitTargets.Remove(id); stoppedCatapults.Remove(id); catapultAutoUnits.Remove(id); catapultAutoStructures.Remove(id); }
         private bool CatapultInRange(ClassicStructureState catapult, Position target)
         {
             long distance = catapult.Position.DistanceSquared(target);
@@ -144,6 +146,7 @@ namespace Aoc.Simulation
             var catapult = structures[id]; var crew = catapultCrew[id];
             if (crew.Count == 0)
             {
+                catapultAutoUnits.Remove(id); catapultAutoStructures.Remove(id);
                 catapultEmptyTicks[id] += TicksPerSecond/2;
                 if (catapultEmptyTicks[id] > 20*TicksPerSecond) DamageStructure(id,CatapultHealth*CatapultDecayPercent/200);
                 return;
@@ -165,7 +168,20 @@ namespace Aoc.Simulation
             }
             if (catapultTargets.TryGetValue(id,out int explicitTarget) && (!CanAttackStructure(catapult.Owner,explicitTarget) || !CatapultInRange(catapult,structures[explicitTarget].Position)))
             { ClearCatapultTarget(id); stoppedCatapults.Add(id); return; }
-            if (!catapultTargets.TryGetValue(id,out int target) || !CanAttackStructure(catapult.Owner,target) || !CatapultInRange(catapult,structures[target].Position))
+            if (catapultAutoUnits.TryGetValue(id,out int retainedUnit))
+            {
+                if (TryGetUnit(retainedUnit,out UnitState retained) && CanSeeUnit(catapult.Owner,retained) && IsHostile(catapult.Owner,retained.Faction) && CatapultInRange(catapult,retained.Position))
+                { LaunchCatapultShot(catapult,retained.Position,crew.Count); return; }
+                catapultAutoUnits.Remove(id);
+            }
+            if (catapultAutoStructures.TryGetValue(id,out int retainedStructure))
+            {
+                if (CanAttackStructure(catapult.Owner,retainedStructure) && CatapultInRange(catapult,structures[retainedStructure].Position))
+                { LaunchCatapultShot(catapult,structures[retainedStructure].Position,crew.Count); return; }
+                catapultAutoStructures.Remove(id);
+            }
+            bool explicitOrder = catapultTargets.TryGetValue(id,out int target);
+            if (!explicitOrder)
             {
                 target = -1; long nearest = long.MaxValue;
                 foreach (var s in structures)
@@ -176,10 +192,13 @@ namespace Aoc.Simulation
             }
             if (target >= 0)
             {
+                if (!explicitOrder) catapultAutoStructures[id] = target;
                 LaunchCatapultShot(catapult,structures[target].Position,crew.Count); return;
             }
             int unit = FindStructureTarget(catapult.Owner,catapult.Position,301*ReferenceScale,800*ReferenceScale);
-            if (unit >= 0 && TryGetUnit(unit,out UnitState enemy)) LaunchCatapultShot(catapult,enemy.Position,crew.Count);
+            if (unit >= 0 && TryGetUnit(unit,out UnitState enemy))
+            { catapultAutoUnits[id] = unit; LaunchCatapultShot(catapult,enemy.Position,crew.Count); }
+            else structureFireTick[id] = Tick + TicksPerSecond;
         }
         private void ReleaseCatapult(int id)
         {

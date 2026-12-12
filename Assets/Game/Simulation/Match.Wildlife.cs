@@ -8,6 +8,7 @@ namespace Aoc.Simulation
         public int Id, Health, ControlledUnit, PackId, NextDecisionTick, SpeedPercent, LastReleasedUnit;
         public ClassicUnitClass ClassId;
         public Position Position, Destination, Facing;
+        public bool Grazing, LongDeerMovePending;
         public bool Wandering => !Position.Equals(Destination);
         public bool Neutral => Health > 0 && ControlledUnit < 0;
     }
@@ -102,7 +103,7 @@ namespace Aoc.Simulation
                 controlledWildlife.Remove(id); animal.ControlledUnit = -1;
                 if (TryGetUnit(id,out UnitState unit) && unit.Alive)
                 {
-                    animal.LastReleasedUnit = id; animal.Health = unit.Health; animal.Position = animal.Destination = unit.Position; animal.NextDecisionTick = Tick + TicksPerSecond;
+                    animal.LastReleasedUnit = id; animal.Health = unit.Health; animal.Grazing = animal.LongDeerMovePending = false; animal.Position = animal.Destination = unit.Position; animal.NextDecisionTick = Tick + TicksPerSecond;
                     CancelTactical(id); DamageItemTarget(id,int.MaxValue);
                 }
                 else animal.Health = 0;
@@ -139,11 +140,17 @@ namespace Aoc.Simulation
                     int speed = Math.Max(1, ClassicUnitCatalog.Spec(animal.ClassId).Speed * animal.SpeedPercent / 100);
                     Position next = MovementKernel.Advance(new MovementInput { From = animal.Position, To = animal.Destination, Speed = speed });
                     if (!IsFlyingAnimal(animal.ClassId) && navigation != null && !navigation.HasDirectRoute(animal.Position,next,8))
-                        animal.Destination = animal.Position;
+                    { animal.Destination = animal.Position; animal.Grazing = false; }
                     else
                     {
                         animal.Facing = new Position(next.X-animal.Position.X,next.Z-animal.Position.Z);
                         animal.Position = next;
+                        if (animal.Grazing && next.Equals(animal.Destination))
+                        {
+                            int maximum = ClassicUnitCatalog.Get(animal.ClassId).Health;
+                            animal.Health = Math.Min(maximum,animal.Health + maximum/6);
+                            animal.Grazing = false; animal.LongDeerMovePending = true;
+                        }
                     }
                 }
                 wildlife[i] = animal;
@@ -161,6 +168,7 @@ namespace Aoc.Simulation
                 long length = Math.Abs((long)dx)+Math.Abs((long)dz);
                 if (length == 0) { dx = 1; length = 1; }
                 var flee = World.Clamp(new Position(animal.Position.X+(int)(dx*(long)sight*2/length),animal.Position.Z+(int)(dz*(long)sight*2/length)));
+                animal.Grazing = animal.LongDeerMovePending = false;
                 if (WildlifeRoute(animal,flee)) { animal.Destination = flee; animal.SpeedPercent = 170; return; }
                 // A blocked escape falls through to bounded alternate local directions.
                 animal.Destination = animal.Position;
@@ -171,15 +179,34 @@ namespace Aoc.Simulation
                 {
                     var leader = wildlife[i];
                     if (!leader.Neutral || leader.ClassId != animal.ClassId || leader.PackId != animal.PackId) continue;
+                    if (!leader.Wandering && animal.Position.DistanceSquared(leader.Position) <= 50L*ReferenceScale*50*ReferenceScale)
+                    {
+                        int maximum = ClassicUnitCatalog.Get(animal.ClassId).Health;
+                        animal.Health = Math.Min(maximum,animal.Health + maximum/3);
+                        animal.Destination = animal.Position; animal.SpeedPercent = 100; return;
+                    }
                     Position follow = World.Clamp(new Position(leader.Position.X+(animal.Id-i)*1200,leader.Position.Z-(animal.Id-i)*900));
                     if (WildlifeRoute(animal,follow)) { animal.Destination = follow; animal.SpeedPercent = 100; return; }
                     break;
                 }
             }
+            if (animal.ClassId == ClassicUnitClass.Wolf && TryArmedWildlifeThreat(animal.Position,sight,out Position armedThreat))
+            {
+                int dx = animal.Position.X-armedThreat.X, dz = animal.Position.Z-armedThreat.Z;
+                long length = Math.Abs((long)dx)+Math.Abs((long)dz);
+                if (length == 0) { dx = 1; length = 1; }
+                Position escape = World.Clamp(new Position(animal.Position.X+(int)(dx*(long)sight*3/length),animal.Position.Z+(int)(dz*(long)sight*3/length)));
+                animal.Destination = WildlifeRoute(animal,escape) ? escape : animal.Position;
+                animal.SpeedPercent = 100; return;
+            }
             if (animal.Wandering) return;
+            if (animal.ClassId == ClassicUnitClass.Deer)
+            {
+                ChooseDeerMove(ref animal,random); return;
+            }
             // A stationary crow can rest before its next flight. Deer/wolves also pause rather than spin.
             if (animal.ClassId != ClassicUnitClass.Eagle && random % 4 == 0) return;
-            int radius = animal.ClassId == ClassicUnitClass.Eagle ? 1000*ReferenceScale : animal.ClassId == ClassicUnitClass.Deer ? 375*ReferenceScale : sight;
+            int radius = animal.ClassId == ClassicUnitClass.Eagle ? 1000*ReferenceScale : sight;
             for (int attempt = 0; attempt < 8; attempt++)
             {
                 random = unchecked(random*1664525u+1013904223u);
@@ -188,18 +215,53 @@ namespace Aoc.Simulation
                 int dz = (int)(random % (uint)(radius*2+1))-radius;
                 Position point = World.Clamp(new Position(animal.Position.X+dx,animal.Position.Z+dz));
                 if (!WildlifeRoute(animal,point) || point.Equals(animal.Position)) continue;
-                animal.Destination = point; animal.SpeedPercent = animal.ClassId == ClassicUnitClass.Deer ? 150 : 100;
+                animal.Destination = point; animal.SpeedPercent = 100;
                 return;
             }
+        }
+
+        /// <summary>Alternate native short grazing and longer deer movement. Eight deterministic headings approximate native random rotation.</summary>
+        private void ChooseDeerMove(ref WildlifeState animal,uint random)
+        {
+            bool longMove = animal.LongDeerMovePending;
+            int length = (longMove ? 225 + (int)(random % 150) : 15 + (int)(random % 50)) * ReferenceScale;
+            int diagonal = length*707/1000;
+            for (int attempt = 0; attempt < 8; attempt++)
+            {
+                int heading = ((int)(random % 8) + attempt) % 8;
+                int dx = heading == 0 ? length : heading == 4 ? -length : heading == 1 || heading == 7 ? diagonal : heading == 3 || heading == 5 ? -diagonal : 0;
+                int dz = heading == 2 ? length : heading == 6 ? -length : heading == 1 || heading == 3 ? diagonal : heading == 5 || heading == 7 ? -diagonal : 0;
+                var target = World.Clamp(new Position(animal.Position.X+dx,animal.Position.Z+dz));
+                if (target.Equals(animal.Position) || !WildlifeRoute(animal,target)) continue;
+                animal.Destination = target; animal.SpeedPercent = longMove ? 150 : 7;
+                animal.Grazing = !longMove; animal.LongDeerMovePending = false; return;
+            }
+        }
+
+        /// <summary>Find a nearby armed land unit; native predator engagement is still a separate mechanic.</summary>
+        private bool TryArmedWildlifeThreat(Position position,int sight,out Position threat)
+        {
+            threat = default; long best = (long)sight*sight; int target = -1;
+            if (useSpatialGrid) grid.CollectWithin(units,position,sight,wildlifeNearbySlots);
+            int count = useSpatialGrid ? wildlifeNearbySlots.Count : units.Count;
+            for (int i = 0; i < count; i++)
+            {
+                var unit = units[useSpatialGrid ? wildlifeNearbySlots[i] : i];
+                if (!unit.OnField || unit.RitualHidden || IsWaterUnit(unit.ClassId) || IsWildlife(unit.ClassId) || unit.ClassId == ClassicUnitClass.Legacy || ClassicUnitCatalog.Get(unit.ClassId).MaxAttack <= 1) continue;
+                long distance = unit.Position.DistanceSquared(position);
+                if (distance > best || (distance == best && target >= 0 && unit.Id >= target)) continue;
+                best = distance; target = unit.Id; threat = unit.Position;
+            }
+            return target >= 0;
         }
 
         /// <summary>Keep terrestrial wildlife on passable cells without adding unit-to-unit collision.</summary>
         private bool WildlifeRoute(WildlifeState animal,Position point) => IsFlyingAnimal(animal.ClassId) || navigation == null || navigation.HasDirectRoute(animal.Position,point,64);
 
-        /// <summary>Find a nearby potential threat using the current spatial index, not an all-army scan in normal play.</summary>
+        /// <summary>Compute the centroid of nearby threats as in the original deer script, using the current spatial index.</summary>
         private bool TryWildlifeThreat(Position position,int sight,out Position threat)
         {
-            long best = (long)sight*sight; threat = default; bool found = false;
+            long limit = (long)sight*sight, sumX = 0, sumZ = 0; int threats = 0; threat = default;
             if (useSpatialGrid) grid.CollectWithin(units,position,sight,wildlifeNearbySlots);
             int count = useSpatialGrid ? wildlifeNearbySlots.Count : units.Count;
             for (int i = 0; i < count; i++)
@@ -207,21 +269,22 @@ namespace Aoc.Simulation
                 var unit = units[useSpatialGrid ? wildlifeNearbySlots[i] : i];
                 if (!unit.OnField || unit.RitualHidden || IsWaterUnit(unit.ClassId) || IsFlyingAnimal(unit.ClassId) || unit.ClassId == ClassicUnitClass.Deer) continue;
                 long distance = unit.Position.DistanceSquared(position);
-                if (distance <= best) { best = distance; threat = unit.Position; found = true; }
+                if (distance <= limit) { sumX += unit.Position.X; sumZ += unit.Position.Z; threats++; }
             }
             for (int i = 0; i < wildlife.Count; i++)
             {
                 var wolf = wildlife[i]; if (!wolf.Neutral || wolf.ClassId != ClassicUnitClass.Wolf) continue;
                 long distance = wolf.Position.DistanceSquared(position);
-                if (distance <= best) { best = distance; threat = wolf.Position; found = true; }
+                if (distance <= limit) { sumX += wolf.Position.X; sumZ += wolf.Position.Z; threats++; }
             }
             for (int i = 0; i < structures.Count; i++)
             {
                 var building = structures[i]; if (!building.Alive) continue;
                 long distance = building.Position.DistanceSquared(position);
-                if (distance <= best) { best = distance; threat = building.Position; found = true; }
+                if (distance <= limit) { sumX += building.Position.X; sumZ += building.Position.Z; threats++; }
             }
-            return found;
+            if (threats == 0) return false;
+            threat = new Position((int)(sumX/threats),(int)(sumZ/threats)); return true;
         }
 
         /// <summary>Fly directly across land or water with map-bound targets; native turning, altitude and hover patterns are not yet modeled.</summary>

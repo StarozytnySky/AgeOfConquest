@@ -28,17 +28,20 @@ namespace Aoc.Simulation
                     QueueTribute(faction,home,port);
                 if (localEconomies[port].Gold >= ShipGold && TributeTarget(home) == port) QueueTribute(faction,home,-1);
             }
-            if (battleShip >= 0 && TryGetUnit(battleShip,out UnitState vessel))
+            foreach (int activeShip in ShipIds)
             {
+                if (!TryGetUnit(activeShip,out UnitState vessel) || !vessel.OnField || vessel.Faction != faction || vessel.ClassId != ClassicUnitClass.ShipL || unloading.ContainsKey(activeShip)) continue;
+                bool rendezvous = false;
+                foreach (var pending in boarding) if (pending.Value.Ship == activeShip) { rendezvous = true; break; }
+                if (rendezvous) continue;
                 int target = -1; long best = long.MaxValue;
-                for (int i = 0; i < units.Count; i++)
+                foreach (int enemyId in ShipIds)
                 {
-                    var enemy = units[i];
-                    if (!CanSeeUnit(faction,enemy) || !IsHostile(faction,enemy.Faction) || !IsWaterUnit(enemy.ClassId) || WaterRegion(enemy.Position) != WaterRegion(vessel.Position)) continue;
+                    if (!TryGetUnit(enemyId,out UnitState enemy) || !CanSeeUnit(faction,enemy) || !IsHostile(faction,enemy.Faction) || WaterRegion(enemy.Position) != WaterRegion(vessel.Position)) continue;
                     long distance = vessel.Position.DistanceSquared(enemy.Position);
                     if (distance < best || distance == best && enemy.Id < target) { best = distance; target = enemy.Id; }
                 }
-                if (target >= 0 && vessel.TargetId != target) QueueShipAttack(faction,battleShip,target);
+                if (target >= 0 && vessel.TargetId != target) QueueShipAttack(faction,activeShip,target);
             }
             if (port >= 0) PlanNavalCargo(faction,port);
             ClassicUnitClass mage = NationOf(faction) == Civilization.Gaul ? ClassicUnitClass.GDruid : ClassicUnitClass.RPriest;
@@ -73,15 +76,19 @@ namespace Aoc.Simulation
                 }
             }
             PlanSiegeConstruction(faction,army);
+            PlanSiegeGateTargets(faction);
             // Reinforce a visible friendly catapult with a few nearby idle soldiers. Do not steal a hero or its active formation.
             foreach (var structure in structures)
             {
                 if (!structure.Alive || structure.Kind != ClassicStructureKind.Catapult || structure.Owner != faction || CatapultCrewCount(structure.Id) >= CatapultCapacity) continue;
-                var crew = new List<int>(CatapultCapacity);
+                int available = CatapultCapacity - CatapultCrewCount(structure.Id);
+                foreach (var pending in catapultEntries) if (pending.Value == structure.Id) available--;
+                if (available <= 0) continue;
+                var crew = new List<int>(available);
                 foreach (int id in army)
                 {
-                    if (!TryGetUnit(id,out UnitState unit) || unit.ClassId == ClassicUnitClass.Hero || heroSquads.Commander(id) >= 0 || unit.TargetId >= 0 || captureOrders.ContainsKey(id) || unit.Position.DistanceSquared(structure.Position) > 4000L*4000) continue;
-                    crew.Add(id); if (crew.Count == CatapultCapacity) break;
+                    if (!TryGetUnit(id,out UnitState unit) || unit.ClassId == ClassicUnitClass.Hero || heroSquads.Commander(id) >= 0 || unit.TargetId >= 0 || HasDelegatedTacticalOrder(id) || catapultEntries.ContainsKey(id) || captureOrders.ContainsKey(id) || unit.Position.DistanceSquared(structure.Position) > 4000L*4000) continue;
+                    crew.Add(id); if (crew.Count == available) break;
                 }
                 if (crew.Count != 0) { QueueCatapultCrew(faction,crew,structure.Id); foreach (int id in crew) army.Remove(id); }
                 break;
@@ -91,9 +98,12 @@ namespace Aoc.Simulation
         private void PlanNavalCargo(int faction,int home)
         {
             if (!NavalEnabled || home < 0 || !OwnsStructure(faction,ShipyardAt(home))) return;
+            bool hasCarrier = false;
             foreach (int id in ShipIds)
             {
-                if (!TryGetUnit(id,out UnitState boat) || !boat.OnField || boat.Faction != faction || boat.ClassId != ClassicUnitClass.ShipS || boat.TransportAction != TransportAction.None || !CanTransportAt(boat,home)) continue;
+                if (!TryGetUnit(id,out UnitState boat) || !boat.OnField || boat.Faction != faction || boat.ClassId != ClassicUnitClass.ShipS || !CanTransportAt(boat,home)) continue;
+                hasCarrier = true;
+                if (boat.TransportAction != TransportAction.None) continue;
                 if (boat.CargoFood > 0) { QueueTransport(faction,id,home,TransportAction.UnloadFood); continue; }
                 if (boat.CargoGold > 0) { QueueTransport(faction,id,home,TransportAction.UnloadGold); continue; }
                 bool needsFood = localEconomies[home].Food < 300;
@@ -106,6 +116,56 @@ namespace Aoc.Simulation
                 }
                 if (source >= 0 && (needsFood || localEconomies[home].Gold < 1000))
                     QueueTransport(faction,id,source,needsFood ? TransportAction.LoadFood : TransportAction.LoadGold);
+            }
+            // Boats inherit the original wagon unload lifecycle. Recreate a loaded boat at a compatible owned port when needed.
+            if (hasCarrier) return;
+            bool food = localEconomies[home].Food < 300;
+            if (!food && localEconomies[home].Gold >= 1000) return;
+            int homeYard = ShipyardAt(home);
+            if (!shipyardDocks.TryGetValue(homeYard,out var destination)) return;
+            int sourceYard = -1, largest = food ? 600 : 3000;
+            foreach (var port in independentPorts)
+            {
+                if (port.Key == home) continue;
+                int yard = ShipyardAt(port.Key);
+                if (!CanCreateCargoBoat(faction,yard,!food,LargeCargoLoad) || WaterRegion(port.Value.Water) != WaterRegion(destination.Water)) continue;
+                int stock = food ? localEconomies[port.Key].Food : localEconomies[port.Key].Gold;
+                if (stock <= largest) continue;
+                largest = stock; sourceYard = yard;
+            }
+            if (sourceYard >= 0) QueueCreateCargoBoat(faction,sourceYard,!food,LargeCargoLoad);
+        }
+
+        /// <summary>Favor visible intact closed gates for crewed AI catapults; native squad siege/entry state machine remains open.</summary>
+        private void PlanSiegeGateTargets(int faction)
+        {
+            foreach (var engine in structures)
+            {
+                if (engine.Kind != ClassicStructureKind.Catapult || engine.Owner != faction || !engine.Alive || !engine.Built || CatapultCrewCount(engine.Id) == 0) continue;
+                int target = -1; long best = long.MaxValue;
+                foreach (var gate in structures)
+                {
+                    if (gate.Kind != ClassicStructureKind.Gate || gate.GateOpen || !CanAttackStructure(faction,gate.Id) || !CatapultInRange(engine,gate.Position)) continue;
+                    long distance = engine.Position.DistanceSquared(gate.Position);
+                    if (distance < best) { best = distance; target = gate.Id; }
+                }
+                if (target >= 0 && (!catapultTargets.TryGetValue(engine.Id,out int previous) || previous != target)) QueueCatapultAttack(faction,engine.Id,target);
+                else if (target < 0 && stoppedCatapults.Contains(engine.Id))
+                {
+                    // Restart a stopped AI engine through the normal order queue, not a direct state mutation.
+                    foreach (var building in structures)
+                    {
+                        if (!CanAttackStructure(faction,building.Id) || !CatapultInRange(engine,building.Position)) continue;
+                        long distance = engine.Position.DistanceSquared(building.Position);
+                        if (distance < best) { best = distance; target = building.Id; }
+                    }
+                    if (target >= 0) QueueCatapultAttack(faction,engine.Id,target);
+                    else
+                    {
+                        int enemy = FindStructureTarget(faction,engine.Position,301*ReferenceScale,800*ReferenceScale);
+                        if (enemy >= 0) QueueCatapultUnit(faction,engine.Id,enemy);
+                    }
+                }
             }
         }
 
@@ -126,7 +186,10 @@ namespace Aoc.Simulation
             {
                 if (!CanAttackStructure(faction,building.Id)) continue;
                 long distance = building.Position.DistanceSquared(start);
-                if (distance < best) { best = distance; target = building.Id; }
+                if (distance >= 40000L*40000) continue;
+                bool gate = building.Kind == ClassicStructureKind.Gate && !building.GateOpen;
+                bool chosenGate = target >= 0 && structures[target].Kind == ClassicStructureKind.Gate && !structures[target].GateOpen;
+                if (target < 0 || gate && !chosenGate || gate == chosenGate && distance < best) { best = distance; target = building.Id; }
             }
             if (target < 0) return;
             Position center = structures[target].Position;

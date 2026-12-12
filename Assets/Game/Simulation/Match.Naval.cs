@@ -132,10 +132,21 @@ namespace Aoc.Simulation
             if (Result != MatchResult.Running || !OwnsShip(faction,ship) || !TryGetUnit(target,out UnitState enemy) || !CanSeeUnit(faction,enemy) || !IsHostile(faction,enemy.Faction)) return false;
             orders.Add(new Order { Kind = OrderKind.ShipAttack, Faction = faction, UnitId = ship, TargetId = target }); return true;
         }
+        /// <summary>Boarding is available to non-hostile players; the vessel must be visible and have a free seat.</summary>
+        public bool CanBoardVessel(int faction, int ship) => NavalEnabled && Result == MatchResult.Running &&
+            CanContinueBoarding(faction,ship) && CanSeeUnit(faction,units[unitSlots[ship]]) &&
+            (units[unitSlots[ship]].Faction == faction || units[unitSlots[ship]].TargetId < 0 && !unloading.ContainsKey(ship));
+
+        /// <summary>Revalidate the ship and bilateral relation without losing a valid rendezvous merely due to fog.</summary>
+        private bool CanContinueBoarding(int faction,int ship) => ValidPlayer(faction) && !IsEliminated(faction) &&
+            TryGetUnit(ship,out UnitState vessel) && vessel.OnField && vessel.ClassId == ClassicUnitClass.ShipL &&
+            shipPassengers.ContainsKey(ship) && !IsEliminated(vessel.Faction) &&
+            !IsHostile(faction,vessel.Faction) && !IsHostile(vessel.Faction,faction) && ShipPassengerCount(ship) < ShipCapacity;
+
         /// <summary>Move the ship and the selected land units to a shared shoreline pair before boarding.</summary>
         public bool QueueBoardShip(int faction, IReadOnlyList<int> ids, int ship)
         {
-            if (Result != MatchResult.Running || !OwnsShip(faction,ship) || ids == null || ShipPassengerCount(ship) >= ShipCapacity) return false;
+            if (!CanBoardVessel(faction,ship) || ids == null) return false;
             var valid = new SortedSet<int>();
             foreach (int id in ids) if (OwnsLivingUnit(faction,id) && !IsWaterUnit(units[unitSlots[id]].ClassId) && !IsWildlife(units[unitSlots[id]].ClassId)) valid.Add(id);
             if (valid.Count == 0) return false;
@@ -162,31 +173,46 @@ namespace Aoc.Simulation
                 shipJobs[order.TargetId] = new ShipJob { Owner = order.Faction, Finish = Tick + ShipBuildSeconds*TicksPerSecond }; return;
             }
             int id = order.UnitId;
+            if (order.Kind == OrderKind.BoardShip) { ApplyBoardingOrder(order); return; }
             if (!OwnsVessel(order.Faction,id)) return;
             var ship = units[unitSlots[id]];
             if (order.Kind == OrderKind.ShipMove)
             {
-                if (IsNavigableWater(order.Destination) && WaterRegion(ship.Position) == WaterRegion(order.Destination)) ApplyShipMove(id,order.Destination);
+                if (IsNavigableWater(order.Destination) && WaterRegion(ship.Position) == WaterRegion(order.Destination)) { CancelVesselBoarding(id); ApplyShipMove(id,order.Destination); }
                 return;
             }
             if (!OwnsShip(order.Faction,id)) return;
             if (order.Kind == OrderKind.ShipAttack)
             {
                 if (!TryGetUnit(order.TargetId,out UnitState enemy) || !IsHostile(order.Faction,enemy.Faction) || !CanSeeUnit(order.Faction,enemy)) return;
-                ApplyShipMove(id,ship.Position); ship = units[unitSlots[id]]; ship.TargetId = enemy.Id; ship.TacticalMode = TacticalOrderMode.AttackTarget; units[unitSlots[id]] = ship; return;
+                CancelVesselBoarding(id); ApplyShipMove(id,ship.Position); ship = units[unitSlots[id]]; ship.TargetId = enemy.Id; ship.TacticalMode = TacticalOrderMode.AttackTarget; units[unitSlots[id]] = ship; return;
             }
             if (order.Kind == OrderKind.UnloadShip)
             {
                 if (ShipPassengerCount(id) == 0 || !navigation.IsWalkable(order.Destination) || !TryDock(order.Destination,ship.Position,4000L*4000,out DockPair exit)) return;
-                ApplyShipMove(id,exit.Water); unloading[id] = exit; return;
+                CancelVesselBoarding(id); ApplyShipMove(id,exit.Water); unloading[id] = exit; return;
             }
+        }
+        /// <summary>Reserve capacity and send passengers to a shared dock, without changing their faction.</summary>
+        private void ApplyBoardingOrder(Order order)
+        {
+            int id = order.UnitId;
+            if (!CanBoardVessel(order.Faction,id) || order.Members == null) return;
+            var ship = units[unitSlots[id]];
+            // A foreign passenger request must not interrupt a vessel's active attack or unloading order.
+            if (ship.Faction != order.Faction && (ship.TargetId >= 0 || unloading.ContainsKey(id))) return;
             int lead = -1; foreach (int member in order.Members) if (OwnsLivingUnit(order.Faction,member) && !IsWaterUnit(units[unitSlots[member]].ClassId) && !IsWildlife(units[unitSlots[member]].ClassId)) { lead = member; break; }
             if (lead < 0 || !TryDock(units[unitSlots[lead]].Position,ship.Position,long.MaxValue,out DockPair boardingDock)) return;
-            int capacity = ShipCapacity - ShipPassengerCount(id); if (capacity <= 0) return;
+            // Keep an existing rendezvous when compatible; do not silently strand earlier passengers.
+            foreach (var pending in boarding)
+                if (pending.Value.Ship == id) { boardingDock = pending.Value.Dock; break; }
+            int capacity = ShipCapacity - ShipPassengerCount(id);
+            foreach (var pending in boarding) if (pending.Value.Ship == id) capacity--;
+            if (capacity <= 0) return;
             ApplyShipMove(id,boardingDock.Water);
             foreach (int member in order.Members)
             {
-                if (!OwnsLivingUnit(order.Faction,member) || IsWaterUnit(units[unitSlots[member]].ClassId) || IsWildlife(units[unitSlots[member]].ClassId)) continue;
+                if (boarding.ContainsKey(member) || !OwnsLivingUnit(order.Faction,member) || IsWaterUnit(units[unitSlots[member]].ClassId) || IsWildlife(units[unitSlots[member]].ClassId)) continue;
                 CancelTactical(member); SuspendHeroFollow(member); ApplyMoveTo(member,boardingDock.Land,0);
                 var u = units[unitSlots[member]]; u.TacticalMode = TacticalOrderMode.Move; u.TacticalDestination = boardingDock.Land; units[unitSlots[member]] = u;
                 boarding[member] = new BoardingPlan { Ship = id, Dock = boardingDock };
@@ -247,10 +273,10 @@ namespace Aoc.Simulation
             foreach (int id in navalUpdates)
             {
                 if (!boarding.TryGetValue(id,out var plan)) continue;
-                if (!TryGetUnit(id,out UnitState u) || !OwnsLivingUnit(u.Faction,id) || !OwnsShip(u.Faction,plan.Ship) || !u.Destination.Equals(plan.Dock.Land) || ShipPassengerCount(plan.Ship) >= ShipCapacity)
-                { boarding.Remove(id); continue; }
+                if (!TryGetUnit(id,out UnitState u) || !OwnsLivingUnit(u.Faction,id) || !CanContinueBoarding(u.Faction,plan.Ship) || !u.Destination.Equals(plan.Dock.Land) || ShipPassengerCount(plan.Ship) >= ShipCapacity)
+                { CancelBoardingPassenger(id,plan); continue; }
                 var ship = units[unitSlots[plan.Ship]];
-                if (!ship.Destination.Equals(plan.Dock.Water) || ship.TargetId >= 0) { boarding.Remove(id); continue; }
+                if (!ship.Destination.Equals(plan.Dock.Water) || ship.TargetId >= 0) { CancelBoardingPassenger(id,plan); continue; }
                 if (ship.Position.DistanceSquared(plan.Dock.Water) > (long)DockArrival*DockArrival || u.Position.DistanceSquared(plan.Dock.Land) > (long)DockArrival*DockArrival) continue;
                 EnterVehicle(id,plan.Ship+1,ship.Position); shipPassengers[plan.Ship].Add(id);
             }
@@ -279,6 +305,21 @@ namespace Aoc.Simulation
         {
             if (unit.VehicleHolder > 0 && shipPassengers.TryGetValue(unit.VehicleHolder-1,out var passengers)) passengers.Remove(unit.Id);
             if (unit.VehicleHolder < 0 && catapultCrew.TryGetValue(-unit.VehicleHolder-1,out var crew)) crew.Remove(unit.Id);
+        }
+        /// <summary>Cancel the old rendezvous only if the passenger still follows its boarding route.</summary>
+        private void CancelBoardingPassenger(int id,BoardingPlan plan)
+        {
+            boarding.Remove(id);
+            if (!TryGetUnit(id,out UnitState unit) || !unit.OnField || !unit.Destination.Equals(plan.Dock.Land)) return;
+            ApplyMoveTo(id,unit.Position,0);
+            unit = units[unitSlots[id]]; unit.TacticalMode = TacticalOrderMode.None; unit.TacticalDestination = unit.Position; units[unitSlots[id]] = unit;
+        }
+        /// <summary>Explicit vessel movement, combat and unloading take precedence over waiting passengers.</summary>
+        private void CancelVesselBoarding(int ship)
+        {
+            navalUpdates.Clear();
+            foreach (var pair in boarding) if (pair.Value.Ship == ship) navalUpdates.Add(pair.Key);
+            foreach (int id in navalUpdates) CancelBoardingPassenger(id,boarding[id]);
         }
         private void CancelNavalOrders(int id) { boarding.Remove(id); unloading.Remove(id); }
     }

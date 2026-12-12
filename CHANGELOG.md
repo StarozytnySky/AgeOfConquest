@@ -1,3 +1,13 @@
+# 0.6.6.4 — Classic siege, naval & wildlife (candidate)
+
+- Retain legal automatic catapult targets and use the original one-second idle search interval; preserve explicit stop and projectile behavior.
+- Support non-hostile boarding requests with reserved seats, common dock, cancellation and relation revalidation; ordinary ship control remains owner-only.
+- Apply inherited Wagon unload lifecycle to ShipS; allow provisional non-hostile port deliveries while retaining overflow and restricting withdrawals to the owner.
+- Extend neutral deer grazing, recovery, movement and threat-centroid avoidance; add wolf follower recovery and avoidance of armed land threats.
+- Add isolated source-backed Teuton camp roster/respawn/capture component; live neutral combat, placement and global ritual integration remain open.
+- Extend AI fleet targeting, compatible cargo boat creation, pending crew reservation and closed-gate siege priorities; restore direct relation changes in the normal diplomacy HUD rather than requiring unverified mutual offers.
+- Preserve all open acceptance gates; record 36 original source entry hashes, three new NUnit cases and passing offline tooling tests.
+
 # 0.6.6.3 — Classic cargo, diplomacy & victory (candidate)
 
 - Support per-order 250/1000 cargo loads and return-to-origin after loading; keep remaining cargo at full destinations, retire a wagon after a successful complete unload.

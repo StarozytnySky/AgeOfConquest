@@ -95,7 +95,7 @@ namespace Aoc.Prototype
                     if (DiplomacyCycleRect().Contains(point)) diplomacyPlayer = diplomacyPlayer % (match.PlayerCount - 1) + 1;
                     else for (int i = 0; i < 3; i++)
                     {
-                        if (RelationRect(i).Contains(point)) match.QueueDiplomaticOffer(0,diplomacyPlayer,(DiplomaticRelation)i);
+                        if (RelationRect(i).Contains(point)) match.QueueDiplomacy(0,diplomacyPlayer,(DiplomaticRelation)i);
                         if (PolicyRect(i).Contains(point)) match.QueueDiplomaticPolicy(0,diplomacyPlayer,match.Policy(0,diplomacyPlayer) ^ (DiplomaticPolicy)(1 << i));
                     }
                 }
@@ -369,13 +369,13 @@ namespace Aoc.Prototype
                 battleHud.Label(new Rect(panel.x + 4 * s, panel.y + 3 * s, panel.width - 8 * s, 33 * s), $"Diplomacy: P{diplomacyPlayer + 1} {match.NationOf(diplomacyPlayer)} (click to cycle)", 14 * s, true);
                 for (int i = 0; i < 3; i++)
                 {
-                    Rect rect = RelationRect(i); battleHud.Box(rect, "", false, match.DiplomaticOffer(0, diplomacyPlayer) == (DiplomaticRelation)i);
+                    Rect rect = RelationRect(i); battleHud.Box(rect, "", false, match.Relation(0, diplomacyPlayer) == (DiplomaticRelation)i);
                     battleHud.Label(rect, ((DiplomaticRelation)i).ToString(), 12 * s, true);
                     var permission = (DiplomaticPolicy)(1 << i);
                     Rect policyRect = PolicyRect(i);
                     battleHud.Box(policyRect,permission.ToString(),false,(match.Policy(0,diplomacyPlayer) & permission) != 0);
                 }
-                battleHud.Label(new Rect(panel.x+4*s,panel.y+82*s,panel.width-8*s,18*s),$"Agreed: {match.Relation(0,diplomacyPlayer)} | Their offer: {match.DiplomaticOffer(diplomacyPlayer,0)}",11*s,true);
+                battleHud.Label(new Rect(panel.x+4*s,panel.y+82*s,panel.width-8*s,18*s),$"Relation: {match.Relation(0,diplomacyPlayer)}",11*s,true);
                 battleHud.Label(new Rect(panel.x+4*s,panel.y+137*s,panel.width-8*s,30*s),$"Their grants: {match.Policy(diplomacyPlayer,0)}",11*s,true);
             }
         }

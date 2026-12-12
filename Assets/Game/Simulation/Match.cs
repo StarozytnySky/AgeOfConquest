@@ -962,9 +962,8 @@ namespace Aoc.Simulation
                 units[slot] = mule;
                 activeTransports.RemoveAt(i);
                 bool automatic = automaticTributeCarriers.Remove(id);
-                // Native land unload consumes the wagon. Keep overflow and empty/no-op orders recoverable.
-                // Preserve the existing automatic boat behavior; manual boat erasure needs separate evidence.
-                if (owned && unloading && transferred > 0 && (automatic || mule.ClassId == ClassicUnitClass.Wagon) && mule.CargoGold == 0 && mule.CargoFood == 0)
+                // ShipS inherits Wagon.unload in the original class hierarchy. Preserve overflow and no-op orders.
+                if (owned && unloading && transferred > 0 && (automatic || mule.ClassId == ClassicUnitClass.Wagon || mule.ClassId == ClassicUnitClass.ShipS) && mule.CargoGold == 0 && mule.CargoFood == 0)
                     DamageItemTarget(id, int.MaxValue);
             }
         }

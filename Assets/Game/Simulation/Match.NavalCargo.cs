@@ -112,11 +112,12 @@ namespace Aoc.Simulation
             if (!ValidPlayer(carrier.Faction) || IsEliminated(carrier.Faction)) return false;
             if (carrier.ClassId == ClassicUnitClass.Wagon && (action == TransportAction.UnloadFood || action == TransportAction.UnloadGold))
                 return CanDeliverLandCargo(carrier.Faction,site);
-            if (!OwnsTransportSite(carrier.Faction,site)) return false;
-            if (carrier.ClassId == ClassicUnitClass.Wagon) return true;
-            if (carrier.ClassId != ClassicUnitClass.ShipS || !NavalEnabled) return false;
+            bool delivery = action == TransportAction.UnloadFood || action == TransportAction.UnloadGold;
+            if (carrier.ClassId == ClassicUnitClass.Wagon) return OwnsTransportSite(carrier.Faction,site);
+            if (carrier.ClassId != ClassicUnitClass.ShipS || !NavalEnabled || (uint)site >= settlements.Count) return false;
+            if (delivery ? !CanDeliverLandCargo(carrier.Faction,site) : !OwnsTransportSite(carrier.Faction,site)) return false;
             int yard = ShipyardAt(site);
-            return OwnsStructure(carrier.Faction,yard) && structures[yard].Alive && shipyardDocks.TryGetValue(yard,out var dock) &&
+            return yard >= 0 && structures[yard].Alive && shipyardDocks.TryGetValue(yard,out var dock) &&
                 WaterRegion(carrier.Position) == WaterRegion(dock.Water);
         }
         private Position CargoDestination(UnitState carrier, int site) => carrier.ClassId == ClassicUnitClass.ShipS ? shipyardDocks[ShipyardAt(site)].Water : settlements[site].Position;

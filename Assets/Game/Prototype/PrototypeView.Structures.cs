@@ -143,11 +143,26 @@ namespace Aoc.Prototype
             }
             if (!IsStrategicView && selection.Count > 0 && match.NavalEnabled)
             {
-                int ship = PickUnit(screen,0,preciseOrder:true);
+                int ship = PickBoardableVessel(screen);
                 if (ship >= 0 && match.TryGetUnit(ship,out UnitState vessel) && vessel.ClassId == ClassicUnitClass.ShipL)
                 { ExpandOrderSelection(); if (match.QueueBoardShip(0,orderSelection,ship)) return true; }
             }
             return false;
+        }
+        /// <summary>Find a visible non-hostile boarding target, using the same click radius as unit orders.</summary>
+        private int PickBoardableVessel(Vector2 point)
+        {
+            float radius = Mathf.Clamp(view.pixelHeight / (2f * view.orthographicSize) * .65f, 6f, 18f);
+            float best = radius * radius; int result = -1;
+            foreach (int id in match.ShipIds)
+            {
+                if (!match.CanBoardVessel(0,id) || !match.TryGetUnit(id,out UnitState ship)) continue;
+                Vector3 projected = view.WorldToScreenPoint(ToWorld(ship.Position) + Vector3.up);
+                if (projected.z <= 0) continue;
+                float distance = (new Vector2(projected.x,projected.y) - point).sqrMagnitude;
+                if (distance < best) { best = distance; result = id; }
+            }
+            return result;
         }
         private void DrawStructureHud()
         {
