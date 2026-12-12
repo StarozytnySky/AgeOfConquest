@@ -17,6 +17,17 @@ namespace Aoc.Tests
         public void ClassMapping(ClassicUnitClass id, int faction, int expected) =>
             Assert.That(LocalClassicUnitPack.ClassIndex(id,faction),Is.EqualTo(expected));
 
+        /// <summary>Keep the original civilian presentation stable across selection and animation.</summary>
+        [TestCase(0, 20, 53)]
+        [TestCase(0, 21, 54)]
+        [TestCase(1, 20, 55)]
+        [TestCase(1, 21, 56)]
+        public void CivilianVariants(int nation, int id, int expected)
+        {
+            Assert.That(LocalClassicUnitPack.ClassIndex(ClassicUnitClass.Peasant,nation,id),Is.EqualTo(expected));
+            Assert.That(LocalClassicUnitPack.AvailablePose(expected,2),Is.Zero);
+        }
+
         /// <summary>Original columns are ordered down, left, up and right for both observed direction counts.</summary>
         [TestCase(180f,8,0)]
         [TestCase(-90f,8,2)]

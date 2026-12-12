@@ -76,7 +76,8 @@ namespace Aoc.Prototype
         /// <summary>Resolve the padded atlas rectangle using the founding style, never the current owner.</summary>
         public static Vector4 Frame(SettlementKind kind, int nation)
         {
-            int column = Mathf.Clamp((int)kind, 0, 2), row = nation == 1 ? 1 : 0;
+            int column = kind == SettlementKind.GallicOutpost || kind == SettlementKind.RomanOutpost ? 1 : Mathf.Clamp((int)kind, 0, 2);
+            int row = kind == SettlementKind.GallicOutpost ? 0 : kind == SettlementKind.RomanOutpost || nation == 1 ? 1 : 0;
             return new Vector4((column * Cell + .5f) / AtlasWidth, (AtlasHeight - (row + 1) * Cell + .5f) / AtlasHeight,
                 (Cell - 1f) / AtlasWidth, (Cell - 1f) / AtlasHeight);
         }

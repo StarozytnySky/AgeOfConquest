@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.2 (CK-13.14 strategic source implementation expanded; runtime and original behavior acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.3 (CK-13.14 visual source integration expanded; paired visual and runtime acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Current release sequence — Celtic Kings Fidelity
@@ -29,6 +29,18 @@ CK-13.7 resumed at the user's direction in 0.5.0. Supply/transport
 implementation remains unchanged; previous visual and measured performance gates remain open. Original assets must remain local and are
 not distributed. See `docs/ck/CK-12_01_03_ASSET_IMPORT.md` and
 `docs/ck/ASSET_DECODE_VALIDATION.json`.
+
+## Visual & Interface Fidelity checkpoint (0.6.3)
+
+- [x] Export and integrate original civilian variants and matched shadows; deterministic visual variant, shared simulation class retained.
+- [x] Export original Stonehenge body/shadow, ShipL/ShipS reflections, accepted-order feedback and siege projectile art; render with existing depth/streaming pipeline and independent memory budgets.
+- [x] Correct original outpost/fortress center mapping using unchanged existing atlas IDs.
+- [x] Integrate four tactical command icons, 23 inventory icons, additional portraits and selected context controls. Preserve optional local import and fallback.
+- [x] Verify 160 real local textures (21 body atlases, 28 shadow atlases, 111 HUD images); all 90 existing Python tests passed. Six NUnit parameter cases added, not run.
+- [ ] FA-V01 paired original captures and camera/scale calibration, FA-V02 full city/fortification layouts and selection geometry, FA-V03 unsupported Heal/Teach and ritual effect formats, Crow death shadow, service shadows, reflection/occlusion runtime, FA-V04 full original HUD/cursor/contexts. No visual parity claim.
+- [ ] Carry earlier missing five global rituals, exact combat/formation/scoring/repair rules and diplomacy/AI gaps into acceptance. Next: 0.6.4 Performance & Stability (20k actual active units, profiling, soak and runtime compilation).
+
+See `docs/ck/CK-13_14_VISUAL_INTERFACE_FIDELITY.md` and `docs/ck/CK-13_14_VISUAL_SOURCE_EVIDENCE.json`.
 
 ## Economy & Strategic Fidelity checkpoint (0.6.2)
 
@@ -60,7 +72,7 @@ See `docs/ck/CK-13_14_COMBAT_UNIT_FIDELITY.md`, `docs/ck/CK-13_14_COMBAT_TIMING.
 - [x] Run all 90 offline Python tests and source verifiers for items/progression; generate command ledger. Nine NUnit cases authored, not executed.
 - [ ] 0.6.1 Combat & Unit Fidelity: compile, resolve P0 findings, original combat/formations/orders and remaining unit mechanics.
 - [ ] 0.6.2 Economy & Strategic Fidelity: Stonehenge, outposts, local economy/services, capture, items, negotiation, exact scoring and AI.
-- [ ] 0.6.3 Visual & Interface Fidelity: reference captures, original layouts, effects, animation, HUD and depth calibration.
+- [ ] 0.6.3 Visual & Interface Fidelity: source integration expanded; reference captures, complete layouts, missing effects, HUD and depth calibration remain open.
 - [ ] 0.6.4 Performance & Stability: measured full-world 20,000-active-unit gameplay, multi-player load and long-running stability.
 - [ ] 0.6.5 Final Classic Acceptance: complete regression, compare original gameplay, explicit residual/scope review including Adventure, editor, saving and network multiplayer. No complete/parity claim before acceptance.
 

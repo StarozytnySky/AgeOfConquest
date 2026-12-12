@@ -70,10 +70,10 @@ def write_clip(folder, pose, crops, rows, directions, durations, timeline, actio
     return desc
 
 
-def body_clip(assets,stream,key,entity,pose,aliases,folder,static=False):
+def body_clip(assets,stream,key,entity,pose,aliases,folder,static=False,layer=1):
     """Read body layer; native shadows/reflections remain separate."""
     anim=next(a for name in aliases for a in entity.findall('anims/anim') if a.get('name','').lower()==name)
-    replace=anim.find("replace[@layer='1']")
+    replace=anim.find(f"replace[@layer='{layer}']")
     image=entity.find(f"images/image[@idx='{replace.attrib['image']}']")
     ck.require(image.get('drawmode') in ('index','normal','player_color') and image.get('remaping','none')=='none','Unsupported mapping')
     source=key.rsplit('\\',1)[0]+'\\'+image.attrib['file'].upper()+'.RLE.MMP'

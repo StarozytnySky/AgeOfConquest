@@ -35,7 +35,7 @@ namespace Aoc.Prototype
         private Position moveFeedbackPosition;
         private float moveFeedbackStarted = float.NegativeInfinity;
         private bool moveFeedbackAccepted;
-        private const float MoveFeedbackDuration = .65f;
+        private const float MoveFeedbackDuration = .7f;
         private LocalClassicHudPack localHud;
         private ClassicHudMinimap hudMinimap;
         private string hudNation;
@@ -1332,6 +1332,8 @@ namespace Aoc.Prototype
             // Avoid covering command bars even near their edges.
             if (rect.Overlaps(BattleLayout.Top) || rect.Overlaps(BattleLayout.Bottom) ||
                 (renderDiagnostics && rect.Overlaps(BattleLayout.Diagnostics))) return;
+            if (moveFeedbackAccepted && !IsStrategicView && spriteRenderer != null &&
+                spriteRenderer.DrawOrderFeedback(world,progress * MoveFeedbackDuration,view)) return;
             battleHud.MovePulse(rect, moveFeedbackAccepted, 1f - progress);
         }
 
@@ -1713,7 +1715,8 @@ namespace Aoc.Prototype
                     bool hover = mouse != null && slot.Contains(layout.PanelPoint(mouse.position.ReadValue()));
                     int state = active || hover ? 1 : 0;
                     if (command == BattleCommand.Map) originalIcon = localHud.Get(hudNation + "-map-" + state);
-                    else if (ShowTacticalCommands && i < 4) { /* Text fallback until original command icons are mapped. */ }
+                    else if (ShowTacticalCommands && i < 4)
+                        originalIcon = localHud.Command(hudNation,i == 0 ? "move" : i == 1 ? "attack" : i == 2 ? "patrol" : "stand-ground",state);
                     else if (selectedHero >= 0 && i < 4)
                     {
                         int members = match.HeroMemberCount(0, selectedHero);
@@ -1831,7 +1834,9 @@ namespace Aoc.Prototype
             if (selectedSettlement >= 0 && match.TryGetKnownSettlement(0, selectedSettlement, out SettlementState site, out bool current))
             {
                 string nation = site.HomeFaction >= 0 && match.NationOf(site.HomeFaction) == Civilization.Roman ? "rome" : "gaul";
-                portrait = nation + (site.Kind == SettlementKind.City ? "-city" : site.Fortress ? "-fortress" : "-village");
+                portrait = site.Kind == SettlementKind.GallicOutpost ? "gallicoutpost" :
+                    site.Kind == SettlementKind.RomanOutpost ? "romanoutpost" :
+                    nation + (site.Kind == SettlementKind.Shipyard ? "-shipyard" : site.Kind == SettlementKind.City ? "-city" : site.Fortress ? "-fortress" : "-village");
                 return (site.Kind == SettlementKind.Shipyard ? "Shipyard" : site.Kind == SettlementKind.GallicOutpost ? "Wooden outpost" : site.Kind == SettlementKind.RomanOutpost ? "Stone outpost" : site.Kind == SettlementKind.City ? L("City") : site.Fortress ? L("Fort") : L("Village")) +
                     " | " + ClassicPlayerColors.Name(site.Owner) +
                     (current ? "" : " | " + L("Last seen"));
@@ -1840,11 +1845,11 @@ namespace Aoc.Prototype
             UnitKind kind = UnitKind.Infantry;
             ClassicUnitClass classId = ClassicUnitClass.Legacy;
             int progressing = 0, levelTotal = 0, effectiveTotal = 0, trainingCount = 0;
-            UnitState lastUnit = default;
+            UnitState lastUnit = default, portraitUnit = default;
             foreach (int id in selection)
             {
                 if (!match.TryGetUnit(id, out UnitState unit) || !match.CanControlUnit(0,unit)) continue;
-                count++; kind = unit.Kind; classId = unit.ClassId; health += unit.Health; maximum += match.GetUnitSpec(unit).Health;
+                count++; kind = unit.Kind; classId = unit.ClassId; portraitUnit = unit; health += unit.Health; maximum += match.GetUnitSpec(unit).Health;
                 if (match.ClassicRules)
                 {
                     food += unit.Food; foodCapacity += ClassicSupply.FoodCapacity(unit.ClassId);
@@ -1859,13 +1864,15 @@ namespace Aoc.Prototype
                 }
             }
             if (count == 0) return L("No selection") + " | " + L("Ctrl+1–9: store group");
-            portrait = count > 1 ? "multi" : LocalClassicHudPack.ClassKey(classId,match.NationOf(0));
+            portrait = count > 1 ? "multi" : classId == ClassicUnitClass.Peasant ?
+                LocalClassicHudPack.CivilianKey(match.NationOf(portraitUnit.Faction),portraitUnit.Id) :
+                LocalClassicHudPack.ClassKey(classId,match.NationOf(portraitUnit.Faction));
             healthFraction = maximum > 0 ? Mathf.Clamp01((float)health / maximum) : 0;
             int selectedHero = SelectedHero();
             bool armySelection = selectedHero >= 0 && IsExclusiveHeroSelection(selectedHero);
             if (armySelection && match.TryGetUnit(selectedHero, out UnitState commander))
             {
-                portrait = LocalClassicHudPack.ClassKey(commander.ClassId, match.NationOf(0));
+                portrait = LocalClassicHudPack.ClassKey(commander.ClassId, match.NationOf(commander.Faction));
                 int heroHealth = match.GetUnitSpec(commander).Health;
                 healthFraction = heroHealth > 0 ? Mathf.Clamp01((float)commander.Health / heroHealth) : 0;
             }

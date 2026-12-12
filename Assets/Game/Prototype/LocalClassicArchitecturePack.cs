@@ -120,7 +120,8 @@ namespace Aoc.Prototype
 
         /// <summary>Choose a visual sample by immutable founding nation and logical site kind.</summary>
         internal static int SiteIndex(SettlementKind kind, int nation) =>
-            (kind == SettlementKind.City ? 0 : kind == SettlementKind.Fortress ? 2 : 4) + (nation == 1 ? 1 : 0);
+            kind == SettlementKind.GallicOutpost ? 2 : kind == SettlementKind.RomanOutpost ? 3 :
+                (kind == SettlementKind.City || kind == SettlementKind.Fortress ? 0 : 4) + (nation == 1 ? 1 : 0);
 
         /// <summary>Return one of the bounded validated atlas entries.</summary>
         internal Entry At(int index) => descriptor.entries[index];

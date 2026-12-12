@@ -1,0 +1,1620 @@
+{
+  "schema": 1,
+  "bodies": [
+    {
+      "classEntry": "CLASSES\\GVILLAGER.SC.XML",
+      "classSha256": "edb11d8c22ab2979b26f452923b241362a05955c81c6a2a2037527425f6e765c",
+      "entity": "ENTITIES\\UNITS\\GVILLAGER\\GVILLAGER.ENT.XML",
+      "entitySha256": "49b85c54f93af43dfe678b2cc1eb9539c1ae4541573f9bd452b41eaebcc8a8d0",
+      "id": "GVillager",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\UNITS\\GVILLAGER\\GVILLAGER_IDLE.RLE.MMP",
+          "sha256": "c9e2c9e90122cf8161ae9a249b86f938dff0c7b2335fbb60564df39bfecfe9ce",
+          "frames": 56,
+          "width": 256,
+          "height": 512,
+          "exactTimeline": true,
+          "staticSample": false
+        },
+        {
+          "pose": "walk",
+          "source": "ENTITIES\\UNITS\\GVILLAGER\\GVILLAGER_WALK.RLE.MMP",
+          "sha256": "88217bc5163a1860107721e81f63318126d9d9ae461e62b91d071e2f2eccef7f",
+          "frames": 112,
+          "width": 512,
+          "height": 512,
+          "exactTimeline": true,
+          "staticSample": false
+        },
+        {
+          "pose": "death",
+          "source": "ENTITIES\\UNITS\\GVILLAGER\\GVILLAGER_DEATH.RLE.MMP",
+          "sha256": "7f367eb5da693093a60c547a42fc684d40eea17014f222c255dda37e91af5f26",
+          "frames": 160,
+          "width": 1024,
+          "height": 1024,
+          "exactTimeline": true,
+          "staticSample": false
+        }
+      ]
+    },
+    {
+      "classEntry": "CLASSES\\GWVILLAGER.SC.XML",
+      "classSha256": "465e36e0b328ade08043a47720326800775d52d626d59f43a578239f76262419",
+      "entity": "ENTITIES\\UNITS\\GWVILLAGER\\GWVILLAGER.ENT.XML",
+      "entitySha256": "917ac35dd641fa079b9019a37d7167c3c27c3e74332a336d88e8dc137aa1eec1",
+      "id": "GWVillager",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\UNITS\\GWVILLAGER\\GWVILLAGER_IDLE.RLE.MMP",
+          "sha256": "3b10c048487f15d785fb106bb46b8adc9429dcda72fcfc3750c1f75e1196c39e",
+          "frames": 56,
+          "width": 256,
+          "height": 512,
+          "exactTimeline": true,
+          "staticSample": false
+        },
+        {
+          "pose": "walk",
+          "source": "ENTITIES\\UNITS\\GWVILLAGER\\GWVILLAGER_WALK.RLE.MMP",
+          "sha256": "4cb6bbd9f641825a2a859a41173d9d75fd3423f03876f330445f772edcfd755e",
+          "frames": 120,
+          "width": 512,
+          "height": 512,
+          "exactTimeline": true,
+          "staticSample": false
+        },
+        {
+          "pose": "death",
+          "source": "ENTITIES\\UNITS\\GWVILLAGER\\GWVILLAGER_DEATH.RLE.MMP",
+          "sha256": "2337d8a189a790e6e03109a7bf973267ea3da2ea771c87dfec8e272f731c06e2",
+          "frames": 160,
+          "width": 512,
+          "height": 1024,
+          "exactTimeline": true,
+          "staticSample": false
+        }
+      ]
+    },
+    {
+      "classEntry": "CLASSES\\RVILLAGER.SC.XML",
+      "classSha256": "6e0c6af4d7e6475d1fec8ce03ff7823d2a26fb82a7820d9aabd5c38b97d66ade",
+      "entity": "ENTITIES\\UNITS\\RVILLAGER\\RVILLAGER.ENT.XML",
+      "entitySha256": "1cab47975473aef2abfb822d6a479a407b79f9474521fe890a2b39816206c9ce",
+      "id": "RVillager",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\UNITS\\RVILLAGER\\RVILLAGER_IDLE.RLE.MMP",
+          "sha256": "5479a5ee23ab4043f99833509cada2b05d484d84a53bde896b239389c85cf5d4",
+          "frames": 56,
+          "width": 256,
+          "height": 512,
+          "exactTimeline": true,
+          "staticSample": false
+        },
+        {
+          "pose": "walk",
+          "source": "ENTITIES\\UNITS\\RVILLAGER\\RVILLAGER_WALK.RLE.MMP",
+          "sha256": "e5879f09806f59d858991a801d587f9b125b1afdbedda686e5d396b456bb499c",
+          "frames": 112,
+          "width": 512,
+          "height": 512,
+          "exactTimeline": true,
+          "staticSample": false
+        },
+        {
+          "pose": "death",
+          "source": "ENTITIES\\UNITS\\RVILLAGER\\RVILLAGER_DEATH.RLE.MMP",
+          "sha256": "5a148eec42d3f9caec76c24b41ec2515b8c9e5fa7fb472cc7f9b43787db23669",
+          "frames": 160,
+          "width": 512,
+          "height": 1024,
+          "exactTimeline": true,
+          "staticSample": false
+        }
+      ]
+    },
+    {
+      "classEntry": "CLASSES\\RWVILLAGER.SC.XML",
+      "classSha256": "6f227d152f7180701df5758e7696de12d55037dda9adf64457213d354b403e60",
+      "entity": "ENTITIES\\UNITS\\RWVILLAGER\\RWVILLAGER.ENT.XML",
+      "entitySha256": "1f069ad483fb5198bea55ec8b9f8cdfe17a57af37c985a4366036bcdf03b51bb",
+      "id": "RWVillager",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\UNITS\\RWVILLAGER\\RWVILLAGER_IDLE.RLE.MMP",
+          "sha256": "6f9c210ae4d32e45edc253bf9431b9b4857a3764c1b8f7c967b970a86e4357a3",
+          "frames": 56,
+          "width": 256,
+          "height": 512,
+          "exactTimeline": true,
+          "staticSample": false
+        },
+        {
+          "pose": "walk",
+          "source": "ENTITIES\\UNITS\\RWVILLAGER\\RWVILLAGER_WALK.RLE.MMP",
+          "sha256": "cd2b84e744292b2a842f670717fa1f222009cdf8b93ece2de283ee868f094e03",
+          "frames": 120,
+          "width": 512,
+          "height": 512,
+          "exactTimeline": true,
+          "staticSample": false
+        },
+        {
+          "pose": "death",
+          "source": "ENTITIES\\UNITS\\RWVILLAGER\\RWVILLAGER_DEATH.RLE.MMP",
+          "sha256": "f27fa6faf5261c4252981512a2efdc71519af823b305487b68b92ad0da163f24",
+          "frames": 160,
+          "width": 512,
+          "height": 1024,
+          "exactTimeline": true,
+          "staticSample": false
+        }
+      ]
+    },
+    {
+      "classEntry": "CLASSES\\SHIPL.SC.XML",
+      "classSha256": "6f209b417165458fbcbf32a45420c8bb6b8419114a379967e8bdb96e73cee409",
+      "entity": "ENTITIES\\SHIPS\\SHIPL\\SHIPL.ENT.XML",
+      "entitySha256": "f0488e51a979ae28ca4425ad08a8c29c4f95d2af96012c0e67ea874cd938985f",
+      "id": "ShipLReflection",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\SHIPS\\SHIPL\\SHIPL_IDLE_R.RLE.MMP",
+          "sha256": "03a1b7f222f0abb963471ee257aaaed11f29fe98755971496b6808a554038024",
+          "frames": 120,
+          "width": 2048,
+          "height": 4096,
+          "exactTimeline": true,
+          "staticSample": false
+        },
+        {
+          "pose": "walk",
+          "source": "ENTITIES\\SHIPS\\SHIPL\\SHIPL_WALK_R.RLE.MMP",
+          "sha256": "d59ed78041c488b6bfb3499713749001ef211cdb3020a8328bfbab0483f701aa",
+          "frames": 120,
+          "width": 2048,
+          "height": 4096,
+          "exactTimeline": true,
+          "staticSample": false
+        },
+        {
+          "pose": "death",
+          "source": "ENTITIES\\SHIPS\\SHIPL\\SHIPL_DEATH_R.RLE.MMP",
+          "sha256": "c7c29d696138d109d3c27fd053bd663492162c8ca86b2aaa65fd2e821920a337",
+          "frames": 120,
+          "width": 2048,
+          "height": 4096,
+          "exactTimeline": true,
+          "staticSample": false
+        }
+      ]
+    },
+    {
+      "classEntry": "CLASSES\\SHIPS.SC.XML",
+      "classSha256": "b75bdc5d2dcff9da4209216d1ef7cd7366a68c2a10b9a91dcd7ac2d7ef7ab2ef",
+      "entity": "ENTITIES\\SHIPS\\SHIPS\\SHIPS.ENT.XML",
+      "entitySha256": "7ac5110e608b24f29970a477f034cf0e0439ffba0d9b06298a0120694c342d3b",
+      "id": "ShipSReflection",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\SHIPS\\SHIPS\\SHIPS_IDLE_R.RLE.MMP",
+          "sha256": "2504afade947b81de01cec49d82d5867fe7662d734fe1f3f77dbd705a3370f94",
+          "frames": 120,
+          "width": 2048,
+          "height": 2048,
+          "exactTimeline": true,
+          "staticSample": false
+        },
+        {
+          "pose": "walk",
+          "source": "ENTITIES\\SHIPS\\SHIPS\\SHIPS_WALK_R.RLE.MMP",
+          "sha256": "a98837914a538852dfd9ae51a9072b0fb26dd9fc61925cfebcbaa85d501e45ef",
+          "frames": 120,
+          "width": 2048,
+          "height": 2048,
+          "exactTimeline": true,
+          "staticSample": false
+        },
+        {
+          "pose": "death",
+          "source": "ENTITIES\\SHIPS\\SHIPS\\SHIPS_DEATH_R.RLE.MMP",
+          "sha256": "904cf171113882d41777e1136e55fa25735bb58e65b351f7bee52c43491a6568",
+          "frames": 120,
+          "width": 1024,
+          "height": 2048,
+          "exactTimeline": true,
+          "staticSample": false
+        }
+      ]
+    },
+    {
+      "id": "Feedback",
+      "entity": "ENTITIES\\VISUALS\\FEEDBACK\\FEEDBACK.ENT.XML",
+      "entitySha256": "db4294c57523454b47e6092253565095ae88551c0f2ba49e0c117c36473a49b2",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\VISUALS\\FEEDBACK\\POINT.RLE.MMP",
+          "sha256": "a5358065d4cb24f4e2ed6a1e54ce2cb8d5698e17469fd3443a7e0b990362edd4",
+          "frames": 7,
+          "width": 256,
+          "height": 128,
+          "exactTimeline": true,
+          "staticSample": false
+        }
+      ]
+    },
+    {
+      "id": "SiegeStone",
+      "entity": "ENTITIES\\VISUALS\\GULE\\GULE.ENT.XML",
+      "entitySha256": "2592b5c9fc993d804523926332225aa74ab4b279e8444e80a6ba0821973df449",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\VISUALS\\GULE\\GULE.RLE.MMP",
+          "sha256": "4c1b3645efa371896620bc67d07254164817d2049d0463650f1a670a911ac7e5",
+          "frames": 6,
+          "width": 256,
+          "height": 64,
+          "exactTimeline": true,
+          "staticSample": false
+        }
+      ]
+    },
+    {
+      "id": "Stonehenge",
+      "entity": "ENTITIES\\MAPOBJECTS\\STONEHENGE\\STONEHENGE.ENT.XML",
+      "entitySha256": "624062868cb2b53547f66e9042fda6acf2fd53b825d226125a630dcce602dc0a",
+      "clips": [
+        {
+          "pose": "idle",
+          "frames": 1,
+          "width": 1024,
+          "height": 512
+        }
+      ],
+      "layers": [
+        {
+          "index": 1,
+          "mode": "index",
+          "z": 1000,
+          "sortY": -121,
+          "x": -143,
+          "y": -179,
+          "width": 51,
+          "height": 75,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE\\STONE1.RLE.MMP",
+          "sha256": "9907a76be6d8b6c7b03719650dfd0851a0463b77c1c83fdacef260ed0262316b"
+        },
+        {
+          "index": 2,
+          "mode": "index",
+          "z": 1000,
+          "sortY": -51,
+          "x": -202,
+          "y": -145,
+          "width": 36,
+          "height": 113,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE\\STONE2.RLE.MMP",
+          "sha256": "61ec28c34bdc9c5acd100061bafdfa066cfb6e0c6f2f098ce2203ee084ba9d83"
+        },
+        {
+          "index": 3,
+          "mode": "index",
+          "z": 1000,
+          "sortY": 48,
+          "x": -261,
+          "y": -61,
+          "width": 49,
+          "height": 129,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE\\STONE3.RLE.MMP",
+          "sha256": "b6732c79fd1b430777c9e270c9c55023c78ded3ff57e2da8ba873cf148807c54"
+        },
+        {
+          "index": 4,
+          "mode": "index",
+          "z": 1000,
+          "sortY": 151,
+          "x": -196,
+          "y": 69,
+          "width": 32,
+          "height": 96,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE\\STONE4.RLE.MMP",
+          "sha256": "60dafc74054b7fd7f856953572dfef8852531fb9936993900d6199b3c695f7db"
+        },
+        {
+          "index": 5,
+          "mode": "index",
+          "z": 1000,
+          "sortY": 193,
+          "x": -131,
+          "y": 107,
+          "width": 42,
+          "height": 98,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE\\STONE5.RLE.MMP",
+          "sha256": "922ecc7be2bbb98c051d78f31cae616f29eb932d41ced88edb56a75abf4fb630"
+        },
+        {
+          "index": 6,
+          "mode": "index",
+          "z": 1000,
+          "sortY": 208,
+          "x": -16,
+          "y": 119,
+          "width": 53,
+          "height": 106,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE\\STONE6.RLE.MMP",
+          "sha256": "de84669671eb7e33b3b8dca8cc05740cda50132b6f1ae2c08251fcf8e8f0db15"
+        },
+        {
+          "index": 7,
+          "mode": "index",
+          "z": 1000,
+          "sortY": 199,
+          "x": 107,
+          "y": 103,
+          "width": 45,
+          "height": 122,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE\\STONE7.RLE.MMP",
+          "sha256": "860b09a937d5d06983e59e0507bf4bdad8c46f963ae6af0818e3692dbc5b4fea"
+        },
+        {
+          "index": 8,
+          "mode": "index",
+          "z": 1000,
+          "sortY": 161,
+          "x": 193,
+          "y": 83,
+          "width": 51,
+          "height": 93,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE\\STONE8.RLE.MMP",
+          "sha256": "89b337ec7cac9e1f14d72adb91cc411b241d7c67a69f22fc72bccef3b71b5790"
+        },
+        {
+          "index": 9,
+          "mode": "index",
+          "z": 1000,
+          "sortY": 78,
+          "x": 239,
+          "y": 20,
+          "width": 44,
+          "height": 75,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE\\STONE9.RLE.MMP",
+          "sha256": "19f85fb92ddcb4ac2f9e7c891ae3b8009f37846838d771ddad2dc5d2ba9f2d3c"
+        },
+        {
+          "index": 10,
+          "mode": "index",
+          "z": 1000,
+          "sortY": -1,
+          "x": 242,
+          "y": -97,
+          "width": 54,
+          "height": 113,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE\\STONE10.RLE.MMP",
+          "sha256": "effa01ad28f9707f946a5662341911be0483ea24c48097ce1a837fbf892d54d7"
+        },
+        {
+          "index": 11,
+          "mode": "index",
+          "z": 1000,
+          "sortY": -63,
+          "x": 185,
+          "y": -136,
+          "width": 36,
+          "height": 90,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE\\STONE11.RLE.MMP",
+          "sha256": "c9ab794216e72d9048c7ce1d0c925ce7dd0b494f87804a9ceaafe450e3fc5c56"
+        },
+        {
+          "index": 12,
+          "mode": "index",
+          "z": 1000,
+          "sortY": -103,
+          "x": 92,
+          "y": -204,
+          "width": 55,
+          "height": 118,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE\\STONE12.RLE.MMP",
+          "sha256": "a6465b4f6f5d2a1a75f5c3a05abaf2c0c36498240412864cfe2f6ceab5311a79"
+        },
+        {
+          "index": 13,
+          "mode": "index",
+          "z": 1000,
+          "sortY": -163,
+          "x": -24,
+          "y": -214,
+          "width": 38,
+          "height": 61,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE\\STONE13.RLE.MMP",
+          "sha256": "1970ef218d7f91dece56fb61f6e02dcd605efaff5d181fe424b415b872884601"
+        },
+        {
+          "index": 14,
+          "mode": "index",
+          "z": 1000,
+          "sortY": 8,
+          "x": -82,
+          "y": -161,
+          "width": 177,
+          "height": 61,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE\\STONE14.RLE.MMP",
+          "sha256": "c93dcded325f3aadc48749fb654ee33ff4080dcd0559f53f7088fc73679e798c"
+        },
+        {
+          "index": 15,
+          "mode": "index",
+          "z": 1000,
+          "sortY": -31,
+          "x": -72,
+          "y": -113,
+          "width": 45,
+          "height": 100,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE\\STONE15.RLE.MMP",
+          "sha256": "d5ad5d698fca7cc9a533e59e132881a4cb171472c73d3528e4f9939dde804538"
+        },
+        {
+          "index": 16,
+          "mode": "index",
+          "z": 1000,
+          "sortY": 120,
+          "x": 61,
+          "y": -69,
+          "width": 118,
+          "height": 119,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE\\STONE16.RLE.MMP",
+          "sha256": "33af18824d07fa62553e6d0f6a7a0078bdd8ceaec193c6d64b0ec4c4253a0a85"
+        },
+        {
+          "index": 17,
+          "mode": "index",
+          "z": 1000,
+          "sortY": 110,
+          "x": -153,
+          "y": -69,
+          "width": 130,
+          "height": 114,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE\\STONE17.RLE.MMP",
+          "sha256": "dd62a9c2b6d3ee073fd6447dd7e272e35983e975ec2a7b8a345b07fa72008a37"
+        },
+        {
+          "index": 18,
+          "mode": "index",
+          "z": 1000,
+          "sortY": 66,
+          "x": -146,
+          "y": -29,
+          "width": 47,
+          "height": 110,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE\\STONE18.RLE.MMP",
+          "sha256": "d3aafaa76bbc7f1dab40d355b1edfa793f6944394251e17b80f0323fb21531be"
+        },
+        {
+          "index": 19,
+          "mode": "index",
+          "z": 1000,
+          "sortY": 128,
+          "x": -76,
+          "y": 35,
+          "width": 46,
+          "height": 111,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE\\STONE19.RLE.MMP",
+          "sha256": "129b8fdbb1f24cc1168fc951d662dac7bb5c3848d25482c897193225c3c7fbd5"
+        },
+        {
+          "index": 20,
+          "mode": "index",
+          "z": 1000,
+          "sortY": 136,
+          "x": 74,
+          "y": 42,
+          "width": 42,
+          "height": 109,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE\\STONE20.RLE.MMP",
+          "sha256": "3c82480f74be2080d4b4eb7c50fe929f448e352a7ceeb37047a998ba92a07e82"
+        },
+        {
+          "index": 21,
+          "mode": "index",
+          "z": 1000,
+          "sortY": 65,
+          "x": 127,
+          "y": -28,
+          "width": 42,
+          "height": 110,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE\\STONE21.RLE.MMP",
+          "sha256": "a3a8e42a0b804a6d5d4bfffcc33fd130af23a978304c461cf5562a4870c95741"
+        },
+        {
+          "index": 22,
+          "mode": "index",
+          "z": 1000,
+          "sortY": -19,
+          "x": 42,
+          "y": -106,
+          "width": 42,
+          "height": 101,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE\\STONE22.RLE.MMP",
+          "sha256": "f1edb0259540689266876ca5aa6dfb97fa65e32239d1f42ce26f5d1f85c2ba88"
+        },
+        {
+          "index": 23,
+          "mode": "shadow",
+          "z": 800,
+          "sortY": 0,
+          "x": -285,
+          "y": -175,
+          "width": 547,
+          "height": 398,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE\\STONEHENGE SHADOW.RLE.MMP",
+          "sha256": "8decf243dc5faba71071f1896a44ac2974dd82e57b3a66c4983548b210970f79"
+        }
+      ]
+    }
+  ],
+  "shadows": [
+    {
+      "id": "GVillager",
+      "pose": "idle",
+      "frames": 56
+    },
+    {
+      "id": "GVillager",
+      "pose": "walk",
+      "frames": 112
+    },
+    {
+      "id": "GVillager",
+      "pose": "death",
+      "frames": 160
+    },
+    {
+      "id": "GWVillager",
+      "pose": "idle",
+      "frames": 56
+    },
+    {
+      "id": "GWVillager",
+      "pose": "walk",
+      "frames": 120
+    },
+    {
+      "id": "GWVillager",
+      "pose": "death",
+      "frames": 160
+    },
+    {
+      "id": "RVillager",
+      "pose": "idle",
+      "frames": 56
+    },
+    {
+      "id": "RVillager",
+      "pose": "walk",
+      "frames": 112
+    },
+    {
+      "id": "RVillager",
+      "pose": "death",
+      "frames": 160
+    },
+    {
+      "id": "RWVillager",
+      "pose": "idle",
+      "frames": 56
+    },
+    {
+      "id": "RWVillager",
+      "pose": "walk",
+      "frames": 120
+    },
+    {
+      "id": "RWVillager",
+      "pose": "death",
+      "frames": 160
+    },
+    {
+      "id": "Wolf",
+      "pose": "idle",
+      "frames": 64
+    },
+    {
+      "id": "Wolf",
+      "pose": "walk",
+      "frames": 128
+    },
+    {
+      "id": "Wolf",
+      "pose": "attack",
+      "frames": 120
+    },
+    {
+      "id": "Wolf",
+      "pose": "death",
+      "frames": 160
+    },
+    {
+      "id": "Deer",
+      "pose": "idle",
+      "frames": 168
+    },
+    {
+      "id": "Deer",
+      "pose": "walk",
+      "frames": 144
+    },
+    {
+      "id": "Deer",
+      "pose": "death",
+      "frames": 240
+    },
+    {
+      "id": "Eagle",
+      "pose": "idle",
+      "frames": 132
+    },
+    {
+      "id": "Eagle",
+      "pose": "walk",
+      "frames": 168
+    },
+    {
+      "id": "Eagle",
+      "pose": "death",
+      "frames": 120
+    },
+    {
+      "id": "Crow",
+      "pose": "idle",
+      "frames": 132
+    },
+    {
+      "id": "Crow",
+      "pose": "walk",
+      "frames": 120
+    },
+    {
+      "id": "GGhost",
+      "pose": "idle",
+      "frames": 80
+    },
+    {
+      "id": "GGhost",
+      "pose": "walk",
+      "frames": 80
+    },
+    {
+      "id": "GGhost",
+      "pose": "death",
+      "frames": 120
+    },
+    {
+      "id": "Stonehenge",
+      "pose": "idle",
+      "frames": 1
+    }
+  ],
+  "unsupported": [
+    {
+      "id": "Crow",
+      "pose": "death",
+      "reason": "Invalid frame count"
+    }
+  ],
+  "hud": [
+    {
+      "id": "item-1",
+      "width": 65,
+      "height": 76,
+      "sha256": "1ef6b74f2db391cd55460ccf041d0f7da4b20264d2cf1fc25f43667cf93b2893",
+      "source": "ITEMS\\BEAR TEETH.BMP",
+      "sourceSha256": "8e584e88e066ef4aea7663728d090cb8d90a16863adcacf94470b4312b2b46f0"
+    },
+    {
+      "id": "item-2",
+      "width": 65,
+      "height": 76,
+      "sha256": "7158d1291d9c241f66de90d7d520d51a2c7484e7da3f75acd9e1bd91078765c1",
+      "source": "ITEMS\\HERBS AMOLET OF LUCK.BMP",
+      "sourceSha256": "1bb24d9ba88d1edf995c1cc236e5aa85357685d30ed21c30768190a1cd9a911b"
+    },
+    {
+      "id": "item-3",
+      "width": 65,
+      "height": 76,
+      "sha256": "5d31de8fc56ebf2814d908ec7a4d00c39e1a223d48d8aba7be1568d0e12b090a",
+      "source": "ITEMS\\BELT OF MIGHT.BMP",
+      "sourceSha256": "a6ad466649dc18b2c6092f01dd4c54cc6bdbba19d473bc91472df278a4eca0c4"
+    },
+    {
+      "id": "item-4",
+      "width": 65,
+      "height": 76,
+      "sha256": "3416f5f0ae95f39ebb882cec7951241f72d720ac63f23c7bb7c10801f0b628cc",
+      "source": "ITEMS\\RYE SPIKES.BMP",
+      "sourceSha256": "b6d482b629c43aebc0bcda92048476a7f87628b910ea07b4a1b84fbbf2450bbf"
+    },
+    {
+      "id": "item-5",
+      "width": 65,
+      "height": 76,
+      "sha256": "d95c6de6b0ce49afb169793c638939350ff4524c4168b0a25faf22768a995472",
+      "source": "ITEMS\\SNAKE SKIN.BMP",
+      "sourceSha256": "47dd16d80ca3c2f36c683aadfab199c4f3b6e96928f1b40f074893ae1b9942ee"
+    },
+    {
+      "id": "item-6",
+      "width": 65,
+      "height": 76,
+      "sha256": "207635f5fc576f7dbfe446a7dc3613b97ec73f5935d1b010cadd05bf0a02430b",
+      "source": "ITEMS\\BELT OF SNAKES.BMP",
+      "sourceSha256": "60eb33b9975ef0000dd6e7e8f0de7ecc6413be410816bce57d1bb059dc50d9a3"
+    },
+    {
+      "id": "item-7",
+      "width": 65,
+      "height": 76,
+      "sha256": "11b672fe6e2a18eede9623270ce15aba9415d7b699374ac0469d30d290a3f184",
+      "source": "ITEMS\\EAGLE FEATHER.BMP",
+      "sourceSha256": "84c7471a4e8c8f52f2f2c356394ec9726042ed67d333fb5887cc0e101ca42276"
+    },
+    {
+      "id": "item-8",
+      "width": 65,
+      "height": 76,
+      "sha256": "4519aa6b3ea6d141e83135d4db7152c08a30e138119c01ddf900d07ec1e2157a",
+      "source": "ITEMS\\FEATHER AMULET.BMP",
+      "sourceSha256": "bf5903333a1bd4451fe77f4cc4bb69074e50779b0b74561638c79a4cd26f7ab7"
+    },
+    {
+      "id": "item-9",
+      "width": 65,
+      "height": 76,
+      "sha256": "3399b7cc646aeba921251e3f2cedaaf3b553247c8d844cf8e9cc8442a0b001ae",
+      "source": "ITEMS\\KING'S BELT.BMP",
+      "sourceSha256": "11c703b67f27570e2e81107b16a7559bd8f79aa003f20f342fbadab192b0e07d"
+    },
+    {
+      "id": "item-10",
+      "width": 65,
+      "height": 76,
+      "sha256": "e9375c64d4c06607ad28cb207dd77e969727677a6a3a95d0db0610462fad8af1",
+      "source": "ITEMS\\POISON MUSHROOMS.BMP",
+      "sourceSha256": "7d4255a89cc15b78787dde7b9c21fd4d3f7ff01af351fdbe5f2e263d4f2aea57"
+    },
+    {
+      "id": "item-11",
+      "width": 65,
+      "height": 76,
+      "sha256": "7965657640629d3cac7ce74eca7838da34ecd91665379cc1e5dc87ef4cd15953",
+      "source": "ITEMS\\HEALING HERBS.BMP",
+      "sourceSha256": "e88fdce67c2a515ee1e5a4c3ecfdf09de9956c9e4f23411a1d10389b60bc1a9f"
+    },
+    {
+      "id": "item-12",
+      "width": 65,
+      "height": 76,
+      "sha256": "e6aeb383fca93719b0937f4ef7f867e3fd945ebaab535b91cbb8ae53c147e0aa",
+      "source": "ITEMS\\HEALING WATER.BMP",
+      "sourceSha256": "97ef9596d1699c69ebd75a6f353b42a8ae8ff0b78c134d64a635d93c12a68429"
+    },
+    {
+      "id": "item-13",
+      "width": 65,
+      "height": 76,
+      "sha256": "c4d24c8e098c8dac371904a598dc8b2c26103c79110d980577a8b56a6d8bd9e8",
+      "source": "ITEMS\\BOAR TOOTH.BMP",
+      "sourceSha256": "5735dc45116c2dc2b06c48b51a3f324dcd5995c70595377647020528ebab75f4"
+    },
+    {
+      "id": "item-14",
+      "width": 65,
+      "height": 76,
+      "sha256": "9a33d6a7a1f2266a3dc776f0b0b79daa57d5b1506d4e1f7fd9c7b4fe03c2fca9",
+      "source": "ITEMS\\BOAR TEETH.BMP",
+      "sourceSha256": "e72efbcc1195d75abf110e365cb8ec54af0157050452c512a65f1e579d775893"
+    },
+    {
+      "id": "item-15",
+      "width": 65,
+      "height": 76,
+      "sha256": "eb89bb5cd6264cc6dde42dbe3ad7a580dd74d88d5edb89883ebe8e04cd8eda2d",
+      "source": "ITEMS\\HORN OF VICTORY.BMP",
+      "sourceSha256": "d8c7c181136a3a10b521603897d4669534c8e8481b62ef9ca136831215014412"
+    },
+    {
+      "id": "item-16",
+      "width": 65,
+      "height": 76,
+      "sha256": "adb8bcfcdea5ad7292df19f87aef963ab6aca8605a43fca18949ca935bb920b0",
+      "source": "ITEMS\\ASH OF DRUID HEARTH.BMP",
+      "sourceSha256": "87aeeefce3486d8d8b1d10a832ada4976544cff12204e33f195aa837d587c0bf"
+    },
+    {
+      "id": "item-17",
+      "width": 65,
+      "height": 76,
+      "sha256": "a4d7d53e39e47c70ee3229b303eb3fc33e8f8ad5f96dd44d13ec1bb236497975",
+      "source": "ITEMS\\FINGER OF DEATH.BMP",
+      "sourceSha256": "ca1b2a7c4359d0fe51ac5b6e56af7d90a4c5a42fcb1e0b5efd7d16efe11b9990"
+    },
+    {
+      "id": "item-18",
+      "width": 65,
+      "height": 76,
+      "sha256": "477720ba2bfd5aea298a28d1e529a7332b6d9bd108a95a4da134707311aa8881",
+      "source": "ITEMS\\FUR GLOVES OF MADNESS.BMP",
+      "sourceSha256": "f3a490736c3996ada6c9696c04ff54e245c0fcbb82f62b13ada19908d4934d9b"
+    },
+    {
+      "id": "item-19",
+      "width": 65,
+      "height": 76,
+      "sha256": "84cb502e5f82d47d6aef450c1ce168be6b0b543cfb307978918e2ad9acfeef85",
+      "source": "ITEMS\\CONCENTRATION STONE.BMP",
+      "sourceSha256": "c4895be7bb8902ad58c5c4ff04903764ac10d33fc1c03d15d3164ebd80bafe2a"
+    },
+    {
+      "id": "item-20",
+      "width": 65,
+      "height": 76,
+      "sha256": "f5a4bbd72db6bd3367d0d5fda8a955904fb86f853948a25f0d9048e130a7a50e",
+      "source": "ITEMS\\BLOOD STONE.BMP",
+      "sourceSha256": "d48f7b2aefaff8b868c998aa74b61eb4452e245a3951a71b2de0d9dc3fe9b774"
+    },
+    {
+      "id": "item-21",
+      "width": 65,
+      "height": 76,
+      "sha256": "9a633d92ca4921e64ce346b8075e6b6bb25877514c5eff6a57ad9df06f0a0db8",
+      "source": "ITEMS\\GREEN DIAMOND.BMP",
+      "sourceSha256": "906dbe80db7f9e0a8e09dea5dafc630843a55aa39d0fafaeb3bdd98de9a8f943"
+    },
+    {
+      "id": "item-22",
+      "width": 65,
+      "height": 76,
+      "sha256": "56d6a021ef1166b5c98ae030335724e996998c975b7491402ce272439edba21c",
+      "source": "ITEMS\\RED DIAMOND.BMP",
+      "sourceSha256": "bae4700ed8c378e4bc702448ebb509a8e90eaa734569a8134b7776ed66fd80e6"
+    },
+    {
+      "id": "item-23",
+      "width": 65,
+      "height": 76,
+      "sha256": "f2c62204cd1398932b763399f83b40665716b72eec5fdf548af2a0212fc69cc3",
+      "source": "ITEMS\\GLOWING DIAMOND.BMP",
+      "sourceSha256": "07ac1cfb93267f7df9a8fd4eddf21e5e947e17f0b918d164bd787da79fd8e4b1"
+    },
+    {
+      "id": "portrait-gvillager",
+      "width": 65,
+      "height": 76,
+      "sha256": "6aec659419d0983125709b82c3b46b5c42901de340bd4d28b050960f2e8aef79",
+      "source": "INTERFACE\\ICONS\\GMAN.BMP",
+      "sourceSha256": "bd33575f28fd3019aaab9636856751606386fac2c9fd49f2438ba4c69ba742a0"
+    },
+    {
+      "id": "portrait-gwvillager",
+      "width": 65,
+      "height": 76,
+      "sha256": "5b6a4f0f350d2cb89e1245d4bd005645937c002703925ff2f6608cbb4ded197f",
+      "source": "INTERFACE\\ICONS\\GWOMAN.BMP",
+      "sourceSha256": "208783680eb653fd97e7b84c5b1b46a5d44f4d3f97ff3ac64a8fbfe67149979d"
+    },
+    {
+      "id": "portrait-rvillager",
+      "width": 65,
+      "height": 76,
+      "sha256": "f305f7c58e2654db442846e18d3c97e79240ac12c7add4b395f94d6afe286364",
+      "source": "INTERFACE\\ICONS\\RMAN.BMP",
+      "sourceSha256": "de2e8ce4d10940b521649e977dc1902dda6263fabe231701c00bd250af6150b4"
+    },
+    {
+      "id": "portrait-rwvillager",
+      "width": 65,
+      "height": 76,
+      "sha256": "52b7178526f4acff9568e3d94491d2f166fb7070382d6e7a3db5f68cdcdf4276",
+      "source": "INTERFACE\\ICONS\\RWOMAN.BMP",
+      "sourceSha256": "a2c63e1c3866337f96206e4d968496205095eebbe71fbd322d080108ec5c33d1"
+    },
+    {
+      "id": "portrait-wolf",
+      "width": 65,
+      "height": 76,
+      "sha256": "0d929bd6828929fa7993ebcaaf4f463b6eb5eb5a8b9923b6c832138977c9ef9e",
+      "source": "INTERFACE\\ICONS\\WOLF.BMP",
+      "sourceSha256": "9da0e52a7ee1a357f6e86d495fa5a3dafcc43a80a8a1f742fb37f8ae3a020070"
+    },
+    {
+      "id": "portrait-deer",
+      "width": 65,
+      "height": 76,
+      "sha256": "82d71ca03affeae342c03e91f2cb2c5f55564647331e71e2a1b2f48e9674cb3e",
+      "source": "INTERFACE\\ICONS\\DEER.BMP",
+      "sourceSha256": "f165eb706f836393764ce5a4d6a3ba764594e30e56a97131410f62983233a8c8"
+    },
+    {
+      "id": "portrait-eagle",
+      "width": 65,
+      "height": 76,
+      "sha256": "9488c35ed5c41b12db8d15d0d688830302786a4243428d9f3037af9e62c2e64f",
+      "source": "INTERFACE\\ICONS\\EAGLE.BMP",
+      "sourceSha256": "37a49ba08359b8e252979e39384519755011c3119c511019e87fc3f5bae1de9f"
+    },
+    {
+      "id": "portrait-crow",
+      "width": 65,
+      "height": 76,
+      "sha256": "20311b82e485c1d7d3676754e78de5b4ffd57252e3ff1599e748c0fbfcdff4f7",
+      "source": "INTERFACE\\ICONS\\CROW.BMP",
+      "sourceSha256": "fbabca0d06703dc82620650cffb07c8b946f2d9f131bf74912aa8b2d23df1b77"
+    },
+    {
+      "id": "portrait-gghost",
+      "width": 65,
+      "height": 76,
+      "sha256": "706c775c9807929d6f34f226197ee60946d92fcfd2ebaa68d05f22c2dc947d0f",
+      "source": "INTERFACE\\ICONS\\GHOST.BMP",
+      "sourceSha256": "0bbf910dffea17d4b824afa03933748760b69f0daac3b4136b3c427dfbc81a43"
+    },
+    {
+      "id": "portrait-shipl",
+      "width": 65,
+      "height": 76,
+      "sha256": "5aa784398ef1200d1ad9a6aef1f0e9e4b8dc0f1a36debf30f6d5aaa2b151966a",
+      "source": "INTERFACE\\ICONS\\SHIP.BMP",
+      "sourceSha256": "958c3329dd3adf1cc7aa477eac256a222a902224a62fb9a4a0cca25df2c5fb06"
+    },
+    {
+      "id": "portrait-ships",
+      "width": 65,
+      "height": 76,
+      "sha256": "5aa784398ef1200d1ad9a6aef1f0e9e4b8dc0f1a36debf30f6d5aaa2b151966a",
+      "source": "INTERFACE\\ICONS\\SHIP.BMP",
+      "sourceSha256": "958c3329dd3adf1cc7aa477eac256a222a902224a62fb9a4a0cca25df2c5fb06"
+    },
+    {
+      "id": "portrait-gallicoutpost",
+      "width": 65,
+      "height": 76,
+      "sha256": "4c117bc38281a95a8b415745a3f212031d377b3aa894e65d25f20b55d2ea3d12",
+      "source": "INTERFACE\\ICONS\\GOUTPOST.BMP",
+      "sourceSha256": "9bd22922b851b5cac7a20eaa448542e0cc0c0d73a959992f54dd4348fd56ba57"
+    },
+    {
+      "id": "portrait-romanoutpost",
+      "width": 65,
+      "height": 76,
+      "sha256": "65d66480761aa8778bd50fd13938d81e6672d26cb026127c0fd407a4ef3c9b80",
+      "source": "INTERFACE\\ICONS\\ROUTPOST.BMP",
+      "sourceSha256": "d480358bb072f1758184c0656d3da75014713bfaffca883d5726c0eb0ae7c789"
+    },
+    {
+      "id": "portrait-gaul-shipyard",
+      "width": 65,
+      "height": 76,
+      "sha256": "68980c5b4af736425e1b06f91df68745cc05c059bdcdee239bd4d44f9ab27222",
+      "source": "INTERFACE\\ICONS\\GSHIPYARD.BMP",
+      "sourceSha256": "bbb35d9e8de87cc8987afb8e36366f2ab201bfc743408ade299a294f72cc2801"
+    },
+    {
+      "id": "portrait-rome-shipyard",
+      "width": 65,
+      "height": 76,
+      "sha256": "e77609ca0a1fce1042b6957845a313bdeac62252e39897cde7acc69438a18161",
+      "source": "INTERFACE\\ICONS\\RSHIPYARD.BMP",
+      "sourceSha256": "81bb19b4561c227aa2087ff68133ab773000dbe7de4ddff8a5271104c7272c85"
+    },
+    {
+      "id": "portrait-stonehenge",
+      "width": 65,
+      "height": 76,
+      "sha256": "65612e7cc2aed310cdfe7b596271232d337d8568b270e31f3bfe4bb682570cc8",
+      "source": "INTERFACE\\ICONS\\STONEHENGE.BMP",
+      "sourceSha256": "5cf25343ee94ed3af44d807b57c2906d5a9fa3d2696969ac3529ff2ea35ab9ba"
+    },
+    {
+      "id": "gaul-cmd-learn-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "6b44d0c3e7666719258eb1265df767d0d1590f578d3e7909784f9dece1733c2a",
+      "source": "INTERFACE\\CMDBAR\\ACTIONS\\LEARN.BMP",
+      "sourceSha256": "d6b44b444290356db6e9fb6184d443f0b36b8cb48459750a62e21835002acbb4"
+    },
+    {
+      "id": "gaul-cmd-learn-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "9203db80d2f1771d0f3244b403a40f6f76ee2117c2d9974fae0fbc433c797395",
+      "source": "INTERFACE\\CMDBAR\\ACTIONS\\LEARN.BMP",
+      "sourceSha256": "d6b44b444290356db6e9fb6184d443f0b36b8cb48459750a62e21835002acbb4"
+    },
+    {
+      "id": "gaul-cmd-learn-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "12ef8080ceaaaa5bdbfd291cd96ac242b07b96240e91f435932ccc10c0851feb",
+      "source": "INTERFACE\\CMDBAR\\ACTIONS\\LEARN.BMP",
+      "sourceSha256": "d6b44b444290356db6e9fb6184d443f0b36b8cb48459750a62e21835002acbb4"
+    },
+    {
+      "id": "gaul-cmd-explore-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "29d36c7ca9c480db416e4b3af12707f5369820e943e112717f066754bcb026bd",
+      "source": "INTERFACE\\CMDBAR\\ACTIONS\\EXPLORE.BMP",
+      "sourceSha256": "278fc1e4d801e24bccdac3d72242c4d20ea626043f77336363cfd2ccefeb6392"
+    },
+    {
+      "id": "gaul-cmd-explore-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "fd66ffa41bfe657158a59df1fb4a66890155f130ce3729ac1f7709c458ea21ac",
+      "source": "INTERFACE\\CMDBAR\\ACTIONS\\EXPLORE.BMP",
+      "sourceSha256": "278fc1e4d801e24bccdac3d72242c4d20ea626043f77336363cfd2ccefeb6392"
+    },
+    {
+      "id": "gaul-cmd-explore-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "149f5710d7ee4dff2d7ded1be8bbe376f094a9919ec6e262a0caf5cf5cfef7f7",
+      "source": "INTERFACE\\CMDBAR\\ACTIONS\\EXPLORE.BMP",
+      "sourceSha256": "278fc1e4d801e24bccdac3d72242c4d20ea626043f77336363cfd2ccefeb6392"
+    },
+    {
+      "id": "gaul-cmd-bloodlust-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "3acd66d7e30c23470ae1c6178c546bfddde65fab117c846d45a8715dd07db6d7",
+      "source": "INTERFACE\\CMDBAR\\ACTIONS\\BLOODLUST.BMP",
+      "sourceSha256": "ec2a8a38472a2e718f21bd47f198835547d45560ed4f16b611bf78d48472202a"
+    },
+    {
+      "id": "gaul-cmd-bloodlust-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "4743ee7af49105e4ccc52a8edf91efa0a57d83071d07335dd6c46f488f24010a",
+      "source": "INTERFACE\\CMDBAR\\ACTIONS\\BLOODLUST.BMP",
+      "sourceSha256": "ec2a8a38472a2e718f21bd47f198835547d45560ed4f16b611bf78d48472202a"
+    },
+    {
+      "id": "gaul-cmd-bloodlust-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "04f8590265271f926164cf5654ed920ca5f33f38229af5df6bd79c5d5551f2b7",
+      "source": "INTERFACE\\CMDBAR\\ACTIONS\\BLOODLUST.BMP",
+      "sourceSha256": "ec2a8a38472a2e718f21bd47f198835547d45560ed4f16b611bf78d48472202a"
+    },
+    {
+      "id": "gaul-cmd-scout-area-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "64e361888c82fbed1df9e1ba5a0906c6682ad673cc129e06a9f90fcca38f2eb0",
+      "source": "INTERFACE\\CMDBAR\\ACTIONS\\SCOUTS.BMP",
+      "sourceSha256": "a0f8dd63dcd1299fc6dbfcc7ddd2294230e4d44253d6731fdcb00b04c58fe925"
+    },
+    {
+      "id": "gaul-cmd-scout-area-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "a8f09cd8087845447b99875ce7be69ff9d0b76b4b7f5c829eb51fd5ea6cd8368",
+      "source": "INTERFACE\\CMDBAR\\ACTIONS\\SCOUTS.BMP",
+      "sourceSha256": "a0f8dd63dcd1299fc6dbfcc7ddd2294230e4d44253d6731fdcb00b04c58fe925"
+    },
+    {
+      "id": "gaul-cmd-scout-area-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "009c2b0220bd04b3a1ba968e6f0720fe52df75901f67b8f776549ea84ccbed16",
+      "source": "INTERFACE\\CMDBAR\\ACTIONS\\SCOUTS.BMP",
+      "sourceSha256": "a0f8dd63dcd1299fc6dbfcc7ddd2294230e4d44253d6731fdcb00b04c58fe925"
+    },
+    {
+      "id": "gaul-cmd-build-catapult-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "a74ceb7c68cda09f413cf17f810a01c62512a7089798d7bd0704b867ae176666",
+      "source": "INTERFACE\\CMDBAR\\ACTIONS\\BUILD CATAPULT.BMP",
+      "sourceSha256": "29bd6151faac0d63e40165058b3a87e1c60475fa1581c36ca12859f7240e6ca6"
+    },
+    {
+      "id": "gaul-cmd-build-catapult-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "f915e9bd09ea235e58ba0616e43f2666f5ae0ab19fa9988e47e7749973c02b1e",
+      "source": "INTERFACE\\CMDBAR\\ACTIONS\\BUILD CATAPULT.BMP",
+      "sourceSha256": "29bd6151faac0d63e40165058b3a87e1c60475fa1581c36ca12859f7240e6ca6"
+    },
+    {
+      "id": "gaul-cmd-build-catapult-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "62b6ca9e8be25b50d32561b4fd1cc14e12253780dfe9eb267e6822aaaaab6d50",
+      "source": "INTERFACE\\CMDBAR\\ACTIONS\\BUILD CATAPULT.BMP",
+      "sourceSha256": "29bd6151faac0d63e40165058b3a87e1c60475fa1581c36ca12859f7240e6ca6"
+    },
+    {
+      "id": "gaul-cmd-build-ship-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "82fea1a5b56b8c7a610ad8791e430f25e3d4603f327defe80741b60d03c21710",
+      "source": "INTERFACE\\CMDBAR\\ACTIONS\\SHIP.BMP",
+      "sourceSha256": "6e12aa528734b8e38273f1f5d49480781a8e1654c64a268172f3becde2711b23"
+    },
+    {
+      "id": "gaul-cmd-build-ship-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "4078b6a9e0a84be04efecb2fd85be1da5905ad3cee03f225c5a420fd6897cdf7",
+      "source": "INTERFACE\\CMDBAR\\ACTIONS\\SHIP.BMP",
+      "sourceSha256": "6e12aa528734b8e38273f1f5d49480781a8e1654c64a268172f3becde2711b23"
+    },
+    {
+      "id": "gaul-cmd-build-ship-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "8e05df95ce2587b6144d1ff50b31aca968ef05a8baafe7327416a33d7aaa81cb",
+      "source": "INTERFACE\\CMDBAR\\ACTIONS\\SHIP.BMP",
+      "sourceSha256": "6e12aa528734b8e38273f1f5d49480781a8e1654c64a268172f3becde2711b23"
+    },
+    {
+      "id": "gaul-cmd-food-mule-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "65d6db4c3bd63f78fb8d92b27e824bbdf0c20931ecabe8ddb3ecd633169cfba0",
+      "source": "INTERFACE\\CMDBAR\\ACTIONS\\CREATE MULE FOOD.BMP",
+      "sourceSha256": "5ec0354b1bc3a52f602864ba288f1d08e131147ee887146b56a029bbd34cdf51"
+    },
+    {
+      "id": "gaul-cmd-food-mule-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "89e51582c777f5fe67c0dceb70f87aa4ba8e5860628ccfd6eb8f527c13d48ec8",
+      "source": "INTERFACE\\CMDBAR\\ACTIONS\\CREATE MULE FOOD.BMP",
+      "sourceSha256": "5ec0354b1bc3a52f602864ba288f1d08e131147ee887146b56a029bbd34cdf51"
+    },
+    {
+      "id": "gaul-cmd-food-mule-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "7d45630e585d08fa7bceaf480887a0e93d123525ff43591bedd65527651e9a4a",
+      "source": "INTERFACE\\CMDBAR\\ACTIONS\\CREATE MULE FOOD.BMP",
+      "sourceSha256": "5ec0354b1bc3a52f602864ba288f1d08e131147ee887146b56a029bbd34cdf51"
+    },
+    {
+      "id": "gaul-cmd-gold-mule-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "f11ea3d2d55b9bb8900b1e04106796b5f9d0021616f3c656a0ba765baa6d54cc",
+      "source": "INTERFACE\\CMDBAR\\ACTIONS\\CREATE MULE GOLD.BMP",
+      "sourceSha256": "5ce08ff51b1974cef4c195124ab05c6d8120aeea8437704bc51b63b3a5bd3477"
+    },
+    {
+      "id": "gaul-cmd-gold-mule-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "cfeba31346132d5ebfbb3a97dc893253055ad17e327673a232c20d1dd60effd5",
+      "source": "INTERFACE\\CMDBAR\\ACTIONS\\CREATE MULE GOLD.BMP",
+      "sourceSha256": "5ce08ff51b1974cef4c195124ab05c6d8120aeea8437704bc51b63b3a5bd3477"
+    },
+    {
+      "id": "gaul-cmd-gold-mule-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "d5778be39c8caed949aa53ee74eccf9002be4af8335901db0a37078189d0c080",
+      "source": "INTERFACE\\CMDBAR\\ACTIONS\\CREATE MULE GOLD.BMP",
+      "sourceSha256": "5ce08ff51b1974cef4c195124ab05c6d8120aeea8437704bc51b63b3a5bd3477"
+    },
+    {
+      "id": "gaul-cmd-food-boat-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "a760a1ff1ab72258e0ba0da19fdac53cd9ed26e6536c6647880c32f5d2d44d45",
+      "source": "INTERFACE\\CMDBAR\\ACTIONS\\BOAT FOOD.BMP",
+      "sourceSha256": "41e29da052bfbf1cc145338f1c8021826c4878dc3301c0326318526feeaf5b62"
+    },
+    {
+      "id": "gaul-cmd-food-boat-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "e192c7341caba48ccb68e79d5d36ac3e4255ac46c14135030aacbb8e032c893f",
+      "source": "INTERFACE\\CMDBAR\\ACTIONS\\BOAT FOOD.BMP",
+      "sourceSha256": "41e29da052bfbf1cc145338f1c8021826c4878dc3301c0326318526feeaf5b62"
+    },
+    {
+      "id": "gaul-cmd-food-boat-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "f20e2d5b5aa09693a00737e6eba6e1a7ead43fc693b306f47f847b5ee7273a69",
+      "source": "INTERFACE\\CMDBAR\\ACTIONS\\BOAT FOOD.BMP",
+      "sourceSha256": "41e29da052bfbf1cc145338f1c8021826c4878dc3301c0326318526feeaf5b62"
+    },
+    {
+      "id": "gaul-cmd-gold-boat-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "2adbfd6c884224ea70460012ff7d5199f883d46977278efee6aa8b30299b10b4",
+      "source": "INTERFACE\\CMDBAR\\ACTIONS\\BOAT GOLD.BMP",
+      "sourceSha256": "107c30718699e759d2c054d147c4e0a43ae31857a8aa1b136029d81049973747"
+    },
+    {
+      "id": "gaul-cmd-gold-boat-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "c4c03afa5d1a2b9986c9d6ba0136655f20c8fd0ecd4e13afd177d18820be2ce9",
+      "source": "INTERFACE\\CMDBAR\\ACTIONS\\BOAT GOLD.BMP",
+      "sourceSha256": "107c30718699e759d2c054d147c4e0a43ae31857a8aa1b136029d81049973747"
+    },
+    {
+      "id": "gaul-cmd-gold-boat-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "104a509c0fc9347b456699926f185f3be4897cc440000c9bd30ee1dca8655027",
+      "source": "INTERFACE\\CMDBAR\\ACTIONS\\BOAT GOLD.BMP",
+      "sourceSha256": "107c30718699e759d2c054d147c4e0a43ae31857a8aa1b136029d81049973747"
+    },
+    {
+      "id": "gaul-cmd-sell-food-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "f1e649050b352c4d671b451aac63d1310a6ac4e623d45e52f3421c15ddfd2ab0",
+      "source": "INTERFACE\\CMDBAR\\STATES\\SELL FOOD.BMP",
+      "sourceSha256": "62b973cdf65f62ff55754848a80185a2497c4c71c407df9f1c700647b71b8ccd"
+    },
+    {
+      "id": "gaul-cmd-sell-food-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "2c96cd6ad389bab6d50a4be8c0ec28a93fd6646c422bcec7fc172ac4e39711ba",
+      "source": "INTERFACE\\CMDBAR\\STATES\\SELL FOOD.BMP",
+      "sourceSha256": "62b973cdf65f62ff55754848a80185a2497c4c71c407df9f1c700647b71b8ccd"
+    },
+    {
+      "id": "gaul-cmd-sell-food-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "f0570868cc011d5ed1e0fa27d3ea6330b0e46c058d95ae0e0f4e353f59d51162",
+      "source": "INTERFACE\\CMDBAR\\STATES\\SELL FOOD.BMP",
+      "sourceSha256": "62b973cdf65f62ff55754848a80185a2497c4c71c407df9f1c700647b71b8ccd"
+    },
+    {
+      "id": "gaul-cmd-tribute-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "4e2a06008a6c9f3e12cad2b1b583182de86ea3c6fa442d1896e7a84556f8adf8",
+      "source": "INTERFACE\\CMDBAR\\STATES\\TRIBUTE.BMP",
+      "sourceSha256": "9cf73f69ad6c1eba4c434af709d39b7ad9396bfca300082cf9c8daae7fbdf4e1"
+    },
+    {
+      "id": "gaul-cmd-tribute-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "c8840ac0a5fc7170d87dd051d76a0e9413dcea1be391afcaaa7a9ea3d1df6882",
+      "source": "INTERFACE\\CMDBAR\\STATES\\TRIBUTE.BMP",
+      "sourceSha256": "9cf73f69ad6c1eba4c434af709d39b7ad9396bfca300082cf9c8daae7fbdf4e1"
+    },
+    {
+      "id": "gaul-cmd-tribute-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "39b47bb371cf520d897f16d180a4a16003608f9eb6017513ec639706727b77f4",
+      "source": "INTERFACE\\CMDBAR\\STATES\\TRIBUTE.BMP",
+      "sourceSha256": "9cf73f69ad6c1eba4c434af709d39b7ad9396bfca300082cf9c8daae7fbdf4e1"
+    },
+    {
+      "id": "rome-cmd-learn-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "951eea9c1931593697b38d9bccf6a64e2313ac2b8a549a252773538cf87903c5",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\LEARN.BMP",
+      "sourceSha256": "6f072d8acab495c2ea4c0f9d90beb633ed0f29ff95a13051f6152f0ff3d0db43"
+    },
+    {
+      "id": "rome-cmd-learn-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "e55a1a26b162fd967a2304c1fa29812c49f97a43be3137029e2841d54529614d",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\LEARN.BMP",
+      "sourceSha256": "6f072d8acab495c2ea4c0f9d90beb633ed0f29ff95a13051f6152f0ff3d0db43"
+    },
+    {
+      "id": "rome-cmd-learn-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "72404d19f1428c90db67911efa9cb6d7260563adf73f5c727c3715203adf822c",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\LEARN.BMP",
+      "sourceSha256": "6f072d8acab495c2ea4c0f9d90beb633ed0f29ff95a13051f6152f0ff3d0db43"
+    },
+    {
+      "id": "rome-cmd-explore-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "cdc3d70647efa766e69021c9be6ba9d3bf18e99768475846721105cfc5d984f9",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\EXPLORE.BMP",
+      "sourceSha256": "52e49807e0193eed44ac365bb37e27620d9812e8fd74ca07c8a8ebde8b7682d8"
+    },
+    {
+      "id": "rome-cmd-explore-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "337590453996049ef56940796a9ada286dac993318bf9e061ca05d067ffaf76b",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\EXPLORE.BMP",
+      "sourceSha256": "52e49807e0193eed44ac365bb37e27620d9812e8fd74ca07c8a8ebde8b7682d8"
+    },
+    {
+      "id": "rome-cmd-explore-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "ece6ac97a764e7fb2242f5b1135a3d7935d46278ec201ac75533c797622b1a12",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\EXPLORE.BMP",
+      "sourceSha256": "52e49807e0193eed44ac365bb37e27620d9812e8fd74ca07c8a8ebde8b7682d8"
+    },
+    {
+      "id": "rome-cmd-bloodlust-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "10dcd5b18c6715fdf51a417759a03a762f0b5e942c2a372b8ecf74a7473c632c",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\BLOODLUST.BMP",
+      "sourceSha256": "9ab226783279489c89ad89486fcec03177f45345ce7215c9186acc53b1c49c17"
+    },
+    {
+      "id": "rome-cmd-bloodlust-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "c3238d45e3182200ce40cb3980eb21187fb6f4b5b93963db6b1cdf3967f54063",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\BLOODLUST.BMP",
+      "sourceSha256": "9ab226783279489c89ad89486fcec03177f45345ce7215c9186acc53b1c49c17"
+    },
+    {
+      "id": "rome-cmd-bloodlust-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "8662eae56c32511ad0dd1d41bd067969b37f29f1b599ba566d103cfcada877a7",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\BLOODLUST.BMP",
+      "sourceSha256": "9ab226783279489c89ad89486fcec03177f45345ce7215c9186acc53b1c49c17"
+    },
+    {
+      "id": "rome-cmd-scout-area-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "20fa1109f49f347c7e5e549f775321867ee9d155425f406f437ed55c3c98011e",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\SCOUTS.BMP",
+      "sourceSha256": "2d7d402c953448bbab3b0de11f87523dbac0eb1437213539d4cacb5a129fdd20"
+    },
+    {
+      "id": "rome-cmd-scout-area-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "72fb1b233d1b8df32264f198771016258f269d31e5f958e092207848b2de00e6",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\SCOUTS.BMP",
+      "sourceSha256": "2d7d402c953448bbab3b0de11f87523dbac0eb1437213539d4cacb5a129fdd20"
+    },
+    {
+      "id": "rome-cmd-scout-area-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "5339ea1457994d445b0c8b5fb623ec36a23b281731487b4abfe7afc53c48d04b",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\SCOUTS.BMP",
+      "sourceSha256": "2d7d402c953448bbab3b0de11f87523dbac0eb1437213539d4cacb5a129fdd20"
+    },
+    {
+      "id": "rome-cmd-build-catapult-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "7b6398c687c37c60709a45414554b9ba8ef706892eb8c028fa3cd5460044d4c0",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\BUILD CATAPULT.BMP",
+      "sourceSha256": "41aa7f8c3a6db48559be082c113c56b1fa2e17bc213620d5f98aecb208849fe5"
+    },
+    {
+      "id": "rome-cmd-build-catapult-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "4aeb07ac19a701a32fc22a14c2b1d7473febd3f5386b72f1ae09af7b0522fbc6",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\BUILD CATAPULT.BMP",
+      "sourceSha256": "41aa7f8c3a6db48559be082c113c56b1fa2e17bc213620d5f98aecb208849fe5"
+    },
+    {
+      "id": "rome-cmd-build-catapult-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "18abf4f92edc97b05542d3eaff6be5b1ac7f6e918a7f1b64cd868f7a32606a84",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\BUILD CATAPULT.BMP",
+      "sourceSha256": "41aa7f8c3a6db48559be082c113c56b1fa2e17bc213620d5f98aecb208849fe5"
+    },
+    {
+      "id": "rome-cmd-build-ship-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "519ca58a66c61be9fd0a9ca4db5f298c79df350f3cc84b56f0a5e3d0893b5858",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\SHIP.BMP",
+      "sourceSha256": "6e5c247678696661da6df6d53598286a5d69f6c3c2a448a15984192d0f6a3363"
+    },
+    {
+      "id": "rome-cmd-build-ship-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "fb8ddf5594f790fbaf06ba130f1846da0c599279bb93e2c77e4f5835c8ce3a87",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\SHIP.BMP",
+      "sourceSha256": "6e5c247678696661da6df6d53598286a5d69f6c3c2a448a15984192d0f6a3363"
+    },
+    {
+      "id": "rome-cmd-build-ship-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "1a75cd8952fe7dd28e79156f4257ff033052aee1127fddec71b9a106cfad6e5d",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\SHIP.BMP",
+      "sourceSha256": "6e5c247678696661da6df6d53598286a5d69f6c3c2a448a15984192d0f6a3363"
+    },
+    {
+      "id": "rome-cmd-food-mule-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "dbf8526fc4ea99466c870fc1c01f7293b7ffec0785d11789833a2c926a3e7b03",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\CREATE MULE FOOD.BMP",
+      "sourceSha256": "0f67841187e223d22f180fbb4fed101f7f32550f01ae4886909ab4ecda537f6b"
+    },
+    {
+      "id": "rome-cmd-food-mule-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "4f8116e963a812c0293b5359f0f618b3915be72a7a73aa4660b72976fb2697ce",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\CREATE MULE FOOD.BMP",
+      "sourceSha256": "0f67841187e223d22f180fbb4fed101f7f32550f01ae4886909ab4ecda537f6b"
+    },
+    {
+      "id": "rome-cmd-food-mule-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "681d2b763388a57533f7bcb49154281b4d15cb4cd95638b6504290a2b7c01c6a",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\CREATE MULE FOOD.BMP",
+      "sourceSha256": "0f67841187e223d22f180fbb4fed101f7f32550f01ae4886909ab4ecda537f6b"
+    },
+    {
+      "id": "rome-cmd-gold-mule-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "55a618a871539377bc6a6295dbffe8df8cfb40b6a2c98e64fe2b5e0f0f81acac",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\CREATE MULE GOLD.BMP",
+      "sourceSha256": "f311264ab9fc80d6d834a5bb7e3a8ec49e75f6f67a0623d454ab79143d4de4da"
+    },
+    {
+      "id": "rome-cmd-gold-mule-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "9e1856cf62c8268008e923b994e52aa7e770731f7c759ab654c8a4e9196eab66",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\CREATE MULE GOLD.BMP",
+      "sourceSha256": "f311264ab9fc80d6d834a5bb7e3a8ec49e75f6f67a0623d454ab79143d4de4da"
+    },
+    {
+      "id": "rome-cmd-gold-mule-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "dc5ffdb40ea5cc6fee30b5a26603c3e731328f90cca7a6d810ba4347c4239b00",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\CREATE MULE GOLD.BMP",
+      "sourceSha256": "f311264ab9fc80d6d834a5bb7e3a8ec49e75f6f67a0623d454ab79143d4de4da"
+    },
+    {
+      "id": "rome-cmd-food-boat-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "9fc2d3ec89d735bb81684d18fcbf1ba5a4ca38cec921453f2017fa2c5a03b723",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\BOAT FOOD.BMP",
+      "sourceSha256": "7e1be70857fbc3c2e0b674b01453bdcbdabdb251aaa42b7b410187fe276e5882"
+    },
+    {
+      "id": "rome-cmd-food-boat-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "8bc5e35a02139fe89ff666a66c0f46a88474efe5e1c7571083e3300b117f1b0f",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\BOAT FOOD.BMP",
+      "sourceSha256": "7e1be70857fbc3c2e0b674b01453bdcbdabdb251aaa42b7b410187fe276e5882"
+    },
+    {
+      "id": "rome-cmd-food-boat-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "4da986b1378674b7a056b46e506a8472de8565e8b8aa5fd053900bc4371cacc9",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\BOAT FOOD.BMP",
+      "sourceSha256": "7e1be70857fbc3c2e0b674b01453bdcbdabdb251aaa42b7b410187fe276e5882"
+    },
+    {
+      "id": "rome-cmd-gold-boat-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "c9d79b48ffeec9dc682f78144b3dfa96709b7205edc8648191a2924b95c576f8",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\BOAT GOLD.BMP",
+      "sourceSha256": "f52a427f2ff5b32d0dd6df9052af5d3d16b04e19854fd8b37ffb35b1a501325b"
+    },
+    {
+      "id": "rome-cmd-gold-boat-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "237c0450d526c7fedee480292f48c05184e308658fa4790c3f0fe8f0958d1d77",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\BOAT GOLD.BMP",
+      "sourceSha256": "f52a427f2ff5b32d0dd6df9052af5d3d16b04e19854fd8b37ffb35b1a501325b"
+    },
+    {
+      "id": "rome-cmd-gold-boat-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "a47287488d70e04939a0f003094b66ca7420fc9db4f34e19b6d80ee68c0d4002",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\BOAT GOLD.BMP",
+      "sourceSha256": "f52a427f2ff5b32d0dd6df9052af5d3d16b04e19854fd8b37ffb35b1a501325b"
+    },
+    {
+      "id": "rome-cmd-sell-food-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "537eb79b0c1a63b1a622e4975960dc42f7d4cbcbbdc24b65edd5759acbd27cd7",
+      "source": "INTERFACE\\CMDBARROME\\STATES\\SELL FOOD.BMP",
+      "sourceSha256": "01b96325cb57a82beec51eb9b068305bc4c157e2270868ddf84269505e555c1a"
+    },
+    {
+      "id": "rome-cmd-sell-food-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "88758b4c266209457988af5c749d36781defc48367c5e7703ac4d18b03fa4892",
+      "source": "INTERFACE\\CMDBARROME\\STATES\\SELL FOOD.BMP",
+      "sourceSha256": "01b96325cb57a82beec51eb9b068305bc4c157e2270868ddf84269505e555c1a"
+    },
+    {
+      "id": "rome-cmd-sell-food-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "26b644c1638a1ca28a0e27ef6024474a0552930aa647bb865df17a8995eb5ef1",
+      "source": "INTERFACE\\CMDBARROME\\STATES\\SELL FOOD.BMP",
+      "sourceSha256": "01b96325cb57a82beec51eb9b068305bc4c157e2270868ddf84269505e555c1a"
+    },
+    {
+      "id": "rome-cmd-tribute-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "96d33161e7d252a3a6111df616fe83b5724d18db1e7a11512734327cf978e71e",
+      "source": "INTERFACE\\CMDBARROME\\STATES\\TRIBUTE.BMP",
+      "sourceSha256": "216f90dbb980d8f084507e114436d3622322e1551a8b569f73797efc6e3599a5"
+    },
+    {
+      "id": "rome-cmd-tribute-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "ddb3b1e1b38e237279a2791c68e676ca2dc5e3130f2d7ba6e8037683644c2d1f",
+      "source": "INTERFACE\\CMDBARROME\\STATES\\TRIBUTE.BMP",
+      "sourceSha256": "216f90dbb980d8f084507e114436d3622322e1551a8b569f73797efc6e3599a5"
+    },
+    {
+      "id": "rome-cmd-tribute-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "eeadf37a0e5491a3d77c7adb4af3f22620ff2a26512faac1a98e926dc6dab3a2",
+      "source": "INTERFACE\\CMDBARROME\\STATES\\TRIBUTE.BMP",
+      "sourceSha256": "216f90dbb980d8f084507e114436d3622322e1551a8b569f73797efc6e3599a5"
+    }
+  ],
+  "sourceArchive": "CK_RageOfWar.rar",
+  "verification": {
+    "bodyAtlases": 21,
+    "bodyFrames": 2062,
+    "shadowAtlases": 28,
+    "shadowFrames": 3305,
+    "hudTextures": 111,
+    "bodyBytes": 161677312,
+    "shadowR8Bytes": 11599872,
+    "hudBytes": 1519728
+  },
+  "baseHudCount": 266,
+  "baseHudOverlap": [],
+  "unsupportedEffects": [
+    "Heal: Unsupported IMGRLE header",
+    "Teach: Unsupported IMGRLE header"
+  ]
+}

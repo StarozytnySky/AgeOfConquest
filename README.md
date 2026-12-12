@@ -1,7 +1,18 @@
-# Age of Conquest — 0.6.2 Economy & Strategic Fidelity
+# Age of Conquest — 0.6.3 Visual & Interface Fidelity
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## Visual & Interface Fidelity (0.6.3)
+
+Optional additional local art: civilian variants and shadows, native Stonehenge, ship reflection clips, move feedback, siege stone and inventory/command/portrait icons. Outpost center art is mapped by actual kind. Existing local packs remain compatible.
+
+```powershell
+py -3 tools/prepare-ck-fidelity-art.py --source "D:\\Games\\CK_RageOfWar" --output "LocalClassicArt/fidelity"
+py -3 tools/verify-ck-fidelity-art.py --pack "LocalClassicArt/fidelity"
+```
+
+See [visual fidelity checkpoint](docs/ck/CK-13_14_VISUAL_INTERFACE_FIDELITY.md). Full original layouts, unsupported effects, paired captures and runtime acceptance remain open.
 
 ## Economy & Strategic Fidelity (0.6.2)
 

@@ -13,7 +13,15 @@ namespace Aoc.Prototype
         private const long Budget = 320L * 1024 * 1024;
         // Independent cap: supplemental assets must never starve the original unit cache.
         private const long SupplementBudget = 272L * 1024 * 1024;
-        internal const int BaseClassCount = 18, ClassCount = 53;
+        private const long FidelityBudget = 160L * 1024 * 1024;
+        internal const int BaseClassCount = 18, FidelityStart = 53, ClassCount = 62;
+        internal const int StonehengeIndex = 57, FeedbackIndex = 58, SiegeStoneIndex = 59;
+        internal const int ShipLReflectionIndex = 60, ShipSReflectionIndex = 61;
+        [NoAutoStaticsCleanup] // Stable local-only extension IDs.
+        internal static readonly string[] FidelityIds = {
+            "GVillager", "GWVillager", "RVillager", "RWVillager", "Stonehenge",
+            "Feedback", "SiegeStone", "ShipLReflection", "ShipSReflection"
+        };
         [NoAutoStaticsCleanup] // Fixed reference IDs, never match state.
         internal static readonly string[] Ids = {
             "GSwordsman", "GArcher", "GAxeman", "GSpearman", "GHorseman", "GWFighter",
@@ -100,12 +108,13 @@ namespace Aoc.Prototype
         }
 
         private readonly Shader shader;
-        private readonly bool hasGraphics, hasSupplement;
+        private readonly bool hasGraphics, hasSupplement, hasFidelity;
         private readonly string root;
         private readonly ClassicAtlasQueue<Prepared> queue;
         private readonly bool[] pending = new bool[ClassCount * 4];
         internal int Pending => queue?.Pending ?? 0;
         internal bool HasSupplement => hasSupplement;
+        internal bool HasFidelity => hasFidelity;
         internal long ResidentBytes => bytes;
         internal int ResidentCount { get; private set; }
         internal int FailedCount { get; private set; }
@@ -119,7 +128,7 @@ namespace Aoc.Prototype
         }
         private readonly Clip[] clips = new Clip[ClassCount * 4];
         private readonly bool[] attempted = new bool[ClassCount * 4];
-        private long bytes, supplementalBytes;
+        private long bytes, supplementalBytes, fidelityBytes;
         private bool disposed;
 
         /// <summary>Create an empty cache; no original asset is required to start a match.</summary>
@@ -129,11 +138,12 @@ namespace Aoc.Prototype
             hasGraphics = SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null;
             root = LocalClassicTerrainPack.LocalRoot;
             hasSupplement = Directory.Exists(Path.Combine(root,"supplement"));
+            hasFidelity = Directory.Exists(Path.Combine(root,"fidelity"));
             if (streaming && hasGraphics) queue = new ClassicAtlasQueue<Prepared>();
         }
 
         /// <summary>Resolve known classes; legacy, wagon and other unsupported classes retain their independent art.</summary>
-        internal static int ClassIndex(ClassicUnitClass id, int faction)
+        internal static int ClassIndex(ClassicUnitClass id, int faction, int unitId = 0)
         {
             int value = (int)id;
             if (value >= (int)ClassicUnitClass.GSwordsman && value <= (int)ClassicUnitClass.RPriest)
@@ -141,6 +151,7 @@ namespace Aoc.Prototype
             if (id == ClassicUnitClass.Hero) return faction == 1 ? 17 : 16;
             switch (id)
             {
+                case ClassicUnitClass.Peasant: return FidelityStart + (faction == 1 ? 2 : 0) + (unitId & 1);
                 case ClassicUnitClass.Wolf: return 18;
                 case ClassicUnitClass.Deer: return 19;
                 case ClassicUnitClass.Eagle: return 20;
@@ -165,7 +176,7 @@ namespace Aoc.Prototype
         internal static int RuinIndex(WorldSeason season) => 50 + (season == WorldSeason.Winter ? 2 : season == WorldSeason.Autumn ? 1 : 0);
 
         /// <summary>Map absent native attack clips to idle without repeatedly requesting nonexistent files.</summary>
-        internal static int AvailablePose(int classIndex, int pose) => classIndex >= 19 && classIndex <= 24 && pose == 2 ? 0 : pose;
+        internal static int AvailablePose(int classIndex, int pose) => ((classIndex >= 19 && classIndex <= 24) || (classIndex >= FidelityStart && classIndex < StonehengeIndex)) && pose == 2 ? 0 : pose;
 
         /// <summary>Resolve the original row-major direction column. Zero faces down; indices increase toward screen left.</summary>
         internal static int Direction(float heading, int directions) =>
@@ -249,13 +260,14 @@ namespace Aoc.Prototype
         {
             if (disposed || classIndex < 0 || classIndex >= ClassCount || pose < 0 || pose >= Poses.Length || !hasGraphics) return null;
             bool extra = classIndex >= BaseClassCount;
-            if (extra && !hasSupplement) return null;
+            bool fidelity = classIndex >= FidelityStart;
+            if (fidelity ? !hasFidelity : extra && !hasSupplement) return null;
             int slot = classIndex * Poses.Length + pose;
             if (attempted[slot]) return clips[slot];
             attempted[slot] = true;
-            string id = extra ? ExtraIds[classIndex - BaseClassCount] : Ids[classIndex];
+            string id = fidelity ? FidelityIds[classIndex - FidelityStart] : extra ? ExtraIds[classIndex - BaseClassCount] : Ids[classIndex];
             string name = id + " " + Poses[pose];
-            string path = Path.Combine(root,extra ? "supplement" : "units",id,Poses[pose]);
+            string path = Path.Combine(root,fidelity ? "fidelity" : extra ? "supplement" : "units",id,Poses[pose]);
             string poseName = Poses[pose];
             if (queue != null)
             {
@@ -298,7 +310,8 @@ namespace Aoc.Prototype
             Descriptor d = value.Data;
             long size = value.Pixels.ByteCount(d.width,d.height);
             bool extra = slot >= BaseClassCount * Poses.Length;
-            if (size > (extra ? SupplementBudget - supplementalBytes : Budget - (bytes - supplementalBytes)))
+            bool fidelity = slot >= FidelityStart * Poses.Length;
+            if (size > (fidelity ? FidelityBudget - fidelityBytes : extra ? SupplementBudget - supplementalBytes : Budget - (bytes - supplementalBytes - fidelityBytes)))
                 throw new InvalidDataException("Unit texture cache budget exceeded.");
             Texture2D texture = null;
             Material material = null;
@@ -308,8 +321,19 @@ namespace Aoc.Prototype
                 texture.filterMode = FilterMode.Point; texture.wrapMode = TextureWrapMode.Clamp;
                 material = new Material(shader) { name = value.Name, enableInstancing = true, mainTexture = texture };
                 material.SetFloat("_TeamRemap",0); material.SetFloat("_IndexedTeam",1);
+                int classIndex = slot / Poses.Length;
+                if (classIndex == ShipLReflectionIndex || classIndex == ShipSReflectionIndex)
+                {
+                    material.renderQueue = 2445;
+                    material.SetFloat("_Opacity",.5f); // Original reflection layer percent=50.
+                    material.SetFloat("_ZWrite",0);
+                    material.SetFloat("_SrcBlend",(float)BlendMode.SrcAlpha);
+                    material.SetFloat("_DstBlend",(float)BlendMode.OneMinusSrcAlpha);
+                }
                 var clip = new Clip(d,texture,material);
-                clips[slot] = clip; bytes += size; if (extra) supplementalBytes += size; ResidentCount++;
+                clips[slot] = clip; bytes += size;
+                if (fidelity) fidelityBytes += size; else if (extra) supplementalBytes += size;
+                ResidentCount++;
                 return clip;
             }
             catch
@@ -336,7 +360,7 @@ namespace Aoc.Prototype
             Array.Clear(pending,0,pending.Length);
             foreach (Clip clip in clips) clip?.Dispose();
             Array.Clear(clips, 0, clips.Length);
-            bytes = supplementalBytes = 0; ResidentCount = 0;
+            bytes = supplementalBytes = fidelityBytes = 0; ResidentCount = 0;
         }
     }
 }

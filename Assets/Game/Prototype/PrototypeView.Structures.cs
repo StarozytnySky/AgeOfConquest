@@ -179,12 +179,16 @@ namespace Aoc.Prototype
                     if (s.Kind == ClassicStructureKind.Gate && s.Alive) text = $"Gate: {s.GateMode} (RMB repair)";
                     if (s.Kind == ClassicStructureKind.Shipyard && s.Alive) text = match.ShipBuildRemaining(s.Id) > 0 ? $"Building: {(match.ShipBuildRemaining(s.Id)+19)/20}s" : "Build ship (1000 gold)";
                     if (s.Kind == ClassicStructureKind.Catapult && s.Alive) text = $"Crew {match.CatapultCrewCount(s.Id)}/10 | Disband";
-                    battleHud.Box(StructurePanelRect(1),text);
+                    string key = s.Kind == ClassicStructureKind.Shipyard && s.Alive ? "build-ship" :
+                        s.Kind == ClassicStructureKind.Gate && s.Alive ? (s.GateOpen ? "close-gate" : "open-gate") :
+                        s.Kind == ClassicStructureKind.Catapult && s.Alive ? null : "repair";
+                    if (key == null) battleHud.Box(StructurePanelRect(1),text);
+                    else DrawFidelityCommand(StructurePanelRect(1),text,key);
                     if (s.Kind == ClassicStructureKind.Catapult && s.Alive) battleHud.Box(StructurePanelRect(2),"Stop fire");
                     if (s.Kind == ClassicStructureKind.Shipyard && s.Alive)
                     {
-                        battleHud.Box(StructurePanelRect(2),"Food boat 1000 (Shift: 250)");
-                        battleHud.Box(StructurePanelRect(3),"Gold boat 1000 (Shift: 250)");
+                        DrawFidelityCommand(StructurePanelRect(2),"Food boat 1000 (Shift: 250)","food-boat");
+                        DrawFidelityCommand(StructurePanelRect(3),"Gold boat 1000 (Shift: 250)","gold-boat");
                     }
                 }
             }

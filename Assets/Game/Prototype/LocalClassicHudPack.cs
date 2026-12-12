@@ -39,7 +39,7 @@ namespace Aoc.Prototype
             Get(nation + "-cmd-" + key + "-" + state);
 
         /// <summary>Reject arbitrary paths, oversized allocations, duplicate IDs and malformed manifests.</summary>
-        internal static bool Valid(Descriptor descriptor)
+        internal static bool Valid(Descriptor descriptor, bool requireBaseSkin = true)
         {
             if (descriptor == null || descriptor.schema != 1 || descriptor.entries == null ||
                 descriptor.entries.Length < 4 || descriptor.entries.Length > 320) return false;
@@ -57,8 +57,8 @@ namespace Aoc.Prototype
                 pixels += (long)e.width * e.height;
                 if (pixels > 2_000_000) return false;
             }
-            return ids.Contains("gaul-top") && ids.Contains("gaul-bottom") &&
-                   ids.Contains("rome-top") && ids.Contains("rome-bottom");
+            return !requireBaseSkin || (ids.Contains("gaul-top") && ids.Contains("gaul-bottom") &&
+                   ids.Contains("rome-top") && ids.Contains("rome-bottom"));
         }
 
         /// <summary>Load a bounded, hash-validated pack once per match; fail closed on invalid local data.</summary>
@@ -80,6 +80,7 @@ namespace Aoc.Prototype
                     texture.filterMode = FilterMode.Point;
                     pack.textures.Add(e.id, texture);
                 }
+                pack.TryLoadFidelityHud();
                 return pack;
             }
             catch (Exception ex) when (ex is IOException || ex is InvalidDataException ||
@@ -91,6 +92,44 @@ namespace Aoc.Prototype
                 return null;
             }
         }
+
+        /// <summary>Install the optional independently validated extension without replacing any base skin texture.</summary>
+        private void TryLoadFidelityHud()
+        {
+            string folder = Path.Combine(LocalClassicTerrainPack.LocalRoot,"fidelity","hud");
+            if (!File.Exists(Path.Combine(folder,"hud.json"))) return;
+            var staged = new Dictionary<string,Texture2D>(StringComparer.Ordinal);
+            try
+            {
+                var descriptor = JsonUtility.FromJson<Descriptor>(System.Text.Encoding.UTF8.GetString(
+                    LocalClassicTerrainPack.ReadBounded(Path.Combine(folder,"hud.json"),131072)));
+                if (!Valid(descriptor,false)) throw new InvalidDataException("Invalid fidelity HUD manifest.");
+                foreach (var e in descriptor.entries)
+                {
+                    if (textures.ContainsKey(e.id)) throw new InvalidDataException("Fidelity HUD must not replace base textures.");
+                    var texture = LocalClassicTerrainPack.LoadTexture(Path.Combine(folder,e.id+".png"),
+                        e.sha256,e.width,e.height,false,false);
+                    staged.Add(e.id,texture);
+                    texture.wrapMode = TextureWrapMode.Clamp; texture.filterMode = FilterMode.Point;
+                }
+                foreach (var pair in staged) textures.Add(pair.Key,pair.Value);
+            }
+            catch (Exception ex) when (ex is IOException || ex is InvalidDataException || ex is UnauthorizedAccessException ||
+                ex is ArgumentException || ex is InvalidOperationException || ex is UnityException ||
+                ex is System.Security.SecurityException)
+            {
+                foreach (var texture in staged.Values) UnityEngine.Object.Destroy(texture);
+                Debug.LogWarning("Optional fidelity HUD unavailable; retaining base HUD. " + ex.Message);
+            }
+        }
+
+        /// <summary>Resolve the stable original item icon without reading arbitrary file paths.</summary>
+        internal Texture2D Item(ClassicItem item) => item == ClassicItem.None ? null : Get("item-"+(int)item);
+
+        /// <summary>Map the civilian appearance to the same deterministic visual variant as its body.</summary>
+        internal static string CivilianKey(Civilization nation, int id) =>
+            nation == Civilization.Roman ? ((id&1)==0 ? "rvillager" : "rwvillager") :
+                ((id&1)==0 ? "gvillager" : "gwvillager");
 
         /// <summary>Release only textures owned by this match.</summary>
         public void Dispose()

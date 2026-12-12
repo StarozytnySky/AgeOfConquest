@@ -17,7 +17,7 @@ namespace Aoc.Prototype
                 else if (animal.ControlledUnit >= 0 && match.TryGetUnit(animal.ControlledUnit,out UnitState unit) && match.CanSeeUnit(0,unit))
                     DrawWildlifeLabel(unit.Position,unit.ClassId,unit.Health,selectedIds.Contains(unit.Id));
             }
-            for (int i = 0; i < match.SiegeProjectileCount; i++)
+            if (spriteRenderer == null || !spriteRenderer.HasSiegeStoneArt) for (int i = 0; i < match.SiegeProjectileCount; i++)
             {
                 var shot = match.SiegeProjectileAt(i);
                 float t = Mathf.Clamp01((match.Tick-shot.LaunchTick)/(float)(shot.ImpactTick-shot.LaunchTick));

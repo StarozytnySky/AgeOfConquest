@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""Verify the additional local visual pack without opening or distributing original game files."""
+import argparse
+import importlib.util
+import json
+from pathlib import Path
+import sys
+
+spec = importlib.util.spec_from_file_location('ck_fidelity_png',Path(__file__).with_name('verify-ck-atlas-streaming.py'))
+png = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = png
+spec.loader.exec_module(png)
+
+def verify(pack):
+    """Check all declared textures and their manifest dimensions, hashes and frame bounds."""
+    evidence=json.loads((pack/'fidelity.json').read_text(encoding='utf-8'))
+    require=png.require
+    require(evidence['schema']==1,'Unsupported pack schema')
+    counts=dict(bodyAtlases=0,bodyFrames=0,shadowAtlases=0,shadowFrames=0,hudTextures=0,
+                bodyBytes=0,shadowR8Bytes=0,hudBytes=0)
+    expected=set()
+    def check(file,d,shadow):
+        require(file not in expected,'Duplicate texture')
+        expected.add(file)
+        return png.verify_png(file.read_bytes(),d['width'],d['height'],d['sha256'],shadow)
+    def frame_bounds(d):
+        w,h=d['width'],d['height']
+        require(64<=w<=4096 and 64<=h<=4096 and w&(w-1)==0 and h&(h-1)==0,'Invalid atlas bounds')
+        for i,e in enumerate(d['entries']):
+            require(0<e['width']<=1024 and 0<e['height']<=1024 and
+                    2<=e['x']<=w-e['width']-2 and 2<=e['y']<=h-e['height']-2 and
+                    abs(e['left'])<=1024 and abs(e['top'])<=1024,'Invalid crop')
+            for other in d['entries'][:i]:
+                require(not(e['x']<other['x']+other['width']+2 and e['x']+e['width']+2>other['x'] and
+                            e['y']<other['y']+other['height']+2 and e['y']+e['height']+2>other['y']),'Overlapping crops')
+    for record in evidence['bodies']:
+        for clip in record['clips']:
+            f=pack/record['id']/(clip['pose']+'.json')
+            d=json.loads(f.read_text(encoding='utf-8')); frame_bounds(d)
+            require(d['schema']==1 and d['pose']==clip['pose'] and 1<=d['rows']<=64 and d['directions'] in (1,8,12) and
+                    len(d['entries'])==d['rows']*d['directions']==clip['frames'] and
+                    0<d['duration']<=60000 and sum(d['durations'])==d['duration'] and
+                    len(d['durations'])==len(d['timelineRows']) and
+                    all(0<=row<d['rows'] for row in d['timelineRows']) and all(t>0 for t in d['durations']),
+                    'Invalid animation timeline')
+            counts['bodyBytes']+=check(f.with_suffix('.png'),d,False)['rgba_bytes']
+            counts['bodyAtlases']+=1; counts['bodyFrames']+=clip['frames']
+    for record in evidence['shadows']:
+        f=pack/'shadows'/record['id']/(record['pose']+'.json')
+        d=json.loads(f.read_text(encoding='utf-8')); frame_bounds(d)
+        require(d['schema']==1 and len(d['entries'])==record['frames'],'Shadow frame count mismatch')
+        counts['shadowR8Bytes']+=check(f.with_suffix('.png'),d,True)['resident_bytes']
+        counts['shadowAtlases']+=1; counts['shadowFrames']+=record['frames']
+    hud=json.loads((pack/'hud'/'hud.json').read_text(encoding='utf-8'))
+    require(hud['schema']==1 and hud['entries']==evidence['hud'],'HUD manifest mismatch')
+    for d in hud['entries']:
+        counts['hudBytes']+=check(pack/'hud'/(d['id']+'.png'),d,False)['rgba_bytes']
+        counts['hudTextures']+=1
+    require(expected==set(pack.rglob('*.png')),'Undeclared PNG')
+    return counts
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--pack',type=Path,required=True)
+    print(json.dumps(verify(parser.parse_args().pack),indent=2))

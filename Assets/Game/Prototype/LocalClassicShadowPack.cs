@@ -9,6 +9,7 @@ namespace Aoc.Prototype
     internal sealed class LocalClassicShadowPack : IDisposable
     {
         private const long Budget = 192L * 1024 * 1024;
+        private const long FidelityBudget = 48L * 1024 * 1024;
         [Serializable]
         internal sealed class Descriptor
         {
@@ -53,9 +54,9 @@ namespace Aoc.Prototype
             internal Descriptor Data;
             internal ClassicAtlasPixels Pixels;
         }
-        private readonly Atlas[] atlases = new Atlas[74];
-        private readonly bool[] attempted = new bool[74];
-        private long bytes;
+        private readonly Atlas[] atlases = new Atlas[74 + LocalClassicUnitPack.ClassCount * 4];
+        private readonly bool[] attempted = new bool[74 + LocalClassicUnitPack.ClassCount * 4];
+        private long bytes, fidelityBytes;
         private bool disposed;
 
         /// <summary>Enable lossless R8 only on a device that supports the format; galleries remain synchronous.</summary>
@@ -71,7 +72,20 @@ namespace Aoc.Prototype
         /// <summary>Only fixed identifiers and matched frame counts can select local files.</summary>
         internal Atlas Unit(int classIndex, int pose, LocalClassicUnitPack.Clip body)
         {
-            if (body == null || classIndex < 0 || classIndex >= 18 || pose < 0 || pose >= 4) return null;
+            if (body == null || classIndex < 0 || classIndex >= LocalClassicUnitPack.ClassCount || pose < 0 || pose >= 4) return null;
+            if (classIndex >= 18)
+            {
+                bool animal = classIndex <= 22;
+                bool added = classIndex >= LocalClassicUnitPack.FidelityStart && classIndex <= LocalClassicUnitPack.StonehengeIndex;
+                if (!animal && !added) return null;
+                if (classIndex == 21 && pose == 3) return null; // No matching source crow death shadow.
+                int extraSlot = 74 + classIndex * 4 + pose;
+                if (attempted[extraSlot]) return atlases[extraSlot];
+                string id = animal ? LocalClassicUnitPack.ExtraIds[classIndex - 18] :
+                    LocalClassicUnitPack.FidelityIds[classIndex - LocalClassicUnitPack.FidelityStart];
+                return Get(extraSlot,Path.Combine(id,LocalClassicUnitPack.Poses[pose]),
+                    body.Data.entries.Length,1024,body.Data.pixelsPerWorldUnit,true);
+            }
             int slot = classIndex * 4 + pose;
             // Avoid constructing a path for every visible unit every frame.
             if (attempted[slot]) return atlases[slot];
@@ -107,12 +121,13 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Request each slot once; matched shadow descriptors remain tied to their body clip.</summary>
-        private Atlas Get(int slot, string relative, int count, int maxCrop, float scale)
+        private Atlas Get(int slot, string relative, int count, int maxCrop, float scale, bool fidelity = false)
         {
             if (disposed || shader == null || !hasGraphics) return null;
             if (attempted[slot]) return atlases[slot];
             attempted[slot] = true;
-            string path = Path.Combine(root,"shadows",relative);
+            string path = fidelity ? Path.Combine(root,"fidelity","shadows",relative) : Path.Combine(root,"shadows",relative);
+            if (fidelity && !File.Exists(path+".json")) return null;
             bool alphaOnly = useR8;
             if (queue != null)
             {
@@ -152,7 +167,9 @@ namespace Aoc.Prototype
             if (value == null) { FailedCount++; return null; }
             Descriptor d = value.Data;
             long size = value.Pixels.ByteCount(d.width,d.height);
-            if (size > Budget-bytes) throw new InvalidDataException("Shadow cache budget exceeded.");
+            bool fidelity = slot >= 74;
+            long available = fidelity ? FidelityBudget-fidelityBytes : Budget-(bytes-fidelityBytes);
+            if (size > available) throw new InvalidDataException("Shadow cache budget exceeded.");
             Texture2D texture = null;
             Material material = null;
             try
@@ -160,7 +177,7 @@ namespace Aoc.Prototype
                 texture = value.Pixels.Upload("Local CK shadow",d.width,d.height);
                 bool compact = texture.format == TextureFormat.R8;
                 size = (long)d.width*d.height*(compact ? 1 : 4);
-                if (size > Budget-bytes) throw new InvalidDataException("Shadow fallback exceeds cache budget.");
+                if (size > available) throw new InvalidDataException("Shadow fallback exceeds cache budget.");
                 texture.filterMode = FilterMode.Point; texture.wrapMode = TextureWrapMode.Clamp;
                 material = new Material(shader) { name = "Local CK shadow", mainTexture = texture,
                     enableInstancing = true, renderQueue = 2440 };
@@ -170,7 +187,7 @@ namespace Aoc.Prototype
                 material.SetFloat("_SrcBlend",(float)BlendMode.SrcAlpha);
                 material.SetFloat("_DstBlend",(float)BlendMode.OneMinusSrcAlpha);
                 var atlas = new Atlas(d,texture,material);
-                atlases[slot] = atlas; bytes += size; ResidentCount++;
+                atlases[slot] = atlas; bytes += size; if (fidelity) fidelityBytes += size; ResidentCount++;
                 if (compact) SingleChannelCount++;
                 return atlas;
             }
@@ -223,7 +240,7 @@ namespace Aoc.Prototype
             queue?.Dispose();
             foreach (var atlas in atlases) atlas?.Dispose();
             Array.Clear(atlases,0,atlases.Length);
-            bytes = 0; ResidentCount = SingleChannelCount = 0;
+            bytes = fidelityBytes = 0; ResidentCount = SingleChannelCount = 0;
         }
     }
 }

@@ -235,6 +235,20 @@ namespace Aoc.Prototype
             }
             return false;
         }
+        /// <summary>Decorate existing clickable command rectangles with local native icons, preserving hit testing.</summary>
+        private void DrawFidelityCommand(Rect rect, string title, string key, bool active = false, bool enabled = true)
+        {
+            var mouse = Mouse.current;
+            bool hover = mouse != null && rect.Contains(BattleLayout.PanelPoint(mouse.position.ReadValue()));
+            var icon = localHud?.Command(LocalClassicHudPack.Nation(match.NationOf(0)),key,enabled ? (active || hover ? 1 : 0) : 2);
+            if (icon == null) { battleHud.Box(rect,title,false,active); return; }
+            battleHud.Box(rect,"",false,active);
+            float size = rect.height-4*BattleLayout.Scale;
+            battleHud.Icon(new Rect(rect.x+2*BattleLayout.Scale,rect.y+2*BattleLayout.Scale,size,size),icon);
+            battleHud.Label(new Rect(rect.x+size+4*BattleLayout.Scale,rect.y,rect.width-size-6*BattleLayout.Scale,rect.height),
+                title,11*BattleLayout.Scale,true);
+        }
+
         private void DrawConquestHud()
         {
             if (!UsesClassicGameplay) return;
@@ -260,9 +274,12 @@ namespace Aoc.Prototype
                 Rect rect = InventorySlot(i); ItemInstance item = match.InventoryAt(0, hero, i);
                 string title = item.Empty ? $"{i + 1}: —" : ClassicItems.Get(item.Kind).Name;
                 battleHud.Box(rect, "", false, pendingItemHero == hero && pendingItemSlot == i);
-                battleHud.Label(new Rect(rect.x + 2 * s, rect.y, rect.width - 4 * s, 20 * s), title, 10 * s, true);
+                Texture2D icon = localHud?.Item(item.Kind);
+                float left = icon != null ? 32 * s : 2 * s;
+                if (icon != null) battleHud.Icon(new Rect(rect.x+2*s,rect.y+2*s,28*s,34*s),icon);
+                battleHud.Label(new Rect(rect.x + left, rect.y, rect.width - left - 2 * s, 20 * s), title, 10 * s, true);
                 string detail = item.Empty ? "" : item.Remaining > 0 ? $"{item.Remaining}" : ClassicItems.Get(item.Kind).Active ? "Use" : "Passive";
-                battleHud.Label(new Rect(rect.x, rect.y + 19 * s, rect.width, 16 * s), detail, 10 * s, true);
+                battleHud.Label(new Rect(rect.x+left, rect.y + 19 * s, rect.width-left-2*s, 16 * s), detail, 10 * s, true);
             }
             if (ShowsGarrison)
             {
@@ -280,14 +297,14 @@ namespace Aoc.Prototype
             if (ShowsLoadedMules) for (int i = 0; i < 2; i++)
             {
                 bool enabled = match.CanCreateCargoMule(0,selectedSettlement,i == 1,Match.LargeCargoLoad);
-                battleHud.Box(LoadedMuleRect(i),(enabled ? "" : "× ") + (i == 0 ? "Food mule" : "Gold mule") + " 1000 / Shift 250");
+                DrawFidelityCommand(LoadedMuleRect(i),(enabled ? "" : "× ") + (i == 0 ? "Food mule" : "Gold mule") + " 1000 / Shift 250",i == 0 ? "food-mule" : "gold-mule",enabled:enabled);
             }
             if (ShowsOutpost)
             {
                 battleHud.Box(GarrisonRect(), $"Exit garrison: {match.GarrisonCount(0,selectedSettlement)}");
                 battleHud.Box(StrategicServiceRect(), match.SettlementAt(selectedSettlement).Kind == SettlementKind.RomanOutpost ? "Interest: +8 / 2s at 2000 gold" : match.OutpostSellsFood(0,selectedSettlement) ? "Stop selling food" : "Sell food");
             }
-            if (ShowsScoutService) battleHud.Box(StrategicServiceRect(), (match.CanScoutArea(0,selectedSettlement) ? "" : "× ") + "Scout area (200 gold)",false,pendingScoutSite == selectedSettlement);
+            if (ShowsScoutService) DrawFidelityCommand(StrategicServiceRect(), "Scout area (200 gold)","scout-area",pendingScoutSite == selectedSettlement,match.CanScoutArea(0,selectedSettlement));
             if (ShowsStonehenge)
             {
                 Rect marker = StonehengeMarker();
@@ -295,7 +312,7 @@ namespace Aoc.Prototype
                 if (stonehengeSelected)
                 {
                     int count = match.StonehengeMageCount(0);
-                    battleHud.Box(GarrisonRect(),match.BloodlustActive ? $"Bloodlust: {(match.BloodlustRemaining+19)/20}s" : $"Bloodlust — sacrifice 8 ({count}/8)");
+                    DrawFidelityCommand(GarrisonRect(),match.BloodlustActive ? $"Bloodlust: {(match.BloodlustRemaining+19)/20}s" : $"Bloodlust — sacrifice 8 ({count}/8)","bloodlust",match.BloodlustActive,!match.BloodlustActive && count >= 8);
                 }
             }
             DrawInfrastructureHud();

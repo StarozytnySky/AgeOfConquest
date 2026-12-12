@@ -11,8 +11,10 @@ namespace Aoc.Tests
         /// <summary>Resolve founding style independently of current owner.</summary>
         [TestCase(SettlementKind.City, 0, 0)]
         [TestCase(SettlementKind.City, 1, 1)]
-        [TestCase(SettlementKind.Fortress, 0, 2)]
-        [TestCase(SettlementKind.Fortress, 1, 3)]
+        [TestCase(SettlementKind.Fortress, 0, 0)]
+        [TestCase(SettlementKind.Fortress, 1, 1)]
+        [TestCase(SettlementKind.GallicOutpost, 1, 2)]
+        [TestCase(SettlementKind.RomanOutpost, 0, 3)]
         [TestCase(SettlementKind.Village, 0, 4)]
         [TestCase(SettlementKind.Village, 1, 5)]
         public void SiteMapping(SettlementKind kind, int nation, int expected) =>

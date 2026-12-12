@@ -1,3 +1,11 @@
+# 0.6.3 — Visual & Interface Fidelity
+
+- Add local original civilian variants, Stonehenge, feedback and siege stone art, ship reflections and matched additional shadows.
+- Correct fortress/outpost center mapping without changing existing pack IDs.
+- Integrate original tactical icons, 23 item icons, extra portraits and selected service/structure command states.
+- Add independently bounded atlas budgets and offline validation for the local fidelity pack. Existing packs remain compatible.
+- Actual export: 21 body atlases, 28 shadow atlases, 111 HUD textures; 90 Python tests passed. Unity, exact city layouts, unsupported effects and paired visual acceptance remain open.
+
 # 0.6.2 — Economy & Strategic Fidelity
 
 - Add Gallic and Roman outpost economy, capture, garrisons, tribute and AI integration.

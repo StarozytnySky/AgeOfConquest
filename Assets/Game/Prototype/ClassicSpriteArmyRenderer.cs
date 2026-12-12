@@ -25,6 +25,7 @@ namespace Aoc.Prototype
         private readonly List<int> retired = new List<int>();
         private readonly List<Corpse> corpses = new List<Corpse>();
         private readonly HashSet<int> renderedShips = new HashSet<int>();
+        internal bool HasSiegeStoneArt { get; private set; }
 
         /// <summary>Only suppress the fallback hull once a real body has been submitted in this frame.</summary>
         internal bool HasShipBody(int id) => renderedShips.Contains(id);
@@ -122,7 +123,7 @@ namespace Aoc.Prototype
             if (delta.sqrMagnitude > 0) h.Facing = delta;
             else if (!exists) h.Facing = Vector3.zero;
             h.Position = unit.Position; h.Tick = match.Tick; h.Pose = pose; h.Cooldown = unit.Cooldown;
-            h.Windup = unit.AttackWindup; h.ClassIndex = LocalClassicUnitPack.ClassIndex(unit.ClassId, match.NationOf(unit.Faction) == Civilization.Roman ? 1 : 0);
+            h.Windup = unit.AttackWindup; h.ClassIndex = LocalClassicUnitPack.ClassIndex(unit.ClassId, match.NationOf(unit.Faction) == Civilization.Roman ? 1 : 0, unit.Id);
             h.Faction = unit.Faction;
             history[unit.Id] = h;
             return h;
@@ -182,7 +183,7 @@ namespace Aoc.Prototype
             }
             spriteDepthScale = depthScale;
             VisibleCount = BatchCount = LocalVisibleCount = VisibleCorpseCount = LocalShadowCount = shadowCount = 0;
-            renderedShips.Clear();
+            renderedShips.Clear(); HasSiegeStoneArt = false;
             if (strategic)
             {
                 history.Clear(); corpses.Clear(); lastObservedTick = -1;
@@ -273,6 +274,13 @@ namespace Aoc.Prototype
             float heading, Vector3 foot, Vector4 color, Camera camera)
         {
             int index = clip.Sample(elapsed,heading,pose < 2);
+            if (classIndex == 23 || classIndex == 24)
+            {
+                int reflectionIndex = classIndex == 23 ? LocalClassicUnitPack.ShipLReflectionIndex : LocalClassicUnitPack.ShipSReflectionIndex;
+                var reflection = local.Get(reflectionIndex,pose);
+                if (reflection != null && reflection.Data.rows == clip.Data.rows && reflection.Data.directions == clip.Data.directions)
+                    DrawLocalFrame(reflection,reflectionIndex,pose,index,foot,color,camera);
+            }
             return DrawLocalFrame(clip,classIndex,pose,index,foot,color,camera);
         }
 
@@ -299,7 +307,7 @@ namespace Aoc.Prototype
         /// <summary>Render bounded neutral wildlife, independently owned services, ruins and siege engines.</summary>
         private void DrawSupplementalWorld(Match match, Camera camera, ChunkTerrainRenderer chunks)
         {
-            if (local == null || !local.HasSupplement) return;
+            if (local == null || (!local.HasSupplement && !local.HasFidelity)) return;
             var neutral = new Vector4(1,1,1,0);
             for (int i = 0; i < match.WildlifeCount; i++)
             {
@@ -355,6 +363,30 @@ namespace Aoc.Prototype
                 var body = local.Get(index,0);
                 if (body != null) DrawLocal(body,index,0,0,180f,foot,color,camera);
             }
+            if (match.HasStonehenge && match.CanSeeStonehenge(0) && chunks.IsVisible(match.StonehengePosition))
+            {
+                int stonehengeIndex = LocalClassicUnitPack.StonehengeIndex;
+                var stonehenge = local.Get(stonehengeIndex,0);
+                if (stonehenge != null) DrawLocal(stonehenge,stonehengeIndex,0,0,180f,
+                    SupplementalFoot(chunks,match.StonehengePosition,.08f),neutral,camera);
+            }
+            if (match.SiegeProjectileCount > 0)
+            {
+                int stoneIndex = LocalClassicUnitPack.SiegeStoneIndex;
+                var stone = local.Get(stoneIndex,0);
+                HasSiegeStoneArt = stone != null;
+                if (stone != null) for (int i = 0; i < match.SiegeProjectileCount; i++)
+                {
+                    var shot = match.SiegeProjectileAt(i);
+                    float progress = Mathf.Clamp01((match.Tick-shot.LaunchTick)/(float)Mathf.Max(1,shot.ImpactTick-shot.LaunchTick));
+                    var ground = new Position(
+                        Mathf.RoundToInt(Mathf.Lerp(shot.Origin.X,shot.Impact.X,progress)),
+                        Mathf.RoundToInt(Mathf.Lerp(shot.Origin.Z,shot.Impact.Z,progress)));
+                    if (!chunks.IsVisible(ground) || match.Fog != null && match.Fog.At(0,ground) != FogState.Visible) continue;
+                    Vector3 point = SupplementalFoot(chunks,ground,1+Mathf.Sin(progress*Mathf.PI)*4);
+                    DrawLocal(stone,stoneIndex,0,match.Tick-shot.LaunchTick,180f,point,neutral,camera);
+                }
+            }
             int ruinIndex = LocalClassicUnitPack.RuinIndex(match.Environment.Season);
             for (int i = 0; i < match.RuinCount; i++)
             {
@@ -363,6 +395,19 @@ namespace Aoc.Prototype
                 var clip = local.Get(ruinIndex,0);
                 if (clip != null) DrawLocal(clip,ruinIndex,0,0,180f,SupplementalFoot(chunks,ruin.Position,.08f),neutral,camera);
             }
+        }
+
+        /// <summary>Submit the original accepted-order effect; rejected or unavailable art uses the HUD pulse.</summary>
+        internal bool DrawOrderFeedback(Vector3 point, float elapsedSeconds, Camera camera)
+        {
+            if (local == null || elapsedSeconds < 0f || elapsedSeconds >= .7f) return false;
+            int index = LocalClassicUnitPack.FeedbackIndex;
+            var clip = local.Get(index,0);
+            if (clip == null) return false;
+            DrawLocal(clip,index,0,Mathf.FloorToInt(elapsedSeconds * Match.TicksPerSecond),
+                180f,point+Vector3.up*.08f,new Vector4(1,1,1,0),camera);
+            FlushBody(batches[index*4],camera);
+            return true;
         }
 
         /// <summary>Anchor supplementary cards to the visible surface, including water.</summary>
