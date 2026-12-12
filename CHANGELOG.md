@@ -1,3 +1,10 @@
+# 0.6.6.1 — Classic commands and scenario caves (candidate)
+
+- Replace positional approach with visible-target refresh, finite stopping radius, hidden-target cancellation and queued-order continuation.
+- Add native-research-gated late ritual contributors for an existing same-owner ritual, including invisibility on arrival and reveal on cancellation. Allow explicit per-player scenario grants; no automatic skirmish unlock is invented.
+- Add immutable authored linked cave endpoints, both original orientations, tick-queued group travel with hero roster preservation, deterministic provisional exit placement and visible contextual UI markers. Preserve chunk counts and clear stale navigation hints.
+- Add shared NUnit regression cases and an offline ledger regression. Refresh command audit to 146 partial, 2 missing, 1 unresolved, 1 scenario. Original cave/ritual behavior, runtime and all remaining Classic gates remain open.
+
 # 0.6.6 — Complete Classic Gameplay (candidate)
 
 - Add typed hostile unit attack with deterministic visible same-class retargeting and visible-unit positional approach, and hero-only combat reposition with a seven-second hold, using existing tactical command queues. Bind Ctrl-right-click on units in tactical view; exact behavior and approach shortcut remain open.

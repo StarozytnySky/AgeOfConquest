@@ -215,6 +215,18 @@ namespace Aoc.Prototype
                 return true;
             }
             if (!contextual || pendingExplore) return false;
+            if (!IsStrategicView && selection.Count > 0)
+            {
+                Vector2 cavePoint = BattleLayout.PanelPoint(screen);
+                for (int i = 0; i < match.CaveCount; i++)
+                    if (match.CanSeeCave(0, i) && GroundItemRect(new GroundItem { Position = match.CaveAt(i).Position }).Contains(cavePoint))
+                    { ExpandOrderSelection(); match.QueueCaveTravel(0, orderSelection, i); return true; }
+                if (enemy < 0 && match.HasPlayerResearch(0, "Help Sacrifice"))
+                {
+                    int caster = PickUnit(screen, 0, preciseOrder: true);
+                    if (caster >= 0 && match.QueueHelpSacrifice(0, selection, caster)) return true;
+                }
+            }
             int hero = SelectedHero();
             if (hero >= 0 && !IsStrategicView)
             {
@@ -267,6 +279,13 @@ namespace Aoc.Prototype
         {
             if (!UsesClassicGameplay) return;
             float s = BattleLayout.Scale;
+            if (!IsStrategicView) for (int i = 0; i < match.CaveCount; i++)
+            {
+                if (!match.CanSeeCave(0, i)) continue;
+                Rect rect = GroundItemRect(new GroundItem { Position = match.CaveAt(i).Position });
+                if (rect.width <= 0 || IsOverHud(new Vector2(rect.center.x, Screen.height - rect.center.y))) continue;
+                battleHud.Box(rect, "Cave");
+            }
             if (!IsStrategicView) for (int i = 0; i < match.RuinCount; i++)
             {
                 if (!match.CanSeeRuin(0, i)) continue;

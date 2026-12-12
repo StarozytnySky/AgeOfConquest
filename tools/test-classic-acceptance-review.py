@@ -19,6 +19,17 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(len({case["id"] for case in cases}), 150)
         self.assertTrue(all(case["status"] == "open" for case in cases))
 
+    def test_partial_cave_and_help_commands_remain_open(self):
+        ledger = review.load(review.LEDGER)
+        commands = {entry["index"]: entry for entry in ledger["commands"]}
+        self.assertEqual(commands[16]["status"], "partial")
+        self.assertIn("SUBAI\\UNIT_TELEPORT.VS", commands[16]["script_references"])
+        self.assertIn("CLASSES\\TELEPORT_1.SC.XML", commands[16]["script_references"])
+        self.assertEqual(commands[30]["status"], "partial")
+        self.assertIn("SUBAI\\DRUID_HELP_VERIFY.VS", commands[30]["script_references"])
+        self.assertEqual(commands[9]["status"], "unresolved")
+        self.assertTrue(all(case["status"] == "open" for case in review.ledger_cases(ledger, review.ROOT)))
+
     def test_duplicate_command_rejected(self):
         ledger = review.load(review.LEDGER)
         ledger["commands"][1]["index"] = 0

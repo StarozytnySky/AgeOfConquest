@@ -24,7 +24,7 @@ namespace Aoc.Simulation
             public TacticalOrderMode Mode;
             public Position Destination;
             public int Target;
-            public bool FilterClass, HeroCombatReposition;
+            public bool FilterClass, HeroCombatReposition, ApproachTarget;
             public ClassicUnitClass TargetClass;
         }
         private readonly List<TacticalPlan> tacticalPlans = new List<TacticalPlan>();
@@ -54,12 +54,13 @@ namespace Aoc.Simulation
                 Destination = enemy.Position, Target = example, FilterClass = true, TargetClass = enemy.ClassId }, append, hero);
         }
 
-        /// <summary>Approach a currently visible unit's position without selecting it as a combat target.
-        /// This first implementation uses a position snapshot, not continuous following or native object offsets.</summary>
+        /// <summary>Approach a visible moving unit without assigning a combat target.
+        /// The native unit script repeats Goto(target, 20, ...); hero formations retain their own slots.</summary>
         public bool QueueApproachUnit(int faction, IReadOnlyList<int> ids, int target, bool append = false, int hero = -1)
         {
             if (!TryGetUnit(target, out UnitState unit) || !CanSeeUnit(faction, unit)) return false;
-            return QueueTacticalGround(faction, ids, TacticalOrderMode.Move, unit.Position, append, hero);
+            return QueueTactical(faction, ids, new TacticalStep { Mode = TacticalOrderMode.Move,
+                Destination = unit.Position, Target = target, ApproachTarget = true }, append, hero);
         }
 
         /// <summary>Queue the original nearby hero combat reposition as an independent hero order.
@@ -152,6 +153,7 @@ namespace Aoc.Simulation
             foreach (int id in ids)
             {
                 if (!TryGetUnit(id, out UnitState unit) || !CanControlUnit(faction, unit) || IsWaterUnit(unit.ClassId) || IsFlyingAnimal(unit.ClassId)) continue;
+                if (step.ApproachTarget && (id == step.Target || !TryGetUnit(step.Target, out UnitState approached) || !CanSeeUnit(unit.Faction, approached))) continue;
                 if (step.Mode == TacticalOrderMode.AttackTarget && (!TryGetUnit(step.Target, out UnitState target) || !IsHostile(unit.Faction, target.Faction) || !CanSeeUnit(unit.Faction, target))) continue;
                 var group = byOwner[unit.Faction] ?? (byOwner[unit.Faction] = new SortedSet<int>());
                 group.Add(id);
@@ -185,7 +187,7 @@ namespace Aoc.Simulation
         private void CancelTactical(int id)
         {
             automaticTributeCarriers.Remove(id);
-            CancelRitual(id); CancelNavalOrders(id); CancelStructureOrders(id); entryOrders.Remove(id); healOrders.Remove(id); learnOrders.Remove(id); jupiterOrders.Remove(id); ruinOrders.Remove(id); captureOrders.Remove(id); itemApproaches.Remove(id); targetedItemApproaches.Remove(id); StopExploring(id);
+            CancelCaveTravel(id); CancelRitual(id); CancelNavalOrders(id); CancelStructureOrders(id); entryOrders.Remove(id); healOrders.Remove(id); learnOrders.Remove(id); jupiterOrders.Remove(id); ruinOrders.Remove(id); captureOrders.Remove(id); itemApproaches.Remove(id); targetedItemApproaches.Remove(id); StopExploring(id);
             if (!tacticalOwners.Remove(id)) return;
             if (!unitSlots.TryGetValue(id, out int slot)) return;
             UnitState unit = units[slot];
@@ -246,9 +248,33 @@ namespace Aoc.Simulation
             return true;
         }
 
+        // Original UNIT_APPROACH uses a 20-reference-unit stopping distance.
+        private const int ApproachStopRadius = 20 * ReferenceScale;
+        private const int ApproachRefreshTicks = 5;
+
+        /// <summary>Read a target only while both its commander and the controlling player can see it.</summary>
+        private bool TryGetApproachTarget(TacticalPlan plan, int id, out UnitState target)
+        {
+            return TryGetUnit(id, out target) && !plan.Ids.Contains(id) &&
+                CanSeeUnit(plan.Faction, target) && CanSeeUnit(plan.Controller, target);
+        }
+
+        /// <summary>Stop pursuing an unavailable or reached object without replacing queued waypoints.</summary>
+        private void StopApproach(TacticalPlan plan)
+        {
+            foreach (int id in plan.Ids)
+                if (OwnsTactical(plan, id) && TryGetUnit(id, out UnitState member))
+                    ApplyMoveTo(id, member.Position, 0);
+        }
+
         /// <summary>Start a finite or persistent step with current validated group membership and geometry.</summary>
         private bool StartTacticalStep(TacticalPlan plan, TacticalStep step)
         {
+            if (step.ApproachTarget)
+            {
+                if (!TryGetApproachTarget(plan, step.Target, out UnitState approached)) return false;
+                step.Destination = approached.Position;
+            }
             if (step.HeroCombatReposition)
             {
                 if (plan.Ids.Count != 1 || !CanHeroCombatReposition(plan.Faction, plan.Ids[0], step.Destination)) return false;
@@ -334,6 +360,21 @@ namespace Aoc.Simulation
                     engaged |= unit.TargetId >= 0 || unit.AttackWindup > 0;
                     if (unit.TargetId >= 0 || unit.AttackWindup > 0 || !unit.Position.Equals(unit.TacticalDestination) && plan.Current.Mode != TacticalOrderMode.AttackTarget) done = false;
                 }
+                if (plan.Current.ApproachTarget)
+                {
+                    bool visible = TryGetApproachTarget(plan, plan.Current.Target, out UnitState approached);
+                    bool reached = visible && TacticalCenter(plan).DistanceSquared(approached.Position) <= (long)ApproachStopRadius * ApproachStopRadius;
+                    if (!visible || reached)
+                    {
+                        StopApproach(plan); done = true;
+                    }
+                    else if (!approached.Position.Equals(plan.Current.Destination) &&
+                        (done || Tick % ApproachRefreshTicks == 0 && approached.Position.DistanceSquared(plan.Current.Destination) >= (long)ApproachStopRadius * ApproachStopRadius))
+                    {
+                        if (StartTacticalStep(plan, plan.Current)) { index++; continue; }
+                        StopApproach(plan); done = true;
+                    }
+                }
                 // The original hero-only move waits seven seconds after reaching the requested point.
                 if (plan.Current.HeroCombatReposition)
                 {
@@ -345,7 +386,7 @@ namespace Aoc.Simulation
                 }
                 // Formation selection during an active ground order can change its slots,
                 // including a persistent stand-ground order that would otherwise never finish.
-                if (!engaged && Tick % 5 == 0 && plan.Current.Mode != TacticalOrderMode.AttackTarget &&
+                if (!engaged && !plan.Current.ApproachTarget && Tick % 5 == 0 && plan.Current.Mode != TacticalOrderMode.AttackTarget &&
                     dirtyHeroFormations.Contains(plan.Hero) && CompleteHeroRoster(plan) && plan.Ids.Count > 1 &&
                     StartTacticalStep(plan, plan.Current)) { index++; continue; }
                 if (plan.Current.Mode == TacticalOrderMode.AttackMove || plan.Current.Mode == TacticalOrderMode.Patrol)

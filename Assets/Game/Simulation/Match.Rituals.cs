@@ -46,6 +46,66 @@ namespace Aoc.Simulation
             orders.Add(new Order { Kind = OrderKind.Ritual, Faction = faction, Members = members, TargetId = (int)kind, Destination = center });
             return true;
         }
+        /// <summary>Validate the native Help Sacrifice research flag and an existing visible ritual.
+        /// The current shared-health implementation supports contributors from the same owner only.</summary>
+        public bool CanHelpSacrifice(int faction, int id, int target)
+        {
+            return InfrastructureEnabled && Result == MatchResult.Running && id != target &&
+                HasPlayerResearch(faction, "Help Sacrifice") && OwnsLivingUnit(faction, id) &&
+                TryGetUnit(id, out UnitState helper) && IsHealer(helper) && helper.Health > 1 && !IsChannelingRitual(id) &&
+                TryGetUnit(target, out UnitState caster) && IsHealer(caster) && caster.Faction == faction && CanSeeUnit(faction, caster) &&
+                ritualCasters.TryGetValue(target, out RitualPlan plan) && plan.Owner == faction && plan.Active;
+        }
+
+        /// <summary>Queue stable contributors to an existing ritual; repeat validation at the authoritative tick boundary.</summary>
+        public bool QueueHelpSacrifice(int faction, IReadOnlyList<int> ids, int target)
+        {
+            if (ids == null) return false;
+            var unique = new SortedSet<int>();
+            foreach (int id in ids) if (CanHelpSacrifice(faction, id, target)) unique.Add(id);
+            if (unique.Count == 0) return false;
+            var members = new int[unique.Count]; unique.CopyTo(members);
+            orders.Add(new Order { Kind = OrderKind.HelpSacrifice, Faction = faction, TargetId = target, Members = members });
+            return true;
+        }
+
+        /// <summary>Join the existing plan instead of creating a second ghost, mist, or invisibility effect.</summary>
+        private void ApplyHelpSacrifice(Order order)
+        {
+            foreach (int id in order.Members)
+            {
+                if (!CanHelpSacrifice(order.Faction, id, order.TargetId)) continue;
+                RitualPlan plan = ritualCasters[order.TargetId];
+                AddRitualCaster(plan, id);
+            }
+        }
+
+        /// <summary>Move a contributor to the shared ritual center and register it once under its stable ID.</summary>
+        private void AddRitualCaster(RitualPlan plan, int id)
+        {
+            CancelTactical(id); SuspendHeroFollow(id);
+            if (hiddenOwners.TryGetValue(id, out RitualPlan previous)) RevealRitualUnit(id, previous);
+            ApplyMoveTo(id, plan.Center, 0);
+            var unit = units[unitSlots[id]];
+            unit.TacticalMode = TacticalOrderMode.Move; unit.TacticalDestination = plan.Center; units[unitSlots[id]] = unit;
+            int index = plan.Casters.BinarySearch(id);
+            if (index < 0) plan.Casters.Insert(~index, id);
+            ritualCasters[id] = plan;
+        }
+
+        /// <summary>Hide an arriving contributor to an active invisibility ritual; removal always reveals it.</summary>
+        private void HideRitualCaster(RitualPlan plan, UnitState unit)
+        {
+            if (hiddenOwners.TryGetValue(unit.Id, out RitualPlan previous))
+            {
+                if (previous == plan) return;
+                RevealRitualUnit(unit.Id, previous);
+            }
+            unit.RitualHidden = true; units[unitSlots[unit.Id]] = unit;
+            if (!plan.Hidden.Contains(unit.Id)) plan.Hidden.Add(unit.Id);
+            hiddenOwners[unit.Id] = plan;
+        }
+
         private void ApplyRitual(Order order)
         {
             var kind = (ClassicRitual)order.TargetId;
@@ -54,10 +114,7 @@ namespace Aoc.Simulation
             foreach (int id in order.Members)
             {
                 if (!CanCastRitual(order.Faction,id,kind)) continue;
-                CancelTactical(id); SuspendHeroFollow(id); ApplyMoveTo(id,plan.Center,0);
-                var unit = units[unitSlots[id]];
-                unit.TacticalMode = TacticalOrderMode.Move; unit.TacticalDestination = plan.Center; units[unitSlots[id]] = unit;
-                plan.Casters.Add(id); ritualCasters[id] = plan;
+                AddRitualCaster(plan, id);
             }
             if (plan.Casters.Count != 0) rituals.Add(plan);
         }
@@ -151,7 +208,11 @@ namespace Aoc.Simulation
                     int id = plan.Casters[i];
                     if (!TryGetUnit(id,out UnitState u) || !OwnsLivingUnit(plan.Owner,id) || !u.Destination.Equals(plan.Center))
                     { ritualCasters.Remove(id); plan.Casters.RemoveAt(i); RevealRitualUnit(id,plan); continue; }
-                    if (u.Position.DistanceSquared(plan.Center) <= (long)RitualApproach*RitualApproach) arrived = true;
+                    if (u.Position.DistanceSquared(plan.Center) <= (long)RitualApproach*RitualApproach)
+                    {
+                        arrived = true;
+                        if (plan.Active && plan.Kind == ClassicRitual.Invisibility) HideRitualCaster(plan, u);
+                    }
                 }
                 if (plan.Casters.Count == 0 || IsEliminated(plan.Owner) || plan.Ghost >= 0 && (!TryGetUnit(plan.Ghost,out UnitState summoned) || !summoned.Alive))
                 { FinishRitual(plan); rituals.RemoveAt(index); continue; }

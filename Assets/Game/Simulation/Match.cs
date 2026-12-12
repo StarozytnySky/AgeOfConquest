@@ -33,7 +33,7 @@ namespace Aoc.Simulation
         private const int CaptureRadius = 4500;
         private const int StockLimit = 1000000;
 
-        private enum OrderKind { Move, Attack, Recruit, Transport, Train, StopTraining, GroupMarch, HeroAttach, HeroDetach, HeroFormation, HeroMove, HeroAttack, Tactical, ItemPickup, ItemDrop, ItemTransfer, ItemUse, Capture, Diplomacy, Explore, Heal, EnterGarrison, ExitGarrison, VisitRuin, TownAction, Research, MassHeal, Jupiter, GateMode, StructureRepair, StructureAttack, BuildCatapult, DisbandCatapult, CatapultAttack, BuildShip, ShipMove, ShipAttack, BoardShip, UnloadShip, Ritual, JoinCatapult, CatapultGround, CatapultUnit, CatapultStop, AnimalFlight, CreateCargoBoat, CreateCargoMule, Tribute, DiplomaticPolicy, Learn, OutpostSales, ScoutArea, GlobalRitual }
+        private enum OrderKind { Move, Attack, Recruit, Transport, Train, StopTraining, GroupMarch, HeroAttach, HeroDetach, HeroFormation, HeroMove, HeroAttack, Tactical, ItemPickup, ItemDrop, ItemTransfer, ItemUse, Capture, Diplomacy, Explore, Heal, EnterGarrison, ExitGarrison, VisitRuin, TownAction, Research, MassHeal, Jupiter, GateMode, StructureRepair, StructureAttack, BuildCatapult, DisbandCatapult, CatapultAttack, BuildShip, ShipMove, ShipAttack, BoardShip, UnloadShip, Ritual, JoinCatapult, CatapultGround, CatapultUnit, CatapultStop, AnimalFlight, CreateCargoBoat, CreateCargoMule, Tribute, DiplomaticPolicy, Learn, OutpostSales, ScoutArea, GlobalRitual, HelpSacrifice, CaveTravel }
         private struct Order
         {
             public OrderKind Kind;
@@ -306,7 +306,7 @@ namespace Aoc.Simulation
             AssignPlayerHomes();
             if (ClassicRules && matchOptions?.EnableInfrastructure == true && terrain != null) PrepareOutposts();
             if (ClassicRules && matchOptions?.EnableInfrastructure == true && terrain != null) PrepareIndependentPorts(terrain);
-            if (ClassicRules) { InitializeGarrisons(); townPlans = new TownPlan[settlements.Count]; InitializeInfrastructure(matchOptions?.EnableInfrastructure ?? false); InitializeLoans(); InitializeTribute(); InitializeStrategicServices(); }
+            if (ClassicRules) { InitializeGarrisons(); townPlans = new TownPlan[settlements.Count]; InitializeInfrastructure(matchOptions?.EnableInfrastructure ?? false, matchOptions); InitializeLoans(); InitializeTribute(); InitializeStrategicServices(); }
             Territories = new WorldTerritories(World, terrain, settlements, PlayerCount);
             for (int faction = 0; faction < PlayerCount; faction++)
             {
@@ -319,6 +319,7 @@ namespace Aoc.Simulation
                 }
             }
             InitializeStructures(terrain);
+            InitializeCaves(matchOptions);
             if (matchOptions?.ScenarioCargoBoats == true) SpawnScenarioCargoBoats();
             if (fogOfWar) { Fog = new WorldFog(World, settlements.Count, PlayerCount); Fog.Refresh(units, settlements, structures, SharedSightMasks()); }
             if (ClassicRules) { SeedSkirmishItems(); SeedRuins(); SeedStonehenge(); if (InfrastructureEnabled) SeedWildlife(terrain?.Seed ?? 0); }
@@ -531,7 +532,7 @@ namespace Aoc.Simulation
             UpdateHeroFollow();
             phase?.Invoke("orders");
             MoveUnits();
-            if (ClassicRules && !benchmark) { ResolveGarrisonEntries(); ResolveRuinVisits(); ResolveNaval(); }
+            if (ClassicRules && !benchmark) { ResolveGarrisonEntries(); ResolveRuinVisits(); ResolveNaval(); ResolveCaveTravel(); }
             if (useSpatialGrid) grid.Rebuild(units);
             if (ClassicRules && !benchmark && wildlife.Count != 0) AdvanceNeutralWildlife();
             phase?.Invoke("movement-spatial");
@@ -586,6 +587,8 @@ namespace Aoc.Simulation
                 if (order.Kind == OrderKind.CreateCargoMule) { ApplyCreateCargoMule(order); continue; }
                 if (order.Kind == OrderKind.AnimalFlight) { ApplyAnimalFlight(order); continue; }
                 if (order.Kind == OrderKind.Ritual) { ApplyRitual(order); continue; }
+                if (order.Kind == OrderKind.HelpSacrifice) { ApplyHelpSacrifice(order); continue; }
+                if (order.Kind == OrderKind.CaveTravel) { ApplyCaveTravel(order); continue; }
                 if (order.Kind == OrderKind.TownAction) { ApplyTownAction(order); continue; }
                 if (order.Kind == OrderKind.Research) { ApplyResearch(order); continue; }
                 if (order.Kind == OrderKind.MassHeal || order.Kind == OrderKind.Jupiter) { ApplySacrifice(order); continue; }

@@ -10,6 +10,13 @@ namespace Aoc.Simulation
     {
         private readonly Civilization[] nations;
         private readonly int[] teams;
+        private readonly ClassicCaveDefinition[] caves;
+        private readonly bool[] helpSacrificePlayers;
+        public int CaveCount => caves.Length;
+        /// <summary>Read an immutable authored cave endpoint.</summary>
+        public ClassicCaveDefinition CaveAt(int index) => caves[index];
+        /// <summary>Check the explicit per-player scenario research grant.</summary>
+        internal bool ScenarioHelpSacrificeAt(int index) => helpSacrificePlayers[index];
         public bool SharedSupport { get; }
         public bool SharedVision { get; }
         public bool SharedControl { get; }
@@ -18,7 +25,8 @@ namespace Aoc.Simulation
         public int PlayerCount => nations.Length;
         public ClassicVictoryRule VictoryRule { get; }
         public bool EnableInfrastructure { get; }
-        public ClassicMatchOptions(IReadOnlyList<Civilization> nations, ClassicVictoryRule victoryRule = ClassicVictoryRule.Elimination, bool enableInfrastructure = true, IReadOnlyList<int> teams = null, bool sharedSupport = false, int victoryLimit = 0, bool sharedVision = false, bool scenarioCargoBoats = false, bool sharedControl = false)
+        /// <summary>Validate and copy all match options, including optional authored caves and research grants.</summary>
+        public ClassicMatchOptions(IReadOnlyList<Civilization> nations, ClassicVictoryRule victoryRule = ClassicVictoryRule.Elimination, bool enableInfrastructure = true, IReadOnlyList<int> teams = null, bool sharedSupport = false, int victoryLimit = 0, bool sharedVision = false, bool scenarioCargoBoats = false, bool sharedControl = false, IReadOnlyList<ClassicCaveDefinition> caves = null, IReadOnlyList<int> helpSacrificePlayers = null)
         {
             if (nations == null || nations.Count < 2 || nations.Count > Match.MaximumPlayers) throw new ArgumentOutOfRangeException(nameof(nations));
             if ((uint)victoryRule > (uint)ClassicVictoryRule.TimeLimitScore) throw new ArgumentOutOfRangeException(nameof(victoryRule));
@@ -34,6 +42,22 @@ namespace Aoc.Simulation
                 int team = teams == null ? i : teams[i];
                 if ((uint)team >= Match.MaximumPlayers) throw new ArgumentOutOfRangeException(nameof(teams));
                 this.teams[i] = team;
+            }
+            this.caves = new ClassicCaveDefinition[caves?.Count ?? 0];
+            var cavePositions = new HashSet<Position>();
+            for (int i = 0; i < this.caves.Length; i++)
+            {
+                ClassicCaveDefinition cave = caves[i];
+                if ((uint)cave.Destination >= this.caves.Length || cave.Destination == i ||
+                    (uint)cave.Facing > (uint)ClassicCaveFacing.SouthEast || !cavePositions.Add(cave.Position))
+                    throw new ArgumentException("Caves require distinct positions, supported facing and a different linked endpoint.", nameof(caves));
+                this.caves[i] = cave;
+            }
+            this.helpSacrificePlayers = new bool[nations.Count];
+            if (helpSacrificePlayers != null) foreach (int player in helpSacrificePlayers)
+            {
+                if ((uint)player >= nations.Count || !enableInfrastructure) throw new ArgumentException("Help Sacrifice requires a valid player and infrastructure.", nameof(helpSacrificePlayers));
+                this.helpSacrificePlayers[player] = true;
             }
             VictoryRule = victoryRule; EnableInfrastructure = enableInfrastructure; SharedSupport = sharedSupport;
         }

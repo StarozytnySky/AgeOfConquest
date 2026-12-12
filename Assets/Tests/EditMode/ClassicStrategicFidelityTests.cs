@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Reflection;
 using Aoc.Simulation;
 using NUnit.Framework;
 
@@ -97,6 +99,56 @@ namespace Aoc.Tests
             Assert.That(match.UnitCount, Is.EqualTo(control.UnitCount));
             Assert.That(match.GetStock(0).Gold, Is.EqualTo(control.GetStock(0).Gold));
             Assert.That(match.GetStock(0).Food, Is.EqualTo(control.GetStock(0).Food));
+        }
+
+        /// <summary>Set up ritual research for a focused fixture without waiting for recruitment or research.</summary>
+        private static void GrantFixtureResearch(Match match, string key)
+        {
+            var field = typeof(Match).GetField("playerResearch", BindingFlags.Instance | BindingFlags.NonPublic);
+            var flags = (Dictionary<string, int>[])field.GetValue(match);
+            flags[0][key] = 1;
+        }
+
+        /// <summary>Join an existing invisibility ritual only after its explicit research flag is granted.</summary>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void HelpSacrificeSharesOneRitualAndRevealsOnCancellation(bool granted)
+        {
+            var store = new ManagedUnitStore();
+            using var match = new Match(classicRules: true, unitStore: store,
+                matchOptions: new ClassicMatchOptions(new[] { Civilization.Gaul, Civilization.Roman },
+                    helpSacrificePlayers: granted ? new[] { 0 } : null));
+            var caster = store[1]; var helper = store[2];
+            Position center = caster.Position;
+            caster.ClassId = helper.ClassId = ClassicUnitClass.GDruid;
+            caster.Health = helper.Health = ClassicUnitCatalog.Get(ClassicUnitClass.GDruid).Health;
+            caster.Destination = center;
+            helper.Position = helper.Destination = new Position(center.X + 14000, center.Z);
+            store[1] = caster; store[2] = helper;
+            GrantFixtureResearch(match, "Invisibility");
+            Assert.That(match.QueueRitual(0, new[] { caster.Id }, ClassicRitual.Invisibility, center), Is.True);
+            match.Step();
+            Assert.That(match.ActiveRitualCount, Is.EqualTo(1));
+            Assert.That(match.HasPlayerResearch(0, "Help Sacrifice"), Is.EqualTo(granted));
+            if (!granted)
+            {
+                Assert.That(match.QueueHelpSacrifice(0, new[] { helper.Id }, caster.Id), Is.False);
+                return;
+            }
+            Assert.That(match.QueueHelpSacrifice(0, new[] { helper.Id, helper.Id, caster.Id }, caster.Id), Is.True);
+            Assert.That(match.QueueHelpSacrifice(0, new[] { helper.Id }, caster.Id), Is.True);
+            match.Step();
+            Assert.That(match.ActiveRitualCount, Is.EqualTo(1));
+            Assert.That(match.IsChannelingRitual(helper.Id), Is.True);
+            Assert.That(store[2].RitualHidden, Is.False);
+            helper = store[2]; helper.Position = new Position(center.X + 2000, center.Z); store[2] = helper;
+            match.Step();
+            Assert.That(store[2].RitualHidden, Is.True);
+            match.QueueMove(0, helper.Id, new Position(center.X + 12000, center.Z));
+            match.Step();
+            Assert.That(match.IsChannelingRitual(helper.Id), Is.False);
+            Assert.That(store[2].RitualHidden, Is.False);
+            Assert.That(match.ActiveRitualCount, Is.EqualTo(1));
         }
 
         [Test]

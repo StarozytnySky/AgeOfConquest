@@ -6,6 +6,96 @@ namespace Aoc.Tests
 {
     public sealed class ClassicCompletionTests
     {
+        /// <summary>Build an explicitly authored pair; random skirmishes do not invent cave locations.</summary>
+        private static ClassicMatchOptions LinkedCaves(Position entrance)
+        {
+            return new ClassicMatchOptions(new[] { Civilization.Gaul, Civilization.Roman }, enableInfrastructure: false,
+                caves: new[] { new ClassicCaveDefinition(entrance, 1, ClassicCaveFacing.SouthEast),
+                    new ClassicCaveDefinition(new Position(20000, 12000), 0, ClassicCaveFacing.SouthWest) });
+        }
+
+        /// <summary>Reject self links and unavailable scenario-only research in match configuration.</summary>
+        [Test]
+        public void ScenarioCaveConfigurationRejectsInvalidLinks()
+        {
+            var nations = new[] { Civilization.Gaul, Civilization.Roman };
+            Assert.Throws<ArgumentException>(() => new ClassicMatchOptions(nations,
+                caves: new[] { new ClassicCaveDefinition(new Position(0, 0), 0, ClassicCaveFacing.SouthWest) }));
+            Assert.Throws<ArgumentException>(() => new ClassicMatchOptions(nations, enableInfrastructure: false, helpSacrificePlayers: new[] { 0 }));
+            using var normal = new Match(classicRules: true);
+            Assert.That(normal.CaveCount, Is.Zero);
+            Assert.That(normal.QueueCaveTravel(0, new[] { 1 }, 0), Is.False);
+        }
+
+        /// <summary>Transfer a living identity through a cave, retain counts and reproduce the same exit across matches.</summary>
+        [Test]
+        public void CaveTravelIsDeterministicAndConservesPopulation()
+        {
+            using var probe = new Match(classicRules: true);
+            Position entrance = probe.UnitAt(1).Position;
+            var options = LinkedCaves(entrance);
+            using var first = new Match(classicRules: true, matchOptions: options);
+            using var second = new Match(classicRules: true, matchOptions: options);
+            int id = first.UnitAt(1).Id;
+            Assert.That(first.QueueCaveTravel(0, new[] { id, id }, 0), Is.True);
+            Assert.That(second.QueueCaveTravel(0, new[] { id }, 0), Is.True);
+            Assert.That(first.QueueCaveTravel(1, new[] { id }, 0), Is.False);
+            first.Step(); second.Step();
+            Assert.That(first.TryGetUnit(id, out UnitState arrived), Is.True);
+            Assert.That(second.TryGetUnit(id, out UnitState repeated), Is.True);
+            Assert.That(arrived.Position, Is.EqualTo(repeated.Position));
+            Assert.That(arrived.Position.DistanceSquared(first.CaveAt(1).Position), Is.LessThan(20000L * 20000));
+            Assert.That(arrived.Position.DistanceSquared(entrance), Is.GreaterThan(20000L * 20000));
+            Assert.That(first.LivingCount(0), Is.EqualTo(probe.LivingCount(0)));
+            int chunkSum = 0;
+            for (int c = 0; c < first.World.ChunkCount; c++)
+            {
+                int actual = 0;
+                for (int u = 0; u < first.UnitCount; u++)
+                {
+                    UnitState unit = first.UnitAt(u);
+                    if (unit.Alive && unit.Faction == 0 && first.World.ChunkAt(unit.Position) == c) actual++;
+                }
+                Assert.That(first.GetChunkPopulation(c, 0), Is.EqualTo(actual));
+                chunkSum += actual;
+            }
+            Assert.That(chunkSum, Is.EqualTo(first.LivingCount(0)));
+        }
+
+        /// <summary>Replace a pending cave journey before the entrance without teleporting the cancelled member.</summary>
+        [Test]
+        public void CaveTravelCanBeCancelledByMove()
+        {
+            using var match = new Match(classicRules: true, matchOptions: LinkedCaves(new Position(0, 0)));
+            Position start = match.UnitAt(1).Position;
+            Assert.That(match.QueueCaveTravel(0, new[] { 1 }, 0), Is.True);
+            match.QueueMove(0, 1, start);
+            for (int i = 0; i < 10; i++) match.Step();
+            Assert.That(match.UnitAt(1).Position, Is.EqualTo(start));
+        }
+
+        /// <summary>Travel as an attached hero army and preserve roster identities on emergence.</summary>
+        [Test]
+        public void CaveTravelIncludesHeroArmy()
+        {
+            using var probe = new Match(classicRules: true);
+            Position entrance = probe.UnitAt(0).Position;
+            using var match = new Match(classicRules: true, matchOptions: LinkedCaves(entrance));
+            match.QueueHeroAttach(0, 0, new[] { 1 });
+            match.Step();
+            Assert.That(match.HeroCommander(0, 1), Is.EqualTo(0));
+            Assert.That(match.QueueCaveTravel(0, new[] { 0 }, 0), Is.True);
+            for (int i = 0; i < 200; i++)
+            {
+                match.Step();
+                if (match.UnitAt(0).Position.DistanceSquared(entrance) > 20000L * 20000) break;
+            }
+            Assert.That(match.UnitAt(0).Position.DistanceSquared(match.CaveAt(1).Position), Is.LessThan(20000L * 20000));
+            Assert.That(match.UnitAt(1).Position.DistanceSquared(match.CaveAt(1).Position), Is.LessThan(20000L * 20000));
+            Assert.That(match.HeroCommander(0, 1), Is.EqualTo(0));
+            Assert.That(match.UnitAt(0).Position, Is.Not.EqualTo(match.UnitAt(1).Position));
+        }
+
         [TestCase(4)]
         [TestCase(8)]
         public void WorldStressDistributesPopulationAcrossPlayers(int players)

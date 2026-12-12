@@ -2,9 +2,9 @@
   "reference": "Celtic Kings: Rage of War",
   "command_sha256": "ed62dd6faea1d3d3a45297122a6d6992f936caf3828193f57d043412cc1eebbd",
   "counts": {
-    "partial": 144,
+    "partial": 146,
     "missing": 2,
-    "unresolved": 3,
+    "unresolved": 1,
     "scenario": 1
   },
   "source_inventory": {
@@ -170,7 +170,7 @@
         "Unit"
       ],
       "status": "partial",
-      "area": "typed attack and positional approach",
+      "area": "typed attack and visible moving-unit approach",
       "representative_source": "Assets/Game/Simulation/Match.TacticalOrders.cs",
       "script_references": [
         "SUBAI\\HERO_ATTACK_UNIT_TYPE.VS",
@@ -187,7 +187,7 @@
         "Obj"
       ],
       "status": "partial",
-      "area": "typed attack and positional approach",
+      "area": "typed attack and visible moving-unit approach",
       "representative_source": "Assets/Game/Simulation/Match.TacticalOrders.cs",
       "script_references": [
         "SUBAI\\HERO_APPROACH.VS",
@@ -230,12 +230,16 @@
       "index": 16,
       "name": "teleport",
       "objects": [],
-      "status": "unresolved",
-      "area": "command semantics",
-      "representative_source": null,
+      "status": "partial",
+      "area": "authored cave travel",
+      "representative_source": "Assets/Game/Simulation/Match.Caves.cs",
       "script_references": [
+        "CLASSES\\TELEPORT.SC.XML",
+        "CLASSES\\TELEPORT_1.SC.XML",
+        "CLASSES\\TELEPORT_2.SC.XML",
         "SUBAI\\HERO_TELEPORT.VS",
-        "SUBAI\\UNIT_TELEPORT.VS"
+        "SUBAI\\UNIT_TELEPORT.VS",
+        "VXCONST.INI"
       ]
     },
     {
@@ -391,10 +395,12 @@
       "index": 30,
       "name": "help-sacrifice",
       "objects": [],
-      "status": "unresolved",
-      "area": "command semantics",
-      "representative_source": null,
+      "status": "partial",
+      "area": "ritual joining (explicit native research gate)",
+      "representative_source": "Assets/Game/Simulation/Match.Rituals.cs",
       "script_references": [
+        "SUBAI\\DRUID_HELP_SACRIFICE.VS",
+        "SUBAI\\DRUID_HELP_VERIFY.VS",
         "SUBAI\\HELPSACRIFICE_ONADDREMOVE.VS",
         "SUBAI\\VERIFY_ISRESEARCHED.VS"
       ]
@@ -1906,6 +1912,9 @@
     }
   ],
   "reference_hashes": {
+    "CLASSES\\TELEPORT.SC.XML": "cc748edd61595bc25ebbf9b8fe2d25ad807fef75adab08f373f428aedd211bc1",
+    "CLASSES\\TELEPORT_1.SC.XML": "7886f2f17e7084c998ce588bb107f7cd24765d32bfe85d9a806c2790eb4e61d1",
+    "CLASSES\\TELEPORT_2.SC.XML": "f3a81759cae7d150a5f0999c2ea0e12f5da3a8b14bdbf0b82d6ac6dccf945414",
     "COMMANDS.XML": "ed62dd6faea1d3d3a45297122a6d6992f936caf3828193f57d043412cc1eebbd",
     "FORMATIONS.XML": "b6cde608e6aadc78ebdc175cde26b29654ce39ad42a3d2ee53c4a45ba2c2d76f",
     "GAMESCRIPTS\\1 ELIMINATION.VS": "1bc578c8eee284a5e3e7397a36529a89b02211f8dedf58720b9b6bd95d39e1a0",
@@ -1920,6 +1929,8 @@
     "SUBAI\\CREATE_FOOD_MULE_VERIFY.VS": "700341bd8faeb13e8906b464dbce3923565da83ad9dff1fe48bcf4c164b8edbe",
     "SUBAI\\CREATE_GOLD_BOAT_VERIFY.VS": "31b19c14fd481cd1ff1de191181ef00a0832c7c3167fceb205769f6aa1dbafd6",
     "SUBAI\\CREATE_GOLD_MULE_VERIFY.VS": "31b19c14fd481cd1ff1de191181ef00a0832c7c3167fceb205769f6aa1dbafd6",
+    "SUBAI\\DRUID_HELP_SACRIFICE.VS": "6183c4ea57692d07bcf50bd2268b8d897af039bba3abce92b4d3f49f2f493f0d",
+    "SUBAI\\DRUID_HELP_VERIFY.VS": "9669a8f2760e4efb4615a1bc39645252ce7c2adbfd5122425c84c1229c378788",
     "SUBAI\\GROUP_GHOST.VS": "542dee725a88db7b2d9eb08e14071f00f47ab05fa0bdd0da8d9825c72b9a127d",
     "SUBAI\\GROUP_GOUTPOST_NO_SELL_FOOD_VERIFIY.VS": "db50431b9b8ed75f5c87e714d61562fae4c1be59bb273e73498b6116ec83e0ff",
     "SUBAI\\GROUP_GOUTPOST_SELL_FOOD_VERIFIY.VS": "43f1546945b940fb53a46b1c52120c09b1b560eae9cecad294525d56171463f7",

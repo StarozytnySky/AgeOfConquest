@@ -9,14 +9,19 @@ namespace Aoc.Simulation
         private Dictionary<string, int>[] siteResearch, playerResearch;
         private ResearchJob[,] researchJobs;
         public bool InfrastructureEnabled { get; private set; }
-        private void InitializeInfrastructure(bool enabled)
+        private void InitializeInfrastructure(bool enabled, ClassicMatchOptions options)
         {
             InfrastructureEnabled = enabled;
             siteResearch = new Dictionary<string, int>[settlements.Count];
             playerResearch = new Dictionary<string, int>[PlayerCount];
             researchJobs = new ResearchJob[settlements.Count, ClassicResearch.ServiceCount];
             for (int i = 0; i < siteResearch.Length; i++) siteResearch[i] = new Dictionary<string, int>(StringComparer.Ordinal);
-            for (int i = 0; i < playerResearch.Length; i++) playerResearch[i] = new Dictionary<string, int>(StringComparer.Ordinal);
+            for (int i = 0; i < playerResearch.Length; i++)
+            {
+                playerResearch[i] = new Dictionary<string, int>(StringComparer.Ordinal);
+                // The native command requires this flag; only an explicit scenario can currently grant it.
+                if (enabled && options != null && options.ScenarioHelpSacrificeAt(i)) playerResearch[i]["Help Sacrifice"] = 1;
+            }
             InitializeRecruitment();
         }
         private int LocalResearch(int site, string key) => siteResearch != null && (uint)site < siteResearch.Length && siteResearch[site].TryGetValue(key, out int value) ? value : 0;

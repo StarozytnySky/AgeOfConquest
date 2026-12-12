@@ -80,9 +80,9 @@ namespace Aoc.Tests
             Assert.That(match.UnitAt(1).TargetId, Is.EqualTo(-1));
         }
 
-        /// <summary>Approach uses the visible snapshot and never queues a hostile attack or accepts a hidden object.</summary>
+        /// <summary>Approach revalidates the visible target at execution and never assigns a combat target.</summary>
         [Test]
-        public void ApproachUsesVisiblePositionWithoutTargeting()
+        public void ApproachRejectsTargetHiddenBeforeExecution()
         {
             var store = new ManagedUnitStore();
             using var match = new Match(classicRules: true, unitStore: store);
@@ -92,9 +92,60 @@ namespace Aoc.Tests
             Assert.That(match.QueueApproachUnit(0, new[] { 1 }, target.Id), Is.False);
             Assert.That(match.QueueAttackUnitType(0, new[] { 1 }, target.Id), Is.False);
             Assert.That(match.QueueApproachUnit(-1, new[] { 1 }, 2), Is.False);
+            Assert.That(match.QueueApproachUnit(0, new[] { 1 }, 1), Is.False);
             match.Step();
             Assert.That(match.UnitAt(1).TargetId, Is.EqualTo(-1));
-            Assert.That(match.UnitAt(1).Destination, Is.EqualTo(target.Position));
+            Assert.That(match.GetTacticalMode(0, 1), Is.EqualTo(TacticalOrderMode.None));
+        }
+
+        /// <summary>Move toward the latest visible position instead of the original click location.</summary>
+        [Test]
+        public void ApproachRefreshesMovingTarget()
+        {
+            var store = new ManagedUnitStore();
+            using var match = new Match(classicRules: true, unitStore: store);
+            var target = store[2]; Position start = store[1].Position;
+            target.Position = target.Destination = new Position(start.X + 6000, start.Z); store[2] = target;
+            Assert.That(match.QueueApproachUnit(0, new[] { 1 }, target.Id), Is.True);
+            match.Step();
+            Assert.That(store[1].Destination, Is.EqualTo(target.Position));
+            target = store[2]; target.Position = target.Destination = new Position(start.X + 12000, start.Z + 3000); store[2] = target;
+            for (int i = 0; i < 5; i++) match.Step();
+            Assert.That(store[1].Destination, Is.EqualTo(target.Position));
+            Assert.That(store[1].TargetId, Is.EqualTo(-1));
+        }
+
+        /// <summary>Stop pursuing an unseen hostile and preserve a subsequent explicitly queued waypoint.</summary>
+        [Test]
+        public void ApproachLossAdvancesQueuedWaypoint()
+        {
+            var store = new ManagedUnitStore();
+            using var match = new Match(classicRules: true, unitStore: store);
+            var target = store[9]; Position start = store[1].Position;
+            target.Position = target.Destination = new Position(start.X + 12000, start.Z); store[9] = target;
+            Position waypoint = new Position(start.X, start.Z + 3000);
+            Assert.That(match.QueueApproachUnit(0, new[] { 1 }, target.Id), Is.True);
+            Assert.That(match.QueueTacticalGround(0, new[] { 1 }, TacticalOrderMode.Move, waypoint, true), Is.True);
+            match.Step();
+            target = store[9]; target.RitualHidden = true; store[9] = target;
+            match.Step();
+            Assert.That(store[1].Destination, Is.EqualTo(waypoint));
+            Assert.That(store[1].TargetId, Is.EqualTo(-1));
+            Assert.That(match.PendingTacticalOrders(0, 1), Is.Zero);
+        }
+
+        /// <summary>Approach completes inside the source-backed stopping-distance candidate.</summary>
+        [Test]
+        public void ApproachCompletesAtStoppingDistance()
+        {
+            var store = new ManagedUnitStore();
+            using var match = new Match(classicRules: true, unitStore: store);
+            var target = store[2]; Position start = store[1].Position;
+            target.Position = target.Destination = new Position(start.X + 6000, start.Z); store[2] = target;
+            Assert.That(match.QueueApproachUnit(0, new[] { 1 }, target.Id), Is.True);
+            for (int i = 0; i < 100 && (i == 0 || match.GetTacticalMode(0, 1) != TacticalOrderMode.None); i++) match.Step();
+            Assert.That(match.GetTacticalMode(0, 1), Is.EqualTo(TacticalOrderMode.None));
+            Assert.That(store[1].Position.DistanceSquared(store[2].Position), Is.LessThanOrEqualTo(500L * 500));
         }
 
         /// <summary>A hero combat reposition does not replace the attached soldier's existing attack.</summary>

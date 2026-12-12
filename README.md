@@ -1,11 +1,11 @@
-# Age of Conquest — 0.6.6 Complete Classic Gameplay (candidate)
+# Age of Conquest — 0.6.6.1 Classic Commands & Scenario Caves (candidate)
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
 
-## Complete Classic Gameplay (0.6.6, candidate)
+## Complete Classic Gameplay (0.6.6.1, candidate)
 
-The Classic edition must match the original Celtic Kings: Rage of War before any Remastered HD development. The active sequence is 0.6.6–0.6.11; see [current roadmap](ROADMAP.md) and [gameplay checkpoint](docs/ck/CK-0.6.6_GAMEPLAY_CHECKPOINT.md). The initial typed-attack, approach and hero combat reposition commands are partial, not native parity.
+The Classic edition must match the original Celtic Kings: Rage of War before any Remastered HD development. The active sequence is 0.6.6–0.6.11; see [current roadmap](ROADMAP.md) and [gameplay checkpoint](docs/ck/CK-0.6.6.1_GAMEPLAY_CHECKPOINT.md). Typed attack, moving-unit approach, hero combat reposition, scenario-gated ritual joining and authored cave travel remain partial, not native parity.
 
 ## Final Classic Acceptance (current candidate)
 
