@@ -177,16 +177,22 @@ namespace Aoc.Frontend
             var sharedControl = new Toggle("Shared tactical control (team land units)") { value = flow.ScenarioPlayers.SharedControl };
             var sharedVision = new Toggle("Shared allied vision") { value = flow.ScenarioPlayers.SharedVision };
             var cargoBoats = new Toggle("Scenario cargo boats (experimental start)") { value = flow.ScenarioPlayers.ScenarioCargoBoats };
+            var disableTents = new Toggle("Disable Teuton tents") { value = !flow.ScenarioPlayers.GenerateTeutonCamps };
+            var disableWildlife = new Toggle("Disable wildlife") { value = flow.ScenarioPlayers.DisableWildlife };
+            var disableRuins = new Toggle("Disable ruins") { value = flow.ScenarioPlayers.DisableRuins };
+            var disableStonehenge = new Toggle("Disable stonehenges") { value = flow.ScenarioPlayers.DisableStonehenge };
             var nationFields = new DropdownField[Match.MaximumPlayers];
             var teamFields = new DropdownField[Match.MaximumPlayers];
+            var difficultyFields = new DropdownField[Match.MaximumPlayers];
             var support = new Toggle("Shared support (team food)") { value = flow.ScenarioPlayers.SharedSupport };
             for (int i = 0; i < nationFields.Length; i++)
             {
+                difficultyFields[i] = new DropdownField($"AI {i + 1} difficulty", new List<string> { "Easy", "Normal", "Hard" }, i < flow.ScenarioPlayers.PlayerCount ? (int)flow.ScenarioPlayers.DifficultyAt(i) : 1);
                 teamFields[i] = new DropdownField($"Player {i+1} team", new List<string> { "1", "2", "3", "4", "5", "6", "7", "8" }, i < flow.ScenarioPlayers.PlayerCount ? flow.ScenarioPlayers.TeamAt(i) : i);
                 nationFields[i] = new DropdownField(i == 0 ? "Your nation" : $"AI {i + 1} nation", new List<string> { "Gaul", "Rome" },
                     (i < flow.ScenarioPlayers.PlayerCount ? flow.ScenarioPlayers.NationAt(i) : (i % 2 == 0 ? Civilization.Gaul : Civilization.Roman)) == Civilization.Roman ? 1 : 0);
             }
-            void UpdatePlayers() { for (int i = 0; i < nationFields.Length; i++) { var display = i < playerCount.index + 2 ? DisplayStyle.Flex : DisplayStyle.None; nationFields[i].style.display = display; teamFields[i].style.display = display; } }
+            void UpdatePlayers() { for (int i = 0; i < nationFields.Length; i++) { var display = i < playerCount.index + 2 ? DisplayStyle.Flex : DisplayStyle.None; nationFields[i].style.display = display; teamFields[i].style.display = display; difficultyFields[i].style.display = i == 0 ? DisplayStyle.None : display; } }
             playerCount.RegisterValueChangedCallback(_ => UpdatePlayers());
             UpdatePlayers();
             var target = Text("", "muted");
@@ -205,9 +211,10 @@ namespace Aoc.Frontend
             UpdateTarget();
             panel.Add(family); panel.Add(seed); panel.Add(size); panel.Add(density); panel.Add(settlementDensity); panel.Add(settlementCount); panel.Add(target); panel.Add(population); panel.Add(fog);
             panel.Add(season); panel.Add(weather); panel.Add(dayNight); panel.Add(playerCount);
-            for (int i=0; i<nationFields.Length; i++) { panel.Add(nationFields[i]); panel.Add(teamFields[i]); }
+            for (int i=0; i<nationFields.Length; i++) { panel.Add(nationFields[i]); panel.Add(teamFields[i]); panel.Add(difficultyFields[i]); }
             panel.Add(support);
-            panel.Add(sharedVision); panel.Add(sharedControl); panel.Add(cargoBoats); panel.Add(victory); panel.Add(scoreLimit); panel.Add(timeLimit);
+            panel.Add(sharedVision); panel.Add(sharedControl); panel.Add(cargoBoats);
+            panel.Add(disableTents); panel.Add(disableWildlife); panel.Add(disableRuins); panel.Add(disableStonehenge); panel.Add(victory); panel.Add(scoreLimit); panel.Add(timeLimit);
             Action(panel, "Start battle", () =>
             {
                 int value = settlementCount.value;
@@ -219,12 +226,13 @@ namespace Aoc.Frontend
                     if (requested < participants + 3) { target.text = "Select at least " + (participants + 3) + " settlement sites (larger map recommended)."; return; }
                 }
                 var nations = new Civilization[participants];
+                var difficulties = new ClassicAiDifficulty[participants];
                 var teams = new int[participants]; var distinctTeams = new HashSet<int>();
-                for (int i = 0; i < participants; i++) { nations[i] = nationFields[i].index == 0 ? Civilization.Gaul : Civilization.Roman; teams[i] = teamFields[i].index; distinctTeams.Add(teams[i]); }
+                for (int i = 0; i < participants; i++) { nations[i] = nationFields[i].index == 0 ? Civilization.Gaul : Civilization.Roman; teams[i] = teamFields[i].index; difficulties[i] = (ClassicAiDifficulty)difficultyFields[i].index; distinctTeams.Add(teams[i]); }
                 if (distinctTeams.Count < 2) { target.text = "Select at least two opposing teams."; return; }
                 if (victory.index == 1 && (participants != 2 || distinctTeams.Count != participants)) { target.text = "Legacy home capture requires two opposing players."; return; }
                 flow.SetScenarioOptions(seed.value, 1 << size.index, families[family.index], (ForestDensity)density.index,
-                    (SettlementDensity)settlementDensity.index, value, fog.value, (WorldSeason)season.index, (WeatherMode)weather.index, dayNight.value, (population.index + 1) * 50, new ClassicMatchOptions(nations, victoryRules[victory.index], teams: teams, sharedSupport: support.value, victoryLimit: victory.index == 2 ? scoreLimits[scoreLimit.index] : timeLimits[timeLimit.index], sharedVision: sharedVision.value, scenarioCargoBoats: cargoBoats.value, sharedControl: sharedControl.value));
+                    (SettlementDensity)settlementDensity.index, value, fog.value, (WorldSeason)season.index, (WeatherMode)weather.index, dayNight.value, (population.index + 1) * 50, new ClassicMatchOptions(nations, victoryRules[victory.index], teams: teams, sharedSupport: support.value, victoryLimit: victory.index == 2 ? scoreLimits[scoreLimit.index] : timeLimits[timeLimit.index], sharedVision: sharedVision.value, scenarioCargoBoats: cargoBoats.value, sharedControl: sharedControl.value, generateTeutonCamps: !disableTents.value, disableWildlife: disableWildlife.value, disableRuins: disableRuins.value, disableStonehenge: disableStonehenge.value, difficulties: difficulties));
                 flow.StartSkirmish();
             }, true);
             Action(panel, "Back", flow.BackToMenu);

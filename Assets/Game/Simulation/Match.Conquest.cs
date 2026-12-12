@@ -174,9 +174,27 @@ namespace Aoc.Simulation
 
         private int[] aiScouts, aiDefenseTargets;
 
+        /// <summary>Apply the original count cap to living and queued military; native evaluation rating is not available.</summary>
+        private bool AiMayRecruitMilitary(int faction,ClassicAiProfile profile)
+        {
+            if (profile.MaxMilitary < 0) return true;
+            int count = 0;
+            for (int i = 0; i < units.Count; i++)
+            {
+                var unit = units[i];
+                if (unit.Alive && unit.Faction == faction && ClassicCombat.CanAttack(unit.ClassId) && !IsWildlife(unit.ClassId)) count++;
+            }
+            if (InfrastructureEnabled)
+                for (int site = 0; site < settlements.Count; site++) for (int service = 0; service < ClassicResearch.ServiceCount; service++)
+                    if (recruitmentJobs[site,service] != null) foreach (var job in recruitmentJobs[site,service])
+                        if (job.Owner == faction && ClassicCombat.CanAttack(job.Class)) count += job.Remaining;
+            return count < profile.MaxMilitary;
+        }
+
         /// <summary>Local economy-aware baseline opponent; no hidden target or stock information.</summary>
         private void PlanClassicOpponent(int faction)
         {
+            var profile = ClassicAiProfile.For(aiDifficulties[faction]);
             ref int aiScout = ref aiScouts[faction];
             ref int aiDefenseTarget = ref aiDefenseTargets[faction];
             int home = -1;
@@ -202,11 +220,11 @@ namespace Aoc.Simulation
                     (foodSite < 0 || localEconomies[i].Food > localEconomies[foodSite].Food)) foodSite = i;
             bool needsFood = home >= 0 && localEconomies[home].Food < 100 && foodSite >= 0;
             if (home >= 0 && InfrastructureEnabled && GarrisonCount(faction, home) > 0) QueueGarrisonExit(faction, home);
-            if (home >= 0 && LivingCount(faction) < 40)
+            if (home >= 0 && AiMayRecruitMilitary(faction,profile))
             {
                 ClassicUnitClass recruit = hero < 0 && (!InfrastructureEnabled || CountClassAndPending(faction, ClassicUnitClass.Hero) == 0) ? ClassicUnitClass.Hero : needsFood && mules.Count == 0 ? ClassicUnitClass.Wagon :
                     ClassicUnitCatalog.DefaultClass(NationOf(faction), (UnitKind)((Tick / 100) % 4));
-                PlanInfrastructure(faction, home, recruit);
+                if (profile.UpgradeBarracks) PlanInfrastructure(faction, home, recruit);
                 if (InfrastructureEnabled && GetRecruitmentStatus(faction, home, recruit) == RecruitmentStatus.MissingEquipment) recruit = ClassicUnitCatalog.DefaultClass(NationOf(faction), UnitKind.Infantry);
                 QueueRecruit(faction, home, recruit);
             }
@@ -216,6 +234,7 @@ namespace Aoc.Simulation
                 if (mule.CargoFood > 0) QueueTransport(faction, id, home, TransportAction.UnloadFood);
                 else if (needsFood) QueueTransport(faction, id, foodSite, TransportAction.LoadFood);
             }
+            if (profile.UseItems) PlanAiHealingItems(faction,army);
             PlanExtendedOpponent(faction,home,army);
             if (army.Count == 0) return;
             if (Fog != null && aiScout < 0 && scoutCandidate >= 0 && TryGetUnit(scoutCandidate, out UnitState newScout))

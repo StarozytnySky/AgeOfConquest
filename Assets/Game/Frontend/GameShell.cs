@@ -37,7 +37,7 @@ namespace Aoc.Frontend
 
         public ShellScreen Screen { get; private set; } = ShellScreen.Boot;
         public PrototypeView CurrentMatch => match;
-        public ClassicMatchOptions ScenarioPlayers { get; private set; } = new ClassicMatchOptions(new[] { Civilization.Gaul, Civilization.Roman });
+        public ClassicMatchOptions ScenarioPlayers { get; private set; } = new ClassicMatchOptions(new[] { Civilization.Gaul, Civilization.Roman }, generateTeutonCamps:true);
         public int ScenarioSeed { get; private set; } = 1729;
         public int ScenarioScale { get; private set; } = 1;
         public MapFamily ScenarioFamily { get; private set; } = MapFamily.Continent;

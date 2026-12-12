@@ -25,33 +25,66 @@ namespace Aoc.Simulation
         public static bool IsWildlife(ClassicUnitClass id) => id == ClassicUnitClass.Wolf || id == ClassicUnitClass.Deer || IsFlyingAnimal(id);
         public static bool IsFlyingAnimal(ClassicUnitClass id) => id == ClassicUnitClass.Eagle || id == ClassicUnitClass.Crow;
 
-        /// <summary>Seed a bounded neutral wildlife layer, outside the player-indexed simulation store. Placement is provisional.</summary>
+        /// <summary>Use the original group counts and sizes with a bounded provisional map placement algorithm.</summary>
         private void SeedWildlife(int seed)
         {
-            uint random = unchecked((uint)seed + 1u);
-            int packs = Math.Min(16,World.ChunkCount);
-            for (int pack = 0; pack < packs; pack++)
+            uint random = unchecked((uint)seed ^ 0x9e3779b9u);
+            int size = World.HalfWidth <= 48000 ? 8192 : World.HalfWidth <= 96000 ? 16384 : 32768;
+            int pack = 0;
+            // RANDOMMAP/PLACEOBJECTS.XML: group count, members per group, minimum center distance and group distance.
+            if (size == 8192)
             {
-                ClassicUnitClass kind = (ClassicUnitClass)((int)ClassicUnitClass.Wolf + pack % 4);
-                for (int attempt = 0; attempt < 32; attempt++)
+                SeedWildlifeGroups(ClassicUnitClass.Crow,1,2,3,6,2000,50,size,ref random,ref pack);
+                SeedWildlifeGroups(ClassicUnitClass.Wolf,1,3,2,5,2000,100,size,ref random,ref pack);
+                SeedWildlifeGroups(ClassicUnitClass.Eagle,1,3,1,2,1500,300,size,ref random,ref pack);
+                SeedWildlifeGroups(ClassicUnitClass.Deer,3,5,2,4,1500,100,size,ref random,ref pack);
+            }
+            else if (size == 16384)
+            {
+                SeedWildlifeGroups(ClassicUnitClass.Crow,3,5,3,6,3000,50,size,ref random,ref pack);
+                SeedWildlifeGroups(ClassicUnitClass.Wolf,5,10,2,5,2000,100,size,ref random,ref pack);
+                SeedWildlifeGroups(ClassicUnitClass.Eagle,2,5,1,2,1500,300,size,ref random,ref pack);
+                SeedWildlifeGroups(ClassicUnitClass.Deer,4,10,3,5,1500,100,size,ref random,ref pack);
+            }
+            else
+            {
+                SeedWildlifeGroups(ClassicUnitClass.Crow,8,20,3,6,3000,50,size,ref random,ref pack);
+                SeedWildlifeGroups(ClassicUnitClass.Wolf,5,20,2,5,2000,100,size,ref random,ref pack);
+                SeedWildlifeGroups(ClassicUnitClass.Eagle,5,15,1,2,1500,300,size,ref random,ref pack);
+                SeedWildlifeGroups(ClassicUnitClass.Deer,10,20,3,5,1500,100,size,ref random,ref pack);
+            }
+        }
+
+        /// <summary>Place complete groups or skip the site; never place terrestrial animals in blocked cells.</summary>
+        private void SeedWildlifeGroups(ClassicUnitClass kind,int minimum,int maximum,int minGroup,int maxGroup,int distance,int memberDistance,int size,ref uint random,ref int pack)
+        {
+            int groups = minimum + (int)(NextPlacementRandom(ref random) % (uint)(maximum-minimum+1));
+            int spacing = (int)(distance * 2L * World.HalfWidth / size);
+            int offset = Math.Max(1,memberDistance * ReferenceScale);
+            var centers = new List<Position>();
+            var members = new List<Position>(maxGroup);
+            for (int attempt = 0; attempt < groups*128 && centers.Count < groups; attempt++)
+            {
+                var center = new Position((int)(NextPlacementRandom(ref random) % (uint)(World.HalfWidth*2+1))-World.HalfWidth,
+                    (int)(NextPlacementRandom(ref random) % (uint)(World.HalfDepth*2+1))-World.HalfDepth);
+                bool clear = true;
+                foreach (var other in centers) if (other.DistanceSquared(center) < (long)spacing*spacing) { clear = false; break; }
+                if (!clear) continue;
+                int count = minGroup + (int)(NextPlacementRandom(ref random) % (uint)(maxGroup-minGroup+1));
+                if (wildlife.Count + count > WildlifeLimit) break;
+                members.Clear();
+                for (int member = 0; member < count; member++)
                 {
-                    random = unchecked(random*1664525u+1013904223u);
-                    int x = (int)(random % (uint)(World.HalfWidth*2+1))-World.HalfWidth;
-                    random = unchecked(random*1664525u+1013904223u);
-                    int z = (int)(random % (uint)(World.HalfDepth*2+1))-World.HalfDepth;
-                    var center = new Position(x,z);
-                    if (!IsFlyingAnimal(kind) && navigation != null && !navigation.IsWalkable(center)) continue;
-                    bool nearTown = false;
-                    foreach (var town in settlements) if (town.Position.DistanceSquared(center) < 8000L*8000) { nearTown = true; break; }
-                    if (nearTown) continue;
-                    for (int member = 0; member < (IsFlyingAnimal(kind) ? 1 : 3); member++)
-                    {
-                        Position point = World.Clamp(new Position(x+member*1200,z-member*900));
-                        if (!IsFlyingAnimal(kind) && navigation != null && !navigation.IsWalkable(point)) continue;
-                        AddNeutralAnimal(kind,point,pack);
-                    }
-                    break;
+                    var point = new Position(center.X + (member%3-1)*offset,center.Z + (member/3)*offset);
+                    if (!World.Contains(point) || !IsFlyingAnimal(kind) && navigation != null && !navigation.IsWalkable(point)) { clear = false; break; }
+                    foreach (var town in settlements) if (town.Position.DistanceSquared(point) < 8000L*8000) { clear = false; break; }
+                    if (!clear) break;
+                    members.Add(point);
                 }
+                // Commit only after validating every location, so a group is never partially committed.
+                if (!clear) continue;
+                foreach (var point in members) AddNeutralAnimal(kind,point,pack);
+                centers.Add(center); pack++;
             }
         }
         private int AddNeutralAnimal(ClassicUnitClass kind,Position point,int pack = -1)
@@ -133,7 +166,7 @@ namespace Aoc.Simulation
                 if (Tick >= animal.NextDecisionTick)
                 {
                     animal.NextDecisionTick = Tick + 2 * TicksPerSecond;
-                    if (animal.ClassId == ClassicUnitClass.Wolf) SelectWolfPrey(ref animal);
+                    if (animal.ClassId == ClassicUnitClass.Wolf) { SplitLargeWolfPack(ref animal); SelectWolfPrey(ref animal); }
                     if (animal.ClassId != ClassicUnitClass.Wolf || animal.HuntAnimal < 0 && animal.HuntUnit < 0) ChooseWildlifeDestination(ref animal);
                 }
                 if (animal.ClassId == ClassicUnitClass.Wolf && (animal.HuntAnimal >= 0 || animal.HuntUnit >= 0))
@@ -176,6 +209,25 @@ namespace Aoc.Simulation
                 // A blocked escape falls through to bounded alternate local directions.
                 animal.Destination = animal.Position;
             }
+            if (animal.ClassId == ClassicUnitClass.Wolf && TryArmedWildlifeThreat(animal.Position,sight,out Position armedThreat))
+            {
+                int dx = animal.Position.X-armedThreat.X, dz = animal.Position.Z-armedThreat.Z;
+                long length = Math.Abs((long)dx)+Math.Abs((long)dz);
+                if (length == 0) { dx = 1; length = 1; }
+                Position escape = World.Clamp(new Position(animal.Position.X+(int)(dx*(long)sight*3/length),animal.Position.Z+(int)(dz*(long)sight*3/length)));
+                animal.Destination = WildlifeRoute(animal,escape) ? escape : animal.Position;
+                animal.SpeedPercent = 100; return;
+            }
+            if (animal.ClassId == ClassicUnitClass.Crow && animal.PackId >= 0 && !animal.Wandering)
+            {
+                for (int i = 0; i < animal.Id; i++)
+                {
+                    var bird = wildlife[i];
+                    if (!bird.Neutral || bird.ClassId != ClassicUnitClass.Crow || bird.PackId != animal.PackId || !bird.Wandering || bird.Position.DistanceSquared(animal.Position) > (long)sight*sight) continue;
+                    animal.Destination = World.Clamp(new Position(bird.Destination.X + (animal.Id-i)*50*ReferenceScale,bird.Destination.Z));
+                    animal.SpeedPercent = 100; return;
+                }
+            }
             if (animal.ClassId == ClassicUnitClass.Wolf && animal.PackId >= 0)
             {
                 for (int i = 0; i < animal.Id; i++)
@@ -192,15 +244,6 @@ namespace Aoc.Simulation
                     if (WildlifeRoute(animal,follow)) { animal.Destination = follow; animal.SpeedPercent = 100; return; }
                     break;
                 }
-            }
-            if (animal.ClassId == ClassicUnitClass.Wolf && TryArmedWildlifeThreat(animal.Position,sight,out Position armedThreat))
-            {
-                int dx = animal.Position.X-armedThreat.X, dz = animal.Position.Z-armedThreat.Z;
-                long length = Math.Abs((long)dx)+Math.Abs((long)dz);
-                if (length == 0) { dx = 1; length = 1; }
-                Position escape = World.Clamp(new Position(animal.Position.X+(int)(dx*(long)sight*3/length),animal.Position.Z+(int)(dz*(long)sight*3/length)));
-                animal.Destination = WildlifeRoute(animal,escape) ? escape : animal.Position;
-                animal.SpeedPercent = 100; return;
             }
             if (animal.Wandering) return;
             if (animal.ClassId == ClassicUnitClass.Deer)
@@ -255,7 +298,21 @@ namespace Aoc.Simulation
                 if (distance > best || (distance == best && target >= 0 && unit.Id >= target)) continue;
                 best = distance; target = unit.Id; threat = unit.Position;
             }
-            return target >= 0;
+            bool found = target >= 0;
+            foreach (var building in structures)
+            {
+                if (!building.Alive || !building.Built || building.Kind != ClassicStructureKind.Tower) continue;
+                long distance = building.Position.DistanceSquared(position);
+                if (distance > best || distance == best && found) continue;
+                best = distance; threat = building.Position; found = true;
+            }
+            foreach (var camp in teutonCamps)
+            {
+                long distance = camp.Position.DistanceSquared(position);
+                if (distance > best || distance == best && found) continue;
+                best = distance; threat = camp.Position; found = true;
+            }
+            return found;
         }
 
         /// <summary>Keep terrestrial wildlife on passable cells without adding unit-to-unit collision.</summary>

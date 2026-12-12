@@ -1,3 +1,10 @@
+# 0.6.6.6 — Classic map objects, wildlife & AI profiles (candidate)
+
+- Generate optional Teuton camps with original size-dependent count bounds and bounded deterministic placement; expose four original map restriction toggles.
+- Seed complete source-sized groups of terrestrial animals and birds; add local wolf pack splitting, tower/tent avoidance and preliminary crow following.
+- Add source-backed Easy/Normal/Hard profiles per opponent, combined planner dispatch cadence, ground recruitment cap, mage ratio, distinct goal limit and Hard healing item use; do not claim native planner parity.
+- Record 13 source entries and add eight shared NUnit cases. Native rituals, full AI, visuals and acceptance remain open.
+
 # 0.6.6.5 — Classic Teuton camps, wildlife & AI (candidate)
 
 - Wire explicitly authored Teuton tents into Match without extending faction-indexed player arrays; validate positions, initialize shelter rosters, deploy bounded field troops, respawn, retire, return, feed and provisionally transfer ownership after the roster is exhausted.

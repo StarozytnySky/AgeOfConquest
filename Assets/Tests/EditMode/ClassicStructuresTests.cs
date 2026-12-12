@@ -85,6 +85,35 @@ namespace Aoc.Tests
             }
         }
 
+        /// <summary>Generated tents are deterministic and bounded; the scenario opt-in never changes player population.</summary>
+        [Test]
+        public void GeneratedTeutonCampsAreBoundedAndDeterministic()
+        {
+            var nations = new[] { Civilization.Gaul,Civilization.Roman };
+            var options = new ClassicMatchOptions(nations,generateTeutonCamps:true);
+            using var first = new Match(world:WorldLayout.FromScale(2),classicRules:true,matchOptions:options);
+            using var second = new Match(world:WorldLayout.FromScale(2),classicRules:true,matchOptions:options);
+            Assert.That(first.TeutonCampCount,Is.InRange(1,7));
+            Assert.That(second.TeutonCampCount,Is.EqualTo(first.TeutonCampCount));
+            Assert.That(first.TotalLivingCount,Is.EqualTo(2*Match.StartingUnitsPerFaction));
+            for (int i = 0; i < first.TeutonCampCount; i++)
+            {
+                Position point = first.TeutonCampAt(i).Position;
+                Assert.That(first.World.Contains(point),Is.True);
+                Assert.That(second.TeutonCampAt(i).Position,Is.EqualTo(point));
+                for (int j = 0; j < i; j++) Assert.That(point.DistanceSquared(first.TeutonCampAt(j).Position),Is.GreaterThanOrEqualTo(46875L*46875));
+            }
+        }
+
+        /// <summary>Authored and generated tent configurations cannot be combined.</summary>
+        [Test]
+        public void GeneratedTeutonCampOptionsRejectInvalidCombinations()
+        {
+            var nations = new[] { Civilization.Gaul,Civilization.Roman };
+            Assert.Throws<System.ArgumentException>(() => new ClassicMatchOptions(nations,generateTeutonCamps:true,enableInfrastructure:false));
+            Assert.Throws<System.ArgumentException>(() => new ClassicMatchOptions(nations,generateTeutonCamps:true,teutonCamps:new[] { new Position(1000,1000) }));
+        }
+
         [Test]
         public void BoardingAllowsNonHostileVesselsButDoesNotGrantShipControl()
         {

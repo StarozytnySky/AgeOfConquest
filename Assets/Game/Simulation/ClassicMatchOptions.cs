@@ -5,11 +5,39 @@ namespace Aoc.Simulation
 {
     public enum ClassicVictoryRule { HomeCapture, Elimination, ScoreLimit, TimeLimitMilitary, TimeLimitScore }
 
+    /// <summary>Difficulty profiles defined by the original AI/AI.INI.</summary>
+    public enum ClassicAiDifficulty { Easy, Normal, Hard }
+
+    /// <summary>Source-backed parameters; the current combined planner uses the dispatch interval.</summary>
+    public readonly struct ClassicAiProfile
+    {
+        public readonly int EconomyMilliseconds, StrategyMilliseconds, RecruitMilliseconds, SquadMilliseconds;
+        public readonly int MaxMilitary, MaxMilitaryEvaluation, MaxAttentionPoints, DruidsPerHundred;
+        public readonly bool UpgradeBarracks, UseItems;
+        private ClassicAiProfile(int economy,int strategy,int recruit,int squad,int military,int evaluation,int attention,int druids,bool upgrade,bool items)
+        {
+            EconomyMilliseconds = economy; StrategyMilliseconds = strategy; RecruitMilliseconds = recruit; SquadMilliseconds = squad;
+            MaxMilitary = military; MaxMilitaryEvaluation = evaluation; MaxAttentionPoints = attention; DruidsPerHundred = druids;
+            UpgradeBarracks = upgrade; UseItems = items;
+        }
+        /// <summary>Get the profile without inventing combat bonuses or resource multipliers.</summary>
+        public static ClassicAiProfile For(ClassicAiDifficulty difficulty) => difficulty switch
+        {
+            ClassicAiDifficulty.Easy => new ClassicAiProfile(5000,2000,10000,5000,100,20000,1,0,false,false),
+            ClassicAiDifficulty.Normal => new ClassicAiProfile(3000,1500,5000,1000,-1,-1,3,10,true,false),
+            ClassicAiDifficulty.Hard => new ClassicAiProfile(2000,1000,2000,1000,-1,-1,10,20,true,true),
+            _ => throw new ArgumentOutOfRangeException(nameof(difficulty))
+        };
+        /// <summary>Determine the combined planner cadence in simulation ticks.</summary>
+        public int PlannerIntervalTicks => RecruitMilliseconds * Match.TicksPerSecond / 1000;
+    }
+
     /// <summary>Immutable local skirmish configuration; player identity is independent of civilization.</summary>
     public sealed class ClassicMatchOptions
     {
         private readonly Civilization[] nations;
         private readonly int[] teams;
+        private readonly ClassicAiDifficulty[] difficulties;
         private readonly ClassicCaveDefinition[] caves;
         private readonly bool[] helpSacrificePlayers;
         private readonly Position[] teutonCamps;
@@ -21,6 +49,10 @@ namespace Aoc.Simulation
         public ClassicCaveDefinition CaveAt(int index) => caves[index];
         /// <summary>Check the explicit per-player scenario research grant.</summary>
         internal bool ScenarioHelpSacrificeAt(int index) => helpSacrificePlayers[index];
+        public bool GenerateTeutonCamps { get; }
+        public bool DisableWildlife { get; }
+        public bool DisableRuins { get; }
+        public bool DisableStonehenge { get; }
         public bool SharedSupport { get; }
         public bool SharedVision { get; }
         public bool SharedControl { get; }
@@ -30,7 +62,7 @@ namespace Aoc.Simulation
         public ClassicVictoryRule VictoryRule { get; }
         public bool EnableInfrastructure { get; }
         /// <summary>Validate and copy all match options, including optional authored caves and research grants.</summary>
-        public ClassicMatchOptions(IReadOnlyList<Civilization> nations, ClassicVictoryRule victoryRule = ClassicVictoryRule.Elimination, bool enableInfrastructure = true, IReadOnlyList<int> teams = null, bool sharedSupport = false, int victoryLimit = 0, bool sharedVision = false, bool scenarioCargoBoats = false, bool sharedControl = false, IReadOnlyList<ClassicCaveDefinition> caves = null, IReadOnlyList<int> helpSacrificePlayers = null, IReadOnlyList<Position> teutonCamps = null)
+        public ClassicMatchOptions(IReadOnlyList<Civilization> nations, ClassicVictoryRule victoryRule = ClassicVictoryRule.Elimination, bool enableInfrastructure = true, IReadOnlyList<int> teams = null, bool sharedSupport = false, int victoryLimit = 0, bool sharedVision = false, bool scenarioCargoBoats = false, bool sharedControl = false, IReadOnlyList<ClassicCaveDefinition> caves = null, IReadOnlyList<int> helpSacrificePlayers = null, IReadOnlyList<Position> teutonCamps = null, bool generateTeutonCamps = false, bool disableWildlife = false, bool disableRuins = false, bool disableStonehenge = false, IReadOnlyList<ClassicAiDifficulty> difficulties = null)
         {
             if (nations == null || nations.Count < 2 || nations.Count > Match.MaximumPlayers) throw new ArgumentOutOfRangeException(nameof(nations));
             if ((uint)victoryRule > (uint)ClassicVictoryRule.TimeLimitScore) throw new ArgumentOutOfRangeException(nameof(victoryRule));
@@ -39,6 +71,8 @@ namespace Aoc.Simulation
             SharedVision = sharedVision; ScenarioCargoBoats = scenarioCargoBoats; SharedControl = sharedControl;
             if (teams != null && teams.Count != nations.Count) throw new ArgumentException("Each player requires a team.", nameof(teams));
             this.nations = new Civilization[nations.Count]; this.teams = new int[nations.Count];
+            if (difficulties != null && difficulties.Count != nations.Count) throw new ArgumentException("Each participant requires a difficulty entry.",nameof(difficulties));
+            this.difficulties = new ClassicAiDifficulty[nations.Count];
             for (int i = 0; i < nations.Count; i++)
             {
                 if (nations[i] != Civilization.Gaul && nations[i] != Civilization.Roman) throw new ArgumentException("Unsupported playable nation.", nameof(nations));
@@ -46,6 +80,9 @@ namespace Aoc.Simulation
                 int team = teams == null ? i : teams[i];
                 if ((uint)team >= Match.MaximumPlayers) throw new ArgumentOutOfRangeException(nameof(teams));
                 this.teams[i] = team;
+                var difficulty = difficulties == null ? ClassicAiDifficulty.Normal : difficulties[i];
+                ClassicAiProfile.For(difficulty);
+                this.difficulties[i] = difficulty;
             }
             this.caves = new ClassicCaveDefinition[caves?.Count ?? 0];
             var cavePositions = new HashSet<Position>();
@@ -74,10 +111,14 @@ namespace Aoc.Simulation
                     throw new ArgumentException("Teuton tents require distinct locations.", nameof(teutonCamps));
                 this.teutonCamps[i] = point;
             }
+            if (generateTeutonCamps && (!enableInfrastructure || this.teutonCamps.Length != 0))
+                throw new ArgumentException("Generated tents require infrastructure and cannot be combined with authored tents.", nameof(generateTeutonCamps));
+            GenerateTeutonCamps = generateTeutonCamps; DisableWildlife = disableWildlife; DisableRuins = disableRuins; DisableStonehenge = disableStonehenge;
             VictoryRule = victoryRule; EnableInfrastructure = enableInfrastructure; SharedSupport = sharedSupport;
         }
         public Civilization NationAt(int index) => nations[index];
         public int TeamAt(int index) => teams[index];
+        public ClassicAiDifficulty DifficultyAt(int index) => difficulties[index];
     }
 
     public sealed partial class Match
@@ -85,6 +126,8 @@ namespace Aoc.Simulation
         public const int MaximumPlayers = 8;
         public const int EliminationTimeoutSeconds = 180;
         private Civilization[] nations;
+        private ClassicAiDifficulty[] aiDifficulties;
+        public ClassicAiDifficulty AiDifficultyAt(int player) => ValidPlayer(player) ? aiDifficulties[player] : throw new ArgumentOutOfRangeException(nameof(player));
         private int[] initialTeams;
         public bool SharedSupport { get; private set; }
         public bool SharedVision { get; private set; }
@@ -120,6 +163,7 @@ namespace Aoc.Simulation
         {
             if (options != null && !allowOptions) throw new ArgumentException("Custom players require a classic non-benchmark match.");
             nations = new Civilization[options?.PlayerCount ?? 2];
+            aiDifficulties = new ClassicAiDifficulty[PlayerCount];
             VictoryRule = options?.VictoryRule ?? ClassicVictoryRule.HomeCapture;
             SharedControl = options?.SharedControl ?? false; SharedSupport = options?.SharedSupport ?? false; SharedVision = options?.SharedVision ?? false; VictoryLimit = options?.VictoryLimit ?? 0; initialTeams = new int[PlayerCount];
             homeSites = new int[PlayerCount]; eliminationRemaining = new int[PlayerCount]; eliminated = new bool[PlayerCount];
@@ -129,6 +173,7 @@ namespace Aoc.Simulation
             for (int i = 0; i < PlayerCount; i++)
             {
                 nations[i] = options?.NationAt(i) ?? ClassicUnitCatalog.NationForFaction(i);
+                aiDifficulties[i] = options?.DifficultyAt(i) ?? ClassicAiDifficulty.Normal;
                 initialTeams[i] = options?.TeamAt(i) ?? i;
                 for (int j = 0; j <= i; j++) if (initialTeams[i] == initialTeams[j]) relations[i,j] = relations[j,i] = DiplomaticRelation.Ally;
             }

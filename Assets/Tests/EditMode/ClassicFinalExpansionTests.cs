@@ -104,6 +104,82 @@ namespace Aoc.Tests
             Assert.That(match.TotalLivingCount,Is.EqualTo(before));
         }
 
+        /// <summary>The native random-map restriction flags suppress the corresponding initial objects.</summary>
+        [Test]
+        public void OptionalMapObjectsCanBeDisabled()
+        {
+            var options = new ClassicMatchOptions(new[] { Civilization.Gaul,Civilization.Roman },disableWildlife:true,disableRuins:true,disableStonehenge:true);
+            using var match = new Match(classicRules:true,matchOptions:options);
+            Assert.That(match.WildlifeCount,Is.Zero);
+            Assert.That(match.RuinCount,Is.Zero);
+            Assert.That(match.HasStonehenge,Is.False);
+            Assert.That(match.TeutonCampCount,Is.Zero);
+        }
+
+        /// <summary>Small maps seed complete groups with class-specific sizes from the original placement table.</summary>
+        [Test]
+        public void SmallMapWildlifeGroupsHaveReferenceSizes()
+        {
+            using var match = new Match(classicRules:true,matchOptions:new ClassicMatchOptions(new[] { Civilization.Gaul,Civilization.Roman }));
+            var groups = new System.Collections.Generic.Dictionary<int,int>();
+            var classes = new System.Collections.Generic.Dictionary<int,ClassicUnitClass>();
+            for (int i = 0; i < match.WildlifeCount; i++)
+            {
+                var animal = match.WildlifeAt(i);
+                groups.TryGetValue(animal.PackId,out int count);
+                groups[animal.PackId] = count+1;
+                classes[animal.PackId] = animal.ClassId;
+            }
+            Assert.That(groups.Count,Is.GreaterThan(0));
+            foreach (var group in groups)
+            {
+                switch (classes[group.Key])
+                {
+                    case ClassicUnitClass.Crow: Assert.That(group.Value,Is.InRange(3,6)); break;
+                    case ClassicUnitClass.Wolf: Assert.That(group.Value,Is.InRange(2,5)); break;
+                    case ClassicUnitClass.Eagle: Assert.That(group.Value,Is.InRange(1,2)); break;
+                    case ClassicUnitClass.Deer: Assert.That(group.Value,Is.InRange(2,4)); break;
+                    default: Assert.Fail("Unexpected wildlife class"); break;
+                }
+            }
+        }
+
+        /// <summary>Five nearby members split into two bounded wolf packs using stable identities.</summary>
+        [Test]
+        public void LargeWolfPackSplitsDeterministically()
+        {
+            using var match = new Match(world:WorldLayout.FromScale(4),classicRules:true,matchOptions:new ClassicMatchOptions(new[] { Civilization.Gaul,Civilization.Roman }));
+            var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            var animals = (System.Collections.Generic.List<WildlifeState>)typeof(Match).GetField("wildlife",flags).GetValue(match);
+            animals.Clear();
+            var add = typeof(Match).GetMethod("AddNeutralAnimal",flags);
+            var point = new Position(0,match.World.HalfDepth-1000);
+            for (int i = 0; i < 5; i++) add.Invoke(match,new object[] { ClassicUnitClass.Wolf,point,0 });
+            match.Step();
+            var packs = new System.Collections.Generic.HashSet<int>();
+            for (int i = 0; i < 5; i++) packs.Add(match.WildlifeAt(i).PackId);
+            Assert.That(packs.Count,Is.EqualTo(2));
+        }
+
+        /// <summary>Preserve the exact source difficulty values and copy per-player options immutably.</summary>
+        [TestCase(ClassicAiDifficulty.Easy,10000,100,1,0)]
+        [TestCase(ClassicAiDifficulty.Normal,5000,-1,3,10)]
+        [TestCase(ClassicAiDifficulty.Hard,2000,-1,10,20)]
+        public void DifficultyProfilesPreserveReferenceParameters(ClassicAiDifficulty difficulty,int milliseconds,int limit,int attention,int druids)
+        {
+            var profile = ClassicAiProfile.For(difficulty);
+            Assert.That(profile.RecruitMilliseconds,Is.EqualTo(milliseconds));
+            Assert.That(profile.PlannerIntervalTicks,Is.EqualTo(milliseconds*Match.TicksPerSecond/1000));
+            Assert.That(profile.MaxMilitary,Is.EqualTo(limit));
+            Assert.That(profile.MaxAttentionPoints,Is.EqualTo(attention));
+            Assert.That(profile.DruidsPerHundred,Is.EqualTo(druids));
+            var levels = new[] { ClassicAiDifficulty.Normal,difficulty };
+            var options = new ClassicMatchOptions(new[] { Civilization.Gaul,Civilization.Roman },difficulties:levels);
+            levels[1] = (ClassicAiDifficulty)99;
+            using var match = new Match(classicRules:true,matchOptions:options);
+            Assert.That(match.AiDifficultyAt(1),Is.EqualTo(difficulty));
+        }
+
         [Test]
         public void LoadedMuleTransfersLocalGoldWithoutDuplication()
         {

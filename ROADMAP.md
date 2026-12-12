@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.6.5 (Classic Teuton Camps, Wildlife & AI candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.6.6 (Classic Map Objects, Wildlife & AI Profiles candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Active Classic-only release sequence (supersedes historical next-stage labels)
@@ -9,7 +9,7 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 
 | Stage | Remaining scope | Status |
 | --- | --- | --- |
-| 0.6.6 | Complete Classic Gameplay | In progress; siege/naval/animal behavior, direct diplomacy HUD, authored Teuton roster integration, wolf hunting and independent AI hero objectives added |
+| 0.6.6 | Complete Classic Gameplay | In progress; siege/naval/animal behavior, direct diplomacy HUD, authored Teuton roster integration, wolf hunting, generated tents, wildlife group ranges and source difficulty profiles added |
 | 0.6.7 | Complete Classic Visuals | Open; paired camera, terrain, architecture, units, effects, HUD and animations |
 | 0.6.8 | Save, Load & Replay | Open; authoritative state, command boundary, schema, integrity, autosave, replay and migrations |
 | 0.6.9 | Map & Scenario Editor | Open; original map/scenario semantics, validation, trigger and event editing |
@@ -36,9 +36,11 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 - [ ] 0.6.6.5 remaining: native random placement, tent art/selection, neutral unit targeting and player control after capture, full patrol/holder/feeding/hunger and combat timing/rewards, Teuton Uprising and Starvation (native effects and timing unresolved), wolf pack engagement/split/towers and bird flight, siege geometry and allied vessel edge cases. New neutral combat is provisional and not covered by existing 20k benchmarks unless authored camps are supplied.
 - [x] 0.6.6.4 AI source batch: all battle ships with fleet-only target lookup, preserve embark/disembark plans; recreate loaded cargo boat at compatible owned port when needed; reserve catapult crew slots and prioritize closed hostile gates.
 - [ ] 0.6.6.6: native strategic squad, naval transport and siege/entry state machine; multiple armies, difficulty and original behavior; performance of the new paths unmeasured.
+- [x] 0.6.6.6 source batch: optional generated Teuton tents with source count bounds, provisional deterministic placement and four original map restriction switches; seed whole wildlife groups using size-specific source ranges; split local wolf packs larger than four, avoid nearby towers/tents, preliminary crow following. Add per-AI Easy/Normal/Hard profiles from `AI/AI.INI` with combined dispatch cadence, candidate count/attention limits, mage ratios and Hard healing item use; remove arbitrary 40-unit recruitment cap. Eight NUnit cases prepared, not executed here.
+- [ ] 0.6.6.6 remaining: native influence-based placement and other restrictions, cave pairing, captured tent army player control, full neutral combat, fish/bird flight, full pack dynamics, independent AI schedulers, rating caps, strategic recruitment/transport and defense personality; current runtime and stress results required. See `docs/ck/CK-0.6.6.6_GAMEPLAY_CHECKPOINT.md`.
 - [ ] 0.6.6.7: complete gameplay audit; execute current C# tests, stress and paired scenarios before declaring complete.
 
-Ledger: 146 partial, 2 missing, 1 unresolved, 1 scenario; all 150 manual acceptance cases remain open. See `docs/ck/CK-0.6.6.4_GAMEPLAY_CHECKPOINT.md` and preceding checkpoints. Offline Python regression: 109/109 passed across 12 suites; three new NUnit cases authored; managed and Unity execution not available in the authoring environment.
+Ledger: 146 partial, 2 missing, 1 unresolved, 1 scenario; all 150 manual acceptance cases remain open. See `docs/ck/CK-0.6.6.4_GAMEPLAY_CHECKPOINT.md` and preceding checkpoints. Offline Python regression: 109/109 passed across 12 suites; eight new NUnit cases authored for 0.6.6.6; managed and Unity execution not available in the authoring environment.
 
 ## 0.6.5.1–0.6.5.4 — Combined Classic Acceptance continuation (0.6.5.1 candidate)
 

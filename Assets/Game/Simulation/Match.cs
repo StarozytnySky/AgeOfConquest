@@ -323,7 +323,14 @@ namespace Aoc.Simulation
             InitializeTeutonCamps(matchOptions);
             if (matchOptions?.ScenarioCargoBoats == true) SpawnScenarioCargoBoats();
             if (fogOfWar) { Fog = new WorldFog(World, settlements.Count, PlayerCount); Fog.Refresh(units, settlements, structures, SharedSightMasks()); }
-            if (ClassicRules) { SeedSkirmishItems(); SeedRuins(); SeedStonehenge(); if (InfrastructureEnabled) SeedWildlife(terrain?.Seed ?? 0); }
+            if (ClassicRules)
+            {
+                SeedSkirmishItems();
+                if (matchOptions?.DisableRuins != true) SeedRuins();
+                if (matchOptions?.DisableStonehenge != true) SeedStonehenge();
+                if (InfrastructureEnabled && matchOptions?.GenerateTeutonCamps == true) SeedTeutonCamps(terrain?.Seed ?? 0);
+                if (InfrastructureEnabled && matchOptions?.DisableWildlife != true) SeedWildlife(terrain?.Seed ?? 0);
+            }
         }
 
         public const int StartingUnitsPerFaction = 9;
@@ -564,7 +571,7 @@ namespace Aoc.Simulation
                         localEconomies[i] = ClassicEconomy.Advance(localEconomies[i], settlements[i].Kind, Tick, LocalResearch(i, "Food Tax") != 0 ? 10 : 0);
             }
             else if (Tick % TicksPerSecond == 0) Produce();
-            if (Result == MatchResult.Running && Tick % (TicksPerSecond * 5) == 0) PlanOpponent();
+            if (Result == MatchResult.Running && (ClassicRules || Tick % (TicksPerSecond * 5) == 0)) PlanOpponent();
             phase?.Invoke("economy-ai");
         }
 
@@ -1145,7 +1152,15 @@ namespace Aoc.Simulation
         /// <summary>Queue the scripted opponent orders using stable IDs after casualty retirement.</summary>
         private void PlanOpponent()
         {
-            if (ClassicRules) { for (int faction = 1; faction < PlayerCount; faction++) if (!IsEliminated(faction)) PlanClassicOpponent(faction); return; }
+            if (ClassicRules)
+            {
+                for (int faction = 1; faction < PlayerCount; faction++)
+                {
+                    var profile = ClassicAiProfile.For(aiDifficulties[faction]);
+                    if (!IsEliminated(faction) && Tick % profile.PlannerIntervalTicks == 0) PlanClassicOpponent(faction);
+                }
+                return;
+            }
             // A simple scripted baseline, not the final strategic AI.
             if (LivingCount(1) < 14) QueueRecruit(1, (UnitKind)((Tick / 100) % 4));
             Position goal = Fog == null ? settlements[0].Position : new Position(-World.HalfWidth / 2,

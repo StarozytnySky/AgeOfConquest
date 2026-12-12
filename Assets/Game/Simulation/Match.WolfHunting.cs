@@ -4,6 +4,32 @@ namespace Aoc.Simulation
 {
     public sealed partial class Match
     {
+        /// <summary>Split local groups larger than four, as in WOLF_LEAD; stable IDs choose the new leader.</summary>
+        private void SplitLargeWolfPack(ref WildlifeState wolf)
+        {
+            if (wolf.PackId < 0) return;
+            int radius = 2*ClassicUnitCatalog.Get(wolf.ClassId).Sight*ReferenceScale;
+            int count = 1;
+            for (int i = 0; i < wildlife.Count; i++)
+            {
+                var other = wildlife[i];
+                if (i == wolf.Id || !other.Neutral || other.ClassId != ClassicUnitClass.Wolf || other.PackId != wolf.PackId || other.Position.DistanceSquared(wolf.Position) > (long)radius*radius) continue;
+                if (i < wolf.Id) return;
+                count++;
+            }
+            if (count <= 4) return;
+            // Allocate an ID above all seeded groups and existing split groups.
+            int newPack = 0;
+            foreach (var animal in wildlife) newPack = Math.Max(newPack,animal.PackId+1);
+            int moved = 0;
+            for (int i = wolf.Id+1; i < wildlife.Count && moved < count/2; i++)
+            {
+                var other = wildlife[i];
+                if (!other.Neutral || other.ClassId != ClassicUnitClass.Wolf || other.PackId != wolf.PackId || other.Position.DistanceSquared(wolf.Position) > (long)radius*radius) continue;
+                other.PackId = newPack; wildlife[i] = other; moved++;
+            }
+        }
+
         /// <summary>Choose vulnerable prey when wounded or when prey is close; armed threats take priority.</summary>
         private void SelectWolfPrey(ref WildlifeState wolf)
         {

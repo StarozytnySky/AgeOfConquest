@@ -60,10 +60,53 @@ namespace Aoc.Simulation
                     throw new ArgumentException("A Teuton tent cannot overlap a settlement center.",nameof(options));
                 foreach (var structure in structures) if (structure.Position.Equals(point))
                     throw new ArgumentException("A Teuton tent cannot overlap a structure.",nameof(options));
-                var camp = new TeutonCampRuntime { Position = point };
-                teutonCamps.Add(camp);
-                camp.Roster.AdvanceSecond(() => SpawnCampTroop(camp,i));
+                AddTeutonCamp(point);
             }
+        }
+
+        /// <summary>Initialize a tent with an independent, stable roster.</summary>
+        private void AddTeutonCamp(Position point)
+        {
+            int index = teutonCamps.Count;
+            var camp = new TeutonCampRuntime { Position = point };
+            teutonCamps.Add(camp);
+            camp.Roster.AdvanceSecond(() => SpawnCampTroop(camp,index));
+        }
+
+        /// <summary>Use the original map-size count limits, with provisional bounded placement in our world geometry.</summary>
+        private void SeedTeutonCamps(int seed)
+        {
+            uint random = unchecked((uint)seed ^ 0x7f4a7c15u);
+            // The original has three sizes; our fourth preset shares the largest rules.
+            int size = World.HalfWidth <= 48000 ? 8192 : World.HalfWidth <= 96000 ? 16384 : 32768;
+            int target = size == 8192 ? 1 : size == 16384 ? 3 + (int)(NextPlacementRandom(ref random) % 5) : 3 * PlayerCount;
+            int spacing = (int)(4000L * World.HalfWidth * 2 / size);
+            for (int attempt = 0; attempt < target * 128 && teutonCamps.Count < target; attempt++)
+            {
+                int x = (int)(NextPlacementRandom(ref random) % (uint)(World.HalfWidth * 2 - 8000)) - World.HalfWidth + 4000;
+                int z = (int)(NextPlacementRandom(ref random) % (uint)(World.HalfDepth * 2 - 8000)) - World.HalfDepth + 4000;
+                var point = new Position(x,z);
+                if (navigation != null && !navigation.IsWalkable(point)) continue;
+                bool clear = true;
+                foreach (var camp in teutonCamps) if (camp.Position.DistanceSquared(point) < (long)spacing * spacing) { clear = false; break; }
+                if (!clear) continue;
+                foreach (var site in settlements) if (site.Position.DistanceSquared(point) < 14000L*14000) { clear = false; break; }
+                if (!clear) continue;
+                foreach (var structure in structures) if (structure.Alive && structure.Position.DistanceSquared(point) < 4000L*4000) { clear = false; break; }
+                if (!clear) continue;
+                foreach (var cave in caves) if (cave.Position.DistanceSquared(point) < 6000L*6000) { clear = false; break; }
+                if (!clear) continue;
+                foreach (var ruin in ruins) if (ruin.Position.DistanceSquared(point) < 6000L*6000) { clear = false; break; }
+                if (!clear || HasStonehenge && StonehengePosition.DistanceSquared(point) < 6000L*6000) continue;
+                AddTeutonCamp(point);
+            }
+        }
+
+        /// <summary>Deterministic local placement RNG, independent of combat and player commands.</summary>
+        private static uint NextPlacementRandom(ref uint state)
+        {
+            state = unchecked(state * 1664525u + 1013904223u);
+            return state;
         }
 
         /// <summary>Create an independent sheltered archer or raider using deterministic class selection.</summary>

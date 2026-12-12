@@ -8,6 +8,7 @@ namespace Aoc.Simulation
         private void PlanExtendedOpponent(int faction, int home, List<int> army)
         {
             if (!InfrastructureEnabled || home < 0) return;
+            var profile = ClassicAiProfile.For(aiDifficulties[faction]);
             for (int site = 0; site < settlements.Count; site++)
             {
                 if (settlements[site].Owner != faction || !ClassicEconomy.IsOutpost(settlements[site].Kind)) continue;
@@ -50,7 +51,8 @@ namespace Aoc.Simulation
                 var unit = units[i];
                 if (unit.OnField && unit.Faction == faction && unit.ClassId == mage && !IsChannelingRitual(unit.Id) && !HasDelegatedTacticalOrder(unit.Id)) { healer = unit.Id; break; }
             }
-            if (army.Count >= 12 && healer < 0 && localEconomies[home].Gold >= 2500 && CountClassAndPending(faction,mage) == 0) QueueRecruit(faction,home,mage);
+            int desiredMages = army.Count * profile.DruidsPerHundred / 100;
+            if (desiredMages > 0 && localEconomies[home].Gold >= 2500 && CountClassAndPending(faction,mage) < desiredMages && AiMayRecruitMilitary(faction,profile)) QueueRecruit(faction,home,mage);
             if (healer >= 0 && TryGetUnit(healer,out UnitState caster))
             {
                 string ritualResearch = mage == ClassicUnitClass.GDruid ? "Ghoul Summoning" : "Cloud of Plague";
@@ -94,6 +96,24 @@ namespace Aoc.Simulation
                 break;
             }
         }
+        /// <summary>Use the source squad monitor's self-health thresholds for a subset of healing items.</summary>
+        private void PlanAiHealingItems(int faction,List<int> army)
+        {
+            foreach (int id in army)
+            {
+                if (!TryGetUnit(id,out UnitState hero) || hero.ClassId != ClassicUnitClass.Hero || !hero.OnField) continue;
+                int maximum = GetUnitSpec(hero).Health;
+                for (int slot = 0; slot < ClassicItems.Slots; slot++)
+                {
+                    var item = InventoryAt(faction,id,slot);
+                    if (item.Empty) continue;
+                    bool heal = (item.Kind == ClassicItem.HealingHerbs || item.Kind == ClassicItem.DruidAsh) && hero.Health < maximum/2 ||
+                        item.Kind == ClassicItem.HealingWater && (hero.Health < maximum/2 || hero.Health <= maximum-1000);
+                    if (heal && QueueItemUse(faction,id,slot)) break;
+                }
+            }
+        }
+
         /// <summary>Preserve independently commanded hero squads and assign distinct known capture sites where possible.</summary>
         private void PlanSecondaryAiArmies(int faction,int primaryHero,int primarySite,List<int> army)
         {
@@ -101,9 +121,11 @@ namespace Aoc.Simulation
             foreach (int id in army) if (id != primaryHero && TryGetUnit(id,out UnitState unit) && unit.ClassId == ClassicUnitClass.Hero) leaders.Add(id);
             leaders.Sort();
             var reserved = new HashSet<int> { primarySite };
+            int attention = ClassicAiProfile.For(aiDifficulties[faction]).MaxAttentionPoints;
             foreach (int leader in leaders)
             {
                 if (!TryGetUnit(leader,out UnitState hero) || heroSquads.Find(leader) == null) continue;
+                if (reserved.Count >= attention) break;
                 int goal = -1; long best = long.MaxValue;
                 for (int site = 0; site < settlements.Count; site++)
                 {
