@@ -209,7 +209,8 @@ namespace Aoc.Prototype
             VisibleArrowCount = 0;
             // Do not allocate presentation history in headless matches or if the optional art is absent.
             var arrow = !strategic && local?.HasArrowArt == true ? local.Get(LocalClassicUnitPack.Arrow1Index,0) : null;
-            match.SetArrowPresentation(arrow != null);
+            var fireArrow = !strategic && local?.HasFireArrowArt == true ? local.Get(LocalClassicUnitPack.FireArrowIndex,0) : null;
+            match.SetArrowPresentation(arrow != null || fireArrow != null);
             if (strategic)
             {
                 history.Clear(); corpses.Clear(); lastObservedTick = -1;
@@ -266,7 +267,7 @@ namespace Aoc.Prototype
             DrawSupplementalWorld(match,camera,chunks);
             DrawCampTroops(match,camera,chunks);
             DrawCampCasualties(match,camera,chunks);
-            if (arrow != null) DrawArrows(match,camera,chunks,arrow);
+            if (arrow != null || fireArrow != null) DrawArrows(match,camera,chunks,arrow,fireArrow);
 
             // Do not infer death for hidden units; only draw while the last location remains visible.
             for (int i = corpses.Count - 1; i >= 0; i--)
@@ -510,11 +511,14 @@ namespace Aoc.Prototype
             Mathf.RoundToInt(Mathf.Lerp(shot.Origin.Z,shot.Target.Z,Mathf.Clamp01(progress))));
 
         /// <summary>Draw the original directional arrow clip and ground shadow for visible committed attacks.</summary>
-        private void DrawArrows(Match match, Camera camera, ChunkTerrainRenderer chunks, LocalClassicUnitPack.Clip clip)
+        private void DrawArrows(Match match, Camera camera, ChunkTerrainRenderer chunks, LocalClassicUnitPack.Clip arrow, LocalClassicUnitPack.Clip fireArrow)
         {
             for (int i = 0; i < match.ArrowVisualCount; i++)
             {
                 var shot = match.ArrowVisualAt(i);
+                bool fire = shot.Kind == ClassicArrowKind.FireArrow;
+                var clip = fire ? fireArrow : arrow;
+                if (clip == null) continue;
                 int elapsed = match.Tick - shot.Tick;
                 if (elapsed < 0 || elapsed >= Match.ArrowVisualDurationTicks) continue;
                 var point = ArrowGround(shot,elapsed/(float)(Match.ArrowVisualDurationTicks-1));
@@ -522,7 +526,7 @@ namespace Aoc.Prototype
                 float heading = Heading(new Vector3(shot.Target.X-shot.Origin.X,0,shot.Target.Z-shot.Origin.Z));
                 int frame = clip.Sample(elapsed,heading,false);
                 var foot = SupplementalFoot(chunks,point,.08f);
-                DrawLocalFrame(clip,LocalClassicUnitPack.Arrow1Index,0,frame,foot,new Vector4(1,1,1,0),camera,foot);
+                DrawLocalFrame(clip,fire ? LocalClassicUnitPack.FireArrowIndex : LocalClassicUnitPack.Arrow1Index,0,frame,foot,new Vector4(1,1,1,0),camera,foot);
                 VisibleArrowCount++;
             }
         }

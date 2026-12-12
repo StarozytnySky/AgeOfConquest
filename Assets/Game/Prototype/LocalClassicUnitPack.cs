@@ -122,6 +122,7 @@ namespace Aoc.Prototype
         internal bool HasSupplement => hasSupplement;
         internal bool HasFidelity => hasFidelity;
         internal bool HasArrowArt { get; }
+        internal bool HasFireArrowArt { get; }
         internal long ResidentBytes => bytes;
         internal int ResidentCount { get; private set; }
         internal int FailedCount { get; private set; }
@@ -148,6 +149,8 @@ namespace Aoc.Prototype
             hasFidelity = Directory.Exists(Path.Combine(root,"fidelity"));
             string arrowPath = Path.Combine(root,"fidelity","Arrow1","idle");
             HasArrowArt = hasFidelity && File.Exists(arrowPath+".json") && File.Exists(arrowPath+".png");
+            string firePath = Path.Combine(root,"fidelity","FireArrow","idle");
+            HasFireArrowArt = hasFidelity && File.Exists(firePath+".json") && File.Exists(firePath+".png");
             if (streaming && hasGraphics) queue = new ClassicAtlasQueue<Prepared>();
         }
 

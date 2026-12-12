@@ -214,6 +214,8 @@ namespace Aoc.Simulation
                     unit.TacticalMode == TacticalOrderMode.StandGround && unit.TacticalDestination.DistanceSquared(point) > (long)Math.Max(range,GuardRadius)*Math.Max(range,GuardRadius)) continue;
                 var defender = new UnitState { ClassId = kind };
                 total += ClassicCombat.EquippedDamage(unit,defender,EffectiveLevel(unit),1,BloodlustActive);
+                if (arrowVisuals != null && CanSeeUnit(0,unit) && TryArrowKind(unit.ClassId,out var arrowKind))
+                    RecordArrowVisual(unit.Position,point,arrowKind);
                 unit.Cooldown = ClassicCombat.PeriodFor(unit.ClassId);
                 units[slot] = unit;
                 if (total >= health) break;
@@ -275,6 +277,8 @@ namespace Aoc.Simulation
                             if (Tick >= troop.NextStrikeTick)
                             {
                                 var attacker = new UnitState { ClassId = troop.ClassId };
+                                if (arrowVisuals != null && CanSeeUnit(0,target) && TryArrowKind(troop.ClassId,out var arrowKind))
+                                    RecordArrowVisual(troop.Position,target.Position,arrowKind);
                                 DamageItemTarget(target.Id,ClassicCombat.EquippedDamage(attacker,target,1,EffectiveLevel(target),BloodlustActive));
                                 troop.NextStrikeTick = Tick+ClassicCombat.PeriodFor(troop.ClassId);
                                 troop.LastStrikeTick = Tick;

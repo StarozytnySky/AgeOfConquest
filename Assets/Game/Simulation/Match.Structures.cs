@@ -278,6 +278,9 @@ namespace Aoc.Simulation
                 // Building defense is zero in the base definition; unit-versus-building rounding remains provisional.
                 var definition = ClassicUnitCatalog.Get(unit.ClassId);
                 if (unit.RitualHidden) { unit.RitualHidden = false; units[unitSlots[id]] = unit; }
+                if (arrowVisuals != null && CanSeeUnit(0,unit) && CanSeeStructure(0,plan.Target) &&
+                    TryArrowKind(unit.ClassId,out var arrowKind))
+                    RecordArrowVisual(unit.Position,building.Position,arrowKind);
                 DamageStructure(plan.Target, Math.Max(1, definition.MaxAttack + unit.ItemAttack + unit.ItemMaxAttack));
                 plan.NextHit = Tick + ClassicCombat.AttackPeriodTicks; structureAttacks[id] = plan;
             }
@@ -318,7 +321,14 @@ namespace Aoc.Simulation
                 else if (building.Kind == ClassicStructureKind.Tower && Tick >= structureFireTick[id])
                 {
                     int target = FindStructureTarget(owner, building.Position, 250 * ReferenceScale, 500 * ReferenceScale);
-                    if (target >= 0) { DamageItemTarget(target, 40); structureFireTick[id] = Tick + 8; }
+                    if (target >= 0)
+                    {
+                        if (arrowVisuals != null && CanSeeStructure(0,id) &&
+                            TryGetUnit(target,out UnitState victim) && CanSeeUnit(0,victim))
+                            RecordArrowVisual(building.Position,victim.Position,ClassicArrowKind.Arrow);
+                        DamageItemTarget(target,40);
+                        structureFireTick[id] = Tick + 8;
+                    }
                 }
                 else if (building.Kind == ClassicStructureKind.Catapult) ResolveCatapult(id);
             }

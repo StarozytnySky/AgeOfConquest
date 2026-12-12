@@ -1,7 +1,11 @@
-# Age of Conquest — 0.6.7.8 Complete Classic Visuals (candidate)
+# Age of Conquest — 0.6.7.9 Complete Classic Visuals (candidate)
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## Classic Projectile Coverage & Structure HUD (0.6.7.9, candidate)
+
+The presentation ring now covers visible tower shots, neutral camp archers, attacks against structures and battleship fire arrows. Native `projectile_class` determines ordinary or fire-arrow artwork; both optional clips load independently. Existing damage, cooldowns and ten-tick cosmetic travel are unchanged. Military structures suppress unrelated recruitment, ports have explicit repair actions and towers show their actual repair cost. See [visual checkpoint](docs/ck/CK-0.6.7.9_VISUAL_CHECKPOINT.md).
 
 ## Classic Layered Fortifications & Timed Gate Commands (0.6.7.8, candidate)
 

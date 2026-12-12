@@ -72,6 +72,18 @@ namespace Aoc.Tests
             Assert.That(ClassicSpriteArmyRenderer.ArrowGround(shot,progress), Is.EqualTo(new Position(x,z)));
         }
 
+        /// <summary>All combat and port structures suppress unrelated settlement recruitment.</summary>
+        [TestCase(ClassicStructureKind.Gate,true)]
+        [TestCase(ClassicStructureKind.Wall,true)]
+        [TestCase(ClassicStructureKind.Tower,true)]
+        [TestCase(ClassicStructureKind.Catapult,true)]
+        [TestCase(ClassicStructureKind.Shipyard,true)]
+        [TestCase(ClassicStructureKind.SettlementCenter,false)]
+        public void StructureContextSuppressesSettlementCommands(ClassicStructureKind kind,bool expected)
+        {
+            Assert.That(PrototypeView.SuppressesSettlementCommands(kind),Is.EqualTo(expected));
+        }
+
         /// <summary>Every texture index and edge flag agrees with the authoritative region adjacency.</summary>
         [Test]
         public void TerritoryTexturePreservesRegionEdges()

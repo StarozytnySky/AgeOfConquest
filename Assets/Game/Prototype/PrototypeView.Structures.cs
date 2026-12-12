@@ -25,6 +25,13 @@ namespace Aoc.Prototype
         private bool HasStructureSelection => match != null && selectedStructure >= 0 && selectedStructure < match.StructureCount && selection.Count == 0 && match.CanSeeStructure(0,selectedStructure);
         private bool OwnStructureSelection => HasStructureSelection && match.StructureOwner(selectedStructure) == 0;
         private bool HasGateSelection => HasStructureSelection && match.StructureAt(selectedStructure).Kind == ClassicStructureKind.Gate;
+        private bool HasMilitaryStructureSelection => HasStructureSelection && SuppressesSettlementCommands(match.StructureAt(selectedStructure).Kind);
+
+        /// <summary>Fortifications, artillery and ports use their own actions rather than settlement recruitment.</summary>
+        internal static bool SuppressesSettlementCommands(ClassicStructureKind kind) =>
+            kind == ClassicStructureKind.Gate || kind == ClassicStructureKind.Wall ||
+            kind == ClassicStructureKind.Tower || kind == ClassicStructureKind.Catapult ||
+            kind == ClassicStructureKind.Shipyard;
 
         /// <summary>Route original O/C/R gate hotkeys without leaking into settlement commands.</summary>
         private void HandleGateHotkeys(Keyboard keys)
@@ -75,7 +82,7 @@ namespace Aoc.Prototype
             return StructurePanelRect(1).Contains(point) ||
                 structure.Kind == ClassicStructureKind.Catapult && structure.Alive && StructurePanelRect(2).Contains(point) ||
                 structure.Kind == ClassicStructureKind.Shipyard && structure.Alive &&
-                    (StructurePanelRect(2).Contains(point) || StructurePanelRect(3).Contains(point));
+                    (StructurePanelRect(2).Contains(point) || StructurePanelRect(3).Contains(point) || StructurePanelRect(4).Contains(point));
         }
         private bool HandleStructureHud(Mouse mouse,Vector2 point)
         {
@@ -95,6 +102,13 @@ namespace Aoc.Prototype
                 }
             }
             if (OwnStructureSelection && match.StructureAt(selectedStructure).Kind == ClassicStructureKind.Shipyard &&
+                match.StructureAt(selectedStructure).Alive && StructurePanelRect(4).Contains(point))
+            {
+                if (mouse.leftButton.wasPressedThisFrame) match.QueueStructureRepair(0,selectedStructure);
+                return mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame;
+            }
+            if (OwnStructureSelection && match.StructureAt(selectedStructure).Kind == ClassicStructureKind.Shipyard &&
+                match.StructureAt(selectedStructure).Alive &&
                 (StructurePanelRect(2).Contains(point) || StructurePanelRect(3).Contains(point)))
             {
                 if (mouse.leftButton.wasPressedThisFrame)
@@ -250,18 +264,21 @@ namespace Aoc.Prototype
                 }
                 else if (OwnStructureSelection)
                 {
-                    string text = "Repair (500 gold)";
+                    string text = s.Kind == ClassicStructureKind.Tower ? "Repair (250 gold)" : "Repair (500 gold)";
                     if (s.Kind == ClassicStructureKind.Shipyard && s.Alive) text = match.ShipBuildRemaining(s.Id) > 0 ? $"Building: {(match.ShipBuildRemaining(s.Id)+19)/20}s" : "Build ship (1000 gold)";
                     if (s.Kind == ClassicStructureKind.Catapult && s.Alive) text = $"Crew {match.CatapultCrewCount(s.Id)}/10 | Disband";
                     string key = s.Kind == ClassicStructureKind.Shipyard && s.Alive ? "build-ship" :
                         s.Kind == ClassicStructureKind.Catapult && s.Alive ? null : "repair";
                     if (key == null) battleHud.Box(StructurePanelRect(1),text);
-                    else DrawFidelityCommand(StructurePanelRect(1),text,key);
+                    else DrawFidelityCommand(StructurePanelRect(1),text,key,enabled:
+                        s.Kind == ClassicStructureKind.Shipyard && s.Alive ?
+                        match.CanBuildShip(0,s.Id) : match.CanRepairStructure(0,s.Id));
                     if (s.Kind == ClassicStructureKind.Catapult && s.Alive) battleHud.Box(StructurePanelRect(2),"Stop fire");
                     if (s.Kind == ClassicStructureKind.Shipyard && s.Alive)
                     {
-                        DrawFidelityCommand(StructurePanelRect(2),"Food boat 1000 (Shift: 250)","food-boat");
-                        DrawFidelityCommand(StructurePanelRect(3),"Gold boat 1000 (Shift: 250)","gold-boat");
+                        DrawFidelityCommand(StructurePanelRect(2),"Food boat 1000 (Shift: 250)","food-boat",enabled:match.CanCreateCargoBoat(0,s.Id,false,Match.LargeCargoLoad));
+                        DrawFidelityCommand(StructurePanelRect(3),"Gold boat 1000 (Shift: 250)","gold-boat",enabled:match.CanCreateCargoBoat(0,s.Id,true,Match.LargeCargoLoad));
+                        DrawFidelityCommand(StructurePanelRect(4),"Repair (500 gold)","repair",enabled:match.CanRepairStructure(0,s.Id));
                     }
                 }
             }

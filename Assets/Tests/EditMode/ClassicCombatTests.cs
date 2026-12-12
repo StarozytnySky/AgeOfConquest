@@ -171,6 +171,21 @@ namespace Aoc.Tests
             Assert.That(match.UnitAt(0).Cooldown, Is.GreaterThan(0));
         }
 
+        /// <summary>Only source-declared bow and battleship classes produce arrow visuals.</summary>
+        [TestCase(ClassicUnitClass.GArcher,true,ClassicArrowKind.Arrow)]
+        [TestCase(ClassicUnitClass.RArcher,true,ClassicArrowKind.Arrow)]
+        [TestCase(ClassicUnitClass.TeutonArcher,true,ClassicArrowKind.Arrow)]
+        [TestCase(ClassicUnitClass.ShipL,true,ClassicArrowKind.FireArrow)]
+        [TestCase(ClassicUnitClass.ShipS,false,ClassicArrowKind.Arrow)]
+        [TestCase(ClassicUnitClass.GDruid,false,ClassicArrowKind.Arrow)]
+        [TestCase(ClassicUnitClass.GSpearman,false,ClassicArrowKind.Arrow)]
+        [TestCase(ClassicUnitClass.Catapult,false,ClassicArrowKind.Arrow)]
+        public void SourceProjectileClassMapping(ClassicUnitClass unit,bool expected,ClassicArrowKind expectedKind)
+        {
+            Assert.That(Match.TryArrowKind(unit,out var kind),Is.EqualTo(expected));
+            Assert.That(kind,Is.EqualTo(expectedKind));
+        }
+
         /// <summary>Cosmetic arrow recording must never alter authoritative damage, movement or recovery.</summary>
         [Test]
         public void ArrowPresentationDoesNotChangeCombat()
@@ -202,7 +217,10 @@ namespace Aoc.Tests
                 }
                 observed |= visual.ArrowVisualCount > 0;
                 for (int i = 0; i < visual.ArrowVisualCount; i++)
+                {
                     Assert.That(visual.Tick-visual.ArrowVisualAt(i).Tick, Is.InRange(0,Match.ArrowVisualDurationTicks-1));
+                    Assert.That(visual.ArrowVisualAt(i).Kind,Is.EqualTo(ClassicArrowKind.Arrow));
+                }
             }
             Assert.That(observed, Is.True);
             visual.SetArrowPresentation(false);

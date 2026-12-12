@@ -1,3 +1,10 @@
+# 0.6.7.9 — Classic Projectile Coverage & Structure HUD (candidate)
+
+- Record visible ordinary arrow traces for tower shots, independent Teuton camp archers and ranged attacks on structures; use source-declared FireArrow art for battleships.
+- Load ordinary and fire arrow clips independently and retain the existing bounded presentation ring and combat damage clock.
+- Add an explicit port repair action, correct tower repair label, show command availability and suppress unrelated recruitment for military structure selections.
+- All 128 Python tests passed across 14 suites; add 14 C# regression cases, not executed. Exact launch/impact synchronization, native geometry, gate animation and paired runtime acceptance remain open.
+
 # 0.6.7.8 — Classic Layered Fortifications & Timed Gate Commands (candidate)
 
 - Export independent source wall layers and render them with provisional projected sort depth; keep the composite and shadow fallback.

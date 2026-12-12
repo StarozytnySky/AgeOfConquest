@@ -3,14 +3,18 @@ using System.Collections.Generic;
 
 namespace Aoc.Simulation
 {
+    /// <summary>Source-declared projectile art, independent of combat damage.</summary>
+    public enum ClassicArrowKind { Arrow, FireArrow }
+
     /// <summary>A committed bow attack recorded for presentation only; never used to resolve damage.</summary>
     public readonly struct ClassicArrowVisual
     {
         public readonly Position Origin, Target;
         public readonly int Tick;
-        /// <summary>Capture immutable positions at the existing attack action tick.</summary>
-        public ClassicArrowVisual(Position origin, Position target, int tick)
-        { Origin = origin; Target = target; Tick = tick; }
+        public readonly ClassicArrowKind Kind;
+        /// <summary>Capture immutable positions and source projectile kind at the existing attack action tick.</summary>
+        public ClassicArrowVisual(Position origin, Position target, int tick, ClassicArrowKind kind = ClassicArrowKind.Arrow)
+        { Origin = origin; Target = target; Tick = tick; Kind = kind; }
     }
 
     public sealed partial class Match
@@ -61,12 +65,27 @@ namespace Aoc.Simulation
             }
         }
 
-        /// <summary>Record visible bow actions for the current player-zero prototype view, dropping oldest visuals on overflow.</summary>
+        /// <summary>Resolve the projectile_class declared by the original unit class XML.</summary>
+        internal static bool TryArrowKind(ClassicUnitClass attacker, out ClassicArrowKind kind)
+        {
+            kind = attacker == ClassicUnitClass.ShipL ? ClassicArrowKind.FireArrow : ClassicArrowKind.Arrow;
+            return attacker == ClassicUnitClass.GArcher || attacker == ClassicUnitClass.RArcher ||
+                attacker == ClassicUnitClass.TeutonArcher || attacker == ClassicUnitClass.ShipL;
+        }
+
+        /// <summary>Record a unit strike only if both participants are visible to the tactical viewer.</summary>
         private void RecordArrowVisual(UnitState attacker, UnitState target)
         {
-            if (arrowVisuals == null || (attacker.ClassId != ClassicUnitClass.GArcher &&
-                attacker.ClassId != ClassicUnitClass.RArcher && attacker.ClassId != ClassicUnitClass.TeutonArcher) ||
-                !CanSeeUnit(0, attacker) || !CanSeeUnit(0, target)) return;
+            if (arrowVisuals == null || !TryArrowKind(attacker.ClassId,out var kind) ||
+                !CanSeeUnit(0,attacker) || !CanSeeUnit(0,target)) return;
+            RecordArrowVisual(attacker.Position,target.Position,kind);
+        }
+
+        /// <summary>Record a visible fixed-endpoint trace, including attacks from non-unit sources.</summary>
+        private void RecordArrowVisual(Position origin, Position target, ClassicArrowKind kind)
+        {
+            if (arrowVisuals == null || Fog != null &&
+                (Fog.At(0,origin) != FogState.Visible || Fog.At(0,target) != FogState.Visible)) return;
             if (arrowVisualCount == ArrowVisualCapacity)
             {
                 ArrowVisualDropped++;
@@ -74,7 +93,7 @@ namespace Aoc.Simulation
                 arrowVisualCount--;
             }
             arrowVisuals[(arrowVisualHead + arrowVisualCount) % ArrowVisualCapacity] =
-                new ClassicArrowVisual(attacker.Position, target.Position, Tick);
+                new ClassicArrowVisual(origin,target,Tick,kind);
             arrowVisualCount++;
         }
 
