@@ -35,6 +35,14 @@ EXTRA_ENTITIES = (
     ("cave-south-west", r"ENTITIES\MAPOBJECTS\TELEPORT_1\TELEPORT_1.ENT.XML"),
     ("cave-south-east", r"ENTITIES\MAPOBJECTS\TELEPORT_2\TELEPORT_2.ENT.XML"),
 )
+# Keep these variants in a separate optional atlas. Long segments are not gate animations.
+FORTIFICATIONS = tuple(
+    (f"{nation}-{length}-wall-{direction}",
+     rf"{prefix}WALLS\{stem}{direction:0{digits}d}\{stem}{direction:0{digits}d}")
+    for nation, prefix in (("gaul", "G"), ("roman", "R"))
+    for length, stem, digits in (("short", prefix + "WALLS", 1), ("long", prefix + "WALLL", 2))
+    for direction in range(8)
+)
 ATLAS_WIDTH = 2048
 MAX_ATLAS_HEIGHT = 4096
 PADDING = 2
@@ -63,6 +71,25 @@ def compose(layers):
                 elif row[x+3]:
                     raise ValueError("Unexpected partial body alpha")
     return left, top, width, height, bytes(rgba)
+
+
+def compose_shadow(layers):
+    """Union overlapping original silhouettes without double-darkening inside a building."""
+    visible = [l for l in layers if l["mode"] == "shadow"]
+    ck.require(visible, "Missing architecture shadow")
+    left = min(l["x"] for l in visible)
+    top = min(l["y"] for l in visible)
+    w = max(l["x"]+l["width"] for l in visible)-left
+    h = max(l["y"]+l["height"] for l in visible)-top
+    ck.require(0 < w <= 1024 and 0 < h <= 1024, "Invalid shadow extent")
+    rgba = bytearray(w*h*4)
+    for l in visible:
+        for y in range(l["height"]):
+            for x in range(l["width"]):
+                alpha = l["pixels"][(y*l["width"]+x)*4+3]
+                at = ((l["y"]-top+y)*w+l["x"]-left+x)*4+3
+                rgba[at] = max(rgba[at], alpha)
+    return left, top, w, h, bytes(rgba)
 
 
 def load_entity(pack, stream, stem, season):
@@ -126,29 +153,51 @@ def build_atlas(items):
     return height, placements, bytes(rgba)
 
 
-def export(source, output, season):
+def export(source, output, season, fortifications=False):
     """Publish a complete atlas plus source provenance atomically into a fresh folder."""
     ck.require(season in ("AS", "W"), "Expected AS or W")
     ck.require(not output.exists(), "Output directory already exists")
     pack = ck.Pack(source / "assets.pak")
-    bodies, entries, provenance = [], [], []
+    bodies, entries, provenance, shadow_bodies = [], [], [], []
     with (source / "rle.mmp").open("rb") as stream:
-        sources = [(id, load_entity(pack, stream, stem, season)) for id, stem in ENTITIES]
-        sources.extend((id, load_entity_key(pack, stream, key.format(season=season)))
-                       for id, key in EXTRA_ENTITIES)
+        sources = [(id, load_entity(pack, stream, stem, season))
+                   for id, stem in (FORTIFICATIONS if fortifications else ENTITIES)]
+        if not fortifications:
+            sources.extend((id, load_entity_key(pack, stream, key.format(season=season)))
+                           for id, key in EXTRA_ENTITIES)
         for id, (key, digest, layers) in sources:
             body = compose(layers)
             bodies.append(body)
             left, top, w, h, _ = body
             entries.append(dict(id=id, left=left, top=top, width=w, height=h))
-            provenance.append(dict(id=id, entity=key, sha256=digest,
-                                   layers=[{k:v for k,v in l.items() if k != "pixels"} for l in layers]))
+            record = dict(id=id, entity=key, sha256=digest,
+                          layers=[{k:v for k,v in l.items() if k != "pixels"} for l in layers])
+            if fortifications:
+                shadow_bodies.append(compose_shadow(layers))
+                # Original type-7 connection points are retained without assuming a world-axis mapping.
+                points = ET.fromstring(pack.read(key)).findall("./points/point")
+                record["connectionPoints"] = [
+                    dict(index=int(point.attrib["idx"]), x=int(point.attrib["x"]), y=int(point.attrib["y"]))
+                    for point in points if point.attrib.get("type") == "7"
+                ]
+                ck.require(len(record["connectionPoints"]) == 2, "Expected two wall connection points")
+            provenance.append(record)
     height, positions, rgba = build_atlas(bodies)
     for entry, (x,y) in zip(entries,positions):
         entry.update(x=x,y=y)
     image = ck.png_bytes(ATLAS_WIDTH, height, rgba)
-    descriptor = dict(schema=2, season=season, width=ATLAS_WIDTH, height=height,
+    descriptor = dict(schema=3 if fortifications else 2, season=season, width=ATLAS_WIDTH, height=height,
                       sha256=hashlib.sha256(image).hexdigest(), pixelsPerWorldUnit=44.0, entries=entries)
+    if fortifications:
+        shadow_height, shadow_positions, shadow_rgba = build_atlas(shadow_bodies)
+        shadow_image = ck.png_bytes(ATLAS_WIDTH, shadow_height, shadow_rgba)
+        shadow_entries = [
+            dict(id=entry["id"], x=x, y=y, left=left, top=top, width=w, height=h)
+            for entry, (x, y), (left, top, w, h, _) in zip(entries, shadow_positions, shadow_bodies)
+        ]
+        shadow_descriptor = dict(schema=3, season=season, width=ATLAS_WIDTH, height=shadow_height,
+                                 sha256=hashlib.sha256(shadow_image).hexdigest(),
+                                 pixelsPerWorldUnit=44.0, entries=shadow_entries)
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".ck-architecture-", dir=output.parent) as temp:
         staging = Path(temp)/"pack"
@@ -156,6 +205,9 @@ def export(source, output, season):
         (staging/"architecture.png").write_bytes(image)
         (staging/"architecture.json").write_text(json.dumps(descriptor, indent=2), encoding="utf-8")
         (staging/"layers.json").write_text(json.dumps(provenance, indent=2), encoding="utf-8")
+        if fortifications:
+            (staging/"shadows.png").write_bytes(shadow_image)
+            (staging/"shadows.json").write_text(json.dumps(shadow_descriptor, indent=2), encoding="utf-8")
         staging.rename(output)
     return descriptor, provenance
 
@@ -165,8 +217,9 @@ def main():
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--season", choices=("AS","W"), required=True)
+    parser.add_argument("--fortifications", action="store_true", help="Export all directional wall variants instead of the standard atlas")
     args = parser.parse_args()
-    descriptor, _ = export(args.source, args.output, args.season)
+    descriptor, _ = export(args.source, args.output, args.season, args.fortifications)
     print(f"Exported {len(descriptor['entries'])} architecture cards, {descriptor['width']}x{descriptor['height']}")
 
 

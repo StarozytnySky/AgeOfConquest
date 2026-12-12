@@ -1,7 +1,11 @@
-# Age of Conquest — 0.6.7.5 Complete Classic Visuals (candidate)
+# Age of Conquest — 0.6.7.6 Complete Classic Visuals (candidate)
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## Classic Fortification References & Gate Controls (0.6.7.6, candidate)
+
+The optional `--fortifications` mode of `tools/prepare-ck-architecture.py` exports 32 original directional wall cards and 32 matched silhouettes per season into separate `LocalClassicArt/fortifications-as` or `fortifications-w` folders. The architecture comparison gallery shows these variants without changing gameplay geometry. The gate HUD exposes explicit automatic, keep-open and keep-closed policies. See [visual checkpoint](docs/ck/CK-0.6.7.6_VISUAL_CHECKPOINT.md) for export commands and outstanding source limitations.
 
 ## Classic Shoreline Transitions & Airborne Shadows (0.6.7.5, candidate)
 

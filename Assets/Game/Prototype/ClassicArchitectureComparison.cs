@@ -8,6 +8,9 @@ namespace Aoc.Prototype
     {
         [SerializeField] private WorldSeason season = WorldSeason.Spring;
         private LocalClassicArchitecturePack pack;
+        private LocalClassicArchitecturePack fortifications, fortificationShadows;
+        private bool showFortifications;
+        private int wallPage;
         private LocalClassicShadowPack shadows;
         private LocalClassicShadowPack.Atlas shadow;
 
@@ -15,6 +18,9 @@ namespace Aoc.Prototype
         private void Start()
         {
             pack = LocalClassicArchitecturePack.TryLoad(season);
+            fortifications = LocalClassicArchitecturePack.TryLoad(season, fortifications: true);
+            if (fortifications != null)
+                fortificationShadows = LocalClassicArchitecturePack.TryLoad(season, fortifications: true, silhouettes: true);
             Shader shader = Resources.Load<Shader>("AocClassicSprite");
             if (pack != null && shader != null && shader.isSupported)
             {
@@ -27,33 +33,55 @@ namespace Aoc.Prototype
         private void OnGUI()
         {
             GUI.Label(new Rect(12, 8, Screen.width - 24, 24), "CK architecture | " + season +
-                " | common scale; original XML origins (crosses); provisional static layer ordering");
-            if (pack == null)
+                " | original XML origins; provisional static layer ordering");
+            if (GUI.Button(new Rect(12, 34, 128, 24), "Architecture")) showFortifications = false;
+            if (GUI.Button(new Rect(144, 34, 160, 24), "Directional walls")) showFortifications = true;
+            var active = showFortifications ? fortifications : pack;
+            if (active == null)
             {
-                GUI.Label(new Rect(12, 38, Screen.width - 24, 50),
-                    "Export LocalClassicArt/architecture-as or architecture-w using tools/prepare-ck-architecture.py.");
+                GUI.Label(new Rect(12, 66, Screen.width - 24, 50),
+                    showFortifications
+                        ? "Export LocalClassicArt/fortifications-as or fortifications-w using --fortifications."
+                        : "Export LocalClassicArt/architecture-as or architecture-w using tools/prepare-ck-architecture.py.");
                 return;
             }
-            float cellWidth = Mathf.Max(1, (Screen.width - 24f) / 4f);
-            float cellHeight = Mathf.Max(1, (Screen.height - 70f) / Mathf.Ceil(pack.EntryCount / 4f));
-            float scale = Mathf.Min(cellWidth / 720f, Mathf.Max(1, cellHeight - 22f) / 680f);
-            for (int i = 0; i < pack.EntryCount; i++)
+            int first = 0, count = active.EntryCount;
+            if (showFortifications)
             {
-                var entry = pack.At(i);
-                float left = 12 + i % 4 * cellWidth, top = 36 + i / 4 * cellHeight;
+                if (GUI.Button(new Rect(308, 34, 30, 24), "<")) wallPage = (wallPage + 3) % 4;
+                if (GUI.Button(new Rect(342, 34, 30, 24), ">")) wallPage = (wallPage + 1) % 4;
+                GUI.Label(new Rect(378, 34, 160, 24), (wallPage + 1) + "/4");
+                first = wallPage * 8; count = 8;
+            }
+            float cellWidth = Mathf.Max(1, (Screen.width - 24f) / 4f);
+            float cellHeight = Mathf.Max(1, (Screen.height - 100f) / Mathf.Ceil(count / 4f));
+            float scale = Mathf.Min(cellWidth / 720f, Mathf.Max(1, cellHeight - 22f) / 680f);
+            for (int cell = 0; cell < count; cell++)
+            {
+                int i = first + cell;
+                var entry = active.At(i);
+                float left = 12 + cell % 4 * cellWidth, top = 64 + cell / 4 * cellHeight;
                 float ox = left + cellWidth * .5f, oy = top + (cellHeight - 22f) * .63f;
                 GUI.Box(new Rect(left, top, cellWidth - 2, cellHeight - 2), GUIContent.none);
                 var rect = new Rect(ox + entry.left * scale, oy + entry.top * scale,
                     entry.width * scale, entry.height * scale);
-                if (shadow != null && i < shadow.Data.entries.Length)
+                if (!showFortifications && shadow != null && i < shadow.Data.entries.Length)
                 {
                     var se = shadow.Data.entries[i];
                     Vector4 su = shadow.Frames[i];
                     GUI.DrawTextureWithTexCoords(new Rect(ox+se.left*scale,oy+se.top*scale,se.width*scale,se.height*scale),
                         shadow.Texture,new Rect(su.x,su.y,su.z,su.w),true);
                 }
-                Vector4 uv = entry.Frame(pack.Width, pack.Height);
-                GUI.DrawTextureWithTexCoords(rect, pack.Texture, new Rect(uv.x, uv.y, uv.z, uv.w), true);
+                if (showFortifications && fortificationShadows != null &&
+                    Mathf.Approximately(fortificationShadows.PixelsPerUnit, active.PixelsPerUnit))
+                {
+                    var se = fortificationShadows.At(i);
+                    Vector4 su = se.Frame(fortificationShadows.Width, fortificationShadows.Height);
+                    GUI.DrawTextureWithTexCoords(new Rect(ox+se.left*scale,oy+se.top*scale,se.width*scale,se.height*scale),
+                        fortificationShadows.Texture,new Rect(su.x,su.y,su.z,su.w),true);
+                }
+                Vector4 uv = entry.Frame(active.Width, active.Height);
+                GUI.DrawTextureWithTexCoords(rect, active.Texture, new Rect(uv.x, uv.y, uv.z, uv.w), true);
                 GUI.Label(new Rect(left + 4, top + cellHeight - 24, cellWidth - 8, 22), entry.id);
                 Color old = GUI.color;
                 GUI.color = Color.yellow;
@@ -62,10 +90,11 @@ namespace Aoc.Prototype
                 GUI.color = old;
             }
             GUI.Label(new Rect(12, Screen.height - 24, Screen.width - 24, 22),
-                (shadow != null ? "Original silhouettes loaded" : "No local silhouettes") + " | animated gates and exact sorting pending.");
+                showFortifications ? (fortificationShadows != null ? "Wall bodies and silhouettes" : "Wall bodies only") + " | connection and layer metadata in layers.json; runtime mapping pending." :
+                    (shadow != null ? "Original silhouettes loaded" : "No local silhouettes") + " | animated gates and exact sorting pending.");
         }
 
         /// <summary>Release the runtime-only atlas on scene exit.</summary>
-        private void OnDestroy() { shadows?.Dispose(); pack?.Dispose(); }
+        private void OnDestroy() { shadows?.Dispose(); fortificationShadows?.Dispose(); fortifications?.Dispose(); pack?.Dispose(); }
     }
 }

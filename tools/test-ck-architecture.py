@@ -74,6 +74,22 @@ class ArchitectureTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             arch.compose([layer(1,0,0,[1,2,3,128])])
 
+    def test_directional_wall_source_keys(self):
+        variants = arch.FORTIFICATIONS
+        self.assertEqual(len(variants), 32)
+        self.assertEqual(len(set(name for name, _ in variants)), 32)
+        self.assertEqual(variants[0], ("gaul-short-wall-0", r"GWALLS\GWALLS0\GWALLS0"))
+        self.assertEqual(variants[15], ("gaul-long-wall-7", r"GWALLS\GWALLL07\GWALLL07"))
+        self.assertEqual(variants[31], ("roman-long-wall-7", r"RWALLS\RWALLL07\RWALLL07"))
+
+    def test_shadow_union_preserves_strongest_alpha(self):
+        layers = [layer(1, -3, 5, [0,0,0,80], mode="shadow"),
+                  layer(2, -3, 5, [0,0,0,140], mode="shadow"),
+                  layer(3, 99, 99, [255,255,255,255])]
+        self.assertEqual(arch.compose_shadow(layers), (-3,5,1,1,bytes([0,0,0,140])))
+        with self.assertRaises(ValueError):
+            arch.compose_shadow([layers[2]])
+
     def test_atlas_padding_and_determinism(self):
         item=(0,0,1,1,bytes([255,0,0,255]))
         h, positions, pixels=arch.build_atlas([item,item])

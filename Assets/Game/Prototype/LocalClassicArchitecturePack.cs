@@ -76,18 +76,20 @@ namespace Aoc.Prototype
         internal static string Season(WorldSeason season) => season == WorldSeason.Winter ? "W" : "AS";
 
         /// <summary>Use the known local folder and fail closed to the independent packaged art.</summary>
-        internal static LocalClassicArchitecturePack TryLoad(WorldSeason season)
+        internal static LocalClassicArchitecturePack TryLoad(WorldSeason season, bool fortifications = false, bool silhouettes = false)
         {
+            if (silhouettes && !fortifications) return null;
             if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return null;
             Texture2D texture = null;
             try
             {
                 string key = Season(season);
-                string folder = Path.Combine(LocalClassicTerrainPack.LocalRoot, "architecture-" + key.ToLowerInvariant());
-                byte[] json = LocalClassicTerrainPack.ReadBounded(Path.Combine(folder, "architecture.json"), 65536);
+                string folder = Path.Combine(LocalClassicTerrainPack.LocalRoot, (fortifications ? "fortifications-" : "architecture-") + key.ToLowerInvariant());
+                string stem = silhouettes ? "shadows" : "architecture";
+                byte[] json = LocalClassicTerrainPack.ReadBounded(Path.Combine(folder, stem + ".json"), 65536);
                 var value = JsonUtility.FromJson<Descriptor>(System.Text.Encoding.UTF8.GetString(json));
-                if (!Valid(value, key)) throw new InvalidDataException("Invalid architecture descriptor.");
-                texture = LocalClassicTerrainPack.LoadTexture(Path.Combine(folder, "architecture.png"),
+                if (!Valid(value, key, fortifications)) throw new InvalidDataException("Invalid architecture descriptor.");
+                texture = LocalClassicTerrainPack.LoadTexture(Path.Combine(folder, stem + ".png"),
                     value.sha256, value.width, value.height, false, false);
                 texture.wrapMode = TextureWrapMode.Clamp;
                 texture.filterMode = FilterMode.Point;
@@ -104,17 +106,17 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Reject wrong seasons, missing IDs, invalid crops, overlap and unreasonable scale.</summary>
-        internal static bool Valid(Descriptor value, string season)
+        internal static bool Valid(Descriptor value, string season, bool fortifications = false)
         {
-            if (value == null || (value.schema != 1 && value.schema != 2) || value.season != season || value.width != 2048 ||
+            if (value == null || (fortifications ? value.schema != 3 : (value.schema != 1 && value.schema != 2)) || value.season != season || value.width != 2048 ||
                 (value.height != 512 && value.height != 1024 && value.height != 2048 && value.height != 4096) ||
                 !(value.pixelsPerWorldUnit >= 16 && value.pixelsPerWorldUnit <= 128) ||
                 string.IsNullOrEmpty(value.sha256) || value.sha256.Length != 64 ||
-                value.entries == null || value.entries.Length != (value.schema == 2 ? 15 : Ids.Length)) return false;
+                value.entries == null || value.entries.Length != (fortifications ? 32 : value.schema == 2 ? 15 : Ids.Length)) return false;
             for (int i = 0; i < value.entries.Length; i++)
             {
                 Entry e = value.entries[i];
-                if (e == null || e.id != EntryId(i) || e.width < 1 || e.height < 1 || e.width > 1024 || e.height > 1024 ||
+                if (e == null || e.id != (fortifications ? FortificationEntryId(i) : EntryId(i)) || e.width < 1 || e.height < 1 || e.width > 1024 || e.height > 1024 ||
                     e.x < 2 || e.y < 2 || e.x > value.width - e.width - 2 || e.y > value.height - e.height - 2 ||
                     e.left < -1024 || e.left > 1024 || e.top < -1024 || e.top > 1024) return false;
                 for (int j = 0; j < i; j++)
@@ -126,6 +128,11 @@ namespace Aoc.Prototype
             }
             return true;
         }
+
+        /// <summary>Resolve the separate directional reference atlas without changing gameplay slot IDs.</summary>
+        internal static string FortificationEntryId(int index) =>
+            index < 0 || index >= 32 ? null :
+                (index < 16 ? "gaul-" : "roman-") + (index % 16 < 8 ? "short-wall-" : "long-wall-") + index % 8;
 
         /// <summary>Choose a visual sample by immutable founding nation and logical site kind.</summary>
         internal static int SiteIndex(SettlementKind kind, int nation) =>

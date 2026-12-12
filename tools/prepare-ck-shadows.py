@@ -64,22 +64,8 @@ def unit_clip(pack, stream, key, entity, aliases, folder, pose):
 
 
 def compose_shadow(layers):
-    """Union overlapping original silhouettes without double-darkening inside a building."""
-    visible = [l for l in layers if l["mode"] == "shadow"]
-    ck.require(visible, "Missing architecture shadow")
-    left = min(l["x"] for l in visible)
-    top = min(l["y"] for l in visible)
-    w = max(l["x"]+l["width"] for l in visible)-left
-    h = max(l["y"]+l["height"] for l in visible)-top
-    ck.require(0 < w <= 1024 and 0 < h <= 1024, "Invalid shadow extent")
-    rgba = bytearray(w*h*4)
-    for l in visible:
-        for y in range(l["height"]):
-            for x in range(l["width"]):
-                alpha = l["pixels"][(y*l["width"]+x)*4+3]
-                at = ((l["y"]-top+y)*w+l["x"]-left+x)*4+3
-                rgba[at] = max(rgba[at], alpha)
-    return left, top, w, h, bytes(rgba)
+    """Reuse the architecture silhouette compositor for all original shadow layers."""
+    return arch.compose_shadow(layers)
 
 
 def export(source, output):

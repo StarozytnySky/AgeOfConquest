@@ -1,3 +1,10 @@
+# 0.6.7.6 — Classic Fortification References & Gate Controls (candidate)
+
+- Export all original short/long directional wall bodies and matched silhouettes for both seasons into isolated reference packs, retaining source layer and connection metadata.
+- Extend the architecture comparison gallery with four directional wall pages; keep gameplay atlas contracts unchanged.
+- Replace cyclic gate HUD action with explicit automatic, keep-open and keep-closed policies. No simulation or balance changes.
+- 127 Python tests passed; four Unity EditMode cases authored, not executed. Runtime wall geometry, gate animation, arrows and paired visual acceptance remain open.
+
 # 0.6.7.5 — Classic Shoreline Transitions & Airborne Shadows (candidate)
 
 - Activate original shore rock and wave textures and build a separate global water transition lattice. Blend shallow/deep water and shore materials with original masks; wave timing and blend remain provisional.

@@ -70,6 +70,36 @@ namespace Aoc.Tests
             Assert.That(LocalClassicArchitecturePack.Valid(value,"AS"), Is.False);
         }
 
+        /// <summary>Directional packs are optional and cannot replace the gameplay architecture atlas.</summary>
+        [Test]
+        public void DirectionalPackChecks()
+        {
+            var value = Descriptor();
+            value.schema = 3;
+            value.entries = new LocalClassicArchitecturePack.Entry[32];
+            for (int i = 0; i < value.entries.Length; i++)
+                value.entries[i] = new LocalClassicArchitecturePack.Entry
+                {
+                    id = LocalClassicArchitecturePack.FortificationEntryId(i),
+                    x = 2 + i * 40, y = 2, width = 32, height = 48, left = -16, top = -35
+                };
+            Assert.That(LocalClassicArchitecturePack.Valid(value,"AS",true), Is.True);
+            Assert.That(LocalClassicArchitecturePack.Valid(value,"AS"), Is.False);
+            Assert.That(LocalClassicArchitecturePack.Valid(value,"W",true), Is.False);
+            Assert.That(value.entries[0].id, Is.EqualTo("gaul-short-wall-0"));
+            Assert.That(value.entries[15].id, Is.EqualTo("gaul-long-wall-7"));
+            Assert.That(value.entries[31].id, Is.EqualTo("roman-long-wall-7"));
+            value.entries[31].id = value.entries[30].id;
+            Assert.That(LocalClassicArchitecturePack.Valid(value,"AS",true), Is.False);
+        }
+
+        /// <summary>Each visible gate action must select the policy it advertises.</summary>
+        [TestCase(1, ClassicGateMode.Automatic)]
+        [TestCase(2, ClassicGateMode.Open)]
+        [TestCase(3, ClassicGateMode.Closed)]
+        public void GateActionMapping(int row, ClassicGateMode expected) =>
+            Assert.That(PrototypeView.GatePanelMode(row), Is.EqualTo(expected));
+
         /// <summary>Map the source top-left to its screen-plane offset regardless of depth lift.</summary>
         [Test]
         public void XmlOriginPreserved()

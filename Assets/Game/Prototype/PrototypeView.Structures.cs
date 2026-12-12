@@ -54,10 +54,23 @@ namespace Aoc.Prototype
         /// <summary>Keep structure actions from falling through to world selection or movement.</summary>
         private bool BlocksStructureHud(Vector2 point) => HasStructureSelection && (StructurePanelRect(0).Contains(point) || OwnStructureSelection &&
             (StructurePanelRect(1).Contains(point) || match.StructureAt(selectedStructure).Kind == ClassicStructureKind.Catapult && StructurePanelRect(2).Contains(point) ||
-            match.StructureAt(selectedStructure).Kind == ClassicStructureKind.Shipyard && (StructurePanelRect(2).Contains(point) || StructurePanelRect(3).Contains(point))));
+            (match.StructureAt(selectedStructure).Kind == ClassicStructureKind.Shipyard ||
+             match.StructureAt(selectedStructure).Kind == ClassicStructureKind.Gate && match.StructureAt(selectedStructure).Alive) &&
+                (StructurePanelRect(2).Contains(point) || StructurePanelRect(3).Contains(point))));
         private bool HandleStructureHud(Mouse mouse,Vector2 point)
         {
             if (!BlocksStructureHud(point)) return false;
+            if (OwnStructureSelection && match.StructureAt(selectedStructure).Kind == ClassicStructureKind.Gate &&
+                match.StructureAt(selectedStructure).Alive)
+            {
+                for (int row = 1; row <= 3; row++)
+                {
+                    if (!StructurePanelRect(row).Contains(point)) continue;
+                    if (mouse.leftButton.wasPressedThisFrame) match.QueueGateMode(0,selectedStructure,GatePanelMode(row));
+                    else if (row == 1 && mouse.rightButton.wasPressedThisFrame) match.QueueStructureRepair(0,selectedStructure);
+                    return mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame;
+                }
+            }
             if (OwnStructureSelection && match.StructureAt(selectedStructure).Kind == ClassicStructureKind.Shipyard &&
                 (StructurePanelRect(2).Contains(point) || StructurePanelRect(3).Contains(point)))
             {
@@ -75,8 +88,7 @@ namespace Aoc.Prototype
                 var s = match.StructureAt(selectedStructure);
                 if (mouse.leftButton.wasPressedThisFrame)
                 {
-                    if (s.Kind == ClassicStructureKind.Gate && s.Alive) match.QueueGateMode(0,s.Id,(ClassicGateMode)(((int)s.GateMode+1)%3));
-                    else if (s.Kind == ClassicStructureKind.Shipyard && s.Alive) match.QueueBuildShip(0,s.Id);
+                    if (s.Kind == ClassicStructureKind.Shipyard && s.Alive) match.QueueBuildShip(0,s.Id);
                     else if (s.Kind == ClassicStructureKind.Catapult && s.Alive) match.QueueCatapultDisband(0,s.Id);
                     else match.QueueStructureRepair(0,s.Id);
                 }
@@ -84,6 +96,11 @@ namespace Aoc.Prototype
             }
             return mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame;
         }
+        /// <summary>Map the visible gate action rows to explicit existing gate policies.</summary>
+        internal static ClassicGateMode GatePanelMode(int row) =>
+            row == 1 ? ClassicGateMode.Automatic : row == 2 ? ClassicGateMode.Open :
+            row == 3 ? ClassicGateMode.Closed : throw new System.ArgumentOutOfRangeException(nameof(row));
+
         private bool TryGroundOrderPoint(Vector2 screen,out Position position)
         {
             Ray ray = view.ScreenPointToRay(screen);
@@ -188,14 +205,18 @@ namespace Aoc.Prototype
                     detail = $"Port: {stock.Gold} gold / {stock.Food} food | {s.Health} HP" + (tribute >= 0 ? $" | Supply #{tribute + 1}" : "");
                 }
                 battleHud.Box(StructurePanelRect(0),detail);
-                if (OwnStructureSelection)
+                if (OwnStructureSelection && s.Kind == ClassicStructureKind.Gate && s.Alive)
+                {
+                    battleHud.Box(StructurePanelRect(1),"Automatic (RMB repair)",false,s.GateMode == ClassicGateMode.Automatic);
+                    DrawFidelityCommand(StructurePanelRect(2),"Keep open","open-gate",s.GateMode == ClassicGateMode.Open);
+                    DrawFidelityCommand(StructurePanelRect(3),"Keep closed","close-gate",s.GateMode == ClassicGateMode.Closed);
+                }
+                else if (OwnStructureSelection)
                 {
                     string text = "Repair (500 gold)";
-                    if (s.Kind == ClassicStructureKind.Gate && s.Alive) text = $"Gate: {s.GateMode} (RMB repair)";
                     if (s.Kind == ClassicStructureKind.Shipyard && s.Alive) text = match.ShipBuildRemaining(s.Id) > 0 ? $"Building: {(match.ShipBuildRemaining(s.Id)+19)/20}s" : "Build ship (1000 gold)";
                     if (s.Kind == ClassicStructureKind.Catapult && s.Alive) text = $"Crew {match.CatapultCrewCount(s.Id)}/10 | Disband";
                     string key = s.Kind == ClassicStructureKind.Shipyard && s.Alive ? "build-ship" :
-                        s.Kind == ClassicStructureKind.Gate && s.Alive ? (s.GateOpen ? "close-gate" : "open-gate") :
                         s.Kind == ClassicStructureKind.Catapult && s.Alive ? null : "repair";
                     if (key == null) battleHud.Box(StructurePanelRect(1),text);
                     else DrawFidelityCommand(StructurePanelRect(1),text,key);
