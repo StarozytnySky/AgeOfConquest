@@ -256,6 +256,7 @@ namespace Aoc.Prototype
 
             DrawSupplementalWorld(match,camera,chunks);
             DrawCampTroops(match,camera,chunks);
+            DrawCampCasualties(match,camera,chunks);
 
             // Do not infer death for hidden units; only draw while the last location remains visible.
             for (int i = corpses.Count - 1; i >= 0; i--)
@@ -456,6 +457,27 @@ namespace Aoc.Prototype
                         SupplementalFoot(chunks,troop.Position,.06f),color,camera);
                     renderedCampTroops.Add(CampTroopKey(camp,troop.Id));
                 }
+            }
+        }
+
+        /// <summary>Draw original death clips from explicit events, even after roster removal or skipped render frames.</summary>
+        private void DrawCampCasualties(Match match, Camera camera, ChunkTerrainRenderer chunks)
+        {
+            if (local == null || !local.HasFidelity) return;
+            for (int i = 0; i < match.TeutonCasualtyCount; i++)
+            {
+                var casualty = match.TeutonCasualtyAt(i);
+                if (!casualty.IsVisibleAtTick(match.Tick) || !chunks.IsVisible(casualty.Position) ||
+                    (match.Fog != null && match.Fog.At(0,casualty.Position) != FogState.Visible)) continue;
+                int index = LocalClassicUnitPack.ClassIndex(casualty.ClassId,0);
+                if (index < 0) continue;
+                var clip = local.Get(index,3);
+                int elapsed = match.Tick-casualty.DeathTick;
+                if (clip == null || (long)elapsed*1000 >= (long)clip.Data.duration*Match.TicksPerSecond) continue;
+                Color tint = ClassicPlayerColors.At(casualty.Owner);
+                DrawLocal(clip,index,3,elapsed,Heading(new Vector3(casualty.Facing.X,0,casualty.Facing.Z)),
+                    SupplementalFoot(chunks,casualty.Position,.06f),new Vector4(tint.r,tint.g,tint.b,0),camera);
+                VisibleCorpseCount++;
             }
         }
 

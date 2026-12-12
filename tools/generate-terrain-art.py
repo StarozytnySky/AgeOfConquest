@@ -3,7 +3,12 @@ Requires numpy, scipy and Pillow only when regenerating assets, not when playing
 """
 from pathlib import Path
 import numpy as np
-from PIL import Image
+try:
+    from PIL import Image
+except ModuleNotFoundError as exc:
+    if exc.name != "PIL":
+        raise
+    raise SystemExit("Missing Pillow. Install dependencies with: python -m pip install -r requirements.txt (Windows: py -3 -m pip install -r requirements.txt)") from None
 from scipy.ndimage import gaussian_filter
 from scipy.spatial import cKDTree
 

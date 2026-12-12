@@ -1,3 +1,10 @@
+# 0.6.7.3 — Classic Projectile Source Art & Neutral Death Presentation (candidate)
+
+- Export four native 32-direction arrow variants and matching shadows in the local fidelity pack, with source hashes and timing metadata. Verify projectile grid sizes independently; runtime flight remains open.
+- Record explicit Teuton casualty snapshots at death, retain for the original 8800ms timeline, and render death clips and shadows only on visible terrain. Preserve damage and active roster semantics.
+- Add Pillow requirements and actionable missing-dependency diagnostics to image tools; list unmatched shadows by ID, pose and reason. Older fidelity packs remain supported.
+- Add four Python regression tests and one Unity EditMode fixture. No HD or Adventure implementation; runtime acceptance remains open.
+
 # 0.6.7.2 — Classic Teuton Sprites & Wildlife Combat Presentation (candidate)
 
 - Export original idle, walk, attack and death bodies and matched shadows for TeutonArcher and TeutonMetal, using the existing local fidelity format. Add dedicated bounded atlas budgets; no original asset bytes are distributed.

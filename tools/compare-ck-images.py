@@ -7,7 +7,12 @@ import hashlib
 import json
 from pathlib import Path
 import math
-from PIL import Image, ImageChops, ImageStat
+try:
+    from PIL import Image, ImageChops, ImageStat
+except ModuleNotFoundError as exc:
+    if exc.name != "PIL":
+        raise
+    raise SystemExit("Missing Pillow. Install dependencies with: python -m pip install -r requirements.txt (Windows: py -3 -m pip install -r requirements.txt)") from None
 
 MAX_PIXELS = 16_777_216
 MAX_BYTES = 64 * 1024 * 1024

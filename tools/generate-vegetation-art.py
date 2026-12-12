@@ -1,7 +1,12 @@
 """Generate original periodic grayscale foliage detail textures (Pillow + NumPy)."""
 from pathlib import Path
 import numpy as np
-from PIL import Image
+try:
+    from PIL import Image
+except ModuleNotFoundError as exc:
+    if exc.name != "PIL":
+        raise
+    raise SystemExit("Missing Pillow. Install dependencies with: python -m pip install -r requirements.txt (Windows: py -3 -m pip install -r requirements.txt)") from None
 
 SIZE = 256
 ROOT = Path(__file__).resolve().parents[1] / "Assets/Game/Prototype/Resources/AocVegetation"

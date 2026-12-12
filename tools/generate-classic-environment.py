@@ -1,7 +1,12 @@
 """Generate original CK-inspired environment samples; no external artwork inputs."""
 from pathlib import Path
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+try:
+    from PIL import Image, ImageDraw, ImageFilter
+except ModuleNotFoundError as exc:
+    if exc.name != "PIL":
+        raise
+    raise SystemExit("Missing Pillow. Install dependencies with: python -m pip install -r requirements.txt (Windows: py -3 -m pip install -r requirements.txt)") from None
 
 ROOT = Path(__file__).resolve().parents[1] / "Assets/Game/Prototype/Resources"
 N = 512

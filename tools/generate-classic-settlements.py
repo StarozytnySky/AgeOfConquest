@@ -5,7 +5,12 @@ This is an independently drawn 45-degree projection, not extracted game art.
 Coordinates are local to the painted footprint; no simulation data is changed.
 """
 from pathlib import Path
-from PIL import Image, ImageDraw
+try:
+    from PIL import Image, ImageDraw
+except ModuleNotFoundError as exc:
+    if exc.name != "PIL":
+        raise
+    raise SystemExit("Missing Pillow. Install dependencies with: python -m pip install -r requirements.txt (Windows: py -3 -m pip install -r requirements.txt)") from None
 import math
 import random
 

@@ -1,7 +1,11 @@
-# Age of Conquest — 0.6.7.2 Complete Classic Visuals (candidate)
+# Age of Conquest — 0.6.7.3 Complete Classic Visuals (candidate)
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## Classic Projectile Source Art & Neutral Death Presentation (0.6.7.3, candidate)
+
+Export and independently verify the four native 32-direction arrow variants and their matching shadows. The arrow grids are source evidence only until native trajectory and launch timing are established; no new projectile damage is introduced. Neutral Teuton death events now retain their original location, owner, direction and source death timeline for the sprite renderer. Install image-tool dependencies with `py -3 -m pip install -r requirements.txt` (Windows) or `python -m pip install -r requirements.txt`. Export to a fresh folder if upgrading local packs. See [visual checkpoint](docs/ck/CK-0.6.7.3_VISUAL_CHECKPOINT.md).
 
 ## Classic Teuton Sprites & Wildlife Combat Presentation (0.6.7.2, candidate)
 

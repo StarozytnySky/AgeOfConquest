@@ -33,11 +33,14 @@ def verify(pack):
             for other in d['entries'][:i]:
                 require(not(e['x']<other['x']+other['width']+2 and e['x']+e['width']+2>other['x'] and
                             e['y']<other['y']+other['height']+2 and e['y']+e['height']+2>other['y']),'Overlapping crops')
+    projectile_ids = {'Arrow1', 'Arrow2', 'Arrow3', 'FireArrow'}
+    body_frames = {}
+    shadow_frames = {}
     for record in evidence['bodies']:
         for clip in record['clips']:
             f=pack/record['id']/(clip['pose']+'.json')
             d=json.loads(f.read_text(encoding='utf-8')); frame_bounds(d)
-            require(d['schema']==1 and d['pose']==clip['pose'] and 1<=d['rows']<=64 and d['directions'] in (1,8,12) and
+            require(d['schema']==1 and d['pose']==clip['pose'] and 1<=d['rows']<=64 and d['directions'] in ((32,) if record['id'] in projectile_ids else (1,8,12)) and
                     len(d['entries'])==d['rows']*d['directions']==clip['frames'] and
                     0<d['duration']<=60000 and sum(d['durations'])==d['duration'] and
                     len(d['durations'])==len(d['timelineRows']) and
@@ -45,12 +48,19 @@ def verify(pack):
                     'Invalid animation timeline')
             counts['bodyBytes']+=check(f.with_suffix('.png'),d,False)['rgba_bytes']
             counts['bodyAtlases']+=1; counts['bodyFrames']+=clip['frames']
+            body_frames[(record['id'], clip['pose'])] = len(d['entries'])
     for record in evidence['shadows']:
         f=pack/'shadows'/record['id']/(record['pose']+'.json')
         d=json.loads(f.read_text(encoding='utf-8')); frame_bounds(d)
         require(d['schema']==1 and len(d['entries'])==record['frames'],'Shadow frame count mismatch')
         counts['shadowR8Bytes']+=check(f.with_suffix('.png'),d,True)['resident_bytes']
         counts['shadowAtlases']+=1; counts['shadowFrames']+=record['frames']
+        shadow_frames[(record['id'], record['pose'])] = len(d['entries'])
+    for id in projectile_ids:
+        key = (id, 'idle')
+        if key in body_frames or key in shadow_frames:
+            require(body_frames.get(key) == shadow_frames.get(key) == 512,
+                    f'Incomplete projectile body/shadow grid: {id}')
     hud=json.loads((pack/'hud'/'hud.json').read_text(encoding='utf-8'))
     require(hud['schema']==1 and hud['entries']==evidence['hud'],'HUD manifest mismatch')
     for d in hud['entries']:
@@ -62,4 +72,8 @@ def verify(pack):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--pack',type=Path,required=True)
-    print(json.dumps(verify(parser.parse_args().pack),indent=2))
+    pack = parser.parse_args().pack
+    print(json.dumps(verify(pack),indent=2))
+    evidence = json.loads((pack/'fidelity.json').read_text(encoding='utf-8'))
+    for item in evidence.get('unsupported', []):
+        print(f"Unmatched shadow: {item['id']}/{item['pose']}: {item['reason']}", file=sys.stderr)

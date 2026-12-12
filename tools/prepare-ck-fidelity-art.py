@@ -19,6 +19,12 @@ VILLAGERS = ('GVillager', 'GWVillager', 'RVillager', 'RWVillager')
 TEUTONS = ('TeutonArcher', 'TeutonMetal')
 TEUTON_POSES = (('idle', ('idle',)), ('walk', ('walk',)), ('attack', ('attack',)), ('death', ('die',)))
 POSES = (('idle', ('idle',)), ('walk', ('walk',)), ('death', ('die',)))
+PROJECTILES = (
+    ('Arrow1', r'ENTITIES\VISUALS\ARROW\ARROW.ENT.XML', 'anim1'),
+    ('Arrow2', r'ENTITIES\VISUALS\ARROW\ARROW.ENT.XML', 'anim2'),
+    ('Arrow3', r'ENTITIES\VISUALS\ARROW\ARROW.ENT.XML', 'anim3'),
+    ('FireArrow', r'ENTITIES\VISUALS\ARROW\FIRE_ARROW.ENT.XML', 'anim'),
+)
 EFFECTS = (
     ('Feedback', r'ENTITIES\VISUALS\FEEDBACK\FEEDBACK.ENT.XML', 'anim'),
     ('SiegeStone', r'ENTITIES\VISUALS\GULE\GULE.ENT.XML', 'gule'),
@@ -100,6 +106,20 @@ def export_teutons(assets, data, stream, stage, evidence):
         evidence['bodies'].append(record)
 
 
+def export_projectiles(assets, stream, stage, evidence):
+    """Export native projectile poses and matched shadows for later trajectory calibration."""
+    for id, key, alias in PROJECTILES:
+        raw = assets.read(key)
+        entity = extra.ET.fromstring(raw)
+        clip = extra.body_clip(assets, stream, key, entity, 'idle', (alias,), stage/id,
+                               allowed_directions=(32,))
+        shadow = shadows.unit_clip(assets, stream, key, entity, (alias,), stage/'shadows'/id, 'idle')
+        ck.require(len(shadow['entries']) == clip['frames'], 'Projectile shadow/body mismatch')
+        evidence['bodies'].append(dict(id=id, entity=key, entitySha256=hashlib.sha256(raw).hexdigest(),
+                                      clips=[clip]))
+        evidence['shadows'].append(dict(id=id, pose='idle', frames=len(shadow['entries'])))
+
+
 def export(source, output):
     """Publish a complete local pack; unsupported shadow clips are explicitly recorded."""
     ck.require(not output.exists(), 'Output directory already exists')
@@ -111,6 +131,7 @@ def export(source, output):
         stage.mkdir()
         with (source/'rle.mmp').open('rb') as stream:
             export_teutons(assets, data, stream, stage, evidence)
+            export_projectiles(assets, stream, stage, evidence)
             for id in VILLAGERS:
                 key, entity, record = extra.entity_for(data, assets, id)
                 record.update(id=id, clips=[extra.body_clip(assets,stream,key,entity,pose,aliases,stage/id)
@@ -164,3 +185,5 @@ if __name__ == '__main__':
     result=export(args.source,args.output)
     print(f"Exported {len(result['bodies'])} body IDs and {len(result['shadows'])} shadow clips; "
           f"{len(result['unsupported'])} unmatched shadow clips.")
+    for item in result['unsupported']:
+        print(f"  Unmatched shadow: {item['id']}/{item['pose']}: {item['reason']}")

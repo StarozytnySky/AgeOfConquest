@@ -57,6 +57,32 @@ namespace Aoc.Tests
             Assert.That(match.TeutonTroopCount(0),Is.EqualTo(match.TeutonCampAt(0).Count));
         }
 
+        /// <summary>Preserve the death identity and original timeline without increasing player population.</summary>
+        [Test]
+        public void TeutonCasualtyRetainsPresentationIdentityAndExpires()
+        {
+            using var match = new Match(classicRules:true,matchOptions:new ClassicMatchOptions(
+                new[] { Civilization.Gaul,Civilization.Roman }));
+            int population = match.TotalLivingCount;
+            var troop = new TeutonTroopState { Id = 17, ClassId = ClassicUnitClass.TeutonMetal,
+                Position = new Position(1000,2000), Facing = new Position(0,-1), Health = 0 };
+            var record = typeof(Match).GetMethod("RecordTeutonCasualty",BindingFlags.Instance | BindingFlags.NonPublic);
+            record.Invoke(match,new object[] { 2,troop,-1 });
+            Assert.That(match.TeutonCasualtyCount,Is.EqualTo(1));
+            var casualty = match.TeutonCasualtyAt(0);
+            Assert.That(casualty.Camp,Is.EqualTo(2));
+            Assert.That(casualty.TroopId,Is.EqualTo(17));
+            Assert.That(casualty.Owner,Is.EqualTo(-1));
+            Assert.That(casualty.Position,Is.EqualTo(troop.Position));
+            Assert.That(casualty.Facing,Is.EqualTo(troop.Facing));
+            Assert.That(casualty.ClassId,Is.EqualTo(troop.ClassId));
+            int duration = 8800*Match.TicksPerSecond/1000;
+            Assert.That(casualty.IsVisibleAtTick(casualty.DeathTick-1),Is.False);
+            Assert.That(casualty.IsVisibleAtTick(casualty.DeathTick+duration-1),Is.True);
+            Assert.That(casualty.IsVisibleAtTick(casualty.DeathTick+duration),Is.False);
+            Assert.That(match.TotalLivingCount,Is.EqualTo(population));
+        }
+
         /// <summary>Scenario tent definitions cannot alias each other or be configured without infrastructure.</summary>
         [Test]
         public void AuthoredTeutonCampOptionsRejectInvalidDefinitions()

@@ -3,7 +3,12 @@ Eight screen directions, two nations, five prototype kinds per nation, eight sam
 No original game artwork is read. Coordinates are normalized to 64 units and exported into 96-pixel cells.
 """
 from pathlib import Path
-from PIL import Image, ImageDraw
+try:
+    from PIL import Image, ImageDraw
+except ModuleNotFoundError as exc:
+    if exc.name != "PIL":
+        raise
+    raise SystemExit("Missing Pillow. Install dependencies with: python -m pip install -r requirements.txt (Windows: py -3 -m pip install -r requirements.txt)") from None
 import math
 
 CELL = 96

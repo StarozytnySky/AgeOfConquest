@@ -70,7 +70,7 @@ def write_clip(folder, pose, crops, rows, directions, durations, timeline, actio
     return desc
 
 
-def body_clip(assets,stream,key,entity,pose,aliases,folder,static=False,layer=1):
+def body_clip(assets,stream,key,entity,pose,aliases,folder,static=False,layer=1,allowed_directions=(1,8,12)):
     """Read body layer; native shadows/reflections remain separate."""
     anim=next(a for name in aliases for a in entity.findall('anims/anim') if a.get('name','').lower()==name)
     replace=anim.find(f"replace[@layer='{layer}']")
@@ -78,7 +78,7 @@ def body_clip(assets,stream,key,entity,pose,aliases,folder,static=False,layer=1)
     ck.require(image.get('drawmode') in ('index','normal','player_color') and image.get('remaping','none')=='none','Unsupported mapping')
     source=key.rsplit('\\',1)[0]+'\\'+image.attrib['file'].upper()+'.RLE.MMP'
     payload=assets.read(source); sprite=ck.Sprite(payload); directions=int(image.attrib['columns'])
-    ck.require(directions in (1,8,12) and len(sprite.frames)%directions==0,'Invalid directional grid')
+    ck.require(directions in allowed_directions and len(sprite.frames)%directions==0,'Invalid directional grid')
     source_rows=len(sprite.frames)//directions
     durations,timeline,exact=units.timeline(anim,source_rows)
     rows=1 if static else source_rows

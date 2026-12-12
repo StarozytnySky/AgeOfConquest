@@ -21,6 +21,24 @@ namespace Aoc.Simulation
         public bool Alive => Health > 0;
     }
 
+    /// <summary>Short-lived presentation record captured at actual neutral troop death.</summary>
+    public readonly struct TeutonCasualty
+    {
+        public readonly int Camp, TroopId, Owner, DeathTick;
+        public readonly ClassicUnitClass ClassId;
+        public readonly Position Position, Facing;
+
+        public TeutonCasualty(int camp, TeutonTroopState troop, int owner, int tick)
+        {
+            Camp = camp; TroopId = troop.Id; Owner = owner; DeathTick = tick;
+            ClassId = troop.ClassId; Position = troop.Position; Facing = troop.Facing;
+        }
+
+        /// <summary>Use the source 8800ms death timeline; the last boundary is exclusive.</summary>
+        public bool IsVisibleAtTick(int tick) => tick >= DeathTick &&
+            ((long)tick - DeathTick) * 1000 < 8800L * Match.TicksPerSecond;
+    }
+
     public sealed partial class Match
     {
         private sealed class TeutonCampRuntime
@@ -33,6 +51,30 @@ namespace Aoc.Simulation
         private readonly List<TeutonCampRuntime> teutonCamps = new List<TeutonCampRuntime>();
         private readonly List<int> neutralNearby = new List<int>();
         public int TeutonCampCount => teutonCamps.Count;
+        private const int MaxTeutonCasualties = 4096;
+        private readonly List<TeutonCasualty> teutonCasualties = new List<TeutonCasualty>();
+
+        /// <summary>Presentation only; casualties never occupy the active troop roster.</summary>
+        public int TeutonCasualtyCount => teutonCasualties.Count;
+
+        /// <summary>Read a recorded death with its original owner, facing and tick.</summary>
+        public TeutonCasualty TeutonCasualtyAt(int index) => teutonCasualties[index];
+
+        /// <summary>Expire presentation records without changing the combat clock or troop roster.</summary>
+        private void PruneTeutonCasualties()
+        {
+            int expired = 0;
+            while (expired < teutonCasualties.Count && !teutonCasualties[expired].IsVisibleAtTick(Tick)) expired++;
+            if (expired != 0) teutonCasualties.RemoveRange(0,expired);
+        }
+
+        /// <summary>Record the first death transition and bound retained presentation data.</summary>
+        private void RecordTeutonCasualty(int camp, TeutonTroopState troop, int owner)
+        {
+            if (teutonCasualties.Count == MaxTeutonCasualties)
+                teutonCasualties.RemoveAt(0);
+            teutonCasualties.Add(new TeutonCasualty(camp,troop,owner,Tick));
+        }
 
         /// <summary>Read a tent without exposing mutable simulation collections.</summary>
         public TeutonCampState TeutonCampAt(int index)
@@ -182,6 +224,7 @@ namespace Aoc.Simulation
         /// <summary>Advance tent rosters once per second and independent field troops every tick.</summary>
         private void AdvanceTeutonCamps()
         {
+            PruneTeutonCasualties();
             int sight = ClassicTeutonCamp.Sight*ReferenceScale;
             for (int index = 0; index < teutonCamps.Count; index++)
             {
@@ -216,7 +259,12 @@ namespace Aoc.Simulation
                 {
                     var troop = camp.Troops[i]; if (!troop.Alive || !troop.Outside) continue;
                     troop.Health = Math.Max(0,troop.Health-NeutralRetaliation(troop.Position,troop.ClassId,owner,troop.Health));
-                    if (!troop.Alive) { camp.Troops[i] = troop; continue; }
+                    if (!troop.Alive)
+                    {
+                        RecordTeutonCasualty(index,troop,owner);
+                        camp.Troops[i] = troop;
+                        continue;
+                    }
                     int enemy = troop.Position.DistanceSquared(camp.Position) <= (long)sight*sight ? FindCampEnemy(troop.Position,sight,owner,camp.Position) : -1;
                     Position goal = camp.Position;
                     if (enemy >= 0 && TryGetUnit(enemy,out UnitState target) && target.Position.DistanceSquared(camp.Position) <= (long)sight*sight)
