@@ -10,6 +10,7 @@ namespace Aoc.Prototype
     {
         private const long Budget = 192L * 1024 * 1024;
         private const long FidelityBudget = 48L * 1024 * 1024;
+        private const long TeutonBudget = 48L * 1024 * 1024;
         [Serializable]
         internal sealed class Descriptor
         {
@@ -56,7 +57,7 @@ namespace Aoc.Prototype
         }
         private readonly Atlas[] atlases = new Atlas[74 + LocalClassicUnitPack.ClassCount * 4];
         private readonly bool[] attempted = new bool[74 + LocalClassicUnitPack.ClassCount * 4];
-        private long bytes, fidelityBytes;
+        private long bytes, fidelityBytes, teutonBytes;
         private bool disposed;
 
         /// <summary>Enable lossless R8 only on a device that supports the format; galleries remain synchronous.</summary>
@@ -76,7 +77,7 @@ namespace Aoc.Prototype
             if (classIndex >= 18)
             {
                 bool animal = classIndex <= 22;
-                bool added = classIndex >= LocalClassicUnitPack.FidelityStart && classIndex <= LocalClassicUnitPack.StonehengeIndex;
+                bool added = classIndex >= LocalClassicUnitPack.FidelityStart && (classIndex <= LocalClassicUnitPack.StonehengeIndex || classIndex == LocalClassicUnitPack.TeutonArcherIndex || classIndex == LocalClassicUnitPack.TeutonMetalIndex);
                 if (!animal && !added) return null;
                 if (classIndex == 21 && pose == 3) return null; // No matching source crow death shadow.
                 int extraSlot = 74 + classIndex * 4 + pose;
@@ -168,7 +169,8 @@ namespace Aoc.Prototype
             Descriptor d = value.Data;
             long size = value.Pixels.ByteCount(d.width,d.height);
             bool fidelity = slot >= 74;
-            long available = fidelity ? FidelityBudget-fidelityBytes : Budget-(bytes-fidelityBytes);
+            bool teuton = slot >= 74 + LocalClassicUnitPack.TeutonArcherIndex * 4;
+            long available = teuton ? TeutonBudget-teutonBytes : fidelity ? FidelityBudget-fidelityBytes : Budget-(bytes-fidelityBytes-teutonBytes);
             if (size > available) throw new InvalidDataException("Shadow cache budget exceeded.");
             Texture2D texture = null;
             Material material = null;
@@ -187,7 +189,7 @@ namespace Aoc.Prototype
                 material.SetFloat("_SrcBlend",(float)BlendMode.SrcAlpha);
                 material.SetFloat("_DstBlend",(float)BlendMode.OneMinusSrcAlpha);
                 var atlas = new Atlas(d,texture,material);
-                atlases[slot] = atlas; bytes += size; if (fidelity) fidelityBytes += size; ResidentCount++;
+                atlases[slot] = atlas; bytes += size; if (teuton) teutonBytes += size; else if (fidelity) fidelityBytes += size; ResidentCount++;
                 if (compact) SingleChannelCount++;
                 return atlas;
             }
@@ -240,7 +242,7 @@ namespace Aoc.Prototype
             queue?.Dispose();
             foreach (var atlas in atlases) atlas?.Dispose();
             Array.Clear(atlases,0,atlases.Length);
-            bytes = fidelityBytes = 0; ResidentCount = SingleChannelCount = 0;
+            bytes = fidelityBytes = teutonBytes = 0; ResidentCount = SingleChannelCount = 0;
         }
     }
 }

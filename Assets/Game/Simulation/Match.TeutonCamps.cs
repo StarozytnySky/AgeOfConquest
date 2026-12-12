@@ -15,7 +15,8 @@ namespace Aoc.Simulation
     {
         public int Id, Health, Food, NextStrikeTick;
         public ClassicUnitClass ClassId;
-        public Position Position;
+        public Position Position, Facing;
+        public int LastMoveTick, MoveStartTick, LastStrikeTick;
         public bool Outside;
         public bool Alive => Health > 0;
     }
@@ -118,7 +119,8 @@ namespace Aoc.Simulation
             random ^= random >> 16;
             var kind = (random & 1) == 0 ? ClassicUnitClass.TeutonMetal : ClassicUnitClass.TeutonArcher;
             camp.Troops.Add(new TeutonTroopState { Id = id, ClassId = kind, Health = ClassicUnitCatalog.Get(kind).Health,
-                Position = camp.Position, Food = ClassicTeutonCamp.InsideFood });
+                Position = camp.Position, Food = ClassicTeutonCamp.InsideFood,
+                LastMoveTick = -1, MoveStartTick = -1, LastStrikeTick = -1 });
             return id;
         }
 
@@ -227,13 +229,24 @@ namespace Aoc.Simulation
                                 var attacker = new UnitState { ClassId = troop.ClassId };
                                 DamageItemTarget(target.Id,ClassicCombat.EquippedDamage(attacker,target,1,EffectiveLevel(target),BloodlustActive));
                                 troop.NextStrikeTick = Tick+ClassicCombat.PeriodFor(troop.ClassId);
+                                troop.LastStrikeTick = Tick;
+                                troop.Facing = new Position(target.Position.X-troop.Position.X,target.Position.Z-troop.Position.Z);
                             }
                             camp.Troops[i] = troop; continue;
                         }
                         goal = target.Position;
                     }
                     Position next = MovementKernel.Advance(new MovementInput { From = troop.Position, To = goal, Speed = ClassicUnitCatalog.Spec(troop.ClassId).Speed });
-                    if (navigation == null || navigation.HasDirectRoute(troop.Position,next,8)) troop.Position = next;
+                    if (navigation == null || navigation.HasDirectRoute(troop.Position,next,8))
+                    {
+                        if (!next.Equals(troop.Position))
+                        {
+                            troop.Facing = new Position(next.X-troop.Position.X,next.Z-troop.Position.Z);
+                            if (troop.LastMoveTick < 0 || troop.LastMoveTick != Tick-1) troop.MoveStartTick = Tick;
+                            troop.LastMoveTick = Tick;
+                        }
+                        troop.Position = next;
+                    }
                     if (goal.Equals(camp.Position) && troop.Position.Equals(camp.Position))
                     { camp.Roster.Return(troop.Id); troop.Outside = false; }
                     camp.Troops[i] = troop;

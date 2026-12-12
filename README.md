@@ -1,7 +1,11 @@
-# Age of Conquest — 0.6.7.1 Complete Classic Visuals (candidate)
+# Age of Conquest — 0.6.7.2 Complete Classic Visuals (candidate)
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## Classic Teuton Sprites & Wildlife Combat Presentation (0.6.7.2, candidate)
+
+Optional local fidelity packs now include original directional Teuton archer and raider bodies and matched shadows. Visible field troops use source idle/walk/attack clips and retain label fallback until a sprite is actually submitted. Neutral wolf attacks now sample their original attack clip following the existing strike. Gallery inspection includes both Teuton classes and death clips. Re-export the fidelity pack as described in [the visual checkpoint](docs/ck/CK-0.6.7.2_VISUAL_CHECKPOINT.md). Unity execution and paired visual acceptance remain open.
 
 ## Classic Terrain, Water & Map Objects (0.6.7.1, candidate)
 

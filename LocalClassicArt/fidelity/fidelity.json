@@ -2,6 +2,104 @@
   "schema": 1,
   "bodies": [
     {
+      "classEntry": "CLASSES\\TEUTONARCHER.SC.XML",
+      "classSha256": "ca4bca957a16fdb6562bc97f581ea9c96a1bf15c020506510b185a92372823ef",
+      "entity": "ENTITIES\\UNITS\\TEUTONARCHER\\TEUTONARCHER.ENT.XML",
+      "entitySha256": "625b0e46956b688ffc9569af415460581dac469e0b1df7a5cb1a854576a9909c",
+      "id": "TeutonArcher",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\UNITS\\TEUTONARCHER\\TEUTONARCHER_IDLE.RLE.MMP",
+          "sha256": "5a63f6b1dc1c1a9ff87add429a81d3b7b10b3faf95f95fcfc964d564c7fa7ab6",
+          "frames": 84,
+          "width": 1024,
+          "height": 1024,
+          "exactTimeline": true,
+          "staticSample": false
+        },
+        {
+          "pose": "walk",
+          "source": "ENTITIES\\UNITS\\TEUTONARCHER\\TEUTONARCHER_WALK.RLE.MMP",
+          "sha256": "0a3e8bb40a630e0194a2e5bb15254ee4e86e1d54eab691494cfdb5f0a0578bae",
+          "frames": 156,
+          "width": 1024,
+          "height": 2048,
+          "exactTimeline": true,
+          "staticSample": false
+        },
+        {
+          "pose": "attack",
+          "source": "ENTITIES\\UNITS\\TEUTONARCHER\\TEUTONARCHER_FIGHT.RLE.MMP",
+          "sha256": "ec8472927a25a86cdeca326cddeacaa1c505be3ddc4799d1621e3b881149274a",
+          "frames": 180,
+          "width": 1024,
+          "height": 2048,
+          "exactTimeline": true,
+          "staticSample": false
+        },
+        {
+          "pose": "death",
+          "source": "ENTITIES\\UNITS\\TEUTONARCHER\\TEUTONARCHER_DEATH.RLE.MMP",
+          "sha256": "34c074c6f8c6a8af7caf13ba2c45d4f995a770f55301da01ceaebefdab57e797",
+          "frames": 240,
+          "width": 2048,
+          "height": 2048,
+          "exactTimeline": true,
+          "staticSample": false
+        }
+      ]
+    },
+    {
+      "classEntry": "CLASSES\\TEUTONMETAL.SC.XML",
+      "classSha256": "c108cb864d758b4671ed137a16ea4dc7df78e33821bf4533e812d0b3137e5013",
+      "entity": "ENTITIES\\UNITS\\TEUTONMETAL\\TEUTONMETAL.ENT.XML",
+      "entitySha256": "79b46b5ab605167b19549c22b43c25903470de7ef66a7bba6557aef9d9865f4f",
+      "id": "TeutonMetal",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\UNITS\\TEUTONMETAL\\TEUTONMETAL_IDLE.RLE.MMP",
+          "sha256": "cb79b23dcea974f79fa7c742f40e32756c694cbfec2d678b1402a3b8b01dfbfd",
+          "frames": 84,
+          "width": 1024,
+          "height": 1024,
+          "exactTimeline": true,
+          "staticSample": false
+        },
+        {
+          "pose": "walk",
+          "source": "ENTITIES\\UNITS\\TEUTONMETAL\\TEUTONMETAL_WALK.RLE.MMP",
+          "sha256": "456caa3bbb1553da5381174749d232a4379cfd8ed36f5109eb4cca837e96bb27",
+          "frames": 168,
+          "width": 1024,
+          "height": 2048,
+          "exactTimeline": true,
+          "staticSample": false
+        },
+        {
+          "pose": "attack",
+          "source": "ENTITIES\\UNITS\\TEUTONMETAL\\TEUTONMETAL_FIGHT.RLE.MMP",
+          "sha256": "ace59efe7fe0c2fd2f1230013849903d145a90cdf4cbd222067e454a7126cc84",
+          "frames": 168,
+          "width": 1024,
+          "height": 2048,
+          "exactTimeline": true,
+          "staticSample": false
+        },
+        {
+          "pose": "death",
+          "source": "ENTITIES\\UNITS\\TEUTONMETAL\\TEUTONMETAL_DEATH.RLE.MMP",
+          "sha256": "7d12bb13b98049f09837d88918b175a874eda8d14898f577992f732dbc4651e2",
+          "frames": 240,
+          "width": 2048,
+          "height": 2048,
+          "exactTimeline": true,
+          "staticSample": false
+        }
+      ]
+    },
+    {
       "classEntry": "CLASSES\\GVILLAGER.SC.XML",
       "classSha256": "edb11d8c22ab2979b26f452923b241362a05955c81c6a2a2037527425f6e765c",
       "entity": "ENTITIES\\UNITS\\GVILLAGER\\GVILLAGER.ENT.XML",
@@ -562,6 +660,46 @@
     }
   ],
   "shadows": [
+    {
+      "id": "TeutonArcher",
+      "pose": "idle",
+      "frames": 84
+    },
+    {
+      "id": "TeutonArcher",
+      "pose": "walk",
+      "frames": 156
+    },
+    {
+      "id": "TeutonArcher",
+      "pose": "attack",
+      "frames": 180
+    },
+    {
+      "id": "TeutonArcher",
+      "pose": "death",
+      "frames": 240
+    },
+    {
+      "id": "TeutonMetal",
+      "pose": "idle",
+      "frames": 84
+    },
+    {
+      "id": "TeutonMetal",
+      "pose": "walk",
+      "frames": 168
+    },
+    {
+      "id": "TeutonMetal",
+      "pose": "attack",
+      "frames": 168
+    },
+    {
+      "id": "TeutonMetal",
+      "pose": "death",
+      "frames": 240
+    },
     {
       "id": "GVillager",
       "pose": "idle",

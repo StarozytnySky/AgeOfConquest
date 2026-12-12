@@ -1,3 +1,10 @@
+# 0.6.7.2 — Classic Teuton Sprites & Wildlife Combat Presentation (candidate)
+
+- Export original idle, walk, attack and death bodies and matched shadows for TeutonArcher and TeutonMetal, using the existing local fidelity format. Add dedicated bounded atlas budgets; no original asset bytes are distributed.
+- Render visible independent Teuton field troops with stable camp/local identity, actual movement direction and strike timing; retain the old label when art is missing or pending. Death clips are available in the gallery, not yet as independent camp casualty snapshots.
+- Render original wolf attack frames after observed neutral strikes; suppress neutral wildlife placeholder labels only when a body is submitted. The presentation still follows the simplified instantaneous neutral combat model.
+- Extend the unit gallery and regression cases; correct inconsistent VERSION and bundle version metadata. No changes to damage, recruitment, movement rules or balance. No HD or Adventure implementation.
+
 # 0.6.7.1 — Classic Terrain, Water & Map Objects (candidate)
 
 - Export all ten native shallow/deep water frames, validate and bind shared frame textures from the existing presentation clock. Preserve static schema-1 local packs and reduced-motion behavior; cadence and ordering remain provisional.

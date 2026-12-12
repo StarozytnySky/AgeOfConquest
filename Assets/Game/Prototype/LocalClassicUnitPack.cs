@@ -14,13 +14,15 @@ namespace Aoc.Prototype
         // Independent cap: supplemental assets must never starve the original unit cache.
         private const long SupplementBudget = 272L * 1024 * 1024;
         private const long FidelityBudget = 160L * 1024 * 1024;
-        internal const int BaseClassCount = 18, FidelityStart = 53, ClassCount = 62;
+        private const long TeutonBudget = 80L * 1024 * 1024;
+        internal const int BaseClassCount = 18, FidelityStart = 53, ClassCount = 64;
         internal const int StonehengeIndex = 57, FeedbackIndex = 58, SiegeStoneIndex = 59;
         internal const int ShipLReflectionIndex = 60, ShipSReflectionIndex = 61;
+        internal const int TeutonArcherIndex = 62, TeutonMetalIndex = 63;
         [NoAutoStaticsCleanup] // Stable local-only extension IDs.
         internal static readonly string[] FidelityIds = {
             "GVillager", "GWVillager", "RVillager", "RWVillager", "Stonehenge",
-            "Feedback", "SiegeStone", "ShipLReflection", "ShipSReflection"
+            "Feedback", "SiegeStone", "ShipLReflection", "ShipSReflection", "TeutonArcher", "TeutonMetal"
         };
         [NoAutoStaticsCleanup] // Fixed reference IDs, never match state.
         internal static readonly string[] Ids = {
@@ -128,7 +130,7 @@ namespace Aoc.Prototype
         }
         private readonly Clip[] clips = new Clip[ClassCount * 4];
         private readonly bool[] attempted = new bool[ClassCount * 4];
-        private long bytes, supplementalBytes, fidelityBytes;
+        private long bytes, supplementalBytes, fidelityBytes, teutonBytes;
         private bool disposed;
 
         /// <summary>Create an empty cache; no original asset is required to start a match.</summary>
@@ -152,6 +154,8 @@ namespace Aoc.Prototype
             switch (id)
             {
                 case ClassicUnitClass.Peasant: return FidelityStart + (faction == 1 ? 2 : 0) + (unitId & 1);
+                case ClassicUnitClass.TeutonArcher: return TeutonArcherIndex;
+                case ClassicUnitClass.TeutonMetal: return TeutonMetalIndex;
                 case ClassicUnitClass.Wolf: return 18;
                 case ClassicUnitClass.Deer: return 19;
                 case ClassicUnitClass.Eagle: return 20;
@@ -311,7 +315,8 @@ namespace Aoc.Prototype
             long size = value.Pixels.ByteCount(d.width,d.height);
             bool extra = slot >= BaseClassCount * Poses.Length;
             bool fidelity = slot >= FidelityStart * Poses.Length;
-            if (size > (fidelity ? FidelityBudget - fidelityBytes : extra ? SupplementBudget - supplementalBytes : Budget - (bytes - supplementalBytes - fidelityBytes)))
+            bool teuton = slot / Poses.Length >= TeutonArcherIndex;
+            if (size > (teuton ? TeutonBudget - teutonBytes : fidelity ? FidelityBudget - fidelityBytes : extra ? SupplementBudget - supplementalBytes : Budget - (bytes - supplementalBytes - fidelityBytes - teutonBytes)))
                 throw new InvalidDataException("Unit texture cache budget exceeded.");
             Texture2D texture = null;
             Material material = null;
@@ -332,7 +337,7 @@ namespace Aoc.Prototype
                 }
                 var clip = new Clip(d,texture,material);
                 clips[slot] = clip; bytes += size;
-                if (fidelity) fidelityBytes += size; else if (extra) supplementalBytes += size;
+                if (teuton) teutonBytes += size; else if (fidelity) fidelityBytes += size; else if (extra) supplementalBytes += size;
                 ResidentCount++;
                 return clip;
             }
@@ -360,7 +365,7 @@ namespace Aoc.Prototype
             Array.Clear(pending,0,pending.Length);
             foreach (Clip clip in clips) clip?.Dispose();
             Array.Clear(clips, 0, clips.Length);
-            bytes = supplementalBytes = fidelityBytes = 0; ResidentCount = 0;
+            bytes = supplementalBytes = fidelityBytes = teutonBytes = 0; ResidentCount = 0;
         }
     }
 }

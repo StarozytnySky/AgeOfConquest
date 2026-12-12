@@ -82,6 +82,7 @@ namespace Aoc.Simulation
             wolf.Destination = wolf.Position;
             if (Tick < wolf.NextHuntStrike) return;
             wolf.NextHuntStrike = Tick+ClassicCombat.PeriodFor(wolf.ClassId);
+            wolf.Facing = new Position(point.X-wolf.Position.X,point.Z-wolf.Position.Z);
             if (wolf.HuntAnimal >= 0)
             {
                 var prey = wildlife[wolf.HuntAnimal];

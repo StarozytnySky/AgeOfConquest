@@ -25,6 +25,26 @@ namespace Aoc.Prototype
         private readonly List<int> retired = new List<int>();
         private readonly List<Corpse> corpses = new List<Corpse>();
         private readonly HashSet<int> renderedShips = new HashSet<int>();
+        private readonly HashSet<long> renderedCampTroops = new HashSet<long>();
+        private readonly HashSet<int> renderedWildlife = new HashSet<int>();
+
+        /// <summary>Report an actually submitted neutral animal body, never an atlas request.</summary>
+        internal bool HasWildlifeBody(int id) => renderedWildlife.Contains(id);
+
+        /// <summary>Combine the camp and its local stable identity without overlapping other camps.</summary>
+        internal static long CampTroopKey(int camp, int id) => ((long)camp << 32) | (uint)id;
+
+        /// <summary>Suppress the fallback label only after an original body has been submitted.</summary>
+        internal bool HasCampTroopBody(int camp, int id) => renderedCampTroops.Contains(CampTroopKey(camp,id));
+
+        /// <summary>Choose observed movement, then a recent strike, otherwise idle; never schedule damage.</summary>
+        internal static int CampTroopPose(TeutonTroopState troop, int tick, int attackDuration)
+        {
+            if (troop.LastMoveTick >= 0 && troop.LastMoveTick == tick) return 1;
+            if (troop.LastStrikeTick >= 0 && troop.LastStrikeTick <= tick &&
+                (long)(tick-troop.LastStrikeTick)*1000/Match.TicksPerSecond < attackDuration) return 2;
+            return 0;
+        }
         internal bool HasSiegeStoneArt { get; private set; }
 
         /// <summary>Only suppress the fallback hull once a real body has been submitted in this frame.</summary>
@@ -183,7 +203,7 @@ namespace Aoc.Prototype
             }
             spriteDepthScale = depthScale;
             VisibleCount = BatchCount = LocalVisibleCount = VisibleCorpseCount = LocalShadowCount = shadowCount = 0;
-            renderedShips.Clear(); HasSiegeStoneArt = false;
+            renderedShips.Clear(); renderedCampTroops.Clear(); renderedWildlife.Clear(); HasSiegeStoneArt = false;
             if (strategic)
             {
                 history.Clear(); corpses.Clear(); lastObservedTick = -1;
@@ -235,6 +255,7 @@ namespace Aoc.Prototype
             }
 
             DrawSupplementalWorld(match,camera,chunks);
+            DrawCampTroops(match,camera,chunks);
 
             // Do not infer death for hidden units; only draw while the last location remains visible.
             for (int i = corpses.Count - 1; i >= 0; i--)
@@ -315,12 +336,22 @@ namespace Aoc.Prototype
                 if (!animal.Neutral || !chunks.IsVisible(animal.Position) || match.Fog != null && match.Fog.At(0,animal.Position) != FogState.Visible) continue;
                 int index = LocalClassicUnitPack.ClassIndex(animal.ClassId,0);
                 int pose = animal.Wandering ? 1 : 0;
+                int elapsed = match.Tick;
+                if (animal.ClassId == ClassicUnitClass.Wolf && !animal.Wandering && animal.NextHuntStrike > 0)
+                {
+                    int strikeTick = animal.NextHuntStrike-ClassicCombat.PeriodFor(animal.ClassId);
+                    var attack = local.Get(index,2);
+                    if (attack != null && strikeTick >= 0 && strikeTick <= match.Tick &&
+                        (long)(match.Tick-strikeTick)*1000/Match.TicksPerSecond < attack.Data.duration)
+                    { pose = 2; elapsed = match.Tick-strikeTick; }
+                }
                 var clip = local.Get(index,pose);
-                if (clip == null && pose != 0) { pose = 0; clip = local.Get(index,0); }
+                if (clip == null && pose != 0) { pose = 0; elapsed = match.Tick; clip = local.Get(index,0); }
                 if (clip == null) continue;
                 var foot = SupplementalFoot(chunks,animal.Position,Match.IsFlyingAnimal(animal.ClassId) ? 2f : .06f);
                 float heading = Heading(new Vector3(animal.Facing.X,0,animal.Facing.Z));
-                DrawLocal(clip,index,pose,match.Tick,heading,foot,neutral,camera);
+                DrawLocal(clip,index,pose,elapsed,heading,foot,neutral,camera);
+                renderedWildlife.Add(animal.Id);
             }
             for (int i = 0; i < match.StructureCount; i++)
             {
@@ -394,6 +425,37 @@ namespace Aoc.Prototype
                 if (!match.CanSeeRuin(0,i) || !chunks.IsVisible(ruin.Position)) continue;
                 var clip = local.Get(ruinIndex,0);
                 if (clip != null) DrawLocal(clip,ruinIndex,0,0,180f,SupplementalFoot(chunks,ruin.Position,.08f),neutral,camera);
+            }
+        }
+
+        /// <summary>Render visible independent Teutons using the original class-specific directional clips.</summary>
+        private void DrawCampTroops(Match match, Camera camera, ChunkTerrainRenderer chunks)
+        {
+            if (local == null || !local.HasFidelity) return;
+            for (int camp = 0; camp < match.TeutonCampCount; camp++)
+            {
+                var tent = match.TeutonCampAt(camp);
+                Color tint = ClassicPlayerColors.At(tent.Owner);
+                var color = new Vector4(tint.r,tint.g,tint.b,0);
+                for (int i = 0; i < match.TeutonTroopCount(camp); i++)
+                {
+                    var troop = match.TeutonTroopAt(camp,i);
+                    if (!troop.Alive || !troop.Outside || !chunks.IsVisible(troop.Position) ||
+                        (match.Fog != null && match.Fog.At(0,troop.Position) != FogState.Visible)) continue;
+                    int index = LocalClassicUnitPack.ClassIndex(troop.ClassId,0);
+                    if (index < 0) continue;
+                    var attack = troop.LastStrikeTick >= 0 && troop.LastMoveTick != match.Tick
+                        ? local.Get(index,2) : null;
+                    int pose = CampTroopPose(troop,match.Tick,attack?.Data.duration ?? 0);
+                    var clip = pose == 2 ? attack : local.Get(index,pose);
+                    if (clip == null && pose != 0) { pose = 0; clip = local.Get(index,0); }
+                    if (clip == null) continue;
+                    int elapsed = pose == 2 ? match.Tick-troop.LastStrikeTick :
+                        pose == 1 ? match.Tick-troop.MoveStartTick : match.Tick;
+                    DrawLocal(clip,index,pose,elapsed,Heading(new Vector3(troop.Facing.X,0,troop.Facing.Z)),
+                        SupplementalFoot(chunks,troop.Position,.06f),color,camera);
+                    renderedCampTroops.Add(CampTroopKey(camp,troop.Id));
+                }
             }
         }
 

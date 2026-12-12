@@ -9,6 +9,16 @@ namespace Aoc.Prototype
         private LocalClassicUnitPack pack;
         private LocalClassicShadowPack shadows;
         private int selectedClass, selectedPose;
+        private readonly string[] classes = new[] {
+            "GSwordsman", "GArcher", "GAxeman", "GSpearman", "GHorseman", "GWFighter",
+            "GVikingLord", "GDruid", "RHastatus", "RArcher", "RGladiator", "RPrinciple",
+            "RScout", "RPraetorian", "RLiberatus", "RPriest", "HeroGaul", "HeroRoman",
+            "TeutonArcher", "TeutonMetal"
+        };
+
+        /// <summary>Map the final gallery entries to their appended local atlas slots.</summary>
+        internal static int GalleryClassIndex(int choice) => choice < LocalClassicUnitPack.BaseClassCount
+            ? choice : LocalClassicUnitPack.TeutonArcherIndex + choice - LocalClassicUnitPack.BaseClassCount;
         private float startTime;
         private bool paused;
         private int tick;
@@ -39,7 +49,7 @@ namespace Aoc.Prototype
         {
             GUI.Label(new Rect(12, 8, Screen.width - 24, 22), "CK unit comparison | local source bodies | yellow crosses = XML origins");
             int nextClass = GUI.SelectionGrid(new Rect(12, 34, Mathf.Max(1,Screen.width - 24), 90),
-                selectedClass, LocalClassicUnitPack.Ids, 6);
+                selectedClass, classes, 7);
             int nextPose = GUI.SelectionGrid(new Rect(12, 128, Mathf.Max(1,Screen.width - 260), 26),
                 selectedPose, LocalClassicUnitPack.Poses, 4);
             if (nextClass != selectedClass || nextPose != selectedPose)
@@ -50,15 +60,16 @@ namespace Aoc.Prototype
                 paused = !paused;
                 if (!paused) startTime = Time.unscaledTime - tick / (float)Match.TicksPerSecond;
             }
-            var clip = pack?.Get(selectedClass, selectedPose);
+            int classIndex = GalleryClassIndex(selectedClass);
+            var clip = pack?.Get(classIndex, selectedPose);
             if (clip == null)
             {
                 GUI.Label(new Rect(12, 164, Screen.width - 24, 50),
-                    "Export LocalClassicArt/units using tools/prepare-ck-units.py. Missing clips are not embedded.");
+                    "Export local units or fidelity with the corresponding tools/prepare-ck-*.py script. Missing clips are not embedded.");
                 return;
             }
             var d = clip.Data;
-            var shadow = shadows?.Unit(selectedClass,selectedPose,clip);
+            var shadow = shadows?.Unit(classIndex,selectedPose,clip);
             float cellWidth = Mathf.Max(1, (Screen.width - 24f) / 4f);
             int rows = (d.directions + 3) / 4;
             float cellHeight = Mathf.Max(1, (Screen.height - 212f) / rows);

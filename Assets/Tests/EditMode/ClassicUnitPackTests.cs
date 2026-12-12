@@ -12,6 +12,8 @@ namespace Aoc.Tests
         [TestCase(ClassicUnitClass.RLiberatus, 0, 14)]
         [TestCase(ClassicUnitClass.Hero, 0, 16)]
         [TestCase(ClassicUnitClass.Hero, 1, 17)]
+        [TestCase(ClassicUnitClass.TeutonArcher, 0, 62)]
+        [TestCase(ClassicUnitClass.TeutonMetal, 1, 63)]
         [TestCase(ClassicUnitClass.Wagon, 0, -1)]
         [TestCase(ClassicUnitClass.Legacy, 0, -1)]
         public void ClassMapping(ClassicUnitClass id, int faction, int expected) =>
@@ -26,6 +28,39 @@ namespace Aoc.Tests
         {
             Assert.That(LocalClassicUnitPack.ClassIndex(ClassicUnitClass.Peasant,nation,id),Is.EqualTo(expected));
             Assert.That(LocalClassicUnitPack.AvailablePose(expected,2),Is.Zero);
+        }
+
+        /// <summary>Keep the original Teuton slots and gallery mapping independent of earlier unit IDs.</summary>
+        [Test]
+        public void TeutonGalleryMapping()
+        {
+            Assert.That(ClassicUnitComparison.GalleryClassIndex(17),Is.EqualTo(17));
+            Assert.That(ClassicUnitComparison.GalleryClassIndex(18),Is.EqualTo(LocalClassicUnitPack.TeutonArcherIndex));
+            Assert.That(ClassicUnitComparison.GalleryClassIndex(19),Is.EqualTo(LocalClassicUnitPack.TeutonMetalIndex));
+            Assert.That(LocalClassicUnitPack.AvailablePose(LocalClassicUnitPack.TeutonArcherIndex,2),Is.EqualTo(2));
+            Assert.That(LocalClassicUnitPack.FidelityIds.Length+LocalClassicUnitPack.FidelityStart,Is.EqualTo(LocalClassicUnitPack.ClassCount));
+        }
+
+        /// <summary>Camp-local IDs must never collide across independent camps.</summary>
+        [Test]
+        public void CampTroopKeysAreIndependent()
+        {
+            Assert.That(ClassicSpriteArmyRenderer.CampTroopKey(0,7),Is.Not.EqualTo(ClassicSpriteArmyRenderer.CampTroopKey(1,7)));
+            Assert.That(ClassicSpriteArmyRenderer.CampTroopKey(1,7),Is.Not.EqualTo(ClassicSpriteArmyRenderer.CampTroopKey(1,8)));
+        }
+
+        /// <summary>Sample movement and one-shot attack presentation without modifying combat timing.</summary>
+        [TestCase(-1,-1,20,1000,0)]
+        [TestCase(20,19,20,1000,1)]
+        [TestCase(19,20,20,1000,2)]
+        [TestCase(19,20,39,1000,2)]
+        [TestCase(19,20,40,1000,0)]
+        [TestCase(-1,21,20,1000,0)]
+        [TestCase(-1,20,20,0,0)]
+        public void CampTroopPose(int move,int strike,int tick,int duration,int expected)
+        {
+            var troop = new TeutonTroopState { LastMoveTick=move, LastStrikeTick=strike };
+            Assert.That(ClassicSpriteArmyRenderer.CampTroopPose(troop,tick,duration),Is.EqualTo(expected));
         }
 
         /// <summary>Original columns are ordered down, left, up and right for both observed direction counts.</summary>

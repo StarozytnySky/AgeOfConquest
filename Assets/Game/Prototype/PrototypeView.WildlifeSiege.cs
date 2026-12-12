@@ -12,7 +12,7 @@ namespace Aoc.Prototype
             for (int i = 0; i < match.WildlifeCount; i++)
             {
                 var animal = match.WildlifeAt(i);
-                if (animal.Neutral && (match.Fog == null || match.Fog.At(0,animal.Position) == FogState.Visible))
+                if (animal.Neutral && (spriteRenderer == null || !spriteRenderer.HasWildlifeBody(animal.Id)) && (match.Fog == null || match.Fog.At(0,animal.Position) == FogState.Visible))
                     DrawWildlifeLabel(animal.Position,animal.ClassId,0,false);
                 else if (animal.ControlledUnit >= 0 && match.TryGetUnit(animal.ControlledUnit,out UnitState unit) && match.CanSeeUnit(0,unit))
                     DrawWildlifeLabel(unit.Position,unit.ClassId,unit.Health,selectedIds.Contains(unit.Id));
@@ -25,7 +25,7 @@ namespace Aoc.Prototype
                 for (int i = 0; i < match.TeutonTroopCount(camp); i++)
                 {
                     var troop = match.TeutonTroopAt(camp,i);
-                    if (troop.Alive && troop.Outside && (match.Fog == null || match.Fog.At(0,troop.Position) == FogState.Visible))
+                    if (troop.Alive && troop.Outside && (spriteRenderer == null || !spriteRenderer.HasCampTroopBody(camp,troop.Id)) && (match.Fog == null || match.Fog.At(0,troop.Position) == FogState.Visible))
                         DrawWildlifeLabel(troop.Position,troop.ClassId,troop.Health,false);
                 }
             }

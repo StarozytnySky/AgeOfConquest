@@ -16,6 +16,8 @@ shadows = extra.load('prepare-ck-shadows')
 hud = extra.load('prepare-ck-hud')
 ck = extra.ck
 VILLAGERS = ('GVillager', 'GWVillager', 'RVillager', 'RWVillager')
+TEUTONS = ('TeutonArcher', 'TeutonMetal')
+TEUTON_POSES = (('idle', ('idle',)), ('walk', ('walk',)), ('attack', ('attack',)), ('death', ('die',)))
 POSES = (('idle', ('idle',)), ('walk', ('walk',)), ('death', ('die',)))
 EFFECTS = (
     ('Feedback', r'ENTITIES\VISUALS\FEEDBACK\FEEDBACK.ENT.XML', 'anim'),
@@ -83,6 +85,21 @@ def export_hud(assets, data, folder):
     (folder/'hud.json').write_text(json.dumps(dict(schema=1,entries=entries),indent=2),encoding='utf-8')
     return entries
 
+def export_teutons(assets, data, stream, stage, evidence):
+    """Export original directional Teuton bodies and matching native shadows."""
+    for id in TEUTONS:
+        key, entity, record = extra.entity_for(data, assets, id)
+        record.update(id=id, clips=[])
+        for pose, aliases in TEUTON_POSES:
+            record['clips'].append(extra.body_clip(assets, stream, key, entity, pose, aliases, stage/id))
+            try:
+                desc = shadows.unit_clip(assets, stream, key, entity, aliases, stage/'shadows'/id, pose)
+                evidence['shadows'].append(dict(id=id, pose=pose, frames=len(desc['entries'])))
+            except (ValueError, StopIteration, KeyError) as ex:
+                evidence['unsupported'].append(dict(id=id, pose=pose, reason=str(ex)))
+        evidence['bodies'].append(record)
+
+
 def export(source, output):
     """Publish a complete local pack; unsupported shadow clips are explicitly recorded."""
     ck.require(not output.exists(), 'Output directory already exists')
@@ -93,6 +110,7 @@ def export(source, output):
         stage = Path(temp)/'fidelity'
         stage.mkdir()
         with (source/'rle.mmp').open('rb') as stream:
+            export_teutons(assets, data, stream, stage, evidence)
             for id in VILLAGERS:
                 key, entity, record = extra.entity_for(data, assets, id)
                 record.update(id=id, clips=[extra.body_clip(assets,stream,key,entity,pose,aliases,stage/id)
