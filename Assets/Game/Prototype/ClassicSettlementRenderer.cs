@@ -18,6 +18,12 @@ namespace Aoc.Prototype
         private readonly Mesh card;
         private readonly Material material;
         private readonly LocalClassicArchitecturePack local;
+        private readonly LocalClassicArchitecturePack wallBodies, wallSilhouettes;
+        private readonly Material wallMaterial, wallShadowMaterial;
+        internal int VisibleDirectionalWallCount { get; private set; }
+        internal bool UsesDirectionalWalls => wallMaterial != null && wallShadowMaterial != null;
+        internal long DirectionalWallBytes => UsesDirectionalWalls ?
+            4L * (wallBodies.Width * wallBodies.Height + wallSilhouettes.Width * wallSilhouettes.Height) : 0L;
         private readonly LocalClassicShadowPack shadowPack;
         private readonly LocalClassicShadowPack.Atlas shadowAtlas;
         private readonly Matrix4x4[] shadowCards = new Matrix4x4[Capacity];
@@ -57,6 +63,24 @@ namespace Aoc.Prototype
                     material.SetFloat("_IndexedTeam", 1);
                     shadowPack = new LocalClassicShadowPack(shader, compact: compactShadows);
                     shadowAtlas = shadowPack.Architecture(LocalClassicArchitecturePack.Season(match.Environment.Season),local.PixelsPerUnit);
+                    if (LocalClassicArchitecturePack.HasFortificationPack(match.Environment.Season))
+                        wallBodies = LocalClassicArchitecturePack.TryLoad(match.Environment.Season, fortifications: true);
+                    if (wallBodies != null)
+                        wallSilhouettes = LocalClassicArchitecturePack.TryLoad(match.Environment.Season, fortifications: true, silhouettes: true);
+                    if (wallBodies != null && wallSilhouettes != null &&
+                        Mathf.Approximately(wallBodies.PixelsPerUnit,local.PixelsPerUnit) &&
+                        Mathf.Approximately(wallBodies.PixelsPerUnit,wallSilhouettes.PixelsPerUnit))
+                    {
+                        wallMaterial = new Material(shader) { name = "Classic directional walls", enableInstancing = true, mainTexture = wallBodies.Texture };
+                        wallMaterial.SetFloat("_TeamRemap",0); wallMaterial.SetFloat("_IndexedTeam",1);
+                        wallShadowMaterial = new Material(shader) { name = "Classic directional wall shadows", enableInstancing = true,
+                            mainTexture = wallSilhouettes.Texture, renderQueue = 2440 };
+                        wallShadowMaterial.SetFloat("_AtlasShadow",1);
+                        wallShadowMaterial.SetFloat("_ZWrite",0);
+                        wallShadowMaterial.SetFloat("_SrcBlend",(float)BlendMode.SrcAlpha);
+                        wallShadowMaterial.SetFloat("_DstBlend",(float)BlendMode.OneMinusSrcAlpha);
+                    }
+                    else { wallBodies?.Dispose(); wallSilhouettes?.Dispose(); }
                 }
                 material.SetFloat("_RememberedShade", 1);
                 card = ClassicFoliageArt.CreateCard();
@@ -64,6 +88,9 @@ namespace Aoc.Prototype
             catch
             {
                 if (material != null) UnityEngine.Object.Destroy(material);
+                if (wallMaterial != null) UnityEngine.Object.Destroy(wallMaterial);
+                if (wallShadowMaterial != null) UnityEngine.Object.Destroy(wallShadowMaterial);
+                wallBodies?.Dispose(); wallSilhouettes?.Dispose();
                 shadowPack?.Dispose();
                 local?.Dispose();
                 throw;
@@ -113,7 +140,7 @@ namespace Aoc.Prototype
         /// <summary>Submit visible known settlements in one bounded batch; remembered ownership is respected.</summary>
         internal void Render(Match match, Camera camera, ChunkTerrainRenderer chunks, bool strategic, float spriteDepthScale = 1f)
         {
-            VisibleCount = 0;
+            VisibleCount = VisibleDirectionalWallCount = 0;
             int shadowCount = 0;
             if (strategic) return;
             for (int i = 0; i < match.SettlementCount; i++)
@@ -182,7 +209,7 @@ namespace Aoc.Prototype
                 var s = match.StructureAt(i);
                 if (!s.Alive || !match.CanSeeStructure(0,i) || !chunks.IsVisible(s.Position)) continue;
                 int baseIndex = s.Kind == ClassicStructureKind.Tower ? 6 : s.Kind == ClassicStructureKind.Wall ? 8 : s.Kind == ClassicStructureKind.Gate && !s.GateOpen ? 10 : -1;
-                if (baseIndex < 0 || s.Site < 0) continue;
+                if (baseIndex < 0 || s.Site < 0 || UsesDirectionalWalls && s.Kind == ClassicStructureKind.Wall) continue;
                 int slot = baseIndex + nations[s.Site];
                 Vector3 center = new Vector3(s.Position.X/1000f,chunks.GroundHeight(s.Position),s.Position.Z/1000f);
                 var entry = local.At(slot);
@@ -198,7 +225,64 @@ namespace Aoc.Prototype
                 if (count == Capacity) { FlushFortifications(camera,depthScale,count,shadows); count = shadows = 0; }
             }
             FlushFortifications(camera,depthScale,count,shadows);
+            if (UsesDirectionalWalls) RenderDirectionalWalls(match,camera,chunks,depthScale);
         }
+
+        /// <summary>Choose an undirected short-wall sample from the four source connection axes.
+        /// Screen-axis interpretation and the current prototype perimeter are provisional.</summary>
+        internal static int ShortWallIndex(int nation, Vector2 projectedAxis)
+        {
+            if (projectedAxis.sqrMagnitude < .000001f) return nation == 1 ? 16 : 0;
+            int axis = ((Mathf.RoundToInt(Mathf.Atan2(projectedAxis.y,projectedAxis.x)*Mathf.Rad2Deg/45f)%4)+4)%4;
+            int direction = axis == 0 ? 2 : axis == 1 ? 1 : axis == 2 ? 0 : 3;
+            return (nation == 1 ? 16 : 0) + direction;
+        }
+
+        /// <summary>Render the existing single-cell wall samples with short directional bodies.
+        /// This does not construct new walls or alter their navigation footprint.</summary>
+        private void RenderDirectionalWalls(Match match, Camera camera, ChunkTerrainRenderer chunks, float depthScale)
+        {
+            // InitializeStructures currently lays its three perimeter samples along world X.
+            Vector2 axis = new Vector2(camera.transform.right.x,-camera.transform.up.x);
+            int count = 0, shadows = 0;
+            for (int i = 0; i < match.StructureCount; i++)
+            {
+                var s = match.StructureAt(i);
+                if (s.Kind != ClassicStructureKind.Wall || !s.Alive || s.Site < 0 ||
+                    !match.CanSeeStructure(0,i) || !chunks.IsVisible(s.Position)) continue;
+                int slot = ShortWallIndex(nations[s.Site],axis);
+                Vector3 center = new Vector3(s.Position.X/1000f,chunks.GroundHeight(s.Position),s.Position.Z/1000f);
+                var entry = wallBodies.At(slot);
+                cards[count] = entry.Matrix(center+Vector3.up*.08f,camera,EffectivePixelsPerUnit);
+                frames[count] = entry.Frame(wallBodies.Width,wallBodies.Height);
+                Color tint = ClassicPlayerColors.At(match.StructureOwner(i));
+                tints[count++] = new Vector4(tint.r,tint.g,tint.b,0);
+                VisibleDirectionalWallCount++;
+                if (camera.transform.forward.y < -.05f)
+                {
+                    var se = wallSilhouettes.At(slot);
+                    shadowCards[shadows] = se.GroundMatrix(center+Vector3.up*.025f,camera,EffectivePixelsPerUnit);
+                    shadowFrames[shadows++] = se.Frame(wallSilhouettes.Width,wallSilhouettes.Height);
+                }
+                if (count == Capacity) { FlushDirectionalWalls(camera,depthScale,count,shadows); count = shadows = 0; }
+            }
+            FlushDirectionalWalls(camera,depthScale,count,shadows);
+        }
+
+        /// <summary>Submit body and silhouette atlases independently using the existing bounded scratch buffers.</summary>
+        private void FlushDirectionalWalls(Camera camera,float depthScale,int count,int shadows)
+        {
+            if (shadows > 0)
+            {
+                block.Clear(); block.SetVectorArray("_Frame",shadowFrames);
+                Graphics.DrawMeshInstanced(card,0,wallShadowMaterial,shadowCards,shadows,block,ShadowCastingMode.Off,false,0,camera,LightProbeUsage.Off);
+            }
+            if (count == 0) return;
+            block.Clear(); block.SetVectorArray("_Frame",frames); block.SetVectorArray("_Tint",tints);
+            wallMaterial.SetFloat("_SpriteDepthScale",depthScale);
+            Graphics.DrawMeshInstanced(card,0,wallMaterial,cards,count,block,ShadowCastingMode.Off,false,0,camera,LightProbeUsage.Off);
+        }
+
         /// <summary>Render visible original cave entrances and Teuton camps in the same bounded sprite batches.</summary>
         private void RenderMapObjects(Match match, Camera camera, ChunkTerrainRenderer chunks, float depthScale)
         {
@@ -262,6 +346,9 @@ namespace Aoc.Prototype
         {
             UnityEngine.Object.Destroy(card);
             UnityEngine.Object.Destroy(material);
+            if (wallMaterial != null) UnityEngine.Object.Destroy(wallMaterial);
+            if (wallShadowMaterial != null) UnityEngine.Object.Destroy(wallShadowMaterial);
+            wallBodies?.Dispose(); wallSilhouettes?.Dispose();
             shadowPack?.Dispose();
             local?.Dispose();
         }

@@ -3,6 +3,16 @@ using System.Collections.Generic;
 
 namespace Aoc.Simulation
 {
+    /// <summary>A committed bow attack recorded for presentation only; never used to resolve damage.</summary>
+    public readonly struct ClassicArrowVisual
+    {
+        public readonly Position Origin, Target;
+        public readonly int Tick;
+        /// <summary>Capture immutable positions at the existing attack action tick.</summary>
+        public ClassicArrowVisual(Position origin, Position target, int tick)
+        { Origin = origin; Target = target; Tick = tick; }
+    }
+
     public sealed partial class Match
     {
         // All scratch data uses dense slots only until retirement. Persistent history uses stable IDs.
@@ -13,6 +23,61 @@ namespace Aoc.Simulation
         internal const int DefensiveHistoryLimit = 64;
         private int[] retaliationDamage, healing, killerSlot, killerDamage;
         private readonly List<int> activeTraining = new List<int>();
+        // Original Arrow1 clip lasts 495ms; its use as a cosmetic travel duration is provisional.
+        public const int ArrowVisualDurationTicks = 10;
+        public const int ArrowVisualCapacity = 8192;
+        private ClassicArrowVisual[] arrowVisuals;
+        private int arrowVisualHead, arrowVisualCount;
+        public int ArrowVisualCount => arrowVisualCount;
+        public long ArrowVisualDropped { get; private set; }
+
+        /// <summary>Enable bounded presentation history only for an active tactical renderer.</summary>
+        public void SetArrowPresentation(bool enabled)
+        {
+            if (enabled)
+            {
+                if (arrowVisuals == null) arrowVisuals = new ClassicArrowVisual[ArrowVisualCapacity];
+                return;
+            }
+            arrowVisuals = null;
+            arrowVisualHead = arrowVisualCount = 0;
+            ArrowVisualDropped = 0;
+        }
+
+        /// <summary>Read the current chronological presentation history without exposing its storage.</summary>
+        public ClassicArrowVisual ArrowVisualAt(int index)
+        {
+            if ((uint)index >= (uint)arrowVisualCount) throw new ArgumentOutOfRangeException(nameof(index));
+            return arrowVisuals[(arrowVisualHead + index) % ArrowVisualCapacity];
+        }
+
+        /// <summary>Discard expired traces without affecting the authoritative simulation.</summary>
+        private void PruneArrowVisuals()
+        {
+            while (arrowVisualCount > 0 && (long)Tick - arrowVisuals[arrowVisualHead].Tick >= ArrowVisualDurationTicks)
+            {
+                arrowVisualHead = (arrowVisualHead + 1) % ArrowVisualCapacity;
+                arrowVisualCount--;
+            }
+        }
+
+        /// <summary>Record visible bow actions for the current player-zero prototype view, dropping oldest visuals on overflow.</summary>
+        private void RecordArrowVisual(UnitState attacker, UnitState target)
+        {
+            if (arrowVisuals == null || (attacker.ClassId != ClassicUnitClass.GArcher &&
+                attacker.ClassId != ClassicUnitClass.RArcher && attacker.ClassId != ClassicUnitClass.TeutonArcher) ||
+                !CanSeeUnit(0, attacker) || !CanSeeUnit(0, target)) return;
+            if (arrowVisualCount == ArrowVisualCapacity)
+            {
+                ArrowVisualDropped++;
+                arrowVisualHead = (arrowVisualHead + 1) % ArrowVisualCapacity;
+                arrowVisualCount--;
+            }
+            arrowVisuals[(arrowVisualHead + arrowVisualCount) % ArrowVisualCapacity] =
+                new ClassicArrowVisual(attacker.Position, target.Position, Tick);
+            arrowVisualCount++;
+        }
+
         public const int TrainingRange = 2500; // Provisional distance for paired training.
 
         /// <summary>Read the effective combat level, including only a living same-owner commander's reversible bonus.</summary>
@@ -60,6 +125,7 @@ namespace Aoc.Simulation
             int hit = ClassicCombat.EquippedDamage(attacker, target, EffectiveLevel(attacker), EffectiveLevel(target), BloodlustActive);
             hit = ClassicSpecialities.StrikeDamage(attacker, target, hit, Tick);
             ClassicSpecialities.RecordStrike(ref attacker, target.Id, Tick);
+            RecordArrowVisual(attacker, target);
             if ((flags & ClassicSpeciality.DefensiveStand) != 0 && FirstDefensiveStrike(attacker.Id, target.Id)) return;
             if (hit <= 0) return;
             if (classicHits.Count == 0) PrepareClassicHitBuffers();

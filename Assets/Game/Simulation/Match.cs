@@ -539,6 +539,7 @@ namespace Aoc.Simulation
             if (disposed) throw new ObjectDisposedException(nameof(Match));
             if (Result != MatchResult.Running) return;
             Tick++;
+            PruneArrowVisuals();
             phase?.Invoke("start");
             ApplyOrders();
             RevokeInvalidDelegatedOrders();

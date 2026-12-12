@@ -171,6 +171,44 @@ namespace Aoc.Tests
             Assert.That(match.UnitAt(0).Cooldown, Is.GreaterThan(0));
         }
 
+        /// <summary>Cosmetic arrow recording must never alter authoritative damage, movement or recovery.</summary>
+        [Test]
+        public void ArrowPresentationDoesNotChangeCombat()
+        {
+            var visualStore = new ManagedUnitStore();
+            var plainStore = new ManagedUnitStore();
+            using var visual = Match.CreateBenchmark(2,classicRules: true,unitStore: visualStore);
+            using var plain = Match.CreateBenchmark(2,classicRules: true,unitStore: plainStore);
+            foreach (var store in new[] { visualStore, plainStore })
+            {
+                var archer = store[0]; archer.ClassId = ClassicUnitClass.GArcher;
+                archer.Kind = UnitKind.Archer; archer.Health = 140; store[0] = archer;
+                var target = store[1]; target.ClassId = ClassicUnitClass.RGladiator;
+                target.Health = 300; store[1] = target;
+            }
+            visual.SetArrowPresentation(true);
+            bool observed = false;
+            for (int tick = 0; tick < 160; tick++)
+            {
+                visual.Step(); plain.Step();
+                Assert.That(plain.ArrowVisualCount, Is.Zero);
+                Assert.That(visual.UnitCount, Is.EqualTo(plain.UnitCount));
+                for (int i = 0; i < plain.UnitCount; i++)
+                {
+                    Assert.That(visual.UnitAt(i).Id, Is.EqualTo(plain.UnitAt(i).Id));
+                    Assert.That(visual.UnitAt(i).Health, Is.EqualTo(plain.UnitAt(i).Health));
+                    Assert.That(visual.UnitAt(i).Position, Is.EqualTo(plain.UnitAt(i).Position));
+                    Assert.That(visual.UnitAt(i).Cooldown, Is.EqualTo(plain.UnitAt(i).Cooldown));
+                }
+                observed |= visual.ArrowVisualCount > 0;
+                for (int i = 0; i < visual.ArrowVisualCount; i++)
+                    Assert.That(visual.Tick-visual.ArrowVisualAt(i).Tick, Is.InRange(0,Match.ArrowVisualDurationTicks-1));
+            }
+            Assert.That(observed, Is.True);
+            visual.SetArrowPresentation(false);
+            Assert.That(visual.ArrowVisualCount, Is.Zero);
+        }
+
         [Test]
         public void ClassicGridMatchesFullScan()
         {

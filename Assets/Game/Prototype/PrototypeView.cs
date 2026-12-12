@@ -681,6 +681,7 @@ namespace Aoc.Prototype
                 localArchitectureShadows = classicSettlements?.UsesLocalShadows ?? false,
                 localAnimatedWater = chunkRenderer?.UsesAnimatedLocalWater ?? false,
                 localMapObjects = classicSettlements?.UsesLocalMapObjects ?? false,
+                localDirectionalWalls = classicSettlements?.UsesDirectionalWalls ?? false,
                 vegetationArt = vegetationRenderer == null ? "none" : vegetationRenderer.UsesLocalFoliage ? "local-classic (grass fallback)" : vegetationRenderer.UsesClassicSprites ? "packaged-classic" : "mesh",
                 graphicsDevice = SystemInfo.graphicsDeviceType.ToString(),
                 allocatedBytes = UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong(),
@@ -694,6 +695,10 @@ namespace Aoc.Prototype
         internal void FillRenderMetrics(ClassicVisualCapture.Presentation p)
         {
             p.localUnits = spriteRenderer?.LocalVisibleCount ?? 0; p.spriteUnits = RenderedSpriteCount;
+            p.arrowSprites = spriteRenderer?.VisibleArrowCount ?? 0;
+            p.directionalWallSprites = classicSettlements?.VisibleDirectionalWallCount ?? 0;
+            p.directionalWallBytes = classicSettlements?.DirectionalWallBytes ?? 0;
+            p.droppedArrowVisuals = match?.ArrowVisualDropped ?? 0;
             p.localUnitShadows = spriteRenderer?.LocalShadowCount ?? 0; p.corpseSprites = spriteRenderer?.VisibleCorpseCount ?? 0;
             p.unitAtlasBytes = spriteRenderer?.UnitAtlasBytes ?? 0;
             p.shadowAtlasBytes = (spriteRenderer?.ShadowAtlasBytes ?? 0) + (classicSettlements?.ShadowResidentBytes ?? 0);

@@ -90,7 +90,7 @@ namespace Aoc.Prototype
                 GUI.color = old;
             }
             GUI.Label(new Rect(12, Screen.height - 24, Screen.width - 24, 22),
-                showFortifications ? (fortificationShadows != null ? "Wall bodies and silhouettes" : "Wall bodies only") + " | connection and layer metadata in layers.json; runtime mapping pending." :
+                showFortifications ? (fortificationShadows != null ? "Wall bodies and silhouettes" : "Wall bodies only") + " | connection and layer metadata in layers.json; short sample runtime mapping provisional; connected geometry pending." :
                     (shadow != null ? "Original silhouettes loaded" : "No local silhouettes") + " | animated gates and exact sorting pending.");
         }
 

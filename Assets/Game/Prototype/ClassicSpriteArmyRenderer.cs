@@ -46,6 +46,7 @@ namespace Aoc.Prototype
             return 0;
         }
         internal bool HasSiegeStoneArt { get; private set; }
+        internal int VisibleArrowCount { get; private set; }
 
         /// <summary>Only suppress the fallback hull once a real body has been submitted in this frame.</summary>
         internal bool HasShipBody(int id) => renderedShips.Contains(id);
@@ -205,6 +206,10 @@ namespace Aoc.Prototype
             spriteDepthScale = depthScale;
             VisibleCount = BatchCount = LocalVisibleCount = VisibleCorpseCount = LocalShadowCount = shadowCount = 0;
             renderedShips.Clear(); renderedCampTroops.Clear(); renderedWildlife.Clear(); HasSiegeStoneArt = false;
+            VisibleArrowCount = 0;
+            // Do not allocate presentation history in headless matches or if the optional art is absent.
+            var arrow = !strategic && local?.HasArrowArt == true ? local.Get(LocalClassicUnitPack.Arrow1Index,0) : null;
+            match.SetArrowPresentation(arrow != null);
             if (strategic)
             {
                 history.Clear(); corpses.Clear(); lastObservedTick = -1;
@@ -261,6 +266,7 @@ namespace Aoc.Prototype
             DrawSupplementalWorld(match,camera,chunks);
             DrawCampTroops(match,camera,chunks);
             DrawCampCasualties(match,camera,chunks);
+            if (arrow != null) DrawArrows(match,camera,chunks,arrow);
 
             // Do not infer death for hidden units; only draw while the last location remains visible.
             for (int i = corpses.Count - 1; i >= 0; i--)
@@ -496,6 +502,29 @@ namespace Aoc.Prototype
                 180f,point+Vector3.up*.08f,new Vector4(1,1,1,0),camera);
             FlushBody(batches[index*4],camera);
             return true;
+        }
+
+        /// <summary>Interpolate the cosmetic trace without scheduling a hit or following a moved target.</summary>
+        internal static Position ArrowGround(ClassicArrowVisual shot, float progress) => new Position(
+            Mathf.RoundToInt(Mathf.Lerp(shot.Origin.X,shot.Target.X,Mathf.Clamp01(progress))),
+            Mathf.RoundToInt(Mathf.Lerp(shot.Origin.Z,shot.Target.Z,Mathf.Clamp01(progress))));
+
+        /// <summary>Draw the original directional arrow clip and ground shadow for visible committed attacks.</summary>
+        private void DrawArrows(Match match, Camera camera, ChunkTerrainRenderer chunks, LocalClassicUnitPack.Clip clip)
+        {
+            for (int i = 0; i < match.ArrowVisualCount; i++)
+            {
+                var shot = match.ArrowVisualAt(i);
+                int elapsed = match.Tick - shot.Tick;
+                if (elapsed < 0 || elapsed >= Match.ArrowVisualDurationTicks) continue;
+                var point = ArrowGround(shot,elapsed/(float)(Match.ArrowVisualDurationTicks-1));
+                if (!chunks.IsVisible(point) || match.Fog != null && match.Fog.At(0,point) != FogState.Visible) continue;
+                float heading = Heading(new Vector3(shot.Target.X-shot.Origin.X,0,shot.Target.Z-shot.Origin.Z));
+                int frame = clip.Sample(elapsed,heading,false);
+                var foot = SupplementalFoot(chunks,point,.08f);
+                DrawLocalFrame(clip,LocalClassicUnitPack.Arrow1Index,0,frame,foot,new Vector4(1,1,1,0),camera,foot);
+                VisibleArrowCount++;
+            }
         }
 
         /// <summary>Share the existing provisional siege trajectory between original sprites and fallback markers.</summary>

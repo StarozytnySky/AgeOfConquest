@@ -1,7 +1,11 @@
-# Age of Conquest — 0.6.7.6 Complete Classic Visuals (candidate)
+# Age of Conquest — 0.6.7.7 Complete Classic Visuals (candidate)
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## Classic Runtime Visuals & Audit (0.6.7.7, candidate)
+
+Optional original Arrow1 art is submitted for visible committed bow attacks using bounded, presentation-only history. The 495ms source clip is used over a provisional ten-tick trace; damage still resolves at the original simulation action tick. The directional wall packs now replace the existing independent short-wall sample when matched seasonal art is available; native perimeter geometry and layer occlusion remain open. F8 records actual arrow and wall submissions. See [visual audit](docs/ck/CK-0.6.7.7_VISUAL_AUDIT.md) for export and acceptance instructions.
 
 ## Classic Fortification References & Gate Controls (0.6.7.6, candidate)
 

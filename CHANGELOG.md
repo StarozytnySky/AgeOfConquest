@@ -1,3 +1,10 @@
+# 0.6.7.7 — Classic Runtime Visuals & Audit (candidate)
+
+- Record visible committed bow attacks in optional bounded presentation history; submit original Arrow1 sprites and shadows with a provisional ten-tick trace, leaving combat timing and damage unchanged.
+- Use matching seasonal directional short-wall atlases for the existing independent wall sample; preserve old-pack fallback and navigation.
+- Report arrow and directional wall submissions, overflow and nominal wall atlas bytes in visual captures and rendering benchmarks. Synchronize version markers and retain the visual acceptance gate.
+- 127 Python tests passed; nine C# cases authored, not run. Runtime fidelity remains open.
+
 # 0.6.7.6 — Classic Fortification References & Gate Controls (candidate)
 
 - Export all original short/long directional wall bodies and matched silhouettes for both seasons into isolated reference packs, retaining source layer and connection metadata.

@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.6 (Complete Classic Visuals candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.7.7 (Complete Classic Visuals candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Active Classic-only release sequence (supersedes historical next-stage labels)
@@ -32,7 +32,9 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 - [x] 0.6.7.2/0.6.7.5 source batch (0.6.7.5): use original wave and shore-rock layers from existing complete terrain packs, with a second world-aligned water lattice, shared shallow/deep threshold, shoreline and depth blending, and a provisional frozen/looping wave phase. Add two comparison patches. Separate airborne bird and siege-stone body and shadow anchors; share the existing stone arc between native and fallback rendering. No simulation or map geometry changes.
 - [x] 0.6.7.3/0.6.7.6 source batch (0.6.7.6): export all 32 directional wall bodies and silhouettes per season into independent schema-3 reference packs; retain connection points and layer sort metadata. Add a paginated gallery and explicit gate policy actions with original open/close icons. No runtime wall-direction mapping, gate animations, native temporary gate commands or gameplay changes.
 - [ ] 0.6.7.4: native unit animation coverage, direction, shadows and timing; Teuton and Trader runtime presentation, native attack anticipation, neutral controls and paired observations remain open.
-- [ ] 0.6.7.5: combat effects and projectiles; runtime arrows, original timing and placement (loader/gallery ready).
+- [x] 0.6.7.3/0.6.7.5 source batch (0.6.7.7): use optional directional short-wall bodies and matched silhouettes for the existing prototype wall sample, with a provisional projection-to-axis mapping and fallback to the legacy architecture pack; record and render bounded visible bow action traces from original Arrow1 art without altering damage. Record actual arrow/wall submissions in F8 diagnostics and nominal additional atlas bytes.
+- [ ] 0.6.7.5: native arrow launch/impact timing, trajectories, per-class arrow selection, neutral camp/tower/ship shots, fire arrows and hit effects. Current cosmetic traces begin at the existing damage action and do not prove native flight.
+- [ ] 0.6.7.3: native connected fortress geometry, separately rendered architecture layers, exact sort/occlusion and gate animation. Current short-wall sample mapping is provisional.
 - [ ] 0.6.7.6: full contextual HUD, original icons, health geometry, native button layout and interaction, all resolutions.
 - [ ] 0.6.7.7: paired original/candidate visual audit, Unity runtime and 20k full-render verification. Gameplay audit gaps remain mandatory; Adventure deferred; HD blocked.
 
@@ -875,3 +877,7 @@ Next implementation: RTS-03 Units & Formations. All RTS-02.1–02.14 source foun
 - [ ] ART-05 improve water, rivers and shores. Continue parallel ART track; RTS-03.1 remains deferred until the local verification gate is addressed.
 
 CK-11/12: see `docs/ck/CK-11_12_HUD_VISUAL_VALIDATION.md`. Do not mark visual parity complete until the original and prototype are measured and compared in-game.
+
+0.6.7.7 audit remains open: source implementation only; see `docs/ck/CK-0.6.7.7_VISUAL_AUDIT.md`. Adventure deferred, Remastered HD blocked. No user local art or Library distributed.
+
+Verification for 0.6.7.7: 127/127 Python tests passed across 14 suites; nine C# NUnit cases authored, not run. C# and Unity runtime/visual comparison are unverified.

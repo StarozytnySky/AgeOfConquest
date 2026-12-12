@@ -62,6 +62,16 @@ namespace Aoc.Tests
             finally { Object.DestroyImmediate(obj); }
         }
 
+        /// <summary>The cosmetic arrow path clamps endpoints and does not change the stored target.</summary>
+        [TestCase(-1f,0,0)]
+        [TestCase(.5f,500,1000)]
+        [TestCase(2f,1000,2000)]
+        public void ArrowTraceInterpolation(float progress, int x, int z)
+        {
+            var shot = new ClassicArrowVisual(new Position(0,0),new Position(1000,2000),10);
+            Assert.That(ClassicSpriteArmyRenderer.ArrowGround(shot,progress), Is.EqualTo(new Position(x,z)));
+        }
+
         /// <summary>Every texture index and edge flag agrees with the authoritative region adjacency.</summary>
         [Test]
         public void TerritoryTexturePreservesRegionEdges()

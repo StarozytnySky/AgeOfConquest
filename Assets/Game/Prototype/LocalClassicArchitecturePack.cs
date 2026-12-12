@@ -46,6 +46,24 @@ namespace Aoc.Prototype
                 return Matrix4x4.TRS(anchor, camera.transform.rotation, new Vector3(w, h, 1));
             }
 
+            /// <summary>Project the original shadow crop onto the ground without moving its source origin.</summary>
+            internal Matrix4x4 GroundMatrix(Vector3 origin, Camera camera, float pixelsPerUnit)
+            {
+                Vector3 forward = camera.transform.forward, right = camera.transform.right, up = camera.transform.up;
+                right -= forward * (right.y / forward.y);
+                up -= forward * (up.y / forward.y);
+                Vector3 anchor = origin + right * ((left + width * .5f) / pixelsPerUnit)
+                    - up * ((top + height * .875f) / pixelsPerUnit);
+                Matrix4x4 matrix = Matrix4x4.identity;
+                right *= width / pixelsPerUnit;
+                up *= height / pixelsPerUnit;
+                matrix.SetColumn(0, new Vector4(right.x,right.y,right.z,0));
+                matrix.SetColumn(1, new Vector4(up.x,up.y,up.z,0));
+                matrix.SetColumn(2, new Vector4(0,1,0,0));
+                matrix.SetColumn(3, new Vector4(anchor.x,anchor.y,anchor.z,1));
+                return matrix;
+            }
+
             /// <summary>Compute the top of the original cropped body for label placement.</summary>
             internal Vector3 Label(Vector3 origin, Camera camera, float pixelsPerUnit) =>
                 origin + camera.transform.up * (-top / pixelsPerUnit + .3f);
@@ -74,6 +92,14 @@ namespace Aoc.Prototype
 
         /// <summary>AS is the shared non-winter source art; W is the original winter variant.</summary>
         internal static string Season(WorldSeason season) => season == WorldSeason.Winter ? "W" : "AS";
+
+        /// <summary>Check optional directional pack presence without logging an error for older local art.</summary>
+        internal static bool HasFortificationPack(WorldSeason season)
+        {
+            string folder = Path.Combine(LocalClassicTerrainPack.LocalRoot,"fortifications-" + Season(season).ToLowerInvariant());
+            return File.Exists(Path.Combine(folder,"architecture.json")) && File.Exists(Path.Combine(folder,"architecture.png")) &&
+                File.Exists(Path.Combine(folder,"shadows.json")) && File.Exists(Path.Combine(folder,"shadows.png"));
+        }
 
         /// <summary>Use the known local folder and fail closed to the independent packaged art.</summary>
         internal static LocalClassicArchitecturePack TryLoad(WorldSeason season, bool fortifications = false, bool silhouettes = false)

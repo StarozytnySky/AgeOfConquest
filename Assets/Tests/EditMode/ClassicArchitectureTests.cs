@@ -93,6 +93,17 @@ namespace Aoc.Tests
             Assert.That(LocalClassicArchitecturePack.Valid(value,"AS",true), Is.False);
         }
 
+        /// <summary>Map the undirected projected prototype wall axis to the appropriate source sample.</summary>
+        [TestCase(0,1,0,2)]
+        [TestCase(0,0,1,0)]
+        [TestCase(0,1,1,1)]
+        [TestCase(0,1,-1,3)]
+        [TestCase(1,-1,-1,17)]
+        public void ShortWallAxisMapping(int nation, int x, int y, int expected)
+        {
+            Assert.That(ClassicSettlementRenderer.ShortWallIndex(nation,new Vector2(x,y)), Is.EqualTo(expected));
+        }
+
         /// <summary>Each visible gate action must select the policy it advertises.</summary>
         [TestCase(1, ClassicGateMode.Automatic)]
         [TestCase(2, ClassicGateMode.Open)]
