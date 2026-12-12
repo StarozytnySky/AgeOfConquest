@@ -20,7 +20,7 @@ namespace Aoc.Simulation
         public DiplomaticRelation Relation(int first, int second) => ValidPlayer(first) && ValidPlayer(second) ? relations[first, second] : DiplomaticRelation.Neutral;
         public bool IsHostile(int first, int second) => first != second && ValidPlayer(first) && ValidPlayer(second) && (!ClassicRules || relations[first, second] == DiplomaticRelation.Enemy);
 
-        /// <summary>Queue a bilateral relation change; negotiation and multi-player treaties are later work.</summary>
+        /// <summary>Queue a direct bilateral relation change for trusted scenario and legacy callers. Player proposals use QueueDiplomaticOffer.</summary>
         public bool QueueDiplomacy(int faction, int other, DiplomaticRelation next)
         {
             if (!ClassicRules || benchmark || Result != MatchResult.Running || (uint)faction >= PlayerCount || (uint)other >= PlayerCount || faction == other || IsEliminated(faction) || IsEliminated(other) || (uint)next > (uint)DiplomaticRelation.Ally) return false;
@@ -29,8 +29,16 @@ namespace Aoc.Simulation
         private void ApplyDiplomacy(Order order)
         {
             if (!ValidPlayer(order.Faction) || !ValidPlayer(order.TargetId) || IsEliminated(order.Faction) || IsEliminated(order.TargetId)) return;
-            relations[order.Faction, order.TargetId] = relations[order.TargetId, order.Faction] = (DiplomaticRelation)order.SettlementId;
-            if (relations[order.Faction, order.TargetId] == DiplomaticRelation.Enemy) return;
+            var next = (DiplomaticRelation)order.SettlementId;
+            diplomaticOffers[order.Faction,order.TargetId] = diplomaticOffers[order.TargetId,order.Faction] = next;
+            ApplyDiplomaticRelation(order.Faction,order.TargetId,next);
+        }
+
+        /// <summary>Apply a resolved bilateral relation and cancel invalid hostile orders.</summary>
+        private void ApplyDiplomaticRelation(int first, int second, DiplomaticRelation next)
+        {
+            relations[first,second] = relations[second,first] = next;
+            if (next == DiplomaticRelation.Enemy) return;
             // Cancel hostile capture intents on a new ceasefire; allied and neutral players are not valid capture targets.
             expiredCaptureOrders.Clear();
             foreach (var pair in captureOrders) if (TryGetUnit(pair.Key, out UnitState captor) && settlements[pair.Value].Owner >= 0 && !IsHostile(captor.Faction, settlements[pair.Value].Owner)) expiredCaptureOrders.Add(pair.Key);

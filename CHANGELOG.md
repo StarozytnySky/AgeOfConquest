@@ -1,3 +1,11 @@
+# 0.6.6.3 — Classic cargo, diplomacy & victory (candidate)
+
+- Support per-order 250/1000 cargo loads and return-to-origin after loading; keep remaining cargo at full destinations, retire a wagon after a successful complete unload.
+- Permit land deliveries to active non-hostile players without permitting foreign withdrawals; allow outpost tribute under ceasefire and revalidate delivery at arrival.
+- Add independent queued diplomatic offers, bilateral agreement resolution, unilateral downgrades and immediate ceasefire cleanup. Show both offers in the HUD; AI acceptance is still open.
+- Expose the native 80% score warning threshold and rival elimination countdown using existing provisional rating and elimination state.
+- Preserve source hashes, document unverified semantics, add shared regression cases and retain all manual Classic acceptance gates.
+
 # 0.6.6.2 — Classic guard, escort & services (candidate)
 
 - Use the original 120-reference-unit melee stand-ground acquisition radius, return to the anchor on target loss, preserve ranged stationary attacks and validate target visibility and bounds at strike time.

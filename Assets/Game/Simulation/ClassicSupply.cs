@@ -43,10 +43,10 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Transfer as much as possible between one local stock and a living mule, conserving resources.</summary>
-        public static int Transfer(ref SettlementEconomy site, ref UnitState mule, TransportAction action, int stockLimit = ClassicEconomy.StockLimit)
+        public static int Transfer(ref SettlementEconomy site, ref UnitState mule, TransportAction action, int stockLimit = ClassicEconomy.StockLimit, int loadLimit = CargoCapacity)
         {
             if (!mule.Alive || (mule.ClassId != ClassicUnitClass.Wagon && mule.ClassId != ClassicUnitClass.ShipS)) return 0;
-            int free = Math.Max(0, CargoCapacity - mule.CargoGold - mule.CargoFood);
+            int free = Math.Min(Math.Max(0, loadLimit), Math.Max(0, CargoCapacity - mule.CargoGold - mule.CargoFood));
             switch (action)
             {
                 case TransportAction.LoadFood: return Move(ref site.Food, ref mule.CargoFood, free);

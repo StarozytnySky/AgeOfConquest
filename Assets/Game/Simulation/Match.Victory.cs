@@ -16,6 +16,32 @@ namespace Aoc.Simulation
         /// <summary>Expose the provisional team rating of an active participant only.</summary>
         public long TeamRating(int player) => ValidPlayer(player) && !IsEliminated(player) ? teamRatings[TeamOf(player)] : 0;
 
+        /// <summary>Return the longest remaining elimination countdown when every non-allied rival is losing; otherwise -1.</summary>
+        public int RivalEliminationSecondsRemaining(int player)
+        {
+            if (!ValidPlayer(player) || IsEliminated(player) || VictoryRule == ClassicVictoryRule.HomeCapture) return -1;
+            int longest = -1;
+            for (int i = 0; i < PlayerCount; i++)
+            {
+                if (i == player || Relation(player,i) == DiplomaticRelation.Ally) continue;
+                if (!IsEliminated(i) && eliminationRemaining[i] < 0) return -1;
+                longest = Math.Max(longest, eliminationRemaining[i]);
+            }
+            return longest;
+        }
+
+        /// <summary>Return the highest active provisional rating once it strictly exceeds the reference warning threshold.</summary>
+        public long NearScoreRating
+        {
+            get
+            {
+                if (VictoryRule != ClassicVictoryRule.ScoreLimit || InSuddenDeath || Result != MatchResult.Running) return -1;
+                long best = -1;
+                for (int i = 0; i < MaximumPlayers; i++) if (activeRatingTeams[i]) best = Math.Max(best, teamRatings[i]);
+                return best > (long)VictoryLimit * NearScorePercent / 100 && best < VictoryLimit ? best : -1;
+            }
+        }
+
         /// <summary>Share direct allied sight without leaking visibility through unrelated third-party alliances.</summary>
         private int[] SharedSightMasks()
         {

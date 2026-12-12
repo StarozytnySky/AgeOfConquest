@@ -1174,8 +1174,9 @@ namespace Aoc.Prototype
                 int yard = PickStructure(screen);
                 if (yard >= 0 && match.StructureAt(yard).Kind == ClassicStructureKind.Shipyard) site = match.StructureAt(yard).Site;
                 if (site >= 0 && match.TryGetKnownSettlement(0, site, out SettlementState targetSite, out bool current) &&
-                    current && targetSite.Owner == 0)
-                    foreach (int id in selection) match.QueueTransport(0, id, site, pendingTransport);
+                    current && (targetSite.Owner == 0 || targetSite.Owner >= 0 && !match.IsHostile(0,targetSite.Owner) &&
+                        (pendingTransport == TransportAction.UnloadFood || pendingTransport == TransportAction.UnloadGold)))
+                    foreach (int id in selection) match.QueueTransport(0, id, site, pendingTransport, append ? Match.SmallCargoLoad : Match.LargeCargoLoad);
                 // Invalid targets cancel the pending UI command without issuing a move.
                 pendingTransport = TransportAction.None;
                 return;
@@ -1185,7 +1186,7 @@ namespace Aoc.Prototype
                 int destinationSite = PickKnownSettlement(screen);
                 int targetStructure = PickStructure(screen);
                 if (targetStructure >= 0 && match.StructureAt(targetStructure).Kind == ClassicStructureKind.Shipyard) destinationSite = match.StructureAt(targetStructure).Site;
-                if (destinationSite >= 0 && match.TryGetKnownSettlement(0,destinationSite,out SettlementState tributeSite,out bool visible) && visible && tributeSite.Owner == 0 &&
+                if (destinationSite >= 0 && match.TryGetKnownSettlement(0,destinationSite,out SettlementState tributeSite,out bool visible) && visible && tributeSite.Owner >= 0 && !match.IsHostile(0,tributeSite.Owner) &&
                     match.QueueTribute(0,selectedSettlement,destinationSite == selectedSettlement ? -1 : destinationSite)) return;
             }
             if (HandleStructureOrder(screen,contextualAttach)) return;
@@ -1659,6 +1660,7 @@ namespace Aoc.Prototype
             }
             if ((int)match.VictoryRule >= (int)ClassicVictoryRule.ScoreLimit)
                 summary += $" | Rating (provisional): {match.TeamRating(0)}" + (match.InSuddenDeath ? $" | Sudden death {match.VictorySecondsRemaining}s" : match.VictoryRule == ClassicVictoryRule.ScoreLimit ? $" / {match.VictoryLimit}" : $" | {match.VictorySecondsRemaining}s left");
+            if (match.NearScoreRating >= 0) summary += $" | Near score limit: {match.NearScoreRating}/{match.VictoryLimit}";
             battleHud.Label(new Rect(info.x, 2 * scale, info.width, 24 * scale), summary, 16 * scale);
             if (original)
                 DrawClassicEconomy(info,scale);
@@ -1693,8 +1695,10 @@ namespace Aoc.Prototype
             }
             if (pendingTactical != TacticalOrderMode.None) detail = L(TacticalTitle(pendingTactical)) + " | " + L("Right-click destination (Shift queues)");
             if (pendingTransport != TransportAction.None)
-                detail = L(pendingTransport.ToString()) + " | " + L("Right-click an owned settlement");
+                detail = L(pendingTransport.ToString()) + " | " +
+                    (pendingTransport == TransportAction.LoadFood || pendingTransport == TransportAction.LoadGold ? L("Right-click an owned settlement") + " (Shift: 250 / default: 1000)" : "Right-click own or non-hostile settlement");
             if (match.ClassicRules && match.EliminationSecondsRemaining(0) >= 0) detail = $"Elimination: {match.EliminationSecondsRemaining(0)}s | " + detail;
+            else if (match.ClassicRules && match.RivalEliminationSecondsRemaining(0) > 0) detail = $"Rivals losing in {match.RivalEliminationSecondsRemaining(0)}s | " + detail;
             if (selectedSettlement >= 0 && match.ClassicRules && match.TryGetKnownSettlement(0, selectedSettlement, out SettlementState loyaltySite, out bool loyaltyCurrent) && loyaltyCurrent) detail = $"Loyalty: {loyaltySite.Loyalty}% | " + detail;
             if (pendingCapture) detail = "Capture — right-click a settlement";
             if (pendingScoutSite >= 0) detail = "Scout area — right-click the terrain";

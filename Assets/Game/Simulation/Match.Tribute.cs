@@ -22,7 +22,8 @@ namespace Aoc.Simulation
         private bool CanSetTribute(int faction,int source,int destination)
         {
             if (!ClassicRules || benchmark || !ValidPlayer(faction) || IsEliminated(faction) || !OwnsTransportSite(faction,source)) return false;
-            return destination == -1 || source != destination && OwnsTransportSite(faction,destination);
+            return destination == -1 || source != destination && (OwnsTransportSite(faction,destination) ||
+                ClassicEconomy.IsOutpost(settlements[source].Kind) && CanDeliverLandCargo(faction,destination));
         }
 
         /// <summary>Start or stop a persistent physical supply route; existing dispatched carriers are not recalled.</summary>
@@ -68,7 +69,7 @@ namespace Aoc.Simulation
                 bool gold = availableGold > MinimumCargoCreationStock && target.Gold < cap;
                 if (!gold && (availableFood <= MinimumCargoCreationStock || target.Food >= cap)) continue;
                 int yard = ShipyardAt(source), targetYard = ShipyardAt(destination);
-                bool boat = NavalEnabled && shipyardDocks.TryGetValue(yard,out DockPair from) && shipyardDocks.TryGetValue(targetYard,out DockPair to) &&
+                bool boat = OwnsTransportSite(owner,destination) && NavalEnabled && shipyardDocks.TryGetValue(yard,out DockPair from) && shipyardDocks.TryGetValue(targetYard,out DockPair to) &&
                     structures[yard].Alive && structures[targetYard].Alive && WaterRegion(from.Water) == WaterRegion(to.Water);
                 var hint = new NavigationGrid.RouteHint();
                 if (!boat && navigation != null && !navigation.TryGetWaypointForTick(settlements[source].Position,settlements[destination].Position,source,ref hint,out _,out _)) continue;
@@ -76,11 +77,12 @@ namespace Aoc.Simulation
                 var creation = new Order { Faction = owner, SettlementId = source, TargetId = yard, ExpectedItem = outpost ? Math.Min(LargeCargoLoad,gold ? availableGold : availableFood) : LargeCargoLoad, Append = gold };
                 if (boat) ApplyCreateCargoBoat(creation); else if (outpost) CreateLoadedMule(creation); else ApplyCreateCargoMule(creation);
                 if (nextUnitId == id || !TryGetUnit(id,out UnitState carrier)) continue;
-                if (!CanTransportAt(carrier,destination)) continue;
+                var unload = gold ? TransportAction.UnloadGold : TransportAction.UnloadFood;
+                if (!CanTransportAt(carrier,destination,unload)) continue;
                 // Start unloading immediately, using the same physical transfer pipeline as manual orders.
                 int slot = unitSlots[id];
-                carrier.TransportAction = gold ? TransportAction.UnloadGold : TransportAction.UnloadFood;
-                carrier.TransportSite = destination; carrier.Destination = CargoDestination(carrier,destination);
+                carrier.TransportAction = unload;
+                carrier.TransportSite = destination; carrier.TransportLoadLimit = LargeCargoLoad; carrier.Destination = CargoDestination(carrier,destination);
                 carrier.TacticalMode = TacticalOrderMode.None; units[slot] = carrier;
                 int index = activeTransports.BinarySearch(id); if (index < 0) activeTransports.Insert(~index,id);
                 tributeCarriers[source] = id; automaticTributeCarriers.Add(id);

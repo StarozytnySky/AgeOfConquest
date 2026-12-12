@@ -97,9 +97,21 @@ namespace Aoc.Simulation
                     shipPassengers.Add(nextUnitId-1,new System.Collections.Generic.List<int>(0));
             }
         }
-        /// <summary>Validate land carriers and boats using their respective route domains and current ownership.</summary>
-        private bool CanTransportAt(UnitState carrier, int site)
+        /// <summary>Allow land deliveries to an active player under ceasefire, never foreign withdrawals.</summary>
+        private bool CanDeliverLandCargo(int faction, int site)
         {
+            if (!ValidPlayer(faction) || IsEliminated(faction) || (uint)site >= settlements.Count) return false;
+            int owner = settlements[site].Owner;
+            return ValidPlayer(owner) && !IsEliminated(owner) && !IsHostile(faction,owner) &&
+                (navigation == null || navigation.IsWalkable(settlements[site].Position));
+        }
+
+        /// <summary>Validate land carriers and boats using their route domains and the requested cargo direction.</summary>
+        private bool CanTransportAt(UnitState carrier, int site, TransportAction action = TransportAction.None)
+        {
+            if (!ValidPlayer(carrier.Faction) || IsEliminated(carrier.Faction)) return false;
+            if (carrier.ClassId == ClassicUnitClass.Wagon && (action == TransportAction.UnloadFood || action == TransportAction.UnloadGold))
+                return CanDeliverLandCargo(carrier.Faction,site);
             if (!OwnsTransportSite(carrier.Faction,site)) return false;
             if (carrier.ClassId == ClassicUnitClass.Wagon) return true;
             if (carrier.ClassId != ClassicUnitClass.ShipS || !NavalEnabled) return false;

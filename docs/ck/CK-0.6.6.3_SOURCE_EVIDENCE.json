@@ -1,0 +1,67 @@
+{
+  "reference": "Celtic Kings: Rage of War",
+  "pack_sha256": "763580361887d7a330cf3f332e406303734412d85e23fca22365452246f3a7d4",
+  "entry_sha256": {
+    "COMMANDS.XML": "ed62dd6faea1d3d3a45297122a6d6992f936caf3828193f57d043412cc1eebbd",
+    "VXCONST.INI": "d3510960500e1daa6434313a81b536af88b2181e429511780ca0b6f06b863830",
+    "SUBAI\\WAGON_UNLOAD.VS": "9dc36de842f729193992f6ff208294c93a1dab632df46176e4570c9e507872b4",
+    "SUBAI\\WAGON_LOADFOODBIG.VS": "968e615fd8fcca5d7bed44786105ab610eb49f4670eea541adfbf6e06968e450",
+    "SUBAI\\WAGON_LOADFOODSMALL.VS": "993e2f2b5995a339f0f2644dd9b4bababb586ad1bca544dce362be71194d1be6",
+    "SUBAI\\WAGON_LOADGOLDBIG.VS": "1bbe08276617fa595daa69b1db3b06b846c0f81ffea16c155e20bb4fc93244e1",
+    "SUBAI\\WAGON_LOADGOLDSMALL.VS": "4735e6e980455b7681719dca2e21b1317682e6c7f7239dcd75310d629e31b7c8",
+    "SUBAI\\OUTPOST_IDLE.VS": "d04bce27aad40f08af13f43016ba18aa5e1079c67fa45990cff08148a92f9567",
+    "SUBAI\\VILLAGE_IDLE.VS": "7de948430c9f2e3bfe194030ff486a02f96fb9d5ab2a6bdc1ab8952c4d857a9c",
+    "SUBAI\\SHIPYARD_IDLE.VS": "362d6bab25ddd08518667f315542303613515afe1434be9979e7f65d2d277daa",
+    "INTERFACE\\MENU\\DIPLOMACY.INI": "4c4f9032f745db0aa576f4921fdbbf776dde0ff21a83e63858288c58ae04cdc1",
+    "INTERFACE\\EDITOR\\ADVDIPLOMACY.INI": "a8e413003644d6ea34b1644c7c9bb6382efc3328d88db274ac52f29bc8f17f79",
+    "GAMESCRIPTS\\1 ELIMINATION.VS": "1bc578c8eee284a5e3e7397a36529a89b02211f8dedf58720b9b6bd95d39e1a0",
+    "GAMESCRIPTS\\2 SCORE LIMIT.VS": "4928a2e2a13c72bfc0acbc1944f8a7eb1be1bc269d7b4fc6a85224a918b9ba21",
+    "GAMESCRIPTS\\3 TIME LIMIT (MILITARY RATING).VS": "086d7e1da6640cb93771fc957e9f366bd81a0e6581e5c8dfe49ced4fee61714a",
+    "GAMESCRIPTS\\4 TIME LIMIT (SCORE).VS": "f0b4a4b3b2170688c83d0c0bbf1cc62b84d22e90e1b251eb6faff6ed80d80ba0"
+  },
+  "manual_sha256": "32e79b76e0797f30ffef907ca1535426a8e74b0fca395445b649de4c3abf8576",
+  "commands": {
+    "39": {
+      "name": "unload",
+      "rollover": "Unload caravan"
+    },
+    "40": {
+      "name": "loadgold1",
+      "method": "loadgoldbig",
+      "mod": "no",
+      "rollover": "Load 1000 gold"
+    },
+    "41": {
+      "name": "loadgold2",
+      "method": "loadgoldsmall",
+      "mod": "yes",
+      "rollover": "Load 250 gold"
+    },
+    "42": {
+      "name": "loadfood1",
+      "method": "loadfoodbig",
+      "mod": "no",
+      "rollover": "Load 1000 food"
+    },
+    "43": {
+      "name": "loadfood2",
+      "method": "loadfoodsmall",
+      "mod": "yes",
+      "rollover": "Load 250 food"
+    }
+  },
+  "constants": {
+    "EliminationTimeout": 180,
+    "NearScorePercent": 80,
+    "ScoreDelta": 1000,
+    "SuddenDeathTimeout": 300,
+    "MinResQtyToTransport": 100
+  },
+  "observations": [
+    "Native Wagon unload erases the carrier; partial capacity semantics are not visible.",
+    "Manual wagon and boat load commands return to start.",
+    "Outpost supply checks ceasefire with target owner.",
+    "Diplomacy dialog separates your and their policy and includes Allied victory.",
+    "Victory scripts call native team rating and alliance functions; exact formulas not exposed."
+  ]
+}

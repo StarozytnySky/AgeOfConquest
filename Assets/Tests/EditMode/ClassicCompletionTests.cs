@@ -133,6 +133,24 @@ namespace Aoc.Tests
             Assert.That(match.VictorySecondsRemaining, Is.EqualTo(expected));
         }
 
+        /// <summary>Score warnings use the highest active provisional rating and only appear below the configured limit.</summary>
+        [Test]
+        public void NearScoreWarningUsesReferenceThreshold()
+        {
+            var nations = new[] { Civilization.Gaul, Civilization.Roman };
+            using var baseline = new Match(classicRules:true, matchOptions:new ClassicMatchOptions(nations,ClassicVictoryRule.ScoreLimit,enableInfrastructure:false,victoryLimit:1000000));
+            for (int i = 0; i < Match.TicksPerSecond; i++) baseline.Step();
+            long rating = System.Math.Max(baseline.TeamRating(0),baseline.TeamRating(1));
+            Assert.That(rating, Is.GreaterThan(0));
+            Assert.That(baseline.NearScoreRating, Is.EqualTo(-1));
+            int limit = (int)(rating + rating / 10 + 1);
+            using var near = new Match(classicRules:true, matchOptions:new ClassicMatchOptions(nations,ClassicVictoryRule.ScoreLimit,enableInfrastructure:false,victoryLimit:limit));
+            for (int i = 0; i < Match.TicksPerSecond; i++) near.Step();
+            Assert.That(near.Result, Is.EqualTo(MatchResult.Running));
+            Assert.That(near.NearScoreRating, Is.EqualTo(rating));
+            Assert.That(near.RivalEliminationSecondsRemaining(0), Is.EqualTo(-1));
+        }
+
         [Test]
         public void BattleTacticsUsesNativeResearchParameters()
         {

@@ -71,6 +71,52 @@ namespace Aoc.Tests
             Assert.That(match.QueueTacticalAttack(0, new[] { 0 }, 9), Is.True);
         }
 
+        /// <summary>Only mutual offers can establish an alliance; one player can end it without consent.</summary>
+        [Test]
+        public void DiplomaticOffersRequireMutualConsentAndAllowWithdrawal()
+        {
+            using var match = new Match(classicRules: true);
+            Assert.That(match.QueueDiplomaticOffer(0,1,DiplomaticRelation.Ally), Is.True);
+            Assert.That(match.DiplomaticOffer(0,1), Is.EqualTo(DiplomaticRelation.Enemy));
+            match.Step();
+            Assert.That(match.DiplomaticOffer(0,1), Is.EqualTo(DiplomaticRelation.Ally));
+            Assert.That(match.Relation(0,1), Is.EqualTo(DiplomaticRelation.Enemy));
+            Assert.That(match.QueueDiplomaticOffer(1,0,DiplomaticRelation.Neutral), Is.True);
+            match.Step();
+            Assert.That(match.Relation(0,1), Is.EqualTo(DiplomaticRelation.Neutral));
+            Assert.That(match.QueueDiplomaticOffer(1,0,DiplomaticRelation.Ally), Is.True);
+            match.Step();
+            Assert.That(match.Relation(1,0), Is.EqualTo(DiplomaticRelation.Ally));
+            Assert.That(match.QueueDiplomaticOffer(0,1,DiplomaticRelation.Enemy), Is.True);
+            match.Step();
+            Assert.That(match.IsHostile(0,1), Is.True);
+            Assert.That(match.DiplomaticOffer(1,0), Is.EqualTo(DiplomaticRelation.Ally));
+        }
+
+        /// <summary>Negotiated ceasefire clears attacks through the same authoritative cleanup as direct scenario diplomacy.</summary>
+        [Test]
+        public void NegotiatedCeasefireCancelsTarget()
+        {
+            using var match = new Match(classicRules: true);
+            Assert.That(match.QueueTacticalAttack(0,new[] { 0 },9), Is.True);
+            Assert.That(match.QueueDiplomaticOffer(0,1,DiplomaticRelation.Neutral), Is.True);
+            Assert.That(match.QueueDiplomaticOffer(1,0,DiplomaticRelation.Neutral), Is.True);
+            match.Step();
+            Assert.That(match.UnitAt(0).TargetId, Is.EqualTo(-1));
+            Assert.That(match.IsHostile(0,1), Is.False);
+        }
+
+        /// <summary>Invalid and self-directed proposals never enter the order queue.</summary>
+        [Test]
+        public void InvalidDiplomaticOffersAreRejected()
+        {
+            using var match = new Match(classicRules: true);
+            Assert.That(match.QueueDiplomaticOffer(-1,1,DiplomaticRelation.Ally), Is.False);
+            Assert.That(match.QueueDiplomaticOffer(0,0,DiplomaticRelation.Ally), Is.False);
+            Assert.That(match.QueueDiplomaticOffer(0,8,DiplomaticRelation.Ally), Is.False);
+            Assert.That(match.QueueDiplomaticOffer(0,1,(DiplomaticRelation)99), Is.False);
+        }
+
         [Test]
         public void StandingNearSettlementDoesNotCaptureAndLoyaltyRecovers()
         {

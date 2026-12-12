@@ -72,6 +72,64 @@ namespace Aoc.Tests
             Assert.That(mule.CargoFood, Is.EqualTo(8));
         }
 
+        /// <summary>Small load commands cap each transfer without exceeding combined cargo capacity.</summary>
+        [TestCase(TransportAction.LoadFood)]
+        [TestCase(TransportAction.LoadGold)]
+        public void SmallLoadsPreserveStockAndSharedCapacity(TransportAction action)
+        {
+            var site = new SettlementEconomy { Gold = 800, Food = 800 };
+            var mule = new UnitState { ClassId = ClassicUnitClass.Wagon, Health = 200, CargoGold = 600 };
+            Assert.That(ClassicSupply.Transfer(ref site, ref mule, action, loadLimit: Match.SmallCargoLoad), Is.EqualTo(250));
+            Assert.That(ClassicSupply.Transfer(ref site, ref mule, action, loadLimit: Match.SmallCargoLoad), Is.EqualTo(150));
+            Assert.That(mule.CargoGold + mule.CargoFood, Is.EqualTo(1000));
+            Assert.That(site.Gold + mule.CargoGold, Is.EqualTo(1400));
+            Assert.That(site.Food + mule.CargoFood, Is.EqualTo(800));
+        }
+
+        /// <summary>Queue a small gold load and retain the original departure point as the return destination.</summary>
+        [Test]
+        public void SmallQueuedLoadReturnsToOrigin()
+        {
+            using var match = new Match(classicRules: true);
+            int id = RecruitMule(match);
+            Assert.That(match.TryGetUnit(id, out UnitState before), Is.True);
+            var expected = match.SettlementEconomyAt(0);
+            int startTick = match.Tick;
+            match.QueueTransport(0,id,0,TransportAction.LoadGold,Match.SmallCargoLoad);
+            match.Step();
+            for (int i = 0; i < 90 && match.TryGetUnit(id,out var moving) && moving.TransportAction != TransportAction.None; i++) match.Step();
+            Assert.That(match.TryGetUnit(id,out UnitState mule), Is.True);
+            Assert.That(mule.CargoGold, Is.EqualTo(250));
+            Assert.That(mule.TransportAction, Is.EqualTo(TransportAction.None));
+            Assert.That(mule.Destination, Is.EqualTo(before.Position));
+            for (int tick = startTick + 1; tick <= match.Tick; tick++)
+                expected = ClassicEconomy.Advance(expected,match.SettlementAt(0).Kind,tick);
+            Assert.That(match.SettlementEconomyAt(0).Gold, Is.EqualTo(expected.Gold-250));
+        }
+
+        /// <summary>Ceasefire permits a land delivery but not a withdrawal from the recipient; renewed war cancels transit.</summary>
+        [Test]
+        public void CeasefireAllowsDeliveryButNotWithdrawal()
+        {
+            using var match = new Match(classicRules: true);
+            int id = RecruitMule(match);
+            int destination = match.HomeSettlement(1);
+            match.QueueDiplomacy(0,1,DiplomaticRelation.Neutral);
+            match.Step();
+            match.QueueTransport(0,id,destination,TransportAction.LoadGold);
+            match.Step();
+            Assert.That(match.TryGetUnit(id,out UnitState mule), Is.True);
+            Assert.That(mule.TransportAction, Is.EqualTo(TransportAction.None));
+            match.QueueTransport(0,id,destination,TransportAction.UnloadGold);
+            match.Step();
+            Assert.That(match.TryGetUnit(id,out mule), Is.True);
+            Assert.That(mule.TransportAction, Is.EqualTo(TransportAction.UnloadGold));
+            match.QueueDiplomacy(0,1,DiplomaticRelation.Enemy);
+            match.Step();
+            Assert.That(match.TryGetUnit(id,out mule), Is.True);
+            Assert.That(mule.TransportAction, Is.EqualTo(TransportAction.None));
+        }
+
         /// <summary>Both nations can recruit the common mule without modifying the raw source price.</summary>
         [TestCase(0)]
         [TestCase(1)]
@@ -99,6 +157,7 @@ namespace Aoc.Tests
             using var match = new Match(classicRules: true);
             int id = RecruitMule(match);
             int food = match.SettlementEconomyAt(0).Food;
+            Assert.That(match.TryGetUnit(id, out UnitState initial), Is.True);
             match.QueueTransport(0, id, 0, TransportAction.LoadFood);
             match.Step();
             Assert.That(match.TryGetUnit(id, out UnitState mule), Is.True);
@@ -112,11 +171,11 @@ namespace Aoc.Tests
             }
             Assert.That(mule.TransportAction, Is.EqualTo(TransportAction.None));
             Assert.That(mule.CargoFood, Is.EqualTo(food));
+            Assert.That(mule.Destination, Is.EqualTo(initial.Position));
             Assert.That(match.SettlementEconomyAt(0).Food, Is.Zero);
             match.QueueTransport(0, id, 0, TransportAction.UnloadFood);
             match.Step();
-            Assert.That(match.TryGetUnit(id, out mule), Is.True);
-            Assert.That(mule.CargoFood, Is.Zero);
+            Assert.That(match.TryGetUnit(id, out mule), Is.False);
             Assert.That(match.SettlementEconomyAt(0).Food, Is.EqualTo(food));
         }
 
@@ -220,8 +279,7 @@ namespace Aoc.Tests
             Assert.That(match.SettlementEconomyAt(3).Gold, Is.Zero);
             match.QueueTransport(0, id, 3, TransportAction.UnloadGold);
             StepWithPassiveOpponent(match);
-            Assert.That(match.TryGetUnit(id, out mule), Is.True);
-            Assert.That(mule.CargoGold, Is.Zero);
+            Assert.That(match.TryGetUnit(id, out mule), Is.False);
             Assert.That(match.SettlementEconomyAt(3).Gold, Is.EqualTo(ClassicSupply.CargoCapacity));
         }
 

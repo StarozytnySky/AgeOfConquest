@@ -66,6 +66,8 @@ namespace Aoc.Simulation
         public int TrainingPartnerId; // -1 when not training.
         public int SquadMoveSpeed; // Zero means ordinary independent movement.
         public int Food, CargoFood, CargoGold, TransportSite;
+        public int TransportLoadLimit; // Requested per-operation load; zero means default full load.
+        public Position TransportOrigin; // Original position to return to after loading.
         public TransportAction TransportAction;
         public TacticalOrderMode TacticalMode;
         public Position TacticalDestination;

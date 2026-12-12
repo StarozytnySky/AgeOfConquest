@@ -33,7 +33,7 @@ namespace Aoc.Simulation
         private const int CaptureRadius = 4500;
         private const int StockLimit = 1000000;
 
-        private enum OrderKind { Move, Attack, Recruit, Transport, Train, StopTraining, GroupMarch, HeroAttach, HeroDetach, HeroFormation, HeroMove, HeroAttack, Tactical, ItemPickup, ItemDrop, ItemTransfer, ItemUse, Capture, Diplomacy, Explore, Heal, EnterGarrison, ExitGarrison, VisitRuin, TownAction, Research, MassHeal, Jupiter, GateMode, StructureRepair, StructureAttack, BuildCatapult, DisbandCatapult, CatapultAttack, BuildShip, ShipMove, ShipAttack, BoardShip, UnloadShip, Ritual, JoinCatapult, CatapultGround, CatapultUnit, CatapultStop, AnimalFlight, CreateCargoBoat, CreateCargoMule, Tribute, DiplomaticPolicy, Learn, OutpostSales, ScoutArea, GlobalRitual, HelpSacrifice, CaveTravel }
+        private enum OrderKind { Move, Attack, Recruit, Transport, Train, StopTraining, GroupMarch, HeroAttach, HeroDetach, HeroFormation, HeroMove, HeroAttack, Tactical, ItemPickup, ItemDrop, ItemTransfer, ItemUse, Capture, Diplomacy, Explore, Heal, EnterGarrison, ExitGarrison, VisitRuin, TownAction, Research, MassHeal, Jupiter, GateMode, StructureRepair, StructureAttack, BuildCatapult, DisbandCatapult, CatapultAttack, BuildShip, ShipMove, ShipAttack, BoardShip, UnloadShip, Ritual, JoinCatapult, CatapultGround, CatapultUnit, CatapultStop, AnimalFlight, CreateCargoBoat, CreateCargoMule, Tribute, DiplomaticPolicy, Learn, OutpostSales, ScoutArea, GlobalRitual, HelpSacrifice, CaveTravel, DiplomaticOffer }
         private struct Order
         {
             public OrderKind Kind;
@@ -486,15 +486,15 @@ namespace Aoc.Simulation
                 UnitKind = ClassicUnitCatalog.Get(id).Archetype, ClassId = id });
         }
 
-        /// <summary>Queue one physical cargo operation at an owned, walkable settlement.</summary>
-        public void QueueTransport(int faction, int unitId, int settlementId, TransportAction action)
+        /// <summary>Queue one physical cargo operation at a walkable settlement; foreign land cargo can only be delivered under ceasefire.</summary>
+        public void QueueTransport(int faction, int unitId, int settlementId, TransportAction action, int loadLimit = LargeCargoLoad)
         {
             if (!ClassicRules || benchmark || Result != MatchResult.Running ||
                 (uint)action < (uint)TransportAction.LoadFood || (uint)action > (uint)TransportAction.UnloadGold ||
                 !OwnsLivingUnit(faction, unitId) || !TryGetUnit(unitId, out UnitState mule) ||
-                !CanTransportAt(mule, settlementId)) return;
+                !CanTransportAt(mule, settlementId, action) || (loadLimit != SmallCargoLoad && loadLimit != LargeCargoLoad)) return;
             orders.Add(new Order { Kind = OrderKind.Transport, Faction = faction, UnitId = unitId,
-                SettlementId = settlementId, TransportAction = action });
+                SettlementId = settlementId, TransportAction = action, ExpectedItem = loadLimit });
         }
 
         /// <summary>Check the destination against the current owner and navigation state.</summary>
@@ -600,6 +600,7 @@ namespace Aoc.Simulation
                 if (order.Kind == OrderKind.EnterGarrison || order.Kind == OrderKind.ExitGarrison) { ApplyGarrisonOrder(order); continue; }
                 if (order.Kind == OrderKind.Explore) { ApplyExploreOrder(order); continue; }
                 if (order.Kind == OrderKind.Diplomacy) { ApplyDiplomacy(order); continue; }
+                if (order.Kind == OrderKind.DiplomaticOffer) { ApplyDiplomaticOffer(order); continue; }
                 if (order.Kind == OrderKind.DiplomaticPolicy) { ApplyDiplomaticPolicy(order); continue; }
                 if (order.Kind == OrderKind.Tribute) { ApplyTribute(order); continue; }
                 if ((int)order.Kind >= (int)OrderKind.ItemPickup && (int)order.Kind <= (int)OrderKind.ItemUse) { ApplyItemOrder(order); continue; }
@@ -609,11 +610,11 @@ namespace Aoc.Simulation
                 UnitState unit = units[slot];
                 if (order.Kind == OrderKind.Transport)
                 {
-                    if (!CanTransportAt(unit, order.SettlementId)) continue;
+                    if (!CanTransportAt(unit, order.SettlementId, order.TransportAction)) continue;
                     CancelTactical(unit.Id); SuspendHeroFollow(unit.Id); unit.TacticalMode = TacticalOrderMode.None;
                     unit.TrainingPartnerId = -1;
                     unit.SquadMoveSpeed = 0;
-                    unit.TransportAction = order.TransportAction; unit.TransportSite = order.SettlementId;
+                    unit.TransportAction = order.TransportAction; unit.TransportSite = order.SettlementId; unit.TransportLoadLimit = order.ExpectedItem; unit.TransportOrigin = unit.Position;
                     unit.Destination = CargoDestination(unit, order.SettlementId);
                     unit.TargetId = -1; unit.AttackWindup = 0; unit.PendingAttackTarget = -1;
                     int index = activeTransports.BinarySearch(unit.Id);
@@ -942,23 +943,28 @@ namespace Aoc.Simulation
                 { automaticTributeCarriers.Remove(id); activeTransports.RemoveAt(i); continue; }
                 UnitState mule = units[slot];
                 int siteId = mule.TransportSite;
-                bool owned = mule.OnField && CanTransportAt(mule, siteId);
+                bool owned = mule.OnField && CanTransportAt(mule, siteId, mule.TransportAction);
                 if (owned && mule.Position.DistanceSquared(CargoDestination(mule, siteId)) >
                     (long)ClassicSupply.ArrivalRadius * ClassicSupply.ArrivalRadius)
                 { i++; continue; }
+                int transferred = 0;
+                bool unloading = mule.TransportAction == TransportAction.UnloadFood || mule.TransportAction == TransportAction.UnloadGold;
                 if (owned)
                 {
                     SettlementEconomy site = localEconomies[siteId];
-                    ClassicSupply.Transfer(ref site, ref mule, mule.TransportAction, ClassicEconomy.Capacity(settlements[siteId].Kind));
+                    transferred = ClassicSupply.Transfer(ref site, ref mule, mule.TransportAction, ClassicEconomy.Capacity(settlements[siteId].Kind),
+                        mule.TransportLoadLimit > 0 ? mule.TransportLoadLimit : LargeCargoLoad);
                     localEconomies[siteId] = site;
                 }
-                mule.TransportAction = TransportAction.None; mule.TransportSite = -1;
-                mule.Destination = mule.Position;
+                mule.TransportAction = TransportAction.None; mule.TransportSite = -1; mule.TransportLoadLimit = 0;
+                mule.Destination = owned && !unloading ? mule.TransportOrigin : mule.Position;
+                mule.TransportOrigin = default;
                 units[slot] = mule;
                 activeTransports.RemoveAt(i);
                 bool automatic = automaticTributeCarriers.Remove(id);
-                // A failed or partial delivery leaves a manually recoverable carrier, not a stuck tribute route.
-                if (automatic && owned && mule.CargoGold == 0 && mule.CargoFood == 0)
+                // Native land unload consumes the wagon. Keep overflow and empty/no-op orders recoverable.
+                // Preserve the existing automatic boat behavior; manual boat erasure needs separate evidence.
+                if (owned && unloading && transferred > 0 && (automatic || mule.ClassId == ClassicUnitClass.Wagon) && mule.CargoGold == 0 && mule.CargoFood == 0)
                     DamageItemTarget(id, int.MaxValue);
             }
         }
