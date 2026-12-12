@@ -20,10 +20,11 @@ internal static class Program
                 "simulate" when args.Length <= 2 => Simulate(ReadNumber(args, 1, 600, 1, 100000)),
                 "benchmark" or "benchmark-nav" or "benchmark-formation" or "benchmark-roads" when args.Length <= 3 => Benchmark(ReadNumber(args, 1, 5000, 2, Match.MaximumBenchmarkUnits),
                     ReadNumber(args, 2, 120, 1, 100000), mode != "benchmark", mode == "benchmark-formation" || mode == "benchmark-roads"),
-                "benchmark-classic" when args.Length <= 4 => BenchmarkClassic(
+                "benchmark-classic" when args.Length <= 6 => BenchmarkClassic(
                     ReadNumber(args, 1, 20000, 18, Match.MaximumBenchmarkUnits),
                     ReadNumber(args, 2, 1200, 1, 1000000),
-                    args.Length > 3 ? args[3] : "TestResults/classic-performance.json"),
+                    args.Length > 3 ? args[3] : "TestResults/classic-performance.json",
+                    args.Length > 4 ? args[4] : "gameplay", ReadNumber(args, 5, 40, 0, 1000)),
                 "validate-maps" when args.Length <= 5 => ValidateMaps(ReadNumber(args, 1, 3, 1, 128),
                     ReadSeed(args, 2, 1729), args.Length > 3 ? args[3] : "TestResults/map-validation.json",
                     ReadForest(args, 4, ForestDensity.Dense)),
@@ -45,7 +46,7 @@ internal static class Program
     private static int Help()
     {
         Console.WriteLine("play-menu | play | editor | build | player | unity-tests | simulate [ticks] | benchmark [even units] [ticks] | benchmark-nav [even units] [ticks] | benchmark-formation [even units] [ticks] | benchmark-roads [even units] [ticks]");
-        Console.WriteLine("benchmark-classic [even units] [ticks] [JSON path]");
+        Console.WriteLine("benchmark-classic [even units] [ticks] [JSON path] [gameplay|fixed|profile] [warmup ticks]");
         Console.WriteLine("benchmark-roads is a compatibility alias for benchmark-formation (uniform speed).");
         Console.WriteLine("validate-maps [seeds per family/size] [first seed] [JSON path] [forest: None|Sparse|Normal|Dense]");
         Console.WriteLine("validate-map [family] [scale] [seed] [attempts] [JSON path]");
@@ -54,13 +55,20 @@ internal static class Program
     }
 
     /// <summary>Measure the generated Classic world with normal AI, fog, combat and economy enabled.</summary>
-    private static int BenchmarkClassic(int count, int ticks, string path)
+    private static int BenchmarkClassic(int count, int ticks, string path, string mode, int warmupTicks)
     {
+        if (mode != "gameplay" && mode != "fixed" && mode != "profile") throw new ArgumentException("Unknown benchmark mode.");
+        bool fixedPopulation = mode == "fixed";
         if (count % 2 != 0) throw new ArgumentException("Unit count must be even.");
         var setup = Stopwatch.StartNew();
         var terrain = new ProceduralTerrain(WorldLayout.FromScale(8), 1729, MapFamily.Continent, SettlementDensity.Normal);
         var roads = new WorldRoads(new WorldVegetation(terrain, ForestDensity.Dense));
         var navigation = roads.CreateNavigation();
+        if (warmupTicks > 0)
+        {
+            using var warmup = Match.CreateWorldStress(Math.Min(count, 1000), terrain, roads.CreateNavigation(), classicRoster: true);
+            for (int i = 0; i < warmupTicks && warmup.Result == MatchResult.Running; i++) warmup.Step();
+        }
         using var match = Match.CreateWorldStress(count, terrain, navigation, classicRoster: true);
         setup.Stop();
         int Population()
@@ -79,6 +87,25 @@ internal static class Program
             var target = match.World.Clamp(new Position(-unit.Position.X, unit.Position.Z));
             if (navigation.IsWalkable(target)) { match.QueueMove(unit.Faction, unit.Id, target); moveRequests++; }
         }
+        var templates = new List<UnitState>[] { new(), new() };
+        for (int i = 0; i < match.UnitCount; i++)
+        {
+            var unit = match.UnitAt(i);
+            if (unit.OnField && unit.Faction >= 0 && unit.Faction < templates.Length) templates[unit.Faction].Add(unit);
+        }
+        var cursors = new int[templates.Length];
+        var activeByFaction = new int[templates.Length];
+        int replacements = 0, replacementFailures = 0, rawMinimum = initial, overBudget = 0;
+        double refillMs = 0;
+        var phaseTotals = new Dictionary<string, double>();
+        long phaseStart = 0;
+        Action<string>? observer = mode == "profile" ? phase =>
+        {
+            long now = Stopwatch.GetTimestamp();
+            if (phase != "start")
+                phaseTotals[phase] = phaseTotals.GetValueOrDefault(phase) + Stopwatch.GetElapsedTime(phaseStart, now).TotalMilliseconds;
+            phaseStart = now;
+        } : null;
         var times = new double[ticks];
         var timer = new Stopwatch();
         int samples = 0, minimum = initial, peak = initial;
@@ -89,10 +116,34 @@ internal static class Program
         while (samples < ticks && match.Result == MatchResult.Running)
         {
             timer.Restart();
-            match.Step();
+            match.Step(observer);
+            int active = Population();
+            rawMinimum = Math.Min(rawMinimum, active);
+            if (fixedPopulation && match.Result == MatchResult.Running)
+            {
+                long refillStart = Stopwatch.GetTimestamp();
+                Array.Clear(activeByFaction);
+                for (int i = 0; i < match.UnitCount; i++)
+                {
+                    var unit = match.UnitAt(i);
+                    if (unit.OnField && unit.Faction >= 0 && unit.Faction < templates.Length) activeByFaction[unit.Faction]++;
+                }
+                for (int faction = 0; faction < templates.Length; faction++)
+                {
+                    int deficit = templates[faction].Count - activeByFaction[faction];
+                    for (int j = 0; j < deficit; j++)
+                    {
+                        var template = templates[faction][cursors[faction]++ % templates[faction].Count];
+                        if (match.TryRestoreStressUnit(template)) replacements++;
+                        else replacementFailures++;
+                    }
+                }
+                active = Population();
+                refillMs += Stopwatch.GetElapsedTime(refillStart).TotalMilliseconds;
+            }
             timer.Stop();
             times[samples++] = timer.Elapsed.TotalMilliseconds;
-            int active = Population();
+            if (timer.Elapsed.TotalMilliseconds > 1000.0 / Match.TicksPerSecond) overBudget++;
             minimum = Math.Min(minimum, active);
             peak = Math.Max(peak, active);
         }
@@ -104,10 +155,15 @@ internal static class Program
         double sum = 0;
         for (int i = 0; i < samples; i++) sum += times[i];
         double p95 = Percentile(.95), p99 = Percentile(.99);
-        bool sustained = samples == ticks && minimum >= count;
+        bool sustained = samples == ticks && initial >= count && minimum >= count && replacementFailures == 0;
         bool tickBudget = samples == ticks && p99 <= 1000.0 / Match.TicksPerSecond;
+        bool completed = samples == ticks;
+        bool passed = completed && initial >= count && tickBudget && (!fixedPopulation || sustained);
         WriteValidationJson(path, new
         {
+            Mode = mode, WarmupTicks = warmupTicks, Passed = passed, Completed = completed,
+            RawMinimumActive = rawMinimum, Replacements = replacements, ReplacementFailures = replacementFailures,
+            RefillMs = refillMs, OverBudgetTicks = overBudget, PhaseTotalsMs = phaseTotals,
             Workload = "Classic generated continent, managed simulation, two factions, seed 1729",
             Runtime = Environment.Version.ToString(), OS = Environment.OSVersion.ToString(),
             LogicalProcessors = Environment.ProcessorCount,
@@ -121,7 +177,8 @@ internal static class Program
             SustainedPopulation = sustained, TickBudget = tickBudget, MatchResult = match.Result.ToString(),
             RenderingMeasured = false, MultiplayerMeasured = false
         });
-        return sustained && tickBudget ? 0 : 1;
+        Console.WriteLine($"Mode={mode}; completed={completed}; initial={initial}; minimum={minimum}; raw minimum={rawMinimum}; P99={p99:F2}ms; over budget={overBudget}; replacements={replacements}; replacement failures={replacementFailures}; passed={passed}");
+        return passed ? 0 : 1;
     }
 
     /// <summary>Parse a bounded positive integer or use the supplied default.</summary>
@@ -170,7 +227,7 @@ internal static class Program
             VegetationVersion = WorldVegetation.GeneratorVersion, SettlementVersion = WorldSettlements.GeneratorVersion,
             RoadsVersion = WorldRoads.GeneratorVersion, RequestedSeed = seed, Scale = scale, Family = family.ToString(),
             Playable = success, EffectiveSeed = generated?.EffectiveSeed, ElapsedMs = Stopwatch.GetElapsedTime(start).TotalMilliseconds, Attempts = reports });
-        Console.WriteLine($"{family} / x{scale} / requested {seed}: {(success ? $"accepted {generated.EffectiveSeed}" : "rejected")} ({reports.Count} attempts)");
+        Console.WriteLine($"{family} / x{scale} / requested {seed}: {(success ? $"accepted {generated!.EffectiveSeed}" : "rejected")} ({reports.Count} attempts)");
         return success ? 0 : 1;
     }
 

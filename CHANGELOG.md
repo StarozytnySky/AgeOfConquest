@@ -1,3 +1,10 @@
+# 0.6.4.2 — Performance diagnostics
+
+- Separate natural gameplay and boundary-replenished stress workloads; include replenishment and population accounting in measured tick time.
+- Add isolated warmup, optional phase timings, budget spike counts and actionable runner output.
+- Add short runs, optional extreme workloads and selectable soak duration; fix nullable launcher warning.
+- Managed/Unity compilation and new runtime measurements pending.
+
 # 0.6.4.1 — Performance diagnostics continuation
 
 - Prune redundant faction-presence and friendly food-carrier cell scans.

@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.4.1 (performance source candidate; measured runtime and final acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.4.2 (performance diagnostics source candidate; final acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Current release sequence — Celtic Kings Fidelity
@@ -29,6 +29,24 @@ CK-13.7 resumed at the user's direction in 0.5.0. Supply/transport
 implementation remains unchanged; previous visual and measured performance gates remain open. Original assets must remain local and are
 not distributed. See `docs/ck/CK-12_01_03_ASSET_IMPORT.md` and
 `docs/ck/ASSET_DECODE_VALIDATION.json`.
+
+## Performance diagnostics 0.6.4.2
+
+Prior 0.6.4.1 user run: 405 managed tests passed; all five P99 tick-budget gates passed, but natural population declined. At 20k initial units P99 was 13.73 ms and final active population 19,508. These are historical results, not validation of the new code.
+
+| Gate | Status |
+| --- | --- |
+| PERF-01/02 Separate gameplay and fixed boundary population | Implemented in source; runtime pending |
+| PERF-03 Population diagnostics | Raw minimum, replacements and failures reported; individual loss causes open |
+| PERF-04/05 Phase timing and isolated warmup | Implemented in source; runtime pending |
+| PERF-06 Tick spikes | Count reported; root-cause attribution open |
+| PERF-07 Multi-faction stress | Open |
+| PERF-08/09 Configurable soak, quick and console reports | Implemented in source |
+| PERF-10 Nullable launcher warning | Source correction; compile pending |
+| PERF-11 Unity rendering | Open |
+| PERF-12 Final acceptance gates | Revised; acceptance open |
+
+Fixed mode replenishes active units at tick boundaries, not within a tick; raw minimum is reported separately. Replacement and accounting costs are included. Natural gameplay does not require survivors to equal initial population. Both modes require full execution and P99 within 50 ms; fixed mode additionally requires population at every measured boundary. Maximum tick spikes remain visible and require investigation. No claim of 20k sustained runtime until new results are available.
 
 ## Performance & Stability continuation (0.6.4.1 — source candidate)
 

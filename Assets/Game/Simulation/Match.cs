@@ -74,6 +74,7 @@ namespace Aoc.Simulation
         private readonly bool coastalStarts;
         private readonly bool useSpatialGrid;
         private bool disposed;
+        private bool worldStress;
         public int Tick { get; private set; }
         public MatchResult Result { get; private set; }
         public int UnitCount => units.Count;
@@ -197,9 +198,21 @@ namespace Aoc.Simulation
                 if (match.UnitCount != totalUnits)
                     throw new InvalidOperationException("The generated world has insufficient distinct land cells for this stress workload.");
                 match.Fog?.Refresh(match.units, match.settlements, match.structures);
+                match.worldStress = true;
                 return match;
             }
             catch { match.Dispose(); throw; }
+        }
+
+        /// <summary>Restore a stress workload using a previously captured unit template.
+        /// Not available to normal matches; replacement identities are always new.</summary>
+        public bool TryRestoreStressUnit(UnitState template)
+        {
+            if (!worldStress || disposed || Result != MatchResult.Running)
+                throw new InvalidOperationException("Replacement is restricted to active world stress matches.");
+            if (!template.OnField || !ValidPlayer(template.Faction) || IsEliminated(template.Faction))
+                return false;
+            return Spawn(template.Faction, template.Kind, template.Position, template.ClassId);
         }
 
         /// <summary>Initialize all bounded simulation buffers and optionally attach static navigation.</summary>
@@ -483,19 +496,25 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Advance exactly one authoritative simulation tick.</summary>
-        public void Step()
+        public void Step() => Step(null);
+
+        /// <summary>Advance a tick with optional diagnostic phase boundaries; observers must not mutate the match.</summary>
+        public void Step(Action<string> phase)
         {
             if (disposed) throw new ObjectDisposedException(nameof(Match));
             if (Result != MatchResult.Running) return;
             Tick++;
+            phase?.Invoke("start");
             ApplyOrders();
             RevokeInvalidDelegatedOrders();
             ResolveDelayedItems();
             UpdateHeroFollow();
+            phase?.Invoke("orders");
             MoveUnits();
             if (ClassicRules && !benchmark) { ResolveGarrisonEntries(); ResolveRuinVisits(); ResolveNaval(); }
             if (useSpatialGrid) grid.Rebuild(units);
             if (ClassicRules && !benchmark && wildlife.Count != 0) AdvanceNeutralWildlife();
+            phase?.Invoke("movement-spatial");
             ResolveCombat();
             if (ClassicRules && !benchmark) ResolveStructures();
             if (!benchmark) { if (ClassicRules) ResolveClassicCapture(); else CaptureSettlements(); }
@@ -507,10 +526,13 @@ namespace Aoc.Simulation
                 if (Tick % ClassicSupply.HungerTicks == 0) ResolveSupply();
             }
             if (ClassicRules && !benchmark && hasCasualties) { ResolveSinking(); ResolveMassHealDeaths(); }
+            phase?.Invoke("combat-services");
             RetireCasualties();
             if (ClassicRules && !benchmark) { ResolveStrategicServices(); ResolveTribute(); }
             if (Result == MatchResult.Running) { AdvanceTacticalPlans(); AdvanceExplorers(); }
+            phase?.Invoke("retirement-tactics");
             if (Fog != null && Tick % WorldFog.RefreshPeriod == 0) Fog.Refresh(units, settlements, structures, SharedSightMasks(), scoutSight);
+            phase?.Invoke("fog");
             if (benchmark) return;
             if (ClassicRules)
             {
@@ -520,6 +542,7 @@ namespace Aoc.Simulation
             }
             else if (Tick % TicksPerSecond == 0) Produce();
             if (Result == MatchResult.Running && Tick % (TicksPerSecond * 5) == 0) PlanOpponent();
+            phase?.Invoke("economy-ai");
         }
 
         /// <summary>Resolve queued stable IDs at the tick boundary and apply validated orders.</summary>
