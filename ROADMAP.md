@@ -1,7 +1,35 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.5.1 (Classic Acceptance continuation; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.6 (Complete Classic Gameplay candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
+
+## Active Classic-only release sequence (supersedes historical next-stage labels)
+
+User reported that all requested 0.6.5.1 tests passed. No individual logs were supplied in that message; do not infer manual, GPU or soak acceptance. Complete remaining 0.6.x stages without per-stage approval. Classic fidelity is a hard prerequisite for Remastered HD. No original feature may be silently dropped from the parity scope; original multiplayer modes are included in the eventual Classic acceptance scope, while new online features are outside it.
+
+| Stage | Remaining scope | Status |
+| --- | --- | --- |
+| 0.6.6 | Complete Classic Gameplay | In progress; typed attack, approach, hero combat reposition and multi-faction fixture changes authored |
+| 0.6.7 | Complete Classic Visuals | Open; paired camera, terrain, architecture, units, effects, HUD and animations |
+| 0.6.8 | Save, Load & Replay | Open; authoritative state, command boundary, schema, integrity, autosave, replay and migrations |
+| 0.6.9 | Map & Scenario Editor | Open; original map/scenario semantics, validation, trigger and event editing |
+| 0.6.10 | Adventure, Audio & Polish | Open; original campaign, tutorial, audio and original multiplayer modes before parity gate |
+| 0.6.11 | Final Classic Release Audit | Open; original-versus-candidate evidence, 20k full game, soak, clean packaging and license audit |
+| 0.7.x | Remastered HD | BLOCKED until full Classic acceptance |
+
+### 0.6.6 — Complete Classic Gameplay
+
+- [x] Re-read original COMMANDS.XML and Stonehenge scripts; implement partial `attack_unit_type`, positional unit `approach` and `moveinfight` (hero-only combat reposition with seven-second hold). Stable IDs, visibility and hostile checks, selection ownership and existing tactical queues retained. Ctrl modifier for typed attack is source-backed; approach binding is provisional.
+- [x] Enable infrastructure in all managed stress faction counts and matching warmup; require it in runner and review. Add four tactical and two multi-faction NUnit cases and one Python regression method. All 108 offline Python tests passed; new managed benchmarks not measured here.
+- [ ] 0.6.6.1: exact typed attack/approach/combat reposition behavior, remaining three unresolved commands (`transport`, `teleport`, `help-sacrifice`) and two Stonehenge rituals. Starvation food amount/timing and native Teuton tent behavior remain unresolved.
+- [ ] 0.6.6.2: combat, formations, hero command and progression parity; paired original observations and adjustments.
+- [ ] 0.6.6.3: economy, settlements, garrisons, services, cargo, recruitment and research parity.
+- [ ] 0.6.6.4: diplomacy negotiation, shared control and victory rules; original multiplayer semantics.
+- [ ] 0.6.6.5: siege, naval and wildlife parity, including neutral Teuton entities.
+- [ ] 0.6.6.6: advanced AI, multiple armies, difficulty and original behavior.
+- [ ] 0.6.6.7: complete gameplay audit; execute current C# tests, stress and paired scenarios before declaring complete.
+
+Ledger: 144 partial, 2 missing, 3 unresolved, 1 scenario; all 150 manual acceptance cases remain open. See `docs/ck/CK-0.6.6_GAMEPLAY_CHECKPOINT.md`.
 
 ## 0.6.5.1–0.6.5.4 — Combined Classic Acceptance continuation (0.6.5.1 candidate)
 
@@ -44,7 +72,7 @@ See `docs/ck/CK-13_14_FINAL_CLASSIC_ACCEPTANCE.md`. 4/8 player benchmarks disabl
 - 0.4.x: local asset decoding, calibration and renderer integration.
 - 0.5.x: CK-13.7 hero squads started in 0.5.0; CK-13.8 progression implemented in 0.5.1; 0.5.1.1 contextual hero selection/attach and nonblocking movement; 0.5.1.2 road-neutral routing and uniform land speed; 0.5.1.3 coordinated marches, direct steering and click feedback; 0.5.2 advanced orders, queueing, follow/reform and training approach; 0.5.3 combines CK-13.10 inventory, CK-13.11 explicit capture/loyalty, two-player CK-13.12 diplomacy, CK-13.13 baseline AI and CK-13.9 Explore. Continue larger implementation batches; defer full runtime tests to final audit at user request.
 - 0.6.x: CK-13.14 gameplay fidelity, missing implementation, visual acceptance, performance and stability, including 20k active units.
-- 0.7.x: optional independent Remastered HD art pack.
+- 0.7.x: BLOCKED until every original Classic gameplay, visual and original-mode acceptance gate is verified; no HD development before full original fidelity.
 
 | Stage | Status | Gate |
 | --- | --- | --- |
@@ -58,7 +86,7 @@ See `docs/ck/CK-13_14_FINAL_CLASSIC_ACCEPTANCE.md`. 4/8 player benchmarks disabl
 | CK-12.8 | Local shadow exporter/renderer, indexed team mask, alpha and common origin depth implemented in source | 69/72 unit shadow clips, 24 architecture samples, 60 marked unit body atlases; exact alpha/ramp, terrain relief, multi-layer occlusion and Unity validation open |
 | CK-12.9 | Local HUD exporter, faction skins, portraits, command states and fog-filtered minimap implemented in source | 233 real textures verified; 62 Python tests; exact original layout, complete contextual panels, XP icon/layout and Unity/runtime acceptance open |
 | CK-12.10 | Fidelity Lab, measured profile preview, local foliage and comparison tools; user reports 0.4.6 works well | 77 Python tests, 36 real foliage cards verified; paired original screenshot measurements and final visual sign-off remain open |
-| CK-12.11 | Deferred to 0.7.x | Optional independent HD art |
+| CK-12.11 | Blocked until full Classic acceptance | No HD work authorized before full original fidelity |
 | CK-12.12 | Bounded CPU atlas preparation, R8 shadow storage, hot-path improvements and full-roster benchmark implemented in source | 82 Python tests; 143 actual atlas PNGs verified offline; Unity compile, GPU validation, profiling and measured 20k target open |
 
 CK-13.7 resumed at the user's direction in 0.5.0. Supply/transport

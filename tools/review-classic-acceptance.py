@@ -105,7 +105,7 @@ def benchmark_passes(data, count, ticks, mode, players, workload):
             and data.get("Mode") == mode and data.get("Players") == players
             and data.get("Workload") == workload and data.get("RequestedUnits") == count
             and data.get("RequestedTicks") == ticks and data.get("ExecutedTicks") == ticks
-            and data.get("InfrastructureEnabled") is (players == 2) and data.get("FogEnabled") is True
+            and data.get("InfrastructureEnabled") is True and data.get("FogEnabled") is True
             and data.get("InitialActive", -1) >= count and data.get("TickBudget") is True
             and 0 <= data.get("P99Ms", float("inf")) <= 50
             and (mode != "fixed" or (data.get("SustainedPopulation") is True
@@ -165,7 +165,7 @@ def review_run(directory, version):
     return {"status": "failed" if failed else "passed", "failedChecks": failed,
             "profile": results.get(f"profile-20000-{ticks}", {}).get("status", "missing"),
             "soakMinutes": options.get("soak_minutes") if options.get("soak") else 0,
-            "limit": "Managed boundary-population and automated gates only; 4/8 factions disable infrastructure. No GPU or original-game parity claim."}
+            "limit": "Managed boundary-population and automated gates only; All faction counts require infrastructure. No GPU or original-game parity claim."}
 
 
 def sha256(path):

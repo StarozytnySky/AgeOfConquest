@@ -1166,6 +1166,7 @@ namespace Aoc.Prototype
             TacticalOrderMode mode = pendingTactical != TacticalOrderMode.None ? pendingTactical : alternative ? TacticalOrderMode.AttackMove : TacticalOrderMode.Move;
             bool explicitGround = pendingTactical != TacticalOrderMode.None && pendingTactical != TacticalOrderMode.AttackMove;
             bool contextualAttach = pendingTactical == TacticalOrderMode.None && !alternative && !append;
+            bool typeOrApproach = alternative && pendingTactical == TacticalOrderMode.None && !IsStrategicView;
             pendingTactical = TacticalOrderMode.None;
             if (pendingTransport != TransportAction.None)
             {
@@ -1229,6 +1230,18 @@ namespace Aoc.Prototype
                 }
                 return;
             }
+            if (typeOrApproach && enemy < 0 && match.ClassicRules && selection.Count > 0)
+            {
+                int friendly = PickUnit(screen, 0, preciseOrder: true);
+                if (friendly >= 0)
+                {
+                    ExpandOrderSelection();
+                    int commander = SelectedHero();
+                    match.QueueApproachUnit(0, orderSelection, friendly, append,
+                        commander >= 0 && IsExclusiveHeroSelection(commander) ? commander : -1);
+                    return;
+                }
+            }
             if (contextualAttach && friendlyHero >= 0 && match.TryQueueHeroAttachFromSelection(0, friendlyHero, selection)) return;
             if (!explicitGround && enemy >= 0)
             {
@@ -1236,7 +1249,10 @@ namespace Aoc.Prototype
                 if (match.ClassicRules)
                 {
                     ExpandOrderSelection();
-                    match.QueueTacticalAttack(0, orderSelection, enemy, append, hero >= 0 && IsExclusiveHeroSelection(hero) ? hero : -1);
+                    if (typeOrApproach)
+                        match.QueueAttackUnitType(0, orderSelection, enemy, append, hero >= 0 && IsExclusiveHeroSelection(hero) ? hero : -1);
+                    else
+                        match.QueueTacticalAttack(0, orderSelection, enemy, append, hero >= 0 && IsExclusiveHeroSelection(hero) ? hero : -1);
                     foreach (int id in orderSelection) if (match.TryGetUnit(id,out UnitState vessel) && vessel.ClassId == ClassicUnitClass.ShipL) match.QueueShipAttack(0,id,enemy);
                 }
                 else if (hero >= 0 && IsExclusiveHeroSelection(hero)) match.QueueHeroAttack(0, hero, enemy);
@@ -1251,14 +1267,14 @@ namespace Aoc.Prototype
             if (Terrain != null)
             {
                 if (TerrainProjection.TryPick(Terrain, ray, out Position hit))
-                    IssueMove(hit, mode, append);
+                    IssueMove(hit, mode, append, contextualAttach);
                 return;
             }
             Plane plane = new Plane(Vector3.up, Vector3.zero);
             if (!plane.Raycast(ray, out float distance)) return;
             Vector3 p = ray.GetPoint(distance);
             var destination = new Position(Mathf.RoundToInt(p.x * 1000), Mathf.RoundToInt(p.z * 1000));
-            if (match.World.Clamp(destination).Equals(destination)) IssueMove(destination, mode, append);
+            if (match.World.Clamp(destination).Equals(destination)) IssueMove(destination, mode, append, contextualAttach);
         }
 
         /// <summary>Resolve exactly one selected owned commander for contextual commands.</summary>
@@ -1298,12 +1314,14 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Dispatch a move and show immediate local feedback for the ground click.</summary>
-        private void IssueMove(Position destination, TacticalOrderMode mode, bool append)
+        private void IssueMove(Position destination, TacticalOrderMode mode, bool append, bool contextualHero)
         {
             if (selection.Count == 0 || match.Result != MatchResult.Running) return;
             int hero = SelectedHero();
             bool queued;
-            if (match.ClassicRules)
+            if (match.ClassicRules && contextualHero && !IsStrategicView && hero >= 0 && IsExclusiveHeroSelection(hero) &&
+                match.QueueHeroCombatReposition(0, hero, destination)) queued = true;
+            else if (match.ClassicRules)
             {
                 ExpandOrderSelection();
                 queued = match.QueueTacticalGround(0, orderSelection, mode, destination, append, hero >= 0 && IsExclusiveHeroSelection(hero) ? hero : -1);

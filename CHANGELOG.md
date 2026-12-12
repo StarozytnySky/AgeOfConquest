@@ -1,3 +1,10 @@
+# 0.6.6 — Complete Classic Gameplay (candidate)
+
+- Add typed hostile unit attack with deterministic visible same-class retargeting and visible-unit positional approach, and hero-only combat reposition with a seven-second hold, using existing tactical command queues. Bind Ctrl-right-click on units in tactical view; exact behavior and approach shortcut remain open.
+- Request full infrastructure in managed 4/8-faction benchmarks and corresponding warmup; require enabled infrastructure in acceptance reports.
+- Add six NUnit cases and one Python regression method; refresh original command ledger (144 partial, 2 missing, 3 unresolved, 1 scenario).
+- Record user-reported 0.6.5.1 test success and extend Classic-only roadmap. Block Remastered HD until full original parity. No original assets or cache are shipped; no C# or Unity execution claimed for this candidate.
+
 # 0.6.5.1 — Classic Acceptance continuation (candidate)
 
 - Guard invalid/eliminated recruitment requests and add three shared regression cases.

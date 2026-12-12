@@ -47,7 +47,9 @@ GROUPS = (
     ('partial', 'peasant recruitment', 'Match.Recruitment.cs', [56,57]),
     ('partial', 'outpost services', 'Match.StrategicServices.cs', [62,63]),
     ('partial', 'temporary scouting service', 'Match.StrategicServices.cs', [114]),
-    ('unresolved', 'command semantics', None, [9,11,12,16,29,30]),
+    ('partial', 'typed attack and positional approach', 'Match.TacticalOrders.cs', [11,12]),
+    ('partial', 'hero combat reposition', 'Match.TacticalOrders.cs', [29]),
+    ('unresolved', 'command semantics', None, [9,16,30]),
     ('scenario', 'adventure transport', None, [6]),
 )
 
@@ -82,6 +84,20 @@ def audit(source):
                 refs.append(key)
                 if key in pack.entries:
                     scripts[key] = hashlib.sha256(pack.read(key)).hexdigest()
+        # These native script dispatches are declared in UNIT/HERO class methods, not COMMANDS.XML attributes.
+        extra_methods = {
+            9: ('UNIT_TRANSPORT', 'UNIT_TRANSPORT_VERIFY', 'HERO_TRANSPORT'),
+            11: ('UNIT_ATTACK_UNIT_TYPE', 'HERO_ATTACK_UNIT_TYPE', 'UNIT_ENGAGE_UNIT_TYPE', 'HERO_ENGAGE_UNIT_TYPE', 'UNIT_ATTACK_VERIFY'),
+            12: ('UNIT_APPROACH', 'HERO_APPROACH'),
+            16: ('UNIT_TELEPORT', 'HERO_TELEPORT'),
+            29: ('HERO_MOVEINFIGHT', 'HERO_MOVEINFIGHT_VERIFY'),
+        }
+        for method in extra_methods.get(index, ()):
+            key = 'SUBAI\\' + method + '.VS'
+            if key not in pack.entries:
+                raise ValueError(f'Missing original method script: {key}')
+            refs.append(key)
+            scripts[key] = hashlib.sha256(pack.read(key)).hexdigest()
         entries.append(dict(index=index, name=node.attrib['name'], objects=[obj.get('obj') for obj in node if obj.get('obj')],
                             status=status, area=area, representative_source=path, script_references=sorted(set(refs))))
     for key in ('COMMANDS.XML','VXCONST.INI','FORMATIONS.XML','ITEMS.XML'):

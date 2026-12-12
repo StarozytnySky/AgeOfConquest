@@ -69,14 +69,17 @@ internal static class Program
         var options = new ClassicMatchOptions(
             Enumerable.Range(0, players).Select(i => i % 2 == 0 ? Civilization.Gaul : Civilization.Roman).ToArray(),
             victoryRule: players == 2 ? ClassicVictoryRule.HomeCapture : ClassicVictoryRule.Elimination,
-            enableInfrastructure: players == 2);
+            enableInfrastructure: true);
         var setup = Stopwatch.StartNew();
         var terrain = new ProceduralTerrain(WorldLayout.FromScale(8), 1729, MapFamily.Continent, SettlementDensity.Normal);
         var roads = new WorldRoads(new WorldVegetation(terrain, ForestDensity.Dense));
         var navigation = roads.CreateNavigation();
         if (warmupTicks > 0)
         {
-            using var warmup = Match.CreateWorldStress(Math.Min(count, 1000), terrain, roads.CreateNavigation(), classicRoster: true, matchOptions: new ClassicMatchOptions(new[] { Civilization.Gaul, Civilization.Roman }, ClassicVictoryRule.HomeCapture, enableInfrastructure: players == 2));
+            int multiple = players % 2 == 0 ? players : 2 * players;
+            int warmupCount = Math.Min(count, 1000);
+            warmupCount -= warmupCount % multiple;
+            using var warmup = Match.CreateWorldStress(warmupCount, terrain, roads.CreateNavigation(), classicRoster: true, matchOptions: options);
             for (int i = 0; i < warmupTicks && warmup.Result == MatchResult.Running; i++) warmup.Step();
         }
         using var match = Match.CreateWorldStress(count, terrain, navigation, classicRoster: true, matchOptions: options);

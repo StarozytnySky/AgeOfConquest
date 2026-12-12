@@ -40,6 +40,7 @@ namespace Aoc.Simulation
                 var squad = heroSquads.Find(heroId);
                 if (!TryGetUnit(heroId, out UnitState hero) || !hero.Alive || squad == null || squad.Members.Count == 0)
                 { retiredFollowHeroes.Add(heroId); continue; }
+                if (tacticalOwners.TryGetValue(heroId, out TacticalPlan heroPlan) && heroPlan.Current.HeroCombatReposition) continue;
                 if (!dirtyHeroFormations.Contains(heroId)) continue;
                 if (hero.TrainingPartnerId >= 0) continue;
                 bool busy = hero.TargetId >= 0 || hero.AttackWindup > 0 || !hero.Position.Equals(hero.Destination) || tacticalOwners.ContainsKey(heroId);

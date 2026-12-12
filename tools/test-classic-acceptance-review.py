@@ -64,6 +64,17 @@ class ReviewTests(unittest.TestCase):
         data["P99Ms"] = 51
         self.assertFalse(review.benchmark_passes(data, 20000, 1200, "gameplay", 2, "distributed"))
 
+    def test_multifaction_infrastructure_required(self):
+        for players in (4, 8):
+            data = {"Passed": True, "Completed": True, "Mode": "fixed", "Players": players,
+                    "Workload": "distributed", "RequestedUnits": 20000, "RequestedTicks": 1200,
+                    "ExecutedTicks": 1200, "InitialActive": 20000, "TickBudget": True,
+                    "P99Ms": 20, "InfrastructureEnabled": True, "FogEnabled": True,
+                    "SustainedPopulation": True, "MinimumActive": 20000, "ReplacementFailures": 0}
+            self.assertTrue(review.benchmark_passes(data, 20000, 1200, "fixed", players, "distributed"))
+            data["InfrastructureEnabled"] = False
+            self.assertFalse(review.benchmark_passes(data, 20000, 1200, "fixed", players, "distributed"))
+
     def test_unity_xml_requires_discovery_and_no_failures(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "results.xml"

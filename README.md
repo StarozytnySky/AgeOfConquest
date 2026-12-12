@@ -1,15 +1,19 @@
-# Age of Conquest — 0.6.5.1 Classic Acceptance continuation
+# Age of Conquest — 0.6.6 Complete Classic Gameplay (candidate)
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
 
-## Final Classic Acceptance (0.6.5.1, candidate)
+## Complete Classic Gameplay (0.6.6, candidate)
+
+The Classic edition must match the original Celtic Kings: Rage of War before any Remastered HD development. The active sequence is 0.6.6–0.6.11; see [current roadmap](ROADMAP.md) and [gameplay checkpoint](docs/ck/CK-0.6.6_GAMEPLAY_CHECKPOINT.md). The initial typed-attack, approach and hero combat reposition commands are partial, not native parity.
+
+## Final Classic Acceptance (current candidate)
 
 Run `python tools/run-classic-acceptance.py --final` for standard managed/stress,
 launcher, Unity EditMode/PlayMode and Windows build checks. The review tool
 `tools/review-classic-acceptance.py` prepares evidence for all 150 original
 command declarations and checks the selected reports, source archive and
-player manifest. The final runner repeats the 20k gameplay workload and uses a unique build directory. Two-player fixtures explicitly enable infrastructure; 4/8 player fixtures still do not. Final acceptance is open; see
+player manifest. The final runner repeats the 20k gameplay workload and uses a unique build directory. All managed faction-count fixtures now request infrastructure, including 4/8 players. New runtime measurements remain pending. Final acceptance is open; see
 [current acceptance instructions](docs/ck/CK-13_14_ACCEPTANCE_CONTINUATION.md).
 
 ## Performance & Stability (0.6.4, source candidate)
@@ -95,7 +99,7 @@ Select soldiers to show Move, Attack, Patrol and Stand ground in the first
 four HUD buttons. With a hero selected, use **Orders** (last bottom button)
 to switch from army management to tactical commands. Arm a command, then
 right-click its destination. Default ground right-click issues Move;
-Ctrl+right-click ground issues Attack Move. Shift+right-click appends ground
+Ctrl+right-click ground issues Attack Move. In the tactical view, Ctrl+right-click a visible hostile unit to attack its class, or a friendly unit to approach its observed position. An explicitly armed command retains priority. The original XML specifies Ctrl for typed attack; the approach binding is provisional. Ordinary tactical ground right-click with only a hero selected can trigger a short combat reposition when enemies are in sight, the destination is within half sight, and the hero is not standing ground; the army keeps its orders and the hero holds for seven seconds after arrival. Shift+right-click appends ground
 or target commands to the same selection's finite plan. Patrol and Stand
 ground are ongoing terminal orders; replace them with a normal command.
 Attach with a regular right-click on a friendly hero, select the hero to

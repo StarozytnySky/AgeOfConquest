@@ -73,6 +73,29 @@ namespace Aoc.Tests
             Assert.That(grid.FindFoodMule(units, source, 4000, 3), Is.EqualTo(2));
         }
 
+        /// <summary>Every stress faction retains its owned home and independent infrastructure in the full fixture.</summary>
+        [TestCase(4)] [TestCase(8)]
+        public void MultiFactionStressRetainsInfrastructure(int players)
+        {
+            var terrain = new ProceduralTerrain(WorldLayout.FromScale(8),1729,MapFamily.Continent,SettlementDensity.Normal);
+            var roads = new WorldRoads(new WorldVegetation(terrain,ForestDensity.Dense));
+            var nations = new Civilization[players];
+            for (int i = 0; i < players; i++) nations[i] = i % 2 == 0 ? Civilization.Gaul : Civilization.Roman;
+            using var match = Match.CreateWorldStress(players * 20,terrain,roads.CreateNavigation(),classicRoster:true,
+                matchOptions: new ClassicMatchOptions(nations, ClassicVictoryRule.Elimination, enableInfrastructure:true));
+            Assert.That(match.InfrastructureEnabled, Is.True);
+            Assert.That(match.StructuresEnabled, Is.True);
+            for (int faction = 0; faction < players; faction++)
+            {
+                int home = match.HomeSettlement(faction);
+                Assert.That(match.SettlementAt(home).Owner, Is.EqualTo(faction));
+                Assert.That(match.StructureAt(match.SettlementCenterAt(home)).Owner, Is.EqualTo(faction));
+                Assert.That(match.LivingCount(faction), Is.EqualTo(20));
+            }
+            for (int i = 0; i < 120; i++) match.Step();
+            Assert.That(match.Tick, Is.EqualTo(120));
+        }
+
         /// <summary>The opt-in CK-12.12 fixture uses every playable visual class and real living units.</summary>
         [Test]
         public void ClassicStressUsesCompleteRoster()

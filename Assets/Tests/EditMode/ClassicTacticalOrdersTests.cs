@@ -57,6 +57,87 @@ namespace Aoc.Tests
             Assert.That(match.GetTacticalMode(0, 1), Is.EqualTo(TacticalOrderMode.AttackTarget));
         }
 
+        /// <summary>A typed attack retains the selected class when its first target becomes hidden.</summary>
+        [Test]
+        public void TypedAttackRetargetsOnlyVisibleMatchingClass()
+        {
+            var store = new ManagedUnitStore();
+            using var match = new Match(classicRules: true, unitStore: store);
+            var first = store[10]; var replacement = store[14];
+            replacement.ClassId = first.ClassId; store[14] = replacement;
+            Assert.That(match.QueueAttackUnitType(0, new[] { 1 }, first.Id), Is.True);
+            match.Step();
+            Assert.That(match.UnitAt(1).TargetId, Is.EqualTo(first.Id));
+            first = store[10]; first.RitualHidden = true; store[10] = first;
+            replacement = store[14];
+            Position attackerPosition = store[1].Position;
+            replacement.Position = replacement.Destination = new Position(attackerPosition.X + 6000, attackerPosition.Z);
+            store[14] = replacement;
+            match.Step();
+            Assert.That(match.UnitAt(1).TargetId, Is.EqualTo(replacement.Id));
+            replacement = store[14]; replacement.RitualHidden = true; store[14] = replacement;
+            match.Step();
+            Assert.That(match.UnitAt(1).TargetId, Is.EqualTo(-1));
+        }
+
+        /// <summary>Approach uses the visible snapshot and never queues a hostile attack or accepts a hidden object.</summary>
+        [Test]
+        public void ApproachUsesVisiblePositionWithoutTargeting()
+        {
+            var store = new ManagedUnitStore();
+            using var match = new Match(classicRules: true, unitStore: store);
+            var target = store[9];
+            Assert.That(match.QueueApproachUnit(0, new[] { 1 }, target.Id), Is.True);
+            target.RitualHidden = true; store[9] = target;
+            Assert.That(match.QueueApproachUnit(0, new[] { 1 }, target.Id), Is.False);
+            Assert.That(match.QueueAttackUnitType(0, new[] { 1 }, target.Id), Is.False);
+            Assert.That(match.QueueApproachUnit(-1, new[] { 1 }, 2), Is.False);
+            match.Step();
+            Assert.That(match.UnitAt(1).TargetId, Is.EqualTo(-1));
+            Assert.That(match.UnitAt(1).Destination, Is.EqualTo(target.Position));
+        }
+
+        /// <summary>A hero combat reposition does not replace the attached soldier's existing attack.</summary>
+        [Test]
+        public void HeroCombatRepositionPreservesArmyAttackAndHolds()
+        {
+            var store = new ManagedUnitStore();
+            using var match = new Match(classicRules: true, unitStore: store);
+            match.QueueHeroAttach(0, 0, new[] { 1 });
+            match.Step();
+            var enemy = store[9];
+            Position start = store[0].Position;
+            enemy.Position = enemy.Destination = new Position(start.X + 6000, start.Z);
+            store[9] = enemy;
+            Assert.That(match.QueueTacticalAttack(0, new[] { 0, 1 }, enemy.Id, hero: 0), Is.True);
+            match.Step();
+            Position destination = store[0].Position;
+            Assert.That(match.QueueHeroCombatReposition(0, 0, destination), Is.True);
+            match.Step();
+            Assert.That(match.UnitAt(0).TargetId, Is.EqualTo(-1));
+            Assert.That(match.UnitAt(1).TargetId, Is.EqualTo(enemy.Id));
+            Assert.That(match.HeroCommander(0, 1), Is.EqualTo(0));
+            for (int i = 0; i < 10; i++) match.Step();
+            Assert.That(match.GetTacticalMode(0, 0), Is.EqualTo(TacticalOrderMode.Move));
+            Assert.That(match.UnitAt(0).Position, Is.EqualTo(destination));
+        }
+
+        /// <summary>Reject combat reposition without a local visible enemy, outside half sight, or while standing ground.</summary>
+        [Test]
+        public void HeroCombatRepositionChecksSourceConditions()
+        {
+            var store = new ManagedUnitStore();
+            using var match = new Match(classicRules: true, unitStore: store);
+            Position start = store[0].Position;
+            Assert.That(match.QueueHeroCombatReposition(0, 0, start), Is.False);
+            var enemy = store[9]; enemy.Position = enemy.Destination = new Position(start.X + 6000, start.Z); store[9] = enemy;
+            Assert.That(match.QueueHeroCombatReposition(0, 0, new Position(start.X + 8000, start.Z)), Is.False);
+            Assert.That(match.QueueHeroCombatReposition(0, 0, start), Is.True);
+            Assert.That(match.QueueTacticalGround(0, new[] { 0 }, TacticalOrderMode.StandGround, start), Is.True);
+            match.Step();
+            Assert.That(match.QueueHeroCombatReposition(0, 0, start), Is.False);
+        }
+
         /// <summary>A slain explicit target is retired and a complete hero roster starts reforming.</summary>
         [Test]
         public void HeroReformsAfterTargetDies()

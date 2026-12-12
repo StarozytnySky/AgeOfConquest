@@ -109,7 +109,7 @@ def main():
                               f"initial={data['InitialActive']}, min={data['MinimumActive']}, "
                               f"P99={data['P99Ms']:.2f}ms, over-budget={data['OverBudgetTicks']}, "
                               f"population={data['SustainedPopulation']}, tick-budget={data['TickBudget']}")
-                    if (data["Passed"] is not True or data.get("InfrastructureEnabled") is not (int(command[-2]) == 2)
+                    if (data["Passed"] is not True or data.get("InfrastructureEnabled") is not True
                             or data.get("FogEnabled") is not True):
                         status = "failed"
                         detail += ", workload settings or benchmark failed"

@@ -17,12 +17,15 @@ namespace Aoc.Simulation
             public TacticalStep Current;
             public Position PatrolOrigin;
             public bool Reforming, WasEngaged;
+            public int HoldUntil;
         }
         private struct TacticalStep
         {
             public TacticalOrderMode Mode;
             public Position Destination;
             public int Target;
+            public bool FilterClass, HeroCombatReposition;
+            public ClassicUnitClass TargetClass;
         }
         private readonly List<TacticalPlan> tacticalPlans = new List<TacticalPlan>();
         private readonly Dictionary<int, TacticalPlan> tacticalOwners = new Dictionary<int, TacticalPlan>();
@@ -40,6 +43,93 @@ namespace Aoc.Simulation
         {
             if ((uint)faction >= PlayerCount || !TryGetUnit(target, out UnitState enemy) || !IsHostile(faction, enemy.Faction) || !CanSeeUnit(faction, enemy)) return false;
             return QueueTactical(faction, ids, new TacticalStep { Mode = TacticalOrderMode.AttackTarget, Destination = enemy.Position, Target = target }, append, hero);
+        }
+
+        /// <summary>Attack a visible hostile class, then select another visible member of that class after target loss.
+        /// The original command identifies a type; native search radius and target ordering remain unverified.</summary>
+        public bool QueueAttackUnitType(int faction, IReadOnlyList<int> ids, int example, bool append = false, int hero = -1)
+        {
+            if (!TryGetUnit(example, out UnitState enemy) || !CanSeeUnit(faction, enemy) || !IsHostile(faction, enemy.Faction)) return false;
+            return QueueTactical(faction, ids, new TacticalStep { Mode = TacticalOrderMode.AttackTarget,
+                Destination = enemy.Position, Target = example, FilterClass = true, TargetClass = enemy.ClassId }, append, hero);
+        }
+
+        /// <summary>Approach a currently visible unit's position without selecting it as a combat target.
+        /// This first implementation uses a position snapshot, not continuous following or native object offsets.</summary>
+        public bool QueueApproachUnit(int faction, IReadOnlyList<int> ids, int target, bool append = false, int hero = -1)
+        {
+            if (!TryGetUnit(target, out UnitState unit) || !CanSeeUnit(faction, unit)) return false;
+            return QueueTacticalGround(faction, ids, TacticalOrderMode.Move, unit.Position, append, hero);
+        }
+
+        /// <summary>Queue the original nearby hero combat reposition as an independent hero order.
+        /// The army retains its current commands. The native Goto attack-interruption semantics remain provisional.</summary>
+        public bool QueueHeroCombatReposition(int faction, int hero, Position destination)
+        {
+            if (!CanHeroCombatReposition(faction, hero, destination)) return false;
+            return QueueTactical(faction, new[] { hero }, new TacticalStep { Mode = TacticalOrderMode.Move,
+                Destination = destination, Target = -1, HeroCombatReposition = true }, false, -1);
+        }
+
+        /// <summary>Mirror HERO_MOVEINFIGHT_VERIFY: visible nearby enemies, destination within half sight, not stand-ground.</summary>
+        private bool CanHeroCombatReposition(int faction, int id, Position destination)
+        {
+            if (!ClassicRules || benchmark || Result != MatchResult.Running || !OwnsLivingUnit(faction, id) ||
+                !TryGetUnit(id, out UnitState hero) || hero.ClassId != ClassicUnitClass.Hero || hero.TacticalMode == TacticalOrderMode.StandGround ||
+                !World.Contains(destination) || navigation != null && !navigation.IsWalkable(destination)) return false;
+            int sight = ClassicUnitCatalog.Get(hero.ClassId).Sight * ReferenceScale;
+            int half = sight / 2;
+            if (hero.Position.DistanceSquared(destination) >= (long)half * half) return false;
+            for (int i = 0; i < units.Count; i++)
+            {
+                var enemy = units[i];
+                if (IsHostile(faction, enemy.Faction) && CanSeeUnit(faction, enemy) &&
+                    hero.Position.DistanceSquared(enemy.Position) <= (long)sight * sight) return true;
+            }
+            return false;
+        }
+
+        /// <summary>Choose the closest jointly visible hostile of the requested class within squad sight, using stable IDs for ties.
+        /// This scan happens only at command start or target loss, never for every soldier every tick.</summary>
+        private bool TryFindClassTarget(TacticalPlan plan, ClassicUnitClass targetClass, out UnitState target)
+        {
+            target = default;
+            long x = 0, z = 0;
+            int count = 0;
+            long minX = long.MaxValue, minZ = long.MaxValue, maxX = long.MinValue, maxZ = long.MinValue;
+            foreach (int id in plan.Ids)
+                if (TryGetUnit(id, out UnitState member) && member.OnField && member.Faction == plan.Faction)
+                {
+                    x += member.Position.X; z += member.Position.Z; count++;
+                    int sight = TacticalSight(member);
+                    minX = Math.Min(minX, (long)member.Position.X - sight); maxX = Math.Max(maxX, (long)member.Position.X + sight);
+                    minZ = Math.Min(minZ, (long)member.Position.Z - sight); maxZ = Math.Max(maxZ, (long)member.Position.Z + sight);
+                }
+            if (count == 0) return false;
+            Position center = new Position((int)(x / count), (int)(z / count));
+            long best = long.MaxValue;
+            bool found = false;
+            for (int i = 0; i < units.Count; i++)
+            {
+                UnitState candidate = units[i];
+                if (candidate.ClassId != targetClass || candidate.Position.X < minX || candidate.Position.X > maxX ||
+                    candidate.Position.Z < minZ || candidate.Position.Z > maxZ || !IsHostile(plan.Faction, candidate.Faction) ||
+                    !CanSeeUnit(plan.Faction, candidate) || !CanSeeUnit(plan.Controller, candidate) ||
+                    !IsHostile(plan.Controller, candidate.Faction)) continue;
+                long distance = center.DistanceSquared(candidate.Position);
+                if (found && (distance > best || distance == best && candidate.Id >= target.Id)) continue;
+                bool withinSquadSight = false;
+                foreach (int id in plan.Ids)
+                {
+                    if (!TryGetUnit(id, out UnitState member) || !member.OnField || member.Faction != plan.Faction) continue;
+                    int sight = TacticalSight(member);
+                    if (member.Position.DistanceSquared(candidate.Position) <= (long)sight * sight)
+                    { withinSquadSight = true; break; }
+                }
+                if (!withinSquadSight) continue;
+                target = candidate; best = distance; found = true;
+            }
+            return found;
         }
 
         /// <summary>Grant tactical land control only to living, direct allies on the configured team.</summary>
@@ -159,9 +249,19 @@ namespace Aoc.Simulation
         /// <summary>Start a finite or persistent step with current validated group membership and geometry.</summary>
         private bool StartTacticalStep(TacticalPlan plan, TacticalStep step)
         {
-            if (step.Mode == TacticalOrderMode.AttackTarget)
+            if (step.HeroCombatReposition)
             {
-                if (!TryGetUnit(step.Target, out UnitState target) || !IsHostile(plan.Faction, target.Faction) || !CanSeeUnit(plan.Faction, target)) return false;
+                if (plan.Ids.Count != 1 || !CanHeroCombatReposition(plan.Faction, plan.Ids[0], step.Destination)) return false;
+                ApplyMoveTo(plan.Ids[0], step.Destination, 0);
+                plan.HoldUntil = 0;
+            }
+            else if (step.Mode == TacticalOrderMode.AttackTarget)
+            {
+                bool validTarget = TryGetUnit(step.Target, out UnitState target) && IsHostile(plan.Faction, target.Faction) &&
+                    CanSeeUnit(plan.Faction, target) && (!step.FilterClass || target.ClassId == step.TargetClass &&
+                    CanSeeUnit(plan.Controller, target) && IsHostile(plan.Controller, target.Faction));
+                if (!validTarget && (!step.FilterClass || !TryFindClassTarget(plan, step.TargetClass, out target))) return false;
+                step.Target = target.Id; step.Destination = target.Position;
                 bool attackers = false;
                 foreach (int id in plan.Ids) if (TryGetUnit(id, out UnitState unit) && ClassicCombat.CanAttack(unit.ClassId)) { attackers = true; break; }
                 if (!attackers) return false;
@@ -234,6 +334,15 @@ namespace Aoc.Simulation
                     engaged |= unit.TargetId >= 0 || unit.AttackWindup > 0;
                     if (unit.TargetId >= 0 || unit.AttackWindup > 0 || !unit.Position.Equals(unit.TacticalDestination) && plan.Current.Mode != TacticalOrderMode.AttackTarget) done = false;
                 }
+                // The original hero-only move waits seven seconds after reaching the requested point.
+                if (plan.Current.HeroCombatReposition)
+                {
+                    UnitState hero = units[unitSlots[plan.Ids[0]]];
+                    if (!hero.Position.Equals(hero.TacticalDestination)) { index++; continue; }
+                    if (plan.HoldUntil == 0) plan.HoldUntil = Tick + 7 * TicksPerSecond;
+                    if (Tick < plan.HoldUntil) { index++; continue; }
+                    done = true;
+                }
                 // Formation selection during an active ground order can change its slots,
                 // including a persistent stand-ground order that would otherwise never finish.
                 if (!engaged && Tick % 5 == 0 && plan.Current.Mode != TacticalOrderMode.AttackTarget &&
@@ -256,6 +365,13 @@ namespace Aoc.Simulation
                     leg.Destination = plan.PatrolOrigin;
                     if (StartTacticalStep(plan, leg)) plan.PatrolOrigin = end;
                     index++; continue;
+                }
+                if (plan.Current.Mode == TacticalOrderMode.AttackTarget && plan.Current.FilterClass &&
+                    TryFindClassTarget(plan, plan.Current.TargetClass, out UnitState replacement))
+                {
+                    TacticalStep next = plan.Current;
+                    next.Target = replacement.Id; next.Destination = replacement.Position;
+                    if (StartTacticalStep(plan, next)) { index++; continue; }
                 }
                 if (plan.Current.Mode == TacticalOrderMode.AttackTarget && CompleteHeroRoster(plan) && plan.Ids.Count > 1 && !plan.Reforming)
                 {

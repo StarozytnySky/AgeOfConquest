@@ -2,9 +2,9 @@
   "reference": "Celtic Kings: Rage of War",
   "command_sha256": "ed62dd6faea1d3d3a45297122a6d6992f936caf3828193f57d043412cc1eebbd",
   "counts": {
-    "partial": 141,
+    "partial": 144,
     "missing": 2,
-    "unresolved": 6,
+    "unresolved": 3,
     "scenario": 1
   },
   "source_inventory": {
@@ -145,7 +145,11 @@
       "status": "unresolved",
       "area": "command semantics",
       "representative_source": null,
-      "script_references": []
+      "script_references": [
+        "SUBAI\\HERO_TRANSPORT.VS",
+        "SUBAI\\UNIT_TRANSPORT.VS",
+        "SUBAI\\UNIT_TRANSPORT_VERIFY.VS"
+      ]
     },
     {
       "index": 10,
@@ -165,10 +169,16 @@
       "objects": [
         "Unit"
       ],
-      "status": "unresolved",
-      "area": "command semantics",
-      "representative_source": null,
-      "script_references": []
+      "status": "partial",
+      "area": "typed attack and positional approach",
+      "representative_source": "Assets/Game/Simulation/Match.TacticalOrders.cs",
+      "script_references": [
+        "SUBAI\\HERO_ATTACK_UNIT_TYPE.VS",
+        "SUBAI\\HERO_ENGAGE_UNIT_TYPE.VS",
+        "SUBAI\\UNIT_ATTACK_UNIT_TYPE.VS",
+        "SUBAI\\UNIT_ATTACK_VERIFY.VS",
+        "SUBAI\\UNIT_ENGAGE_UNIT_TYPE.VS"
+      ]
     },
     {
       "index": 12,
@@ -176,10 +186,13 @@
       "objects": [
         "Obj"
       ],
-      "status": "unresolved",
-      "area": "command semantics",
-      "representative_source": null,
-      "script_references": []
+      "status": "partial",
+      "area": "typed attack and positional approach",
+      "representative_source": "Assets/Game/Simulation/Match.TacticalOrders.cs",
+      "script_references": [
+        "SUBAI\\HERO_APPROACH.VS",
+        "SUBAI\\UNIT_APPROACH.VS"
+      ]
     },
     {
       "index": 13,
@@ -220,7 +233,10 @@
       "status": "unresolved",
       "area": "command semantics",
       "representative_source": null,
-      "script_references": []
+      "script_references": [
+        "SUBAI\\HERO_TELEPORT.VS",
+        "SUBAI\\UNIT_TELEPORT.VS"
+      ]
     },
     {
       "index": 17,
@@ -363,10 +379,13 @@
       "objects": [
         "Hero"
       ],
-      "status": "unresolved",
-      "area": "command semantics",
-      "representative_source": null,
-      "script_references": []
+      "status": "partial",
+      "area": "hero combat reposition",
+      "representative_source": "Assets/Game/Simulation/Match.TacticalOrders.cs",
+      "script_references": [
+        "SUBAI\\HERO_MOVEINFIGHT.VS",
+        "SUBAI\\HERO_MOVEINFIGHT_VERIFY.VS"
+      ]
     },
     {
       "index": 30,
@@ -1908,6 +1927,13 @@
     "SUBAI\\GROUP_MIST.VS": "ebd8701ca21edfe9cde29a4c1492c5a3de96c1b0171341b345aae42afdb9aede",
     "SUBAI\\GROUP_UNITSOUT.VS": "9cdde9bf16688a71114d3253316dfa07b90020e5fa91562a84ca793a6cb947ac",
     "SUBAI\\HELPSACRIFICE_ONADDREMOVE.VS": "5ac276340dee113fd384ae8da8952ecafbc5c2685cc79b5356b1148ce3119c1e",
+    "SUBAI\\HERO_APPROACH.VS": "3abaec634e83eec03fdc50b29fb8628fbb0332d7a3a13a2a6ca88323061cdf6c",
+    "SUBAI\\HERO_ATTACK_UNIT_TYPE.VS": "9e2173f86c692048c330024e056b4b65c6a13ad7a3ac069f115579645a44142e",
+    "SUBAI\\HERO_ENGAGE_UNIT_TYPE.VS": "0e9031ccd72282ca92a9a029bd524eb8755648d93f0b4b96f4d4e7d7ed4dcf05",
+    "SUBAI\\HERO_MOVEINFIGHT.VS": "e32340201b1acbc022bba38d94e6e26db580695176f4e1aeb002e6bf1e15e4aa",
+    "SUBAI\\HERO_MOVEINFIGHT_VERIFY.VS": "ca14f7128961d524ad904d65c2edf063bd508dc534c6fc6f6ab74ddc98f1f080",
+    "SUBAI\\HERO_TELEPORT.VS": "52b3a186350d361ec87ff64e5249fc841f2069471de761aa081f3b901fcb483b",
+    "SUBAI\\HERO_TRANSPORT.VS": "25f9d231004ff4627c7c3bab390898d8e51315aa3dcf69fb172f75a83edb819f",
     "SUBAI\\STONEHENGE_BLOODLUST.VS": "bcfc20a8b8100eb3291b5848614fd16eecf7bf3c834286a146f2fd5db1883aea",
     "SUBAI\\STONEHENGE_BLOODLUST_VERIFY.VS": "1343034de8da6e7f7bf635e1b50de1f8c76d5c32ce4cd2e5b3cfa120201bccc1",
     "SUBAI\\STONEHENGE_DEATH_WISH.VS": "b3dd4596b85bc35679eb262e9e6ddf43a206a6fd8e5d5a0e7f7f3949345bee19",
@@ -1921,7 +1947,14 @@
     "SUBAI\\STONEHENGE_WIND_OF_WISDOM.VS": "101a74c10b9e29437aad3f5e198ed849bcfdf23c3b3b3df52c32063799b0e91b",
     "SUBAI\\STONEHENGE_WIND_OF_WISDOM_VERIFY.VS": "39b95f5bc1ff00a6f64fb35c8c4a7dd50744d5280130b934eac582d1ee277249",
     "SUBAI\\TRAINEX_ONADDREMOVE.VS": "a4c7a205a9b367f38e0519bff5065aac1d6cb7eacdfae06465cdb24a0d2de94e",
+    "SUBAI\\UNIT_APPROACH.VS": "74324a9166efe905386bd950ae352ad316adb24fd2895f6cd216a0aeb5ec48ac",
+    "SUBAI\\UNIT_ATTACK_UNIT_TYPE.VS": "72c44032e31b78b06ee89c1b80dc17df25405195e980d7cbce660d73fcba3488",
+    "SUBAI\\UNIT_ATTACK_VERIFY.VS": "5c57931cabdb01215132ddc59ecd9754cf3d098ce19db2b528c3f3eb02bc8259",
+    "SUBAI\\UNIT_ENGAGE_UNIT_TYPE.VS": "496cc591562215badc2e336a83994684e16cebfa33ab081450e070291126bcb3",
+    "SUBAI\\UNIT_TELEPORT.VS": "55c91c7e730b55dbb530252285daf94dcbb5686c1a32b1ab71ff5edb2132527b",
     "SUBAI\\UNIT_TRAIN_VERIFY.VS": "c1ce0bd818442d73cb8d87d1dd0c45c4bd32379777ec53bb3ad7c17ef859d234",
+    "SUBAI\\UNIT_TRANSPORT.VS": "af8a2757a09e7a27b73b913e966ea2d26ecb3f1b4a56ac692ab2f88fa8bd7d36",
+    "SUBAI\\UNIT_TRANSPORT_VERIFY.VS": "5b68fa094906e6586fa7d4438fa224d4fcba637d728e5adb5739f67b9c55c5b3",
     "SUBAI\\VERIFY_ISRESEARCHED.VS": "c69bae7f1a800e468362eefbd3783403c16dc324e0db5c8bb29597d5cbcccdab",
     "SUBAI\\VERIFY_RESEARCH.VS": "fecee8a20d0e3851781e269990abce35ef4ad2e9168a0210aa2b39cce192a3d2",
     "SUBAI\\VERIFY_TRAINEX.VS": "68961740e14cd4514332b6a41c7771dde9b861bcec59d488c7997fd74348be74",
