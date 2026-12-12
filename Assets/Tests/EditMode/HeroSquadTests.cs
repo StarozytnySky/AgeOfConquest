@@ -190,6 +190,7 @@ namespace Aoc.Tests
         [TestCase(ClassicUnitClass.Hero, false)]
         [TestCase(ClassicUnitClass.Wagon, false)]
         [TestCase(ClassicUnitClass.Legacy, false)]
+        [TestCase(ClassicUnitClass.Peasant, true)]
         [TestCase(ClassicUnitClass.GDruid, true)]
         [TestCase(ClassicUnitClass.RPriest, true)]
         [TestCase(ClassicUnitClass.RHastatus, true)]
@@ -361,6 +362,30 @@ namespace Aoc.Tests
             Assert.That(HeroFormationGeometry.Role(archer, HeroFormation.HorseWings), Is.EqualTo(0));
             Assert.That(HeroFormationGeometry.Role(archer, HeroFormation.RangedWings), Is.EqualTo(1));
             Assert.That(HeroFormationGeometry.Role(support, HeroFormation.RangedWings), Is.EqualTo(2));
+            var peasant = new UnitState { Kind = UnitKind.Infantry, ClassId = ClassicUnitClass.Peasant };
+            var mountedArcher = new UnitState { Kind = UnitKind.Cavalry, ClassId = ClassicUnitClass.TeutonArcher };
+            Assert.That(HeroFormationGeometry.Role(mountedArcher, HeroFormation.HorseWings), Is.EqualTo(0));
+            Assert.That(HeroFormationGeometry.Role(mountedArcher, HeroFormation.RangedWings), Is.EqualTo(1));
+            foreach (HeroFormation formation in Enum.GetValues(typeof(HeroFormation)))
+                Assert.That(HeroFormationGeometry.Role(peasant, formation), Is.EqualTo(2));
+        }
+
+        /// <summary>Escorted civilians are roster members and move to central support slots rather than the front line.</summary>
+        [Test]
+        public void HeroCanEscortPeasants()
+        {
+            var store = new ManagedUnitStore();
+            using var match = new Match(classicRules: true, unitStore: store);
+            UnitState civilian = store[1]; civilian.ClassId = ClassicUnitClass.Peasant; civilian.Health = 100; store[1] = civilian;
+            match.QueueHeroAttach(0, 0, new[] { civilian.Id, 2 });
+            match.QueueHeroFormation(0, 0, HeroFormation.Line);
+            Position center = new Position(-12000, 0);
+            match.QueueHeroMove(0, 0, center);
+            match.Step();
+            Assert.That(match.HeroCommander(0, civilian.Id), Is.EqualTo(0));
+            Assert.That(match.HeroMemberCount(0, 0), Is.EqualTo(2));
+            Assert.That(store[1].Destination, Is.Not.EqualTo(store[2].Destination));
+            Assert.That(store[1].TargetId, Is.EqualTo(-1));
         }
 
         /// <summary>Full formations remain separated and within bounds at a map edge.</summary>

@@ -66,5 +66,43 @@ namespace Aoc.Tests
             Assert.That(after.Gold, Is.EqualTo(before.Gold - 500));
             Assert.That(after.Food, Is.EqualTo(before.Food + 500));
         }
+        /// <summary>Instant food purchase does not consume, restart or block the current timed tavern job.</summary>
+        [Test]
+        public void RomanFoodPurchasePreservesTimedPopulationJob()
+        {
+            using var match = new Match(classicRules: true, matchOptions: new ClassicMatchOptions(new[] { Civilization.Roman, Civilization.Gaul }));
+            int site = match.HomeSettlement(0);
+            Assert.That(match.QueueTownAction(0, site, TownAction.BuyFood), Is.True);
+            Assert.That(match.QueueTownAction(0, site, TownAction.BuyFood), Is.True);
+            match.Step();
+            Assert.That(match.QueueTownAction(0, site, TownAction.IncreasePopulation), Is.True);
+            match.Step();
+            int remaining = match.TownActionRemaining(0, site, TownAction.IncreasePopulation);
+            var before = match.SettlementEconomyAt(site);
+            Assert.That(remaining, Is.GreaterThan(0));
+            Assert.That(match.TownActionRemaining(0, site, TownAction.BuyFood), Is.Zero);
+            Assert.That(match.QueueTownAction(0, site, TownAction.IncreasePopulation), Is.False);
+            Assert.That(match.QueueTownAction(0, site, TownAction.BuyFood), Is.True);
+            match.Step();
+            var after = match.SettlementEconomyAt(site);
+            Assert.That(after.Gold, Is.EqualTo(before.Gold - 500));
+            Assert.That(after.Food, Is.EqualTo(before.Food + 500));
+            Assert.That(match.TownActionRemaining(0, site, TownAction.IncreasePopulation), Is.EqualTo(remaining - 1));
+        }
+
+        /// <summary>Several accepted instant requests cannot overspend local gold when applied in one tick.</summary>
+        [Test]
+        public void InstantFoodOrdersRevalidateAvailableGold()
+        {
+            using var match = new Match(classicRules: true, matchOptions: new ClassicMatchOptions(new[] { Civilization.Roman, Civilization.Gaul }));
+            int site = match.HomeSettlement(0);
+            var before = match.SettlementEconomyAt(site);
+            int affordable = before.Gold / 500;
+            for (int i = 0; i < affordable + 2; i++) Assert.That(match.QueueTownAction(0, site, TownAction.BuyFood), Is.True);
+            match.Step();
+            var after = match.SettlementEconomyAt(site);
+            Assert.That(after.Gold, Is.EqualTo(before.Gold - affordable * 500));
+            Assert.That(after.Food, Is.EqualTo(before.Food + affordable * 500));
+        }
     }
 }

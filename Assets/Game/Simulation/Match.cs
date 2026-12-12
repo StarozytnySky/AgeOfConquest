@@ -734,12 +734,15 @@ namespace Aoc.Simulation
                     if (unit.TargetId >= 0)
                     {
                         if (!TryGetUnit(unit.TargetId, out UnitState target) || !CanSeeUnit(unit.Faction, target) || !IsHostile(unit.Faction, target.Faction) ||
+                            unit.TacticalMode == TacticalOrderMode.StandGround && !InsideGuardArea(unit, target) ||
                             (unit.TacticalMode == TacticalOrderMode.AttackMove || unit.TacticalMode == TacticalOrderMode.Patrol) && unit.Position.DistanceSquared(target.Position) > (long)TacticalSight(unit) * TacticalSight(unit))
                         {
                             unit.TargetId = -1;
                             // Pursue only the last observed location, never a hidden or retired target.
                             if (Fog == null) unit.Destination = unit.Position;
                             EndTacticalPursuit(ref unit);
+                            if (unit.TacticalMode == TacticalOrderMode.StandGround)
+                            { unit.AttackWindup = 0; unit.PendingAttackTarget = -1; speed = spec.Speed; }
                         }
                         else
                         {
@@ -867,8 +870,9 @@ namespace Aoc.Simulation
         {
             if (!ClassicCombat.CanAttack(unit.ClassId)) return;
             UnitSpec spec = GetUnitSpec(unit);
-            // Reference Move ignores hostiles until arrival; Stand Ground only fires within weapon range.
-            if ((unit.TacticalMode == TacticalOrderMode.Move || unit.TacticalMode == TacticalOrderMode.StandGround) && !unit.Position.Equals(unit.TacticalDestination))
+            // Move ignores hostiles until arrival; guards can strike while pursuing inside their anchor radius.
+            bool guard = unit.TacticalMode == TacticalOrderMode.StandGround;
+            if ((unit.TacticalMode == TacticalOrderMode.Move || guard && unit.TargetId < 0) && !unit.Position.Equals(unit.TacticalDestination))
             {
                 unit.AttackWindup = 0; unit.PendingAttackTarget = -1;
                 return;
@@ -886,21 +890,38 @@ namespace Aoc.Simulation
                     {
                         UnitState target = units[slot];
                         if (target.Alive && IsHostile(unit.Faction, target.Faction) && CanSeeUnit(unit.Faction, target) &&
-                            unit.Position.DistanceSquared(target.Position) <= (long)spec.Range * spec.Range)
+                            unit.Position.DistanceSquared(target.Position) <= (long)spec.Range * spec.Range &&
+                            (!guard || InsideGuardArea(unit, target)))
                             RecordClassicStrike(attackerSlot, ref unit, slot, target);
                     }
                     unit.PendingAttackTarget = -1;
                 }
                 return;
             }
+            // Native melee guards look around their original position, not around the moving soldier.
+            // Ranged guards stay at the anchor. Reuse the same query result for a possible immediate strike.
+            int candidate = -1;
+            bool searchedGuard = guard && unit.TargetId < 0 && !IsRangedGuard(unit);
+            if (searchedGuard && (unit.Cooldown == 0 || (Tick + (long)unit.Id) % 5 == 0))
+            {
+                UnitState anchor = unit;
+                anchor.Position = unit.TacticalDestination;
+                candidate = FindEnemy(anchor, GuardRadius);
+                if (candidate >= 0 && unit.Position.DistanceSquared(units[candidate].Position) > (long)spec.Range * spec.Range)
+                {
+                    unit.TargetId = units[candidate].Id;
+                    unit.Destination = units[candidate].Position;
+                    unit.SquadMoveSpeed = 0;
+                    return;
+                }
+            }
             if (unit.Cooldown != 0) return;
-            int candidate;
-            if (unit.TacticalMode == TacticalOrderMode.AttackTarget || unit.TacticalMode == TacticalOrderMode.AttackMove || unit.TacticalMode == TacticalOrderMode.Patrol)
+            if (unit.TacticalMode == TacticalOrderMode.AttackTarget || unit.TacticalMode == TacticalOrderMode.AttackMove || unit.TacticalMode == TacticalOrderMode.Patrol || guard && unit.TargetId >= 0)
             {
                 if (!unitSlots.TryGetValue(unit.TargetId, out candidate) || !CanSeeUnit(unit.Faction, units[candidate]) || !IsHostile(unit.Faction, units[candidate].Faction) || unit.Position.DistanceSquared(units[candidate].Position) > (long)spec.Range * spec.Range) return;
             }
-            else candidate = FindEnemy(unit, spec.Range);
-            if (candidate < 0) return;
+            else if (!searchedGuard) candidate = FindEnemy(unit, spec.Range);
+            if (candidate < 0 || guard && !InsideGuardArea(unit, units[candidate])) return;
             unit.RitualHidden = false;
             hiddenOwners.Remove(unit.Id);
             if (unit.TrainingPartnerId >= 0) unit.Destination = unit.Position;

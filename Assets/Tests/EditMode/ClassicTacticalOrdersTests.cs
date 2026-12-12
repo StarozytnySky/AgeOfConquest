@@ -230,7 +230,7 @@ namespace Aoc.Tests
             Assert.That(match.GetTacticalMode(0, 1), Is.EqualTo(TacticalOrderMode.Patrol));
         }
 
-        /// <summary>Move ignores an adjacent enemy while attack-move acquires it; stand-ground never pursues beyond range.</summary>
+        /// <summary>Move ignores an adjacent enemy while attack-move acquires it; stand-ground never pursues beyond its anchor radius.</summary>
         [TestCase(TacticalOrderMode.Move, 500, false)]
         [TestCase(TacticalOrderMode.AttackMove, 4000, true)]
         [TestCase(TacticalOrderMode.Patrol, 4000, true)]
@@ -261,6 +261,83 @@ namespace Aoc.Tests
             Assert.That(match.UnitAt(1).AttackWindup, Is.GreaterThan(0));
             Assert.That(match.UnitAt(1).Position, Is.EqualTo(start));
             Assert.That(match.UnitAt(1).Destination, Is.EqualTo(start));
+        }
+
+        /// <summary>Melee guards pursue within the native 120-unit radius, then return to the original slot.</summary>
+        [TestCase(true)]
+        [TestCase(false)]
+        public void MeleeGuardPursuesLocallyAndReturns(bool spatial)
+        {
+            var movement = new ContactFixture { Distance = 2200 };
+            using var match = new Match(classicRules: true, movement: movement, useSpatialGrid: spatial);
+            Position anchor = match.UnitAt(1).Position;
+            Assert.That(match.QueueTacticalGround(0, new[] { 1 }, TacticalOrderMode.StandGround, anchor), Is.True);
+            match.Step();
+            Assert.That(match.UnitAt(1).TargetId, Is.EqualTo(9));
+            match.Step();
+            Assert.That(match.UnitAt(1).Position, Is.Not.EqualTo(anchor));
+            Assert.That(match.UnitAt(1).TacticalDestination, Is.EqualTo(anchor));
+            movement.Distance = 6000;
+            for (int i = 0; i < 30; i++) match.Step();
+            Assert.That(match.UnitAt(1).TargetId, Is.EqualTo(-1));
+            Assert.That(match.UnitAt(1).Position, Is.EqualTo(anchor));
+            Assert.That(match.GetTacticalMode(0, 1), Is.EqualTo(TacticalOrderMode.StandGround));
+        }
+
+        /// <summary>Ranged guards fire without entering melee pursuit.</summary>
+        [Test]
+        public void RangedGuardDoesNotLeaveItsAnchor()
+        {
+            var movement = new ContactFixture { Distance = 4000 };
+            var store = new ManagedUnitStore();
+            using var match = new Match(classicRules: true, movement: movement, unitStore: store);
+            UnitState archer = store[1]; archer.ClassId = ClassicUnitClass.GArcher; archer.Kind = UnitKind.Archer; archer.Health = 140; store[1] = archer;
+            Assert.That(match.QueueTacticalGround(0, new[] { 1 }, TacticalOrderMode.StandGround, archer.Position), Is.True);
+            match.Step();
+            Assert.That(store[1].AttackWindup, Is.GreaterThan(0));
+            for (int i = 0; i < 20; i++) match.Step();
+            Assert.That(store[1].Position, Is.EqualTo(archer.Position));
+            Assert.That(store[1].TargetId, Is.EqualTo(-1));
+        }
+
+        /// <summary>A stationary mage heals a nearby ally at the action moment without taking a movement order.</summary>
+        [Test]
+        public void StationaryMageHealsWithoutChasing()
+        {
+            var store = new ManagedUnitStore();
+            using var match = new Match(classicRules: true, unitStore: store);
+            UnitState mage = store[1]; mage.ClassId = ClassicUnitClass.GDruid; mage.Kind = UnitKind.Archer; mage.Health = 120; store[1] = mage;
+            UnitState patient = store[2]; patient.Health -= 60; store[2] = patient;
+            Assert.That(match.QueueTacticalGround(0, new[] { 1 }, TacticalOrderMode.StandGround, mage.Position), Is.True);
+            for (int i = 0; i < 33; i++) match.Step();
+            Assert.That(store[2].Health, Is.EqualTo(patient.Health));
+            match.Step();
+            Assert.That(store[2].Health, Is.GreaterThan(patient.Health));
+            int afterFirst = store[2].Health;
+            for (int i = 0; i < Match.HealPeriod - 1; i++) match.Step();
+            Assert.That(store[2].Health, Is.EqualTo(afterFirst));
+            match.Step();
+            Assert.That(store[2].Health, Is.GreaterThan(afterFirst));
+            Assert.That(store[1].Position, Is.EqualTo(mage.Position));
+            Assert.That(store[1].Destination, Is.EqualTo(mage.Position));
+            Assert.That(match.GetTacticalMode(0, 1), Is.EqualTo(TacticalOrderMode.StandGround));
+        }
+
+        /// <summary>A replacement order cancels stationary healing before its action moment.</summary>
+        [Test]
+        public void StationaryHealIsCancelledByMove()
+        {
+            var store = new ManagedUnitStore();
+            using var match = new Match(classicRules: true, unitStore: store);
+            UnitState mage = store[1]; mage.ClassId = ClassicUnitClass.GDruid; mage.Kind = UnitKind.Archer; mage.Health = 120; store[1] = mage;
+            UnitState patient = store[2]; patient.Health -= 60; store[2] = patient;
+            match.QueueTacticalGround(0, new[] { 1 }, TacticalOrderMode.StandGround, mage.Position);
+            for (int i = 0; i < 20; i++) match.Step();
+            Assert.That(match.IsHealing(0, 1), Is.True);
+            match.QueueMove(0, 1, new Position(mage.Position.X + 6000, mage.Position.Z));
+            for (int i = 0; i < 25; i++) match.Step();
+            Assert.That(store[2].Health, Is.EqualTo(patient.Health));
+            Assert.That(match.IsHealing(0, 1), Is.False);
         }
 
         /// <summary>One newer independent order leaves other members of the old plan and their pending steps intact.</summary>

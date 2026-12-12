@@ -12,7 +12,7 @@ namespace Aoc.Simulation
         private readonly SortedDictionary<int, LearnPlan> learnOrders = new SortedDictionary<int, LearnPlan>();
         private readonly List<int> learnUpdates = new List<int>();
         private readonly List<int> learnNearby = new List<int>();
-        private struct HealPlan { public int Target, NextTick, Amount; public bool InRange; }
+        private struct HealPlan { public int Target, NextTick, Amount, StationaryEnd; public bool InRange, Stationary; }
         private readonly SortedDictionary<int, HealPlan> healOrders = new SortedDictionary<int, HealPlan>();
         private readonly List<int> healUpdates = new List<int>();
         private static bool IsHealer(UnitState unit) => unit.ClassId == ClassicUnitClass.GDruid || unit.ClassId == ClassicUnitClass.RPriest;
@@ -35,13 +35,70 @@ namespace Aoc.Simulation
             healer = units[unitSlots[healer.Id]]; healer.TacticalMode = TacticalOrderMode.None; units[unitSlots[healer.Id]] = healer;
             healOrders[healer.Id] = new HealPlan { Target = target.Id, Amount = BaseHealAmount + EffectiveLevel(healer) };
         }
+        /// <summary>Find a visible wounded ally in actual weapon range without pursuing or revealing the mage.</summary>
+        private int FindStationaryHealTarget(UnitState healer)
+        {
+            int range = GetUnitSpec(healer).Range, bestId = -1;
+            long best = (long)range * range;
+            if (useSpatialGrid) grid.CollectWithin(units, healer.Position, range, learnNearby);
+            int count = useSpatialGrid ? learnNearby.Count : units.Count;
+            for (int i = 0; i < count; i++)
+            {
+                UnitState target = units[useSpatialGrid ? learnNearby[i] : i];
+                if (!CanHeal(healer, target)) continue;
+                long distance = healer.Position.DistanceSquared(target.Position);
+                if (distance > best || distance == best && bestId >= 0 && target.Id >= bestId) continue;
+                best = distance; bestId = target.Id;
+            }
+            return bestId;
+        }
+
+        /// <summary>Only explicit stand-ground orders may auto-heal; ritual contributors and concealed mages cannot.</summary>
+        private bool CanStationaryHeal(UnitState healer) => healer.OnField && IsHealer(healer) &&
+            !healer.RitualHidden && !IsChannelingRitual(healer.Id) && healer.TacticalMode == TacticalOrderMode.StandGround &&
+            healer.Position.Equals(healer.TacticalDestination) && tacticalOwners.ContainsKey(healer.Id);
+
+        /// <summary>Resolve explicit heals and staggered in-place heals using the same fixed animation timing.</summary>
         private void ResolveReligiousOrders()
         {
+            // Visit only stand-ground selections, not every unit in the match. Stagger scans by stable ID.
+            foreach (TacticalPlan tactical in tacticalPlans)
+            {
+                if (tactical.Current.Mode != TacticalOrderMode.StandGround) continue;
+                foreach (int id in tactical.Ids)
+                {
+                    if ((Tick + (long)id) % TicksPerSecond != 0 || !OwnsTactical(tactical, id) ||
+                        !TryGetUnit(id, out UnitState healer) || !CanStationaryHeal(healer) || healOrders.ContainsKey(id)) continue;
+                    int target = FindStationaryHealTarget(healer);
+                    if (target >= 0) healOrders[id] = new HealPlan { Target = target, Stationary = true,
+                        Amount = BaseHealAmount + EffectiveLevel(healer), NextTick = Tick + HealAction, StationaryEnd = Tick + HealPeriod, InRange = true };
+                }
+            }
             healUpdates.Clear(); foreach (var pair in healOrders) healUpdates.Add(pair.Key);
             foreach (int id in healUpdates)
             {
                 if (!TryGetUnit(id, out UnitState healer)) { healOrders.Remove(id); continue; }
                 HealPlan plan = healOrders[id];
+                if (plan.Stationary)
+                {
+                    if (!CanStationaryHeal(healer)) { healOrders.Remove(id); continue; }
+                    bool valid = TryGetUnit(plan.Target, out UnitState patient) && CanHeal(healer, patient) &&
+                        healer.Position.DistanceSquared(patient.Position) <= (long)GetUnitSpec(healer).Range * GetUnitSpec(healer).Range;
+                    if (plan.NextTick != 0 && Tick >= plan.NextTick)
+                    {
+                        if (valid) HealItemTarget(patient.Id, plan.Amount);
+                        plan.NextTick = 0;
+                    }
+                    if (Tick >= plan.StationaryEnd)
+                    {
+                        // The complete animation ends before a fresh action or target can begin.
+                        if (!valid) { healOrders.Remove(id); continue; }
+                        plan.NextTick = Tick + HealAction;
+                        plan.StationaryEnd = Tick + HealPeriod;
+                    }
+                    healOrders[id] = plan;
+                    continue;
+                }
                 if (!TryGetUnit(plan.Target, out UnitState target) || !CanHeal(healer, target))
                 { healOrders.Remove(id); if (healer.Alive) { healer.Destination = healer.Position; units[unitSlots[id]] = healer; } continue; }
                 int range = GetUnitSpec(healer).Range;

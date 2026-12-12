@@ -88,7 +88,10 @@ namespace Aoc.Simulation
         /// <summary>Reject heroes, transports, unsupported classes and the original Freedom speciality.</summary>
         internal static bool CanJoinHero(UnitState unit)
         {
-            if (!unit.OnField || (int)unit.ClassId < (int)ClassicUnitClass.GSwordsman || (int)unit.ClassId > (int)ClassicUnitClass.RPriest) return false;
+            if (!unit.OnField) return false;
+            // Peasant inherits Peaceful -> Unit, including the native attach method.
+            if (unit.ClassId == ClassicUnitClass.Peasant) return true;
+            if ((int)unit.ClassId < (int)ClassicUnitClass.GSwordsman || (int)unit.ClassId > (int)ClassicUnitClass.RPriest) return false;
             return (ClassicSpecialities.For(unit.ClassId) & ClassicSpeciality.Freedom) == 0;
         }
 

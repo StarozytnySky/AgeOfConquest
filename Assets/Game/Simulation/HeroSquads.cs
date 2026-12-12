@@ -79,9 +79,11 @@ namespace Aoc.Simulation
         /// <summary>Classify support and wing units before generic front-line roles.</summary>
         internal static int Role(UnitState unit, HeroFormation formation)
         {
-            if (unit.ClassId == ClassicUnitClass.GDruid || unit.ClassId == ClassicUnitClass.RPriest) return 2;
-            if ((formation == HeroFormation.HorseWings && unit.Kind == UnitKind.Cavalry) ||
-                (formation == HeroFormation.RangedWings && unit.Kind == UnitKind.Archer)) return 1;
+            if (unit.ClassId == ClassicUnitClass.GDruid || unit.ClassId == ClassicUnitClass.RPriest || unit.ClassId == ClassicUnitClass.Peasant) return 2;
+            // Original TeutonArcher inherits Ranged, despite the cavalry visual archetype.
+            bool mountedRanged = unit.ClassId == ClassicUnitClass.TeutonArcher;
+            if ((formation == HeroFormation.HorseWings && unit.Kind == UnitKind.Cavalry && !mountedRanged) ||
+                (formation == HeroFormation.RangedWings && (unit.Kind == UnitKind.Archer || mountedRanged))) return 1;
             return formation == HeroFormation.Block ? 2 : 0;
         }
 

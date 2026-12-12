@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.6.1 (Classic Commands & Scenario Caves candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.6.2 (Classic Guard, Escort & Services candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Active Classic-only release sequence (supersedes historical next-stage labels)
@@ -9,7 +9,7 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 
 | Stage | Remaining scope | Status |
 | --- | --- | --- |
-| 0.6.6 | Complete Classic Gameplay | In progress; moving-unit approach, research-gated ritual join and authored cave travel added |
+| 0.6.6 | Complete Classic Gameplay | In progress; local guard pursuit, stationary mage healing, civilian escort and instant tavern services added |
 | 0.6.7 | Complete Classic Visuals | Open; paired camera, terrain, architecture, units, effects, HUD and animations |
 | 0.6.8 | Save, Load & Replay | Open; authoritative state, command boundary, schema, integrity, autosave, replay and migrations |
 | 0.6.9 | Map & Scenario Editor | Open; original map/scenario semantics, validation, trigger and event editing |
@@ -23,14 +23,15 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 - [x] Enable infrastructure in all managed stress faction counts and matching warmup; require it in runner and review. Add four tactical and two multi-faction NUnit cases and one Python regression method. All 108 offline Python tests passed; new managed benchmarks not measured here.
 - [x] 0.6.6.1 source batch: moving-unit approach with visibility revalidation and queue continuation, Help Sacrifice late join for same-owner active ritual (requires explicit scenario research grant), authored linked cave travel including selected hero army and cancellation. Added shared regression coverage. No random-map cave placement or inferred default ritual unlock.
 - [ ] 0.6.6.1 remaining: exact typed attack/approach/combat reposition semantics, allied ritual joining and native Help Sacrifice unlock/contribution behavior, native cave holder/exit geometry and random placement, Adventure `transport`, Starvation amount/timing and Teuton tent behavior; paired observation required.
-- [ ] 0.6.6.2: combat, formations, hero command and progression parity; paired original observations and adjustments.
-- [ ] 0.6.6.3: economy, settlements, garrisons, services, cargo, recruitment and research parity.
+- [x] 0.6.6.2 source batch: melee stand-ground 120-reference-unit guard area, target-loss return and strike revalidation; stationary mage healing with original animation timing; civilian escort/central placement and mounted ranged class role; separate immediate tavern transactions from timed service jobs and correct HUD timer labels. Source-backed constants and provisional behavior documented.
+- [ ] 0.6.6.2: exact native guard target ranking, queued-command exit, path/animation semantics, mage target ranking and hero stance behavior; combat, formation bonuses, hero command and progression parity still require paired original observations.
+- [ ] 0.6.6.3: economy, settlements, garrisons, services, cargo, recruitment and research parity; instant/timed tavern split authored in 0.6.6.2, native concurrency and debt timing not verified.
 - [ ] 0.6.6.4: diplomacy negotiation, shared control and victory rules; original multiplayer semantics.
 - [ ] 0.6.6.5: siege, naval and wildlife parity, including neutral Teuton entities.
 - [ ] 0.6.6.6: advanced AI, multiple armies, difficulty and original behavior.
 - [ ] 0.6.6.7: complete gameplay audit; execute current C# tests, stress and paired scenarios before declaring complete.
 
-Ledger: 146 partial, 2 missing, 1 unresolved, 1 scenario; all 150 manual acceptance cases remain open. See `docs/ck/CK-0.6.6.1_GAMEPLAY_CHECKPOINT.md`. Python regression: 109/109 passed. Nine new NUnit cases and one replaced case; managed and Unity execution not available in the authoring environment.
+Ledger: 146 partial, 2 missing, 1 unresolved, 1 scenario; all 150 manual acceptance cases remain open. See `docs/ck/CK-0.6.6.2_GAMEPLAY_CHECKPOINT.md` and the preceding checkpoint. Offline Python regression: 109/109 passed across 12 suites; nine new NUnit cases and one extended fixture. Managed and Unity execution not available in the authoring environment.
 
 ## 0.6.5.1–0.6.5.4 — Combined Classic Acceptance continuation (0.6.5.1 candidate)
 

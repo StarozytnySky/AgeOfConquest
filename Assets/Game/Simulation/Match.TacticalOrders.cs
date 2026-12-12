@@ -435,10 +435,23 @@ namespace Aoc.Simulation
         /// <summary>Convert the original class sight radius using the same scale as fog and weapon range.</summary>
         private int TacticalSight(UnitState unit) => Math.Max(GetUnitSpec(unit).Range, ClassicUnitCatalog.Get(unit.ClassId).Sight * ClassicUnitCatalog.MillimetersPerReferenceUnit);
 
+        // UNIT_STAND_POSITION.VS uses an anchor radius of 120 reference units for melee.
+        public const int GuardRadius = 120 * ClassicUnitCatalog.MillimetersPerReferenceUnit;
+
+        /// <summary>Use the existing reference range classification, including mounted archers.</summary>
+        private static bool IsRangedGuard(UnitState unit) => ClassicUnitCatalog.Get(unit.ClassId).Range >= 100;
+
+        /// <summary>Check the original guard anchor, not the current pursuit position.</summary>
+        private bool InsideGuardArea(UnitState guard, UnitState target)
+        {
+            int radius = IsRangedGuard(guard) ? GetUnitSpec(guard).Range : GuardRadius;
+            return guard.TacticalDestination.DistanceSquared(target.Position) <= (long)radius * radius;
+        }
+
         /// <summary>Resume the planned slot when an autonomous pursuit ends; never track an unseen enemy.</summary>
         private void EndTacticalPursuit(ref UnitState unit)
         {
-            if (unit.TacticalMode == TacticalOrderMode.AttackMove || unit.TacticalMode == TacticalOrderMode.Patrol) unit.Destination = unit.TacticalDestination;
+            if (unit.TacticalMode == TacticalOrderMode.AttackMove || unit.TacticalMode == TacticalOrderMode.Patrol || unit.TacticalMode == TacticalOrderMode.StandGround) unit.Destination = unit.TacticalDestination;
             else if (unit.TacticalMode == TacticalOrderMode.AttackTarget) unit.Destination = unit.Position;
         }
     }

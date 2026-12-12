@@ -317,12 +317,12 @@ namespace Aoc.Prototype
             if (ShowsGarrison)
             {
                 Rect garrison = GarrisonRect(); battleHud.Box(garrison, $"Exit garrison: {match.GarrisonCount(0, selectedSettlement)}");
-                int remaining = match.TownActionRemaining(0, selectedSettlement);
                 for (int i = 0; i < TownActionCount; i++)
                 {
                     TownAction action = TownActionAt(i);
                     string label = action == TownAction.IncreasePopulation ? $"Population +10 ({(match.NationOf(0) == Civilization.Gaul ? 400 : 800)} food)" : action == TownAction.BuyFood ? "Buy food (500 gold)" : action == TownAction.InvestGold ? "Invest (4000 gold)" : action == TownAction.TakeLoan ? "Borrow 4000 gold" : $"Repay ({match.LoanOutstanding(0, selectedSettlement)} gold)";
                     if (!match.CanTownAction(0,selectedSettlement,action)) label = "× " + label;
+                    int remaining = match.TownActionRemaining(0, selectedSettlement, action);
                     if (remaining > 0) label += $" | {(remaining + Match.TicksPerSecond - 1) / Match.TicksPerSecond}s";
                     battleHud.Box(TownActionRect(i), label);
                 }

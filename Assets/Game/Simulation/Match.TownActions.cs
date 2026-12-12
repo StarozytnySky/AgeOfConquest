@@ -7,12 +7,16 @@ namespace Aoc.Simulation
     {
         private struct TownPlan { public int Owner, Finish; public TownAction Action; }
         private TownPlan[] townPlans;
+        /// <summary>Validate local ownership, service availability, immediate payments and timed work separately.</summary>
         public bool CanTownAction(int faction, int site, TownAction action)
         {
             if (!OwnsGarrison(faction, site) || (uint)action > (uint)TownAction.RepayLoan) return false;
             if (InfrastructureEnabled && !ServiceOperational(site,SettlementService.Tavern)) return false;
-            if (InfrastructureEnabled && (ResearchRemaining(faction, site, SettlementService.Tavern) > 0 || ServiceHasRecruitment(site, SettlementService.Tavern))) return false;
-            if (townPlans[site].Finish != 0) return false;
+            // COMMANDS.XML marks Buy Food, Get Loan and Repay Loan immediate, not traincommand.
+            // They do not occupy or replace the existing timed job; the local stock is revalidated at execution.
+            bool timed = action == TownAction.IncreasePopulation || action == TownAction.InvestGold;
+            if (timed && (townPlans[site].Finish != 0 || InfrastructureEnabled &&
+                (ResearchRemaining(faction, site, SettlementService.Tavern) > 0 || ServiceHasRecruitment(site, SettlementService.Tavern)))) return false;
             if (action == TownAction.TakeLoan || action == TownAction.RepayLoan) return CanLoanAction(faction, site, action);
             if (InfrastructureEnabled && action == TownAction.InvestGold && LocalResearch(site, "Free Wine") == 0) return false;
             var economy = localEconomies[site];
@@ -20,6 +24,10 @@ namespace Aoc.Simulation
             return NationOf(faction) == Civilization.Roman && economy.Gold >= (action == TownAction.BuyFood ? 500 : 4000);
         }
         public int TownActionRemaining(int faction, int site) => OwnsGarrison(faction, site) ? Math.Max(0, townPlans[site].Finish - Tick) : 0;
+        /// <summary>Report remaining work only for the corresponding timed action; instant actions have no timer.</summary>
+        public int TownActionRemaining(int faction, int site, TownAction action) => OwnsGarrison(faction, site) &&
+            townPlans[site].Owner == faction && townPlans[site].Action == action ? TownActionRemaining(faction, site) : 0;
+
         public bool QueueTownAction(int faction, int site, TownAction action)
         {
             if (Result != MatchResult.Running || !CanTownAction(faction, site, action)) return false;

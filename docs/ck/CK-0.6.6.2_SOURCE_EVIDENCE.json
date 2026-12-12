@@ -1,0 +1,207 @@
+{
+  "reference": "Celtic Kings: Rage of War",
+  "pack_sha256": "763580361887d7a330cf3f332e406303734412d85e23fca22365452246f3a7d4",
+  "entry_sha256": {
+    "COMMANDS.XML": "ed62dd6faea1d3d3a45297122a6d6992f936caf3828193f57d043412cc1eebbd",
+    "FORMATIONS.XML": "b6cde608e6aadc78ebdc175cde26b29654ce39ad42a3d2ee53c4a45ba2c2d76f",
+    "SUBAI\\UNIT_STAND_POSITION.VS": "51420b81c30c1fcf278957ffd409ef8aad8fca57ca276d4f93129a793b28e6ea",
+    "SUBAI\\BASEMAGE_STAND_POSITION.VS": "ede9cd3a9c500ea5acb794e9ca10ae9db9065f502c949abe50e6dd4befff8c87",
+    "SUBAI\\UNIT_ATTACH.VS": "7d2a8339d80a9c0164260be48ed294434121cbb88f88d0e34652f5dd669d1b2f",
+    "SUBAI\\UNIT_ATTACH_VERIFY.VS": "f1abb39868814b85e2dd86618a7da277de6b3f488c17f991a35b6e47246b6416",
+    "CLASSES\\PEASANT.SC.XML": "805f1cfa8164206d9629f3560ed1695b2d97c064cb9da59b41254eccb6f93118",
+    "CLASSES\\PEACEFUL.SC.XML": "507a2d8409ce81b75a8948edb4b3a45496b0412e53c88cf7b77dd9cf0b43025c",
+    "CLASSES\\UNIT.SC.XML": "b5cf266fe56bfee3c001a0b0522ceb8a3344251fe0d8677b5dfb31cb5b109dc1",
+    "CLASSES\\TEUTONARCHER.SC.XML": "ca4bca957a16fdb6562bc97f581ea9c96a1bf15c020506510b185a92372823ef",
+    "SUBAI\\TAVERN_BUYFOOD.VS": "cdc015e2e4fbe06b645a6c2ccd75f484b1751cef1b393274126fb4389254d145",
+    "SUBAI\\TAVERN_GETLOAN.VS": "6c603b32e40027de731a992963f21c731432b921e14d208c4b0816b473bf9b94",
+    "SUBAI\\TAVERN_REPAYLOAN.VS": "d5f16ed9f24374c937b834f31457eac441d8a9c42ab857d64f32025807321cd9",
+    "SUBAI\\TAVERN_INVESTMENT.VS": "de68ef41ec5fe09b6d3d8aae20df86e2d28ad23151cefc11efe75d513ad5f329"
+  },
+  "guard": {
+    "melee_reference_radius": 120,
+    "candidate_radius_mm": 3000,
+    "ranged_anchor": true,
+    "return_to_anchor": true,
+    "stationary_mage_healing": true
+  },
+  "tavern_commands": [
+    {
+      "ordinal": 55,
+      "name": "buyfoodforgold",
+      "immediate": "yes",
+      "traincommand": null,
+      "gold": "500",
+      "food": null,
+      "delay_ms": null,
+      "parameter": "500"
+    },
+    {
+      "ordinal": 107,
+      "name": "GAddPop",
+      "immediate": null,
+      "traincommand": "yes",
+      "gold": null,
+      "food": "400",
+      "delay_ms": "10000",
+      "parameter": null
+    },
+    {
+      "ordinal": 108,
+      "name": "RAddPop",
+      "immediate": null,
+      "traincommand": "yes",
+      "gold": null,
+      "food": "800",
+      "delay_ms": "10000",
+      "parameter": null
+    },
+    {
+      "ordinal": 115,
+      "name": "investR",
+      "immediate": null,
+      "traincommand": "yes",
+      "gold": "4000",
+      "food": null,
+      "delay_ms": "300000",
+      "parameter": "Free Wine"
+    },
+    {
+      "ordinal": 120,
+      "name": "getloan",
+      "immediate": "yes",
+      "traincommand": null,
+      "gold": null,
+      "food": null,
+      "delay_ms": null,
+      "parameter": "Free Beer"
+    },
+    {
+      "ordinal": 121,
+      "name": "repayloan",
+      "immediate": "yes",
+      "traincommand": null,
+      "gold": null,
+      "food": null,
+      "delay_ms": null,
+      "parameter": null
+    }
+  ],
+  "formation_records": [
+    {
+      "attributes": {
+        "Name": "Line",
+        "Width": "6",
+        "Height": "1",
+        "BonusAttack": "6",
+        "BonusDefensePierce": "50",
+        "BonusRange": "20",
+        "OffsetFrontLineByY": "50",
+        "OffsetWingsByX": "0",
+        "OffsetWingsByY": "0"
+      },
+      "class_roles": [
+        {
+          "Name": "Unit",
+          "FrontLine": "1"
+        },
+        {
+          "Name": "BaseMage",
+          "CentralBlock": "1"
+        },
+        {
+          "Name": "Peasant",
+          "CentralBlock": "1"
+        }
+      ]
+    },
+    {
+      "attributes": {
+        "Name": "Block",
+        "BonusDefence": "100",
+        "OffsetFrontLineByY": "0",
+        "OffsetWingsByX": "0",
+        "OffsetWingsByY": "0"
+      },
+      "class_roles": [
+        {
+          "Name": "Unit",
+          "CentralBlock": "1"
+        }
+      ]
+    },
+    {
+      "attributes": {
+        "Name": "Horse Wings",
+        "Width": "3",
+        "Height": "1",
+        "BonusAttack": "4",
+        "BonusDefenceSlash": "50",
+        "OffsetFrontLineByY": "30",
+        "OffsetWingsByX": "50",
+        "OffsetWingsByY": "0"
+      },
+      "class_roles": [
+        {
+          "Name": "Unit",
+          "FrontLine": "1"
+        },
+        {
+          "Name": "Horse",
+          "Wings": "1"
+        },
+        {
+          "Name": "BaseMage",
+          "CentralBlock": "1"
+        },
+        {
+          "Name": "Peasant",
+          "CentralBlock": "1"
+        }
+      ]
+    },
+    {
+      "attributes": {
+        "Name": "Ranged Wings",
+        "Width": "3",
+        "Height": "1",
+        "BonusAttack": "4",
+        "BonusDefenceSlash": "5",
+        "OffsetFrontLineByY": "50",
+        "OffsetWingsByX": "50",
+        "OffsetWingsByY": "0"
+      },
+      "class_roles": [
+        {
+          "Name": "Unit",
+          "CentralBlock": "1"
+        },
+        {
+          "Name": "Melee",
+          "FrontLine": "1"
+        },
+        {
+          "Name": "Horse",
+          "FrontLine": "1"
+        },
+        {
+          "Name": "Ranged",
+          "Wings": "1"
+        },
+        {
+          "Name": "BaseMage",
+          "CentralBlock": "1"
+        },
+        {
+          "Name": "Peasant",
+          "CentralBlock": "1"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Native BestTargetInRange and FindUnit2HTL ranking not known",
+    "Immediate flag does not independently establish concurrency rules",
+    "Peasant attachment inherited; actual native UI and holder behavior unverified",
+    "Formation bonus fields recorded without inferred damage formula"
+  ]
+}

@@ -1,3 +1,11 @@
+# 0.6.6.2 — Classic guard, escort & services (candidate)
+
+- Use the original 120-reference-unit melee stand-ground acquisition radius, return to the anchor on target loss, preserve ranged stationary attacks and validate target visibility and bounds at strike time.
+- Add stationary mage healing for actual tactical stand-ground plans, with stable local target selection, action timing, cancellation and no pursuit or auto-reveal.
+- Support inherited civilian hero attachment and central formation placement; distinguish the original Ranged TeutonArcher class from its cavalry visual archetype.
+- Separate immediate tavern transactions from timed service jobs, revalidate stock at execution and display the timer only on its corresponding action.
+- Record source hashes and observed formation/command attributes; retain unmeasured native behavior and all open Classic acceptance gates.
+
 # 0.6.6.1 — Classic commands and scenario caves (candidate)
 
 - Replace positional approach with visible-target refresh, finite stopping radius, hidden-target cancellation and queued-order continuation.
