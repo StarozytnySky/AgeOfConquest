@@ -94,6 +94,7 @@ namespace Aoc.Prototype
         private void LateUpdate()
         {
             if (view != null && !Mathf.Approximately(aspect, view.aspect)) Fit();
+            if (material != null) pack.ApplyWaterFrame(material, Time.unscaledTime);
         }
 
         /// <summary>Use the existing strategic bounds fit for the isolated comparison camera.</summary>

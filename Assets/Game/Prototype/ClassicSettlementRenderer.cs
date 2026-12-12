@@ -25,6 +25,7 @@ namespace Aoc.Prototype
         public int VisibleCount { get; private set; }
         internal bool UsesLocalArt => local != null;
         internal bool UsesLocalShadows => shadowAtlas != null;
+        internal bool UsesLocalMapObjects => local?.HasMapObjects == true;
         internal long ShadowResidentBytes => shadowPack?.ResidentBytes ?? 0;
         internal int CompactShadowAtlases => shadowPack?.SingleChannelCount ?? 0;
         internal float VisualScale { get; set; } = 1f;
@@ -148,7 +149,12 @@ namespace Aoc.Prototype
                 }
                 if (VisibleCount == Capacity) break;
             }
-            if (VisibleCount == 0) { RenderFortifications(match,camera,chunks,spriteDepthScale); return; }
+            if (VisibleCount == 0)
+            {
+                RenderFortifications(match,camera,chunks,spriteDepthScale);
+                RenderMapObjects(match,camera,chunks,spriteDepthScale);
+                return;
+            }
             if (shadowCount > 0)
             {
                 block.Clear();
@@ -163,6 +169,7 @@ namespace Aoc.Prototype
             Graphics.DrawMeshInstanced(card, 0, material, cards, VisibleCount, block, ShadowCastingMode.Off,
                 false, 0, camera, LightProbeUsage.Off);
             RenderFortifications(match,camera,chunks,spriteDepthScale);
+            RenderMapObjects(match,camera,chunks,spriteDepthScale);
         }
 
         /// <summary>Render the already exported independent original fortification cards in bounded batches.</summary>
@@ -192,6 +199,45 @@ namespace Aoc.Prototype
             }
             FlushFortifications(camera,depthScale,count,shadows);
         }
+        /// <summary>Render visible original cave entrances and Teuton camps in the same bounded sprite batches.</summary>
+        private void RenderMapObjects(Match match, Camera camera, ChunkTerrainRenderer chunks, float depthScale)
+        {
+            if (!UsesLocalMapObjects) return;
+            int count = 0;
+            for (int i = 0; i < match.TeutonCampCount; i++)
+            {
+                var camp = match.TeutonCampAt(i);
+                if (match.Fog != null && match.Fog.At(0,camp.Position) != FogState.Visible) continue;
+                AddMapObject(camp.Position, LocalClassicArchitecturePack.TeutonCampIndex, camera, chunks, depthScale, ref count);
+            }
+            for (int i = 0; i < match.CaveCount; i++)
+            {
+                if (!match.CanSeeCave(0,i)) continue;
+                var cave = match.CaveAt(i);
+                int slot = cave.Facing == ClassicCaveFacing.SouthWest ? LocalClassicArchitecturePack.CaveSouthWestIndex :
+                    LocalClassicArchitecturePack.CaveSouthEastIndex;
+                AddMapObject(cave.Position, slot, camera, chunks, depthScale, ref count);
+            }
+            FlushFortifications(camera,depthScale,count,0);
+        }
+
+        /// <summary>Keep object placement anchored at the simulation position and respect chunk residency.</summary>
+        private void AddMapObject(Position position, int slot, Camera camera, ChunkTerrainRenderer chunks, float depthScale, ref int count)
+        {
+            if (!chunks.IsVisible(position)) return;
+            var center = new Vector3(position.X / 1000f, chunks.GroundHeight(position), position.Z / 1000f);
+            var entry = local.At(slot);
+            cards[count] = entry.Matrix(center + Vector3.up * .08f, camera, EffectivePixelsPerUnit);
+            frames[count] = entry.Frame(local.Width, local.Height);
+            tints[count++] = new Vector4(1,1,1,0);
+            if (count == Capacity)
+            {
+                FlushFortifications(camera,depthScale,count,0);
+                count = 0;
+            }
+        }
+
+        /// <summary>Submit an occupied batch using the shared architecture material.</summary>
         private void FlushFortifications(Camera camera,float depthScale,int count,int shadows)
         {
             if (shadows > 0)

@@ -11,7 +11,7 @@ namespace Aoc.Prototype
         public sealed class Presentation
         {
             public string season, weather, vegetationArt, graphicsDevice;
-            public bool fog, localHud, localArchitecture, localArchitectureShadows;
+            public bool fog, localHud, localArchitecture, localArchitectureShadows, localAnimatedWater, localMapObjects;
             public int localUnits, spriteUnits, localUnitShadows, corpseSprites, spriteBatches, settlementSprites,
                 activeUnits, vegetationInstances, vegetationBatches, terrainChunks;
             public float spriteScale, frameMilliseconds;

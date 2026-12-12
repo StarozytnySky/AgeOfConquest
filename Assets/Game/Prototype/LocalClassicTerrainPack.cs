@@ -16,7 +16,7 @@ namespace Aoc.Prototype
         {
             public int schema;
             public string id, maskSha256;
-            public Layer[] layers;
+            public Layer[] layers, waterFrames;
         }
 
         [Serializable]
@@ -29,7 +29,12 @@ namespace Aoc.Prototype
         private readonly Dictionary<int, Texture2D> textures = new Dictionary<int, Texture2D>();
         private readonly Dictionary<string, Texture2D> files = new Dictionary<string, Texture2D>(StringComparer.Ordinal);
         private Texture2D atlas;
+        private Texture2D[] waterFrames;
+        private const int WaterFrameCount = 10;
+        // Provisional presentation rate; the original strip order and cadence require paired observation.
+        private const float WaterFramesPerSecond = 5f;
         private bool disposed;
+        internal bool HasAnimatedWater => waterFrames != null;
 
         /// <summary>Keep original files outside the Unity asset database and player build.</summary>
         internal static string LocalRoot => Application.isEditor
@@ -53,7 +58,7 @@ namespace Aoc.Prototype
                 string descriptorPath = Path.Combine(folder, "runtime.json");
                 byte[] json = ReadBounded(descriptorPath, 65536);
                 var descriptor = JsonUtility.FromJson<Descriptor>(System.Text.Encoding.UTF8.GetString(json));
-                if (descriptor == null || descriptor.schema != 1 || descriptor.id != id ||
+                if (descriptor == null || (descriptor.schema != 1 && descriptor.schema != 2) || descriptor.id != id ||
                     descriptor.layers == null || descriptor.layers.Length != 16)
                     throw new InvalidDataException("Invalid local terrain descriptor.");
                 for (int i = 0; i < descriptor.layers.Length; i++)
@@ -76,6 +81,7 @@ namespace Aoc.Prototype
                         throw new InvalidDataException("Conflicting terrain texture metadata.");
                     pack.textures.Add(i, texture);
                 }
+                if (descriptor.schema == 2) pack.LoadWaterFrames(folder, descriptor);
                 pack.atlas = LoadTexture(Path.Combine(folder, "transition-atlas.png"), descriptor.maskSha256, 1024, 184, true, false);
                 return pack;
             }
@@ -87,6 +93,55 @@ namespace Aoc.Prototype
                 Debug.LogWarning("Local classic terrain unavailable; using packaged art. " + ex.Message);
                 return null;
             }
+        }
+
+        /// <summary>Load the two ten-frame strips, keeping each original square independently repeatable.</summary>
+        private void LoadWaterFrames(string folder, Descriptor descriptor)
+        {
+            if (descriptor.waterFrames == null || descriptor.waterFrames.Length != WaterFrameCount * 2)
+                throw new InvalidDataException("Invalid water frame count.");
+            waterFrames = new Texture2D[WaterFrameCount * 2];
+            for (int i = 0; i < waterFrames.Length; i++)
+            {
+                int layerId = 12 + i / WaterFrameCount;
+                int frame = i % WaterFrameCount;
+                Layer item = descriptor.waterFrames[i], first = descriptor.layers[layerId];
+                string expected = "textures/runtime-water-" + layerId + (frame == 0 ? "" : "-" + frame) + ".png";
+                if (item == null || item.layer != layerId || item.path != expected ||
+                    item.width != first.width || item.height != first.height ||
+                    item.width != 512 || item.height != 512 || !ValidTexturePath(item.path))
+                    throw new InvalidDataException("Invalid water frame metadata.");
+                if (frame == 0)
+                {
+                    if (first.path != item.path || first.sha256 != item.sha256)
+                        throw new InvalidDataException("Water first frame conflicts with layer.");
+                    waterFrames[i] = textures[layerId];
+                }
+                else
+                {
+                    if (files.ContainsKey(item.path)) throw new InvalidDataException("Duplicate water texture path.");
+                    Texture2D texture = LoadTexture(Path.Combine(folder, item.path), item.sha256, item.width, item.height, false, true);
+                    files.Add(item.path, texture);
+                    waterFrames[i] = texture;
+                }
+            }
+        }
+
+        /// <summary>Select a looping source frame using simulation presentation time; zero freezes at frame zero.</summary>
+        internal static int WaterFrameAt(float phase)
+        {
+            if (float.IsNaN(phase) || float.IsInfinity(phase) || phase <= 0f) return 0;
+            return Mathf.Min(WaterFrameCount - 1, Mathf.FloorToInt((phase % (WaterFrameCount / WaterFramesPerSecond)) * WaterFramesPerSecond));
+        }
+
+        /// <summary>Bind the current shallow and deep water frames without allocating textures or modifying geometry.</summary>
+        internal void ApplyWaterFrame(Material material, float phase)
+        {
+            if (waterFrames == null || material == null) return;
+            int index = WaterFrameAt(phase);
+            Texture2D shallow = waterFrames[index], deep = waterFrames[WaterFrameCount + index];
+            if (material.GetTexture("_Layer12") != shallow) material.SetTexture("_Layer12", shallow);
+            if (material.GetTexture("_Layer13") != deep) material.SetTexture("_Layer13", deep);
         }
 
         /// <summary>Accept only direct PNG children of the exported textures directory.</summary>
@@ -185,6 +240,7 @@ namespace Aoc.Prototype
             foreach (Texture2D texture in files.Values) UnityEngine.Object.Destroy(texture);
             files.Clear();
             textures.Clear();
+            waterFrames = null;
             if (atlas != null) UnityEngine.Object.Destroy(atlas);
         }
     }

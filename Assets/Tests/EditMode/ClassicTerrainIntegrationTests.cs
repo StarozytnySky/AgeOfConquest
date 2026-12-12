@@ -32,6 +32,16 @@ namespace Aoc.Tests
             Assert.That(lattice[1].g, Is.EqualTo(lattice[4].b));
         }
 
+        /// <summary>The provisional animation loops and handles frozen or invalid time.</summary>
+        [TestCase(0f, 0)]
+        [TestCase(.25f, 1)]
+        [TestCase(1.95f, 9)]
+        [TestCase(2f, 0)]
+        [TestCase(2.5f, 2)]
+        [TestCase(-1f, 0)]
+        public void WaterAnimationFrame(float phase, int expected) =>
+            Assert.That(LocalClassicTerrainPack.WaterFrameAt(phase), Is.EqualTo(expected));
+
         /// <summary>Map the current simulation categories without changing passability.</summary>
         [Test]
         public void OriginalLayerMapping()

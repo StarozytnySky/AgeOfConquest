@@ -1,3 +1,10 @@
+# 0.6.7.1 — Classic Terrain, Water & Map Objects (candidate)
+
+- Export all ten native shallow/deep water frames, validate and bind shared frame textures from the existing presentation clock. Preserve static schema-1 local packs and reduced-motion behavior; cadence and ordering remain provisional.
+- Extend optional architecture packs with original Teuton camps and both cave orientations; render visible resident objects and expose the additional samples in the gallery. Preserve the existing shadow and legacy descriptor contracts.
+- Record loaded animated-water and map-object support in F8 capture. Verify source exports for all terrain, foliage and architecture seasons, and add regression cases.
+- No gameplay, HD, or campaign changes. Native coastal blending, object sorting, shadows, and paired runtime acceptance remain open.
+
 # 0.6.7 — Complete Classic Visuals (candidate)
 
 - Match the original upper/command-bar and nation-specific portrait reference geometry in the optional local Classic HUD; preserve responsive layout, fallback skin and shared input geometry. Fit the minimap without distorting its aspect ratio.

@@ -23,7 +23,7 @@ namespace Aoc.Prototype
             }
         }
 
-        /// <summary>Draw all twelve samples with a shared scale and original projected origin marker.</summary>
+        /// <summary>Draw all available samples with a shared scale and original projected origin marker.</summary>
         private void OnGUI()
         {
             GUI.Label(new Rect(12, 8, Screen.width - 24, 24), "CK architecture | " + season +
@@ -35,9 +35,9 @@ namespace Aoc.Prototype
                 return;
             }
             float cellWidth = Mathf.Max(1, (Screen.width - 24f) / 4f);
-            float cellHeight = Mathf.Max(1, (Screen.height - 70f) / 3f);
+            float cellHeight = Mathf.Max(1, (Screen.height - 70f) / Mathf.Ceil(pack.EntryCount / 4f));
             float scale = Mathf.Min(cellWidth / 720f, Mathf.Max(1, cellHeight - 22f) / 680f);
-            for (int i = 0; i < LocalClassicArchitecturePack.Ids.Length; i++)
+            for (int i = 0; i < pack.EntryCount; i++)
             {
                 var entry = pack.At(i);
                 float left = 12 + i % 4 * cellWidth, top = 36 + i / 4 * cellHeight;
@@ -45,7 +45,7 @@ namespace Aoc.Prototype
                 GUI.Box(new Rect(left, top, cellWidth - 2, cellHeight - 2), GUIContent.none);
                 var rect = new Rect(ox + entry.left * scale, oy + entry.top * scale,
                     entry.width * scale, entry.height * scale);
-                if (shadow != null)
+                if (shadow != null && i < shadow.Data.entries.Length)
                 {
                     var se = shadow.Data.entries[i];
                     Vector4 su = shadow.Frames[i];

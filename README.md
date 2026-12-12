@@ -1,7 +1,11 @@
-# Age of Conquest — 0.6.7 Complete Classic Visuals (candidate)
+# Age of Conquest — 0.6.7.1 Complete Classic Visuals (candidate)
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## Classic Terrain, Water & Map Objects (0.6.7.1, candidate)
+
+Local original water now supports all ten source frames per depth layer, with provisional playback cadence. Extended architecture packs include original Teuton camps and both cave entrances. Existing schema-1 local packs remain supported. Re-export the relevant local packs to use the new art; see [visual checkpoint and upgrade instructions](docs/ck/CK-0.6.7.1_VISUAL_CHECKPOINT.md). Unity and paired visual acceptance remain open.
 
 ## Complete Classic Visuals (0.6.7, candidate)
 

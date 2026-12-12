@@ -162,9 +162,18 @@ def runtime_atlas(importer, masks):
     return importer.png_bytes(width, height, rgba)
 
 
+def water_frame_pixels(width, height, rgba):
+    """Split the ten top-down square frames without resampling or changing source pixels."""
+    if not 0 < width <= 1024 or height != width * 10 or len(rgba) != width * height * 4:
+        raise ValueError("Invalid water strip dimensions or data")
+    stride = width * width * 4
+    return [rgba[i * stride:(i + 1) * stride] for i in range(10)]
+
+
 def write_runtime_pack(importer, staging, layers, textures, decoded_water, masks, season):
     """Publish a bounded, flat JSON descriptor consumable by Unity JsonUtility."""
     entries = []
+    water_frames = []
     for layer in layers:
         z = layer["z"]
         item = textures[layer["entry"]]
@@ -175,17 +184,26 @@ def write_runtime_pack(importer, staging, layers, textures, decoded_water, masks
             w, h, rgba = decoded_water[layer["entry"]]
             if h != w * 10:
                 raise ValueError("Unexpected water strip layout")
-            # Static first frame only. Original playback order remains unverified.
-            data = importer.png_bytes(w, w, rgba[:w*w*4])
-            path = f"textures/runtime-water-{z}.png"
-            (staging / path).write_bytes(data)
-            width, height, digest = w, w, hashlib.sha256(data).hexdigest()
+            if layer["attributes"].get("frames") != "10":
+                raise ValueError("Unexpected water frame declaration")
+            frames = water_frame_pixels(w, h, rgba)
+            for index, pixels in enumerate(frames):
+                data = importer.png_bytes(w, w, pixels)
+                rel = (f"textures/runtime-water-{z}.png" if index == 0 else
+                       f"textures/runtime-water-{z}-{index}.png")
+                (staging / rel).write_bytes(data)
+                sha = hashlib.sha256(data).hexdigest()
+                water_frames.append({"layer": z, "width": w, "height": w,
+                                     "path": rel, "sha256": sha})
+                if index == 0:
+                    path, width, height, digest = rel, w, w, sha
         entries.append({"layer": z, "path": path, "width": width,
                         "height": height, "sha256": digest})
     atlas = runtime_atlas(importer, masks)
     (staging / "transition-atlas.png").write_bytes(atlas)
-    descriptor = {"schema": 1, "id": "classic-local-" + season.lower(),
-                  "layers": entries, "maskSha256": hashlib.sha256(atlas).hexdigest()}
+    descriptor = {"schema": 2, "id": "classic-local-" + season.lower(),
+                  "layers": entries, "waterFrames": water_frames,
+                  "maskSha256": hashlib.sha256(atlas).hexdigest()}
     (staging / "runtime.json").write_text(json.dumps(descriptor, indent=2) + "\n",
                                            encoding="utf-8")
 
@@ -256,7 +274,8 @@ def export_pack(importer, source, output, season):
                     "masks": masks, "corner_order": CORNERS,
                     "mask_polarity": "black at named 1 corners; blend polarity unverified",
                     "color_layout": "RGB555 provisional; orientation unverified",
-                    "water": {"frames": 10, "layout": "vertical strip", "animated": False}}
+                    "water": {"frames": 10, "layout": "vertical strip", "animated": True,
+                              "playback": "provisional top-down order, 5 fps in Unity; native cadence unverified"}}
         (staging / "pack.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
         (staging / "comparison-map.json").write_text(json.dumps(comparison_map(), indent=2) + "\n",
                                                      encoding="utf-8")

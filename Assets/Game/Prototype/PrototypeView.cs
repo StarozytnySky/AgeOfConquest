@@ -679,6 +679,8 @@ namespace Aoc.Prototype
                 season = season.ToString(), weather = weather.ToString(), fog = FogEnabled,
                 localHud = localHud != null, localArchitecture = classicSettlements?.UsesLocalArt ?? false,
                 localArchitectureShadows = classicSettlements?.UsesLocalShadows ?? false,
+                localAnimatedWater = chunkRenderer?.UsesAnimatedLocalWater ?? false,
+                localMapObjects = classicSettlements?.UsesLocalMapObjects ?? false,
                 vegetationArt = vegetationRenderer == null ? "none" : vegetationRenderer.UsesLocalFoliage ? "local-classic (grass fallback)" : vegetationRenderer.UsesClassicSprites ? "packaged-classic" : "mesh",
                 graphicsDevice = SystemInfo.graphicsDeviceType.ToString(),
                 allocatedBytes = UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong(),

@@ -45,6 +45,7 @@ namespace Aoc.Prototype
         public bool UsesLayeredSurface => surfaceArt != null;
         public bool UsesClassicSurface => surfaceArt?.IsClassic ?? false;
         public bool UsesLocalClassicSurface => surfaceArt?.IsLocalClassic ?? false;
+        internal bool UsesAnimatedLocalWater => surfaceArt?.HasAnimatedLocalWater == true;
         public int VisibleCount => visibility.Count;
         public int AllocatedTileCount { get; private set; }
         public int ResidentVisibleCount { get; private set; }
@@ -316,6 +317,8 @@ namespace Aoc.Prototype
             {
                 terrainMaterials[3].SetFloat("_EnvironmentLight", light);
                 terrainMaterials[4].SetFloat("_EnvironmentLight", light);
+                surfaceArt.AnimateLocalWater(terrainMaterials[3], phase);
+                surfaceArt.AnimateLocalWater(terrainMaterials[4], phase);
             }
             else
             {

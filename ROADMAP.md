@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7 (Complete Classic Visuals candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.7.1 (Complete Classic Visuals candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Active Classic-only release sequence (supersedes historical next-stage labels)
@@ -10,7 +10,7 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 | Stage | Remaining scope | Status |
 | --- | --- | --- |
 | 0.6.6 | Complete Classic Gameplay | Audit source batch complete; two core rituals missing, 146 partial command cases awaiting paired observation; runtime acceptance open |
-| 0.6.7 | Complete Classic Visuals | In progress; native HUD geometry and measured scale comparison authored; all paired visual acceptance and art gaps open |
+| 0.6.7 | Complete Classic Visuals | In progress; native HUD geometry, measured scale comparison, full water-strip export/playback and original camp/cave bodies authored; paired visual acceptance open |
 | 0.6.8 | Save, Load & Replay | Open; authoritative state, command boundary, schema, integrity, autosave, replay and migrations |
 | 0.6.9 | Map & Scenario Editor | Open; original map/scenario semantics, validation, trigger and event editing |
 | 0.6.10 | Audio, Tutorial & Classic Polish | Open; tutorial, audio and original multiplayer modes before parity gate |
@@ -23,6 +23,7 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 - [x] 0.6.7.1/0.6.7.6 first source batch: use original 53px command-bar rectangle, 80px upper bar, separate 104px frame and 70x76 thumbnail, nation-specific x positions and 114px info start in local Classic skin. Preserve the existing responsive policy and command meanings; fit minimap without stretching. Native frame is clipped to the upper bar and current assets remain compatible.
 - [x] Record explicit ground-axis world span and HUD rectangles in capture schema 3; compare normalized horizontal/vertical scale only when both sides specify a known span. Keep legacy capture comparisons supported. Add three Python and seven Unity EditMode regression cases (Unity cases not executed).
 - [ ] 0.6.7.1: original runtime camera pitch, yaw, zoom, world scale and sprite scale measurements; no change to default 45° rig.
+- [x] 0.6.7.2/0.6.7.3 source batch: export all 20 water frames, validate and animate using shared textures; preserve schema-1 packs and reduced motion. Export both Teuton camp seasonal bodies and both original cave entrances; integrate fog-aware chunk rendering and extend architecture gallery. Report upgraded pack availability in captures.
 - [ ] 0.6.7.2: terrain transitions, water, foliage and natural objects; source-to-runtime paired tests.
 - [ ] 0.6.7.3: towns, walls, gates, service structures, Teuton tents and caves; correct art, geometry and occlusion.
 - [ ] 0.6.7.4: native unit animation coverage, direction, shadows and timing.
@@ -30,7 +31,7 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 - [ ] 0.6.7.6: full contextual HUD, original icons, health geometry, native button layout and interaction, all resolutions.
 - [ ] 0.6.7.7: paired original/candidate visual audit, Unity runtime and 20k full-render verification. Gameplay audit gaps remain mandatory; Adventure deferred; HD blocked.
 
-Offline regression: 115/115 Python tests passed across 12 suites, run separately after an interrupted combined invocation. No Unity or C# execution. See `docs/ck/CK-0.6.7_VISUAL_CHECKPOINT.md`.
+Offline regression for 0.6.7.1: 117/117 Python tests passed across 12 suites, run separately; real CK source exports succeeded for three terrain seasons, two architecture seasons and three foliage seasons. Seven additional Unity cases authored, not executed. No Unity or C# execution. See `docs/ck/CK-0.6.7.1_VISUAL_CHECKPOINT.md`. Prior 0.6.7 results remain documented in `docs/ck/CK-0.6.7_VISUAL_CHECKPOINT.md`.
 
 ### 0.6.6 — Complete Classic Gameplay
 

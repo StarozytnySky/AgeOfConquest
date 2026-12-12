@@ -85,6 +85,15 @@ class TerrainTests(unittest.TestCase):
                 terrain.camera_from_measurements(*args)
 
 
+    def test_water_strip_preserves_all_frames(self):
+        frames = [bytes([index]) * 16 for index in range(10)]
+        self.assertEqual(terrain.water_frame_pixels(2, 20, b"".join(frames)), frames)
+
+    def test_water_strip_rejects_bad_dimensions_and_length(self):
+        for args in [(2, 18, bytes(144)), (2, 20, bytes(159)), (0, 0, b"")]:
+            with self.assertRaises(ValueError):
+                terrain.water_frame_pixels(*args)
+
     def test_runtime_atlas(self):
         class FakeImporter:
             @staticmethod

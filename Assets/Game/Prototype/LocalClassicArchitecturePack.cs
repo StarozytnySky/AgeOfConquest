@@ -15,6 +15,13 @@ namespace Aoc.Prototype
             "gaul-wall", "roman-wall", "gaul-gate", "roman-gate"
         };
 
+        internal const int TeutonCampIndex = 12, CaveSouthWestIndex = 13, CaveSouthEastIndex = 14;
+
+        /// <summary>Keep the original twelve-entry contract for independent shadow packs.</summary>
+        internal static string EntryId(int index) => index >= 0 && index < Ids.Length ? Ids[index] :
+            index == TeutonCampIndex ? "teuton-camp" : index == CaveSouthWestIndex ? "cave-south-west" :
+            index == CaveSouthEastIndex ? "cave-south-east" : null;
+
         [Serializable]
         internal sealed class Entry
         {
@@ -58,6 +65,8 @@ namespace Aoc.Prototype
         internal float PixelsPerUnit => descriptor.pixelsPerWorldUnit;
         internal int Width => descriptor.width;
         internal int Height => descriptor.height;
+        internal bool HasMapObjects => descriptor.schema == 2;
+        internal int EntryCount => descriptor.entries.Length;
 
         /// <summary>Take ownership of the validated texture.</summary>
         private LocalClassicArchitecturePack(Descriptor descriptor, Texture2D texture)
@@ -97,15 +106,15 @@ namespace Aoc.Prototype
         /// <summary>Reject wrong seasons, missing IDs, invalid crops, overlap and unreasonable scale.</summary>
         internal static bool Valid(Descriptor value, string season)
         {
-            if (value == null || value.schema != 1 || value.season != season || value.width != 2048 ||
+            if (value == null || (value.schema != 1 && value.schema != 2) || value.season != season || value.width != 2048 ||
                 (value.height != 512 && value.height != 1024 && value.height != 2048 && value.height != 4096) ||
                 !(value.pixelsPerWorldUnit >= 16 && value.pixelsPerWorldUnit <= 128) ||
                 string.IsNullOrEmpty(value.sha256) || value.sha256.Length != 64 ||
-                value.entries == null || value.entries.Length != Ids.Length) return false;
-            for (int i = 0; i < Ids.Length; i++)
+                value.entries == null || value.entries.Length != (value.schema == 2 ? 15 : Ids.Length)) return false;
+            for (int i = 0; i < value.entries.Length; i++)
             {
                 Entry e = value.entries[i];
-                if (e == null || e.id != Ids[i] || e.width < 1 || e.height < 1 || e.width > 1024 || e.height > 1024 ||
+                if (e == null || e.id != EntryId(i) || e.width < 1 || e.height < 1 || e.width > 1024 || e.height > 1024 ||
                     e.x < 2 || e.y < 2 || e.x > value.width - e.width - 2 || e.y > value.height - e.height - 2 ||
                     e.left < -1024 || e.left > 1024 || e.top < -1024 || e.top > 1024) return false;
                 for (int j = 0; j < i; j++)

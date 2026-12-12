@@ -17,6 +17,7 @@ namespace Aoc.Prototype
         private readonly Texture2D mask;
         private readonly LocalClassicTerrainPack localPack;
         public bool IsLocalClassic => localPack != null;
+        internal bool HasAnimatedLocalWater => localPack?.HasAnimatedWater == true;
 
         /// <summary>Own the per-match material and mask; source textures remain shared Resources assets.</summary>
         private TerrainSurfaceArt(Material material, Texture2D mask, bool classic = false, LocalClassicTerrainPack localPack = null)
@@ -126,6 +127,9 @@ namespace Aoc.Prototype
             material.SetFloat("_WaterMode", deep ? 2f : 1f);
             return material;
         }
+
+        /// <summary>Advance the original water textures on the caller-owned shared water material.</summary>
+        internal void AnimateLocalWater(Material material, float phase) => localPack?.ApplyWaterFrame(material, phase);
 
         [NoAutoStaticsCleanup] // Fixed texture layer lookup; no match state.
         internal static readonly string[] ClassicLayers = { "Grass", "Meadow", "DryGrass", "Earth", "Rock", "Sand", "Road", "Snow" };

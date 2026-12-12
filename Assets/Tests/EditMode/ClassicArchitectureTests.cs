@@ -51,6 +51,25 @@ namespace Aoc.Tests
             Assert.That(LocalClassicArchitecturePack.Valid(value,"AS"), Is.False);
         }
 
+        /// <summary>Extended descriptors require the three additional IDs while legacy packs remain valid.</summary>
+        [Test]
+        public void MapObjectDescriptorChecks()
+        {
+            var value = Descriptor();
+            value.schema = 2;
+            Assert.That(LocalClassicArchitecturePack.Valid(value,"AS"), Is.False);
+            System.Array.Resize(ref value.entries,15);
+            for (int i = 12; i < 15; i++)
+                value.entries[i] = new LocalClassicArchitecturePack.Entry
+                {
+                    id = LocalClassicArchitecturePack.EntryId(i), x = 2 + i * 40, y = 2,
+                    width = 32, height = 48, left = -16, top = -35
+                };
+            Assert.That(LocalClassicArchitecturePack.Valid(value,"AS"), Is.True);
+            value.entries[14].id = "cave-south-west";
+            Assert.That(LocalClassicArchitecturePack.Valid(value,"AS"), Is.False);
+        }
+
         /// <summary>Map the source top-left to its screen-plane offset regardless of depth lift.</summary>
         [Test]
         public void XmlOriginPreserved()

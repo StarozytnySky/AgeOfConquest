@@ -29,6 +29,12 @@ ENTITIES = (
     ("gaul-gate", r"GWALLS\GWALLL00\GWALLL00"),
     ("roman-gate", r"RWALLS\RWALLL00\RWALLL00"),
 )
+# Separate from ENTITIES: shadow exporter retains its established twelve-entry contract.
+EXTRA_ENTITIES = (
+    ("teuton-camp", r"ENTITIES\BUILDINGS\TEUTON_CAMP\TEUTON_CAMP_{season}.ENT.XML"),
+    ("cave-south-west", r"ENTITIES\MAPOBJECTS\TELEPORT_1\TELEPORT_1.ENT.XML"),
+    ("cave-south-east", r"ENTITIES\MAPOBJECTS\TELEPORT_2\TELEPORT_2.ENT.XML"),
+)
 ATLAS_WIDTH = 2048
 MAX_ATLAS_HEIGHT = 4096
 PADDING = 2
@@ -65,6 +71,11 @@ def load_entity(pack, stream, stem, season):
                 for sep in ("_", " ")
                 if r"ENTITIES\BUILDINGS" + "\\" + stem + sep + season + ".ENT.XML" in pack.entries), None)
     ck.require(key is not None, "Missing entity definition: " + stem)
+    return load_entity_key(pack, stream, key)
+
+
+def load_entity_key(pack, stream, key):
+    """Decode a specific original entity definition, including non-building map objects."""
     raw = pack.read(key)
     root = ET.fromstring(raw)
     ck.require(root.tag == "entity", "Invalid entity definition")
@@ -122,8 +133,10 @@ def export(source, output, season):
     pack = ck.Pack(source / "assets.pak")
     bodies, entries, provenance = [], [], []
     with (source / "rle.mmp").open("rb") as stream:
-        for id, stem in ENTITIES:
-            key, digest, layers = load_entity(pack, stream, stem, season)
+        sources = [(id, load_entity(pack, stream, stem, season)) for id, stem in ENTITIES]
+        sources.extend((id, load_entity_key(pack, stream, key.format(season=season)))
+                       for id, key in EXTRA_ENTITIES)
+        for id, (key, digest, layers) in sources:
             body = compose(layers)
             bodies.append(body)
             left, top, w, h, _ = body
@@ -134,7 +147,7 @@ def export(source, output, season):
     for entry, (x,y) in zip(entries,positions):
         entry.update(x=x,y=y)
     image = ck.png_bytes(ATLAS_WIDTH, height, rgba)
-    descriptor = dict(schema=1, season=season, width=ATLAS_WIDTH, height=height,
+    descriptor = dict(schema=2, season=season, width=ATLAS_WIDTH, height=height,
                       sha256=hashlib.sha256(image).hexdigest(), pixelsPerWorldUnit=44.0, entries=entries)
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".ck-architecture-", dir=output.parent) as temp:
