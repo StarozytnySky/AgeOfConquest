@@ -1,3 +1,9 @@
+# 0.6.7.16 Hotfix 1 — runtime regression fixes (candidate)
+
+- Preserve authoritative unit state after direct-order cancellation, preventing cancelled invisibility contributors from becoming hidden again. Cover the same stale-state pattern in move, attack and transport.
+- Repair the naval boarding test fixture to pass the explicit field-spawn argument. Preserve existing assertions and confirm the original ritual caster remains channeling.
+- Record owner managed tests, simulation benchmarks and Windows build results; Unity detailed results and post-fix runtime verification remain open.
+
 # 0.6.7.16 — Complete Visual Acceptance (candidate; OPEN)
 
 - Correct authored zoom and sprite-scale sliders in Fidelity Lab; separate authored/generated profile save targets and export measured original identity, season, mode and optional world span.

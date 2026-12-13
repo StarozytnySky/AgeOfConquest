@@ -192,9 +192,9 @@ namespace Aoc.Tests
             for (int z = 0; z < water.DepthCells && !found; z++) for (int x = 0; x < water.WidthCells; x++)
                 if (!water.IsBlocked(x,z)) { point = water.GetCellCenter(x,z); found = true; break; }
             Assert.That(found,Is.True);
-            // Fixture only: create a battle ship without waiting for a port's build and economy.
+            // Fixture only: create a battle ship on the field (holderSite = -1) without waiting for a port.
             var spawn = typeof(Match).GetMethod("Spawn",BindingFlags.Instance | BindingFlags.NonPublic);
-            Assert.That(spawn.Invoke(match,new object[] { 1,UnitKind.Archer,point,ClassicUnitClass.ShipL }),Is.True);
+            Assert.That(spawn.Invoke(match,new object[] { 1,UnitKind.Archer,point,ClassicUnitClass.ShipL,-1 }),Is.True);
             int ship = match.UnitAt(match.UnitCount-1).Id;
             var passengers = (SortedDictionary<int,List<int>>)typeof(Match).GetField("shipPassengers",BindingFlags.Instance | BindingFlags.NonPublic).GetValue(match);
             passengers.Add(ship,new List<int>());

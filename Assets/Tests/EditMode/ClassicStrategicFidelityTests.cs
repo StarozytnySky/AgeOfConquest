@@ -148,6 +148,7 @@ namespace Aoc.Tests
             match.Step();
             Assert.That(match.IsChannelingRitual(helper.Id), Is.False);
             Assert.That(store[2].RitualHidden, Is.False);
+            Assert.That(match.IsChannelingRitual(caster.Id), Is.True);
             Assert.That(match.ActiveRitualCount, Is.EqualTo(1));
         }
 

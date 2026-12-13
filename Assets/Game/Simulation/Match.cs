@@ -703,7 +703,9 @@ namespace Aoc.Simulation
                 if (order.Kind == OrderKind.Transport)
                 {
                     if (!CanTransportAt(unit, order.SettlementId, order.TransportAction)) continue;
-                    CancelTactical(unit.Id); SuspendHeroFollow(unit.Id); unit.TacticalMode = TacticalOrderMode.None;
+                    CancelTactical(unit.Id); SuspendHeroFollow(unit.Id);
+                    // Cancellation can update the stored unit (e.g. reveal a ritual participant).
+                    unit = units[slot]; unit.TacticalMode = TacticalOrderMode.None;
                     unit.TrainingPartnerId = -1;
                     unit.SquadMoveSpeed = 0;
                     unit.TransportAction = order.TransportAction; unit.TransportSite = order.SettlementId; unit.TransportLoadLimit = order.ExpectedItem; unit.TransportOrigin = unit.Position;
@@ -714,7 +716,9 @@ namespace Aoc.Simulation
                 }
                 else if (order.Kind == OrderKind.Move)
                 {
-                    CancelTactical(unit.Id); SuspendHeroFollow(unit.Id); unit.TacticalMode = TacticalOrderMode.None;
+                    CancelTactical(unit.Id); SuspendHeroFollow(unit.Id);
+                    // Cancellation can update the stored unit (e.g. reveal a ritual participant).
+                    unit = units[slot]; unit.TacticalMode = TacticalOrderMode.None;
                     unit.TrainingPartnerId = -1;
                     unit.SquadMoveSpeed = 0;
                     unit.TransportAction = TransportAction.None; unit.TransportSite = -1;
@@ -724,8 +728,12 @@ namespace Aoc.Simulation
                     if (ClassicRules && !benchmark) { unit.TacticalMode = TacticalOrderMode.Move; unit.TacticalDestination = order.Destination; }
                 }
                 else if (TryGetUnit(order.TargetId, out UnitState target) && CanSeeUnit(unit.Faction, target) && IsHostile(unit.Faction, target.Faction))
-                { CancelTactical(unit.Id); SuspendHeroFollow(unit.Id); unit.TacticalMode = TacticalOrderMode.None; unit.TrainingPartnerId = -1; unit.SquadMoveSpeed = 0; unit.TransportAction = TransportAction.None; unit.TransportSite = -1; unit.TargetId = order.TargetId; unit.Destination = target.Position;
-                    if (unit.PendingAttackTarget != order.TargetId) { unit.AttackWindup = 0; unit.PendingAttackTarget = -1; } }
+                {
+                    CancelTactical(unit.Id); SuspendHeroFollow(unit.Id);
+                    // Cancellation can update the stored unit (e.g. reveal a ritual participant).
+                    unit = units[slot]; unit.TacticalMode = TacticalOrderMode.None; unit.TrainingPartnerId = -1; unit.SquadMoveSpeed = 0; unit.TransportAction = TransportAction.None; unit.TransportSite = -1; unit.TargetId = order.TargetId; unit.Destination = target.Position;
+                    if (unit.PendingAttackTarget != order.TargetId) { unit.AttackWindup = 0; unit.PendingAttackTarget = -1; }
+                }
                 units[slot] = unit;
             }
             orders.Clear();
