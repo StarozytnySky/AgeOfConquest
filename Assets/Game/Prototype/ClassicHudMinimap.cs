@@ -12,6 +12,9 @@ namespace Aoc.Prototype
         private readonly int width, height;
         private readonly Color32[] ground, pixels;
         private readonly Position[] samples;
+        // Convex quadrilateral clipped against four edges has at most eight vertices.
+        private readonly Vector2[] footprint = new Vector2[8], footprintScratch = new Vector2[8];
+        internal float Aspect => (float)world.HalfWidth / world.HalfDepth;
         private float nextRefresh;
         internal Texture2D Texture { get; private set; }
 
@@ -99,21 +102,21 @@ namespace Aoc.Prototype
                 (uv.y * 2 - 1) * world.HalfDepth / 1000f);
         }
 
-        /// <summary>Map the camera's ground footprint to a clipped, conservative minimap rectangle.</summary>
-        internal Rect CameraBounds(Rect image, ClassicCameraRig rig, float aspect, Rect viewport)
+        /// <summary>Project the usable camera viewport onto the ground plane and clip its actual polygon.
+        /// Coordinates are normalized top-left panel coordinates; the returned buffer is reused.</summary>
+        internal int CameraFootprint(ClassicCameraRig rig, float aspect, Rect viewport, out Vector2[] points)
         {
-            Vector2 min = new Vector2(1, 1), max = Vector2.zero;
+            points = footprint;
+            if (viewport.width <= 0 || viewport.height <= 0 || aspect <= 0) return 0;
             for (int i = 0; i < 4; i++)
             {
-                Vector3 p = rig.Focus + rig.Offset(new Vector2((i & 1) == 0 ? viewport.xMin : viewport.xMax,
-                    (i & 2) == 0 ? viewport.yMin : viewport.yMax), aspect, rig.Zoom);
-                Vector2 uv = new Vector2(Mathf.Clamp01((p.x * 1000 / world.HalfWidth + 1) * .5f),
-                    Mathf.Clamp01((p.z * 1000 / world.HalfDepth + 1) * .5f));
-                min = Vector2.Min(min, uv); max = Vector2.Max(max, uv);
+                // Perimeter order: bottom-left, bottom-right, top-right, top-left.
+                Vector3 p = rig.Focus + rig.Offset(new Vector2(i == 1 || i == 2 ? viewport.xMax : viewport.xMin,
+                    i >= 2 ? viewport.yMax : viewport.yMin), aspect, rig.Zoom);
+                footprint[i] = new Vector2((p.x * 1000 / world.HalfWidth + 1) * .5f,
+                    (1 - p.z * 1000 / world.HalfDepth) * .5f);
             }
-            Vector2 a = ClassicBattleLayout.MinimapPoint(image, new Vector2(min.x, max.y));
-            Vector2 b = ClassicBattleLayout.MinimapPoint(image, new Vector2(max.x, min.y));
-            return Rect.MinMaxRect(a.x, a.y, b.x, b.y);
+            return ClassicBattleLayout.ClipUnitSquare(footprint, footprintScratch, 4);
         }
 
         /// <summary>Use the same world bounds for all map markers.</summary>

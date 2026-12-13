@@ -1,4 +1,11 @@
-# Age of Conquest — 0.6.7.16.7 Local Art Pipeline Offline Completion (candidate)
+# Age of Conquest — 0.6.7.16.8 Camera Interaction & Contextual HUD (candidate)
+
+## Camera Interaction & Contextual HUD (0.6.7.16.8)
+
+C01/C02/H01/H02/H04/H06 advance: revalidated historical Riverside source hash and three exact building anchors (all four height samples per anchor), six decoration offsets and fixed-model maximum residual 0.542 px Y / 0 px X. Multi-span original calibration rejects conflicting or mirrored annotations without overwriting existing profiles. Re-anchor wheel retargeting on the visible ground point and retain unclamped density through temporary resize limits in tactical/overview modes; new explicit wheel input replaces the resize reference. Minimap clips the actual convex ground-plane footprint and uses exact world aspect for drawing and click mapping. Contextual button press snapshots semantic context and selected IDs; release after context change is cancelled, unused roster slots and non-classic no-op page switch are hidden. Source minimap colors, exact contextual arrangement and original runtime feel remain open. 261/261 Python tests across 28 suites; 12 new NUnit cases authored, not run. C03 offline complete from the previous release, no exporter changes or regeneration required. All 36 runtime acceptance gates remain open.
+
+See `docs/ck/CK-0.6.7.16.8_CAMERA_HUD_CHECKPOINT.md`.
+
 
 ## Local Art Pipeline Offline Completion (0.6.7.16.7)
 

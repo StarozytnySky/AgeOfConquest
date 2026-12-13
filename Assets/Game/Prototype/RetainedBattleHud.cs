@@ -15,7 +15,9 @@ namespace Aoc.Prototype
         private readonly List<VisualElement> boxes = new List<VisualElement>();
         private readonly List<Image> icons = new List<Image>();
         private int labelIndex, boxIndex, iconIndex;
-        private VisualElement moveRing, moveDot;
+        private VisualElement moveRing, moveDot, minimapFootprint;
+        private readonly Vector2[] minimapPoints = new Vector2[8];
+        private int minimapPointCount;
 
         /// <summary>Create a dedicated runtime panel below the frontend pause/menu panel.</summary>
         public RetainedBattleHud(Transform parent)
@@ -41,6 +43,7 @@ namespace Aoc.Prototype
             labelIndex = boxIndex = iconIndex = 0;
             if (moveRing != null) moveRing.style.display = DisplayStyle.None;
             if (moveDot != null) moveDot.style.display = DisplayStyle.None;
+            if (minimapFootprint != null) minimapFootprint.style.display = DisplayStyle.None;
         }
 
         /// <summary>Set a top-left screen rectangle in the panel's constant pixel coordinate space.</summary>
@@ -128,6 +131,50 @@ namespace Aoc.Prototype
             box.style.borderTopColor = box.style.borderBottomColor = box.style.borderLeftColor = box.style.borderRightColor = edge;
             box.BringToFront();
             if (!string.IsNullOrEmpty(text)) Label(new Rect(rect.x+5,rect.y+2,Mathf.Max(0,rect.width-10),Mathf.Min(24,rect.height)),text);
+        }
+
+        /// <summary>Draw the true clipped camera polygon over the minimap without intercepting input.</summary>
+        public void MinimapFootprint(Rect image, Vector2[] points, int count)
+        {
+            if (count < 3 || count > minimapPoints.Length) return;
+            if (minimapFootprint == null)
+            {
+                minimapFootprint = new VisualElement { pickingMode = PickingMode.Ignore };
+                minimapFootprint.style.overflow = Overflow.Hidden;
+                minimapFootprint.generateVisualContent += DrawMinimapFootprint;
+                root.Add(minimapFootprint);
+            }
+            bool changed = count != minimapPointCount;
+            for (int i = 0; i < count; i++)
+            {
+                changed |= minimapPoints[i].x != points[i].x || minimapPoints[i].y != points[i].y;
+                minimapPoints[i] = points[i];
+            }
+            minimapPointCount = count;
+            Place(minimapFootprint, image);
+            if (changed) minimapFootprint.MarkDirtyRepaint();
+            minimapFootprint.BringToFront();
+        }
+
+        /// <summary>Rebuild the retained minimap overlay from normalized coordinates when its geometry changes.</summary>
+        private void DrawMinimapFootprint(MeshGenerationContext context)
+        {
+            Rect bounds = minimapFootprint.contentRect;
+            if (minimapPointCount < 3 || bounds.width <= 0 || bounds.height <= 0) return;
+            var painter = context.painter2D;
+            painter.lineWidth = 1f;
+            painter.strokeColor = new Color(.45f, 1f, .35f, .85f);
+            painter.fillColor = new Color(.3f, .85f, .25f, .08f);
+            painter.BeginPath();
+            for (int i = 0; i < minimapPointCount; i++)
+            {
+                Vector2 p = new Vector2(bounds.x + minimapPoints[i].x * bounds.width,
+                    bounds.y + minimapPoints[i].y * bounds.height);
+                if (i == 0) painter.MoveTo(p); else painter.LineTo(p);
+            }
+            painter.ClosePath();
+            painter.Fill();
+            painter.Stroke();
         }
 
         /// <summary>Display one noninteractive expanding ground-click pulse using two retained elements.</summary>

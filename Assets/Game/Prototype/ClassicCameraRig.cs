@@ -26,6 +26,8 @@ namespace Aoc.Prototype
         private float targetZoom;
         private Vector3 tacticalFocus;
         private float tacticalZoom;
+        // Unclamped zoom implied by the last resize, until a new explicit zoom order.
+        private double resizeReferenceZoom;
         public bool IsStrategic { get; private set; }
         public Vector3 Focus { get; private set; }
         public float Zoom { get; private set; }
@@ -74,11 +76,15 @@ namespace Aoc.Prototype
         /// <summary>Zoom around a normalized viewport position, keeping its ground point fixed when bounds permit.</summary>
         public void ZoomAt(float wheelSteps, Vector2 viewport, float aspect, float sensitivity)
         {
-            if (IsStrategic) return;
+            if (IsStrategic || wheelSteps == 0f) return;
             float next = Mathf.Clamp(targetZoom * Mathf.Exp(-Mathf.Clamp(wheelSteps, -8f, 8f) * .14f * sensitivity),
                 minimumZoom, MaximumZoom);
-            targetFocus = ClampFocus(targetFocus + Offset(viewport, aspect, targetZoom - next));
+            if (next == targetZoom) return;
+            // Preserve the currently visible anchor, not the old target pose. A new
+            // pointer position supersedes pending pan/anchor easing, but retains wheel accumulation.
+            targetFocus = ClampFocus(Focus + Offset(viewport, aspect, Zoom - next));
             targetZoom = next;
+            resizeReferenceZoom = 0d;
         }
 
         /// <summary>Calculate the ground offset of an orthographic viewport point for a given half-height.</summary>
@@ -139,14 +145,18 @@ namespace Aoc.Prototype
         public void ResizeTactical(int previousHeight, int newHeight)
         {
             if (previousHeight <= 0 || newHeight <= 0 || previousHeight == newHeight) return;
-            float ratio = (float)newHeight / previousHeight;
+            // Keep the intended density even when an intermediate viewport reaches a limit.
+            // An explicit wheel order resets this reference to the newly visible tactical pose.
+            double previous = resizeReferenceZoom > 0d ? resizeReferenceZoom : IsStrategic ? tacticalZoom : Zoom;
+            resizeReferenceZoom = previous * newHeight / previousHeight;
+            float next = Mathf.Clamp((float)resizeReferenceZoom, minimumZoom, MaximumZoom);
             if (IsStrategic)
             {
-                tacticalZoom = Mathf.Clamp(tacticalZoom * ratio, minimumZoom, MaximumZoom);
+                tacticalZoom = next;
                 return; // Overview is fitted separately to the new aspect and safe viewport.
             }
             // Cancel pending anchored zoom/pan: its original pointer projection no longer exists.
-            Zoom = targetZoom = Mathf.Clamp(Zoom * ratio, minimumZoom, MaximumZoom);
+            Zoom = targetZoom = next;
             targetFocus = Focus;
         }
 

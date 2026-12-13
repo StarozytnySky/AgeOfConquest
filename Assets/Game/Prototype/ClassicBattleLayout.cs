@@ -70,6 +70,40 @@ namespace Aoc.Prototype
             new Vector2(Mathf.Lerp(image.xMin, image.xMax, normalized.x),
                 Mathf.Lerp(image.yMax, image.yMin, normalized.y));
 
+        /// <summary>Clip a convex polygon in place to the unit square using a caller-owned scratch buffer.
+        /// Vertices must be supplied in perimeter order; both buffers need room for count + four vertices.</summary>
+        internal static int ClipUnitSquare(Vector2[] vertices, Vector2[] scratch, int count)
+        {
+            for (int edge = 0; edge < 4 && count > 0; edge++)
+            {
+                int output = 0;
+                Vector2 a = vertices[count - 1];
+                float da = EdgeDistance(a, edge);
+                for (int i = 0; i < count; i++)
+                {
+                    Vector2 b = vertices[i];
+                    float db = EdgeDistance(b, edge);
+                    // Strict opposite signs avoid duplicating a vertex exactly on an edge.
+                    if ((da < 0 && db > 0) || (da > 0 && db < 0))
+                        scratch[output++] = Vector2.LerpUnclamped(a, b, da / (da - db));
+                    if (db >= 0) scratch[output++] = b;
+                    a = b; da = db;
+                }
+                count = output;
+                Array.Copy(scratch, vertices, count);
+            }
+            // Clamp only roundoff after the actual polygon intersection, never each original corner.
+            for (int i = 0; i < count; i++)
+                vertices[i] = new Vector2(Mathf.Clamp01(vertices[i].x), Mathf.Clamp01(vertices[i].y));
+            return count;
+        }
+
+        /// <summary>Signed distance to one of the four normalized map edges.</summary>
+        private static float EdgeDistance(Vector2 point, int edge) => edge switch
+        {
+            0 => point.x, 1 => 1f - point.x, 2 => point.y, _ => 1f - point.y
+        };
+
         public Rect Diagnostics => new Rect(Width - 300 * Scale, Top.yMax + 4 * Scale, 300 * Scale, 252 * Scale);
 
         /// <summary>Return the visible slot for a command, leaving gaps non-interactive.</summary>
@@ -99,6 +133,32 @@ namespace Aoc.Prototype
 
         /// <summary>Translate a Unity screen point to the constant-pixel panel coordinate system.</summary>
         public Vector2 PanelPoint(Vector2 screen) => new Vector2(screen.x, Height - screen.y);
+    }
+
+    /// <summary>Snapshot a context-sensitive button press, preventing release from dispatching a different action.</summary>
+    internal sealed class ClassicCommandPress
+    {
+        private readonly List<int> selection = new List<int>();
+        private (int settlement, int structure, int hero, int page, int mode, int result) context;
+
+        /// <summary>Retain the exact selected IDs and semantic context using a reusable buffer.</summary>
+        internal void Capture((int settlement, int structure, int hero, int page, int mode, int result) value,
+            IReadOnlyList<int> selected)
+        {
+            context = value;
+            selection.Clear();
+            for (int i = 0; i < selected.Count; i++) selection.Add(selected[i]);
+        }
+
+        /// <summary>Return false if a casualty, capture, or mode change invalidated the original press.</summary>
+        internal bool Matches((int settlement, int structure, int hero, int page, int mode, int result) value,
+            IReadOnlyList<int> selected)
+        {
+            if (!context.Equals(value) || selection.Count != selected.Count) return false;
+            for (int i = 0; i < selection.Count; i++)
+                if (selection[i] != selected[i]) return false;
+            return true;
+        }
     }
 
     /// <summary>Nine local selection bookmarks, deliberately separate from authoritative hero squads.</summary>

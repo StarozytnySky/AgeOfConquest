@@ -207,6 +207,58 @@ namespace Aoc.Tests
             Assert.That(rig.Zoom, Is.EqualTo(ClassicCameraRig.MaximumZoom));
         }
 
+        /// <summary>A second wheel input anchors to the visible projection even during a previous zoom.</summary>
+        [TestCase(0f)]
+        [TestCase(45f)]
+        public void RetargetingZoomPreservesNewVisibleAnchor(float yaw)
+        {
+            var rig = new ClassicCameraRig(new Rect(-100, -100, 200, 200), Vector3.zero, yaw: yaw);
+            const float aspect = 16f / 9f;
+            rig.ZoomAt(2, new Vector2(.8f, .7f), aspect, 1);
+            rig.Advance(.02f);
+            Vector2 cursor = new Vector2(.23f, .41f);
+            Vector3 anchor = rig.Focus + rig.Offset(cursor, aspect, rig.Zoom);
+            rig.ZoomAt(1, cursor, aspect, 1);
+            for (int i = 0; i < 90; i++)
+            {
+                rig.Advance(1f / 60f);
+                Assert.That(Vector3.Distance(anchor, rig.Focus + rig.Offset(cursor, aspect, rig.Zoom)), Is.LessThan(.002f));
+            }
+        }
+
+        /// <summary>Temporary viewport limits must not permanently change a calibrated tactical zoom.</summary>
+        [TestCase(false, 240, 5f)]
+        [TestCase(false, 7680, 32f)]
+        [TestCase(true, 240, 5f)]
+        [TestCase(true, 7680, 32f)]
+        public void ResizeRoundTripRestoresDensityAfterClamping(bool strategic, int height, float clamped)
+        {
+            var rig = new ClassicCameraRig(new Rect(-64, -64, 128, 128), Vector3.zero,
+                startZoom: 6f, minimumZoom: ClassicCameraRig.AuthoredMinimumZoom);
+            if (strategic) rig.EnterStrategic(1, new Rect(.1f, .1f, .8f, .8f));
+            rig.ResizeTactical(768, height);
+            if (strategic) rig.ExitStrategic();
+            Assert.That(rig.Zoom, Is.EqualTo(clamped));
+            if (strategic) rig.EnterStrategic(1, new Rect(.1f, .1f, .8f, .8f));
+            rig.ResizeTactical(height, 768);
+            if (strategic) rig.ExitStrategic();
+            Assert.That(rig.Zoom, Is.EqualTo(6f).Within(.0001f));
+        }
+
+        /// <summary>An explicit wheel order replaces the previously unclamped resize density.</summary>
+        [Test]
+        public void ZoomAfterClampedResizeEstablishesNewDensity()
+        {
+            var rig = new ClassicCameraRig(new Rect(-64, -64, 128, 128), Vector3.zero,
+                startZoom: 6f, minimumZoom: ClassicCameraRig.AuthoredMinimumZoom);
+            rig.ResizeTactical(768, 384);
+            rig.ZoomAt(-4, Vector2.one * .5f, 1f, 1f);
+            Settle(rig);
+            float selected = rig.Zoom;
+            rig.ResizeTactical(384, 768);
+            Assert.That(rig.Zoom, Is.EqualTo(selected * 2f).Within(.001f));
+        }
+
         /// <summary>Clamp zoom to the tactical range even with repeated scroll events.</summary>
         [Test]
         public void ZoomLimits()

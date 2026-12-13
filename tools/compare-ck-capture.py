@@ -95,7 +95,7 @@ def camera_profile(axis_x, axis_z, distance, height, authored=False, sprite_scal
     zx, zy = axis_z
     horizontal = math.hypot(xx, zx)
     vertical = math.hypot(xy, zy)
-    if horizontal <= 0 or vertical <= 0 or vertical > horizontal:
+    if not math.isfinite(horizontal) or not math.isfinite(vertical) or horizontal <= 0 or vertical <= 0 or vertical > horizontal:
         raise ValueError("Invalid projected ground basis")
     yaw = math.atan2(-zx, xx)
     pitch = math.asin(vertical / horizontal)
@@ -104,7 +104,7 @@ def camera_profile(axis_x, axis_z, distance, height, authored=False, sprite_scal
     residual = math.sqrt(sum((a-b)**2 for a, b in zip((xx, xy, zx, zy), predicted))) / horizontal
     size = height * distance / (2 * horizontal)
     minimum = 5 if authored else 10
-    if residual > .025 or not 20 <= math.degrees(pitch) <= 80 or not minimum <= size <= 32:
+    if not math.isfinite(residual) or not math.isfinite(size) or residual > .025 or not 20 <= math.degrees(pitch) <= 80 or not minimum <= size <= 32:
         raise ValueError("Measurement does not fit supported camera limits (2.5% residual)")
     if sprite_scale is None:
         sprite_scale = 44 / 64 if authored else 1
@@ -113,6 +113,51 @@ def camera_profile(axis_x, axis_z, distance, height, authored=False, sprite_scal
     return {"schema": 1, "pitch": math.degrees(pitch), "yaw": math.degrees(yaw),
             "zoom": size, "relativeResidual": residual, "spriteScale": sprite_scale,
             "referenceHeight": height, "worldDistance": distance}
+
+
+def camera_profile_batch(document, authored=False, sprite_scale=None):
+    """Fit several independently annotated spans at one viewport height, rejecting disagreement.
+
+    Each sample supplies signed screen-up vectors for +world X and +world Z of the
+    same known length. Normalize each by its own length before fitting. This checks
+    consistency of manual measurements, not independence or authenticity of the image.
+    """
+    if document.get("reference") != "Celtic Kings: Rage of War":
+        raise ValueError("Measurements must identify the original Celtic Kings")
+    height = float(document["referenceHeight"])
+    samples = document["samples"]
+    if not isinstance(samples, list) or not 3 <= len(samples) <= 64:
+        raise ValueError("Supply 3–64 independently annotated equal-axis pairs")
+    vectors, ids = [], set()
+    for row in samples:
+        label = row.get("id")
+        if not isinstance(label, str) or not label.strip() or label in ids:
+            raise ValueError("Sample identifiers must be unique and nonempty")
+        ids.add(label)
+        span = float(row["groundAxisWorldDistance"])
+        axes = [float(row[axis][component]) for axis in ("axisX", "axisZ") for component in ("x", "y")]
+        # Validate each observation before averaging; contradictory or mirrored pairs
+        # must not cancel into an apparently valid camera.
+        camera_profile(axes[:2], axes[2:], span, height, authored, sprite_scale)
+        vector = tuple(v / span for v in axes)
+        if not all(math.isfinite(v) for v in vector):
+            raise ValueError("Invalid normalized ground span")
+        vectors.append((label, vector))
+    mean = tuple(math.fsum(v[i] / len(vectors) for _, v in vectors) for i in range(4))
+    profile = camera_profile(mean[:2], mean[2:], 1, height, authored, sprite_scale)
+    yaw, pitch = (math.radians(profile[k]) for k in ("yaw", "pitch"))
+    density = height / (2 * profile["zoom"])
+    vertical = density * math.sin(pitch)
+    predicted = (density * math.cos(yaw), vertical * math.sin(yaw),
+                 -density * math.sin(yaw), vertical * math.cos(yaw))
+    residuals = [{"id": label, "relativeResidual": math.hypot(*(a-b for a,b in zip(v,predicted))) / density}
+                 for label, v in vectors]
+    worst = max(r["relativeResidual"] for r in residuals)
+    if not math.isfinite(worst) or worst > .025:
+        raise ValueError("Independent ground spans disagree with one camera (2.5% residual)")
+    profile["relativeResidual"] = worst
+    return {**profile, "sampleCount": len(vectors), "samples": residuals,
+            "status": "open", "limit": "Manual reference consistency only; not a runtime or visual parity pass."}
 
 
 def authored_anchor_residuals(evidence):
@@ -171,7 +216,29 @@ def profile_cli(argv):
         stream.write("\n")
 
 
+def batch_profile_cli(argv):
+    """Write a multi-observation profile without replacing existing local calibration."""
+    parser = argparse.ArgumentParser(description="Fit a camera from several measured original ground spans")
+    parser.add_argument("--measurements", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--authored", action="store_true")
+    parser.add_argument("--sprite-scale", type=float)
+    args = parser.parse_args(argv)
+    profile = camera_profile_batch(json.loads(args.measurements.read_text(encoding="utf-8-sig")),
+                                   args.authored, args.sprite_scale)
+    # The runtime profile loader has an 8 KiB bound. Keep it valid even for long sample labels.
+    text = json.dumps(profile, indent=2) + "\n"
+    if len(text.encode("utf-8")) > 8192:
+        raise ValueError("Profile exceeds the runtime limit; shorten sample identifiers")
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    with args.output.open("x", encoding="utf-8") as stream:
+        stream.write(text)
+
+
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "camera-profile-batch":
+        batch_profile_cli(sys.argv[2:])
+        sys.exit(0)
     if len(sys.argv) > 1 and sys.argv[1] == "authored-anchors":
         parser = argparse.ArgumentParser(description="Review recorded authored camera anchors")
         parser.add_argument("evidence", type=Path)

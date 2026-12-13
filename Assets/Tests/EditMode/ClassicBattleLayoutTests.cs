@@ -50,6 +50,25 @@ namespace Aoc.Tests
             Assert.That(layout.HitCommand(new Vector2(1024f / ClassicBattleLayout.CommandCount, layout.Bottom.center.y)), Is.EqualTo(-1));
         }
 
+        /// <summary>Do not reinterpret an armed command when a selected hero or page changes before release.</summary>
+        [Test]
+        public void ContextualPressRequiresSameSelectionAndMeaning()
+        {
+            var capture = new ClassicCommandPress();
+            var selection = new List<int> { 2, 9 };
+            var context = (-1, -1, 2, 0, 3, 0);
+            capture.Capture(context, selection);
+            Assert.That(capture.Matches(context, selection), Is.True);
+            Assert.That(capture.Matches((-1, -1, -1, 0, 6, 0), selection), Is.False);
+            Assert.That(capture.Matches((-1, -1, 2, 1, 3, 0), selection), Is.False);
+            selection.RemoveAt(0);
+            Assert.That(capture.Matches(context, selection), Is.False);
+            selection.Insert(0, 2);
+            Assert.That(capture.Matches(context, selection), Is.True);
+            selection[0] = 3;
+            Assert.That(capture.Matches(context, selection), Is.False);
+        }
+
         [Test]
         public void GroupsUseStableIdsAndDiscardCasualties()
         {

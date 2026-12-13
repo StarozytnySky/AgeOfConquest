@@ -122,6 +122,52 @@ class GeometryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             geometry.compare(ref, candidate)
 
+    def camera_batch(self):
+        return {"reference": "Celtic Kings: Rage of War", "referenceHeight": 1080,
+                "samples": [{"id": f"span-{i}", "groundAxisWorldDistance": span,
+                             "axisX": {"x": 64 * span, "y": 0},
+                             "axisZ": {"x": 0, "y": 64 * span / math.sqrt(2)}}
+                            for i, span in enumerate((1, 2, 5))]}
+
+    def test_batch_calibration_matches_distinct_world_spans(self):
+        profile = geometry.camera_profile_batch(self.camera_batch(), authored=True)
+        self.assertAlmostEqual(profile["zoom"], 8.4375)
+        self.assertAlmostEqual(profile["pitch"], 45)
+        self.assertAlmostEqual(profile["yaw"], 0)
+        self.assertLess(profile["relativeResidual"], 1e-10)
+        self.assertEqual(profile["sampleCount"], 3)
+        self.assertEqual(profile["status"], "open")
+
+    def test_batch_calibration_rejects_disagreement(self):
+        data = self.camera_batch()
+        data["samples"][2]["axisX"]["x"] *= 1.1
+        data["samples"][2]["axisZ"]["y"] *= 1.1
+        with self.assertRaises(ValueError):
+            geometry.camera_profile_batch(data, authored=True)
+
+    def test_batch_calibration_accepts_small_annotation_noise(self):
+        data = self.camera_batch()
+        data["samples"][1]["axisX"]["y"] += .5
+        profile = geometry.camera_profile_batch(data, authored=True)
+        self.assertGreater(profile["relativeResidual"], 0)
+        self.assertLess(profile["relativeResidual"], .025)
+
+    def test_batch_calibration_rejects_duplicate_and_missing_spans(self):
+        data = self.camera_batch()
+        data["samples"][1]["id"] = data["samples"][0]["id"]
+        with self.assertRaises(ValueError):
+            geometry.camera_profile_batch(data, authored=True)
+        data["samples"] = data["samples"][:2]
+        with self.assertRaises(ValueError):
+            geometry.camera_profile_batch(data, authored=True)
+
+    def test_batch_calibration_rejects_mirrored_and_nonfinite_sample(self):
+        for value in (-64, float("nan"), float("inf")):
+            data = self.camera_batch()
+            data["samples"][0]["axisX"]["x"] = value
+            with self.assertRaises(ValueError):
+                geometry.camera_profile_batch(data, authored=True)
+
     def test_legacy_capture(self):
         candidate = self.sample(120); candidate.pop('hasObjectMeasurement')
         result = geometry.compare(self.sample(100), candidate)

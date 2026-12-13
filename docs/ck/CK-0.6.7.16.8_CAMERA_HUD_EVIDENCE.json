@@ -1,0 +1,223 @@
+{
+  "baseVersion": "0.6.7.16.7",
+  "version": "0.6.7.16.8",
+  "reference": "Celtic Kings: Rage of War",
+  "sourceSha256": {
+    "data.pak": "763580361887d7a330cf3f332e406303734412d85e23fca22365452246f3a7d4",
+    "assets.pak": "b37056cbb45dad69bef5b7f670756131bc3d376cefbda5888b3982d064a5c810",
+    "rle.mmp": "7eeff852fe44e9055ff965d8197ffbfc5bfcf0d7c1b1421030e3b4801aeb0fe3",
+    "Riverside.bfhp": "ad41e71246a557a078973f043d26e69f89cc2f34f0a780a56aaf9687b0ea9833"
+  },
+  "sourceHashesMatchHistorical": true,
+  "sourceMap": "ad41e71246a557a078973f04",
+  "historicalScreenshotSha256": "d286a44a683b97188b810b879d15d0a43bef70a56639ec7cde20757ae6bb627a",
+  "historicalScreenshotReopened": false,
+  "sourceBuildingAnchors": [
+    {
+      "class": "RArena",
+      "sourceId": 154,
+      "sourceX": 6729,
+      "sourceY": 1924,
+      "heightSamples": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "recordedRawHeight": 0
+    },
+    {
+      "class": "RBlacksmith",
+      "sourceId": 155,
+      "sourceX": 7388,
+      "sourceY": 1846,
+      "heightSamples": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "recordedRawHeight": 0
+    },
+    {
+      "class": "RTownhall",
+      "sourceId": 163,
+      "sourceX": 7244,
+      "sourceY": 2386,
+      "heightSamples": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "recordedRawHeight": 12
+    }
+  ],
+  "sourceTreeAnchors": [
+    {
+      "cell": [
+        109,
+        37
+      ],
+      "sourceValue": 62466,
+      "offsetByte": 244,
+      "sourceOffsets": [
+        16,
+        60
+      ],
+      "recordedOffsets": [
+        16.0,
+        60.2
+      ],
+      "differenceSourceUnits": [
+        0.0,
+        0.20000000000000284
+      ]
+    },
+    {
+      "cell": [
+        108,
+        39
+      ],
+      "sourceValue": 514,
+      "offsetByte": 2,
+      "sourceOffsets": [
+        8,
+        0
+      ],
+      "recordedOffsets": [
+        8.0,
+        0.1
+      ],
+      "differenceSourceUnits": [
+        0.0,
+        0.1
+      ]
+    },
+    {
+      "cell": [
+        106,
+        40
+      ],
+      "sourceValue": 24066,
+      "offsetByte": 94,
+      "sourceOffsets": [
+        56,
+        20
+      ],
+      "recordedOffsets": [
+        56.0,
+        20.9
+      ],
+      "differenceSourceUnits": [
+        0.0,
+        0.8999999999999986
+      ]
+    },
+    {
+      "cell": [
+        105,
+        41
+      ],
+      "sourceValue": 47362,
+      "offsetByte": 185,
+      "sourceOffsets": [
+        36,
+        44
+      ],
+      "recordedOffsets": [
+        36.0,
+        44.6
+      ],
+      "differenceSourceUnits": [
+        0.0,
+        0.6000000000000014
+      ]
+    },
+    {
+      "cell": [
+        112,
+        41
+      ],
+      "sourceValue": 19202,
+      "offsetByte": 75,
+      "sourceOffsets": [
+        44,
+        16
+      ],
+      "recordedOffsets": [
+        44.0,
+        16.3
+      ],
+      "differenceSourceUnits": [
+        0.0,
+        0.3000000000000007
+      ]
+    },
+    {
+      "cell": [
+        111,
+        42
+      ],
+      "sourceValue": 39938,
+      "offsetByte": 156,
+      "sourceOffsets": [
+        48,
+        36
+      ],
+      "recordedOffsets": [
+        48.0,
+        35.8
+      ],
+      "differenceSourceUnits": [
+        0.0,
+        -0.20000000000000284
+      ]
+    }
+  ],
+  "historicalProjectionResiduals": {
+    "anchorCount": 3,
+    "translation": {
+      "x": -6264.0,
+      "y": -843.6673562698194
+    },
+    "maxAbsX": 0.0,
+    "maxAbsY": 0.542147466354777,
+    "rmsPixels": 0.38849904445336647,
+    "residuals": [
+      {
+        "label": "RArena",
+        "x": 0.0,
+        "y": 0.19390926690209653
+      },
+      {
+        "label": "RBlacksmith",
+        "x": 0.0,
+        "y": 0.3482381994527941
+      },
+      {
+        "label": "RTownhall",
+        "x": 0.0,
+        "y": -0.542147466354777
+      }
+    ],
+    "referenceImageSha256": "d286a44a683b97188b810b879d15d0a43bef70a56639ec7cde20757ae6bb627a",
+    "status": "open",
+    "limit": "Fixed-model residuals from recorded anchors, not a new screenshot or runtime parity check."
+  },
+  "maxTreeOffsetDifferenceSourceUnits": 0.8999999999999986,
+  "pythonTests": {
+    "passed": 261,
+    "suites": 28,
+    "new": 5
+  },
+  "nunitCasesAuthored": 12,
+  "unityExecuted": false,
+  "dotnetExecuted": false,
+  "localArt": {
+    "previousVerifiedPacks": 25,
+    "exportersChanged": false,
+    "reexportedThisTurn": false
+  },
+  "acceptance": "open"
+}

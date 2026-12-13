@@ -95,6 +95,42 @@ namespace Aoc.Tests
                 Is.EqualTo(new Vector2(1, 0)));
         }
 
+        /// <summary>Clip a rotated footprint at all four edges instead of drawing its bounding rectangle.</summary>
+        [Test]
+        public void MinimapFootprintClipsToOctagon()
+        {
+            var points = new Vector2[8];
+            points[0] = new Vector2(.5f, -.25f); points[1] = new Vector2(1.25f, .5f);
+            points[2] = new Vector2(.5f, 1.25f); points[3] = new Vector2(-.25f, .5f);
+            int count = ClassicBattleLayout.ClipUnitSquare(points, new Vector2[8], 4);
+            Assert.That(count, Is.EqualTo(8));
+            float twiceArea = 0;
+            for (int i = 0; i < count; i++)
+            {
+                Vector2 a = points[i], b = points[(i+1)%count];
+                Assert.That(a.x, Is.InRange(0f, 1f)); Assert.That(a.y, Is.InRange(0f, 1f));
+                twiceArea += a.x*b.y - b.x*a.y;
+            }
+            Assert.That(Mathf.Abs(twiceArea)*.5f, Is.EqualTo(.875f).Within(.0001f));
+        }
+
+        /// <summary>Preserve an inside polygon, reject an outside polygon and cover the whole map when enclosed.</summary>
+        [TestCase(.25f, .75f, 4, .25f)]
+        [TestCase(2f, 3f, 0, 0f)]
+        [TestCase(-1f, 2f, 4, 1f)]
+        public void MinimapFootprintHandlesRectangles(float min, float max, int expectedCount, float expectedArea)
+        {
+            var points = new Vector2[8];
+            points[0] = new Vector2(min, min); points[1] = new Vector2(max, min);
+            points[2] = new Vector2(max, max); points[3] = new Vector2(min, max);
+            int count = ClassicBattleLayout.ClipUnitSquare(points, new Vector2[8], 4);
+            Assert.That(count, Is.EqualTo(expectedCount));
+            float twiceArea = 0;
+            for (int i = 0; i < count; i++)
+                twiceArea += points[i].x*points[(i+1)%count].y - points[(i+1)%count].x*points[i].y;
+            Assert.That(Mathf.Abs(twiceArea)*.5f, Is.EqualTo(expectedArea).Within(.0001f));
+        }
+
         [TestCase("GVillager", "gvillager")]
         [TestCase("GWVillager", "gwvillager")]
         [TestCase("RVillager", "rvillager")]

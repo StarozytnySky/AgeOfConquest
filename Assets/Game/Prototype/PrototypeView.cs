@@ -134,6 +134,7 @@ namespace Aoc.Prototype
         private readonly ClassicControlGroups controlGroups = new ClassicControlGroups();
         private readonly Texture2D[] commandIcons = new Texture2D[ClassicBattleLayout.CommandCount];
         private int armedCommand = -1, selectedSettlement = -1, rosterPage;
+        private readonly ClassicCommandPress commandPress = new ClassicCommandPress();
         private bool pendingLearn;
         private TransportAction pendingTransport;
         private bool tacticalPage;
@@ -807,15 +808,17 @@ namespace Aoc.Prototype
             if (mouse != null && !dragging && mouse.leftButton.wasPressedThisFrame)
             {
                 armedCommand = inside ? BattleLayout.HitCommand(BattleLayout.PanelPoint(point)) : -1;
-                if (HasMilitaryStructureSelection && (armedCommand < 4 || armedCommand == (int)BattleCommand.Roster))
-                    armedCommand = -1;
+                if (armedCommand >= 0 && !CommandVisible(armedCommand)) armedCommand = -1;
+                if (armedCommand >= 0 && ContextSensitiveCommand(armedCommand))
+                    commandPress.Capture(CommandContext(), selection);
             }
             if (mouse != null && armedCommand >= 0)
             {
                 if (mouse.leftButton.wasReleasedThisFrame)
                 {
                     int command = armedCommand; armedCommand = -1;
-                    if (inside && BattleLayout.HitCommand(BattleLayout.PanelPoint(point)) == command)
+                    if (inside && BattleLayout.HitCommand(BattleLayout.PanelPoint(point)) == command && CommandVisible(command) &&
+                        (!ContextSensitiveCommand(command) || commandPress.Matches(CommandContext(), selection)))
                         ExecuteBattleCommand((BattleCommand)command);
                 }
                 else if (!mouse.leftButton.isPressed) armedCommand = -1;
@@ -968,7 +971,7 @@ namespace Aoc.Prototype
                 return false;
             }
             var layout = BattleLayout;
-            Rect image = layout.MinimapImage((float)hudMinimap.Texture.width / hudMinimap.Texture.height);
+            Rect image = layout.MinimapImage(hudMinimap.Aspect);
             Vector2 point = layout.PanelPoint(screen);
             if (mouse.leftButton.wasPressedThisFrame && image.Contains(point))
             {
@@ -1011,6 +1014,31 @@ namespace Aoc.Prototype
             var rect = new Rect(x, layout.Bottom.y - 30 * scale, width, 27 * scale);
             battleHud.Box(rect, "");
             battleHud.Label(rect, title, 13 * scale, true);
+        }
+
+        /// <summary>Primary commands and the page switch change meaning with the current selection.</summary>
+        private static bool ContextSensitiveCommand(int index) => index < 4 || index == (int)BattleCommand.Roster;
+
+        /// <summary>Use the same visibility predicate for drawing, pressing and releasing a contextual slot.</summary>
+        private bool CommandVisible(int index) => !ContextSensitiveCommand(index) || CommandVisible(index,
+            HasMilitaryStructureSelection, ShowTacticalCommands, SelectedHero() >= 0, SelectedMulesOnly());
+
+        /// <summary>Reuse already resolved HUD context when evaluating all visible slots.</summary>
+        private bool CommandVisible(int index, bool military, bool tactical, bool hero, bool mules)
+        {
+            if (!ContextSensitiveCommand(index)) return true;
+            if (military) return false;
+            if (index == (int)BattleCommand.Roster) return match.ClassicRules;
+            if (!match.ClassicRules || tactical || hero || mules) return true;
+            return rosterPage * 4 + index <= ClassicUnitCatalog.PlayableRosterSize;
+        }
+
+        /// <summary>Capture the meaning of the currently displayed contextual commands, not just their slot number.</summary>
+        private (int settlement, int structure, int hero, int page, int mode, int result) CommandContext()
+        {
+            int mode = !match.ClassicRules ? 0 : HasMilitaryStructureSelection ? 1 : ShowTacticalCommands ? 2 :
+                SelectedHero() >= 0 ? 3 : SelectedMulesOnly() ? 4 : HasTacticalSelection ? 5 : 6;
+            return (selectedSettlement, selectedStructure, SelectedHero(), rosterPage, mode, (int)match.Result);
         }
 
         /// <summary>Dispatch only commands supported by the current prototype.</summary>
@@ -1865,13 +1893,13 @@ namespace Aoc.Prototype
                 battleHud.Box(layout.Minimap,"");
                 if (hudMinimap.Texture != null)
                 {
-                    Rect image = layout.MinimapImage((float)hudMinimap.Texture.width / hudMinimap.Texture.height);
-                    battleHud.Icon(image,hudMinimap.Texture);
+                    Rect image = layout.MinimapImage(hudMinimap.Aspect);
+                    battleHud.Icon(image,hudMinimap.Texture,true);
                     if (!IsStrategicView)
                     {
                         Rect safe = Rect.MinMaxRect(0, layout.Bottom.height / layout.Height, 1, 1 - layout.Top.height / layout.Height);
-                        Rect footprint = hudMinimap.CameraBounds(image, cameraRig, view.aspect, safe);
-                        battleHud.Box(footprint, "", true);
+                        int count = hudMinimap.CameraFootprint(cameraRig, view.aspect, safe, out Vector2[] footprint);
+                        battleHud.MinimapFootprint(image, footprint, count);
                     }
                 }
             }
@@ -1941,6 +1969,7 @@ namespace Aoc.Prototype
             if (pendingItemHero >= 0) detail = pendingItemTransfer ? "Transfer — right-click a friendly hero" : "Use item — right-click target";
             battleHud.Label(new Rect(info.x, 51 * scale, info.width, 22 * scale), detail, 12 * scale);
             bool muleCommands = match.ClassicRules && SelectedMulesOnly();
+            bool tacticalCommands = ShowTacticalCommands, militarySelection = HasMilitaryStructureSelection;
             int hoveredCommand = -1;
             string hoveredTitle = null;
             var hudMouse = Mouse.current;
@@ -1950,7 +1979,7 @@ namespace Aoc.Prototype
                 var command = (BattleCommand)i;
                 Rect slot = layout.CommandRect(i);
                 // Military structure actions are contextual; do not advertise unrelated home recruitment.
-                if (HasMilitaryStructureSelection && (i < 4 || command == BattleCommand.Roster)) continue;
+                if (!CommandVisible(i, militarySelection, tacticalCommands, selectedHero >= 0, muleCommands)) continue;
                 bool active = armedCommand == i || (command == BattleCommand.Map && IsStrategicView) ||
                     (command == BattleCommand.Territory && TerritoryOverlayVisible) ||
                     (command == BattleCommand.Diagnostics && renderDiagnostics) ||
