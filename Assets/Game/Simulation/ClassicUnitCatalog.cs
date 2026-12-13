@@ -201,14 +201,26 @@ namespace Aoc.Simulation
             return a.MinAttack + (int)((a.MaxAttack - a.MinAttack) * interpolation / 20);
         }
 
+        /// <summary>Return the equipped attack band and typed defense values used by combat before target-level interpolation.</summary>
+        public static (int MinAttack,int MaxAttack,int SlashDefense,int PierceDefense) EquippedStats(UnitState unit) =>
+            EquippedStats(unit,ClassicUnitCatalog.Get(unit.ClassId));
+
+        /// <summary>Reuse the resolved definition on the combat path.</summary>
+        private static (int MinAttack,int MaxAttack,int SlashDefense,int PierceDefense) EquippedStats(UnitState unit, ClassicUnitDefinition definition)
+        {
+            return (definition.MinAttack+unit.ItemAttack,definition.MaxAttack+unit.ItemAttack+unit.ItemMaxAttack,
+                definition.SlashDefense+unit.ItemSlash,definition.PierceDefense+unit.ItemPierce);
+        }
+
         /// <summary>Apply reversible item bonuses to the existing typed interpolation.</summary>
         public static int EquippedDamage(UnitState attacker, UnitState defender, int attackerLevel, int defenderLevel, bool maximumDamage = false)
         {
-            var a = ClassicUnitCatalog.Get(attacker.ClassId); var d = ClassicUnitCatalog.Get(defender.ClassId);
-            if (!CanAttack(attacker.ClassId)) return 0;
-            int defense = a.DamageType == DamageType.Slash ? d.SlashDefense + defender.ItemSlash : d.PierceDefense + defender.ItemPierce;
+            var definition = ClassicUnitCatalog.Get(attacker.ClassId);
+            if (definition.DamageType != DamageType.Slash && definition.DamageType != DamageType.Pierce) return 0;
+            var a = EquippedStats(attacker,definition); var d = EquippedStats(defender);
+            int defense = definition.DamageType == DamageType.Slash ? d.SlashDefense : d.PierceDefense;
             long interpolation = maximumDamage ? 20 : Math.Max(0L, Math.Min(20L, 20L + attackerLevel - defenderLevel - defense));
-            return a.MinAttack + attacker.ItemAttack + (int)((a.MaxAttack - a.MinAttack + attacker.ItemMaxAttack) * interpolation / 20);
+            return a.MinAttack + (int)((a.MaxAttack - a.MinAttack) * interpolation / 20);
         }
 
         /// <summary>Compatibility entry point for equal-level reference damage; IDs and tick no longer randomize a strike.</summary>

@@ -38,6 +38,30 @@ namespace Aoc.Tests
             Assert.That(copy, Is.Empty);
         }
 
+        /// <summary>Read only the owned attached army, not the hero, unrelated soldiers or foreign rosters.</summary>
+        [Test]
+        public void ArmyHealthTracksOwnedRosterWithoutCommander()
+        {
+            using var match = new Match(classicRules:true);
+            Assert.That(match.TryGetHeroArmyHealth(0,0,out long hp,out long max),Is.False);
+            Assert.That(hp,Is.Zero); Assert.That(max,Is.Zero);
+            match.QueueHeroAttach(0,0,new[] { 1,4 });
+            match.Step();
+            Assert.That(match.TryGetUnit(1,out var first),Is.True);
+            Assert.That(match.TryGetUnit(4,out var second),Is.True);
+            Assert.That(match.TryGetHeroArmyHealth(0,0,out hp,out max),Is.True);
+            Assert.That(hp,Is.EqualTo((long)first.Health+second.Health));
+            Assert.That(max,Is.EqualTo((long)match.GetUnitSpec(first).Health+match.GetUnitSpec(second).Health));
+            Assert.That(match.TryGetHeroArmyHealth(1,0,out hp,out max),Is.False);
+            Assert.That(hp,Is.Zero); Assert.That(max,Is.Zero);
+            match.QueueHeroDetach(0,0,new[] { 1 });
+            match.Step();
+            Assert.That(match.TryGetUnit(4,out second),Is.True);
+            Assert.That(match.TryGetHeroArmyHealth(0,0,out hp,out max),Is.True);
+            Assert.That(hp,Is.EqualTo(second.Health));
+            Assert.That(max,Is.EqualTo(match.GetUnitSpec(second).Health));
+        }
+
         /// <summary>Right-clicking a friendly commander queues selected soldiers, without selecting the hero first.</summary>
         [Test]
         public void ContextualAttachAcceptsSoldiersOnly()

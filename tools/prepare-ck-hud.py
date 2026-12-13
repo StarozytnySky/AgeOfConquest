@@ -57,7 +57,9 @@ HERO_COMMANDS = {
     "form-horse-wings": ("STATES", "HORSE WING FORM"), "form-ranged-wings": ("STATES", "RANGED WINGS FORM"),
 }
 STATS = {"health":"HEART ICO", "food":"FOOD ICO", "gold":"GOLD ICO",
-         "population":"POP ICO", "level":"LEVEL ICO", "army":"ARMY ICO"}
+         "population":"POP ICO", "level":"LEVEL ICO", "army":"ARMY ICO",
+         "attack":"ATTACK ICO", "piercing":"PIERCING ICO", "defense":"DEFENSE ICO",
+         "loyalty":"LOYALITY", "army-health":"2HEARTS_ICO"}
 
 def decode_bmp(data, key=None):
     """Decode bounded uncompressed RGB555/BGR24 BMPs with exact optional color key."""

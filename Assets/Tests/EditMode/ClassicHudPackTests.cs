@@ -42,6 +42,45 @@ namespace Aoc.Tests
             Assert.That(layout.CommandRect(0).height, Is.EqualTo(51f));
         }
 
+        /// <summary>Source inventory cards and stat rows share one layout at every supported aspect ratio.</summary>
+        [TestCase(640,480)]
+        [TestCase(1024,768)]
+        [TestCase(1920,1080)]
+        [TestCase(2560,1440)]
+        [TestCase(3440,1440)]
+        [TestCase(3840,2160)]
+        [TestCase(2560,1080)]
+        public void NativeHeroPanelFitsWithoutMinimapOrControlOverlap(int width,int height)
+        {
+            foreach (bool roman in new[] { false,true })
+            {
+                var layout = new ClassicBattleLayout(width,height,true,roman);
+                for (int i=0;i<ClassicItems.Slots;i++)
+                {
+                    Rect slot = layout.NativeInventorySlot(i);
+                    Assert.That(layout.Top.Contains(slot.center),Is.True);
+                    Assert.That(slot.yMax,Is.LessThanOrEqualTo(layout.Top.yMax));
+                    Assert.That(slot.xMax,Is.LessThan(layout.Minimap.xMin));
+                    Assert.That(layout.SelectionValueRow(i,true).xMax,Is.LessThan(layout.NativeInventorySlot(0).xMin));
+                    Assert.That(layout.SelectionValueRow(i,true).yMax,Is.LessThanOrEqualTo(layout.Top.yMax));
+                    if (i>0) Assert.That(slot.xMin,Is.GreaterThan(layout.NativeInventorySlot(i-1).xMax));
+                }
+                Assert.That(layout.ArmyHealth.yMin,Is.GreaterThan(layout.SelectionHealth.yMax));
+                Assert.That(layout.ArmyHealth.yMax,Is.LessThan(layout.Top.yMax));
+                Assert.That(layout.HeroStatus.yMax,Is.LessThan(layout.Top.yMax+46*layout.Scale));
+            }
+        }
+
+        /// <summary>Retain the source inventory origin, card dimensions and separate army bar at 1024x768.</summary>
+        [Test]
+        public void NativeHeroReferenceCoordinates()
+        {
+            var layout = new ClassicBattleLayout(1024,768,true);
+            Assert.That(layout.NativeInventorySlot(0),Is.EqualTo(new Rect(504,2,70,76)));
+            Assert.That(layout.NativeInventorySlot(3),Is.EqualTo(new Rect(732,2,70,76)));
+            Assert.That(layout.ArmyHealth,Is.EqualTo(new Rect(137,62,124,4)));
+        }
+
         [TestCase(.5f)]
         [TestCase(1f)]
         [TestCase(2f)]

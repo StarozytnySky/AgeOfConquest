@@ -51,6 +51,24 @@ namespace Aoc.Prototype
         public Rect SelectionHealth => new Rect(137 * Scale, 39 * Scale, 124 * Scale, 4 * Scale);
         public Rect SelectionHealthFrame => new Rect(110 * Scale, 30 * Scale, 164 * Scale, 30 * Scale);
         public Rect SelectionDetails => Rect.MinMaxRect(353 * Scale, 0, Info.xMax, Top.yMax);
+        // INFOBAR_GAUL/ROME: the army health bar is separate from the commander health.
+        public Rect ArmyHealth => new Rect(137 * Scale, 62 * Scale, 124 * Scale, 4 * Scale);
+        public Rect ArmyHealthFrame => new Rect(110 * Scale, 53 * Scale, 164 * Scale, 27 * Scale);
+
+        /// <summary>Four source value rows, clipped to the reserved inventory/minimap region.</summary>
+        public Rect SelectionValueRow(int index, bool inventory)
+        {
+            float right = inventory ? NativeInventorySlot(0).xMin - 6 * Scale : Info.xMax;
+            return new Rect(353 * Scale, (3 + 19 * index) * Scale, Mathf.Max(0, right - 353 * Scale), 19 * Scale);
+        }
+
+        /// <summary>Source inventory starts at (504,2), with 70-pixel cards and up to six pixels of spacing.
+        /// Reserve the embedded minimap as a deliberate adaptation rather than overlaying either control.</summary>
+        public Rect NativeInventorySlot(int index) => new Rect((504 + 76 * index) * Scale, 2 * Scale, 70 * Scale, 76 * Scale);
+
+        /// <summary>Reserve the former inventory strip for full contextual text and targeting feedback.</summary>
+        public Rect HeroStatus => new Rect(6 * Scale, Top.yMax + 3 * Scale,
+            Width - 12 * Scale, 38 * Scale);
 
         /// <summary>Fit a native 51-pixel command icon inside the existing hit target.</summary>
         public Rect CommandIconRect(int index)

@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.16.8 (Camera Interaction & Contextual HUD; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.7.16.9 (Native Context Panels & Authoritative HUD; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 **0.6.7.10.8 hotfix 1:** Corrected the reported C# syntax errors in `ClassicMapTests.ExperimentalGateFixture` and the obsolete editor lookup in `ClassicFidelityLab.DrawLive`. Both fixture XML variants were independently parsed. Owner subsequently reported no remaining Unity compilation errors after Hotfix 1. NUnit and runtime acceptance remain open; no acceptance statuses changed.
@@ -27,6 +27,8 @@ Status: implemented means source exists; verified means actually executed in a s
 
 **0.6.7.16.8 — camera interaction and contextual HUD:** C01/C02/H01/H02/H04/H06 advance: revalidated historical Riverside source hash and three exact building anchors (all four height samples per anchor), six decoration offsets and fixed-model maximum residual 0.542 px Y / 0 px X. Multi-span original calibration rejects conflicting or mirrored annotations without overwriting existing profiles. Re-anchor wheel retargeting on the visible ground point and retain unclamped density through temporary resize limits in tactical/overview modes; new explicit wheel input replaces the resize reference. Minimap clips the actual convex ground-plane footprint and uses exact world aspect for drawing and click mapping. Contextual button press snapshots semantic context and selected IDs; release after context change is cancelled, unused roster slots and non-classic no-op page switch are hidden. Source minimap colors, exact contextual arrangement and original runtime feel remain open. 261/261 Python tests across 28 suites; 12 new NUnit cases authored, not run. C03 offline complete from the previous release, no exporter changes or regeneration required. All 36 runtime acceptance gates remain open. See `docs/ck/CK-0.6.7.16.8_CAMERA_HUD_CHECKPOINT.md`.
 
+**0.6.7.16.9 — native context panels and authoritative HUD:** H01–H06 advance: audit both nine-slot empty menus, all 150 command declarations and 286 class contexts (26 value-row declarations, 17 classes with 70 default-command blocks / 122 command entries). Preserve declared order and source attributes without inventing class-inheritance or dispatch semantics. Shared command availability for render and pointer dispatch; source inventory geometry, separate commander and roster health, four combat values from the authoritative equipped attack/defense band, owned recruitment queues, debt, loyalty and holder summaries; visible Teuton camp markers. Five new source stat textures (397/397 decoded and hashed; 392 previous images byte-identical), clean Fidelity export verified (75 body / 61 shadow atlases). Source MinimapEmptyColor is documented, not assigned an unproven runtime role. 263/263 Python tests across 28 suites; ten new NUnit cases authored, not run. C03 historical full offline verification retained; changed HUD/Fidelity exports reverified. All 36 runtime acceptance gates remain open. See `docs/ck/CK-0.6.7.16.9_NATIVE_HUD_CHECKPOINT.md`.
+
 ## Active Classic-only release sequence (supersedes historical next-stage labels)
 
 User reported that all requested 0.6.5.1 tests passed. No individual logs were supplied in that message; do not infer manual, GPU or soak acceptance. Complete remaining 0.6.x stages without per-stage approval. Classic fidelity is a hard prerequisite for Remastered HD. On 2026-12-12 the project owner deferred Adventure/campaign as an optional add-on. Only confirmed campaign-exclusive features are excluded; original multiplayer modes are included in eventual Classic acceptance, while new online features are outside it.
@@ -34,7 +36,7 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 | Stage | Remaining scope | Status |
 | --- | --- | --- |
 | 0.6.6 | Complete Classic Gameplay | Audit source batch complete; two core rituals missing, 146 partial command cases awaiting paired observation; runtime acceptance open |
-| 0.6.7 | Complete Classic Visuals | 0.6.7.16.8 backlog candidate; 8/22 strict previews + 5 opt-in experimental candidates; 29 partial implementation tasks + C03 complete offline (runtime open), V01–V04 evidence tooling/source checks prepared, A06 deferred, V05 open. All 36 acceptance gates remain open; owner baseline runtime evidence recorded (Hotfix 1 below); post-fix acceptance still required. |
+| 0.6.7 | Complete Classic Visuals | 0.6.7.16.9 backlog candidate; 8/22 strict previews + 5 opt-in experimental candidates; 29 partial implementation tasks + C03 complete offline (runtime open), V01–V04 evidence tooling/source checks prepared, A06 deferred, V05 open. All 36 acceptance gates remain open; owner baseline runtime evidence recorded (Hotfix 1 below); post-fix acceptance still required. |
 | 0.6.8 | Save, Load & Replay | Open; authoritative state, command boundary, schema, integrity, autosave, replay and migrations |
 | 0.6.9 | Map & Scenario Editor | Open; original map/scenario semantics, validation, trigger and event editing |
 | 0.6.10 | Audio, Tutorial & Classic Polish | Open; tutorial, audio and original multiplayer modes before parity gate |
@@ -44,7 +46,7 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 
 ### 0.6.7 — Complete Classic Visuals — consolidated remaining work (audit 2026-12-13)
 
-**Baseline:** 0.6.7.9 consolidated re-audit; current source candidate 0.6.7.16.8. The owner prioritized original authored maps over the random generator. All 36 acceptance tasks remain open (six architecture/map tasks, replacing the former five); A01–A05, U01–U06, E01–E06, H01–H06, T01–T04, C01–C02 have partial implementation (29/36); C03 is implemented and verified offline (1/36), with runtime fallback still open; A06 is deferred until Custom Map loading works. V01–V04 have evidence tooling or source checks advanced in 0.6.7.16, but no runtime acceptance; V05 remains open.
+**Baseline:** 0.6.7.9 consolidated re-audit; current source candidate 0.6.7.16.9. The owner prioritized original authored maps over the random generator. All 36 acceptance tasks remain open (six architecture/map tasks, replacing the former five); A01–A05, U01–U06, E01–E06, H01–H06, T01–T04, C01–C02 have partial implementation (29/36); C03 is implemented and verified offline (1/36), with runtime fallback still open; A06 is deferred until Custom Map loading works. V01–V04 have evidence tooling or source checks advanced in 0.6.7.16, but no runtime acceptance; V05 remains open.
 **Status:** Source implementation and offline checks are not runtime acceptance. Original streams 0.6.7.1–0.6.7.7 remain acceptance categories. Continuation batches below are implementation packages; use larger batches when practical. The additional map task is a scope clarification, not a new game mode or a visual parity percentage.
 
 **Scope:** original Celtic Kings: Rage of War only. Adventure is optional and deferred. Remastered HD is blocked. Gameplay-dependent corrections (e.g. fortress collision, authoritative projectile impacts, rituals, neutral control) must be tracked against 0.6.6 as well; do not silently change simulation balance in a graphics-only patch. New graphics technologies or HD assets are not required here. Full multi-hour soak and cross-system release acceptance remain in 0.6.11; 0.6.7 still requires its own visual/runtime evidence and representative 20k full-render verification.
@@ -213,10 +215,12 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 ##### 0.6.7.13 — Native contextual HUD & input (0.6.7.6)
 
 - [ ] **H01 — Investigate + implement:** Derive exact context panel geometry and ordered command slots from COMMANDS.XML, CMDBAR/INFOBAR and class-specific INIs for Gaul/Rome; use one layout for rendering and hit tests instead of generic shared positions.
+  - **0.6.7.16.9:** Both native empty-menu sequences and source command attributes audited; shared availability for draw/dispatch. Dynamic context inheritance and exact order remain open.
   - **0.6.7.13:** Audited 17 INIs/68 numeric rectangles and 150 command declarations. Source selection name/health geometry and 51px button art integrated; exact per-context command ordering and widescreen comparison open.
   - **0.6.7.16.8:** Context-sensitive button press retains semantic context and exact selected IDs; shared visibility for draw/press/release; unused roster slots hidden. Exact native order remains open.
   - **Acceptance:** Per-context table with source refs, slot rectangles, icon states, valid hotkeys and selection rules; both nations.
 - [ ] **H02 — Implement + verify:** Finish single/multi-unit, hero/squad, civilian, mage, transport/naval, building, town/village/fortress/outpost, camp, ruin and Stonehenge panels as supported by gameplay; audit portraits and roster cards.
+  - **0.6.7.16.9:** Separate commander and army bars, four native inventory cards, contextual owned queues and holder counts. Exact holder GUI and complete per-context behavior open.
   - **0.6.7.16.4:** Live paginated item picker for co-located visible items; source chest content marker kept separate from inventory. Exact original container panel still open.
   - **0.6.7.16.5:** Optional source AAF selection-title preview with full Unicode fallback.
   - **0.6.7.16.1:** Site-specific Stonehenge panel and ritual dispatch; one global ritual remains enforced. Full native contextual behavior open.
@@ -224,22 +228,26 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
   - **0.6.7.16.8:** Cancel stale contextual button release rather than reinterpret after selection or page changes.
   - **Acceptance:** Every in-scope context shows only relevant commands and authoritative values; no selection/ownership leaks or unintended actions.
 - [ ] **H03 — Implement + verify:** Complete original icon states, item/skill/research/ritual/learn/explore/tribute and command coverage, health/food/XP/loyalty/garrison gauges where native; retain honest disabled state for unavailable mechanics and audit missing Roman mule and generic hero portraits.
+  - **0.6.7.16.9:** Five new stat icons; source value rows and authoritative equipment statistics. Full native icon/action coverage and two missing rituals remain open.
   - **0.6.7.16.4:** Four source inventory slot frames (normal/glow for each nation), preserve authoritative use/drop/transfer/pickup.
   - **0.6.7.16.5:** Reuse recovered mist, possess and mass-healing command icons; unresolved commands retain text.
   - **0.6.7.13:** 375 exported textures (109 additions; 266 unchanged), town/ritual/food-sales states connected to existing actions. Missing Roman mule/attach art and complete source command matrix open; two unsupported rituals remain disabled.
   - **Acceptance:** Command matrix linked to 148 core audit cases (no campaign travel); click/Shift/hotkey/state parity, no fake XP or active unavailable actions.
 - [ ] **H04 — Investigate + implement:** Match original minimap projection, camera footprint, click/pan and any additional verified native interactions. ClassicHudMinimap is fog-filtered at 4 Hz and supports experimental click/drag centering; preserve fog and world/strategic controls.
+  - **0.6.7.16.9:** Fog-visible Teuton camp markers; source empty-color constant documented without assigning unverified meaning. Native palette remains open.
   - **0.6.7.16.1:** Sample authored terrain, invert source Y and retain fog filtering; add source-backed black cave/ruin markers. Native colors and projection acceptance remain open.
   - **0.6.7.13:** Camera click/drag on the fitted image, input capture and clipped ground footprint. 4 Hz fog refresh unchanged; source projection/window behavior and runtime input/fog tests open.
   - **0.6.7.16.8:** Clip the actual ground-plane quadrilateral against the map, use true world aspect for click and drawing, with pooled buffers. Native minimap projection and palette still require original comparison.
   - **Acceptance:** Click position maps correctly to world, no unintended order or hidden-unit reveal; compare native behavior and profile refresh.
 - [ ] **H05 — Investigate + implement:** Match original fonts/metrics, labels, tooltips, cursors/targeting/selection feedback, drag and selection hit regions, panel states and transitions; retain the historical text/clipping fixes.
+  - **0.6.7.16.9:** Raw command metadata and declared shortcuts retained in audit; no speculative rebinding. APF/IDC and runtime comparisons remain open.
   - **0.6.7.16.4:** Two 32px standalone CUR images decoded with hotspots; gallery only until IDC mappings confirmed. 28 font files inventoried; no glyph export.
   - **0.6.7.16.5:** Eleven AAF fonts decoded, 2454 glyphs; opt-in two cursor preview with exact hotspots, but APF/IDC role binding unresolved.
   - **0.6.7.13:** 350ms delayed command tooltip and fallback labels. Three CUR directories (seven images) and 28 font files audited; source cursor mapping and font rendering not established.
   - **Acceptance:** Original-size comparisons and click/keyboard tests; both languages where supported and both faction skins.
   - **0.6.7.10.5:** Contextual selected/hovered structure labels; F7 diagnostic labels retained. Original fonts, cursors and full HUD remain open.
 - [ ] **H06 — Verify + correct:** Validate geometry/input at 4:3 (1024x768), FHD, QHD, ultrawide and 4K. Distinguish native reference layout from deliberate wide-screen adaptation.
+  - **0.6.7.16.9:** Seven resolution cases covering both skins and shared inventory/value geometry, plus one reference geometry case; NUnit not run.
   - **0.6.7.13:** Seven resolution arithmetic checks, 13 NUnit cases authored (not run). Actual UI Toolkit rendering, DPI, clipping and pointer acceptance open.
   - **0.6.7.16.8:** Added camera resize round-trip and minimap geometry regression cases; actual Unity UI Toolkit interaction and DPI still open.
   - **Acceptance:** No overlap, invisible text, stretched minimap, click-through or inaccessible commands; screenshot and interaction evidence.
@@ -1217,8 +1225,15 @@ Verification for 0.6.7.7: 127/127 Python tests passed across 14 suites; nine C# 
 - Continue C01/C02 paired original calibration and V04 real loader lifecycle testing. Continue unresolved native scenario/AI, static ownership, holder GUI and effects in parallel where source-backed. No Remastered HD or Adventure.
 - Evidence: `docs/ck/CK-0.6.7.16.7_LOCAL_ART_PIPELINE.md` and `CK-0.6.7.16.7_LOCAL_ART_EVIDENCE.json`.
 
-## Current continuation — 0.6.7.16.8
+## Historical continuation — 0.6.7.16.8
 
 - C03 offline complete (previous release), C01/C02 source and controls improved, H01/H02/H04/H06 advanced; 0/36 runtime acceptance, 29 partial, 1 complete offline, 4 verification advanced, 2 other open (A06 deferred; V05 open).
 - Run paired calibration, Unity tests, loader lifecycle and HUD pointer tests on the owner installation. Continue source-backed HUD and gameplay work without claiming parity. HD blocked; Adventure deferred.
 - Evidence: `docs/ck/CK-0.6.7.16.8_CAMERA_HUD_CHECKPOINT.md` and `docs/ck/CK-0.6.7.16.8_CAMERA_HUD_EVIDENCE.json`.
+
+## Current continuation — 0.6.7.16.9
+
+- H01–H06 advance: audit both nine-slot empty menus, all 150 command declarations and 286 class contexts (26 value-row declarations, 17 classes with 70 default-command blocks / 122 command entries). Preserve declared order and source attributes without inventing class-inheritance or dispatch semantics. Shared command availability for render and pointer dispatch; source inventory geometry, separate commander and roster health, four combat values from the authoritative equipped attack/defense band, owned recruitment queues, debt, loyalty and holder summaries; visible Teuton camp markers. Five new source stat textures (397/397 decoded and hashed; 392 previous images byte-identical), clean Fidelity export verified (75 body / 61 shadow atlases). Source MinimapEmptyColor is documented, not assigned an unproven runtime role. 263/263 Python tests across 28 suites; ten new NUnit cases authored, not run. C03 historical full offline verification retained; changed HUD/Fidelity exports reverified. All 36 runtime acceptance gates remain open.
+- Status: 0/36 runtime acceptance; 29 partial, 1 complete offline (runtime open), 4 verification advanced, 2 other open (A06 deferred; V05 open).
+- Continue concentrated H01–H06 closure with actual source-backed context order and native runtime evidence, then terrain/environment. Preserve HD block and deferred Adventure.
+- Evidence: `docs/ck/CK-0.6.7.16.9_NATIVE_HUD_CHECKPOINT.md` and `CK-0.6.7.16.9_NATIVE_HUD_EVIDENCE.json`.

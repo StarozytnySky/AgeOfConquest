@@ -51,6 +51,7 @@ namespace Aoc.Prototype
         private Rect InventorySlot(int index)
         {
             ClassicBattleLayout layout = BattleLayout; float scale = layout.Scale;
+            if (layout.OriginalSkin) return layout.NativeInventorySlot(index);
             float width = Mathf.Min(148 * scale, (layout.Width - 12 * scale) / ClassicItems.Slots);
             return new Rect(6 * scale + index * width, layout.Top.yMax + 3 * scale, width - 2 * scale, 38 * scale);
         }
@@ -91,7 +92,11 @@ namespace Aoc.Prototype
             if ((ShowsOutpost || ShowsScoutService) && StrategicServiceRect().Contains(point)) return true;
             if (ShowsGarrison) for (int i = 0; i < TownActionCount; i++) if (TownActionRect(i).Contains(point)) return true;
             if (ShowsLoadedMules) for (int i = 0; i < 2; i++) if (LoadedMuleRect(i).Contains(point)) return true;
-            if (SelectedHero() >= 0) for (int i = 0; i < ClassicItems.Slots; i++) if (InventorySlot(i).Contains(point)) return true;
+            if (SelectedHero() >= 0)
+            {
+                if (BattleLayout.OriginalSkin && BattleLayout.HeroStatus.Contains(point)) return true;
+                for (int i = 0; i < ClassicItems.Slots; i++) if (InventorySlot(i).Contains(point)) return true;
+            }
             return false;
         }
         private void ClearItemTarget()
@@ -163,6 +168,8 @@ namespace Aoc.Prototype
                 return mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame;
             }
             int hero = SelectedHero(); if (hero < 0) return false;
+            if (BattleLayout.OriginalSkin && BattleLayout.HeroStatus.Contains(point))
+                return mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame;
             for (int i = 0; i < ClassicItems.Slots; i++)
             {
                 if (!InventorySlot(i).Contains(point)) continue;
@@ -438,9 +445,20 @@ namespace Aoc.Prototype
                 Rect rect = InventorySlot(i); ItemInstance item = match.InventoryAt(0, hero, i);
                 string title = item.Empty ? $"{i + 1}: —" : ClassicItems.Get(item.Kind).Name;
                 battleHud.Box(rect, "", false, pendingItemHero == hero && pendingItemSlot == i);
-                Texture2D icon = localHud?.Item(item.Kind);
+                Texture2D icon = item.Empty ? null : localHud?.Item(item.Kind);
                 bool targeted = pendingItemHero == hero && pendingItemSlot == i;
                 Texture2D frame = localHud?.Get(hudNation + (targeted ? "-item-glow" : "-item-frame"));
+                if (BattleLayout.OriginalSkin)
+                {
+                    if (frame != null) battleHud.Icon(rect, frame, true);
+                    if (icon != null && !item.Empty)
+                        battleHud.Icon(new Rect(rect.x+12*s,rect.y+5*s,46*s,46*s),icon);
+                    string caption = item.Empty ? $"{i + 1}: —" : item.Remaining > 0 ? item.Remaining.ToString() :
+                        ClassicItems.Get(item.Kind).Active ? "Use" : "Passive";
+                    battleHud.Label(new Rect(rect.x+2*s,rect.y+53*s,rect.width-4*s,21*s),
+                        icon == null && !item.Empty ? title : caption,10*s,true);
+                    continue;
+                }
                 float left = icon != null || frame != null ? 34 * s : 2 * s;
                 if (frame != null) battleHud.Icon(new Rect(rect.x+2*s,rect.y+1*s,30*s,36*s),frame);
                 if (icon != null) battleHud.Icon(new Rect(rect.x+5*s,rect.y+5*s,24*s,28*s),icon);

@@ -1,4 +1,10 @@
-# Age of Conquest — 0.6.7.16.8 Camera Interaction & Contextual HUD (candidate)
+# Age of Conquest — 0.6.7.16.9 Native Context Panels & Authoritative HUD (candidate)
+
+## Native Context Panels & Authoritative HUD (0.6.7.16.9)
+
+H01–H06 advance: audit both nine-slot empty menus, all 150 command declarations and 286 class contexts (26 value-row declarations, 17 classes with 70 default-command blocks / 122 command entries). Preserve declared order and source attributes without inventing class-inheritance or dispatch semantics. Shared command availability for render and pointer dispatch; source inventory geometry, separate commander and roster health, four combat values from the authoritative equipped attack/defense band, owned recruitment queues, debt, loyalty and holder summaries; visible Teuton camp markers. Five new source stat textures (397/397 decoded and hashed; 392 previous images byte-identical), clean Fidelity export verified (75 body / 61 shadow atlases). Source MinimapEmptyColor is documented, not assigned an unproven runtime role. 263/263 Python tests across 28 suites; ten new NUnit cases authored, not run. C03 historical full offline verification retained; changed HUD/Fidelity exports reverified. All 36 runtime acceptance gates remain open.
+
+See `docs/ck/CK-0.6.7.16.9_NATIVE_HUD_CHECKPOINT.md`.
 
 ## Camera Interaction & Contextual HUD (0.6.7.16.8)
 

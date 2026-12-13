@@ -15,6 +15,23 @@ namespace Aoc.Simulation
         /// <summary>Read the current member count without exposing the authoritative roster.</summary>
         public int HeroMemberCount(int faction, int heroId) => HeroCapacity(faction, heroId) > 0 ? heroSquads.Find(heroId)?.Members.Count ?? 0 : 0;
 
+        /// <summary>Read aggregate living squad-member health, excluding the commander and unrelated selections.
+        /// Ownership is checked before inspecting the roster; no allocation or state mutation is required.</summary>
+        public bool TryGetHeroArmyHealth(int faction, int heroId, out long health, out long maximum)
+        {
+            health = maximum = 0;
+            if (HeroCapacity(faction, heroId) == 0 || !(heroSquads.Find(heroId) is HeroSquadRoster.Squad squad)) return false;
+            foreach (int id in squad.Members)
+            {
+                if (!TryGetUnit(id, out UnitState member) || !member.Alive || member.Faction != faction || id == heroId) continue;
+                int capacity = GetUnitSpec(member).Health;
+                if (capacity <= 0) continue;
+                health += Math.Min(member.Health, capacity);
+                maximum += capacity;
+            }
+            return maximum > 0;
+        }
+
         /// <summary>Read the formation of an owned commander; unassigned heroes use Horse Wings.</summary>
         public HeroFormation GetHeroFormation(int faction, int heroId) => HeroCapacity(faction, heroId) > 0
             ? heroSquads.Find(heroId)?.Formation ?? HeroFormation.HorseWings : HeroFormation.HorseWings;

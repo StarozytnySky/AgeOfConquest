@@ -85,6 +85,13 @@ namespace Aoc.Prototype
             for (int i = 0; i < match.SettlementCount; i++)
                 if (match.TryGetKnownSettlement(0,i,out SettlementState site,out bool current))
                     Plot(site.Position, current ? Owner(match,site.Owner) : new Color32(130,130,130,255), true);
+            // TTENT declares a color minimap marker. Keep it strictly fog-filtered; never expose hidden troops.
+            for (int i=0;i<match.TeutonCampCount;i++)
+            {
+                var camp = match.TeutonCampAt(i);
+                if (match.Fog == null || match.Fog.At(0,camp.Position) == FogState.Visible)
+                    Plot(camp.Position,Owner(match,camp.Owner),true);
+            }
             // The original cave and ruin class declarations specify black minimap markers.
             for (int i=0;i<match.CaveCount;i++)
                 if (match.CanSeeCave(0,i)) Plot(match.CaveAt(i).Position,new Color32(0,0,0,255),false);

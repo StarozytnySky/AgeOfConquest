@@ -7,6 +7,20 @@ namespace Aoc.Tests
 {
     public sealed class ClassicCombatTests
     {
+        /// <summary>Displayed equipment stats match the actual maximum-damage strike and typed defenses.</summary>
+        [Test]
+        public void EquippedStatsMatchCombatBand()
+        {
+            var attacker = new UnitState { ClassId=ClassicUnitClass.Hero, ItemAttack=3, ItemMaxAttack=5, ItemSlash=2, ItemPierce=4 };
+            var defender = new UnitState { ClassId=ClassicUnitClass.GSwordsman };
+            var stats = ClassicCombat.EquippedStats(attacker);
+            Assert.That(stats.MinAttack,Is.EqualTo(13));
+            Assert.That(stats.MaxAttack,Is.EqualTo(48));
+            Assert.That(stats.SlashDefense,Is.EqualTo(22));
+            Assert.That(stats.PierceDefense,Is.EqualTo(24));
+            Assert.That(ClassicCombat.EquippedDamage(attacker,defender,1,1,true),Is.EqualTo(stats.MaxAttack));
+        }
+
         [Test]
         public void ReferenceCatalogContainsAllKnownClasses()
         {

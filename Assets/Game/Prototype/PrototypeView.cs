@@ -808,7 +808,7 @@ namespace Aoc.Prototype
             if (mouse != null && !dragging && mouse.leftButton.wasPressedThisFrame)
             {
                 armedCommand = inside ? BattleLayout.HitCommand(BattleLayout.PanelPoint(point)) : -1;
-                if (armedCommand >= 0 && !CommandVisible(armedCommand)) armedCommand = -1;
+                if (armedCommand >= 0 && (!CommandVisible(armedCommand) || !CommandEnabled(armedCommand))) armedCommand = -1;
                 if (armedCommand >= 0 && ContextSensitiveCommand(armedCommand))
                     commandPress.Capture(CommandContext(), selection);
             }
@@ -817,7 +817,7 @@ namespace Aoc.Prototype
                 if (mouse.leftButton.wasReleasedThisFrame)
                 {
                     int command = armedCommand; armedCommand = -1;
-                    if (inside && BattleLayout.HitCommand(BattleLayout.PanelPoint(point)) == command && CommandVisible(command) &&
+                    if (inside && BattleLayout.HitCommand(BattleLayout.PanelPoint(point)) == command && CommandVisible(command) && CommandEnabled(command) &&
                         (!ContextSensitiveCommand(command) || commandPress.Matches(CommandContext(), selection)))
                         ExecuteBattleCommand((BattleCommand)command);
                 }
@@ -1033,6 +1033,39 @@ namespace Aoc.Prototype
             return rosterPage * 4 + index <= ClassicUnitCatalog.PlayableRosterSize;
         }
 
+        /// <summary>Share action availability between pointer dispatch and presentation; simulation still revalidates on tick.</summary>
+        private bool CommandEnabled(int index) => index >= 4 || CommandEnabled(index,
+            HasMilitaryStructureSelection,ShowTacticalCommands,SelectedHero(),SelectedMulesOnly());
+
+        /// <summary>Reuse the context calculated for the current HUD refresh instead of rescanning large selections per slot.</summary>
+        private bool CommandEnabled(int index,bool military,bool tactical,int hero,bool mules)
+        {
+            if (index >= 4) return true;
+            if (match.Result != MatchResult.Running || military) return false;
+            if (!match.ClassicRules)
+            {
+                var spec = Balance.Get((UnitKind)index);
+                var stock = match.GetStock(0);
+                return Balance.CanRecruit((UnitKind)index) && stock.Gold >= spec.Gold && stock.Food >= spec.Food;
+            }
+            if (tactical) return true;
+            if (hero >= 0)
+            {
+                if (index == 0) return match.HasHeroAttachCandidates(0,hero,selection);
+                if (index == 1)
+                {
+                    if (selection.Count == 1) return match.HeroMemberCount(0,hero) > 0;
+                    foreach (int id in selection) if (match.HeroCommander(0,id) == hero) return true;
+                    return false;
+                }
+                return true;
+            }
+            if (mules) return true;
+            int roster = rosterPage * 4 + index;
+            return roster <= ClassicUnitCatalog.PlayableRosterSize &&
+                match.GetRecruitmentStatus(0,RecruitmentSite,RecruitmentClass(roster)) == RecruitmentStatus.Available;
+        }
+
         /// <summary>Capture the meaning of the currently displayed contextual commands, not just their slot number.</summary>
         private (int settlement, int structure, int hero, int page, int mode, int result) CommandContext()
         {
@@ -1044,7 +1077,7 @@ namespace Aoc.Prototype
         /// <summary>Dispatch only commands supported by the current prototype.</summary>
         private void ExecuteBattleCommand(BattleCommand command)
         {
-            if (!IsReady || paused) return;
+            if (!IsReady || paused || !CommandVisible((int)command) || !CommandEnabled((int)command)) return;
             pendingWrath = false;
             if ((int)command <= (int)BattleCommand.Cavalry)
             {
@@ -1783,8 +1816,8 @@ namespace Aoc.Prototype
             bool any = false;
             foreach (int id in selection)
             {
-                if (!match.TryGetUnit(id, out UnitState unit) || !unit.OnField || unit.Faction != 0) continue;
-                if (unit.ClassId != ClassicUnitClass.Wagon && unit.ClassId != ClassicUnitClass.ShipS) return false;
+                if (!match.TryGetUnit(id, out UnitState unit) || !match.CanControlUnit(0,unit)) continue;
+                if (unit.Faction != 0 || unit.ClassId != ClassicUnitClass.Wagon && unit.ClassId != ClassicUnitClass.ShipS) return false;
                 any = true;
             }
             return any;
@@ -1814,7 +1847,7 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Draw resource icons only from the same authoritative stock used by the text HUD.</summary>
-        private void DrawClassicEconomy(Rect info, float scale)
+        private void DrawClassicEconomy(Rect info, float scale, float row = 28)
         {
             int gold, food, population = -1;
             if (!match.ClassicRules)
@@ -1827,7 +1860,7 @@ namespace Aoc.Prototype
                 int site = RecruitmentSite;
                 if ((uint)site >= (uint)match.SettlementCount || match.SettlementAt(site).Owner != 0)
                 {
-                    battleHud.Label(new Rect(info.x,28*scale,info.width,21*scale),EconomySummary(),13*scale);
+                    battleHud.Label(new Rect(info.x,row*scale,info.width,19*scale),EconomySummary(),13*scale);
                     return;
                 }
                 SettlementEconomy stock = match.SettlementEconomyAt(site);
@@ -1840,15 +1873,109 @@ namespace Aoc.Prototype
             void Stat(string key,string value)
             {
                 float x = info.x + column++ * cell;
-                battleHud.Icon(new Rect(x,29*scale,18*scale,18*scale),localHud.Get("stat-" + key));
-                battleHud.Label(new Rect(x+20*scale,28*scale,Mathf.Max(0,cell-21*scale),21*scale),value,13*scale);
+                battleHud.Icon(new Rect(x,(row+1)*scale,18*scale,18*scale),localHud.Get("stat-" + key));
+                battleHud.Label(new Rect(x+20*scale,row*scale,Mathf.Max(0,cell-21*scale),19*scale),value,13*scale);
             }
             Stat("gold",compact ? gold.ToString() : $"{L("Gold")}: {gold}");
             Stat("food",compact ? food.ToString() : $"{L("Food")}: {food}");
             if (population >= 0) Stat("population",compact ? population.ToString() : $"{L("Population")}: {population}");
             Stat("army",compact ? match.LivingCount(0).ToString() : $"{L("Army")}: {match.LivingCount(0)}");
-            battleHud.Label(new Rect(info.x+column*cell,28*scale,cell,21*scale),
+            battleHud.Label(new Rect(info.x+column*cell,row*scale,cell,19*scale),
                 $"{L("Time")}: {match.Tick / 20}s",13*scale);
+        }
+
+        /// <summary>Draw a source-backed health bar, keeping the army and individual fills independent.</summary>
+        private void DrawClassicHealth(Rect frameRect, Rect fillRect, float fraction)
+        {
+            Texture2D frame = localHud.Get(hudNation + "-health");
+            if (frame != null) battleHud.Icon(frameRect, frame, true);
+            battleHud.HealthBar(fillRect, fraction);
+            Texture2D gradient = localHud.Get("health-gradient");
+            if (gradient != null && fraction > 0)
+            {
+                fillRect.width *= Mathf.Clamp01(fraction);
+                battleHud.Icon(fillRect, gradient, true);
+            }
+        }
+
+        /// <summary>Show owned service queues and holders, never unobserved settlement data.</summary>
+        private string SelectedContextStatus()
+        {
+            if (!match.ClassicRules) return "";
+            if (HasStructureSelection && match.StructureOwner(selectedStructure) == 0)
+            {
+                var structure = match.StructureAt(selectedStructure);
+                if (match.InfrastructureEnabled && (int)structure.Kind < ClassicResearch.ServiceCount)
+                    return $"{L("Queue")}: {match.RecruitmentPending(0,structure.Site,(SettlementService)structure.Kind)}/{Match.RecruitmentQueueLimit}";
+                if (structure.Kind == ClassicStructureKind.Catapult)
+                    return $"Crew: {match.CatapultCrewCount(selectedStructure)}/{Match.CatapultCapacity}";
+                if (structure.Kind == ClassicStructureKind.Shipyard)
+                {
+                    int remaining = match.ShipBuildRemaining(selectedStructure);
+                    return remaining > 0 ? $"Ship: {(remaining+Match.TicksPerSecond-1)/Match.TicksPerSecond}s" : "Shipyard";
+                }
+            }
+            if (selectedSettlement >= 0 && match.TryGetKnownSettlement(0,selectedSettlement,out var site,out bool current) && current)
+            {
+                string result = $"Loyalty: {site.Loyalty}%";
+                if (site.Owner == 0 && match.ClassicRules)
+                {
+                    int queue = 0;
+                    for (int i=0;i<ClassicResearch.ServiceCount;i++) queue += match.RecruitmentPending(0,selectedSettlement,(SettlementService)i);
+                    if (match.InfrastructureEnabled)
+                    {
+                        result += $" | {L("Queue")}: {queue}";
+                        int debt = match.LoanOutstanding(0,selectedSettlement);
+                        if (debt>0) result += $" | Debt: {debt}";
+                    }
+                    if (Match.IsTownHall(site.Kind) || ClassicEconomy.IsOutpost(site.Kind))
+                        result += $" | Garrison: {match.GarrisonCount(0,selectedSettlement)}/{Match.TownHallCapacity}";
+                }
+                return result;
+            }
+            if (selection.Count == 1 && match.TryGetUnit(selection[0],out UnitState unit) && unit.OnField &&
+                unit.Faction == 0 && unit.ClassId == ClassicUnitClass.ShipL)
+                return $"Passengers: {match.ShipPassengerCount(unit.Id)}/{Match.ShipCapacity}";
+            return "";
+        }
+
+        /// <summary>Draw a source value icon and text within the same bounded row, with text fallback for older packs.</summary>
+        private void DrawNativeValue(Rect row,string icon,string label)
+        {
+            float scale = BattleLayout.Scale;
+            Texture2D texture = localHud.Get("stat-" + icon);
+            if (texture != null)
+            {
+                battleHud.Icon(new Rect(row.x,row.y,20*scale,19*scale),texture);
+                row.xMin += 21*scale;
+            }
+            battleHud.Label(row,label,12*scale);
+        }
+
+        /// <summary>Use Unit.SC.XML's four value rows and Hero.SC.XML's average-food override.
+        /// The average uses currently controlled selection members, not hidden or unrelated units.</summary>
+        private void DrawNativeCombatValues(ClassicBattleLayout layout, UnitState unit, bool hero)
+        {
+            int level = ClassicProgression.Level(unit.Experience), effective = match.EffectiveLevel(unit);
+            var stats = ClassicCombat.EquippedStats(unit);
+            var definition = ClassicUnitCatalog.Get(unit.ClassId);
+            string food = $"{unit.Food}/{ClassicSupply.FoodCapacity(unit.ClassId)}";
+            if (hero)
+            {
+                long total = 0; int count = 0;
+                foreach (int id in selection)
+                {
+                    if (!match.TryGetUnit(id,out UnitState member) || !match.CanControlUnit(0,member) ||
+                        ClassicSupply.FoodCapacity(member.ClassId) == 0) continue;
+                    total += member.Food; count++;
+                }
+                if (count > 0) food = $"{(double)total/count:F1}/20 avg";
+            }
+            DrawNativeValue(layout.SelectionValueRow(0,true),"level",$"{L("Level")}: {level}" + (effective>level?$" (+{effective-level})":""));
+            DrawNativeValue(layout.SelectionValueRow(1,true),definition.DamageType == DamageType.Pierce ? "piercing" : "attack",
+                $"{L("Attack")}: {stats.MinAttack}-{stats.MaxAttack}");
+            DrawNativeValue(layout.SelectionValueRow(2,true),"defense",$"Def: {stats.SlashDefense}/{stats.PierceDefense}");
+            DrawNativeValue(layout.SelectionValueRow(3,true),"food",$"{L("Food")}: {food}");
         }
 
         /// <summary>Refresh the retained battle HUD without replacing its input geometry.</summary>
@@ -1871,23 +1998,21 @@ namespace Aoc.Prototype
             }
             Rect info = original ? layout.Info : new Rect(8 * scale, 0, layout.Width - 16 * scale, layout.Top.height);
             string summary = SelectionSummary(out string portrait, out float healthFraction, out string progression);
+            int selectedHero = SelectedHero();
+            bool nativeHeroInventory = original && UsesClassicGameplay && selectedHero >= 0;
+            long armyHealth = 0, armyMaximum = 0;
+            bool showArmy = original && selectedHero >= 0 && IsExclusiveHeroSelection(selectedHero) &&
+                match.TryGetHeroArmyHealth(0,selectedHero,out armyHealth,out armyMaximum);
             if (original)
             {
                 battleHud.Icon(layout.Portrait, localHud.Get(hudNation + "-frame"), true);
                 Rect inner = layout.PortraitImage;
                 battleHud.Icon(inner, localHud.Get("portrait-" + portrait));
-                if (healthFraction >= 0)
+                if (healthFraction >= 0) DrawClassicHealth(layout.SelectionHealthFrame,layout.SelectionHealth,healthFraction);
+                if (showArmy)
                 {
-                    Texture2D frame = localHud.Get(hudNation + "-health");
-                    if (frame != null) battleHud.Icon(layout.SelectionHealthFrame, frame, true);
-                    battleHud.HealthBar(layout.SelectionHealth, healthFraction);
-                    Texture2D gradient = localHud.Get("health-gradient");
-                    if (gradient != null && healthFraction > 0)
-                    {
-                        Rect fill = layout.SelectionHealth;
-                        fill.width *= Mathf.Clamp01(healthFraction);
-                        battleHud.Icon(fill, gradient, true);
-                    }
+                    DrawClassicHealth(layout.ArmyHealthFrame,layout.ArmyHealth,(float)armyHealth/armyMaximum);
+                    battleHud.Icon(new Rect(113*scale,55*scale,20*scale,20*scale),localHud.Get("stat-army-health"));
                 }
                 hudMinimap.Refresh(match,Time.unscaledTime);
                 battleHud.Box(layout.Minimap,"");
@@ -1906,7 +2031,7 @@ namespace Aoc.Prototype
             if ((int)match.VictoryRule >= (int)ClassicVictoryRule.ScoreLimit)
                 summary += $" | Rating (provisional): {match.TeamRating(0)}" + (match.InSuddenDeath ? $" | Sudden death {match.VictorySecondsRemaining}s" : match.VictoryRule == ClassicVictoryRule.ScoreLimit ? $" / {match.VictoryLimit}" : $" | {match.VictorySecondsRemaining}s left");
             if (match.NearScoreRating >= 0) summary += $" | Near score limit: {match.NearScoreRating}/{match.VictoryLimit}";
-            if (original && healthFraction >= 0)
+            if (original && hasSelection)
             {
                 int separator = summary.IndexOf(" | ", StringComparison.Ordinal);
                 string name = separator < 0 ? summary : summary.Substring(0, separator);
@@ -1915,12 +2040,29 @@ namespace Aoc.Prototype
                     localHud.Get(titleFont),localHud.Font(titleFont)))
                     battleHud.Label(layout.SelectionName, name, 15 * scale);
                 info = layout.SelectionDetails;
-                if (separator >= 0) summary = summary.Substring(separator + 3);
+                summary = separator >= 0 ? summary.Substring(separator + 3) : "";
             }
-            battleHud.Label(new Rect(info.x, 2 * scale, info.width, 24 * scale), summary, 16 * scale);
-            if (original)
-                DrawClassicEconomy(info,scale);
+            if (nativeHeroInventory && match.TryGetUnit(selectedHero,out UnitState heroUnit))
+            {
+                DrawNativeCombatValues(layout,heroUnit,true);
+                if (!IsExclusiveHeroSelection(selectedHero)) summary = $"Commander #{selectedHero} | " + summary;
+                battleHud.Box(layout.HeroStatus, "");
+                battleHud.Label(new Rect(layout.HeroStatus.x+3*scale,layout.HeroStatus.y,layout.HeroStatus.width-6*scale,19*scale),summary,12*scale);
+            }
             else
+            {
+                if (original && match.ClassicRules && selection.Count == 1 &&
+                    match.TryGetUnit(selection[0],out UnitState selectedUnit) && match.CanControlUnit(0,selectedUnit) &&
+                    ClassicProgression.Eligible(selectedUnit.ClassId))
+                {
+                    DrawNativeCombatValues(layout,selectedUnit,false);
+                    info.xMin = layout.NativeInventorySlot(0).xMin;
+                }
+                battleHud.Label(new Rect(info.x, 2 * scale, info.width, 20 * scale), summary, 15 * scale);
+            }
+            if (original && !nativeHeroInventory)
+                DrawClassicEconomy(info,scale,22);
+            else if (!original)
                 battleHud.Label(new Rect(info.x, 28 * scale, info.width, 21 * scale),
                     EconomySummary() + $"   {L("Army")}: {match.LivingCount(0)}   {L("Time")}: {match.Tick / 20}s", 13 * scale);
             EnvironmentState environment = CurrentEnvironment;
@@ -1936,7 +2078,6 @@ namespace Aoc.Prototype
             if (MapGenerationAttempts > 1) detail += $" | {L("Map seed")}: {terrainSeed} -> {EffectiveMapSeed}";
             if (PendingTerrainChunks > 0) detail += $" | {L("Loading terrain")}: {ResidentVisibleTerrainChunks}/{VisibleTerrainChunks}";
             if (spriteRenderer != null && spriteRenderer.PendingAtlases > 0) detail += $" | CK atlases: {spriteRenderer.PendingAtlases} pending";
-            int selectedHero = SelectedHero();
             if (selectedHero >= 0)
                 detail = $"{L("Squad")}: {match.HeroMemberCount(0, selectedHero)}/{match.HeroCapacity(0, selectedHero)} | {FormationName(match.GetHeroFormation(0, selectedHero))}";
             else if (selection.Count == 1 && match.HeroCommander(0, selection[0]) >= 0)
@@ -1967,7 +2108,37 @@ namespace Aoc.Prototype
             if (pendingExplore) detail = "Explore — right-click starting point";
             if (selection.Count == 1 && match.IsExploring(0, selection[0])) detail = "Exploring | " + detail;
             if (pendingItemHero >= 0) detail = pendingItemTransfer ? "Transfer — right-click a friendly hero" : "Use item — right-click target";
-            battleHud.Label(new Rect(info.x, 51 * scale, info.width, 22 * scale), detail, 12 * scale);
+            if (nativeHeroInventory)
+            {
+                // Full item names remain accessible without cramming text into 70px source cards.
+                if (Mouse.current != null)
+                {
+                    Vector2 pointer = layout.PanelPoint(Mouse.current.position.ReadValue());
+                    for (int i=0;i<ClassicItems.Slots;i++) if (InventorySlot(i).Contains(pointer))
+                    {
+                        ItemInstance item = match.InventoryAt(0,selectedHero,i);
+                        if (!item.Empty)
+                        {
+                            var spec = ClassicItems.Get(item.Kind);
+                            detail = spec.Name + (spec.Active ? " | Left: use" : " | Passive") + " / Shift: transfer / Right: drop";
+                        }
+                        break;
+                    }
+                }
+                Rect status = layout.HeroStatus;
+                battleHud.Label(new Rect(status.x+3*scale,status.y+19*scale,status.width-6*scale,19*scale),detail,12*scale);
+            }
+            else
+            {
+                battleHud.Label(new Rect(info.x, (original ? 41 : 51) * scale, info.width, (original ? 19 : 22) * scale), detail, 12 * scale);
+                if (original)
+                {
+                    string context = SelectedContextStatus();
+                    Rect row = new Rect(info.x,60*scale,info.width,19*scale);
+                    if (context.StartsWith("Loyalty:",StringComparison.Ordinal)) DrawNativeValue(row,"loyalty",context);
+                    else battleHud.Label(row,context,12*scale);
+                }
+            }
             bool muleCommands = match.ClassicRules && SelectedMulesOnly();
             bool tacticalCommands = ShowTacticalCommands, militarySelection = HasMilitaryStructureSelection;
             int hoveredCommand = -1;
@@ -1980,15 +2151,16 @@ namespace Aoc.Prototype
                 Rect slot = layout.CommandRect(i);
                 // Military structure actions are contextual; do not advertise unrelated home recruitment.
                 if (!CommandVisible(i, militarySelection, tacticalCommands, selectedHero >= 0, muleCommands)) continue;
-                bool active = armedCommand == i || (command == BattleCommand.Map && IsStrategicView) ||
+                bool enabled = CommandEnabled(i,militarySelection,tacticalCommands,selectedHero,muleCommands);
+                bool active = enabled && (armedCommand == i || (command == BattleCommand.Map && IsStrategicView) ||
                     (command == BattleCommand.Territory && TerritoryOverlayVisible) ||
                     (command == BattleCommand.Diagnostics && renderDiagnostics) ||
                     (muleCommands && i < 4 && pendingTransport == (TransportAction)(i + 1)) ||
-                    (ShowTacticalCommands && i < 4 && pendingTactical == TacticalButton(i));
+                    (tacticalCommands && i < 4 && pendingTactical == TacticalButton(i)));
                 battleHud.Box(slot, "", false, active);
                 float iconSize = 29 * scale;
                 int iconIndex = i;
-                if ((ShowTacticalCommands || selectedHero >= 0) && i < 4) iconIndex = -1;
+                if ((tacticalCommands || selectedHero >= 0) && i < 4) iconIndex = -1;
                 else if (match.ClassicRules && i < 4)
                 {
                     int index = rosterPage * 4 + i;
@@ -2001,14 +2173,12 @@ namespace Aoc.Prototype
                 if (original)
                 {
                     bool hover = slot.Contains(hudPointer);
-                    int state = active || hover ? 1 : 0;
+                    int state = !enabled ? 2 : active || hover ? 1 : 0;
                     if (command == BattleCommand.Map) originalIcon = localHud.Get(hudNation + "-map-" + state);
-                    else if (ShowTacticalCommands && i < 4)
+                    else if (tacticalCommands && i < 4)
                         originalIcon = localHud.Command(hudNation,i == 0 ? "move" : i == 1 ? "attack" : i == 2 ? "patrol" : "stand-ground",state);
                     else if (selectedHero >= 0 && i < 4)
                     {
-                        int members = match.HeroMemberCount(0, selectedHero);
-                        if (i == 0 && !match.HasHeroAttachCandidates(0, selectedHero, selection) || i == 1 && members == 0) state = 2;
                         string key = i == 0 ? "attach" : i == 1 ? "detach" : i == 2 ?
                             HeroFormationIcon(match.GetHeroFormation(0, selectedHero)) : null;
                         fullNativeButton = key != null;
@@ -2024,8 +2194,6 @@ namespace Aoc.Prototype
                         else if (rosterPage * 4 + i <= ClassicUnitCatalog.PlayableRosterSize)
                         {
                             ClassicUnitClass id = RecruitmentClass(rosterPage * 4 + i);
-                            if (match.GetRecruitmentStatus(0,RecruitmentSite,id) != RecruitmentStatus.Available ||
-                                match.Result != MatchResult.Running) state = 2;
                             string key = LocalClassicHudPack.ClassKey(id,match.NationOf(0));
                             originalIcon = localHud.Command(hudNation,key,state);
                             if (originalIcon == null)
@@ -2039,7 +2207,7 @@ namespace Aoc.Prototype
                 if (originalIcon != null)
                     battleHud.Icon(fullNativeButton ? layout.CommandIconRect(i) :
                         new Rect(slot.center.x - iconSize / 2, slot.y + 2 * scale, iconSize, iconSize), originalIcon);
-                else if (ShowTacticalCommands && i < 4)
+                else if (tacticalCommands && i < 4)
                     battleHud.Label(new Rect(slot.x + scale, slot.y + 3 * scale, slot.width - 2 * scale, 27 * scale),
                         i == 0 ? "M" : i == 1 ? "A" : i == 2 ? "P" : "G", 18 * scale, true);
                 else if (selectedHero >= 0 && i < 4)
@@ -2051,6 +2219,7 @@ namespace Aoc.Prototype
                 else if (iconIndex >= 0)
                     battleHud.Icon(new Rect(slot.center.x - iconSize / 2, slot.y + 2 * scale, iconSize, iconSize), commandIcons[iconIndex]);
                 string title = CommandTitle(command, muleCommands, selectedHero);
+                if (!enabled && !title.StartsWith("× ",StringComparison.Ordinal)) title = "× " + title;
                 if (originalIcon == null || !fullNativeButton)
                     battleHud.Label(new Rect(slot.x + scale, slot.y + 32 * scale, slot.width - 2 * scale, 18 * scale),
                         title, 11 * scale, true);
@@ -2161,6 +2330,13 @@ namespace Aoc.Prototype
                 portrait = site.Kind == SettlementKind.GallicOutpost ? "gallicoutpost" :
                     site.Kind == SettlementKind.RomanOutpost ? "romanoutpost" :
                     nation + (site.Kind == SettlementKind.Shipyard ? "-shipyard" : site.Kind == SettlementKind.City ? "-city" : site.Fortress ? "-fortress" : "-village");
+                // Never read live building health from a remembered settlement snapshot.
+                int center = match.SettlementCenterAt(selectedSettlement);
+                if (current && (uint)center < (uint)match.StructureCount && match.CanSeeStructure(0,center))
+                {
+                    var structure = match.StructureAt(center);
+                    healthFraction = structure.MaximumHealth > 0 ? Mathf.Clamp01((float)structure.Health / structure.MaximumHealth) : -1;
+                }
                 return (site.Kind == SettlementKind.Shipyard ? "Shipyard" : site.Kind == SettlementKind.GallicOutpost ? "Wooden outpost" : site.Kind == SettlementKind.RomanOutpost ? "Stone outpost" : site.Kind == SettlementKind.City ? L("City") : site.Fortress ? L("Fort") : L("Village")) +
                     " | " + ClassicPlayerColors.Name(site.Owner) +
                     (current ? "" : " | " + L("Last seen"));
@@ -2200,6 +2376,7 @@ namespace Aoc.Prototype
                 portrait = LocalClassicHudPack.ClassKey(commander.ClassId, match.NationOf(commander.Faction));
                 int heroHealth = match.GetUnitSpec(commander).Health;
                 healthFraction = heroHealth > 0 ? Mathf.Clamp01((float)commander.Health / heroHealth) : 0;
+                // The aggregate selection line remains distinct from the separate commander/army bars.
             }
             string levelLabel = "";
             if (progressing > 0)
@@ -2219,6 +2396,13 @@ namespace Aoc.Prototype
                     progression = $"{L("Effective level")}: {(float)effectiveTotal / progressing:F1} | Shift+T: {L("Train")}";
                 }
                 if (trainingCount > 0) progression += $" | {L("Training")}: {trainingCount}";
+            }
+            if (armySelection && match.TryGetUnit(selectedHero,out UnitState selectedCommander))
+            {
+                string result = L("Hero") + $" | {L("Health")}: {selectedCommander.Health}/{match.GetUnitSpec(selectedCommander).Health}";
+                if (match.TryGetHeroArmyHealth(0,selectedHero,out long armyHealth,out long armyMaximum))
+                    result += $" | {L("Army")}: {armyHealth}/{armyMaximum}";
+                return result + $" | XP: {selectedCommander.Experience} | {L("Level")}: {ClassicProgression.Level(selectedCommander.Experience)} | {L("Food")}: {selectedCommander.Food}/{ClassicSupply.FoodCapacity(selectedCommander.ClassId)}";
             }
             return (count == 1 ? L(classId == ClassicUnitClass.Wagon ? "Mule" : classId == ClassicUnitClass.Legacy ? kind.ToString() : ClassicUnitCatalog.Get(classId).Name) : L("Selected") + ": " + count) +
                 levelLabel + $" | {L("Health")}: {health}/{maximum}" +
@@ -2244,7 +2428,7 @@ namespace Aoc.Prototype
                             default: return L("Select army");
                         }
                     }
-                    if (muleCommands) return L((int)command % 2 == 0 ? "Load" : "Unload");
+                    if (muleCommands) return L((int)command % 2 == 0 ? "Load" : "Unload") + " " + L((int)command < 2 ? "Food" : "Gold");
                     int index = rosterPage * 4 + (int)command;
                     if (index > ClassicUnitCatalog.PlayableRosterSize) return "—";
                     var d = ClassicUnitCatalog.Get(RecruitmentClass(index));

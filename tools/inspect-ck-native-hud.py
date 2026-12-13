@@ -30,6 +30,65 @@ def rects(text):
     return result
 
 
+def sections(text):
+    """Keep the explicit order of INI object lists, without evaluating engine expressions."""
+    result = {}
+    current = None
+    for line in text.splitlines():
+        line = line.strip()
+        if line.startswith("[") and line.endswith("]"):
+            current = line[1:-1].lower()
+            result[current] = []
+        elif current is not None and line and not line.startswith(";"):
+            result[current].append(line)
+    return result
+
+
+def ordered_empty_menu(text):
+    """Resolve only the observed right(previous)+dist layout rule; reject other expressions."""
+    source = sections(text)
+    root = next(k[:-8] for k in source if k.endswith(" objects"))
+    params = dict(line.split("=",1) for line in source[root+" params"] if "=" in line)
+    distance = int(next(v.strip() for k,v in params.items() if k.strip().lower()=="dist"))
+    result = []
+    for name in source[root+" objects"]:
+        fields = {k.strip().lower(): v.strip() for k,v in (line.split("=",1) for line in source[name.lower()] if "=" in line)}
+        parts = [v.strip() for v in fields["rectwh"].split(",")]
+        if len(parts)!=4: raise ValueError("Invalid empty-menu rectangle")
+        if re.fullmatch(r"-?\d+",parts[0]):
+            x = int(parts[0])
+        else:
+            expr = re.fullmatch(r"#right\(([^()]+)\)\+%dist%#",parts[0],re.I)
+            if not expr or not result or expr[1].lower()!=result[-1]["object"].lower():
+                raise ValueError("Unresolved empty-menu expression")
+            x = result[-1]["rect"][0] + result[-1]["rect"][2] + distance
+        y,w,h = map(int,parts[1:])
+        if x<0 or y<0 or w<=0 or h<=0: raise ValueError("Invalid empty-menu bounds")
+        result.append(dict(object=name,rect=[x,y,w,h],help=fields.get("helptext",""),
+                           id=fields.get("id",""),image=fields.get("image",""),imageType=fields.get("imagetype","")))
+    return result
+
+
+def class_contexts(data):
+    """Inventory declared values, interface flags and default target commands without inferring engine ordering."""
+    result, errors = {}, []
+    for path in sorted(data.entries):
+        if not path.startswith("CLASSES\\") or not path.endswith(".SC.XML"): continue
+        raw = data.read(path)
+        try: root = ET.fromstring(raw)
+        except ET.ParseError:
+            errors.append(path)
+            continue
+        props = {k:v for node in root.findall("properties") for k,v in node.attrib.items()}
+        values = {node.tag:dict(node.attrib) for node in root if node.tag in ("value0","value1","value2","value3")}
+        defaults = [dict(target=node.get("target",""),commands=[dict(c.attrib) for c in node.findall("cmd")]) for node in root.findall("defaultcmd")]
+        result[root.get("id",path)] = dict(source=path,sha256=hashlib.sha256(raw).hexdigest(),
+            parent=root.get("parent",""),interface=props.get("interface"),values=values,defaults=defaults,
+            noDefaultInheritance=root.find("nodefcmdinherit") is not None,
+            minimap=props.get("minimap_icon_type"),alwaysVisibleOnMinimap=props.get("always_visible_on_minimap"))
+    return result, errors
+
+
 def cursor_header(raw):
     """Read Windows cursor directory entries without guessing their runtime role."""
     if len(raw) < 6:
@@ -68,7 +127,16 @@ def audit(source, hud):
     commands_raw = data.read("COMMANDS.XML")
     commands = ET.fromstring(commands_raw).findall("cmd")
     mini_raw = data.read("INTERFACE\\COMMON\\MINIMAP.INI")
+    menus = {nation: ordered_empty_menu(data.read(f"INTERFACE\\CMDBAR\\EMPTY_{nation.upper()}.INI").decode("cp1252"))
+             for nation in ("gaul","rome")}
+    contexts, parse_errors = class_contexts(data)
+    const = data.read("VXCONST.INI").decode("cp1252")
+    empty = re.search(r"^MinimapEmptyColor\s*=\s*(\d+)\s*$",const,re.M)
     return dict(layouts=layouts, cursors=cursors, textures=len(manifest["entries"]),
+                emptyMenuSlots=menus,classContexts=contexts,unparsedClasses=parse_errors,
+                sourceCommands=[dict(c.attrib) for c in commands],
+                minimapEmptyColor=None if not empty else dict(packed=int(empty[1]),rgb555=list(ck.rgb555(int(empty[1]))),
+                    interpretation="Source constant; exact runtime role unresolved"),
                 commandDeclarations=dict(count=len(commands), buttons=sum(bool(c.get("button")) for c in commands),
                     cursors=sum(bool(c.get("cursor")) for c in commands),
                     sha256=hashlib.sha256(commands_raw).hexdigest()),

@@ -18,6 +18,29 @@ class NativeHudAuditTests(unittest.TestCase):
         self.assertEqual(audit.rects(text), {"Name": {"kind": "RectWH", "values": [114,12,225,20]},
                                              "Queue": {"kind": "Rect", "values": [504,2,1010,78]}})
 
+    def test_ordered_empty_menu_resolves_only_source_rule(self):
+        text = "[Empty Objects]\nFirst\nSecond\n[Empty Params]\nDist=20\n[First]\nRectWH=0,1,51,51\n[Second]\nRectWH=#right(First)+%dist%#,1,51,51"
+        self.assertEqual([x["rect"] for x in audit.ordered_empty_menu(text)], [[0,1,51,51],[71,1,51,51]])
+        with self.assertRaises(ValueError):
+            audit.ordered_empty_menu(text.replace("right(First)","right(Other)"))
+        with self.assertRaises(ValueError):
+            audit.ordered_empty_menu(text.replace("#right(First)+%dist%#","#anything()#"))
+
+    def test_class_contexts_keep_explicit_overrides(self):
+        class Fixture:
+            entries = [r"CLASSES\UNIT.SC.XML", r"CLASSES\HERO.SC.XML",r"CLASSES\BAD.SC.XML"]
+            def read(self,path):
+                if "BAD" in path: return b"<broken>"
+                if "HERO" in path:
+                    return b'<class id="Hero" parent="Unit"><properties interface="items, holder"/><value3 script="return SelAvgFood();"/><nodefcmdinherit/><defaultcmd target="ShipL"><cmd name="board"/></defaultcmd></class>'
+                return b'<class id="Unit"><value3 script="return food;"/></class>'
+        rows,errors = audit.class_contexts(Fixture())
+        self.assertEqual(rows["Hero"]["parent"],"Unit")
+        self.assertEqual(rows["Hero"]["values"]["value3"]["script"],"return SelAvgFood();")
+        self.assertTrue(rows["Hero"]["noDefaultInheritance"])
+        self.assertEqual(rows["Hero"]["defaults"][0]["commands"][0]["name"],"board")
+        self.assertEqual(errors,[r"CLASSES\BAD.SC.XML"])
+
     def test_cursor_directory_multiple_images(self):
         raw = struct.pack("<HHH", 0, 2, 2) + struct.pack("<BBBBHHII", 32,32,0,0,2,3,1,38) + struct.pack("<BBBBHHII", 0,0,0,0,10,20,1,39) + b"ab"
         self.assertEqual(audit.cursor_header(raw)["images"], [
