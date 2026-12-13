@@ -377,21 +377,36 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Create one living unit with a new identity and a reusable dense slot.</summary>
-        private bool Spawn(int faction, UnitKind kind, Position position, ClassicUnitClass classId = ClassicUnitClass.Legacy)
+        private bool Spawn(int faction, UnitKind kind, Position position, ClassicUnitClass classId = ClassicUnitClass.Legacy, int holderSite = -1)
         {
+            // A source-backed barracks fallback creates a held unit atomically, never a field unit at a blocked center.
+            if (holderSite != -1)
+            {
+                if (NativePlan == null || !NativePlan.ExperimentalAccessEnabled || !OwnsGarrison(faction, holderSite) ||
+                    garrisons[holderSite].Count >= TownHallCapacity || IsWaterUnit(classId) || IsWildlife(classId) ||
+                    classId == ClassicUnitClass.Peasant || classId == ClassicUnitClass.Legacy)
+                    return false;
+                position = settlements[holderSite].Position;
+            }
+            else
+            {
+                position = World.Clamp(position);
+                NavigationGrid spawnGrid = IsFlyingAnimal(classId) ? null : IsWaterUnit(classId) ? waterNavigation : navigation;
+                if (IsWaterUnit(classId) && spawnGrid == null || spawnGrid != null && !spawnGrid.TryFindPlacement(position, 0, out position)) return false;
+            }
             // Identities never repeat; dense slots are reclaimed after combat.
             EnsureCapacity(units.Count + 1);
-            position = World.Clamp(position);
-            NavigationGrid spawnGrid = IsFlyingAnimal(classId) ? null : IsWaterUnit(classId) ? waterNavigation : navigation;
-            if (IsWaterUnit(classId) && spawnGrid == null || spawnGrid != null && !spawnGrid.TryFindPlacement(position, 0, out position)) return false;
             if (nextUnitId == int.MaxValue) throw new InvalidOperationException("Unit identity space exhausted.");
             int slot = units.Count;
             if (ClassicRules && classId == ClassicUnitClass.Legacy) classId = ClassicUnitCatalog.DefaultClass(NationOf(faction), kind);
             UnitSpec spec = classId == ClassicUnitClass.Legacy ? Balance.Get(kind) : ClassicUnitCatalog.Spec(classId);
             units.Add(new UnitState { Id = nextUnitId, Faction = faction, Kind = kind, ClassId = classId,
                 Health = spec.Health, Food = ClassicRules && !benchmark ? ClassicSupply.FoodCapacity(classId) : 0, TransportSite = -1,
+                HolderSite = holderSite + 1,
                 Position = World.Clamp(position), Destination = World.Clamp(position), TargetId = -1, PendingAttackTarget = -1, TrainingPartnerId = -1, LastStrikeTargetId = -1, LastStrikeTick = -ClassicSpecialities.ChargeTicks });
-            unitSlots.Add(nextUnitId++, slot);
+            unitSlots.Add(nextUnitId, slot);
+            if (holderSite >= 0) garrisons[holderSite].Add(nextUnitId);
+            nextUnitId++;
             if (routeHints != null) routeHints[slot] = default;
             living[faction]++;
             chunkPopulation[World.ChunkAt(position) * PlayerCount + faction]++;

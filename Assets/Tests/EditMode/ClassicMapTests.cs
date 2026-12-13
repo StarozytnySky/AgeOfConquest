@@ -201,6 +201,7 @@ namespace Aoc.Tests
             Assert.That(match.StructureCount, Is.EqualTo(3));
             Assert.That(match.NativeBoundObjectCount, Is.EqualTo(3));
             Assert.That(match.NativeUnboundObjectCount, Is.EqualTo(1));
+            Assert.That(match.NativeUnboundClasses()["Unknown/UnknownSourceClass"],Is.EqualTo(1));
             Assert.That(match.SettlementEconomyAt(0).Gold, Is.EqualTo(2500));
             Assert.That(match.SettlementEconomyAt(1).Population, Is.EqualTo(65));
             Assert.That(match.TryGetNativeBinding(21,out var gate), Is.True);
@@ -335,6 +336,139 @@ namespace Aoc.Tests
             Assert.That(match.TryGetNativeBinding(20,out var hall),Is.True);
             Assert.That(match.TryNativeBuildingAccess(hall.RuntimeId,baseline.Assembly.Project(3011,3011),out _),Is.True);
             Assert.That(match.NativeNavigation.IsBlocked(62,449),Is.True);
+        }
+
+        /// <summary>Build a two-home fixture with a barracks and exact source metadata.</summary>
+        private static Dictionary<string,byte[]> LocalEliminationFiles()
+        {
+            var files = NativeAssemblyFiles();
+            void Put(string name,string xml) => files[name]=System.Text.Encoding.UTF8.GetBytes(xml);
+            Put("map.obj.xml", @"<mapobject>
+                <settlement id=""8"" player=""1"" classoffirstbuilding=""RTownhall"" population=""100"" gold=""2500"" food=""200"">
+                    <scriptobj class=""RTownhall"" num=""20"" x=""3000"" y=""3000""/>
+                    <scriptobj class=""RBarracks"" num=""21"" x=""3200"" y=""3000""/>
+                </settlement>
+                <settlement id=""10"" player=""2"" classoffirstbuilding=""GTownhall"" population=""100"" gold=""2500"" food=""200"">
+                    <scriptobj class=""GTownhall"" num=""22"" x=""6000"" y=""6000""/>
+                </settlement>
+            </mapobject>");
+            Put("game.xml", @"<game><properties adventure=""0"" victory_condition=""1 Elimination"" victory_threshold=""0"" season=""spring"" start_map=""1"" start_player=""0"" single_only=""0"" user_interface=""0""/></game>");
+            Put("map.xml", @"<map><size x=""8192"" y=""8192""/></map>");
+            for (int i=0;i<16;i++)
+            {
+                string relations=new string('0',i*8+6)+"35"+new string('0',120-i*8);
+                var player=new System.Xml.Linq.XElement("playerdata",
+                    new System.Xml.Linq.XAttribute("id",i),
+                    new System.Xml.Linq.XAttribute("startx",i==0?3000:6000),
+                    new System.Xml.Linq.XAttribute("starty",i==0?3000:6000),
+                    new System.Xml.Linq.XAttribute("control",i<2?"Both":"Computer"),
+                    new System.Xml.Linq.XAttribute("race",i==0?"Roman":"Gaul"),
+                    new System.Xml.Linq.XAttribute("AI",""),
+                    new System.Xml.Linq.XAttribute("allied","0"),
+                    new System.Xml.Linq.XAttribute("bonus","-1"),
+                    new System.Xml.Linq.XAttribute("difficulty","3"),
+                    new System.Xml.Linq.XAttribute("relations",relations));
+                Put("player"+i+".xml",player.ToString());
+            }
+            return files;
+        }
+
+        /// <summary>Default local elimination declarations yield explicit source owner and start mappings.</summary>
+        [Test]
+        public void LocalEliminationReviewAcceptsExactMetadata()
+        {
+            var files=LocalEliminationFiles();
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],3,2));
+            var metadata=NativeScenarioMetadata.Load(8192,8192,n=>files[n]);
+            Assert.That(NativeMatchPlan.ReviewLocalEliminationPreview(assembly,metadata,out var plan),Is.Null);
+            Assert.That(plan.Options.PlayerCount,Is.EqualTo(2));
+            Assert.That(plan.TryResolveOwner(1,out int faction),Is.True);
+            Assert.That(faction,Is.Zero);
+            Assert.That(plan.TryGetSourceStart(1,out var point),Is.True);
+            Assert.That(point,Is.EqualTo(assembly.Project(6000,6000)));
+        }
+
+        /// <summary>Four-player authored preview retains slot order and never generates starter armies.</summary>
+        [Test]
+        public void LocalEliminationReviewSupportsFourSourceHomes()
+        {
+            var files=LocalEliminationFiles();
+            var objects=System.Xml.Linq.XElement.Parse(System.Text.Encoding.UTF8.GetString(files["map.obj.xml"]));
+            for (int i=2;i<4;i++)
+            {
+                string filename="player"+i+".xml";
+                var player=System.Xml.Linq.XElement.Parse(System.Text.Encoding.UTF8.GetString(files[filename]));
+                player.SetAttributeValue("control","Both");
+                player.SetAttributeValue("startx",2000+i*100);
+                files[filename]=System.Text.Encoding.UTF8.GetBytes(player.ToString());
+                objects.Add(new System.Xml.Linq.XElement("settlement",
+                    new System.Xml.Linq.XAttribute("id",10+i),
+                    new System.Xml.Linq.XAttribute("player",i+1),
+                    new System.Xml.Linq.XAttribute("classoffirstbuilding","GTownhall"),
+                    new System.Xml.Linq.XElement("scriptobj",
+                        new System.Xml.Linq.XAttribute("class","GTownhall"),
+                        new System.Xml.Linq.XAttribute("num",30+i),
+                        new System.Xml.Linq.XAttribute("x",2000+i*100),
+                        new System.Xml.Linq.XAttribute("y",2000))));
+            }
+            files["map.obj.xml"]=System.Text.Encoding.UTF8.GetBytes(objects.ToString());
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],5,4));
+            var metadata=NativeScenarioMetadata.Load(8192,8192,n=>files[n]);
+            Assert.That(NativeMatchPlan.ReviewLocalEliminationPreview(assembly,metadata,out var plan),Is.Null);
+            using var match=Match.CreateAuthored(plan);
+            Assert.That(match.PlayerCount,Is.EqualTo(4));
+            Assert.That(match.UnitCount,Is.Zero);
+            Assert.That(match.HomeSettlement(3),Is.EqualTo(3));
+            Assert.That(match.TryGetNativeBinding(33,out var binding),Is.True);
+            Assert.That(match.StructureAt(binding.RuntimeId).Position,Is.EqualTo(assembly.Project(2300,2000)));
+        }
+
+        /// <summary>Unknown diplomacy, human-only opponents, AI scripts and unsupported rules fail closed.</summary>
+        [TestCase("relations","0015",1)]
+        [TestCase("control","Human",1)]
+        [TestCase("AI","DEFENSIVE",1)]
+        [TestCase("bonus","1",1)]
+        [TestCase("difficulty","0",1)]
+        [TestCase("race","Gaul",0)]
+        public void LocalEliminationReviewRejectsUnsupportedSlot(string attribute,string value,int slot)
+        {
+            var files=LocalEliminationFiles();
+            string filename="player"+slot+".xml";
+            var player=System.Xml.Linq.XElement.Parse(System.Text.Encoding.UTF8.GetString(files[filename]));
+            player.SetAttributeValue(attribute,value);
+            files[filename]=System.Text.Encoding.UTF8.GetBytes(player.ToString());
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],3,2));
+            Assert.That(NativeMatchPlan.ReviewLocalEliminationPreview(assembly,
+                NativeScenarioMetadata.Load(8192,8192,n=>files[n]),out var plan),Is.Not.Null);
+            Assert.That(plan,Is.Null);
+        }
+
+        /// <summary>Blocked barracks access creates a held recruit exactly once, without an illegal field spawn.</summary>
+        [Test]
+        public void AuthoredBarracksFallbackCreatesHeldRecruit()
+        {
+            var files=LocalEliminationFiles();
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],3,2));
+            var baseline=new NativeMatchPlan(assembly,new ClassicMatchOptions(new[]{Civilization.Roman,Civilization.Gaul}),new[]{1,2});
+            var plan=baseline.WithExperimentalAccessPoints(new Dictionary<int,int[]> {
+                {20,new[]{3011,3011}},{21,Array.Empty<int>()},{22,Array.Empty<int>()} });
+            using var match=Match.CreateAuthored(plan);
+            Assert.That(match.GetRecruitmentStatus(0,0,ClassicUnitClass.RHastatus),Is.EqualTo(RecruitmentStatus.Available));
+            match.QueueRecruit(0,0,ClassicUnitClass.RHastatus);
+            for (int tick=0;tick<7*Match.TicksPerSecond;tick++) match.Step();
+            Assert.That(match.LivingCount(0),Is.EqualTo(1));
+            Assert.That(match.GarrisonCount(0,0),Is.EqualTo(1));
+            Assert.That(match.RecruitmentPending(0,0,SettlementService.Barracks),Is.Zero);
+            var held=match.UnitAt(0);
+            Assert.That(held.HolderSite,Is.EqualTo(1));
+            Assert.That(held.OnField,Is.False);
+            Assert.That(held.Position,Is.EqualTo(assembly.Project(3000,3000)));
+            Assert.That(match.QueueGarrisonExit(0,0),Is.True);
+            match.Step();
+            Assert.That(match.GarrisonCount(0,0),Is.Zero);
+            Assert.That(match.TryGetUnit(held.Id,out var released),Is.True);
+            Assert.That(released.OnField,Is.True);
+            Assert.That(match.NativeNavigation.IsWalkable(released.Position),Is.True);
         }
 
         /// <summary>Source owner codes are explicit and unknown codes are never silently converted to neutral.</summary>

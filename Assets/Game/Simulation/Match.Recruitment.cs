@@ -142,7 +142,20 @@ namespace Aoc.Simulation
                 var spec = ClassicRecruitment.Spec(job.Class); var center = settlements[site].Position;
                 int offset = nextUnitId % 9;
                 Position requested = World.Clamp(new Position(center.X + (job.Owner == 0 ? 1 : -1) * (4000 + offset % 3 * 1000), center.Z + (offset / 3 - 1) * 1400));
-                if (!TryRecruitmentExit(site,spec.Service,requested,out Position placement) || !Spawn(job.Owner, ClassicUnitCatalog.Get(job.Class).Archetype, placement, job.Class)) continue;
+                bool held = false;
+                var kind = ClassicUnitCatalog.Get(job.Class).Archetype;
+                if (TryRecruitmentExit(site,spec.Service,requested,out Position placement))
+                {
+                    if (!Spawn(job.Owner,kind,placement,job.Class)) continue;
+                }
+                else
+                {
+                    // BARRACK_TRAIN.VS uses settlement.AddUnit when GetExitPoint fails.
+                    // The other source recruitment scripts do not establish this same fallback.
+                    if (NativePlan == null || !NativePlan.ExperimentalAccessEnabled || spec.Service != SettlementService.Barracks ||
+                        !Spawn(job.Owner,kind,center,job.Class,holderSite:site)) continue;
+                    held = true;
+                }
                 int id = nextUnitId - 1; int slot = unitSlots[id]; var unit = units[slot];
                 if (job.Class == ClassicUnitClass.Peasant)
                 {
@@ -159,7 +172,7 @@ namespace Aoc.Simulation
                 // The original recruits enter the town hall when safe; normal garrison orders handle approach and ownership.
                 bool safe = true;
                 for (int i = 0; i < units.Count; i++) { var other = units[i]; if (other.OnField && IsHostile(job.Owner, other.Faction) && other.Position.DistanceSquared(center) <= 16000L * 16000 && CanSeeUnit(job.Owner, other)) { safe = false; break; } }
-                if (safe && garrisons[site].Count < TownHallCapacity) QueueGarrisonEntry(job.Owner, new[] { id }, site);
+                if (!held && safe && garrisons[site].Count < TownHallCapacity) QueueGarrisonEntry(job.Owner, new[] { id }, site);
                 job.Remaining--; if (job.Remaining == 0) queue.Dequeue(); else { job.Finish = Tick + TicksPerSecond; ReplaceRecruitmentHead(queue, job); }
             }
         }

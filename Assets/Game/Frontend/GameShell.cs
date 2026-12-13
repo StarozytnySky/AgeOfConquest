@@ -233,12 +233,12 @@ namespace Aoc.Frontend
             StartCoroutine(LoadMatch());
         }
 
-        /// <summary>Start the explicitly limited Riverside authored development preview.</summary>
+        /// <summary>Start an explicitly limited authored development preview.</summary>
         internal void StartNativeDevelopment(NativeMatchPlan plan)
         {
             if (Screen!=ShellScreen.Skirmish || plan==null) return;
             nativePlan=plan; notice="";
-            ChangeScreen(ShellScreen.Loading,plan.ExperimentalGatePanelsEnabled ? "Loading Riverside gate experiment..." : "Loading authored Riverside...");
+            ChangeScreen(ShellScreen.Loading,plan.ExperimentalGatePanelsEnabled ? "Loading authored gate experiment..." : "Loading authored map...");
             StartCoroutine(LoadMatch());
         }
 

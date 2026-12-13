@@ -356,6 +356,11 @@ namespace Aoc.Prototype
                     for (int i=0;i<sites.Length;i++) sites[i]=authored.SettlementAt(i);
                     Terrain=ProceduralTerrain.FromNative(nativePlan.Assembly,sites);
                     navigation=authored.NativeNavigation; Vegetation=null; Roads=null;
+                    var coverage = new System.Text.StringBuilder();
+                    foreach (var entry in authored.NativeUnboundClasses())
+                        coverage.Append(entry.Key).Append('=').Append(entry.Value).Append("; ");
+                    Debug.Log($"Authored simulation bindings: {authored.NativeBoundObjectCount} bound, " +
+                        $"{authored.NativeUnboundObjectCount} unbound (including static art). {coverage}");
                     return authored;
                 }
                 catch { authored.Dispose(); throw; }

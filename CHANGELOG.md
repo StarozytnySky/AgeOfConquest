@@ -1,3 +1,10 @@
+# 0.6.7.10.10 — Native Scenario Rules, Object Integration & Map Expansion (candidate)
+
+- Implement an authored-only direct barracks holder fallback when no candidate exit is free, preserving paid recruitment, unit identity and ordinary release checks.
+- Review all 22 original strategic map declarations; 8 satisfy the limited metadata policy, with explicit blockers for the rest. Add a separate four-player Mountain Battlegrounds preview alongside Riverside.
+- Log unbound authored classes by role at world initialization, distinguish source metadata readiness from actual gameplay, and retain immutable static pass masks.
+- 179 Python tests in 20 suites passed, including 5 new admission cases; 9 NUnit cases authored, not executed. Unity and native runtime remain unverified.
+
 # 0.6.7.10.9 — Native Settlement Entrances, Object Lifecycle & Map Admission (candidate)
 
 - Audit 16 seasonal building classes and 1,149 source buildings; export a local source-bound type-2 access candidate pack.

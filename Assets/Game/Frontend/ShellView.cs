@@ -271,7 +271,7 @@ namespace Aoc.Frontend
         private void ShowNativeMaps(VisualElement panel)
         {
             panel.Add(Text("Custom Map — native catalog", "subtitle"));
-            panel.Add(Text("Original map data is available for inspection. Riverside has an experimental engine preview; normal authored gameplay remains disabled.", "muted"));
+            panel.Add(Text("Original map data is available for inspection. Riverside and Mountain Battlegrounds have limited engine previews; normal authored gameplay remains disabled.", "muted"));
             NativeMapCatalog.Catalog catalog;
             try { catalog = NativeMapCatalog.Load(); }
             catch (System.Exception ex)
@@ -325,7 +325,7 @@ namespace Aoc.Frontend
                 preview.image = null;
                 ReleaseNativeMapPreview();
                 var map = catalog.maps[picker.index];
-                details.text = $"{map.width} × {map.height} native units | {map.humanSlots} human-capable slots | {map.aiSlots} human/AI slots\\n" +
+                details.text = $"{map.width} × {map.height} native units | {map.humanSlots} human-capable slots | {map.aiSlots} human/AI slots\n" +
                     $"{map.objectCount} object records | {map.settlementCount} settlement elements | Season: {map.season}";
                 description.text = map.description;
                 warning.text = map.aiSlots == 0 ? "Original player slots are human-only." : "Native gameplay import is not enabled.";
@@ -361,7 +361,15 @@ namespace Aoc.Frontend
                         });
                     preview.image = nativeMapPreview;
                     if (footprintSummary!=null) details.text += "\n" + footprintSummary;
-                    developmentPlan=NativeMapCatalog.RiversideDevelopmentPlan(map,assembly,scenario);
+                    string admission=NativeMatchPlan.ReviewLocalEliminationPreview(assembly,scenario,out var reviewed);
+                    details.text += admission == null ? "\nLocal elimination metadata: candidate (not runtime acceptance)." :
+                        "\nLocal elimination metadata blocker: " + admission;
+                    developmentPlan=NativeMapCatalog.RiversideDevelopmentPlan(map,assembly,scenario) ??
+                        NativeMapCatalog.MountainDevelopmentPlan(map,assembly,scenario,reviewed);
+                    string previewName=map.name;
+                    developmentStart.text="Start " + previewName + " — development preview";
+                    experimentalGateStart.text="Start " + previewName + " — experimental gate panels";
+                    experimentalAccessStart.text="Start " + previewName + " — experimental building access";
                     if (developmentPlan!=null)
                     {
                         warning.text="Experimental: provisional scale and land mask. Gate changes, naval movement, decorations, scenario scripts and starter-army rules remain incomplete. Local Classic terrain and architecture packs required.";
@@ -372,25 +380,25 @@ namespace Aoc.Frontend
                             if (experimentalGatePlan!=null)
                             {
                                 experimentalGateStart.SetEnabled(true);
-                                warning.text += "\\nSeparate gate experiment: inferred dynamic panel geometry; original static bits are never removed.";
+                                warning.text += "\nSeparate gate experiment: inferred dynamic panel geometry; original static bits are never removed.";
                             }
-                            else warning.text += "\\nOptional gate experiment requires local native-gate-candidates.json.";
+                            else warning.text += "\nOptional gate experiment requires local native-gate-candidates.json.";
                         }
-                        catch (System.Exception ex) { warning.text += "\\nGate experiment unavailable: " + ex.Message; }
+                        catch (System.Exception ex) { warning.text += "\nGate experiment unavailable: " + ex.Message; }
                         try
                         {
                             experimentalAccessPlan=NativeMapCatalog.LoadExperimentalAccessPlan(map,experimentalGatePlan ?? developmentPlan);
                             if (experimentalAccessPlan!=null)
                             {
                                 experimentalAccessStart.SetEnabled(true);
-                                warning.text += "\\nBuilding access experiment: type-2 points; missing or blocked exits defer actions.";
+                                warning.text += "\nBuilding access experiment: type-2 points; barracks may recruit directly into a holder when exits are unavailable; other actions defer.";
                             }
-                            else warning.text += "\\nOptional access experiment requires local native-access-candidates.json.";
+                            else warning.text += "\nOptional access experiment requires local native-access-candidates.json.";
                         }
-                        catch (System.Exception ex) { warning.text += "\\nAccess experiment unavailable: " + ex.Message; }
+                        catch (System.Exception ex) { warning.text += "\nAccess experiment unavailable: " + ex.Message; }
                     }
                 }
-                catch (System.Exception ex) { warning.text += "\\nPreview unavailable: " + ex.Message; }
+                catch (System.Exception ex) { warning.text += "\nPreview unavailable: " + ex.Message; }
             }
             panel.Add(picker);
             panel.Add(details);

@@ -153,6 +153,93 @@ namespace Aoc.Simulation
                 new[]{assembly.Project(roman.X,roman.Y),assembly.Project(gaul.X,gaul.Y)});
         }
 
+        /// <summary>Assess whether the declarations fit a limited local elimination preview.
+        /// This is deliberately not a generic interpreter of native scenario scripts or diplomacy.</summary>
+        public static string ReviewLocalEliminationPreview(NativeWorldAssembly assembly, NativeScenarioMetadata scenario,
+            out NativeMatchPlan plan)
+        {
+            plan = null;
+            if (assembly == null || scenario == null) return "Missing verified source.";
+            if (!PropertyEquals(scenario.GameProperties,"victory_condition","1 Elimination") ||
+                !PropertyEquals(scenario.GameProperties,"victory_threshold","0") ||
+                !PropertyEquals(scenario.GameProperties,"season","spring") ||
+                !PropertyEquals(scenario.GameProperties,"start_map","1") ||
+                !PropertyEquals(scenario.GameProperties,"single_only","0") ||
+                !PropertyEquals(scenario.GameProperties,"user_interface","0"))
+                return "Unsupported scenario rule, season, or interface.";
+            // Both observed start_player values are retained in the source; preview explicitly uses slot zero.
+            if (!PropertyEquals(scenario.GameProperties,"start_player","0") &&
+                !PropertyEquals(scenario.GameProperties,"start_player","1"))
+                return "Unsupported start-player declaration.";
+            var nations = new List<Civilization>();
+            var codes = new List<int>();
+            var starts = new List<Position>();
+            foreach (var player in scenario.Players)
+            {
+                if (!player.HumanCapable) continue;
+                if (!player.AiCapable || player.Id != nations.Count)
+                    return "Human-only or non-contiguous selectable slots.";
+                if (player.Race != "Roman" && player.Race != "Gaul")
+                    return "Unsupported player civilization.";
+                if (!PropertyEquals(player.Attributes,"allied","0") ||
+                    !PropertyEquals(player.Attributes,"bonus","-1") ||
+                    !PropertyEquals(player.Attributes,"AI","") ||
+                    !PropertyEquals(player.Attributes,"difficulty","3"))
+                    return "Unsupported alliance, bonus, AI script, or difficulty.";
+                // Match only the observed self-only declaration, without decoding relation flags.
+                string selfOnly = new string('0',player.Id*8+6) + "35" + new string('0',120-player.Id*8);
+                if (!PropertyEquals(player.Attributes,"relations",selfOnly))
+                    return "Non-default native relations require explicit interpretation.";
+                if (player.X < 0 || player.Y < 0 || player.X >= assembly.Source.Width || player.Y >= assembly.Source.Height)
+                    return "Player start outside source bounds.";
+                int owner = player.Id+1;
+                string homeClass = player.Race == "Roman" ? "RTownhall" : "GTownhall";
+                int halls = 0;
+                foreach (var site in assembly.Source.Settlements)
+                {
+                    if (site.Owner != owner || !IsNativeHall(site.PrimaryClass)) continue;
+                    halls++;
+                    if (!string.Equals(site.PrimaryClass,homeClass,StringComparison.OrdinalIgnoreCase) ||
+                        !assembly.AnchorId(site.Id).HasValue) return "Owned home civilization or anchor mismatch.";
+                }
+                if (halls != 1) return "Player does not have exactly one authored home.";
+                nations.Add(player.Race=="Roman" ? Civilization.Roman : Civilization.Gaul);
+                codes.Add(owner);
+                starts.Add(assembly.Project(player.X,player.Y));
+            }
+            if (nations.Count < 2) return "Fewer than two selectable local players.";
+            foreach (var site in assembly.Source.Settlements)
+            {
+                if (site.Owner.HasValue && site.Owner != 15 && site.Owner != 16 && !codes.Contains(site.Owner.Value))
+                    return "Unmapped source settlement owner.";
+                // A missing economic anchor would fail Match construction. Reject it before enabling Start.
+                if (IsNativeHall(site.PrimaryClass) ||
+                    string.Equals(site.PrimaryClass,"GVillage",StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(site.PrimaryClass,"RVillage",StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(site.PrimaryClass,"GOutpost",StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(site.PrimaryClass,"ROutpost",StringComparison.OrdinalIgnoreCase) ||
+                    site.PrimaryClass.StartsWith("GShipyard",StringComparison.OrdinalIgnoreCase) ||
+                    site.PrimaryClass.StartsWith("RShipyard",StringComparison.OrdinalIgnoreCase))
+                {
+                    if (!assembly.AnchorId(site.Id).HasValue) return "Missing or ambiguous economic anchor.";
+                    if (site.Population.GetValueOrDefault() < 0 || site.Gold.GetValueOrDefault() < 0 || site.Food.GetValueOrDefault() < 0) return "Negative native settlement inventory.";
+                }
+            }
+            foreach (var obj in assembly.Objects)
+            {
+                if (obj.Source.Owner.HasValue && obj.Source.Owner != 15 && obj.Source.Owner != 16 &&
+                    !codes.Contains(obj.Source.Owner.Value)) return "Unmapped source object owner.";
+            }
+            plan = new NativeMatchPlan(assembly,new ClassicMatchOptions(nations,ClassicVictoryRule.Elimination),
+                codes,starts.ToArray());
+            return null;
+        }
+
+        /// <summary>Recognize the two original fortress centers for home validation.</summary>
+        private static bool IsNativeHall(string cls) =>
+            string.Equals(cls,"RTownhall",StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(cls,"GTownhall",StringComparison.OrdinalIgnoreCase);
+
         /// <summary>Compare an explicitly required raw source property without assigning missing values.</summary>
         private static bool PropertyEquals(IReadOnlyDictionary<string,string> properties,string key,string expected) =>
             properties.TryGetValue(key,out string value) && string.Equals(value,expected,StringComparison.Ordinal);
@@ -261,6 +348,22 @@ namespace Aoc.Simulation
         public NavigationGrid NativeNavigation => NativePlan == null ? null : navigation;
         public int NativeBoundObjectCount => nativeBindings.Count;
         public int NativeUnboundObjectCount => NativePlan == null ? 0 : NativePlan.Assembly.Objects.Count-nativeBindings.Count;
+
+        /// <summary>Summarize unbound source classes in stable order for one-time development diagnostics.
+        /// Static renderer-only objects are intentionally included, not silently reported as simulated.</summary>
+        public IReadOnlyDictionary<string,int> NativeUnboundClasses()
+        {
+            var result = new SortedDictionary<string,int>(StringComparer.Ordinal);
+            if (NativePlan != null)
+                foreach (var obj in NativePlan.Assembly.Objects)
+                    if (!nativeBindings.ContainsKey(obj.Source.Id))
+                    {
+                        string key = obj.Role + "/" + obj.Source.ClassName;
+                        result.TryGetValue(key,out int count);
+                        result[key] = count+1;
+                    }
+            return new System.Collections.ObjectModel.ReadOnlyDictionary<string,int>(result);
+        }
 
         /// <summary>Resolve a source object ID to its runtime subsystem.</summary>
         public bool TryGetNativeBinding(int sourceId,out NativeObjectBinding binding) => nativeBindings.TryGetValue(sourceId,out binding);

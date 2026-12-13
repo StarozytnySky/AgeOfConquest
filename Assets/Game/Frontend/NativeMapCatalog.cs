@@ -172,6 +172,17 @@ namespace Aoc.Frontend
             catch (ArgumentException) { return null; }
         }
 
+        /// <summary>Admit the separately labeled four-player Mountain Battlegrounds preview only.</summary>
+        internal static NativeMatchPlan MountainDevelopmentPlan(Map map,NativeWorldAssembly assembly,
+            NativeScenarioMetadata scenario,NativeMatchPlan reviewed)
+        {
+            if (reviewed == null || reviewed.Assembly != assembly || !string.Equals(map.file,"Mountain Battlegrounds.bfhp",StringComparison.OrdinalIgnoreCase) ||
+                map.width!=16384 || map.height!=16384 || map.humanSlots!=4 || map.aiSlots!=4 ||
+                !scenario.GameProperties.TryGetValue("name",out string name) || name!="Mountain battlegrounds (normal)" ||
+                reviewed.Options.PlayerCount!=4) return null;
+            return reviewed;
+        }
+
         [Serializable]
         private sealed class AccessCandidatePack
         {
