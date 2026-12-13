@@ -101,31 +101,42 @@ namespace Aoc.Tests
             finally { Object.DestroyImmediate(go); }
         }
 
-        /// <summary>The authored map profile projects source X horizontally and Y at sin(45 degrees).</summary>
-        [Test]
-        public void AuthoredCameraProjection()
+        /// <summary>Measure the authored projection in actual pixels, independent of the editor Game View.</summary>
+        [TestCase(1024, 768)]
+        [TestCase(1920, 1080)]
+        public void AuthoredCameraProjection(int width, int height)
         {
             var go = new GameObject("Authored camera test");
+            var target = new RenderTexture(width, height, 0);
+            var camera = go.AddComponent<Camera>();
             try
             {
-                var camera=go.AddComponent<Camera>();
-                camera.aspect=16f/9f;
-                var rig=new ClassicCameraRig(new Rect(-64,-64,128,128),Vector3.zero,
-                    pitch:ClassicCameraRig.AuthoredPitch,yaw:ClassicCameraRig.AuthoredYaw,
-                    startZoom:ClassicCameraRig.AuthoredZoom(1199),minimumZoom:ClassicCameraRig.AuthoredMinimumZoom);
+                camera.targetTexture = target;
+                camera.aspect = (float)width / height;
+                var rig = new ClassicCameraRig(new Rect(-64, -64, 128, 128), Vector3.zero,
+                    pitch: ClassicCameraRig.AuthoredPitch, yaw: ClassicCameraRig.AuthoredYaw,
+                    startZoom: ClassicCameraRig.AuthoredZoom(height), minimumZoom: ClassicCameraRig.AuthoredMinimumZoom);
                 rig.Apply(camera);
-                Vector3 right=ClassicVisualCapture.ProjectAxis(camera,Vector3.zero,Vector3.right);
-                Vector3 up=ClassicVisualCapture.ProjectAxis(camera,Vector3.zero,Vector3.forward);
-                Assert.That(right.y,Is.EqualTo(0f).Within(.001f));
-                Assert.That(up.x,Is.EqualTo(0f).Within(.001f));
-                Assert.That(up.y/right.x,Is.EqualTo(Mathf.Sqrt(.5f)).Within(.001f));
-                Assert.That(ClassicCameraRig.AuthoredZoom(1199),Is.EqualTo(1199f/128f).Within(.001f));
-                Assert.That(ClassicCameraRig.AuthoredSpriteScale,Is.EqualTo(.6875f));
-                for (int i=0;i<20;i++) rig.ZoomAt(8,Vector2.one*.5f,1,3);
+                Assert.That(camera.pixelWidth, Is.EqualTo(width));
+                Assert.That(camera.pixelHeight, Is.EqualTo(height));
+                Vector2 right = ClassicVisualCapture.ProjectAxis(camera, Vector3.zero, Vector3.right);
+                Vector2 up = ClassicVisualCapture.ProjectAxis(camera, Vector3.zero, Vector3.forward);
+                Assert.That(right.y, Is.EqualTo(0f).Within(.001f));
+                Assert.That(up.x, Is.EqualTo(0f).Within(.001f));
+                Assert.That(right.x, Is.EqualTo(ClassicCameraRig.AuthoredPixelsPerWorldUnit).Within(.01f));
+                Assert.That(up.y / right.x, Is.EqualTo(Mathf.Sqrt(.5f)).Within(.001f));
+                Assert.That(ClassicCameraRig.AuthoredZoom(1199), Is.EqualTo(1199f / 128f).Within(.001f));
+                Assert.That(ClassicCameraRig.AuthoredSpriteScale, Is.EqualTo(.6875f));
+                for (int i = 0; i < 20; i++) rig.ZoomAt(8, Vector2.one * .5f, camera.aspect, 3);
                 Settle(rig);
-                Assert.That(rig.Zoom,Is.EqualTo(ClassicCameraRig.AuthoredMinimumZoom).Within(.001f));
+                Assert.That(rig.Zoom, Is.EqualTo(ClassicCameraRig.AuthoredMinimumZoom).Within(.001f));
             }
-            finally { Object.DestroyImmediate(go); }
+            finally
+            {
+                camera.targetTexture = null;
+                Object.DestroyImmediate(go);
+                Object.DestroyImmediate(target);
+            }
         }
 
         /// <summary>Keep measured density across startup resolutions unless a tactical limit is reached.</summary>

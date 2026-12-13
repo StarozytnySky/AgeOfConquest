@@ -1,3 +1,9 @@
+# 0.6.7.16.1 Hotfix 1 — Unity projection and smoke-test diagnostics (candidate)
+
+- Bind pixel-projection tests to explicit 4:3 and 16:9 render targets; retain authored angle and zoom checks, including an explicit 64 px/world-unit assertion. Match the calibration test camera aspect to its target texture.
+- Register exact expected generated-map diagnostics before the seven strict PlayMode fixture runs. Independently validate the deterministic fixture and compare its fingerprint and warning count with the scene; failed overall generation and unexpected logs still fail. No production logger or map generator changes.
+- Owner reported managed and player launcher tests passed, Unity EditMode 867 passed/2 failed and PlayMode 20 passed/7 failed. Only the first failure in each mode was supplied. Remaining failures require the full diagnostic report. Unity rerun unavailable here; acceptance open.
+
 # 0.6.7.16.1 — Classic Landmark & Interaction Backlog (candidate)
 
 - Preserve all living authored Stonehenge landmarks and both source variants, with per-site selection, visibility, mage range and ritual targeting. The existing single global ritual restriction remains.

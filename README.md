@@ -1,5 +1,9 @@
 # Age of Conquest — 0.6.7.16.1 Classic Landmark & Interaction Backlog (candidate)
 
+## Unity regression hotfix (0.6.7.16.1 Hotfix 1)
+
+Fixed pixel-projection fixtures and explicit expectations for deterministic, non-fatal map-quality diagnostics. No local art regeneration is required for this hotfix. Close Unity and rerun `py -3 tools/run-classic-acceptance.py --tests-only`. If failures remain, provide the complete `unity-test-diagnostics.json` from the new result directory rather than the runner's first-failure summary.
+
 ## Classic Landmark & Interaction Backlog (0.6.7.16.1)
 
 Resume unfinished Classic gameplay and authored-world tasks. Multiple Stonehenge, native cave/ruin access, source landmark graphics and authored minimap terrain are implemented as development candidates. All visual and gameplay acceptance gates remain open. Update only the local fidelity pack after applying the patch (close Unity first):

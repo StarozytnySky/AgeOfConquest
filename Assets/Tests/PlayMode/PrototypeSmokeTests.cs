@@ -1,5 +1,6 @@
 using System.Collections;
 using Aoc.Prototype;
+using Aoc.Simulation;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -86,6 +87,7 @@ namespace Aoc.Tests
         [UnityTest]
         public IEnumerator TerrainTilesArePooledAcrossViewChanges()
         {
+            var expectedMap = ExpectPlayableMapDiagnostics(4);
             var root = new GameObject("AOC chunk visibility smoke test");
             int previousFrameRate = Application.targetFrameRate;
             try
@@ -94,6 +96,7 @@ namespace Aoc.Tests
                 prototype.ConfigureWorldScale(4);
                 yield return null;
                 yield return null;
+                AssertGeneratedMap(prototype, expectedMap);
                 int total = Aoc.Simulation.WorldLayout.FromScale(4).ChunkCount;
                 Assert.That(prototype.VisibleTerrainChunks, Is.InRange(1, total - 1));
                 for (int frame = 0; frame < 120 && prototype.PendingTerrainChunks > 0; frame++)
@@ -175,6 +178,7 @@ namespace Aoc.Tests
         [UnityTest]
         public IEnumerator PausedStrategicStreamingSharesOverlays()
         {
+            var expectedMap = ExpectPlayableMapDiagnostics(4);
             var root = new GameObject("AOC streamed overlay smoke test");
             int previousFrameRate = Application.targetFrameRate;
             try
@@ -182,6 +186,7 @@ namespace Aoc.Tests
                 var prototype = root.AddComponent<PrototypeView>();
                 prototype.ConfigureWorldScale(4); prototype.ConfigureFog(true);
                 yield return null; yield return null;
+                AssertGeneratedMap(prototype, expectedMap);
                 prototype.SetStrategicView(true); prototype.SetPaused(true);
                 int tick = prototype.SimulationTick, uploads = prototype.FogTextureUploads;
                 int palette = prototype.TerritoryPaletteUploads;
@@ -213,6 +218,7 @@ namespace Aoc.Tests
         [UnityTest]
         public IEnumerator VegetationUsesChunkBatchesDuringPause()
         {
+            var expectedMap = ExpectPlayableMapDiagnostics(4, ForestDensity.Dense);
             var root = new GameObject("AOC vegetation smoke test");
             int previousFrameRate = Application.targetFrameRate;
             try
@@ -221,6 +227,7 @@ namespace Aoc.Tests
                 prototype.ConfigureWorldScale(4);
                 prototype.ConfigureTerrain(1729, density: Aoc.Simulation.ForestDensity.Dense);
                 yield return null; yield return null;
+                AssertGeneratedMap(prototype, expectedMap);
                 Assert.That(prototype.Vegetation.TreeCount, Is.GreaterThan(0));
                 if (SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null)
                     Assert.That(prototype.VegetationInstances, Is.GreaterThan(0));
@@ -268,9 +275,45 @@ namespace Aoc.Tests
             LogAssert.NoUnexpectedReceived();
         }
 
+        /// <summary>Predict the exact diagnostics of a playable deterministic smoke-test fixture.
+        /// A failed overall generation is never expected; a successful bounded fallback is permitted.</summary>
+        private static GeneratedWorld ExpectPlayableMapDiagnostics(int scale = 1, ForestDensity forest = ForestDensity.Normal)
+        {
+            const int seed = 1729;
+            bool success = WorldMapGeneration.TryGenerate(WorldLayout.FromScale(scale), seed, MapFamily.Continent,
+                forest, SettlementDensity.Normal, 0, WorldMapGeneration.DefaultAttempts, out var generated, out var reports);
+            Assert.That(success, Is.True, "Smoke-test map must be playable.");
+            Assert.That(generated, Is.Not.Null);
+            Assert.That(generated.Validation.ErrorCount, Is.Zero);
+            Assert.That(reports.Count, Is.InRange(1, WorldMapGeneration.DefaultAttempts));
+            if (reports.Count > 1)
+                LogAssert.Expect(LogType.Warning, $"Map seed {seed} was rejected; using deterministic fallback seed {generated.EffectiveSeed}.");
+            for (int i = 0; i < reports.Count; i++)
+            {
+                var report = reports[i];
+                Assert.That(report.IsPlayable, Is.EqualTo(i == reports.Count - 1));
+                foreach (var issue in report.Issues)
+                    LogAssert.Expect(LogType.Warning, $"Map seed {report.Seed}: {issue.Code}: {issue.Message}");
+            }
+            return generated;
+        }
+
+        /// <summary>Ensure the actual scene generated the same playable geography as the diagnostic fixture.</summary>
+        private static void AssertGeneratedMap(PrototypeView prototype, GeneratedWorld expected)
+        {
+            Assert.That(prototype.IsReady, Is.True, prototype.InitializationError);
+            Assert.That(prototype.MapValidation, Is.Not.Null);
+            Assert.That(prototype.MapValidation.IsPlayable, Is.True);
+            Assert.That(prototype.MapGenerationAttempts, Is.EqualTo(expected.Attempts.Count));
+            Assert.That(prototype.EffectiveMapSeed, Is.EqualTo(expected.EffectiveSeed));
+            Assert.That(prototype.MapValidation.Fingerprint, Is.EqualTo(expected.Validation.Fingerprint));
+            Assert.That(prototype.MapValidation.WarningCount, Is.EqualTo(expected.Validation.WarningCount));
+        }
+
         /// <summary>Drive the overview through two switches, a running tick and a pause.</summary>
         private static IEnumerator RunStrategic(bool experimental)
         {
+            var expectedMap = ExpectPlayableMapDiagnostics();
             var root = new GameObject("AOC strategic smoke test");
             int previousFrameRate = Application.targetFrameRate;
             try
@@ -279,6 +322,7 @@ namespace Aoc.Tests
                 prototype.ConfigureExperimental(experimental);
                 yield return null;
                 yield return null;
+                AssertGeneratedMap(prototype, expectedMap);
                 Assert.That(prototype.IsReady, Is.True);
                 var camera = root.GetComponentInChildren<Camera>();
                 Vector3 position = camera.transform.position;
@@ -325,6 +369,7 @@ namespace Aoc.Tests
         /// <summary>Drive the real scene component and ensure its initialization survives several frames.</summary>
         private static IEnumerator RunPrototype(bool experimental)
         {
+            var expectedMap = ExpectPlayableMapDiagnostics();
             var root = new GameObject("AOC smoke test");
             int previousFrameRate = Application.targetFrameRate;
             try
@@ -334,6 +379,7 @@ namespace Aoc.Tests
                 yield return null;
                 yield return null;
                 yield return null;
+                AssertGeneratedMap(prototype, expectedMap);
                 Assert.That(prototype.ActiveUnitCount, Is.EqualTo(18));
                 var camera = root.GetComponentInChildren<Camera>();
                 Assert.That(camera, Is.Not.Null);

@@ -23,6 +23,7 @@ namespace Aoc.Tests
                 try
                 {
                     camera.targetTexture=target;
+                    camera.aspect=1024f/768f;
                     Vector2 x=ClassicVisualCapture.ProjectAxis(camera,Vector3.zero,Vector3.right);
                     Vector2 z=ClassicVisualCapture.ProjectAxis(camera,Vector3.zero,Vector3.forward);
                     Assert.That(ClassicFidelityPose.TryFit(x,z,1,768,out var pose,out var error),Is.True);

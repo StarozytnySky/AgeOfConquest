@@ -77,14 +77,18 @@ namespace Aoc.Tests
             Assert.That(selection, Is.Empty);
         }
 
-        [Test]
-        public void ProjectionMeasuresEqualAxesAtDefaultYaw()
+        /// <summary>Measure symmetric projected axes on matched render targets rather than the Game View aspect.</summary>
+        [TestCase(1024, 768)]
+        [TestCase(1920, 1080)]
+        public void ProjectionMeasuresEqualAxesAtDefaultYaw(int width, int height)
         {
             var go = new GameObject("Capture projection test");
+            var target = new RenderTexture(width, height, 0);
+            var camera = go.AddComponent<Camera>();
             try
             {
-                var camera = go.AddComponent<Camera>();
-                camera.pixelRect = new Rect(0, 0, 1024, 768);
+                camera.targetTexture = target;
+                camera.aspect = (float)width / height;
                 var rig = new ClassicCameraRig(new Rect(-48, -32, 96, 64), Vector3.zero);
                 rig.Apply(camera);
                 Vector2 x = ClassicVisualCapture.ProjectAxis(camera, rig.Focus, Vector3.right);
@@ -94,7 +98,12 @@ namespace Aoc.Tests
                 Assert.That(z.x, Is.LessThan(0));
                 Assert.That(Mathf.Abs(x.y / x.x), Is.EqualTo(Mathf.Sin(45 * Mathf.Deg2Rad)).Within(.002f));
             }
-            finally { Object.DestroyImmediate(go); }
+            finally
+            {
+                camera.targetTexture = null;
+                Object.DestroyImmediate(go);
+                Object.DestroyImmediate(target);
+            }
         }
 
         [Test]
