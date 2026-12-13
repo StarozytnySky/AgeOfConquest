@@ -1,0 +1,216 @@
+{
+  "schema": 1,
+  "totals": {
+    "objects": 1149,
+    "declared": 3335,
+    "plus": 2080,
+    "minus": 1404,
+    "withCandidate": 832
+  },
+  "maps": [
+    {
+      "name": "Ascendancy (normal)",
+      "objects": 56,
+      "declared": 194,
+      "plus": 104,
+      "minus": 46,
+      "withCandidate": 42
+    },
+    {
+      "name": "Battle for Stonehenge (normal)",
+      "objects": 63,
+      "declared": 172,
+      "plus": 128,
+      "minus": 82,
+      "withCandidate": 47
+    },
+    {
+      "name": "Four kingdoms (normal)",
+      "objects": 45,
+      "declared": 126,
+      "plus": 85,
+      "minus": 60,
+      "withCandidate": 34
+    },
+    {
+      "name": "I of the sea (normal)",
+      "objects": 42,
+      "declared": 125,
+      "plus": 81,
+      "minus": 49,
+      "withCandidate": 32
+    },
+    {
+      "name": "Island chaos (normal)",
+      "objects": 57,
+      "declared": 157,
+      "plus": 100,
+      "minus": 78,
+      "withCandidate": 40
+    },
+    {
+      "name": "Island troubles (huge)",
+      "objects": 109,
+      "declared": 289,
+      "plus": 168,
+      "minus": 114,
+      "withCandidate": 75
+    },
+    {
+      "name": "Island war (normal)",
+      "objects": 53,
+      "declared": 153,
+      "plus": 106,
+      "minus": 68,
+      "withCandidate": 38
+    },
+    {
+      "name": "Mountain battlegrounds (normal)",
+      "objects": 60,
+      "declared": 190,
+      "plus": 107,
+      "minus": 52,
+      "withCandidate": 47
+    },
+    {
+      "name": "North and South (normal)",
+      "objects": 59,
+      "declared": 162,
+      "plus": 93,
+      "minus": 75,
+      "withCandidate": 38
+    },
+    {
+      "name": "River of Teutons (normal)",
+      "objects": 56,
+      "declared": 153,
+      "plus": 102,
+      "minus": 81,
+      "withCandidate": 40
+    },
+    {
+      "name": "Riverside (small)",
+      "objects": 16,
+      "declared": 43,
+      "plus": 29,
+      "minus": 24,
+      "withCandidate": 12
+    },
+    {
+      "name": "Shattered lands (normal)",
+      "objects": 66,
+      "declared": 180,
+      "plus": 120,
+      "minus": 96,
+      "withCandidate": 47
+    },
+    {
+      "name": "The Teuton Sun (huge)",
+      "objects": 113,
+      "declared": 325,
+      "plus": 204,
+      "minus": 125,
+      "withCandidate": 85
+    },
+    {
+      "name": "The battle for survival (normal)",
+      "objects": 58,
+      "declared": 171,
+      "plus": 109,
+      "minus": 57,
+      "withCandidate": 45
+    },
+    {
+      "name": "The cross shaped islands (normal)",
+      "objects": 35,
+      "declared": 101,
+      "plus": 71,
+      "minus": 52,
+      "withCandidate": 29
+    },
+    {
+      "name": "The deadly triangle (normal)",
+      "objects": 36,
+      "declared": 110,
+      "plus": 55,
+      "minus": 36,
+      "withCandidate": 22
+    },
+    {
+      "name": "The Fall of Avalon (normal)",
+      "objects": 33,
+      "declared": 146,
+      "plus": 53,
+      "minus": 58,
+      "withCandidate": 19
+    },
+    {
+      "name": "The mountain wall (normal)",
+      "objects": 54,
+      "declared": 148,
+      "plus": 98,
+      "minus": 64,
+      "withCandidate": 37
+    },
+    {
+      "name": "The northern coast (normal)",
+      "objects": 43,
+      "declared": 127,
+      "plus": 78,
+      "minus": 46,
+      "withCandidate": 32
+    },
+    {
+      "name": "Trial of heroes (normal)",
+      "objects": 35,
+      "declared": 105,
+      "plus": 80,
+      "minus": 47,
+      "withCandidate": 31
+    },
+    {
+      "name": "Volcano (small)",
+      "objects": 24,
+      "declared": 62,
+      "plus": 50,
+      "minus": 44,
+      "withCandidate": 17
+    },
+    {
+      "name": "X marks the spot (normal)",
+      "objects": 36,
+      "declared": 96,
+      "plus": 59,
+      "minus": 50,
+      "withCandidate": 23
+    }
+  ],
+  "classes": 16,
+  "scripts": {
+    "SUBAI\\BARRACK_TRAIN.VS": "0d0567c712ccf8309990375d0f8e3a07335ba2d71c155bd4b51a4d7968315128",
+    "SUBAI\\ARENA_HIREHERO.VS": "b86c5cf2578eda8d3e1f7abc7e653c5e3e78006da4ddca6ce0cf9d52ba472d72",
+    "SUBAI\\UNIT_ENTER.VS": "332ed8be33f8a502b14c13963db81d06d5ee145745aa29d09627084b8c20a248",
+    "SUBAI\\VILLAGE_TRAINPEASANT.VS": "0ce236e79ce40744169d45033d438511da7af41279dc36bace66f43d0b88802a"
+  },
+  "limitations": [
+    "Type 2 and positive local Y are candidate access semantics, not native API parity.",
+    "Points are filtered against source land and pass bits without relocation.",
+    "No native or Unity runtime comparison.",
+    "Only Riverside is admitted to the experimental gameplay mode.",
+    "No original static pass bit is removed on wall destruction; dynamic gate ownership remains independent.",
+    "Source points are rechecked against current navigation; free source points are not proof of reachable native routes."
+  ],
+  "version": "0.6.7.10.9",
+  "source_hashes": {
+    "data.pak": "763580361887d7a330cf3f332e406303734412d85e23fca22365452246f3a7d4",
+    "assets.pak": "b37056cbb45dad69bef5b7f670756131bc3d376cefbda5888b3982d064a5c810"
+  },
+  "verification": {
+    "python_tests_passed": 174,
+    "python_suites": 19,
+    "new_nunit_cases_authored": 3,
+    "unity_executed": false,
+    "dotnet_executed": false,
+    "base_hotfix_compiles_user_report": true
+  }
+}
