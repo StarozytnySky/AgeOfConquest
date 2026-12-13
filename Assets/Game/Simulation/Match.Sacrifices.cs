@@ -56,6 +56,8 @@ namespace Aoc.Simulation
                 if (priest.Position.DistanceSquared(target.Position) > (long)range * range)
                 { priest.Destination = priest.TacticalDestination = target.Position; units[unitSlots[id]] = priest; continue; }
                 jupiterOrders.Remove(id); DamageItemTarget(id,int.MaxValue);
+                // The original priest death script creates Lightning3 at the target, including lethal hits.
+                RecordWorldEffect(target,ClassicWorldEffectKind.Lightning3);
                 DamageItemTarget(targetId,target.ClassId == ClassicUnitClass.Hero ? JupiterHeroDamage : JupiterUnitDamage);
             }
         }

@@ -79,11 +79,12 @@ namespace Aoc.Prototype
             if (classIndex >= 18)
             {
                 bool animal = classIndex <= 22;
-                bool added = classIndex >= LocalClassicUnitPack.FidelityStart && (classIndex <= LocalClassicUnitPack.StonehengeIndex || classIndex == LocalClassicUnitPack.StonehengeSecondIndex || classIndex == LocalClassicUnitPack.NativeRuinIndex || classIndex == LocalClassicUnitPack.SiegeStoneIndex || classIndex == LocalClassicUnitPack.TeutonArcherIndex || classIndex == LocalClassicUnitPack.TeutonMetalIndex || classIndex == LocalClassicUnitPack.TraderIndex || LocalClassicUnitPack.IsProjectile(classIndex) || LocalClassicUnitPack.IsMageAction(classIndex) || LocalClassicUnitPack.IsSpecialClip(classIndex));
-                if (!animal && !added) return null;
+                bool added = classIndex >= LocalClassicUnitPack.FidelityStart && (classIndex <= LocalClassicUnitPack.StonehengeIndex || classIndex == LocalClassicUnitPack.StonehengeSecondIndex || classIndex == LocalClassicUnitPack.NativeRuinIndex || classIndex == LocalClassicUnitPack.SiegeStoneIndex || classIndex == LocalClassicUnitPack.TeutonArcherIndex || classIndex == LocalClassicUnitPack.TeutonMetalIndex || classIndex == LocalClassicUnitPack.TraderIndex || LocalClassicUnitPack.IsProjectile(classIndex) || LocalClassicUnitPack.IsMageAction(classIndex) || LocalClassicUnitPack.IsSpecialClip(classIndex) || classIndex == LocalClassicUnitPack.CatapultDestroyIndex);
+                bool catapult = classIndex == LocalClassicUnitPack.CatapultIndex;
+                if (!animal && !added && !catapult) return null;
                 int extraSlot = 74 + classIndex * 4 + pose;
                 if (attempted[extraSlot]) return atlases[extraSlot];
-                string id = animal ? LocalClassicUnitPack.ExtraIds[classIndex - 18] :
+                string id = catapult ? "Catapult" : animal ? LocalClassicUnitPack.ExtraIds[classIndex - 18] :
                     LocalClassicUnitPack.FidelityIds[classIndex - LocalClassicUnitPack.FidelityStart];
                 return Get(extraSlot,Path.Combine(id,LocalClassicUnitPack.Poses[pose]),
                     body.Data.entries.Length,1024,body.Data.pixelsPerWorldUnit,true);

@@ -69,6 +69,18 @@ def verify(pack):
         if any(id == 'Trader' for id, _ in body_frames) or any(id == 'Trader' for id, _ in shadow_frames):
             require(body_frames.get(key) == shadow_frames.get(key) == {'idle':84,'walk':180,'death':240}[pose],
                     f'Incomplete Trader body/shadow grid: {pose}')
+    if any(id=='Catapult' for id,_ in body_frames) or any(id=='Catapult' for id,_ in shadow_frames):
+        for pose,frame_count in (('idle',8),('walk',7),('attack',112)):
+            key=('Catapult',pose)
+            require(body_frames.get(key)==shadow_frames.get(key)==frame_count,
+                    f'Incomplete catapult body/shadow grid: {pose}')
+    key = ('CatapultDestroy','idle')
+    if key in body_frames or key in shadow_frames:
+        require(body_frames.get(key) == shadow_frames.get(key) == 80,
+                'Incomplete catapult destruction body/shadow grid')
+        d=json.loads((pack/'CatapultDestroy'/'idle.json').read_text(encoding='utf-8'))
+        require(d['directions']==8 and d['rows']==10 and d['duration']==550 and d['durations']==[55]*10 and
+                d['timelineRows']==list(range(10)), 'Invalid catapult destruction timeline')
     for landmark in ('Stonehenge', 'Stonehenge2', 'Ruins1'):
         key = (landmark, 'idle')
         if key in body_frames or key in shadow_frames:

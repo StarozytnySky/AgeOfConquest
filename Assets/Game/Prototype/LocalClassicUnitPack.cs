@@ -15,7 +15,8 @@ namespace Aoc.Prototype
         private const long SupplementBudget = 272L * 1024 * 1024;
         private const long FidelityBudget = 160L * 1024 * 1024;
         private const long TeutonBudget = 80L * 1024 * 1024;
-        internal const int BaseClassCount = 18, FidelityStart = 53, ClassCount = 108;
+        internal const int BaseClassCount = 18, FidelityStart = 53, ClassCount = 109;
+        internal const int CatapultIndex = 25;
         internal const int StonehengeSecondIndex = 95, NativeRuinIndex = 96;
         internal const int SpecialClipStart = 97, SpecialClipEnd = 106, ItemBagIndex = 107;
         internal const int DruidRitualIndex = 97, PriestRitualIndex = 98, VikingTauntIndex = 99;
@@ -31,6 +32,30 @@ namespace Aoc.Prototype
         internal const int WorldEffectStart = 73, WorldEffectEnd = 94;
         internal const int WaterStepsIndex = WorldEffectStart + 13, FogIntroIndex = WorldEffectEnd - 1, FogLoopIndex = WorldEffectEnd;
         internal const int MistClipDurationMs = 1500;
+        internal const int CatapultDestroyIndex = 108, Lightning3Index = WorldEffectStart + 16;
+        internal const int SiegeFireIndex = WorldEffectStart + 7, SiegeSmokeIndex = WorldEffectStart + 8;
+        internal const int FireStartIndex = WorldEffectStart + 10, SmokeStartIndex = WorldEffectStart + 17;
+        // Source XML declares 385 ms / 7x1; the actual RLE contains 10x8.
+        // This preview uses the declared 55 ms per frame on the physical rows, not native timing.
+        internal const int CatapultDestroyDurationMs = 550;
+
+        /// <summary>Validate the physical destruction grid and explicitly provisional 55 ms row timeline.</summary>
+        internal static bool ValidCatapultDestroyClip(Descriptor data)
+        {
+            if (data == null || data.rows != 10 || data.directions != 8 || data.duration != CatapultDestroyDurationMs ||
+                data.durations == null || data.timelineRows == null || data.durations.Length != 10 || data.timelineRows.Length != 10) return false;
+            for (int i=0;i<10;i++) if (data.durations[i] != 55 || data.timelineRows[i] != i) return false;
+            return true;
+        }
+
+        /// <summary>Use ordinary alpha for source normal-mode effects; clouds retain the provisional additive blend.</summary>
+        internal static bool NormalEffectBlend(int index) =>
+            index >= WorldEffectStart && index <= WorldEffectStart+2 ||
+            index >= SiegeFireIndex && index <= WaterStepsIndex;
+
+        /// <summary>Check one-shot lifetime using integer simulation time, never a clamped final frame.</summary>
+        internal static bool EffectAlive(int elapsedTicks,int durationMs) =>
+            elapsedTicks >= 0 && durationMs > 0 && (long)elapsedTicks*1000 < (long)durationMs*Match.TicksPerSecond;
 
         /// <summary>Original Mist script plays animation one once, then repeats animation two until removal.</summary>
         internal static int MistClipIndex(int elapsedTicks, out int clipTicks)
@@ -57,7 +82,12 @@ namespace Aoc.Prototype
         internal static bool IsWorldEffect(int index) => index >= WorldEffectStart && index <= WorldEffectEnd;
 
         /// <summary>Translate a simulation feedback kind to its fixed local atlas slot.</summary>
-        internal static int EffectIndex(ClassicWorldEffectKind kind) => WorldEffectStart + (int)kind;
+        internal static int EffectIndex(ClassicWorldEffectKind kind) => kind switch
+        {
+            ClassicWorldEffectKind.Lightning3 => Lightning3Index,
+            ClassicWorldEffectKind.CatapultDestroyed => CatapultDestroyIndex,
+            _ => WorldEffectStart + (int)kind
+        };
 
         private const long TraderBudget = 32L * 1024 * 1024;
         private const long ProjectileBudget = 48L * 1024 * 1024;
@@ -71,7 +101,7 @@ namespace Aoc.Prototype
             "SiegeFire", "SiegeSmoke", "ChimneySmoke", "Fire0", "Fire1", "Fire2", "WaterSteps",
             "DeathMagic", "DeathMagic2", "Lightning3", "Smoke1", "Smoke2", "Smoke3", "Fog1", "Fog2", "Stonehenge2", "Ruins1",
             "GDruidBeforeSacrifice", "RPriestSacrifice", "VikingTaunt", "CrowIdle2", "CrowFlightOut", "CrowAlighting",
-            "CrowToAlighting", "CrowToFlightOut", "EagleTurnLeft", "EagleTurnRight", "ItemBag"
+            "CrowToAlighting", "CrowToFlightOut", "EagleTurnLeft", "EagleTurnRight", "ItemBag", "CatapultDestroy"
         };
         [NoAutoStaticsCleanup] // Fixed reference IDs, never match state.
         internal static readonly string[] Ids = {
@@ -169,6 +199,8 @@ namespace Aoc.Prototype
         internal bool HasArrowArt { get; }
         internal bool HasFireArrowArt { get; }
         internal bool HasWorldEffectArt { get; }
+        internal bool HasCatapultDestroyArt { get; }
+        private readonly bool hasFidelityCatapult;
         internal long ResidentBytes => bytes;
         internal int ResidentCount { get; private set; }
         internal int FailedCount { get; private set; }
@@ -197,13 +229,21 @@ namespace Aoc.Prototype
             HasArrowArt = hasFidelity && File.Exists(arrowPath+".json") && File.Exists(arrowPath+".png");
             string firePath = Path.Combine(root,"fidelity","FireArrow","idle");
             HasFireArrowArt = hasFidelity && File.Exists(firePath+".json") && File.Exists(firePath+".png");
-            for (int i=WorldEffectStart;i<=EffectIndex(ClassicWorldEffectKind.Lightning2);i++)
+            hasFidelityCatapult = hasFidelity && HasCatapultClip("idle") && HasCatapultClip("walk") && HasCatapultClip("attack");
+            string destroyPath = Path.Combine(root,"fidelity","CatapultDestroy","idle");
+            HasCatapultDestroyArt = hasFidelity && File.Exists(destroyPath+".json") && File.Exists(destroyPath+".png");
+            for (int i=WorldEffectStart;i<=Lightning3Index;i++)
             {
                 string path = Path.Combine(root,"fidelity",FidelityIds[i-FidelityStart],"idle");
                 if (File.Exists(path+".json") && File.Exists(path+".png")) { HasWorldEffectArt = true; break; }
             }
             if (streaming && hasGraphics) queue = new ClassicAtlasQueue<Prepared>();
         }
+
+        /// <summary>Only select the new catapult body set when every existing pose is available.</summary>
+        private bool HasCatapultClip(string pose) =>
+            File.Exists(Path.Combine(root,"fidelity","Catapult",pose+".json")) &&
+            File.Exists(Path.Combine(root,"fidelity","Catapult",pose+".png"));
 
         /// <summary>Resolve known classes; legacy and other unsupported classes retain their independent art.</summary>
         internal static int ClassIndex(ClassicUnitClass id, int faction, int unitId = 0)
@@ -246,7 +286,7 @@ namespace Aoc.Prototype
         /// <summary>Resolve a fixed supplemental structure ID; walls and gates retain the existing atlas.</summary>
         internal static int StructureIndex(ClassicStructureKind kind, bool roman, WorldSeason season)
         {
-            if (kind == ClassicStructureKind.Catapult) return 25;
+            if (kind == ClassicStructureKind.Catapult) return CatapultIndex;
             int service = kind == ClassicStructureKind.Shipyard ? 5 : (int)kind;
             if (service < 0 || service >= 6 || (kind != ClassicStructureKind.Shipyard && service >= 5)) return -1;
             return 26 + service * 4 + (roman ? 2 : 0) + (season == WorldSeason.Winter ? 1 : 0);
@@ -257,7 +297,7 @@ namespace Aoc.Prototype
 
         /// <summary>Map absent native attack clips to idle without repeatedly requesting nonexistent files.</summary>
         internal static int AvailablePose(int classIndex, int pose) =>
-            (IsProjectile(classIndex) || IsMageAction(classIndex) || IsWorldEffect(classIndex) || IsSpecialClip(classIndex) || classIndex == ItemBagIndex || classIndex == StonehengeSecondIndex || classIndex == NativeRuinIndex) ? 0 :
+            classIndex == CatapultIndex && pose == 3 ? 0 : (IsProjectile(classIndex) || IsMageAction(classIndex) || IsWorldEffect(classIndex) || IsSpecialClip(classIndex) || classIndex == CatapultDestroyIndex || classIndex == ItemBagIndex || classIndex == StonehengeSecondIndex || classIndex == NativeRuinIndex) ? 0 :
             ((classIndex >= 19 && classIndex <= 24) || (classIndex >= FidelityStart && classIndex < StonehengeIndex) || classIndex == TraderIndex) && pose == 2 ? 0 : pose;
 
         /// <summary>Recognize only the four fixed source projectile assets.</summary>
@@ -359,13 +399,14 @@ namespace Aoc.Prototype
         {
             if (disposed || classIndex < 0 || classIndex >= ClassCount || pose < 0 || pose >= Poses.Length || !hasGraphics) return null;
             bool extra = classIndex >= BaseClassCount;
-            bool fidelity = classIndex >= FidelityStart;
-            if ((IsProjectile(classIndex) || IsMageAction(classIndex) || IsWorldEffect(classIndex) || IsSpecialClip(classIndex) || classIndex == ItemBagIndex || classIndex == StonehengeSecondIndex || classIndex == NativeRuinIndex) && pose != 0 || classIndex == TraderIndex && pose == 2) return null;
+            bool catapult = classIndex == CatapultIndex && hasFidelityCatapult;
+            bool fidelity = classIndex >= FidelityStart || catapult;
+            if ((IsProjectile(classIndex) || IsMageAction(classIndex) || IsWorldEffect(classIndex) || IsSpecialClip(classIndex) || classIndex == CatapultDestroyIndex || classIndex == ItemBagIndex || classIndex == StonehengeSecondIndex || classIndex == NativeRuinIndex) && pose != 0 || classIndex == TraderIndex && pose == 2 || classIndex == CatapultIndex && pose == 3) return null;
             if (fidelity ? !hasFidelity : extra && !hasSupplement) return null;
             int slot = classIndex * Poses.Length + pose;
             if (attempted[slot]) return clips[slot];
             attempted[slot] = true;
-            string id = fidelity ? FidelityIds[classIndex - FidelityStart] : extra ? ExtraIds[classIndex - BaseClassCount] : Ids[classIndex];
+            string id = catapult ? "Catapult" : fidelity ? FidelityIds[classIndex - FidelityStart] : extra ? ExtraIds[classIndex - BaseClassCount] : Ids[classIndex];
             string name = id + " " + Poses[pose];
             string path = Path.Combine(root,fidelity ? "fidelity" : extra ? "supplement" : "units",id,Poses[pose]);
             string poseName = Poses[pose];
@@ -438,11 +479,11 @@ namespace Aoc.Prototype
                 if (effect)
                 {
                     // Kind 5 source color samples are decoded, but native blend semantics are unknown.
-                    // Additive preview for those samples; indexed explosion uses ordinary alpha.
+                    // Normal-mode source art uses ordinary alpha; clouds remain an additive approximation.
                     material.renderQueue = 3000;
                     material.SetFloat("_ZWrite",0);
                     material.SetFloat("_SrcBlend",(float)BlendMode.SrcAlpha);
-                    material.SetFloat("_DstBlend",(float)((classIndex == EffectIndex(ClassicWorldEffectKind.SiegeExplosion) || classIndex == WaterStepsIndex)
+                    material.SetFloat("_DstBlend",(float)(NormalEffectBlend(classIndex)
                         ? BlendMode.OneMinusSrcAlpha : BlendMode.One));
                 }
                 var clip = new Clip(d,texture,material);

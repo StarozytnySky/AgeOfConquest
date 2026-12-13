@@ -17,6 +17,8 @@ namespace Aoc.Prototype
             public int localUnits, spriteUnits, localUnitShadows, corpseSprites, spriteBatches, settlementSprites,
                 activeUnits, vegetationInstances, vegetationBatches, terrainChunks, arrowSprites, directionalWallSprites, serviceSprites, gateSprites, openGateSprites, nativeDecorSprites, missingNativeDecor, animatedFishSprites, animatedWreckSprites;
             public int worldEffectSprites, worldEffectEvents, mistSprites;
+            public bool combatEffectPreview;
+            public int damagePreviewSprites, siegePreviewSprites;
             public long droppedWorldEffects;
             public float spriteScale, frameMilliseconds;
             public int unitAtlases, shadowAtlases, compactShadowAtlases, pendingAtlases, failedAtlases;

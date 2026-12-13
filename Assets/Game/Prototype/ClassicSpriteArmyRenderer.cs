@@ -52,6 +52,8 @@ namespace Aoc.Prototype
         internal int VisibleArrowCount { get; private set; }
         internal int VisibleWorldEffectCount { get; private set; }
         internal int VisibleMistCount { get; private set; }
+        internal int VisibleDamagePreviewCount { get; private set; }
+        internal int VisibleSiegeLayerCount { get; private set; }
 
         /// <summary>Only suppress the fallback hull once a real body has been submitted in this frame.</summary>
         internal bool HasShipBody(int id) => renderedShips.Contains(id);
@@ -210,7 +212,7 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Draw visible living units and recent local deaths; strategic presentation remains separate.</summary>
-        internal void Render(Match match, HashSet<int> selected, Camera camera, ChunkTerrainRenderer chunks, bool strategic, float depthScale = 1f, bool layeredServices = false, bool reducedEffects = false)
+        internal void Render(Match match, HashSet<int> selected, Camera camera, ChunkTerrainRenderer chunks, bool strategic, float depthScale = 1f, bool layeredServices = false, bool reducedEffects = false, bool combatEffectPreview = false)
         {
             using var renderProfile = RenderMarker.Auto();
             // Publish at most one body and one shadow per frame, even when the game is paused.
@@ -228,14 +230,14 @@ namespace Aoc.Prototype
             spriteDepthScale = depthScale;
             VisibleCount = BatchCount = LocalVisibleCount = VisibleCorpseCount = LocalShadowCount = shadowCount = 0;
             renderedShips.Clear(); renderedCampTroops.Clear(); renderedWildlife.Clear(); HasSiegeStoneArt = false;
-            VisibleArrowCount = VisibleWorldEffectCount = VisibleMistCount = 0;
+            VisibleArrowCount = VisibleWorldEffectCount = VisibleMistCount = VisibleDamagePreviewCount = VisibleSiegeLayerCount = 0;
             // Do not allocate presentation history in headless matches or if the optional art is absent.
             var arrow = !strategic && local?.HasArrowArt == true ? local.Get(LocalClassicUnitPack.Arrow1Index,0) : null;
             var fireArrow = !strategic && local?.HasFireArrowArt == true ? local.Get(LocalClassicUnitPack.FireArrowIndex,0) : null;
             var arrow2 = !strategic && local?.HasArrowArt == true ? local.Get(LocalClassicUnitPack.Arrow1Index+1,0) : null;
             var arrow3 = !strategic && local?.HasArrowArt == true ? local.Get(LocalClassicUnitPack.Arrow1Index+2,0) : null;
             match.SetArrowPresentation(arrow != null || arrow2 != null || arrow3 != null || fireArrow != null);
-            match.SetWorldEffectPresentation(!strategic && local?.HasWorldEffectArt == true);
+            match.SetWorldEffectPresentation(!strategic && (local?.HasWorldEffectArt == true || combatEffectPreview && !reducedEffects && local?.HasCatapultDestroyArt == true));
             match.SetUnitCasualtyPresentation(local != null);
             if (strategic)
             {
@@ -329,12 +331,13 @@ namespace Aoc.Prototype
                 VisibleCount++;
             }
 
-            DrawSupplementalWorld(match,camera,chunks,layeredServices);
+            DrawSupplementalWorld(match,camera,chunks,layeredServices,combatEffectPreview && !reducedEffects);
             DrawCampTroops(match,camera,chunks);
             DrawCampCasualties(match,camera,chunks);
             if (arrow != null || arrow2 != null || arrow3 != null || fireArrow != null)
                 DrawArrows(match,camera,chunks,arrow,arrow2,arrow3,fireArrow);
-            DrawWorldEffects(match,camera,chunks);
+            DrawWorldEffects(match,camera,chunks,combatEffectPreview && !reducedEffects);
+            if (combatEffectPreview && !reducedEffects) DrawDamagePreview(match,camera,chunks);
             DrawMist(match,camera,chunks,reducedEffects);
             DrawGroundItemBags(match,camera,chunks);
 
@@ -413,7 +416,7 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Render bounded neutral wildlife, independently owned services, ruins and siege engines.</summary>
-        private void DrawSupplementalWorld(Match match, Camera camera, ChunkTerrainRenderer chunks, bool layeredServices)
+        private void DrawSupplementalWorld(Match match, Camera camera, ChunkTerrainRenderer chunks, bool layeredServices, bool combatEffectPreview)
         {
             if (local == null || (!local.HasSupplement && !local.HasFidelity)) return;
             var neutral = new Vector4(1,1,1,0);
@@ -458,6 +461,12 @@ namespace Aoc.Prototype
                 Vector3 foot = SupplementalFoot(chunks,structure.Position,.08f);
                 if (structure.Kind == ClassicStructureKind.Catapult)
                 {
+                    // Warm the short-lived destruction clip while its parent is still visible.
+                    if (combatEffectPreview && local.HasCatapultDestroyArt)
+                    {
+                        var destruction = local.Get(LocalClassicUnitPack.CatapultDestroyIndex,0);
+                        if (destruction != null) originalShadows?.Unit(LocalClassicUnitPack.CatapultDestroyIndex,0,destruction);
+                    }
                     float heading = Heading(new Vector3(structure.Aim.X-structure.Position.X,0,structure.Aim.Z-structure.Position.Z));
                     if (!structure.Built)
                     {
@@ -647,20 +656,69 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Draw bounded one-shot feedback from actual action events using the local effect atlases.</summary>
-        private void DrawWorldEffects(Match match, Camera camera, ChunkTerrainRenderer chunks)
+        private void DrawWorldEffects(Match match, Camera camera, ChunkTerrainRenderer chunks, bool preview)
         {
-            if (local?.HasWorldEffectArt != true) return;
+            if (local == null || (!local.HasWorldEffectArt && !local.HasCatapultDestroyArt)) return;
             for (int i=0;i<match.WorldEffectCount;i++)
             {
                 var effect = match.WorldEffectAt(i);
                 if (!chunks.IsVisible(effect.Position) || match.Fog != null && match.Fog.At(0,effect.Position) != FogState.Visible) continue;
-                int index = LocalClassicUnitPack.EffectIndex(effect.Kind);
-                var clip = local.Get(index,0);
                 int elapsed = match.Tick-effect.Tick;
-                if (clip == null || elapsed < 0 || (long)elapsed*1000 >= (long)clip.Data.duration*Match.TicksPerSecond) continue;
-                int frame = clip.Sample(elapsed,180f,false);
-                DrawLocalFrame(clip,index,0,frame,SupplementalFoot(chunks,effect.Position,.10f),new Vector4(1,1,1,0),camera);
-                VisibleWorldEffectCount++;
+                var point = SupplementalFoot(chunks,effect.Position,.10f);
+                int index = LocalClassicUnitPack.EffectIndex(effect.Kind);
+                if (effect.Kind == ClassicWorldEffectKind.CatapultDestroyed)
+                {
+                    if (!preview || !local.HasCatapultDestroyArt || !LocalClassicUnitPack.EffectAlive(elapsed,LocalClassicUnitPack.CatapultDestroyDurationMs)) continue;
+                    var clip = local.Get(index,0);
+                    if (clip == null || !LocalClassicUnitPack.ValidCatapultDestroyClip(clip.Data)) continue;
+                    Color tint = ClassicPlayerColors.At(match,effect.Owner);
+                    float heading = Heading(new Vector3(effect.Facing.X,0,effect.Facing.Z));
+                    DrawLocalFrame(clip,index,0,clip.Sample(elapsed,heading,false),point,new Vector4(tint.r,tint.g,tint.b,0),camera);
+                    VisibleSiegeLayerCount++;
+                    continue;
+                }
+                if (DrawEffectClip(index,elapsed,false,point,camera)) VisibleWorldEffectCount++;
+                // Optional comparison only: the source supplies these clips, not their launch/impact scheduling.
+                if (preview && effect.Kind == ClassicWorldEffectKind.SiegeExplosion)
+                {
+                    if (DrawEffectClip(LocalClassicUnitPack.SiegeFireIndex,elapsed,false,point,camera)) VisibleSiegeLayerCount++;
+                    if (DrawEffectClip(LocalClassicUnitPack.SiegeSmokeIndex,elapsed,false,point,camera)) VisibleSiegeLayerCount++;
+                }
+            }
+        }
+
+        /// <summary>Submit a source effect only while its validated timeline is active.</summary>
+        private bool DrawEffectClip(int index,int elapsed,bool loop,Vector3 point,Camera camera)
+        {
+            var clip = local.Get(index,0);
+            if (clip == null || elapsed < 0 || (!loop && !LocalClassicUnitPack.EffectAlive(elapsed,clip.Data.duration))) return false;
+            DrawLocalFrame(clip,index,0,clip.Sample(elapsed,180f,loop),point,new Vector4(1,1,1,0),camera);
+            return true;
+        }
+
+        /// <summary>Diagnostic thresholds, not original building damage rules. Exclude unfinished and destroyed objects.</summary>
+        internal static int DamagePreviewLevel(ClassicStructureState structure)
+        {
+            if (!structure.Alive || !structure.Built || structure.MaximumHealth <= 0 ||
+                structure.Kind == ClassicStructureKind.Wall || structure.Kind == ClassicStructureKind.Gate) return 0;
+            long health = (long)structure.Health*4;
+            return health <= (long)structure.MaximumHealth*2 ? 2 : health <= (long)structure.MaximumHealth*3 ? 1 : 0;
+        }
+
+        /// <summary>Draw optional source fire and smoke at visible damaged structure centers without modifying gameplay.</summary>
+        private void DrawDamagePreview(Match match, Camera camera, ChunkTerrainRenderer chunks)
+        {
+            if (local?.HasWorldEffectArt != true) return;
+            for (int i=0;i<match.StructureCount;i++)
+            {
+                var structure = match.StructureAt(i);
+                int level = DamagePreviewLevel(structure);
+                if (level == 0 || !chunks.IsVisible(structure.Position) ||
+                    match.Fog != null && match.Fog.At(0,structure.Position) != FogState.Visible) continue;
+                int phase = (int)(((long)match.Tick + (long)i*17) % 1000000);
+                Vector3 point = SupplementalFoot(chunks,structure.Position,.10f);
+                if (DrawEffectClip(LocalClassicUnitPack.SmokeStartIndex+i%3,phase,true,point,camera)) VisibleDamagePreviewCount++;
+                if (level == 2 && DrawEffectClip(LocalClassicUnitPack.FireStartIndex+i%3,phase,true,point,camera)) VisibleDamagePreviewCount++;
             }
         }
 

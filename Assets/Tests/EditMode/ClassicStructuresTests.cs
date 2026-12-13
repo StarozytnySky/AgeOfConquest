@@ -71,6 +71,34 @@ namespace Aoc.Tests
             Assert.That(nav.IsBlocked(0,0),Is.True);
         }
 
+        /// <summary>Catapult removal emits exactly one optional cosmetic event and preserves authoritative health.</summary>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void CatapultDestructionFeedbackIsOptional(bool presentation)
+        {
+            using var match=new Match(classicRules:true,matchOptions:new ClassicMatchOptions(
+                new[]{Civilization.Gaul,Civilization.Roman}));
+            var flags=BindingFlags.Instance|BindingFlags.NonPublic;
+            Position point=match.UnitAt(0).Position;
+            int id=(int)typeof(Match).GetMethod("AddStructure",flags).Invoke(match,new object[]{
+                ClassicStructureKind.Catapult,-1,0,point,Match.CatapultHealth,true});
+            match.SetWorldEffectPresentation(presentation);
+            var damage=typeof(Match).GetMethod("DamageStructure",flags);
+            damage.Invoke(match,new object[]{id,1});
+            Assert.That(match.StructureAt(id).Health,Is.EqualTo(Match.CatapultHealth-1));
+            Assert.That(match.WorldEffectCount,Is.Zero);
+            damage.Invoke(match,new object[]{id,Match.CatapultHealth});
+            damage.Invoke(match,new object[]{id,Match.CatapultHealth});
+            Assert.That(match.StructureAt(id).Alive,Is.False);
+            Assert.That(match.WorldEffectCount,Is.EqualTo(presentation?1:0));
+            if (!presentation) return;
+            var effect=match.WorldEffectAt(0);
+            Assert.That(effect.Kind,Is.EqualTo(ClassicWorldEffectKind.CatapultDestroyed));
+            Assert.That(effect.Owner,Is.Zero);
+            Assert.That(effect.Position,Is.EqualTo(point));
+            Assert.That(effect.Tick,Is.EqualTo(match.Tick));
+        }
+
         [Test]
         public void TeutonCampUsesNativeRosterLimitsAndDoesNotDuplicateUnits()
         {

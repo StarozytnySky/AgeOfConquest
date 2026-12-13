@@ -93,6 +93,68 @@ class ProjectileTests(unittest.TestCase):
             desc = json.loads((Path(temp)/"HealEffect"/"idle.json").read_text())
             self.assertEqual((desc["duration"],desc["timelineRows"],desc["entries"][0]["left"],desc["entries"][0]["top"]),(200,[0],-1,-2))
 
+    def test_catapult_complete_body_shadow_grids(self):
+        with tempfile.TemporaryDirectory() as temp:
+            pack=Path(temp)
+            import shutil
+            bodies=[]
+            shadows=[]
+            for pose,rows,directions in (("idle",1,8),("walk",7,1),("attack",14,8)):
+                count=rows*directions
+                crops=[(0,0,1,1,bytes([0,0,0,255]))]*count
+                d=fidelity.extra.write_clip(pack/"Catapult",pose,crops,rows,directions,[55]*rows,list(range(rows)))
+                shadow=pack/"shadows"/"Catapult"
+                shadow.mkdir(parents=True,exist_ok=True)
+                shutil.copyfile(pack/"Catapult"/(pose+".png"),shadow/(pose+".png"))
+                (shadow/(pose+".json")).write_text(json.dumps(d),encoding="utf-8")
+                bodies.append(dict(pose=pose,frames=count))
+                shadows.append(dict(id="Catapult",pose=pose,frames=count))
+            (pack/"hud").mkdir()
+            (pack/"hud"/"hud.json").write_text(json.dumps(dict(schema=1,entries=[])),encoding="utf-8")
+            evidence=dict(schema=1,bodies=[dict(id="Catapult",clips=bodies)],shadows=shadows,hud=[])
+            (pack/"fidelity.json").write_text(json.dumps(evidence),encoding="utf-8")
+            result=verify.verify(pack)
+            self.assertEqual((result["bodyFrames"],result["shadowFrames"]),(127,127))
+
+    def test_catapult_destruction_preview_rejects_missing_shadow(self):
+        with tempfile.TemporaryDirectory() as temp:
+            pack=Path(temp)
+            crops=[(0,0,1,1,bytes([0,0,0,255]))]*80
+            fidelity.extra.write_clip(pack/"CatapultDestroy","idle",crops,10,8,[55]*10,list(range(10)))
+            evidence=dict(schema=1,bodies=[dict(id="CatapultDestroy",clips=[dict(pose="idle",frames=80)])],
+                          shadows=[],hud=[])
+            (pack/"fidelity.json").write_text(json.dumps(evidence),encoding="utf-8")
+            with self.assertRaisesRegex(ValueError,"Incomplete catapult destruction"):
+                verify.verify(pack)
+
+    def test_catapult_destruction_preview_rejects_wrong_timeline(self):
+        with tempfile.TemporaryDirectory() as temp:
+            pack=Path(temp)
+            crops=[(0,0,1,1,bytes([0,0,0,255]))]*80
+            d=fidelity.extra.write_clip(pack/"CatapultDestroy","idle",crops,10,8,[50]*10,list(range(10)))
+            shadow=pack/"shadows"/"CatapultDestroy"
+            shadow.mkdir(parents=True)
+            import shutil
+            shutil.copyfile(pack/"CatapultDestroy"/"idle.png",shadow/"idle.png")
+            (shadow/"idle.json").write_text(json.dumps(d),encoding="utf-8")
+            evidence=dict(schema=1,bodies=[dict(id="CatapultDestroy",clips=[dict(pose="idle",frames=80)])],
+                          shadows=[dict(id="CatapultDestroy",pose="idle",frames=80)],hud=[])
+            (pack/"fidelity.json").write_text(json.dumps(evidence),encoding="utf-8")
+            with self.assertRaisesRegex(ValueError,"Invalid catapult destruction timeline"):
+                verify.verify(pack)
+
+    def test_source_timeline_distinguishes_declared_and_stored_rows(self):
+        import importlib
+        audit=importlib.import_module("inspect-ck-combat-effects")
+        import xml.etree.ElementTree as ET
+        anim=ET.fromstring('<anim duration="385" action_time="0"><frame duration="55"/></anim>')
+        image=ET.fromstring('<image rows="7" columns="1" drawmode="index"/>')
+        sprite=type("Sprite",(),dict(rows=10,columns=8))()
+        record=audit.source_timeline(anim,image,sprite)
+        self.assertFalse(record["gridMatches"])
+        self.assertFalse(record["durationMatches"])
+        self.assertEqual((record["declaredRows"],record["storedRows"],record["storedDirections"]),(7,10,8))
+
     def test_missing_pillow_reports_install_command_without_traceback(self):
         result = subprocess.run([sys.executable, "-S", str(Path(__file__).with_name("verify-ck-fidelity-art.py")), "--help"],
                                 capture_output=True, text=True)

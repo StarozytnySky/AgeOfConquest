@@ -1,7 +1,9 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.16.13 (Native Vegetation, Water & Atmospheric Effects; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.7.16.14 (Native Combat Effects & Environmental Feedback; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
+
+**0.6.7.16.14 — Combat effects:** U02/U03/U04/U05 and E03–E06 advance: source-backed Wrath of Jupiter Lightning3 at committed targets (including lethal hits); matched Catapult idle/build/fire body and shadow clips; destruction event captured once, with owner, position and heading, in a four-second bounded presentation history. Ctrl+F12 opt-in combat preview adds catapult destruction, impact fire/smoke and building-health feedback (75% smoke, 50% fire); default off, reduced-effects/fog guarded. Physical destruction grid 10x8 per layer contradicts declared 7x1; 550 ms preview is provisional. Normal/clouds draw modes known, exact blend equations unresolved. 272/272 effect and 414/414 catapult body/shadow source crops and origins matched; prior 384 files unchanged except manifest (247 textures unchanged). Full Fidelity pack independently verified: 79 body atlases/7998 frames, 65 shadow atlases/9100 frames, 111 HUD textures. 280/280 Python tests in 30 suites; 32 new NUnit cases authored, not executed. No Unity/.NET/shader or runtime acceptance result. U01/U06/E01/E02 unchanged; U02/U03/U04/U05/E03–E06 remain partial; no acceptance closure. Original launch/flight timing, native ambient triggers, turn grids and destruction cadence remain open.
 
 **0.6.7.10.8 hotfix 1:** Corrected the reported C# syntax errors in `ClassicMapTests.ExperimentalGateFixture` and the obsolete editor lookup in `ClassicFidelityLab.DrawLive`. Both fixture XML variants were independently parsed. Owner subsequently reported no remaining Unity compilation errors after Hotfix 1. NUnit and runtime acceptance remain open; no acceptance statuses changed.
 
@@ -172,19 +174,23 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
   - **0.6.7.11:** Exact authored civilian visual IDs and TeutonWolf entity alias; other hero variants and generated civilian selection remain.
   - **Acceptance:** Coverage matrix by class and pose, no silent fallback for a supported original class when complete packs are installed.
 - [ ] **U02 — Investigate + implement:** Resolve five recorded source timeline discrepancies (Viking attack/death, druid/priest defence, Roman spearman idle), direction mapping, transition timing and special poses including heal/teach, catapult construction/fire, ship action and bird takeoff/landing.
+  - 0.6.7.16.14: Matched Catapult idle/build/fire source layers exported; turning grids and other cadence discrepancies remain open.
   - **0.6.7.16.4:** Ten exact extra source clip timelines paired with shadows in the unit gallery; no unverified gameplay triggers.
   - **0.6.7.16.5:** Three clips now selected in active ritual/capture contexts; exact phase and seven bird transitions remain open.
   - **0.6.7.11:** 72/72 base row maps checked, five declared-row discrepancies retained; four mage Heal/Teach body/shadow clips wired to current in-range actions. Transitions, remaining poses and native playback open.
   - **Acceptance:** Source timelines, action markers, direction and pose comparisons with original recordings; preserve known decoder constraints.
 - [ ] **U03 — Implement + verify:** Make visible casualty/retirement presentation reliable for all relevant classes, including off-screen/strategic switches and fog-safe reappearance where native behavior requires it; audit existing bounded death caches. Retain the distinct successful Trader retirement path and Teuton casualty events.
+  - 0.6.7.16.14: Catapult destruction captured once with stable position/heading/owner; experimental presentation only; retirement/fog reappearance acceptance still open.
   - **0.6.7.11:** Actual field casualty history (4096 entries, ten-second retention), fog and holder filters, no false delivery or wildlife release deaths; runtime acceptance open.
   - **Acceptance:** No false corpses after transport; actual combat death, no hidden enemy leaks, bounded cache and correct corpse lifetime.
 - [ ] **U04 — Investigate + implement:** Resolve three historically unsupported base death shadows (RPrinciple/death, RScout/death, HeroRoman/death; revalidate current manifest), Crow/death unmatched shadow, and remaining source-backed unit/service shadows; synchronize body and shadow frames, offsets, opacity, ground slope and airborne placement.
+  - 0.6.7.16.14: Matched Catapult body/shadow clips for idle/build/fire, and physical destruction grid in diagnostics; earlier missing death shadows remain open.
   - **0.6.7.16.4:** All ten additional clip shadow counts match body counts; compare offsets and timing in Unity.
   - **0.6.7.16.5:** Runtime action selection retains the corresponding source shadows.
   - **0.6.7.11:** Compact empty records restore all three base death shadows and Crow/death; all 72 base clip frame counts match. Runtime opacity, slope and other shadows open.
   - **Acceptance:** Verified manifest coverage, no substituted frames for incompatible sources; compare both original silhouette and runtime placement.
 - [ ] **U05 — Investigate + implement:** Calibrate original team-color palette/ramp, drawmode/remapping, alpha and shadow opacity. Current alpha-254 indexed mask and tint are inferred; preserve non-team RGB and selection behavior.
+  - 0.6.7.16.14: Normal/clouds draw modes distinguished; exact native blend still unverified.
   - **0.6.7.16.4:** Idle has 64 explicit reserved entries; walk/fight/death have duplicate palette blocks but all 256 table words are RGB555. No guessed recoloring.
   - **0.6.7.11:** 69/72 base marker checks match; three Gaul spearman clips require more evidence. Exact alpha-254 mask; native ramp remains open.
   - **0.6.7.16.3:** Packed source colors follow slot identity for units, buildings and minimap; 111/113 match declared palette quantization. Exact ramp and in-game appearance remain open.
@@ -202,17 +208,21 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
   - **Acceptance:** Per-source shot/impact captures; optional missing clip does not change simulation, fog privacy and no hidden endpoint leakage.
   - **0.6.7.12:** Ordinary Arrow1/2/3 are selected using a deterministic presentation-only endpoint/tick hash; native variant rule unknown. Ranged inherits building_projectile_class=Fire_Arrow, now applied to structure-target presentation. All four original body/shadow grids retained; source anchors and arc still open.
 - [ ] **E03 — Investigate + implement:** Decode and connect original damage and catapult effect entities (Damage1/2, Gule explosion/fire/smoke/shadow); determine which are used in each native event, including catapult placement and impact.
+  - 0.6.7.16.14: Catapult body/shadows and destruction audited; impact fire/smoke experimental, default off; source event scheduling unresolved.
   - **Acceptance:** Source/script or observed event mapping and render tests; correct lifetime/position, no fake damage or double hit.
   - **0.6.7.12:** Source Gule shadow aligned with six stone frames; indexed explosion triggered on actual existing siege impact. Damage1/2 connected to script-backed mushroom, concentration stone and horn events. Fire/smoke source assets decoded, not automatically spawned; placement, native flight, blending and precise impact behavior open.
 - [ ] **E04 — Investigate + implement:** Extend the decoder for unsupported Heal/Teach visual IMGRLE and remaining ritual/magic resources; inventory Death Magic, Lightning variants and other effects, map only to confirmed in-scope spells/items and actual action timing.
+  - 0.6.7.16.14: Wrath of Jupiter Lightning3 now emitted on committed targets; other ritual/IMGRLE gaps remain.
   - **Acceptance:** Independent pixel/frame validation and original event playback; no invented effects for still-missing Starvation/Teuton Uprising gameplay.
   - **0.6.7.12:** Strict local type-5 RGB555 sample decode (including three empty boundary records in Damage1/2). Heal/Teach feedback and selected item lightning events connected to existing action moments. Finger of Death visual precedes its unchanged five-second delayed hit. Type-5 additive compositing is provisional; other magic/ritual triggers open.
 - [ ] **E05 — Investigate + implement:** Audit and integrate confirmed ambient/context effects (fire, smoke, chimney smoke, water steps, item bag, exclamation marks, feedback) not yet mapped or only partially covered; exclude campaign-only use.
+  - 0.6.7.16.14: Optional damage smoke/fire thresholds are modern preview choices, not source rules; ambient feedback remains incomplete.
   - **0.6.7.16.4:** Seven original leather bag rows recovered; one closed bag per visible loose-item position, not chest contents. Fire/smoke triggers remain open.
   - **0.6.7.16.5:** Source classes and item-holder opening audited; exact automatic emitters and interaction animation remain open.
   - **Acceptance:** Source-to-event coverage table, visibility and lifetime checks, no unbounded object allocation.
   - **0.6.7.12:** Gallery expanded with 22 source clips (272 image rows/directions), including fire, smoke, chimney, fog and water steps. No authored instances of audited effect classes found in the 22 strategic object lists; source ambient spawn/attachment rules remain open, so no guessed ambient triggers enabled. Four duration inconsistencies explicitly retained in export evidence; use sum of positive frame durations for preview.
 - [ ] **E06 — Verify + correct:** Stress bounded projectile, casualty and effect histories with dense battles, missing art, tactical/strategic switches and fog; check dropped counters and presentation independence.
+  - 0.6.7.16.14: Four-second bounded presentation history and new NUnit cases; dense runtime tests remain pending.
   - **Acceptance:** No unexplained losses or gameplay divergence; profiler and deterministic test evidence.
   - **0.6.7.12:** Optional 4,096-entry effect ring, two-second retention, chronological overflow counter and fog/chunk checks; per-effect GPU cap 32 MiB, F8 and benchmark counts. 190 Python cases passed and 8 NUnit cases authored (not executed). Native visual parity, 20k full-battle performance, shader compilation, fog and lifecycle runtime tests open.
 
@@ -1278,9 +1288,15 @@ Verification for 0.6.7.7: 127/127 Python tests passed across 14 suites; nine C# 
 - Next: tree/crop timing, water cadence, fog and source-backed rendering; preserve HD block and Adventure deferral.
 - Evidence: `docs/ck/CK-0.6.7.16.12_NATIVE_ENVIRONMENT_CHECKPOINT.md` and `docs/ck/CK-0.6.7.16.12_NATIVE_ENVIRONMENT_EVIDENCE.json`.
 
-## Current continuation — 0.6.7.16.13
+## Historical continuation — 0.6.7.16.13
 
 - T04/E advance: render one visible Mist cloud per active ritual using Fog1 once (1500 ms) then Fog2 looping (1500 ms); simulation-tick timing, reduced-effects suppression, local-art fallback and F8 mistSprites. Original cloud blend is not established; gameplay damage/toll and fog-of-war are unchanged. T03 source audit: 43 seasonal aliases resolve to 28 unique entities; each has six stored RLE rows but eleven declared ping-pong rows, 13 positive durations totaling 3460 ms versus 6200 ms declared. 168/168 composed raw rows and origins independently checked, 28 local-only diagnostic atlases; no vegetation runtime cadence inferred. T02: 32 Watersteps source crops (4 rows × 8 directions, 800 ms) and 30 Fog crops independently matched to existing Fidelity assets; comparison gallery now previews full Mist sequence and expires Watersteps after one shot. No script reference establishes the Watersteps engine trigger; no water navigation, shader cadence, terrain seam or fog-of-war changes. 276/276 Python tests in 30 suites; ten new NUnit cases authored, not run. C03 historical offline completion retained; all 36 runtime acceptance gates remain open.
 - Status: 0/36 runtime acceptance; 29 partial, 1 complete offline (runtime open), 4 verification advanced, 2 other open (A06 deferred; V05 open).
 - Next: actual native tree/crop and water timing, remaining source-backed effects and paired runtime comparison. Preserve HD block and Adventure deferral.
 - Evidence: `docs/ck/CK-0.6.7.16.13_NATIVE_ANIMATION_CHECKPOINT.md` and `docs/ck/CK-0.6.7.16.13_NATIVE_ANIMATION_EVIDENCE.json`.
+
+## Current continuation — 0.6.7.16.14
+
+U02/U03/U04/U05 and E03–E06 advance: source-backed Wrath of Jupiter Lightning3 at committed targets (including lethal hits); matched Catapult idle/build/fire body and shadow clips; destruction event captured once, with owner, position and heading, in a four-second bounded presentation history. Ctrl+F12 opt-in combat preview adds catapult destruction, impact fire/smoke and building-health feedback (75% smoke, 50% fire); default off, reduced-effects/fog guarded. Physical destruction grid 10x8 per layer contradicts declared 7x1; 550 ms preview is provisional. Normal/clouds draw modes known, exact blend equations unresolved. 272/272 effect and 414/414 catapult body/shadow source crops and origins matched; prior 384 files unchanged except manifest (247 textures unchanged). Full Fidelity pack independently verified: 79 body atlases/7998 frames, 65 shadow atlases/9100 frames, 111 HUD textures. 280/280 Python tests in 30 suites; 32 new NUnit cases authored, not executed. No Unity/.NET/shader or runtime acceptance result. U01/U06/E01/E02 unchanged; U02/U03/U04/U05/E03–E06 remain partial; no acceptance closure. Original launch/flight timing, native ambient triggers, turn grids and destruction cadence remain open.
+
+Next: run owner Unity/managed acceptance and resolve remaining source-backed class, death-shadow, projectile and environment gaps. HD remains blocked; Adventure deferred.

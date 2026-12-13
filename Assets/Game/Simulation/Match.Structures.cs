@@ -292,7 +292,12 @@ namespace Aoc.Simulation
             }
             else if (building.Kind == ClassicStructureKind.Wall && navigation != null && NativePlan == null)
                 SetGeneratedStructureFootprint(id,false);
-            if (building.Kind == ClassicStructureKind.Catapult) ReleaseCatapult(id);
+            if (building.Kind == ClassicStructureKind.Catapult)
+            {
+                RecordWorldEffect(building.Position,ClassicWorldEffectKind.CatapultDestroyed,StructureOwner(building),
+                    new Position(building.Aim.X-building.Position.X,building.Aim.Z-building.Position.Z));
+                ReleaseCatapult(id);
+            }
         }
         private void ResolveStructures()
         {

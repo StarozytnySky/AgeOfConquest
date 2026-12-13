@@ -109,6 +109,43 @@ namespace Aoc.Tests
             flags[0][key] = 1;
         }
 
+        /// <summary>Wrath feedback is emitted at the existing impact, including lethal hits, without changing damage.</summary>
+        [TestCase(true,false)]
+        [TestCase(true,true)]
+        [TestCase(false,true)]
+        public void JupiterFeedbackMatchesCommittedDamage(bool presentation,bool lethal)
+        {
+            var store=new ManagedUnitStore();
+            using var match=new Match(classicRules:true,unitStore:store,
+                matchOptions:new ClassicMatchOptions(new[]{Civilization.Roman,Civilization.Gaul}));
+            var flags=BindingFlags.Instance|BindingFlags.NonPublic;
+            var spawn=typeof(Match).GetMethod("Spawn",flags);
+            Position point=match.UnitAt(0).Position;
+            Assert.That((bool)spawn.Invoke(match,new object[]{0,UnitKind.Infantry,point,ClassicUnitClass.RPriest,-1}),Is.True);
+            var priest=store[store.Count-1];
+            Assert.That((bool)spawn.Invoke(match,new object[]{1,lethal?UnitKind.Infantry:UnitKind.Hero,point,
+                lethal?ClassicUnitClass.GSwordsman:ClassicUnitClass.Hero,-1}),Is.True);
+            var victim=store[store.Count-1];
+            int targetHealth=victim.Health;
+            GrantFixtureResearch(match,"Wrath of Jupiter");
+            match.SetWorldEffectPresentation(presentation);
+            Assert.That(match.QueueWrath(0,priest.Id,victim.Id),Is.True);
+            // Isolate the same production order-commit path without unrelated combat or AI.
+            typeof(Match).GetMethod("ApplyOrders",flags).Invoke(match,null);
+            typeof(Match).GetMethod("ResolveJupiterOrders",flags).Invoke(match,null);
+            Assert.That(match.TryGetUnit(priest.Id,out var deadPriest),Is.True);
+            Assert.That(deadPriest.Health,Is.Zero);
+            Assert.That(match.TryGetUnit(victim.Id,out var target),Is.True);
+            Assert.That(target.Health,Is.EqualTo(Math.Max(0,targetHealth-(lethal?Match.JupiterUnitDamage:Match.JupiterHeroDamage))));
+            Assert.That(match.WorldEffectCount,Is.EqualTo(presentation?1:0));
+            if (presentation)
+            {
+                var effect=match.WorldEffectAt(0);
+                Assert.That(effect.Kind,Is.EqualTo(ClassicWorldEffectKind.Lightning3));
+                Assert.That(effect.Position,Is.EqualTo(point));
+            }
+        }
+
         /// <summary>Join an existing invisibility ritual only after its explicit research flag is granted.</summary>
         [TestCase(false)]
         [TestCase(true)]

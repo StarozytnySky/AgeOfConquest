@@ -1,0 +1,961 @@
+{
+  "schema": 1,
+  "effects": [
+    {
+      "id": "HealEffect",
+      "source": "ENTITIES\\VISUALS\\HEAL\\HEAL.RLE.MMP",
+      "sourceSha256": "b40af0887909be5159f731ca2731003bb7609d98a46f7f7848ad1c8a83f92b92",
+      "emptyBoundaries": 0,
+      "declaredRows": 9,
+      "declaredDirections": 1,
+      "storedRows": 9,
+      "storedDirections": 1,
+      "declaredDuration": 1800,
+      "positiveDurationSum": 1800,
+      "positiveFrameCount": 9,
+      "actionTime": 0,
+      "drawMode": "normal",
+      "gridMatches": true,
+      "durationMatches": true,
+      "frames": 9,
+      "atlasSha256": "d92fc313dc2c88a7c3802115bf04eb8cf03aefc221a65194ef90c480894d22e8",
+      "dimensions": [
+        512,
+        64
+      ]
+    },
+    {
+      "id": "TeachEffect",
+      "source": "ENTITIES\\VISUALS\\TEACH\\TEACH.RLE.MMP",
+      "sourceSha256": "10650d738a1c47a8195ee86e2f9f1d790f51bb634538dfe3aad9b60a5e851a4e",
+      "emptyBoundaries": 0,
+      "declaredRows": 10,
+      "declaredDirections": 1,
+      "storedRows": 10,
+      "storedDirections": 1,
+      "declaredDuration": 2000,
+      "positiveDurationSum": 2000,
+      "positiveFrameCount": 10,
+      "actionTime": 0,
+      "drawMode": "normal",
+      "gridMatches": true,
+      "durationMatches": true,
+      "frames": 10,
+      "atlasSha256": "48486fa6d7745aea245c508ce62f0cd1584fbdc20bccbfd8abbc1a839e742903",
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "id": "SiegeExplosion",
+      "source": "ENTITIES\\VISUALS\\GULE\\GULE_EXPLOSION.RLE.MMP",
+      "sourceSha256": "02cdb6531f44bb46c71d7a4b17e87c71a741b002efae78e53fb1b62cc3956919",
+      "emptyBoundaries": 0,
+      "declaredRows": 8,
+      "declaredDirections": 1,
+      "storedRows": 8,
+      "storedDirections": 1,
+      "declaredDuration": 1400,
+      "positiveDurationSum": 1600,
+      "positiveFrameCount": 8,
+      "actionTime": 0,
+      "drawMode": "normal",
+      "gridMatches": true,
+      "durationMatches": false,
+      "frames": 8,
+      "atlasSha256": "a1f3b409023e732e71147284916a45b040b598e65cc1676594c7a1b2aae8a725",
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "id": "SiegeFire",
+      "source": "ENTITIES\\VISUALS\\GULE\\GULE_FIRE.RLE.MMP",
+      "sourceSha256": "39e25037e33b9b349d495f348f6e54681bacf0bbd05c4d21540afb768b76df6e",
+      "emptyBoundaries": 0,
+      "declaredRows": 16,
+      "declaredDirections": 1,
+      "storedRows": 16,
+      "storedDirections": 1,
+      "declaredDuration": 3300,
+      "positiveDurationSum": 3200,
+      "positiveFrameCount": 16,
+      "actionTime": 0,
+      "drawMode": "normal",
+      "gridMatches": true,
+      "durationMatches": false,
+      "frames": 16,
+      "atlasSha256": "352376fb7f83be3cf3e7e5b96fc2a3b4326c17e9243df921c06db5964e7d8e9f",
+      "dimensions": [
+        256,
+        64
+      ]
+    },
+    {
+      "id": "SiegeSmoke",
+      "source": "ENTITIES\\VISUALS\\GULE\\GULE_SMOKE.RLE.MMP",
+      "sourceSha256": "22c1b12fc1843f0fc1e515c3970df3cf2c49ffed327312be9b6709be25f0734d",
+      "emptyBoundaries": 0,
+      "declaredRows": 9,
+      "declaredDirections": 1,
+      "storedRows": 9,
+      "storedDirections": 1,
+      "declaredDuration": 1600,
+      "positiveDurationSum": 1800,
+      "positiveFrameCount": 9,
+      "actionTime": 0,
+      "drawMode": "normal",
+      "gridMatches": true,
+      "durationMatches": false,
+      "frames": 9,
+      "atlasSha256": "d131bdd1f118ca492a75e9e1b4f8bbee1272ee0a519132871f4c696f8e36d388",
+      "dimensions": [
+        256,
+        128
+      ]
+    },
+    {
+      "id": "ChimneySmoke",
+      "source": "ENTITIES\\VISUALS\\CHIMNEYSMOKE\\CHIMNEYSMOKE.RLE.MMP",
+      "sourceSha256": "47d7fc1fb2005fa97c55a3b60e9ff4a8b01f6864247052d554358259e75a0ded",
+      "emptyBoundaries": 0,
+      "declaredRows": 10,
+      "declaredDirections": 1,
+      "storedRows": 10,
+      "storedDirections": 1,
+      "declaredDuration": 3300,
+      "positiveDurationSum": 3300,
+      "positiveFrameCount": 10,
+      "actionTime": 0,
+      "drawMode": "normal",
+      "gridMatches": true,
+      "durationMatches": true,
+      "frames": 10,
+      "atlasSha256": "fc5b4f2b3a05059d2d281473d561afa2fdde6344e294b56ddcd23cb9c54c0261",
+      "dimensions": [
+        256,
+        512
+      ]
+    },
+    {
+      "id": "Fire0",
+      "source": "ENTITIES\\VISUALS\\FIRE\\FIRE0.RLE.MMP",
+      "sourceSha256": "ca50ff7b7bcb6d26941b644b112d8d7869a11a1613cdcd56483ca53147164cfc",
+      "emptyBoundaries": 0,
+      "declaredRows": 8,
+      "declaredDirections": 1,
+      "storedRows": 8,
+      "storedDirections": 1,
+      "declaredDuration": 1600,
+      "positiveDurationSum": 1600,
+      "positiveFrameCount": 8,
+      "actionTime": 0,
+      "drawMode": "normal",
+      "gridMatches": true,
+      "durationMatches": true,
+      "frames": 8,
+      "atlasSha256": "5e3ecae54ff0f2806d8ee1642ab53b1ee0ef820b2baf915f60c50e6a60347adc",
+      "dimensions": [
+        256,
+        64
+      ]
+    },
+    {
+      "id": "Fire1",
+      "source": "ENTITIES\\VISUALS\\FIRE\\FIRE1.RLE.MMP",
+      "sourceSha256": "55aa934204bea62adf6b71f53e47f5992d6fe52f13787b1acf77f083c8f1c842",
+      "emptyBoundaries": 0,
+      "declaredRows": 8,
+      "declaredDirections": 1,
+      "storedRows": 8,
+      "storedDirections": 1,
+      "declaredDuration": 1600,
+      "positiveDurationSum": 1600,
+      "positiveFrameCount": 8,
+      "actionTime": 0,
+      "drawMode": "normal",
+      "gridMatches": true,
+      "durationMatches": true,
+      "frames": 8,
+      "atlasSha256": "e899dd15bf908658ddf7041af4e1ba8751cce38133c47641e0e024c2c5dd1b20",
+      "dimensions": [
+        256,
+        128
+      ]
+    },
+    {
+      "id": "Fire2",
+      "source": "ENTITIES\\VISUALS\\FIRE\\FIRE2.RLE.MMP",
+      "sourceSha256": "f5a1d9d1dfa3b0914e07eaa504100492e7afe656e12276320981510ffe7912c2",
+      "emptyBoundaries": 0,
+      "declaredRows": 8,
+      "declaredDirections": 1,
+      "storedRows": 8,
+      "storedDirections": 1,
+      "declaredDuration": 1600,
+      "positiveDurationSum": 1600,
+      "positiveFrameCount": 8,
+      "actionTime": 0,
+      "drawMode": "normal",
+      "gridMatches": true,
+      "durationMatches": true,
+      "frames": 8,
+      "atlasSha256": "a18f18d6bc33766cc03ba0f1c51c2287388f47933f2a132c21da04388c6146d2",
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "id": "WaterSteps",
+      "source": "ENTITIES\\VISUALS\\WATERSTEPS\\WATERSTEPS.RLE.MMP",
+      "sourceSha256": "a957cb6affa5da306f1705403c17f48dc5adfe7562fc6e482fbf66585c56c456",
+      "emptyBoundaries": 0,
+      "declaredRows": 4,
+      "declaredDirections": 8,
+      "storedRows": 4,
+      "storedDirections": 8,
+      "declaredDuration": 800,
+      "positiveDurationSum": 800,
+      "positiveFrameCount": 4,
+      "actionTime": 0,
+      "drawMode": "normal",
+      "gridMatches": true,
+      "durationMatches": true,
+      "frames": 32,
+      "atlasSha256": "56d73b7240ce42e7dfa843f24c1fbd74033a16d4a5cfee612418a2c2ba34f2fc",
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "id": "Damage1",
+      "source": "ENTITIES\\VISUALS\\DAMAGE\\DAMAGE1.RLE.MMP",
+      "sourceSha256": "665118f0aaa9270ae21f2657ac3004d65edcd3ead2f15aa3520c025fcea7cf48",
+      "emptyBoundaries": 1,
+      "declaredRows": 9,
+      "declaredDirections": 1,
+      "storedRows": 9,
+      "storedDirections": 1,
+      "declaredDuration": 495,
+      "positiveDurationSum": 495,
+      "positiveFrameCount": 9,
+      "actionTime": 0,
+      "drawMode": "clouds",
+      "gridMatches": true,
+      "durationMatches": true,
+      "frames": 9,
+      "atlasSha256": "323bc05de43e31969655c30cf6c1ce021c15ae03100a161235791bfe673a37d3",
+      "dimensions": [
+        256,
+        128
+      ]
+    },
+    {
+      "id": "Damage2",
+      "source": "ENTITIES\\VISUALS\\DAMAGE\\DAMAGE2.RLE.MMP",
+      "sourceSha256": "bb5ce6bd36e57cc3c3a0a3deab160ebf904d5a2ad443070c1b413e1b041e98d4",
+      "emptyBoundaries": 2,
+      "declaredRows": 19,
+      "declaredDirections": 1,
+      "storedRows": 19,
+      "storedDirections": 1,
+      "declaredDuration": 1045,
+      "positiveDurationSum": 1045,
+      "positiveFrameCount": 19,
+      "actionTime": 0,
+      "drawMode": "clouds",
+      "gridMatches": true,
+      "durationMatches": true,
+      "frames": 19,
+      "atlasSha256": "f6b343515c490d439ed94f86302d23aeabb4020f720b9e7a62a983998e430654",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "id": "DeathMagic",
+      "source": "ENTITIES\\VISUALS\\DEATH_MAGIC\\DEATH_MAGIC.RLE.MMP",
+      "sourceSha256": "8292fabb23e1add60edfbaacbd953380e2a1b3fca430da019d988288e892b067",
+      "emptyBoundaries": 0,
+      "declaredRows": 15,
+      "declaredDirections": 1,
+      "storedRows": 15,
+      "storedDirections": 1,
+      "declaredDuration": 1200,
+      "positiveDurationSum": 1200,
+      "positiveFrameCount": 15,
+      "actionTime": 0,
+      "drawMode": "clouds",
+      "gridMatches": true,
+      "durationMatches": true,
+      "frames": 15,
+      "atlasSha256": "17f4cf62ba135bd775b716772c7abc86db0575a7378a5845943ba550605334d3",
+      "dimensions": [
+        256,
+        128
+      ]
+    },
+    {
+      "id": "DeathMagic2",
+      "source": "ENTITIES\\VISUALS\\DEATH_MAGIC\\DEATH_MAGIC.RLE.MMP",
+      "sourceSha256": "8292fabb23e1add60edfbaacbd953380e2a1b3fca430da019d988288e892b067",
+      "emptyBoundaries": 0,
+      "declaredRows": 15,
+      "declaredDirections": 1,
+      "storedRows": 15,
+      "storedDirections": 1,
+      "declaredDuration": 1200,
+      "positiveDurationSum": 1800,
+      "positiveFrameCount": 15,
+      "actionTime": 0,
+      "drawMode": "clouds",
+      "gridMatches": true,
+      "durationMatches": false,
+      "frames": 15,
+      "atlasSha256": "17f4cf62ba135bd775b716772c7abc86db0575a7378a5845943ba550605334d3",
+      "dimensions": [
+        256,
+        128
+      ]
+    },
+    {
+      "id": "Lightning",
+      "source": "ENTITIES\\VISUALS\\LIGHTNING\\LIGHTNING.RLE.MMP",
+      "sourceSha256": "02125619da22c6a26d3f87f3b0f555c9deaa7ac0af9835faab186111ea79a031",
+      "emptyBoundaries": 0,
+      "declaredRows": 9,
+      "declaredDirections": 1,
+      "storedRows": 9,
+      "storedDirections": 1,
+      "declaredDuration": 495,
+      "positiveDurationSum": 495,
+      "positiveFrameCount": 9,
+      "actionTime": 0,
+      "drawMode": "clouds",
+      "gridMatches": true,
+      "durationMatches": true,
+      "frames": 9,
+      "atlasSha256": "25baec4a4b69e51444046309adac825e2645d139d3d718ff18ea854f0487ade3",
+      "dimensions": [
+        256,
+        128
+      ]
+    },
+    {
+      "id": "Lightning2",
+      "source": "ENTITIES\\VISUALS\\LIGHTNING2\\LIGHTNING2.RLE.MMP",
+      "sourceSha256": "acb46cd2e29304b8caa2211111cdad771f6d09b4a35a5382550d8e48d9c8b726",
+      "emptyBoundaries": 0,
+      "declaredRows": 13,
+      "declaredDirections": 1,
+      "storedRows": 13,
+      "storedDirections": 1,
+      "declaredDuration": 715,
+      "positiveDurationSum": 715,
+      "positiveFrameCount": 13,
+      "actionTime": 0,
+      "drawMode": "clouds",
+      "gridMatches": true,
+      "durationMatches": true,
+      "frames": 13,
+      "atlasSha256": "36226835bfa47c69fa1f1f1ca5276e25f259939354070e9cb12216fe4fc6ac2d",
+      "dimensions": [
+        256,
+        512
+      ]
+    },
+    {
+      "id": "Lightning3",
+      "source": "ENTITIES\\VISUALS\\LIGHTNING3\\LIGHTNING3.RLE.MMP",
+      "sourceSha256": "b1f17ee5de4472a694edbfcb45c366dba1ae7ad52d07f2775e04423d4fed1455",
+      "emptyBoundaries": 0,
+      "declaredRows": 20,
+      "declaredDirections": 1,
+      "storedRows": 20,
+      "storedDirections": 1,
+      "declaredDuration": 1100,
+      "positiveDurationSum": 1100,
+      "positiveFrameCount": 20,
+      "actionTime": 0,
+      "drawMode": "clouds",
+      "gridMatches": true,
+      "durationMatches": true,
+      "frames": 20,
+      "atlasSha256": "2942bd90a812a888509add9bf56fe0f1c85f1ec62adccd5e1aa107b45aaa819d",
+      "dimensions": [
+        512,
+        1024
+      ]
+    },
+    {
+      "id": "Smoke1",
+      "source": "ENTITIES\\VISUALS\\SMOKE\\SMOKE1.RLE.MMP",
+      "sourceSha256": "5eaed905627d5759cbb9f1b58ca6e871d88219f43f5228bcd2008aee8829e6bf",
+      "emptyBoundaries": 0,
+      "declaredRows": 8,
+      "declaredDirections": 1,
+      "storedRows": 8,
+      "storedDirections": 1,
+      "declaredDuration": 1328,
+      "positiveDurationSum": 1328,
+      "positiveFrameCount": 8,
+      "actionTime": 664,
+      "drawMode": "clouds",
+      "gridMatches": true,
+      "durationMatches": true,
+      "frames": 8,
+      "atlasSha256": "270a773f3907d2670eaa2b85c502ce13937922ae98d4c76055317546a474431f",
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "id": "Smoke2",
+      "source": "ENTITIES\\VISUALS\\SMOKE\\SMOKE2.RLE.MMP",
+      "sourceSha256": "ab0f6b37b5f3a99cb4864cb8aa55345e38246d4d8e8eeaa98e0a3e20f09ca39f",
+      "emptyBoundaries": 0,
+      "declaredRows": 8,
+      "declaredDirections": 1,
+      "storedRows": 8,
+      "storedDirections": 1,
+      "declaredDuration": 1328,
+      "positiveDurationSum": 1328,
+      "positiveFrameCount": 8,
+      "actionTime": 500,
+      "drawMode": "clouds",
+      "gridMatches": true,
+      "durationMatches": true,
+      "frames": 8,
+      "atlasSha256": "724805de8a6ea54c5c12ca555e2397237cb610123cd9d8109cab51ed8740faf2",
+      "dimensions": [
+        256,
+        512
+      ]
+    },
+    {
+      "id": "Smoke3",
+      "source": "ENTITIES\\VISUALS\\SMOKE\\SMOKE3.RLE.MMP",
+      "sourceSha256": "41833c7f0ebcec0eb09db590fc6ca04572aed463cc975980050de7410c5b79fa",
+      "emptyBoundaries": 0,
+      "declaredRows": 8,
+      "declaredDirections": 1,
+      "storedRows": 8,
+      "storedDirections": 1,
+      "declaredDuration": 1328,
+      "positiveDurationSum": 1328,
+      "positiveFrameCount": 8,
+      "actionTime": 0,
+      "drawMode": "clouds",
+      "gridMatches": true,
+      "durationMatches": true,
+      "frames": 8,
+      "atlasSha256": "bec12f2e97182a51241522354a55df4f3ec204a9fe3d621fdc4b4b87c9a0bdbb",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "id": "Fog1",
+      "source": "ENTITIES\\VISUALS\\FOGS\\FOG1.RLE.MMP",
+      "sourceSha256": "db5adb3e2a6962b9bf5d9730530d23a81aeae68a13ddd99efd42b45010d1534d",
+      "emptyBoundaries": 0,
+      "declaredRows": 15,
+      "declaredDirections": 1,
+      "storedRows": 15,
+      "storedDirections": 1,
+      "declaredDuration": 1500,
+      "positiveDurationSum": 1500,
+      "positiveFrameCount": 15,
+      "actionTime": 0,
+      "drawMode": "clouds",
+      "gridMatches": true,
+      "durationMatches": true,
+      "frames": 15,
+      "atlasSha256": "42300815f4ac7c15e7bbeb6d1e749cbde387fe30af677f4775221a29c6f4686e",
+      "dimensions": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": "Fog2",
+      "source": "ENTITIES\\VISUALS\\FOGS\\FOG2.RLE.MMP",
+      "sourceSha256": "e5dcad67cbb3cfce9edc5b4efd3850e8b5c5eb83ae78201308ee7afa4b74bd25",
+      "emptyBoundaries": 0,
+      "declaredRows": 15,
+      "declaredDirections": 1,
+      "storedRows": 15,
+      "storedDirections": 1,
+      "declaredDuration": 1500,
+      "positiveDurationSum": 1500,
+      "positiveFrameCount": 15,
+      "actionTime": 0,
+      "drawMode": "clouds",
+      "gridMatches": true,
+      "durationMatches": true,
+      "frames": 15,
+      "atlasSha256": "ab99aaa7ab0f9c101738070c6e8d0bb8264a42407836a5971fd5f2073c176b58",
+      "dimensions": [
+        1024,
+        2048
+      ]
+    }
+  ],
+  "catapult": [
+    {
+      "pose": "idle",
+      "layer": 1,
+      "source": "ENTITIES\\CATAPULT\\CATAPULT_FIRE.RLE.MMP",
+      "sourceSha256": "da164ebe42fdba3061628716d3490b7f05c64d92f100c9f466c0d41e24888939",
+      "remap": "none",
+      "declaredRows": 14,
+      "declaredDirections": 8,
+      "storedRows": 14,
+      "storedDirections": 8,
+      "declaredDuration": 2234,
+      "positiveDurationSum": 2234,
+      "positiveFrameCount": 15,
+      "actionTime": 300,
+      "drawMode": "index",
+      "gridMatches": true,
+      "durationMatches": true,
+      "audit": {
+        "frames": 8,
+        "atlasSha256": "12949b4d16581743b67d3c15bda2ac9e1db495b25d9d716fb1d63c5c4ac47bf2",
+        "dimensions": [
+          512,
+          1024
+        ]
+      }
+    },
+    {
+      "pose": "idle",
+      "layer": 2,
+      "source": "ENTITIES\\CATAPULT\\CATAPULT_FIRE_SHADOW.RLE.MMP",
+      "sourceSha256": "a83b4dfc26a507bab84246540bbcb1c3a3b4f637d682a91b8862c54114bdf71e",
+      "remap": "none",
+      "declaredRows": 14,
+      "declaredDirections": 8,
+      "storedRows": 14,
+      "storedDirections": 8,
+      "declaredDuration": 2234,
+      "positiveDurationSum": 2234,
+      "positiveFrameCount": 15,
+      "actionTime": 300,
+      "drawMode": "shadow",
+      "gridMatches": true,
+      "durationMatches": true,
+      "audit": {
+        "frames": 8,
+        "atlasSha256": "58303470cc8edfe294c9702b735bd991cc20a339f635c0ca57cef023105d13cf",
+        "dimensions": [
+          512,
+          512
+        ]
+      }
+    },
+    {
+      "pose": "walk",
+      "layer": 1,
+      "source": "ENTITIES\\CATAPULT\\CATAPULT_BUILDING.RLE.MMP",
+      "sourceSha256": "f342b71d34d1d4151a95a954527a14af9a4adf315ac5b4d179fed31785b62d88",
+      "remap": "none",
+      "declaredRows": 7,
+      "declaredDirections": 1,
+      "storedRows": 7,
+      "storedDirections": 1,
+      "declaredDuration": 385,
+      "positiveDurationSum": 385,
+      "positiveFrameCount": 7,
+      "actionTime": 0,
+      "drawMode": "index",
+      "gridMatches": true,
+      "durationMatches": true,
+      "audit": {
+        "frames": 7,
+        "atlasSha256": "4a68f73ae813ada7ec1d1c954eee9886c5db2d516bdbac1d1bb30b1f397c0591",
+        "dimensions": [
+          1024,
+          1024
+        ]
+      }
+    },
+    {
+      "pose": "walk",
+      "layer": 2,
+      "source": "ENTITIES\\CATAPULT\\CATAPULT_BUILDING_SHADOW.RLE.MMP",
+      "sourceSha256": "57169dddd542396c285a6dd586de1562a0fa9cd04a382b795260ea85bcc57432",
+      "remap": "none",
+      "declaredRows": 7,
+      "declaredDirections": 1,
+      "storedRows": 7,
+      "storedDirections": 1,
+      "declaredDuration": 385,
+      "positiveDurationSum": 385,
+      "positiveFrameCount": 7,
+      "actionTime": 0,
+      "drawMode": "shadow",
+      "gridMatches": true,
+      "durationMatches": true,
+      "audit": {
+        "frames": 7,
+        "atlasSha256": "f6322e24df70b241125aea1c08a846320e3ee9b22f9baee43dea656046b91aaa",
+        "dimensions": [
+          2048,
+          256
+        ]
+      }
+    },
+    {
+      "pose": "attack",
+      "layer": 1,
+      "source": "ENTITIES\\CATAPULT\\CATAPULT_FIRE.RLE.MMP",
+      "sourceSha256": "da164ebe42fdba3061628716d3490b7f05c64d92f100c9f466c0d41e24888939",
+      "remap": "none",
+      "declaredRows": 14,
+      "declaredDirections": 8,
+      "storedRows": 14,
+      "storedDirections": 8,
+      "declaredDuration": 2234,
+      "positiveDurationSum": 2234,
+      "positiveFrameCount": 15,
+      "actionTime": 300,
+      "drawMode": "index",
+      "gridMatches": true,
+      "durationMatches": true,
+      "audit": {
+        "frames": 112,
+        "atlasSha256": "26afb2cf161b58cb6d691e6a2108f3ee0dda75c487d5b78d2a120c685839765f",
+        "dimensions": [
+          2048,
+          4096
+        ]
+      }
+    },
+    {
+      "pose": "attack",
+      "layer": 2,
+      "source": "ENTITIES\\CATAPULT\\CATAPULT_FIRE_SHADOW.RLE.MMP",
+      "sourceSha256": "a83b4dfc26a507bab84246540bbcb1c3a3b4f637d682a91b8862c54114bdf71e",
+      "remap": "none",
+      "declaredRows": 14,
+      "declaredDirections": 8,
+      "storedRows": 14,
+      "storedDirections": 8,
+      "declaredDuration": 2234,
+      "positiveDurationSum": 2234,
+      "positiveFrameCount": 15,
+      "actionTime": 300,
+      "drawMode": "shadow",
+      "gridMatches": true,
+      "durationMatches": true,
+      "audit": {
+        "frames": 112,
+        "atlasSha256": "246a7bcfe38ab4786b3f67f94fbb0435b27ec914ec21f0e4dbd2286818788787",
+        "dimensions": [
+          2048,
+          2048
+        ]
+      }
+    },
+    {
+      "pose": "destroy",
+      "layer": 1,
+      "source": "ENTITIES\\CATAPULT\\CATAPULT_DESTROYING.RLE.MMP",
+      "sourceSha256": "19530356a96cd9df65afdab42e0da1297980bcb650d245f6cb998c59093728ff",
+      "remap": "none",
+      "declaredRows": 7,
+      "declaredDirections": 1,
+      "storedRows": 10,
+      "storedDirections": 8,
+      "declaredDuration": 385,
+      "positiveDurationSum": 385,
+      "positiveFrameCount": 7,
+      "actionTime": 0,
+      "drawMode": "index",
+      "gridMatches": false,
+      "durationMatches": true,
+      "audit": {
+        "frames": 80,
+        "atlasSha256": "45237d130a508f4c82acf07e99ae3b92803053a57b2a40ec4f01d0ccddedfc12",
+        "dimensions": [
+          2048,
+          2048
+        ]
+      }
+    },
+    {
+      "pose": "destroy",
+      "layer": 2,
+      "source": "ENTITIES\\CATAPULT\\CATAPULT_DESTROYING_SHADOW.RLE.MMP",
+      "sourceSha256": "0add8844510289ded182bc44b735c8db8dba0b7588f6a5b6133c0fe6a743fee4",
+      "remap": "none",
+      "declaredRows": 7,
+      "declaredDirections": 1,
+      "storedRows": 10,
+      "storedDirections": 8,
+      "declaredDuration": 385,
+      "positiveDurationSum": 385,
+      "positiveFrameCount": 7,
+      "actionTime": 0,
+      "drawMode": "shadow",
+      "gridMatches": false,
+      "durationMatches": true,
+      "audit": {
+        "frames": 80,
+        "atlasSha256": "007daf07bd94f23c3d5b50f12d1767e6a3844c25232c39da1fe7b838b4c84518",
+        "dimensions": [
+          1024,
+          2048
+        ]
+      }
+    },
+    {
+      "pose": "turn-left",
+      "layer": 1,
+      "source": "ENTITIES\\CATAPULT\\CATAPULT_ROTATION.RLE.MMP",
+      "sourceSha256": "89916e6999990047ee023f37f4be58e71060a149561c3c205f8a30fe6d9c4fc6",
+      "remap": "none",
+      "declaredRows": 7,
+      "declaredDirections": 8,
+      "storedRows": 7,
+      "storedDirections": 8,
+      "declaredDuration": 504,
+      "positiveDurationSum": 504,
+      "positiveFrameCount": 7,
+      "actionTime": 0,
+      "drawMode": "index",
+      "gridMatches": true,
+      "durationMatches": true,
+      "audit": null
+    },
+    {
+      "pose": "turn-left",
+      "layer": 2,
+      "source": "ENTITIES\\CATAPULT\\CATAPULT_ROTATION_SHADOW.RLE.MMP",
+      "sourceSha256": "701c49fcb1ed18d2631517a833db0967bfe25358d8dd0b15fc83188c7a641fdf",
+      "remap": "none",
+      "declaredRows": 7,
+      "declaredDirections": 8,
+      "storedRows": 7,
+      "storedDirections": 8,
+      "declaredDuration": 504,
+      "positiveDurationSum": 504,
+      "positiveFrameCount": 7,
+      "actionTime": 0,
+      "drawMode": "shadow",
+      "gridMatches": true,
+      "durationMatches": true,
+      "audit": null
+    },
+    {
+      "pose": "turn-right",
+      "layer": 1,
+      "source": "ENTITIES\\CATAPULT\\CATAPULT_ROTATION.RLE.MMP",
+      "sourceSha256": "89916e6999990047ee023f37f4be58e71060a149561c3c205f8a30fe6d9c4fc6",
+      "remap": "reverse",
+      "declaredRows": 7,
+      "declaredDirections": 8,
+      "storedRows": 7,
+      "storedDirections": 8,
+      "declaredDuration": 504,
+      "positiveDurationSum": 504,
+      "positiveFrameCount": 7,
+      "actionTime": 0,
+      "drawMode": "index",
+      "gridMatches": true,
+      "durationMatches": true,
+      "audit": null
+    },
+    {
+      "pose": "turn-right",
+      "layer": 2,
+      "source": "ENTITIES\\CATAPULT\\CATAPULT_ROTATION_SHADOW.RLE.MMP",
+      "sourceSha256": "701c49fcb1ed18d2631517a833db0967bfe25358d8dd0b15fc83188c7a641fdf",
+      "remap": "reverse",
+      "declaredRows": 7,
+      "declaredDirections": 8,
+      "storedRows": 7,
+      "storedDirections": 8,
+      "declaredDuration": 504,
+      "positiveDurationSum": 504,
+      "positiveFrameCount": 7,
+      "actionTime": 0,
+      "drawMode": "shadow",
+      "gridMatches": true,
+      "durationMatches": true,
+      "audit": null
+    }
+  ],
+  "feedbackScripts": [
+    {
+      "script": "ITEMSCRIPTS\\ASH OF DRUID HEART.VS",
+      "sha256": "28f274efe53ba9f3bdce71fc2dfd1140fbbfc65e2b3f9984245f8f5b3620a8fa",
+      "effects": [
+        "Heal",
+        "Heal"
+      ]
+    },
+    {
+      "script": "ITEMSCRIPTS\\BOAR TOOTH.VS",
+      "sha256": "ba2c6fbfe9da9a443706cb5958e76554ddf78398a9f5f42d93e8e426f581e0fd",
+      "effects": [
+        "Lightning"
+      ]
+    },
+    {
+      "script": "ITEMSCRIPTS\\CONCENTRATION STONE.VS",
+      "sha256": "29e451b82c8a7e43325104f9fc83a7d8d02d0a2b5a91355bf5f7e8f4298e0a8c",
+      "effects": [
+        "Damage1",
+        "Heal",
+        "Damage1",
+        "Heal"
+      ]
+    },
+    {
+      "script": "ITEMSCRIPTS\\FINGER OF DEATH.VS",
+      "sha256": "7412dc840cbfdd3cd076ccd060e4a59fb495eee424116f4ad8f64af2e85b7807",
+      "effects": [
+        "Lightning2"
+      ]
+    },
+    {
+      "script": "ITEMSCRIPTS\\FUR GLOVES OF HEALTH.VS",
+      "sha256": "113d31186f0b9663e36da6ae91683894e664749f9c9b9499bbe3140218031e55",
+      "effects": [
+        "Heal",
+        "Heal"
+      ]
+    },
+    {
+      "script": "ITEMSCRIPTS\\HEALING HERBS.VS",
+      "sha256": "fde460dacd50c3c5062d816cbee54002996260473be821b95deb4c443d776a31",
+      "effects": [
+        "Heal"
+      ]
+    },
+    {
+      "script": "ITEMSCRIPTS\\HEALING WATER.VS",
+      "sha256": "5acbd1146d16d69ffc5b6067af1aaa68daa2b46a08ffb550defcfe5f2ac4961e",
+      "effects": [
+        "Heal",
+        "Heal"
+      ]
+    },
+    {
+      "script": "ITEMSCRIPTS\\HORN OF VICTORY.VS",
+      "sha256": "5ed9ca3f18c19d72b8c5eefdae1e20180a9446462c15df460f816a81b737f304",
+      "effects": [
+        "Damage2",
+        "Damage2"
+      ]
+    },
+    {
+      "script": "ITEMSCRIPTS\\MUSHROOM.VS",
+      "sha256": "9a4a111e9a1bb99b965a860e586845e56a5e6c0db7d28e2d421d38847c865d57",
+      "effects": [
+        "Damage1"
+      ]
+    },
+    {
+      "script": "SUBAI\\BASEMAGE_STAND_POSITION.VS",
+      "sha256": "ede9cd3a9c500ea5acb794e9ca10ae9db9065f502c949abe50e6dd4befff8c87",
+      "effects": [
+        "Heal"
+      ]
+    },
+    {
+      "script": "SUBAI\\BOAR_TOOTH_USE.VS",
+      "sha256": "4a420b04b3d3de2cf941d514e3fa47f70fa27495f97f349d8e1501e20c8bf87a",
+      "effects": [
+        "Lightning",
+        "Lightning"
+      ]
+    },
+    {
+      "script": "SUBAI\\DRUID_HEAL.VS",
+      "sha256": "d8b2b012ecbfa755fe54dd28294b82ed19f80087c06f33d30b4d714258d85454",
+      "effects": [
+        "Heal"
+      ]
+    },
+    {
+      "script": "SUBAI\\DRUID_IDLE.VS",
+      "sha256": "5d5107a183cb7aaf00e31d3ac7f4eec3e0b08d23324d506c1fd409292dfd54c6",
+      "effects": [
+        "Heal"
+      ]
+    },
+    {
+      "script": "SUBAI\\DRUID_LEARN.VS",
+      "sha256": "317dae9197f3ad6608fb39e662f732eb8d2319281a9edecf09aadc36ae3327e8",
+      "effects": [
+        "Teach"
+      ]
+    },
+    {
+      "script": "SUBAI\\DRUID_ONDIE.VS",
+      "sha256": "55ea8bb5bbe2324be1d1fbce23a63efcac4711e6bd7b34532038b9d68c3c1456",
+      "effects": [
+        "Heal"
+      ]
+    },
+    {
+      "script": "SUBAI\\MAGIC_WELL_BEHAVIOR.VS",
+      "sha256": "d67b0433aaab5fb8789b86578e8f3d9085f3e695186ed0264d55ccd8acd8819f",
+      "effects": [
+        "Heal"
+      ]
+    },
+    {
+      "script": "SUBAI\\PRIEST_ONDIE.VS",
+      "sha256": "b2a92dd3e3f289520a8b28742e50cfd80541553a8e89a4926bbf003ad01faef5",
+      "effects": [
+        "Lightning3"
+      ]
+    }
+  ],
+  "effectCrops": 272,
+  "catapultCrops": 414,
+  "limitations": [
+    "Physical destruction grid 10x8 conflicts with XML 7x1; 550 ms preview is not native timing.",
+    "Turning grids are audited, not scheduled by the simulation.",
+    "Source normal/clouds draw modes are known, exact blend equations are not.",
+    "No source script establishes native fire/smoke impact or building-health triggers."
+  ],
+  "version": "0.6.7.16.14",
+  "base": "0.6.7.16.13",
+  "packVerification": {
+    "bodyAtlases": 79,
+    "bodyFrames": 7998,
+    "shadowAtlases": 65,
+    "shadowFrames": 9100,
+    "hudTextures": 111,
+    "bodyBytes": 365690880,
+    "shadowR8Bytes": 42418176,
+    "hudBytes": 1519728
+  },
+  "pythonTests": {
+    "passed": 280,
+    "suites": 30
+  },
+  "nunitNewCases": 32,
+  "nunitExecuted": false,
+  "runtimeAcceptanceClosed": 0,
+  "baselineComparison": {
+    "unchangedFiles": 384,
+    "unchangedPngTextures": 247,
+    "newFiles": 16,
+    "changedExistingFiles": [
+      "fidelity.json"
+    ]
+  }
+}

@@ -78,12 +78,73 @@ namespace Aoc.Tests
         {
             Assert.That(LocalClassicUnitPack.EffectIndex(ClassicWorldEffectKind.Heal),Is.EqualTo(73));
             Assert.That(LocalClassicUnitPack.EffectIndex(ClassicWorldEffectKind.Lightning2),Is.EqualTo(79));
+            Assert.That(LocalClassicUnitPack.EffectIndex(ClassicWorldEffectKind.Lightning3),Is.EqualTo(89));
+            Assert.That(LocalClassicUnitPack.EffectIndex(ClassicWorldEffectKind.CatapultDestroyed),Is.EqualTo(108));
+            Assert.That(ClassicUnitComparison.GalleryClassIndex(ClassicUnitComparison.CatapultDestroyChoice),Is.EqualTo(108));
+            Assert.That(ClassicUnitComparison.GalleryClassIndex(ClassicUnitComparison.CatapultChoice),Is.EqualTo(25));
+            Assert.That(LocalClassicUnitPack.AvailablePose(25,3),Is.Zero);
+            Assert.That(LocalClassicUnitPack.AvailablePose(108,3),Is.Zero);
             Assert.That(ClassicUnitComparison.GalleryClassIndex(25),Is.EqualTo(73));
             Assert.That(ClassicUnitComparison.GalleryClassIndex(46),Is.EqualTo(94));
             Assert.That(ClassicUnitComparison.GalleryClassIndex(ClassicUnitComparison.MistSequenceChoice),Is.EqualTo(LocalClassicUnitPack.FogIntroIndex));
             Assert.That(LocalClassicUnitPack.FidelityIds[LocalClassicUnitPack.WaterStepsIndex-LocalClassicUnitPack.FidelityStart],Is.EqualTo("WaterSteps"));
             Assert.That(LocalClassicUnitPack.AvailablePose(94,2),Is.Zero);
             Assert.That(LocalClassicUnitPack.FidelityIds.Length+LocalClassicUnitPack.FidelityStart,Is.EqualTo(LocalClassicUnitPack.ClassCount));
+        }
+
+        /// <summary>Keep the physical grid separate from the conflicting seven-row XML declaration.</summary>
+        [Test]
+        public void CatapultDestroyPreviewTimeline()
+        {
+            var d = Descriptor();
+            d.rows=10; d.directions=8; d.duration=550;
+            d.durations=new int[10]; d.timelineRows=new int[10];
+            for (int i=0;i<10;i++) { d.durations[i]=55; d.timelineRows[i]=i; }
+            Assert.That(LocalClassicUnitPack.ValidCatapultDestroyClip(d),Is.True);
+            Assert.That(LocalClassicUnitPack.FrameIndex(d,10,180f,false),Is.EqualTo(72));
+            d.rows=7; d.directions=1; d.duration=385;
+            Assert.That(LocalClassicUnitPack.ValidCatapultDestroyClip(d),Is.False);
+        }
+
+        /// <summary>Effects stop at their duration instead of leaving a clamped final frame.</summary>
+        [TestCase(-1,550,false)]
+        [TestCase(0,550,true)]
+        [TestCase(10,550,true)]
+        [TestCase(11,550,false)]
+        [TestCase(63,3200,true)]
+        [TestCase(64,3200,false)]
+        [TestCase(0,0,false)]
+        public void OneShotEffectLifetime(int elapsed,int duration,bool active) =>
+            Assert.That(LocalClassicUnitPack.EffectAlive(elapsed,duration),Is.EqualTo(active));
+
+        /// <summary>Source normal and clouds draw modes use different provisional blending policies.</summary>
+        [TestCase(73,true)]
+        [TestCase(75,true)]
+        [TestCase(76,false)]
+        [TestCase(80,true)]
+        [TestCase(85,true)]
+        [TestCase(86,true)]
+        [TestCase(87,false)]
+        [TestCase(89,false)]
+        [TestCase(90,false)]
+        public void EffectDrawMode(int index,bool normal) =>
+            Assert.That(LocalClassicUnitPack.NormalEffectBlend(index),Is.EqualTo(normal));
+
+        /// <summary>Experimental damage effects are bounded to living, built eligible structures.</summary>
+        [TestCase(1000,true,ClassicStructureKind.Barracks,0)]
+        [TestCase(751,true,ClassicStructureKind.Barracks,0)]
+        [TestCase(750,true,ClassicStructureKind.Barracks,1)]
+        [TestCase(501,true,ClassicStructureKind.Barracks,1)]
+        [TestCase(500,true,ClassicStructureKind.Barracks,2)]
+        [TestCase(1,true,ClassicStructureKind.Barracks,2)]
+        [TestCase(0,true,ClassicStructureKind.Barracks,0)]
+        [TestCase(100,false,ClassicStructureKind.Catapult,0)]
+        [TestCase(100,true,ClassicStructureKind.Gate,0)]
+        [TestCase(100,true,ClassicStructureKind.Wall,0)]
+        public void DamagePreviewThresholds(int health,bool built,ClassicStructureKind kind,int expected)
+        {
+            var state=new ClassicStructureState { Health=health,MaximumHealth=1000,Built=built,Kind=kind };
+            Assert.That(ClassicSpriteArmyRenderer.DamagePreviewLevel(state),Is.EqualTo(expected));
         }
 
         /// <summary>Play the source intro once, then loop the second cloud clip on simulation ticks.</summary>

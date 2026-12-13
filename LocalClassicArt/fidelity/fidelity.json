@@ -651,6 +651,70 @@
       ]
     },
     {
+      "classEntry": "CLASSES\\CATAPULT.SC.XML",
+      "classSha256": "c9b4f52acfce2cb1308d07774661416ed3c9467921eddf525cab4bd8c0077aca",
+      "entity": "ENTITIES\\CATAPULT\\CATAPULT.ENT.XML",
+      "entitySha256": "14c511559a7ec963ab7348e0463f17c774b1356435ad85d287c8277e95449d7b",
+      "id": "Catapult",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\CATAPULT\\CATAPULT_FIRE.RLE.MMP",
+          "sha256": "da164ebe42fdba3061628716d3490b7f05c64d92f100c9f466c0d41e24888939",
+          "frames": 8,
+          "width": 512,
+          "height": 1024,
+          "exactTimeline": false,
+          "staticSample": true
+        },
+        {
+          "pose": "walk",
+          "source": "ENTITIES\\CATAPULT\\CATAPULT_BUILDING.RLE.MMP",
+          "sha256": "f342b71d34d1d4151a95a954527a14af9a4adf315ac5b4d179fed31785b62d88",
+          "frames": 7,
+          "width": 1024,
+          "height": 1024,
+          "exactTimeline": true,
+          "staticSample": false
+        },
+        {
+          "pose": "attack",
+          "source": "ENTITIES\\CATAPULT\\CATAPULT_FIRE.RLE.MMP",
+          "sha256": "da164ebe42fdba3061628716d3490b7f05c64d92f100c9f466c0d41e24888939",
+          "frames": 112,
+          "width": 2048,
+          "height": 4096,
+          "exactTimeline": false,
+          "staticSample": false
+        }
+      ]
+    },
+    {
+      "classEntry": "CLASSES\\CATAPULT.SC.XML",
+      "classSha256": "c9b4f52acfce2cb1308d07774661416ed3c9467921eddf525cab4bd8c0077aca",
+      "entity": "ENTITIES\\CATAPULT\\CATAPULT.ENT.XML",
+      "entitySha256": "14c511559a7ec963ab7348e0463f17c774b1356435ad85d287c8277e95449d7b",
+      "id": "CatapultDestroy",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\CATAPULT\\CATAPULT_DESTROYING.RLE.MMP",
+          "sha256": "19530356a96cd9df65afdab42e0da1297980bcb650d245f6cb998c59093728ff",
+          "frames": 80,
+          "width": 2048,
+          "height": 2048,
+          "exactTimeline": false,
+          "declaredRows": 7,
+          "declaredDirections": 1,
+          "declaredDuration": 385,
+          "frameDuration": 550,
+          "storedRows": 10,
+          "storedDirections": 8,
+          "playbackEstablished": false
+        }
+      ]
+    },
+    {
       "id": "Arrow1",
       "entity": "ENTITIES\\VISUALS\\ARROW\\ARROW.ENT.XML",
       "entitySha256": "53ef0c1ecd321416abd9d2726bc26f5c4847954dccb7ad1fd7ed6326f860ed10",
@@ -2317,6 +2381,28 @@
       "id": "EagleTurnRight",
       "pose": "idle",
       "frames": 60
+    },
+    {
+      "id": "Catapult",
+      "pose": "idle",
+      "frames": 8
+    },
+    {
+      "id": "Catapult",
+      "pose": "walk",
+      "frames": 7
+    },
+    {
+      "id": "Catapult",
+      "pose": "attack",
+      "frames": 112
+    },
+    {
+      "id": "CatapultDestroy",
+      "pose": "idle",
+      "frames": 80,
+      "source": "ENTITIES\\CATAPULT\\CATAPULT_DESTROYING_SHADOW.RLE.MMP",
+      "sha256": "0add8844510289ded182bc44b735c8db8dba0b7588f6a5b6133c0fe6a743fee4"
     },
     {
       "id": "Arrow1",

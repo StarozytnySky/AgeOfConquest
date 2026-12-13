@@ -296,6 +296,79 @@ def export_special_clips(assets, data, stream, stage, evidence):
         evidence['shadows'].append(dict(id=id,pose='idle',frames=body['frames']))
 
 
+def export_catapult_layers(assets, data, stream, stage, evidence):
+    """Preserve existing catapult body clips and supply matched original ground shadows."""
+    key, entity, source = extra.entity_for(data, assets, 'Catapult')
+    clips = []
+    for pose, alias, static, expected in (('idle','attack',True,8),('walk','build',False,7),
+                                          ('attack','attack',False,112)):
+        body = extra.body_clip(assets,stream,key,entity,pose,(alias,),stage/'Catapult',static)
+        ck.require(body['frames']==expected,'Unexpected catapult body grid')
+        if static:
+            # The idle body uses the first directional row of the attack image.
+            anim = next(a for a in entity.findall('anims/anim') if a.get('name')==alias)
+            rep = anim.find("replace[@layer='2']")
+            img = entity.find(f"images/image[@idx='{rep.attrib['image']}']")
+            path = key.rsplit('\\',1)[0]+'\\'+img.attrib['file'].upper()+'.RLE.MMP'
+            sprite = ck.Sprite(assets.read(path))
+            ck.require(sprite.kind==4 and sprite.columns==8 and sprite.rows==14,'Unexpected idle shadow grid')
+            frames = sprite.frames[:expected]
+            width,height,positions = extra.units.layout(frames)
+            width,height = max(64,width),max(64,height)
+            rgba = bytearray(width*height*4)
+            entries = []
+            for i,(fr,(x,y)) in enumerate(zip(frames,positions)):
+                pixels = sprite.decode(stream,i)
+                for r in range(fr.height):
+                    offset=((y+r)*width+x)*4
+                    rgba[offset:offset+fr.width*4]=pixels[r*fr.width*4:(r+1)*fr.width*4]
+                entries.append(dict(x=x,y=y,width=fr.width,height=fr.height,
+                                    left=int(rep.attrib['offsetx'])+fr.x,top=int(rep.attrib['offsety'])+fr.y))
+            shadow=shadows.write_atlas(stage/'shadows'/'Catapult',pose,width,height,rgba,entries)
+        else:
+            shadow=shadows.unit_clip(assets,stream,key,entity,(alias,),stage/'shadows'/'Catapult',pose)
+        ck.require(len(shadow['entries'])==expected,'Unexpected catapult shadow grid')
+        clips.append(body)
+        evidence['shadows'].append(dict(id='Catapult',pose=pose,frames=expected))
+    evidence['bodies'].append(dict(source,id='Catapult',clips=clips))
+
+
+def export_catapult_destruction(assets, data, stream, stage, evidence):
+    """Export physical destruction rows; XML grid conflicts, so playback is a diagnostic only."""
+    key, entity, source = extra.entity_for(data, assets, 'Catapult')
+    anim = next(a for a in entity.findall('anims/anim') if a.get('name') == 'destroy')
+    declared = [int(x.attrib['duration']) for x in anim.findall('frame')]
+    ck.require(int(anim.attrib['duration']) == 385 and declared == [0]+[55]*7+[0],
+               'Unexpected catapult destruction timeline')
+    def layer(index):
+        replace = anim.find(f"replace[@layer='{index}']")
+        image = entity.find(f"images/image[@idx='{replace.attrib['image']}']")
+        path = key.rsplit('\\',1)[0]+'\\'+image.attrib['file'].upper()+'.RLE.MMP'
+        payload = assets.read(path)
+        sprite = ck.Sprite(payload)
+        ck.require(image.get('rows')=='7' and image.get('columns')=='1' and
+                   sprite.rows==10 and sprite.columns==8 and len(sprite.frames)==80,
+                   'Unexpected physical catapult destruction grid')
+        return replace,image,path,payload,sprite
+    replace,image,path,payload,sprite = layer(1)
+    _,shadow_image,shadow_path,shadow_payload,shadow_sprite = layer(2)
+    ck.require(image.get('drawmode')=='index' and sprite.kind==2 and
+               shadow_image.get('drawmode')=='shadow' and shadow_sprite.kind==4,
+               'Unexpected catapult destruction encoding')
+    crops = [(int(replace.attrib['offsetx'])+fr.x,int(replace.attrib['offsety'])+fr.y,
+              fr.width,fr.height,sprite.decode(stream,i)) for i,fr in enumerate(sprite.frames)]
+    desc = extra.write_clip(stage/'CatapultDestroy','idle',crops,10,8,[55]*10,list(range(10)))
+    shadow = shadows.unit_clip(assets,stream,key,entity,('destroy',),stage/'shadows'/'CatapultDestroy','idle')
+    ck.require(len(shadow['entries'])==80,'Catapult destruction shadow grid mismatch')
+    body = dict(pose='idle',source=path,sha256=hashlib.sha256(payload).hexdigest(),
+                frames=80,width=desc['width'],height=desc['height'],exactTimeline=False,
+                declaredRows=7,declaredDirections=1,declaredDuration=385,frameDuration=550,
+                storedRows=10,storedDirections=8,playbackEstablished=False)
+    evidence['bodies'].append(dict(source,id='CatapultDestroy',clips=[body]))
+    evidence['shadows'].append(dict(id='CatapultDestroy',pose='idle',frames=80,
+                                    source=shadow_path,sha256=hashlib.sha256(shadow_payload).hexdigest()))
+
+
 def export_item_bag(assets, data, stream, stage, evidence):
     """Keep the source closed-to-open rows; the world renderer uses the closed pose only."""
     key, entity, source = extra.entity_for(data, assets, 'DefItemHolder')
@@ -318,6 +391,8 @@ def export(source, output):
             export_mage_actions(assets, data, stream, stage, evidence)
             export_special_clips(assets, data, stream, stage, evidence)
             export_item_bag(assets, data, stream, stage, evidence)
+            export_catapult_layers(assets, data, stream, stage, evidence)
+            export_catapult_destruction(assets, data, stream, stage, evidence)
             export_projectiles(assets, stream, stage, evidence)
             export_world_effects(assets, stream, stage, evidence)
             export_trader(assets, data, stream, stage, evidence)

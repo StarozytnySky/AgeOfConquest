@@ -18,15 +18,15 @@ namespace Aoc.Simulation
     }
 
     /// <summary>Presentation-only feedback with stable atlas order, not a damage command.</summary>
-    public enum ClassicWorldEffectKind { Heal, Teach, SiegeExplosion, Damage1, Damage2, Lightning, Lightning2 }
+    public enum ClassicWorldEffectKind { Heal, Teach, SiegeExplosion, Damage1, Damage2, Lightning, Lightning2, Lightning3, CatapultDestroyed }
 
     public readonly struct ClassicWorldEffect
     {
-        public readonly Position Position;
-        public readonly int Tick;
+        public readonly Position Position, Facing;
+        public readonly int Tick, Owner;
         public readonly ClassicWorldEffectKind Kind;
-        public ClassicWorldEffect(Position position, int tick, ClassicWorldEffectKind kind)
-        { Position = position; Tick = tick; Kind = kind; }
+        public ClassicWorldEffect(Position position, int tick, ClassicWorldEffectKind kind, int owner = -1, Position facing = default)
+        { Position = position; Tick = tick; Kind = kind; Owner = owner; Facing = facing; }
     }
 
     public sealed partial class Match
@@ -143,7 +143,8 @@ namespace Aoc.Simulation
         }
 
         public const int WorldEffectCapacity = 4096;
-        public const int WorldEffectRetentionTicks = 2 * TicksPerSecond;
+        // Longest optional impact layer is 3200 ms; retain a bounded four-second window.
+        public const int WorldEffectRetentionTicks = 4 * TicksPerSecond;
         private ClassicWorldEffect[] worldEffects;
         private int worldEffectHead, worldEffectCount;
         public int WorldEffectCount => worldEffectCount;
@@ -170,7 +171,7 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Record visible feedback only; a full ring discards its oldest cosmetic entry.</summary>
-        internal void RecordWorldEffect(Position position, ClassicWorldEffectKind kind)
+        internal void RecordWorldEffect(Position position, ClassicWorldEffectKind kind, int owner = -1, Position facing = default)
         {
             if (worldEffects == null || Fog != null && Fog.At(0,position) != FogState.Visible) return;
             if (worldEffectCount == WorldEffectCapacity)
@@ -179,7 +180,7 @@ namespace Aoc.Simulation
                 worldEffectCount--;
                 WorldEffectDropped++;
             }
-            worldEffects[(worldEffectHead + worldEffectCount) % WorldEffectCapacity] = new ClassicWorldEffect(position,Tick,kind);
+            worldEffects[(worldEffectHead + worldEffectCount) % WorldEffectCapacity] = new ClassicWorldEffect(position,Tick,kind,owner,facing);
             worldEffectCount++;
         }
 

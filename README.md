@@ -1,4 +1,10 @@
-# Age of Conquest — 0.6.7.16.13 Native Vegetation, Water & Atmospheric Effects (candidate)
+# Age of Conquest — 0.6.7.16.14 Native Combat Effects & Environmental Feedback (candidate)
+
+## Native Combat Effects & Environmental Feedback (0.6.7.16.14)
+
+U02/U03/U04/U05 and E03–E06 advance: source-backed Wrath of Jupiter Lightning3 at committed targets (including lethal hits); matched Catapult idle/build/fire body and shadow clips; destruction event captured once, with owner, position and heading, in a four-second bounded presentation history. Ctrl+F12 opt-in combat preview adds catapult destruction, impact fire/smoke and building-health feedback (75% smoke, 50% fire); default off, reduced-effects/fog guarded. Physical destruction grid 10x8 per layer contradicts declared 7x1; 550 ms preview is provisional. Normal/clouds draw modes known, exact blend equations unresolved. 272/272 effect and 414/414 catapult body/shadow source crops and origins matched; prior 384 files unchanged except manifest (247 textures unchanged). Full Fidelity pack independently verified: 79 body atlases/7998 frames, 65 shadow atlases/9100 frames, 111 HUD textures. 280/280 Python tests in 30 suites; 32 new NUnit cases authored, not executed. No Unity/.NET/shader or runtime acceptance result. U01/U06/E01/E02 unchanged; U02/U03/U04/U05/E03–E06 remain partial; no acceptance closure. Original launch/flight timing, native ambient triggers, turn grids and destruction cadence remain open.
+
+Update the local Fidelity pack. See `docs/ck/CK-0.6.7.16.14_NATIVE_COMBAT_EFFECTS_CHECKPOINT.md`.
 
 ## Native Vegetation, Water & Atmospheric Effects (0.6.7.16.13)
 
