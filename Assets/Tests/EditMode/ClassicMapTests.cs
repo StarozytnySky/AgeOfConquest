@@ -214,6 +214,70 @@ namespace Aoc.Tests
             Assert.That(match.Tick, Is.EqualTo(1));
         }
 
+
+        /// <summary>Source capacity is retained separately from inventory and the generated growth rule.</summary>
+        [Test]
+        public void AuthoredEconomyUsesSourceGrowthAndStockCaps()
+        {
+            var files = NativeAssemblyFiles();
+            files["map.obj.xml"] = System.Text.Encoding.UTF8.GetBytes(
+                "<mapobject><settlement id='8' player='1' classoffirstbuilding='RTownhall' population='40' maxpopulation='40' gold='30' maxgold='35' food='12' maxfood='15'>" +
+                "<scriptobj class='RTownhall' num='20' x='3000' y='3000'/></settlement>" +
+                "<settlement id='10' player='2' classoffirstbuilding='GTownhall' population='65' maxpopulation='75' gold='31' maxgold='40' food='35' maxfood='40'>" +
+                "<scriptobj class='GTownhall' num='22' x='6000' y='6000'/></settlement></mapobject>");
+            var assembly = new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],2,2));
+            using var match = Match.CreateAuthored(new NativeMatchPlan(assembly,new ClassicMatchOptions(new[]{Civilization.Roman,Civilization.Gaul}),new[]{1,2}));
+            Assert.That(match.SettlementPopulationGrowthLimit(0),Is.EqualTo(40));
+            Assert.That(match.SettlementPopulationGrowthLimit(1),Is.EqualTo(75));
+            Assert.That(match.SettlementStockCapacity(0,true),Is.EqualTo(35));
+            Assert.That(match.SettlementStockCapacity(0,false),Is.EqualTo(15));
+            for (int i=0;i<ClassicEconomy.GrowthTicks;i++) match.Step();
+            Assert.That(match.SettlementEconomyAt(0).Population,Is.EqualTo(40));
+            Assert.That(match.SettlementEconomyAt(0).Gold,Is.EqualTo(35));
+            Assert.That(match.SettlementEconomyAt(1).Population,Is.EqualTo(66));
+            Assert.That(match.SettlementEconomyAt(1).Gold,Is.EqualTo(40));
+        }
+
+        /// <summary>Invalid authored capacities fail preflight before construction; source metadata is not silently rewritten.</summary>
+        [TestCase("39")]
+        [TestCase("-1")]
+        [TestCase("1000001")]
+        public void AuthoredEconomyRejectsInvalidCapacity(string capacity)
+        {
+            var files=NativeAssemblyFiles();
+            files["map.obj.xml"]=System.Text.Encoding.UTF8.GetBytes(
+                "<mapobject><settlement id='8' player='1' classoffirstbuilding='RTownhall' population='40' maxpopulation='"+capacity+"'>" +
+                "<scriptobj class='RTownhall' num='20' x='3000' y='3000'/></settlement>" +
+                "<settlement id='10' player='2' classoffirstbuilding='GTownhall'><scriptobj class='GTownhall' num='22' x='6000' y='6000'/></settlement></mapobject>");
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],2,2));
+            var plan=new NativeMatchPlan(assembly,new ClassicMatchOptions(new[]{Civilization.Roman,Civilization.Gaul}),new[]{1,2});
+            Assert.Throws<InvalidOperationException>(()=>Match.CreateAuthored(plan));
+        }
+
+        /// <summary>Native capture targets a free cell near a blocked settlement rather than clearing the source pass bit.</summary>
+        [Test]
+        public void AuthoredCaptureUsesFreeApproach()
+        {
+            var files=NativeAssemblyFiles();
+            int bit=(6000/16)*512+6000/16;
+            files["Terrain.pass.grid"][20+(bit>>3)]|=(byte)(1<<(bit&7));
+            files["map.obj.xml"]=System.Text.Encoding.UTF8.GetBytes(
+                "<mapobject><settlement id='8' player='1' classoffirstbuilding='RTownhall'><scriptobj class='RTownhall' num='20' x='3000' y='3000'/></settlement>" +
+                "<settlement id='10' player='2' classoffirstbuilding='GTownhall'><scriptobj class='GTownhall' num='22' x='6000' y='6000'/></settlement>" +
+                "<scriptobj class='RHastatus' num='23' player='1' x='5600' y='6000'/></mapobject>");
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],3,2));
+            using var match=Match.CreateAuthored(new NativeMatchPlan(assembly,new ClassicMatchOptions(new[]{Civilization.Roman,Civilization.Gaul}),new[]{1,2}));
+            Assert.That(match.TryGetNativeBinding(23,out var soldier),Is.True);
+            Assert.That(match.NativeNavigation.IsWalkable(assembly.Project(6000,6000)),Is.False);
+            Assert.That(match.QueueCapture(0,new[]{soldier.RuntimeId},1),Is.True);
+            match.Step();
+            Assert.That(match.TryGetUnit(soldier.RuntimeId,out var unit),Is.True);
+            Assert.That(match.CaptureTarget(0,soldier.RuntimeId),Is.EqualTo(1));
+            Assert.That(match.NativeNavigation.IsWalkable(unit.Destination),Is.True);
+            Assert.That(unit.Destination.DistanceSquared(assembly.Project(6000,6000)),Is.LessThanOrEqualTo(3906L*3906));
+            Assert.That(match.NativeNavigation.IsWalkable(assembly.Project(6000,6000)),Is.False);
+        }
+
         /// <summary>Create a two-home fixture with an authored gate and optional occupant.</summary>
         private static NativeMatchPlan ExperimentalGateFixture(bool occupant=false)
         {

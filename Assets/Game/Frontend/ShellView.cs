@@ -361,6 +361,18 @@ namespace Aoc.Frontend
                     }
                     details.text += $"\nSource grids, scenario and player declarations: validated.\n" +
                         $"Wall joints: {assembly.ExactJointCount}/{assembly.WallJoints.Count} exact; unclassified objects: {assembly.UnknownObjectCount}.";
+                    int economicSites=0, completeCapacities=0, blockedCenters=0;
+                    foreach (var site in source.Settlements)
+                    {
+                        if (!assembly.AnchorId(site.Id).HasValue ||
+                            !assembly.TryGetObject(assembly.AnchorId(site.Id).Value,out var anchor) ||
+                            (anchor.Role!=NativeObjectRole.Center && anchor.Role!=NativeObjectRole.Port)) continue;
+                        economicSites++;
+                        if (site.MaxPopulation.HasValue && site.MaxGold.HasValue && site.MaxFood.HasValue) completeCapacities++;
+                        int x=anchor.Source.X, y=anchor.Source.Y;
+                        if (x>=0 && x<source.Width && y>=0 && y<source.Height && assembly.IsDiagnosticLandBlocked(x,y)) blockedCenters++;
+                    }
+                    details.text += $"\\nAuthored economy capacities: {completeCapacities}/{economicSites}; blocked center samples: {blockedCenters}.";
                     if (scenario.GameProperties.TryGetValue("victory_condition", out string victory))
                         details.text += "\nOriginal victory declaration: " + victory;
                     if (layerPicker.index == 8 && diagnosticNavigation == null)

@@ -305,7 +305,7 @@ namespace Aoc.Simulation
                     site.PrimaryClass.StartsWith("RShipyard",StringComparison.OrdinalIgnoreCase))
                 {
                     if (!assembly.AnchorId(site.Id).HasValue) return "Missing or ambiguous economic anchor.";
-                    if (site.Population.GetValueOrDefault() < 0 || site.Gold.GetValueOrDefault() < 0 || site.Food.GetValueOrDefault() < 0) return "Negative native settlement inventory.";
+                    if (!Match.ValidNativeEconomy(site)) return "Invalid native settlement inventory or capacity.";
                 }
             }
             foreach (var obj in assembly.Objects)
@@ -454,6 +454,8 @@ namespace Aoc.Simulation
         {
             Assembly = assembly ?? throw new ArgumentNullException(nameof(assembly));
             Options = options ?? throw new ArgumentNullException(nameof(options));
+            if (starts != null && starts.Length != options.PlayerCount)
+                throw new ArgumentException("Expected one authored start per player.");
             sourceStarts = starts == null ? null : (Position[])starts.Clone();
             sourceColors = colors == null ? null : (int[])colors.Clone();
             if (sourceColors != null && sourceColors.Length != options.PlayerCount)
@@ -493,6 +495,30 @@ namespace Aoc.Simulation
     {
         private readonly Dictionary<int,int> nativeSites = new Dictionary<int,int>();
         private readonly List<int> nativeSiteSources = new List<int>();
+        private readonly List<(int Population, int Gold, int Food)> nativeSiteCapacities =
+            new List<(int Population, int Gold, int Food)>();
+
+        /// <summary>Natural growth target from the authored settlement; explicit population additions retain their existing policy.</summary>
+        public int SettlementPopulationGrowthLimit(int site) =>
+            NativePlan == null ? ClassicEconomy.PopulationLimit : nativeSiteCapacities[site].Population;
+
+        /// <summary>Return the original resource capacity for an authored site or the generated class default.</summary>
+        public int SettlementStockCapacity(int site, bool gold) =>
+            NativePlan == null ? ClassicEconomy.Capacity(settlements[site].Kind) :
+            gold ? nativeSiteCapacities[site].Gold : nativeSiteCapacities[site].Food;
+
+        /// <summary>Validate known inventory fields without inventing missing source values.</summary>
+        internal static bool ValidNativeEconomy(NativeSourceSettlement source)
+        {
+            return ValidNativeStock(source.Population,source.MaxPopulation,ClassicEconomy.PopulationLimit) &&
+                ValidNativeStock(source.Gold,source.MaxGold,ClassicEconomy.StockLimit) &&
+                ValidNativeStock(source.Food,source.MaxFood,ClassicEconomy.StockLimit);
+        }
+
+        /// <summary>Reject negative or oversized authored stocks and inconsistent declared initial capacities.</summary>
+        private static bool ValidNativeStock(int? stock,int? capacity,int limit) =>
+            stock.GetValueOrDefault() >= 0 && stock.GetValueOrDefault() <= limit &&
+            (!capacity.HasValue || capacity.Value >= stock.GetValueOrDefault() && capacity.Value <= limit);
         private readonly Dictionary<int,NativeObjectBinding> nativeBindings = new Dictionary<int,NativeObjectBinding>();
         private readonly Dictionary<int,int> nativeStructureSources = new Dictionary<int,int>();
         private readonly Dictionary<int,int[]> nativeItemBags=new Dictionary<int,int[]>();
@@ -642,6 +668,8 @@ namespace Aoc.Simulation
                 if (!TryNativeSettlementKind(source.PrimaryClass,out var kind)) continue;
                 if (!plan.TryResolveOwner(source.Owner,out int owner) || !plan.Assembly.AnchorId(source.Id).HasValue)
                     throw new InvalidOperationException("Unbound owner or center for native site "+source.Id);
+                if (!ValidNativeEconomy(source))
+                    throw new InvalidOperationException("Invalid authored inventory or capacity for native site "+source.Id);
                 if (owner<0 || kind!=SettlementKind.Fortress) continue;
                 if (homes[owner]!=null) throw new InvalidOperationException("Multiple authored homes need a source start policy.");
                 homes[owner]=source;
@@ -668,11 +696,13 @@ namespace Aoc.Simulation
                 !plan.Assembly.TryGetObject(plan.Assembly.AnchorId(source.Id).Value,out var anchor))
                 throw new InvalidOperationException("Invalid native settlement.");
             int population=source.Population??0, gold=source.Gold??0, food=source.Food??0;
-            if (population<0 || gold<0 || food<0) throw new InvalidOperationException("Negative authored inventory.");
+            if (!ValidNativeEconomy(source)) throw new InvalidOperationException("Invalid authored inventory or capacity.");
             int site=settlements.Count;
             AddSettlement(owner,home,kind,anchor.Position);
             localEconomies[site]=new SettlementEconomy { Population=population,Gold=gold,Food=food };
             nativeSites.Add(source.Id,site); nativeSiteSources.Add(source.Id);
+            nativeSiteCapacities.Add((source.MaxPopulation ?? ClassicEconomy.PopulationLimit,
+                source.MaxGold ?? ClassicEconomy.Capacity(kind), source.MaxFood ?? ClassicEconomy.Capacity(kind)));
         }
 
         /// <summary>Bind a represented original object once; unsupported records stay in the source snapshot.</summary>
@@ -856,15 +886,27 @@ namespace Aoc.Simulation
         /// <summary>Link only unique reciprocal source cave destinations.</summary>
         private void InitializeNativeCaves(List<NativePlacedObject> candidates)
         {
+            var bySettlement=new Dictionary<int,List<int>>();
+            for (int i=0;i<candidates.Count;i++)
+            {
+                int? site=candidates[i].Source.SettlementId;
+                if (!site.HasValue) continue;
+                if (!bySettlement.TryGetValue(site.Value,out var members))
+                    bySettlement.Add(site.Value,members=new List<int>());
+                members.Add(i);
+            }
             var pairs=new Dictionary<int,int>();
             for (int i=0;i<candidates.Count;i++)
             {
                 int? destination=candidates[i].Source.DestinationSettlementId;
-                if (!destination.HasValue) continue;
-                int chosen=-1,count=0;
-                for (int j=0;j<candidates.Count;j++)
-                    if (i!=j && candidates[j].Source.SettlementId==destination) { chosen=j; count++; }
-                if (count==1) pairs.Add(i,chosen);
+                if (!destination.HasValue || !bySettlement.TryGetValue(destination.Value,out var members)) continue;
+                // More than two candidates cannot produce a unique destination even excluding self.
+                if (members.Count==1 && members[0]!=i) pairs.Add(i,members[0]);
+                else if (members.Count==2)
+                {
+                    if (members[0]==i) pairs.Add(i,members[1]);
+                    else if (members[1]==i) pairs.Add(i,members[0]);
+                }
             }
             var indices=new Dictionary<int,int>();
             for (int i=0;i<candidates.Count;i++)

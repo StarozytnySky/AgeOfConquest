@@ -37,20 +37,24 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Advance production and population on their fixed tick boundaries, without pooling inventories.</summary>
-        public static SettlementEconomy Advance(SettlementEconomy state, SettlementKind kind, int tick, int townFoodRate = 0)
+        public static SettlementEconomy Advance(SettlementEconomy state, SettlementKind kind, int tick, int townFoodRate = 0, int populationGrowthLimit = PopulationLimit, int goldCapacity = -1, int foodCapacity = -1)
         {
+            if (populationGrowthLimit < 0 || goldCapacity < -1 || foodCapacity < -1)
+                throw new ArgumentOutOfRangeException(nameof(populationGrowthLimit));
             if (tick <= 0 || kind == SettlementKind.Shipyard || IsOutpost(kind)) return state;
+            int goldLimit = goldCapacity < 0 ? Capacity(kind) : goldCapacity;
+            int foodLimit = foodCapacity < 0 ? Capacity(kind) : foodCapacity;
             if (tick % ProductionTicks == 0)
             {
                 if (kind == SettlementKind.Village)
-                    Produce(ref state.Food, ref state.FoodRemainder, state.Population, FoodPerHundred, VillageStockLimit);
+                    Produce(ref state.Food, ref state.FoodRemainder, state.Population, FoodPerHundred, foodLimit);
                 else
                 {
-                    Produce(ref state.Gold, ref state.GoldRemainder, state.Population, GoldPerHundred, StockLimit);
-                    if (townFoodRate > 0) Produce(ref state.Food, ref state.FoodRemainder, state.Population, townFoodRate, StockLimit);
+                    Produce(ref state.Gold, ref state.GoldRemainder, state.Population, GoldPerHundred, goldLimit);
+                    if (townFoodRate > 0) Produce(ref state.Food, ref state.FoodRemainder, state.Population, townFoodRate, foodLimit);
                 }
             }
-            if (tick % GrowthTicks == 0 && state.Population < PopulationLimit)
+            if (tick % GrowthTicks == 0 && state.Population < populationGrowthLimit)
                 state.Population++;
             return state;
         }
@@ -58,6 +62,8 @@ namespace Aoc.Simulation
         /// <summary>Preserve fractional production with a bounded integer remainder; discard overflow at capacity.</summary>
         private static void Produce(ref int stock, ref int remainder, int population, int rate, int capacity)
         {
+            // A full store cannot produce more, but production must not erase existing overflow.
+            if (stock >= capacity) { remainder = 0; return; }
             long scaled = (long)population * rate + remainder;
             long total = stock + scaled / 100;
             stock = (int)Math.Min(capacity, total);

@@ -1,4 +1,10 @@
-# Age of Conquest — 0.6.7.16.15 Native Units, Projectiles & Combat Continuation (candidate)
+# Age of Conquest — 0.6.7.16.16 Native Gameplay Completion (candidate)
+
+## Native Gameplay Completion (0.6.7.16.16)
+
+A01–A05 advance: 735/735 authored economic sites have complete, consistent inventory and capacity metadata across all 22 maps. Natural growth uses the authored target, separate stock capacities are applied across production, transfer, tribute, services and rituals; generated defaults preserved. Custom Map reports capacity coverage and blocked centers. Source capture uses a provisional free approach within 250 source units (3906 mm), separate capture intent, blocked-target reroute and AI geometric preflight; 623 blocked centers, 615 with a local free approach, 8 without. Reciprocal caves use indexed candidates; skip unsupported native gate polling. 13 opt-in candidates unchanged (8 strict, 9 blocked); no new source owner/race/AI interpretation. 290/290 Python tests in 31 suites, 9 new NUnit cases authored, not run. No Unity/.NET compilation, route proof, native engine parity, 20k benchmark or runtime acceptance. No art regeneration required.
+
+See `docs/ck/CK-0.6.7.16.16_NATIVE_GAMEPLAY_CHECKPOINT.md` and `docs/ck/CK-0.6.7.16.16_NATIVE_GAMEPLAY_EVIDENCE.json`.
 
 ## Native Units, Projectiles & Combat Continuation (0.6.7.16.15)
 

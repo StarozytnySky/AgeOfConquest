@@ -132,7 +132,7 @@ namespace Aoc.Simulation
                     if (reserved.Contains(site) || !TryKnownCapturable(faction,site) || !TryGetKnownSettlement(faction,site,out SettlementState known,out _)) continue;
                     long score = hero.Position.DistanceSquared(known.Position);
                     if (known.Owner >= 0) score += 16000L*16000;
-                    if (score < best) { best = score; goal = site; }
+                    if (score < best && (NativePlan==null || TryCaptureApproach(hero.Position,known.Position,out _))) { best = score; goal = site; }
                 }
                 if (goal < 0) continue;
                 var group = new List<int> { leader };

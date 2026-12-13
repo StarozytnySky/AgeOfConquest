@@ -10,13 +10,13 @@ namespace Aoc.Simulation
         public const int InitialGold = 500, FoodSale = 20, FoodReturn = 10, RomanRequiredGold = 2000, RomanReturn = 8;
 
         /// <summary>Advance a single two-second exchange; do not consume food when the gold store cannot accept payment.</summary>
-        public static SettlementEconomy Advance(SettlementEconomy stock, SettlementKind kind, bool sellFood)
+        public static SettlementEconomy Advance(SettlementEconomy stock, SettlementKind kind, bool sellFood, int goldCapacity = -1)
         {
-            int capacity = ClassicEconomy.Capacity(kind);
+            int capacity = goldCapacity < 0 ? ClassicEconomy.Capacity(kind) : goldCapacity;
             if (kind == SettlementKind.GallicOutpost && sellFood && stock.Food > FoodSale && stock.Gold <= capacity - FoodReturn)
             { stock.Food -= FoodSale; stock.Gold += FoodReturn; }
             else if (kind == SettlementKind.RomanOutpost && stock.Gold >= RomanRequiredGold)
-                stock.Gold = Math.Min(capacity, stock.Gold + RomanReturn);
+                stock.Gold = Math.Max(stock.Gold, Math.Min(capacity, stock.Gold + RomanReturn));
             return stock;
         }
     }
@@ -102,7 +102,7 @@ namespace Aoc.Simulation
             {
                 var site = settlements[i];
                 if (!ClassicEconomy.IsOutpost(site.Kind) || !ValidPlayer(site.Owner) || IsEliminated(site.Owner)) continue;
-                localEconomies[i] = ClassicOutposts.Advance(localEconomies[i],site.Kind,outpostSales[i]);
+                localEconomies[i] = ClassicOutposts.Advance(localEconomies[i],site.Kind,outpostSales[i],SettlementStockCapacity(i,true));
             }
         }
     }

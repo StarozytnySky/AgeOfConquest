@@ -14,7 +14,7 @@ namespace Aoc.Simulation
         {
             if (!InfrastructureEnabled || !OwnsGarrison(faction, site)) return false;
             var debt = loans[site]; var e = localEconomies[site];
-            if (action == TownAction.TakeLoan) return NationOf(faction) == Civilization.Gaul && LocalResearch(site, "Free Beer") != 0 && debt.Principal == 0 && e.Gold <= ClassicEconomy.StockLimit - LoanAmount;
+            if (action == TownAction.TakeLoan) return NationOf(faction) == Civilization.Gaul && LocalResearch(site, "Free Beer") != 0 && debt.Principal == 0 && e.Gold <= SettlementStockCapacity(site,true) - LoanAmount;
             return action == TownAction.RepayLoan && debt.Principal > 0 && e.Gold > 0;
         }
         private void ApplyLoanAction(int site, TownAction action)

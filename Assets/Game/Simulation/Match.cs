@@ -661,7 +661,9 @@ namespace Aoc.Simulation
             {
                 if (Tick % ClassicEconomy.ProductionTicks == 0)
                     for (int i = 0; i < settlements.Count; i++)
-                        localEconomies[i] = ClassicEconomy.Advance(localEconomies[i], settlements[i].Kind, Tick, LocalResearch(i, "Food Tax") != 0 ? 10 : 0);
+                        localEconomies[i] = ClassicEconomy.Advance(localEconomies[i], settlements[i].Kind, Tick,
+                            LocalResearch(i, "Food Tax") != 0 ? 10 : 0, SettlementPopulationGrowthLimit(i),
+                            SettlementStockCapacity(i,true), SettlementStockCapacity(i,false));
             }
             else if (Tick % TicksPerSecond == 0) Produce();
             if (Result == MatchResult.Running && (ClassicRules || Tick % (TicksPerSecond * 5) == 0)) PlanOpponent();
@@ -1076,7 +1078,7 @@ namespace Aoc.Simulation
                 if (owned)
                 {
                     SettlementEconomy site = localEconomies[siteId];
-                    transferred = ClassicSupply.Transfer(ref site, ref mule, mule.TransportAction, ClassicEconomy.Capacity(settlements[siteId].Kind),
+                    transferred = ClassicSupply.Transfer(ref site, ref mule, mule.TransportAction, SettlementStockCapacity(siteId, mule.TransportAction == TransportAction.UnloadGold || mule.TransportAction == TransportAction.LoadGold),
                         mule.TransportLoadLimit > 0 ? mule.TransportLoadLimit : LargeCargoLoad);
                     localEconomies[siteId] = site;
                 }

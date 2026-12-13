@@ -68,6 +68,28 @@ namespace Aoc.Tests
             Assert.That(state.Gold, Is.EqualTo(ClassicEconomy.StockLimit));
         }
 
+        /// <summary>Natural growth stops at the authored target, without deleting manually added population.</summary>
+        [TestCase(39,40)]
+        [TestCase(40,40)]
+        [TestCase(45,45)]
+        public void AuthoredGrowthTargetDoesNotErasePopulation(int start,int expected)
+        {
+            var state=ClassicEconomy.Advance(new SettlementEconomy { Population=start },SettlementKind.Village,
+                ClassicEconomy.GrowthTicks,populationGrowthLimit:40,foodCapacity:12);
+            Assert.That(state.Population,Is.EqualTo(expected));
+            Assert.That(state.Food,Is.LessThanOrEqualTo(12));
+        }
+
+        /// <summary>Separate resource capacities bound production without deleting previously stored overflow.</summary>
+        [Test]
+        public void AuthoredProductionPreservesExistingStock()
+        {
+            var state=ClassicEconomy.Advance(new SettlementEconomy { Population=100,Gold=50,Food=2 },
+                SettlementKind.Fortress,ClassicEconomy.ProductionTicks,10,100,40,5);
+            Assert.That(state.Gold,Is.EqualTo(50));
+            Assert.That(state.Food,Is.EqualTo(5));
+        }
+
         [Test]
         public void RecruitmentDebitsOnlyTheSelectedOwnedSite()
         {

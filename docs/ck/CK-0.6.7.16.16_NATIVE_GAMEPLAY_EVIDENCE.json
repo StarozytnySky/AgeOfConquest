@@ -1,0 +1,697 @@
+{
+  "schema": 1,
+  "map_count": 22,
+  "totals": {
+    "economic_sites": 735,
+    "complete_inventory": 735,
+    "blocked_anchor": 623,
+    "blocked_with_free_approach": 615,
+    "blocked_without_free_approach": 8
+  },
+  "population_capacities": {
+    "0": 298,
+    "75": 4,
+    "20": 4,
+    "70": 170,
+    "100": 115,
+    "60": 38,
+    "150": 1,
+    "80": 100,
+    "90": 2,
+    "200": 1,
+    "50": 2
+  },
+  "opt_in_candidates": 13,
+  "scripts": {
+    "SUBAI\\UNIT_CAPTURE.VS": "154b8b752d2cc084129f3586e0d5c5380d41ef1408b2d4851afe1bea821c8cd2",
+    "SUBAI\\TOWNHALL_ADDPOP.VS": "0cc9c8b024c953df3a29df5966ddafeccd1872fbc3c20f49315fe60b67a6a1f2",
+    "SUBAI\\PEASANT_ENTER.VS": "a92f85194a44b532888c07589391f7d3caa08f37ea906d9ec42e68f1bff85265",
+    "AI\\ES_VILLAGE.VS": "a2a419fce3decc9e8d2b83352cac7fe0d30b0bcb71d1c1e98002e69bb687db82",
+    "AI\\ESH_BUILDARMY.VS": "fb6fc15935ef1ec8435e11d458e5981e8291e446522f55c4d786349f5af5f067"
+  },
+  "maps": [
+    {
+      "name": "Ascendancy (normal)",
+      "filename": "Ascendency.bfhp",
+      "source_sha256": "554f3470bf3d895023498d6a2ff4713599e2a2ae41641702b01b621da1fc3a82",
+      "counts": {
+        "economic_sites": 40,
+        "complete_inventory": 40,
+        "blocked_anchor": 36,
+        "blocked_with_free_approach": 36
+      },
+      "population_capacities": {
+        "0": 32,
+        "75": 4,
+        "20": 4
+      },
+      "preview": {
+        "blockers": [
+          "owner:unmapped",
+          "player:AI",
+          "player:difficulty",
+          "player:relations"
+        ],
+        "compatible": false,
+        "mixed_homes": [],
+        "owner_independent_landmarks": [],
+        "victory": "1 Elimination",
+        "threshold": 0
+      }
+    },
+    {
+      "name": "Battle for Stonehenge (normal)",
+      "filename": "Battle for Stonehenge.BFHP",
+      "source_sha256": "8a058bd40382d02e25a8c2fd889d1da940e2c7558d46dc94c04852e51d3d34f0",
+      "counts": {
+        "economic_sites": 39,
+        "complete_inventory": 39,
+        "blocked_anchor": 33,
+        "blocked_with_free_approach": 33
+      },
+      "population_capacities": {
+        "70": 9,
+        "100": 5,
+        "60": 2,
+        "150": 1,
+        "0": 11,
+        "80": 10,
+        "90": 1
+      },
+      "preview": {
+        "blockers": [
+          "owner:unmapped",
+          "player:allied",
+          "player:relations"
+        ],
+        "compatible": false,
+        "mixed_homes": [],
+        "owner_independent_landmarks": [],
+        "victory": "1 Elimination",
+        "threshold": 0
+      }
+    },
+    {
+      "name": "Four kingdoms (normal)",
+      "filename": "Four kingdoms.BFHP",
+      "source_sha256": "2702de0331541304b97f3afb4336cc3097406adfaa7879186db3f76e28e7aad8",
+      "counts": {
+        "economic_sites": 25,
+        "complete_inventory": 25,
+        "blocked_anchor": 20,
+        "blocked_with_free_approach": 20
+      },
+      "population_capacities": {
+        "70": 9,
+        "100": 5,
+        "0": 8,
+        "80": 3
+      },
+      "preview": {
+        "blockers": [
+          "owner:unmapped"
+        ],
+        "compatible": false,
+        "mixed_homes": [],
+        "owner_independent_landmarks": [],
+        "victory": "1 Elimination",
+        "threshold": 0
+      }
+    },
+    {
+      "name": "I of the sea (normal)",
+      "filename": "I of the sea.BFHP",
+      "source_sha256": "b6b168ec93aae13bdfbb2f7fbd6a7ff8514703a39bf9dea2a583873e9db65a92",
+      "counts": {
+        "economic_sites": 26,
+        "complete_inventory": 26,
+        "blocked_anchor": 22,
+        "blocked_with_free_approach": 22
+      },
+      "population_capacities": {
+        "60": 1,
+        "100": 4,
+        "70": 4,
+        "0": 13,
+        "80": 4
+      },
+      "preview": {
+        "blockers": [
+          "owner:unmapped"
+        ],
+        "compatible": false,
+        "mixed_homes": [
+          {
+            "slot": 1,
+            "declared": "Roman",
+            "hall": "GTownhall"
+          },
+          {
+            "slot": 2,
+            "declared": "Gaul",
+            "hall": "RTownhall"
+          }
+        ],
+        "owner_independent_landmarks": [],
+        "victory": "1 Elimination",
+        "threshold": 0
+      }
+    },
+    {
+      "name": "Island chaos (normal)",
+      "filename": "Island chaos.BFHP",
+      "source_sha256": "e3b806622feca10a168d44b03b99ee824c4e75d2a0aedf6f4a2ff665ea7fd6dc",
+      "counts": {
+        "economic_sites": 36,
+        "complete_inventory": 36,
+        "blocked_anchor": 30,
+        "blocked_with_free_approach": 30
+      },
+      "population_capacities": {
+        "70": 12,
+        "100": 6,
+        "60": 1,
+        "0": 12,
+        "80": 5
+      },
+      "preview": {
+        "blockers": [],
+        "compatible": true,
+        "mixed_homes": [],
+        "owner_independent_landmarks": [],
+        "victory": "1 Elimination",
+        "threshold": 0
+      }
+    },
+    {
+      "name": "Island troubles (huge)",
+      "filename": "Island troubles.BFHP",
+      "source_sha256": "aaa5e85797a70ab7c914f720d0743dba9fe9de56ba5285ef88f9f9a739f2df40",
+      "counts": {
+        "economic_sites": 85,
+        "complete_inventory": 85,
+        "blocked_anchor": 77,
+        "blocked_with_free_approach": 74,
+        "blocked_without_free_approach": 3
+      },
+      "population_capacities": {
+        "60": 6,
+        "100": 8,
+        "70": 25,
+        "80": 18,
+        "0": 28
+      },
+      "preview": {
+        "blockers": [
+          "owner:unmapped"
+        ],
+        "compatible": false,
+        "mixed_homes": [
+          {
+            "slot": 2,
+            "declared": "Roman",
+            "hall": "GTownhall"
+          },
+          {
+            "slot": 5,
+            "declared": "Gaul",
+            "hall": "RTownhall"
+          }
+        ],
+        "owner_independent_landmarks": [],
+        "victory": "1 Elimination",
+        "threshold": 0
+      }
+    },
+    {
+      "name": "Island war (normal)",
+      "filename": "Islands war.BFHP",
+      "source_sha256": "b2567185e7b2c202e0efab36e15d48221090bda5f7c9c760d7c031e0ed5e7a27",
+      "counts": {
+        "economic_sites": 29,
+        "complete_inventory": 29,
+        "blocked_anchor": 23,
+        "blocked_with_free_approach": 23
+      },
+      "population_capacities": {
+        "70": 9,
+        "100": 6,
+        "80": 1,
+        "0": 13
+      },
+      "preview": {
+        "blockers": [],
+        "compatible": true,
+        "mixed_homes": [],
+        "owner_independent_landmarks": [],
+        "victory": "1 Elimination",
+        "threshold": 0
+      }
+    },
+    {
+      "name": "Mountain battlegrounds (normal)",
+      "filename": "Mountain Battlegrounds.BFHP",
+      "source_sha256": "bf0b1c0722f94d74f91a6db423c722f316fe87967f18d91a849e17a53cb47bbe",
+      "counts": {
+        "economic_sites": 44,
+        "complete_inventory": 44,
+        "blocked_anchor": 40,
+        "blocked_with_free_approach": 40
+      },
+      "population_capacities": {
+        "70": 9,
+        "100": 4,
+        "60": 1,
+        "0": 26,
+        "80": 4
+      },
+      "preview": {
+        "blockers": [],
+        "compatible": true,
+        "mixed_homes": [],
+        "owner_independent_landmarks": [],
+        "victory": "1 Elimination",
+        "threshold": 0
+      }
+    },
+    {
+      "name": "North and South (normal)",
+      "filename": "North and South.BFHP",
+      "source_sha256": "f36d96a98e0381b023f740127cda09ae9d6a4e17806819398c21eae1796ba76b",
+      "counts": {
+        "economic_sites": 36,
+        "complete_inventory": 36,
+        "blocked_anchor": 30,
+        "blocked_with_free_approach": 29,
+        "blocked_without_free_approach": 1
+      },
+      "population_capacities": {
+        "70": 11,
+        "100": 6,
+        "60": 2,
+        "80": 6,
+        "0": 11
+      },
+      "preview": {
+        "blockers": [],
+        "compatible": true,
+        "mixed_homes": [
+          {
+            "slot": 2,
+            "declared": "Gaul",
+            "hall": "RTownhall"
+          },
+          {
+            "slot": 5,
+            "declared": "Roman",
+            "hall": "GTownhall"
+          }
+        ],
+        "owner_independent_landmarks": [],
+        "victory": "1 Elimination",
+        "threshold": 0
+      }
+    },
+    {
+      "name": "River of Teutons (normal)",
+      "filename": "River of Teutons.BFHP",
+      "source_sha256": "b32f066335c474037b22b9d34ba8e9c6f2335ec77f0ace2338d3a96ce7c77129",
+      "counts": {
+        "economic_sites": 32,
+        "complete_inventory": 32,
+        "blocked_anchor": 26,
+        "blocked_with_free_approach": 26
+      },
+      "population_capacities": {
+        "60": 4,
+        "100": 6,
+        "70": 11,
+        "80": 3,
+        "0": 8
+      },
+      "preview": {
+        "blockers": [],
+        "compatible": true,
+        "mixed_homes": [],
+        "owner_independent_landmarks": [],
+        "victory": "1 Elimination",
+        "threshold": 0
+      }
+    },
+    {
+      "name": "Riverside (small)",
+      "filename": "Riverside.bfhp",
+      "source_sha256": "ad41e71246a557a078973f043d26e69f89cc2f34f0a780a56aaf9687b0ea9833",
+      "counts": {
+        "economic_sites": 8,
+        "complete_inventory": 8,
+        "blocked_anchor": 6,
+        "blocked_with_free_approach": 6
+      },
+      "population_capacities": {
+        "0": 2,
+        "100": 2,
+        "70": 4
+      },
+      "preview": {
+        "blockers": [],
+        "compatible": true,
+        "mixed_homes": [],
+        "owner_independent_landmarks": [],
+        "victory": "1 Elimination",
+        "threshold": 0
+      }
+    },
+    {
+      "name": "Shattered lands (normal)",
+      "filename": "Shattered lands.BFHP",
+      "source_sha256": "b0e6f13d4cc39d88ca982bd163caa6a95bf80c875db5da7620a49432df4f84f8",
+      "counts": {
+        "economic_sites": 42,
+        "complete_inventory": 42,
+        "blocked_anchor": 34,
+        "blocked_with_free_approach": 33,
+        "blocked_without_free_approach": 1
+      },
+      "population_capacities": {
+        "70": 8,
+        "100": 8,
+        "80": 8,
+        "0": 18
+      },
+      "preview": {
+        "blockers": [],
+        "compatible": true,
+        "mixed_homes": [],
+        "owner_independent_landmarks": [],
+        "victory": "1 Elimination",
+        "threshold": 0
+      }
+    },
+    {
+      "name": "The Teuton Sun (huge)",
+      "filename": "The Teuton Sun.BFHP",
+      "source_sha256": "1b0aac4968d0296e1a67db288bd26242179ef684dc8a17551ebb138170f210d9",
+      "counts": {
+        "economic_sites": 76,
+        "complete_inventory": 76,
+        "blocked_anchor": 67,
+        "blocked_with_free_approach": 67
+      },
+      "population_capacities": {
+        "60": 4,
+        "100": 8,
+        "70": 16,
+        "80": 15,
+        "0": 32,
+        "200": 1
+      },
+      "preview": {
+        "blockers": [],
+        "compatible": true,
+        "mixed_homes": [],
+        "owner_independent_landmarks": [],
+        "victory": "1 Elimination",
+        "threshold": 0
+      }
+    },
+    {
+      "name": "The battle for survival (normal)",
+      "filename": "The battle for survival.BFHP",
+      "source_sha256": "ac8fb6c3010a7c69c4f270dae7813ffa0458ed06c73c896abb9adf10b12dc190",
+      "counts": {
+        "economic_sites": 38,
+        "complete_inventory": 38,
+        "blocked_anchor": 33,
+        "blocked_with_free_approach": 33
+      },
+      "population_capacities": {
+        "60": 2,
+        "100": 5,
+        "70": 5,
+        "80": 5,
+        "0": 21
+      },
+      "preview": {
+        "blockers": [
+          "home:missing_ambiguous_or_race",
+          "player:control_or_slot"
+        ],
+        "compatible": false,
+        "mixed_homes": [],
+        "owner_independent_landmarks": [],
+        "victory": "1 Elimination",
+        "threshold": 0
+      }
+    },
+    {
+      "name": "The cross shaped islands (normal)",
+      "filename": "The cross shaped islands.BFHP",
+      "source_sha256": "f3602237738d7f06d6950f7921fc438df9128ef02ac09941bb9120b539c413b3",
+      "counts": {
+        "economic_sites": 23,
+        "complete_inventory": 23,
+        "blocked_anchor": 19,
+        "blocked_with_free_approach": 19
+      },
+      "population_capacities": {
+        "70": 2,
+        "100": 4,
+        "60": 6,
+        "0": 11
+      },
+      "preview": {
+        "blockers": [],
+        "compatible": true,
+        "mixed_homes": [],
+        "owner_independent_landmarks": [
+          "1109"
+        ],
+        "victory": "1 Elimination",
+        "threshold": 0
+      }
+    },
+    {
+      "name": "The deadly triangle (normal)",
+      "filename": "The deadly triangle.BFHP",
+      "source_sha256": "2fbe83b894d000aced5e285bdd63b08ef0156a850e0fd47a04f7b5aea1cd6dea",
+      "counts": {
+        "economic_sites": 25,
+        "complete_inventory": 25,
+        "blocked_anchor": 22,
+        "blocked_with_free_approach": 22
+      },
+      "population_capacities": {
+        "70": 5,
+        "100": 3,
+        "60": 1,
+        "0": 12,
+        "80": 4
+      },
+      "preview": {
+        "blockers": [
+          "owner:unmapped"
+        ],
+        "compatible": false,
+        "mixed_homes": [],
+        "owner_independent_landmarks": [],
+        "victory": "1 Elimination",
+        "threshold": 0
+      }
+    },
+    {
+      "name": "The Fall of Avalon (normal)",
+      "filename": "The fall of Avalon.BFHP",
+      "source_sha256": "55cead8eb53473b0c44f57530142a22e90bffd23f8e759b7b6aed31d2952981d",
+      "counts": {
+        "economic_sites": 19,
+        "complete_inventory": 19,
+        "blocked_anchor": 15,
+        "blocked_with_free_approach": 13,
+        "blocked_without_free_approach": 2
+      },
+      "population_capacities": {
+        "90": 1,
+        "100": 13,
+        "50": 2,
+        "80": 3
+      },
+      "preview": {
+        "blockers": [
+          "game:start_map",
+          "home:missing_ambiguous_or_race",
+          "owner:unmapped",
+          "player:AI",
+          "player:control_or_slot",
+          "player:difficulty"
+        ],
+        "compatible": false,
+        "mixed_homes": [
+          {
+            "slot": 4,
+            "declared": "Gaul",
+            "hall": "RTownhall"
+          },
+          {
+            "slot": 6,
+            "declared": "Gaul",
+            "hall": "RTownhall"
+          }
+        ],
+        "owner_independent_landmarks": [
+          "721",
+          "722",
+          "723",
+          "724",
+          "733"
+        ],
+        "victory": "4 Time limit (score)",
+        "threshold": 3600
+      }
+    },
+    {
+      "name": "The mountain wall (normal)",
+      "filename": "The mountain wall.BFHP",
+      "source_sha256": "d1a32e1e2bcac84a4f89c100e6951534c0d314c67f69833104418dbf361608a1",
+      "counts": {
+        "economic_sites": 30,
+        "complete_inventory": 30,
+        "blocked_anchor": 24,
+        "blocked_with_free_approach": 24
+      },
+      "population_capacities": {
+        "70": 9,
+        "100": 6,
+        "60": 4,
+        "80": 1,
+        "0": 10
+      },
+      "preview": {
+        "blockers": [],
+        "compatible": true,
+        "mixed_homes": [],
+        "owner_independent_landmarks": [],
+        "victory": "1 Elimination",
+        "threshold": 0
+      }
+    },
+    {
+      "name": "The northern coast (normal)",
+      "filename": "The northern coast.BFHP",
+      "source_sha256": "013f9ca73e442941a1ebb65c0ac7c27abcfdf7e504f29819fc07374498e7aa56",
+      "counts": {
+        "economic_sites": 27,
+        "complete_inventory": 27,
+        "blocked_anchor": 23,
+        "blocked_with_free_approach": 23
+      },
+      "population_capacities": {
+        "70": 6,
+        "100": 4,
+        "60": 1,
+        "0": 14,
+        "80": 2
+      },
+      "preview": {
+        "blockers": [],
+        "compatible": true,
+        "mixed_homes": [],
+        "owner_independent_landmarks": [],
+        "victory": "1 Elimination",
+        "threshold": 0
+      }
+    },
+    {
+      "name": "Trial of heroes (normal)",
+      "filename": "Trial of heroes.BFHP",
+      "source_sha256": "0ff2e5946b67529fe245bb19feb77b81a305b27bf783b663f9f821a68ae64ae2",
+      "counts": {
+        "economic_sites": 23,
+        "complete_inventory": 23,
+        "blocked_anchor": 19,
+        "blocked_with_free_approach": 19
+      },
+      "population_capacities": {
+        "70": 10,
+        "100": 4,
+        "60": 1,
+        "0": 8
+      },
+      "preview": {
+        "blockers": [
+          "owner:unmapped",
+          "player:control_or_slot"
+        ],
+        "compatible": false,
+        "mixed_homes": [],
+        "owner_independent_landmarks": [],
+        "victory": "1 Elimination",
+        "threshold": 0
+      }
+    },
+    {
+      "name": "Volcano (small)",
+      "filename": "Volcano.BFHP",
+      "source_sha256": "6d3faf99473ca11ea5f0519aa63454169cb08fa3b9e7c42b4fe90e69ec27232d",
+      "counts": {
+        "economic_sites": 8,
+        "complete_inventory": 8,
+        "blocked_anchor": 4,
+        "blocked_with_free_approach": 4
+      },
+      "population_capacities": {
+        "100": 4,
+        "80": 4
+      },
+      "preview": {
+        "blockers": [],
+        "compatible": true,
+        "mixed_homes": [],
+        "owner_independent_landmarks": [],
+        "victory": "1 Elimination",
+        "threshold": 0
+      }
+    },
+    {
+      "name": "X marks the spot (normal)",
+      "filename": "X marks the spot.BFHP",
+      "source_sha256": "1d7580f5a0ee7b748465b9a2e3bb9cd6f43db7be431c2a81acd12fd7740a9f5e",
+      "counts": {
+        "economic_sites": 24,
+        "complete_inventory": 24,
+        "blocked_anchor": 20,
+        "blocked_with_free_approach": 19,
+        "blocked_without_free_approach": 1
+      },
+      "population_capacities": {
+        "60": 2,
+        "100": 4,
+        "70": 6,
+        "80": 4,
+        "0": 8
+      },
+      "preview": {
+        "blockers": [],
+        "compatible": true,
+        "mixed_homes": [],
+        "owner_independent_landmarks": [],
+        "victory": "1 Elimination",
+        "threshold": 0
+      }
+    }
+  ],
+  "limitations": [
+    "The pass/terrain interpretation and capture approach are provisional; no route or Unity execution proven.",
+    "Natural growth uses the authored capacity as a target; explicit population addition remains unchanged.",
+    "Unmapped computer armies, human-only maps, source AI and static collision ownership remain unresolved."
+  ],
+  "verification": {
+    "python_tests": 290,
+    "python_suites": 31,
+    "python_passed": true,
+    "nunit_cases_authored": 9,
+    "nunit_executed": false,
+    "unity_executed": false,
+    "runtime_accepted": false
+  }
+}

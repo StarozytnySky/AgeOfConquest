@@ -11,9 +11,31 @@ namespace Aoc.Simulation
         public const int LoyaltyInterval = 2 * TicksPerSecond;
         public const int LoyaltyChangeCap = 10;
         private DiplomaticRelation[,] relations;
-        private readonly SortedDictionary<int, int> captureOrders = new SortedDictionary<int, int>();
+        private readonly struct CaptureIntent
+        {
+            public readonly int Site;
+            public readonly Position Approach;
+            public CaptureIntent(int site, Position approach) { Site=site; Approach=approach; }
+        }
+        private readonly SortedDictionary<int, CaptureIntent> captureOrders = new SortedDictionary<int, CaptureIntent>();
+
+        /// <summary>Source UNIT_CAPTURE requests a 250-unit approach; generated matches retain their existing radius.</summary>
+        private int ClassicCaptureRadius => NativePlan == null ? CaptureRadius : ClassicUnitCatalog.ReferenceDistance(250,true);
+
+        /// <summary>Choose a free authored approach without removing any source collision bits.</summary>
+        private bool TryCaptureApproach(Position origin, Position center, out Position approach)
+        {
+            approach=center;
+            if (NativePlan==null || navigation==null) return true;
+            int radius=ClassicCaptureRadius;
+            if (origin.DistanceSquared(center)<=(long)radius*radius && navigation.IsWalkable(origin))
+            { approach=origin; return true; }
+            if (navigation.IsWalkable(center)) return true;
+            return TryNativePlacement(center,origin,radius,out approach);
+        }
         private readonly List<int> expiredCaptureOrders = new List<int>();
         private readonly List<int> weakenCaptureOrders = new List<int>();
+        private readonly List<int> rerouteCaptureOrders = new List<int>();
         private int[] capturePresence; // One count per player per settlement, not just faction bits.
 
         /// <summary>Read the symmetric relation between two participating players.</summary>
@@ -41,7 +63,7 @@ namespace Aoc.Simulation
             if (next == DiplomaticRelation.Enemy) return;
             // Cancel hostile capture intents on a new ceasefire; allied and neutral players are not valid capture targets.
             expiredCaptureOrders.Clear();
-            foreach (var pair in captureOrders) if (TryGetUnit(pair.Key, out UnitState captor) && settlements[pair.Value].Owner >= 0 && !IsHostile(captor.Faction, settlements[pair.Value].Owner)) expiredCaptureOrders.Add(pair.Key);
+            foreach (var pair in captureOrders) if (TryGetUnit(pair.Key, out UnitState captor) && settlements[pair.Value.Site].Owner >= 0 && !IsHostile(captor.Faction, settlements[pair.Value.Site].Owner)) expiredCaptureOrders.Add(pair.Key);
             foreach (int id in expiredCaptureOrders)
             {
                 if (TryGetUnit(id, out UnitState captor)) ApplyMoveTo(id, captor.Position, 0);
@@ -65,17 +87,17 @@ namespace Aoc.Simulation
             int center = SettlementCenterAt(site);
             return center >= 0 && ClassicEconomy.IsOutpost(settlements[site].Kind) && structures[center].Health * 2 > structures[center].MaximumHealth;
         }
-        public int CaptureTarget(int faction, int unit) => OwnsLivingUnit(faction, unit) && captureOrders.TryGetValue(unit, out int site) ? site : -1;
+        public int CaptureTarget(int faction, int unit) => OwnsLivingUnit(faction, unit) && captureOrders.TryGetValue(unit, out var intent) ? intent.Site : -1;
 
         /// <summary>Read the visible active capture target for the source taunt animation.</summary>
         public bool TryGetCaptureVisualAction(int observer,int id,out Position target)
         {
             target = default;
             if (!TryGetUnit(id,out UnitState unit) || unit.ClassId != ClassicUnitClass.GVikingLord || !CanSeeUnit(observer,unit) ||
-                !captureOrders.TryGetValue(id,out int site) || (uint)site >= (uint)settlements.Count ||
-                settlements[site].CaptureFaction != unit.Faction ||
-                !TryGetKnownSettlement(observer,site,out var known,out bool current) || !current ||
-                unit.Position.DistanceSquared(known.Position) > (long)CaptureRadius*CaptureRadius) return false;
+                !captureOrders.TryGetValue(id,out var intent) || (uint)intent.Site >= (uint)settlements.Count ||
+                settlements[intent.Site].CaptureFaction != unit.Faction ||
+                !TryGetKnownSettlement(observer,intent.Site,out var known,out bool current) || !current ||
+                unit.Position.DistanceSquared(known.Position) > (long)ClassicCaptureRadius*ClassicCaptureRadius) return false;
             target = known.Position; return true;
         }
 
@@ -91,6 +113,8 @@ namespace Aoc.Simulation
                 if (squad != null) foreach (int member in squad.Members) if (OwnsLivingUnit(faction, member) && ClassicCombat.CanAttack(units[unitSlots[member]].ClassId)) valid.Add(member);
             }
             if (valid.Count == 0) return false;
+            if (NativePlan!=null && !TryCaptureApproach(units[unitSlots[valid.Min]].Position,settlements[siteId].Position,out _))
+                return false;
             int[] roster = new int[valid.Count]; valid.CopyTo(roster);
             orders.Add(new Order { Kind = OrderKind.Capture, Faction = faction, SettlementId = siteId, Members = roster }); return true;
         }
@@ -102,28 +126,58 @@ namespace Aoc.Simulation
             if (OutpostNeedsWeakening(order.SettlementId) && CanSeeStructure(order.Faction,SettlementCenterAt(order.SettlementId)))
             { ApplyStructureOrder(new Order { Kind = OrderKind.StructureAttack, Faction = order.Faction, TargetId = SettlementCenterAt(order.SettlementId), Members = order.Members, Append = true }); return; }
             Position center = settlements[order.SettlementId].Position;
+            var approaches = NativePlan != null ? new Dictionary<Position,Position?>() : null;
             foreach (int id in order.Members)
             {
                 if (!OwnsLivingUnit(order.Faction, id) || IsWaterUnit(units[unitSlots[id]].ClassId) || IsWildlife(units[unitSlots[id]].ClassId) || !ClassicCombat.CanAttack(units[unitSlots[id]].ClassId)) continue;
-                CancelTactical(id); SuspendHeroFollow(id); ApplyMoveTo(id, center, 0);
-                captureOrders[id] = order.SettlementId;
+                var origin=units[unitSlots[id]].Position;
+                Position approach=center;
+                if (approaches!=null)
+                {
+                    int radius=ClassicCaptureRadius;
+                    if (origin.DistanceSquared(center)<=(long)radius*radius && navigation.IsWalkable(origin))
+                        approach=origin;
+                    else
+                    {
+                        // Bounded per-order reuse for tightly grouped units; never alter the source mask.
+                        int x=World.XCell(origin.X,navigation.CellSizeMillimeters);
+                        int z=World.ZCell(origin.Z,navigation.CellSizeMillimeters);
+                        var key=new Position(x,z);
+                        if (!approaches.TryGetValue(key,out var candidate))
+                        {
+                            candidate=TryCaptureApproach(navigation.GetCellCenter(x,z),center,out var point) ? point : (Position?)null;
+                            approaches.Add(key,candidate);
+                        }
+                        if (!candidate.HasValue) continue;
+                        approach=candidate.Value;
+                    }
+                }
+                CancelTactical(id); SuspendHeroFollow(id); ApplyMoveTo(id, approach, 0);
+                captureOrders[id] = new CaptureIntent(order.SettlementId,approach);
             }
         }
         private void ResolveClassicCapture()
         {
             if (capturePresence == null) capturePresence = new int[settlements.Count * PlayerCount];
             Array.Clear(capturePresence, 0, capturePresence.Length);
-            expiredCaptureOrders.Clear(); weakenCaptureOrders.Clear();
+            expiredCaptureOrders.Clear(); weakenCaptureOrders.Clear(); rerouteCaptureOrders.Clear();
+            int radius=ClassicCaptureRadius;
             foreach (var pair in captureOrders)
             {
-                if (!TryGetUnit(pair.Key, out UnitState u) || !u.OnField || !CanCapture(u.Faction, pair.Value) || !u.Destination.Equals(settlements[pair.Value].Position))
+                int targetSite=pair.Value.Site;
+                if (!TryGetUnit(pair.Key, out UnitState u) || !u.OnField || !CanCapture(u.Faction, targetSite) || !u.Destination.Equals(pair.Value.Approach))
                 { expiredCaptureOrders.Add(pair.Key); continue; }
-                if (u.Position.DistanceSquared(settlements[pair.Value].Position) <= (long)CaptureRadius * CaptureRadius)
+                if (NativePlan!=null && !navigation.IsWalkable(pair.Value.Approach))
                 {
-                    if (OutpostNeedsWeakening(pair.Value))
+                    if (Tick % LoyaltyInterval == 0) rerouteCaptureOrders.Add(pair.Key);
+                    continue;
+                }
+                if (u.Position.DistanceSquared(settlements[targetSite].Position) <= (long)radius * radius)
+                {
+                    if (OutpostNeedsWeakening(targetSite))
                     {
                         // Convert an arrived capture intent after iteration, avoiding mutation of the sorted order map.
-                        if (CanSeeStructure(u.Faction,SettlementCenterAt(pair.Value))) weakenCaptureOrders.Add(pair.Key);
+                        if (CanSeeStructure(u.Faction,SettlementCenterAt(targetSite))) weakenCaptureOrders.Add(pair.Key);
                         continue;
                     }
                     // Native UNIT_CAPTURE reveals an invisible soldier before its loyalty-reducing taunt.
@@ -132,17 +186,24 @@ namespace Aoc.Simulation
                         if (hiddenOwners.TryGetValue(u.Id, out var hiding)) RevealRitualUnit(u.Id, hiding);
                         u.RitualHidden = false; units[unitSlots[u.Id]] = u;
                     }
-                    capturePresence[pair.Value * PlayerCount + u.Faction]++;
+                    capturePresence[targetSite * PlayerCount + u.Faction]++;
                 }
             }
             foreach (int id in expiredCaptureOrders) captureOrders.Remove(id);
+            foreach (int id in rerouteCaptureOrders)
+                if (captureOrders.TryGetValue(id,out var intent) && TryGetUnit(id,out var reroutedCaptor) &&
+                    TryCaptureApproach(reroutedCaptor.Position,settlements[intent.Site].Position,out var approach))
+                {
+                    ApplyMoveTo(id,approach,0);
+                    captureOrders[id]=new CaptureIntent(intent.Site,approach);
+                }
             foreach (int id in weakenCaptureOrders)
-                if (captureOrders.TryGetValue(id,out int targetSite) && TryGetUnit(id,out UnitState captor))
-                    ApplyStructureOrder(new Order { Kind = OrderKind.StructureAttack, Faction = captor.Faction, TargetId = SettlementCenterAt(targetSite), Members = new[] { id }, Append = true });
+                if (captureOrders.TryGetValue(id,out var targetIntent) && TryGetUnit(id,out UnitState captor))
+                    ApplyStructureOrder(new Order { Kind = OrderKind.StructureAttack, Faction = captor.Faction, TargetId = SettlementCenterAt(targetIntent.Site), Members = new[] { id }, Append = true });
             for (int i = 0; i < settlements.Count; i++)
             {
                 SettlementState site = settlements[i];
-                int presence = useSpatialGrid ? grid.Presence(units, site.Position, CaptureRadius) : LocalCapturePresence(site.Position);
+                int presence = useSpatialGrid ? grid.Presence(units, site.Position, radius) : LocalCapturePresence(site.Position);
                 int attacker = -1, attackers = 0;
                 bool contested = false;
                 for (int f = 0; f < PlayerCount; f++)
@@ -172,7 +233,7 @@ namespace Aoc.Simulation
             int presence = 0;
             for (int i = 0; i < units.Count; i++)
             {
-                UnitState u = units[i]; if (u.OnField && !IsWaterUnit(u.ClassId) && !IsWildlife(u.ClassId) && u.ClassId != ClassicUnitClass.Wagon && u.ClassId != ClassicUnitClass.Peasant && u.Position.DistanceSquared(position) <= (long)CaptureRadius * CaptureRadius) presence |= 1 << u.Faction;
+                UnitState u = units[i]; if (u.OnField && !IsWaterUnit(u.ClassId) && !IsWildlife(u.ClassId) && u.ClassId != ClassicUnitClass.Wagon && u.ClassId != ClassicUnitClass.Peasant && u.Position.DistanceSquared(position) <= (long)ClassicCaptureRadius * ClassicCaptureRadius) presence |= 1 << u.Faction;
 
             }
             return presence;
@@ -284,7 +345,7 @@ namespace Aoc.Simulation
                 long score = origin.DistanceSquared(site.Position);
                 // Prefer a neutral site before an enemy stronghold when both are similarly accessible.
                 if (site.Owner >= 0) score += 16000L * 16000;
-                if (score < best) { best = score; goal = i; }
+                if (score < best && (NativePlan==null || TryCaptureApproach(origin,site.Position,out _))) { best = score; goal = i; }
             }
             if (goal >= 0)
             {

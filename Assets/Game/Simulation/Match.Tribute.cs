@@ -57,7 +57,7 @@ namespace Aoc.Simulation
                     existing.Faction == owner && existing.TransportAction != TransportAction.None) continue;
                 tributeCarriers[source] = -1;
                 var stock = localEconomies[source]; var target = localEconomies[destination];
-                int cap = ClassicEconomy.Capacity(settlements[destination].Kind);
+                int goldCap = SettlementStockCapacity(destination,true), foodCap = SettlementStockCapacity(destination,false);
                 // Avoid launching into a full destination. Remaining cargo is retained if capacity changes en route.
                 int availableGold = stock.Gold; int availableFood = stock.Food;
                 if (outpost)
@@ -66,8 +66,8 @@ namespace Aoc.Simulation
                     if (garrisons[source].Count > 0) availableFood = Math.Max(0, availableFood - 100);
                     if (OutpostSellsFood(owner,source)) availableFood = 0;
                 }
-                bool gold = availableGold > MinimumCargoCreationStock && target.Gold < cap;
-                if (!gold && (availableFood <= MinimumCargoCreationStock || target.Food >= cap)) continue;
+                bool gold = availableGold > MinimumCargoCreationStock && target.Gold < goldCap;
+                if (!gold && (availableFood <= MinimumCargoCreationStock || target.Food >= foodCap)) continue;
                 int yard = ShipyardAt(source), targetYard = ShipyardAt(destination);
                 bool boat = OwnsTransportSite(owner,destination) && NavalEnabled && shipyardDocks.TryGetValue(yard,out DockPair from) && shipyardDocks.TryGetValue(targetYard,out DockPair to) &&
                     structures[yard].Alive && structures[targetYard].Alive && WaterRegion(from.Water) == WaterRegion(to.Water);

@@ -27,10 +27,10 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Increase only the gold store of a stronghold, clamping to the existing storage capacity.</summary>
-        public static SettlementEconomy ApplyGoldenRain(SettlementEconomy stock, SettlementKind kind)
+        public static SettlementEconomy ApplyGoldenRain(SettlementEconomy stock, SettlementKind kind, int goldCapacity = -1)
         {
             if (kind == SettlementKind.Fortress || kind == SettlementKind.City)
-                stock.Gold = (int)Math.Min(ClassicEconomy.Capacity(kind), (long)stock.Gold + GoldenRainGold);
+                stock.Gold = (int)Math.Max(stock.Gold, Math.Min(goldCapacity < 0 ? ClassicEconomy.Capacity(kind) : goldCapacity, (long)stock.Gold + GoldenRainGold));
             return stock;
         }
 
@@ -197,7 +197,7 @@ namespace Aoc.Simulation
             if (globalRitualKind == GlobalRitual.GoldenRain)
             {
                 for (int i = 0; i < settlements.Count; i++)
-                    localEconomies[i] = ClassicGlobalRituals.ApplyGoldenRain(localEconomies[i],settlements[i].Kind);
+                    localEconomies[i] = ClassicGlobalRituals.ApplyGoldenRain(localEconomies[i],settlements[i].Kind,SettlementStockCapacity(i,true));
             }
             else if (globalRitualKind == GlobalRitual.DeathWish)
             {

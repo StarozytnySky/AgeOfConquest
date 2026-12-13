@@ -349,6 +349,7 @@ namespace Aoc.Simulation
                 if (!building.Alive || !ValidPlayer(owner) || IsEliminated(owner)) continue;
                 if (building.Kind == ClassicStructureKind.Gate)
                 {
+                    if (NativePlan != null && !HasNativeGatePanel(id)) continue;
                     ClassicGateMode mode = EffectiveGateMode(building.GateMode, building.GateOverrideUntilTick, Tick);
                     if (mode != building.GateMode)
                     {
