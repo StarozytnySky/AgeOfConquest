@@ -5,13 +5,16 @@ namespace Aoc.Tests
 {
     public sealed class ClassicConquestTests
     {
-        [Test]
-        public void EquipmentIsReversibleAndCannotBeDuplicated()
+        /// <summary>Pickup and drop preserve item identity; the original chest marker is not carried into the inventory.</summary>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void EquipmentIsReversibleAndCannotBeDuplicated(bool inNativeChest)
         {
             using var match = new Match(classicRules: true);
             UnitState hero = match.UnitAt(0);
             int maximum = match.GetUnitSpec(hero).Health;
-            int item = match.PlaceItem(ClassicItem.EagleFeather, hero.Position);
+            int item = match.PlaceItem(ClassicItem.EagleFeather, hero.Position,inNativeChest);
+            Assert.That(match.GroundItemAt(match.GroundItemCount-1).InNativeChest,Is.EqualTo(inNativeChest));
             Assert.That(match.QueueItemPickup(0, hero.Id, item), Is.True);
             match.QueueItemPickup(0, hero.Id, item);
             match.Step();
@@ -23,7 +26,11 @@ namespace Aoc.Tests
             Assert.That(match.InventoryAt(0, hero.Id, 0).Empty, Is.True);
             Assert.That(match.GetUnitSpec(match.UnitAt(0)).Health, Is.EqualTo(maximum));
             int copies = 0;
-            for (int i = 0; i < match.GroundItemCount; i++) if (match.GroundItemAt(i).Item.Id == item) copies++;
+            for (int i = 0; i < match.GroundItemCount; i++) if (match.GroundItemAt(i).Item.Id == item)
+            {
+                copies++;
+                Assert.That(match.GroundItemAt(i).InNativeChest,Is.False);
+            }
             Assert.That(copies, Is.EqualTo(1));
         }
 

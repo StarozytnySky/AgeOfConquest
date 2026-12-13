@@ -24,9 +24,11 @@ namespace Aoc.Prototype
         private readonly Material wallMaterial, wallShadowMaterial;
         private readonly LocalClassicArchitecturePack serviceBodies, serviceShadows;
         private readonly Material serviceMaterial, serviceShadowMaterial;
-        private readonly LocalClassicArchitecturePack nativeBodies, nativeShadows, nativeFish;
-        private readonly Material nativeMaterial, nativeShadowMaterial, nativeFishMaterial;
+        private readonly LocalClassicArchitecturePack nativeBodies, nativeShadows, nativeFish, nativeMotion;
+        private readonly Material nativeMaterial, nativeShadowMaterial, nativeFishMaterial, nativeMotionMaterial;
         private readonly int[] nativeFishFrames;
+        private readonly int[] nativeMotionStarts;
+        private readonly List<NativeDecorPlacement>[] nativeMotionStatic;
         internal int VisibleAnimatedFishCount { get; private set; }
         private readonly List<NativeDecorPlacement>[] nativeStatic, nativeFishStatic;
         private readonly int[] nativeVillageSlots;
@@ -36,7 +38,8 @@ namespace Aoc.Prototype
         internal int MissingNativeDecorCount { get; private set; }
         internal long NativeDecorAtlasBytes => !UsesNativeDecor ? 0L : 4L *
             (nativeBodies.Width * nativeBodies.Height + (nativeShadows == null ? 0 : nativeShadows.Width * nativeShadows.Height) +
-                (nativeFish == null ? 0 : nativeFish.Width * nativeFish.Height));
+                (nativeFish == null ? 0 : nativeFish.Width * nativeFish.Height) +
+                (nativeMotion == null ? 0 : nativeMotion.Width * nativeMotion.Height));
 
         private readonly struct NativeDecorPlacement
         {
@@ -174,6 +177,18 @@ namespace Aoc.Prototype
                                 nativeShadowMaterial.SetFloat("_SrcBlend",(float)BlendMode.SrcAlpha);
                                 nativeShadowMaterial.SetFloat("_DstBlend",(float)BlendMode.OneMinusSrcAlpha);
                             }
+                            nativeMotion = LocalClassicArchitecturePack.TryLoadNativeDecor(match.Environment.Season,false,motion:true);
+                            if (nativeMotion != null)
+                            {
+                                nativeMotionMaterial = new Material(nativeMaterial) { name = "Authored moving fountains and wells", mainTexture = nativeMotion.Texture };
+                                nativeMotionStarts = new int[nativeBodies.EntryCount]; Array.Fill(nativeMotionStarts,-1);
+                                foreach (var id in new[] { "fountain", "well1", "well2" })
+                                {
+                                    int body = nativeBodies.Find(id);
+                                    if (body >= 0) nativeMotionStarts[body] = nativeMotion.Find(id+"-motion-00");
+                                }
+                                nativeMotionStatic = new List<NativeDecorPlacement>[match.NativePlan.Assembly.World.ChunkCount];
+                            }
                             nativeVillageSlots = new int[match.SettlementCount]; Array.Fill(nativeVillageSlots,-1);
                             nativeTowerSlots = new int[match.StructureCount]; Array.Fill(nativeTowerSlots,-1);
                             if (nativeFishFrames != null) nativeFishStatic = new List<NativeDecorPlacement>[match.NativePlan.Assembly.World.ChunkCount];
@@ -196,7 +211,8 @@ namespace Aoc.Prototype
                 if (nativeMaterial != null) UnityEngine.Object.Destroy(nativeMaterial);
                 if (nativeShadowMaterial != null) UnityEngine.Object.Destroy(nativeShadowMaterial);
                 if (nativeFishMaterial != null) UnityEngine.Object.Destroy(nativeFishMaterial);
-                nativeBodies?.Dispose(); nativeShadows?.Dispose(); nativeFish?.Dispose();
+                if (nativeMotionMaterial != null) UnityEngine.Object.Destroy(nativeMotionMaterial);
+                nativeBodies?.Dispose(); nativeShadows?.Dispose(); nativeFish?.Dispose(); nativeMotion?.Dispose();
                 shadowPack?.Dispose();
                 local?.Dispose();
                 throw;
@@ -536,7 +552,8 @@ namespace Aoc.Prototype
             void Add(Position position,int body,int shadow,bool visibleOnly=false,int directionX=0,int directionY=0)
             {
                 int chunk = assembly.World.ChunkAt(position);
-                var target = visibleOnly && nativeFishStatic != null ? nativeFishStatic : lists;
+                var target = visibleOnly && nativeFishStatic != null ? nativeFishStatic :
+                    nativeMotionStarts != null && nativeMotionStarts[body] >= 0 ? nativeMotionStatic : lists;
                 if (target[chunk] == null) target[chunk] = new List<NativeDecorPlacement>();
                 target[chunk].Add(new NativeDecorPlacement(position,body,shadow,visibleOnly,directionX,directionY));
             }
@@ -576,14 +593,32 @@ namespace Aoc.Prototype
                     new Vector4(tint.r,tint.g,tint.b,!current && depthScale < 1f ? 1f : 0f));
             }
             FlushLayerBatch(camera,depthScale,count,shadows,nativeMaterial,nativeShadowMaterial);
+            count=shadows=0;
+            if (nativeMotionStatic != null)
+            {
+                for (int chunk=0;chunk<nativeMotionStatic.Length;chunk++)
+                {
+                    if (nativeMotionStatic[chunk] == null || !chunks.IsResidentVisible(chunk)) continue;
+                    foreach (var item in nativeMotionStatic[chunk])
+                    {
+                        FogState fog = match.Fog == null ? FogState.Visible : match.Fog.At(0,item.Position);
+                        if (fog == FogState.Unexplored) continue;
+                        int start = nativeMotionStarts[item.Body];
+                        int frame = MotionFrame(start,match.Tick,reducedMotion || fog != FogState.Visible);
+                        Add(item.Position,frame,item.Shadow,new Vector4(1,1,1,fog == FogState.Remembered && depthScale < 1f ? 1f : 0f),true);
+                    }
+                }
+                FlushLayerBatch(camera,depthScale,count,shadows,nativeMotionMaterial,nativeShadowMaterial);
+            }
             RenderNativeFish(match,camera,chunks,depthScale,reducedMotion);
 
-            void Add(Position position,int body,int shadow,Vector4 tint)
+            void Add(Position position,int body,int shadow,Vector4 tint,bool motion=false)
             {
+                var pack = motion ? nativeMotion : nativeBodies;
                 var center=new Vector3(position.X/1000f,chunks.GroundHeight(position),position.Z/1000f);
-                var entry=nativeBodies.At(body);
+                var entry=pack.At(body);
                 cards[count]=entry.Matrix(center+Vector3.up*bodyLift,camera,EffectivePixelsPerUnit);
-                frames[count]=entry.Frame(nativeBodies.Width,nativeBodies.Height);
+                frames[count]=entry.Frame(pack.Width,pack.Height);
                 tints[count++]=tint;
                 if (shadow >= 0 && nativeShadowMaterial != null && camera.transform.forward.y < -.05f)
                 {
@@ -594,10 +629,18 @@ namespace Aoc.Prototype
                 VisibleNativeDecorCount++;
                 if (count == Capacity)
                 {
-                    FlushLayerBatch(camera,depthScale,count,shadows,nativeMaterial,nativeShadowMaterial);
+                    FlushLayerBatch(camera,depthScale,count,shadows,motion ? nativeMotionMaterial : nativeMaterial,nativeShadowMaterial);
                     count=shadows=0;
                 }
             }
+        }
+
+        /// <summary>Sample the exact 200ms per-row source clock, frozen for remembered or reduced-motion objects.</summary>
+        internal static int MotionFrame(int start,int tick,bool reducedMotion)
+        {
+            int rows = start == 0 || start == 5 ? 5 : start == 10 ? 14 : 0;
+            if (rows == 0) return -1;
+            return start + (reducedMotion ? 0 : (int)((long)Math.Max(0,tick)*1000/Match.TicksPerSecond/200%rows));
         }
 
         /// <summary>Resolve a complete animation once; old or incomplete packs retain their static fish.</summary>
@@ -723,7 +766,8 @@ namespace Aoc.Prototype
             if (nativeMaterial != null) UnityEngine.Object.Destroy(nativeMaterial);
             if (nativeShadowMaterial != null) UnityEngine.Object.Destroy(nativeShadowMaterial);
             if (nativeFishMaterial != null) UnityEngine.Object.Destroy(nativeFishMaterial);
-            nativeBodies?.Dispose(); nativeShadows?.Dispose(); nativeFish?.Dispose();
+            if (nativeMotionMaterial != null) UnityEngine.Object.Destroy(nativeMotionMaterial);
+            nativeBodies?.Dispose(); nativeShadows?.Dispose(); nativeFish?.Dispose(); nativeMotion?.Dispose();
             shadowPack?.Dispose();
             local?.Dispose();
         }

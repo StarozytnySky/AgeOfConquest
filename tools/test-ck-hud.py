@@ -63,5 +63,18 @@ class HudTests(unittest.TestCase):
                 with self.assertRaises(ValueError): hud.export(Path(d),target)
             self.assertFalse(target.exists())
 
+    def test_cursor_hotspot_and_mask(self):
+        palette=bytearray(1024); palette[4:8]=bytes((0,0,255,0))
+        xor=bytearray(1024); xor[31*32]=1
+        mask=bytearray([255]*128); mask[31*4]=127
+        dib=struct.pack("<IiiHHIIiiII",40,32,64,1,8,0,0,0,0,256,0)+palette+xor+mask
+        raw=struct.pack("<HHH",0,2,1)+struct.pack("<BBBBHHII",32,32,0,0,3,7,len(dib),22)+dib
+        w,h,pixels,hotspot=hud.decode_cursor(raw)
+        self.assertEqual((w,h,hotspot),(32,32,(3,7)))
+        self.assertEqual(pixels[:8],bytes((255,0,0,255,0,0,0,0)))
+        with self.assertRaises(ValueError): hud.decode_cursor(raw[:-1])
+        bad=bytearray(raw); bad[22+2088+31*4]=255
+        with self.assertRaises(ValueError): hud.decode_cursor(bad)
+
 if __name__ == "__main__":
     unittest.main()

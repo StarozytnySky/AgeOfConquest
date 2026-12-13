@@ -1573,5 +1573,37 @@
     "frameDuration": 72,
     "duration": 720,
     "opacityPercent": 50
-  }
+  },
+  "motionAnimations": [
+    {
+      "id": "well1",
+      "entity": "ENTITIES\\MAPOBJECTS\\BUNAR\\BUNAR_ASW.ENT.XML",
+      "entitySha256": "02eba02c61f471d6bde02c0f134026cc04846c041fd261ce217938a171d15e0e",
+      "source": "ENTITIES\\MAPOBJECTS\\BUNAR\\BUNAR_ASW.RLE.MMP",
+      "sourceSha256": "12b0fbcf2a4701224ad9bf3c43b3500f039b36fd0f7dfbb258905b20696b19c4",
+      "rows": 5,
+      "frameDuration": 200,
+      "duration": 1000
+    },
+    {
+      "id": "well2",
+      "entity": "ENTITIES\\MAPOBJECTS\\BUNAR2_ASW\\BUNAR2_ASW.ENT.XML",
+      "entitySha256": "28ec7c76513e88697ad3f95bd4e3c0f8e1b96db9749a2a3d29716ee3bcb07b93",
+      "source": "ENTITIES\\MAPOBJECTS\\BUNAR2_ASW\\BUNAR2_ASW.RLE.MMP",
+      "sourceSha256": "21fca3e1509f35c76e11c057e89257a7e8fe579882781b09b47ade68c8784e90",
+      "rows": 14,
+      "frameDuration": 200,
+      "duration": 2800
+    },
+    {
+      "id": "fountain",
+      "entity": "ENTITIES\\MAPOBJECTS\\RWELL\\RWELL.ENT.XML",
+      "entitySha256": "57ba273b944fee62e90dfa8b523ae4441246b70023ca8b0fc311dde24ec08cf5",
+      "source": "ENTITIES\\MAPOBJECTS\\RWELL\\RWELL.RLE.MMP",
+      "sourceSha256": "ae638b111146e2887ed4e33831f37191d3635827dbdb4040e2796d66c218d6a4",
+      "rows": 5,
+      "frameDuration": 200,
+      "duration": 1000
+    }
+  ]
 }

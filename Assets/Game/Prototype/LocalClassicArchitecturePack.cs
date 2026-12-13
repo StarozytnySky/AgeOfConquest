@@ -325,20 +325,20 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Load only the explicit local authored object pack; old packs remain usable.</summary>
-        internal static LocalClassicArchitecturePack TryLoadNativeDecor(WorldSeason season, bool shadows, bool fish = false)
+        internal static LocalClassicArchitecturePack TryLoadNativeDecor(WorldSeason season, bool shadows, bool fish = false, bool motion = false)
         {
-            if (fish && shadows || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return null;
+            if (fish && shadows || motion && (fish || shadows) || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return null;
             Texture2D texture = null;
             try
             {
                 string key = NativeDecorSeason(season);
                 string folder = Path.Combine(LocalClassicTerrainPack.LocalRoot,"native-decor-" + key);
-                string stem = fish ? "fish" : shadows ? "shadows" : "architecture";
+                string stem = motion ? "motion" : fish ? "fish" : shadows ? "shadows" : "architecture";
                 string jsonPath = Path.Combine(folder, stem + ".json");
                 if (!File.Exists(jsonPath)) return null;
                 var value = JsonUtility.FromJson<Descriptor>(System.Text.Encoding.UTF8.GetString(
                     LocalClassicTerrainPack.ReadBounded(jsonPath,131072)));
-                if (!ValidNativeDecor(value,key,shadows,fish)) throw new InvalidDataException("Invalid authored decoration descriptor.");
+                if (!ValidNativeDecor(value,key,shadows,fish,motion)) throw new InvalidDataException("Invalid authored decoration descriptor.");
                 texture = LocalClassicTerrainPack.LoadTexture(Path.Combine(folder, stem + ".png"),
                     value.sha256,value.width,value.height,false,false);
                 texture.wrapMode = TextureWrapMode.Clamp; texture.filterMode = FilterMode.Point;
@@ -355,17 +355,18 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Reject duplicate IDs, overlapping rectangles, invalid crops, and mismatched seasonal metadata.</summary>
-        internal static bool ValidNativeDecor(Descriptor value,string season,bool shadows,bool fish = false)
+        internal static bool ValidNativeDecor(Descriptor value,string season,bool shadows,bool fish = false,bool motion = false)
         {
-            if (fish && shadows || value == null || value.schema != (fish ? 9 : shadows ? 8 : 7) || value.season != season || value.width != 2048 ||
+            if (fish && shadows || motion && (fish || shadows) || value == null || value.schema != (motion ? 10 : fish ? 9 : shadows ? 8 : 7) || value.season != season || value.width != 2048 ||
                 (value.height != 512 && value.height != 1024 && value.height != 2048 && value.height != 4096) ||
                 value.pixelsPerWorldUnit != 44f || string.IsNullOrEmpty(value.sha256) || value.sha256.Length != 64 ||
-                value.entries == null || value.entries.Length == 0 || value.entries.Length > 512 || fish && value.entries.Length != 80) return false;
+                value.entries == null || value.entries.Length == 0 || value.entries.Length > 512 || fish && value.entries.Length != 80 || motion && value.entries.Length != 24) return false;
             for (int i = 0; i < value.entries.Length; i++)
             {
                 Entry e = value.entries[i];
                 if (e == null || string.IsNullOrEmpty(e.id) || e.id.Length > 64 ||
                     fish && e.id != "fish-swim-" + i.ToString("D2",System.Globalization.CultureInfo.InvariantCulture) ||
+                    motion && e.id != MotionEntryId(i) ||
                     i > 0 && string.CompareOrdinal(value.entries[i-1].id,e.id) >= 0 ||
                     e.width < 1 || e.height < 1 || e.width > 1024 || e.height > 1024 ||
                     e.x < 2 || e.y < 2 || e.x > value.width-e.width-2 || e.y > value.height-e.height-2 ||
@@ -379,6 +380,11 @@ namespace Aoc.Prototype
             }
             return true;
         }
+
+        /// <summary>Fixed sorted source rows for the three exact water-decoration loops.</summary>
+        internal static string MotionEntryId(int slot) => (uint)slot >= 24 ? null :
+            (slot < 5 ? "fountain" : slot < 10 ? "well1" : "well2") + "-motion-" +
+            (slot < 5 ? slot : slot < 10 ? slot-5 : slot-10).ToString("D2",System.Globalization.CultureInfo.InvariantCulture);
 
         /// <summary>Release the local GPU texture once.</summary>
         public void Dispose()

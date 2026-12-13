@@ -779,7 +779,7 @@ namespace Aoc.Simulation
                 if (!obj.Source.Attributes.TryGetValue("slot"+i,out string name) ||
                     !ClassicItems.TryFromSourceName(name,out kinds[i])) return;
             var ids=new int[count];
-            for (int i=0;i<count;i++) ids[i]=PlaceItem(kinds[i],point);
+            for (int i=0;i<count;i++) ids[i]=PlaceItem(kinds[i],point,inNativeChest:chest);
             nativeItemBags.Add(obj.Source.Id,ids);
             BindNative(obj,NativeBindingKind.ItemBag,ids[0]);
         }

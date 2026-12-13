@@ -50,6 +50,16 @@ namespace Aoc.Tests
             Assert.That(LocalClassicUnitPack.FidelityIds.Length+LocalClassicUnitPack.FidelityStart,Is.EqualTo(LocalClassicUnitPack.ClassCount));
         }
 
+        /// <summary>New gallery clips preserve stable IDs and never request an absent action pose.</summary>
+        [TestCase(47,97)]
+        [TestCase(56,106)]
+        [TestCase(57,107)]
+        public void SpecialGalleryMapping(int choice,int expected)
+        {
+            Assert.That(ClassicUnitComparison.GalleryClassIndex(choice),Is.EqualTo(expected));
+            Assert.That(LocalClassicUnitPack.AvailablePose(expected,2),Is.Zero);
+        }
+
         /// <summary>Preserve appended slots and avoid loading absent attack clips for transport and arrows.</summary>
         [Test]
         public void TraderAndProjectileMapping()

@@ -2027,6 +2027,7 @@ namespace Aoc.Prototype
                     (s.Kind == SettlementKind.Shipyard ? "Shipyard" : s.Kind == SettlementKind.GallicOutpost ? "Wooden outpost" : s.Kind == SettlementKind.RomanOutpost ? "Stone outpost" : s.Kind == SettlementKind.City ? L("City") : s.Fortress ? L("Fort") : L("Village")) + " / " + owner + capture + (current ? "" : " | " + L("Last seen")));
             }
             DrawConquestHud();
+            DrawGroundPicker();
             DrawCommandTooltip(layout, hoveredCommand, hoveredTitle);
             DrawMoveFeedback();
             if (dragging)

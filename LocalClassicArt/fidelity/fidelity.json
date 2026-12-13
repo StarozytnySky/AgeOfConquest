@@ -252,6 +252,405 @@
       ]
     },
     {
+      "classEntry": "CLASSES\\GDRUID.SC.XML",
+      "classSha256": "fe4737572752ad51a7b29f589b7cdbdff3518a8c01b90eaa08f7e40bf4dbdca2",
+      "entity": "ENTITIES\\UNITS\\GDRUID\\GDRUID.ENT.XML",
+      "entitySha256": "1962c0b9a7dc044434f294111e4e64488a2e20201c35e930a44ea2fd78133e2c",
+      "id": "GDruidBeforeSacrifice",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\UNITS\\GDRUID\\GDRUID_BEFORESACRIFICE.RLE.MMP",
+          "sha256": "a188df27e8e60974951c42ef10224fc09bc85124e01aa1a6ae7e50a0e219ebe8",
+          "animation": {
+            "idx": "18",
+            "name": "BeforeSacrifice",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "17",
+            "duration": "2250",
+            "default_duration": "150",
+            "action_time": "1950",
+            "step": "0"
+          },
+          "image": {
+            "idx": "4",
+            "file": "GDruid_BeforeSacrifice",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "15",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "exactRowMapping": true,
+          "frames": 120,
+          "width": 512,
+          "height": 1024
+        }
+      ]
+    },
+    {
+      "classEntry": "CLASSES\\RPRIEST.SC.XML",
+      "classSha256": "ad3ae2f818abe379d85ea78a71de4dab8c69e885978729d3abf3b3e9bc814909",
+      "entity": "ENTITIES\\UNITS\\RPRIEST\\RPRIEST.ENT.XML",
+      "entitySha256": "f21d01228e8b8a0d86ab876001b7b58f069ebf90caf14a1092b30ff6196d59e4",
+      "id": "RPriestSacrifice",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\UNITS\\RPRIEST\\RPRIEST_SACRIFICE.RLE.MMP",
+          "sha256": "af6bccaad42a011362313f04846761615d1ab40f471595c5f954d9a30d54e134",
+          "animation": {
+            "idx": "18",
+            "name": "Sacrifice",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "17",
+            "duration": "2250",
+            "default_duration": "150",
+            "action_time": "1800",
+            "step": "0"
+          },
+          "image": {
+            "idx": "4",
+            "file": "RPriest_Sacrifice",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "15",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "exactRowMapping": true,
+          "frames": 120,
+          "width": 512,
+          "height": 512
+        }
+      ]
+    },
+    {
+      "classEntry": "CLASSES\\GVIKINGLORD.SC.XML",
+      "classSha256": "b39078339558aef5f589efbece87af5bbcaeeb2ac17f994a7d6986f08188cb82",
+      "entity": "ENTITIES\\UNITS\\VIKING\\VIKING.ENT.XML",
+      "entitySha256": "3fc4d7ede47d5e85bb81fe8f43733574cb210f2f7a9165d76f61da5a5749790d",
+      "id": "VikingTaunt",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\UNITS\\VIKING\\VIKING_TAUNT.RLE.MMP",
+          "sha256": "e39a77cbc8288f37e16894b9bc60519d9422f4861233259b8559b629564d1262",
+          "animation": {
+            "idx": "20",
+            "name": "Taunt",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "12",
+            "duration": "1320",
+            "default_duration": "132",
+            "action_time": "924",
+            "step": "0"
+          },
+          "image": {
+            "idx": "8",
+            "file": "Viking_Taunt",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "10",
+            "columns": "8"
+          },
+          "exactTimeline": true,
+          "exactRowMapping": true,
+          "frames": 80,
+          "width": 512,
+          "height": 1024
+        }
+      ]
+    },
+    {
+      "classEntry": "CLASSES\\CROW.SC.XML",
+      "classSha256": "8c351c1a2a84f7d50701959934de38362ccaed1fa0e1bfb5c5375a84312ad841",
+      "entity": "ENTITIES\\UNITS\\CROW\\CROW.ENT.XML",
+      "entitySha256": "8554620b4267480a07dd37d849ed38aedc594c58e44f0145cfb52ae537a26a5f",
+      "id": "CrowIdle2",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\UNITS\\CROW\\CROW_IDLE_02.RLE.MMP",
+          "sha256": "a6b4e0625d9ca715d24172c73efad89c8317a878738544250d4c24d69f22786f",
+          "animation": {
+            "idx": "14",
+            "name": "Crow_Idle_02",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "11",
+            "duration": "1098",
+            "default_duration": "230",
+            "action_time": "280",
+            "step": "0"
+          },
+          "image": {
+            "idx": "2",
+            "file": "Crow_Idle_02",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "9",
+            "columns": "12"
+          },
+          "exactTimeline": true,
+          "exactRowMapping": true,
+          "frames": 108,
+          "width": 256,
+          "height": 256
+        }
+      ]
+    },
+    {
+      "classEntry": "CLASSES\\CROW.SC.XML",
+      "classSha256": "8c351c1a2a84f7d50701959934de38362ccaed1fa0e1bfb5c5375a84312ad841",
+      "entity": "ENTITIES\\UNITS\\CROW\\CROW.ENT.XML",
+      "entitySha256": "8554620b4267480a07dd37d849ed38aedc594c58e44f0145cfb52ae537a26a5f",
+      "id": "CrowFlightOut",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\UNITS\\CROW\\CROW_FLIGHTOUT.RLE.MMP",
+          "sha256": "404365c9fe0a414043d2080ff40bb21f12283e74806cd094621ee2824f031ecc",
+          "animation": {
+            "idx": "17",
+            "name": "Crow_FlightOut",
+            "startstate": "2",
+            "endstate": "2",
+            "frames": "21",
+            "duration": "1900",
+            "default_duration": "100",
+            "action_time": "0",
+            "step": "0"
+          },
+          "image": {
+            "idx": "3",
+            "file": "Crow_FlightOut",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "19",
+            "columns": "12"
+          },
+          "exactTimeline": true,
+          "exactRowMapping": true,
+          "frames": 228,
+          "width": 512,
+          "height": 1024
+        }
+      ]
+    },
+    {
+      "classEntry": "CLASSES\\CROW.SC.XML",
+      "classSha256": "8c351c1a2a84f7d50701959934de38362ccaed1fa0e1bfb5c5375a84312ad841",
+      "entity": "ENTITIES\\UNITS\\CROW\\CROW.ENT.XML",
+      "entitySha256": "8554620b4267480a07dd37d849ed38aedc594c58e44f0145cfb52ae537a26a5f",
+      "id": "CrowAlighting",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\UNITS\\CROW\\CROW_ALIGHTING.RLE.MMP",
+          "sha256": "db090d51b59e09cbafe12b927684383c061867c857695896c6ea04f7e487da31",
+          "animation": {
+            "idx": "18",
+            "name": "Crow_Alighting",
+            "startstate": "2",
+            "endstate": "2",
+            "frames": "23",
+            "duration": "1050",
+            "default_duration": "100",
+            "action_time": "0",
+            "step": "0"
+          },
+          "image": {
+            "idx": "5",
+            "file": "Crow_Alighting",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "21",
+            "columns": "12"
+          },
+          "exactTimeline": true,
+          "exactRowMapping": true,
+          "frames": 252,
+          "width": 512,
+          "height": 1024
+        }
+      ]
+    },
+    {
+      "classEntry": "CLASSES\\CROW.SC.XML",
+      "classSha256": "8c351c1a2a84f7d50701959934de38362ccaed1fa0e1bfb5c5375a84312ad841",
+      "entity": "ENTITIES\\UNITS\\CROW\\CROW.ENT.XML",
+      "entitySha256": "8554620b4267480a07dd37d849ed38aedc594c58e44f0145cfb52ae537a26a5f",
+      "id": "CrowToAlighting",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\UNITS\\CROW\\CROW_TRANSITION_TO_ALIGHTING.RLE.MMP",
+          "sha256": "363519cc8fe7171a60dd13ab1caaa69bceb0a420fb5b26ba27183569d5ce9627",
+          "animation": {
+            "idx": "19",
+            "name": "Crow_Transition_to_Alighting",
+            "startstate": "2",
+            "endstate": "1",
+            "frames": "13",
+            "duration": "550",
+            "default_duration": "150",
+            "action_time": "350",
+            "step": "0"
+          },
+          "image": {
+            "idx": "7",
+            "file": "Crow_Transition_to_Alighting",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "11",
+            "columns": "12"
+          },
+          "exactTimeline": true,
+          "exactRowMapping": true,
+          "frames": 132,
+          "width": 256,
+          "height": 512
+        }
+      ]
+    },
+    {
+      "classEntry": "CLASSES\\CROW.SC.XML",
+      "classSha256": "8c351c1a2a84f7d50701959934de38362ccaed1fa0e1bfb5c5375a84312ad841",
+      "entity": "ENTITIES\\UNITS\\CROW\\CROW.ENT.XML",
+      "entitySha256": "8554620b4267480a07dd37d849ed38aedc594c58e44f0145cfb52ae537a26a5f",
+      "id": "CrowToFlightOut",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\UNITS\\CROW\\CROW_TRANSITION_TO_FLIGHTOUT.RLE.MMP",
+          "sha256": "8b11f0757938e091f5592ac5ce236a83e2a20289dfcdb5a98682eaf521c456a9",
+          "animation": {
+            "idx": "20",
+            "name": "Crow_Transition_to_FlightOut",
+            "startstate": "1",
+            "endstate": "2",
+            "frames": "12",
+            "duration": "500",
+            "default_duration": "150",
+            "action_time": "600",
+            "step": "0"
+          },
+          "image": {
+            "idx": "8",
+            "file": "Crow_Transition_to_FlightOut",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "10",
+            "columns": "12"
+          },
+          "exactTimeline": true,
+          "exactRowMapping": true,
+          "frames": 120,
+          "width": 256,
+          "height": 512
+        }
+      ]
+    },
+    {
+      "classEntry": "CLASSES\\EAGLE.SC.XML",
+      "classSha256": "49ec633c28f1fe9ec4c5db96f4a2567fa23a3fad481d1f54218c9479c3bd8f26",
+      "entity": "ENTITIES\\UNITS\\EAGLE\\EAGLE.ENT.XML",
+      "entitySha256": "9e8d261c17b1320a3c6bcea949e16b8231610b9f5bb18b38a8e0e9ab67d43d8f",
+      "id": "EagleTurnLeft",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\UNITS\\EAGLE\\EAGLE_TURN_LEFT.RLE.MMP",
+          "sha256": "9bdb804ce96813b3c53677fda4f88438f69ee72a28771ba73a1a923e749ca67d",
+          "animation": {
+            "idx": "18",
+            "name": "Eagle_Turn_left",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "7",
+            "duration": "360",
+            "default_duration": "72",
+            "action_time": "0",
+            "step": "0"
+          },
+          "image": {
+            "idx": "4",
+            "file": "Eagle_Turn_left",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "5",
+            "columns": "12"
+          },
+          "exactTimeline": true,
+          "exactRowMapping": true,
+          "frames": 60,
+          "width": 512,
+          "height": 1024
+        }
+      ]
+    },
+    {
+      "classEntry": "CLASSES\\EAGLE.SC.XML",
+      "classSha256": "49ec633c28f1fe9ec4c5db96f4a2567fa23a3fad481d1f54218c9479c3bd8f26",
+      "entity": "ENTITIES\\UNITS\\EAGLE\\EAGLE.ENT.XML",
+      "entitySha256": "9e8d261c17b1320a3c6bcea949e16b8231610b9f5bb18b38a8e0e9ab67d43d8f",
+      "id": "EagleTurnRight",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\UNITS\\EAGLE\\EAGLE_TURN_RIGHT.RLE.MMP",
+          "sha256": "b79bbd7049c35b886b2368f4e6ba70514779d6b6dee6ca2433df82e384c9d23a",
+          "animation": {
+            "idx": "19",
+            "name": "Eagle_Turn_righ",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "7",
+            "duration": "360",
+            "default_duration": "72",
+            "action_time": "0",
+            "step": "0"
+          },
+          "image": {
+            "idx": "5",
+            "file": "Eagle_Turn_right",
+            "drawmode": "player_color",
+            "remaping": "none",
+            "rows": "5",
+            "columns": "12"
+          },
+          "exactTimeline": true,
+          "exactRowMapping": true,
+          "frames": 60,
+          "width": 512,
+          "height": 1024
+        }
+      ]
+    },
+    {
+      "classEntry": "CLASSES\\DEFITEMHOLDER.SC.XML",
+      "classSha256": "8964b8100436253f0aff11488cf555b7f791aa9eae617c819073ab4c5f897569",
+      "entity": "ENTITIES\\VISUALS\\ITEMHOLDER2\\BAG.ENT.XML",
+      "entitySha256": "1301fbc9861b34472b4ea872726534b3fa9d1963a4cd4f6a5cf6d0d97d3a88e6",
+      "id": "ItemBag",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\VISUALS\\ITEMHOLDER2\\BAG.RLE.MMP",
+          "sha256": "3cae8fac2d01fa230065da47a1b5289cb5d14a95fb0bca275176cec8ee95f2c2",
+          "frames": 7,
+          "width": 256,
+          "height": 64,
+          "exactTimeline": true,
+          "staticSample": false
+        }
+      ]
+    },
+    {
       "id": "Arrow1",
       "entity": "ENTITIES\\VISUALS\\ARROW\\ARROW.ENT.XML",
       "entitySha256": "53ef0c1ecd321416abd9d2726bc26f5c4847954dccb7ad1fd7ed6326f860ed10",
@@ -1868,6 +2267,56 @@
       "id": "RPriestTeach",
       "pose": "idle",
       "frames": 40
+    },
+    {
+      "id": "GDruidBeforeSacrifice",
+      "pose": "idle",
+      "frames": 120
+    },
+    {
+      "id": "RPriestSacrifice",
+      "pose": "idle",
+      "frames": 120
+    },
+    {
+      "id": "VikingTaunt",
+      "pose": "idle",
+      "frames": 80
+    },
+    {
+      "id": "CrowIdle2",
+      "pose": "idle",
+      "frames": 108
+    },
+    {
+      "id": "CrowFlightOut",
+      "pose": "idle",
+      "frames": 228
+    },
+    {
+      "id": "CrowAlighting",
+      "pose": "idle",
+      "frames": 252
+    },
+    {
+      "id": "CrowToAlighting",
+      "pose": "idle",
+      "frames": 132
+    },
+    {
+      "id": "CrowToFlightOut",
+      "pose": "idle",
+      "frames": 120
+    },
+    {
+      "id": "EagleTurnLeft",
+      "pose": "idle",
+      "frames": 60
+    },
+    {
+      "id": "EagleTurnRight",
+      "pose": "idle",
+      "frames": 60
     },
     {
       "id": "Arrow1",

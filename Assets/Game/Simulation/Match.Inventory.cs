@@ -22,11 +22,11 @@ namespace Aoc.Simulation
         public bool CanSeeItem(int faction, GroundItem item) => (uint)faction < PlayerCount && (Fog == null || Fog.At(faction, item.Position) == FogState.Visible);
 
         /// <summary>Scenario-authoring entry point; no player order can manufacture an item.</summary>
-        internal int PlaceItem(ClassicItem kind, Position position)
+        internal int PlaceItem(ClassicItem kind, Position position, bool inNativeChest = false)
         {
             if (kind == ClassicItem.None || !World.Contains(position) || navigation != null && !navigation.IsWalkable(position)) return -1;
             var item = new ItemInstance { Id = nextItemId++, Kind = kind, Remaining = ClassicItems.Get(kind).Uses };
-            groundItems.Add(new GroundItem { Item = item, Position = position });
+            groundItems.Add(new GroundItem { Item = item, Position = position, InNativeChest = inNativeChest });
             return item.Id;
         }
 

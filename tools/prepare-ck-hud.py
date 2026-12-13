@@ -80,6 +80,28 @@ def decode_bmp(data, key=None):
             out[(y*w+x)*4:(y*w+x+1)*4] = bytes((*rgb,alpha))
     return w,h,bytes(out)
 
+def decode_cursor(raw):
+    """Decode the standalone indexed 32px CUR sources; reject destination-dependent XOR pixels."""
+    ck.require(len(raw) >= 62 and struct.unpack_from("<HHH", raw) == (0, 2, 1), "Unsupported CUR directory")
+    w, h, _, _, hx, hy, size, offset = struct.unpack_from("<BBBBHHII", raw, 6)
+    ck.require((w, h) == (32, 32) and hx < w and hy < h and offset >= 22 and size == 40 + 1024 + 1024 + 128 and offset + size == len(raw), "Invalid cursor bounds")
+    data = raw[offset:]
+    header, dw, dh, planes, bits, compression, _, _, _, colors, _ = struct.unpack_from("<IiiHHIIiiII", data)
+    ck.require((header, dw, dh, planes, bits, compression, colors) == (40, 32, 64, 1, 8, 0, 256)
+               and len(data) == 40 + 1024 + 1024 + 128, "Unsupported cursor DIB")
+    palette = [tuple(data[i:i+3][::-1]) for i in range(40, 1064, 4)]
+    pixels = bytearray(w*h*4)
+    for y in range(h):
+        sy = h-1-y
+        for x in range(w):
+            index = data[1064 + sy*w + x]
+            transparent = data[2088 + sy*4 + x//8] & (128 >> (x%8))
+            ck.require(not transparent or palette[index] == (0,0,0), "Destination-dependent cursor XOR")
+            at = (y*w+x)*4
+            pixels[at:at+4] = bytes((*palette[index],0 if transparent else 255))
+    return w, h, bytes(pixels), (hx, hy)
+
+
 def crop(w,h,pixels,x,y,cw,ch):
     """Copy one state from a horizontal strip without sampling adjacent states."""
     ck.require(0 <= x <= w-cw and 0 <= y <= h-ch and cw > 0 and ch > 0, "Invalid crop")
@@ -116,6 +138,8 @@ def export(source, output):
             single(nation+"-health",f"INTERFACE\\INFOBAR\\{nation.upper()}\\HEALTH.BMP",(0,255,0))
             single(nation+"-bottom",f"INTERFACE\\{cmd}\\CMDBAR.BMP")
             single(nation+"-frame",f"INTERFACE\\INFOBAR\\{nation.upper()}\\FRAMEWONMB.BMP",(0,255,0))
+            single(nation+"-item-frame",f"INTERFACE\\INFOBAR\\{nation.upper()}\\H_ITEMS.BMP",(0,255,0))
+            single(nation+"-item-glow",f"INTERFACE\\INFOBAR\\{nation.upper()}\\H_ITEMSGLOW.BMP",(0,255,0))
             strip(nation+"-map",f"INTERFACE\\{cmd}\\EMPTYMENU\\MINIMAP.BMP")
             for id,filename in COMMANDS.items():
                 path=f"INTERFACE\\{cmd}\\ACTIONS\\{filename}.BMP"
@@ -129,6 +153,12 @@ def export(source, output):
                     strip(nation+"-cmd-"+id,path)
                 else:
                     missing.append(dict(id=nation+"-cmd-"+id,source=path))
+        # These standalone files are not proof of the executable IDC_* resource mapping.
+        for id, path in (("cursor-arow", r"CURSORS\AROW.CUR"), ("cursor-sward", r"CURSORS\SWARD.CUR")):
+            raw = pack.read(path)
+            w,h,px,hotspot = decode_cursor(raw)
+            write(id,path,w,h,px,hashlib.sha256(raw).hexdigest())
+            entries[-1]["hotspot"] = list(hotspot)
         single("health-gradient","INTERFACE\\INFOBAR\\HEALTH GRADIENT 2.BMP")
         for id,filename in PORTRAITS.items():
             single("portrait-"+id,f"INTERFACE\\ICONS\\{filename}.BMP",(0,255,0))

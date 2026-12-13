@@ -69,6 +69,17 @@ namespace Aoc.Tests
         public void WaterAnimationFrame(float phase, int expected) =>
             Assert.That(LocalClassicTerrainPack.WaterFrameAt(phase), Is.EqualTo(expected));
 
+        /// <summary>Exact 200ms decor rows loop independently and freeze at their first frame.</summary>
+        [TestCase(0,0,false,0)]
+        [TestCase(0,4,false,1)]
+        [TestCase(5,20,false,5)]
+        [TestCase(10,55,false,23)]
+        [TestCase(10,56,false,10)]
+        [TestCase(10,55,true,10)]
+        [TestCase(2,4,false,-1)]
+        public void NativeDecorMotion(int start,int tick,bool reduced,int expected) =>
+            Assert.That(ClassicSettlementRenderer.MotionFrame(start,tick,reduced),Is.EqualTo(expected));
+
         /// <summary>Map the current simulation categories without changing passability.</summary>
         [Test]
         public void OriginalLayerMapping()

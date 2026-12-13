@@ -48,6 +48,15 @@ namespace Aoc.Prototype
                 GUI.Label(new Rect(x,y+140*s,size+50*s,22*s),labels[state]);
                 Draw(new Rect(x,y+162*s,size,size),pack.Command(key,commands[command],state));
             }
+            float cursorY = y + 230*s;
+            if (cursorY + 68*s < layout.Bottom.yMin)
+            {
+                GUI.Label(new Rect(12,cursorY,w,22*s), "Standalone source cursors (IDC mapping unverified)");
+                Draw(new Rect(12,cursorY+24*s,32*s,32*s),pack.Get("cursor-arow"));
+                Draw(new Rect(58*s,cursorY+24*s,32*s,32*s),pack.Get("cursor-sward"));
+                Draw(new Rect(112*s,cursorY+24*s,34*s,38*s),pack.Get(key+"-item-frame"));
+                Draw(new Rect(154*s,cursorY+24*s,34*s,38*s),pack.Get(key+"-item-glow"));
+            }
         }
 
         /// <summary>Draw only an available local texture.</summary>

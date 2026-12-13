@@ -1,3 +1,12 @@
+# 0.6.7.16.4 — Native Item Presentation & Visual Backlog (candidate)
+
+- Add four source HUD slot textures and two standalone CUR previews with exact hotspots; preserve all 375 previous HUD textures.
+- Group visible co-located items into a paginated selection panel and display closed source leather bags for loose items, not native chest contents. Retain the existing authoritative item commands.
+- Export ten special unit clip/shadow pairs (1280 body and 1280 shadow frames), plus seven leather bag frames. Additional unit action states remain gallery-only.
+- Integrate exact 200ms fountain/well animations via optional separate seasonal atlas (24 frames per season). Preserve all 18 previous seasonal atlas/descriptor files.
+- Audit four Gaul spearman palette tables: only idle has 64 explicit markers. No inferred team-mask or font/cursor binding changes.
+- 240/240 Python cases passed; 11 additional NUnit cases authored, not run. No new Unity or visual acceptance.
+
 # 0.6.7.16.3 — Native Shore, Source Scale & Collision Claims (candidate)
 
 - Preserve packed authored player colors in runtime slot order throughout simulation plan copies and presentation.

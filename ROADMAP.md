@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.16.3 (Native Shore, Source Scale & Collision Claims; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.7.16.4 (Native Item Presentation & Visual Backlog; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 **0.6.7.10.8 hotfix 1:** Corrected the reported C# syntax errors in `ClassicMapTests.ExperimentalGateFixture` and the obsolete editor lookup in `ClassicFidelityLab.DrawLive`. Both fixture XML variants were independently parsed. Owner subsequently reported no remaining Unity compilation errors after Hotfix 1. NUnit and runtime acceptance remain open; no acceptance statuses changed.
@@ -17,6 +17,8 @@ Status: implemented means source exists; verified means actually executed in a s
 
 **0.6.7.16.3 — native shoreline, source scale and collision claims:** A04/A05/U05/H04/C01 and 0.6.6 advanced. Preserve packed player RGB555 colors through slot remapping and renderer; 111/113 slot values match the declared palette, two custom Riverside values retained. Region-indexed natural shore rendezvous and current passability checks; port-only creation/cargo retained. Native catalog speed/range/sight and selected siege/wildlife distances use the authored projection; attack approach stays within effective strike range. 4584 fortification masks, 5393 other masks, 89487 overlapping blocked cells, 197283 single-claim blocked cells, 2240 free cells; static ownership unproven, no source bit removed. Confirm existing 1000 gold / 20000 ms ship cost/delay. Eight strict + three opt-in previews unchanged; eleven blocked. 239/239 Python tests, six new NUnit cases unrun. See `docs/ck/CK-0.6.7.16.3_NATIVE_SHORE_AND_COLLISIONS.md`. All 36 acceptance gates stay open.
 
+**0.6.7.16.4 — visual and contextual backlog:** U02/U04/U05/H02/H03/H05/T03/E05 advanced. 381 HUD textures (375 unchanged), including four source inventory frames and two standalone cursors. Ground item groups expose a paginated picker using current visibility and authoritative pickup; closed source bags exclude native chest contents. Ten new source body/shadow gallery pairs (1280 frames each), seven bag frames, and exact 24-frame seasonal fountain/well atlases (72 pixel-verified frames, 18 old atlas/descriptor files unchanged). Gaul spearman palette audit preserves existing marker rules: three non-idle tables match all 256 RGB555 values, idle has 64 explicit markers. Font metrics, live cursor bindings, source container GUI, gameplay transition triggers, vegetation timing, fire/smoke emission and palette ramp remain open. 240/240 Python tests in 27 suites; 11 extra NUnit cases unrun. See `docs/ck/CK-0.6.7.16.4_VISUAL_BACKLOG.md`. No change to 8 strict + 3 experimental previews, 30 partial implementation tasks, four verification tasks, or 36 open acceptance gates. Next priority: source-backed gameplay action transitions and contextual interface; native map and collision blockers remain recorded.
+
 ## Active Classic-only release sequence (supersedes historical next-stage labels)
 
 User reported that all requested 0.6.5.1 tests passed. No individual logs were supplied in that message; do not infer manual, GPU or soak acceptance. Complete remaining 0.6.x stages without per-stage approval. Classic fidelity is a hard prerequisite for Remastered HD. On 2026-12-12 the project owner deferred Adventure/campaign as an optional add-on. Only confirmed campaign-exclusive features are excluded; original multiplayer modes are included in eventual Classic acceptance, while new online features are outside it.
@@ -24,7 +26,7 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 | Stage | Remaining scope | Status |
 | --- | --- | --- |
 | 0.6.6 | Complete Classic Gameplay | Audit source batch complete; two core rituals missing, 146 partial command cases awaiting paired observation; runtime acceptance open |
-| 0.6.7 | Complete Classic Visuals | 0.6.7.16.3 backlog candidate; 8/22 strict previews + 3 opt-in experimental team candidates; 30 implementation tasks partial, V01–V04 evidence tooling/source checks prepared, A06 deferred, V05 open. All 36 acceptance gates remain open; owner baseline runtime evidence recorded (Hotfix 1 below); post-fix acceptance still required. |
+| 0.6.7 | Complete Classic Visuals | 0.6.7.16.4 backlog candidate; 8/22 strict previews + 3 opt-in experimental team candidates; 30 implementation tasks partial, V01–V04 evidence tooling/source checks prepared, A06 deferred, V05 open. All 36 acceptance gates remain open; owner baseline runtime evidence recorded (Hotfix 1 below); post-fix acceptance still required. |
 | 0.6.8 | Save, Load & Replay | Open; authoritative state, command boundary, schema, integrity, autosave, replay and migrations |
 | 0.6.9 | Map & Scenario Editor | Open; original map/scenario semantics, validation, trigger and event editing |
 | 0.6.10 | Audio, Tutorial & Classic Polish | Open; tutorial, audio and original multiplayer modes before parity gate |
@@ -34,7 +36,7 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 
 ### 0.6.7 — Complete Classic Visuals — consolidated remaining work (audit 2026-12-13)
 
-**Baseline:** 0.6.7.9 consolidated re-audit; current source candidate 0.6.7.16.3. The owner prioritized original authored maps over the random generator. All 36 acceptance tasks remain open (six architecture/map tasks, replacing the former five); A01–A05, U01–U06, E01–E06, H01–H06, T01–T04, C01–C03 have partial implementation (30/36); A06 is deferred until Custom Map loading works. V01–V04 have evidence tooling or source checks advanced in 0.6.7.16, but no runtime acceptance; V05 remains open.
+**Baseline:** 0.6.7.9 consolidated re-audit; current source candidate 0.6.7.16.4. The owner prioritized original authored maps over the random generator. All 36 acceptance tasks remain open (six architecture/map tasks, replacing the former five); A01–A05, U01–U06, E01–E06, H01–H06, T01–T04, C01–C03 have partial implementation (30/36); A06 is deferred until Custom Map loading works. V01–V04 have evidence tooling or source checks advanced in 0.6.7.16, but no runtime acceptance; V05 remains open.
 **Status:** Source implementation and offline checks are not runtime acceptance. Original streams 0.6.7.1–0.6.7.7 remain acceptance categories. Continuation batches below are implementation packages; use larger batches when practical. The additional map task is a scope clarification, not a new game mode or a visual parity percentage.
 
 **Scope:** original Celtic Kings: Rage of War only. Adventure is optional and deferred. Remastered HD is blocked. Gameplay-dependent corrections (e.g. fortress collision, authoritative projectile impacts, rituals, neutral control) must be tracked against 0.6.6 as well; do not silently change simulation balance in a graphics-only patch. New graphics technologies or HD assets are not required here. Full multi-hour soak and cross-system release acceptance remain in 0.6.11; 0.6.7 still requires its own visual/runtime evidence and representative 20k full-render verification.
@@ -153,15 +155,18 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
   - **0.6.7.11:** Exact authored civilian visual IDs and TeutonWolf entity alias; other hero variants and generated civilian selection remain.
   - **Acceptance:** Coverage matrix by class and pose, no silent fallback for a supported original class when complete packs are installed.
 - [ ] **U02 — Investigate + implement:** Resolve five recorded source timeline discrepancies (Viking attack/death, druid/priest defence, Roman spearman idle), direction mapping, transition timing and special poses including heal/teach, catapult construction/fire, ship action and bird takeoff/landing.
+  - **0.6.7.16.4:** Ten exact extra source clip timelines paired with shadows in the unit gallery; no unverified gameplay triggers.
   - **0.6.7.11:** 72/72 base row maps checked, five declared-row discrepancies retained; four mage Heal/Teach body/shadow clips wired to current in-range actions. Transitions, remaining poses and native playback open.
   - **Acceptance:** Source timelines, action markers, direction and pose comparisons with original recordings; preserve known decoder constraints.
 - [ ] **U03 — Implement + verify:** Make visible casualty/retirement presentation reliable for all relevant classes, including off-screen/strategic switches and fog-safe reappearance where native behavior requires it; audit existing bounded death caches. Retain the distinct successful Trader retirement path and Teuton casualty events.
   - **0.6.7.11:** Actual field casualty history (4096 entries, ten-second retention), fog and holder filters, no false delivery or wildlife release deaths; runtime acceptance open.
   - **Acceptance:** No false corpses after transport; actual combat death, no hidden enemy leaks, bounded cache and correct corpse lifetime.
 - [ ] **U04 — Investigate + implement:** Resolve three historically unsupported base death shadows (RPrinciple/death, RScout/death, HeroRoman/death; revalidate current manifest), Crow/death unmatched shadow, and remaining source-backed unit/service shadows; synchronize body and shadow frames, offsets, opacity, ground slope and airborne placement.
+  - **0.6.7.16.4:** All ten additional clip shadow counts match body counts; compare offsets and timing in Unity.
   - **0.6.7.11:** Compact empty records restore all three base death shadows and Crow/death; all 72 base clip frame counts match. Runtime opacity, slope and other shadows open.
   - **Acceptance:** Verified manifest coverage, no substituted frames for incompatible sources; compare both original silhouette and runtime placement.
 - [ ] **U05 — Investigate + implement:** Calibrate original team-color palette/ramp, drawmode/remapping, alpha and shadow opacity. Current alpha-254 indexed mask and tint are inferred; preserve non-team RGB and selection behavior.
+  - **0.6.7.16.4:** Idle has 64 explicit reserved entries; walk/fight/death have duplicate palette blocks but all 256 table words are RGB555. No guessed recoloring.
   - **0.6.7.11:** 69/72 base marker checks match; three Gaul spearman clips require more evidence. Exact alpha-254 mask; native ramp remains open.
   - **0.6.7.16.3:** Packed source colors follow slot identity for units, buildings and minimap; 111/113 match declared palette quantization. Exact ramp and in-game appearance remain open.
   - **Acceptance:** Paired palette swatches and unit/building crops for multiple owners; no color bleeding or transparent artifacts.
@@ -184,6 +189,7 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
   - **Acceptance:** Independent pixel/frame validation and original event playback; no invented effects for still-missing Starvation/Teuton Uprising gameplay.
   - **0.6.7.12:** Strict local type-5 RGB555 sample decode (including three empty boundary records in Damage1/2). Heal/Teach feedback and selected item lightning events connected to existing action moments. Finger of Death visual precedes its unchanged five-second delayed hit. Type-5 additive compositing is provisional; other magic/ritual triggers open.
 - [ ] **E05 — Investigate + implement:** Audit and integrate confirmed ambient/context effects (fire, smoke, chimney smoke, water steps, item bag, exclamation marks, feedback) not yet mapped or only partially covered; exclude campaign-only use.
+  - **0.6.7.16.4:** Seven original leather bag rows recovered; one closed bag per visible loose-item position, not chest contents. Fire/smoke triggers remain open.
   - **Acceptance:** Source-to-event coverage table, visibility and lifetime checks, no unbounded object allocation.
   - **0.6.7.12:** Gallery expanded with 22 source clips (272 image rows/directions), including fire, smoke, chimney, fog and water steps. No authored instances of audited effect classes found in the 22 strategic object lists; source ambient spawn/attachment rules remain open, so no guessed ambient triggers enabled. Four duration inconsistencies explicitly retained in export evidence; use sum of positive frame durations for preview.
 - [ ] **E06 — Verify + correct:** Stress bounded projectile, casualty and effect histories with dense battles, missing art, tactical/strategic switches and fog; check dropped counters and presentation independence.
@@ -196,10 +202,12 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
   - **0.6.7.13:** Audited 17 INIs/68 numeric rectangles and 150 command declarations. Source selection name/health geometry and 51px button art integrated; exact per-context command ordering and widescreen comparison open.
   - **Acceptance:** Per-context table with source refs, slot rectangles, icon states, valid hotkeys and selection rules; both nations.
 - [ ] **H02 — Implement + verify:** Finish single/multi-unit, hero/squad, civilian, mage, transport/naval, building, town/village/fortress/outpost, camp, ruin and Stonehenge panels as supported by gameplay; audit portraits and roster cards.
+  - **0.6.7.16.4:** Live paginated item picker for co-located visible items; source chest content marker kept separate from inventory. Exact original container panel still open.
   - **0.6.7.16.1:** Site-specific Stonehenge panel and ritual dispatch; one global ritual remains enforced. Full native contextual behavior open.
   - **0.6.7.13:** Added building/Teuton portraits, exact authored civilian portraits, visible structure health and Stonehenge portrait. Full queue/holder, class-specific panels and inventory geometry open.
   - **Acceptance:** Every in-scope context shows only relevant commands and authoritative values; no selection/ownership leaks or unintended actions.
 - [ ] **H03 — Implement + verify:** Complete original icon states, item/skill/research/ritual/learn/explore/tribute and command coverage, health/food/XP/loyalty/garrison gauges where native; retain honest disabled state for unavailable mechanics and audit missing Roman mule and generic hero portraits.
+  - **0.6.7.16.4:** Four source inventory slot frames (normal/glow for each nation), preserve authoritative use/drop/transfer/pickup.
   - **0.6.7.13:** 375 exported textures (109 additions; 266 unchanged), town/ritual/food-sales states connected to existing actions. Missing Roman mule/attach art and complete source command matrix open; two unsupported rituals remain disabled.
   - **Acceptance:** Command matrix linked to 148 core audit cases (no campaign travel); click/Shift/hotkey/state parity, no fake XP or active unavailable actions.
 - [ ] **H04 — Investigate + implement:** Match original minimap projection, camera footprint, click/pan and any additional verified native interactions. ClassicHudMinimap is fog-filtered at 4 Hz and supports experimental click/drag centering; preserve fog and world/strategic controls.
@@ -207,6 +215,7 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
   - **0.6.7.13:** Camera click/drag on the fitted image, input capture and clipped ground footprint. 4 Hz fog refresh unchanged; source projection/window behavior and runtime input/fog tests open.
   - **Acceptance:** Click position maps correctly to world, no unintended order or hidden-unit reveal; compare native behavior and profile refresh.
 - [ ] **H05 — Investigate + implement:** Match original fonts/metrics, labels, tooltips, cursors/targeting/selection feedback, drag and selection hit regions, panel states and transitions; retain the historical text/clipping fixes.
+  - **0.6.7.16.4:** Two 32px standalone CUR images decoded with hotspots; gallery only until IDC mappings confirmed. 28 font files inventoried; no glyph export.
   - **0.6.7.13:** 350ms delayed command tooltip and fallback labels. Three CUR directories (seven images) and 28 font files audited; source cursor mapping and font rendering not established.
   - **Acceptance:** Original-size comparisons and click/keyboard tests; both languages where supported and both faction skins.
   - **0.6.7.10.5:** Contextual selected/hovered structure labels; F7 diagnostic labels retained. Original fonts, cursors and full HUD remain open.
@@ -225,6 +234,7 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
   - **Acceptance:** Paired sequence comparisons across seasons, clear coast/river/lake boundaries; reduced-motion behavior remains deliberate.
   - **0.6.7.14:** Source layer 12 → 10 wave association confirmed; F10 opt-in authored shallow/land wave band, 33,350 interior matching patches. Native blend/cadence and runtime open; no navigation changes.
 - [ ] **T03 — Investigate + implement:** Complete native natural-object/vegetation coverage and variant placement where supported; original 12 static foliage samples per season coexist with fallback grass and provisional scales. Determine actual wind/tree motion and ground shadows.
+  - **0.6.7.16.4:** Three source-exact fountain/well loops, 24 frames per season, all 72 source crops verified; trees and crop ping-pong remain open.
   - **Acceptance:** Three seasons, native variants/anchors and wind/grass if present, fog/terrain overlap, no collision changes without gameplay review.
   - **0.6.7.10.5:** Source DECORS offsets and optional seasonal atlas packs; 159 body/116 shadow entries per season, 33 unsupported variants. Animations remain open.
   - **0.6.7.10.6:** 192 bodies/123 shadows, zero unsupported entries per seasonal selected catalog; all 945 atlas crops checked. 40 direct-color frames independently decoded; Riverside coverage 1,223/1,223 grid and 133/133 selected static records. Animation, depth and runtime acceptance remain open.

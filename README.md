@@ -1,4 +1,8 @@
-# Age of Conquest — 0.6.7.16.3 Native Shore, Source Scale & Collision Claims (candidate)
+# Age of Conquest — 0.6.7.16.4 Native Item Presentation & Visual Backlog (candidate)
+
+## Native Item Presentation & Visual Backlog (0.6.7.16.4)
+
+Source-backed inventory slot frames, paginated ground-item selection, closed leather bag presentation, ten extra unit gallery clips with shadows, optional animated wells/fountain, and two decoded standalone cursor samples. Update `hud`, `fidelity`, and all three `native-decor-*` packs through Local Art Manager while Unity is closed. Source cursor bindings, font metrics, vegetation ping-pong and native ambient emission remain open. See `docs/ck/CK-0.6.7.16.4_VISUAL_BACKLOG.md`. No new Unity acceptance.
 
 ## Native Shore, Source Scale & Collision Claims (0.6.7.16.3)
 

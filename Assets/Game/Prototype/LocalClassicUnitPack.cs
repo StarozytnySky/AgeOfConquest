@@ -15,8 +15,11 @@ namespace Aoc.Prototype
         private const long SupplementBudget = 272L * 1024 * 1024;
         private const long FidelityBudget = 160L * 1024 * 1024;
         private const long TeutonBudget = 80L * 1024 * 1024;
-        internal const int BaseClassCount = 18, FidelityStart = 53, ClassCount = 97;
+        internal const int BaseClassCount = 18, FidelityStart = 53, ClassCount = 108;
         internal const int StonehengeSecondIndex = 95, NativeRuinIndex = 96;
+        internal const int SpecialClipStart = 97, SpecialClipEnd = 106, ItemBagIndex = 107;
+        /// <summary>Fixed local-only comparison clips, without invented simulation transitions.</summary>
+        internal static bool IsSpecialClip(int index) => index >= SpecialClipStart && index <= SpecialClipEnd;
         internal const int StonehengeIndex = 57, FeedbackIndex = 58, SiegeStoneIndex = 59;
         internal const int ShipLReflectionIndex = 60, ShipSReflectionIndex = 61;
         internal const int TeutonArcherIndex = 62, TeutonMetalIndex = 63;
@@ -43,7 +46,9 @@ namespace Aoc.Prototype
             "GDruidHeal", "GDruidTeach", "RPriestHeal", "RPriestTeach",
             "HealEffect", "TeachEffect", "SiegeExplosion", "Damage1", "Damage2", "Lightning", "Lightning2",
             "SiegeFire", "SiegeSmoke", "ChimneySmoke", "Fire0", "Fire1", "Fire2", "WaterSteps",
-            "DeathMagic", "DeathMagic2", "Lightning3", "Smoke1", "Smoke2", "Smoke3", "Fog1", "Fog2", "Stonehenge2", "Ruins1"
+            "DeathMagic", "DeathMagic2", "Lightning3", "Smoke1", "Smoke2", "Smoke3", "Fog1", "Fog2", "Stonehenge2", "Ruins1",
+            "GDruidBeforeSacrifice", "RPriestSacrifice", "VikingTaunt", "CrowIdle2", "CrowFlightOut", "CrowAlighting",
+            "CrowToAlighting", "CrowToFlightOut", "EagleTurnLeft", "EagleTurnRight", "ItemBag"
         };
         [NoAutoStaticsCleanup] // Fixed reference IDs, never match state.
         internal static readonly string[] Ids = {
@@ -229,7 +234,7 @@ namespace Aoc.Prototype
 
         /// <summary>Map absent native attack clips to idle without repeatedly requesting nonexistent files.</summary>
         internal static int AvailablePose(int classIndex, int pose) =>
-            (IsProjectile(classIndex) || IsMageAction(classIndex) || IsWorldEffect(classIndex) || classIndex == StonehengeSecondIndex || classIndex == NativeRuinIndex) ? 0 :
+            (IsProjectile(classIndex) || IsMageAction(classIndex) || IsWorldEffect(classIndex) || IsSpecialClip(classIndex) || classIndex == ItemBagIndex || classIndex == StonehengeSecondIndex || classIndex == NativeRuinIndex) ? 0 :
             ((classIndex >= 19 && classIndex <= 24) || (classIndex >= FidelityStart && classIndex < StonehengeIndex) || classIndex == TraderIndex) && pose == 2 ? 0 : pose;
 
         /// <summary>Recognize only the four fixed source projectile assets.</summary>
@@ -332,7 +337,7 @@ namespace Aoc.Prototype
             if (disposed || classIndex < 0 || classIndex >= ClassCount || pose < 0 || pose >= Poses.Length || !hasGraphics) return null;
             bool extra = classIndex >= BaseClassCount;
             bool fidelity = classIndex >= FidelityStart;
-            if ((IsProjectile(classIndex) || IsMageAction(classIndex) || IsWorldEffect(classIndex) || classIndex == StonehengeSecondIndex || classIndex == NativeRuinIndex) && pose != 0 || classIndex == TraderIndex && pose == 2) return null;
+            if ((IsProjectile(classIndex) || IsMageAction(classIndex) || IsWorldEffect(classIndex) || IsSpecialClip(classIndex) || classIndex == ItemBagIndex || classIndex == StonehengeSecondIndex || classIndex == NativeRuinIndex) && pose != 0 || classIndex == TraderIndex && pose == 2) return null;
             if (fidelity ? !hasFidelity : extra && !hasSupplement) return null;
             int slot = classIndex * Poses.Length + pose;
             if (attempted[slot]) return clips[slot];

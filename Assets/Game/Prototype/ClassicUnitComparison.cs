@@ -16,13 +16,15 @@ namespace Aoc.Prototype
             "TeutonArcher", "TeutonMetal", "Trader (Mule)", "Arrow1", "Arrow2", "Arrow3", "FireArrow",
             "Heal effect", "Teach effect", "Siege explosion", "Damage1", "Damage2", "Lightning", "Lightning2",
             "Siege fire", "Siege smoke", "Chimney smoke", "Fire0", "Fire1", "Fire2", "Water steps",
-            "Death magic", "Death magic2", "Lightning3", "Smoke1", "Smoke2", "Smoke3", "Fog1", "Fog2"
+            "Death magic", "Death magic2", "Lightning3", "Smoke1", "Smoke2", "Smoke3", "Fog1", "Fog2",
+            "Druid ritual", "Priest ritual", "Viking taunt", "Crow idle 2", "Crow takeoff", "Crow landing",
+            "Crow to landing", "Crow to takeoff", "Eagle turn L", "Eagle turn R", "Leather bag"
         };
 
         /// <summary>Map the final gallery entries to their appended local atlas slots.</summary>
         internal static int GalleryClassIndex(int choice) => choice < LocalClassicUnitPack.BaseClassCount
             ? choice : choice < 25 ? LocalClassicUnitPack.TeutonArcherIndex + choice - LocalClassicUnitPack.BaseClassCount
-            : LocalClassicUnitPack.WorldEffectStart + choice - 25;
+            : choice < 47 ? LocalClassicUnitPack.WorldEffectStart + choice - 25 : LocalClassicUnitPack.SpecialClipStart + choice - 47;
         private float startTime;
         private bool paused;
         private int tick;
@@ -88,7 +90,7 @@ namespace Aoc.Prototype
             for (int direction = 0; direction < d.directions; direction++)
             {
                 float heading = direction * 360f / d.directions - 180f;
-                int index = LocalClassicUnitPack.FrameIndex(d,tick,heading,pose < 2 && !LocalClassicUnitPack.IsProjectile(classIndex) && !LocalClassicUnitPack.IsWorldEffect(classIndex));
+                int index = LocalClassicUnitPack.FrameIndex(d,tick,heading,pose < 2 && !LocalClassicUnitPack.IsProjectile(classIndex) && !LocalClassicUnitPack.IsWorldEffect(classIndex) && !LocalClassicUnitPack.IsSpecialClip(classIndex) && classIndex != LocalClassicUnitPack.ItemBagIndex);
                 var entry = d.entries[index];
                 float left = 12 + direction % columns * cellWidth, top = bodyY + direction / columns * cellHeight;
                 float ox = left + cellWidth * .5f, oy = top + (cellHeight - 22f) * .75f;

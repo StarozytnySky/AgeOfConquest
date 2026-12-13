@@ -100,6 +100,50 @@ def fish_frames(assets, stream):
                        rows=10, directions=8, frameDuration=72, duration=720, opacityPercent=50)
 
 
+MOTION_ROWS = {"fountain": 5, "well1": 5, "well2": 14}
+
+
+def motion_frames(data, assets, stream, season):
+    """Decode only exact one-layer looping motions with unchanged static shadows."""
+    crops, evidence = {}, []
+    for name, entity, _ in candidates(data, assets, season):
+        if name not in MOTION_ROWS:
+            continue
+        key = ck.canonical(entity[7:])
+        raw = assets.read(key)
+        root = ET.fromstring(raw)
+        anim = root.find("./anims/anim")
+        rows = MOTION_ROWS[name]
+        durations = [int(f.attrib["duration"]) for f in anim.findall("frame")]
+        replaces = anim.findall("replace")
+        ck.require(len(root.findall("./anims/anim")) == 1 and len(replaces) == 1
+                   and durations == [0] + [200]*rows + [0]
+                   and int(anim.get("duration")) == rows*200
+                   and anim.get("startstate") == anim.get("endstate"), "Unexpected decor timeline")
+        replace = replaces[0]
+        layer = root.find(f"./layers/layer[@idx='{replace.attrib['layer']}']")
+        image = root.find(f"./images/image[@idx='{replace.attrib['image']}']")
+        ck.require(layer is not None and image is not None and layer.get("image") == image.get("idx")
+                   and image.get("drawmode") == "normal" and image.get("remaping") == "none"
+                   and image.get("columns") == "1" and int(image.get("rows")) == rows
+                   and len(root.findall("./layers/layer")) == 2, "Unexpected decor layer mapping")
+        shadow = next(n for n in root.findall("./layers/layer") if n != layer)
+        shadow_image = root.find(f"./images/image[@idx='{shadow.attrib['image']}']")
+        ck.require(shadow_image.get("drawmode") == "shadow" and shadow_image.get("rows") == "1"
+                   and shadow_image.get("columns") == "1", "Nonstatic decor shadow")
+        source = key.rsplit("\\",1)[0] + "\\" + image.attrib["file"].upper() + ".RLE.MMP"
+        payload = assets.read(source)
+        sprite = ck.Sprite(payload)
+        ck.require(sprite.rows == rows and sprite.columns == 1 and sprite.kind in (0,1), "Unexpected decor sprite")
+        for i, frame in enumerate(sprite.frames):
+            crops[f"{name}-motion-{i:02d}"] = (int(replace.attrib["offsetx"])+frame.x,
+                int(replace.attrib["offsety"])+frame.y,frame.width,frame.height,sprite.decode(stream,i))
+        evidence.append(dict(id=name,entity=key,entitySha256=hashlib.sha256(raw).hexdigest(),
+            source=source,sourceSha256=hashlib.sha256(payload).hexdigest(),rows=rows,frameDuration=200,duration=rows*200))
+    ck.require(len(crops) == sum(MOTION_ROWS.values()), "Incomplete decor motion set")
+    return crops, evidence
+
+
 def export(source, output, season):
     """Publish a local pack atomically, recording each unsupported source separately."""
     ck.require(not output.exists(), "Output directory already exists")
@@ -121,6 +165,8 @@ def export(source, output, season):
             except (ValueError, KeyError, ET.ParseError) as ex:
                 failures.append(dict(id=name, entity=entity, error=str(ex)))
         swimming, fish_evidence = fish_frames(assets, stream)
+        motions, motion_evidence = motion_frames(data, assets, stream, season)
+    motion, motion_png = make_atlas(motions, season, 10)
     fish, fish_png = make_atlas(swimming, season, 9)
     body, body_png = make_atlas(bodies, season, 7)
     shadow, shadow_png = make_atlas(shadows, season, 8)
@@ -128,10 +174,10 @@ def export(source, output, season):
     with tempfile.TemporaryDirectory(prefix=".ck-native-decor-", dir=output.parent) as temp:
         stage = Path(temp)/"pack"
         stage.mkdir()
-        for name, descriptor, png in (("architecture",body,body_png),("shadows",shadow,shadow_png),("fish",fish,fish_png)):
+        for name, descriptor, png in (("architecture",body,body_png),("shadows",shadow,shadow_png),("fish",fish,fish_png),("motion",motion,motion_png)):
             (stage/(name+".json")).write_text(json.dumps(descriptor, indent=2), encoding="utf-8")
             (stage/(name+".png")).write_bytes(png)
-        (stage/"evidence.json").write_text(json.dumps(dict(season=season, exported=evidence, unsupported=failures, fishAnimation=fish_evidence), indent=2), encoding="utf-8")
+        (stage/"evidence.json").write_text(json.dumps(dict(season=season, exported=evidence, unsupported=failures, fishAnimation=fish_evidence, motionAnimations=motion_evidence), indent=2), encoding="utf-8")
         stage.rename(output)
     return len(bodies), len(shadows), len(failures)
 

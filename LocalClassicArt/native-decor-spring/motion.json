@@ -1,0 +1,226 @@
+{
+  "schema": 10,
+  "season": "spring",
+  "width": 2048,
+  "height": 2048,
+  "sha256": "af488fbc2d67ec8b88c6fcd803f1bb87b970622eeb86df370dcc03d4dae3d26b",
+  "pixelsPerWorldUnit": 44.0,
+  "entries": [
+    {
+      "id": "fountain-motion-00",
+      "x": 1461,
+      "y": 911,
+      "left": -55,
+      "top": -77,
+      "width": 108,
+      "height": 111
+    },
+    {
+      "id": "fountain-motion-01",
+      "x": 1573,
+      "y": 911,
+      "left": -55,
+      "top": -77,
+      "width": 108,
+      "height": 111
+    },
+    {
+      "id": "fountain-motion-02",
+      "x": 1685,
+      "y": 911,
+      "left": -55,
+      "top": -77,
+      "width": 108,
+      "height": 111
+    },
+    {
+      "id": "fountain-motion-03",
+      "x": 1797,
+      "y": 911,
+      "left": -55,
+      "top": -77,
+      "width": 108,
+      "height": 111
+    },
+    {
+      "id": "fountain-motion-04",
+      "x": 1909,
+      "y": 911,
+      "left": -55,
+      "top": -77,
+      "width": 108,
+      "height": 111
+    },
+    {
+      "id": "well1-motion-00",
+      "x": 886,
+      "y": 911,
+      "left": -54,
+      "top": -79,
+      "width": 111,
+      "height": 124
+    },
+    {
+      "id": "well1-motion-01",
+      "x": 1001,
+      "y": 911,
+      "left": -54,
+      "top": -79,
+      "width": 111,
+      "height": 124
+    },
+    {
+      "id": "well1-motion-02",
+      "x": 1116,
+      "y": 911,
+      "left": -54,
+      "top": -79,
+      "width": 111,
+      "height": 124
+    },
+    {
+      "id": "well1-motion-03",
+      "x": 1231,
+      "y": 911,
+      "left": -54,
+      "top": -79,
+      "width": 111,
+      "height": 124
+    },
+    {
+      "id": "well1-motion-04",
+      "x": 1346,
+      "y": 911,
+      "left": -54,
+      "top": -79,
+      "width": 111,
+      "height": 124
+    },
+    {
+      "id": "well2-motion-00",
+      "x": 2,
+      "y": 2,
+      "left": -199,
+      "top": -148,
+      "width": 438,
+      "height": 299
+    },
+    {
+      "id": "well2-motion-01",
+      "x": 444,
+      "y": 2,
+      "left": -199,
+      "top": -148,
+      "width": 438,
+      "height": 299
+    },
+    {
+      "id": "well2-motion-02",
+      "x": 886,
+      "y": 2,
+      "left": -199,
+      "top": -148,
+      "width": 438,
+      "height": 299
+    },
+    {
+      "id": "well2-motion-03",
+      "x": 1328,
+      "y": 2,
+      "left": -199,
+      "top": -148,
+      "width": 438,
+      "height": 299
+    },
+    {
+      "id": "well2-motion-04",
+      "x": 2,
+      "y": 305,
+      "left": -199,
+      "top": -148,
+      "width": 438,
+      "height": 299
+    },
+    {
+      "id": "well2-motion-05",
+      "x": 444,
+      "y": 305,
+      "left": -199,
+      "top": -148,
+      "width": 438,
+      "height": 299
+    },
+    {
+      "id": "well2-motion-06",
+      "x": 886,
+      "y": 305,
+      "left": -199,
+      "top": -148,
+      "width": 438,
+      "height": 299
+    },
+    {
+      "id": "well2-motion-07",
+      "x": 1328,
+      "y": 305,
+      "left": -199,
+      "top": -148,
+      "width": 438,
+      "height": 299
+    },
+    {
+      "id": "well2-motion-08",
+      "x": 2,
+      "y": 608,
+      "left": -199,
+      "top": -148,
+      "width": 438,
+      "height": 299
+    },
+    {
+      "id": "well2-motion-09",
+      "x": 444,
+      "y": 608,
+      "left": -199,
+      "top": -148,
+      "width": 438,
+      "height": 299
+    },
+    {
+      "id": "well2-motion-10",
+      "x": 886,
+      "y": 608,
+      "left": -199,
+      "top": -148,
+      "width": 438,
+      "height": 299
+    },
+    {
+      "id": "well2-motion-11",
+      "x": 1328,
+      "y": 608,
+      "left": -199,
+      "top": -148,
+      "width": 438,
+      "height": 299
+    },
+    {
+      "id": "well2-motion-12",
+      "x": 2,
+      "y": 911,
+      "left": -199,
+      "top": -148,
+      "width": 438,
+      "height": 299
+    },
+    {
+      "id": "well2-motion-13",
+      "x": 444,
+      "y": 911,
+      "left": -199,
+      "top": -148,
+      "width": 438,
+      "height": 299
+    }
+  ]
+}

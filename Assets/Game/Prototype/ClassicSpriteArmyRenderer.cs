@@ -29,6 +29,7 @@ namespace Aoc.Prototype
         private readonly HashSet<int> renderedShips = new HashSet<int>();
         private readonly HashSet<long> renderedCampTroops = new HashSet<long>();
         private readonly HashSet<int> renderedWildlife = new HashSet<int>();
+        private readonly HashSet<Position> renderedItemBags = new HashSet<Position>();
 
         /// <summary>Report an actually submitted neutral animal body, never an atlas request.</summary>
         internal bool HasWildlifeBody(int id) => renderedWildlife.Contains(id);
@@ -310,6 +311,7 @@ namespace Aoc.Prototype
             if (arrow != null || arrow2 != null || arrow3 != null || fireArrow != null)
                 DrawArrows(match,camera,chunks,arrow,arrow2,arrow3,fireArrow);
             DrawWorldEffects(match,camera,chunks);
+            DrawGroundItemBags(match,camera,chunks);
 
             // Do not infer death for hidden units; only draw while the last location remains visible.
             for (int i = corpses.Count - 1; i >= 0; i--)
@@ -581,6 +583,21 @@ namespace Aoc.Prototype
                 var foot = SupplementalFoot(chunks,point,.08f);
                 DrawLocalFrame(clip,LocalClassicUnitPack.Arrow1Index+variant,0,frame,foot,new Vector4(1,1,1,0),camera,foot);
                 VisibleArrowCount++;
+            }
+        }
+
+        /// <summary>Draw one closed source leather bag per visible loose-item position; chest graphics remain independent.</summary>
+        private void DrawGroundItemBags(Match match,Camera camera,ChunkTerrainRenderer chunks)
+        {
+            renderedItemBags.Clear();
+            if (match.GroundItemCount == 0 || local?.HasFidelity != true) return;
+            var clip = local.Get(LocalClassicUnitPack.ItemBagIndex,0);
+            if (clip == null) return;
+            for (int i=0;i<match.GroundItemCount;i++)
+            {
+                var item = match.GroundItemAt(i);
+                if (item.InNativeChest || !chunks.IsVisible(item.Position) || !match.CanSeeItem(0,item) || !renderedItemBags.Add(item.Position)) continue;
+                DrawLocalFrame(clip,LocalClassicUnitPack.ItemBagIndex,0,0,SupplementalFoot(chunks,item.Position,.08f),new Vector4(1,1,1,0),camera);
             }
         }
 

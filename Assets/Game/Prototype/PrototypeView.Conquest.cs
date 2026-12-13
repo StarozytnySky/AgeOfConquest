@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Aoc.Simulation;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -39,6 +40,12 @@ namespace Aoc.Prototype
         private bool BlocksStonehenge(Vector2 point) => StonehengeRitualAt(point) >= 0 || StonehengeAtPoint(point) >= 0;
         private int pendingItemHero = -1, pendingItemSlot = -1, pendingItemId = -1;
         private bool pendingItemTransfer;
+        private int groundPickerHero = -1, groundPickerPage;
+        private Position groundPickerPosition;
+        private const int GroundPickerPageSize = 8;
+        private readonly List<GroundItem> groundPickerItems = new List<GroundItem>();
+        private readonly Dictionary<Position,int> groundLabelCounts = new Dictionary<Position,int>();
+        private readonly HashSet<Position> drawnGroundLabels = new HashSet<Position>();
         public bool UsesClassicGameplay => match != null && match.ClassicRules && match.Result == MatchResult.Running;
 
         private Rect InventorySlot(int index)
@@ -76,6 +83,7 @@ namespace Aoc.Prototype
         private bool BlocksConquestHud(Vector2 point)
         {
             if (!UsesClassicGameplay) return false;
+            if (groundPickerHero >= 0 && !IsStrategicView && GroundPickerRect().Contains(point)) return true;
             if (diplomacyOpen && DiplomacyRect().Contains(point)) return true;
             if (BlocksStonehenge(point)) return true;
             if (BlocksInfrastructureHud(point) || BlocksStructureHud(point)) return true;
@@ -92,12 +100,14 @@ namespace Aoc.Prototype
         }
         private void ResetConquestControls()
         {
+            CloseGroundPicker();
             selectedStonehenge = -1; pendingScoutSite = -1; diplomacyOpen = pendingLearn = pendingCapture = pendingExplore = pendingEnter = researchOpen = pendingWrath = false; researchPage=0; diplomacyPlayer = 1; selectedStructure = -1; pendingCatapult = false; ClearItemTarget();
         }
         private bool HandleConquestHud(Mouse mouse, Keyboard keys, Vector2 screen)
         {
             if (!UsesClassicGameplay || mouse == null) return false;
             Vector2 point = BattleLayout.PanelPoint(screen);
+            if (HandleGroundPicker(mouse,point)) return true;
             if (diplomacyOpen && DiplomacyRect().Contains(point))
             {
                 if (mouse.leftButton.wasPressedThisFrame)
@@ -180,13 +190,112 @@ namespace Aoc.Prototype
             return new Rect(p.x - 55 * s, Screen.height - p.y - 14 * s, 110 * s, 23 * s);
         }
         private Rect RuinRect(RuinState ruin) => GroundItemRect(new GroundItem { Position = ruin.Position });
+        /// <summary>Read live visible items, never retain an item that was picked up or hidden.</summary>
+        private bool RefreshGroundPicker()
+        {
+            if (groundPickerHero < 0) return false;
+            if (IsStrategicView || SelectedHero() != groundPickerHero || !UsesClassicGameplay)
+            { CloseGroundPicker(); return false; }
+            CollectGroundItems(groundPickerPosition);
+            if (groundPickerItems.Count == 0) { CloseGroundPicker(); return false; }
+            groundPickerPage = Mathf.Clamp(groundPickerPage,0,(groundPickerItems.Count-1)/GroundPickerPageSize);
+            return true;
+        }
+
+        /// <summary>Reuse the stable ground-list order for the selected visible container position.</summary>
+        private void CollectGroundItems(Position position)
+        {
+            groundPickerItems.Clear();
+            for (int i=0;i<match.GroundItemCount;i++)
+            {
+                var item=match.GroundItemAt(i);
+                if (item.Position.Equals(position) && match.CanSeeItem(0,item)) groundPickerItems.Add(item);
+            }
+        }
+
+        /// <summary>Close the local picker without scheduling a simulation order.</summary>
+        private void CloseGroundPicker() { groundPickerHero=-1; groundPickerPage=0; groundPickerItems.Clear(); }
+
+        /// <summary>Center a bounded picker below the HUD independently of camera movement.</summary>
+        private Rect GroundPickerRect()
+        {
+            var layout=BattleLayout; float s=layout.Scale;
+            float w=260*s, h=262*s;
+            return new Rect((layout.Width-w)*.5f,layout.Top.yMax+48*s,w,h);
+        }
+
+        /// <summary>Use the exact same row rectangles for input and rendering.</summary>
+        private Rect GroundPickerRow(int row)
+        {
+            Rect panel=GroundPickerRect(); float s=BattleLayout.Scale;
+            return new Rect(panel.x+4*s,panel.y+(26+26*row)*s,panel.width-8*s,24*s);
+        }
+
+        /// <summary>Choose previous, next or close without allowing clicks through the picker.</summary>
+        private Rect GroundPickerControl(int index)
+        {
+            Rect panel=GroundPickerRect(); float s=BattleLayout.Scale;
+            float w=(panel.width-8*s)/3;
+            return new Rect(panel.x+4*s+index*w,panel.y+236*s,w-2*s,22*s);
+        }
+
+        /// <summary>Revalidate the selected hero and item at the time of input.</summary>
+        private bool HandleGroundPicker(Mouse mouse,Vector2 point)
+        {
+            if (!RefreshGroundPicker()) return false;
+            bool click=mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame;
+            if (!GroundPickerRect().Contains(point)) { if (click) CloseGroundPicker(); return false; }
+            if (mouse.rightButton.wasPressedThisFrame) CloseGroundPicker();
+            else if (mouse.leftButton.wasPressedThisFrame)
+            {
+                for (int row=0;row<GroundPickerPageSize;row++)
+                {
+                    int slot=groundPickerPage*GroundPickerPageSize+row;
+                    if (slot>=groundPickerItems.Count || !GroundPickerRow(row).Contains(point)) continue;
+                    if (match.QueueItemPickup(0,groundPickerHero,groundPickerItems[slot].Item.Id)) CloseGroundPicker();
+                    return true;
+                }
+                if (GroundPickerControl(0).Contains(point)) groundPickerPage=Mathf.Max(0,groundPickerPage-1);
+                else if (GroundPickerControl(1).Contains(point)) groundPickerPage=Mathf.Min((groundPickerItems.Count-1)/GroundPickerPageSize,groundPickerPage+1);
+                else if (GroundPickerControl(2).Contains(point)) CloseGroundPicker();
+            }
+            return click;
+        }
+
+        /// <summary>Display selectable original item icons for each visible item at this position.</summary>
+        private void DrawGroundPicker()
+        {
+            if (!RefreshGroundPicker()) return;
+            Rect panel=GroundPickerRect(); float s=BattleLayout.Scale;
+            battleHud.Box(panel, "");
+            battleHud.Label(new Rect(panel.x+4*s,panel.y,panel.width-8*s,24*s),$"Items ({groundPickerItems.Count}) — {groundPickerPage+1}/{(groundPickerItems.Count-1)/GroundPickerPageSize+1}",12*s,true);
+            for (int row=0;row<GroundPickerPageSize;row++)
+            {
+                int slot=groundPickerPage*GroundPickerPageSize+row;
+                if (slot>=groundPickerItems.Count) break;
+                var item=groundPickerItems[slot].Item; Rect rect=GroundPickerRow(row);
+                battleHud.Box(rect, "");
+                var icon=localHud?.Item(item.Kind);
+                if (icon != null) battleHud.Icon(new Rect(rect.x+2*s,rect.y+2*s,20*s,20*s),icon);
+                battleHud.Label(new Rect(rect.x+25*s,rect.y,rect.width-27*s,rect.height),ClassicItems.Get(item.Kind).Name,11*s);
+            }
+            battleHud.Box(GroundPickerControl(0),"< Prev"); battleHud.Box(GroundPickerControl(1),"Next >"); battleHud.Box(GroundPickerControl(2),"Close");
+        }
+
         private int PickGroundItem(Vector2 screen)
         {
             Vector2 p = BattleLayout.PanelPoint(screen);
             for (int i = 0; i < match.GroundItemCount; i++)
             {
                 GroundItem ground = match.GroundItemAt(i);
-                if (match.CanSeeItem(0, ground) && GroundItemRect(ground).Contains(p)) return ground.Item.Id;
+                if (!match.CanSeeItem(0,ground) || !GroundItemRect(ground).Contains(p)) continue;
+                CollectGroundItems(ground.Position);
+                if (groundPickerItems.Count > 1)
+                {
+                    groundPickerPosition=ground.Position; groundPickerHero=SelectedHero(); groundPickerPage=0;
+                    return -2;
+                }
+                return ground.Item.Id;
             }
             return -1;
         }
@@ -244,6 +353,7 @@ namespace Aoc.Prototype
                 for (int i = 0; i < match.RuinCount; i++)
                     if (match.CanSeeRuin(0, i) && RuinRect(match.RuinAt(i)).Contains(point)) { match.QueueRuinVisit(0, hero, i); return true; }
                 int item = PickGroundItem(screen);
+                if (item == -2) return true;
                 if (item >= 0) { match.QueueItemPickup(0, hero, item); return true; }
             }
             if (enemy < 0 && selection.Count > 0)
@@ -303,13 +413,24 @@ namespace Aoc.Prototype
                 if (rect.width <= 0 || IsOverHud(new Vector2(rect.center.x, Screen.height - rect.center.y))) continue;
                 battleHud.Box(rect, ""); battleHud.Label(rect, $"Ruins Lv {ruin.MinimumLevel}" + (ruin.Occupant >= 0 ? " (busy)" : match.Tick < ruin.ReadyTick ? " (rest)" : ""), 10 * s, true);
             }
-            if (!IsStrategicView) for (int i = 0; i < match.GroundItemCount; i++)
+            groundLabelCounts.Clear(); drawnGroundLabels.Clear();
+            if (!IsStrategicView)
             {
-                GroundItem item = match.GroundItemAt(i);
-                if (!match.CanSeeItem(0, item)) continue;
-                Rect rect = GroundItemRect(item);
-                if (rect.width <= 0 || IsOverHud(new Vector2(rect.center.x, Screen.height - rect.center.y))) continue;
-                battleHud.Box(rect, ""); battleHud.Label(rect, ClassicItems.Get(item.Item.Kind).Name, 10 * s, true);
+                for (int i=0;i<match.GroundItemCount;i++)
+                {
+                    GroundItem item=match.GroundItemAt(i);
+                    if (!match.CanSeeItem(0,item)) continue;
+                    groundLabelCounts.TryGetValue(item.Position,out int count); groundLabelCounts[item.Position]=count+1;
+                }
+                for (int i=0;i<match.GroundItemCount;i++)
+                {
+                    GroundItem item=match.GroundItemAt(i);
+                    if (!match.CanSeeItem(0,item) || !drawnGroundLabels.Add(item.Position)) continue;
+                    Rect rect=GroundItemRect(item);
+                    if (rect.width<=0 || IsOverHud(new Vector2(rect.center.x,Screen.height-rect.center.y))) continue;
+                    int count=groundLabelCounts[item.Position];
+                    battleHud.Box(rect,""); battleHud.Label(rect,count==1 ? ClassicItems.Get(item.Item.Kind).Name : $"{count} items",10*s,true);
+                }
             }
             int hero = SelectedHero();
             if (hero >= 0) for (int i = 0; i < ClassicItems.Slots; i++)
@@ -318,8 +439,11 @@ namespace Aoc.Prototype
                 string title = item.Empty ? $"{i + 1}: —" : ClassicItems.Get(item.Kind).Name;
                 battleHud.Box(rect, "", false, pendingItemHero == hero && pendingItemSlot == i);
                 Texture2D icon = localHud?.Item(item.Kind);
-                float left = icon != null ? 32 * s : 2 * s;
-                if (icon != null) battleHud.Icon(new Rect(rect.x+2*s,rect.y+2*s,28*s,34*s),icon);
+                bool targeted = pendingItemHero == hero && pendingItemSlot == i;
+                Texture2D frame = localHud?.Get(hudNation + (targeted ? "-item-glow" : "-item-frame"));
+                float left = icon != null || frame != null ? 34 * s : 2 * s;
+                if (frame != null) battleHud.Icon(new Rect(rect.x+2*s,rect.y+1*s,30*s,36*s),frame);
+                if (icon != null) battleHud.Icon(new Rect(rect.x+5*s,rect.y+5*s,24*s,28*s),icon);
                 battleHud.Label(new Rect(rect.x + left, rect.y, rect.width - left - 2 * s, 20 * s), title, 10 * s, true);
                 string detail = item.Empty ? "" : item.Remaining > 0 ? $"{item.Remaining}" : ClassicItems.Get(item.Kind).Active ? "Use" : "Passive";
                 battleHud.Label(new Rect(rect.x+left, rect.y + 19 * s, rect.width-left-2*s, 16 * s), detail, 10 * s, true);

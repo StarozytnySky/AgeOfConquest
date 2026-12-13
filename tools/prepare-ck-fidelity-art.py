@@ -269,6 +269,41 @@ def export_mage_actions(assets, data, stream, stage, evidence):
             evidence['shadows'].append(dict(id=visual_id, pose='idle', frames=len(shadow['entries'])))
 
 
+SPECIAL_CLIPS = (
+    ("GDruidBeforeSacrifice", "GDruid", "beforesacrifice"),
+    ("RPriestSacrifice", "RPriest", "sacrifice"),
+    ("VikingTaunt", "GVikingLord", "taunt"),
+    ("CrowIdle2", "Crow", "crow_idle_02"),
+    ("CrowFlightOut", "Crow", "crow_flightout"),
+    ("CrowAlighting", "Crow", "crow_alighting"),
+    ("CrowToAlighting", "Crow", "crow_transition_to_alighting"),
+    ("CrowToFlightOut", "Crow", "crow_transition_to_flightout"),
+    ("EagleTurnLeft", "Eagle", "eagle_turn_left"),
+    ("EagleTurnRight", "Eagle", "eagle_turn_righ"),
+)
+
+
+def export_special_clips(assets, data, stream, stage, evidence):
+    """Export only exact source body/shadow pairs; these are gallery clips, not inferred orders."""
+    for id, cls, animation in SPECIAL_CLIPS:
+        key, entity, source = extra.entity_for(data, assets, cls)
+        folder = stage / id
+        folder.mkdir()
+        body = extra.units.export_clip(assets, stream, key, entity, 'idle', (animation,), folder)
+        shadow = shadows.unit_clip(assets, stream, key, entity, (animation,), stage/'shadows'/id, 'idle')
+        ck.require(body['exactTimeline'] and len(shadow['entries']) == body['frames'], 'Special clip timeline mismatch')
+        evidence['bodies'].append(dict(source,id=id,clips=[body]))
+        evidence['shadows'].append(dict(id=id,pose='idle',frames=body['frames']))
+
+
+def export_item_bag(assets, data, stream, stage, evidence):
+    """Keep the source closed-to-open rows; the world renderer uses the closed pose only."""
+    key, entity, source = extra.entity_for(data, assets, 'DefItemHolder')
+    clip = extra.body_clip(assets, stream, key, entity, 'idle', ('bag_open',), stage/'ItemBag')
+    ck.require(clip['frames'] == 7, 'Unexpected leather bag timeline')
+    evidence['bodies'].append(dict(source,id='ItemBag',clips=[clip]))
+
+
 def export(source, output):
     """Publish a complete local pack; unsupported shadow clips are explicitly recorded."""
     ck.require(not output.exists(), 'Output directory already exists')
@@ -281,6 +316,8 @@ def export(source, output):
         with (source/'rle.mmp').open('rb') as stream:
             export_teutons(assets, data, stream, stage, evidence)
             export_mage_actions(assets, data, stream, stage, evidence)
+            export_special_clips(assets, data, stream, stage, evidence)
+            export_item_bag(assets, data, stream, stage, evidence)
             export_projectiles(assets, stream, stage, evidence)
             export_world_effects(assets, stream, stage, evidence)
             export_trader(assets, data, stream, stage, evidence)
