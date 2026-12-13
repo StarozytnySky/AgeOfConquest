@@ -467,6 +467,92 @@ namespace Aoc.Tests
             Assert.That(binding.Kind,Is.EqualTo(NativeBindingKind.ItemBag));
         }
 
+        /// <summary>Keep independent native Stonehenge identities and select mages only around the requested site.</summary>
+        [Test]
+        public void AuthoredStonehengeRetainsAllLivingSites()
+        {
+            var files=LocalEliminationFiles();
+            var objects=System.Xml.Linq.XElement.Parse(System.Text.Encoding.UTF8.GetString(files["map.obj.xml"]));
+            objects.Add(System.Xml.Linq.XElement.Parse("<scriptobj class='Stonehenge1' num='40' x='1000' y='1000'/>"));
+            objects.Add(System.Xml.Linq.XElement.Parse("<scriptobj class='Stonehenge2' num='41' x='6000' y='4000'/>"));
+            objects.Add(System.Xml.Linq.XElement.Parse("<scriptobj class='RPriest' num='42' player='1' x='6100' y='4000'/>"));
+            objects.Add(System.Xml.Linq.XElement.Parse("<scriptobj class='Stonehenge1' num='43' x='4000' y='4000' healthperc='0'/>"));
+            files["map.obj.xml"]=System.Text.Encoding.UTF8.GetBytes(objects.ToString());
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],7,2));
+            using var match=Match.CreateAuthored(new NativeMatchPlan(assembly,new ClassicMatchOptions(new[]{Civilization.Roman,Civilization.Gaul}),new[]{1,2}));
+            Assert.That(match.StonehengeCount,Is.EqualTo(2));
+            Assert.That(match.TryGetNativeBinding(40,out var first),Is.True);
+            Assert.That(match.TryGetNativeBinding(41,out var second),Is.True);
+            Assert.That(first.Kind,Is.EqualTo(NativeBindingKind.Stonehenge));
+            Assert.That(second.Kind,Is.EqualTo(NativeBindingKind.Stonehenge));
+            Assert.That(first.RuntimeId,Is.Not.EqualTo(second.RuntimeId));
+            Assert.That(match.StonehengeAt(second.RuntimeId),Is.EqualTo(assembly.Project(6000,4000)));
+            Assert.That(match.StonehengeSecondVariantAt(second.RuntimeId),Is.True);
+            Assert.That(match.TryGetNativeBinding(43,out _),Is.False);
+            Assert.That(match.StonehengeMageCount(0,first.RuntimeId),Is.Zero);
+            Assert.That(match.StonehengeMageCount(0,second.RuntimeId),Is.EqualTo(1));
+            Assert.That(match.QueueGlobalRitual(0,GlobalRitual.WindOfWisdom,first.RuntimeId),Is.False);
+            Assert.That(match.QueueGlobalRitual(0,GlobalRitual.WindOfWisdom,2),Is.False);
+            Assert.That(match.QueueGlobalRitual(0,GlobalRitual.WindOfWisdom,second.RuntimeId),Is.True);
+        }
+
+        /// <summary>Find a local cave approach without removing the original blocked center cell.</summary>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void AuthoredCaveUsesBoundedAccess(bool blockedArea)
+        {
+            var files=LocalEliminationFiles();
+            var objects=System.Xml.Linq.XElement.Parse(System.Text.Encoding.UTF8.GetString(files["map.obj.xml"]));
+            objects.Add(System.Xml.Linq.XElement.Parse("<settlement id='30' player='15' classoffirstbuilding='Teleport_1'><scriptobj class='Teleport_1' num='40' x='4008' y='4008' destination_set='31'/></settlement>"));
+            objects.Add(System.Xml.Linq.XElement.Parse("<settlement id='31' player='15' classoffirstbuilding='Teleport_2'><scriptobj class='Teleport_2' num='41' x='5008' y='5008' destination_set='30'/></settlement>"));
+            objects.Add(System.Xml.Linq.XElement.Parse("<scriptobj class='RHastatus' num='42' player='1' x='4408' y='4008'/>"));
+            files["map.obj.xml"]=System.Text.Encoding.UTF8.GetBytes(objects.ToString());
+            int range=blockedArea?14:0;
+            for (int y=250-range;y<=250+range;y++)
+            for (int x=250-range;x<=250+range;x++)
+            {
+                int bit=y*512+x;
+                files["Terrain.pass.grid"][20+(bit>>3)]|=(byte)(1<<(bit&7));
+            }
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],6,4));
+            using var match=Match.CreateAuthored(new NativeMatchPlan(assembly,new ClassicMatchOptions(new[]{Civilization.Roman,Civilization.Gaul}),new[]{1,2}));
+            Assert.That(match.CaveCount,Is.EqualTo(2));
+            Assert.That(match.TryGetNativeBinding(40,out var cave),Is.True);
+            Assert.That(match.TryGetNativeBinding(42,out var unit),Is.True);
+            Position center=assembly.Project(4008,4008);
+            Assert.That(match.NativeNavigation.IsWalkable(center),Is.False);
+            Assert.That(match.QueueCaveTravel(0,new[]{unit.RuntimeId},cave.RuntimeId),Is.EqualTo(!blockedArea));
+            Assert.That(match.NativeNavigation.IsWalkable(center),Is.False);
+        }
+
+        /// <summary>Allow a hero to approach an authored interactive ruin without clearing its center.</summary>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void AuthoredRuinUsesBoundedAccess(bool blockedArea)
+        {
+            var files=LocalEliminationFiles();
+            var objects=System.Xml.Linq.XElement.Parse(System.Text.Encoding.UTF8.GetString(files["map.obj.xml"]));
+            objects.Add(System.Xml.Linq.XElement.Parse("<scriptobj class='Ruins1' num='40' x='4008' y='4008'/>"));
+            objects.Add(System.Xml.Linq.XElement.Parse("<scriptobj class='Rhero6' num='41' player='1' x='4408' y='4008'/>"));
+            files["map.obj.xml"]=System.Text.Encoding.UTF8.GetBytes(objects.ToString());
+            int range=blockedArea?17:0;
+            for (int y=250-range;y<=250+range;y++)
+            for (int x=250-range;x<=250+range;x++)
+            {
+                int bit=y*512+x;
+                files["Terrain.pass.grid"][20+(bit>>3)]|=(byte)(1<<(bit&7));
+            }
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],5,2));
+            using var match=Match.CreateAuthored(new NativeMatchPlan(assembly,new ClassicMatchOptions(new[]{Civilization.Roman,Civilization.Gaul}),new[]{1,2}));
+            Assert.That(match.RuinCount,Is.EqualTo(1));
+            Assert.That(match.TryGetNativeBinding(40,out var ruin),Is.True);
+            Assert.That(match.TryGetNativeBinding(41,out var hero),Is.True);
+            Position center=assembly.Project(4008,4008);
+            Assert.That(match.NativeNavigation.IsWalkable(center),Is.False);
+            Assert.That(match.QueueRuinVisit(0,hero.RuntimeId,ruin.RuntimeId),Is.EqualTo(!blockedArea));
+            Assert.That(match.NativeNavigation.IsWalkable(center),Is.False);
+        }
+
         /// <summary>Four-player authored preview retains slot order and never generates starter armies.</summary>
         [Test]
         public void LocalEliminationReviewSupportsFourSourceHomes()

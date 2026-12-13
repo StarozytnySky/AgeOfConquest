@@ -54,8 +54,27 @@ namespace Aoc.Simulation
         private readonly List<int> globalCasters = new List<int>(8);
         private int globalRitualEnd, globalRitualOwner = -1, globalRitualNextPulse;
         private GlobalRitual globalRitualKind;
-        public bool HasStonehenge { get; private set; }
-        public Position StonehengePosition { get; private set; }
+        private readonly List<Position> stonehengeSites = new List<Position>();
+        private readonly List<bool> stonehengeSecondVariants = new List<bool>();
+        private int globalRitualSite = -1;
+        public int StonehengeCount => stonehengeSites.Count;
+        public bool HasStonehenge => StonehengeCount != 0;
+        public Position StonehengePosition => HasStonehenge ? stonehengeSites[0] : default;
+        public int ActiveGlobalRitualSite => GlobalRitualActive ? globalRitualSite : -1;
+
+        /// <summary>Read the position of one independent authored landmark.</summary>
+        public Position StonehengeAt(int site) => stonehengeSites[site];
+
+        /// <summary>Preserve the second original graphical variant rather than collapsing both classes.</summary>
+        public bool StonehengeSecondVariantAt(int site) => stonehengeSecondVariants[site];
+
+        /// <summary>Register a stable landmark identity, including its original visual variant.</summary>
+        private int AddStonehenge(Position position, bool secondVariant = false)
+        {
+            int site = stonehengeSites.Count;
+            stonehengeSites.Add(position); stonehengeSecondVariants.Add(secondVariant);
+            return site;
+        }
         public bool GlobalRitualActive => globalRitualEnd > Tick && globalCasters.Count > 0;
         public GlobalRitual? ActiveGlobalRitual => GlobalRitualActive ? globalRitualKind : (GlobalRitual?)null;
         public int GlobalRitualRemaining => GlobalRitualActive ? globalRitualEnd - Tick : 0;
@@ -75,31 +94,46 @@ namespace Aoc.Simulation
                 foreach (var other in settlements) if (other.Position.DistanceSquared(location) < 4000L*4000) { clear = false; break; }
                 foreach (var ruin in ruins) if (ruin.Position.DistanceSquared(location) < 3000L*3000) { clear = false; break; }
                 if (!clear) continue;
-                HasStonehenge = true; StonehengePosition = location; break;
+                AddStonehenge(location); break;
             }
         }
 
-        public bool CanSeeStonehenge(int faction) => HasStonehenge && ValidPlayer(faction) &&
-            (Fog == null || Fog.At(faction,StonehengePosition) == FogState.Visible);
+        /// <summary>Compatibility query for the first landmark.</summary>
+        public bool CanSeeStonehenge(int faction) => CanSeeStonehenge(faction,0);
+
+        /// <summary>Visibility belongs to the selected source landmark.</summary>
+        public bool CanSeeStonehenge(int faction,int site) => ValidPlayer(faction) && (uint)site < StonehengeCount &&
+            (Fog == null || Fog.At(faction,stonehengeSites[site]) == FogState.Visible);
 
         /// <summary>Count living, controllable mages in the original Stonehenge sight radius.</summary>
-        public int StonehengeMageCount(int faction)
+        public int StonehengeMageCount(int faction) => StonehengeMageCount(faction,0);
+
+        /// <summary>Count only eligible mages in the selected landmark's own sight area.</summary>
+        public int StonehengeMageCount(int faction,int site)
         {
-            if (!HasStonehenge || !ValidPlayer(faction) || IsEliminated(faction)) return 0;
+            if ((uint)site >= StonehengeCount || !ValidPlayer(faction) || IsEliminated(faction)) return 0;
             int count = 0;
-            for (int i = 0; i < units.Count; i++) if (EligibleGlobalMage(faction,units[i])) count++;
+            for (int i = 0; i < units.Count; i++) if (EligibleGlobalMage(faction,units[i],site)) count++;
             return count;
         }
 
-        private bool EligibleGlobalMage(int faction,UnitState mage) => CanControlUnit(faction,mage) && IsHealer(mage) &&
-            !IsChannelingRitual(mage.Id) && mage.Position.DistanceSquared(StonehengePosition) <= (long)StonehengeSight*StonehengeSight;
+        /// <summary>Apply the original 900-unit sight radius in the correct world projection.</summary>
+        private bool EligibleGlobalMage(int faction,UnitState mage,int site)
+        {
+            int sight = NativePlan == null ? StonehengeSight : (900 * 125 + 4) / 8;
+            return CanControlUnit(faction,mage) && IsHealer(mage) && !IsChannelingRitual(mage.Id) &&
+                mage.Position.DistanceSquared(stonehengeSites[site]) <= (long)sight*sight;
+        }
 
         /// <summary>Queue an implemented ritual with enough visible controllable mages; revalidate at the tick boundary.</summary>
-        public bool QueueGlobalRitual(int faction, GlobalRitual ritual)
+        public bool QueueGlobalRitual(int faction, GlobalRitual ritual) => QueueGlobalRitual(faction,ritual,0);
+
+        /// <summary>Queue a ritual at an explicitly selected landmark; concurrent global effects remain disabled.</summary>
+        public bool QueueGlobalRitual(int faction, GlobalRitual ritual,int site)
         {
-            if (!ClassicGlobalRituals.IsImplemented(ritual) || Result != MatchResult.Running || !CanSeeStonehenge(faction) || globalCasters.Count != 0 ||
-                StonehengeMageCount(faction) < ClassicGlobalRituals.RequiredMages(ritual)) return false;
-            orders.Add(new Order { Kind = OrderKind.GlobalRitual, Faction = faction, GlobalRitual = ritual }); return true;
+            if (!ClassicGlobalRituals.IsImplemented(ritual) || Result != MatchResult.Running || !CanSeeStonehenge(faction,site) || globalCasters.Count != 0 ||
+                StonehengeMageCount(faction,site) < ClassicGlobalRituals.RequiredMages(ritual)) return false;
+            orders.Add(new Order { Kind = OrderKind.GlobalRitual, Faction = faction, GlobalRitual = ritual, TargetId = site }); return true;
         }
 
         /// <summary>Preserve the existing Bloodlust entry point.</summary>
@@ -109,10 +143,11 @@ namespace Aoc.Simulation
         private void ApplyGlobalRitual(Order order)
         {
             GlobalRitual ritual = order.GlobalRitual;
-            if (!ClassicGlobalRituals.IsImplemented(ritual) || !CanSeeStonehenge(order.Faction) || globalCasters.Count != 0) return;
+            int site = order.TargetId;
+            if (!ClassicGlobalRituals.IsImplemented(ritual) || !CanSeeStonehenge(order.Faction,site) || globalCasters.Count != 0) return;
             int required = ClassicGlobalRituals.RequiredMages(ritual);
             var candidates = new List<int>();
-            for (int i = 0; i < units.Count; i++) if (EligibleGlobalMage(order.Faction,units[i])) candidates.Add(units[i].Id);
+            for (int i = 0; i < units.Count; i++) if (EligibleGlobalMage(order.Faction,units[i],site)) candidates.Add(units[i].Id);
             if (candidates.Count < required) return;
             candidates.Sort();
             if (ritual == GlobalRitual.WindOfWisdom)
@@ -135,7 +170,7 @@ namespace Aoc.Simulation
                 globalCasters.Add(id);
             }
             globalRitualKind = ritual;
-            globalRitualOwner = order.Faction;
+            globalRitualOwner = order.Faction; globalRitualSite = site;
             globalRitualEnd = Tick + ClassicGlobalRituals.DurationSeconds(ritual) * TicksPerSecond;
             globalRitualNextPulse = Tick; // Original wait script starts with a zero countdown.
         }
@@ -153,7 +188,7 @@ namespace Aoc.Simulation
         /// <summary>Reset the active ritual after cancellation or expiration.</summary>
         private void ResetGlobalRitual()
         {
-            globalCasters.Clear(); globalRitualEnd = 0; globalRitualOwner = -1; globalRitualNextPulse = 0;
+            globalCasters.Clear(); globalRitualEnd = 0; globalRitualOwner = -1; globalRitualNextPulse = 0; globalRitualSite = -1;
         }
 
         /// <summary>Apply periodic manual-backed effects to all eligible targets, including both factions.</summary>

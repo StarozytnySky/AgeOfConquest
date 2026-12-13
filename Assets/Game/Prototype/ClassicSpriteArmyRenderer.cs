@@ -456,12 +456,14 @@ namespace Aoc.Prototype
                 var body = local.Get(index,0);
                 if (body != null) DrawLocal(body,index,0,0,180f,foot,color,camera);
             }
-            if (match.HasStonehenge && match.CanSeeStonehenge(0) && chunks.IsVisible(match.StonehengePosition))
+            for (int site=0;site<match.StonehengeCount;site++)
             {
-                int stonehengeIndex = LocalClassicUnitPack.StonehengeIndex;
+                Position point=match.StonehengeAt(site);
+                if (!match.CanSeeStonehenge(0,site) || !chunks.IsVisible(point)) continue;
+                int stonehengeIndex = match.StonehengeSecondVariantAt(site) ? LocalClassicUnitPack.StonehengeSecondIndex : LocalClassicUnitPack.StonehengeIndex;
                 var stonehenge = local.Get(stonehengeIndex,0);
                 if (stonehenge != null) DrawLocal(stonehenge,stonehengeIndex,0,0,180f,
-                    SupplementalFoot(chunks,match.StonehengePosition,.08f),neutral,camera);
+                    SupplementalFoot(chunks,point,.08f),neutral,camera);
             }
             if (match.SiegeProjectileCount > 0)
             {
@@ -479,7 +481,7 @@ namespace Aoc.Prototype
                         SupplementalFoot(chunks,ground,.06f));
                 }
             }
-            int ruinIndex = LocalClassicUnitPack.RuinIndex(match.Environment.Season);
+            int ruinIndex = match.NativePlan != null ? LocalClassicUnitPack.NativeRuinIndex : LocalClassicUnitPack.RuinIndex(match.Environment.Season);
             for (int i = 0; i < match.RuinCount; i++)
             {
                 var ruin = match.RuinAt(i);

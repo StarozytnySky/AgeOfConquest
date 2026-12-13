@@ -1356,6 +1356,456 @@
           "sha256": "8decf243dc5faba71071f1896a44ac2974dd82e57b3a66c4983548b210970f79"
         }
       ]
+    },
+    {
+      "id": "Stonehenge2",
+      "entity": "ENTITIES\\MAPOBJECTS\\STONEHENGE2\\STONEHENGE2.ENT.XML",
+      "entitySha256": "fb0546be7b4722237ab44dacb865191c92b993e1363f454207304487a775a14b",
+      "clips": [
+        {
+          "pose": "idle",
+          "frames": 1,
+          "width": 512,
+          "height": 512
+        }
+      ],
+      "layers": [
+        {
+          "index": 1,
+          "mode": "index",
+          "z": 1000,
+          "sortY": 22,
+          "x": -27,
+          "y": -15,
+          "width": 80,
+          "height": 69,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE2\\STONE_AS_L1.RLE.MMP",
+          "sha256": "f6ac12d326b98f51e54d2de14622a4eed90d1a33f78706ed0b83f6e0f7812f1c"
+        },
+        {
+          "index": 2,
+          "mode": "index",
+          "z": 500,
+          "sortY": 24,
+          "x": -202,
+          "y": -99,
+          "width": 436,
+          "height": 254,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE2\\STONE_AS_L2.RLE.MMP",
+          "sha256": "eead0c57cc4ae8f9e3096cb328ae3539f1824c5b501575b11a68fc51002747fd"
+        },
+        {
+          "index": 3,
+          "mode": "index",
+          "z": 1000,
+          "sortY": -35,
+          "x": -63,
+          "y": -115,
+          "width": 41,
+          "height": 89,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE2\\STONE_AS_L3.RLE.MMP",
+          "sha256": "d915f0db37ca51e503f9d8a1e361bfdc3bb5247c104f001276b91d83b2b3b470"
+        },
+        {
+          "index": 4,
+          "mode": "index",
+          "z": 1000,
+          "sortY": -41,
+          "x": 22,
+          "y": -120,
+          "width": 42,
+          "height": 91,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE2\\STONE_AS_L4.RLE.MMP",
+          "sha256": "9ec6179e68c238d4a12df0f3041b167a0038ef3dd31563230d3b70c35f0ffe08"
+        },
+        {
+          "index": 5,
+          "mode": "index",
+          "z": 1000,
+          "sortY": 26,
+          "x": 106,
+          "y": -52,
+          "width": 35,
+          "height": 90,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE2\\STONE_AS_L5.RLE.MMP",
+          "sha256": "dfe9b120560b0f79b01c10a28f2fdb80f281bd34cf61266932f31325bf09cf24"
+        },
+        {
+          "index": 6,
+          "mode": "index",
+          "z": 1000,
+          "sortY": 79,
+          "x": 64,
+          "y": 6,
+          "width": 43,
+          "height": 87,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE2\\STONE_AS_L6.RLE.MMP",
+          "sha256": "5158a4ec8988c94ac5deed3e9a43203257ad6d98eecd65c329f0753d9af164d3"
+        },
+        {
+          "index": 7,
+          "mode": "index",
+          "z": 1000,
+          "sortY": 91,
+          "x": -75,
+          "y": 5,
+          "width": 42,
+          "height": 99,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE2\\STONE_AS_L7.RLE.MMP",
+          "sha256": "7079c917aa5b5dd0c69c5a0a0ecfe91ac4b54d9640d98c9149b3e774dc5ff0af"
+        },
+        {
+          "index": 8,
+          "mode": "index",
+          "z": 1000,
+          "sortY": 41,
+          "x": -131,
+          "y": -44,
+          "width": 42,
+          "height": 100,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE2\\STONE_AS_L8.RLE.MMP",
+          "sha256": "b7c0c605634edafa5b0407ff70f9960e99e4cddc682056859bca511e1bea7de2"
+        },
+        {
+          "index": 9,
+          "mode": "index",
+          "z": 1000,
+          "sortY": 93,
+          "x": -141,
+          "y": -77,
+          "width": 120,
+          "height": 97,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE2\\STONE_AS_L9.RLE.MMP",
+          "sha256": "b7440e5c3e2978b9d2310c38e1e74e1618572781523bfc83529c09489252b66c"
+        },
+        {
+          "index": 10,
+          "mode": "index",
+          "z": 1000,
+          "sortY": 93,
+          "x": 62,
+          "y": -91,
+          "width": 91,
+          "height": 101,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE2\\STONE_AS_L10.RLE.MMP",
+          "sha256": "0ded8eb6c98a49d608ed1c906e76b4e81a11ea1aab053333d7cdd5e8eadd68ae"
+        },
+        {
+          "index": 11,
+          "mode": "index",
+          "z": 1000,
+          "sortY": -26,
+          "x": -68,
+          "y": -156,
+          "width": 142,
+          "height": 45,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE2\\STONE_AS_L11.RLE.MMP",
+          "sha256": "ebc95b39063c66f4f098a5be6943cd2fa380754e717a321632668182f3da631c"
+        },
+        {
+          "index": 12,
+          "mode": "index",
+          "z": 1000,
+          "sortY": 154,
+          "x": -122,
+          "y": 91,
+          "width": 45,
+          "height": 75,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE2\\STONE_AS_L12.RLE.MMP",
+          "sha256": "d2c71d1c5f581fda17e8e7c9464c67ee782f56973c693aa283e8956e28e5369f"
+        },
+        {
+          "index": 13,
+          "mode": "index",
+          "z": 1000,
+          "sortY": -98,
+          "x": -108,
+          "y": -173,
+          "width": 36,
+          "height": 84,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE2\\STONE_AS_L13.RLE.MMP",
+          "sha256": "634deef30f4d824124147c2f986d140cc0e9b7815099c7878d301a1b06f510b4"
+        },
+        {
+          "index": 14,
+          "mode": "index",
+          "z": 1000,
+          "sortY": -67,
+          "x": -177,
+          "y": -111,
+          "width": 33,
+          "height": 54,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE2\\STONE_AS_L14.RLE.MMP",
+          "sha256": "6c210067e663fd6139f5d08c47679c4d166fa0ba321698f6a0c04455e65910fb"
+        },
+        {
+          "index": 15,
+          "mode": "index",
+          "z": 1000,
+          "sortY": -16,
+          "x": -220,
+          "y": -74,
+          "width": 40,
+          "height": 70,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE2\\STONE_AS_L15.RLE.MMP",
+          "sha256": "8cd12ebbee06b3bd9b5e66be76be89bc5147fa0f887f28db9b01946b84c26fd3"
+        },
+        {
+          "index": 16,
+          "mode": "index",
+          "z": 1000,
+          "sortY": 57,
+          "x": -220,
+          "y": -16,
+          "width": 33,
+          "height": 90,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE2\\STONE_AS_L16.RLE.MMP",
+          "sha256": "47fcc2f6884de0c51033c9dadbece81d47d8668195c7a2c275c583683f2a83b0"
+        },
+        {
+          "index": 17,
+          "mode": "index",
+          "z": 1000,
+          "sortY": 174,
+          "x": 5,
+          "y": 99,
+          "width": 54,
+          "height": 87,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE2\\STONE_AS_L17.RLE.MMP",
+          "sha256": "005d544bd36a9a8dc1fd3d3fc63348770c023620e48a446545238d7bca608eec"
+        },
+        {
+          "index": 18,
+          "mode": "index",
+          "z": 1000,
+          "sortY": 147,
+          "x": 114,
+          "y": 70,
+          "width": 37,
+          "height": 89,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE2\\STONE_AS_L18.RLE.MMP",
+          "sha256": "fa86596ad4d0f96674508106934b4e58e7ad194732a668a13f50353897213b69"
+        },
+        {
+          "index": 19,
+          "mode": "index",
+          "z": 1000,
+          "sortY": 126,
+          "x": 162,
+          "y": 69,
+          "width": 30,
+          "height": 65,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE2\\STONE_AS_L19.RLE.MMP",
+          "sha256": "27a7cb20afe70810fe8a30956228286f2bf6757730fda037044a9fdf18edb3c2"
+        },
+        {
+          "index": 20,
+          "mode": "index",
+          "z": 1000,
+          "sortY": -5,
+          "x": 203,
+          "y": -91,
+          "width": 39,
+          "height": 104,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE2\\STONE_AS_L20.RLE.MMP",
+          "sha256": "783e879beaaee1987c4c68bf513b351ffe28924a6230b0c621d929f4b535e9d4"
+        },
+        {
+          "index": 21,
+          "mode": "index",
+          "z": 1000,
+          "sortY": -59,
+          "x": 170,
+          "y": -93,
+          "width": 32,
+          "height": 45,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE2\\STONE_AS_L21.RLE.MMP",
+          "sha256": "2a2fa33828f1198290f79d2e77416949ccade5e1d54dcb0a49764ceb6b5a78c6"
+        },
+        {
+          "index": 22,
+          "mode": "index",
+          "z": 1000,
+          "sortY": -94,
+          "x": 117,
+          "y": -157,
+          "width": 32,
+          "height": 71,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE2\\STONE_AS_L22.RLE.MMP",
+          "sha256": "c145060624438ec242cd3934f7f8a967cfa48feeacb5c0f2bdb6d2b1c010033d"
+        },
+        {
+          "index": 23,
+          "mode": "index",
+          "z": 1000,
+          "sortY": -115,
+          "x": 60,
+          "y": -158,
+          "width": 23,
+          "height": 53,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE2\\STONE_AS_L23.RLE.MMP",
+          "sha256": "38ce12881e18fd67e547cb9122fb5e874406162237dfe0784529aa6ed6cb70ac"
+        },
+        {
+          "index": 24,
+          "mode": "index",
+          "z": 1000,
+          "sortY": -114,
+          "x": -22,
+          "y": -153,
+          "width": 31,
+          "height": 44,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE2\\STONE_AS_L24.RLE.MMP",
+          "sha256": "c8d7de2865559da866a708c8ecd903ac1e36c7bf166785bf7d5fa5082c711eb6"
+        },
+        {
+          "index": 25,
+          "mode": "shadow",
+          "z": 800,
+          "sortY": 0,
+          "x": -246,
+          "y": -131,
+          "width": 456,
+          "height": 310,
+          "source": "ENTITIES\\MAPOBJECTS\\STONEHENGE2\\STONEHENGE2_SHADOW.RLE.MMP",
+          "sha256": "5e81cb51f58e1ab9dd129efe63f9eae2894e9eecffbd5aab0b257b479bcf397d"
+        }
+      ]
+    },
+    {
+      "id": "Ruins1",
+      "entity": "ENTITIES\\MAPOBJECTS\\ORACUL\\ORACUL.ENT.XML",
+      "entitySha256": "a656943e22fc1781da58bd2950de7c459130ad2e9fbbc39e89e1b80af93418ce",
+      "clips": [
+        {
+          "pose": "idle",
+          "frames": 1,
+          "width": 1024,
+          "height": 512
+        }
+      ],
+      "layers": [
+        {
+          "index": 1,
+          "mode": "normal",
+          "z": 800,
+          "sortY": 0,
+          "x": -271,
+          "y": -158,
+          "width": 543,
+          "height": 330,
+          "source": "ENTITIES\\MAPOBJECTS\\ORACUL\\ORACUL1.RLE.MMP",
+          "sha256": "b9e13566da9f58b283501183893e24ca134e10c6855e59ca16d47182a8c82a00"
+        },
+        {
+          "index": 2,
+          "mode": "normal",
+          "z": 1000,
+          "sortY": -8,
+          "x": -31,
+          "y": -64,
+          "width": 88,
+          "height": 86,
+          "source": "ENTITIES\\MAPOBJECTS\\ORACUL\\ORACUL2.RLE.MMP",
+          "sha256": "b580572f999f6d38a879b041d0ce641ec445ec2a26cc972a538458c7f7755499"
+        },
+        {
+          "index": 3,
+          "mode": "normal",
+          "z": 1000,
+          "sortY": -12,
+          "x": -80,
+          "y": -75,
+          "width": 58,
+          "height": 99,
+          "source": "ENTITIES\\MAPOBJECTS\\ORACUL\\ORACUL3.RLE.MMP",
+          "sha256": "b342ca99cb463325bc141ce13adb6d9fd253aa20492ba5a85e83caa14588e52d"
+        },
+        {
+          "index": 4,
+          "mode": "normal",
+          "z": 1000,
+          "sortY": -11,
+          "x": -80,
+          "y": -127,
+          "width": 141,
+          "height": 97,
+          "source": "ENTITIES\\MAPOBJECTS\\ORACUL\\ORACUL4.RLE.MMP",
+          "sha256": "edb9748e28d02507626f9ccb69dc761827796a36ab0b905a39ccf4cbad91e963"
+        },
+        {
+          "index": 5,
+          "mode": "normal",
+          "z": 1000,
+          "sortY": 105,
+          "x": -99,
+          "y": 55,
+          "width": 32,
+          "height": 63,
+          "source": "ENTITIES\\MAPOBJECTS\\ORACUL\\ORACUL5.RLE.MMP",
+          "sha256": "b150ae5c059c15542f37dbfca63e37b3bb27f36558f0acf66a0c618da593b95d"
+        },
+        {
+          "index": 6,
+          "mode": "normal",
+          "z": 1000,
+          "sortY": -107,
+          "x": -123,
+          "y": -217,
+          "width": 95,
+          "height": 67,
+          "source": "ENTITIES\\MAPOBJECTS\\ORACUL\\ORACUL6.RLE.MMP",
+          "sha256": "ab644f52f3b76c1b002cb32ee5ec988802bd4af97d8a943eaa99d701fa3260f9"
+        },
+        {
+          "index": 7,
+          "mode": "normal",
+          "z": 1000,
+          "sortY": 139,
+          "x": -228,
+          "y": -173,
+          "width": 175,
+          "height": 367,
+          "source": "ENTITIES\\MAPOBJECTS\\ORACUL\\ORACUL7.RLE.MMP",
+          "sha256": "5c61f1f09c2130c4a06127f0bb24250bce82cd69995f51f2a49fb25af415da2e"
+        },
+        {
+          "index": 8,
+          "mode": "normal",
+          "z": 1000,
+          "sortY": -81,
+          "x": -235,
+          "y": -238,
+          "width": 384,
+          "height": 222,
+          "source": "ENTITIES\\MAPOBJECTS\\ORACUL\\ORACUL8.RLE.MMP",
+          "sha256": "863b1a1bfb9bd5c67fc2f086e05606b7ee24290cf3a4a7342c3e402b3612449d"
+        },
+        {
+          "index": 9,
+          "mode": "normal",
+          "z": 1000,
+          "sortY": 35,
+          "x": 122,
+          "y": -211,
+          "width": 123,
+          "height": 281,
+          "source": "ENTITIES\\MAPOBJECTS\\ORACUL\\ORACUL9.RLE.MMP",
+          "sha256": "bd6f74d69c15abab5b93e74121c13c5da83f2a2ca1daa0f66580d1cdb6d22624"
+        },
+        {
+          "index": 10,
+          "mode": "shadow",
+          "z": 800,
+          "sortY": 0,
+          "x": -272,
+          "y": -187,
+          "width": 520,
+          "height": 377,
+          "source": "ENTITIES\\MAPOBJECTS\\ORACUL\\ORACUL_SHADOW.RLE.MMP",
+          "sha256": "8bc31257274520835e06ff91432a87f62f0147eb7a0042c7d3e83dd444a68e3a"
+        }
+      ]
     }
   ],
   "shadows": [
@@ -1603,6 +2053,16 @@
     },
     {
       "id": "Stonehenge",
+      "pose": "idle",
+      "frames": 1
+    },
+    {
+      "id": "Stonehenge2",
+      "pose": "idle",
+      "frames": 1
+    },
+    {
+      "id": "Ruins1",
       "pose": "idle",
       "frames": 1
     }

@@ -16,6 +16,15 @@ namespace Aoc.Simulation
         private static readonly ClassicItem[] RuinRewards = { ClassicItem.BoarTooth, ClassicItem.BoarTeeth, ClassicItem.HornOfVictory, ClassicItem.DruidAsh, ClassicItem.FingerOfDeath, ClassicItem.FurGloves, ClassicItem.ConcentrationStone };
         private readonly List<RuinState> ruins = new List<RuinState>();
         private readonly SortedDictionary<int, int> ruinOrders = new SortedDictionary<int, int>();
+        private const int NativeRuinRadius = (250 * 125 + 4) / 8;
+
+        /// <summary>Find a bounded, walkable point for the authored interactive ruin without clearing its pass mask.</summary>
+        private bool TryRuinAccess(int index,out Position point)
+        {
+            point=ruins[index].Position;
+            if (NativePlan==null || navigation==null || navigation.IsWalkable(point)) return true;
+            return TryNativePlacement(point,point,NativeRuinRadius,out point);
+        }
         private readonly List<int> ruinUpdates = new List<int>();
         public int RuinCount => ruins.Count;
         public RuinState RuinAt(int index) => ruins[index];
@@ -35,13 +44,13 @@ namespace Aoc.Simulation
         }
         public bool QueueRuinVisit(int faction, int hero, int index)
         {
-            if (!ClassicRules || benchmark || Result != MatchResult.Running || HeroCapacity(faction, hero) == 0 || !CanSeeRuin(faction, index) || ruins[index].Occupant >= 0) return false;
+            if (!ClassicRules || benchmark || Result != MatchResult.Running || HeroCapacity(faction, hero) == 0 || !CanSeeRuin(faction, index) || ruins[index].Occupant >= 0 || !TryRuinAccess(index,out _)) return false;
             orders.Add(new Order { Kind = OrderKind.VisitRuin, Faction = faction, UnitId = hero, TargetId = index }); return true;
         }
         private void ApplyRuinOrder(Order order)
         {
-            if (HeroCapacity(order.Faction, order.UnitId) == 0 || !CanSeeRuin(order.Faction, order.TargetId) || ruins[order.TargetId].Occupant >= 0) return;
-            CancelTactical(order.UnitId); SuspendHeroFollow(order.UnitId); ApplyMoveTo(order.UnitId, ruins[order.TargetId].Position, 0);
+            if (HeroCapacity(order.Faction, order.UnitId) == 0 || !CanSeeRuin(order.Faction, order.TargetId) || ruins[order.TargetId].Occupant >= 0 || !TryRuinAccess(order.TargetId,out var approach)) return;
+            CancelTactical(order.UnitId); SuspendHeroFollow(order.UnitId); ApplyMoveTo(order.UnitId, approach, 0);
             ruinOrders[order.UnitId] = order.TargetId;
         }
         private void ResolveRuinVisits()
@@ -50,7 +59,14 @@ namespace Aoc.Simulation
             {
                 var ruin = ruins[i]; if (ruin.Occupant < 0) continue;
                 if (!TryGetUnit(ruin.Occupant, out UnitState hero) || !hero.Alive || hero.HolderSite != -(i + 1)) { ruin.Occupant = -1; ruins[i] = ruin; continue; }
-                if (Tick < ruin.FinishTick) continue;
+                if (Tick < ruin.FinishTick || !TryRuinAccess(i,out var exit)) continue;
+                if (NativePlan!=null)
+                {
+                    int previous=World.ChunkAt(hero.Position), next=World.ChunkAt(exit);
+                    if (previous!=next) { chunkPopulation[previous*PlayerCount+hero.Faction]--; chunkPopulation[next*PlayerCount+hero.Faction]++; }
+                    hero.Position=hero.Destination=hero.TacticalDestination=exit;
+                    if (routeHints!=null) routeHints[unitSlots[hero.Id]]=default;
+                }
                 hero.HolderSite = 0; hero.Health = Math.Min(hero.Health, Math.Max(1, GetUnitSpec(hero).Health / 10));
                 units[unitSlots[hero.Id]] = hero;
                 int slot = FreeItemSlot(hero.Id);
@@ -66,8 +82,9 @@ namespace Aoc.Simulation
             foreach (int id in ruinUpdates)
             {
                 int index = ruinOrders[id]; var ruin = ruins[index];
-                if (!TryGetUnit(id, out UnitState hero) || HeroCapacity(hero.Faction, id) == 0 || ruin.Occupant >= 0 || !hero.Destination.Equals(ruin.Position)) { ruinOrders.Remove(id); continue; }
-                if (hero.Position.DistanceSquared(ruin.Position) > (long)ClassicSupply.ArrivalRadius * ClassicSupply.ArrivalRadius) continue;
+                if (!TryGetUnit(id, out UnitState hero) || HeroCapacity(hero.Faction, id) == 0 || ruin.Occupant >= 0 || !TryRuinAccess(index,out var approach) || !hero.Destination.Equals(approach)) { ruinOrders.Remove(id); continue; }
+                int arrivalRadius=NativePlan==null ? ClassicSupply.ArrivalRadius : navigation.CellSizeMillimeters;
+                if (hero.Position.DistanceSquared(approach) > (long)arrivalRadius * arrivalRadius) continue;
                 CancelTactical(id); RetireHeroLinks(id); hero = units[unitSlots[id]];
                 int before = World.ChunkAt(hero.Position), after = World.ChunkAt(ruin.Position);
                 if (before != after) { chunkPopulation[before * PlayerCount + hero.Faction]--; chunkPopulation[after * PlayerCount + hero.Faction]++; }

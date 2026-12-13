@@ -16,7 +16,7 @@ namespace Aoc.Prototype
         internal Texture2D Texture { get; private set; }
 
         /// <summary>Cache only terrain colors and coordinates; no enemy information is stored.</summary>
-        internal ClassicHudMinimap(WorldLayout world, ProceduralTerrain terrain)
+        internal ClassicHudMinimap(WorldLayout world, ProceduralTerrain terrain, NativeWorldAssembly native = null)
         {
             this.world = world;
             width = Mathf.Max(1, Mathf.RoundToInt(Size * Mathf.Min(1f, (float)world.HalfWidth / world.HalfDepth)));
@@ -31,6 +31,14 @@ namespace Aoc.Prototype
                 var pos = new Position((int)((2L*x+1)*world.HalfWidth/width-world.HalfWidth),
                     (int)((2L*z+1)*world.HalfDepth/height-world.HalfDepth));
                 samples[i] = pos;
+                if (native!=null)
+                {
+                    var grid=native.Source.Grid(NativeGridLayer.Terrain);
+                    int sourceX=(int)((2L*x+1)*grid.Width/(2L*width));
+                    int sourceY=grid.Height-1-(int)((2L*z+1)*grid.Height/(2L*height));
+                    ground[i]=NativeTerrainColor(grid.SampleAt(sourceX,sourceY));
+                    continue;
+                }
                 TerrainSurface surface = terrain == null ? TerrainSurface.Grass :
                     terrain.SurfaceAt(Math.Min(terrain.Columns-1, world.XCell(pos.X, ProceduralTerrain.Step)),
                         Math.Min(terrain.Rows-1, world.ZCell(pos.Z, ProceduralTerrain.Step)));
@@ -42,6 +50,17 @@ namespace Aoc.Prototype
                 name = "Classic HUD minimap", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp
             };
         }
+
+        /// <summary>Use the actual authored terrain IDs with an explicitly provisional display palette.</summary>
+        internal static Color32 NativeTerrainColor(int id) => id switch
+        {
+            0 or 1 or 2 => new Color32(145,126,91,255),
+            3 => new Color32(75,101,48,255), 4 => new Color32(85,109,55,255), 5 => new Color32(61,88,43,255),
+            6 or 8 or 11 => new Color32(116,109,91,255),
+            7 or 14 => new Color32(169,147,107,255), 9 => new Color32(196,178,132,255),
+            10 or 12 => new Color32(79,135,150,255), 13 => new Color32(44,76,108,255),
+            _ => new Color32(40,40,40,255)
+        };
 
         /// <summary>Render visible units and known settlements at most four times per second.</summary>
         internal void Refresh(Match match, float now)
@@ -63,6 +82,11 @@ namespace Aoc.Prototype
             for (int i = 0; i < match.SettlementCount; i++)
                 if (match.TryGetKnownSettlement(0,i,out SettlementState site,out bool current))
                     Plot(site.Position, current ? Owner(site.Owner) : new Color32(130,130,130,255), true);
+            // The original cave and ruin class declarations specify black minimap markers.
+            for (int i=0;i<match.CaveCount;i++)
+                if (match.CanSeeCave(0,i)) Plot(match.CaveAt(i).Position,new Color32(0,0,0,255),false);
+            for (int i=0;i<match.RuinCount;i++)
+                if (match.CanSeeRuin(0,i)) Plot(match.RuinAt(i).Position,new Color32(0,0,0,255),false);
             Texture.SetPixels32(pixels);
             Texture.Apply(false,false);
         }

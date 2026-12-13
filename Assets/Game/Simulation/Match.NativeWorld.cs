@@ -607,8 +607,11 @@ namespace Aoc.Simulation
                         int ruin=ruins.Count; ruins.Add(new RuinState { Position=obj.Position,MinimumLevel=4,Occupant=-1 });
                         BindNative(obj,NativeBindingKind.Ruin,ruin); break;
                     case NativeObjectRole.Stonehenge:
-                        if (!HasStonehenge && obj.Source.HealthPercent!=0)
-                        { HasStonehenge=true; StonehengePosition=obj.Position; BindNative(obj,NativeBindingKind.Stonehenge,0); }
+                        if (obj.Source.HealthPercent!=0)
+                        {
+                            int landmark=AddStonehenge(obj.Position,string.Equals(obj.Source.ClassName,"Stonehenge2",StringComparison.OrdinalIgnoreCase));
+                            BindNative(obj,NativeBindingKind.Stonehenge,landmark);
+                        }
                         break;
                     case NativeObjectRole.Cave:
                         if (obj.Source.HealthPercent!=0) sourceCaves.Add(obj);

@@ -79,7 +79,7 @@ namespace Aoc.Prototype
             if (classIndex >= 18)
             {
                 bool animal = classIndex <= 22;
-                bool added = classIndex >= LocalClassicUnitPack.FidelityStart && (classIndex <= LocalClassicUnitPack.StonehengeIndex || classIndex == LocalClassicUnitPack.SiegeStoneIndex || classIndex == LocalClassicUnitPack.TeutonArcherIndex || classIndex == LocalClassicUnitPack.TeutonMetalIndex || classIndex == LocalClassicUnitPack.TraderIndex || LocalClassicUnitPack.IsProjectile(classIndex) || LocalClassicUnitPack.IsMageAction(classIndex));
+                bool added = classIndex >= LocalClassicUnitPack.FidelityStart && (classIndex <= LocalClassicUnitPack.StonehengeIndex || classIndex == LocalClassicUnitPack.StonehengeSecondIndex || classIndex == LocalClassicUnitPack.NativeRuinIndex || classIndex == LocalClassicUnitPack.SiegeStoneIndex || classIndex == LocalClassicUnitPack.TeutonArcherIndex || classIndex == LocalClassicUnitPack.TeutonMetalIndex || classIndex == LocalClassicUnitPack.TraderIndex || LocalClassicUnitPack.IsProjectile(classIndex) || LocalClassicUnitPack.IsMageAction(classIndex));
                 if (!animal && !added) return null;
                 int extraSlot = 74 + classIndex * 4 + pose;
                 if (attempted[extraSlot]) return atlases[extraSlot];

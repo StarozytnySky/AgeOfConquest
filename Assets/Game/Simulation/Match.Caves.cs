@@ -27,6 +27,7 @@ namespace Aoc.Simulation
         private sealed class CaveTravelPlan
         {
             public int Faction, Entrance;
+            public Position Approach;
             public readonly List<int> Members = new List<int>();
         }
         private ClassicCaveDefinition[] caves = Array.Empty<ClassicCaveDefinition>();
@@ -75,7 +76,7 @@ namespace Aoc.Simulation
                     }
                 if (unique.Count > CaveCapacity) return false;
             }
-            if (unique.Count == 0) return false;
+            if (unique.Count == 0 || !TryCaveApproach(index,out _)) return false;
             var members = new int[unique.Count]; unique.CopyTo(members);
             orders.Add(new Order { Kind = OrderKind.CaveTravel, Faction = faction, TargetId = index, Members = members });
             return true;
@@ -89,8 +90,8 @@ namespace Aoc.Simulation
         {
             if (!CanSeeCave(order.Faction, order.TargetId) || IsEliminated(order.Faction)) return;
             foreach (int id in order.Members) if (!CanTravelCave(order.Faction, id)) return;
-            var plan = new CaveTravelPlan { Faction = order.Faction, Entrance = order.TargetId };
-            Position entrance = caves[plan.Entrance].Position;
+            if (!TryCaveApproach(order.TargetId,out Position entrance)) return;
+            var plan = new CaveTravelPlan { Faction = order.Faction, Entrance = order.TargetId, Approach = entrance };
             foreach (int id in order.Members)
             {
                 CancelTactical(id); SuspendHeroFollow(id); ApplyMoveTo(id, entrance, 0);
@@ -107,8 +108,11 @@ namespace Aoc.Simulation
         {
             uint sample = unchecked((uint)(plan.Members[0] + 1) * 747796405u + (uint)Tick * 2891336453u + (uint)(plan.Entrance + 1) * 277803737u + (uint)Environment.Seed);
             int factor = 20 + (int)(sample % 80);
-            int axis = 3536 + CaveExitAxis * factor / 100; // Round the 5000 mm radius onto a diagonal axis.
-            int x = exit.Facing == ClassicCaveFacing.SouthWest ? -axis : axis, z = axis;
+            int axis = NativePlan == null ? 3536 + CaveExitAxis * factor / 100 :
+                2210 + ((250 * 125 + 4) / 8) * factor / 100;
+            int x = exit.Facing == ClassicCaveFacing.SouthWest ? -axis : axis;
+            // Native source Y grows downward; authored world Z is its inverse.
+            int z = NativePlan == null ? axis : -axis;
             if (plan.Members.Count == 1)
             {
                 (int sin, int cos) = ((sample >> 8) % 12) switch
@@ -121,6 +125,17 @@ namespace Aoc.Simulation
                 z = (x * sin + z * cos) / 1000; x = rotatedX;
             }
             return World.Clamp(new Position(exit.Position.X + x, exit.Position.Z + z));
+        }
+
+        /// <summary>Convert the original cave radius using the authored projection, not the generated-world scale.</summary>
+        private int EffectiveCaveRadius => NativePlan == null ? CaveRadius : (200 * 125 + 4) / 8;
+
+        /// <summary>Use the exact entrance if free, or a bounded free candidate inside its source radius.</summary>
+        private bool TryCaveApproach(int index,out Position approach)
+        {
+            approach=caves[index].Position;
+            if (navigation==null || navigation.IsWalkable(approach)) return true;
+            return NativePlan!=null && TryNativePlacement(approach,approach,EffectiveCaveRadius,out approach);
         }
 
         /// <summary>Finish an interrupted or blocked command without changing position or leaving an orphan plan.</summary>
@@ -138,7 +153,9 @@ namespace Aoc.Simulation
             {
                 CaveTravelPlan plan = cavePlans[index];
                 int keep = 0; bool ready = true;
-                Position entrance = caves[plan.Entrance].Position;
+                Position entrance = plan.Approach;
+                if (NativePlan!=null && !navigation.IsWalkable(entrance))
+                { FinishCaveTravel(plan); cavePlans.RemoveAt(index); continue; }
                 for (int member = 0; member < plan.Members.Count; member++)
                 {
                     int id = plan.Members[member];
@@ -159,7 +176,7 @@ namespace Aoc.Simulation
                 bool valid = slots.Count == keep;
                 // Do not turn a blocked exit or oversized army into a teleport to a distant free cell.
                 foreach (Position slot in slots)
-                    if (slot.DistanceSquared(desired) > 20000L * 20000 || slot.DistanceSquared(exit.Position) < (long)CaveRadius * CaveRadius)
+                    if (slot.DistanceSquared(desired) > 20000L * 20000 || slot.DistanceSquared(exit.Position) < (long)EffectiveCaveRadius * EffectiveCaveRadius)
                     { valid = false; break; }
                 if (!valid) { FinishCaveTravel(plan); cavePlans.RemoveAt(index); continue; }
                 for (int i = 0; i < keep; i++)

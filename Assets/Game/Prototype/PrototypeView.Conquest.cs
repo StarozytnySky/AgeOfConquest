@@ -10,9 +10,19 @@ namespace Aoc.Prototype
         private int diplomacyPlayer = 1;
         private bool pendingEnter;
         private int pendingScoutSite = -1;
-        private bool stonehengeSelected;
-        private Rect StonehengeMarker() => GroundItemRect(new GroundItem { Position = match.StonehengePosition });
-        private bool ShowsStonehenge => !IsStrategicView && match.CanSeeStonehenge(0);
+        private int selectedStonehenge = -1;
+        private bool stonehengeSelected => selectedStonehenge >= 0;
+        private Rect StonehengeMarker(int site) => GroundItemRect(new GroundItem { Position = match.StonehengeAt(site) });
+        private bool ShowsStonehenge => !IsStrategicView && match.CanSeeStonehenge(0,selectedStonehenge);
+
+        /// <summary>Resolve the visible landmark under the pointer in stable source order.</summary>
+        private int StonehengeAtPoint(Vector2 point)
+        {
+            if (IsStrategicView) return -1;
+            for (int site=0;site<match.StonehengeCount;site++)
+                if (match.CanSeeStonehenge(0,site) && StonehengeMarker(site).Contains(point)) return site;
+            return -1;
+        }
         private Rect StonehengeRitualRect(int index)
         {
             Rect rect = GarrisonRect();
@@ -22,11 +32,11 @@ namespace Aoc.Prototype
         }
         private int StonehengeRitualAt(Vector2 point)
         {
-            if (!stonehengeSelected) return -1;
+            if (!ShowsStonehenge) return -1;
             for (int i = 0; i < 6; i++) if (StonehengeRitualRect(i).Contains(point)) return i;
             return -1;
         }
-        private bool BlocksStonehenge(Vector2 point) => ShowsStonehenge && (StonehengeRitualAt(point) >= 0 || StonehengeMarker().Contains(point));
+        private bool BlocksStonehenge(Vector2 point) => StonehengeRitualAt(point) >= 0 || StonehengeAtPoint(point) >= 0;
         private int pendingItemHero = -1, pendingItemSlot = -1, pendingItemId = -1;
         private bool pendingItemTransfer;
         public bool UsesClassicGameplay => match != null && match.ClassicRules && match.Result == MatchResult.Running;
@@ -82,7 +92,7 @@ namespace Aoc.Prototype
         }
         private void ResetConquestControls()
         {
-            stonehengeSelected = false; pendingScoutSite = -1; diplomacyOpen = pendingLearn = pendingCapture = pendingExplore = pendingEnter = researchOpen = pendingWrath = false; researchPage=0; diplomacyPlayer = 1; selectedStructure = -1; pendingCatapult = false; ClearItemTarget();
+            selectedStonehenge = -1; pendingScoutSite = -1; diplomacyOpen = pendingLearn = pendingCapture = pendingExplore = pendingEnter = researchOpen = pendingWrath = false; researchPage=0; diplomacyPlayer = 1; selectedStructure = -1; pendingCatapult = false; ClearItemTarget();
         }
         private bool HandleConquestHud(Mouse mouse, Keyboard keys, Vector2 screen)
         {
@@ -107,8 +117,8 @@ namespace Aoc.Prototype
                 if (mouse.leftButton.wasPressedThisFrame)
                 {
                     int ritual = StonehengeRitualAt(point);
-                    if (ritual >= 0) match.QueueGlobalRitual(0,(GlobalRitual)ritual);
-                    else { selection.Clear(); selectedSettlement = selectedStructure = -1; pendingScoutSite = -1; stonehengeSelected = true; pendingLearn = pendingEnter = pendingCapture = pendingExplore = pendingCatapult = pendingWrath = false; pendingRitual = null; pendingTactical = TacticalOrderMode.None; pendingTransport = TransportAction.None; ClearItemTarget(); }
+                    if (ritual >= 0) match.QueueGlobalRitual(0,(GlobalRitual)ritual,selectedStonehenge);
+                    else { selection.Clear(); selectedSettlement = selectedStructure = -1; pendingScoutSite = -1; selectedStonehenge = StonehengeAtPoint(point); pendingLearn = pendingEnter = pendingCapture = pendingExplore = pendingCatapult = pendingWrath = false; pendingRitual = null; pendingTactical = TacticalOrderMode.None; pendingTransport = TransportAction.None; ClearItemTarget(); }
                 }
                 return mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame;
             }
@@ -345,19 +355,23 @@ namespace Aoc.Prototype
                     roman ? null : selling ? "stop-selling-food" : "sell-food");
             }
             if (ShowsScoutService) DrawFidelityCommand(StrategicServiceRect(), "Scout area (200 gold)","scout-area",pendingScoutSite == selectedSettlement,match.CanScoutArea(0,selectedSettlement));
-            if (ShowsStonehenge)
+            if (!IsStrategicView)
             {
-                Rect marker = StonehengeMarker();
-                if (marker.width > 0) battleHud.Box(marker,"Stonehenge",false,stonehengeSelected);
-                if (stonehengeSelected)
+                for (int site=0;site<match.StonehengeCount;site++)
                 {
-                    int count = match.StonehengeMageCount(0);
+                    if (!match.CanSeeStonehenge(0,site)) continue;
+                    Rect marker = StonehengeMarker(site);
+                    if (marker.width > 0) battleHud.Box(marker,"Stonehenge",false,selectedStonehenge==site);
+                }
+                if (ShowsStonehenge)
+                {
+                    int count = match.StonehengeMageCount(0,selectedStonehenge);
                     for (int i = 0; i < 6; i++)
                     {
                         GlobalRitual ritual = (GlobalRitual)i;
                         int needed = ClassicGlobalRituals.RequiredMages(ritual);
                         bool supported = ClassicGlobalRituals.IsImplemented(ritual);
-                        bool active = match.ActiveGlobalRitual == ritual;
+                        bool active = match.ActiveGlobalRitual == ritual && match.ActiveGlobalRitualSite == selectedStonehenge;
                         bool enabled = supported && !match.GlobalRitualActive && count >= needed;
                         string name = ritual == GlobalRitual.WindOfWisdom ? "Wind of Wisdom" : ritual == GlobalRitual.GoldenRain ? "Golden Rain" :
                             ritual == GlobalRitual.DeathWish ? "Death Wish" : ritual == GlobalRitual.TeutonUprising ? "Teuton Uprising" : ritual.ToString();

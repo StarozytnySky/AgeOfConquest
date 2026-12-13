@@ -1,3 +1,11 @@
+# 0.6.7.16.1 — Classic Landmark & Interaction Backlog (candidate)
+
+- Preserve all living authored Stonehenge landmarks and both source variants, with per-site selection, visibility, mage range and ritual targeting. The existing single global ritual restriction remains.
+- Correct native cave radius and exit projection; search bounded walkable approaches for caves and ruins without clearing pass bits. Interrupted cave orders cancel when their selected entrance is blocked; native ruin occupants wait for safe release.
+- Export original Stonehenge2 and interactive Ruins1 (Oracul) body/shadow pairs; sample original terrain for the fog-filtered HUD minimap. Palette and exit selection remain provisional.
+- Source audit: 22 maps, 34 Stonehenge, 123 ruins and 110 reciprocal cave endpoints; eight existing eligible previews contain 20 Stonehenge, 36 ruins and 48 cave endpoints. No new map admission.
+- Python regression 230/230 across 25 suites; 64 body and 51 shadow atlases verified. Five new NUnit cases authored, not executed. Unity and .NET not available; previous owner results remain historical. All acceptance gates remain open.
+
 # 0.6.7.16 Hotfix 2 — acceptance diagnostics (candidate)
 
 - Add `--tests-only` for managed, player launcher and Unity EditMode/PlayMode regression without repeating benchmarks or building a player.

@@ -1,4 +1,16 @@
-# Age of Conquest — 0.6.7.16 Complete Classic Visuals (acceptance candidate)
+# Age of Conquest — 0.6.7.16.1 Classic Landmark & Interaction Backlog (candidate)
+
+## Classic Landmark & Interaction Backlog (0.6.7.16.1)
+
+Resume unfinished Classic gameplay and authored-world tasks. Multiple Stonehenge, native cave/ruin access, source landmark graphics and authored minimap terrain are implemented as development candidates. All visual and gameplay acceptance gates remain open. Update only the local fidelity pack after applying the patch (close Unity first):
+
+```powershell
+py -3 tools/manage-ck-local-art.py update --source "$ck" --pack fidelity
+py -3 tools/manage-ck-local-art.py verify --source "$ck" --include-experimental
+py -3 tools/run-classic-acceptance.py --tests-only
+```
+
+See `docs/ck/CK-0.6.7.16.1_LANDMARK_BACKLOG_CHECKPOINT.md`. The previous 0.6.7.16 diagnostics and owner measurements remain historical evidence, not acceptance for this candidate.
 
 ## Complete Visual Acceptance (0.6.7.16, open)
 

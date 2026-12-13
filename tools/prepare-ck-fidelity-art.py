@@ -309,22 +309,24 @@ def export(source, output):
                 evidence['bodies'].append(dict(id=id,entity=key,entitySha256=hashlib.sha256(raw).hexdigest(),
                     clips=[extra.body_clip(assets,stream,key,entity,'idle',(alias,),stage/id)]))
             export_siege_shadow(assets,stream,stage,evidence)
-            key = r'ENTITIES\MAPOBJECTS\STONEHENGE\STONEHENGE.ENT.XML'
-            raw,layers = static_layers(assets,stream,key)
-            desc=extra.write_clip(stage/'Stonehenge','idle',[extra.arch.compose(layers)],1,1,[1000],[0])
-            evidence['bodies'].append(dict(id='Stonehenge',entity=key,entitySha256=hashlib.sha256(raw).hexdigest(),
-                clips=[dict(pose='idle',frames=1,width=desc['width'],height=desc['height'])],
-                layers=[{k:v for k,v in l.items() if k!='pixels'} for l in layers]))
-            left,top,w,h,pixels=shadows.compose_shadow(layers)
-            aw,ah,positions=extra.units.layout([extra.SimpleNamespace(width=w,height=h)])
-            aw,ah=max(64,aw),max(64,ah)
-            x,y=positions[0]; rgba=bytearray(aw*ah*4)
-            for row in range(h):
-                dst=((y+row)*aw+x)*4
-                rgba[dst:dst+w*4]=pixels[row*w*4:(row+1)*w*4]
-            shadows.write_atlas(stage/'shadows'/'Stonehenge','idle',aw,ah,rgba,
-                [dict(x=x,y=y,width=w,height=h,left=left,top=top)])
-            evidence['shadows'].append(dict(id='Stonehenge',pose='idle',frames=1))
+            for id, key in (("Stonehenge", r"ENTITIES\MAPOBJECTS\STONEHENGE\STONEHENGE.ENT.XML"),
+                            ("Stonehenge2", r"ENTITIES\MAPOBJECTS\STONEHENGE2\STONEHENGE2.ENT.XML"),
+                            ("Ruins1", r"ENTITIES\MAPOBJECTS\ORACUL\ORACUL.ENT.XML")):
+                raw,layers = static_layers(assets,stream,key)
+                desc=extra.write_clip(stage/id,'idle',[extra.arch.compose(layers)],1,1,[1000],[0])
+                evidence['bodies'].append(dict(id=id,entity=key,entitySha256=hashlib.sha256(raw).hexdigest(),
+                    clips=[dict(pose='idle',frames=1,width=desc['width'],height=desc['height'])],
+                    layers=[{k:v for k,v in l.items() if k!='pixels'} for l in layers]))
+                left,top,w,h,pixels=shadows.compose_shadow(layers)
+                aw,ah,positions=extra.units.layout([extra.SimpleNamespace(width=w,height=h)])
+                aw,ah=max(64,aw),max(64,ah)
+                x,y=positions[0]; rgba=bytearray(aw*ah*4)
+                for row in range(h):
+                    dst=((y+row)*aw+x)*4
+                    rgba[dst:dst+w*4]=pixels[row*w*4:(row+1)*w*4]
+                shadows.write_atlas(stage/'shadows'/id,'idle',aw,ah,rgba,
+                    [dict(x=x,y=y,width=w,height=h,left=left,top=top)])
+                evidence['shadows'].append(dict(id=id,pose='idle',frames=1))
         evidence['hud']=export_hud(assets,data,stage/'hud')
         (stage/'fidelity.json').write_text(json.dumps(evidence,indent=2),encoding='utf-8')
         stage.rename(output)

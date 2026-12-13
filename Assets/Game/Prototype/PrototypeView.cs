@@ -341,7 +341,7 @@ namespace Aoc.Prototype
                 if (localHud != null)
                 {
                     hudNation = LocalClassicHudPack.Nation(match.NationOf(0));
-                    hudMinimap = new ClassicHudMinimap(match.World, Terrain);
+                    hudMinimap = new ClassicHudMinimap(match.World, Terrain, match.NativePlan?.Assembly);
                 }
             }
             for (int i = 0; i < commandIcons.Length; i++)
@@ -1215,7 +1215,7 @@ namespace Aoc.Prototype
 
         private void SelectAt(Vector2 point, bool additive)
         {
-            stonehengeSelected = false; pendingScoutSite = -1; ClearItemTarget(); pendingLearn = pendingEnter = pendingCapture = pendingExplore = pendingCatapult = false; pendingRitual = null;
+            selectedStonehenge = -1; pendingScoutSite = -1; ClearItemTarget(); pendingLearn = pendingEnter = pendingCapture = pendingExplore = pendingCatapult = false; pendingRitual = null;
             selectedStructure = -1;
             if (!additive) { selection.Clear(); selectedSettlement = -1; }
             selectedIds.Clear();
@@ -1687,7 +1687,7 @@ namespace Aoc.Prototype
             if (localHud != null)
             {
                 hudMinimap?.Dispose();
-                hudMinimap = new ClassicHudMinimap(match.World, Terrain);
+                hudMinimap = new ClassicHudMinimap(match.World, Terrain, match.NativePlan?.Assembly);
             }
             cameraRig.Stop(); cameraRig.Center(HomeFocus());
             frameCount = 0; warmupFrames = 0;
@@ -1778,7 +1778,7 @@ namespace Aoc.Prototype
             battleHud.Box(layout.Top, "");
             battleHud.Box(layout.Bottom, "");
             bool original = localHud != null;
-            bool hasSelection = selection.Count > 0 || selectedSettlement >= 0 || HasStructureSelection || stonehengeSelected;
+            bool hasSelection = selection.Count > 0 || selectedSettlement >= 0 || HasStructureSelection || ShowsStonehenge;
             if (original)
             {
                 battleHud.Icon(layout.Top, (hasSelection ? localHud.Get(hudNation + "-selected-top") : null) ??
