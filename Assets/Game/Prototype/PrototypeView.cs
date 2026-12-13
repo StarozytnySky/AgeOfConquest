@@ -767,9 +767,14 @@ namespace Aoc.Prototype
         /// <summary>Report actual submitted renderer counts, not inferred original sprite dimensions.</summary>
         public ClassicVisualCapture.Presentation FidelitySnapshot()
         {
+            EnvironmentState environment = CurrentEnvironment;
             var p = new ClassicVisualCapture.Presentation
             {
-                season = season.ToString(), weather = weather.ToString(), fog = FogEnabled,
+                season = environment.Season.ToString(), weather = weather.ToString(), fog = FogEnabled,
+                currentWeather = environment.Weather.ToString(), minuteOfDay = environment.MinuteOfDay,
+                daylightPermille = environment.DaylightPermille, windPermille = environment.WindPermille,
+                dayNightCycle = dayNightCycle, reducedEnvironmentEffects = preferences.reduceEnvironmentEffects || stressUnits >= 2,
+                brightEnvironment = preferences.brightEnvironment, precipitationVisible = PrecipitationVisible,
                 localHud = localHud != null, localArchitecture = classicSettlements?.UsesLocalArt ?? false,
                 localArchitectureShadows = classicSettlements?.UsesLocalShadows ?? false,
                 localAnimatedWater = chunkRenderer?.UsesAnimatedLocalWater ?? false,
@@ -780,6 +785,7 @@ namespace Aoc.Prototype
                 nativeLightPreview = chunkRenderer?.NativeLightPreview ?? false,
                 nativeShorePreview = chunkRenderer?.NativeShorePreview ?? false,
                 nativeLightMap = chunkRenderer?.NativeLightMap ?? false,
+                nativeSeamPreview = chunkRenderer?.NativeSeamPreview ?? false,
                 animatedFishSprites = classicSettlements?.VisibleAnimatedFishCount ?? 0,
                 vegetationArt = vegetationRenderer == null ? "none" : vegetationRenderer.UsesLocalFoliage ? "local-classic (grass fallback)" : vegetationRenderer.UsesClassicSprites ? "packaged-classic" : "mesh",
                 graphicsDevice = SystemInfo.graphicsDeviceType.ToString(),
@@ -964,6 +970,7 @@ namespace Aoc.Prototype
                     chunkRenderer?.ToggleNativeShorePreview();
                 }
                 if (keys.f11Key.wasPressedThisFrame) chunkRenderer?.ToggleNativeLightMap();
+                if (keys.f12Key.wasPressedThisFrame) chunkRenderer?.ToggleNativeSeamPreview();
             }
 
             if (!dragging && !IsStrategicView)

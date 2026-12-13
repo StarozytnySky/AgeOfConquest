@@ -100,7 +100,7 @@ def fish_frames(assets, stream):
                        rows=10, directions=8, frameDuration=72, duration=720, opacityPercent=50)
 
 
-MOTION_ROWS = {"fountain": 5, "well1": 5, "well2": 14}
+MOTION_ROWS = {"fountain": 5, "oakstump": 7, "well1": 5, "well2": 14}
 
 
 def motion_frames(data, assets, stream, season):
@@ -126,11 +126,12 @@ def motion_frames(data, assets, stream, season):
         ck.require(layer is not None and image is not None and layer.get("image") == image.get("idx")
                    and image.get("drawmode") == "normal" and image.get("remaping") == "none"
                    and image.get("columns") == "1" and int(image.get("rows")) == rows
-                   and len(root.findall("./layers/layer")) == 2, "Unexpected decor layer mapping")
-        shadow = next(n for n in root.findall("./layers/layer") if n != layer)
-        shadow_image = root.find(f"./images/image[@idx='{shadow.attrib['image']}']")
-        ck.require(shadow_image.get("drawmode") == "shadow" and shadow_image.get("rows") == "1"
-                   and shadow_image.get("columns") == "1", "Nonstatic decor shadow")
+                   and len(root.findall("./layers/layer")) == (1 if name == "oakstump" else 2), "Unexpected decor layer mapping")
+        if name != "oakstump":
+            shadow = next(n for n in root.findall("./layers/layer") if n != layer)
+            shadow_image = root.find(f"./images/image[@idx='{shadow.attrib['image']}']")
+            ck.require(shadow_image.get("drawmode") == "shadow" and shadow_image.get("rows") == "1"
+                       and shadow_image.get("columns") == "1", "Nonstatic decor shadow")
         source = key.rsplit("\\",1)[0] + "\\" + image.attrib["file"].upper() + ".RLE.MMP"
         payload = assets.read(source)
         sprite = ck.Sprite(payload)
@@ -166,7 +167,7 @@ def export(source, output, season):
                 failures.append(dict(id=name, entity=entity, error=str(ex)))
         swimming, fish_evidence = fish_frames(assets, stream)
         motions, motion_evidence = motion_frames(data, assets, stream, season)
-    motion, motion_png = make_atlas(motions, season, 10)
+    motion, motion_png = make_atlas(motions, season, 11)
     fish, fish_png = make_atlas(swimming, season, 9)
     body, body_png = make_atlas(bodies, season, 7)
     shadow, shadow_png = make_atlas(shadows, season, 8)

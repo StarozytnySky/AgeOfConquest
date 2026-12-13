@@ -30,7 +30,7 @@ def shore_counts(cells, columns, rows):
             i = y*columns+x
             c = (cells[i], cells[i+1], cells[i+columns+1], cells[i+columns])
             shallow, deep = 12 in c, 13 in c
-            land = any(v < 12 for v in c)
+            land = 15 not in c and any(v < 12 or v == 14 for v in c)
             if shallow and land:
                 counts["shallow_land"] += 1
             if deep and land:

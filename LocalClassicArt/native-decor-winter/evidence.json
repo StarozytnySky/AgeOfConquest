@@ -1596,6 +1596,16 @@
       "duration": 2800
     },
     {
+      "id": "oakstump",
+      "entity": "ENTITIES\\ITEM_HOLDERS\\OAK_STUMP.ENT.XML",
+      "entitySha256": "aed512999dbf5ca3254c51f1bb611f50da2e724553736552b9357cdd7e45b178",
+      "source": "ENTITIES\\ITEM_HOLDERS\\OAK_STUMP.RLE.MMP",
+      "sourceSha256": "ad0c776de76ede0673a7f4a11a53b5e23c9fa98c2abdccf41f9cd1546d2e4ec3",
+      "rows": 7,
+      "frameDuration": 200,
+      "duration": 1400
+    },
+    {
       "id": "fountain",
       "entity": "ENTITIES\\MAPOBJECTS\\RWELL\\RWELL.ENT.XML",
       "entitySha256": "57ba273b944fee62e90dfa8b523ae4441246b70023ca8b0fc311dde24ec08cf5",

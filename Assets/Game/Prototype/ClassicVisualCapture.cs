@@ -10,8 +10,10 @@ namespace Aoc.Prototype
         [Serializable]
         public sealed class Presentation
         {
-            public string season, weather, vegetationArt, graphicsDevice;
-            public bool fog, localHud, localArchitecture, localArchitectureShadows, localAnimatedWater, localMapObjects, localDirectionalWalls, localServiceLayers, localNativeDecor, nativeLightPreview, nativeShorePreview, nativeLightMap;
+            public string season, weather, currentWeather, vegetationArt, graphicsDevice;
+            public bool dayNightCycle, reducedEnvironmentEffects, brightEnvironment, precipitationVisible;
+            public int minuteOfDay, daylightPermille, windPermille;
+            public bool fog, localHud, localArchitecture, localArchitectureShadows, localAnimatedWater, localMapObjects, localDirectionalWalls, localServiceLayers, localNativeDecor, nativeLightPreview, nativeShorePreview, nativeLightMap, nativeSeamPreview;
             public int localUnits, spriteUnits, localUnitShadows, corpseSprites, spriteBatches, settlementSprites,
                 activeUnits, vegetationInstances, vegetationBatches, terrainChunks, arrowSprites, directionalWallSprites, serviceSprites, gateSprites, openGateSprites, nativeDecorSprites, missingNativeDecor, animatedFishSprites;
             public int worldEffectSprites, worldEffectEvents;

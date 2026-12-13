@@ -70,15 +70,32 @@ namespace Aoc.Tests
             Assert.That(LocalClassicTerrainPack.WaterFrameAt(phase), Is.EqualTo(expected));
 
         /// <summary>Exact 200ms decor rows loop independently and freeze at their first frame.</summary>
-        [TestCase(0,0,false,0)]
-        [TestCase(0,4,false,1)]
-        [TestCase(5,20,false,5)]
-        [TestCase(10,55,false,23)]
-        [TestCase(10,56,false,10)]
-        [TestCase(10,55,true,10)]
-        [TestCase(2,4,false,-1)]
-        public void NativeDecorMotion(int start,int tick,bool reduced,int expected) =>
-            Assert.That(ClassicSettlementRenderer.MotionFrame(start,tick,reduced),Is.EqualTo(expected));
+        [TestCase(0,5,0,false,0)]
+        [TestCase(0,5,4,false,1)]
+        [TestCase(5,5,20,false,5)]
+        [TestCase(10,14,55,false,23)]
+        [TestCase(10,14,56,false,10)]
+        [TestCase(10,14,55,true,10)]
+        [TestCase(2,0,4,false,-1)]
+        [TestCase(5,7,27,false,11)]
+        [TestCase(5,7,28,false,5)]
+        [TestCase(5,7,27,true,5)]
+        [TestCase(17,14,55,false,30)]
+        [TestCase(-1,7,4,false,-1)]
+        public void NativeDecorMotion(int start,int rows,int tick,bool reduced,int expected) =>
+            Assert.That(ClassicSettlementRenderer.MotionFrame(start,rows,tick,reduced),Is.EqualTo(expected));
+
+        /// <summary>Keep the old atlas indices valid while admitting the expanded source rows.</summary>
+        [TestCase(5,false,"well1-motion-00")]
+        [TestCase(23,false,"well2-motion-13")]
+        [TestCase(24,false,null)]
+        [TestCase(5,true,"oakstump-motion-00")]
+        [TestCase(11,true,"oakstump-motion-06")]
+        [TestCase(12,true,"well1-motion-00")]
+        [TestCase(30,true,"well2-motion-13")]
+        [TestCase(31,true,null)]
+        public void MotionAtlasLayout(int slot,bool expanded,string expected) =>
+            Assert.That(LocalClassicArchitecturePack.MotionEntryId(slot,expanded),Is.EqualTo(expected));
 
         /// <summary>Map the current simulation categories without changing passability.</summary>
         [Test]

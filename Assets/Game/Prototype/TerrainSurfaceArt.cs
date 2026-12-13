@@ -19,6 +19,7 @@ namespace Aoc.Prototype
         internal bool NativeLightPreview { get; private set; }
         internal bool NativeShorePreview { get; private set; }
         internal bool NativeLightMap { get; private set; }
+        internal bool NativeSeamPreview { get; private set; }
         private readonly LocalClassicTerrainPack localPack;
         public bool IsLocalClassic => localPack != null;
         internal bool HasAnimatedLocalWater => localPack?.HasAnimatedWater == true;
@@ -230,6 +231,14 @@ namespace Aoc.Prototype
             NativeLightPreview = false;
             Material.SetFloat("_NativeLightPreview",0f);
             Material.SetFloat("_NativeLightMap",NativeLightMap ? 1f : 0f);
+        }
+
+        /// <summary>Toggle experimental continuous edge blending without altering source masks or geometry.</summary>
+        internal void ToggleNativeSeamPreview()
+        {
+            if (!native) return;
+            NativeSeamPreview = !NativeSeamPreview;
+            Material.SetFloat("_NativeSeamPreview", NativeSeamPreview ? 1f : 0f);
         }
 
         /// <summary>Toggle the candidate shallow-water transition independently of light calibration.</summary>

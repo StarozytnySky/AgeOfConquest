@@ -1,9 +1,9 @@
 {
-  "schema": 10,
+  "schema": 11,
   "season": "spring",
   "width": 2048,
   "height": 2048,
-  "sha256": "af488fbc2d67ec8b88c6fcd803f1bb87b970622eeb86df370dcc03d4dae3d26b",
+  "sha256": "48cabe14808d5129b96a51e67047427c6e4ed50e1464096897ea67b993fff6db",
   "pixelsPerWorldUnit": 44.0,
   "entries": [
     {
@@ -50,6 +50,69 @@
       "top": -77,
       "width": 108,
       "height": 111
+    },
+    {
+      "id": "oakstump-motion-00",
+      "x": 2,
+      "y": 1214,
+      "left": -77,
+      "top": -50,
+      "width": 157,
+      "height": 93
+    },
+    {
+      "id": "oakstump-motion-01",
+      "x": 163,
+      "y": 1214,
+      "left": -77,
+      "top": -50,
+      "width": 157,
+      "height": 93
+    },
+    {
+      "id": "oakstump-motion-02",
+      "x": 324,
+      "y": 1214,
+      "left": -77,
+      "top": -50,
+      "width": 157,
+      "height": 93
+    },
+    {
+      "id": "oakstump-motion-03",
+      "x": 485,
+      "y": 1214,
+      "left": -77,
+      "top": -50,
+      "width": 157,
+      "height": 93
+    },
+    {
+      "id": "oakstump-motion-04",
+      "x": 646,
+      "y": 1214,
+      "left": -77,
+      "top": -50,
+      "width": 157,
+      "height": 93
+    },
+    {
+      "id": "oakstump-motion-05",
+      "x": 807,
+      "y": 1214,
+      "left": -77,
+      "top": -50,
+      "width": 157,
+      "height": 93
+    },
+    {
+      "id": "oakstump-motion-06",
+      "x": 968,
+      "y": 1214,
+      "left": -77,
+      "top": -50,
+      "width": 157,
+      "height": 93
     },
     {
       "id": "well1-motion-00",

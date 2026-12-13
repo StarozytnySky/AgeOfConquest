@@ -27,6 +27,7 @@ Shader "AgeOfConquest/LocalClassicTerrain"
         _NativeLightPreview ("Experimental authored light", Float) = 0
         _NativeShorePreview ("Experimental authored shallow waves", Float) = 0
         _NativeLightMap ("Raw authored light diagnostic", Float) = 0
+        _NativeSeamPreview ("Experimental continuous terrain edges", Float) = 0
         _WaterMode ("Water mode", Float) = 0
         _WaterTransitionsEnabled ("Water transition lattice", Float) = 0
         _WavePhase ("Shore animation phase", Float) = 0
@@ -64,7 +65,7 @@ Shader "AgeOfConquest/LocalClassicTerrain"
             CBUFFER_START(UnityPerMaterial)
                 float4 _Grid, _GridSize, _TexelDensity;
                 float _EnvironmentLight, _WaterMode, _WaterTransitionsEnabled, _WavePhase;
-                float _NativeLightPreview, _NativeShorePreview, _NativeLightMap;
+                float _NativeLightPreview, _NativeShorePreview, _NativeLightMap, _NativeSeamPreview;
                 float4 _Layer1_TexelSize; float4 _Layer2_TexelSize; float4 _Layer15_TexelSize; float4 _Layer0_TexelSize; float4 _Layer3_TexelSize; float4 _Layer4_TexelSize; float4 _Layer5_TexelSize; float4 _Layer6_TexelSize; float4 _Layer7_TexelSize; float4 _Layer8_TexelSize; float4 _Layer9_TexelSize; float4 _Layer10_TexelSize; float4 _Layer11_TexelSize; float4 _Layer12_TexelSize; float4 _Layer13_TexelSize; float4 _Layer14_TexelSize;
             CBUFFER_END
             struct Attributes { float4 positionOS : POSITION; float4 color : COLOR; };
@@ -117,7 +118,28 @@ Shader "AgeOfConquest/LocalClassicTerrain"
                 if (bits == 15) return 1;
                 // Atlas rows A-D are top-down in the PNG. Unity texture Y is bottom-up.
                 float2 pixel = float2(bits*64, (3-family)*46) + .5 + saturate(local)*float2(63,45);
-                return SAMPLE_TEXTURE2D_LOD(_Transitions, sampler_Transitions, pixel/float2(1024,184), 0).r;
+                half source = SAMPLE_TEXTURE2D_LOD(_Transitions, sampler_Transitions, pixel/float2(1024,184), 0).r;
+                if (_NativeSeamPreview < .5) return source;
+                // At a shared edge only the two shared corner IDs contribute. Fade into
+                // original masks over the outer eighth of a patch; not a native equation.
+                float2 p = saturate(local);
+                float bottom = lerp(corners.w == layer ? 1.0 : 0.0, corners.z == layer ? 1.0 : 0.0, p.x);
+                float top = lerp(corners.x == layer ? 1.0 : 0.0, corners.y == layer ? 1.0 : 0.0, p.x);
+                float edge = min(min(p.x,1-p.x),min(p.y,1-p.y));
+                return lerp(lerp(bottom,top,p.y), source, smoothstep(0,.125,edge));
+            }
+
+            // Weight only distinct present layers; normalized coverage avoids bleeding
+            // from an unrelated lower-priority corner at a shared edge.
+            void AddWeighted(int4 c, int layer, int family, float2 local, float2 world,
+                             float2 dx, float2 dy, inout float3 sum, inout float weight)
+            {
+                float coverage = Coverage(c,layer,family,local);
+                if (coverage > 0)
+                {
+                    sum += ReadLayer(layer,world,dx,dy) * coverage;
+                    weight += coverage;
+                }
             }
 
             // A presentation-only approximation: use the original masks, sand, waves and water layers.
@@ -165,12 +187,24 @@ Shader "AgeOfConquest/LocalClassicTerrain"
                 SortPair(a,b); SortPair(d,e); SortPair(a,d); SortPair(b,e); SortPair(b,d);
                 half3 color = ReadLayer(a, i.world, dx, dy);
                 float2 local = frac(grid);
-                if (b != a) color = lerp(color, ReadLayer(b,i.world,dx,dy), Coverage(c,b,family,local));
-                if (d != b) color = lerp(color, ReadLayer(d,i.world,dx,dy), Coverage(c,d,family,local));
-                if (e != d) color = lerp(color, ReadLayer(e,i.world,dx,dy), Coverage(c,e,family,local));
+                if (_NativeSeamPreview > .5 && a != e)
+                {
+                    float3 weighted = 0; float weight = 0;
+                    AddWeighted(c,a,family,local,i.world,dx,dy,weighted,weight);
+                    if (b != a) AddWeighted(c,b,family,local,i.world,dx,dy,weighted,weight);
+                    if (d != b) AddWeighted(c,d,family,local,i.world,dx,dy,weighted,weight);
+                    if (e != d) AddWeighted(c,e,family,local,i.world,dx,dy,weighted,weight);
+                    if (weight > .0001) color = weighted / weight;
+                }
+                else
+                {
+                    if (b != a) color = lerp(color, ReadLayer(b,i.world,dx,dy), Coverage(c,b,family,local));
+                    if (d != b) color = lerp(color, ReadLayer(d,i.world,dx,dy), Coverage(c,d,family,local));
+                    if (e != d) color = lerp(color, ReadLayer(e,i.world,dx,dy), Coverage(c,e,family,local));
+                }
                 // Native TERRAIN XML links shallow water (12) to animated transition (10).
                 // This band is a candidate compositing equation, not the original engine's blend.
-                if (_NativeShorePreview > .5 && any(c == 12) && any(c < 12))
+                if (_NativeShorePreview > .5 && any(c == 12) && (any(c < 12) || any(c == 14)) && !any(c == 15))
                 {
                     int4 wet = int4(c.x >= 12 && c.x <= 13 ? 12 : 9,
                                     c.y >= 12 && c.y <= 13 ? 12 : 9,
@@ -201,7 +235,7 @@ Shader "AgeOfConquest/LocalClassicTerrain"
             CBUFFER_START(UnityPerMaterial)
                 float4 _Grid, _GridSize, _TexelDensity;
                 float _EnvironmentLight, _WaterMode, _WaterTransitionsEnabled, _WavePhase;
-                float _NativeLightPreview, _NativeShorePreview, _NativeLightMap;
+                float _NativeLightPreview, _NativeShorePreview, _NativeLightMap, _NativeSeamPreview;
                 float4 _Layer1_TexelSize; float4 _Layer2_TexelSize; float4 _Layer15_TexelSize; float4 _Layer0_TexelSize; float4 _Layer3_TexelSize; float4 _Layer4_TexelSize; float4 _Layer5_TexelSize; float4 _Layer6_TexelSize; float4 _Layer7_TexelSize; float4 _Layer8_TexelSize; float4 _Layer9_TexelSize; float4 _Layer10_TexelSize; float4 _Layer11_TexelSize; float4 _Layer12_TexelSize; float4 _Layer13_TexelSize; float4 _Layer14_TexelSize;
             CBUFFER_END
             float4 VertDepth(float4 positionOS : POSITION) : SV_POSITION { return TransformObjectToHClip(positionOS.xyz); }

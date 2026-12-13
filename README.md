@@ -1,4 +1,10 @@
-# Age of Conquest — 0.6.7.16.10 Native Command Layout & Input (candidate)
+# Age of Conquest — 0.6.7.16.11 Native Terrain & Environment (candidate)
+
+## Native Terrain & Environment (0.6.7.16.11)
+
+T01–T04 advance: audit all 56 original masks (224/224 corner polarity checks; rectangular edges disagree), add an opt-in F12 continuous-edge normalized blend, off by default. Correct Roman-road shore classification; 22 maps / 1,724,950 interior patches audited, 26 additional shallow-land patches (33,376 total), no pathfinding or collision changes. Expand the local decoration motion atlas to 31 frames per season, including seven oak-stump rows at 200 ms (1400 ms cycle); accept old 24-row schema and freeze reduced/remembered motion. All 93 motion crops verified against source; 72 prior crops identical, 18 static/shadow/fish files byte-identical. 195 bodies, 125 shadows and zero unsupported selected variants per season. Capture actual weather, daylight, wind and preview flags separately from configured mode; source Fogs/Watersteps declarations audited, no unsupported native weather or fog equation inferred. 269/269 Python tests in 29 suites; 13 additional NUnit cases authored, not run. C03 historical offline completion retained, changed native-decor exports reverified. All 36 runtime acceptance gates remain open.
+
+See `docs/ck/CK-0.6.7.16.11_NATIVE_ENVIRONMENT_CHECKPOINT.md`. Update `native-decor-spring`, `native-decor-autumn` and `native-decor-winter` for the expanded motion atlas. F12 toggles a diagnostic candidate for continuous terrain transitions on authored maps; F8 records its status and actual environment settings. The default terrain blend remains unchanged apart from the corrected opt-in shore classification. No other local art packs require regeneration.
 
 ## Native Command Layout & Input (0.6.7.16.10)
 

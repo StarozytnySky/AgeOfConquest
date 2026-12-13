@@ -1,0 +1,2402 @@
+{
+  "schema": 1,
+  "families": {
+    "A": {
+      "corners": {
+        "0001": {
+          "values": [
+            255,
+            255,
+            255,
+            5
+          ],
+          "sha256": "1ed6b09f2eb6503af05453d30d3b515da3ce7e14fb766c09c589543b8b8b1769"
+        },
+        "0010": {
+          "values": [
+            255,
+            255,
+            5,
+            255
+          ],
+          "sha256": "f109638658f2abfa22f400fcadcb54757a00cd435ce896042e1b64e5f79e56db"
+        },
+        "0011": {
+          "values": [
+            252,
+            251,
+            0,
+            0
+          ],
+          "sha256": "1b32f7fc5fa039409618c81f4daed6ccf59e10f3ffe08582f6d03793a9dc0b13"
+        },
+        "0100": {
+          "values": [
+            255,
+            5,
+            255,
+            255
+          ],
+          "sha256": "838eaeafedc8e756a09ba3dfcd863f255cfd0253366511ea93bd3a9f6558de0b"
+        },
+        "0101": {
+          "values": [
+            255,
+            12,
+            255,
+            0
+          ],
+          "sha256": "f5e4e3bf93ed0fd5a70e5c99f6f6c11521ed05d9a5660705103cf358ca9a88a1"
+        },
+        "0110": {
+          "values": [
+            251,
+            0,
+            0,
+            252
+          ],
+          "sha256": "8ef31b9cd8fb2b23aef03142d26a39131e1992373acd25297f0c316a3627fee4"
+        },
+        "0111": {
+          "values": [
+            251,
+            1,
+            0,
+            0
+          ],
+          "sha256": "916a0989f43cca82717c4311f07779d033584f7ab3d2da3e9b6bfa7c1489d01b"
+        },
+        "1000": {
+          "values": [
+            5,
+            255,
+            255,
+            255
+          ],
+          "sha256": "8309bf2b302c7dbc2012acbbeba2c0a2ccba069519a2b08efff2271889adb2f1"
+        },
+        "1001": {
+          "values": [
+            0,
+            251,
+            251,
+            1
+          ],
+          "sha256": "2bc34501aee0ae117187d6e4e720cd17146d91712f13174e485717084513e706"
+        },
+        "1010": {
+          "values": [
+            12,
+            255,
+            5,
+            255
+          ],
+          "sha256": "a81e3406185b0b7d2675b3d1a59e52948e0fb65c6f42f56395a65f7d20402d5a"
+        },
+        "1011": {
+          "values": [
+            0,
+            253,
+            0,
+            0
+          ],
+          "sha256": "0a5111b4914fa879a7216b74cba67a23c89beaebd83c2fa4373dbae8145bb0ba"
+        },
+        "1100": {
+          "values": [
+            0,
+            0,
+            251,
+            251
+          ],
+          "sha256": "9f38a71376d58760caad0a0e46aa3838a96e3fb918bd2f3a3b05fe4e2c655cec"
+        },
+        "1101": {
+          "values": [
+            0,
+            0,
+            250,
+            0
+          ],
+          "sha256": "e5a5f488a97921c5fb1961af911681b8e74a21f45648d69651bca22f3d567ac3"
+        },
+        "1110": {
+          "values": [
+            0,
+            0,
+            0,
+            251
+          ],
+          "sha256": "25bba82c6ee5ef6b329ae2d153b5b4248893daad69ea59eaca2f3ccf95630b26"
+        }
+      },
+      "polarity_mismatches": 0,
+      "edges": {
+        "horizontal": {
+          "pairs": 64,
+          "samples": 2944,
+          "changed": 1399,
+          "max_delta": 219,
+          "mean_delta": 7.230299
+        },
+        "vertical": {
+          "pairs": 64,
+          "samples": 4096,
+          "changed": 2348,
+          "max_delta": 255,
+          "mean_delta": 75.760254
+        }
+      }
+    },
+    "B": {
+      "corners": {
+        "0001": {
+          "values": [
+            255,
+            255,
+            255,
+            5
+          ],
+          "sha256": "a24cea9ad91974afb77f3bcaccb94c8fcdf35aafd6d322170e6e453897bd59a0"
+        },
+        "0010": {
+          "values": [
+            255,
+            255,
+            5,
+            255
+          ],
+          "sha256": "a628b2ea6ff2d1395ddc3543651a73abd7dcd7051c50f153a86390438a7cee46"
+        },
+        "0011": {
+          "values": [
+            251,
+            252,
+            0,
+            0
+          ],
+          "sha256": "0a5facca8dea5286907a61c1e4df57f533ca072a0a6c77f4916472f3c5ca322b"
+        },
+        "0100": {
+          "values": [
+            255,
+            5,
+            255,
+            255
+          ],
+          "sha256": "17fcbfc6519dc273404f5c01ab24436a9d2e231075f0f0c8a5655f741e2cc7fc"
+        },
+        "0101": {
+          "values": [
+            255,
+            12,
+            255,
+            5
+          ],
+          "sha256": "9308185a6d25f229744abc9fe842fdfa67038e77bd55768cf2482e020c9ca5b5"
+        },
+        "0110": {
+          "values": [
+            251,
+            0,
+            1,
+            251
+          ],
+          "sha256": "c058cd43bc5bb0af9eda223651b85d97de85261fe3739d3d97013379d6fdf5f4"
+        },
+        "0111": {
+          "values": [
+            253,
+            0,
+            0,
+            0
+          ],
+          "sha256": "92d3e091fdeb47e9bee380435b798f222c5170311aeff8360f65f6c37cda9b3e"
+        },
+        "1000": {
+          "values": [
+            5,
+            255,
+            255,
+            255
+          ],
+          "sha256": "e1564af98591d78597907f301057ad78bdbea310938b9cfed3be1a4b9223f40f"
+        },
+        "1001": {
+          "values": [
+            0,
+            251,
+            252,
+            0
+          ],
+          "sha256": "378a2115f592d532f2407497350aeeae71c28670c996e49d0e34e45aa8bdbd8b"
+        },
+        "1010": {
+          "values": [
+            12,
+            255,
+            0,
+            255
+          ],
+          "sha256": "375ebbc3b2ece982506bfdd4603ec55abdc6c03ed6b0824192f4ba42a7edff4a"
+        },
+        "1011": {
+          "values": [
+            1,
+            251,
+            0,
+            0
+          ],
+          "sha256": "111abff17a2e8a41cbba9352b35179bea5e68057d568a7ede78da83151acaa3c"
+        },
+        "1100": {
+          "values": [
+            0,
+            0,
+            251,
+            251
+          ],
+          "sha256": "895073c0aab800afd77681973da9b7c3ec50f7885a37f5987258ff88398ac4fd"
+        },
+        "1101": {
+          "values": [
+            0,
+            0,
+            251,
+            0
+          ],
+          "sha256": "a41c22048d0b4e187a5911d916c0641dea3936d0fc357fe81c571ee8164cab16"
+        },
+        "1110": {
+          "values": [
+            0,
+            0,
+            0,
+            251
+          ],
+          "sha256": "20814b520bee275a5773304f54f7608e20176e2535515a4f4725d41ef0dc717d"
+        }
+      },
+      "polarity_mismatches": 0,
+      "edges": {
+        "horizontal": {
+          "pairs": 64,
+          "samples": 2944,
+          "changed": 1379,
+          "max_delta": 219,
+          "mean_delta": 7.01019
+        },
+        "vertical": {
+          "pairs": 64,
+          "samples": 4096,
+          "changed": 2350,
+          "max_delta": 255,
+          "mean_delta": 76.508301
+        }
+      }
+    },
+    "C": {
+      "corners": {
+        "0001": {
+          "values": [
+            254,
+            255,
+            255,
+            37
+          ],
+          "sha256": "9148b9fefc1ee4f54b45310867cbc927b2623d6fb59760553b8c29df895f2d93"
+        },
+        "0010": {
+          "values": [
+            255,
+            253,
+            6,
+            235
+          ],
+          "sha256": "916b2c6a2310246f116ecae20e392fb43fb19ccce6a8a0ce1664f20ca9f9de89"
+        },
+        "0011": {
+          "values": [
+            249,
+            249,
+            1,
+            1
+          ],
+          "sha256": "8edbe71a6815e6a510606aacfdfc3da1e34ccc27a61eff33763af33b1543db94"
+        },
+        "0100": {
+          "values": [
+            255,
+            42,
+            254,
+            255
+          ],
+          "sha256": "e87fe373b27b5f8988c4ca5c95719284fc47c55efb8b24ee8a0c361a6d403fcb"
+        },
+        "0101": {
+          "values": [
+            255,
+            40,
+            254,
+            32
+          ],
+          "sha256": "4d3d3b7c6ef28fea2a6739aa2c7451e6b3a3acd5095e312c402d6525325d7af1"
+        },
+        "0110": {
+          "values": [
+            251,
+            37,
+            0,
+            225
+          ],
+          "sha256": "f59ca443530037009f1eb20d80dfe87afb3bf4cc244d6b9d8ac6aa68dfe0c3a3"
+        },
+        "0111": {
+          "values": [
+            249,
+            29,
+            0,
+            1
+          ],
+          "sha256": "26f139cb0aa807ffa25bc9a841211e05e2db96b5e80e84718d210f9c6917c44b"
+        },
+        "1000": {
+          "values": [
+            8,
+            237,
+            255,
+            254
+          ],
+          "sha256": "1fc097ccdc0d262e431304b5e34b798a2ada53a0f21348e172d99df8bf1d8278"
+        },
+        "1001": {
+          "values": [
+            0,
+            229,
+            251,
+            21
+          ],
+          "sha256": "70870e9dd316fe1441e50804202b996b5811de5b0c098fb0b0ad3f9d8dc5a63e"
+        },
+        "1010": {
+          "values": [
+            11,
+            219,
+            8,
+            231
+          ],
+          "sha256": "d78a6646097f4e0a4674314eaaf6030b9aee83fcffdbea2520f88938a17b52c9"
+        },
+        "1011": {
+          "values": [
+            0,
+            221,
+            1,
+            0
+          ],
+          "sha256": "966d8a2f7f6d4565df6c8dd89c86dbf5eb51252d0e1bc3272690d33d46e5e8f0"
+        },
+        "1100": {
+          "values": [
+            3,
+            5,
+            250,
+            250
+          ],
+          "sha256": "9f15382777638ed30eeea3946c3df86baee8e59fa284c70434bc480d0d5e2b11"
+        },
+        "1101": {
+          "values": [
+            0,
+            2,
+            250,
+            27
+          ],
+          "sha256": "f0b1b142fe4484ffa6ea78737a314511c3e546787aa2cc8e8a8a7ccbb7c68263"
+        },
+        "1110": {
+          "values": [
+            3,
+            0,
+            0,
+            220
+          ],
+          "sha256": "8e2f8d0a9d3cace758e93d8827f3493b219dead46f18a6d8d4fb8456608d05ca"
+        }
+      },
+      "polarity_mismatches": 0,
+      "edges": {
+        "horizontal": {
+          "pairs": 64,
+          "samples": 2944,
+          "changed": 2339,
+          "max_delta": 80,
+          "mean_delta": 14.413723
+        },
+        "vertical": {
+          "pairs": 64,
+          "samples": 4096,
+          "changed": 3361,
+          "max_delta": 245,
+          "mean_delta": 71.255859
+        }
+      }
+    },
+    "D": {
+      "corners": {
+        "0001": {
+          "values": [
+            253,
+            255,
+            235,
+            6
+          ],
+          "sha256": "f9c40f19cfa7627fbb54c7ca872a402b5d8bcc4447612b5474d327136a6f5aa8"
+        },
+        "0010": {
+          "values": [
+            255,
+            254,
+            37,
+            255
+          ],
+          "sha256": "26126464ba66ffb93c4fc2752c63bbabca0d4dd9138d512f4aa51872c8c0f62c"
+        },
+        "0011": {
+          "values": [
+            249,
+            249,
+            1,
+            1
+          ],
+          "sha256": "c418d09d7583f7d180ed97ddf86440c7f632a1de6138b16aa18672786b81206a"
+        },
+        "0100": {
+          "values": [
+            237,
+            8,
+            254,
+            255
+          ],
+          "sha256": "1d26923bd06b1866c3c7e1ae39bdc4e275a2469119d6481c6f4ebfdf715193d4"
+        },
+        "0101": {
+          "values": [
+            219,
+            11,
+            231,
+            8
+          ],
+          "sha256": "1d6727c21c97534ed527d480b8dfe53c26c9c6d3ecebe42a555f423bc72e78ec"
+        },
+        "0110": {
+          "values": [
+            229,
+            0,
+            21,
+            251
+          ],
+          "sha256": "7dae905d9600cf5f5d4581053ece2c98ec22953e29e6b082c769cf4b3b8bb754"
+        },
+        "0111": {
+          "values": [
+            221,
+            0,
+            0,
+            1
+          ],
+          "sha256": "57f7d1b61063bd78f1c37b16f7dba26036105680de1156f1d92f3cda9a9ac2b7"
+        },
+        "1000": {
+          "values": [
+            42,
+            255,
+            255,
+            254
+          ],
+          "sha256": "7234cf21bab5e24b7261f7ab7d0922a3b7c6e2980fcedd8202e1caed74efeb11"
+        },
+        "1001": {
+          "values": [
+            37,
+            251,
+            225,
+            0
+          ],
+          "sha256": "180e800d3ffd30de7e8a1e1e180f2d3da66ff10fe1e3e4080224a734207664f6"
+        },
+        "1010": {
+          "values": [
+            40,
+            255,
+            32,
+            254
+          ],
+          "sha256": "edcb1d705047ba42d13b413799ce5e5eb150d5ae8f19065abf2a48530f56fe69"
+        },
+        "1011": {
+          "values": [
+            29,
+            249,
+            1,
+            0
+          ],
+          "sha256": "49a98ba3816b07f03d909aef31b0700f889b338c373db3d935e602294ef2330f"
+        },
+        "1100": {
+          "values": [
+            5,
+            3,
+            250,
+            250
+          ],
+          "sha256": "5eb0803409718146722af579993abd30d937bc5072423997ee6b0a080842ac6f"
+        },
+        "1101": {
+          "values": [
+            0,
+            3,
+            220,
+            0
+          ],
+          "sha256": "c9ec6fa2a026f6cbf322a807d422212a9ba94f3521bf4a3d49aee8ec2a43f41c"
+        },
+        "1110": {
+          "values": [
+            2,
+            0,
+            27,
+            250
+          ],
+          "sha256": "149c4e16c1f9e688135ca412ebb5f63904dd70bc145a0d8d7e8d8562beba4eff"
+        }
+      },
+      "polarity_mismatches": 0,
+      "edges": {
+        "horizontal": {
+          "pairs": 64,
+          "samples": 2944,
+          "changed": 2339,
+          "max_delta": 80,
+          "mean_delta": 14.413723
+        },
+        "vertical": {
+          "pairs": 64,
+          "samples": 4096,
+          "changed": 3361,
+          "max_delta": 245,
+          "mean_delta": 71.255859
+        }
+      }
+    }
+  },
+  "layers": {
+    "spring": [
+      {
+        "z": 0,
+        "type": 2,
+        "entry": "TERRAIN\\SPRING\\GROUND1024.VQ",
+        "attributes": {
+          "display": "Ground 1",
+          "minimap": "%Season%/ground1024.bmp"
+        }
+      },
+      {
+        "z": 1,
+        "type": 2,
+        "entry": "TERRAIN\\SPRING\\GROUND256.VQ",
+        "attributes": {
+          "display": "Ground 2",
+          "minimap": "%Season%/ground256.bmp"
+        }
+      },
+      {
+        "z": 2,
+        "type": 2,
+        "entry": "TERRAIN\\SPRING\\GROUND1024.VQ",
+        "attributes": {
+          "display": "Ground 3",
+          "minimap": "%Season%/ground1024.bmp"
+        }
+      },
+      {
+        "z": 3,
+        "type": 1,
+        "entry": "TERRAIN\\SPRING\\GRASS1024.VQ",
+        "attributes": {
+          "display": "Grass 1",
+          "minimap": "%Season%/grass1024.bmp"
+        }
+      },
+      {
+        "z": 4,
+        "type": 1,
+        "entry": "TERRAIN\\SPRING\\GRASS2.VQ",
+        "attributes": {
+          "display": "Grass 2",
+          "minimap": "%Season%/grass2.bmp"
+        }
+      },
+      {
+        "z": 5,
+        "type": 1,
+        "entry": "TERRAIN\\SPRING\\GRASS3.VQ",
+        "attributes": {
+          "display": "Grass 3",
+          "minimap": "%Season%/grass3.bmp"
+        }
+      },
+      {
+        "z": 6,
+        "type": 5,
+        "entry": "TERRAIN\\SPRING\\ROCKS1024.VQ",
+        "attributes": {
+          "display": "Mountain rocks",
+          "passable": "0",
+          "minimap": "%Season%/rocks1024.bmp"
+        }
+      },
+      {
+        "z": 7,
+        "type": 6,
+        "entry": "TERRAIN\\SPRING\\ROADS.VQ",
+        "attributes": {
+          "display": "Roads",
+          "minimap": "%Season%/roads.bmp"
+        }
+      },
+      {
+        "z": 8,
+        "type": 5,
+        "entry": "TERRAIN\\SPRING\\ROCKS256.VQ",
+        "attributes": {
+          "display": "Rocks",
+          "minimap": "%Season%/rocks256.bmp"
+        }
+      },
+      {
+        "z": 9,
+        "type": 3,
+        "entry": "TERRAIN\\SPRING\\SANDS.VQ",
+        "attributes": {
+          "display": "Sand",
+          "minimap": "%Season%/sands.bmp"
+        }
+      },
+      {
+        "z": 10,
+        "type": 7,
+        "entry": "TERRAIN\\WAVES.VQ",
+        "attributes": {
+          "minimap": "waves.bmp"
+        }
+      },
+      {
+        "z": 11,
+        "type": 5,
+        "entry": "TERRAIN\\SPRING\\ROCKS2.VQ",
+        "attributes": {
+          "display": "Shore rocks",
+          "minimap": "rocks2.bmp"
+        }
+      },
+      {
+        "z": 12,
+        "type": 4,
+        "entry": "TERRAIN\\SWATER.VQ",
+        "attributes": {
+          "display": "Shallow water",
+          "dark": "1",
+          "minimap": "swater.bmp",
+          "frames": "10",
+          "transition_terrain": "10",
+          "animate_transition": "1",
+          "transition": "2"
+        }
+      },
+      {
+        "z": 13,
+        "type": 4,
+        "entry": "TERRAIN\\DWATER.VQ",
+        "attributes": {
+          "display": "Water",
+          "dark": "1",
+          "minimap": "dwater.bmp",
+          "passable_water": "1",
+          "frames": "10",
+          "transition": "2"
+        }
+      },
+      {
+        "z": 14,
+        "type": 6,
+        "entry": "TERRAIN\\SPRING\\RROADS.VQ",
+        "attributes": {
+          "display": "Roman roads",
+          "minimap": "%Season%/rroads.bmp"
+        }
+      },
+      {
+        "z": 15,
+        "type": 0,
+        "entry": "TERRAIN\\INVALID.VQ",
+        "attributes": {
+          "display": "Invalid",
+          "minimap": "invalid.bmp"
+        }
+      }
+    ],
+    "autumn": [
+      {
+        "z": 0,
+        "type": 2,
+        "entry": "TERRAIN\\AUTUMN\\GROUND1024.VQ",
+        "attributes": {
+          "display": "Ground 1",
+          "minimap": "%Season%/ground1024.bmp"
+        }
+      },
+      {
+        "z": 1,
+        "type": 2,
+        "entry": "TERRAIN\\AUTUMN\\GROUND256.VQ",
+        "attributes": {
+          "display": "Ground 2",
+          "minimap": "%Season%/ground256.bmp"
+        }
+      },
+      {
+        "z": 2,
+        "type": 2,
+        "entry": "TERRAIN\\AUTUMN\\GROUND1024.VQ",
+        "attributes": {
+          "display": "Ground 3",
+          "minimap": "%Season%/ground1024.bmp"
+        }
+      },
+      {
+        "z": 3,
+        "type": 1,
+        "entry": "TERRAIN\\AUTUMN\\GRASS1024.VQ",
+        "attributes": {
+          "display": "Grass 1",
+          "minimap": "%Season%/grass1024.bmp"
+        }
+      },
+      {
+        "z": 4,
+        "type": 1,
+        "entry": "TERRAIN\\AUTUMN\\GRASS2.VQ",
+        "attributes": {
+          "display": "Grass 2",
+          "minimap": "%Season%/grass2.bmp"
+        }
+      },
+      {
+        "z": 5,
+        "type": 1,
+        "entry": "TERRAIN\\AUTUMN\\GRASS3.VQ",
+        "attributes": {
+          "display": "Grass 3",
+          "minimap": "%Season%/grass3.bmp"
+        }
+      },
+      {
+        "z": 6,
+        "type": 5,
+        "entry": "TERRAIN\\AUTUMN\\ROCKS1024.VQ",
+        "attributes": {
+          "display": "Mountain rocks",
+          "passable": "0",
+          "minimap": "%Season%/rocks1024.bmp"
+        }
+      },
+      {
+        "z": 7,
+        "type": 6,
+        "entry": "TERRAIN\\AUTUMN\\ROADS.VQ",
+        "attributes": {
+          "display": "Roads",
+          "minimap": "%Season%/roads.bmp"
+        }
+      },
+      {
+        "z": 8,
+        "type": 5,
+        "entry": "TERRAIN\\AUTUMN\\ROCKS256.VQ",
+        "attributes": {
+          "display": "Rocks",
+          "minimap": "%Season%/rocks256.bmp"
+        }
+      },
+      {
+        "z": 9,
+        "type": 3,
+        "entry": "TERRAIN\\AUTUMN\\SANDS.VQ",
+        "attributes": {
+          "display": "Sand",
+          "minimap": "%Season%/sands.bmp"
+        }
+      },
+      {
+        "z": 10,
+        "type": 7,
+        "entry": "TERRAIN\\WAVES.VQ",
+        "attributes": {
+          "minimap": "waves.bmp"
+        }
+      },
+      {
+        "z": 11,
+        "type": 5,
+        "entry": "TERRAIN\\AUTUMN\\ROCKS2.VQ",
+        "attributes": {
+          "display": "Shore rocks",
+          "minimap": "rocks2.bmp"
+        }
+      },
+      {
+        "z": 12,
+        "type": 4,
+        "entry": "TERRAIN\\SWATER.VQ",
+        "attributes": {
+          "display": "Shallow water",
+          "dark": "1",
+          "minimap": "swater.bmp",
+          "frames": "10",
+          "transition_terrain": "10",
+          "animate_transition": "1",
+          "transition": "2"
+        }
+      },
+      {
+        "z": 13,
+        "type": 4,
+        "entry": "TERRAIN\\DWATER.VQ",
+        "attributes": {
+          "display": "Water",
+          "dark": "1",
+          "minimap": "dwater.bmp",
+          "passable_water": "1",
+          "frames": "10",
+          "transition": "2"
+        }
+      },
+      {
+        "z": 14,
+        "type": 6,
+        "entry": "TERRAIN\\AUTUMN\\RROADS.VQ",
+        "attributes": {
+          "display": "Roman roads",
+          "minimap": "%Season%/rroads.bmp"
+        }
+      },
+      {
+        "z": 15,
+        "type": 0,
+        "entry": "TERRAIN\\INVALID.VQ",
+        "attributes": {
+          "display": "Invalid",
+          "minimap": "invalid.bmp"
+        }
+      }
+    ],
+    "winter": [
+      {
+        "z": 0,
+        "type": 2,
+        "entry": "TERRAIN\\WINTER\\GROUND1024.VQ",
+        "attributes": {
+          "display": "Ground 1",
+          "minimap": "%Season%/ground1024.bmp"
+        }
+      },
+      {
+        "z": 1,
+        "type": 2,
+        "entry": "TERRAIN\\WINTER\\GROUND256.VQ",
+        "attributes": {
+          "display": "Ground 2",
+          "minimap": "%Season%/ground256.bmp"
+        }
+      },
+      {
+        "z": 2,
+        "type": 2,
+        "entry": "TERRAIN\\WINTER\\GROUND1024.VQ",
+        "attributes": {
+          "display": "Ground 3",
+          "minimap": "%Season%/ground1024.bmp"
+        }
+      },
+      {
+        "z": 3,
+        "type": 1,
+        "entry": "TERRAIN\\WINTER\\GRASS1024.VQ",
+        "attributes": {
+          "display": "Grass 1",
+          "minimap": "%Season%/grass1024.bmp"
+        }
+      },
+      {
+        "z": 4,
+        "type": 1,
+        "entry": "TERRAIN\\WINTER\\GRASS2.VQ",
+        "attributes": {
+          "display": "Grass 2",
+          "minimap": "%Season%/grass2.bmp"
+        }
+      },
+      {
+        "z": 5,
+        "type": 1,
+        "entry": "TERRAIN\\WINTER\\GRASS3.VQ",
+        "attributes": {
+          "display": "Grass 3",
+          "minimap": "%Season%/grass3.bmp"
+        }
+      },
+      {
+        "z": 6,
+        "type": 5,
+        "entry": "TERRAIN\\WINTER\\ROCKS1024.VQ",
+        "attributes": {
+          "display": "Mountain rocks",
+          "passable": "0",
+          "minimap": "%Season%/rocks1024.bmp"
+        }
+      },
+      {
+        "z": 7,
+        "type": 6,
+        "entry": "TERRAIN\\WINTER\\ROADS.VQ",
+        "attributes": {
+          "display": "Roads",
+          "minimap": "%Season%/roads.bmp"
+        }
+      },
+      {
+        "z": 8,
+        "type": 5,
+        "entry": "TERRAIN\\WINTER\\ROCKS256.VQ",
+        "attributes": {
+          "display": "Rocks",
+          "minimap": "%Season%/rocks256.bmp"
+        }
+      },
+      {
+        "z": 9,
+        "type": 3,
+        "entry": "TERRAIN\\WINTER\\SANDS.VQ",
+        "attributes": {
+          "display": "Sand",
+          "minimap": "%Season%/sands.bmp"
+        }
+      },
+      {
+        "z": 10,
+        "type": 7,
+        "entry": "TERRAIN\\WAVES.VQ",
+        "attributes": {
+          "minimap": "waves.bmp"
+        }
+      },
+      {
+        "z": 11,
+        "type": 5,
+        "entry": "TERRAIN\\WINTER\\ROCKS2.VQ",
+        "attributes": {
+          "display": "Shore rocks",
+          "minimap": "rocks2.bmp"
+        }
+      },
+      {
+        "z": 12,
+        "type": 4,
+        "entry": "TERRAIN\\SWATER.VQ",
+        "attributes": {
+          "display": "Shallow water",
+          "dark": "1",
+          "minimap": "swater.bmp",
+          "frames": "10",
+          "transition_terrain": "10",
+          "animate_transition": "1",
+          "transition": "2"
+        }
+      },
+      {
+        "z": 13,
+        "type": 4,
+        "entry": "TERRAIN\\DWATER.VQ",
+        "attributes": {
+          "display": "Water",
+          "dark": "1",
+          "minimap": "dwater.bmp",
+          "passable_water": "1",
+          "frames": "10",
+          "transition": "2"
+        }
+      },
+      {
+        "z": 14,
+        "type": 6,
+        "entry": "TERRAIN\\WINTER\\RROADS.VQ",
+        "attributes": {
+          "display": "Roman roads",
+          "minimap": "%Season%/rroads.bmp"
+        }
+      },
+      {
+        "z": 15,
+        "type": 0,
+        "entry": "TERRAIN\\INVALID.VQ",
+        "attributes": {
+          "display": "Invalid",
+          "minimap": "invalid.bmp"
+        }
+      }
+    ]
+  },
+  "minimap_references": [
+    {
+      "layer": 0,
+      "season": "spring",
+      "reference": "%Season%/ground1024.bmp",
+      "matches": []
+    },
+    {
+      "layer": 0,
+      "season": "autumn",
+      "reference": "%Season%/ground1024.bmp",
+      "matches": []
+    },
+    {
+      "layer": 0,
+      "season": "winter",
+      "reference": "%Season%/ground1024.bmp",
+      "matches": []
+    },
+    {
+      "layer": 1,
+      "season": "spring",
+      "reference": "%Season%/ground256.bmp",
+      "matches": []
+    },
+    {
+      "layer": 1,
+      "season": "autumn",
+      "reference": "%Season%/ground256.bmp",
+      "matches": []
+    },
+    {
+      "layer": 1,
+      "season": "winter",
+      "reference": "%Season%/ground256.bmp",
+      "matches": []
+    },
+    {
+      "layer": 2,
+      "season": "spring",
+      "reference": "%Season%/ground1024.bmp",
+      "matches": []
+    },
+    {
+      "layer": 2,
+      "season": "autumn",
+      "reference": "%Season%/ground1024.bmp",
+      "matches": []
+    },
+    {
+      "layer": 2,
+      "season": "winter",
+      "reference": "%Season%/ground1024.bmp",
+      "matches": []
+    },
+    {
+      "layer": 3,
+      "season": "spring",
+      "reference": "%Season%/grass1024.bmp",
+      "matches": []
+    },
+    {
+      "layer": 3,
+      "season": "autumn",
+      "reference": "%Season%/grass1024.bmp",
+      "matches": []
+    },
+    {
+      "layer": 3,
+      "season": "winter",
+      "reference": "%Season%/grass1024.bmp",
+      "matches": []
+    },
+    {
+      "layer": 4,
+      "season": "spring",
+      "reference": "%Season%/grass2.bmp",
+      "matches": []
+    },
+    {
+      "layer": 4,
+      "season": "autumn",
+      "reference": "%Season%/grass2.bmp",
+      "matches": []
+    },
+    {
+      "layer": 4,
+      "season": "winter",
+      "reference": "%Season%/grass2.bmp",
+      "matches": []
+    },
+    {
+      "layer": 5,
+      "season": "spring",
+      "reference": "%Season%/grass3.bmp",
+      "matches": []
+    },
+    {
+      "layer": 5,
+      "season": "autumn",
+      "reference": "%Season%/grass3.bmp",
+      "matches": []
+    },
+    {
+      "layer": 5,
+      "season": "winter",
+      "reference": "%Season%/grass3.bmp",
+      "matches": []
+    },
+    {
+      "layer": 6,
+      "season": "spring",
+      "reference": "%Season%/rocks1024.bmp",
+      "matches": []
+    },
+    {
+      "layer": 6,
+      "season": "autumn",
+      "reference": "%Season%/rocks1024.bmp",
+      "matches": []
+    },
+    {
+      "layer": 6,
+      "season": "winter",
+      "reference": "%Season%/rocks1024.bmp",
+      "matches": []
+    },
+    {
+      "layer": 7,
+      "season": "spring",
+      "reference": "%Season%/roads.bmp",
+      "matches": []
+    },
+    {
+      "layer": 7,
+      "season": "autumn",
+      "reference": "%Season%/roads.bmp",
+      "matches": []
+    },
+    {
+      "layer": 7,
+      "season": "winter",
+      "reference": "%Season%/roads.bmp",
+      "matches": []
+    },
+    {
+      "layer": 8,
+      "season": "spring",
+      "reference": "%Season%/rocks256.bmp",
+      "matches": []
+    },
+    {
+      "layer": 8,
+      "season": "autumn",
+      "reference": "%Season%/rocks256.bmp",
+      "matches": []
+    },
+    {
+      "layer": 8,
+      "season": "winter",
+      "reference": "%Season%/rocks256.bmp",
+      "matches": []
+    },
+    {
+      "layer": 9,
+      "season": "spring",
+      "reference": "%Season%/sands.bmp",
+      "matches": []
+    },
+    {
+      "layer": 9,
+      "season": "autumn",
+      "reference": "%Season%/sands.bmp",
+      "matches": []
+    },
+    {
+      "layer": 9,
+      "season": "winter",
+      "reference": "%Season%/sands.bmp",
+      "matches": []
+    },
+    {
+      "layer": 10,
+      "season": "spring",
+      "reference": "waves.bmp",
+      "matches": []
+    },
+    {
+      "layer": 10,
+      "season": "autumn",
+      "reference": "waves.bmp",
+      "matches": []
+    },
+    {
+      "layer": 10,
+      "season": "winter",
+      "reference": "waves.bmp",
+      "matches": []
+    },
+    {
+      "layer": 11,
+      "season": "spring",
+      "reference": "rocks2.bmp",
+      "matches": []
+    },
+    {
+      "layer": 11,
+      "season": "autumn",
+      "reference": "rocks2.bmp",
+      "matches": []
+    },
+    {
+      "layer": 11,
+      "season": "winter",
+      "reference": "rocks2.bmp",
+      "matches": []
+    },
+    {
+      "layer": 12,
+      "season": "spring",
+      "reference": "swater.bmp",
+      "matches": []
+    },
+    {
+      "layer": 12,
+      "season": "autumn",
+      "reference": "swater.bmp",
+      "matches": []
+    },
+    {
+      "layer": 12,
+      "season": "winter",
+      "reference": "swater.bmp",
+      "matches": []
+    },
+    {
+      "layer": 13,
+      "season": "spring",
+      "reference": "dwater.bmp",
+      "matches": []
+    },
+    {
+      "layer": 13,
+      "season": "autumn",
+      "reference": "dwater.bmp",
+      "matches": []
+    },
+    {
+      "layer": 13,
+      "season": "winter",
+      "reference": "dwater.bmp",
+      "matches": []
+    },
+    {
+      "layer": 14,
+      "season": "spring",
+      "reference": "%Season%/rroads.bmp",
+      "matches": []
+    },
+    {
+      "layer": 14,
+      "season": "autumn",
+      "reference": "%Season%/rroads.bmp",
+      "matches": []
+    },
+    {
+      "layer": 14,
+      "season": "winter",
+      "reference": "%Season%/rroads.bmp",
+      "matches": []
+    },
+    {
+      "layer": 15,
+      "season": "spring",
+      "reference": "invalid.bmp",
+      "matches": []
+    },
+    {
+      "layer": 15,
+      "season": "autumn",
+      "reference": "invalid.bmp",
+      "matches": []
+    },
+    {
+      "layer": 15,
+      "season": "winter",
+      "reference": "invalid.bmp",
+      "matches": []
+    }
+  ],
+  "effects": {
+    "Fogs": {
+      "class_sha256": "62689f8fce793812c000147bbbbd89e629a3444a66134f14d59032507d573939",
+      "cpp_class": "CVXDecor",
+      "entity": "ENTITIES\\VISUALS\\FOGS\\FOGS.ENT.XML",
+      "entity_sha256": "43b454f8eb681ed1f4282a826ce3135bd0fef87e5f67710af5840e740da2982a",
+      "animations": [
+        {
+          "name": "fog1",
+          "duration": "1500",
+          "frames": [
+            0,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            0
+          ]
+        },
+        {
+          "name": "fog2",
+          "duration": "1500",
+          "frames": [
+            0,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            0
+          ]
+        }
+      ]
+    },
+    "Watersteps": {
+      "class_sha256": "73564ac06867b3ffeca0ef66fde0fc9e9769e6258cd29a4b9b481282e521b98c",
+      "cpp_class": "CVXFeedback",
+      "entity": "ENTITIES\\VISUALS\\WATERSTEPS\\WATERSTEPS.ENT.XML",
+      "entity_sha256": "bbd3441cb6002cbcc1f3bb2fe478d82749ddaaea4932bb36212d03ebb0a88d1a",
+      "animations": [
+        {
+          "name": "watersteps",
+          "duration": "800",
+          "frames": [
+            0,
+            200,
+            200,
+            200,
+            200,
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "Rectangular edge comparison is a renderer diagnostic, not native projection.",
+    "Declared layer attributes do not establish transition family selection or water cadence.",
+    "Minimap filenames alone do not establish the native palette.",
+    "Visual fog decoration does not establish fog-of-war or weather behavior."
+  ],
+  "map_shores": {
+    "map_count": 22,
+    "totals": {
+      "patches": 1724950,
+      "shallow_land_old": 33350,
+      "shallow_land_corrected": 33376,
+      "deep_land_old": 486,
+      "deep_land_corrected": 486,
+      "shallow_roman_road": 32,
+      "shallow_invalid": 0,
+      "newly_included_shallow": 26,
+      "excluded_shallow": 0
+    },
+    "maps": [
+      {
+        "id": "554f3470bf3d895023498d6a",
+        "name": "Ascendancy (normal)",
+        "patches": 65025,
+        "shallow_land_old": 53,
+        "shallow_land_corrected": 53,
+        "deep_land_old": 0,
+        "deep_land_corrected": 0,
+        "shallow_roman_road": 0,
+        "shallow_invalid": 0,
+        "newly_included_shallow": 0,
+        "excluded_shallow": 0,
+        "source_sha256": "554f3470bf3d895023498d6a2ff4713599e2a2ae41641702b01b621da1fc3a82"
+      },
+      {
+        "id": "8a058bd40382d02e25a8c2fd",
+        "name": "Battle for Stonehenge (normal)",
+        "patches": 65025,
+        "shallow_land_old": 8,
+        "shallow_land_corrected": 8,
+        "deep_land_old": 0,
+        "deep_land_corrected": 0,
+        "shallow_roman_road": 0,
+        "shallow_invalid": 0,
+        "newly_included_shallow": 0,
+        "excluded_shallow": 0,
+        "source_sha256": "8a058bd40382d02e25a8c2fd889d1da940e2c7558d46dc94c04852e51d3d34f0"
+      },
+      {
+        "id": "2702de0331541304b97f3afb",
+        "name": "Four kingdoms (normal)",
+        "patches": 65025,
+        "shallow_land_old": 14,
+        "shallow_land_corrected": 14,
+        "deep_land_old": 0,
+        "deep_land_corrected": 0,
+        "shallow_roman_road": 0,
+        "shallow_invalid": 0,
+        "newly_included_shallow": 0,
+        "excluded_shallow": 0,
+        "source_sha256": "2702de0331541304b97f3afb4336cc3097406adfaa7879186db3f76e28e7aad8"
+      },
+      {
+        "id": "b6b168ec93aae13bdfbb2f7f",
+        "name": "I of the sea (normal)",
+        "patches": 65025,
+        "shallow_land_old": 2072,
+        "shallow_land_corrected": 2072,
+        "deep_land_old": 0,
+        "deep_land_corrected": 0,
+        "shallow_roman_road": 0,
+        "shallow_invalid": 0,
+        "newly_included_shallow": 0,
+        "excluded_shallow": 0,
+        "source_sha256": "b6b168ec93aae13bdfbb2f7fbd6a7ff8514703a39bf9dea2a583873e9db65a92"
+      },
+      {
+        "id": "e3b806622feca10a168d44b0",
+        "name": "Island chaos (normal)",
+        "patches": 65025,
+        "shallow_land_old": 1379,
+        "shallow_land_corrected": 1379,
+        "deep_land_old": 18,
+        "deep_land_corrected": 18,
+        "shallow_roman_road": 0,
+        "shallow_invalid": 0,
+        "newly_included_shallow": 0,
+        "excluded_shallow": 0,
+        "source_sha256": "e3b806622feca10a168d44b03b99ee824c4e75d2a0aedf6f4a2ff665ea7fd6dc"
+      },
+      {
+        "id": "aaa5e85797a70ab7c914f720",
+        "name": "Island troubles (huge)",
+        "patches": 261121,
+        "shallow_land_old": 6319,
+        "shallow_land_corrected": 6319,
+        "deep_land_old": 58,
+        "deep_land_corrected": 58,
+        "shallow_roman_road": 0,
+        "shallow_invalid": 0,
+        "newly_included_shallow": 0,
+        "excluded_shallow": 0,
+        "source_sha256": "aaa5e85797a70ab7c914f720d0743dba9fe9de56ba5285ef88f9f9a739f2df40"
+      },
+      {
+        "id": "b2567185e7b2c202e0efab36",
+        "name": "Island war (normal)",
+        "patches": 65025,
+        "shallow_land_old": 3618,
+        "shallow_land_corrected": 3618,
+        "deep_land_old": 9,
+        "deep_land_corrected": 9,
+        "shallow_roman_road": 0,
+        "shallow_invalid": 0,
+        "newly_included_shallow": 0,
+        "excluded_shallow": 0,
+        "source_sha256": "b2567185e7b2c202e0efab36e15d48221090bda5f7c9c760d7c031e0ed5e7a27"
+      },
+      {
+        "id": "bf0b1c0722f94d74f91a6db4",
+        "name": "Mountain battlegrounds (normal)",
+        "patches": 65025,
+        "shallow_land_old": 15,
+        "shallow_land_corrected": 15,
+        "deep_land_old": 0,
+        "deep_land_corrected": 0,
+        "shallow_roman_road": 0,
+        "shallow_invalid": 0,
+        "newly_included_shallow": 0,
+        "excluded_shallow": 0,
+        "source_sha256": "bf0b1c0722f94d74f91a6db423c722f316fe87967f18d91a849e17a53cb47bbe"
+      },
+      {
+        "id": "f36d96a98e0381b023f74012",
+        "name": "North and South (normal)",
+        "patches": 65025,
+        "shallow_land_old": 399,
+        "shallow_land_corrected": 399,
+        "deep_land_old": 13,
+        "deep_land_corrected": 13,
+        "shallow_roman_road": 0,
+        "shallow_invalid": 0,
+        "newly_included_shallow": 0,
+        "excluded_shallow": 0,
+        "source_sha256": "f36d96a98e0381b023f740127cda09ae9d6a4e17806819398c21eae1796ba76b"
+      },
+      {
+        "id": "b32f066335c474037b22b9d3",
+        "name": "River of Teutons (normal)",
+        "patches": 65025,
+        "shallow_land_old": 8,
+        "shallow_land_corrected": 8,
+        "deep_land_old": 0,
+        "deep_land_corrected": 0,
+        "shallow_roman_road": 0,
+        "shallow_invalid": 0,
+        "newly_included_shallow": 0,
+        "excluded_shallow": 0,
+        "source_sha256": "b32f066335c474037b22b9d34ba8e9c6f2335ec77f0ace2338d3a96ce7c77129"
+      },
+      {
+        "id": "ad41e71246a557a078973f04",
+        "name": "Riverside (small)",
+        "patches": 16129,
+        "shallow_land_old": 740,
+        "shallow_land_corrected": 763,
+        "deep_land_old": 10,
+        "deep_land_corrected": 10,
+        "shallow_roman_road": 27,
+        "shallow_invalid": 0,
+        "newly_included_shallow": 23,
+        "excluded_shallow": 0,
+        "source_sha256": "ad41e71246a557a078973f043d26e69f89cc2f34f0a780a56aaf9687b0ea9833"
+      },
+      {
+        "id": "b0e6f13d4cc39d88ca982bd1",
+        "name": "Shattered lands (normal)",
+        "patches": 65025,
+        "shallow_land_old": 2033,
+        "shallow_land_corrected": 2033,
+        "deep_land_old": 123,
+        "deep_land_corrected": 123,
+        "shallow_roman_road": 0,
+        "shallow_invalid": 0,
+        "newly_included_shallow": 0,
+        "excluded_shallow": 0,
+        "source_sha256": "b0e6f13d4cc39d88ca982bd163caa6a95bf80c875db5da7620a49432df4f84f8"
+      },
+      {
+        "id": "1b0aac4968d0296e1a67db28",
+        "name": "The Teuton Sun (huge)",
+        "patches": 261121,
+        "shallow_land_old": 7166,
+        "shallow_land_corrected": 7166,
+        "deep_land_old": 5,
+        "deep_land_corrected": 5,
+        "shallow_roman_road": 0,
+        "shallow_invalid": 0,
+        "newly_included_shallow": 0,
+        "excluded_shallow": 0,
+        "source_sha256": "1b0aac4968d0296e1a67db288bd26242179ef684dc8a17551ebb138170f210d9"
+      },
+      {
+        "id": "ac8fb6c3010a7c69c4f270da",
+        "name": "The battle for survival (normal)",
+        "patches": 65025,
+        "shallow_land_old": 976,
+        "shallow_land_corrected": 976,
+        "deep_land_old": 0,
+        "deep_land_corrected": 0,
+        "shallow_roman_road": 0,
+        "shallow_invalid": 0,
+        "newly_included_shallow": 0,
+        "excluded_shallow": 0,
+        "source_sha256": "ac8fb6c3010a7c69c4f270dae7813ffa0458ed06c73c896abb9adf10b12dc190"
+      },
+      {
+        "id": "f3602237738d7f06d6950f79",
+        "name": "The cross shaped islands (normal)",
+        "patches": 65025,
+        "shallow_land_old": 2730,
+        "shallow_land_corrected": 2733,
+        "deep_land_old": 210,
+        "deep_land_corrected": 210,
+        "shallow_roman_road": 5,
+        "shallow_invalid": 0,
+        "newly_included_shallow": 3,
+        "excluded_shallow": 0,
+        "source_sha256": "f3602237738d7f06d6950f7921fc438df9128ef02ac09941bb9120b539c413b3"
+      },
+      {
+        "id": "2fbe83b894d000aced5e285b",
+        "name": "The deadly triangle (normal)",
+        "patches": 65025,
+        "shallow_land_old": 1580,
+        "shallow_land_corrected": 1580,
+        "deep_land_old": 20,
+        "deep_land_corrected": 20,
+        "shallow_roman_road": 0,
+        "shallow_invalid": 0,
+        "newly_included_shallow": 0,
+        "excluded_shallow": 0,
+        "source_sha256": "2fbe83b894d000aced5e285bdd63b08ef0156a850e0fd47a04f7b5aea1cd6dea"
+      },
+      {
+        "id": "55cead8eb53473b0c44f5753",
+        "name": "The Fall of Avalon (normal)",
+        "patches": 65025,
+        "shallow_land_old": 0,
+        "shallow_land_corrected": 0,
+        "deep_land_old": 0,
+        "deep_land_corrected": 0,
+        "shallow_roman_road": 0,
+        "shallow_invalid": 0,
+        "newly_included_shallow": 0,
+        "excluded_shallow": 0,
+        "source_sha256": "55cead8eb53473b0c44f57530142a22e90bffd23f8e759b7b6aed31d2952981d"
+      },
+      {
+        "id": "d1a32e1e2bcac84a4f89c100",
+        "name": "The mountain wall (normal)",
+        "patches": 65025,
+        "shallow_land_old": 4,
+        "shallow_land_corrected": 4,
+        "deep_land_old": 0,
+        "deep_land_corrected": 0,
+        "shallow_roman_road": 0,
+        "shallow_invalid": 0,
+        "newly_included_shallow": 0,
+        "excluded_shallow": 0,
+        "source_sha256": "d1a32e1e2bcac84a4f89c100e6951534c0d314c67f69833104418dbf361608a1"
+      },
+      {
+        "id": "013f9ca73e442941a1ebb65c",
+        "name": "The northern coast (normal)",
+        "patches": 65025,
+        "shallow_land_old": 1542,
+        "shallow_land_corrected": 1542,
+        "deep_land_old": 0,
+        "deep_land_corrected": 0,
+        "shallow_roman_road": 0,
+        "shallow_invalid": 0,
+        "newly_included_shallow": 0,
+        "excluded_shallow": 0,
+        "source_sha256": "013f9ca73e442941a1ebb65c0ac7c27abcfdf7e504f29819fc07374498e7aa56"
+      },
+      {
+        "id": "0ff2e5946b67529fe245bb19",
+        "name": "Trial of heroes (normal)",
+        "patches": 65025,
+        "shallow_land_old": 8,
+        "shallow_land_corrected": 8,
+        "deep_land_old": 0,
+        "deep_land_corrected": 0,
+        "shallow_roman_road": 0,
+        "shallow_invalid": 0,
+        "newly_included_shallow": 0,
+        "excluded_shallow": 0,
+        "source_sha256": "0ff2e5946b67529fe245bb19feb77b81a305b27bf783b663f9f821a68ae64ae2"
+      },
+      {
+        "id": "6d3faf99473ca11ea5f0519a",
+        "name": "Volcano (small)",
+        "patches": 16129,
+        "shallow_land_old": 0,
+        "shallow_land_corrected": 0,
+        "deep_land_old": 0,
+        "deep_land_corrected": 0,
+        "shallow_roman_road": 0,
+        "shallow_invalid": 0,
+        "newly_included_shallow": 0,
+        "excluded_shallow": 0,
+        "source_sha256": "6d3faf99473ca11ea5f0519aa63454169cb08fa3b9e7c42b4fe90e69ec27232d"
+      },
+      {
+        "id": "1d7580f5a0ee7b748465b9a2",
+        "name": "X marks the spot (normal)",
+        "patches": 65025,
+        "shallow_land_old": 2686,
+        "shallow_land_corrected": 2686,
+        "deep_land_old": 20,
+        "deep_land_corrected": 20,
+        "shallow_roman_road": 0,
+        "shallow_invalid": 0,
+        "newly_included_shallow": 0,
+        "excluded_shallow": 0,
+        "source_sha256": "1d7580f5a0ee7b748465b9a2e3bb9cd6f43db7be431c2a81acd12fd7740a9f5e"
+      }
+    ]
+  },
+  "decor_verification": {
+    "spring": {
+      "stable_files": {
+        "architecture.json": true,
+        "architecture.png": true,
+        "shadows.json": true,
+        "shadows.png": true,
+        "fish.json": true,
+        "fish.png": true
+      },
+      "motion_old_height": 2048,
+      "motion_new_height": 2048,
+      "motion_sha256": "d8e43791566b437a995667cef1311d25e94251c51f30afa4d66c8e476c7b6c14",
+      "motion_frames": [
+        {
+          "id": "fountain-motion-00",
+          "sha256": "6c139a491c4ea087aa1937c5d8f7994eb4e62ea40bdbfaebdcefaa3a7dc74dda",
+          "previous": true
+        },
+        {
+          "id": "fountain-motion-01",
+          "sha256": "ef0dbac527f22df4a8a2e6746e42cc8e2f4d74285c045bb0d03c09fd8af571d6",
+          "previous": true
+        },
+        {
+          "id": "fountain-motion-02",
+          "sha256": "28ee89908f6973174eb06748323cf51624a1e3553938e7b381535a76988d31a8",
+          "previous": true
+        },
+        {
+          "id": "fountain-motion-03",
+          "sha256": "d0eaaeb9e10dfb854bb918df66c176073f5c180085cce12acac462f526fb06b7",
+          "previous": true
+        },
+        {
+          "id": "fountain-motion-04",
+          "sha256": "0b13a33926fc9b78cf94bb48034a7edd6a85a017fb085ead1edbed430e6a933b",
+          "previous": true
+        },
+        {
+          "id": "oakstump-motion-00",
+          "sha256": "5cdd6fd6662607177473f889484ab74db042564fdf2ed6b9d097efaafdbae0c2",
+          "previous": false
+        },
+        {
+          "id": "oakstump-motion-01",
+          "sha256": "4e2efbd6275766343cc27b5dd526af14670e81362b471046af0fb7df4317e42e",
+          "previous": false
+        },
+        {
+          "id": "oakstump-motion-02",
+          "sha256": "84904db03d214776c85d54e93d778021404fc6863a1efd29654c469e2c3726a8",
+          "previous": false
+        },
+        {
+          "id": "oakstump-motion-03",
+          "sha256": "477e9347ff40fef5028ce46dfab76469ef7c5db654bde69f6e6c473d9769d994",
+          "previous": false
+        },
+        {
+          "id": "oakstump-motion-04",
+          "sha256": "31075531755125807a74f138307d0275b02eb16e020cc55fc0b8379e4c757e58",
+          "previous": false
+        },
+        {
+          "id": "oakstump-motion-05",
+          "sha256": "ea38fcbd7adba0dd8cf89e38f626cfca0d24495b65a358175996a31e202f4362",
+          "previous": false
+        },
+        {
+          "id": "oakstump-motion-06",
+          "sha256": "9a4aefb0c82ba01f21752663504756f9edff391cf4c6e4039e4b088ecf4e6681",
+          "previous": false
+        },
+        {
+          "id": "well1-motion-00",
+          "sha256": "5bdf35d99a11ab68de42c7f98f29e76c389ef34bec4b96f55a5ab6b0c0a21c10",
+          "previous": true
+        },
+        {
+          "id": "well1-motion-01",
+          "sha256": "e1dbb61b414b01879eff81cfc531476314ef2a1ddc9c6e6f87451e12c984038a",
+          "previous": true
+        },
+        {
+          "id": "well1-motion-02",
+          "sha256": "b20fcbee0c361f84b1eeca442ee7843b7944d49bcaa4f0f8607564b79f787660",
+          "previous": true
+        },
+        {
+          "id": "well1-motion-03",
+          "sha256": "1a2717cd356113c49369af7ccf5e3a40ee4b5bb0bd8ede073c10d6b32a8feda1",
+          "previous": true
+        },
+        {
+          "id": "well1-motion-04",
+          "sha256": "9e47d26d9118e53cc85d6faedfee0805297bd7bf4715ea2b65f314b79d27813b",
+          "previous": true
+        },
+        {
+          "id": "well2-motion-00",
+          "sha256": "b475d1fe68606d44ebf2998dbd1f7c3764baa55c43f32db42ac34a54684b27af",
+          "previous": true
+        },
+        {
+          "id": "well2-motion-01",
+          "sha256": "49ba914ec00055b8de63d7a2bb4d7cec0db65b6a18624798791b25c8fde0abe9",
+          "previous": true
+        },
+        {
+          "id": "well2-motion-02",
+          "sha256": "806c4611db414709f91ce5bc0c44dfc2a9801e5e6323a12f223a4db56e6afe6e",
+          "previous": true
+        },
+        {
+          "id": "well2-motion-03",
+          "sha256": "e6c5212d182159301c2b62e2635b4a4910dc25179ac91b2109cf9afd8c933525",
+          "previous": true
+        },
+        {
+          "id": "well2-motion-04",
+          "sha256": "72f7e951717be6b051d886dea4202820a1f675b60b16072c4305945ced010d42",
+          "previous": true
+        },
+        {
+          "id": "well2-motion-05",
+          "sha256": "56444b99705d8b17c80db3528ab465f5691032bb81577d8a2a3e6d7681857220",
+          "previous": true
+        },
+        {
+          "id": "well2-motion-06",
+          "sha256": "da30945f01b0b5a54e24fb5f1119d1c6fff75d8d6ee8517facdf44747085f360",
+          "previous": true
+        },
+        {
+          "id": "well2-motion-07",
+          "sha256": "7fd9b9fad53e2e491ab1bd741d3660df9a37cf98c6169db36d24ea4e028fa439",
+          "previous": true
+        },
+        {
+          "id": "well2-motion-08",
+          "sha256": "0aecd98d0bd83fbaf560ee9e4df351c74e2c12f9d68e70582c4d0bb64767b501",
+          "previous": true
+        },
+        {
+          "id": "well2-motion-09",
+          "sha256": "c5bac76f3ea937c12ba4c738498c6eadc61925fcee3074765da8d2ea3ce71a38",
+          "previous": true
+        },
+        {
+          "id": "well2-motion-10",
+          "sha256": "f63895581ae00ff9c9ea3e61feddca8c22e0048565aa0bbf80fcd91b36d41cd9",
+          "previous": true
+        },
+        {
+          "id": "well2-motion-11",
+          "sha256": "96c92674b6b5d0e099f3eff26246fb31fdac8765e381b1bb69d5edd0368a0d57",
+          "previous": true
+        },
+        {
+          "id": "well2-motion-12",
+          "sha256": "bfccf741f4b7c49f383e79b661b09c14a3abbe9d83153ddc31b272407189b8b7",
+          "previous": true
+        },
+        {
+          "id": "well2-motion-13",
+          "sha256": "b0b56c48328b6db70db530c1eb240ba84dba3b4830cc15b6fdd80fb8fc7999ca",
+          "previous": true
+        }
+      ],
+      "export": [
+        {
+          "id": "well1",
+          "entity": "ENTITIES\\MAPOBJECTS\\BUNAR\\BUNAR_ASW.ENT.XML",
+          "entitySha256": "02eba02c61f471d6bde02c0f134026cc04846c041fd261ce217938a171d15e0e",
+          "source": "ENTITIES\\MAPOBJECTS\\BUNAR\\BUNAR_ASW.RLE.MMP",
+          "sourceSha256": "12b0fbcf2a4701224ad9bf3c43b3500f039b36fd0f7dfbb258905b20696b19c4",
+          "rows": 5,
+          "frameDuration": 200,
+          "duration": 1000
+        },
+        {
+          "id": "well2",
+          "entity": "ENTITIES\\MAPOBJECTS\\BUNAR2_ASW\\BUNAR2_ASW.ENT.XML",
+          "entitySha256": "28ec7c76513e88697ad3f95bd4e3c0f8e1b96db9749a2a3d29716ee3bcb07b93",
+          "source": "ENTITIES\\MAPOBJECTS\\BUNAR2_ASW\\BUNAR2_ASW.RLE.MMP",
+          "sourceSha256": "21fca3e1509f35c76e11c057e89257a7e8fe579882781b09b47ade68c8784e90",
+          "rows": 14,
+          "frameDuration": 200,
+          "duration": 2800
+        },
+        {
+          "id": "oakstump",
+          "entity": "ENTITIES\\ITEM_HOLDERS\\OAK_STUMP.ENT.XML",
+          "entitySha256": "aed512999dbf5ca3254c51f1bb611f50da2e724553736552b9357cdd7e45b178",
+          "source": "ENTITIES\\ITEM_HOLDERS\\OAK_STUMP.RLE.MMP",
+          "sourceSha256": "ad0c776de76ede0673a7f4a11a53b5e23c9fa98c2abdccf41f9cd1546d2e4ec3",
+          "rows": 7,
+          "frameDuration": 200,
+          "duration": 1400
+        },
+        {
+          "id": "fountain",
+          "entity": "ENTITIES\\MAPOBJECTS\\RWELL\\RWELL.ENT.XML",
+          "entitySha256": "57ba273b944fee62e90dfa8b523ae4441246b70023ca8b0fc311dde24ec08cf5",
+          "source": "ENTITIES\\MAPOBJECTS\\RWELL\\RWELL.RLE.MMP",
+          "sourceSha256": "ae638b111146e2887ed4e33831f37191d3635827dbdb4040e2796d66c218d6a4",
+          "rows": 5,
+          "frameDuration": 200,
+          "duration": 1000
+        }
+      ]
+    },
+    "autumn": {
+      "stable_files": {
+        "architecture.json": true,
+        "architecture.png": true,
+        "shadows.json": true,
+        "shadows.png": true,
+        "fish.json": true,
+        "fish.png": true
+      },
+      "motion_old_height": 2048,
+      "motion_new_height": 2048,
+      "motion_sha256": "d8e43791566b437a995667cef1311d25e94251c51f30afa4d66c8e476c7b6c14",
+      "motion_frames": [
+        {
+          "id": "fountain-motion-00",
+          "sha256": "6c139a491c4ea087aa1937c5d8f7994eb4e62ea40bdbfaebdcefaa3a7dc74dda",
+          "previous": true
+        },
+        {
+          "id": "fountain-motion-01",
+          "sha256": "ef0dbac527f22df4a8a2e6746e42cc8e2f4d74285c045bb0d03c09fd8af571d6",
+          "previous": true
+        },
+        {
+          "id": "fountain-motion-02",
+          "sha256": "28ee89908f6973174eb06748323cf51624a1e3553938e7b381535a76988d31a8",
+          "previous": true
+        },
+        {
+          "id": "fountain-motion-03",
+          "sha256": "d0eaaeb9e10dfb854bb918df66c176073f5c180085cce12acac462f526fb06b7",
+          "previous": true
+        },
+        {
+          "id": "fountain-motion-04",
+          "sha256": "0b13a33926fc9b78cf94bb48034a7edd6a85a017fb085ead1edbed430e6a933b",
+          "previous": true
+        },
+        {
+          "id": "oakstump-motion-00",
+          "sha256": "5cdd6fd6662607177473f889484ab74db042564fdf2ed6b9d097efaafdbae0c2",
+          "previous": false
+        },
+        {
+          "id": "oakstump-motion-01",
+          "sha256": "4e2efbd6275766343cc27b5dd526af14670e81362b471046af0fb7df4317e42e",
+          "previous": false
+        },
+        {
+          "id": "oakstump-motion-02",
+          "sha256": "84904db03d214776c85d54e93d778021404fc6863a1efd29654c469e2c3726a8",
+          "previous": false
+        },
+        {
+          "id": "oakstump-motion-03",
+          "sha256": "477e9347ff40fef5028ce46dfab76469ef7c5db654bde69f6e6c473d9769d994",
+          "previous": false
+        },
+        {
+          "id": "oakstump-motion-04",
+          "sha256": "31075531755125807a74f138307d0275b02eb16e020cc55fc0b8379e4c757e58",
+          "previous": false
+        },
+        {
+          "id": "oakstump-motion-05",
+          "sha256": "ea38fcbd7adba0dd8cf89e38f626cfca0d24495b65a358175996a31e202f4362",
+          "previous": false
+        },
+        {
+          "id": "oakstump-motion-06",
+          "sha256": "9a4aefb0c82ba01f21752663504756f9edff391cf4c6e4039e4b088ecf4e6681",
+          "previous": false
+        },
+        {
+          "id": "well1-motion-00",
+          "sha256": "5bdf35d99a11ab68de42c7f98f29e76c389ef34bec4b96f55a5ab6b0c0a21c10",
+          "previous": true
+        },
+        {
+          "id": "well1-motion-01",
+          "sha256": "e1dbb61b414b01879eff81cfc531476314ef2a1ddc9c6e6f87451e12c984038a",
+          "previous": true
+        },
+        {
+          "id": "well1-motion-02",
+          "sha256": "b20fcbee0c361f84b1eeca442ee7843b7944d49bcaa4f0f8607564b79f787660",
+          "previous": true
+        },
+        {
+          "id": "well1-motion-03",
+          "sha256": "1a2717cd356113c49369af7ccf5e3a40ee4b5bb0bd8ede073c10d6b32a8feda1",
+          "previous": true
+        },
+        {
+          "id": "well1-motion-04",
+          "sha256": "9e47d26d9118e53cc85d6faedfee0805297bd7bf4715ea2b65f314b79d27813b",
+          "previous": true
+        },
+        {
+          "id": "well2-motion-00",
+          "sha256": "b475d1fe68606d44ebf2998dbd1f7c3764baa55c43f32db42ac34a54684b27af",
+          "previous": true
+        },
+        {
+          "id": "well2-motion-01",
+          "sha256": "49ba914ec00055b8de63d7a2bb4d7cec0db65b6a18624798791b25c8fde0abe9",
+          "previous": true
+        },
+        {
+          "id": "well2-motion-02",
+          "sha256": "806c4611db414709f91ce5bc0c44dfc2a9801e5e6323a12f223a4db56e6afe6e",
+          "previous": true
+        },
+        {
+          "id": "well2-motion-03",
+          "sha256": "e6c5212d182159301c2b62e2635b4a4910dc25179ac91b2109cf9afd8c933525",
+          "previous": true
+        },
+        {
+          "id": "well2-motion-04",
+          "sha256": "72f7e951717be6b051d886dea4202820a1f675b60b16072c4305945ced010d42",
+          "previous": true
+        },
+        {
+          "id": "well2-motion-05",
+          "sha256": "56444b99705d8b17c80db3528ab465f5691032bb81577d8a2a3e6d7681857220",
+          "previous": true
+        },
+        {
+          "id": "well2-motion-06",
+          "sha256": "da30945f01b0b5a54e24fb5f1119d1c6fff75d8d6ee8517facdf44747085f360",
+          "previous": true
+        },
+        {
+          "id": "well2-motion-07",
+          "sha256": "7fd9b9fad53e2e491ab1bd741d3660df9a37cf98c6169db36d24ea4e028fa439",
+          "previous": true
+        },
+        {
+          "id": "well2-motion-08",
+          "sha256": "0aecd98d0bd83fbaf560ee9e4df351c74e2c12f9d68e70582c4d0bb64767b501",
+          "previous": true
+        },
+        {
+          "id": "well2-motion-09",
+          "sha256": "c5bac76f3ea937c12ba4c738498c6eadc61925fcee3074765da8d2ea3ce71a38",
+          "previous": true
+        },
+        {
+          "id": "well2-motion-10",
+          "sha256": "f63895581ae00ff9c9ea3e61feddca8c22e0048565aa0bbf80fcd91b36d41cd9",
+          "previous": true
+        },
+        {
+          "id": "well2-motion-11",
+          "sha256": "96c92674b6b5d0e099f3eff26246fb31fdac8765e381b1bb69d5edd0368a0d57",
+          "previous": true
+        },
+        {
+          "id": "well2-motion-12",
+          "sha256": "bfccf741f4b7c49f383e79b661b09c14a3abbe9d83153ddc31b272407189b8b7",
+          "previous": true
+        },
+        {
+          "id": "well2-motion-13",
+          "sha256": "b0b56c48328b6db70db530c1eb240ba84dba3b4830cc15b6fdd80fb8fc7999ca",
+          "previous": true
+        }
+      ],
+      "export": [
+        {
+          "id": "well1",
+          "entity": "ENTITIES\\MAPOBJECTS\\BUNAR\\BUNAR_ASW.ENT.XML",
+          "entitySha256": "02eba02c61f471d6bde02c0f134026cc04846c041fd261ce217938a171d15e0e",
+          "source": "ENTITIES\\MAPOBJECTS\\BUNAR\\BUNAR_ASW.RLE.MMP",
+          "sourceSha256": "12b0fbcf2a4701224ad9bf3c43b3500f039b36fd0f7dfbb258905b20696b19c4",
+          "rows": 5,
+          "frameDuration": 200,
+          "duration": 1000
+        },
+        {
+          "id": "well2",
+          "entity": "ENTITIES\\MAPOBJECTS\\BUNAR2_ASW\\BUNAR2_ASW.ENT.XML",
+          "entitySha256": "28ec7c76513e88697ad3f95bd4e3c0f8e1b96db9749a2a3d29716ee3bcb07b93",
+          "source": "ENTITIES\\MAPOBJECTS\\BUNAR2_ASW\\BUNAR2_ASW.RLE.MMP",
+          "sourceSha256": "21fca3e1509f35c76e11c057e89257a7e8fe579882781b09b47ade68c8784e90",
+          "rows": 14,
+          "frameDuration": 200,
+          "duration": 2800
+        },
+        {
+          "id": "oakstump",
+          "entity": "ENTITIES\\ITEM_HOLDERS\\OAK_STUMP.ENT.XML",
+          "entitySha256": "aed512999dbf5ca3254c51f1bb611f50da2e724553736552b9357cdd7e45b178",
+          "source": "ENTITIES\\ITEM_HOLDERS\\OAK_STUMP.RLE.MMP",
+          "sourceSha256": "ad0c776de76ede0673a7f4a11a53b5e23c9fa98c2abdccf41f9cd1546d2e4ec3",
+          "rows": 7,
+          "frameDuration": 200,
+          "duration": 1400
+        },
+        {
+          "id": "fountain",
+          "entity": "ENTITIES\\MAPOBJECTS\\RWELL\\RWELL.ENT.XML",
+          "entitySha256": "57ba273b944fee62e90dfa8b523ae4441246b70023ca8b0fc311dde24ec08cf5",
+          "source": "ENTITIES\\MAPOBJECTS\\RWELL\\RWELL.RLE.MMP",
+          "sourceSha256": "ae638b111146e2887ed4e33831f37191d3635827dbdb4040e2796d66c218d6a4",
+          "rows": 5,
+          "frameDuration": 200,
+          "duration": 1000
+        }
+      ]
+    },
+    "winter": {
+      "stable_files": {
+        "architecture.json": true,
+        "architecture.png": true,
+        "shadows.json": true,
+        "shadows.png": true,
+        "fish.json": true,
+        "fish.png": true
+      },
+      "motion_old_height": 2048,
+      "motion_new_height": 2048,
+      "motion_sha256": "d8e43791566b437a995667cef1311d25e94251c51f30afa4d66c8e476c7b6c14",
+      "motion_frames": [
+        {
+          "id": "fountain-motion-00",
+          "sha256": "6c139a491c4ea087aa1937c5d8f7994eb4e62ea40bdbfaebdcefaa3a7dc74dda",
+          "previous": true
+        },
+        {
+          "id": "fountain-motion-01",
+          "sha256": "ef0dbac527f22df4a8a2e6746e42cc8e2f4d74285c045bb0d03c09fd8af571d6",
+          "previous": true
+        },
+        {
+          "id": "fountain-motion-02",
+          "sha256": "28ee89908f6973174eb06748323cf51624a1e3553938e7b381535a76988d31a8",
+          "previous": true
+        },
+        {
+          "id": "fountain-motion-03",
+          "sha256": "d0eaaeb9e10dfb854bb918df66c176073f5c180085cce12acac462f526fb06b7",
+          "previous": true
+        },
+        {
+          "id": "fountain-motion-04",
+          "sha256": "0b13a33926fc9b78cf94bb48034a7edd6a85a017fb085ead1edbed430e6a933b",
+          "previous": true
+        },
+        {
+          "id": "oakstump-motion-00",
+          "sha256": "5cdd6fd6662607177473f889484ab74db042564fdf2ed6b9d097efaafdbae0c2",
+          "previous": false
+        },
+        {
+          "id": "oakstump-motion-01",
+          "sha256": "4e2efbd6275766343cc27b5dd526af14670e81362b471046af0fb7df4317e42e",
+          "previous": false
+        },
+        {
+          "id": "oakstump-motion-02",
+          "sha256": "84904db03d214776c85d54e93d778021404fc6863a1efd29654c469e2c3726a8",
+          "previous": false
+        },
+        {
+          "id": "oakstump-motion-03",
+          "sha256": "477e9347ff40fef5028ce46dfab76469ef7c5db654bde69f6e6c473d9769d994",
+          "previous": false
+        },
+        {
+          "id": "oakstump-motion-04",
+          "sha256": "31075531755125807a74f138307d0275b02eb16e020cc55fc0b8379e4c757e58",
+          "previous": false
+        },
+        {
+          "id": "oakstump-motion-05",
+          "sha256": "ea38fcbd7adba0dd8cf89e38f626cfca0d24495b65a358175996a31e202f4362",
+          "previous": false
+        },
+        {
+          "id": "oakstump-motion-06",
+          "sha256": "9a4aefb0c82ba01f21752663504756f9edff391cf4c6e4039e4b088ecf4e6681",
+          "previous": false
+        },
+        {
+          "id": "well1-motion-00",
+          "sha256": "5bdf35d99a11ab68de42c7f98f29e76c389ef34bec4b96f55a5ab6b0c0a21c10",
+          "previous": true
+        },
+        {
+          "id": "well1-motion-01",
+          "sha256": "e1dbb61b414b01879eff81cfc531476314ef2a1ddc9c6e6f87451e12c984038a",
+          "previous": true
+        },
+        {
+          "id": "well1-motion-02",
+          "sha256": "b20fcbee0c361f84b1eeca442ee7843b7944d49bcaa4f0f8607564b79f787660",
+          "previous": true
+        },
+        {
+          "id": "well1-motion-03",
+          "sha256": "1a2717cd356113c49369af7ccf5e3a40ee4b5bb0bd8ede073c10d6b32a8feda1",
+          "previous": true
+        },
+        {
+          "id": "well1-motion-04",
+          "sha256": "9e47d26d9118e53cc85d6faedfee0805297bd7bf4715ea2b65f314b79d27813b",
+          "previous": true
+        },
+        {
+          "id": "well2-motion-00",
+          "sha256": "b475d1fe68606d44ebf2998dbd1f7c3764baa55c43f32db42ac34a54684b27af",
+          "previous": true
+        },
+        {
+          "id": "well2-motion-01",
+          "sha256": "49ba914ec00055b8de63d7a2bb4d7cec0db65b6a18624798791b25c8fde0abe9",
+          "previous": true
+        },
+        {
+          "id": "well2-motion-02",
+          "sha256": "806c4611db414709f91ce5bc0c44dfc2a9801e5e6323a12f223a4db56e6afe6e",
+          "previous": true
+        },
+        {
+          "id": "well2-motion-03",
+          "sha256": "e6c5212d182159301c2b62e2635b4a4910dc25179ac91b2109cf9afd8c933525",
+          "previous": true
+        },
+        {
+          "id": "well2-motion-04",
+          "sha256": "72f7e951717be6b051d886dea4202820a1f675b60b16072c4305945ced010d42",
+          "previous": true
+        },
+        {
+          "id": "well2-motion-05",
+          "sha256": "56444b99705d8b17c80db3528ab465f5691032bb81577d8a2a3e6d7681857220",
+          "previous": true
+        },
+        {
+          "id": "well2-motion-06",
+          "sha256": "da30945f01b0b5a54e24fb5f1119d1c6fff75d8d6ee8517facdf44747085f360",
+          "previous": true
+        },
+        {
+          "id": "well2-motion-07",
+          "sha256": "7fd9b9fad53e2e491ab1bd741d3660df9a37cf98c6169db36d24ea4e028fa439",
+          "previous": true
+        },
+        {
+          "id": "well2-motion-08",
+          "sha256": "0aecd98d0bd83fbaf560ee9e4df351c74e2c12f9d68e70582c4d0bb64767b501",
+          "previous": true
+        },
+        {
+          "id": "well2-motion-09",
+          "sha256": "c5bac76f3ea937c12ba4c738498c6eadc61925fcee3074765da8d2ea3ce71a38",
+          "previous": true
+        },
+        {
+          "id": "well2-motion-10",
+          "sha256": "f63895581ae00ff9c9ea3e61feddca8c22e0048565aa0bbf80fcd91b36d41cd9",
+          "previous": true
+        },
+        {
+          "id": "well2-motion-11",
+          "sha256": "96c92674b6b5d0e099f3eff26246fb31fdac8765e381b1bb69d5edd0368a0d57",
+          "previous": true
+        },
+        {
+          "id": "well2-motion-12",
+          "sha256": "bfccf741f4b7c49f383e79b661b09c14a3abbe9d83153ddc31b272407189b8b7",
+          "previous": true
+        },
+        {
+          "id": "well2-motion-13",
+          "sha256": "b0b56c48328b6db70db530c1eb240ba84dba3b4830cc15b6fdd80fb8fc7999ca",
+          "previous": true
+        }
+      ],
+      "export": [
+        {
+          "id": "well1",
+          "entity": "ENTITIES\\MAPOBJECTS\\BUNAR\\BUNAR_ASW.ENT.XML",
+          "entitySha256": "02eba02c61f471d6bde02c0f134026cc04846c041fd261ce217938a171d15e0e",
+          "source": "ENTITIES\\MAPOBJECTS\\BUNAR\\BUNAR_ASW.RLE.MMP",
+          "sourceSha256": "12b0fbcf2a4701224ad9bf3c43b3500f039b36fd0f7dfbb258905b20696b19c4",
+          "rows": 5,
+          "frameDuration": 200,
+          "duration": 1000
+        },
+        {
+          "id": "well2",
+          "entity": "ENTITIES\\MAPOBJECTS\\BUNAR2_ASW\\BUNAR2_ASW.ENT.XML",
+          "entitySha256": "28ec7c76513e88697ad3f95bd4e3c0f8e1b96db9749a2a3d29716ee3bcb07b93",
+          "source": "ENTITIES\\MAPOBJECTS\\BUNAR2_ASW\\BUNAR2_ASW.RLE.MMP",
+          "sourceSha256": "21fca3e1509f35c76e11c057e89257a7e8fe579882781b09b47ade68c8784e90",
+          "rows": 14,
+          "frameDuration": 200,
+          "duration": 2800
+        },
+        {
+          "id": "oakstump",
+          "entity": "ENTITIES\\ITEM_HOLDERS\\OAK_STUMP.ENT.XML",
+          "entitySha256": "aed512999dbf5ca3254c51f1bb611f50da2e724553736552b9357cdd7e45b178",
+          "source": "ENTITIES\\ITEM_HOLDERS\\OAK_STUMP.RLE.MMP",
+          "sourceSha256": "ad0c776de76ede0673a7f4a11a53b5e23c9fa98c2abdccf41f9cd1546d2e4ec3",
+          "rows": 7,
+          "frameDuration": 200,
+          "duration": 1400
+        },
+        {
+          "id": "fountain",
+          "entity": "ENTITIES\\MAPOBJECTS\\RWELL\\RWELL.ENT.XML",
+          "entitySha256": "57ba273b944fee62e90dfa8b523ae4441246b70023ca8b0fc311dde24ec08cf5",
+          "source": "ENTITIES\\MAPOBJECTS\\RWELL\\RWELL.RLE.MMP",
+          "sourceSha256": "ae638b111146e2887ed4e33831f37191d3635827dbdb4040e2796d66c218d6a4",
+          "rows": 5,
+          "frameDuration": 200,
+          "duration": 1000
+        }
+      ]
+    }
+  },
+  "verification": {
+    "python_tests": 269,
+    "python_suites": 29,
+    "new_nunit_cases": 13,
+    "unity_executed": false,
+    "dotnet_executed": false,
+    "source_archive_sha256": "b779317f8a1a21f0cb9b6836f06a7453c0addc11110a87c3a1f940dd758e8e9e"
+  }
+}

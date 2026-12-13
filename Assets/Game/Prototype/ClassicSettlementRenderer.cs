@@ -27,7 +27,7 @@ namespace Aoc.Prototype
         private readonly LocalClassicArchitecturePack nativeBodies, nativeShadows, nativeFish, nativeMotion;
         private readonly Material nativeMaterial, nativeShadowMaterial, nativeFishMaterial, nativeMotionMaterial;
         private readonly int[] nativeFishFrames;
-        private readonly int[] nativeMotionStarts;
+        private readonly int[] nativeMotionStarts, nativeMotionRows;
         private readonly List<NativeDecorPlacement>[] nativeMotionStatic;
         internal int VisibleAnimatedFishCount { get; private set; }
         private readonly List<NativeDecorPlacement>[] nativeStatic, nativeFishStatic;
@@ -180,12 +180,17 @@ namespace Aoc.Prototype
                             nativeMotion = LocalClassicArchitecturePack.TryLoadNativeDecor(match.Environment.Season,false,motion:true);
                             if (nativeMotion != null)
                             {
-                                nativeMotionMaterial = new Material(nativeMaterial) { name = "Authored moving fountains and wells", mainTexture = nativeMotion.Texture };
+                                nativeMotionMaterial = new Material(nativeMaterial) { name = "Authored animated decorations", mainTexture = nativeMotion.Texture };
                                 nativeMotionStarts = new int[nativeBodies.EntryCount]; Array.Fill(nativeMotionStarts,-1);
-                                foreach (var id in new[] { "fountain", "well1", "well2" })
+                                nativeMotionRows = new int[nativeBodies.EntryCount];
+                                foreach (var id in new[] { "fountain", "oakstump", "well1", "well2" })
                                 {
                                     int body = nativeBodies.Find(id);
-                                    if (body >= 0) nativeMotionStarts[body] = nativeMotion.Find(id+"-motion-00");
+                                    if (body >= 0)
+                                    {
+                                        nativeMotionStarts[body] = nativeMotion.Find(id+"-motion-00");
+                                        nativeMotionRows[body] = LocalClassicArchitecturePack.MotionRowCount(id);
+                                    }
                                 }
                                 nativeMotionStatic = new List<NativeDecorPlacement>[match.NativePlan.Assembly.World.ChunkCount];
                             }
@@ -604,7 +609,7 @@ namespace Aoc.Prototype
                         FogState fog = match.Fog == null ? FogState.Visible : match.Fog.At(0,item.Position);
                         if (fog == FogState.Unexplored) continue;
                         int start = nativeMotionStarts[item.Body];
-                        int frame = MotionFrame(start,match.Tick,reducedMotion || fog != FogState.Visible);
+                        int frame = MotionFrame(start,nativeMotionRows[item.Body],match.Tick,reducedMotion || fog != FogState.Visible);
                         Add(item.Position,frame,item.Shadow,new Vector4(1,1,1,fog == FogState.Remembered && depthScale < 1f ? 1f : 0f),true);
                     }
                 }
@@ -636,10 +641,9 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Sample the exact 200ms per-row source clock, frozen for remembered or reduced-motion objects.</summary>
-        internal static int MotionFrame(int start,int tick,bool reducedMotion)
+        internal static int MotionFrame(int start,int rows,int tick,bool reducedMotion)
         {
-            int rows = start == 0 || start == 5 ? 5 : start == 10 ? 14 : 0;
-            if (rows == 0) return -1;
+            if (start < 0 || (rows != 5 && rows != 7 && rows != 14) || start > int.MaxValue - rows) return -1;
             return start + (reducedMotion ? 0 : (int)((long)Math.Max(0,tick)*1000/Match.TicksPerSecond/200%rows));
         }
 

@@ -357,16 +357,16 @@ namespace Aoc.Prototype
         /// <summary>Reject duplicate IDs, overlapping rectangles, invalid crops, and mismatched seasonal metadata.</summary>
         internal static bool ValidNativeDecor(Descriptor value,string season,bool shadows,bool fish = false,bool motion = false)
         {
-            if (fish && shadows || motion && (fish || shadows) || value == null || value.schema != (motion ? 10 : fish ? 9 : shadows ? 8 : 7) || value.season != season || value.width != 2048 ||
+            if (fish && shadows || motion && (fish || shadows) || value == null || (motion ? value.schema != 10 && value.schema != 11 : value.schema != (fish ? 9 : shadows ? 8 : 7)) || value.season != season || value.width != 2048 ||
                 (value.height != 512 && value.height != 1024 && value.height != 2048 && value.height != 4096) ||
                 value.pixelsPerWorldUnit != 44f || string.IsNullOrEmpty(value.sha256) || value.sha256.Length != 64 ||
-                value.entries == null || value.entries.Length == 0 || value.entries.Length > 512 || fish && value.entries.Length != 80 || motion && value.entries.Length != 24) return false;
+                value.entries == null || value.entries.Length == 0 || value.entries.Length > 512 || fish && value.entries.Length != 80 || motion && value.entries.Length != (value.schema == 11 ? 31 : 24)) return false;
             for (int i = 0; i < value.entries.Length; i++)
             {
                 Entry e = value.entries[i];
                 if (e == null || string.IsNullOrEmpty(e.id) || e.id.Length > 64 ||
                     fish && e.id != "fish-swim-" + i.ToString("D2",System.Globalization.CultureInfo.InvariantCulture) ||
-                    motion && e.id != MotionEntryId(i) ||
+                    motion && e.id != MotionEntryId(i, value.schema == 11) ||
                     i > 0 && string.CompareOrdinal(value.entries[i-1].id,e.id) >= 0 ||
                     e.width < 1 || e.height < 1 || e.width > 1024 || e.height > 1024 ||
                     e.x < 2 || e.y < 2 || e.x > value.width-e.width-2 || e.y > value.height-e.height-2 ||
@@ -381,10 +381,31 @@ namespace Aoc.Prototype
             return true;
         }
 
-        /// <summary>Fixed sorted source rows for the three exact water-decoration loops.</summary>
-        internal static string MotionEntryId(int slot) => (uint)slot >= 24 ? null :
-            (slot < 5 ? "fountain" : slot < 10 ? "well1" : "well2") + "-motion-" +
-            (slot < 5 ? slot : slot < 10 ? slot-5 : slot-10).ToString("D2",System.Globalization.CultureInfo.InvariantCulture);
+        /// <summary>Fixed sorted rows for legacy and expanded decoration motion atlases.</summary>
+        internal static string MotionEntryId(int slot, bool expanded = false)
+        {
+            if ((uint)slot >= (expanded ? 31u : 24u)) return null;
+            string id;
+            int row;
+            if (slot < 5) { id = "fountain"; row = slot; }
+            else if (expanded && slot < 12) { id = "oakstump"; row = slot - 5; }
+            else
+            {
+                int legacy = slot - (expanded ? 7 : 0);
+                id = legacy < 10 ? "well1" : "well2";
+                row = legacy - (legacy < 10 ? 5 : 10);
+            }
+            return id + "-motion-" + row.ToString("D2",System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        /// <summary>Resolve the row count from a source object identifier, independent of atlas layout.</summary>
+        internal static int MotionRowCount(string id) => id switch
+        {
+            "fountain" or "well1" => 5,
+            "oakstump" => 7,
+            "well2" => 14,
+            _ => 0
+        };
 
         /// <summary>Release the local GPU texture once.</summary>
         public void Dispose()

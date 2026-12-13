@@ -21,6 +21,10 @@ class NativeEnvironmentTests(unittest.TestCase):
                          dict(shallow_deep=1))
         self.assertEqual(environment.shore_counts([9,13,13,9],2,2),dict(deep_land=1))
 
+    def test_roman_road_is_land_and_invalid_is_not_a_shore(self):
+        self.assertEqual(environment.shore_counts([14,12,12,14],2,2),dict(shallow_land=1))
+        self.assertEqual(environment.shore_counts([15,12,12,14],2,2),{})
+
     def test_shore_counts_do_not_invent_outer_border(self):
         self.assertEqual(environment.shore_counts([12],1,1),{})
         with self.assertRaises(ValueError):

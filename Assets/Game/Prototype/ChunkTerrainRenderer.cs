@@ -50,6 +50,10 @@ namespace Aoc.Prototype
         internal bool NativeLightPreview => surfaceArt?.NativeLightPreview == true;
         internal bool NativeShorePreview => surfaceArt?.NativeShorePreview == true;
         internal bool NativeLightMap => surfaceArt?.NativeLightMap == true;
+        internal bool NativeSeamPreview => surfaceArt?.NativeSeamPreview == true;
+
+        /// <summary>Toggle the experimental continuous edge preview for authored terrain.</summary>
+        internal void ToggleNativeSeamPreview() => surfaceArt?.ToggleNativeSeamPreview();
 
         /// <summary>Toggle the authored light calibration preview without rebuilding chunks.</summary>
         internal void ToggleNativeLightPreview() => surfaceArt?.ToggleNativeLightPreview();
