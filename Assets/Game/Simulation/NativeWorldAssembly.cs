@@ -258,6 +258,52 @@ namespace Aoc.Simulation
             return new NavigationGrid(blocked, World);
         }
 
+        // Explicit development calibration, not a recovered native projection.
+        public const int PreviewHeightScale = 10, PreviewHeightZero = 0;
+        public int HeightStep => Scale(Source.Grid(NativeGridLayer.Height).Step);
+
+        /// <summary>Return the source lattice height in south-to-north world grid order.</summary>
+        public int PreviewVertexHeight(int x,int z)
+        {
+            var grid=Source.Grid(NativeGridLayer.Height);
+            return (grid.Sample(Math.Min(grid.Columns-1,Math.Max(0,x)),Math.Min(grid.Rows-1,Math.Max(0,grid.Rows-z)))-PreviewHeightZero)*PreviewHeightScale;
+        }
+
+        /// <summary>Interpolate the same triangle diagonal as the native chunk mesh.</summary>
+        public int PreviewHeightAt(Position position)
+        {
+            int step=HeightStep, x=position.X+World.HalfWidth,z=position.Z+World.HalfDepth;
+            int cx=Math.Min(World.Columns(step)-1,Math.Max(0,x/step)),cz=Math.Min(World.Rows(step)-1,Math.Max(0,z/step));
+            int u=Math.Max(0,Math.Min(step,x-cx*step)),v=Math.Max(0,Math.Min(step,z-cz*step));
+            int a=PreviewVertexHeight(cx,cz),b=PreviewVertexHeight(cx+1,cz),c=PreviewVertexHeight(cx,cz+1),d=PreviewVertexHeight(cx+1,cz+1);
+            return u>=v ? a+(int)(((long)(b-a)*u+(long)(d-b)*v)/step)
+                : a+(int)(((long)(c-a)*v+(long)(d-c)*u)/step);
+        }
+
+        /// <summary>Build a land-routing mask at the original 16-unit resolution without coarsening source bits.</summary>
+        public NavigationGrid CreateFineNavigation()
+        {
+            var pass = Source.Grid(NativeGridLayer.Pass);
+            int size = Scale(pass.Step);
+            if (size != 250 || World.Columns(size) != pass.Columns || World.Rows(size) != pass.Rows)
+                throw new InvalidOperationException("Native fine navigation alignment mismatch.");
+            var blocked = new bool[pass.Columns * pass.Rows];
+            for (int z = 0; z < pass.Rows; z++)
+            for (int x = 0; x < pass.Columns; x++)
+                blocked[z * pass.Columns + x] = IsDiagnosticLandBlocked(x * pass.Step, (pass.Rows - 1 - z) * pass.Step);
+            return new NavigationGrid(blocked, World, cellSizeMillimeters: size);
+        }
+
+        /// <summary>Resolve the exact source wall or gate class in the directional atlas.</summary>
+        public static int NativeWallSlot(string className)
+        {
+            string cls = (className ?? "").ToLowerInvariant();
+            if (!TryWallOffsets(cls,out _,out _)) return -1;
+            return (cls.StartsWith("gwalls",StringComparison.Ordinal) ? 0 :
+                cls.StartsWith("ggate",StringComparison.Ordinal) ? 8 :
+                cls.StartsWith("rwalls",StringComparison.Ordinal) ? 16 : 24) + cls[cls.Length-1]-'0';
+        }
+
         /// <summary>Record exact endpoint identity or retain an unresolved/ambiguous joint.</summary>
         private static void AddJoint(NativePlacedObject obj, Position offset, Dictionary<Position, List<int>> towers,
             List<NativeWallJoint> joints, ref int exact)

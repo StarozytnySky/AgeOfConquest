@@ -147,6 +147,13 @@ namespace Aoc.Prototype
         private Material player, opponent, neutral, selected, ground, stone;
         private Material[] factionMaterials;
         private ClassicMatchOptions matchOptions;
+        private NativeMatchPlan nativePlan;
+        /// <summary>Configure the authored development match before scene initialization.</summary>
+        public void ConfigureNativePlan(NativeMatchPlan plan)
+        {
+            if (match!=null) throw new InvalidOperationException("Configure the authored world before Start.");
+            nativePlan=plan??throw new ArgumentNullException(nameof(plan));
+        }
         public void ConfigurePlayers(ClassicMatchOptions options) { if (match != null) throw new InvalidOperationException("Configure players before Start."); matchOptions = options; }
         private float accumulator;
         private bool paused;
@@ -307,15 +314,14 @@ namespace Aoc.Prototype
         {
             if (frontendAttached) PreferenceRuntime.ApplyFrameLimit();
             else Application.targetFrameRate = stressUnits >= 2 ? -1 : 60;
-            try { match = CreateMatch(); }
-            catch (MapGenerationException ex)
+            try { match = CreateMatch(); CreateWorld(); }
+            catch (Exception ex) when (ex is MapGenerationException || nativePlan != null)
             {
                 InitializationError = ex.Message;
                 Debug.LogError(InitializationError);
                 enabled = false;
                 return;
             }
-            CreateWorld();
             CreateFogRenderer();
             CreateTerritoryRenderer();
             CreateArmyRenderer();
@@ -341,6 +347,19 @@ namespace Aoc.Prototype
         /// <summary>Create a fresh match with the selected backend and the scene's static map.</summary>
         private Match CreateMatch()
         {
+            if (nativePlan!=null)
+            {
+                var authored=Match.CreateAuthored(nativePlan,fogOfWar:useFogOfWar,environment:new WorldEnvironment(0,season,weather,dayNightCycle));
+                try
+                {
+                    var sites=new SettlementState[authored.SettlementCount];
+                    for (int i=0;i<sites.Length;i++) sites[i]=authored.SettlementAt(i);
+                    Terrain=ProceduralTerrain.FromNative(nativePlan.Assembly,sites);
+                    navigation=authored.NativeNavigation; Vegetation=null; Roads=null;
+                    return authored;
+                }
+                catch { authored.Dispose(); throw; }
+            }
             int count = Math.Min(Match.MaximumBenchmarkUnits, stressUnits - stressUnits % 2);
             bool generatedStress = renderStressWorld && count >= 18;
             WorldLayout world = WorldLayout.FromScale(generatedStress ? 8 : (int)worldScale == 0 ? 1 : (int)worldScale);
@@ -472,12 +491,14 @@ namespace Aoc.Prototype
             }
             if (match.SettlementCount > 0)
             {
-                try { classicSettlements = new ClassicSettlementRenderer(match, frontendAttached ? preferences.localClassicTerrain : useLocalClassicTerrain, !classicRenderBenchmark || optimizedBenchmarkAtlases); }
+                try { classicSettlements = new ClassicSettlementRenderer(match, nativePlan != null || (frontendAttached ? preferences.localClassicTerrain : useLocalClassicTerrain), !classicRenderBenchmark || optimizedBenchmarkAtlases); }
                 catch (InvalidOperationException exception)
                 {
                     Debug.LogWarning("Classic settlements unavailable; using legacy buildings: " + exception.Message);
                 }
             }
+            if (nativePlan!=null && (classicSettlements==null || !classicSettlements.UsesLocalArt))
+                throw new MapGenerationException("Authored preview requires local Classic architecture art.");
             for (int i = 0; i < match.SettlementCount; i++)
             {
                 SettlementState state = match.SettlementAt(i);
@@ -488,7 +509,7 @@ namespace Aoc.Prototype
                 float width = state.Kind == SettlementKind.City ? 10f : state.Fortress ? 7f : 4f;
                 Mesh custom = WorldArtCatalog.At(artCatalog == null ? null : artCatalog.settlements,
                     (int)state.Kind, WorldArtCatalog.SettlementEnvelope(state.Kind));
-                if (custom == null && classicSettlements != null && (artCatalog == null || artCatalog.buildingMaterial == null))
+                if (nativePlan != null || (custom == null && classicSettlements != null && (artCatalog == null || artCatalog.buildingMaterial == null)))
                 {
                     classicSettlements.EnableSite(i);
                     settlementViews.Add(null);
@@ -1432,7 +1453,7 @@ namespace Aoc.Prototype
         /// <summary>Toggle a demonstrative temporary obstacle without blocking an occupied cell.</summary>
         private void ToggleDynamicObstacle()
         {
-            if (navigation == null) return;
+            if (navigation == null || nativePlan != null) return;
             int x = navigation.WidthCells / 2, z = navigation.DepthCells / 2 - 6;
             if (!match.TrySetObstacle(x, z, !dynamicObstacleEnabled)) return;
             dynamicObstacleEnabled = !dynamicObstacleEnabled;

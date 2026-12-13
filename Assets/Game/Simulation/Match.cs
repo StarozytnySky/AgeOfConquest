@@ -238,7 +238,7 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Initialize all bounded simulation buffers and optionally attach static navigation.</summary>
-        private Match(IMovementBackend backend, int stressUnits, bool useSpatialGrid, NavigationGrid navigation, IUnitStore unitStore, bool localAvoidance, WorldLayout world, int initialUnitCapacity = 256, ProceduralTerrain terrain = null, bool fogOfWar = false, WorldEnvironment environment = null, bool classicRules = false, int startingPopulation = ClassicEconomy.DefaultPopulation, ClassicMatchOptions matchOptions = null)
+        private Match(IMovementBackend backend, int stressUnits, bool useSpatialGrid, NavigationGrid navigation, IUnitStore unitStore, bool localAvoidance, WorldLayout world, int initialUnitCapacity = 256, ProceduralTerrain terrain = null, bool fogOfWar = false, WorldEnvironment environment = null, bool classicRules = false, int startingPopulation = ClassicEconomy.DefaultPopulation, ClassicMatchOptions matchOptions = null, NativeMatchPlan nativePlan = null)
         {
             ClassicRules = classicRules;
             InitializePlayers(matchOptions, classicRules && stressUnits == 0);
@@ -295,6 +295,23 @@ namespace Aoc.Simulation
                         ? new Position(-sign * (World.HalfWidth / 2), 0) : new Position(-x, z);
                     if (navigation == null || navigation.TryFindPlacement(goal, 0, out goal)) unit.Destination = goal;
                     units[units.Count - 1] = unit;
+                }
+                return;
+            }
+            if (nativePlan != null)
+            {
+                NativePlan = nativePlan;
+                InitializeNativeSettlements(nativePlan);
+                InitializeGarrisons();
+                townPlans = new TownPlan[settlements.Count];
+                InitializeInfrastructure(true, matchOptions);
+                InitializeLoans(); InitializeTribute(); InitializeStrategicServices();
+                InitializeNativeEntities(nativePlan);
+                Territories = new WorldTerritories(World, null, settlements, PlayerCount, nativePlan.Assembly);
+                if (fogOfWar)
+                {
+                    Fog = new WorldFog(World, settlements.Count, PlayerCount);
+                    Fog.Refresh(units, settlements, structures, SharedSightMasks());
                 }
                 return;
             }
@@ -412,7 +429,7 @@ namespace Aoc.Simulation
         public bool TrySetObstacle(int x, int z, bool blocked)
         {
             if (disposed) throw new ObjectDisposedException(nameof(Match));
-            if (navigation == null || navigation.IsStaticBlocked(x, z)) return false;
+            if (NativePlan != null || navigation == null || navigation.IsStaticBlocked(x, z)) return false;
             if (blocked)
                 for (int i = 0; i < units.Count; i++)
                 {
@@ -696,10 +713,12 @@ namespace Aoc.Simulation
         {
             placement = requested;
             if (navigation == null) return true;
-            if (!navigation.IsWalkable(center)) return false;
-            const int radius = 4;
-            int cx = World.XCell(center.X, NavigationGrid.CellSize);
-            int cz = World.ZCell(center.Z, NavigationGrid.CellSize);
+            if (!navigation.IsWalkable(center) &&
+                (NativePlan == null || !TryNativePlacement(center,center,8000,out center))) return false;
+            int size = navigation.CellSizeMillimeters;
+            int radius = 8000 / size;
+            int cx = World.XCell(center.X, size);
+            int cz = World.ZCell(center.Z, size);
             int width = radius * 2 + 1;
             var seen = new bool[width * width];
             var queue = new int[seen.Length];

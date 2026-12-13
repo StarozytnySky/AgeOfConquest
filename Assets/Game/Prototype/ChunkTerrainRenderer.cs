@@ -62,7 +62,13 @@ namespace Aoc.Prototype
         {
             this.world = world; this.parent = parent; this.material = material; this.terrain = terrain; this.roads = roads;
             material.color = EnvironmentPalette.GroundColor(season, 0);
-            if (terrain != null)
+            if (terrain?.NativeAssembly != null)
+            {
+                surfaceArt=TerrainSurfaceArt.TryCreate(terrain,roads,season,true,false);
+                if (surfaceArt==null) throw new MapGenerationException("Authored preview requires local original terrain art.");
+                terrainMaterials=new[] { surfaceArt.Material };
+            }
+            else if (terrain != null)
             {
                 if (useDefaultSurfaceArt || useLocalClassic) surfaceArt = TerrainSurfaceArt.TryCreate(terrain, roads, season, useLocalClassic, useDefaultSurfaceArt);
                 Material shallow = surfaceArt?.CreateLocalWater(false) ?? EnvironmentPalette.CreateAnimated(material, new Color(.26f, .52f, .56f), 1, false);
@@ -133,7 +139,7 @@ namespace Aoc.Prototype
                 {
                     tile.transform.position = new Vector3(minimum.X / 1000f, 0f, minimum.Z / 1000f);
                     tile.transform.localScale = Vector3.one;
-                    triangleCounts[i] = BuildMesh(tile.GetComponent<MeshFilter>().sharedMesh, minimum, maximum);
+                    triangleCounts[i] = terrain.NativeAssembly != null ? BuildNativeMesh(tile.GetComponent<MeshFilter>().sharedMesh,i,minimum) : BuildMesh(tile.GetComponent<MeshFilter>().sharedMesh, minimum, maximum);
                 }
                 overlays?.Build(i);
                 tiles[i] = tile; lastUsed[i] = ++stamp; tile.SetActive(true);
@@ -192,6 +198,28 @@ namespace Aoc.Prototype
         public float SurfaceHeight(Position position) => terrain == null ? 0f : terrain.SurfaceHeightAt(position) / 1000f;
 
         /// <summary>Fill a pooled chunk mesh using the global lattice, including matching border normals.</summary>
+        private int BuildNativeMesh(Mesh mesh,int id,Position minimum)
+        {
+            var native=terrain.NativeAssembly;
+            var chunk=native.BuildTerrainChunk(id,NativeWorldAssembly.PreviewHeightScale,NativeWorldAssembly.PreviewHeightZero);
+            vertices.Clear(); normals.Clear(); indices[0].Clear();
+            int step=native.HeightStep;
+            foreach (var vertex in chunk.Vertices)
+            {
+                vertices.Add(new Vector3((vertex.Position.X-minimum.X)/1000f,vertex.Height/1000f,(vertex.Position.Z-minimum.Z)/1000f));
+                int x=(vertex.Position.X+world.HalfWidth)/step,z=(vertex.Position.Z+world.HalfDepth)/step;
+                int left=Math.Max(0,x-1),right=Math.Min(world.Columns(step),x+1);
+                int bottom=Math.Max(0,z-1),top=Math.Min(world.Rows(step),z+1);
+                float dx=(native.PreviewVertexHeight(right,z)-native.PreviewVertexHeight(left,z))/(float)((right-left)*step);
+                float dz=(native.PreviewVertexHeight(x,top)-native.PreviewVertexHeight(x,bottom))/(float)((top-bottom)*step);
+                normals.Add(new Vector3(-dx,1,-dz).normalized);
+            }
+            foreach (int index in chunk.Indices) indices[0].Add(index);
+            mesh.Clear(); mesh.SetVertices(vertices); mesh.SetNormals(normals); mesh.subMeshCount=1;
+            mesh.SetTriangles(indices[0],0); mesh.RecalculateBounds();
+            return indices[0].Count/3;
+        }
+
         private int BuildMesh(Mesh mesh, Position minimum, Position maximum)
         {
             using var profile = TerrainMeshMarker.Auto();
@@ -313,6 +341,11 @@ namespace Aoc.Prototype
         {
             if (terrainMaterials == null) return;
             surfaceArt?.SetLight(light);
+            if (terrain?.NativeAssembly != null)
+            {
+                surfaceArt.AnimateLocalWater(terrainMaterials[0],phase);
+                return;
+            }
             if (UsesLocalClassicSurface)
             {
                 terrainMaterials[3].SetFloat("_EnvironmentLight", light);

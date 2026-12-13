@@ -34,6 +34,12 @@ namespace Aoc.Simulation
         public int Count => sites.Length;
         public bool ReachedTarget => Count == RequestedCount;
 
+        /// <summary>Expose authored sites without applying the procedural count or separation rules.</summary>
+        internal WorldSettlements(SettlementSite[] authored)
+        {
+            sites=(SettlementSite[])authored.Clone(); RequestedCount=sites.Length; Density=SettlementDensity.Classic;
+        }
+
         private struct Candidate
         {
             public Position Position;

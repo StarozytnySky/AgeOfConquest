@@ -34,7 +34,7 @@ namespace Aoc.Simulation
 
         /// <summary>Assign each reachable dry cell to its closest settlement by four-neighbor distance.
         /// Equal-distance ties go to the lower stable settlement ID. Water, rock and unseeded islands stay unclaimed.</summary>
-        internal WorldTerritories(WorldLayout world, ProceduralTerrain terrain, IReadOnlyList<SettlementState> settlements, int playerCount = 2)
+        internal WorldTerritories(WorldLayout world, ProceduralTerrain terrain, IReadOnlyList<SettlementState> settlements, int playerCount = 2, NativeWorldAssembly native = null)
         {
             ownerCells = new int[playerCount + 1];
             World = world; Columns = world.Columns(Step); Rows = world.Rows(Step);
@@ -45,7 +45,12 @@ namespace Aoc.Simulation
             for (int z = 0; z < Rows; z++) for (int x = 0; x < Columns; x++)
             {
                 TerrainSurface surface = terrain == null ? TerrainSurface.Grass : terrain.SurfaceAt(x, z);
-                if (surface == TerrainSurface.Water || surface == TerrainSurface.Rock) continue;
+                if (native != null)
+                {
+                    int id = native.Sample(NativeGridLayer.Terrain,new Position(x*Step-world.HalfWidth+Step/2,z*Step-world.HalfDepth+Step/2));
+                    if (id == 12 || id == 13) continue;
+                }
+                else if (surface == TerrainSurface.Water || surface == TerrainSurface.Rock) continue;
                 land[z * Columns + x] = true; claimable++;
             }
             ClaimableCellCount = claimable;
@@ -55,7 +60,10 @@ namespace Aoc.Simulation
                 SettlementState site = settlements[i];
                 int cell = world.ZCell(site.Position.Z, Step) * Columns + world.XCell(site.Position.X, Step);
                 if (site.Id != i || !land[cell] || regions[cell] != Unclaimed)
+                {
+                    if (native != null) continue;
                     throw new InvalidOperationException("Invalid territory settlement seed.");
+                }
                 regions[cell] = i; counts[i]++; queue[tail++] = cell;
             }
             while (head < tail)

@@ -166,6 +166,69 @@ namespace Aoc.Tests
             Assert.That(assembly.WallJoints[1].TowerId, Is.Null);
         }
 
+        /// <summary>Fine authored navigation retains individual source bits rather than blocking a whole coarse cell.</summary>
+        [Test]
+        public void NativeFineNavigationPreservesIndividualSamples()
+        {
+            var files = NativeAssemblyFiles();
+            var assembly = new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n => files[n],6,1));
+            var grid = assembly.CreateFineNavigation();
+            Assert.That(grid.CellSizeMillimeters, Is.EqualTo(250));
+            Assert.That(grid.WidthCells, Is.EqualTo(512));
+            Assert.That(grid.IsBlocked(0,511), Is.True);
+            Assert.That(grid.IsBlocked(1,511), Is.False);
+            Assert.That(grid.IsBlocked(8,511), Is.True);
+            Assert.That(grid.GetCellCenter(1,511), Is.EqualTo(new Position(-63625,63875)));
+        }
+
+        /// <summary>The authored path initializes only explicit sites and structures with original inventory values.</summary>
+        [Test]
+        public void AuthoredMatchDoesNotGenerateStarterObjects()
+        {
+            var files = NativeAssemblyFiles();
+            files["map.obj.xml"] = System.Text.Encoding.UTF8.GetBytes(
+                "<mapobject><settlement id=\"8\" player=\"1\" classoffirstbuilding=\"RTownhall\" population=\"40\" gold=\"2500\" food=\"200\">" +
+                "<scriptobj class=\"RTownhall\" num=\"20\" x=\"3000\" y=\"3000\"/>" +
+                "<scriptobj class=\"RWallL02\" num=\"21\" x=\"1000\" y=\"1000\"/>" +
+                "</settlement><settlement id=\"10\" player=\"2\" classoffirstbuilding=\"GTownhall\" population=\"65\" gold=\"3100\" food=\"350\">" +
+                "<scriptobj class=\"GTownhall\" num=\"22\" x=\"6000\" y=\"6000\"/>" +
+                "</settlement><scriptobj class=\"UnknownSourceClass\" num=\"29\" x=\"8192\" y=\"8192\"/></mapobject>");
+            var assembly = new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n => files[n],4,2));
+            var options = new ClassicMatchOptions(new[] { Civilization.Roman, Civilization.Gaul });
+            using var match = Match.CreateAuthored(new NativeMatchPlan(assembly,options,new[] {1,2}));
+            Assert.That(match.SettlementCount, Is.EqualTo(2));
+            Assert.That(match.UnitCount, Is.Zero);
+            Assert.That(match.StructureCount, Is.EqualTo(3));
+            Assert.That(match.NativeBoundObjectCount, Is.EqualTo(3));
+            Assert.That(match.NativeUnboundObjectCount, Is.EqualTo(1));
+            Assert.That(match.SettlementEconomyAt(0).Gold, Is.EqualTo(2500));
+            Assert.That(match.SettlementEconomyAt(1).Population, Is.EqualTo(65));
+            Assert.That(match.TryGetNativeBinding(21,out var gate), Is.True);
+            Assert.That(match.StructureAt(gate.RuntimeId).Position, Is.EqualTo(assembly.Project(1000,1000)));
+            Assert.That(match.QueueGateMode(0,gate.RuntimeId,ClassicGateMode.Open), Is.False);
+            Assert.That(match.TrySetObstacle(1,511,true), Is.False);
+            Assert.That(match.HomeSettlement(1), Is.EqualTo(1));
+            match.Step();
+            Assert.That(match.Tick, Is.EqualTo(1));
+        }
+
+        /// <summary>Source owner codes are explicit and unknown codes are never silently converted to neutral.</summary>
+        [Test]
+        public void NativeOwnerPolicyIsExplicit()
+        {
+            var files = NativeAssemblyFiles();
+            var assembly = new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n => files[n],6,1));
+            var options = new ClassicMatchOptions(new[] { Civilization.Roman, Civilization.Gaul });
+            var plan = new NativeMatchPlan(assembly,options,new[] {1,2});
+            Assert.That(plan.TryResolveOwner(2,out int faction), Is.True);
+            Assert.That(faction, Is.EqualTo(1));
+            Assert.That(plan.TryResolveOwner(16,out faction), Is.True);
+            Assert.That(faction, Is.EqualTo(-1));
+            Assert.That(plan.TryResolveOwner(3,out faction), Is.False);
+            Assert.Throws<ArgumentException>(() => new NativeMatchPlan(assembly,options,new[] {1,1}));
+            Assert.Throws<InvalidOperationException>(() => Match.CreateAuthored(plan));
+        }
+
         /// <summary>Coarse land navigation conservatively blocks any native obstacle or water sample.</summary>
         [Test]
         public void NativeAssemblyNavigationUsesSourceMask()

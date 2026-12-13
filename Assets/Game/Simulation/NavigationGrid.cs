@@ -8,6 +8,7 @@ namespace Aoc.Simulation
     public sealed class NavigationGrid
     {
         public const int CellSize = 2000;
+        public int CellSizeMillimeters { get; }
         public const int Columns = Match.HalfWidth * 2 / CellSize;
         public const int Rows = Match.HalfDepth * 2 / CellSize;
         public WorldLayout World { get; }
@@ -47,10 +48,12 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Copy a row-major obstacle mask. Static terrain is immutable; dynamic changes invalidate cached fields.</summary>
-        public NavigationGrid(bool[] blockedCells, WorldLayout world = null, byte[] speedPercent = null)
+        public NavigationGrid(bool[] blockedCells, WorldLayout world = null, byte[] speedPercent = null, int cellSizeMillimeters = CellSize)
         {
             World = world ?? WorldLayout.Prototype;
-            WidthCells = World.Columns(CellSize); DepthCells = World.Rows(CellSize);
+            if (cellSizeMillimeters != CellSize && cellSizeMillimeters != 250) throw new ArgumentOutOfRangeException(nameof(cellSizeMillimeters));
+            CellSizeMillimeters = cellSizeMillimeters;
+            WidthCells = World.Columns(CellSizeMillimeters); DepthCells = World.Rows(CellSizeMillimeters);
             CacheCapacity = Math.Max(1, Math.Min(MaximumCacheCapacity, CacheBudgetBytes / (CellCount * sizeof(int))));
             fields = new int[CacheCapacity][]; goals = new int[CacheCapacity];
             slots = new int[CellCount]; queue = new int[CellCount];
@@ -99,15 +102,15 @@ namespace Aoc.Simulation
         public static Position CellCenter(int x, int z) => Center(WorldLayout.Prototype, x, z);
 
         /// <summary>Return the exact center of a cell in this world.</summary>
-        public Position GetCellCenter(int x, int z) => Center(World, x, z);
+        public Position GetCellCenter(int x, int z) => Center(World, x, z, CellSizeMillimeters);
 
         /// <summary>Validate the cell and compute its integer center.</summary>
-        private static Position Center(WorldLayout world, int x, int z)
+        private static Position Center(WorldLayout world, int x, int z, int size = CellSize)
         {
-            if (x < 0 || x >= world.Columns(CellSize)) throw new ArgumentOutOfRangeException(nameof(x));
-            if (z < 0 || z >= world.Rows(CellSize)) throw new ArgumentOutOfRangeException(nameof(z));
-            return new Position(x * CellSize - world.HalfWidth + CellSize / 2,
-                z * CellSize - world.HalfDepth + CellSize / 2);
+            if (x < 0 || x >= world.Columns(size)) throw new ArgumentOutOfRangeException(nameof(x));
+            if (z < 0 || z >= world.Rows(size)) throw new ArgumentOutOfRangeException(nameof(z));
+            return new Position(x * size - world.HalfWidth + size / 2,
+                z * size - world.HalfDepth + size / 2);
         }
 
         /// <summary>Check whether a valid cell is blocked by static terrain.</summary>
@@ -197,7 +200,8 @@ namespace Aoc.Simulation
             int a = CellOf(from), b = CellOf(to);
             if (a < 0 || b < 0 || blocked[a] || blocked[b]) return false;
             int ax = a % WidthCells, az = a / WidthCells, bx = b % WidthCells, bz = b / WidthCells;
-            if (Math.Abs(ax - bx) > 1 || Math.Abs(az - bz) > 1) return false;
+            if (Math.Abs(ax - bx) > 1 || Math.Abs(az - bz) > 1)
+                return CellSizeMillimeters != CellSize && HasDirectRoute(from,to);
             return ax == bx || az == bz || (!blocked[az * WidthCells + bx] && !blocked[bz * WidthCells + ax]);
         }
 
@@ -214,8 +218,8 @@ namespace Aoc.Simulation
             long dx = (long)to.X - from.X, dz = (long)to.Z - from.Z;
             int sx = Math.Sign(dx), sz = Math.Sign(dz);
             long ax = Math.Abs(dx), az = Math.Abs(dz);
-            long bx = sx > 0 ? (long)(x + 1) * CellSize - World.HalfWidth - from.X : (long)from.X - ((long)x * CellSize - World.HalfWidth);
-            long bz = sz > 0 ? (long)(z + 1) * CellSize - World.HalfDepth - from.Z : (long)from.Z - ((long)z * CellSize - World.HalfDepth);
+            long bx = sx > 0 ? (long)(x + 1) * CellSizeMillimeters - World.HalfWidth - from.X : (long)from.X - ((long)x * CellSizeMillimeters - World.HalfWidth);
+            long bz = sz > 0 ? (long)(z + 1) * CellSizeMillimeters - World.HalfDepth - from.Z : (long)from.Z - ((long)z * CellSizeMillimeters - World.HalfDepth);
             while (x != gx || z != gz)
             {
                 // Stop crossing an axis when its destination cell has been reached.
@@ -224,10 +228,10 @@ namespace Aoc.Simulation
                 if (tx == tz)
                 {
                     if (blocked[z * WidthCells + x + sx] || blocked[(z + sz) * WidthCells + x]) return false;
-                    x += sx; z += sz; bx += CellSize; bz += CellSize;
+                    x += sx; z += sz; bx += CellSizeMillimeters; bz += CellSizeMillimeters;
                 }
-                else if (tx < tz) { x += sx; bx += CellSize; }
-                else { z += sz; bz += CellSize; }
+                else if (tx < tz) { x += sx; bx += CellSizeMillimeters; }
+                else { z += sz; bz += CellSizeMillimeters; }
                 if (blocked[z * WidthCells + x]) return false;
             }
             return true;
@@ -330,8 +334,8 @@ namespace Aoc.Simulation
         {
             if (position.X < -World.HalfWidth || position.X > World.HalfWidth ||
                 position.Z < -World.HalfDepth || position.Z > World.HalfDepth) return -1;
-            int x = Math.Min(WidthCells - 1, (position.X + World.HalfWidth) / CellSize);
-            int z = Math.Min(DepthCells - 1, (position.Z + World.HalfDepth) / CellSize);
+            int x = Math.Min(WidthCells - 1, (position.X + World.HalfWidth) / CellSizeMillimeters);
+            int z = Math.Min(DepthCells - 1, (position.Z + World.HalfDepth) / CellSizeMillimeters);
             return z * WidthCells + x;
         }
 

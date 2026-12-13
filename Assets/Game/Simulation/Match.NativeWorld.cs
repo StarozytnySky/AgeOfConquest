@@ -1,0 +1,272 @@
+using System;
+using System.Collections.Generic;
+
+namespace Aoc.Simulation
+{
+    /// <summary>Explicit source ownership policy for a development authored match.</summary>
+    public sealed class NativeMatchPlan
+    {
+        private readonly Dictionary<int,int> owners = new Dictionary<int,int>();
+        public NativeWorldAssembly Assembly { get; }
+        public ClassicMatchOptions Options { get; }
+
+        /// <summary>Bind source owner codes in runtime faction order without inferring them from slot IDs.</summary>
+        public NativeMatchPlan(NativeWorldAssembly assembly, ClassicMatchOptions options, IReadOnlyList<int> ownerCodes)
+        {
+            Assembly = assembly ?? throw new ArgumentNullException(nameof(assembly));
+            Options = options ?? throw new ArgumentNullException(nameof(options));
+            if (ownerCodes == null || ownerCodes.Count != options.PlayerCount || !options.EnableInfrastructure ||
+                options.GenerateTeutonCamps || options.TeutonCampCount != 0 || options.CaveCount != 0 || options.ScenarioCargoBoats)
+                throw new ArgumentException("Authored matches require explicit owners and no generated or duplicate authored objects.");
+            for (int i=0;i<ownerCodes.Count;i++)
+            {
+                int code=ownerCodes[i];
+                if (code<0 || code>=15 || owners.ContainsKey(code)) throw new ArgumentException("Invalid source owner code.");
+                owners.Add(code,i);
+            }
+        }
+
+        /// <summary>Resolve explicit owners and known neutral codes; reject unmapped codes.</summary>
+        public bool TryResolveOwner(int? code,out int owner)
+        {
+            if (code.HasValue && owners.TryGetValue(code.Value,out owner)) return true;
+            owner=-1;
+            return !code.HasValue || code==15 || code==16;
+        }
+    }
+
+    /// <summary>Identity domains for source-to-runtime references.</summary>
+    public enum NativeBindingKind { Structure, Unit, Wildlife, Cave, Camp, Ruin, Stonehenge }
+
+    /// <summary>A stable source identity references one specific runtime subsystem.</summary>
+    public readonly struct NativeObjectBinding
+    {
+        public readonly NativeBindingKind Kind;
+        public readonly int RuntimeId;
+        internal NativeObjectBinding(NativeBindingKind kind,int runtimeId) { Kind=kind; RuntimeId=runtimeId; }
+    }
+
+    public sealed partial class Match
+    {
+        private readonly Dictionary<int,int> nativeSites = new Dictionary<int,int>();
+        private readonly List<int> nativeSiteSources = new List<int>();
+        private readonly Dictionary<int,NativeObjectBinding> nativeBindings = new Dictionary<int,NativeObjectBinding>();
+        private readonly Dictionary<int,int> nativeStructureSources = new Dictionary<int,int>();
+        public NativeMatchPlan NativePlan { get; private set; }
+        public NavigationGrid NativeNavigation => NativePlan == null ? null : navigation;
+        public int NativeBoundObjectCount => nativeBindings.Count;
+        public int NativeUnboundObjectCount => NativePlan == null ? 0 : NativePlan.Assembly.Objects.Count-nativeBindings.Count;
+
+        /// <summary>Resolve a source object ID to its runtime subsystem.</summary>
+        public bool TryGetNativeBinding(int sourceId,out NativeObjectBinding binding) => nativeBindings.TryGetValue(sourceId,out binding);
+        /// <summary>Resolve an economic source settlement to its runtime ID.</summary>
+        public bool TryGetNativeSettlement(int sourceId,out int site) => nativeSites.TryGetValue(sourceId,out site);
+        /// <summary>Return the original settlement ID for an authored site.</summary>
+        public int NativeSettlementSourceId(int site) => nativeSiteSources[site];
+        /// <summary>Read the original authored class and position for a runtime structure.</summary>
+        public bool TryGetNativeStructureSource(int id,out NativePlacedObject source)
+        {
+            source=default;
+            return NativePlan!=null && nativeStructureSources.TryGetValue(id,out int sourceId) &&
+                NativePlan.Assembly.TryGetObject(sourceId,out source);
+        }
+
+        /// <summary>Create an authored match without procedural terrain, generated sites or starter armies.</summary>
+        public static Match CreateAuthored(NativeMatchPlan plan, bool fogOfWar=false, WorldEnvironment environment=null)
+        {
+            if (plan==null) throw new ArgumentNullException(nameof(plan));
+            FindNativeHomes(plan);
+            return new Match(null,0,true,plan.Assembly.CreateFineNavigation(),null,false,plan.Assembly.World,
+                initialUnitCapacity:Math.Max(256,plan.Assembly.Objects.Count),fogOfWar:fogOfWar,
+                environment:environment,classicRules:true,matchOptions:plan.Options,nativePlan:plan);
+        }
+
+        /// <summary>Recognize economic settlements, not generic object containers.</summary>
+        private static bool TryNativeSettlementKind(string cls,out SettlementKind kind)
+        {
+            switch ((cls??"").ToLowerInvariant())
+            {
+                case "gtownhall": case "rtownhall": kind=SettlementKind.Fortress; return true;
+                case "gvillage": case "rvillage": kind=SettlementKind.Village; return true;
+                case "goutpost": kind=SettlementKind.GallicOutpost; return true;
+                case "routpost": kind=SettlementKind.RomanOutpost; return true;
+                case "gshipyard1": case "gshipyard2": case "gshipyard3": case "gshipyard4":
+                case "rshipyard1": case "rshipyard2": case "rshipyard3": case "rshipyard4":
+                    kind=SettlementKind.Shipyard; return true;
+                default: kind=default; return false;
+            }
+        }
+
+        /// <summary>Require one unambiguous owned fortress per faction for this provisional start policy.</summary>
+        private static NativeSourceSettlement[] FindNativeHomes(NativeMatchPlan plan)
+        {
+            var homes=new NativeSourceSettlement[plan.Options.PlayerCount];
+            foreach (var source in plan.Assembly.Source.Settlements)
+            {
+                if (!TryNativeSettlementKind(source.PrimaryClass,out var kind)) continue;
+                if (!plan.TryResolveOwner(source.Owner,out int owner) || !plan.Assembly.AnchorId(source.Id).HasValue)
+                    throw new InvalidOperationException("Unbound owner or center for native site "+source.Id);
+                if (owner<0 || kind!=SettlementKind.Fortress) continue;
+                if (homes[owner]!=null) throw new InvalidOperationException("Multiple authored homes need a source start policy.");
+                homes[owner]=source;
+            }
+            foreach (var home in homes) if (home==null) throw new InvalidOperationException("Selected source owner has no town hall.");
+            return homes;
+        }
+
+        /// <summary>Initialize source sites with homes first and preserve exact inventory values.</summary>
+        private void InitializeNativeSettlements(NativeMatchPlan plan)
+        {
+            var homes=FindNativeHomes(plan);
+            for (int i=0;i<homes.Length;i++) { AddNativeSettlement(plan,homes[i],i); homeSites[i]=settlements.Count-1; }
+            foreach (var source in plan.Assembly.Source.Settlements)
+                if (!nativeSites.ContainsKey(source.Id) && TryNativeSettlementKind(source.PrimaryClass,out _))
+                    AddNativeSettlement(plan,source,-1);
+        }
+
+        /// <summary>Allocate an authored economy using its source anchor and stocks.</summary>
+        private void AddNativeSettlement(NativeMatchPlan plan,NativeSourceSettlement source,int home)
+        {
+            if (!TryNativeSettlementKind(source.PrimaryClass,out var kind) || !plan.TryResolveOwner(source.Owner,out int owner) ||
+                !plan.Assembly.AnchorId(source.Id).HasValue ||
+                !plan.Assembly.TryGetObject(plan.Assembly.AnchorId(source.Id).Value,out var anchor))
+                throw new InvalidOperationException("Invalid native settlement.");
+            int population=source.Population??0, gold=source.Gold??0, food=source.Food??0;
+            if (population<0 || gold<0 || food<0) throw new InvalidOperationException("Negative authored inventory.");
+            int site=settlements.Count;
+            AddSettlement(owner,home,kind,anchor.Position);
+            localEconomies[site]=new SettlementEconomy { Population=population,Gold=gold,Food=food };
+            nativeSites.Add(source.Id,site); nativeSiteSources.Add(source.Id);
+        }
+
+        /// <summary>Bind a represented original object once; unsupported records stay in the source snapshot.</summary>
+        private void BindNative(NativePlacedObject obj,NativeBindingKind kind,int id) =>
+            nativeBindings.Add(obj.Source.Id,new NativeObjectBinding(kind,id));
+
+        /// <summary>Initialize supported objects from exact authored positions and existing runtime subsystems.</summary>
+        private void InitializeNativeEntities(NativeMatchPlan plan)
+        {
+            serviceStructures=new int[settlements.Count,ClassicResearch.ServiceCount];
+            shipyardStructures=new int[settlements.Count]; Array.Fill(shipyardStructures,-1);
+            settlementCenters=new int[settlements.Count]; Array.Fill(settlementCenters,-1);
+            for (int i=0;i<settlements.Count;i++) for (int j=0;j<ClassicResearch.ServiceCount;j++) serviceStructures[i,j]=-1;
+            var sourceCaves=new List<NativePlacedObject>();
+            foreach (var obj in plan.Assembly.Objects)
+            {
+                int site=-1;
+                if (obj.Source.SettlementId.HasValue && nativeSites.TryGetValue(obj.Source.SettlementId.Value,out int linked)) site=linked;
+                if (!plan.TryResolveOwner(obj.Source.Owner,out int owner)) continue;
+                if (site>=0) owner=settlements[site].Owner;
+                if (obj.StructureKind.HasValue)
+                {
+                    var kind=obj.StructureKind.Value;
+                    if (kind==ClassicStructureKind.SettlementCenter && site<0) continue;
+                    int health=kind==ClassicStructureKind.Tower?TowerHealth:
+                        kind==ClassicStructureKind.SettlementCenter && ClassicEconomy.IsOutpost(settlements[site].Kind)?10000:BuildingHealth;
+                    int id=AddStructure(kind,site,owner,obj.Position,health);
+                    var structure=structures[id]; structure.Health=NativeHealth(health,obj.Source.HealthPercent); structures[id]=structure;
+                    BindNative(obj,NativeBindingKind.Structure,id); nativeStructureSources.Add(id,obj.Source.Id);
+                    if (site>=0)
+                    {
+                        if (kind==ClassicStructureKind.SettlementCenter && plan.Assembly.AnchorId(obj.Source.SettlementId.Value)==obj.Source.Id)
+                            settlementCenters[site]=id;
+                        if (kind==ClassicStructureKind.Shipyard && shipyardStructures[site]<0) shipyardStructures[site]=id;
+                        if ((int)kind<ClassicResearch.ServiceCount && serviceStructures[site,(int)kind]<0) serviceStructures[site,(int)kind]=id;
+                    }
+                    continue;
+                }
+                switch (obj.Role)
+                {
+                    case NativeObjectRole.Unit:
+                        if (owner<0 || !obj.UnitClass.HasValue || IsWaterUnit(obj.UnitClass.Value) || obj.Source.HealthPercent==0) break;
+                        var cls=obj.UnitClass.Value;
+                        if (!IsFlyingAnimal(cls) && !navigation.IsWalkable(obj.Position)) break;
+                        int unitId=nextUnitId;
+                        if (Spawn(owner,ClassicUnitCatalog.Get(cls).Archetype,obj.Position,cls))
+                        {
+                            int slot=unitSlots[unitId]; var unit=units[slot];
+                            unit.Health=Math.Max(1,NativeHealth(unit.Health,obj.Source.HealthPercent)); units[slot]=unit;
+                            BindNative(obj,NativeBindingKind.Unit,unitId);
+                        }
+                        break;
+                    case NativeObjectRole.Wildlife:
+                        if (!Enum.TryParse<ClassicUnitClass>(obj.Source.ClassName,true,out var animal) || !IsWildlife(animal) ||
+                            obj.Source.HealthPercent==0 || !IsFlyingAnimal(animal) && !navigation.IsWalkable(obj.Position)) break;
+                        int wildlifeId=AddNeutralAnimal(animal,obj.Position);
+                        if (wildlifeId>=0)
+                        {
+                            var state=wildlife[wildlifeId]; state.Health=Math.Max(1,NativeHealth(state.Health,obj.Source.HealthPercent));
+                            if (obj.Source.DirectionX.HasValue && obj.Source.DirectionY.HasValue)
+                                state.Facing=new Position(obj.Source.DirectionX.Value,-obj.Source.DirectionY.Value);
+                            wildlife[wildlifeId]=state; BindNative(obj,NativeBindingKind.Wildlife,wildlifeId);
+                        }
+                        break;
+                    case NativeObjectRole.Camp:
+                        if (obj.Source.HealthPercent==0 || owner>=0) break;
+                        int camp=teutonCamps.Count; AddTeutonCamp(obj.Position); BindNative(obj,NativeBindingKind.Camp,camp); break;
+                    case NativeObjectRole.Ruin:
+                        if (obj.Source.HealthPercent==0) break;
+                        int ruin=ruins.Count; ruins.Add(new RuinState { Position=obj.Position,MinimumLevel=4,Occupant=-1 });
+                        BindNative(obj,NativeBindingKind.Ruin,ruin); break;
+                    case NativeObjectRole.Stonehenge:
+                        if (!HasStonehenge && obj.Source.HealthPercent!=0)
+                        { HasStonehenge=true; StonehengePosition=obj.Position; BindNative(obj,NativeBindingKind.Stonehenge,0); }
+                        break;
+                    case NativeObjectRole.Cave:
+                        if (obj.Source.HealthPercent!=0) sourceCaves.Add(obj);
+                        break;
+                }
+            }
+            InitializeNativeCaves(sourceCaves);
+        }
+
+        /// <summary>Link only unique reciprocal source cave destinations.</summary>
+        private void InitializeNativeCaves(List<NativePlacedObject> candidates)
+        {
+            var pairs=new Dictionary<int,int>();
+            for (int i=0;i<candidates.Count;i++)
+            {
+                int? destination=candidates[i].Source.DestinationSettlementId;
+                if (!destination.HasValue) continue;
+                int chosen=-1,count=0;
+                for (int j=0;j<candidates.Count;j++)
+                    if (i!=j && candidates[j].Source.SettlementId==destination) { chosen=j; count++; }
+                if (count==1) pairs.Add(i,chosen);
+            }
+            var indices=new Dictionary<int,int>();
+            for (int i=0;i<candidates.Count;i++)
+                if (pairs.TryGetValue(i,out int j) && pairs.TryGetValue(j,out int back) && back==i) indices.Add(i,indices.Count);
+            caves=new ClassicCaveDefinition[indices.Count];
+            for (int i=0;i<candidates.Count;i++)
+            {
+                if (!indices.TryGetValue(i,out int index)) continue;
+                var obj=candidates[i];
+                caves[index]=new ClassicCaveDefinition(obj.Position,indices[pairs[i]],
+                    string.Equals(obj.Source.ClassName,"Teleport_1",StringComparison.OrdinalIgnoreCase)?ClassicCaveFacing.SouthWest:ClassicCaveFacing.SouthEast);
+                BindNative(obj,NativeBindingKind.Cave,index);
+            }
+        }
+
+        /// <summary>Apply a source health percentage to the current runtime maximum.</summary>
+        private static int NativeHealth(int maximum,int? percent) => (int)((long)maximum*Math.Max(0,Math.Min(100,percent??100))/100);
+
+        /// <summary>Find a nearby free native cell using a bounded search rather than a global scan.</summary>
+        private bool TryNativePlacement(Position center,Position requested,int radius,out Position result)
+        {
+            result=center;
+            int size=navigation.CellSizeMillimeters,cells=(radius+size-1)/size;
+            int cx=World.XCell(center.X,size),cz=World.ZCell(center.Z,size);
+            long best=long.MaxValue;
+            for (int z=Math.Max(0,cz-cells);z<=Math.Min(navigation.DepthCells-1,cz+cells);z++)
+            for (int x=Math.Max(0,cx-cells);x<=Math.Min(navigation.WidthCells-1,cx+cells);x++)
+            {
+                if (navigation.IsBlocked(x,z)) continue;
+                var point=navigation.GetCellCenter(x,z);
+                if (point.DistanceSquared(center)>(long)radius*radius) continue;
+                long distance=point.DistanceSquared(requested);
+                if (distance<best) { best=distance; result=point; }
+            }
+            return best!=long.MaxValue;
+        }
+    }
+}

@@ -271,7 +271,7 @@ namespace Aoc.Frontend
         private void ShowNativeMaps(VisualElement panel)
         {
             panel.Add(Text("Custom Map — native catalog", "subtitle"));
-            panel.Add(Text("Original map data is available for inspection. Starting imported maps is disabled until terrain, objects and navigation are integrated.", "muted"));
+            panel.Add(Text("Original map data is available for inspection. Riverside has an experimental engine preview; normal authored gameplay remains disabled.", "muted"));
             NativeMapCatalog.Catalog catalog;
             try { catalog = NativeMapCatalog.Load(); }
             catch (System.Exception ex)
@@ -304,8 +304,13 @@ namespace Aoc.Frontend
             NativeScenarioMetadata scenario = null;
             NavigationGrid diagnosticNavigation = null;
             string loadedMapId = null;
+            NativeMatchPlan developmentPlan=null;
+            var developmentStart=new Button(()=> { if (developmentPlan!=null) flow.StartNativeDevelopment(developmentPlan); })
+                { name="native-development-start",text="Start Riverside — development preview" };
+            developmentStart.SetEnabled(false);
             void UpdateMap()
             {
+                developmentPlan=null; developmentStart.SetEnabled(false);
                 preview.image = null;
                 ReleaseNativeMapPreview();
                 var map = catalog.maps[picker.index];
@@ -342,6 +347,12 @@ namespace Aoc.Frontend
                             _ => throw new System.InvalidOperationException("Unknown preview layer.")
                         });
                     preview.image = nativeMapPreview;
+                    developmentPlan=NativeMapCatalog.RiversideDevelopmentPlan(map,assembly,scenario);
+                    if (developmentPlan!=null)
+                    {
+                        warning.text="Experimental: provisional scale and land mask. Gate changes, naval movement, decorations, scenario scripts and starter-army rules remain incomplete. Local Classic terrain and architecture packs required.";
+                        developmentStart.SetEnabled(true);
+                    }
                 }
                 catch (System.Exception ex) { warning.text += "\\nPreview unavailable: " + ex.Message; }
             }
@@ -352,6 +363,7 @@ namespace Aoc.Frontend
             panel.Add(Text("Native XY samples — diagnostic, not engine projection. Terrain uses representative spring texture colors and gold crosses for declared player starts; pass bits are not interpreted as walkability. Topology uses exact source wall points: yellow gates, red unresolved joints, magenta unclassified objects. Land views compare a conservative coarse mask with sampled source-resolution bits, not dynamic native pathfinding.", "muted"));
             panel.Add(preview);
             panel.Add(warning);
+            panel.Add(developmentStart);
             Disabled(panel, "Start original map — pending world integration");
             picker.RegisterValueChangedCallback(_ => UpdateMap());
             layerPicker.RegisterValueChangedCallback(_ => UpdateMap());

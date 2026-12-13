@@ -58,7 +58,9 @@ namespace Aoc.Prototype
             for (int i = 0; i < match.SettlementCount; i++)
             {
                 SettlementState state = match.SettlementAt(i);
-                nations[i] = state.HomeFaction >= 0 ? (match.NationOf(state.HomeFaction) == Civilization.Roman ? 1 : 0) : FoundingNation(state.Id, -1);
+                nations[i] = match.TryGetNativeStructureSource(match.SettlementCenterAt(i),out var center)
+                    ? (center.Source.ClassName.StartsWith("R",StringComparison.OrdinalIgnoreCase)?1:0)
+                    : state.HomeFaction >= 0 ? (match.NationOf(state.HomeFaction) == Civilization.Roman ? 1 : 0) : FoundingNation(state.Id, -1);
             }
             local = useLocal ? LocalClassicArchitecturePack.TryLoad(match.Environment.Season) : null;
             try
@@ -247,7 +249,7 @@ namespace Aoc.Prototype
                 if (!s.Alive || !match.CanSeeStructure(0,i) || !chunks.IsVisible(s.Position)) continue;
                 int baseIndex = s.Kind == ClassicStructureKind.Tower ? 6 : s.Kind == ClassicStructureKind.Wall ? 8 : s.Kind == ClassicStructureKind.Gate && !s.GateOpen ? 10 : -1;
                 if (baseIndex < 0 || s.Site < 0 || UsesDirectionalWalls &&
-                    (s.Kind == ClassicStructureKind.Wall || s.Kind == ClassicStructureKind.Gate && wallBodies.IsLayered)) continue;
+                    (s.Kind == ClassicStructureKind.Wall || s.Kind == ClassicStructureKind.Gate && (wallBodies.IsLayered || match.NativePlan != null))) continue;
                 int slot = baseIndex + nations[s.Site];
                 Vector3 center = new Vector3(s.Position.X/1000f,chunks.GroundHeight(s.Position),s.Position.Z/1000f);
                 var entry = local.At(slot);
@@ -307,11 +309,13 @@ namespace Aoc.Prototype
             for (int i = 0; i < match.StructureCount; i++)
             {
                 var s = match.StructureAt(i);
-                bool gate = s.Kind == ClassicStructureKind.Gate && wallBodies.IsLayered;
+                bool gate = s.Kind == ClassicStructureKind.Gate && (wallBodies.IsLayered || match.NativePlan != null);
                 if ((!gate && s.Kind != ClassicStructureKind.Wall) || !s.Alive || s.Site < 0 ||
                     !match.CanSeeStructure(0,i) || !chunks.IsVisible(s.Position)) continue;
                 // Original long-wall classes are native CVXGate subclasses. Native animation timing is not decoded.
-                int slot = gate ? LongGateIndex(nations[s.Site],axis) : ShortWallIndex(nations[s.Site],axis);
+                int slot = match.TryGetNativeStructureSource(i,out var source) ? NativeWorldAssembly.NativeWallSlot(source.Source.ClassName)
+                    : gate ? LongGateIndex(nations[s.Site],axis) : ShortWallIndex(nations[s.Site],axis);
+                if (slot<0 || gate && s.GateOpen && !wallBodies.IsLayered) continue;
                 Vector3 center = new Vector3(s.Position.X/1000f,chunks.GroundHeight(s.Position),s.Position.Z/1000f);
                 Color tint = ClassicPlayerColors.At(match.StructureOwner(i));
                 if (!gate) VisibleDirectionalWallCount++;
@@ -369,6 +373,11 @@ namespace Aoc.Prototype
                 var s = match.StructureAt(i);
                 if (!s.Alive || s.Site < 0 || !match.CanSeeStructure(0,i) || !chunks.IsVisible(s.Position)) continue;
                 int slot = LocalClassicArchitecturePack.ServiceSlot(s.Kind,nations[s.Site]);
+                if (match.TryGetNativeStructureSource(i,out var source))
+                {
+                    if (string.Equals(source.Source.ClassName,"GArena2",StringComparison.OrdinalIgnoreCase)) slot=10;
+                    else if (string.Equals(source.Source.ClassName,"RTavern2",StringComparison.OrdinalIgnoreCase)) slot=11;
+                }
                 if (slot < 0) continue;
                 int layers = LocalClassicArchitecturePack.ServiceLayerCount(slot);
                 if (count + layers > Capacity)

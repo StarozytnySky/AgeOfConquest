@@ -54,6 +54,7 @@ namespace Aoc.Prototype
             if (terrain == null || GraphicsSettings.currentRenderPipeline == null ||
                 SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null ||
                 terrain.Columns > SystemInfo.maxTextureSize || terrain.Rows > SystemInfo.maxTextureSize) return null;
+            if (terrain.NativeAssembly != null) return TryCreateNative(terrain.NativeAssembly,season);
             if (useLocalClassic)
             {
                 var local = TryCreateLocal(terrain, roads, season);
@@ -90,6 +91,39 @@ namespace Aoc.Prototype
                 500f / world.HalfWidth, 500f / world.HalfDepth));
             material.SetFloat("_Season", (int)season);
             return new TerrainSurfaceArt(material, texture);
+        }
+
+        /// <summary>Use the actual native terrain ID lattice with the existing local texture pack.
+        /// Native transition and lighting semantics remain open.</summary>
+        private static TerrainSurfaceArt TryCreateNative(NativeWorldAssembly assembly,WorldSeason season)
+        {
+            var grid=assembly.Source.Grid(NativeGridLayer.Terrain);
+            if (grid.Columns+1>SystemInfo.maxTextureSize||grid.Rows+1>SystemInfo.maxTextureSize) return null;
+            var pack=LocalClassicTerrainPack.TryLoad(season);
+            if (pack==null) return null;
+            Texture2D corners=null; Material material=null;
+            try
+            {
+                var cells=new byte[grid.Columns*grid.Rows];
+                for (int z=0;z<grid.Rows;z++) for (int x=0;x<grid.Columns;x++)
+                {
+                    int id=grid.Sample(x,grid.Rows-1-z);
+                    cells[z*grid.Columns+x]=(byte)(id==1||id==2||id==15?0:id);
+                }
+                corners=ClassicTerrainCorners.CreateTexture(grid.Columns+1,grid.Rows+1,
+                    ClassicTerrainCorners.BuildFromCells(cells,grid.Columns,grid.Rows));
+                float step=2f*assembly.World.HalfWidth/1000f/grid.Columns;
+                material=pack.CreateMaterial(corners,new Vector2(-assembly.World.HalfWidth/1000f-step*.5f,
+                    -assembly.World.HalfDepth/1000f-step*.5f),step);
+                if (material==null) throw new InvalidOperationException("Native terrain shader is unavailable.");
+                return new TerrainSurfaceArt(material,corners,true,pack);
+            }
+            catch
+            {
+                if (material!=null) UnityEngine.Object.Destroy(material);
+                if (corners!=null) UnityEngine.Object.Destroy(corners);
+                pack.Dispose(); throw;
+            }
         }
 
         /// <summary>Load the optional local original terrain without changing gameplay cells or geometry.</summary>

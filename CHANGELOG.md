@@ -1,3 +1,10 @@
+# 0.6.7.10.4 — Authored Match & Riverside Development Preview (candidate)
+
+- Add explicit source ownership and source-to-runtime bindings, authored settlement inventory and structure initialization without procedural starting objects.
+- Use fine 250 mm source pass masks, provisional source-height chunk rendering and matching input/overlay geometry; retain legacy random construction.
+- Add experimental Riverside menu admission, original directional wall/service variant selection and three unexecuted NUnit regression cases. All 150 Python tests in 15 suites passed.
+- Dynamic gate footprints, native scenario rules, remaining object classes and Unity acceptance are open. See the map checkpoint.
+
 # 0.6.7.10.3 — Native World Assembly, Terrain Chunks & Topology (candidate)
 
 - Preserve original object attributes, direction/health, settlement economy and cave destination references; validate all original scenario/player payloads.

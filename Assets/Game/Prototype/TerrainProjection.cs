@@ -19,6 +19,7 @@ namespace Aoc.Prototype
             WorldLayout world = terrain.World;
             float width = world.HalfWidth / 1000f, depth = world.HalfDepth / 1000f;
             if (Mathf.Max(p.x, q.x) < -width || Mathf.Min(p.x, q.x) > width || Mathf.Max(p.z, q.z) < -depth || Mathf.Min(p.z, q.z) > depth) return false;
+            if (terrain.NativeAssembly != null) return TryPickNative(terrain.NativeAssembly,ray,p,q,out result);
             int x0 = world.XCell(Mathf.FloorToInt(Mathf.Min(p.x, q.x) * 1000), ProceduralTerrain.Step);
             int x1 = world.XCell(Mathf.CeilToInt(Mathf.Max(p.x, q.x) * 1000), ProceduralTerrain.Step);
             int z0 = world.ZCell(Mathf.FloorToInt(Mathf.Min(p.z, q.z) * 1000), ProceduralTerrain.Step);
@@ -40,6 +41,26 @@ namespace Aoc.Prototype
             if (float.IsPositiveInfinity(best)) return false;
             Vector3 hit = ray.GetPoint(best);
             result = world.Clamp(new Position(Mathf.RoundToInt(hit.x * 1000), Mathf.RoundToInt(hit.z * 1000)));
+            return true;
+        }
+
+        /// <summary>Intersect the actual authored height triangles rather than the coarse presentation grid.</summary>
+        private static bool TryPickNative(NativeWorldAssembly native,Ray ray,Vector3 p,Vector3 q,out Position result)
+        {
+            result=default;
+            var world=native.World; int step=native.HeightStep;
+            int x0=world.XCell(Mathf.FloorToInt(Mathf.Min(p.x,q.x)*1000),step), x1=world.XCell(Mathf.CeilToInt(Mathf.Max(p.x,q.x)*1000),step);
+            int z0=world.ZCell(Mathf.FloorToInt(Mathf.Min(p.z,q.z)*1000),step), z1=world.ZCell(Mathf.CeilToInt(Mathf.Max(p.z,q.z)*1000),step);
+            float best=float.PositiveInfinity;
+            Vector3 VertexAt(int x,int z) => new Vector3((x*step-world.HalfWidth)/1000f,native.PreviewVertexHeight(x,z)/1000f,(z*step-world.HalfDepth)/1000f);
+            for (int z=z0;z<=z1;z++) for (int x=x0;x<=x1;x++)
+            {
+                var a=VertexAt(x,z); var b=VertexAt(x+1,z); var c=VertexAt(x,z+1); var d=VertexAt(x+1,z+1);
+                Intersect(ray,a,c,d,ref best); Intersect(ray,a,d,b,ref best);
+            }
+            if (float.IsPositiveInfinity(best)) return false;
+            var hit=ray.GetPoint(best);
+            result=world.Clamp(new Position(Mathf.RoundToInt(hit.x*1000),Mathf.RoundToInt(hit.z*1000)));
             return true;
         }
 

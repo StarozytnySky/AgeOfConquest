@@ -36,6 +36,16 @@ namespace Aoc.Prototype
         {
             using var profile = OverlayMeshMarker.Auto();
             if (meshes[chunk] != null || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return;
+            if (terrain?.NativeAssembly != null)
+            {
+                var native=terrain.NativeAssembly.BuildTerrainChunk(chunk,NativeWorldAssembly.PreviewHeightScale,NativeWorldAssembly.PreviewHeightZero);
+                vertices.Clear(); indices.Clear();
+                foreach (var vertex in native.Vertices) vertices.Add(new Vector3(vertex.Position.X/1000f,vertex.Height/1000f+.18f,vertex.Position.Z/1000f));
+                foreach (int index in native.Indices) indices.Add(index);
+                var authored=new Mesh { name="Authored world overlay "+chunk };
+                authored.SetVertices(vertices); authored.SetTriangles(indices,0); authored.RecalculateBounds();
+                authored.UploadMeshData(true); meshes[chunk]=authored; ResidentCount++; return;
+            }
             world.GetChunkBounds(chunk, out Position min, out Position max);
             int step = ProceduralTerrain.Step;
             int columns = (max.X - min.X) / step, rows = (max.Z - min.Z) / step;

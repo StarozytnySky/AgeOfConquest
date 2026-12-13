@@ -160,6 +160,17 @@ namespace Aoc.Frontend
             return scenario;
         }
 
+        /// <summary>Admit only the explicit two-player Riverside policy to the development preview.</summary>
+        internal static NativeMatchPlan RiversideDevelopmentPlan(Map map,NativeWorldAssembly assembly,NativeScenarioMetadata scenario)
+        {
+            if (!string.Equals(map.file,"Riverside.bfhp",StringComparison.OrdinalIgnoreCase) ||
+                map.width!=8192 || map.height!=8192 || map.humanSlots!=2 || map.aiSlots!=2 || map.season!="spring" ||
+                scenario.Players[0].Race!="Roman" || scenario.Players[1].Race!="Gaul" ||
+                !scenario.Players[0].AiCapable || !scenario.Players[1].AiCapable ||
+                !scenario.GameProperties.TryGetValue("victory_condition",out string victory) || victory!="1 Elimination") return null;
+            return new NativeMatchPlan(assembly,new ClassicMatchOptions(new[]{Civilization.Roman,Civilization.Gaul}),new[]{1,2});
+        }
+
         /// <summary>Draw actual authored positions and wall connections over diagnostic source terrain.</summary>
         internal static Texture2D LoadAssemblyPreview(NativeWorldAssembly assembly, NavigationGrid navigation = null, bool fineLand = false)
         {

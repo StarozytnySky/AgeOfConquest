@@ -35,6 +35,7 @@ namespace Aoc.Frontend
         public GamePreferences Preferences => profiles.Active.preferences;
         private enum PendingAction { None, Return, Restart, Quit }
 
+        private NativeMatchPlan nativePlan;
         public ShellScreen Screen { get; private set; } = ShellScreen.Boot;
         public PrototypeView CurrentMatch => match;
         public ClassicMatchOptions ScenarioPlayers { get; private set; } = new ClassicMatchOptions(new[] { Civilization.Gaul, Civilization.Roman }, generateTeutonCamps:true);
@@ -226,8 +227,18 @@ namespace Aoc.Frontend
         public void StartSkirmish()
         {
             if (Screen != ShellScreen.Skirmish) return;
+            nativePlan=null;
             notice = "";
             ChangeScreen(ShellScreen.Loading, "Preparing battlefield...");
+            StartCoroutine(LoadMatch());
+        }
+
+        /// <summary>Start the explicitly limited Riverside authored development preview.</summary>
+        internal void StartNativeDevelopment(NativeMatchPlan plan)
+        {
+            if (Screen!=ShellScreen.Skirmish || plan==null) return;
+            nativePlan=plan; notice="";
+            ChangeScreen(ShellScreen.Loading,"Loading authored Riverside...");
             StartCoroutine(LoadMatch());
         }
 
@@ -325,12 +336,21 @@ namespace Aoc.Frontend
             if (count != 1) match = null;
             if (match != null)
             {
-                match.ConfigureWorldScale(ScenarioScale);
-                match.ConfigureTerrain(ScenarioSeed, family: ScenarioFamily, density: ScenarioForestDensity, settlements: ScenarioSettlementDensity, settlementCount: ScenarioSettlementCount);
-                match.ConfigureFog(ScenarioFog);
-                match.ConfigureStartingPopulation(ScenarioStartingPopulation);
-                match.ConfigurePlayers(ScenarioPlayers);
-                match.ConfigureEnvironment(ScenarioSeason, ScenarioWeather, ScenarioDayNightCycle);
+                if (nativePlan!=null)
+                {
+                    match.ConfigureNativePlan(nativePlan);
+                    match.ConfigureFog(false);
+                    match.ConfigureEnvironment(WorldSeason.Spring,WeatherMode.Clear,false);
+                }
+                else
+                {
+                    match.ConfigureWorldScale(ScenarioScale);
+                    match.ConfigureTerrain(ScenarioSeed, family: ScenarioFamily, density: ScenarioForestDensity, settlements: ScenarioSettlementDensity, settlementCount: ScenarioSettlementCount);
+                    match.ConfigureFog(ScenarioFog);
+                    match.ConfigureStartingPopulation(ScenarioStartingPopulation);
+                    match.ConfigurePlayers(ScenarioPlayers);
+                    match.ConfigureEnvironment(ScenarioSeason, ScenarioWeather, ScenarioDayNightCycle);
+                }
                 match.AttachFrontend();
                 match.ApplyPreferences(profiles.Active.preferences);
             }

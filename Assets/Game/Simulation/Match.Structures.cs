@@ -119,7 +119,7 @@ namespace Aoc.Simulation
         {
             int id = ServiceStructure(site, service);
             // Maps lacking room retain the previous logical service instead of becoming unplayable.
-            return id < 0 || structures[id].Alive;
+            return id < 0 ? NativePlan == null : structures[id].Alive;
         }
         private int StructureOwner(ClassicStructureState structure) => structure.Site >= 0 ? settlements[structure.Site].Owner : structure.Owner;
         public int StructureOwner(int id) => (uint)id < structures.Count ? StructureOwner(structures[id]) : -1;
@@ -130,7 +130,7 @@ namespace Aoc.Simulation
         /// <summary>Manual open/closed and automatic gate policies; actual closing waits for a vacant cell.</summary>
         public bool QueueGateMode(int faction, int id, ClassicGateMode mode)
         {
-            if (Result != MatchResult.Running || !OwnsStructure(faction, id) || !structures[id].Alive || structures[id].Kind != ClassicStructureKind.Gate || (uint)mode > (uint)ClassicGateMode.TemporaryClosed) return false;
+            if (NativePlan != null || Result != MatchResult.Running || !OwnsStructure(faction, id) || !structures[id].Alive || structures[id].Kind != ClassicStructureKind.Gate || (uint)mode > (uint)ClassicGateMode.TemporaryClosed) return false;
             orders.Add(new Order { Kind = OrderKind.GateMode, Faction = faction, TargetId = id, ExpectedItem = (int)mode }); return true;
         }
         public bool QueueStructureRepair(int faction, int id)
@@ -207,6 +207,7 @@ namespace Aoc.Simulation
         {
             approach = center;
             if (navigation == null || navigation.IsWalkable(center)) return true;
+            if (NativePlan != null) return TryNativePlacement(center,origin,4000,out approach);
             int cx = World.XCell(center.X, NavigationGrid.CellSize), cz = World.ZCell(center.Z, NavigationGrid.CellSize);
             long best = long.MaxValue;
             for (int z = Math.Max(0, cz - 1); z <= Math.Min(navigation.DepthCells - 1, cz + 1); z++)
@@ -235,7 +236,7 @@ namespace Aoc.Simulation
         private void SetGateOpen(int id, bool open)
         {
             var gate = structures[id];
-            if (navigation == null || gate.GateOpen == open) return;
+            if (NativePlan != null || navigation == null || gate.GateOpen == open) return;
             int x = World.XCell(gate.Position.X, NavigationGrid.CellSize), z = World.ZCell(gate.Position.Z, NavigationGrid.CellSize);
             if (!TrySetObstacle(x, z, !open)) return;
             gate.GateOpen = open; structures[id] = gate;
@@ -298,7 +299,7 @@ namespace Aoc.Simulation
                         building.Health = building.MaximumHealth; structures[id] = building; structureRepairTick[id] = 0; continue;
                     }
                     bool restoring = !building.Alive;
-                    if (restoring && building.Kind == ClassicStructureKind.Wall && navigation != null && !TrySetObstacle(World.XCell(building.Position.X, NavigationGrid.CellSize), World.ZCell(building.Position.Z, NavigationGrid.CellSize), true)) continue;
+                    if (restoring && building.Kind == ClassicStructureKind.Wall && navigation != null && NativePlan == null && !TrySetObstacle(World.XCell(building.Position.X, NavigationGrid.CellSize), World.ZCell(building.Position.Z, NavigationGrid.CellSize), true)) continue;
                     building.Health = Math.Min(building.MaximumHealth, building.Health + 250); structures[id] = building;
                     structureRepairTick[id] = building.Health == building.MaximumHealth ? 0 : Tick + RepairInterval;
                 }

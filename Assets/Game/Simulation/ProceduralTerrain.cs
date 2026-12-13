@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace Aoc.Simulation
 {
@@ -22,6 +23,37 @@ namespace Aoc.Simulation
         private readonly TerrainSurface[] surfaces;
         public WorldHydrology Hydrology { get; }
         public WorldSettlements Settlements { get; }
+
+        public NativeWorldAssembly NativeAssembly { get; }
+
+        /// <summary>Adapt source terrain for the existing presentation APIs without procedural generation.</summary>
+        public static ProceduralTerrain FromNative(NativeWorldAssembly assembly,IReadOnlyList<SettlementState> sites) =>
+            new ProceduralTerrain(assembly,sites);
+
+        private ProceduralTerrain(NativeWorldAssembly assembly,IReadOnlyList<SettlementState> sites)
+        {
+            NativeAssembly=assembly??throw new ArgumentNullException(nameof(assembly));
+            World=assembly.World; Seed=0; Family=MapFamily.Continent;
+            Columns=World.Columns(Step); Rows=World.Rows(Step);
+            heights=new int[(Columns+1)*(Rows+1)]; blocked=new bool[Columns*Rows]; surfaces=new TerrainSurface[blocked.Length];
+            var water=new WaterKind[blocked.Length];
+            for (int z=0;z<=Rows;z++) for (int x=0;x<=Columns;x++)
+                heights[z*(Columns+1)+x]=assembly.PreviewHeightAt(new Position(x*Step-World.HalfWidth,z*Step-World.HalfDepth));
+            for (int z=0;z<Rows;z++) for (int x=0;x<Columns;x++)
+            {
+                var point=new Position(x*Step-World.HalfWidth+Step/2,z*Step-World.HalfDepth+Step/2);
+                int id=assembly.Sample(NativeGridLayer.Terrain,point),i=z*Columns+x;
+                bool wet=id==12||id==13;
+                surfaces[i]=wet?TerrainSurface.Water:id==8||id==11?TerrainSurface.Rock:TerrainSurface.Grass;
+                blocked[i]=wet||assembly.Sample(NativeGridLayer.Pass,point)!=0;
+                if (wet) water[i]=WaterKind.River; // Coarse presentation classification only.
+            }
+            Hydrology=new WorldHydrology(World,water,blocked);
+            var authored=new SettlementSite[sites.Count];
+            for (int i=0;i<sites.Count;i++)
+                authored[i]=new SettlementSite(i,sites[i].Position,sites[i].Kind,sites[i].HomeFaction,false);
+            Settlements=new WorldSettlements(authored);
+        }
 
         /// <summary>Generate a reproducible family-specific height field and a playable settlement distribution.</summary>
         public ProceduralTerrain(WorldLayout world, int seed, MapFamily family = MapFamily.Continent,
@@ -104,6 +136,7 @@ namespace Aoc.Simulation
         /// <summary>Sample the visible surface, not the submerged bed, for water picking and future vessels.</summary>
         public int SurfaceHeightAt(Position position)
         {
+            if (NativeAssembly != null) return NativeAssembly.PreviewHeightAt(World.Clamp(position));
             int x = World.XCell(position.X, Step), z = World.ZCell(position.Z, Step);
             return Hydrology.KindAt(x, z) != WaterKind.None ? WorldHydrology.SurfaceLevel : HeightAt(position);
         }
@@ -237,6 +270,7 @@ namespace Aoc.Simulation
         /// <summary>Sample exactly the same two triangles used in the presentation mesh (rounded to millimeters).</summary>
         public int HeightAt(Position position)
         {
+            if (NativeAssembly != null) return NativeAssembly.PreviewHeightAt(World.Clamp(position));
             Position p = World.Clamp(position);
             int x = Math.Min(Columns - 1, (p.X + World.HalfWidth) / Step);
             int z = Math.Min(Rows - 1, (p.Z + World.HalfDepth) / Step);
@@ -247,7 +281,7 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Build navigation from immutable terrain; dynamic obstacles remain owned by NavigationGrid.</summary>
-        public NavigationGrid CreateNavigation() => new NavigationGrid(blocked, World);
+        public NavigationGrid CreateNavigation() => NativeAssembly != null ? NativeAssembly.CreateFineNavigation() : new NavigationGrid(blocked, World);
 
         /// <summary>Remove isolated walkable pockets using the same four-neighbor connectivity as routing.</summary>
         private void SealDisconnectedCells()
