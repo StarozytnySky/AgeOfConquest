@@ -274,6 +274,29 @@ namespace Aoc.Prototype
                         if (direction.sqrMagnitude > 0) heading = Heading(direction);
                     }
                 }
+                if (clip == null && local != null && (unit.ClassId == ClassicUnitClass.GDruid || unit.ClassId == ClassicUnitClass.RPriest) &&
+                    match.TryGetRitualVisualAction(0,unit.Id,out int ritualElapsed,out Position ritualTarget))
+                {
+                    int actionClass = unit.ClassId == ClassicUnitClass.RPriest ? LocalClassicUnitPack.PriestRitualIndex : LocalClassicUnitPack.DruidRitualIndex;
+                    clip = local.Get(actionClass,0);
+                    if (clip != null)
+                    {
+                        renderClass = actionClass; pose = 0; elapsed = ritualElapsed;
+                        var direction = new Vector3(ritualTarget.X-unit.Position.X,0,ritualTarget.Z-unit.Position.Z);
+                        if (direction.sqrMagnitude > 0) heading = Heading(direction);
+                    }
+                }
+                if (clip == null && local != null && unit.ClassId == ClassicUnitClass.GVikingLord && h.Pose == ClassicSpritePose.Idle &&
+                    match.TryGetCaptureVisualAction(0,unit.Id,out Position captureTarget))
+                {
+                    clip = local.Get(LocalClassicUnitPack.VikingTauntIndex,0);
+                    if (clip != null)
+                    {
+                        renderClass = LocalClassicUnitPack.VikingTauntIndex; pose = 0; elapsed = match.Tick%Match.LoyaltyInterval;
+                        var direction = new Vector3(captureTarget.X-unit.Position.X,0,captureTarget.Z-unit.Position.Z);
+                        if (direction.sqrMagnitude > 0) heading = Heading(direction);
+                    }
+                }
                 if (clip == null) clip = local?.Get(h.ClassIndex,pose);
                 // Idle is a safe temporary body while the requested movement clip streams.
                 if (clip == null && (ship || animal || mule) && pose != 0) { pose = 0; clip = local?.Get(h.ClassIndex,pose); }

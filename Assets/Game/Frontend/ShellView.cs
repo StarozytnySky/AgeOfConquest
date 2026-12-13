@@ -517,6 +517,8 @@ namespace Aoc.Frontend
             Choice(panel, "Camera keys", new List<string> { "WASD + arrows", "WASD", "Arrows" }, draft.panKeys, i => draft.panKeys = i);
             Flag(panel, "Edge scrolling", draft.edgePan, v => draft.edgePan = v);
             Flag(panel, "Invert mouse wheel", draft.invertZoom, v => draft.invertZoom = v);
+            Flag(panel, "Experimental original cursor", draft.localCursorPreview, v => draft.localCursorPreview = v);
+            Flag(panel, "Experimental original title font", draft.localFontPreview, v => draft.localFontPreview = v);
             panel.Add(Text("Language", "settings-heading"));
             Choice(panel, "Interface language", new List<string> { "English", "Polski" }, draft.language == "pl" ? 1 : 0, i => draft.language = i == 1 ? "pl" : "en");
             var error = Text("", "notice"); panel.Add(error);

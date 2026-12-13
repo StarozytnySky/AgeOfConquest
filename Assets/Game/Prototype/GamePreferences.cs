@@ -24,6 +24,8 @@ namespace Aoc.Prototype
         public bool reduceEnvironmentEffects; // False preserves effects for existing profiles.
         public bool brightEnvironment;
         public bool localClassicTerrain; // Applies to the next match.
+        public bool localCursorPreview; // Opt-in source cursors; IDC role mapping remains provisional.
+        public bool localFontPreview; // Opt-in source AAF title font; exact APF binding is unresolved.
         public bool localCameraProfile; // Optional measured camera profile, next match.
 
         /// <summary>Copy editable values without sharing a live profile object.</summary>

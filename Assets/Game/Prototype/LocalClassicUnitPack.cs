@@ -18,6 +18,7 @@ namespace Aoc.Prototype
         internal const int BaseClassCount = 18, FidelityStart = 53, ClassCount = 108;
         internal const int StonehengeSecondIndex = 95, NativeRuinIndex = 96;
         internal const int SpecialClipStart = 97, SpecialClipEnd = 106, ItemBagIndex = 107;
+        internal const int DruidRitualIndex = 97, PriestRitualIndex = 98, VikingTauntIndex = 99;
         /// <summary>Fixed local-only comparison clips, without invented simulation transitions.</summary>
         internal static bool IsSpecialClip(int index) => index >= SpecialClipStart && index <= SpecialClipEnd;
         internal const int StonehengeIndex = 57, FeedbackIndex = 58, SiegeStoneIndex = 59;

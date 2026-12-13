@@ -130,6 +130,9 @@ namespace Aoc.Tests
             match.Step();
             Assert.That(match.ActiveRitualCount, Is.EqualTo(1));
             Assert.That(match.HasPlayerResearch(0, "Help Sacrifice"), Is.EqualTo(granted));
+            Assert.That(match.TryGetRitualVisualAction(0,caster.Id,out int elapsed,out Position target),Is.True);
+            Assert.That(elapsed,Is.GreaterThanOrEqualTo(0)); Assert.That(target,Is.EqualTo(center));
+            Assert.That(match.TryGetRitualVisualAction(1,caster.Id,out _,out _),Is.False);
             if (!granted)
             {
                 Assert.That(match.QueueHelpSacrifice(0, new[] { helper.Id }, caster.Id), Is.False);
@@ -141,13 +144,16 @@ namespace Aoc.Tests
             Assert.That(match.ActiveRitualCount, Is.EqualTo(1));
             Assert.That(match.IsChannelingRitual(helper.Id), Is.True);
             Assert.That(store[2].RitualHidden, Is.False);
+            Assert.That(match.TryGetRitualVisualAction(0,helper.Id,out _,out _),Is.False);
             helper = store[2]; helper.Position = new Position(center.X + 2000, center.Z); store[2] = helper;
             match.Step();
             Assert.That(store[2].RitualHidden, Is.True);
+            Assert.That(match.TryGetRitualVisualAction(0,helper.Id,out _,out _),Is.True);
             match.QueueMove(0, helper.Id, new Position(center.X + 12000, center.Z));
             match.Step();
             Assert.That(match.IsChannelingRitual(helper.Id), Is.False);
             Assert.That(store[2].RitualHidden, Is.False);
+            Assert.That(match.TryGetRitualVisualAction(0,helper.Id,out _,out _),Is.False);
             Assert.That(match.IsChannelingRitual(caster.Id), Is.True);
             Assert.That(match.ActiveRitualCount, Is.EqualTo(1));
         }

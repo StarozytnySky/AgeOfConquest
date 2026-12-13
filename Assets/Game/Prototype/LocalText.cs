@@ -109,6 +109,7 @@ namespace Aoc.Prototype
             ["Season"] = "Pora roku", ["Spring"] = "Wiosna", ["Summer"] = "Lato", ["Autumn"] = "Jesień", ["Winter"] = "Zima",
             ["Weather"] = "Pogoda", ["Clear"] = "Bezchmurnie", ["Overcast"] = "Pochmurno", ["Rain"] = "Deszcz", ["Snow"] = "Śnieg",
             ["Seasonal weather"] = "Pogoda sezonowa", ["Day and night cycle"] = "Cykl dnia i nocy",
+            ["Experimental original cursor"] = "Eksperymentalny oryginalny kursor", ["Experimental original title font"] = "Eksperymentalna oryginalna czcionka tytułu",
             ["Reduce environmental effects"] = "Ogranicz efekty środowiskowe", ["Bright environment lighting"] = "Jaśniejsze oświetlenie świata",
             ["Loading terrain"] = "Ładowanie terenu", ["Rendering diagnostics"] = "Diagnostyka renderowania",
             ["Gold"] = "Złoto", ["Food"] = "Żywność", ["Army"] = "Armia", ["Selected"] = "Wybrane", ["Time"] = "Czas",

@@ -1,4 +1,8 @@
-# Age of Conquest — 0.6.7.16.4 Native Item Presentation & Visual Backlog (candidate)
+# Age of Conquest — 0.6.7.16.5 Runtime Actions & Native HUD Preview (candidate)
+
+## Runtime Actions & Native HUD Preview (0.6.7.16.5)
+
+Connect arrived ritual casters and uncontested Viking capture to source clip/shadow pairs. Export 11 original AAF bitmap fonts locally and offer independent opt-in title-font and cursor previews (not exact APF/IDC bindings). The standard UI remains the default; non-ASCII labels fall back to Unicode. Close Unity and update `hud` and `fidelity` through Local Art Manager; the latter shares the HUD exporter dependency. See `docs/ck/CK-0.6.7.16.5_RUNTIME_VISUAL_BACKLOG.md`. No runtime or visual acceptance claimed.
 
 ## Native Item Presentation & Visual Backlog (0.6.7.16.4)
 

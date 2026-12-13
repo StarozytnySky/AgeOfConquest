@@ -63,6 +63,28 @@ class HudTests(unittest.TestCase):
                 with self.assertRaises(ValueError): hud.export(Path(d),target)
             self.assertFalse(target.exists())
 
+    def test_aaf_bottom_up_glyphs_and_metrics(self):
+        # Synthetic 95-glyph ASCII strip with 2x2 cells and BMP row padding.
+        h,w,count=2,2,95
+        header=bytearray(562)
+        struct.pack_into("<HH",header,32,h,w)
+        struct.pack_into("<H",header,48,count)
+        for c in range(32,127):
+            header[50+c]=1; header[306+c]=c-32
+        pixels=bytearray(4*h*count)
+        idx=ord("A")-32
+        pixels[(h*count-1-idx*h)*4]=7
+        pixels[(h*count-2-idx*h)*4+1]=3
+        raw=bytes(header)+bmp(w,h*count,8,[bytes(pixels[i:i+2]) for i in range(0,len(pixels),4)])
+        aw,ah,rgba,metrics=hud.decode_aaf(raw)
+        self.assertEqual((aw,ah),(64,6))
+        self.assertEqual(metrics["mapping"][65],33)
+        x,y=idx%32*w,idx//32*h
+        self.assertEqual(rgba[(y*aw+x)*4+3],255)
+        self.assertEqual(rgba[((y+1)*aw+x+1)*4+3],109)
+        for bad in (raw[:-1],raw[:50]+bytes([3])+raw[51:],raw[:306]+bytes([95])+raw[307:]):
+            with self.assertRaises(ValueError): hud.decode_aaf(bad)
+
     def test_cursor_hotspot_and_mask(self):
         palette=bytearray(1024); palette[4:8]=bytes((0,0,255,0))
         xor=bytearray(1024); xor[31*32]=1

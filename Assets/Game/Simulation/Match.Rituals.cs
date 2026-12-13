@@ -12,7 +12,7 @@ namespace Aoc.Simulation
         private const int HideReleaseRadius = 2000 * ReferenceScale, MistRadius = 550 * ReferenceScale;
         private sealed class RitualPlan
         {
-            public int Owner, Ghost = -1, NextPulse;
+            public int Owner, Ghost = -1, NextPulse, VisualStartTick;
             public ClassicRitual Kind;
             public Position Center;
             public bool Active;
@@ -25,6 +25,26 @@ namespace Aoc.Simulation
         private readonly Dictionary<int, RitualPlan> ritualCasters = new Dictionary<int, RitualPlan>();
         public int ActiveRitualCount => rituals.Count;
         public bool IsChannelingRitual(int id) => ritualCasters.ContainsKey(id) || globalCasters.Contains(id);
+
+        /// <summary>Expose only visible, arrived ritual contributors. Animation timing is presentation-only.</summary>
+        public bool TryGetRitualVisualAction(int observer,int id,out int elapsedTicks,out Position target)
+        {
+            elapsedTicks = 0; target = default;
+            if (!TryGetUnit(id,out UnitState mage) || !IsHealer(mage) || !CanSeeUnit(observer,mage)) return false;
+            if (ritualCasters.TryGetValue(id,out var plan) && plan.Active && mage.Destination.Equals(plan.Center) &&
+                mage.Position.DistanceSquared(plan.Center) <= (long)RitualApproach*RitualApproach)
+            {
+                elapsedTicks = Math.Max(0,Tick-plan.VisualStartTick); target = plan.Center;
+            }
+            else if (GlobalRitualActive && globalCasters.Contains(id) && CanSeeStonehenge(observer,globalRitualSite))
+            {
+                elapsedTicks = Math.Max(0,Tick-(globalRitualEnd-ClassicGlobalRituals.DurationSeconds(globalRitualKind)*TicksPerSecond));
+                target = StonehengeAt(globalRitualSite);
+            }
+            else return false;
+            if (Fog != null && Fog.At(observer,target) != FogState.Visible) target = mage.Position;
+            return true;
+        }
 
         public bool CanCastRitual(int faction, int id, ClassicRitual kind)
         {
@@ -179,7 +199,7 @@ namespace Aoc.Simulation
                     u.RitualHidden = true; units[unitSlots[id]] = u; plan.Hidden.Add(id); hiddenOwners[id] = plan;
                 }
             }
-            plan.Active = true; plan.NextPulse = Tick + TicksPerSecond; return true;
+            plan.Active = true; plan.VisualStartTick = Tick; plan.NextPulse = Tick + TicksPerSecond; return true;
         }
         /// <summary>Drain a shared health budget once per second; exact native sacrifice distribution and animation cadence remain provisional.</summary>
         private bool PayRitual(RitualPlan plan, int toll)

@@ -1,3 +1,11 @@
+# 0.6.7.16.5 — Runtime Actions & Native HUD Preview (candidate)
+
+- Use source ritual and Viking taunt clips with corresponding shadows in visible active gameplay states; phase and exact transition timing remain provisional. Preserve authoritative simulation effects.
+- Decode 11 source AAF bitmap fonts (2454 glyphs) locally, with bounds, hash and metric checks. Add opt-in ASCII selected-title rendering and separate arrow/sword cursor previews; Unicode labels and system cursors remain fallback. Exact APF and IDC bindings unresolved.
+- Use recovered plague, beast-control and mass-healing command textures; retain text fallback for unresolved icons.
+- Audit vegetation timeline contradictions, item-holder interaction and source ambient classes without guessing emission rules or removing static obstacles.
+- 241/241 Python tests in 27 suites; two new NUnit tests and strengthened existing ritual fixture not executed here. 381/381 existing HUD PNGs byte-identical. No visual acceptance.
+
 # 0.6.7.16.4 — Native Item Presentation & Visual Backlog (candidate)
 
 - Add four source HUD slot textures and two standalone CUR previews with exact hotspots; preserve all 375 previous HUD textures.

@@ -37,6 +37,7 @@ namespace Aoc.Prototype
         private bool moveFeedbackAccepted;
         private const float MoveFeedbackDuration = .7f;
         private LocalClassicHudPack localHud;
+        private Texture2D activeClassicCursor;
         private ClassicHudMinimap hudMinimap;
         private bool minimapDrag;
         private int tooltipCommand = -1;
@@ -213,6 +214,7 @@ namespace Aoc.Prototype
         public void SetPaused(bool value)
         {
             paused = value;
+            if (paused) ResetClassicCursor();
             dragging = minimapDrag = false;
             tooltipCommand = -1;
             armedCommand = -1;
@@ -605,6 +607,7 @@ namespace Aoc.Prototype
             if (IsStrategicView) UpdateStrategicFit();
             if (paused) return;
             if (Time.frameCount > suppressInputThroughFrame) ReadControls();
+            UpdateClassicCursor();
             if (match.Result == MatchResult.Running)
             {
                 // A bounded catch-up budget avoids a long blocking loop after a frame hitch.
@@ -1127,10 +1130,39 @@ namespace Aoc.Prototype
             strategicDirty = false;
         }
 
+        /// <summary>Apply a local cursor only while the focused battle accepts pointer input.</summary>
+        private void UpdateClassicCursor()
+        {
+            var mouse = Mouse.current;
+            if (!preferences.localCursorPreview || localHud == null || mouse == null || paused ||
+                !Application.isFocused || Application.isBatchMode || !view.pixelRect.Contains(mouse.position.ReadValue()))
+            { ResetClassicCursor(); return; }
+            // Explicit attack mode only: no inferred IDC_* resource mapping or per-frame unit scan.
+            bool attack = !dragging && (pendingTactical == TacticalOrderMode.AttackMove || pendingWrath || pendingCatapult) &&
+                !IsOverHud(mouse.position.ReadValue());
+            if (!localHud.TryCursor(attack ? "cursor-sward" : "cursor-arow",out var cursor,out var hotspot))
+            { ResetClassicCursor(); return; }
+            if (activeClassicCursor == cursor) return;
+            Cursor.SetCursor(cursor,hotspot,CursorMode.Auto);
+            activeClassicCursor = cursor;
+        }
+
+        /// <summary>Release the match-owned pointer before menus, focus loss or texture disposal.</summary>
+        private void ResetClassicCursor()
+        {
+            if (activeClassicCursor == null) return;
+            Cursor.SetCursor(null,Vector2.zero,CursorMode.Auto);
+            activeClassicCursor = null;
+        }
+
+        /// <summary>Release the active pointer when the component is disabled.</summary>
+        private void OnDisable() => ResetClassicCursor();
+
         /// <summary>Cancel transient drag and camera motion when application focus is lost.</summary>
         private void OnApplicationFocus(bool focused)
         {
             if (focused) return;
+            ResetClassicCursor();
             dragging = false;
             armedCommand = -1;
             cameraRig?.Stop();
@@ -1826,7 +1858,10 @@ namespace Aoc.Prototype
             {
                 int separator = summary.IndexOf(" | ", StringComparison.Ordinal);
                 string name = separator < 0 ? summary : summary.Substring(0, separator);
-                battleHud.Label(layout.SelectionName, name, 15 * scale);
+                const string titleFont = "font-mssans14";
+                if (!preferences.localFontPreview || !battleHud.BitmapLabel(layout.SelectionName,name,15*scale,
+                    localHud.Get(titleFont),localHud.Font(titleFont)))
+                    battleHud.Label(layout.SelectionName, name, 15 * scale);
                 info = layout.SelectionDetails;
                 if (separator >= 0) summary = summary.Substring(separator + 3);
             }
@@ -2199,6 +2234,7 @@ namespace Aoc.Prototype
             battleHud?.Dispose();
             if (shipHull != null) Destroy(shipHull);
             hudMinimap?.Dispose();
+            ResetClassicCursor();
             localHud?.Dispose();
             match?.Dispose();
             if (factionMaterials != null) for (int f = 2; f < factionMaterials.Length; f++) if (factionMaterials[f] != null) Destroy(factionMaterials[f]);

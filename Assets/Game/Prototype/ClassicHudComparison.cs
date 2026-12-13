@@ -6,7 +6,9 @@ namespace Aoc.Prototype
     public sealed class ClassicHudComparison : MonoBehaviour
     {
         private LocalClassicHudPack pack;
-        private int nation, command;
+        private int nation, command, font;
+        private readonly string[] fonts = { "lucida14", "mssans12", "mssans12b", "mssans14", "mssans14b",
+            "renfrew14", "renfrew14b", "renfrew16", "renfrew16b", "renfrew18", "renfrew18b" };
         private readonly string[] nations = { "Gaul", "Rome" };
         private readonly string[] commands = { "move","attack","patrol","stand-ground","heal","mass-healing",
             "mist","possess","sacrifice","open-gate","close-gate","capture","repair","load-food","load-gold" };
@@ -56,6 +58,23 @@ namespace Aoc.Prototype
                 Draw(new Rect(58*s,cursorY+24*s,32*s,32*s),pack.Get("cursor-sward"));
                 Draw(new Rect(112*s,cursorY+24*s,34*s,38*s),pack.Get(key+"-item-frame"));
                 Draw(new Rect(154*s,cursorY+24*s,34*s,38*s),pack.Get(key+"-item-glow"));
+            }
+            float fontY = cursorY+80*s;
+            if (fontY+70*s < layout.Bottom.yMin)
+            {
+                if (GUI.Button(new Rect(12,fontY,w,24*s),"AAF sample: "+fonts[font]+" (click to cycle)")) font=(font+1)%fonts.Length;
+                var texture = pack.Get("font-"+fonts[font]);
+                var metrics = pack.Font("font-"+fonts[font]);
+                if (texture != null && metrics != null)
+                {
+                    float x=12, scale=1.5f*s;
+                    foreach (char c in "Celtic Kings 0123456789")
+                    {
+                        if (x+metrics.cellWidth*scale > w) break;
+                        GUI.DrawTextureWithTexCoords(new Rect(x,fontY+30*s,metrics.cellWidth*scale,metrics.cellHeight*scale),texture,metrics.Uv(c,texture),true);
+                        x+=metrics.advances[c]*scale;
+                    }
+                }
             }
         }
 

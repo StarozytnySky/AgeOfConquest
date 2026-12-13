@@ -107,6 +107,35 @@ def crop(w,h,pixels,x,y,cw,ch):
     ck.require(0 <= x <= w-cw and 0 <= y <= h-ch and cw > 0 and ch > 0, "Invalid crop")
     return b"".join(pixels[((y+r)*w+x)*4:((y+r)*w+x+cw)*4] for r in range(ch))
 
+def decode_aaf(raw):
+    """Decode the observed AAF header, character tables and bottom-up 8-bit coverage strip."""
+    ck.require(len(raw) >= 616 and raw[562:564] == b"BM", "Invalid AAF header")
+    h, w = struct.unpack_from("<HH", raw, 32)
+    count, = struct.unpack_from("<H", raw, 48)
+    advances, mapping = list(raw[50:306]), list(raw[306:562])
+    size, reserved1, reserved2, offset = struct.unpack_from("<IHHI",raw,564)
+    header, bw, bh, planes, bits, compression = struct.unpack_from("<IiiHHI",raw,576)
+    stride = (w + 3) & ~3
+    ck.require(1 <= w <= 24 and 1 <= h <= 24 and 1 <= count <= 256 and
+               max(advances) <= w and max(mapping) < count and
+               size == len(raw)-562 and reserved1 == reserved2 == 0 and offset == 54 and
+               (header,bw,bh,planes,bits,compression) == (40,w,h*count,1,8,0) and
+               len(raw) == 616+stride*h*count and max(raw[616:]) <= 7, "Unsupported AAF layout")
+    ck.require(all(advances[c] > 0 for c in range(32,127)) and
+               len(set(mapping[32:127])) == 95, "Invalid printable ASCII table")
+    columns = 32
+    width, height = columns*w, ((count+columns-1)//columns)*h
+    pixels = bytearray(width*height*4)
+    for glyph in range(count):
+        for y in range(h):
+            row = 616 + (h*count-1-glyph*h-y)*stride
+            for x in range(w):
+                dst = ((glyph//columns*h+y)*width + glyph%columns*w+x)*4
+                pixels[dst:dst+4] = bytes((255,255,255,(raw[row+x]*255+3)//7))
+    return width,height,bytes(pixels),dict(cellWidth=w,cellHeight=h,columns=columns,
+        glyphCount=count,advances=advances,mapping=mapping)
+
+
 def export(source, output):
     """Publish a complete manifest only after every selected image was converted."""
     ck.require(not output.exists(), "Output directory already exists")
@@ -159,6 +188,13 @@ def export(source, output):
             w,h,px,hotspot = decode_cursor(raw)
             write(id,path,w,h,px,hashlib.sha256(raw).hexdigest())
             entries[-1]["hotspot"] = list(hotspot)
+        # AAF bitmap samples are local-only; the declared Tahoma14b.apf binding is not recovered.
+        for path in sorted(p for p in pack.entries if p.startswith("FONTS\\") and p.endswith(".AAF")):
+            raw = pack.read(path)
+            w,h,px,metrics = decode_aaf(raw)
+            id = "font-" + path.rsplit("\\",1)[-1][:-4].lower()
+            write(id,path,w,h,px,hashlib.sha256(raw).hexdigest())
+            entries[-1]["font"] = metrics
         single("health-gradient","INTERFACE\\INFOBAR\\HEALTH GRADIENT 2.BMP")
         for id,filename in PORTRAITS.items():
             single("portrait-"+id,f"INTERFACE\\ICONS\\{filename}.BMP",(0,255,0))

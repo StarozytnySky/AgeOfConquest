@@ -138,9 +138,11 @@ namespace Aoc.Prototype
             for (int i=0;i<4;i++)
             {
                 var kind = (ClassicRitual)i;
-                if (HasRitualSelection(kind)) battleHud.Box(RitualRect(kind),pendingRitual == kind ? kind + ": right-click ground" : kind.ToString(),false,pendingRitual == kind);
+                if (HasRitualSelection(kind))
+                    DrawFidelityCommand(RitualRect(kind),pendingRitual == kind ? kind + ": right-click ground" : kind.ToString(),
+                        kind == ClassicRitual.CloudOfPlague ? "mist" : kind == ClassicRitual.BeastControl ? "possess" : null,pendingRitual == kind);
             }
-            if (HasSacrificeSelection(false)) battleHud.Box(SacrificeRect(false),"Mass Heal (sacrifice druid)");
+            if (HasSacrificeSelection(false)) DrawFidelityCommand(SacrificeRect(false),"Mass Heal (sacrifice druid)","mass-healing");
             if (HasSacrificeSelection(true)) battleHud.Box(SacrificeRect(true),pendingWrath?"Wrath: right-click enemy":"Wrath of Jupiter",false,pendingWrath);
         }
     }

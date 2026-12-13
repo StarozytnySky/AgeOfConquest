@@ -127,6 +127,31 @@ namespace Aoc.Tests
         }
 
         [Test]
+        public void SourceFontMetricsRejectInvalidMappingsAndUseUnicodeFallback()
+        {
+            var font = new LocalClassicHudPack.FontMetrics { cellWidth=12,cellHeight=14,columns=32,glyphCount=95,
+                advances=new int[256],mapping=new int[256] };
+            for (int c=32;c<=126;c++) { font.advances[c]=6; font.mapping[c]=c-32; }
+            Assert.That(font.Valid(384,42),Is.True);
+            Assert.That(font.TryMeasure("ABC",out int width),Is.True);
+            Assert.That(width,Is.EqualTo(24));
+            Assert.That(font.TryMeasure("A\u0105",out _),Is.False);
+            font.mapping[65]=95; Assert.That(font.Valid(384,42),Is.False);
+            font.mapping[65]=font.mapping[66]; Assert.That(font.Valid(384,42),Is.False);
+        }
+
+        [Test]
+        public void CursorMetadataRejectsOutOfBoundsHotspots()
+        {
+            LocalClassicHudPack.Entry Entry(string id) => new LocalClassicHudPack.Entry { id=id,width=32,height=32,sha256=new string('a',64) };
+            var cursor=Entry("cursor-arow"); cursor.hotspot=new[] { 0,31 };
+            var desc=new LocalClassicHudPack.Descriptor { schema=1,entries=new[] { Entry("gaul-top"),Entry("gaul-bottom"),Entry("rome-top"),Entry("rome-bottom"),cursor } };
+            Assert.That(LocalClassicHudPack.Valid(desc),Is.True);
+            cursor.hotspot[1]=32; Assert.That(LocalClassicHudPack.Valid(desc),Is.False);
+            cursor.hotspot=null; Assert.That(LocalClassicHudPack.Valid(desc),Is.True);
+        }
+
+        [Test]
         public void HeroesAndMulesResolveWithoutArchetypeGuessing()
         {
             Assert.That(LocalClassicHudPack.ClassKey(ClassicUnitClass.Hero,Civilization.Gaul),Is.EqualTo("gaul-hero"));

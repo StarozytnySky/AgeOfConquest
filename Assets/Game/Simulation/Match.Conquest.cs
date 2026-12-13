@@ -67,6 +67,18 @@ namespace Aoc.Simulation
         }
         public int CaptureTarget(int faction, int unit) => OwnsLivingUnit(faction, unit) && captureOrders.TryGetValue(unit, out int site) ? site : -1;
 
+        /// <summary>Read the visible active capture target for the source taunt animation.</summary>
+        public bool TryGetCaptureVisualAction(int observer,int id,out Position target)
+        {
+            target = default;
+            if (!TryGetUnit(id,out UnitState unit) || unit.ClassId != ClassicUnitClass.GVikingLord || !CanSeeUnit(observer,unit) ||
+                !captureOrders.TryGetValue(id,out int site) || (uint)site >= (uint)settlements.Count ||
+                settlements[site].CaptureFaction != unit.Faction ||
+                !TryGetKnownSettlement(observer,site,out var known,out bool current) || !current ||
+                unit.Position.DistanceSquared(known.Position) > (long)CaptureRadius*CaptureRadius) return false;
+            target = known.Position; return true;
+        }
+
         /// <summary>Only an explicit capture order can reduce classic settlement loyalty.</summary>
         public bool QueueCapture(int faction, IReadOnlyList<int> ids, int siteId)
         {

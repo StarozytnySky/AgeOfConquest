@@ -14,6 +14,53 @@ namespace Aoc.Prototype
         {
             public string id, sha256;
             public int width, height;
+            public int[] hotspot;
+            public FontMetrics font;
+        }
+
+        [Serializable] internal sealed class FontMetrics
+        {
+            public int cellWidth, cellHeight, columns, glyphCount;
+            public int[] advances, mapping;
+
+            /// <summary>Validate bounded glyph geometry and every stored table entry.</summary>
+            internal bool Valid(int width, int height)
+            {
+                if (cellWidth < 1 || cellWidth > 24 || cellHeight < 1 || cellHeight > 24 ||
+                    columns != 32 || glyphCount < 1 || glyphCount > 256 ||
+                    width != columns*cellWidth || height != ((glyphCount+columns-1)/columns)*cellHeight ||
+                    advances == null || mapping == null || advances.Length != 256 || mapping.Length != 256) return false;
+                var ascii = new HashSet<int>();
+                for (int c=0;c<256;c++)
+                {
+                    if (advances[c] < 0 || advances[c] > cellWidth || mapping[c] < 0 || mapping[c] >= glyphCount) return false;
+                    if (c >= 32 && c <= 126 && (advances[c] == 0 || !ascii.Add(mapping[c]))) return false;
+                }
+                return true;
+            }
+
+            /// <summary>Measure printable ASCII only; other encodings use the existing Unicode label.</summary>
+            internal bool TryMeasure(string text, out int width)
+            {
+                width = 0;
+                if (string.IsNullOrEmpty(text) || text.Length > 96) return false;
+                for (int i=0;i<text.Length;i++)
+                {
+                    int c = text[i];
+                    if (c < 32 || c > 126) return false;
+                    width += i == text.Length-1 ? cellWidth : advances[c];
+                }
+                return true;
+            }
+
+            /// <summary>Return the top-down source glyph as bottom-left Unity texture UVs.</summary>
+            internal Rect Uv(char c, Texture2D texture)
+            {
+                int index = mapping[c];
+                return new Rect((float)(index%columns*cellWidth)/texture.width,
+                    1f-(float)((index/columns+1)*cellHeight)/texture.height,
+                    (float)cellWidth/texture.width,(float)cellHeight/texture.height);
+            }
         }
 
         [Serializable] internal sealed class Descriptor
@@ -23,6 +70,18 @@ namespace Aoc.Prototype
         }
 
         private readonly Dictionary<string, Texture2D> textures = new Dictionary<string, Texture2D>(StringComparer.Ordinal);
+        private readonly Dictionary<string, Entry> metadata = new Dictionary<string, Entry>(StringComparer.Ordinal);
+
+        /// <summary>Access only a loaded font and its validated metrics.</summary>
+        internal FontMetrics Font(string id) => metadata.TryGetValue(id,out var entry) ? entry.font : null;
+
+        /// <summary>Use the exact hotspot from the local cursor descriptor, or leave the system cursor active.</summary>
+        internal bool TryCursor(string id, out Texture2D texture, out Vector2 hotspot)
+        {
+            texture = Get(id); hotspot = Vector2.zero;
+            if (texture == null || !texture.isReadable || !metadata.TryGetValue(id,out var entry) || entry.hotspot == null) return false;
+            hotspot = new Vector2(entry.hotspot[0],entry.hotspot[1]); return true;
+        }
 
         /// <summary>Map the immutable nation to its original HUD style.</summary>
         internal static string Nation(Civilization nation) => nation == Civilization.Roman ? "rome" : "gaul";
@@ -44,18 +103,24 @@ namespace Aoc.Prototype
             if (descriptor == null || descriptor.schema != 1 || descriptor.entries == null ||
                 descriptor.entries.Length < 4 || descriptor.entries.Length > 400) return false;
             var ids = new HashSet<string>(StringComparer.Ordinal);
-            long pixels = 0;
+            long pixels = 0, fontPixels = 0;
             foreach (var e in descriptor.entries)
             {
                 if (e == null || string.IsNullOrEmpty(e.id) || e.id.Length > 64 ||
-                    e.width < 1 || e.width > 1600 || e.height < 1 || e.height > 160 ||
+                    e.width < 1 || e.width > 1600 || e.height < 1 || e.height > (e.font == null ? 160 : 192) ||
                     string.IsNullOrEmpty(e.sha256) || e.sha256.Length != 64 || !ids.Add(e.id)) return false;
                 foreach (char c in e.id)
                     if (!(c >= 'a' && c <= 'z') && !(c >= '0' && c <= '9') && c != '-') return false;
                 foreach (char c in e.sha256)
                     if (!(c >= 'a' && c <= 'f') && !(c >= '0' && c <= '9')) return false;
-                pixels += (long)e.width * e.height;
-                if (pixels > 2_000_000) return false;
+                bool font = e.id.StartsWith("font-",StringComparison.Ordinal);
+                bool cursor = e.id == "cursor-arow" || e.id == "cursor-sward";
+                if (font != (e.font != null) || (font && !e.font.Valid(e.width,e.height))) return false;
+                if (e.hotspot != null && (!cursor || e.width != 32 || e.height != 32 || e.hotspot.Length != 2 ||
+                    e.hotspot[0] < 0 || e.hotspot[0] >= e.width || e.hotspot[1] < 0 || e.hotspot[1] >= e.height)) return false;
+                if (font) fontPixels += (long)e.width*e.height;
+                else pixels += (long)e.width*e.height;
+                if (pixels > 2_000_000 || fontPixels > 1_000_000) return false;
             }
             return !requireBaseSkin || (ids.Contains("gaul-top") && ids.Contains("gaul-bottom") &&
                    ids.Contains("rome-top") && ids.Contains("rome-bottom"));
@@ -69,16 +134,18 @@ namespace Aoc.Prototype
             try
             {
                 string folder = Path.Combine(LocalClassicTerrainPack.LocalRoot, "hud");
-                byte[] json = LocalClassicTerrainPack.ReadBounded(Path.Combine(folder, "hud.json"), 131072);
+                byte[] json = LocalClassicTerrainPack.ReadBounded(Path.Combine(folder, "hud.json"), 262144);
                 var descriptor = JsonUtility.FromJson<Descriptor>(System.Text.Encoding.UTF8.GetString(json));
                 if (!Valid(descriptor)) throw new InvalidDataException("Invalid HUD manifest.");
                 foreach (var e in descriptor.entries)
                 {
-                    var texture = LocalClassicTerrainPack.LoadTexture(Path.Combine(folder, e.id + ".png"),
+                    string path = Path.Combine(folder,e.id+".png");
+                    var texture = e.hotspot != null ? LoadCursor(path,e) : LocalClassicTerrainPack.LoadTexture(path,
                         e.sha256, e.width, e.height, false, false);
                     texture.wrapMode = TextureWrapMode.Clamp;
                     texture.filterMode = FilterMode.Point;
                     pack.textures.Add(e.id, texture);
+                    pack.metadata.Add(e.id,e);
                 }
                 pack.TryLoadFidelityHud();
                 return pack;
@@ -91,6 +158,27 @@ namespace Aoc.Prototype
                 Debug.LogWarning("Local classic HUD unavailable; using packaged interface. " + ex.Message);
                 return null;
             }
+        }
+
+        /// <summary>Unity cursors require readable, non-mipmapped RGBA32 textures.</summary>
+        private static Texture2D LoadCursor(string path, Entry e)
+        {
+            byte[] png = LocalClassicTerrainPack.ReadVerifiedPng(path,e.sha256,e.width,e.height);
+            var texture = new Texture2D(2,2,TextureFormat.RGBA32,false);
+            try
+            {
+                if (!ImageConversion.LoadImage(texture,png,false) || texture.width != e.width || texture.height != e.height)
+                    throw new InvalidDataException("Invalid readable cursor texture.");
+                if (texture.format != TextureFormat.RGBA32)
+                {
+                    var pixels = texture.GetPixels32();
+                    if (!texture.Reinitialize(e.width,e.height,TextureFormat.RGBA32,false))
+                        throw new InvalidDataException("Cannot convert cursor to RGBA32.");
+                    texture.SetPixels32(pixels); texture.Apply(false,false);
+                }
+                return texture;
+            }
+            catch { UnityEngine.Object.Destroy(texture); throw; }
         }
 
         /// <summary>Install the optional independently validated extension without replacing any base skin texture.</summary>
@@ -141,7 +229,7 @@ namespace Aoc.Prototype
         public void Dispose()
         {
             foreach (var texture in textures.Values) UnityEngine.Object.Destroy(texture);
-            textures.Clear();
+            textures.Clear(); metadata.Clear();
         }
     }
 }

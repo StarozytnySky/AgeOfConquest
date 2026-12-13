@@ -75,7 +75,28 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Display a shared original command icon without creating a scene object.</summary>
-        public void Icon(Rect rect, Texture2D texture, bool stretch = false)
+        public void Icon(Rect rect, Texture2D texture, bool stretch = false) =>
+            DrawImage(rect,texture,new Rect(0,0,1,1),stretch,Color.white);
+
+        /// <summary>Draw a source font title only if the entire ASCII text fits; otherwise retain Unicode fallback.</summary>
+        internal bool BitmapLabel(Rect rect, string text, float fontSize, Texture2D texture, LocalClassicHudPack.FontMetrics metrics)
+        {
+            if (texture == null || metrics == null || !metrics.TryMeasure(text,out int width)) return false;
+            float scale = Mathf.Min(fontSize,rect.height)/metrics.cellHeight;
+            if (scale <= 0 || width*scale > rect.width-4) return false;
+            float x = rect.x+2, y = rect.center.y-metrics.cellHeight*scale/2;
+            Color tint = new Color(.96f,.94f,.87f);
+            foreach (char c in text)
+            {
+                if (c != ' ') DrawImage(new Rect(x,y,metrics.cellWidth*scale,metrics.cellHeight*scale),
+                    texture,metrics.Uv(c,texture),true,tint);
+                x += metrics.advances[c]*scale;
+            }
+            return true;
+        }
+
+        /// <summary>Reuse an image with explicit UVs and tint; normal icons reset both after glyph use.</summary>
+        private void DrawImage(Rect rect, Texture2D texture, Rect uv, bool stretch, Color tint)
         {
             if (texture == null) return;
             if (iconIndex == icons.Count)
@@ -86,6 +107,7 @@ namespace Aoc.Prototype
             var icon = icons[iconIndex++];
             Place(icon, rect);
             if (icon.image != texture) icon.image = texture;
+            icon.uv = uv; icon.tintColor = tint;
             icon.scaleMode = stretch ? ScaleMode.StretchToFill : ScaleMode.ScaleToFit;
             icon.BringToFront();
         }
