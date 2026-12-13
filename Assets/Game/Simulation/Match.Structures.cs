@@ -128,9 +128,14 @@ namespace Aoc.Simulation
         private bool OwnsStructure(int faction, int id) => ValidPlayer(faction) && !IsEliminated(faction) && (uint)id < structures.Count && StructureOwner(id) == faction;
 
         /// <summary>Manual open/closed and automatic gate policies; actual closing waits for a vacant cell.</summary>
+        /// <summary>Report gate command availability; authored gates remain locked until their collision transform is verified.</summary>
+        public bool CanSetGateMode(int faction, int id) => NativePlan == null && Result == MatchResult.Running &&
+            OwnsStructure(faction, id) && structures[id].Alive && structures[id].Kind == ClassicStructureKind.Gate;
+
+        /// <summary>Queue a supported gate policy without bypassing the authored collision admission gate.</summary>
         public bool QueueGateMode(int faction, int id, ClassicGateMode mode)
         {
-            if (NativePlan != null || Result != MatchResult.Running || !OwnsStructure(faction, id) || !structures[id].Alive || structures[id].Kind != ClassicStructureKind.Gate || (uint)mode > (uint)ClassicGateMode.TemporaryClosed) return false;
+            if (!CanSetGateMode(faction,id) || (uint)mode > (uint)ClassicGateMode.TemporaryClosed) return false;
             orders.Add(new Order { Kind = OrderKind.GateMode, Faction = faction, TargetId = id, ExpectedItem = (int)mode }); return true;
         }
         public bool QueueStructureRepair(int faction, int id)

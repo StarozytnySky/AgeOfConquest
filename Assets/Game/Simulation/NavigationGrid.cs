@@ -24,6 +24,11 @@ namespace Aoc.Simulation
         private readonly int[] travelCosts;
         private readonly CellMinHeap weightedQueue;
         private int obstacleCount;
+        // Allocated only for explicitly registered multi-cell footprints. Legacy single-cell
+        // dynamic obstacles remain independent from reference-counted footprint owners.
+        private bool[] legacyDynamic;
+        private int[] footprintCounts;
+        private readonly Dictionary<int, int[]> dynamicFootprints = new Dictionary<int, int[]>();
         public int Revision { get; private set; }
         private readonly int[][] fields;
         private readonly int[] goals;
@@ -139,9 +144,67 @@ namespace Aoc.Simulation
         {
             ValidateCell(x, z);
             int cell = z * WidthCells + x;
-            if (staticBlocked[cell] || blocked[cell] == value) return;
+            if (staticBlocked[cell]) return;
+            if (legacyDynamic != null) legacyDynamic[cell] = value;
+            bool effective = value || (footprintCounts != null && footprintCounts[cell] != 0);
+            if (UpdateBlockedCell(cell, effective)) InvalidateRoutes();
+        }
+
+        /// <summary>Atomically replace one obstacle owner's exact row-major cell footprint.
+        /// Static terrain and other owners are never cleared. An empty set removes that owner.
+        /// No source-coordinate or gate-state assumptions are made by this grid primitive.</summary>
+        internal void ReplaceDynamicFootprint(int ownerId, IReadOnlyList<int> cells)
+        {
+            if (ownerId < 0) throw new ArgumentOutOfRangeException(nameof(ownerId));
+            if (cells == null) throw new ArgumentNullException(nameof(cells));
+            var unique = new SortedSet<int>();
+            foreach (int cell in cells)
+            {
+                if ((uint)cell >= CellCount) throw new ArgumentOutOfRangeException(nameof(cells));
+                unique.Add(cell);
+            }
+            dynamicFootprints.TryGetValue(ownerId, out int[] previous);
+            if (previous == null && unique.Count == 0) return;
+            var next = new int[unique.Count];
+            unique.CopyTo(next);
+            if (previous != null && previous.Length == next.Length)
+            {
+                bool same = true;
+                for (int i = 0; i < next.Length; i++) if (previous[i] != next[i]) { same = false; break; }
+                if (same) return;
+            }
+            if (footprintCounts == null)
+            {
+                footprintCounts = new int[CellCount];
+                legacyDynamic = new bool[CellCount];
+                for (int i = 0; i < CellCount; i++) legacyDynamic[i] = blocked[i] && !staticBlocked[i];
+            }
+            // Only effective changes invalidate fields. Cells common to both footprints
+            // are evaluated after all increments/decrements to avoid transient revisions.
+            if (previous != null) foreach (int cell in previous) footprintCounts[cell]--;
+            foreach (int cell in next) footprintCounts[cell]++;
+            bool changed = false;
+            if (previous != null) foreach (int cell in previous)
+                changed |= UpdateBlockedCell(cell, staticBlocked[cell] || legacyDynamic[cell] || footprintCounts[cell] != 0);
+            foreach (int cell in next)
+                changed |= UpdateBlockedCell(cell, staticBlocked[cell] || legacyDynamic[cell] || footprintCounts[cell] != 0);
+            if (next.Length == 0) dynamicFootprints.Remove(ownerId);
+            else dynamicFootprints[ownerId] = next;
+            if (changed) InvalidateRoutes();
+        }
+
+        /// <summary>Update the effective occupancy flag without invalidating the route cache per cell.</summary>
+        private bool UpdateBlockedCell(int cell, bool value)
+        {
+            if (blocked[cell] == value) return false;
             blocked[cell] = value;
             obstacleCount += value ? 1 : -1;
+            return true;
+        }
+
+        /// <summary>Invalidate all route caches once after an effective occupancy change.</summary>
+        private void InvalidateRoutes()
+        {
             Revision++;
             for (int i = 0; i < goals.Length; i++) goals[i] = -1;
             for (int i = 0; i < slots.Length; i++) slots[i] = -1;

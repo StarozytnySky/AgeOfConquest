@@ -291,7 +291,8 @@ namespace Aoc.Frontend
             {
                 "Terrain IDs + starts", "Object positions", "Height (raw byte)", "Light (raw byte)",
                 "Pass mask (raw bits)", "Transition (raw IDs)", "Decoration (presence)",
-                "Authored settlement topology", "Conservative land navigation", "Source-resolution land mask"
+                "Authored settlement topology", "Conservative land navigation", "Source-resolution land mask",
+                "Fortification mask candidate (local pack)"
             }, 0) { name = "native-map-layer-picker" };
             var preview = new Image { scaleMode = ScaleMode.ScaleToFit };
             preview.style.width = 320;
@@ -336,7 +337,9 @@ namespace Aoc.Frontend
                         details.text += "\nOriginal victory declaration: " + victory;
                     if (layerPicker.index == 8 && diagnosticNavigation == null)
                         diagnosticNavigation = assembly.CreateDiagnosticNavigation();
-                    nativeMapPreview = layerPicker.index == 7 ? NativeMapCatalog.LoadAssemblyPreview(assembly)
+                    string footprintSummary=null;
+                    nativeMapPreview = layerPicker.index == 10 ? NativeMapCatalog.LoadFortificationPreview(assembly,out footprintSummary)
+                        : layerPicker.index == 7 ? NativeMapCatalog.LoadAssemblyPreview(assembly)
                         : layerPicker.index == 8 ? NativeMapCatalog.LoadAssemblyPreview(assembly, diagnosticNavigation)
                         : layerPicker.index == 9 ? NativeMapCatalog.LoadAssemblyPreview(assembly, fineLand: true)
                         : layerPicker.index == 1 ? NativeMapCatalog.LoadPreview(map)
@@ -347,6 +350,7 @@ namespace Aoc.Frontend
                             _ => throw new System.InvalidOperationException("Unknown preview layer.")
                         });
                     preview.image = nativeMapPreview;
+                    if (footprintSummary!=null) details.text += "\n" + footprintSummary;
                     developmentPlan=NativeMapCatalog.RiversideDevelopmentPlan(map,assembly,scenario);
                     if (developmentPlan!=null)
                     {
@@ -360,7 +364,7 @@ namespace Aoc.Frontend
             panel.Add(details);
             panel.Add(description);
             panel.Add(layerPicker);
-            panel.Add(Text("Native XY samples — diagnostic, not engine projection. Terrain uses representative spring texture colors and gold crosses for declared player starts; pass bits are not interpreted as walkability. Topology uses exact source wall points: yellow gates, red unresolved joints, magenta unclassified objects. Land views compare a conservative coarse mask with sampled source-resolution bits, not dynamic native pathfinding.", "muted"));
+            panel.Add(Text("Native XY samples — diagnostic, not engine projection. Terrain uses representative spring texture colors and gold crosses for declared player starts; pass bits are not interpreted as walkability. Topology uses exact source wall points: yellow gates, red unresolved joints, magenta unclassified objects. Land views compare a conservative coarse mask with sampled source-resolution bits, not dynamic native pathfinding. Fortification preview requires the local native-footprints.json pack: green = overlapping bits, orange = absent bits.", "muted"));
             panel.Add(preview);
             panel.Add(warning);
             panel.Add(developmentStart);

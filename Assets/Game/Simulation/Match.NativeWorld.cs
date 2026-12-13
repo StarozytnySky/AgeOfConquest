@@ -9,12 +9,59 @@ namespace Aoc.Simulation
         private readonly Dictionary<int,int> owners = new Dictionary<int,int>();
         public NativeWorldAssembly Assembly { get; }
         public ClassicMatchOptions Options { get; }
+        private readonly Position[] sourceStarts;
+
+        /// <summary>Return the original selected slot's camera start, when a verified declaration was supplied.</summary>
+        public bool TryGetSourceStart(int faction, out Position position)
+        {
+            position = default;
+            if (sourceStarts == null || (uint)faction >= sourceStarts.Length) return false;
+            position = sourceStarts[faction];
+            return true;
+        }
+
+        /// <summary>Construct the explicit two-slot Riverside policy from validated scenario declarations.
+        /// Fog remains a development preview override; no other map or script is admitted here.</summary>
+        public static NativeMatchPlan CreateRiversidePreview(NativeWorldAssembly assembly, NativeScenarioMetadata scenario)
+        {
+            if (assembly == null || scenario == null) throw new ArgumentNullException();
+            if (assembly.Source.Width != 8192 || assembly.Source.Height != 8192 ||
+                !PropertyEquals(scenario.GameProperties, "victory_condition", "1 Elimination") ||
+                !PropertyEquals(scenario.GameProperties, "victory_threshold", "0") ||
+                !PropertyEquals(scenario.GameProperties, "season", "spring") ||
+                !PropertyEquals(scenario.GameProperties, "start_map", "1") ||
+                !PropertyEquals(scenario.GameProperties, "start_player", "1") ||
+                !PropertyEquals(scenario.GameProperties, "single_only", "0"))
+                throw new ArgumentException("Unsupported Riverside scenario declarations.");
+            int selectable = 0;
+            foreach (var player in scenario.Players) if (player.HumanCapable) selectable++;
+            var roman = scenario.Players[0]; var gaul = scenario.Players[1];
+            if (selectable != 2 || !roman.AiCapable || !gaul.AiCapable ||
+                roman.Race != "Roman" || gaul.Race != "Gaul" ||
+                !PropertyEquals(roman.Attributes, "allied", "0") || !PropertyEquals(gaul.Attributes, "allied", "0") ||
+                !PropertyEquals(roman.Attributes, "bonus", "-1") || !PropertyEquals(gaul.Attributes, "bonus", "-1") ||
+                !PropertyEquals(roman.Attributes, "AI", "") || !PropertyEquals(gaul.Attributes, "AI", ""))
+                throw new ArgumentException("Unsupported Riverside player declarations.");
+            var options = new ClassicMatchOptions(new[]{Civilization.Roman,Civilization.Gaul}, ClassicVictoryRule.Elimination);
+            return new NativeMatchPlan(assembly, options, new[]{1,2},
+                new[]{assembly.Project(roman.X,roman.Y),assembly.Project(gaul.X,gaul.Y)});
+        }
+
+        /// <summary>Compare an explicitly required raw source property without assigning missing values.</summary>
+        private static bool PropertyEquals(IReadOnlyDictionary<string,string> properties,string key,string expected) =>
+            properties.TryGetValue(key,out string value) && string.Equals(value,expected,StringComparison.Ordinal);
 
         /// <summary>Bind source owner codes in runtime faction order without inferring them from slot IDs.</summary>
         public NativeMatchPlan(NativeWorldAssembly assembly, ClassicMatchOptions options, IReadOnlyList<int> ownerCodes)
+            : this(assembly, options, ownerCodes, null) { }
+
+        /// <summary>Store a validated, immutable scenario start list independently of economic home sites.</summary>
+        private NativeMatchPlan(NativeWorldAssembly assembly, ClassicMatchOptions options,
+            IReadOnlyList<int> ownerCodes, Position[] starts)
         {
             Assembly = assembly ?? throw new ArgumentNullException(nameof(assembly));
             Options = options ?? throw new ArgumentNullException(nameof(options));
+            sourceStarts = starts == null ? null : (Position[])starts.Clone();
             if (ownerCodes == null || ownerCodes.Count != options.PlayerCount || !options.EnableInfrastructure ||
                 options.GenerateTeutonCamps || options.TeutonCampCount != 0 || options.CaveCount != 0 || options.ScenarioCargoBoats)
                 throw new ArgumentException("Authored matches require explicit owners and no generated or duplicate authored objects.");

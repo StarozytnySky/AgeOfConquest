@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.10.6 (Complete Classic Visuals candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.7.10.7 (Complete Classic Visuals candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Active Classic-only release sequence (supersedes historical next-stage labels)
@@ -10,7 +10,7 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 | Stage | Remaining scope | Status |
 | --- | --- | --- |
 | 0.6.6 | Complete Classic Gameplay | Audit source batch complete; two core rituals missing, 146 partial command cases awaiting paired observation; runtime acceptance open |
-| 0.6.7 | Complete Classic Visuals | 0.6.7.10.6 source candidate; 36 open acceptance tasks in seven batches; selected static decor catalog complete offline, all authored terrain IDs retained, optional light preview and footprint audit authored; runtime and complete integration open |
+| 0.6.7 | Complete Classic Visuals | 0.6.7.10.7 source candidate; 36 open acceptance tasks; native footprint placement measured, diagnostic preview and multi-owner navigation primitive authored; Riverside start policy refined; runtime and dynamic gate ownership open |
 | 0.6.8 | Save, Load & Replay | Open; authoritative state, command boundary, schema, integrity, autosave, replay and migrations |
 | 0.6.9 | Map & Scenario Editor | Open; original map/scenario semantics, validation, trigger and event editing |
 | 0.6.10 | Audio, Tutorial & Classic Polish | Open; tutorial, audio and original multiplayer modes before parity gate |
@@ -20,7 +20,7 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 
 ### 0.6.7 — Complete Classic Visuals — consolidated remaining work (audit 2026-12-13)
 
-**Baseline:** 0.6.7.9 consolidated re-audit; current source candidate 0.6.7.10.6. The owner prioritized original authored maps over the random generator. All 36 acceptance tasks remain open (six architecture/map tasks, replacing the former five); A01–A05, H05, T01, T03, T04, C01 and C02 have partial implementation (11/36); A06 is deferred until Custom Map loading works.
+**Baseline:** 0.6.7.9 consolidated re-audit; current source candidate 0.6.7.10.7. The owner prioritized original authored maps over the random generator. All 36 acceptance tasks remain open (six architecture/map tasks, replacing the former five); A01–A05, H05, T01, T03, T04, C01 and C02 have partial implementation (11/36); A06 is deferred until Custom Map loading works.
 **Status:** Source implementation and offline checks are not runtime acceptance. Original streams 0.6.7.1–0.6.7.7 remain acceptance categories. Continuation batches below are implementation packages; use larger batches when practical. The additional map task is a scope clarification, not a new game mode or a visual parity percentage.
 
 **Scope:** original Celtic Kings: Rage of War only. Adventure is optional and deferred. Remastered HD is blocked. Gameplay-dependent corrections (e.g. fortress collision, authoritative projectile impacts, rituals, neutral control) must be tracked against 0.6.6 as well; do not silently change simulation balance in a graphics-only patch. New graphics technologies or HD assets are not required here. Full multi-hour soak and cross-system release acceptance remain in 0.6.11; 0.6.7 still requires its own visual/runtime evidence and representative 20k full-render verification.
@@ -63,11 +63,13 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
   - **Acceptance:** Lossless in-scope source decoding and consistent native metadata; establish authoritative grid semantics and source-backed map geometry; no invented missing data.
   - **0.6.7.10.5:** Source decoration bit fields and screenshot-based projection fit recovered; complete source semantics still open.
   - **0.6.7.10.6:** Re-audited terrain, transition and light grids for all 22 strategic maps; 1,736,704 transition samples all zero, light bytes 0–21. Exact light/transition blend and source rule semantics remain open.
+  - **0.6.7.10.7:** Audited 113 selectable slots and home candidates in all 22 maps; 104 unique candidate owner homes, only 96 with matching race. Source rule scripts and timeout hashes recorded; general owner/start mapping remains open.
 - [ ] **A02 — Classic Map Selection:** Browse installed authored maps with source description, size, player slots and preview. Separate from Random Map.
   - **0.6.7.10.1:** Partial. Local integrity-checked catalog; menu separates Random Map from Custom Map. Native XY schematic preview and actual slot metadata; three maps have human-only declared slots. Start is disabled; no silent generated fallback. Unity UI validation, actual terrain preview, configuration and ready-state gating remain open.
   - **0.6.7.10.2:** Source-space terrain-ID preview with native player starts and six diagnostic alternatives authored; existing local catalogs compatible. Unity UI verification and launch remain open; this is not the native isometric map render.
   - **0.6.7.10.3:** Ten diagnostic preview modes, including exact source topology and fine/coarse land masks, with source scenario validation. Unity runtime and Start remain open.
   - **0.6.7.10.4:** Separate experimental Riverside preview action connected to the scene loader; normal Custom Map launch remains disabled. No Unity execution evidence.
+  - **0.6.7.10.7:** Optional eleventh Custom Map diagnostic compares native fortification mask candidate samples to map pass bits. Riverside admission validates explicit scenario/player metadata; normal Start remains disabled.
   - **Acceptance:** List all installed compatible maps; accurate terrain preview and native player/AI restrictions; selection and options actually launch the chosen map once A05 is implemented.
 - [ ] **A03 — Native Settlement Topology:** Recover real layouts, classes, connected perimeters and gates from authored maps before designing random templates.
   - **0.6.7.10.1:** Partial. Exact settlement inspection is now the default (`--raw-scan` retains historical fragment scan). Across all 22 maps: 1,164 settlement elements, 111 layouts containing walls/gates, 4,568 connection endpoints, 4,439 unique exact tower matches, zero settlement parse failures. Non-exact joints, coordinate transform, authoritative topology and collisions remain open. Previous 182-record fragment audit is historical.
@@ -77,6 +79,7 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
   - **Acceptance:** Source-backed layout, object identity, real joints/entry gaps and full footprints; render, targeting, collision and navigation agree.
   - **0.6.7.10.5:** Source positions and optional native static architecture, tower and village variants restored where decoded. Runtime wall connections still require paired capture.
   - **0.6.7.10.6:** All 192 selected static/decor variants decode for each season. Exact source footprints audited for 36 wall/gate/tower classes; placement transform and dynamic panel rasterization are unverified.
+  - **0.6.7.10.7:** Measured fixed local-Y inversion and nearest-cell anchor candidate over 4,584 fortifications: 376,999/379,292 sample overlaps (99.40%). Dynamic ownership and missing samples remain open.
 - [ ] **A04 — Architecture, Gates & Navigation:** Native service/building variants, independent source layers, seasonal states, gate motion/shadows and navigation footprints.
   - **0.6.7.10:** Partial. Existing gate classes `GGate0–7` and `RWallL00–07` use native layer 3 for the blocking panel; static state only. The optional service pack includes 32 layers and 11 silhouettes per season; ten base service variants are wired and two alternates await layout selection. Preserve original classes, correct Roman tavern and retain old atlas fallback.
   - **0.6.7.10.1:** No new runtime architecture changes. Source-specific footprints, connected perimeters, depth sorting, motion and shadow transitions remain open; do not infer them from the schematic preview.
@@ -86,6 +89,7 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
   - **Acceptance:** Original classes, state sprites, matching gate collision and depth order for both nations and seasons, no duplicates or invented shadows.
   - **0.6.7.10.5:** Corrected authored visual scale and tower variants; native gate animation, footprint and runtime routes remain open.
   - **0.6.7.10.6:** 108 seasonal footprint references decoded (36 classes, identical across seasons); all 16 gate classes declare three type-10 points. Centered mask overlap on six Riverside gates is incomplete. Do not clear original map pass bits or enable dynamic gates from this evidence alone.
+  - **0.6.7.10.7:** Reference-counted multi-cell navigation ownership and atomic cache invalidation authored; 72 orientation/origin hypotheses for each of six Riverside gates select local Y flip. Three Roman gates fully overlap; three Gallic gates do not. Dynamic gate commands remain disabled; UI reports that explicitly.
 - [ ] **A05 — Native Map Integration:** Provide a distinct authored-world input to simulation, navigation and renderer. Preserve terrain, heights, paths, units, buildings, ownership, starts and scenario rules. Connect exact native data, without regenerating the map.
   - **0.6.7.10.1:** Partial groundwork. Local source payload contract and catalog are available; no gameplay world constructed from it. Establish projection/scale, authoritative grids, native class mappings, neutral factions, ownership and start/scenario rules, then connect world loading, restart identity and error handling. Human-only maps must not be silently offered as AI scenarios. Save/replay persistence follows 0.6.8.
   - **0.6.7.10.2:** `NativeWorldSource` C# source-space snapshot and checksum-gated frontend loader authored; all six grids plus object XML. It is not a playable world. Riverside remains blocked until source-backed projection, class/owner mapping, scenario rules and actual Match/render/navigation construction are integrated. No random substitute.
@@ -94,6 +98,7 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
   - **Acceptance:** At least one real authored map loaded and compared end-to-end before expanding to all supported maps; no procedural substitute and no accidental AI or object changes; deterministic map identity and verified navigation. Unsupported authored map rules must be explicit blockers.
   - **0.6.7.10.5:** Native decoration renderer attached to authored world; runtime validation, unsupported objects and scenario rules remain open.
   - **0.6.7.10.6:** Source/import coverage of 41,198 grid placements and 5,455 selected static records across all 22 maps; only Riverside is admitted as a development preview. Scenario declarations audited; runtime starts, ownership/AI and victory behavior remain open.
+  - **0.6.7.10.7:** Riverside preview now validates explicit elimination/start/player declarations and uses source slot camera position rather than townhall center at initialization. Existing elimination implementation matches 180-second source constant; runtime and full scripts/AI/relations remain open.
 - [ ] **A06 — Classic Random Map Generator:** Retain the existing separate generated world route, then adapt it to source-backed native settlement templates, object placement and map restrictions after A01–A05.
   - **0.6.7.10.1:** No generator changes. Existing playable random route preserved; no new speculative layouts.
   - **0.6.7.10.2:** Random generator unchanged; deferred behind the authored world path.
@@ -203,7 +208,8 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 - 133/133 Python tests passed across 14 suites; 16 NUnit cases authored, not executed. Both seasonal service packs were exported and all 64 body layer crops and 22 shadows verified against source decoding. No original game or Unity runtime was executed.
 - Historical continuation after 0.6.7.10.4: compile and validate Riverside development preview, recover scenario/start rules and native dynamic gate footprints, integrate unbound objects and source geometry, and calibrate before expanding authored map admission. A01–A05 remain partial; A06 is deferred. No source-only changes count as runtime acceptance.
 - Historical continuation after 0.6.7.10.5: recover remaining decoration encodings, native lighting/transitions, footprints and scenario rules.
-- Current continuation after 0.6.7.10.6: compare regenerated decoration packs and full terrain layers in Riverside (F8 with F9 off/on), resolve exact blend/lighting and source gate placement/closure, then scenario rules and authored admission. 0 accepted / 11 partial / 25 other open tasks. 159 Python tests passed; five NUnit cases not executed. Remastered HD blocked.
+- Historical continuation after 0.6.7.10.6: compare regenerated decoration packs and full terrain layers in Riverside (F8 with F9 off/on), resolve exact blend/lighting and source gate placement/closure, then scenario rules and authored admission. 0 accepted / 11 partial / 25 other open tasks. 159 Python tests passed; five NUnit cases not executed. Remastered HD blocked.
+- Current continuation after 0.6.7.10.7: verify the local footprint comparison and original camera start in Unity; recover the dynamic gate-panel ownership/closed-open mask and native approach/exit rules without clearing unrelated static cells; validate original scenario starts, AI and victory runtime before expanding authored admission. 0 accepted / 11 partial / 25 other open. 164 Python tests passed; four new NUnit tests authored, not executed. Remastered HD blocked.
 
 #### Historical source checkpoint record (0.6.7 to 0.6.7.9)
 

@@ -162,6 +162,31 @@ namespace Aoc.Simulation
             return type != 0;
         }
 
+        /// <summary>Project a 128-square source fortification mask into world-row-major fine navigation cells.
+        /// This measured candidate flips local Y and rounds anchors to the nearest 16-unit cell (ties down).
+        /// It is for diagnostics only: static map bits may have other owners and must not be cleared.</summary>
+        public int[] ProjectFortificationMaskCandidate(int sourceId, NativeMapGrid footprint)
+        {
+            if (footprint == null || footprint.Layer != NativeGridLayer.Pass ||
+                footprint.Columns != 128 || footprint.Rows != 128 || footprint.Step != 16)
+                throw new ArgumentException("Expected a native fortification pass mask.", nameof(footprint));
+            if (!TryGetObject(sourceId,out var obj) ||
+                (obj.Role != NativeObjectRole.Wall && obj.Role != NativeObjectRole.Gate && obj.Role != NativeObjectRole.Tower))
+                throw new ArgumentException("Expected an authored fortification.",nameof(sourceId));
+            int columns = Source.Width / 16, rows = Source.Height / 16;
+            int centerX = (obj.Source.X + 7) / 16, centerY = (obj.Source.Y + 7) / 16;
+            var cells = new List<int>();
+            for (int y=0;y<128;y++)
+            for (int x=0;x<128;x++)
+            {
+                if (footprint.Sample(x,y)==0) continue;
+                int sx=centerX+x-64, sy=centerY-y+64;
+                if ((uint)sx >= columns || (uint)sy >= rows) continue;
+                cells.Add((rows-1-sy)*columns+sx);
+            }
+            return cells.ToArray();
+        }
+
         /// <summary>Look up original stable identity; never use a dense index as a source ID.</summary>
         public bool TryGetObject(int id, out NativePlacedObject value) => byId.TryGetValue(id, out value);
 

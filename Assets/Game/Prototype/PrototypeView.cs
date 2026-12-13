@@ -569,7 +569,7 @@ namespace Aoc.Prototype
                 fidelitySpriteScale = profile.SpriteScale;
             }
             cameraRig = new ClassicCameraRig(new Rect(-halfWidth, -halfDepth, halfWidth * 2f, halfDepth * 2f),
-                HomeFocus(), Terrain == null ? 0f : 12f, pitch, yaw, zoom,
+                InitialFocus(), Terrain == null ? 0f : 12f, pitch, yaw, zoom,
                 authored ? ClassicCameraRig.AuthoredMinimumZoom : ClassicCameraRig.MinimumZoom);
             cameraRig.Apply(view);
             GameObject sun = new GameObject("Sun");
@@ -1058,6 +1058,10 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Get the home settlement center, or the map center for isolated benchmarks.</summary>
+        /// <summary>Use the verified authored slot's original camera start only during initialization.</summary>
+        private Vector3 InitialFocus() => nativePlan != null && nativePlan.TryGetSourceStart(0,out Position start)
+            ? ToWorld(start) : HomeFocus();
+
         private Vector3 HomeFocus() => match.SettlementCount > 0 ? ToWorld(match.SettlementAt(0).Position) : Vector3.zero;
 
         /// <summary>Center the camera on the mean position of living selected units.</summary>

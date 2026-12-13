@@ -96,7 +96,7 @@ namespace Aoc.Prototype
                     if (mouse.leftButton.wasPressedThisFrame)
                     {
                         if (row == 6) match.QueueStructureRepair(0,selectedStructure);
-                        else match.QueueGateMode(0,selectedStructure,GatePanelMode(row));
+                        else if (match.CanSetGateMode(0,selectedStructure)) match.QueueGateMode(0,selectedStructure,GatePanelMode(row));
                     }
                     return mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame;
                 }
@@ -267,11 +267,13 @@ namespace Aoc.Prototype
                 {
                     int remaining = match.GateOverrideRemaining(s.Id);
                     string suffix = remaining > 0 ? $" ({(remaining+Match.TicksPerSecond-1)/Match.TicksPerSecond}s)" : "";
-                    battleHud.Box(StructurePanelRect(1),"Automatic",false,s.GateMode == ClassicGateMode.Automatic);
-                    DrawFidelityCommand(StructurePanelRect(2),"Keep open","open-gate",s.GateMode == ClassicGateMode.Open);
-                    DrawFidelityCommand(StructurePanelRect(3),"Keep closed","close-gate",s.GateMode == ClassicGateMode.Closed);
-                    DrawFidelityCommand(StructurePanelRect(4),"Open 10s" + (s.GateMode == ClassicGateMode.TemporaryOpen ? suffix : ""),"open-gate",s.GateMode == ClassicGateMode.TemporaryOpen);
-                    DrawFidelityCommand(StructurePanelRect(5),"Close 10s" + (s.GateMode == ClassicGateMode.TemporaryClosed ? suffix : ""),"close-gate",s.GateMode == ClassicGateMode.TemporaryClosed);
+                    bool gateEnabled = match.CanSetGateMode(0,s.Id);
+                    battleHud.Box(StructurePanelRect(1),gateEnabled ? "Automatic" : "Gate collision not verified",
+                        false,gateEnabled && s.GateMode == ClassicGateMode.Automatic);
+                    DrawFidelityCommand(StructurePanelRect(2),"Keep open","open-gate",gateEnabled && s.GateMode == ClassicGateMode.Open,gateEnabled);
+                    DrawFidelityCommand(StructurePanelRect(3),"Keep closed","close-gate",gateEnabled && s.GateMode == ClassicGateMode.Closed,gateEnabled);
+                    DrawFidelityCommand(StructurePanelRect(4),"Open 10s" + (s.GateMode == ClassicGateMode.TemporaryOpen ? suffix : ""),"open-gate",gateEnabled && s.GateMode == ClassicGateMode.TemporaryOpen,gateEnabled);
+                    DrawFidelityCommand(StructurePanelRect(5),"Close 10s" + (s.GateMode == ClassicGateMode.TemporaryClosed ? suffix : ""),"close-gate",gateEnabled && s.GateMode == ClassicGateMode.TemporaryClosed,gateEnabled);
                     DrawFidelityCommand(StructurePanelRect(6),"Repair (500 gold)","repair",false,match.CanRepairStructure(0,s.Id));
                 }
                 else if (OwnStructureSelection)

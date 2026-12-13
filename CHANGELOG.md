@@ -1,3 +1,10 @@
+# 0.6.7.10.7 — Native Fortifications, Navigation & Scenario Integration (candidate)
+
+- Measure Y-inverted nearest-cell source fortification placement on all 22 strategic maps and provide optional local mask comparison in Custom Map.
+- Add independent reference-counted multi-cell navigation footprints with one cache invalidation per effective change; do not activate unverified native gate collision ownership.
+- Validate Riverside scenario/player declarations, use original slot camera start and expose gate command unavailability.
+- Audit original gate scripts and elimination constants; 164 Python tests pass across 17 suites; four NUnit tests authored, execution pending.
+
 # 0.6.7.10.6 — Native Terrain, Decoration & Architecture Completion (candidate)
 
 - Decode observed kind-0 direct-color RGB555 RLE2 frames, including 16/32-bit row offsets; recover all 33 missing seasonal decoration variants.

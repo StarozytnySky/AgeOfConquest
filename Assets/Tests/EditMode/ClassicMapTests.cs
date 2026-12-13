@@ -205,6 +205,7 @@ namespace Aoc.Tests
             Assert.That(match.SettlementEconomyAt(1).Population, Is.EqualTo(65));
             Assert.That(match.TryGetNativeBinding(21,out var gate), Is.True);
             Assert.That(match.StructureAt(gate.RuntimeId).Position, Is.EqualTo(assembly.Project(1000,1000)));
+            Assert.That(match.CanSetGateMode(0,gate.RuntimeId), Is.False);
             Assert.That(match.QueueGateMode(0,gate.RuntimeId,ClassicGateMode.Open), Is.False);
             Assert.That(match.TrySetObstacle(1,511,true), Is.False);
             Assert.That(match.HomeSettlement(1), Is.EqualTo(1));
@@ -227,6 +228,93 @@ namespace Aoc.Tests
             Assert.That(plan.TryResolveOwner(3,out faction), Is.False);
             Assert.Throws<ArgumentException>(() => new NativeMatchPlan(assembly,options,new[] {1,1}));
             Assert.Throws<InvalidOperationException>(() => Match.CreateAuthored(plan));
+        }
+
+        /// <summary>Project local mask Y in reverse and round half-cell anchor coordinates down.</summary>
+        [Test]
+        public void FortificationMaskCandidateProjectsNativeCells()
+        {
+            var files=NativeAssemblyFiles();
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],6,1));
+            var bits=new byte[128*128/8];
+            int a=64*128+64,b=65*128+65;
+            bits[a>>3]|=(byte)(1<<(a&7)); bits[b>>3]|=(byte)(1<<(b&7));
+            var mask=NativeMapGrid.Decode(NativeGridLayer.Pass,GridBytes(16,1,2048,2048,bits),2048,2048);
+            int[] cells=assembly.ProjectFortificationMaskCandidate(21,mask);
+            Assert.That(cells,Is.EqualTo(new[]{(511-62)*512+62,(511-61)*512+63}));
+            Assert.Throws<ArgumentException>(()=>assembly.ProjectFortificationMaskCandidate(20,mask));
+            Assert.Throws<ArgumentException>(()=>assembly.ProjectFortificationMaskCandidate(21,assembly.Source.Grid(NativeGridLayer.Pass)));
+        }
+
+        /// <summary>Verified scenario start coordinates remain independent of authored economic homes.</summary>
+        [Test]
+        public void RiversidePlanRetainsSourceStarts()
+        {
+            var files = NativeAssemblyFiles();
+            var assembly = new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n => files[n],6,1));
+            void Put(string name,string xml) => files[name] = System.Text.Encoding.UTF8.GetBytes(xml);
+            Put("game.xml","<game><properties adventure=\"0\" victory_condition=\"1 Elimination\" victory_threshold=\"0\" season=\"spring\" start_map=\"1\" start_player=\"1\" single_only=\"0\"/></game>");
+            Put("map.xml","<map><size x=\"8192\" y=\"8192\"/></map>");
+            for (int i=0;i<16;i++)
+                Put("player"+i+".xml",$"<playerdata id=\"{i}\" startx=\"{(i==0?7239:1219)}\" starty=\"{(i==0?1691:3179)}\" control=\"{(i<2?"Both":"Computer")}\" race=\"{(i==0?"Roman":"Gaul")}\" AI=\"\" allied=\"0\" bonus=\"-1\"/>");
+            var metadata=NativeScenarioMetadata.Load(8192,8192,n=>files[n]);
+            var plan=NativeMatchPlan.CreateRiversidePreview(assembly,metadata);
+            Assert.That(plan.Options.VictoryRule,Is.EqualTo(ClassicVictoryRule.Elimination));
+            Assert.That(plan.TryGetSourceStart(0,out var start),Is.True);
+            Assert.That(start,Is.EqualTo(assembly.Project(7239,1691)));
+            Assert.That(plan.TryGetSourceStart(1,out start),Is.True);
+            Assert.That(start,Is.EqualTo(assembly.Project(1219,3179)));
+            Assert.That(plan.TryGetSourceStart(2,out _),Is.False);
+            Put("game.xml","<game><properties adventure=\"0\" victory_condition=\"4 Time limit (score)\" season=\"spring\"/></game>");
+            Assert.Throws<ArgumentException>(()=>NativeMatchPlan.CreateRiversidePreview(assembly,
+                NativeScenarioMetadata.Load(8192,8192,n=>files[n])));
+        }
+
+        /// <summary>Overlapping dynamic footprints cannot clear another owner or static terrain.</summary>
+        [Test]
+        public void DynamicFootprintsAreAtomicAndIndependent()
+        {
+            var world=WorldLayout.Prototype;
+            int width=world.Columns(NavigationGrid.CellSize);
+            var mask=new bool[width*world.Rows(NavigationGrid.CellSize)];
+            mask[1]=true;
+            var nav=new NavigationGrid(mask,world);
+            nav.ReplaceDynamicFootprint(10,new[]{1,2,3,3});
+            Assert.That(nav.Revision,Is.EqualTo(1));
+            nav.ReplaceDynamicFootprint(11,new[]{2,3,4});
+            Assert.That(nav.Revision,Is.EqualTo(2));
+            nav.ReplaceDynamicFootprint(10,Array.Empty<int>());
+            Assert.That(nav.Revision,Is.EqualTo(2));
+            Assert.That(nav.IsBlocked(1,0),Is.True);
+            Assert.That(nav.IsBlocked(2,0),Is.True);
+            Assert.Throws<ArgumentOutOfRangeException>(()=>nav.ReplaceDynamicFootprint(11,new[]{5,-1}));
+            Assert.That(nav.IsBlocked(4,0),Is.True);
+            nav.ReplaceDynamicFootprint(11,new[]{4,5});
+            Assert.That(nav.Revision,Is.EqualTo(3));
+            Assert.That(nav.IsBlocked(2,0),Is.False);
+            Assert.That(nav.IsBlocked(5,0),Is.True);
+            nav.ReplaceDynamicFootprint(11,Array.Empty<int>());
+            Assert.That(nav.Revision,Is.EqualTo(4));
+            Assert.That(nav.IsBlocked(1,0),Is.True);
+            Assert.That(nav.IsBlocked(5,0),Is.False);
+        }
+
+        /// <summary>Legacy one-cell obstacles and independent multi-cell owners can coexist without clearing each other.</summary>
+        [Test]
+        public void DynamicFootprintPreservesLegacyObstacles()
+        {
+            var world=WorldLayout.Prototype;
+            int width=world.Columns(NavigationGrid.CellSize);
+            var nav=new NavigationGrid(new bool[width*world.Rows(NavigationGrid.CellSize)],world);
+            nav.SetDynamicBlocked(2,0,true);
+            nav.ReplaceDynamicFootprint(1,new[]{2,3});
+            nav.SetDynamicBlocked(3,0,false);
+            Assert.That(nav.IsBlocked(3,0),Is.True);
+            nav.ReplaceDynamicFootprint(1,Array.Empty<int>());
+            Assert.That(nav.IsBlocked(2,0),Is.True);
+            Assert.That(nav.IsBlocked(3,0),Is.False);
+            nav.SetDynamicBlocked(2,0,false);
+            Assert.That(nav.IsBlocked(2,0),Is.False);
         }
 
         /// <summary>Coarse land navigation conservatively blocks any native obstacle or water sample.</summary>

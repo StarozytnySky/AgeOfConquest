@@ -168,7 +168,82 @@ namespace Aoc.Frontend
                 scenario.Players[0].Race!="Roman" || scenario.Players[1].Race!="Gaul" ||
                 !scenario.Players[0].AiCapable || !scenario.Players[1].AiCapable ||
                 !scenario.GameProperties.TryGetValue("victory_condition",out string victory) || victory!="1 Elimination") return null;
-            return new NativeMatchPlan(assembly,new ClassicMatchOptions(new[]{Civilization.Roman,Civilization.Gaul}),new[]{1,2});
+            try { return NativeMatchPlan.CreateRiversidePreview(assembly,scenario); }
+            catch (ArgumentException) { return null; }
+        }
+
+        [Serializable]
+        private sealed class FootprintPack
+        {
+            public int schema;
+            public FootprintEntry[] entries;
+        }
+
+        [Serializable]
+        private sealed class FootprintEntry
+        {
+            public string className, sha256, data;
+        }
+
+        /// <summary>Load the optional locally exported masks and compare projected bits to the original map.
+        /// Green means overlap, orange means absent; this diagnostic never modifies navigation.</summary>
+        internal static Texture2D LoadFortificationPreview(NativeWorldAssembly assembly,out string summary)
+        {
+            string path=Path.Combine(Path.GetDirectoryName(Root),"native-footprints.json");
+            var pack=JsonUtility.FromJson<FootprintPack>(System.Text.Encoding.UTF8.GetString(ReadBounded(path,512*1024)));
+            if (pack==null || pack.schema!=1 || pack.entries==null || pack.entries.Length!=36)
+                throw new InvalidDataException("Invalid local fortification mask pack.");
+            var masks=new Dictionary<string,NativeMapGrid>(StringComparer.OrdinalIgnoreCase);
+            using var sha=SHA256.Create();
+            foreach (var entry in pack.entries)
+            {
+                if (entry==null || string.IsNullOrWhiteSpace(entry.className) || entry.className.Length>64 ||
+                    !Hex(entry.sha256,64) || entry.data==null || entry.data.Length>4096 ||
+                    masks.ContainsKey(entry.className))
+                    throw new InvalidDataException("Invalid fortification mask entry.");
+                byte[] raw=Convert.FromBase64String(entry.data);
+                string digest=BitConverter.ToString(sha.ComputeHash(raw)).Replace("-","").ToLowerInvariant();
+                if (digest!=entry.sha256) throw new InvalidDataException("Fortification mask checksum mismatch.");
+                masks.Add(entry.className,NativeMapGrid.Decode(NativeGridLayer.Pass,raw,2048,2048));
+            }
+            int width=Math.Max(1,PreviewSize*assembly.Source.Width/Math.Max(assembly.Source.Width,assembly.Source.Height));
+            int height=Math.Max(1,PreviewSize*assembly.Source.Height/Math.Max(assembly.Source.Width,assembly.Source.Height));
+            var pixels=new Color32[width*height];
+            var pass=assembly.Source.Grid(NativeGridLayer.Pass);
+            int columns=pass.Columns, rows=pass.Rows;
+            for (int y=0;y<height;y++)
+            for (int x=0;x<width;x++)
+                pixels[y*width+x]=pass.Sample(x*columns/width,rows-1-y*rows/height)!=0
+                    ? new Color32(90,83,82,255) : new Color32(32,42,45,255);
+            var markers=new byte[pixels.Length];
+            int objects=0, matched=0, compared=0, missingClasses=0;
+            foreach (var obj in assembly.Objects)
+            {
+                if (obj.Role!=NativeObjectRole.Wall && obj.Role!=NativeObjectRole.Gate && obj.Role!=NativeObjectRole.Tower) continue;
+                if (!masks.TryGetValue(obj.Source.ClassName,out var mask)) { missingClasses++; continue; }
+                objects++;
+                foreach (int cell in assembly.ProjectFortificationMaskCandidate(obj.Source.Id,mask))
+                {
+                    int x=cell%columns,z=cell/columns;
+                    bool overlap=pass.Sample(x,rows-1-z)!=0;
+                    compared++; if (overlap) matched++;
+                    int pixel=(z*height/rows)*width+x*width/columns;
+                    byte marker=(byte)(overlap?1:2);
+                    if (marker>markers[pixel]) markers[pixel]=marker;
+                }
+            }
+            for (int i=0;i<pixels.Length;i++)
+                if (markers[i]!=0) pixels[i]=markers[i]==1 ? new Color32(77,202,135,255) : new Color32(247,153,75,255);
+            summary=$"Fortification candidates: {objects} objects; {matched}/{compared} mask samples overlap; {missingClasses} objects without a mask. Not collision ownership.";
+            var texture=new Texture2D(width,height,TextureFormat.RGBA32,false);
+            try
+            {
+                texture.name="Native fortification mask candidate";
+                texture.filterMode=FilterMode.Point; texture.wrapMode=TextureWrapMode.Clamp;
+                texture.SetPixels32(pixels); texture.Apply(false,true);
+                return texture;
+            }
+            catch { UnityEngine.Object.Destroy(texture); throw; }
         }
 
         /// <summary>Draw actual authored positions and wall connections over diagnostic source terrain.</summary>
