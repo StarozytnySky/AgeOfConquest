@@ -188,7 +188,7 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Draw visible living units and recent local deaths; strategic presentation remains separate.</summary>
-        internal void Render(Match match, HashSet<int> selected, Camera camera, ChunkTerrainRenderer chunks, bool strategic, float depthScale = 1f)
+        internal void Render(Match match, HashSet<int> selected, Camera camera, ChunkTerrainRenderer chunks, bool strategic, float depthScale = 1f, bool layeredServices = false)
         {
             using var renderProfile = RenderMarker.Auto();
             // Publish at most one body and one shadow per frame, even when the game is paused.
@@ -264,7 +264,7 @@ namespace Aoc.Prototype
                 VisibleCount++;
             }
 
-            DrawSupplementalWorld(match,camera,chunks);
+            DrawSupplementalWorld(match,camera,chunks,layeredServices);
             DrawCampTroops(match,camera,chunks);
             DrawCampCasualties(match,camera,chunks);
             if (arrow != null || fireArrow != null) DrawArrows(match,camera,chunks,arrow,fireArrow);
@@ -338,7 +338,7 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Render bounded neutral wildlife, independently owned services, ruins and siege engines.</summary>
-        private void DrawSupplementalWorld(Match match, Camera camera, ChunkTerrainRenderer chunks)
+        private void DrawSupplementalWorld(Match match, Camera camera, ChunkTerrainRenderer chunks, bool layeredServices)
         {
             if (local == null || (!local.HasSupplement && !local.HasFidelity)) return;
             var neutral = new Vector4(1,1,1,0);
@@ -369,6 +369,7 @@ namespace Aoc.Prototype
             for (int i = 0; i < match.StructureCount; i++)
             {
                 var structure = match.StructureAt(i);
+                if (layeredServices && (uint)structure.Kind < ClassicResearch.ServiceCount) continue;
                 if (!structure.Alive || !match.CanSeeStructure(0,i) || !chunks.IsVisible(structure.Position)) continue;
                 int owner = match.StructureOwner(i);
                 int founder = structure.Kind == ClassicStructureKind.Shipyard ? structure.Owner : structure.Site >= 0 ? match.SettlementAt(structure.Site).HomeFaction : owner;

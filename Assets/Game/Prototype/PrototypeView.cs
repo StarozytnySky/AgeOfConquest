@@ -618,7 +618,7 @@ namespace Aoc.Prototype
             territoryRenderer?.Render(view);
             classicSettlements?.Render(match, view, chunkRenderer, IsStrategicView, spriteDepthScale);
             long renderStart = System.Diagnostics.Stopwatch.GetTimestamp();
-            spriteRenderer?.Render(match, selectedIds, view, chunkRenderer, IsStrategicView, spriteDepthScale);
+            spriteRenderer?.Render(match, selectedIds, view, chunkRenderer, IsStrategicView, spriteDepthScale, classicSettlements?.UsesServiceLayers == true);
             DrawNavalVisuals();
             spriteCpuMilliseconds = (System.Diagnostics.Stopwatch.GetTimestamp()-renderStart)*1000.0/System.Diagnostics.Stopwatch.Frequency;
             RefreshHud();
@@ -682,6 +682,7 @@ namespace Aoc.Prototype
                 localAnimatedWater = chunkRenderer?.UsesAnimatedLocalWater ?? false,
                 localMapObjects = classicSettlements?.UsesLocalMapObjects ?? false,
                 localDirectionalWalls = classicSettlements?.UsesDirectionalWalls ?? false,
+                localServiceLayers = classicSettlements?.UsesServiceLayers ?? false,
                 vegetationArt = vegetationRenderer == null ? "none" : vegetationRenderer.UsesLocalFoliage ? "local-classic (grass fallback)" : vegetationRenderer.UsesClassicSprites ? "packaged-classic" : "mesh",
                 graphicsDevice = SystemInfo.graphicsDeviceType.ToString(),
                 allocatedBytes = UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong(),
@@ -698,6 +699,10 @@ namespace Aoc.Prototype
             p.arrowSprites = spriteRenderer?.VisibleArrowCount ?? 0;
             p.directionalWallSprites = classicSettlements?.VisibleDirectionalWallCount ?? 0;
             p.directionalWallBytes = classicSettlements?.DirectionalWallBytes ?? 0;
+            p.serviceSprites = classicSettlements?.VisibleServiceCount ?? 0;
+            p.gateSprites = classicSettlements?.VisibleGateCount ?? 0;
+            p.openGateSprites = classicSettlements?.VisibleOpenGateCount ?? 0;
+            p.serviceAtlasBytes = classicSettlements?.ServiceAtlasBytes ?? 0;
             p.droppedArrowVisuals = match?.ArrowVisualDropped ?? 0;
             p.localUnitShadows = spriteRenderer?.LocalShadowCount ?? 0; p.corpseSprites = spriteRenderer?.VisibleCorpseCount ?? 0;
             p.unitAtlasBytes = spriteRenderer?.UnitAtlasBytes ?? 0;

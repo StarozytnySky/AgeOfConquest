@@ -1,3 +1,11 @@
+# 0.6.7.10 — Classic Settlement Sources, Gate States & Service Layers (candidate)
+
+- Recover readable native HPFS settlement records, class IDs, relative anchors and wall/gate connection candidates from local original skirmish maps; report malformed or fragmented blocks.
+- Correct the classification of native long-wall classes: `GGate0–7` and `RWallL00–07` derive from `Gate`. Render their static open state without the original blocking panel, retaining supporting layers and prior fallback.
+- Export and render twelve seasonal service variants with independent source layers and silhouettes; correct the old Roman tavern mapping and avoid duplicate service rendering.
+- Record service and gate submissions in F8 and service atlas memory in the benchmark. 133 Python tests passed; 16 NUnit cases authored, not run.
+- Native map-to-world calibration, connected simulation perimeters, gate motion, exact depth sorting and final runtime acceptance remain open.
+
 # 0.6.7.9 — Classic Projectile Coverage & Structure HUD (candidate)
 
 - Record visible ordinary arrow traces for tower shots, independent Teuton camp archers and ranged attacks on structures; use source-declared FireArrow art for battleships.

@@ -201,6 +201,111 @@ namespace Aoc.Prototype
         /// <summary>Return one of the bounded validated atlas entries.</summary>
         internal Entry At(int index) => descriptor.entries[index];
 
+
+        /// <summary>Stable service variant IDs, matching the source-derived optional layer atlas.</summary>
+        internal static string ServiceEntryId(int slot) => slot switch
+        {
+            0 => "gaul-barracks", 1 => "gaul-blacksmith", 2 => "gaul-tavern", 3 => "gaul-arena",
+            4 => "gaul-religion", 5 => "roman-barracks", 6 => "roman-blacksmith", 7 => "roman-tavern",
+            8 => "roman-arena", 9 => "roman-religion", 10 => "gaul-arena-alt", 11 => "roman-tavern-alt",
+            _ => null
+        };
+
+        /// <summary>Resolve the base service by its logical kind and immutable founding style.</summary>
+        internal static int ServiceSlot(ClassicStructureKind kind, int nation) =>
+            (uint)kind < ClassicResearch.ServiceCount ? (int)kind + (nation == 1 ? 5 : 0) : -1;
+
+        /// <summary>Count the independently exported body layers for each source variant.</summary>
+        internal static int ServiceLayerCount(int slot) => slot switch
+        {
+            0 or 1 or 8 => 2, 2 or 3 or 4 or 10 => 3, 5 => 5, 6 or 7 or 11 => 1, 9 => 6, _ => 0
+        };
+
+        /// <summary>Return the first body layer for a valid service slot.</summary>
+        internal static int ServiceLayerStart(int slot)
+        {
+            if (ServiceEntryId(slot) == null) return -1;
+            int first = 0;
+            for (int i = 0; i < slot; i++) first += ServiceLayerCount(i);
+            return first;
+        }
+
+        /// <summary>The native Gallic barracks has no separate shadow layer.</summary>
+        internal static int ServiceShadowSlot(int slot) => slot > 0 && slot < 12 ? slot - 1 : -1;
+
+        /// <summary>Check the optional service layers without warning on older installations.</summary>
+        internal static bool HasServicePack(WorldSeason season)
+        {
+            string folder = Path.Combine(LocalClassicTerrainPack.LocalRoot,"services-" + Season(season).ToLowerInvariant());
+            return File.Exists(Path.Combine(folder,"body-layers.json")) && File.Exists(Path.Combine(folder,"body-layers.png")) &&
+                File.Exists(Path.Combine(folder,"shadows.json")) && File.Exists(Path.Combine(folder,"shadows.png"));
+        }
+
+        /// <summary>Load and validate one optional service atlas, using the existing bounded texture loader.</summary>
+        internal static LocalClassicArchitecturePack TryLoadServices(WorldSeason season, bool shadows)
+        {
+            if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return null;
+            Texture2D texture = null;
+            try
+            {
+                string key = Season(season);
+                string folder = Path.Combine(LocalClassicTerrainPack.LocalRoot,"services-" + key.ToLowerInvariant());
+                string stem = shadows ? "shadows" : "body-layers";
+                byte[] json = LocalClassicTerrainPack.ReadBounded(Path.Combine(folder, stem + ".json"), 65536);
+                var value = JsonUtility.FromJson<Descriptor>(System.Text.Encoding.UTF8.GetString(json));
+                if (!ValidServices(value,key,shadows)) throw new InvalidDataException("Invalid service architecture descriptor.");
+                texture = LocalClassicTerrainPack.LoadTexture(Path.Combine(folder, stem + ".png"),
+                    value.sha256, value.width, value.height, false, false);
+                texture.wrapMode = TextureWrapMode.Clamp;
+                texture.filterMode = FilterMode.Point;
+                return new LocalClassicArchitecturePack(value, texture);
+            }
+            catch (Exception ex) when (ex is IOException || ex is InvalidDataException || ex is UnauthorizedAccessException ||
+                ex is ArgumentException || ex is InvalidOperationException || ex is UnityException ||
+                ex is System.Security.SecurityException)
+            {
+                if (texture != null) UnityEngine.Object.Destroy(texture);
+                Debug.LogWarning("Local service layers unavailable; using existing service sprites. " + ex.Message);
+                return null;
+            }
+        }
+
+        /// <summary>Require complete ordered layer groups and exactly the supported original silhouettes.</summary>
+        internal static bool ValidServices(Descriptor value, string season, bool shadows)
+        {
+            if (value == null || value.schema != (shadows ? 6 : 5) || value.season != season || value.width != 2048 ||
+                (value.height != 512 && value.height != 1024 && value.height != 2048 && value.height != 4096) ||
+                !(value.pixelsPerWorldUnit >= 16 && value.pixelsPerWorldUnit <= 128) ||
+                string.IsNullOrEmpty(value.sha256) || value.sha256.Length != 64 ||
+                value.entries == null || value.entries.Length != (shadows ? 11 : 32)) return false;
+            int slot = shadows ? 1 : 0;
+            for (int i = 0; i < value.entries.Length; i++)
+            {
+                if (shadows) slot = i + 1;
+                else if (i == ServiceLayerStart(slot) + ServiceLayerCount(slot)) slot++;
+                Entry e = value.entries[i];
+                if (e == null || e.wallIndex != slot || e.width < 1 || e.height < 1 || e.width > 1024 || e.height > 1024 ||
+                    e.x < 2 || e.y < 2 || e.x > value.width - e.width - 2 || e.y > value.height - e.height - 2 ||
+                    e.left < -1024 || e.left > 1024 || e.top < -1024 || e.top > 1024) return false;
+                string expected = ServiceEntryId(slot);
+                if (!shadows)
+                {
+                    if (e.layerIndex < 1 || e.layerIndex > 16 || (e.layerZ != 500 && e.layerZ != 1000) ||
+                        e.sortX < -1024 || e.sortX > 1024 || e.sortY < -1024 || e.sortY > 1024 ||
+                        i > ServiceLayerStart(slot) && e.layerIndex <= value.entries[i-1].layerIndex) return false;
+                    expected += "-layer-" + e.layerIndex;
+                }
+                if (e.id != expected) return false;
+                for (int j = 0; j < i; j++)
+                {
+                    Entry other = value.entries[j];
+                    if (e.x < other.x + other.width + 2 && e.x + e.width + 2 > other.x &&
+                        e.y < other.y + other.height + 2 && e.y + e.height + 2 > other.y) return false;
+                }
+            }
+            return true;
+        }
+
         /// <summary>Release the local GPU texture once.</summary>
         public void Dispose()
         {

@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.9 (Complete Classic Visuals candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.7.10 (Complete Classic Visuals candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Active Classic-only release sequence (supersedes historical next-stage labels)
@@ -10,7 +10,7 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 | Stage | Remaining scope | Status |
 | --- | --- | --- |
 | 0.6.6 | Complete Classic Gameplay | Audit source batch complete; two core rituals missing, 146 partial command cases awaiting paired observation; runtime acceptance open |
-| 0.6.7 | Complete Classic Visuals | In progress; native HUD geometry, measured scale comparison, full water-strip export/playback, original camp/cave bodies, camp silhouettes, directional Teuton field troops and Trader graphics, shoreline transition textures, airborne shadow anchors, directional fortification gallery, independent source wall layers, timed gate policies, ordinary/fire projectile coverage and military structure HUD authored; paired visual acceptance open |
+| 0.6.7 | Complete Classic Visuals | 0.6.7.10 source candidate; 35 open acceptance tasks in seven batches; A01/A03/A04/A05 advanced, A02 still open; next: calibrated native layouts and connected perimeter; paired runtime acceptance open |
 | 0.6.8 | Save, Load & Replay | Open; authoritative state, command boundary, schema, integrity, autosave, replay and migrations |
 | 0.6.9 | Map & Scenario Editor | Open; original map/scenario semantics, validation, trigger and event editing |
 | 0.6.10 | Audio, Tutorial & Classic Polish | Open; tutorial, audio and original multiplayer modes before parity gate |
@@ -18,27 +18,167 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 | 0.7.x | Remastered HD | BLOCKED until full in-scope Classic acceptance |
 | Optional expansion | Adventure | Deferred by owner; no core acceptance dependency |
 
-### 0.6.7 — Complete Classic Visuals
+### 0.6.7 — Complete Classic Visuals — consolidated remaining work (audit 2026-12-13)
+
+**Baseline:** 0.6.7.9 consolidated re-audit; current source candidate 0.6.7.10. All 35 acceptance tasks remain open, with implementation progress in A01, A03, A04 and A05.
+**Status:** source implementation is advanced but visual parity is not accepted. The seven original substreams 0.6.7.1–0.6.7.7 remain open as acceptance categories, not as release numbers. The proposed continuation versions below are implementation batches; combine them when practical rather than releasing another atlas-only checkpoint. All 35 tasks remain open for acceptance; four architecture tasks advanced in 0.6.7.10. This is not a count of unimplemented features. Do not assign a percentage of visual parity from this count.
+
+**Scope:** original Celtic Kings: Rage of War only. Adventure is optional and deferred. Remastered HD is blocked. Gameplay-dependent corrections (e.g. fortress collision, authoritative projectile impacts, rituals, neutral control) must be tracked against 0.6.6 as well; do not silently change simulation balance in a graphics-only patch. New graphics technologies or HD assets are not required here. Full multi-hour soak and cross-system release acceptance remain in 0.6.11; 0.6.7 still requires its own visual/runtime evidence and representative 20k full-render verification.
+
+#### Current verified-source / authored baseline (not runtime sign-off)
+
+| Original stream | Already present in the 0.6.7.9 source or prior verified exports | Unresolved IDs |
+| --- | --- | --- |
+| 0.6.7.1 Camera & World Scale | Fixed orthographic rig, measured-profile lab, PNG/JSON schema 3 and comparison tools; default 45°/45° is provisional | C01–C02 |
+| 0.6.7.2 Terrain, Water & Vegetation | Original seasonal textures, 20 water frames per terrain pack, shoreline masks and wave/rock textures, 12 foliage samples per season | T01–T04 |
+| 0.6.7.3 Settlements, Buildings & Fortifications | Original camp/cave and service art, 64 directional wall bodies/shadows, 144 verified source layers; short-wall samples and long-wall gate proxy in renderer; timed gate orders | A01–A05 |
+| 0.6.7.4 Units, Animations & Shadows | Base/supplement/fidelity atlas loaders; original villagers, wildlife, ships, Teutons and Trader; Teuton death events, Trader retirement fix, shared texture caches | U01–U06 |
+| 0.6.7.5 Combat Effects & Projectiles | Ordinary/FireArrow art and shadows, bounded cosmetic traces from bow/tower/ship/camp attacks; siege stone and accepted-order effects | E01–E06 |
+| 0.6.7.6 Classic HUD & Interface | Nation-specific 80/53px reference bars, portraits, original icon states, inventory and tactical/service actions, contextual gate/port/repair routing, read-only minimap | H01–H06 |
+| 0.6.7.7 Complete Visual Audit | Comparison galleries, Fidelity Lab, F8, pair recorder, renderer benchmark, offline exporters and verifiers | C03, V01–V05 |
+
+#### Active continuation sequence (35 tracked tasks)
+
+| Batch | Scope | Open tasks | Main completion condition |
+| --- | --- | ---: | --- |
+| 0.6.7.10 | Settlement topology, architecture & gates | 5 (4 advanced) | Native connected layouts and real gate states in gameplay; continue A01/A02/A03 before closing |
+| 0.6.7.11 | Unit animations, palettes & shadows | 6 | Complete in-scope unit mapping, poses, shadows and colors |
+| 0.6.7.12 | Native combat & world effects | 6 | Native timing/effects and verified event coverage |
+| 0.6.7.13 | Native contextual HUD & input | 6 | Source-based contextual panels and input |
+| 0.6.7.14 | Terrain, water, vegetation & environment | 4 | Terrain/environment matches reference |
+| 0.6.7.15 | Camera calibration & complete local art pipeline | 3 | Measured scale and consolidated local pack verification |
+| 0.6.7.16 | Complete visual acceptance & regression closure | 5 | Actual compilation, paired evidence and measured render acceptance |
+
+**Execution order:** start reference measurement/source investigation (C01/C02) alongside A01 and E01 before making geometry or timing-dependent changes; finish calibration after the other implementation batches. Independent HUD/decoder/asset work may proceed in parallel. Large implementation batches are preferred. Run targeted compile/regression checks whenever available; reserve the complete paired runtime pass for V01–V05. A source change is not a PASS until its criteria are actually observed. If native semantics are not established, retain the blocker explicitly rather than invent a substitute or endlessly export gallery assets.
+
+#### Detailed actionable checklist
+
+##### 0.6.7.10 — Settlement topology, architecture & gates (0.6.7.3)
+
+- [ ] **A01 — Implement + verify:** Recover native settlement and fortification layout templates for both nations and site kinds; determine connection coordinate transform and scale from source and measured original maps. Do not infer a full city from gallery samples.
+  - **0.6.7.10:** Partial. Local `inspect-ck-settlements.py` scans readable HPFS settlement records from five original skirmish maps. Recovered 182 readable settlements, including 18 fortified towns (6 Gaul, 12 Roman). Of 716 source type-7 connection endpoints, 691 match a unique tower exactly and all 716 are within 16 native units. Eight matched blocks failed parsing; two additional opening tags have no recovered complete block. Native map-to-Unity transform, full template extraction and paired calibration remain open.
+  - **Acceptance:** Original layout references and deterministic template tests; measured connections rather than guessed geometry.
+- [ ] **A02 — Implement + verify:** Replace the prototype wall/tower/gate sample with connected perimeter segments, corners and entry gaps for supported fortress/city layouts; use all required directional short/long variants and stable structure identity.
+  - **0.6.7.10:** Open. The source extractor now supplies real object classes and connection candidates, but the current single-cell sample remains. Do not construct a perimeter before the native coordinate transform and footprint validation are established.
+  - **Acceptance:** Closed connected perimeter except intentional openings; no overlaps/gaps at joints; same layout used for render, pathing, targeting and selection.
+- [ ] **A03 — Investigate + implement:** Resolve actual native gate render states/layers and transitions. Native `GGate0–7` and `RWallL00–07` derive from `Gate`/`CVXGate`; source layer 3 is the Gallic middle panel or Roman bars. Recover native motion and collision behavior rather than inventing a timeline.
+  - **0.6.7.10:** Partial. All 32 seasonal gate entity definitions confirm the panel layer. Runtime now uses the native long-gate connection axes and hides only layer 3 while `GateOpen` is true, retaining other layers and the existing union shadow. Older composite packs retain prior fallback. Motion, open-shadow changes, native direction from a calibrated template and runtime collision alignment remain open.
+  - **Acceptance:** Paired open/close recording for Gaul/Rome; collision/visibility state agrees with actual opening, timed and permanent modes remain intact.
+- [ ] **A04 — Implement + verify:** Extend separate source layer rendering and sort offsets beyond the wall sample to towns, halls, service structures, towers, Stonehenge and relevant scenery; preserve appropriate union or separate shadows as source dictates.
+  - **0.6.7.10:** Partial. Added optional schema-5/6 service body-layer and silhouette atlases (32 body layers and 11 silhouettes per season); actual source crops verified. Runtime draws the five service kinds at their authoritative positions using projected source sort offsets and suppresses duplicate composite sprites. Source `layerZ` is retained but its exact rendering interpretation, equal-depth tie behavior and remaining architecture groups are open.
+  - **Acceptance:** Units and objects occlude correctly at multiple depths, both seasons and equal-depth ties; no clipping or duplicate shadow.
+- [ ] **A05 — Implement + verify:** Complete native building variant and state coverage: individual service structures, outpost/fortress/village layouts, port, camp, caves, ruins, damage/destruction/repair art where present; audit missing service silhouettes and interactive footprints.
+  - **0.6.7.10:** Partial. Corrected Roman tavern to `RTavern` / `RHouse01`; preserved alternate Gallic arena and Roman tavern variants in the local pack. Ten base service variants are wired into the runtime, two alternates await native template selection. Gallic barracks has no separate native shadow. Ports, other tower variants, damage states, native footprints and selection acceptance remain open.
+  - **Acceptance:** Both nations and AS/W, selection/ownership and fog, actual structure-state sprites; explicit evidence for any unsupported state, no invented cave shadow.
+
+##### 0.6.7.11 — Unit animations, palettes & shadows (0.6.7.4)
+
+- [ ] **U01 — Investigate + implement:** Audit all in-scope playable, neutral and transport class-to-entity mappings; replace remaining representative hero/civilian/ship/neutral mappings where native selection is established; distinguish campaign-only characters.
+  - **Acceptance:** Coverage matrix by class and pose, no silent fallback for a supported original class when complete packs are installed.
+- [ ] **U02 — Investigate + implement:** Resolve five recorded source timeline discrepancies (Viking attack/death, druid/priest defence, Roman spearman idle), direction mapping, transition timing and special poses including heal/teach, catapult construction/fire, ship action and bird takeoff/landing.
+  - **Acceptance:** Source timelines, action markers, direction and pose comparisons with original recordings; preserve known decoder constraints.
+- [ ] **U03 — Implement + verify:** Make visible casualty/retirement presentation reliable for all relevant classes, including off-screen/strategic switches and fog-safe reappearance where native behavior requires it; audit existing bounded death caches. Retain the distinct successful Trader retirement path and Teuton casualty events.
+  - **Acceptance:** No false corpses after transport; actual combat death, no hidden enemy leaks, bounded cache and correct corpse lifetime.
+- [ ] **U04 — Investigate + implement:** Resolve three historically unsupported base death shadows (RPrinciple/death, RScout/death, HeroRoman/death; revalidate current manifest), Crow/death unmatched shadow, and remaining source-backed unit/service shadows; synchronize body and shadow frames, offsets, opacity, ground slope and airborne placement.
+  - **Acceptance:** Verified manifest coverage, no substituted frames for incompatible sources; compare both original silhouette and runtime placement.
+- [ ] **U05 — Investigate + implement:** Calibrate original team-color palette/ramp, drawmode/remapping, alpha and shadow opacity. Current alpha-254 indexed mask and tint are inferred; preserve non-team RGB and selection behavior.
+  - **Acceptance:** Paired palette swatches and unit/building crops for multiple owners; no color bleeding or transparent artifacts.
+- [ ] **U06 — Implement + verify:** Complete ship reflection layering, water occlusion and native unit depth ties; check body/shadow size, anchor, direction, selection and animation cadence at near/far zoom.
+  - **Acceptance:** Both ships, wildlife, Trader, Teutons and regular units in dense overlapping scenes; no terrain clipping or off-ground shadows.
+
+##### 0.6.7.12 — Native combat & world effects (0.6.7.5)
+
+- [ ] **E01 — Investigate + implement:** Measure native bow launch, impact and flight from original playback; distinguish source animation duration (495/528 ms) from travel time. Replace the existing post-damage ten-tick trace only after the actual model is established.
+  - **Acceptance:** Deterministic release/impact tests with and without visual consumer, moving/dead target cases and unchanged gameplay unless a documented 0.6.6 correction is required.
+- [ ] **E02 — Investigate + implement:** Resolve ordinary Arrow1/2/3 variant selection, launcher and target anchor/height, fire-arrow timing and arc; retain source class mapping for archers, tower, camp and battleship.
+  - **Acceptance:** Per-source shot/impact captures; optional missing clip does not change simulation, fog privacy and no hidden endpoint leakage.
+- [ ] **E03 — Investigate + implement:** Decode and connect original damage and catapult effect entities (Damage1/2, Gule explosion/fire/smoke/shadow); determine which are used in each native event, including catapult placement and impact.
+  - **Acceptance:** Source/script or observed event mapping and render tests; correct lifetime/position, no fake damage or double hit.
+- [ ] **E04 — Investigate + implement:** Extend the decoder for unsupported Heal/Teach visual IMGRLE and remaining ritual/magic resources; inventory Death Magic, Lightning variants and other effects, map only to confirmed in-scope spells/items and actual action timing.
+  - **Acceptance:** Independent pixel/frame validation and original event playback; no invented effects for still-missing Starvation/Teuton Uprising gameplay.
+- [ ] **E05 — Investigate + implement:** Audit and integrate confirmed ambient/context effects (fire, smoke, chimney smoke, water steps, item bag, exclamation marks, feedback) not yet mapped or only partially covered; exclude campaign-only use.
+  - **Acceptance:** Source-to-event coverage table, visibility and lifetime checks, no unbounded object allocation.
+- [ ] **E06 — Verify + correct:** Stress bounded projectile, casualty and effect histories with dense battles, missing art, tactical/strategic switches and fog; check dropped counters and presentation independence.
+  - **Acceptance:** No unexplained losses or gameplay divergence; profiler and deterministic test evidence.
+
+##### 0.6.7.13 — Native contextual HUD & input (0.6.7.6)
+
+- [ ] **H01 — Investigate + implement:** Derive exact context panel geometry and ordered command slots from COMMANDS.XML, CMDBAR/INFOBAR and class-specific INIs for Gaul/Rome; use one layout for rendering and hit tests instead of generic shared positions.
+  - **Acceptance:** Per-context table with source refs, slot rectangles, icon states, valid hotkeys and selection rules; both nations.
+- [ ] **H02 — Implement + verify:** Finish single/multi-unit, hero/squad, civilian, mage, transport/naval, building, town/village/fortress/outpost, camp, ruin and Stonehenge panels as supported by gameplay; audit portraits and roster cards.
+  - **Acceptance:** Every in-scope context shows only relevant commands and authoritative values; no selection/ownership leaks or unintended actions.
+- [ ] **H03 — Implement + verify:** Complete original icon states, item/skill/research/ritual/learn/explore/tribute and command coverage, health/food/XP/loyalty/garrison gauges where native; retain honest disabled state for unavailable mechanics and audit missing Roman mule and generic hero portraits.
+  - **Acceptance:** Command matrix linked to 148 core audit cases (no campaign travel); click/Shift/hotkey/state parity, no fake XP or active unavailable actions.
+- [ ] **H04 — Investigate + implement:** Match original minimap projection, camera footprint, click/pan and any additional verified native interactions. Current ClassicHudMinimap is a fog-filtered read-only image, refreshed at 4 Hz; preserve fog and world/strategic controls.
+  - **Acceptance:** Click position maps correctly to world, no unintended order or hidden-unit reveal; compare native behavior and profile refresh.
+- [ ] **H05 — Investigate + implement:** Match original fonts/metrics, labels, tooltips, cursors/targeting/selection feedback, drag and selection hit regions, panel states and transitions; retain the historical text/clipping fixes.
+  - **Acceptance:** Original-size comparisons and click/keyboard tests; both languages where supported and both faction skins.
+- [ ] **H06 — Verify + correct:** Validate geometry/input at 4:3 (1024x768), FHD, QHD, ultrawide and 4K. Distinguish native reference layout from deliberate wide-screen adaptation.
+  - **Acceptance:** No overlap, invisible text, stretched minimap, click-through or inaccessible commands; screenshot and interaction evidence.
+
+##### 0.6.7.14 — Terrain, water, vegetation & environment (0.6.7.2)
+
+- [ ] **T01 — Investigate + implement:** Calibrate source terrain texel density, mask polarity/family/ordering, road and ground transitions; current renderer has additional world-aligned water masks but the blend is provisional.
+  - **Acceptance:** Aligned terrain patch comparisons, chunk seams and correct map-type/season transitions.
+- [ ] **T02 — Investigate + implement:** Measure actual shallow/deep water cadence and shoreline wave behavior; provisional 5 FPS water, four-second wave cycle and 35% maximum blend are not native measurements.
+  - **Acceptance:** Paired sequence comparisons across seasons, clear coast/river/lake boundaries; reduced-motion behavior remains deliberate.
+- [ ] **T03 — Investigate + implement:** Complete native natural-object/vegetation coverage and variant placement where supported; original 12 static foliage samples per season coexist with fallback grass and provisional scales. Determine actual wind/tree motion and ground shadows.
+  - **Acceptance:** Three seasons, native variants/anchors and wind/grass if present, fog/terrain overlap, no collision changes without gameplay review.
+- [ ] **T04 — Verify + correct:** Compare terrain elevation/relief, fog explored/unexplored presentation, territory/strategic overlay, weather and day/night only as supported by original Classic; identify deliberate AoC-only presentation rather than silently treating it as native.
+  - **Acceptance:** Paired map scenes, tactical/strategic transitions, no private information leaks, no invented native effects.
+
+##### 0.6.7.15 — Camera calibration & complete local art pipeline (0.6.7.1 + shared)
+
+- [ ] **C01 — Measure + correct:** Measure original orthographic projection and zoom from known equal-length perpendicular ground axes and common world distance. Current pitch/yaw 45°, zoom 10–32/default 18 and 44 px/world-unit source art scale remain provisional.
+  - **Acceptance:** Measured original PNG/JSON, fit residual and valid known span; calibrate defaults only from reproducible evidence.
+- [ ] **C02 — Measure + correct:** Compare unit/building/vegetation/terrain scale, anchor, panning/edge behavior, selection and tactical-to-overview restore at matched resolution; adjust shared transform rather than independent arbitrary offsets.
+  - **Acceptance:** Matching silhouettes and ground scale, no clipping or projection/selection mismatch; retain reference and measured profile.
+- [ ] **C03 — Implement + verify:** Build a consolidated local-pack preparation/verification procedure for terrain S/A/W, architecture AS/W, units, supplement, shadows, foliage, HUD, fidelity, directional composite/layer packs. Validate dependency, version/schema, full pack inventory, optional features, clean old/absent/corrupt fallbacks and atomic replacement.
+  - **Acceptance:** One repeatable documented sequence (or orchestration tool); complete export/verify logs, source and manifest hashes, no distributed original assets or Library changes.
+
+##### 0.6.7.16 — Complete visual acceptance & regression closure (0.6.7.7)
+
+- [ ] **V01 — Verify + correct:** Compile managed solution and Unity, import shaders, run full NUnit EditMode and PlayMode suite after implementation batches; keep actual test logs and fix compile/runtime regressions.
+  - **Acceptance:** All required tests discovered and pass, clean logs for relevant code/shaders; no historical Python result substituted for C# execution.
+- [ ] **V02 — Verify + correct:** Execute paired original-vs-candidate visual matrix: camera, all seasons/maps, both nations, cities/fortifications, all unit/pose groups, effects, HUD/controls, color/shadows/fog. Use Fidelity Lab/F8 and video for timing.
+  - **Acceptance:** Per-case PASS/FAIL/BLOCKED/NOT RUN, original/candidate PNG+JSON or recorded sequence with settings, reproducible steps and discrepancy closure.
+- [ ] **V03 — Verify + correct:** Run actual full-render 5k/10k/20k active-unit Unity and Windows player workloads with real AI/economy/combat, dense visible fight, fog and tactical/strategic switches; verify steady >=20k actual living units for final workload, report dropped effects.
+  - **Acceptance:** CPU/GPU P95/P99/max, memory/VRAM, allocations, sprite/atlas diagnostics and no unexplained overflow. Do not infer performance from nominal atlas bytes.
+- [ ] **V04 — Verify + correct:** Validate fresh startup, asset load failure/retry, repeated match start/end, scene switching, fallback, memory release and original clipping/text regressions. Confirm clean package and local-only originals.
+  - **Acceptance:** Actual logs/profiler and Windows player run; no source art redistribution.
+- [ ] **V05 — Acceptance:** Reconcile all above and earlier FA-V01–V04/CK-12.10 visual gates. Close only source-backed implemented and executed cases. Carry independent gameplay gaps to 0.6.6 and final integration to 0.6.11; no Adventure requirement.
+  - **Acceptance:** Signed-off evidence checklist with no unresolved mandatory 0.6.7 defects; Remastered HD still blocked until all Classic gates close.
+
+#### Evidence and re-audit findings
+
+- Current source inspected from the 0.6.7.9 ZIP, including `ClassicCameraRig`, `ClassicSettlementRenderer`, `ClassicSpriteArmyRenderer`, `ClassicHudMinimap`, `PrototypeView` and its Conquest/Structures partials, `ChunkTerrainRenderer`, `ChunkVegetationRenderer`, `LocalClassicHudPack`, `ClassicVisualCapture`, `ClassicRenderBenchmark`, and the local art preparation scripts. `ClassicSettlementRenderer.RenderDirectionalWalls` explicitly retains the single-cell sample and long-wall closed-gate proxy. `ClassicSpriteArmyRenderer.DrawArrows` consumes ten-tick committed-attack visual snapshots; no native flight model is established. `ClassicHudMinimap.Refresh` remains throttled to 0.25 seconds; the main HUD draws its image without a native minimap click/pan path.
+- Reopened the original CK `data.pak` (SHA-256 `763580361887d7a330cf3f332e406303734412d85e23fca22365452246f3a7d4`) and `assets.pak` (SHA-256 `b37056cbb45dad69bef5b7f670756131bc3d376cefbda5888b3982d064a5c810`). `CLASSES/GATE.SC.XML` declares native `CVXGate`; `SUBAI/GATE_OPEN.VS`/`GATE_CLOSE.VS` call `OpenNow`/`CloseNow` then sleep 10000ms. The named entity index exposes directional walls, but does not establish a separate gate animation resource. `CLASSES/ARROW.SC.XML` and `FIRE_ARROW.SC.XML` point to visual entities, not authoritative travel timing. `assets.pak` contains Heal/Teach, Damage1/2, Gule explosion/fire/smoke/shadow, Death Magic and Lightning entity definitions; presence alone is not proof of when/how the original engine uses them. Heal/Teach XML durations are 1800/2000ms respectively; visual decoding remains a separate task. `data.pak` contains faction command bar and class-specific infobar INIs; use them in H01. No original executable or new export was run for this re-audit.
+- Recover overlooked legacy issues from `docs/ck/CK-12_07_UNITS_ANIMATIONS.md`, `CK-12_08_SHADOWS_PALETTE_DEPTH.md` / `CK-12_08_VALIDATION.json`, `CK-12_09_HUD.md`, `CK-12_10_VISUAL_FIDELITY.md`, `CK-12_12_RENDERING_PERFORMANCE.md`, `CK-13_ASSET_INTEGRATION.md`, `CK-13_14_VISUAL_INTERFACE_FIDELITY.md`, and the 0.6.7 through 0.6.7.9 visual checkpoints. Legacy statements such as gallery-only walls, unimplemented mule sprites or all-source projectile assets not used in runtime are historical, superseded by later source changes. The tasks above carry forward only the residual gap or verification requirement.
+- Latest recorded offline regression: 128/128 Python tests across 14 suites in 0.6.7.9; 14 new NUnit cases authored, not run there. This re-audit does not rerun or certify those tests. No current paired original screenshots, native motion recordings, C#/Unity runtime logs or 20k GPU measurements were provided for this audit.
+- Use `docs/ck/CK-0.6.7.7_VISUAL_AUDIT.md` and `CK-12_10_ACCEPTANCE_TEMPLATE.md` as evidence worksheets, updating them as tasks close. Use `tools/record-classic-visual-pair.py`, `compare-ck-capture.py`, `compare-ck-images.py`, `run-classic-acceptance.py` and the Classic Rendering benchmark as appropriate. For V02, do not mark a screenshot-only test as proving motion timing.
+- The historic 150-command ledger remains 148 core plus 2 deferred Adventure commands. The 146 partial and two missing core gameplay cases are still tracked in 0.6.6. No gameplay or HD acceptance is claimed here.
+
+#### 0.6.7.10 source checkpoint
+
+- `docs/ck/CK-0.6.7.10_SOURCE_EVIDENCE.json` records source hashes and counts; `docs/ck/CK-0.6.7.10_VISUAL_CHECKPOINT.md` records changes and local import commands. The previous finding that long segments were only an unconfirmed gate proxy is superseded: actual original class declarations identify them as native gates, with static panel layers.
+- 133/133 Python tests passed across 14 suites; 16 NUnit cases authored, not executed. Both seasonal service packs were exported and all 64 body layer crops and 22 shadows verified against source decoding. No original game or Unity runtime was executed.
+- Current continuation: finish A01 coordinate calibration and A02 connected placement/pathing, then remaining A03–A05 acceptance work; continue other packages as practical without declaring A complete.
+
+#### Historical source checkpoint record (0.6.7 to 0.6.7.9)
+
+The checked records below are preserved for provenance. Their older statements about open work were true at the recorded release, not the current backlog. The consolidated checklist above is authoritative for 0.6.7 continuation.
 
 - [x] 0.6.7.1/0.6.7.6 first source batch: use original 53px command-bar rectangle, 80px upper bar, separate 104px frame and 70x76 thumbnail, nation-specific x positions and 114px info start in local Classic skin. Preserve the existing responsive policy and command meanings; fit minimap without stretching. Native frame is clipped to the upper bar and current assets remain compatible.
 - [x] Record explicit ground-axis world span and HUD rectangles in capture schema 3; compare normalized horizontal/vertical scale only when both sides specify a known span. Keep legacy capture comparisons supported. Add three Python and seven Unity EditMode regression cases (Unity cases not executed).
-- [ ] 0.6.7.1: original runtime camera pitch, yaw, zoom, world scale and sprite scale measurements; no change to default 45° rig.
 - [x] 0.6.7.2/0.6.7.3 source batch: export all 20 water frames, validate and animate using shared textures; preserve schema-1 packs and reduced motion. Export both Teuton camp seasonal bodies and both original cave entrances; integrate fog-aware chunk rendering and extend architecture gallery. Report upgraded pack availability in captures.
-- [ ] 0.6.7.2: terrain transitions, water, foliage and natural objects; source-to-runtime paired tests.
-- [ ] 0.6.7.3: towns, walls, gates, service structures, Teuton tents and caves; correct art, geometry and occlusion.
 - [x] 0.6.7.4/0.6.7.5 source batch (0.6.7.2): export eight original Teuton body and eight matched shadow clips (1320 frames each), all eight source body timelines exact according to exporter metadata. Render visible independent Teuton field troops with observed facing/movement/strike metadata and camp-local identity; preserve labels until actual body submission. Extend gallery and bounded atlas budgets. Neutral wolf attack presentation uses the existing strike clock and faces prey. No gameplay timing changes.
 - [x] 0.6.7.4/0.6.7.5 source batch (0.6.7.3): retain bounded neutral Teuton casualty snapshots at death; render original one-shot death clips and matching shadows when visible, with an exclusive 8800ms expiry and original ownership/facing. Export and independently verify four 32-direction arrow grids and matching shadows (2048 body frames and 2048 shadow frames); source-only until native trajectories are established. Add explicit Pillow dependency instructions and report unmatched shadow identity/reason.
 - [x] 0.6.7.3/0.6.7.4/0.6.7.5 source batch (0.6.7.4): export and independently verify Trader's three native body and three shadow grids (504 frames each); use the Wagon visual slot with fallback. Suppress false corpses after successful cargo delivery via short-lived retirement evidence. Append the original camp silhouette to both seasonal architecture shadow atlases; keep legacy 12-entry packs valid. Load original 32-direction arrow assets and shadows in the shared atlas loader and gallery. No invented live trajectories or cave silhouettes.
 - [x] 0.6.7.2/0.6.7.5 source batch (0.6.7.5): use original wave and shore-rock layers from existing complete terrain packs, with a second world-aligned water lattice, shared shallow/deep threshold, shoreline and depth blending, and a provisional frozen/looping wave phase. Add two comparison patches. Separate airborne bird and siege-stone body and shadow anchors; share the existing stone arc between native and fallback rendering. No simulation or map geometry changes.
 - [x] 0.6.7.3/0.6.7.6 source batch (0.6.7.6): export all 32 directional wall bodies and silhouettes per season into independent schema-3 reference packs; retain connection points and layer sort metadata. Add a paginated gallery and explicit gate policy actions with original open/close icons. No runtime wall-direction mapping, gate animations, native temporary gate commands or gameplay changes.
-- [ ] 0.6.7.4: native unit animation coverage, direction, shadows and timing; Teuton and Trader runtime presentation, native attack anticipation, neutral controls and paired observations remain open.
 - [x] 0.6.7.3/0.6.7.5 source batch (0.6.7.7): use optional directional short-wall bodies and matched silhouettes for the existing prototype wall sample, with a provisional projection-to-axis mapping and fallback to the legacy architecture pack; record and render bounded visible bow action traces from original Arrow1 art without altering damage. Record actual arrow/wall submissions in F8 diagnostics and nominal additional atlas bytes.
 - [x] 0.6.7.5/0.6.7.6 source batch (0.6.7.9): source-backed ordinary/fire projectile classification; extend presentation traces to neutral camp combat, tower attacks, battleships and ranged strikes against structures. Independently request optional Arrow1/FireArrow clips; preserve damage and bounded history. Add port repair, correct tower price and suppress unrelated settlement recruitment for military structure contexts.
-- [ ] 0.6.7.5: exact native arrow launch/impact timing, trajectories, selection among ordinary Arrow1/2/3 animations, hit effects and verified runtime coverage. Current cosmetic traces begin at the existing damage action and do not prove native flight.
 - [x] 0.6.7.3/0.6.7.6 source batch (0.6.7.8): export and independently verify 72 source body layers per season with original sort metadata; prefer the optional schema-4 atlas in the existing short-wall and closed-gate placeholder renderer. Preserve the composite fallback and union shadows. Implement source ten-second temporary gate overrides, distinct repair action, original O/C/R hotkeys and gate-context recruitment guards.
-- [ ] 0.6.7.3: native connected fortress geometry, exact native sort/occlusion and actual gate animation. Current short-wall sample and long-wall gate placeholder geometry remain provisional; independent layer sort-depth interpretation is unverified.
-- [ ] 0.6.7.6: full contextual HUD, original icons, health geometry, native button layout and interaction, all resolutions.
-- [ ] 0.6.7.7: paired original/candidate visual audit, Unity runtime and 20k full-render verification. Gameplay audit gaps remain mandatory; Adventure deferred; HD blocked.
 
 0.6.7.9: 128/128 Python tests passed across 14 suites; 14 new C# NUnit cases authored, not run; see `docs/ck/CK-0.6.7.9_VISUAL_CHECKPOINT.md`. Full native perimeter geometry, gate animation, impact synchronization, complete contextual HUD and paired acceptance remain open.
 

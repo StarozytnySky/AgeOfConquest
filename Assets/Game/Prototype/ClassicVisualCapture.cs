@@ -11,12 +11,12 @@ namespace Aoc.Prototype
         public sealed class Presentation
         {
             public string season, weather, vegetationArt, graphicsDevice;
-            public bool fog, localHud, localArchitecture, localArchitectureShadows, localAnimatedWater, localMapObjects, localDirectionalWalls;
+            public bool fog, localHud, localArchitecture, localArchitectureShadows, localAnimatedWater, localMapObjects, localDirectionalWalls, localServiceLayers;
             public int localUnits, spriteUnits, localUnitShadows, corpseSprites, spriteBatches, settlementSprites,
-                activeUnits, vegetationInstances, vegetationBatches, terrainChunks, arrowSprites, directionalWallSprites;
+                activeUnits, vegetationInstances, vegetationBatches, terrainChunks, arrowSprites, directionalWallSprites, serviceSprites, gateSprites, openGateSprites;
             public float spriteScale, frameMilliseconds;
             public int unitAtlases, shadowAtlases, compactShadowAtlases, pendingAtlases, failedAtlases;
-            public long unitAtlasBytes, shadowAtlasBytes, directionalWallBytes, droppedArrowVisuals;
+            public long unitAtlasBytes, shadowAtlasBytes, directionalWallBytes, droppedArrowVisuals, serviceAtlasBytes;
             public double atlasUploadMilliseconds, spriteCpuMilliseconds;
             public long allocatedBytes, reservedBytes;
         }

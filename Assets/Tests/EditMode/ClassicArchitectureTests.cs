@@ -104,6 +104,23 @@ namespace Aoc.Tests
             Assert.That(ClassicSettlementRenderer.ShortWallIndex(nation,new Vector2(x,y)), Is.EqualTo(expected));
         }
 
+        /// <summary>Long gates select source connection axes rather than the short-wall axis table.</summary>
+        [TestCase(0,1,2,8)]
+        [TestCase(0,2,1,9)]
+        [TestCase(1,2,-1,26)]
+        [TestCase(1,-1,2,27)]
+        public void NativeGateDirection(int nation,int x,int y,int expected) =>
+            Assert.That(ClassicSettlementRenderer.LongGateIndex(nation,new Vector2(x,y)),Is.EqualTo(expected));
+
+        /// <summary>Opening a native gate hides only the source middle/bar layer.</summary>
+        [TestCase(false,3,true)]
+        [TestCase(true,3,false)]
+        [TestCase(true,1,true)]
+        [TestCase(true,4,true)]
+        [TestCase(true,5,true)]
+        public void GatePanelVisibility(bool open,int layer,bool expected) =>
+            Assert.That(ClassicSettlementRenderer.GateLayerVisible(open,layer),Is.EqualTo(expected));
+
         /// <summary>Each visible gate action must select the policy it advertises.</summary>
         [TestCase(1, ClassicGateMode.Automatic)]
         [TestCase(2, ClassicGateMode.Open)]
@@ -151,6 +168,79 @@ namespace Aoc.Tests
             value.entries[71].wallIndex = 31;
             value.entries[71].layerZ = 999;
             Assert.That(LocalClassicArchitecturePack.Valid(value,"AS",true,true), Is.False);
+        }
+
+
+        /// <summary>Source service IDs agree with the five logical service kinds and founding nation.</summary>
+        [TestCase(ClassicStructureKind.Barracks,0,0)]
+        [TestCase(ClassicStructureKind.Tavern,1,7)]
+        [TestCase(ClassicStructureKind.Religion,1,9)]
+        [TestCase(ClassicStructureKind.Shipyard,1,-1)]
+        public void ServiceSlots(ClassicStructureKind kind,int nation,int expected) =>
+            Assert.That(LocalClassicArchitecturePack.ServiceSlot(kind,nation), Is.EqualTo(expected));
+
+        /// <summary>Independent layers cover both nations and two alternate native variants without overlap.</summary>
+        [Test]
+        public void ServiceLayersCoverAtlas()
+        {
+            int next = 0;
+            for (int slot = 0; slot < 12; slot++)
+            {
+                Assert.That(LocalClassicArchitecturePack.ServiceLayerStart(slot),Is.EqualTo(next));
+                next += LocalClassicArchitecturePack.ServiceLayerCount(slot);
+                Assert.That(LocalClassicArchitecturePack.ServiceShadowSlot(slot),Is.EqualTo(slot-1));
+            }
+            Assert.That(next,Is.EqualTo(32));
+            Assert.That(LocalClassicArchitecturePack.ServiceLayerStart(12),Is.EqualTo(-1));
+        }
+
+        /// <summary>Build bounded independent service entries for descriptor regression checks.</summary>
+        private static LocalClassicArchitecturePack.Descriptor ServiceDescriptor(bool shadows)
+        {
+            var value = Descriptor();
+            value.schema = shadows ? 6 : 5;
+            value.entries = new LocalClassicArchitecturePack.Entry[shadows ? 11 : 32];
+            for (int slot = shadows ? 1 : 0; slot < 12; slot++)
+                for (int j = 0; j < (shadows ? 1 : LocalClassicArchitecturePack.ServiceLayerCount(slot)); j++)
+                {
+                    int i = shadows ? slot-1 : LocalClassicArchitecturePack.ServiceLayerStart(slot)+j;
+                    string id = LocalClassicArchitecturePack.ServiceEntryId(slot);
+                    value.entries[i] = new LocalClassicArchitecturePack.Entry {
+                        id = shadows ? id : id + "-layer-" + (j+1), wallIndex = slot,
+                        layerIndex = j+1, layerZ = shadows ? 0 : 1000,
+                        x = 2+i%24*40, y = 2+i/24*60, width = 32, height = 48
+                    };
+                }
+            return value;
+        }
+
+        /// <summary>Reject mixed variant identities, missing silhouettes and invalid source depths.</summary>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ServiceDescriptorValidation(bool shadows)
+        {
+            var value = ServiceDescriptor(shadows);
+            Assert.That(LocalClassicArchitecturePack.ValidServices(value,"AS",shadows),Is.True);
+            Assert.That(LocalClassicArchitecturePack.ValidServices(value,"W",shadows),Is.False);
+            value.entries[1].wallIndex = 99;
+            Assert.That(LocalClassicArchitecturePack.ValidServices(value,"AS",shadows),Is.False);
+            value = ServiceDescriptor(shadows);
+            value.entries[1].x = value.entries[0].x;
+            value.entries[1].y = value.entries[0].y;
+            Assert.That(LocalClassicArchitecturePack.ValidServices(value,"AS",shadows),Is.False);
+            value = ServiceDescriptor(shadows);
+            if (!shadows)
+            {
+                value.entries[0].layerZ = 500;
+                Assert.That(LocalClassicArchitecturePack.ValidServices(value,"AS",false),Is.True);
+                value.entries[0].layerZ = 501;
+                Assert.That(LocalClassicArchitecturePack.ValidServices(value,"AS",false),Is.False);
+            }
+            else
+            {
+                value.entries[0].wallIndex = 0;
+                Assert.That(LocalClassicArchitecturePack.ValidServices(value,"AS",true),Is.False);
+            }
         }
 
         /// <summary>Depth offsets do not move the image in the projected plane.</summary>

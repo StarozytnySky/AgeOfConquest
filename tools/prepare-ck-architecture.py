@@ -35,7 +35,7 @@ EXTRA_ENTITIES = (
     ("cave-south-west", r"ENTITIES\MAPOBJECTS\TELEPORT_1\TELEPORT_1.ENT.XML"),
     ("cave-south-east", r"ENTITIES\MAPOBJECTS\TELEPORT_2\TELEPORT_2.ENT.XML"),
 )
-# Keep these variants in a separate optional atlas. Long segments are not gate animations.
+# Long-wall source classes are native CVXGate subclasses; their static layers are not animation timelines.
 FORTIFICATIONS = tuple(
     (f"{nation}-{length}-wall-{direction}",
      rf"{prefix}WALLS\{stem}{direction:0{digits}d}\{stem}{direction:0{digits}d}")
@@ -201,6 +201,12 @@ def export(source, output, season, fortifications=False):
                     for point in points if point.attrib.get("type") == "7"
                 ]
                 ck.require(len(record["connectionPoints"]) == 2, "Expected two wall connection points")
+                if "-long-wall-" in id:
+                    panel = next((l for l in layers if l["index"] == 3), None)
+                    suffix = "_MIDDLE.RLE.MMP" if id.startswith("gaul-") else "_BARS.RLE.MMP"
+                    ck.require(panel is not None and panel["mode"] == "normal" and panel["entry"].endswith(suffix),
+                               "Unexpected native gate panel layer: " + id)
+                    record["gatePanelLayer"] = 3
             provenance.append(record)
     height, positions, rgba = build_atlas(bodies)
     for entry, (x,y) in zip(entries,positions):
