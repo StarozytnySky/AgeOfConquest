@@ -1,4 +1,10 @@
-# Age of Conquest — 0.6.7.16.12 Native Environment & Animation Continuation (candidate)
+# Age of Conquest — 0.6.7.16.13 Native Vegetation, Water & Atmospheric Effects (candidate)
+
+## Native Vegetation, Water & Atmospheric Effects (0.6.7.16.13)
+
+T04/E advance: render one visible Mist cloud per active ritual using Fog1 once (1500 ms) then Fog2 looping (1500 ms); simulation-tick timing, reduced-effects suppression, local-art fallback and F8 mistSprites. Original cloud blend is not established; gameplay damage/toll and fog-of-war are unchanged. T03 source audit: 43 seasonal aliases resolve to 28 unique entities; each has six stored RLE rows but eleven declared ping-pong rows, 13 positive durations totaling 3460 ms versus 6200 ms declared. 168/168 composed raw rows and origins independently checked, 28 local-only diagnostic atlases; no vegetation runtime cadence inferred. T02: 32 Watersteps source crops (4 rows × 8 directions, 800 ms) and 30 Fog crops independently matched to existing Fidelity assets; comparison gallery now previews full Mist sequence and expires Watersteps after one shot. No script reference establishes the Watersteps engine trigger; no water navigation, shader cadence, terrain seam or fog-of-war changes. 276/276 Python tests in 30 suites; ten new NUnit cases authored, not run. C03 historical offline completion retained; all 36 runtime acceptance gates remain open.
+
+See `docs/ck/CK-0.6.7.16.13_NATIVE_ANIMATION_CHECKPOINT.md`. Existing Fidelity assets are reused. Optional diagnostic vegetation atlases are generated locally with `tools/inspect-ck-native-animation.py`.
 
 ## Native Environment & Animation Continuation (0.6.7.16.12)
 

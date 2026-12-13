@@ -703,7 +703,7 @@ namespace Aoc.Prototype
             territoryRenderer?.Render(view);
             classicSettlements?.Render(match, view, chunkRenderer, IsStrategicView, spriteDepthScale, preferences.reduceEnvironmentEffects || stressUnits >= 2);
             long renderStart = System.Diagnostics.Stopwatch.GetTimestamp();
-            spriteRenderer?.Render(match, selectedIds, view, chunkRenderer, IsStrategicView, spriteDepthScale, classicSettlements?.UsesServiceLayers == true);
+            spriteRenderer?.Render(match, selectedIds, view, chunkRenderer, IsStrategicView, spriteDepthScale, classicSettlements?.UsesServiceLayers == true, preferences.reduceEnvironmentEffects || stressUnits >= 2);
             DrawNavalVisuals();
             spriteCpuMilliseconds = (System.Diagnostics.Stopwatch.GetTimestamp()-renderStart)*1000.0/System.Diagnostics.Stopwatch.Frequency;
             RefreshHud();
@@ -804,6 +804,7 @@ namespace Aoc.Prototype
             p.localUnits = spriteRenderer?.LocalVisibleCount ?? 0; p.spriteUnits = RenderedSpriteCount;
             p.arrowSprites = spriteRenderer?.VisibleArrowCount ?? 0;
             p.worldEffectSprites = spriteRenderer?.VisibleWorldEffectCount ?? 0;
+            p.mistSprites = spriteRenderer?.VisibleMistCount ?? 0;
             p.worldEffectEvents = match?.WorldEffectCount ?? 0;
             p.droppedWorldEffects = match?.WorldEffectDropped ?? 0;
             p.directionalWallSprites = classicSettlements?.VisibleDirectionalWallCount ?? 0;

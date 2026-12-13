@@ -18,11 +18,13 @@ namespace Aoc.Prototype
             "Siege fire", "Siege smoke", "Chimney smoke", "Fire0", "Fire1", "Fire2", "Water steps",
             "Death magic", "Death magic2", "Lightning3", "Smoke1", "Smoke2", "Smoke3", "Fog1", "Fog2",
             "Druid ritual", "Priest ritual", "Viking taunt", "Crow idle 2", "Crow takeoff", "Crow landing",
-            "Crow to landing", "Crow to takeoff", "Eagle turn L", "Eagle turn R", "Leather bag"
+            "Crow to landing", "Crow to takeoff", "Eagle turn L", "Eagle turn R", "Leather bag", "Mist sequence"
         };
 
         /// <summary>Map the final gallery entries to their appended local atlas slots.</summary>
-        internal static int GalleryClassIndex(int choice) => choice < LocalClassicUnitPack.BaseClassCount
+        internal const int MistSequenceChoice = 58;
+        internal static int GalleryClassIndex(int choice) => choice == MistSequenceChoice ? LocalClassicUnitPack.FogIntroIndex :
+            choice < LocalClassicUnitPack.BaseClassCount
             ? choice : choice < 25 ? LocalClassicUnitPack.TeutonArcherIndex + choice - LocalClassicUnitPack.BaseClassCount
             : choice < 47 ? LocalClassicUnitPack.WorldEffectStart + choice - 25 : LocalClassicUnitPack.SpecialClipStart + choice - 47;
         private float startTime;
@@ -70,6 +72,10 @@ namespace Aoc.Prototype
                 if (!paused) startTime = Time.unscaledTime - tick / (float)Match.TicksPerSecond;
             }
             int classIndex = GalleryClassIndex(selectedClass);
+            int phaseTick = tick;
+            bool mistSequence = selectedClass == MistSequenceChoice;
+            if (mistSequence)
+                classIndex = LocalClassicUnitPack.MistClipIndex(tick,out phaseTick);
             int pose = LocalClassicUnitPack.AvailablePose(classIndex, selectedPose);
             var clip = pack?.Get(classIndex, pose);
             if (clip == null)
@@ -79,6 +85,13 @@ namespace Aoc.Prototype
                 return;
             }
             var d = clip.Data;
+            if (mistSequence && !LocalClassicUnitPack.ValidMistClip(d))
+            {
+                GUI.Label(new Rect(12,poseY+32,Screen.width-24,22),"Invalid original Mist phase timeline.");
+                return;
+            }
+            bool watersteps = classIndex == LocalClassicUnitPack.WaterStepsIndex;
+            bool waterExpired = watersteps && (long)tick*1000 >= (long)d.duration*Match.TicksPerSecond;
             var shadow = shadows?.Unit(classIndex,pose,clip);
             int columns = d.directions == 1 ? 1 : LocalClassicUnitPack.IsProjectile(classIndex) ? 8 : 4;
             float cellWidth = Mathf.Max(1, (Screen.width - 24f) / columns);
@@ -86,17 +99,19 @@ namespace Aoc.Prototype
             float cellHeight = Mathf.Max(1, (Screen.height - bodyY - 28f) / rows);
             float scale = Mathf.Min(cellWidth / 170f, Mathf.Max(1,cellHeight - 22f) / 170f);
             GUI.Label(new Rect(12, poseY+32, Screen.width - 24, 22),
-                $"{d.directions} directions | {d.rows} image rows | {d.duration} ms | action {d.actionTime} ms");
+                $"{d.directions} directions | {d.rows} image rows | {d.duration} ms | " +
+                (mistSequence ? (classIndex == LocalClassicUnitPack.FogIntroIndex ? "Mist intro" : "Mist loop") :
+                    watersteps ? (waterExpired ? "Watersteps finished — Restart to replay" : "Watersteps one-shot") : $"action {d.actionTime} ms"));
             for (int direction = 0; direction < d.directions; direction++)
             {
                 float heading = direction * 360f / d.directions - 180f;
-                int index = LocalClassicUnitPack.FrameIndex(d,tick,heading,pose < 2 && !LocalClassicUnitPack.IsProjectile(classIndex) && !LocalClassicUnitPack.IsWorldEffect(classIndex) && !LocalClassicUnitPack.IsSpecialClip(classIndex) && classIndex != LocalClassicUnitPack.ItemBagIndex);
+                int index = LocalClassicUnitPack.FrameIndex(d,phaseTick,heading,pose < 2 && !LocalClassicUnitPack.IsProjectile(classIndex) && !LocalClassicUnitPack.IsWorldEffect(classIndex) && !LocalClassicUnitPack.IsSpecialClip(classIndex) && classIndex != LocalClassicUnitPack.ItemBagIndex);
                 var entry = d.entries[index];
                 float left = 12 + direction % columns * cellWidth, top = bodyY + direction / columns * cellHeight;
                 float ox = left + cellWidth * .5f, oy = top + (cellHeight - 22f) * .75f;
                 GUI.Box(new Rect(left,top,cellWidth-2,cellHeight-2),GUIContent.none);
                 var rect = new Rect(ox+entry.left*scale,oy+entry.top*scale,entry.width*scale,entry.height*scale);
-                if (shadow != null)
+                if (!waterExpired && shadow != null)
                 {
                     var se = shadow.Data.entries[index];
                     Vector4 su = shadow.Frames[index];
@@ -104,14 +119,14 @@ namespace Aoc.Prototype
                         shadow.Texture,new Rect(su.x,su.y,su.z,su.w),true);
                 }
                 Vector4 uv = clip.Frames[index];
-                GUI.DrawTextureWithTexCoords(rect,clip.Texture,new Rect(uv.x,uv.y,uv.z,uv.w),true);
+                if (!waterExpired) GUI.DrawTextureWithTexCoords(rect,clip.Texture,new Rect(uv.x,uv.y,uv.z,uv.w),true);
                 Color old = GUI.color;
                 GUI.color = Color.yellow;
                 GUI.DrawTexture(new Rect(ox-4,oy,9,1),Texture2D.whiteTexture);
                 GUI.DrawTexture(new Rect(ox,oy-4,1,9),Texture2D.whiteTexture);
                 GUI.color = old;
                 GUI.Label(new Rect(left+4,top+cellHeight-24,cellWidth-8,22),
-                    $"Direction {direction} | row {index/d.directions}");
+                    $"Direction {direction} | " + (waterExpired ? "finished" : $"row {index/d.directions}"));
             }
             GUI.Label(new Rect(12,Screen.height-24,Screen.width-24,22),
                 (shadow != null ? "Original silhouette loaded" : "No local silhouette") + " | raw samples; effect blend and final scale/order pending.");

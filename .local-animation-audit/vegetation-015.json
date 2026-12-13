@@ -1,0 +1,64 @@
+{
+  "schema": 13,
+  "season": "diagnostic",
+  "width": 2048,
+  "height": 128,
+  "sha256": "199bb4e5dc7a7e3b380d3b7025a5483652a019cc2959867b0e558ba5025cd935",
+  "pixelsPerWorldUnit": 44.0,
+  "entries": [
+    {
+      "id": "row-00",
+      "x": 130,
+      "y": 2,
+      "left": -31,
+      "top": -56,
+      "width": 59,
+      "height": 85
+    },
+    {
+      "id": "row-01",
+      "x": 193,
+      "y": 2,
+      "left": -30,
+      "top": -56,
+      "width": 59,
+      "height": 85
+    },
+    {
+      "id": "row-02",
+      "x": 2,
+      "y": 2,
+      "left": -31,
+      "top": -56,
+      "width": 60,
+      "height": 85
+    },
+    {
+      "id": "row-03",
+      "x": 319,
+      "y": 2,
+      "left": -29,
+      "top": -56,
+      "width": 57,
+      "height": 85
+    },
+    {
+      "id": "row-04",
+      "x": 66,
+      "y": 2,
+      "left": -31,
+      "top": -56,
+      "width": 60,
+      "height": 85
+    },
+    {
+      "id": "row-05",
+      "x": 256,
+      "y": 2,
+      "left": -30,
+      "top": -56,
+      "width": 59,
+      "height": 85
+    }
+  ]
+}

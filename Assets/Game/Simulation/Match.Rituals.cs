@@ -46,6 +46,20 @@ namespace Aoc.Simulation
             return true;
         }
 
+        /// <summary>Expose a single active Mist center per ritual, only while the observer can see the location.
+        /// This read-only projection neither records visual events nor changes deterministic gameplay.</summary>
+        public bool TryGetMistVisual(int observer, int ritualIndex, out Position center, out int elapsedTicks)
+        {
+            center = default; elapsedTicks = 0;
+            if ((uint)observer >= (uint)PlayerCount || (uint)ritualIndex >= (uint)rituals.Count) return false;
+            RitualPlan plan = rituals[ritualIndex];
+            if (!plan.Active || plan.Kind != ClassicRitual.CloudOfPlague || plan.Casters.Count == 0 ||
+                (Fog != null && Fog.At(observer,plan.Center) != FogState.Visible)) return false;
+            center = plan.Center;
+            elapsedTicks = Math.Max(0,Tick-plan.VisualStartTick);
+            return true;
+        }
+
         public bool CanCastRitual(int faction, int id, ClassicRitual kind)
         {
             if (!InfrastructureEnabled || !OwnsLivingUnit(faction,id) || (uint)kind > (uint)ClassicRitual.BeastControl) return false;

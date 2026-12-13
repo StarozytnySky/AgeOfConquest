@@ -158,6 +158,47 @@ namespace Aoc.Tests
             Assert.That(match.ActiveRitualCount, Is.EqualTo(1));
         }
 
+        /// <summary>One active shared Mist plan exposes its center and elapsed time, not one effect per priest.</summary>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void MistVisualFollowsActivePlanAndVisibility(bool fog)
+        {
+            var store = new ManagedUnitStore();
+            using var match = new Match(classicRules:true,unitStore:store,fogOfWar:fog,
+                matchOptions:new ClassicMatchOptions(new[] { Civilization.Gaul, Civilization.Roman }));
+            var caster = store[1];
+            var helper = store[2];
+            Position center = caster.Position;
+            caster.ClassId = helper.ClassId = ClassicUnitClass.RPriest;
+            caster.Health = helper.Health = ClassicUnitCatalog.Get(ClassicUnitClass.RPriest).Health;
+            caster.Destination = center;
+            helper.Position = helper.Destination = center;
+            store[1]=caster; store[2]=helper;
+            GrantFixtureResearch(match,"Cloud of Plague");
+            Assert.That(match.QueueRitual(0,new[] { caster.Id,helper.Id },ClassicRitual.CloudOfPlague,center),Is.True);
+            Assert.That(match.TryGetMistVisual(0,0,out _,out _),Is.False);
+            match.Step();
+            Assert.That(match.ActiveRitualCount,Is.EqualTo(1));
+            Assert.That(match.TryGetMistVisual(0,0,out Position point,out int elapsed),Is.True);
+            Assert.That(point,Is.EqualTo(center));
+            Assert.That(elapsed,Is.Zero);
+            Assert.That(match.TryGetMistVisual(0,1,out _,out _),Is.False);
+            Assert.That(match.TryGetMistVisual(-1,0,out _,out _),Is.False);
+            if (fog)
+            {
+                Assert.That(match.Fog.At(1,center),Is.Not.EqualTo(FogState.Visible));
+                Assert.That(match.TryGetMistVisual(1,0,out _,out _),Is.False);
+            }
+            match.Step();
+            Assert.That(match.TryGetMistVisual(0,0,out _,out elapsed),Is.True);
+            Assert.That(elapsed,Is.EqualTo(1));
+            var destination = new Position(center.X+12000,center.Z);
+            match.QueueMove(0,caster.Id,destination);
+            match.QueueMove(0,helper.Id,destination);
+            match.Step();
+            Assert.That(match.TryGetMistVisual(0,0,out _,out _),Is.False);
+        }
+
         [Test]
         public void TemporarySightIsPrivateAndLeavesExploration()
         {

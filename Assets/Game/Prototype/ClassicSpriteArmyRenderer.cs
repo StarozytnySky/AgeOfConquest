@@ -51,6 +51,7 @@ namespace Aoc.Prototype
         internal bool HasSiegeStoneArt { get; private set; }
         internal int VisibleArrowCount { get; private set; }
         internal int VisibleWorldEffectCount { get; private set; }
+        internal int VisibleMistCount { get; private set; }
 
         /// <summary>Only suppress the fallback hull once a real body has been submitted in this frame.</summary>
         internal bool HasShipBody(int id) => renderedShips.Contains(id);
@@ -209,7 +210,7 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Draw visible living units and recent local deaths; strategic presentation remains separate.</summary>
-        internal void Render(Match match, HashSet<int> selected, Camera camera, ChunkTerrainRenderer chunks, bool strategic, float depthScale = 1f, bool layeredServices = false)
+        internal void Render(Match match, HashSet<int> selected, Camera camera, ChunkTerrainRenderer chunks, bool strategic, float depthScale = 1f, bool layeredServices = false, bool reducedEffects = false)
         {
             using var renderProfile = RenderMarker.Auto();
             // Publish at most one body and one shadow per frame, even when the game is paused.
@@ -227,7 +228,7 @@ namespace Aoc.Prototype
             spriteDepthScale = depthScale;
             VisibleCount = BatchCount = LocalVisibleCount = VisibleCorpseCount = LocalShadowCount = shadowCount = 0;
             renderedShips.Clear(); renderedCampTroops.Clear(); renderedWildlife.Clear(); HasSiegeStoneArt = false;
-            VisibleArrowCount = VisibleWorldEffectCount = 0;
+            VisibleArrowCount = VisibleWorldEffectCount = VisibleMistCount = 0;
             // Do not allocate presentation history in headless matches or if the optional art is absent.
             var arrow = !strategic && local?.HasArrowArt == true ? local.Get(LocalClassicUnitPack.Arrow1Index,0) : null;
             var fireArrow = !strategic && local?.HasFireArrowArt == true ? local.Get(LocalClassicUnitPack.FireArrowIndex,0) : null;
@@ -334,6 +335,7 @@ namespace Aoc.Prototype
             if (arrow != null || arrow2 != null || arrow3 != null || fireArrow != null)
                 DrawArrows(match,camera,chunks,arrow,arrow2,arrow3,fireArrow);
             DrawWorldEffects(match,camera,chunks);
+            DrawMist(match,camera,chunks,reducedEffects);
             DrawGroundItemBags(match,camera,chunks);
 
             // Do not infer death for hidden units; only draw while the last location remains visible.
@@ -621,6 +623,26 @@ namespace Aoc.Prototype
                 var item = match.GroundItemAt(i);
                 if (item.InNativeChest || !chunks.IsVisible(item.Position) || !match.CanSeeItem(0,item) || !renderedItemBags.Add(item.Position)) continue;
                 DrawLocalFrame(clip,LocalClassicUnitPack.ItemBagIndex,0,0,SupplementalFoot(chunks,item.Position,.08f),new Vector4(1,1,1,0),camera);
+            }
+        }
+
+        /// <summary>Render the source intro and looping cloud at visible active ritual centers.
+        /// Reduced effects suppress this optional atmosphere; no gameplay or fog-of-war state is modified.</summary>
+        private void DrawMist(Match match, Camera camera, ChunkTerrainRenderer chunks, bool reducedEffects)
+        {
+            if (local == null || reducedEffects) return;
+            for (int i=0;i<match.ActiveRitualCount;i++)
+            {
+                if (!match.TryGetMistVisual(0,i,out Position center,out int elapsed) || !chunks.IsVisible(center)) continue;
+                // Request both phases on the first visible ritual so streaming can prepare the loop early.
+                var intro = local.Get(LocalClassicUnitPack.FogIntroIndex,0);
+                var loop = local.Get(LocalClassicUnitPack.FogLoopIndex,0);
+                int index = LocalClassicUnitPack.MistClipIndex(elapsed,out int phaseTicks);
+                var clip = index == LocalClassicUnitPack.FogIntroIndex ? intro : loop;
+                if (clip == null || !LocalClassicUnitPack.ValidMistClip(clip.Data)) continue;
+                int frame = clip.Sample(phaseTicks,180f,false);
+                DrawLocalFrame(clip,index,0,frame,SupplementalFoot(chunks,center,.10f),new Vector4(1,1,1,0),camera);
+                VisibleMistCount++;
             }
         }
 

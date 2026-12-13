@@ -29,6 +29,28 @@ namespace Aoc.Prototype
         /// <summary>Recognize the four appended native mage action slots.</summary>
         internal static bool IsMageAction(int index) => index >= MageActionStart && index <= MageActionEnd;
         internal const int WorldEffectStart = 73, WorldEffectEnd = 94;
+        internal const int WaterStepsIndex = WorldEffectStart + 13, FogIntroIndex = WorldEffectEnd - 1, FogLoopIndex = WorldEffectEnd;
+        internal const int MistClipDurationMs = 1500;
+
+        /// <summary>Original Mist script plays animation one once, then repeats animation two until removal.</summary>
+        internal static int MistClipIndex(int elapsedTicks, out int clipTicks)
+        {
+            const int introTicks = MistClipDurationMs * Match.TicksPerSecond / 1000;
+            int elapsed = Math.Max(0,elapsedTicks);
+            if (elapsed < introTicks) { clipTicks = elapsed; return FogIntroIndex; }
+            clipTicks = (elapsed-introTicks) % introTicks;
+            return FogLoopIndex;
+        }
+
+        /// <summary>Require the original fixed effect grid and timeline before rendering a Mist phase.</summary>
+        internal static bool ValidMistClip(Descriptor data)
+        {
+            if (data == null || data.rows != 15 || data.directions != 1 || data.duration != MistClipDurationMs ||
+                data.durations == null || data.timelineRows == null || data.durations.Length != 15 || data.timelineRows.Length != 15) return false;
+            for (int i=0;i<15;i++) if (data.durations[i] != 100 || data.timelineRows[i] != i) return false;
+            return true;
+        }
+
         private const long WorldEffectBudget = 32L * 1024 * 1024;
 
         /// <summary>Recognize the appended one-shot world effect slots.</summary>
@@ -420,7 +442,7 @@ namespace Aoc.Prototype
                     material.renderQueue = 3000;
                     material.SetFloat("_ZWrite",0);
                     material.SetFloat("_SrcBlend",(float)BlendMode.SrcAlpha);
-                    material.SetFloat("_DstBlend",(float)((classIndex == EffectIndex(ClassicWorldEffectKind.SiegeExplosion) || classIndex == WorldEffectStart+13)
+                    material.SetFloat("_DstBlend",(float)((classIndex == EffectIndex(ClassicWorldEffectKind.SiegeExplosion) || classIndex == WaterStepsIndex)
                         ? BlendMode.OneMinusSrcAlpha : BlendMode.One));
                 }
                 var clip = new Clip(d,texture,material);

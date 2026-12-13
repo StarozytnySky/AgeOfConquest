@@ -80,8 +80,40 @@ namespace Aoc.Tests
             Assert.That(LocalClassicUnitPack.EffectIndex(ClassicWorldEffectKind.Lightning2),Is.EqualTo(79));
             Assert.That(ClassicUnitComparison.GalleryClassIndex(25),Is.EqualTo(73));
             Assert.That(ClassicUnitComparison.GalleryClassIndex(46),Is.EqualTo(94));
+            Assert.That(ClassicUnitComparison.GalleryClassIndex(ClassicUnitComparison.MistSequenceChoice),Is.EqualTo(LocalClassicUnitPack.FogIntroIndex));
+            Assert.That(LocalClassicUnitPack.FidelityIds[LocalClassicUnitPack.WaterStepsIndex-LocalClassicUnitPack.FidelityStart],Is.EqualTo("WaterSteps"));
             Assert.That(LocalClassicUnitPack.AvailablePose(94,2),Is.Zero);
             Assert.That(LocalClassicUnitPack.FidelityIds.Length+LocalClassicUnitPack.FidelityStart,Is.EqualTo(LocalClassicUnitPack.ClassCount));
+        }
+
+        /// <summary>Play the source intro once, then loop the second cloud clip on simulation ticks.</summary>
+        [TestCase(-1,93,0)]
+        [TestCase(0,93,0)]
+        [TestCase(29,93,29)]
+        [TestCase(30,94,0)]
+        [TestCase(59,94,29)]
+        [TestCase(60,94,0)]
+        [TestCase(int.MaxValue,94,7)]
+        public void MistPhase(int elapsed,int expectedIndex,int expectedTick)
+        {
+            Assert.That(LocalClassicUnitPack.MistClipIndex(elapsed,out int phase),Is.EqualTo(expectedIndex));
+            Assert.That(phase,Is.EqualTo(expectedTick));
+        }
+
+        /// <summary>Reject altered or incomplete cloud timelines even when atlas bounds are valid.</summary>
+        [Test]
+        public void MistTimelineValidation()
+        {
+            var d = Descriptor();
+            d.rows=15; d.directions=1; d.duration=1500;
+            d.durations=new int[15]; d.timelineRows=new int[15];
+            for (int i=0;i<15;i++) { d.durations[i]=100; d.timelineRows[i]=i; }
+            Assert.That(LocalClassicUnitPack.ValidMistClip(d),Is.True);
+            d.timelineRows[2]=1;
+            Assert.That(LocalClassicUnitPack.ValidMistClip(d),Is.False);
+            d.timelineRows[2]=2; d.durations[4]=99;
+            Assert.That(LocalClassicUnitPack.ValidMistClip(d),Is.False);
+            Assert.That(LocalClassicUnitPack.ValidMistClip(null),Is.False);
         }
 
         /// <summary>Only projectile slots may accept a complete 32-direction source grid.</summary>
