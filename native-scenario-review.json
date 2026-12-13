@@ -1,0 +1,4220 @@
+{
+  "schema": 1,
+  "map_count": 22,
+  "totals": {
+    "slots": 113,
+    "unique_owner_home": 104,
+    "unique_matching_race_home": 96,
+    "human_only_slots": 17
+  },
+  "rule_hashes": {
+    "SUBAI\\GATE_IDLE.VS": "362ed5531a2615885f0ccc3eaf7b20a665fe7de500a34d43091d0e5e34aee2f8",
+    "SUBAI\\GATE_OPEN.VS": "48c7dfa50fa84b3966e42f217a448beebb3eab109a5f176a73dec84825f5143f",
+    "SUBAI\\GATE_CLOSE.VS": "d58da0c307a6fadb83b817a51dfa24d7ae6d37d5e5e051021b2932a8dfd4caca",
+    "SUBAI\\GATE_OPEN_PERMANENT.VS": "ec77a3a687bdae947a5ba9d57b6fe5257dcff85729a4a7ab7c036001397ad24b",
+    "SUBAI\\GATE_CLOSE_PERMANENT.VS": "5290f12328de2d6b48938b97d5de51240ad5c78ece15fb8eb82285456822710e",
+    "GAMESCRIPTS\\1 ELIMINATION.VS": "1bc578c8eee284a5e3e7397a36529a89b02211f8dedf58720b9b6bd95d39e1a0",
+    "VXCONST.INI": "d3510960500e1daa6434313a81b536af88b2181e429511780ca0b6f06b863830"
+  },
+  "observed_rules": {
+    "elimination_timeout_seconds": 180,
+    "gate_look_source_units": 350,
+    "gate_idle_interval_ms": 500,
+    "gate_override_ms": {
+      "open": 10000,
+      "close": 10000
+    }
+  },
+  "gate_classes": {
+    "ggate0": {
+      "seasons": {
+        "spring": {
+          "mask": "9570597d53b34ba241db92d66104916bd24f2cd5569707a00447069da6cee413",
+          "bits": 127,
+          "type10": [
+            [
+              7,
+              -36,
+              -37
+            ],
+            [
+              8,
+              -6,
+              6
+            ],
+            [
+              9,
+              22,
+              47
+            ]
+          ]
+        },
+        "autumn": {
+          "mask": "9570597d53b34ba241db92d66104916bd24f2cd5569707a00447069da6cee413",
+          "bits": 127,
+          "type10": [
+            [
+              7,
+              -36,
+              -37
+            ],
+            [
+              8,
+              -6,
+              6
+            ],
+            [
+              9,
+              22,
+              47
+            ]
+          ]
+        },
+        "winter": {
+          "mask": "9570597d53b34ba241db92d66104916bd24f2cd5569707a00447069da6cee413",
+          "bits": 127,
+          "type10": [
+            [
+              7,
+              -36,
+              -37
+            ],
+            [
+              8,
+              -6,
+              6
+            ],
+            [
+              9,
+              22,
+              47
+            ]
+          ]
+        }
+      },
+      "same_points": true
+    },
+    "ggate1": {
+      "seasons": {
+        "spring": {
+          "mask": "89708f09d6b5682b19a58a292a8abefeb245486f1d14abb06c9902b332e6260c",
+          "bits": 139,
+          "type10": [
+            [
+              7,
+              -72,
+              -13
+            ],
+            [
+              8,
+              -12,
+              10
+            ],
+            [
+              9,
+              52,
+              30
+            ]
+          ]
+        },
+        "autumn": {
+          "mask": "89708f09d6b5682b19a58a292a8abefeb245486f1d14abb06c9902b332e6260c",
+          "bits": 139,
+          "type10": [
+            [
+              7,
+              -72,
+              -13
+            ],
+            [
+              8,
+              -12,
+              10
+            ],
+            [
+              9,
+              52,
+              30
+            ]
+          ]
+        },
+        "winter": {
+          "mask": "89708f09d6b5682b19a58a292a8abefeb245486f1d14abb06c9902b332e6260c",
+          "bits": 139,
+          "type10": [
+            [
+              7,
+              -72,
+              -13
+            ],
+            [
+              8,
+              -12,
+              10
+            ],
+            [
+              9,
+              52,
+              30
+            ]
+          ]
+        }
+      },
+      "same_points": true
+    },
+    "ggate2": {
+      "seasons": {
+        "spring": {
+          "mask": "4af07863d6d06f591d65cb71fd5c763176bd65dc0541f89192d66f47189ced92",
+          "bits": 148,
+          "type10": [
+            [
+              8,
+              -68,
+              33
+            ],
+            [
+              9,
+              -8,
+              13
+            ],
+            [
+              10,
+              55,
+              -12
+            ]
+          ]
+        },
+        "autumn": {
+          "mask": "4af07863d6d06f591d65cb71fd5c763176bd65dc0541f89192d66f47189ced92",
+          "bits": 148,
+          "type10": [
+            [
+              8,
+              -68,
+              33
+            ],
+            [
+              9,
+              -8,
+              13
+            ],
+            [
+              10,
+              55,
+              -12
+            ]
+          ]
+        },
+        "winter": {
+          "mask": "4af07863d6d06f591d65cb71fd5c763176bd65dc0541f89192d66f47189ced92",
+          "bits": 148,
+          "type10": [
+            [
+              8,
+              -68,
+              33
+            ],
+            [
+              9,
+              -8,
+              13
+            ],
+            [
+              10,
+              55,
+              -12
+            ]
+          ]
+        }
+      },
+      "same_points": true
+    },
+    "ggate3": {
+      "seasons": {
+        "spring": {
+          "mask": "f2ce7989d10fbefe963196b4bdbe98ea555caa53b22fbc0b40aa2466517d7fd2",
+          "bits": 127,
+          "type10": [
+            [
+              7,
+              -28,
+              39
+            ],
+            [
+              8,
+              1,
+              3
+            ],
+            [
+              9,
+              28,
+              -42
+            ]
+          ]
+        },
+        "autumn": {
+          "mask": "f2ce7989d10fbefe963196b4bdbe98ea555caa53b22fbc0b40aa2466517d7fd2",
+          "bits": 127,
+          "type10": [
+            [
+              7,
+              -28,
+              39
+            ],
+            [
+              8,
+              1,
+              3
+            ],
+            [
+              9,
+              28,
+              -42
+            ]
+          ]
+        },
+        "winter": {
+          "mask": "f2ce7989d10fbefe963196b4bdbe98ea555caa53b22fbc0b40aa2466517d7fd2",
+          "bits": 127,
+          "type10": [
+            [
+              7,
+              -28,
+              39
+            ],
+            [
+              8,
+              1,
+              3
+            ],
+            [
+              9,
+              28,
+              -42
+            ]
+          ]
+        }
+      },
+      "same_points": true
+    },
+    "ggate4": {
+      "seasons": {
+        "spring": {
+          "mask": "46e14bbe09acf5fe0090bf6521e5398d5acdc86cbf39b1045c11d69cc2b815d8",
+          "bits": 117,
+          "type10": [
+            [
+              7,
+              18,
+              49
+            ],
+            [
+              8,
+              -14,
+              10
+            ],
+            [
+              9,
+              -40,
+              -30
+            ]
+          ]
+        },
+        "autumn": {
+          "mask": "46e14bbe09acf5fe0090bf6521e5398d5acdc86cbf39b1045c11d69cc2b815d8",
+          "bits": 117,
+          "type10": [
+            [
+              7,
+              18,
+              49
+            ],
+            [
+              8,
+              -14,
+              10
+            ],
+            [
+              9,
+              -40,
+              -30
+            ]
+          ]
+        },
+        "winter": {
+          "mask": "46e14bbe09acf5fe0090bf6521e5398d5acdc86cbf39b1045c11d69cc2b815d8",
+          "bits": 117,
+          "type10": [
+            [
+              7,
+              18,
+              49
+            ],
+            [
+              8,
+              -14,
+              10
+            ],
+            [
+              9,
+              -40,
+              -30
+            ]
+          ]
+        }
+      },
+      "same_points": true
+    },
+    "ggate5": {
+      "seasons": {
+        "spring": {
+          "mask": "3867822bcce0bc3c524d01c8241dff23af114ca1a6b8f505033cb46bb16503f9",
+          "bits": 136,
+          "type10": [
+            [
+              7,
+              -69,
+              -5
+            ],
+            [
+              8,
+              -9,
+              16
+            ],
+            [
+              9,
+              52,
+              39
+            ]
+          ]
+        },
+        "autumn": {
+          "mask": "3867822bcce0bc3c524d01c8241dff23af114ca1a6b8f505033cb46bb16503f9",
+          "bits": 136,
+          "type10": [
+            [
+              7,
+              -69,
+              -5
+            ],
+            [
+              8,
+              -9,
+              16
+            ],
+            [
+              9,
+              52,
+              39
+            ]
+          ]
+        },
+        "winter": {
+          "mask": "3867822bcce0bc3c524d01c8241dff23af114ca1a6b8f505033cb46bb16503f9",
+          "bits": 136,
+          "type10": [
+            [
+              7,
+              -69,
+              -5
+            ],
+            [
+              8,
+              -9,
+              16
+            ],
+            [
+              9,
+              52,
+              39
+            ]
+          ]
+        }
+      },
+      "same_points": true
+    },
+    "ggate6": {
+      "seasons": {
+        "spring": {
+          "mask": "d270afe61d3fa5f07dcbc40fe6c2987cd314c0e8cf2a84dede3fe135f9a36643",
+          "bits": 141,
+          "type10": [
+            [
+              7,
+              -70,
+              41
+            ],
+            [
+              8,
+              -12,
+              15
+            ],
+            [
+              9,
+              48,
+              -4
+            ]
+          ]
+        },
+        "autumn": {
+          "mask": "d270afe61d3fa5f07dcbc40fe6c2987cd314c0e8cf2a84dede3fe135f9a36643",
+          "bits": 141,
+          "type10": [
+            [
+              7,
+              -70,
+              41
+            ],
+            [
+              8,
+              -12,
+              15
+            ],
+            [
+              9,
+              48,
+              -4
+            ]
+          ]
+        },
+        "winter": {
+          "mask": "d270afe61d3fa5f07dcbc40fe6c2987cd314c0e8cf2a84dede3fe135f9a36643",
+          "bits": 141,
+          "type10": [
+            [
+              7,
+              -70,
+              41
+            ],
+            [
+              8,
+              -12,
+              15
+            ],
+            [
+              9,
+              48,
+              -4
+            ]
+          ]
+        }
+      },
+      "same_points": true
+    },
+    "ggate7": {
+      "seasons": {
+        "spring": {
+          "mask": "241737561a079c842b8199e9d7cd33b33cdb4dfbae184a45fda07641f3874186",
+          "bits": 135,
+          "type10": [
+            [
+              7,
+              -24,
+              47
+            ],
+            [
+              8,
+              -1,
+              7
+            ],
+            [
+              9,
+              27,
+              -35
+            ]
+          ]
+        },
+        "autumn": {
+          "mask": "241737561a079c842b8199e9d7cd33b33cdb4dfbae184a45fda07641f3874186",
+          "bits": 135,
+          "type10": [
+            [
+              7,
+              -24,
+              47
+            ],
+            [
+              8,
+              -1,
+              7
+            ],
+            [
+              9,
+              27,
+              -35
+            ]
+          ]
+        },
+        "winter": {
+          "mask": "241737561a079c842b8199e9d7cd33b33cdb4dfbae184a45fda07641f3874186",
+          "bits": 135,
+          "type10": [
+            [
+              7,
+              -24,
+              47
+            ],
+            [
+              8,
+              -1,
+              7
+            ],
+            [
+              9,
+              27,
+              -35
+            ]
+          ]
+        }
+      },
+      "same_points": true
+    },
+    "rwalll00": {
+      "seasons": {
+        "spring": {
+          "mask": "f4549e61176e8d7c2a020f9130b4a6f34d69568f45c19d7137c8c9fcd8f33cb1",
+          "bits": 217,
+          "type10": [
+            [
+              7,
+              -18,
+              16
+            ],
+            [
+              8,
+              -65,
+              -53
+            ],
+            [
+              9,
+              -39,
+              -16
+            ]
+          ]
+        },
+        "autumn": {
+          "mask": "f4549e61176e8d7c2a020f9130b4a6f34d69568f45c19d7137c8c9fcd8f33cb1",
+          "bits": 217,
+          "type10": [
+            [
+              7,
+              -18,
+              16
+            ],
+            [
+              8,
+              -65,
+              -53
+            ],
+            [
+              9,
+              -39,
+              -16
+            ]
+          ]
+        },
+        "winter": {
+          "mask": "f4549e61176e8d7c2a020f9130b4a6f34d69568f45c19d7137c8c9fcd8f33cb1",
+          "bits": 217,
+          "type10": [
+            [
+              7,
+              -18,
+              16
+            ],
+            [
+              8,
+              -65,
+              -53
+            ],
+            [
+              9,
+              -39,
+              -16
+            ]
+          ]
+        }
+      },
+      "same_points": true
+    },
+    "rwalll01": {
+      "seasons": {
+        "spring": {
+          "mask": "a59ba8bc1efc8d207ecb7700490e1c7760e425c3254fcddfba78196073487795",
+          "bits": 233,
+          "type10": [
+            [
+              7,
+              35,
+              27
+            ],
+            [
+              8,
+              -55,
+              -5
+            ],
+            [
+              9,
+              -11,
+              11
+            ]
+          ]
+        },
+        "autumn": {
+          "mask": "a59ba8bc1efc8d207ecb7700490e1c7760e425c3254fcddfba78196073487795",
+          "bits": 233,
+          "type10": [
+            [
+              7,
+              35,
+              27
+            ],
+            [
+              8,
+              -55,
+              -5
+            ],
+            [
+              9,
+              -11,
+              11
+            ]
+          ]
+        },
+        "winter": {
+          "mask": "a59ba8bc1efc8d207ecb7700490e1c7760e425c3254fcddfba78196073487795",
+          "bits": 233,
+          "type10": [
+            [
+              7,
+              35,
+              27
+            ],
+            [
+              8,
+              -55,
+              -5
+            ],
+            [
+              9,
+              -11,
+              11
+            ]
+          ]
+        }
+      },
+      "same_points": true
+    },
+    "rwalll02": {
+      "seasons": {
+        "spring": {
+          "mask": "e51f1648152d222ad8a1ad38b59703b5ce49cf7ed5099b45d8a50326a0b713a3",
+          "bits": 239,
+          "type10": [
+            [
+              7,
+              -39,
+              36
+            ],
+            [
+              8,
+              7,
+              23
+            ],
+            [
+              9,
+              59,
+              5
+            ]
+          ]
+        },
+        "autumn": {
+          "mask": "e51f1648152d222ad8a1ad38b59703b5ce49cf7ed5099b45d8a50326a0b713a3",
+          "bits": 239,
+          "type10": [
+            [
+              7,
+              -39,
+              36
+            ],
+            [
+              8,
+              7,
+              23
+            ],
+            [
+              9,
+              59,
+              5
+            ]
+          ]
+        },
+        "winter": {
+          "mask": "e51f1648152d222ad8a1ad38b59703b5ce49cf7ed5099b45d8a50326a0b713a3",
+          "bits": 239,
+          "type10": [
+            [
+              7,
+              -39,
+              36
+            ],
+            [
+              8,
+              7,
+              23
+            ],
+            [
+              9,
+              59,
+              5
+            ]
+          ]
+        }
+      },
+      "same_points": true
+    },
+    "rwalll03": {
+      "seasons": {
+        "spring": {
+          "mask": "f45816cafb527a031f9244da845ab7ce50ba4a7bad33be8f6221a334e27e3c99",
+          "bits": 236,
+          "type10": [
+            [
+              8,
+              9,
+              41
+            ],
+            [
+              9,
+              35,
+              8
+            ],
+            [
+              10,
+              52,
+              -19
+            ]
+          ]
+        },
+        "autumn": {
+          "mask": "f45816cafb527a031f9244da845ab7ce50ba4a7bad33be8f6221a334e27e3c99",
+          "bits": 236,
+          "type10": [
+            [
+              8,
+              9,
+              41
+            ],
+            [
+              9,
+              35,
+              8
+            ],
+            [
+              10,
+              52,
+              -19
+            ]
+          ]
+        },
+        "winter": {
+          "mask": "f45816cafb527a031f9244da845ab7ce50ba4a7bad33be8f6221a334e27e3c99",
+          "bits": 236,
+          "type10": [
+            [
+              8,
+              9,
+              41
+            ],
+            [
+              9,
+              35,
+              8
+            ],
+            [
+              10,
+              52,
+              -19
+            ]
+          ]
+        }
+      },
+      "same_points": true
+    },
+    "rwalll04": {
+      "seasons": {
+        "spring": {
+          "mask": "0ae92946e4d022758b177ae4c2e08061156a056c2bc9439a86403760a798b8bc",
+          "bits": 207,
+          "type10": [
+            [
+              8,
+              -35,
+              48
+            ],
+            [
+              9,
+              -94,
+              -16
+            ],
+            [
+              10,
+              -68,
+              15
+            ]
+          ]
+        },
+        "autumn": {
+          "mask": "0ae92946e4d022758b177ae4c2e08061156a056c2bc9439a86403760a798b8bc",
+          "bits": 207,
+          "type10": [
+            [
+              8,
+              -35,
+              48
+            ],
+            [
+              9,
+              -94,
+              -16
+            ],
+            [
+              10,
+              -68,
+              15
+            ]
+          ]
+        },
+        "winter": {
+          "mask": "0ae92946e4d022758b177ae4c2e08061156a056c2bc9439a86403760a798b8bc",
+          "bits": 207,
+          "type10": [
+            [
+              8,
+              -35,
+              48
+            ],
+            [
+              9,
+              -94,
+              -16
+            ],
+            [
+              10,
+              -68,
+              15
+            ]
+          ]
+        }
+      },
+      "same_points": true
+    },
+    "rwalll05": {
+      "seasons": {
+        "spring": {
+          "mask": "f33e4a5c45523e86cc459c1b1838b9f13a571bb7a520a55a746ecca87b1d60c6",
+          "bits": 227,
+          "type10": [
+            [
+              8,
+              -73,
+              0
+            ],
+            [
+              9,
+              -34,
+              9
+            ],
+            [
+              10,
+              17,
+              28
+            ]
+          ]
+        },
+        "autumn": {
+          "mask": "f33e4a5c45523e86cc459c1b1838b9f13a571bb7a520a55a746ecca87b1d60c6",
+          "bits": 227,
+          "type10": [
+            [
+              8,
+              -73,
+              0
+            ],
+            [
+              9,
+              -34,
+              9
+            ],
+            [
+              10,
+              17,
+              28
+            ]
+          ]
+        },
+        "winter": {
+          "mask": "f33e4a5c45523e86cc459c1b1838b9f13a571bb7a520a55a746ecca87b1d60c6",
+          "bits": 227,
+          "type10": [
+            [
+              8,
+              -73,
+              0
+            ],
+            [
+              9,
+              -34,
+              9
+            ],
+            [
+              10,
+              17,
+              28
+            ]
+          ]
+        }
+      },
+      "same_points": true
+    },
+    "rwalll06": {
+      "seasons": {
+        "spring": {
+          "mask": "54cb7c2dc78fdc7698f4c574726411d4509e54a7e20cd575d451031d86806066",
+          "bits": 216,
+          "type10": [
+            [
+              9,
+              -38,
+              38
+            ],
+            [
+              10,
+              5,
+              24
+            ],
+            [
+              11,
+              40,
+              11
+            ]
+          ]
+        },
+        "autumn": {
+          "mask": "54cb7c2dc78fdc7698f4c574726411d4509e54a7e20cd575d451031d86806066",
+          "bits": 216,
+          "type10": [
+            [
+              9,
+              -38,
+              38
+            ],
+            [
+              10,
+              5,
+              24
+            ],
+            [
+              11,
+              40,
+              11
+            ]
+          ]
+        },
+        "winter": {
+          "mask": "54cb7c2dc78fdc7698f4c574726411d4509e54a7e20cd575d451031d86806066",
+          "bits": 216,
+          "type10": [
+            [
+              9,
+              -38,
+              38
+            ],
+            [
+              10,
+              5,
+              24
+            ],
+            [
+              11,
+              40,
+              11
+            ]
+          ]
+        }
+      },
+      "same_points": true
+    },
+    "rwalll07": {
+      "seasons": {
+        "spring": {
+          "mask": "895f6eeb9157f14ef1b7863ca2f4dfbdfb7acf65a2aab72d99ecf755e2565a24",
+          "bits": 194,
+          "type10": [
+            [
+              9,
+              32,
+              52
+            ],
+            [
+              10,
+              56,
+              23
+            ],
+            [
+              11,
+              78,
+              -10
+            ]
+          ]
+        },
+        "autumn": {
+          "mask": "895f6eeb9157f14ef1b7863ca2f4dfbdfb7acf65a2aab72d99ecf755e2565a24",
+          "bits": 194,
+          "type10": [
+            [
+              9,
+              32,
+              52
+            ],
+            [
+              10,
+              56,
+              23
+            ],
+            [
+              11,
+              78,
+              -10
+            ]
+          ]
+        },
+        "winter": {
+          "mask": "895f6eeb9157f14ef1b7863ca2f4dfbdfb7acf65a2aab72d99ecf755e2565a24",
+          "bits": 194,
+          "type10": [
+            [
+              9,
+              32,
+              52
+            ],
+            [
+              10,
+              56,
+              23
+            ],
+            [
+              11,
+              78,
+              -10
+            ]
+          ]
+        }
+      },
+      "same_points": true
+    }
+  },
+  "scenarios": [
+    {
+      "victory": "1 Elimination",
+      "threshold": "",
+      "start_player": "0",
+      "single_only": "0",
+      "slots": [
+        {
+          "slot": 0,
+          "owner_candidate": 1,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            1671,
+            10580
+          ],
+          "difficulty": "0",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "DEFENSIVE",
+          "home_candidates": [
+            1
+          ],
+          "matching_race_candidates": [
+            1
+          ]
+        },
+        {
+          "slot": 1,
+          "owner_candidate": 2,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            1547,
+            1276
+          ],
+          "difficulty": "0",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "DEFENSIVE",
+          "home_candidates": [
+            2
+          ],
+          "matching_race_candidates": [
+            2
+          ]
+        },
+        {
+          "slot": 2,
+          "owner_candidate": 3,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            15087,
+            1707
+          ],
+          "difficulty": "0",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "DEFENSIVE",
+          "home_candidates": [
+            5
+          ],
+          "matching_race_candidates": [
+            5
+          ]
+        },
+        {
+          "slot": 3,
+          "owner_candidate": 4,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            14775,
+            10353
+          ],
+          "difficulty": "0",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "DEFENSIVE",
+          "home_candidates": [
+            3
+          ],
+          "matching_race_candidates": [
+            3
+          ]
+        }
+      ],
+      "other_hall_owners": [],
+      "name": "Ascendancy (normal)",
+      "sha256": "554f3470bf3d895023498d6a2ff4713599e2a2ae41641702b01b621da1fc3a82",
+      "candidate_coverage": {
+        "wall": {
+          "objects": 71,
+          "mask_bits": 6116,
+          "in_bounds": 6116,
+          "overlap": 6083,
+          "exact": 65
+        },
+        "gate": {
+          "objects": 18,
+          "mask_bits": 3312,
+          "in_bounds": 3312,
+          "overlap": 3296,
+          "exact": 16
+        },
+        "tower": {
+          "objects": 89,
+          "mask_bits": 5148,
+          "in_bounds": 5148,
+          "overlap": 5135,
+          "exact": 82
+        }
+      }
+    },
+    {
+      "victory": "1 Elimination",
+      "threshold": "0",
+      "start_player": "0",
+      "single_only": "0",
+      "slots": [
+        {
+          "slot": 0,
+          "owner_candidate": 1,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            11091,
+            3051
+          ],
+          "difficulty": "3",
+          "allied": "1",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            1
+          ],
+          "matching_race_candidates": [
+            1
+          ]
+        },
+        {
+          "slot": 1,
+          "owner_candidate": 2,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            4495,
+            2536
+          ],
+          "difficulty": "3",
+          "allied": "1",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            3
+          ],
+          "matching_race_candidates": [
+            3
+          ]
+        },
+        {
+          "slot": 2,
+          "owner_candidate": 3,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            11791,
+            5772
+          ],
+          "difficulty": "3",
+          "allied": "1",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            5
+          ],
+          "matching_race_candidates": [
+            5
+          ]
+        },
+        {
+          "slot": 3,
+          "owner_candidate": 4,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            3215,
+            6142
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            7
+          ],
+          "matching_race_candidates": [
+            7
+          ]
+        },
+        {
+          "slot": 4,
+          "owner_candidate": 5,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            7590,
+            3963
+          ],
+          "difficulty": "3",
+          "allied": "1",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            9
+          ],
+          "matching_race_candidates": [
+            9
+          ]
+        }
+      ],
+      "other_hall_owners": [
+        8
+      ],
+      "name": "Battle for Stonehenge (normal)",
+      "sha256": "8a058bd40382d02e25a8c2fd889d1da940e2c7558d46dc94c04852e51d3d34f0",
+      "candidate_coverage": {
+        "wall": {
+          "objects": 104,
+          "mask_bits": 9732,
+          "in_bounds": 9732,
+          "overlap": 9669,
+          "exact": 93
+        },
+        "gate": {
+          "objects": 27,
+          "mask_bits": 5276,
+          "in_bounds": 5276,
+          "overlap": 5242,
+          "exact": 24
+        },
+        "tower": {
+          "objects": 131,
+          "mask_bits": 7314,
+          "in_bounds": 7314,
+          "overlap": 7194,
+          "exact": 95
+        }
+      }
+    },
+    {
+      "victory": "1 Elimination",
+      "threshold": "0",
+      "start_player": "0",
+      "single_only": "0",
+      "slots": [
+        {
+          "slot": 0,
+          "owner_candidate": 1,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            14931,
+            960
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            1
+          ],
+          "matching_race_candidates": [
+            1
+          ]
+        },
+        {
+          "slot": 1,
+          "owner_candidate": 2,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            14416,
+            10560
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            3
+          ],
+          "matching_race_candidates": [
+            3
+          ]
+        },
+        {
+          "slot": 2,
+          "owner_candidate": 3,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            1423,
+            10546
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            5
+          ],
+          "matching_race_candidates": [
+            5
+          ]
+        },
+        {
+          "slot": 3,
+          "owner_candidate": 4,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            1232,
+            743
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            7
+          ],
+          "matching_race_candidates": [
+            7
+          ]
+        }
+      ],
+      "other_hall_owners": [
+        16
+      ],
+      "name": "Four kingdoms (normal)",
+      "sha256": "2702de0331541304b97f3afb4336cc3097406adfaa7879186db3f76e28e7aad8",
+      "candidate_coverage": {
+        "wall": {
+          "objects": 83,
+          "mask_bits": 8094,
+          "in_bounds": 8094,
+          "overlap": 7942,
+          "exact": 66
+        },
+        "gate": {
+          "objects": 20,
+          "mask_bits": 4074,
+          "in_bounds": 4074,
+          "overlap": 4002,
+          "exact": 14
+        },
+        "tower": {
+          "objects": 103,
+          "mask_bits": 5616,
+          "in_bounds": 5616,
+          "overlap": 5516,
+          "exact": 81
+        }
+      }
+    },
+    {
+      "victory": "1 Elimination",
+      "threshold": "0",
+      "start_player": "0",
+      "single_only": "0",
+      "slots": [
+        {
+          "slot": 0,
+          "owner_candidate": 1,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            10022,
+            8698
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            1
+          ],
+          "matching_race_candidates": [
+            1
+          ]
+        },
+        {
+          "slot": 1,
+          "owner_candidate": 2,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            2343,
+            8978
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            5
+          ],
+          "matching_race_candidates": []
+        },
+        {
+          "slot": 2,
+          "owner_candidate": 3,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            2699,
+            1911
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            3
+          ],
+          "matching_race_candidates": []
+        },
+        {
+          "slot": 3,
+          "owner_candidate": 4,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            10383,
+            2457
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            7
+          ],
+          "matching_race_candidates": [
+            7
+          ]
+        }
+      ],
+      "other_hall_owners": [],
+      "name": "I of the sea (normal)",
+      "sha256": "b6b168ec93aae13bdfbb2f7fbd6a7ff8514703a39bf9dea2a583873e9db65a92",
+      "candidate_coverage": {
+        "wall": {
+          "objects": 58,
+          "mask_bits": 5376,
+          "in_bounds": 5376,
+          "overlap": 5355,
+          "exact": 54
+        },
+        "gate": {
+          "objects": 15,
+          "mask_bits": 2677,
+          "in_bounds": 2677,
+          "overlap": 2664,
+          "exact": 12
+        },
+        "tower": {
+          "objects": 73,
+          "mask_bits": 4280,
+          "in_bounds": 4280,
+          "overlap": 4265,
+          "exact": 66
+        }
+      }
+    },
+    {
+      "victory": "1 Elimination",
+      "threshold": "0",
+      "start_player": "0",
+      "single_only": "0",
+      "slots": [
+        {
+          "slot": 0,
+          "owner_candidate": 1,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            4390,
+            988
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            1
+          ],
+          "matching_race_candidates": [
+            1
+          ]
+        },
+        {
+          "slot": 1,
+          "owner_candidate": 2,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            1359,
+            5221
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            7
+          ],
+          "matching_race_candidates": [
+            7
+          ]
+        },
+        {
+          "slot": 2,
+          "owner_candidate": 3,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            11347,
+            1059
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            5
+          ],
+          "matching_race_candidates": [
+            5
+          ]
+        },
+        {
+          "slot": 3,
+          "owner_candidate": 4,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            14519,
+            5531
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            3
+          ],
+          "matching_race_candidates": [
+            3
+          ]
+        },
+        {
+          "slot": 4,
+          "owner_candidate": 5,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            2771,
+            10570
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            9
+          ],
+          "matching_race_candidates": [
+            9
+          ]
+        },
+        {
+          "slot": 5,
+          "owner_candidate": 6,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            11984,
+            10392
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            11
+          ],
+          "matching_race_candidates": [
+            11
+          ]
+        }
+      ],
+      "other_hall_owners": [],
+      "name": "Island chaos (normal)",
+      "sha256": "e3b806622feca10a168d44b03b99ee824c4e75d2a0aedf6f4a2ff665ea7fd6dc",
+      "candidate_coverage": {
+        "wall": {
+          "objects": 86,
+          "mask_bits": 7961,
+          "in_bounds": 7961,
+          "overlap": 7907,
+          "exact": 79
+        },
+        "gate": {
+          "objects": 24,
+          "mask_bits": 4276,
+          "in_bounds": 4276,
+          "overlap": 4257,
+          "exact": 19
+        },
+        "tower": {
+          "objects": 110,
+          "mask_bits": 6482,
+          "in_bounds": 6482,
+          "overlap": 6466,
+          "exact": 105
+        }
+      }
+    },
+    {
+      "victory": "1 Elimination",
+      "threshold": "0",
+      "start_player": "0",
+      "single_only": "0",
+      "slots": [
+        {
+          "slot": 0,
+          "owner_candidate": 1,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            14479,
+            21255
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            5
+          ],
+          "matching_race_candidates": [
+            5
+          ]
+        },
+        {
+          "slot": 1,
+          "owner_candidate": 2,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            3024,
+            14620
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            3
+          ],
+          "matching_race_candidates": [
+            3
+          ]
+        },
+        {
+          "slot": 2,
+          "owner_candidate": 3,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            30163,
+            17465
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            7
+          ],
+          "matching_race_candidates": []
+        },
+        {
+          "slot": 3,
+          "owner_candidate": 4,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            22231,
+            3133
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            11
+          ],
+          "matching_race_candidates": [
+            11
+          ]
+        },
+        {
+          "slot": 4,
+          "owner_candidate": 5,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            30163,
+            21978
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            9
+          ],
+          "matching_race_candidates": [
+            9
+          ]
+        },
+        {
+          "slot": 5,
+          "owner_candidate": 6,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            3279,
+            20474
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            1
+          ],
+          "matching_race_candidates": []
+        },
+        {
+          "slot": 6,
+          "owner_candidate": 7,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            3792,
+            1211
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            13
+          ],
+          "matching_race_candidates": [
+            13
+          ]
+        },
+        {
+          "slot": 7,
+          "owner_candidate": 8,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            31014,
+            1092
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            15
+          ],
+          "matching_race_candidates": [
+            15
+          ]
+        }
+      ],
+      "other_hall_owners": [],
+      "name": "Island troubles (huge)",
+      "sha256": "aaa5e85797a70ab7c914f720d0743dba9fe9de56ba5285ef88f9f9a739f2df40",
+      "candidate_coverage": {
+        "wall": {
+          "objects": 114,
+          "mask_bits": 10498,
+          "in_bounds": 10498,
+          "overlap": 10469,
+          "exact": 104
+        },
+        "gate": {
+          "objects": 32,
+          "mask_bits": 5709,
+          "in_bounds": 5709,
+          "overlap": 5696,
+          "exact": 27
+        },
+        "tower": {
+          "objects": 146,
+          "mask_bits": 8596,
+          "in_bounds": 8596,
+          "overlap": 8589,
+          "exact": 141
+        }
+      }
+    },
+    {
+      "victory": "1 Elimination",
+      "threshold": "0",
+      "start_player": "1",
+      "single_only": "0",
+      "slots": [
+        {
+          "slot": 0,
+          "owner_candidate": 1,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            2598,
+            959
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            1
+          ],
+          "matching_race_candidates": [
+            1
+          ]
+        },
+        {
+          "slot": 1,
+          "owner_candidate": 2,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            1747,
+            9855
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            3
+          ],
+          "matching_race_candidates": [
+            3
+          ]
+        },
+        {
+          "slot": 2,
+          "owner_candidate": 3,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            1747,
+            6863
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            5
+          ],
+          "matching_race_candidates": [
+            5
+          ]
+        },
+        {
+          "slot": 3,
+          "owner_candidate": 4,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            15056,
+            1846
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            7
+          ],
+          "matching_race_candidates": [
+            7
+          ]
+        },
+        {
+          "slot": 4,
+          "owner_candidate": 5,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            14607,
+            4722
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            9
+          ],
+          "matching_race_candidates": [
+            9
+          ]
+        },
+        {
+          "slot": 5,
+          "owner_candidate": 6,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            15119,
+            9324
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            11
+          ],
+          "matching_race_candidates": [
+            11
+          ]
+        }
+      ],
+      "other_hall_owners": [],
+      "name": "Island war (normal)",
+      "sha256": "b2567185e7b2c202e0efab36e15d48221090bda5f7c9c760d7c031e0ed5e7a27",
+      "candidate_coverage": {
+        "wall": {
+          "objects": 86,
+          "mask_bits": 7741,
+          "in_bounds": 7741,
+          "overlap": 7708,
+          "exact": 79
+        },
+        "gate": {
+          "objects": 24,
+          "mask_bits": 4266,
+          "in_bounds": 4266,
+          "overlap": 4245,
+          "exact": 19
+        },
+        "tower": {
+          "objects": 110,
+          "mask_bits": 6482,
+          "in_bounds": 6482,
+          "overlap": 6462,
+          "exact": 101
+        }
+      }
+    },
+    {
+      "victory": "1 Elimination",
+      "threshold": "0",
+      "start_player": "0",
+      "single_only": "0",
+      "slots": [
+        {
+          "slot": 0,
+          "owner_candidate": 1,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            1619,
+            787
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            1
+          ],
+          "matching_race_candidates": [
+            1
+          ]
+        },
+        {
+          "slot": 1,
+          "owner_candidate": 2,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            15119,
+            1294
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            3
+          ],
+          "matching_race_candidates": [
+            3
+          ]
+        },
+        {
+          "slot": 2,
+          "owner_candidate": 3,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            1062,
+            10492
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            5
+          ],
+          "matching_race_candidates": [
+            5
+          ]
+        },
+        {
+          "slot": 3,
+          "owner_candidate": 4,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            15247,
+            10560
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            7
+          ],
+          "matching_race_candidates": [
+            7
+          ]
+        }
+      ],
+      "other_hall_owners": [],
+      "name": "Mountain battlegrounds (normal)",
+      "sha256": "bf0b1c0722f94d74f91a6db423c722f316fe87967f18d91a849e17a53cb47bbe",
+      "candidate_coverage": {
+        "wall": {
+          "objects": 57,
+          "mask_bits": 5084,
+          "in_bounds": 5084,
+          "overlap": 5070,
+          "exact": 52
+        },
+        "gate": {
+          "objects": 16,
+          "mask_bits": 2847,
+          "in_bounds": 2847,
+          "overlap": 2838,
+          "exact": 13
+        },
+        "tower": {
+          "objects": 73,
+          "mask_bits": 4298,
+          "in_bounds": 4298,
+          "overlap": 4280,
+          "exact": 66
+        }
+      }
+    },
+    {
+      "victory": "1 Elimination",
+      "threshold": "0",
+      "start_player": "0",
+      "single_only": "0",
+      "slots": [
+        {
+          "slot": 0,
+          "owner_candidate": 1,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            12499,
+            9695
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            1
+          ],
+          "matching_race_candidates": [
+            1
+          ]
+        },
+        {
+          "slot": 1,
+          "owner_candidate": 2,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            6811,
+            9710
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            11
+          ],
+          "matching_race_candidates": [
+            11
+          ]
+        },
+        {
+          "slot": 2,
+          "owner_candidate": 3,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            1607,
+            8116
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            3
+          ],
+          "matching_race_candidates": []
+        },
+        {
+          "slot": 3,
+          "owner_candidate": 4,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            13392,
+            1435
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            7
+          ],
+          "matching_race_candidates": [
+            7
+          ]
+        },
+        {
+          "slot": 4,
+          "owner_candidate": 5,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            7462,
+            5160
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            9
+          ],
+          "matching_race_candidates": [
+            9
+          ]
+        },
+        {
+          "slot": 5,
+          "owner_candidate": 6,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            1799,
+            2287
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            5
+          ],
+          "matching_race_candidates": []
+        }
+      ],
+      "other_hall_owners": [],
+      "name": "North and South (normal)",
+      "sha256": "f36d96a98e0381b023f740127cda09ae9d6a4e17806819398c21eae1796ba76b",
+      "candidate_coverage": {
+        "wall": {
+          "objects": 86,
+          "mask_bits": 7851,
+          "in_bounds": 7851,
+          "overlap": 7810,
+          "exact": 79
+        },
+        "gate": {
+          "objects": 24,
+          "mask_bits": 4271,
+          "in_bounds": 4271,
+          "overlap": 4253,
+          "exact": 19
+        },
+        "tower": {
+          "objects": 110,
+          "mask_bits": 6482,
+          "in_bounds": 6482,
+          "overlap": 6455,
+          "exact": 101
+        }
+      }
+    },
+    {
+      "victory": "1 Elimination",
+      "threshold": "0",
+      "start_player": "0",
+      "single_only": "0",
+      "slots": [
+        {
+          "slot": 0,
+          "owner_candidate": 1,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            10662,
+            8861
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            1
+          ],
+          "matching_race_candidates": [
+            1
+          ]
+        },
+        {
+          "slot": 1,
+          "owner_candidate": 2,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            5903,
+            10463
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            3
+          ],
+          "matching_race_candidates": [
+            3
+          ]
+        },
+        {
+          "slot": 2,
+          "owner_candidate": 3,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            15151,
+            7619
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            11
+          ],
+          "matching_race_candidates": [
+            11
+          ]
+        },
+        {
+          "slot": 3,
+          "owner_candidate": 4,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            7251,
+            3056
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            7
+          ],
+          "matching_race_candidates": [
+            7
+          ]
+        },
+        {
+          "slot": 4,
+          "owner_candidate": 5,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            1830,
+            2935
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            9
+          ],
+          "matching_race_candidates": [
+            9
+          ]
+        },
+        {
+          "slot": 5,
+          "owner_candidate": 6,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            11279,
+            1177
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            5
+          ],
+          "matching_race_candidates": [
+            5
+          ]
+        }
+      ],
+      "other_hall_owners": [],
+      "name": "River of Teutons (normal)",
+      "sha256": "b32f066335c474037b22b9d34ba8e9c6f2335ec77f0ace2338d3a96ce7c77129",
+      "candidate_coverage": {
+        "wall": {
+          "objects": 85,
+          "mask_bits": 7731,
+          "in_bounds": 7731,
+          "overlap": 7684,
+          "exact": 77
+        },
+        "gate": {
+          "objects": 24,
+          "mask_bits": 4285,
+          "in_bounds": 4285,
+          "overlap": 4251,
+          "exact": 17
+        },
+        "tower": {
+          "objects": 109,
+          "mask_bits": 6412,
+          "in_bounds": 6412,
+          "overlap": 6382,
+          "exact": 95
+        }
+      }
+    },
+    {
+      "victory": "1 Elimination",
+      "threshold": "0",
+      "start_player": "1",
+      "single_only": "0",
+      "slots": [
+        {
+          "slot": 0,
+          "owner_candidate": 1,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            7239,
+            1691
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            4
+          ],
+          "matching_race_candidates": [
+            4
+          ]
+        },
+        {
+          "slot": 1,
+          "owner_candidate": 2,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            1219,
+            3179
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            9
+          ],
+          "matching_race_candidates": [
+            9
+          ]
+        }
+      ],
+      "other_hall_owners": [],
+      "name": "Riverside (small)",
+      "sha256": "ad41e71246a557a078973f043d26e69f89cc2f34f0a780a56aaf9687b0ea9833",
+      "candidate_coverage": {
+        "wall": {
+          "objects": 44,
+          "mask_bits": 4213,
+          "in_bounds": 4213,
+          "overlap": 4158,
+          "exact": 34
+        },
+        "gate": {
+          "objects": 6,
+          "mask_bits": 1117,
+          "in_bounds": 1117,
+          "overlap": 1099,
+          "exact": 3
+        },
+        "tower": {
+          "objects": 50,
+          "mask_bits": 2946,
+          "in_bounds": 2946,
+          "overlap": 2917,
+          "exact": 40
+        }
+      }
+    },
+    {
+      "victory": "1 Elimination",
+      "threshold": "0",
+      "start_player": "1",
+      "single_only": "0",
+      "slots": [
+        {
+          "slot": 0,
+          "owner_candidate": 1,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            12499,
+            9458
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            1
+          ],
+          "matching_race_candidates": [
+            1
+          ]
+        },
+        {
+          "slot": 1,
+          "owner_candidate": 2,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            9895,
+            6217
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            5
+          ],
+          "matching_race_candidates": [
+            5
+          ]
+        },
+        {
+          "slot": 2,
+          "owner_candidate": 3,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            6683,
+            7824
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            11
+          ],
+          "matching_race_candidates": [
+            11
+          ]
+        },
+        {
+          "slot": 3,
+          "owner_candidate": 4,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            1991,
+            9913
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            3
+          ],
+          "matching_race_candidates": [
+            3
+          ]
+        },
+        {
+          "slot": 4,
+          "owner_candidate": 5,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            13183,
+            952
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            9
+          ],
+          "matching_race_candidates": [
+            9
+          ]
+        },
+        {
+          "slot": 5,
+          "owner_candidate": 6,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            10215,
+            2748
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            13
+          ],
+          "matching_race_candidates": [
+            13
+          ]
+        },
+        {
+          "slot": 6,
+          "owner_candidate": 7,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            4255,
+            5062
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            7
+          ],
+          "matching_race_candidates": [
+            7
+          ]
+        },
+        {
+          "slot": 7,
+          "owner_candidate": 8,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            2443,
+            840
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            15
+          ],
+          "matching_race_candidates": [
+            15
+          ]
+        }
+      ],
+      "other_hall_owners": [],
+      "name": "Shattered lands (normal)",
+      "sha256": "b0e6f13d4cc39d88ca982bd163caa6a95bf80c875db5da7620a49432df4f84f8",
+      "candidate_coverage": {
+        "wall": {
+          "objects": 132,
+          "mask_bits": 12514,
+          "in_bounds": 12514,
+          "overlap": 12483,
+          "exact": 124
+        },
+        "gate": {
+          "objects": 27,
+          "mask_bits": 4735,
+          "in_bounds": 4735,
+          "overlap": 4696,
+          "exact": 20
+        },
+        "tower": {
+          "objects": 159,
+          "mask_bits": 9324,
+          "in_bounds": 9324,
+          "overlap": 9278,
+          "exact": 135
+        }
+      }
+    },
+    {
+      "victory": "1 Elimination",
+      "threshold": "0",
+      "start_player": "0",
+      "single_only": "0",
+      "slots": [
+        {
+          "slot": 0,
+          "owner_candidate": 1,
+          "race": "Roman",
+          "control": "Human",
+          "start": [
+            4111,
+            3088
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [],
+          "matching_race_candidates": []
+        },
+        {
+          "slot": 1,
+          "owner_candidate": 2,
+          "race": "Roman",
+          "control": "Human",
+          "start": [
+            12683,
+            4431
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [],
+          "matching_race_candidates": []
+        },
+        {
+          "slot": 2,
+          "owner_candidate": 3,
+          "race": "Roman",
+          "control": "Human",
+          "start": [
+            2311,
+            6177
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [],
+          "matching_race_candidates": []
+        },
+        {
+          "slot": 3,
+          "owner_candidate": 4,
+          "race": "Gaul",
+          "control": "Human",
+          "start": [
+            12719,
+            8138
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [],
+          "matching_race_candidates": []
+        },
+        {
+          "slot": 4,
+          "owner_candidate": 5,
+          "race": "Gaul",
+          "control": "Human",
+          "start": [
+            7131,
+            5350
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [],
+          "matching_race_candidates": []
+        }
+      ],
+      "other_hall_owners": [
+        16
+      ],
+      "name": "The battle for survival (normal)",
+      "sha256": "ac8fb6c3010a7c69c4f270dae7813ffa0458ed06c73c896abb9adf10b12dc190",
+      "candidate_coverage": {
+        "wall": {
+          "objects": 73,
+          "mask_bits": 6705,
+          "in_bounds": 6705,
+          "overlap": 6678,
+          "exact": 66
+        },
+        "gate": {
+          "objects": 20,
+          "mask_bits": 3728,
+          "in_bounds": 3728,
+          "overlap": 3717,
+          "exact": 16
+        },
+        "tower": {
+          "objects": 93,
+          "mask_bits": 5356,
+          "in_bounds": 5356,
+          "overlap": 5349,
+          "exact": 90
+        }
+      }
+    },
+    {
+      "victory": "1 Elimination",
+      "threshold": "0",
+      "start_player": "0",
+      "single_only": "0",
+      "slots": [
+        {
+          "slot": 0,
+          "owner_candidate": 1,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            1551,
+            10628
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            1
+          ],
+          "matching_race_candidates": [
+            1
+          ]
+        },
+        {
+          "slot": 1,
+          "owner_candidate": 2,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            15119,
+            10299
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            3
+          ],
+          "matching_race_candidates": [
+            3
+          ]
+        },
+        {
+          "slot": 2,
+          "owner_candidate": 3,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            1190,
+            968
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            5
+          ],
+          "matching_race_candidates": [
+            5
+          ]
+        },
+        {
+          "slot": 3,
+          "owner_candidate": 4,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            15247,
+            1115
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            7
+          ],
+          "matching_race_candidates": [
+            7
+          ]
+        }
+      ],
+      "other_hall_owners": [],
+      "name": "The cross shaped islands (normal)",
+      "sha256": "f3602237738d7f06d6950f7921fc438df9128ef02ac09941bb9120b539c413b3",
+      "candidate_coverage": {
+        "wall": {
+          "objects": 58,
+          "mask_bits": 5319,
+          "in_bounds": 5319,
+          "overlap": 5307,
+          "exact": 54
+        },
+        "gate": {
+          "objects": 16,
+          "mask_bits": 3213,
+          "in_bounds": 3213,
+          "overlap": 3208,
+          "exact": 13
+        },
+        "tower": {
+          "objects": 74,
+          "mask_bits": 4090,
+          "in_bounds": 4090,
+          "overlap": 4053,
+          "exact": 60
+        }
+      }
+    },
+    {
+      "victory": "1 Elimination",
+      "threshold": "0",
+      "start_player": "0",
+      "single_only": "0",
+      "slots": [
+        {
+          "slot": 0,
+          "owner_candidate": 1,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            1619,
+            10269
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            1
+          ],
+          "matching_race_candidates": [
+            1
+          ]
+        },
+        {
+          "slot": 1,
+          "owner_candidate": 2,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            13523,
+            9680
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            3
+          ],
+          "matching_race_candidates": [
+            3
+          ]
+        },
+        {
+          "slot": 2,
+          "owner_candidate": 3,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            4774,
+            1462
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            5
+          ],
+          "matching_race_candidates": [
+            5
+          ]
+        }
+      ],
+      "other_hall_owners": [],
+      "name": "The deadly triangle (normal)",
+      "sha256": "2fbe83b894d000aced5e285bdd63b08ef0156a850e0fd47a04f7b5aea1cd6dea",
+      "candidate_coverage": {
+        "wall": {
+          "objects": 41,
+          "mask_bits": 3458,
+          "in_bounds": 3458,
+          "overlap": 3448,
+          "exact": 39
+        },
+        "gate": {
+          "objects": 12,
+          "mask_bits": 1591,
+          "in_bounds": 1591,
+          "overlap": 1580,
+          "exact": 10
+        },
+        "tower": {
+          "objects": 53,
+          "mask_bits": 3518,
+          "in_bounds": 3518,
+          "overlap": 3517,
+          "exact": 52
+        }
+      }
+    },
+    {
+      "victory": "4 Time limit (score)",
+      "threshold": "3600",
+      "start_player": "0",
+      "single_only": "0",
+      "slots": [
+        {
+          "slot": 0,
+          "owner_candidate": 1,
+          "race": "Roman",
+          "control": "Human",
+          "start": [
+            12831,
+            2689
+          ],
+          "difficulty": "1",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "CHAOTIC",
+          "home_candidates": [
+            1,
+            35
+          ],
+          "matching_race_candidates": [
+            1,
+            35
+          ]
+        },
+        {
+          "slot": 1,
+          "owner_candidate": 2,
+          "race": "Gaul",
+          "control": "Human",
+          "start": [
+            5039,
+            2545
+          ],
+          "difficulty": "0",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            2,
+            34
+          ],
+          "matching_race_candidates": [
+            2
+          ]
+        },
+        {
+          "slot": 2,
+          "owner_candidate": 3,
+          "race": "Roman",
+          "control": "Human",
+          "start": [
+            12587,
+            7927
+          ],
+          "difficulty": "0",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            13,
+            33
+          ],
+          "matching_race_candidates": [
+            13,
+            33
+          ]
+        },
+        {
+          "slot": 3,
+          "owner_candidate": 4,
+          "race": "Gaul",
+          "control": "Human",
+          "start": [
+            8727,
+            2936
+          ],
+          "difficulty": "0",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "CHAOTIC",
+          "home_candidates": [
+            10,
+            32
+          ],
+          "matching_race_candidates": [
+            10
+          ]
+        },
+        {
+          "slot": 4,
+          "owner_candidate": 5,
+          "race": "Gaul",
+          "control": "Human",
+          "start": [
+            5179,
+            8161
+          ],
+          "difficulty": "0",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            31
+          ],
+          "matching_race_candidates": []
+        },
+        {
+          "slot": 5,
+          "owner_candidate": 6,
+          "race": "Roman",
+          "control": "Human",
+          "start": [
+            8803,
+            7799
+          ],
+          "difficulty": "0",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            30
+          ],
+          "matching_race_candidates": [
+            30
+          ]
+        },
+        {
+          "slot": 6,
+          "owner_candidate": 7,
+          "race": "Gaul",
+          "control": "Human",
+          "start": [
+            12743,
+            5242
+          ],
+          "difficulty": "0",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            29
+          ],
+          "matching_race_candidates": []
+        },
+        {
+          "slot": 7,
+          "owner_candidate": 8,
+          "race": "Roman",
+          "control": "Human",
+          "start": [
+            0,
+            0
+          ],
+          "difficulty": "0",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "DEFENSIVE",
+          "home_candidates": [
+            14
+          ],
+          "matching_race_candidates": [
+            14
+          ]
+        }
+      ],
+      "other_hall_owners": [
+        9
+      ],
+      "name": "The Fall of Avalon (normal)",
+      "sha256": "55cead8eb53473b0c44f57530142a22e90bffd23f8e759b7b6aed31d2952981d",
+      "candidate_coverage": {
+        "wall": {
+          "objects": 282,
+          "mask_bits": 25653,
+          "in_bounds": 25653,
+          "overlap": 25454,
+          "exact": 261
+        },
+        "gate": {},
+        "tower": {
+          "objects": 294,
+          "mask_bits": 15288,
+          "in_bounds": 15288,
+          "overlap": 15112,
+          "exact": 235
+        }
+      }
+    },
+    {
+      "victory": "1 Elimination",
+      "threshold": "0",
+      "start_player": "0",
+      "single_only": "0",
+      "slots": [
+        {
+          "slot": 0,
+          "owner_candidate": 1,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            2299,
+            5909
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            9
+          ],
+          "matching_race_candidates": [
+            9
+          ]
+        },
+        {
+          "slot": 1,
+          "owner_candidate": 2,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            6992,
+            10337
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            3
+          ],
+          "matching_race_candidates": [
+            3
+          ]
+        },
+        {
+          "slot": 2,
+          "owner_candidate": 3,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            2726,
+            9303
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            5
+          ],
+          "matching_race_candidates": [
+            5
+          ]
+        },
+        {
+          "slot": 3,
+          "owner_candidate": 4,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            13583,
+            4258
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            7
+          ],
+          "matching_race_candidates": [
+            7
+          ]
+        },
+        {
+          "slot": 4,
+          "owner_candidate": 5,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            8999,
+            1498
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            1
+          ],
+          "matching_race_candidates": [
+            1
+          ]
+        },
+        {
+          "slot": 5,
+          "owner_candidate": 6,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            13606,
+            1463
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            11
+          ],
+          "matching_race_candidates": [
+            11
+          ]
+        }
+      ],
+      "other_hall_owners": [],
+      "name": "The mountain wall (normal)",
+      "sha256": "d1a32e1e2bcac84a4f89c100e6951534c0d314c67f69833104418dbf361608a1",
+      "candidate_coverage": {
+        "wall": {
+          "objects": 83,
+          "mask_bits": 7486,
+          "in_bounds": 7486,
+          "overlap": 7454,
+          "exact": 77
+        },
+        "gate": {
+          "objects": 24,
+          "mask_bits": 3938,
+          "in_bounds": 3938,
+          "overlap": 3912,
+          "exact": 18
+        },
+        "tower": {
+          "objects": 107,
+          "mask_bits": 6550,
+          "in_bounds": 6550,
+          "overlap": 6535,
+          "exact": 99
+        }
+      }
+    },
+    {
+      "victory": "1 Elimination",
+      "threshold": "0",
+      "start_player": "0",
+      "single_only": "0",
+      "slots": [
+        {
+          "slot": 0,
+          "owner_candidate": 1,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            9171,
+            10455
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            1
+          ],
+          "matching_race_candidates": [
+            1
+          ]
+        },
+        {
+          "slot": 1,
+          "owner_candidate": 2,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            4367,
+            6212
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            3
+          ],
+          "matching_race_candidates": [
+            3
+          ]
+        },
+        {
+          "slot": 2,
+          "owner_candidate": 3,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            14931,
+            1634
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            5
+          ],
+          "matching_race_candidates": [
+            5
+          ]
+        },
+        {
+          "slot": 3,
+          "owner_candidate": 4,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            3536,
+            2925
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            7
+          ],
+          "matching_race_candidates": [
+            7
+          ]
+        }
+      ],
+      "other_hall_owners": [],
+      "name": "The northern coast (normal)",
+      "sha256": "013f9ca73e442941a1ebb65c0ac7c27abcfdf7e504f29819fc07374498e7aa56",
+      "candidate_coverage": {
+        "wall": {
+          "objects": 58,
+          "mask_bits": 5204,
+          "in_bounds": 5204,
+          "overlap": 5165,
+          "exact": 53
+        },
+        "gate": {
+          "objects": 16,
+          "mask_bits": 2833,
+          "in_bounds": 2833,
+          "overlap": 2811,
+          "exact": 12
+        },
+        "tower": {
+          "objects": 74,
+          "mask_bits": 4368,
+          "in_bounds": 4368,
+          "overlap": 4342,
+          "exact": 67
+        }
+      }
+    },
+    {
+      "victory": "1 Elimination",
+      "threshold": "0",
+      "start_player": "0",
+      "single_only": "0",
+      "slots": [
+        {
+          "slot": 0,
+          "owner_candidate": 1,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            2342,
+            20445
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            1
+          ],
+          "matching_race_candidates": [
+            1
+          ]
+        },
+        {
+          "slot": 1,
+          "owner_candidate": 2,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            3087,
+            2575
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            3
+          ],
+          "matching_race_candidates": [
+            3
+          ]
+        },
+        {
+          "slot": 2,
+          "owner_candidate": 3,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            30886,
+            10623
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            5
+          ],
+          "matching_race_candidates": [
+            5
+          ]
+        },
+        {
+          "slot": 3,
+          "owner_candidate": 4,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            15503,
+            1551
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            7
+          ],
+          "matching_race_candidates": [
+            7
+          ]
+        },
+        {
+          "slot": 4,
+          "owner_candidate": 5,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            29011,
+            2252
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            9
+          ],
+          "matching_race_candidates": [
+            9
+          ]
+        },
+        {
+          "slot": 5,
+          "owner_candidate": 6,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            30288,
+            20758
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            11
+          ],
+          "matching_race_candidates": [
+            11
+          ]
+        },
+        {
+          "slot": 6,
+          "owner_candidate": 7,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            1318,
+            11218
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            13
+          ],
+          "matching_race_candidates": [
+            13
+          ]
+        },
+        {
+          "slot": 7,
+          "owner_candidate": 8,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            16271,
+            21164
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            15
+          ],
+          "matching_race_candidates": [
+            15
+          ]
+        }
+      ],
+      "other_hall_owners": [
+        16
+      ],
+      "name": "The Teuton Sun (huge)",
+      "sha256": "1b0aac4968d0296e1a67db288bd26242179ef684dc8a17551ebb138170f210d9",
+      "candidate_coverage": {
+        "wall": {
+          "objects": 138,
+          "mask_bits": 12761,
+          "in_bounds": 12761,
+          "overlap": 12695,
+          "exact": 122
+        },
+        "gate": {
+          "objects": 38,
+          "mask_bits": 7035,
+          "in_bounds": 7035,
+          "overlap": 6986,
+          "exact": 32
+        },
+        "tower": {
+          "objects": 176,
+          "mask_bits": 10138,
+          "in_bounds": 10138,
+          "overlap": 10078,
+          "exact": 152
+        }
+      }
+    },
+    {
+      "victory": "1 Elimination",
+      "threshold": "0",
+      "start_player": "0",
+      "single_only": "0",
+      "slots": [
+        {
+          "slot": 0,
+          "owner_candidate": 1,
+          "race": "Roman",
+          "control": "Human",
+          "start": [
+            13967,
+            4542
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            1
+          ],
+          "matching_race_candidates": [
+            1
+          ]
+        },
+        {
+          "slot": 1,
+          "owner_candidate": 2,
+          "race": "Roman",
+          "control": "Human",
+          "start": [
+            1807,
+            6870
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            3
+          ],
+          "matching_race_candidates": [
+            3
+          ]
+        },
+        {
+          "slot": 2,
+          "owner_candidate": 3,
+          "race": "Gaul",
+          "control": "Human",
+          "start": [
+            7718,
+            10203
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            5
+          ],
+          "matching_race_candidates": [
+            5
+          ]
+        },
+        {
+          "slot": 3,
+          "owner_candidate": 4,
+          "race": "Gaul",
+          "control": "Human",
+          "start": [
+            1875,
+            1210
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            7
+          ],
+          "matching_race_candidates": [
+            7
+          ]
+        }
+      ],
+      "other_hall_owners": [],
+      "name": "Trial of heroes (normal)",
+      "sha256": "0ff2e5946b67529fe245bb19feb77b81a305b27bf783b663f9f821a68ae64ae2",
+      "candidate_coverage": {
+        "wall": {
+          "objects": 57,
+          "mask_bits": 5084,
+          "in_bounds": 5084,
+          "overlap": 5073,
+          "exact": 54
+        },
+        "gate": {
+          "objects": 16,
+          "mask_bits": 2847,
+          "in_bounds": 2847,
+          "overlap": 2818,
+          "exact": 12
+        },
+        "tower": {
+          "objects": 73,
+          "mask_bits": 4298,
+          "in_bounds": 4298,
+          "overlap": 4265,
+          "exact": 61
+        }
+      }
+    },
+    {
+      "victory": "1 Elimination",
+      "threshold": "0",
+      "start_player": "1",
+      "single_only": "0",
+      "slots": [
+        {
+          "slot": 0,
+          "owner_candidate": 1,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            5327,
+            1566
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            0
+          ],
+          "matching_race_candidates": [
+            0
+          ]
+        },
+        {
+          "slot": 1,
+          "owner_candidate": 2,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            2279,
+            3742
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            2
+          ],
+          "matching_race_candidates": [
+            2
+          ]
+        },
+        {
+          "slot": 2,
+          "owner_candidate": 3,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            2511,
+            1267
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            3
+          ],
+          "matching_race_candidates": [
+            3
+          ]
+        },
+        {
+          "slot": 3,
+          "owner_candidate": 4,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            5591,
+            3951
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            1
+          ],
+          "matching_race_candidates": [
+            1
+          ]
+        }
+      ],
+      "other_hall_owners": [],
+      "name": "Volcano (small)",
+      "sha256": "6d3faf99473ca11ea5f0519aa63454169cb08fa3b9e7c42b4fe90e69ec27232d",
+      "candidate_coverage": {
+        "wall": {
+          "objects": 8,
+          "mask_bits": 637,
+          "in_bounds": 637,
+          "overlap": 637,
+          "exact": 8
+        },
+        "gate": {
+          "objects": 8,
+          "mask_bits": 1395,
+          "in_bounds": 1395,
+          "overlap": 1393,
+          "exact": 7
+        },
+        "tower": {
+          "objects": 20,
+          "mask_bits": 1204,
+          "in_bounds": 1204,
+          "overlap": 1181,
+          "exact": 11
+        }
+      }
+    },
+    {
+      "victory": "1 Elimination",
+      "threshold": "0",
+      "start_player": "0",
+      "single_only": "0",
+      "slots": [
+        {
+          "slot": 0,
+          "owner_candidate": 1,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            1232,
+            10343
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            1
+          ],
+          "matching_race_candidates": [
+            1
+          ]
+        },
+        {
+          "slot": 1,
+          "owner_candidate": 2,
+          "race": "Roman",
+          "control": "Both",
+          "start": [
+            1488,
+            1618
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            3
+          ],
+          "matching_race_candidates": [
+            3
+          ]
+        },
+        {
+          "slot": 2,
+          "owner_candidate": 3,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            14419,
+            10369
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            5
+          ],
+          "matching_race_candidates": [
+            5
+          ]
+        },
+        {
+          "slot": 3,
+          "owner_candidate": 4,
+          "race": "Gaul",
+          "control": "Both",
+          "start": [
+            14502,
+            1312
+          ],
+          "difficulty": "3",
+          "allied": "0",
+          "bonus": "-1",
+          "ai": "",
+          "home_candidates": [
+            7
+          ],
+          "matching_race_candidates": [
+            7
+          ]
+        }
+      ],
+      "other_hall_owners": [],
+      "name": "X marks the spot (normal)",
+      "sha256": "1d7580f5a0ee7b748465b9a2e3bb9cd6f43db7be431c2a81acd12fd7740a9f5e",
+      "candidate_coverage": {
+        "wall": {
+          "objects": 57,
+          "mask_bits": 5304,
+          "in_bounds": 5304,
+          "overlap": 5275,
+          "exact": 53
+        },
+        "gate": {
+          "objects": 16,
+          "mask_bits": 2857,
+          "in_bounds": 2857,
+          "overlap": 2846,
+          "exact": 14
+        },
+        "tower": {
+          "objects": 73,
+          "mask_bits": 4298,
+          "in_bounds": 4298,
+          "overlap": 4294,
+          "exact": 72
+        }
+      }
+    }
+  ],
+  "riverside_gate_hypotheses": [
+    {
+      "id": 139,
+      "cls": "rwalll02",
+      "mask_bits": 239,
+      "best": {
+        "orientation": 2,
+        "dx": 1,
+        "dy": 0,
+        "in_bounds": 239,
+        "overlap": 239
+      },
+      "ties": 1,
+      "hypotheses": 72
+    },
+    {
+      "id": 158,
+      "cls": "rwalll03",
+      "mask_bits": 236,
+      "best": {
+        "orientation": 2,
+        "dx": 1,
+        "dy": 1,
+        "in_bounds": 236,
+        "overlap": 236
+      },
+      "ties": 1,
+      "hypotheses": 72
+    },
+    {
+      "id": 188,
+      "cls": "rwalll05",
+      "mask_bits": 227,
+      "best": {
+        "orientation": 2,
+        "dx": 0,
+        "dy": 0,
+        "in_bounds": 227,
+        "overlap": 227
+      },
+      "ties": 1,
+      "hypotheses": 72
+    },
+    {
+      "id": 208,
+      "cls": "ggate1",
+      "mask_bits": 139,
+      "best": {
+        "orientation": 2,
+        "dx": 1,
+        "dy": 1,
+        "in_bounds": 139,
+        "overlap": 134
+      },
+      "ties": 1,
+      "hypotheses": 72
+    },
+    {
+      "id": 233,
+      "cls": "ggate7",
+      "mask_bits": 135,
+      "best": {
+        "orientation": 2,
+        "dx": 1,
+        "dy": 1,
+        "in_bounds": 135,
+        "overlap": 132
+      },
+      "ties": 1,
+      "hypotheses": 72
+    },
+    {
+      "id": 252,
+      "cls": "ggate6",
+      "mask_bits": 141,
+      "best": {
+        "orientation": 2,
+        "dx": 1,
+        "dy": 1,
+        "in_bounds": 141,
+        "overlap": 131
+      },
+      "ties": 1,
+      "hypotheses": 72
+    }
+  ],
+  "fixed_candidate": {
+    "orientation": "invert local Y; nearest source cell, ties down",
+    "coverage": {
+      "wall": {
+        "objects": 1861,
+        "mask_bits": 170522,
+        "in_bounds": 170522,
+        "overlap": 169524,
+        "exact": 1693
+      },
+      "gate": {
+        "objects": 423,
+        "mask_bits": 76282,
+        "in_bounds": 76282,
+        "overlap": 75810,
+        "exact": 337
+      },
+      "tower": {
+        "objects": 2300,
+        "mask_bits": 132488,
+        "in_bounds": 132488,
+        "overlap": 131665,
+        "exact": 2007
+      }
+    }
+  },
+  "limitations": [
+    "Owner candidate is slot+1, not a universal mapping.",
+    "72 orientation/origin hypotheses per gate do not establish native placement.",
+    "Static map bits and source gate points are not a proven dynamic panel mask.",
+    "No Unity/native runtime was executed."
+  ]
+}

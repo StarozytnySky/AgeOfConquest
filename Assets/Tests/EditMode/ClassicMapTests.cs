@@ -213,6 +213,85 @@ namespace Aoc.Tests
             Assert.That(match.Tick, Is.EqualTo(1));
         }
 
+        /// <summary>Create a two-home fixture with an authored gate and optional occupant.</summary>
+        private static NativeMatchPlan ExperimentalGateFixture(bool occupant=false)
+        {
+            var files = NativeAssemblyFiles();
+            int originalBit=62*512+64;
+            files["Terrain.pass.grid"][20+(originalBit>>3)] |= (byte)(1<<(originalBit&7));
+            string unit = occupant ? "<scriptobj class=\"RVillager\" num=\"23\" player=\"1\" x=\"1000\" y=\"1000\"/>" : "";
+            files["map.obj.xml"] = System.Text.Encoding.UTF8.GetBytes(
+                "<mapobject><settlement id=\"8\" player=\"1\" classoffirstbuilding=\"RTownhall\">" +
+                "<scriptobj class=\"RTownhall\" num=\"20\" x=\"3000\" y=\"3000\"/>" +
+                "<scriptobj class=\"RWallL02\" num=\"21\" x=\"1000\" y=\"1000\"/>" +
+                "</settlement><settlement id=\"10\" player=\"2\" classoffirstbuilding=\"GTownhall\">" +
+                "<scriptobj class=\"GTownhall\" num=\"22\" x=\"6000\" y=\"6000\"/>" +
+                "</settlement>" + unit + "</mapobject>");
+            var assembly = new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],occupant?4:3,2));
+            return new NativeMatchPlan(assembly,new ClassicMatchOptions(new[]{Civilization.Roman,Civilization.Gaul}),new[]{1,2});
+        }
+
+        /// <summary>Only a complete opt-in plan can close free cells; opening preserves original static occupancy.</summary>
+        [Test]
+        public void ExperimentalGatePanelsOpenAndCloseWithoutClearingStaticBits()
+        {
+            var baseline = ExperimentalGateFixture();
+            int cell = 449*512+62;
+            var input = new[]{cell,cell+1};
+            var plan = baseline.WithExperimentalGatePanels(new Dictionary<int,int[]> { {21,input} });
+            input[0]=0;
+            Assert.That(baseline.ExperimentalGatePanelsEnabled,Is.False);
+            using var match = Match.CreateAuthored(plan);
+            Assert.That(match.TryGetNativeBinding(21,out var gate),Is.True);
+            Assert.That(match.NativeNavigation.IsBlocked(62,449),Is.True);
+            Assert.That(match.NativeNavigation.IsStaticBlocked(62,449),Is.False);
+            var from=match.NativeNavigation.GetCellCenter(61,449);
+            var to=match.NativeNavigation.GetCellCenter(63,449);
+            Assert.That(match.NativeNavigation.CanTraverse(from,to),Is.False);
+            int revision=match.NativeNavigation.Revision;
+            Assert.That(match.QueueGateMode(0,gate.RuntimeId,ClassicGateMode.Open),Is.True);
+            match.Step();
+            Assert.That(match.StructureAt(gate.RuntimeId).GateOpen,Is.True);
+            Assert.That(match.NativeNavigation.IsBlocked(62,449),Is.False);
+            Assert.That(match.NativeNavigation.IsBlocked(0,511),Is.True);
+            Assert.That(match.NativeNavigation.IsBlocked(64,449),Is.True);
+            Assert.That(match.NativeNavigation.CanTraverse(from,to),Is.True);
+            Assert.That(match.NativeNavigation.Revision,Is.EqualTo(revision+1));
+            Assert.That(match.QueueGateMode(0,gate.RuntimeId,ClassicGateMode.Closed),Is.True);
+            match.Step();
+            Assert.That(match.StructureAt(gate.RuntimeId).GateOpen,Is.False);
+            Assert.That(match.NativeNavigation.IsBlocked(63,449),Is.True);
+        }
+
+        /// <summary>Closing a candidate never displaces a source land unit already in its footprint.</summary>
+        [Test]
+        public void ExperimentalGateDoesNotTrapAnOccupant()
+        {
+            var plan = ExperimentalGateFixture(true).WithExperimentalGatePanels(
+                new Dictionary<int,int[]> { {21,new[]{449*512+62}} });
+            using var match = Match.CreateAuthored(plan);
+            Assert.That(match.TryGetNativeBinding(23,out _),Is.True);
+            Assert.That(match.TryGetNativeBinding(21,out var gate),Is.True);
+            Assert.That(match.StructureAt(gate.RuntimeId).GateOpen,Is.True);
+            Assert.That(match.QueueGateMode(0,gate.RuntimeId,ClassicGateMode.Closed),Is.True);
+            match.Step();
+            Assert.That(match.StructureAt(gate.RuntimeId).GateOpen,Is.True);
+            Assert.That(match.NativeNavigation.IsBlocked(62,449),Is.False);
+        }
+
+        /// <summary>Reject missing, duplicate, remote and originally blocked candidate cells.</summary>
+        [Test]
+        public void ExperimentalGatePlanFailsClosed()
+        {
+            var baseline=ExperimentalGateFixture();
+            int cell=449*512+62;
+            Assert.Throws<ArgumentException>(()=>baseline.WithExperimentalGatePanels(new Dictionary<int,int[]>()));
+            Assert.Throws<ArgumentException>(()=>baseline.WithExperimentalGatePanels(new Dictionary<int,int[]> { {21,new[]{cell,cell}} }));
+            Assert.Throws<ArgumentException>(()=>baseline.WithExperimentalGatePanels(new Dictionary<int,int[]> { {21,new[]{0}} }));
+            Assert.Throws<ArgumentException>(()=>baseline.WithExperimentalGatePanels(new Dictionary<int,int[]> { {21,new[]{449*512+64}} }));
+            Assert.Throws<ArgumentException>(()=>baseline.WithExperimentalGatePanels(new Dictionary<int,int[]> { {22,new[]{cell}} }));
+        }
+
         /// <summary>Source owner codes are explicit and unknown codes are never silently converted to neutral.</summary>
         [Test]
         public void NativeOwnerPolicyIsExplicit()

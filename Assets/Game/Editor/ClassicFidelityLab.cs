@@ -136,7 +136,7 @@ namespace Aoc.Editor
         private void DrawLive()
         {
             EditorGUILayout.LabelField("Live tactical preview (Play Mode)", EditorStyles.boldLabel);
-            var view = EditorApplication.isPlaying ? UnityEngine.Object.FindFirstObjectByType<PrototypeView>() : null;
+            var view = EditorApplication.isPlaying ? UnityEngine.Object.FindAnyObjectByType<PrototypeView>() : null;
             bool ready = view != null && view.IsReady && !view.IsStrategicView;
             pitch = EditorGUILayout.Slider("Pitch", pitch, 20, 80);
             yaw = EditorGUILayout.Slider("Yaw", yaw, -180, 180);

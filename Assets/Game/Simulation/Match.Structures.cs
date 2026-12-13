@@ -128,8 +128,8 @@ namespace Aoc.Simulation
         private bool OwnsStructure(int faction, int id) => ValidPlayer(faction) && !IsEliminated(faction) && (uint)id < structures.Count && StructureOwner(id) == faction;
 
         /// <summary>Manual open/closed and automatic gate policies; actual closing waits for a vacant cell.</summary>
-        /// <summary>Report gate command availability; authored gates remain locked until their collision transform is verified.</summary>
-        public bool CanSetGateMode(int faction, int id) => NativePlan == null && Result == MatchResult.Running &&
+        /// <summary>Report gate command availability; only separately admitted authored gate experiments permit changes.</summary>
+        public bool CanSetGateMode(int faction, int id) => (NativePlan == null || HasNativeGatePanel(id)) && Result == MatchResult.Running &&
             OwnsStructure(faction, id) && structures[id].Alive && structures[id].Kind == ClassicStructureKind.Gate;
 
         /// <summary>Queue a supported gate policy without bypassing the authored collision admission gate.</summary>
@@ -176,7 +176,7 @@ namespace Aoc.Simulation
             int id = order.TargetId;
             if (order.Kind == OrderKind.GateMode)
             {
-                if (!OwnsStructure(order.Faction, id) || !structures[id].Alive || structures[id].Kind != ClassicStructureKind.Gate) return;
+                if (!CanSetGateMode(order.Faction,id)) return;
                 var gate = structures[id];
                 if (gate.Owner != order.Faction)
                 {
@@ -241,7 +241,8 @@ namespace Aoc.Simulation
         private void SetGateOpen(int id, bool open)
         {
             var gate = structures[id];
-            if (NativePlan != null || navigation == null || gate.GateOpen == open) return;
+            if (navigation == null || gate.GateOpen == open) return;
+            if (NativePlan != null) { TrySetNativeGatePanel(id,open); return; }
             int x = World.XCell(gate.Position.X, NavigationGrid.CellSize), z = World.ZCell(gate.Position.Z, NavigationGrid.CellSize);
             if (!TrySetObstacle(x, z, !open)) return;
             gate.GateOpen = open; structures[id] = gate;
@@ -319,7 +320,8 @@ namespace Aoc.Simulation
                     bool open = mode == ClassicGateMode.Open || mode == ClassicGateMode.TemporaryOpen;
                     if (mode == ClassicGateMode.Automatic)
                     {
-                        int presence = useSpatialGrid ? grid.Presence(units, building.Position, 350 * ReferenceScale, includeCivilians: true) : StructurePresence(building.Position, 350 * ReferenceScale);
+                        int gateRange = HasNativeGatePanel(id) ? (350 * 125 + 4) / 8 : 350 * ReferenceScale;
+                        int presence = useSpatialGrid ? grid.Presence(units, building.Position, gateRange, includeCivilians: true) : StructurePresence(building.Position, gateRange);
                         open = (presence & HostileMask(owner)) == 0 && (presence & GateFriendlyMask(owner)) != 0;
                     }
                     SetGateOpen(id, open);

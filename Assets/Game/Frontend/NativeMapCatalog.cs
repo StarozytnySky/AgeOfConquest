@@ -173,6 +173,68 @@ namespace Aoc.Frontend
         }
 
         [Serializable]
+        private sealed class GateCandidatePack
+        {
+            public int schema;
+            public GateCandidateMap[] maps;
+        }
+
+        [Serializable]
+        private sealed class GateCandidateMap
+        {
+            public string mapId, passSha256, objectSha256;
+            public int width, height;
+            public GateCandidatePanel[] panels;
+        }
+
+        [Serializable]
+        private sealed class GateCandidatePanel
+        {
+            public int sourceId;
+            public string className;
+            public int[] cells;
+        }
+
+        /// <summary>Load an optional local experiment matching the source map identity and every gate.</summary>
+        internal static NativeMatchPlan LoadExperimentalGatePlan(Map map,NativeMatchPlan baseline)
+        {
+            string path=Path.Combine(Path.GetDirectoryName(Root),"native-gate-candidates.json");
+            if (!File.Exists(path)) return null;
+            var pack=JsonUtility.FromJson<GateCandidatePack>(System.Text.Encoding.UTF8.GetString(ReadBounded(path,1024*1024)));
+            if (pack==null || pack.schema!=1 || pack.maps==null || pack.maps.Length>256)
+                throw new InvalidDataException("Invalid gate candidate pack.");
+            GateCandidateMap selected=null;
+            foreach (var entry in pack.maps)
+            {
+                if (entry==null || entry.mapId!=map.id) continue;
+                if (selected!=null) throw new InvalidDataException("Duplicate gate candidate map.");
+                selected=entry;
+            }
+            if (selected==null || selected.width!=map.width || selected.height!=map.height ||
+                selected.panels==null || selected.panels.Length>10000)
+                throw new InvalidDataException("Gate candidate map identity or dimensions do not match.");
+            bool passMatches=false, objectsMatch=false;
+            foreach (var payload in map.files)
+            {
+                if (payload==null) continue;
+                if (payload.name=="Terrain.pass.grid") passMatches=Hex(selected.passSha256,64) && payload.sha256==selected.passSha256;
+                if (payload.name=="map.obj.xml") objectsMatch=Hex(selected.objectSha256,64) && payload.sha256==selected.objectSha256;
+            }
+            if (!passMatches || !objectsMatch) throw new InvalidDataException("Gate candidate source payload digests do not match.");
+            var panels=new Dictionary<int,int[]>();
+            foreach (var entry in selected.panels)
+            {
+                if (entry==null || panels.ContainsKey(entry.sourceId) ||
+                    !baseline.Assembly.TryGetObject(entry.sourceId,out var obj) ||
+                    obj.Role!=NativeObjectRole.Gate ||
+                    !string.Equals(entry.className,obj.Source.ClassName,StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidDataException("Gate candidate does not match an authored gate.");
+                panels.Add(entry.sourceId,entry.cells);
+            }
+            return baseline.WithExperimentalGatePanels(panels);
+        }
+
+        [Serializable]
         private sealed class FootprintPack
         {
             public int schema;

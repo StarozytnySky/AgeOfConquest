@@ -309,9 +309,14 @@ namespace Aoc.Frontend
             var developmentStart=new Button(()=> { if (developmentPlan!=null) flow.StartNativeDevelopment(developmentPlan); })
                 { name="native-development-start",text="Start Riverside — development preview" };
             developmentStart.SetEnabled(false);
+            NativeMatchPlan experimentalGatePlan=null;
+            var experimentalGateStart=new Button(()=> { if (experimentalGatePlan!=null) flow.StartNativeDevelopment(experimentalGatePlan); })
+                { name="native-gate-experiment-start",text="Start Riverside — experimental gate panels" };
+            experimentalGateStart.SetEnabled(false);
             void UpdateMap()
             {
                 developmentPlan=null; developmentStart.SetEnabled(false);
+                experimentalGatePlan=null; experimentalGateStart.SetEnabled(false);
                 preview.image = null;
                 ReleaseNativeMapPreview();
                 var map = catalog.maps[picker.index];
@@ -356,6 +361,17 @@ namespace Aoc.Frontend
                     {
                         warning.text="Experimental: provisional scale and land mask. Gate changes, naval movement, decorations, scenario scripts and starter-army rules remain incomplete. Local Classic terrain and architecture packs required.";
                         developmentStart.SetEnabled(true);
+                        try
+                        {
+                            experimentalGatePlan=NativeMapCatalog.LoadExperimentalGatePlan(map,developmentPlan);
+                            if (experimentalGatePlan!=null)
+                            {
+                                experimentalGateStart.SetEnabled(true);
+                                warning.text += "\\nSeparate gate experiment: inferred dynamic panel geometry; original static bits are never removed.";
+                            }
+                            else warning.text += "\\nOptional gate experiment requires local native-gate-candidates.json.";
+                        }
+                        catch (System.Exception ex) { warning.text += "\\nGate experiment unavailable: " + ex.Message; }
                     }
                 }
                 catch (System.Exception ex) { warning.text += "\\nPreview unavailable: " + ex.Message; }
@@ -368,6 +384,7 @@ namespace Aoc.Frontend
             panel.Add(preview);
             panel.Add(warning);
             panel.Add(developmentStart);
+            panel.Add(experimentalGateStart);
             Disabled(panel, "Start original map — pending world integration");
             picker.RegisterValueChangedCallback(_ => UpdateMap());
             layerPicker.RegisterValueChangedCallback(_ => UpdateMap());

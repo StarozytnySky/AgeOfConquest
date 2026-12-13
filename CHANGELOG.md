@@ -1,3 +1,12 @@
+# 0.6.7.10.8 — Native Gate States & Authored World Navigation (candidate)
+
+- Hotfix 1: correct over-escaped XML literals in the experimental gate NUnit fixture and replace the obsolete editor object lookup. No simulation or version changes; Unity compilation still requires verification.
+
+- Derive bounded source-backed experimental gate panel candidates for all 423 gates on 22 strategic maps; check 4,538 originally free land samples.
+- Add an explicit opt-in Riverside gate preview with strict source identity, occupancy-safe closures, dynamic footprint ownership, gate policies and route invalidation; never remove original static map bits.
+- Audit contextual native entrance and exit script calls; exact selection and static destruction semantics remain open.
+- 170 Python tests passed across 18 suites; three new NUnit cases authored, not executed. Unity and original runtime acceptance remain open.
+
 # 0.6.7.10.7 — Native Fortifications, Navigation & Scenario Integration (candidate)
 
 - Measure Y-inverted nearest-cell source fortification placement on all 22 strategic maps and provide optional local mask comparison in Custom Map.

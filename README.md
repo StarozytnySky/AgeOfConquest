@@ -1,7 +1,11 @@
-# Age of Conquest — 0.6.7.10.7 Complete Classic Visuals (candidate)
+# Age of Conquest — 0.6.7.10.8 Complete Classic Visuals (candidate)
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## Native Gate States & Authored World Navigation (0.6.7.10.8, candidate)
+
+A separately admitted Riverside experiment connects source-derived candidate gate panels to reference-counted fine navigation. It validates complete local candidate identity and free land, defers closure around occupied cells, retains original static pass bits, and uses the existing gate policies and layered renderer. All 423 gate records across 22 maps have geometric candidates, not proven native panel geometry. Generate the local pack with `tools/inspect-ck-native-gates.py`; the baseline preview and Random Map are unchanged. See `docs/ck/CK-0.6.7.10.8_MAP_CHECKPOINT.md`. Native entrances/exits, static destruction and runtime acceptance remain open.
 
 ## Native Fortifications, Navigation & Scenario Integration (0.6.7.10.7, candidate)
 

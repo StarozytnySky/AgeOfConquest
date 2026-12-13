@@ -238,7 +238,7 @@ namespace Aoc.Frontend
         {
             if (Screen!=ShellScreen.Skirmish || plan==null) return;
             nativePlan=plan; notice="";
-            ChangeScreen(ShellScreen.Loading,"Loading authored Riverside...");
+            ChangeScreen(ShellScreen.Loading,plan.ExperimentalGatePanelsEnabled ? "Loading Riverside gate experiment..." : "Loading authored Riverside...");
             StartCoroutine(LoadMatch());
         }
 

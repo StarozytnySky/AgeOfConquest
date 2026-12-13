@@ -268,7 +268,7 @@ namespace Aoc.Prototype
                     int remaining = match.GateOverrideRemaining(s.Id);
                     string suffix = remaining > 0 ? $" ({(remaining+Match.TicksPerSecond-1)/Match.TicksPerSecond}s)" : "";
                     bool gateEnabled = match.CanSetGateMode(0,s.Id);
-                    battleHud.Box(StructurePanelRect(1),gateEnabled ? "Automatic" : "Gate collision not verified",
+                    battleHud.Box(StructurePanelRect(1),gateEnabled ? (match.HasNativeGatePanel(s.Id) ? "Automatic*" : "Automatic") : "Gate collision not verified",
                         false,gateEnabled && s.GateMode == ClassicGateMode.Automatic);
                     DrawFidelityCommand(StructurePanelRect(2),"Keep open","open-gate",gateEnabled && s.GateMode == ClassicGateMode.Open,gateEnabled);
                     DrawFidelityCommand(StructurePanelRect(3),"Keep closed","close-gate",gateEnabled && s.GateMode == ClassicGateMode.Closed,gateEnabled);

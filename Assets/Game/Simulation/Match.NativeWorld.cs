@@ -10,6 +10,50 @@ namespace Aoc.Simulation
         public NativeWorldAssembly Assembly { get; }
         public ClassicMatchOptions Options { get; }
         private readonly Position[] sourceStarts;
+        private Dictionary<int,int[]> experimentalGatePanels;
+
+        /// <summary>True only for a separately admitted geometric gate experiment, not native collision parity.</summary>
+        public bool ExperimentalGatePanelsEnabled => experimentalGatePanels != null;
+
+        /// <summary>Return a new plan with complete, bounded source gate candidates; never alter the source map.</summary>
+        public NativeMatchPlan WithExperimentalGatePanels(IReadOnlyDictionary<int,int[]> panels)
+        {
+            if (panels == null) throw new ArgumentNullException(nameof(panels));
+            var codes = new int[Options.PlayerCount];
+            foreach (var owner in owners) codes[owner.Value] = owner.Key;
+            var plan = new NativeMatchPlan(Assembly,Options,codes,sourceStarts);
+            var validated = new Dictionary<int,int[]>();
+            int columns = Assembly.Source.Width / 16, rows = Assembly.Source.Height / 16;
+            foreach (var obj in Assembly.Objects)
+            {
+                if (obj.Role != NativeObjectRole.Gate) continue;
+                if (!panels.TryGetValue(obj.Source.Id,out var cells) || cells == null || cells.Length == 0 || cells.Length > 64)
+                    throw new ArgumentException("Missing or oversized experimental gate panel.");
+                int cx = (obj.Source.X+7)/16, cy = (obj.Source.Y+7)/16;
+                var unique = new SortedSet<int>();
+                foreach (int cell in cells)
+                {
+                    if (cell < 0 || cell >= columns*rows || !unique.Add(cell))
+                        throw new ArgumentException("Invalid or duplicate gate panel cell.");
+                    int x = cell%columns, y = rows-1-cell/columns;
+                    if (Math.Abs(x-cx)>16 || Math.Abs(y-cy)>16 || Assembly.IsDiagnosticLandBlocked(x*16,y*16))
+                        throw new ArgumentException("Gate panel must cover only nearby, originally free land.");
+                }
+                var copy = new int[unique.Count]; unique.CopyTo(copy);
+                validated.Add(obj.Source.Id,copy);
+            }
+            if (validated.Count == 0 || validated.Count != panels.Count)
+                throw new ArgumentException("Experimental gate panels must match every source gate exactly.");
+            plan.experimentalGatePanels = validated;
+            return plan;
+        }
+
+        /// <summary>Resolve the validated internal immutable candidate for a source gate.</summary>
+        internal bool TryGetExperimentalGatePanel(int sourceId,out int[] cells)
+        {
+            cells = null;
+            return experimentalGatePanels != null && experimentalGatePanels.TryGetValue(sourceId,out cells);
+        }
 
         /// <summary>Return the original selected slot's camera start, when a verified declaration was supplied.</summary>
         public bool TryGetSourceStart(int faction, out Position position)
@@ -99,6 +143,58 @@ namespace Aoc.Simulation
         private readonly List<int> nativeSiteSources = new List<int>();
         private readonly Dictionary<int,NativeObjectBinding> nativeBindings = new Dictionary<int,NativeObjectBinding>();
         private readonly Dictionary<int,int> nativeStructureSources = new Dictionary<int,int>();
+        private readonly Dictionary<int,int[]> nativeGatePanels = new Dictionary<int,int[]>();
+
+        /// <summary>Report whether a runtime structure has an admitted experimental dynamic panel.</summary>
+        public bool HasNativeGatePanel(int id) => nativeGatePanels.ContainsKey(id);
+
+        /// <summary>Initialize closed candidates after authored units and wildlife have been placed.</summary>
+        private void InitializeNativeGatePanels(NativeMatchPlan plan)
+        {
+            if (!plan.ExperimentalGatePanelsEnabled) return;
+            foreach (var obj in plan.Assembly.Objects)
+            {
+                if (obj.Role != NativeObjectRole.Gate) continue;
+                if (!TryGetNativeBinding(obj.Source.Id,out var binding) || binding.Kind != NativeBindingKind.Structure ||
+                    !plan.TryGetExperimentalGatePanel(obj.Source.Id,out var cells))
+                    throw new InvalidOperationException("Experimental gate has no runtime binding.");
+                int id = binding.RuntimeId;
+                nativeGatePanels.Add(id,cells);
+                var gate = structures[id]; gate.GateOpen = true; structures[id] = gate;
+                if (gate.Alive) TrySetNativeGatePanel(id,false);
+            }
+        }
+
+        /// <summary>Only mutate the candidate owner; static and other dynamic occupancy always survive.</summary>
+        private bool TrySetNativeGatePanel(int id,bool open)
+        {
+            if (!nativeGatePanels.TryGetValue(id,out var cells)) return false;
+            if (!open)
+            {
+                // Check exact occupied cells before committing a closing panel. Never crush or relocate units.
+                for (int i=0;i<units.Count;i++)
+                {
+                    var unit = units[i];
+                    if (unit.OnField && !IsWaterUnit(unit.ClassId) && !IsFlyingAnimal(unit.ClassId) &&
+                        NativeGateCellOccupied(cells,unit.Position)) return false;
+                }
+                foreach (var animal in wildlife)
+                    if (animal.Neutral && !IsFlyingAnimal(animal.ClassId) &&
+                        NativeGateCellOccupied(cells,animal.Position)) return false;
+            }
+            navigation.ReplaceDynamicFootprint(id,open ? Array.Empty<int>() : cells);
+            var gate = structures[id]; gate.GateOpen = open; structures[id] = gate;
+            return true;
+        }
+
+        /// <summary>Check a land occupant against the sorted fine-grid candidate.</summary>
+        private bool NativeGateCellOccupied(int[] cells,Position position)
+        {
+            if (!World.Contains(position)) return false;
+            int x = World.XCell(position.X,navigation.CellSizeMillimeters);
+            int z = World.ZCell(position.Z,navigation.CellSizeMillimeters);
+            return Array.BinarySearch(cells,z*navigation.WidthCells+x) >= 0;
+        }
         public NativeMatchPlan NativePlan { get; private set; }
         public NavigationGrid NativeNavigation => NativePlan == null ? null : navigation;
         public int NativeBoundObjectCount => nativeBindings.Count;
@@ -265,6 +361,7 @@ namespace Aoc.Simulation
                 }
             }
             InitializeNativeCaves(sourceCaves);
+            InitializeNativeGatePanels(plan);
         }
 
         /// <summary>Link only unique reciprocal source cave destinations.</summary>

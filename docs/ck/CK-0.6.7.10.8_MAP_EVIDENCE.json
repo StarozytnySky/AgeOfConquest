@@ -1,0 +1,358 @@
+{
+  "schema": 1,
+  "classes": {
+    "ggate0": {
+      "maskSha256": "9570597d53b34ba241db92d66104916bd24f2cd5569707a00447069da6cee413",
+      "components": [
+        65,
+        62
+      ],
+      "pointCount": 3
+    },
+    "ggate1": {
+      "maskSha256": "89708f09d6b5682b19a58a292a8abefeb245486f1d14abb06c9902b332e6260c",
+      "components": [
+        70,
+        69
+      ],
+      "pointCount": 3
+    },
+    "ggate2": {
+      "maskSha256": "4af07863d6d06f591d65cb71fd5c763176bd65dc0541f89192d66f47189ced92",
+      "components": [
+        81,
+        67
+      ],
+      "pointCount": 3
+    },
+    "ggate3": {
+      "maskSha256": "f2ce7989d10fbefe963196b4bdbe98ea555caa53b22fbc0b40aa2466517d7fd2",
+      "components": [
+        73,
+        54
+      ],
+      "pointCount": 3
+    },
+    "ggate4": {
+      "maskSha256": "46e14bbe09acf5fe0090bf6521e5398d5acdc86cbf39b1045c11d69cc2b815d8",
+      "components": [
+        66,
+        51
+      ],
+      "pointCount": 3
+    },
+    "ggate5": {
+      "maskSha256": "3867822bcce0bc3c524d01c8241dff23af114ca1a6b8f505033cb46bb16503f9",
+      "components": [
+        72,
+        64
+      ],
+      "pointCount": 3
+    },
+    "ggate6": {
+      "maskSha256": "d270afe61d3fa5f07dcbc40fe6c2987cd314c0e8cf2a84dede3fe135f9a36643",
+      "components": [
+        74,
+        67
+      ],
+      "pointCount": 3
+    },
+    "ggate7": {
+      "maskSha256": "241737561a079c842b8199e9d7cd33b33cdb4dfbae184a45fda07641f3874186",
+      "components": [
+        76,
+        59
+      ],
+      "pointCount": 3
+    },
+    "rwalll00": {
+      "maskSha256": "f4549e61176e8d7c2a020f9130b4a6f34d69568f45c19d7137c8c9fcd8f33cb1",
+      "components": [
+        118,
+        99
+      ],
+      "pointCount": 3
+    },
+    "rwalll01": {
+      "maskSha256": "a59ba8bc1efc8d207ecb7700490e1c7760e425c3254fcddfba78196073487795",
+      "components": [
+        122,
+        111
+      ],
+      "pointCount": 3
+    },
+    "rwalll02": {
+      "maskSha256": "e51f1648152d222ad8a1ad38b59703b5ce49cf7ed5099b45d8a50326a0b713a3",
+      "components": [
+        126,
+        113
+      ],
+      "pointCount": 3
+    },
+    "rwalll03": {
+      "maskSha256": "f45816cafb527a031f9244da845ab7ce50ba4a7bad33be8f6221a334e27e3c99",
+      "components": [
+        135,
+        101
+      ],
+      "pointCount": 3
+    },
+    "rwalll04": {
+      "maskSha256": "0ae92946e4d022758b177ae4c2e08061156a056c2bc9439a86403760a798b8bc",
+      "components": [
+        105,
+        102
+      ],
+      "pointCount": 3
+    },
+    "rwalll05": {
+      "maskSha256": "f33e4a5c45523e86cc459c1b1838b9f13a571bb7a520a55a746ecca87b1d60c6",
+      "components": [
+        115,
+        112
+      ],
+      "pointCount": 3
+    },
+    "rwalll06": {
+      "maskSha256": "54cb7c2dc78fdc7698f4c574726411d4509e54a7e20cd575d451031d86806066",
+      "components": [
+        111,
+        105
+      ],
+      "pointCount": 3
+    },
+    "rwalll07": {
+      "maskSha256": "895f6eeb9157f14ef1b7863ca2f4dfbdfb7acf65a2aab72d99ecf755e2565a24",
+      "components": [
+        98,
+        96
+      ],
+      "pointCount": 3
+    }
+  },
+  "maps": [
+    {
+      "name": "Ascendancy (normal)",
+      "mapId": "554f3470bf3d895023498d6a",
+      "accepted": 18,
+      "rejected": 0,
+      "rejectedIds": [],
+      "dynamicSamples": 189
+    },
+    {
+      "name": "Battle for Stonehenge (normal)",
+      "mapId": "8a058bd40382d02e25a8c2fd",
+      "accepted": 27,
+      "rejected": 0,
+      "rejectedIds": [],
+      "dynamicSamples": 277
+    },
+    {
+      "name": "Four kingdoms (normal)",
+      "mapId": "2702de0331541304b97f3afb",
+      "accepted": 20,
+      "rejected": 0,
+      "rejectedIds": [],
+      "dynamicSamples": 193
+    },
+    {
+      "name": "I of the sea (normal)",
+      "mapId": "b6b168ec93aae13bdfbb2f7f",
+      "accepted": 15,
+      "rejected": 0,
+      "rejectedIds": [],
+      "dynamicSamples": 163
+    },
+    {
+      "name": "Island chaos (normal)",
+      "mapId": "e3b806622feca10a168d44b0",
+      "accepted": 24,
+      "rejected": 0,
+      "rejectedIds": [],
+      "dynamicSamples": 253
+    },
+    {
+      "name": "Island troubles (huge)",
+      "mapId": "aaa5e85797a70ab7c914f720",
+      "accepted": 32,
+      "rejected": 0,
+      "rejectedIds": [],
+      "dynamicSamples": 343
+    },
+    {
+      "name": "Island war (normal)",
+      "mapId": "b2567185e7b2c202e0efab36",
+      "accepted": 24,
+      "rejected": 0,
+      "rejectedIds": [],
+      "dynamicSamples": 261
+    },
+    {
+      "name": "Mountain battlegrounds (normal)",
+      "mapId": "bf0b1c0722f94d74f91a6db4",
+      "accepted": 16,
+      "rejected": 0,
+      "rejectedIds": [],
+      "dynamicSamples": 177
+    },
+    {
+      "name": "North and South (normal)",
+      "mapId": "f36d96a98e0381b023f74012",
+      "accepted": 24,
+      "rejected": 0,
+      "rejectedIds": [],
+      "dynamicSamples": 255
+    },
+    {
+      "name": "River of Teutons (normal)",
+      "mapId": "b32f066335c474037b22b9d3",
+      "accepted": 24,
+      "rejected": 0,
+      "rejectedIds": [],
+      "dynamicSamples": 263
+    },
+    {
+      "name": "Riverside (small)",
+      "mapId": "ad41e71246a557a078973f04",
+      "accepted": 6,
+      "rejected": 0,
+      "rejectedIds": [],
+      "dynamicSamples": 66
+    },
+    {
+      "name": "Shattered lands (normal)",
+      "mapId": "b0e6f13d4cc39d88ca982bd1",
+      "accepted": 27,
+      "rejected": 0,
+      "rejectedIds": [],
+      "dynamicSamples": 291
+    },
+    {
+      "name": "The Teuton Sun (huge)",
+      "mapId": "1b0aac4968d0296e1a67db28",
+      "accepted": 38,
+      "rejected": 0,
+      "rejectedIds": [],
+      "dynamicSamples": 406
+    },
+    {
+      "name": "The battle for survival (normal)",
+      "mapId": "ac8fb6c3010a7c69c4f270da",
+      "accepted": 20,
+      "rejected": 0,
+      "rejectedIds": [],
+      "dynamicSamples": 206
+    },
+    {
+      "name": "The cross shaped islands (normal)",
+      "mapId": "f3602237738d7f06d6950f79",
+      "accepted": 16,
+      "rejected": 0,
+      "rejectedIds": [],
+      "dynamicSamples": 162
+    },
+    {
+      "name": "The deadly triangle (normal)",
+      "mapId": "2fbe83b894d000aced5e285b",
+      "accepted": 12,
+      "rejected": 0,
+      "rejectedIds": [],
+      "dynamicSamples": 154
+    },
+    {
+      "name": "The Fall of Avalon (normal)",
+      "mapId": "55cead8eb53473b0c44f5753",
+      "accepted": 0,
+      "rejected": 0,
+      "rejectedIds": [],
+      "dynamicSamples": 0
+    },
+    {
+      "name": "The mountain wall (normal)",
+      "mapId": "d1a32e1e2bcac84a4f89c100",
+      "accepted": 24,
+      "rejected": 0,
+      "rejectedIds": [],
+      "dynamicSamples": 275
+    },
+    {
+      "name": "The northern coast (normal)",
+      "mapId": "013f9ca73e442941a1ebb65c",
+      "accepted": 16,
+      "rejected": 0,
+      "rejectedIds": [],
+      "dynamicSamples": 172
+    },
+    {
+      "name": "Trial of heroes (normal)",
+      "mapId": "0ff2e5946b67529fe245bb19",
+      "accepted": 16,
+      "rejected": 0,
+      "rejectedIds": [],
+      "dynamicSamples": 176
+    },
+    {
+      "name": "Volcano (small)",
+      "mapId": "6d3faf99473ca11ea5f0519a",
+      "accepted": 8,
+      "rejected": 0,
+      "rejectedIds": [],
+      "dynamicSamples": 86
+    },
+    {
+      "name": "X marks the spot (normal)",
+      "mapId": "1d7580f5a0ee7b748465b9a2",
+      "accepted": 16,
+      "rejected": 0,
+      "rejectedIds": [],
+      "dynamicSamples": 170
+    }
+  ],
+  "entryExitScripts": {
+    "SUBAI\\BARRACK_TRAIN.VS": {
+      "sha256": "0d0567c712ccf8309990375d0f8e3a07335ba2d71c155bd4b51a4d7968315128",
+      "finding": "GetExitPoint receives the settlement center as destination"
+    },
+    "SUBAI\\VILLAGE_TRAINPEASANT.VS": {
+      "sha256": "0ce236e79ce40744169d45033d438511da7af41279dc36bace66f43d0b88802a",
+      "finding": "GetExitPoint receives the requested destination"
+    },
+    "SUBAI\\UNIT_ENTER.VS": {
+      "sha256": "332ed8be33f8a502b14c13963db81d06d5ee145745aa29d09627084b8c20a248",
+      "finding": "GetEnterPoint receives the entering unit"
+    },
+    "SUBAI\\SETTLEMENT_BEHAVIOR_AMBIENT.VS": {
+      "sha256": "c316679ccc2a951e45ee84bad405f84c4a61cfdb3dde0ef29ca410b48ca4323a",
+      "finding": "GetEnterExit is used by ambient settlement movement"
+    }
+  },
+  "totals": {
+    "maps": 22,
+    "accepted": 423,
+    "rejected": 0,
+    "dynamicSamples": 4538
+  },
+  "limitations": [
+    "Four-connected interpolation and endpoint search are hypotheses, not native panel geometry.",
+    "Original static pass bits are never removed. Complete gate admission is required for the opt-in Riverside preview.",
+    "No native or Unity runtime validation."
+  ],
+  "verification": {
+    "pythonSuites": 18,
+    "pythonTestsPassed": 170,
+    "newNUnitCasesAuthored": 3,
+    "dotnetExecuted": false,
+    "unityExecuted": false,
+    "independentCandidateSamplesVerified": 4538
+  },
+  "sourceBase": "0.6.7.10.7",
+  "version": "0.6.7.10.8",
+  "riverside": {
+    "name": "Riverside (small)",
+    "mapId": "ad41e71246a557a078973f04",
+    "accepted": 6,
+    "rejected": 0,
+    "rejectedIds": [],
+    "dynamicSamples": 66
+  }
+}
