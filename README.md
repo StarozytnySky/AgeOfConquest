@@ -1,4 +1,10 @@
-# Age of Conquest — 0.6.7.16.16 Native Gameplay Completion (candidate)
+# Age of Conquest — 0.6.7.16.17 Native Scenario, AI & Navigation Completion (candidate)
+
+## Native Scenario, AI & Navigation Completion (0.6.7.16.17)
+
+A01/A02/A04/A05 advance: explicit computer-only fortress preview admits one additional metadata candidate, Battle for Stonehenge (five selectable slots, source owner 8, 577 explicitly owned object records). Sparse source relation rows retain source identities; the five humans are grouped against the computer only with explicit team, layout and computer switches. The raw Gaul declaration conflicts with the Roman fortress and source scenario description; computer preview uses the fortress nation for recruitment, not proven native semantics. Eight strict candidates remain; 14 with all opt-ins, eight blocked. Immutable four-neighbour static component labels reuse the navigation queue, at most four additional bytes per cell; capture and AI sweep destinations reject disconnected approaches, multi-selection accepts reachable members, and opt-in garrison entries choose a connected declared point and reroute when blocked. Independent source audit: 22 maps, 2479 land regions, 735 economic anchors, nine with multiple approach regions, eight without any approach, 628 connected to at least one free declared local start (36/113 start points blocked). This is static geometry, not a dynamic route or gameplay result. 295/295 Python tests across 32 suites; five new NUnit cases authored, not run. No Unity/.NET/shader compilation, native engine AI interpretation, live route proof or 20k benchmark. No art regeneration required.
+
+See `docs/ck/CK-0.6.7.16.17_NATIVE_SCENARIO_CHECKPOINT.md` and `docs/ck/CK-0.6.7.16.17_NATIVE_SCENARIO_EVIDENCE.json`.
 
 ## Native Gameplay Completion (0.6.7.16.16)
 

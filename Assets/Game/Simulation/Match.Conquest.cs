@@ -30,8 +30,8 @@ namespace Aoc.Simulation
             int radius=ClassicCaptureRadius;
             if (origin.DistanceSquared(center)<=(long)radius*radius && navigation.IsWalkable(origin))
             { approach=origin; return true; }
-            if (navigation.IsWalkable(center)) return true;
-            return TryNativePlacement(center,origin,radius,out approach);
+            if (navigation.IsWalkable(center) && navigation.AreStaticallyConnected(origin,center)) return true;
+            return TryNativePlacement(center,origin,radius,out approach,origin);
         }
         private readonly List<int> expiredCaptureOrders = new List<int>();
         private readonly List<int> weakenCaptureOrders = new List<int>();
@@ -113,8 +113,23 @@ namespace Aoc.Simulation
                 if (squad != null) foreach (int member in squad.Members) if (OwnsLivingUnit(faction, member) && ClassicCombat.CanAttack(units[unitSlots[member]].ClassId)) valid.Add(member);
             }
             if (valid.Count == 0) return false;
-            if (NativePlan!=null && !TryCaptureApproach(units[unitSlots[valid.Min]].Position,settlements[siteId].Position,out _))
-                return false;
+            if (NativePlan!=null)
+            {
+                bool reachable=false;
+                var checkedCells=new HashSet<Position>();
+                foreach (int id in valid)
+                {
+                    var origin=units[unitSlots[id]].Position;
+                    var center=settlements[siteId].Position;
+                    int radius=ClassicCaptureRadius;
+                    if (origin.DistanceSquared(center)<=(long)radius*radius && navigation.IsWalkable(origin))
+                    { reachable=true; break; }
+                    var cell=new Position(World.XCell(origin.X,navigation.CellSizeMillimeters),World.ZCell(origin.Z,navigation.CellSizeMillimeters));
+                    if (!checkedCells.Add(cell)) continue;
+                    if (TryCaptureApproach(origin,center,out _)) { reachable=true; break; }
+                }
+                if (!reachable) return false;
+            }
             int[] roster = new int[valid.Count]; valid.CopyTo(roster);
             orders.Add(new Order { Kind = OrderKind.Capture, Faction = faction, SettlementId = siteId, Members = roster }); return true;
         }
@@ -145,7 +160,7 @@ namespace Aoc.Simulation
                         var key=new Position(x,z);
                         if (!approaches.TryGetValue(key,out var candidate))
                         {
-                            candidate=TryCaptureApproach(navigation.GetCellCenter(x,z),center,out var point) ? point : (Position?)null;
+                            candidate=TryCaptureApproach(origin,center,out var point) ? point : (Position?)null;
                             approaches.Add(key,candidate);
                         }
                         if (!candidate.HasValue) continue;
@@ -358,7 +373,12 @@ namespace Aoc.Simulation
             // Do not cancel an in-progress sweep merely because another five seconds elapsed.
             foreach (int id in army) if (GetTacticalMode(faction, id) == TacticalOrderMode.AttackMove) return;
             Position destination = new Position(faction % 2 == 0 ? World.HalfWidth / 2 : -World.HalfWidth / 2, ((Tick / (TicksPerSecond * 5) + faction - 1) % 5 - 2) * (World.HalfDepth / 3));
-            if (navigation != null && !navigation.TryFindPlacement(destination, 0, out destination)) return;
+            if (NativePlan!=null)
+            {
+                if (!navigation.IsWalkable(destination) || !navigation.AreStaticallyConnected(origin,destination))
+                    if (!TryNativePlacement(destination,destination,8000,out destination,origin)) return;
+            }
+            else if (navigation != null && !navigation.TryFindPlacement(destination, 0, out destination)) return;
             QueueTacticalGround(faction, army, TacticalOrderMode.AttackMove, destination, false, hero);
         }
     }

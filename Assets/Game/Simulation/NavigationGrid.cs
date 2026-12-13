@@ -34,6 +34,7 @@ namespace Aoc.Simulation
         private readonly int[] goals;
         private readonly int[] slots;
         private readonly int[] queue;
+        private int[] staticRegions;
         private int nextField;
         private readonly HierarchicalRoutes hierarchy;
         private const int FullFieldBudget = 32;
@@ -338,6 +339,45 @@ namespace Aoc.Simulation
                 if (blocked[z * WidthCells + x]) return false;
             }
             return true;
+        }
+
+        /// <summary>Test static four-neighbour connectivity. Dynamic panels are deliberately ignored;
+        /// a positive result is not proof of a currently traversable route. The immutable index is built once on demand.</summary>
+        internal bool AreStaticallyConnected(Position from,Position to)
+        {
+            int a=CellOf(from), b=CellOf(to);
+            if (a<0 || b<0 || staticBlocked[a] || staticBlocked[b]) return false;
+            if (a==b) return true;
+            if (staticRegions==null) BuildStaticRegions();
+            return staticRegions[a]==staticRegions[b];
+        }
+
+        /// <summary>Label immutable free cells in stable row-major order, reusing the existing field queue.</summary>
+        private void BuildStaticRegions()
+        {
+            var labels=new int[CellCount];
+            int region=0;
+            for (int i=0;i<CellCount;i++)
+            {
+                if (staticBlocked[i] || labels[i]!=0) continue;
+                region++;
+                int head=0,tail=0;
+                labels[i]=region; queue[tail++]=i;
+                while (head<tail)
+                {
+                    int cell=queue[head++],x=cell%WidthCells,z=cell/WidthCells;
+                    if (x>0) Visit(cell-1);
+                    if (x+1<WidthCells) Visit(cell+1);
+                    if (z>0) Visit(cell-WidthCells);
+                    if (z+1<DepthCells) Visit(cell+WidthCells);
+                }
+                void Visit(int cell)
+                {
+                    if (staticBlocked[cell] || labels[cell]!=0) return;
+                    labels[cell]=region; queue[tail++]=cell;
+                }
+            }
+            staticRegions=labels;
         }
 
         /// <summary>Check whether a position lies on the map in an unblocked cell.</summary>

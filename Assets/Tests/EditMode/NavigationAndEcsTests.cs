@@ -22,6 +22,38 @@ namespace Aoc.Tests
             Assert.That(grid.IsWalkable(new Position(Match.HalfWidth + 1, 0)), Is.False);
         }
 
+        /// <summary>Static regions reject isolated terrain and do not become stale when dynamic obstacles change.</summary>
+        [Test]
+        public void StaticConnectivitySurvivesDynamicChanges()
+        {
+            var mask=new bool[NavigationGrid.Columns*NavigationGrid.Rows];
+            for (int z=0;z<NavigationGrid.Rows;z++) mask[z*NavigationGrid.Columns+24]=true;
+            var grid=new NavigationGrid(mask);
+            var from=grid.GetCellCenter(20,10);
+            var same=grid.GetCellCenter(23,10);
+            var other=grid.GetCellCenter(25,10);
+            Assert.That(grid.AreStaticallyConnected(from,same),Is.True);
+            Assert.That(grid.AreStaticallyConnected(from,other),Is.False);
+            Assert.That(grid.AreStaticallyConnected(from,grid.GetCellCenter(24,10)),Is.False);
+            grid.SetDynamicBlocked(23,10,true);
+            Assert.That(grid.AreStaticallyConnected(from,same),Is.True);
+            Assert.That(grid.IsWalkable(same),Is.False);
+            grid.SetDynamicBlocked(23,10,false);
+            Assert.That(grid.AreStaticallyConnected(from,same),Is.True);
+            Assert.That(grid.AreStaticallyConnected(from,other),Is.False);
+        }
+
+        /// <summary>Diagonal-only contact across two blocked corners is not a land connection.</summary>
+        [Test]
+        public void StaticConnectivityRejectsCornerOnlyContact()
+        {
+            var mask=new bool[NavigationGrid.Columns*NavigationGrid.Rows];
+            Array.Fill(mask,true);
+            mask[0]=false; mask[NavigationGrid.Columns+1]=false;
+            var grid=new NavigationGrid(mask);
+            Assert.That(grid.AreStaticallyConnected(grid.GetCellCenter(0,0),grid.GetCellCenter(1,1)),Is.False);
+        }
+
         /// <summary>Classic movement retains the exact click and uses a diagonal on open terrain, even when other cells are blocked.</summary>
         [Test]
         public void ClassicSingleSelectionUsesExactDirectDestination()

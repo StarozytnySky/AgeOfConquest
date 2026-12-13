@@ -16,12 +16,15 @@ namespace Aoc.Simulation
         private Dictionary<int,Position[]> experimentalWaterPorts;
         private HashSet<int> previewLandmarkIds;
         public bool HasMixedHomePreview { get; private set; }
+        /// <summary>Number of explicitly admitted, non-selectable computer participants.</summary>
+        public int ComputerOnlyPreviewCount { get; private set; }
         public bool HasUnmappedLandmarkPreview => previewLandmarkIds != null && previewLandmarkIds.Count > 0;
 
         /// <summary>Copy preview exceptions without relaxing the general owner mapping.</summary>
         private NativeMatchPlan CopyPreviewPolicy(NativeMatchPlan plan)
         {
             plan.HasMixedHomePreview=HasMixedHomePreview;
+            plan.ComputerOnlyPreviewCount=ComputerOnlyPreviewCount;
             plan.previewLandmarkIds=previewLandmarkIds;
             return plan;
         }
@@ -226,7 +229,7 @@ namespace Aoc.Simulation
         /// <summary>Assess whether the declarations fit a limited local scenario preview. Strict elimination remains the default.
         /// This is deliberately not a generic interpreter of native scenario scripts or diplomacy.</summary>
         public static string ReviewLocalEliminationPreview(NativeWorldAssembly assembly, NativeScenarioMetadata scenario,
-            out NativeMatchPlan plan, int localSourceSlot = 0, bool experimentalTeams = false, bool experimentalLayout = false, bool experimentalVictory = false)
+            out NativeMatchPlan plan, int localSourceSlot = 0, bool experimentalTeams = false, bool experimentalLayout = false, bool experimentalVictory = false, bool experimentalComputers = false)
         {
             plan = null;
             if (assembly == null || scenario == null) return "Missing verified source.";
@@ -244,17 +247,31 @@ namespace Aoc.Simulation
             var codes = new List<int>();
             var starts = new List<Position>();
             var relationRows = new List<string>();
+            var sourceSlots = new List<int>();
+            var humanIndices = new List<int>();
+            int computerCount=0;
+            bool hasComputerCandidate=false;
+            if (experimentalComputers)
+                foreach (var player in scenario.Players)
+                    if (player.Id<8 && player.Control=="Computer" && HasOwnedNativeHall(assembly,player.Id+1))
+                    { hasComputerCandidate=true; break; }
             var colors = new List<int>();
             bool mixedHome=false;
             var landmarkIds=new HashSet<int>();
             foreach (var player in scenario.Players)
             {
-                if (!player.HumanCapable) continue;
-                if (!player.AiCapable || player.Id != nations.Count)
+                bool computer = hasComputerCandidate && player.Id<8 && player.Control=="Computer" &&
+                    HasOwnedNativeHall(assembly,player.Id+1);
+                if (!player.HumanCapable && !computer) continue;
+                if (!computer && (!player.AiCapable || (!hasComputerCandidate && player.Id != nations.Count)))
                     return "Human-only or non-contiguous selectable slots.";
+                if (computer) computerCount++;
+                else humanIndices.Add(nations.Count);
+                sourceSlots.Add(player.Id);
                 if (player.Race != "Roman" && player.Race != "Gaul")
                     return "Unsupported player civilization.";
-                if (!PropertyEquals(player.Attributes,"allied","0") ||
+                if ((!PropertyEquals(player.Attributes,"allied","0") &&
+                    !(hasComputerCandidate && experimentalTeams && PropertyEquals(player.Attributes,"allied","1"))) ||
                     !PropertyEquals(player.Attributes,"bonus","-1") ||
                     !PropertyEquals(player.Attributes,"AI","") ||
                     !PropertyEquals(player.Attributes,"difficulty","3"))
@@ -266,6 +283,7 @@ namespace Aoc.Simulation
                     return "Player start outside source bounds.";
                 int owner = player.Id+1;
                 string homeClass = player.Race == "Roman" ? "RTownhall" : "GTownhall";
+                Civilization nation=player.Race=="Roman" ? Civilization.Roman : Civilization.Gaul;
                 int halls = 0;
                 foreach (var site in assembly.Source.Settlements)
                 {
@@ -276,16 +294,20 @@ namespace Aoc.Simulation
                     {
                         if (!experimentalLayout) return "Owned home civilization mismatch.";
                         mixedHome=true;
+                        // Computer-only preview must recruit from its actual fortress architecture.
+                        // Preserve the raw race in scenario metadata; this is not a native race interpretation.
+                        if (computer) nation=string.Equals(site.PrimaryClass,"RTownhall",StringComparison.OrdinalIgnoreCase)
+                            ? Civilization.Roman : Civilization.Gaul;
                     }
                 }
                 if (halls != 1) return "Player does not have exactly one authored home.";
-                nations.Add(player.Race=="Roman" ? Civilization.Roman : Civilization.Gaul);
+                nations.Add(nation);
                 codes.Add(owner);
                 colors.Add(ReadSourceColor(player));
                 starts.Add(assembly.Project(player.X,player.Y));
             }
-            if (nations.Count < 2) return "Fewer than two selectable local players.";
-            if (!TryPreviewTeams(relationRows,experimentalTeams,out var teams))
+            if (humanIndices.Count < 2) return "Fewer than two selectable local players.";
+            if (!TryPreviewTeams(relationRows,experimentalTeams,out var teams,sourceSlots))
                 return "Non-default native relations require explicit interpretation or experimental team grouping.";
             foreach (var site in assembly.Source.Settlements)
             {
@@ -313,7 +335,8 @@ namespace Aoc.Simulation
                 if (obj.Source.Owner.HasValue && obj.Source.Owner != 15 && obj.Source.Owner != 16 &&
                     !codes.Contains(obj.Source.Owner.Value) && !landmarkIds.Contains(obj.Source.Id)) return "Unmapped source object owner.";
             }
-            if ((uint)localSourceSlot >= (uint)nations.Count) return "Selected local slot is unavailable.";
+            if ((uint)localSourceSlot >= (uint)humanIndices.Count) return "Selected local slot is unavailable.";
+            localSourceSlot=humanIndices[localSourceSlot];
             if (localSourceSlot != 0)
             {
                 var nation=nations[localSourceSlot]; nations.RemoveAt(localSourceSlot); nations.Insert(0,nation);
@@ -325,6 +348,7 @@ namespace Aoc.Simulation
             plan = new NativeMatchPlan(assembly,new ClassicMatchOptions(nations,victoryRule,teams:teams,victoryLimit:victoryLimit),
                 codes,starts.ToArray(),colors.ToArray());
             plan.HasMixedHomePreview=mixedHome;
+            plan.ComputerOnlyPreviewCount=computerCount;
             plan.previewLandmarkIds=landmarkIds;
             return null;
         }
@@ -382,11 +406,19 @@ namespace Aoc.Simulation
 
         /// <summary>Accept only self-only rows or, when explicitly requested, complete symmetric groups of the observed 0x15 pattern.
         /// This is a preview policy, not a decoding of individual flags or native allied victory.</summary>
-        internal static bool TryPreviewTeams(IReadOnlyList<string> rows,bool experimental,out List<int> teams)
+        internal static bool TryPreviewTeams(IReadOnlyList<string> rows,bool experimental,out List<int> teams,IReadOnlyList<int> sourceSlots=null)
         {
             teams=new List<int>();
             int count=rows.Count;
             if (count<2 || count>Match.MaximumPlayers) return false;
+            if (sourceSlots!=null && sourceSlots.Count!=count) return false;
+            var indexes=new int[16]; Array.Fill(indexes,-1);
+            for (int i=0;i<count;i++)
+            {
+                int slot=sourceSlots==null?i:sourceSlots[i];
+                if ((uint)slot>=8 || indexes[slot]>=0) return false;
+                indexes[slot]=i;
+            }
             var linked=new bool[count,count];
             for (int i=0;i<count;i++)
             {
@@ -395,8 +427,9 @@ namespace Aoc.Simulation
                 for (int j=0;j<16;j++)
                 {
                     string field=row.Substring(j*8,8);
-                    if (i==j) { if (field!="00000035") return false; linked[i,j]=true; }
-                    else if (experimental && j<count && field=="00000015") linked[i,j]=true;
+                    int index=indexes[j];
+                    if (i==index) { if (field!="00000035") return false; linked[i,index]=true; }
+                    else if (experimental && index>=0 && field=="00000015") linked[i,index]=true;
                     else if (field!="00000000") return false;
                 }
             }
@@ -413,6 +446,14 @@ namespace Aoc.Simulation
             }
             // A preview with no opposing group cannot exercise elimination.
             return new HashSet<int>(teams).Count>=2;
+        }
+
+        /// <summary>Only computer slots with an authored fortress are candidates; unused slots are not participants.</summary>
+        private static bool HasOwnedNativeHall(NativeWorldAssembly assembly,int owner)
+        {
+            foreach (var site in assembly.Source.Settlements)
+                if (site.Owner==owner && IsNativeHall(site.PrimaryClass)) return true;
+            return false;
         }
 
         /// <summary>Recognize the two original fortress centers for home validation.</summary>
@@ -939,7 +980,7 @@ namespace Aoc.Simulation
         private static int NativeHealth(int maximum,int? percent) => (int)((long)maximum*Math.Max(0,Math.Min(100,percent??100))/100);
 
         /// <summary>Choose a currently free declared point nearest the requested location; never clear collision bits.</summary>
-        public bool TryNativeBuildingAccess(int structureId,Position requested,out Position result)
+        public bool TryNativeBuildingAccess(int structureId,Position requested,out Position result,bool requireStaticConnection=false)
         {
             result=default;
             if (NativePlan==null || (uint)structureId >= (uint)structures.Count || !structures[structureId].Alive ||
@@ -948,7 +989,7 @@ namespace Aoc.Simulation
             long best=long.MaxValue;
             foreach (var point in points)
             {
-                if (!navigation.IsWalkable(point)) continue;
+                if (!navigation.IsWalkable(point) || requireStaticConnection && !navigation.AreStaticallyConnected(requested,point)) continue;
                 long distance=point.DistanceSquared(requested);
                 if (distance<best) { best=distance; result=point; }
             }
@@ -966,7 +1007,7 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Find a nearby free native cell using a bounded search rather than a global scan.</summary>
-        private bool TryNativePlacement(Position center,Position requested,int radius,out Position result)
+        private bool TryNativePlacement(Position center,Position requested,int radius,out Position result,Position? reachableFrom=null)
         {
             result=center;
             int size=navigation.CellSizeMillimeters,cells=(radius+size-1)/size;
@@ -979,7 +1020,8 @@ namespace Aoc.Simulation
                 var point=navigation.GetCellCenter(x,z);
                 if (point.DistanceSquared(center)>(long)radius*radius) continue;
                 long distance=point.DistanceSquared(requested);
-                if (distance<best) { best=distance; result=point; }
+                if (distance<best && (!reachableFrom.HasValue || navigation.AreStaticallyConnected(reachableFrom.Value,point)))
+                { best=distance; result=point; }
             }
             return best!=long.MaxValue;
         }

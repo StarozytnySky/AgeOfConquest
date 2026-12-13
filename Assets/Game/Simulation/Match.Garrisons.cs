@@ -33,10 +33,16 @@ namespace Aoc.Simulation
         public bool QueueGarrisonEntry(int faction, IReadOnlyList<int> ids, int site)
         {
             if (!ClassicRules || benchmark || Result != MatchResult.Running || ids == null || (uint)site >= (uint)settlements.Count) return false;
-            if (NativePlan!=null && NativePlan.ExperimentalAccessEnabled &&
-                !TryNativeBuildingAccess(SettlementCenterAt(site),settlements[site].Position,out _)) return false;
             var valid = new SortedSet<int>();
-            foreach (int id in ids) if (OwnsLivingUnit(faction, id) && !IsWaterUnit(units[unitSlots[id]].ClassId) && !IsWildlife(units[unitSlots[id]].ClassId) && CanEnterSettlement(units[unitSlots[id]], site)) valid.Add(id);
+            foreach (int id in ids)
+            {
+                if (!OwnsLivingUnit(faction,id)) continue;
+                var unit=units[unitSlots[id]];
+                if (IsWaterUnit(unit.ClassId) || IsWildlife(unit.ClassId) || !CanEnterSettlement(unit,site)) continue;
+                if (NativePlan!=null && NativePlan.ExperimentalAccessEnabled &&
+                    !TryNativeBuildingAccess(SettlementCenterAt(site),unit.Position,out _,requireStaticConnection:true)) continue;
+                valid.Add(id);
+            }
             if (valid.Count == 0) return false;
             var roster = new int[valid.Count]; valid.CopyTo(roster);
             orders.Add(new Order { Kind = OrderKind.EnterGarrison, Faction = faction, SettlementId = site, Members = roster }); return true;
@@ -59,13 +65,20 @@ namespace Aoc.Simulation
                 if (!OwnsLivingUnit(order.Faction, id) || IsWaterUnit(units[unitSlots[id]].ClassId) || IsWildlife(units[unitSlots[id]].ClassId) || !CanEnterSettlement(units[unitSlots[id]], order.SettlementId)) continue;
                 Position destination=center;
                 if (NativePlan!=null && NativePlan.ExperimentalAccessEnabled &&
-                    !TryNativeBuildingAccess(SettlementCenterAt(order.SettlementId),units[unitSlots[id]].Position,out destination))
+                    !TryNativeBuildingAccess(SettlementCenterAt(order.SettlementId),units[unitSlots[id]].Position,out destination,requireStaticConnection:true))
                     continue;
-                CancelTactical(id); SuspendHeroFollow(id); ApplyMoveTo(id, destination, 0);
-                var u = units[unitSlots[id]]; u.TacticalMode = TacticalOrderMode.Move; u.TacticalDestination = destination; units[unitSlots[id]] = u;
-                entryOrders[id] = order.SettlementId;
+                SetGarrisonApproach(id,order.SettlementId,destination);
             }
         }
+        /// <summary>Set or replace a garrison approach without losing the explicit entry intent.</summary>
+        private void SetGarrisonApproach(int id,int site,Position destination)
+        {
+            CancelTactical(id); SuspendHeroFollow(id); ApplyMoveTo(id,destination,0);
+            var u=units[unitSlots[id]];
+            u.TacticalMode=TacticalOrderMode.Move; u.TacticalDestination=destination; units[unitSlots[id]]=u;
+            entryOrders[id]=site;
+        }
+
         /// <summary>Remove arrived troops from the field while preserving identity, health, XP, inventory and population.</summary>
         private void ResolveGarrisonEntries()
         {
@@ -86,7 +99,13 @@ namespace Aoc.Simulation
                         !NativePlan.TryGetExperimentalAccessPoints(sourceId,out var points) ||
                         Array.IndexOf(points,destination)<0)
                     { entryOrders.Remove(id); continue; }
-                    if (!navigation.IsWalkable(destination)) continue;
+                    if (!navigation.IsWalkable(destination))
+                    {
+                        if (Tick%LoyaltyInterval==0 &&
+                            TryNativeBuildingAccess(structure,u.Position,out var alternative,requireStaticConnection:true))
+                            SetGarrisonApproach(id,site,alternative);
+                        continue;
+                    }
                     // Require arrival in the actual free access cell, not a radius across a wall.
                     if (World.XCell(u.Position.X,navigation.CellSizeMillimeters)!=World.XCell(destination.X,navigation.CellSizeMillimeters) ||
                         World.ZCell(u.Position.Z,navigation.CellSizeMillimeters)!=World.ZCell(destination.Z,navigation.CellSizeMillimeters))

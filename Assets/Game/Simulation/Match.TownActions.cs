@@ -40,7 +40,7 @@ namespace Aoc.Simulation
             if (action == TownAction.TakeLoan || action == TownAction.RepayLoan) { ApplyLoanAction(site, action); return; }
             var e = localEconomies[site]; int duration;
             if (action == TownAction.IncreasePopulation) { e.Food -= NationOf(faction) == Civilization.Gaul ? 400 : 800; duration = 10; }
-            else if (action == TownAction.BuyFood) { e.Gold -= 500; e.Food = Math.Max(e.Food, Math.Min(SettlementStockCapacity(site,false), e.Food + 500)); duration = 0; }
+                else if (action == TownAction.BuyFood) { e.Gold -= 500; e.Food = Math.Max(e.Food, Math.Min(SettlementStockCapacity(site,false), e.Food + 500)); duration = 0; }
             else { e.Gold -= 4000; duration = 300; }
             localEconomies[site] = e;
             if (duration > 0) townPlans[site] = new TownPlan { Owner = faction, Finish = Tick + duration * TicksPerSecond, Action = action };

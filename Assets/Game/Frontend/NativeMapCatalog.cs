@@ -177,7 +177,8 @@ namespace Aoc.Frontend
         {
             if (map == null || reviewed == null || reviewed.Assembly != assembly ||
                 map.width != assembly.Source.Width || map.height != assembly.Source.Height ||
-                map.humanSlots != reviewed.Options.PlayerCount || map.aiSlots != reviewed.Options.PlayerCount ||
+                map.humanSlots != reviewed.Options.PlayerCount-reviewed.ComputerOnlyPreviewCount ||
+                map.aiSlots != reviewed.Options.PlayerCount-reviewed.ComputerOnlyPreviewCount ||
                 map.season != "spring") return null;
             return reviewed;
         }

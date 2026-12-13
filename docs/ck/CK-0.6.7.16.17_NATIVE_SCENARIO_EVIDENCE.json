@@ -1,0 +1,900 @@
+{
+  "schema": 1,
+  "map_count": 22,
+  "static_connectivity_totals": {
+    "static_regions": 2479,
+    "free_cells": 18412146,
+    "declared_local_starts": 113,
+    "free_local_start_regions": 29,
+    "economic_anchors": 735,
+    "anchors_connected_to_free_local_start": 628,
+    "anchors_with_multiple_approach_regions": 9,
+    "blocked_local_starts": 36,
+    "anchors_without_approach": 8
+  },
+  "previous_candidates": 13,
+  "opt_in_candidates": 14,
+  "ai_rule_hashes": {
+    "AI\\CHAOTIC\\DUMMY.TXT": "893bab1407e99ca25bee9000f2365eed8fafd55a49c241985a3acbca32687ddf",
+    "AI\\DEFENSIVE\\AI.INI": "70da2fb64419016da14abd173eaec5c8e8ba989e415c3ee7f18c401bf6d33039",
+    "AI\\DEFENSIVE\\CALCGAIKAPRIORITY.VS": "12900749b1e87459077403b7663871f422c7e504f70acd11479bd848c66b2256",
+    "AI\\DEFENSIVE\\EVALRECRUIT.VS": "3e8b39d50a24666f248d371fa634355d0c35e577c73a28dea8c13fca42d77dbc",
+    "AI\\DEFENSIVE\\GAIKAMONITOR.VS": "f96a9ea52ad35d6d52daf4276c10754075a834bb3902bdbaae886814c2720b18",
+    "AI\\DEFENSIVE\\MAIN.VS": "f098b591d138ca21448afcd15a72cbe5b11ac7d265ecf52b6481b770bcd8f50b"
+  },
+  "maps": [
+    {
+      "compatible": false,
+      "blockers": [
+        "owner:unmapped_object",
+        "owner:unmapped_settlement",
+        "player:AI",
+        "player:difficulty",
+        "player:relations"
+      ],
+      "local_slots": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "computer_slots": [],
+      "teams": null,
+      "mixed_home_slots": [],
+      "computer_nation_overrides": [],
+      "computer_owned_objects": 0,
+      "unmapped_object_counts": {
+        "13": 32,
+        "5": 21
+      },
+      "previous_candidate": false,
+      "name": "Ascendancy (normal)",
+      "filename": "Ascendency.bfhp",
+      "sha256": "554f3470bf3d895023498d6a2ff4713599e2a2ae41641702b01b621da1fc3a82",
+      "static_connectivity": {
+        "static_regions": 200,
+        "free_cells": 833239,
+        "declared_local_starts": 4,
+        "free_local_start_regions": 1,
+        "economic_anchors": 40,
+        "anchors_connected_to_free_local_start": 40,
+        "anchors_with_multiple_approach_regions": 1
+      }
+    },
+    {
+      "compatible": true,
+      "blockers": [],
+      "local_slots": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "computer_slots": [
+        7
+      ],
+      "teams": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        7
+      ],
+      "mixed_home_slots": [
+        7
+      ],
+      "computer_nation_overrides": [
+        {
+          "slot": 7,
+          "declared": "Gaul",
+          "fortress": "RTownhall",
+          "preview_nation": "Roman"
+        }
+      ],
+      "computer_owned_objects": 577,
+      "unmapped_object_counts": {},
+      "previous_candidate": false,
+      "name": "Battle for Stonehenge (normal)",
+      "filename": "Battle for Stonehenge.BFHP",
+      "sha256": "8a058bd40382d02e25a8c2fd889d1da940e2c7558d46dc94c04852e51d3d34f0",
+      "static_connectivity": {
+        "static_regions": 85,
+        "free_cells": 824096,
+        "declared_local_starts": 5,
+        "blocked_local_starts": 1,
+        "free_local_start_regions": 1,
+        "economic_anchors": 39,
+        "anchors_connected_to_free_local_start": 39,
+        "anchors_with_multiple_approach_regions": 1
+      }
+    },
+    {
+      "compatible": false,
+      "blockers": [
+        "owner:unmapped_object"
+      ],
+      "local_slots": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "computer_slots": [],
+      "teams": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "mixed_home_slots": [],
+      "computer_nation_overrides": [],
+      "computer_owned_objects": 0,
+      "unmapped_object_counts": {
+        "5": 122
+      },
+      "previous_candidate": false,
+      "name": "Four kingdoms (normal)",
+      "filename": "Four kingdoms.BFHP",
+      "sha256": "2702de0331541304b97f3afb4336cc3097406adfaa7879186db3f76e28e7aad8",
+      "static_connectivity": {
+        "static_regions": 95,
+        "free_cells": 737015,
+        "declared_local_starts": 4,
+        "blocked_local_starts": 2,
+        "free_local_start_regions": 1,
+        "economic_anchors": 25,
+        "anchors_connected_to_free_local_start": 25
+      }
+    },
+    {
+      "compatible": false,
+      "blockers": [
+        "owner:unmapped_object"
+      ],
+      "local_slots": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "computer_slots": [],
+      "teams": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "mixed_home_slots": [
+        1,
+        2
+      ],
+      "computer_nation_overrides": [],
+      "computer_owned_objects": 0,
+      "unmapped_object_counts": {
+        "5": 206
+      },
+      "previous_candidate": false,
+      "name": "I of the sea (normal)",
+      "filename": "I of the sea.BFHP",
+      "sha256": "b6b168ec93aae13bdfbb2f7fbd6a7ff8514703a39bf9dea2a583873e9db65a92",
+      "static_connectivity": {
+        "static_regions": 51,
+        "free_cells": 602546,
+        "declared_local_starts": 4,
+        "free_local_start_regions": 3,
+        "economic_anchors": 26,
+        "anchors_connected_to_free_local_start": 17
+      }
+    },
+    {
+      "compatible": true,
+      "blockers": [],
+      "local_slots": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "computer_slots": [],
+      "teams": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "mixed_home_slots": [],
+      "computer_nation_overrides": [],
+      "computer_owned_objects": 0,
+      "unmapped_object_counts": {},
+      "previous_candidate": true,
+      "name": "Island chaos (normal)",
+      "filename": "Island chaos.BFHP",
+      "sha256": "e3b806622feca10a168d44b03b99ee824c4e75d2a0aedf6f4a2ff665ea7fd6dc",
+      "static_connectivity": {
+        "static_regions": 85,
+        "free_cells": 614392,
+        "declared_local_starts": 6,
+        "blocked_local_starts": 4,
+        "free_local_start_regions": 2,
+        "economic_anchors": 36,
+        "anchors_connected_to_free_local_start": 24
+      }
+    },
+    {
+      "compatible": false,
+      "blockers": [
+        "owner:unmapped_object"
+      ],
+      "local_slots": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "computer_slots": [],
+      "teams": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "mixed_home_slots": [
+        2,
+        5
+      ],
+      "computer_nation_overrides": [],
+      "computer_owned_objects": 0,
+      "unmapped_object_counts": {
+        "9": 42
+      },
+      "previous_candidate": false,
+      "name": "Island troubles (huge)",
+      "filename": "Island troubles.BFHP",
+      "sha256": "aaa5e85797a70ab7c914f720d0743dba9fe9de56ba5285ef88f9f9a739f2df40",
+      "static_connectivity": {
+        "static_regions": 176,
+        "free_cells": 2294517,
+        "declared_local_starts": 8,
+        "blocked_local_starts": 3,
+        "free_local_start_regions": 1,
+        "economic_anchors": 85,
+        "anchors_connected_to_free_local_start": 58,
+        "anchors_without_approach": 3,
+        "anchors_with_multiple_approach_regions": 1
+      }
+    },
+    {
+      "compatible": true,
+      "blockers": [],
+      "local_slots": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "computer_slots": [],
+      "teams": [
+        0,
+        0,
+        0,
+        3,
+        3,
+        3
+      ],
+      "mixed_home_slots": [],
+      "computer_nation_overrides": [],
+      "computer_owned_objects": 0,
+      "unmapped_object_counts": {},
+      "previous_candidate": true,
+      "name": "Island war (normal)",
+      "filename": "Islands war.BFHP",
+      "sha256": "b2567185e7b2c202e0efab36e15d48221090bda5f7c9c760d7c031e0ed5e7a27",
+      "static_connectivity": {
+        "static_regions": 137,
+        "free_cells": 448321,
+        "declared_local_starts": 6,
+        "blocked_local_starts": 2,
+        "free_local_start_regions": 3,
+        "economic_anchors": 29,
+        "anchors_with_multiple_approach_regions": 2,
+        "anchors_connected_to_free_local_start": 12
+      }
+    },
+    {
+      "compatible": true,
+      "blockers": [],
+      "local_slots": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "computer_slots": [],
+      "teams": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "mixed_home_slots": [],
+      "computer_nation_overrides": [],
+      "computer_owned_objects": 0,
+      "unmapped_object_counts": {},
+      "previous_candidate": true,
+      "name": "Mountain battlegrounds (normal)",
+      "filename": "Mountain Battlegrounds.BFHP",
+      "sha256": "bf0b1c0722f94d74f91a6db423c722f316fe87967f18d91a849e17a53cb47bbe",
+      "static_connectivity": {
+        "static_regions": 76,
+        "free_cells": 785146,
+        "declared_local_starts": 4,
+        "blocked_local_starts": 1,
+        "free_local_start_regions": 1,
+        "economic_anchors": 44,
+        "anchors_connected_to_free_local_start": 34
+      }
+    },
+    {
+      "compatible": true,
+      "blockers": [],
+      "local_slots": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "computer_slots": [],
+      "teams": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "mixed_home_slots": [
+        2,
+        5
+      ],
+      "computer_nation_overrides": [],
+      "computer_owned_objects": 0,
+      "unmapped_object_counts": {},
+      "previous_candidate": true,
+      "name": "North and South (normal)",
+      "filename": "North and South.BFHP",
+      "sha256": "f36d96a98e0381b023f740127cda09ae9d6a4e17806819398c21eae1796ba76b",
+      "static_connectivity": {
+        "static_regions": 92,
+        "free_cells": 768692,
+        "declared_local_starts": 6,
+        "blocked_local_starts": 2,
+        "free_local_start_regions": 1,
+        "economic_anchors": 36,
+        "anchors_connected_to_free_local_start": 35,
+        "anchors_without_approach": 1
+      }
+    },
+    {
+      "compatible": true,
+      "blockers": [],
+      "local_slots": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "computer_slots": [],
+      "teams": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "mixed_home_slots": [],
+      "computer_nation_overrides": [],
+      "computer_owned_objects": 0,
+      "unmapped_object_counts": {},
+      "previous_candidate": true,
+      "name": "River of Teutons (normal)",
+      "filename": "River of Teutons.BFHP",
+      "sha256": "b32f066335c474037b22b9d34ba8e9c6f2335ec77f0ace2338d3a96ce7c77129",
+      "static_connectivity": {
+        "static_regions": 120,
+        "free_cells": 776609,
+        "declared_local_starts": 6,
+        "blocked_local_starts": 1,
+        "free_local_start_regions": 1,
+        "economic_anchors": 32,
+        "anchors_connected_to_free_local_start": 32
+      }
+    },
+    {
+      "compatible": true,
+      "blockers": [],
+      "local_slots": [
+        0,
+        1
+      ],
+      "computer_slots": [],
+      "teams": [
+        0,
+        1
+      ],
+      "mixed_home_slots": [],
+      "computer_nation_overrides": [],
+      "computer_owned_objects": 0,
+      "unmapped_object_counts": {},
+      "previous_candidate": true,
+      "name": "Riverside (small)",
+      "filename": "Riverside.bfhp",
+      "sha256": "ad41e71246a557a078973f043d26e69f89cc2f34f0a780a56aaf9687b0ea9833",
+      "static_connectivity": {
+        "static_regions": 158,
+        "free_cells": 128335,
+        "declared_local_starts": 2,
+        "free_local_start_regions": 2,
+        "economic_anchors": 8,
+        "anchors_connected_to_free_local_start": 7,
+        "anchors_with_multiple_approach_regions": 1
+      }
+    },
+    {
+      "compatible": true,
+      "blockers": [],
+      "local_slots": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "computer_slots": [],
+      "teams": [
+        0,
+        0,
+        0,
+        0,
+        4,
+        4,
+        4,
+        4
+      ],
+      "mixed_home_slots": [],
+      "computer_nation_overrides": [],
+      "computer_owned_objects": 0,
+      "unmapped_object_counts": {},
+      "previous_candidate": true,
+      "name": "Shattered lands (normal)",
+      "filename": "Shattered lands.BFHP",
+      "sha256": "b0e6f13d4cc39d88ca982bd163caa6a95bf80c875db5da7620a49432df4f84f8",
+      "static_connectivity": {
+        "static_regions": 163,
+        "free_cells": 647444,
+        "declared_local_starts": 8,
+        "blocked_local_starts": 5,
+        "free_local_start_regions": 1,
+        "economic_anchors": 42,
+        "anchors_connected_to_free_local_start": 41,
+        "anchors_without_approach": 1
+      }
+    },
+    {
+      "compatible": true,
+      "blockers": [],
+      "local_slots": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "computer_slots": [],
+      "teams": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "mixed_home_slots": [],
+      "computer_nation_overrides": [],
+      "computer_owned_objects": 0,
+      "unmapped_object_counts": {},
+      "previous_candidate": true,
+      "name": "The Teuton Sun (huge)",
+      "filename": "The Teuton Sun.BFHP",
+      "sha256": "1b0aac4968d0296e1a67db288bd26242179ef684dc8a17551ebb138170f210d9",
+      "static_connectivity": {
+        "static_regions": 289,
+        "free_cells": 3188489,
+        "declared_local_starts": 8,
+        "blocked_local_starts": 2,
+        "free_local_start_regions": 1,
+        "economic_anchors": 76,
+        "anchors_connected_to_free_local_start": 76
+      }
+    },
+    {
+      "compatible": false,
+      "blockers": [
+        "home:missing_or_ambiguous",
+        "player:human_only"
+      ],
+      "local_slots": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "computer_slots": [],
+      "teams": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "mixed_home_slots": [],
+      "computer_nation_overrides": [],
+      "computer_owned_objects": 0,
+      "unmapped_object_counts": {},
+      "previous_candidate": false,
+      "name": "The battle for survival (normal)",
+      "filename": "The battle for survival.BFHP",
+      "sha256": "ac8fb6c3010a7c69c4f270dae7813ffa0458ed06c73c896abb9adf10b12dc190",
+      "static_connectivity": {
+        "static_regions": 71,
+        "free_cells": 817386,
+        "declared_local_starts": 5,
+        "free_local_start_regions": 1,
+        "economic_anchors": 38,
+        "anchors_connected_to_free_local_start": 38
+      }
+    },
+    {
+      "compatible": true,
+      "blockers": [],
+      "local_slots": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "computer_slots": [],
+      "teams": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "mixed_home_slots": [],
+      "computer_nation_overrides": [],
+      "computer_owned_objects": 0,
+      "unmapped_object_counts": {},
+      "previous_candidate": true,
+      "name": "The cross shaped islands (normal)",
+      "filename": "The cross shaped islands.BFHP",
+      "sha256": "f3602237738d7f06d6950f7921fc438df9128ef02ac09941bb9120b539c413b3",
+      "static_connectivity": {
+        "static_regions": 107,
+        "free_cells": 459660,
+        "declared_local_starts": 4,
+        "blocked_local_starts": 4,
+        "free_local_start_regions": 0,
+        "economic_anchors": 23,
+        "anchors_with_multiple_approach_regions": 1
+      }
+    },
+    {
+      "compatible": false,
+      "blockers": [
+        "owner:unmapped_object"
+      ],
+      "local_slots": [
+        0,
+        1,
+        2
+      ],
+      "computer_slots": [],
+      "teams": [
+        0,
+        1,
+        2
+      ],
+      "mixed_home_slots": [],
+      "computer_nation_overrides": [],
+      "computer_owned_objects": 0,
+      "unmapped_object_counts": {
+        "4": 83
+      },
+      "previous_candidate": false,
+      "name": "The deadly triangle (normal)",
+      "filename": "The deadly triangle.BFHP",
+      "sha256": "2fbe83b894d000aced5e285bdd63b08ef0156a850e0fd47a04f7b5aea1cd6dea",
+      "static_connectivity": {
+        "static_regions": 60,
+        "free_cells": 594573,
+        "declared_local_starts": 3,
+        "free_local_start_regions": 1,
+        "economic_anchors": 25,
+        "anchors_connected_to_free_local_start": 24
+      }
+    },
+    {
+      "compatible": false,
+      "blockers": [
+        "game:start_map",
+        "home:missing_or_ambiguous",
+        "owner:unmapped_object",
+        "owner:unmapped_settlement",
+        "player:AI",
+        "player:difficulty",
+        "player:human_only"
+      ],
+      "local_slots": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "computer_slots": [],
+      "teams": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "mixed_home_slots": [
+        4,
+        6
+      ],
+      "computer_nation_overrides": [],
+      "computer_owned_objects": 0,
+      "unmapped_object_counts": {
+        "14": 8,
+        "9": 514
+      },
+      "previous_candidate": false,
+      "name": "The Fall of Avalon (normal)",
+      "filename": "The fall of Avalon.BFHP",
+      "sha256": "55cead8eb53473b0c44f57530142a22e90bffd23f8e759b7b6aed31d2952981d",
+      "static_connectivity": {
+        "static_regions": 96,
+        "free_cells": 840718,
+        "declared_local_starts": 8,
+        "blocked_local_starts": 2,
+        "free_local_start_regions": 1,
+        "economic_anchors": 19,
+        "anchors_connected_to_free_local_start": 17,
+        "anchors_without_approach": 2
+      }
+    },
+    {
+      "compatible": true,
+      "blockers": [],
+      "local_slots": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "computer_slots": [],
+      "teams": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "mixed_home_slots": [],
+      "computer_nation_overrides": [],
+      "computer_owned_objects": 0,
+      "unmapped_object_counts": {},
+      "previous_candidate": true,
+      "name": "The mountain wall (normal)",
+      "filename": "The mountain wall.BFHP",
+      "sha256": "d1a32e1e2bcac84a4f89c100e6951534c0d314c67f69833104418dbf361608a1",
+      "static_connectivity": {
+        "static_regions": 86,
+        "free_cells": 792939,
+        "declared_local_starts": 6,
+        "blocked_local_starts": 2,
+        "free_local_start_regions": 2,
+        "economic_anchors": 30,
+        "anchors_connected_to_free_local_start": 30,
+        "anchors_with_multiple_approach_regions": 1
+      }
+    },
+    {
+      "compatible": true,
+      "blockers": [],
+      "local_slots": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "computer_slots": [],
+      "teams": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "mixed_home_slots": [],
+      "computer_nation_overrides": [],
+      "computer_owned_objects": 0,
+      "unmapped_object_counts": {},
+      "previous_candidate": true,
+      "name": "The northern coast (normal)",
+      "filename": "The northern coast.BFHP",
+      "sha256": "013f9ca73e442941a1ebb65c0ac7c27abcfdf7e504f29819fc07374498e7aa56",
+      "static_connectivity": {
+        "static_regions": 67,
+        "free_cells": 680404,
+        "declared_local_starts": 4,
+        "free_local_start_regions": 1,
+        "economic_anchors": 27,
+        "anchors_connected_to_free_local_start": 27
+      }
+    },
+    {
+      "compatible": false,
+      "blockers": [
+        "owner:unmapped_object",
+        "owner:unmapped_settlement",
+        "player:human_only"
+      ],
+      "local_slots": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "computer_slots": [],
+      "teams": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "mixed_home_slots": [],
+      "computer_nation_overrides": [],
+      "computer_owned_objects": 0,
+      "unmapped_object_counts": {
+        "8": 148
+      },
+      "previous_candidate": false,
+      "name": "Trial of heroes (normal)",
+      "filename": "Trial of heroes.BFHP",
+      "sha256": "0ff2e5946b67529fe245bb19feb77b81a305b27bf783b663f9f821a68ae64ae2",
+      "static_connectivity": {
+        "static_regions": 81,
+        "free_cells": 868349,
+        "declared_local_starts": 4,
+        "free_local_start_regions": 1,
+        "economic_anchors": 23,
+        "anchors_connected_to_free_local_start": 23
+      }
+    },
+    {
+      "compatible": true,
+      "blockers": [],
+      "local_slots": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "computer_slots": [],
+      "teams": [
+        0,
+        0,
+        2,
+        2
+      ],
+      "mixed_home_slots": [],
+      "computer_nation_overrides": [],
+      "computer_owned_objects": 0,
+      "unmapped_object_counts": {},
+      "previous_candidate": true,
+      "name": "Volcano (small)",
+      "filename": "Volcano.BFHP",
+      "sha256": "6d3faf99473ca11ea5f0519aa63454169cb08fa3b9e7c42b4fe90e69ec27232d",
+      "static_connectivity": {
+        "static_regions": 112,
+        "free_cells": 116909,
+        "declared_local_starts": 4,
+        "blocked_local_starts": 3,
+        "free_local_start_regions": 1,
+        "economic_anchors": 8,
+        "anchors_connected_to_free_local_start": 8
+      }
+    },
+    {
+      "compatible": true,
+      "blockers": [],
+      "local_slots": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "computer_slots": [],
+      "teams": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "mixed_home_slots": [],
+      "computer_nation_overrides": [],
+      "computer_owned_objects": 0,
+      "unmapped_object_counts": {},
+      "previous_candidate": true,
+      "name": "X marks the spot (normal)",
+      "filename": "X marks the spot.BFHP",
+      "sha256": "1d7580f5a0ee7b748465b9a2e3bb9cd6f43db7be431c2a81acd12fd7740a9f5e",
+      "static_connectivity": {
+        "static_regions": 72,
+        "free_cells": 592367,
+        "declared_local_starts": 4,
+        "blocked_local_starts": 2,
+        "free_local_start_regions": 2,
+        "economic_anchors": 24,
+        "anchors_connected_to_free_local_start": 21,
+        "anchors_without_approach": 1,
+        "anchors_with_multiple_approach_regions": 1
+      }
+    }
+  ],
+  "limitations": [
+    "Computer owners require a source slot below eight and one unique authored fortress.",
+    "The source relation pattern is only a provisional team grouping; allied flags are not independently interpreted.",
+    "Selectable race is retained; the computer-only preview uses the fortress nation when they differ.",
+    "No named AI interpreter, disabled-owner garrisons, human-only multiplayer, or Unity runtime acceptance."
+  ]
+}

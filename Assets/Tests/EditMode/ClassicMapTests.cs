@@ -278,6 +278,34 @@ namespace Aoc.Tests
             Assert.That(match.NativeNavigation.IsWalkable(assembly.Project(6000,6000)),Is.False);
         }
 
+        /// <summary>A disconnected first unit must not reject an entire selection that contains a reachable soldier.</summary>
+        [Test]
+        public void AuthoredCaptureSkipsDisconnectedSelectionMembers()
+        {
+            var files=NativeAssemblyFiles();
+            int wall=5500/16;
+            for (int y=0;y<512;y++)
+            {
+                int bit=y*512+wall;
+                files["Terrain.pass.grid"][20+(bit>>3)]|=(byte)(1<<(bit&7));
+            }
+            files["map.obj.xml"]=System.Text.Encoding.UTF8.GetBytes(
+                "<mapobject><settlement id='8' player='1' classoffirstbuilding='RTownhall'><scriptobj class='RTownhall' num='20' x='3000' y='3000'/></settlement>" +
+                "<settlement id='10' player='2' classoffirstbuilding='GTownhall'><scriptobj class='GTownhall' num='22' x='6000' y='6000'/></settlement>" +
+                "<scriptobj class='RHastatus' num='23' player='1' x='5200' y='6000'/>" +
+                "<scriptobj class='RHastatus' num='24' player='1' x='5600' y='6000'/></mapobject>");
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],4,2));
+            using var match=Match.CreateAuthored(new NativeMatchPlan(assembly,new ClassicMatchOptions(new[]{Civilization.Roman,Civilization.Gaul}),new[]{1,2}));
+            Assert.That(match.TryGetNativeBinding(23,out var isolated),Is.True);
+            Assert.That(match.TryGetNativeBinding(24,out var reachable),Is.True);
+            Assert.That(match.QueueCapture(0,new[]{isolated.RuntimeId},1),Is.False);
+            Assert.That(match.QueueCapture(0,new[]{isolated.RuntimeId,reachable.RuntimeId},1),Is.True);
+            match.Step();
+            Assert.That(match.CaptureTarget(0,isolated.RuntimeId),Is.EqualTo(-1));
+            Assert.That(match.CaptureTarget(0,reachable.RuntimeId),Is.EqualTo(1));
+            Assert.That(match.NativeNavigation.IsStaticBlocked(wall,0),Is.True);
+        }
+
         /// <summary>Create a two-home fixture with an authored gate and optional occupant.</summary>
         private static NativeMatchPlan ExperimentalGateFixture(bool occupant=false)
         {
@@ -492,6 +520,64 @@ namespace Aoc.Tests
             Assert.That(plan.TryGetSourceColor(1,out int remote),Is.True);
             Assert.That(remote,Is.EqualTo(18470));
             Assert.That(plan.TryGetSourceColor(-1,out _),Is.False);
+        }
+
+        /// <summary>Computer-only ownership is explicit and never becomes a selectable local slot.</summary>
+        [Test]
+        public void NativeComputerFortressPreviewPreservesSparseOwners()
+        {
+            var files=LocalEliminationFiles();
+            var root=System.Xml.Linq.XElement.Parse(System.Text.Encoding.UTF8.GetString(files["map.obj.xml"]));
+            root.Add(System.Xml.Linq.XElement.Parse(
+                "<settlement id='99' player='8' classoffirstbuilding='RTownhall' population='100' gold='100' food='100'>" +
+                "<scriptobj class='RTownhall' num='99' player='8' x='4500' y='4500'/></settlement>"));
+            files["map.obj.xml"]=System.Text.Encoding.UTF8.GetBytes(root.ToString());
+            for (int i=0;i<2;i++)
+            {
+                string key="player"+i+".xml";
+                var player=System.Xml.Linq.XElement.Parse(System.Text.Encoding.UTF8.GetString(files[key]));
+                var row=player.Attribute("relations").Value;
+                int other=(1-i)*8;
+                player.SetAttributeValue("relations",row.Substring(0,other)+"00000015"+row.Substring(other+8));
+                player.SetAttributeValue("allied","1");
+                files[key]=System.Text.Encoding.UTF8.GetBytes(player.ToString());
+            }
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],4,3));
+            var metadata=NativeScenarioMetadata.Load(8192,8192,n=>files[n]);
+            Assert.That(NativeMatchPlan.ReviewLocalEliminationPreview(assembly,metadata,out _,experimentalTeams:true,experimentalLayout:true),Is.Not.Null);
+            Assert.That(NativeMatchPlan.ReviewLocalEliminationPreview(assembly,metadata,out _,experimentalTeams:true,experimentalComputers:true),Is.Not.Null);
+            Assert.That(NativeMatchPlan.ReviewLocalEliminationPreview(assembly,metadata,out var plan,1,
+                experimentalTeams:true,experimentalLayout:true,experimentalComputers:true),Is.Null);
+            Assert.That(plan.Options.PlayerCount,Is.EqualTo(3));
+            Assert.That(plan.ComputerOnlyPreviewCount,Is.EqualTo(1));
+            Assert.That(plan.SourceOwnerCodeAt(0),Is.EqualTo(2));
+            Assert.That(plan.SourceOwnerCodeAt(1),Is.EqualTo(1));
+            Assert.That(plan.SourceOwnerCodeAt(2),Is.EqualTo(8));
+            Assert.That(plan.Options.NationAt(2),Is.EqualTo(Civilization.Roman));
+            Assert.That(plan.Options.TeamAt(0),Is.EqualTo(plan.Options.TeamAt(1)));
+            Assert.That(plan.Options.TeamAt(0),Is.Not.EqualTo(plan.Options.TeamAt(2)));
+            Assert.That(plan.HasMixedHomePreview,Is.True);
+            Assert.That(plan.WithExperimentalWaterPorts(new Dictionary<int,int[]>()).ComputerOnlyPreviewCount,Is.EqualTo(1));
+            Assert.That(NativeMatchPlan.ReviewLocalEliminationPreview(assembly,metadata,out _,2,
+                experimentalTeams:true,experimentalLayout:true,experimentalComputers:true),Is.Not.Null);
+            using var match=Match.CreateAuthored(plan);
+            Assert.That(match.SettlementAt(match.HomeSettlement(2)).Owner,Is.EqualTo(2));
+            Assert.That(match.TryGetNativeBinding(99,out var hall),Is.True);
+            Assert.That(match.StructureAt(hall.RuntimeId).Owner,Is.EqualTo(2));
+        }
+
+        /// <summary>A sparse relation matrix may not refer to an unadmitted source slot.</summary>
+        [Test]
+        public void NativeSparseRelationsRejectUnknownSlotAndDuplicates()
+        {
+            string Row(int i) => new string('0',i*8+6)+"35"+new string('0',120-i*8);
+            var rows=new[]{Row(0),Row(7)};
+            Assert.That(NativeMatchPlan.TryPreviewTeams(rows,true,out var teams,new[]{0,7}),Is.True);
+            Assert.That(teams,Is.EqualTo(new[]{0,1}));
+            Assert.That(NativeMatchPlan.TryPreviewTeams(rows,true,out _,new[]{0,0}),Is.False);
+            Assert.That(NativeMatchPlan.TryPreviewTeams(rows,true,out _,new[]{0,8}),Is.False);
+            rows[0]=rows[0].Substring(0,16)+"00000015"+rows[0].Substring(24);
+            Assert.That(NativeMatchPlan.TryPreviewTeams(rows,true,out _,new[]{0,7}),Is.False);
         }
 
         /// <summary>Use the 64 source-unit world scale without changing the existing procedural calibration.</summary>
