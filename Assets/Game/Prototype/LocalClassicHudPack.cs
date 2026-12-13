@@ -42,7 +42,7 @@ namespace Aoc.Prototype
         internal static bool Valid(Descriptor descriptor, bool requireBaseSkin = true)
         {
             if (descriptor == null || descriptor.schema != 1 || descriptor.entries == null ||
-                descriptor.entries.Length < 4 || descriptor.entries.Length > 320) return false;
+                descriptor.entries.Length < 4 || descriptor.entries.Length > 400) return false;
             var ids = new HashSet<string>(StringComparer.Ordinal);
             long pixels = 0;
             foreach (var e in descriptor.entries)
@@ -127,9 +127,15 @@ namespace Aoc.Prototype
         internal Texture2D Item(ClassicItem item) => item == ClassicItem.None ? null : Get("item-"+(int)item);
 
         /// <summary>Map the civilian appearance to the same deterministic visual variant as its body.</summary>
-        internal static string CivilianKey(Civilization nation, int id) =>
-            nation == Civilization.Roman ? ((id&1)==0 ? "rvillager" : "rwvillager") :
+        internal static string CivilianKey(Civilization nation, int id, string sourceClass = null)
+        {
+            if (string.Equals(sourceClass, "GVillager", StringComparison.OrdinalIgnoreCase)) return "gvillager";
+            if (string.Equals(sourceClass, "GWVillager", StringComparison.OrdinalIgnoreCase)) return "gwvillager";
+            if (string.Equals(sourceClass, "RVillager", StringComparison.OrdinalIgnoreCase)) return "rvillager";
+            if (string.Equals(sourceClass, "RWVillager", StringComparison.OrdinalIgnoreCase)) return "rwvillager";
+            return nation == Civilization.Roman ? ((id&1)==0 ? "rvillager" : "rwvillager") :
                 ((id&1)==0 ? "gvillager" : "gwvillager");
+        }
 
         /// <summary>Release only textures owned by this match.</summary>
         public void Dispose()

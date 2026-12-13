@@ -1,0 +1,938 @@
+{
+  "layouts": {
+    "INTERFACE\\CMDBAR\\CMDBAR.INI": {
+      "sha256": "edbe84d13134f1088aebf6b527d56bf38f3f38e30d0514ff3df6eeb6118c566e",
+      "rects": {
+        "Cmdbar": {
+          "kind": "RectWH",
+          "values": [
+            0,
+            0,
+            1024,
+            53
+          ]
+        },
+        "Background": {
+          "kind": "RectWH",
+          "values": [
+            0,
+            0,
+            1024,
+            80
+          ]
+        }
+      }
+    },
+    "INTERFACE\\CMDBAR\\CMDBARROME.INI": {
+      "sha256": "1888a8331c5586467567e8f2f77d407e7a4078f89199b6cbfa701bf19ff0f1b2",
+      "rects": {
+        "CmdbarRome": {
+          "kind": "RectWH",
+          "values": [
+            0,
+            0,
+            1024,
+            53
+          ]
+        },
+        "Background": {
+          "kind": "RectWH",
+          "values": [
+            0,
+            0,
+            1024,
+            80
+          ]
+        }
+      }
+    },
+    "INTERFACE\\CMDBAR\\EMPTY_GAUL.INI": {
+      "sha256": "e2f02509f74fad927809bae86996f5fe7492efce40d3694a51eab96e94d11044",
+      "rects": {
+        "empty_gaul": {
+          "kind": "RectWH",
+          "values": [
+            0,
+            0,
+            612,
+            53
+          ]
+        },
+        "Help": {
+          "kind": "RectWH",
+          "values": [
+            0,
+            1,
+            51,
+            51
+          ]
+        }
+      }
+    },
+    "INTERFACE\\CMDBAR\\EMPTY_ROME.INI": {
+      "sha256": "b92b39e6df0122b6a070302824a7a848b29f53e59d5d0f171d62934a64d41aa4",
+      "rects": {
+        "empty_rome": {
+          "kind": "RectWH",
+          "values": [
+            0,
+            0,
+            612,
+            53
+          ]
+        },
+        "Help": {
+          "kind": "RectWH",
+          "values": [
+            0,
+            1,
+            51,
+            51
+          ]
+        }
+      }
+    },
+    "INTERFACE\\INFOBAR\\BUILDINGS\\INFOBAR_BARRACK.INI": {
+      "sha256": "e8d4c1365af1337e0d3b327e2509777dab462808f9fe3d57f158f99f0483c86a",
+      "rects": {
+        "Queue": {
+          "kind": "RectWH",
+          "values": [
+            512,
+            6,
+            512,
+            76
+          ]
+        }
+      }
+    },
+    "INTERFACE\\INFOBAR\\BUILDINGS\\INFOBAR_BUILDING.INI": {
+      "sha256": "ec0079d0bdb3e5606395ff724373cadba7d8cca28d073a49436b8d329b0bf1ce",
+      "rects": {}
+    },
+    "INTERFACE\\INFOBAR\\BUILDINGS\\INFOBAR_CATAPULT.INI": {
+      "sha256": "6baea5d578fd21525702a9ad740463fd0290e246a154b2bacec6613186d3b3b0",
+      "rects": {}
+    },
+    "INTERFACE\\INFOBAR\\BUILDINGS\\INFOBAR_OUTPOST.INI": {
+      "sha256": "a2ab7d840238b27f122b4ef84bcd37f00ce9d6e1142ede4d53f8cab814fd4fdf",
+      "rects": {
+        "ResIcon": {
+          "kind": "RectWH",
+          "values": [
+            312,
+            20,
+            66,
+            78
+          ]
+        },
+        "GoldAmount": {
+          "kind": "RectWH",
+          "values": [
+            336,
+            23,
+            192,
+            76
+          ]
+        },
+        "FoodAmount": {
+          "kind": "RectWH",
+          "values": [
+            336,
+            42,
+            192,
+            76
+          ]
+        }
+      }
+    },
+    "INTERFACE\\INFOBAR\\BUILDINGS\\INFOBAR_TOWNHALL.INI": {
+      "sha256": "eda3f6f022aba2392b78c4ff2fdfca895e9530972db18594a58aa56fa5d4aa08",
+      "rects": {}
+    },
+    "INTERFACE\\INFOBAR\\BUILDINGS\\INFOBAR_VILLAGE.INI": {
+      "sha256": "4dfd3e25d8d74ac9a3921fa8cf62a56fe098841a20c3b9be419ca9a1b26f04d2",
+      "rects": {}
+    },
+    "INTERFACE\\INFOBAR\\EMPTY\\INFOBAR.INI": {
+      "sha256": "d25b44187eee9a8343ce4702bc831f742ec6f26a482f99fb834966141d719c92",
+      "rects": {}
+    },
+    "INTERFACE\\INFOBAR\\INFOBAR_GAUL.INI": {
+      "sha256": "0183d4844828bf7e388bb33a9891955e753f081743ce9369b79e1967db15e906",
+      "rects": {
+        "Background": {
+          "kind": "RectWH",
+          "values": [
+            0,
+            0,
+            1600,
+            80
+          ]
+        },
+        "BackgroundEmpty": {
+          "kind": "RectWH",
+          "values": [
+            0,
+            0,
+            1600,
+            80
+          ]
+        },
+        "BackgroundFrame": {
+          "kind": "RectWH",
+          "values": [
+            1015,
+            0,
+            1023,
+            80
+          ]
+        },
+        "ThumbFrame": {
+          "kind": "RectWH",
+          "values": [
+            0,
+            2,
+            104,
+            80
+          ]
+        },
+        "Thumbnail": {
+          "kind": "RectWH",
+          "values": [
+            18,
+            2,
+            70,
+            76
+          ]
+        },
+        "Name": {
+          "kind": "RectWH",
+          "values": [
+            114,
+            12,
+            225,
+            20
+          ]
+        },
+        "HealthFrame": {
+          "kind": "RectWH",
+          "values": [
+            110,
+            30,
+            164,
+            30
+          ]
+        },
+        "Health": {
+          "kind": "RectWH",
+          "values": [
+            137,
+            39,
+            124,
+            4
+          ]
+        },
+        "HealthIcon": {
+          "kind": "RectWH",
+          "values": [
+            113,
+            32,
+            164,
+            30
+          ]
+        },
+        "HealthText": {
+          "kind": "RectWH",
+          "values": [
+            137,
+            50,
+            124,
+            30
+          ]
+        },
+        "ArmyHealthFrame": {
+          "kind": "RectWH",
+          "values": [
+            110,
+            53,
+            164,
+            30
+          ]
+        },
+        "ArmyHealth": {
+          "kind": "RectWH",
+          "values": [
+            137,
+            62,
+            124,
+            4
+          ]
+        },
+        "ArmyHealthIcon": {
+          "kind": "RectWH",
+          "values": [
+            112,
+            55,
+            164,
+            30
+          ]
+        },
+        "Value0Icon": {
+          "kind": "RectWH",
+          "values": [
+            353,
+            3,
+            20,
+            20
+          ]
+        },
+        "Value1Icon": {
+          "kind": "RectWH",
+          "values": [
+            353,
+            22,
+            20,
+            20
+          ]
+        },
+        "Value2Icon": {
+          "kind": "RectWH",
+          "values": [
+            353,
+            41,
+            20,
+            20
+          ]
+        },
+        "Value3Icon": {
+          "kind": "RectWH",
+          "values": [
+            353,
+            60,
+            20,
+            20
+          ]
+        },
+        "Value0Text": {
+          "kind": "RectWH",
+          "values": [
+            374,
+            3,
+            300,
+            20
+          ]
+        },
+        "Value1Text": {
+          "kind": "RectWH",
+          "values": [
+            374,
+            22,
+            300,
+            20
+          ]
+        },
+        "Value2Text": {
+          "kind": "RectWH",
+          "values": [
+            374,
+            41,
+            300,
+            20
+          ]
+        },
+        "Value3Text": {
+          "kind": "RectWH",
+          "values": [
+            374,
+            60,
+            300,
+            20
+          ]
+        },
+        "Queue": {
+          "kind": "Rect",
+          "values": [
+            504,
+            2,
+            1010,
+            78
+          ]
+        },
+        "Holder": {
+          "kind": "Rect",
+          "values": [
+            504,
+            2,
+            1010,
+            78
+          ]
+        },
+        "Inventory": {
+          "kind": "Rect",
+          "values": [
+            504,
+            2,
+            1010,
+            78
+          ]
+        },
+        "Comb": {
+          "kind": "Rect",
+          "values": [
+            504,
+            2,
+            1010,
+            78
+          ]
+        }
+      }
+    },
+    "INTERFACE\\INFOBAR\\INFOBAR_ROME.INI": {
+      "sha256": "b72b775cf88d5b18309018fe0b91ccd5523175beadabb11d4d43b778466e3b12",
+      "rects": {
+        "Background": {
+          "kind": "RectWH",
+          "values": [
+            0,
+            0,
+            1600,
+            80
+          ]
+        },
+        "BackgroundEmpty": {
+          "kind": "RectWH",
+          "values": [
+            0,
+            0,
+            1600,
+            80
+          ]
+        },
+        "BackgroundFrame": {
+          "kind": "RectWH",
+          "values": [
+            1015,
+            0,
+            1023,
+            80
+          ]
+        },
+        "ThumbFrame": {
+          "kind": "RectWH",
+          "values": [
+            2,
+            2,
+            104,
+            80
+          ]
+        },
+        "Thumbnail": {
+          "kind": "RectWH",
+          "values": [
+            20,
+            2,
+            70,
+            76
+          ]
+        },
+        "Name": {
+          "kind": "RectWH",
+          "values": [
+            114,
+            12,
+            225,
+            20
+          ]
+        },
+        "HealthFrame": {
+          "kind": "RectWH",
+          "values": [
+            110,
+            30,
+            164,
+            30
+          ]
+        },
+        "Health": {
+          "kind": "RectWH",
+          "values": [
+            137,
+            39,
+            124,
+            4
+          ]
+        },
+        "HealthIcon": {
+          "kind": "RectWH",
+          "values": [
+            113,
+            32,
+            164,
+            30
+          ]
+        },
+        "HealthText": {
+          "kind": "RectWH",
+          "values": [
+            137,
+            50,
+            124,
+            30
+          ]
+        },
+        "ArmyHealthFrame": {
+          "kind": "RectWH",
+          "values": [
+            110,
+            53,
+            164,
+            30
+          ]
+        },
+        "ArmyHealth": {
+          "kind": "RectWH",
+          "values": [
+            137,
+            62,
+            124,
+            4
+          ]
+        },
+        "ArmyHealthIcon": {
+          "kind": "RectWH",
+          "values": [
+            112,
+            55,
+            164,
+            30
+          ]
+        },
+        "Value0Icon": {
+          "kind": "RectWH",
+          "values": [
+            353,
+            3,
+            20,
+            20
+          ]
+        },
+        "Value1Icon": {
+          "kind": "RectWH",
+          "values": [
+            353,
+            22,
+            20,
+            20
+          ]
+        },
+        "Value2Icon": {
+          "kind": "RectWH",
+          "values": [
+            353,
+            41,
+            20,
+            20
+          ]
+        },
+        "Value3Icon": {
+          "kind": "RectWH",
+          "values": [
+            353,
+            60,
+            20,
+            20
+          ]
+        },
+        "Value0Text": {
+          "kind": "RectWH",
+          "values": [
+            374,
+            3,
+            300,
+            20
+          ]
+        },
+        "Value1Text": {
+          "kind": "RectWH",
+          "values": [
+            374,
+            22,
+            300,
+            20
+          ]
+        },
+        "Value2Text": {
+          "kind": "RectWH",
+          "values": [
+            374,
+            41,
+            300,
+            20
+          ]
+        },
+        "Value3Text": {
+          "kind": "RectWH",
+          "values": [
+            374,
+            60,
+            300,
+            20
+          ]
+        },
+        "Queue": {
+          "kind": "Rect",
+          "values": [
+            504,
+            2,
+            1010,
+            78
+          ]
+        },
+        "Holder": {
+          "kind": "Rect",
+          "values": [
+            504,
+            2,
+            1010,
+            78
+          ]
+        },
+        "Inventory": {
+          "kind": "Rect",
+          "values": [
+            504,
+            2,
+            1010,
+            78
+          ]
+        },
+        "Comb": {
+          "kind": "Rect",
+          "values": [
+            504,
+            2,
+            1010,
+            78
+          ]
+        }
+      }
+    },
+    "INTERFACE\\INFOBAR\\UNITS\\INFOBAR_HERO.INI": {
+      "sha256": "410fa7183b362244b7f3e131a29fbd09cac400ffd66f2c33f33bcc84eb38ce37",
+      "rects": {
+        "ArmyHealthBack": {
+          "kind": "RectWH",
+          "values": [
+            100,
+            50,
+            184,
+            68
+          ]
+        },
+        "ArmyHealth": {
+          "kind": "Rect",
+          "values": [
+            100,
+            50,
+            184,
+            68
+          ]
+        },
+        "HeroSlots": {
+          "kind": "Rect",
+          "values": [
+            711,
+            4,
+            1011,
+            78
+          ]
+        }
+      }
+    },
+    "INTERFACE\\INFOBAR\\UNITS\\INFOBAR_UNIT.INI": {
+      "sha256": "b0fbffcac88f06a6ed122e8ff385e9473a2e305ba63aa907b81bee7afbe0cb65",
+      "rects": {}
+    },
+    "INTERFACE\\INFOBAR\\UNITS\\INFOBAR_UNITS.INI": {
+      "sha256": "6c4bead15020b48c300afe1b9cfa43a358eb19d22f2c0603f09079cf95f51f8a",
+      "rects": {}
+    },
+    "INTERFACE\\INFOBAR\\UNITS\\INFOBAR_WAGON.INI": {
+      "sha256": "705af454fed29547d6be56397f363690716d9d253d43df6754aa683d0cfa4bc2",
+      "rects": {
+        "Thumbnail": {
+          "kind": "RectWH",
+          "values": [
+            25,
+            15,
+            64,
+            76
+          ]
+        },
+        "ResIcon": {
+          "kind": "RectWH",
+          "values": [
+            114,
+            52,
+            66,
+            78
+          ]
+        },
+        "Amount": {
+          "kind": "RectWH",
+          "values": [
+            138,
+            55,
+            32,
+            76
+          ]
+        }
+      }
+    }
+  },
+  "cursors": {
+    "CURSORS\\AROW.CUR": {
+      "images": [
+        {
+          "width": 32,
+          "height": 32,
+          "hotspot": [
+            0,
+            0
+          ]
+        }
+      ],
+      "sha256": "239f8b1b2f7b34b856b0e3a076eccfd9b5b9dc765a88d245d9f3c69156d561ed"
+    },
+    "CURSORS\\SWARD.CUR": {
+      "images": [
+        {
+          "width": 32,
+          "height": 32,
+          "hotspot": [
+            0,
+            0
+          ]
+        }
+      ],
+      "sha256": "4375b5542196906485dedcf754f49389bfc93c88bb5cbafbda6888aed83f252b"
+    },
+    "CURSORS\\TEST.CUR": {
+      "images": [
+        {
+          "width": 32,
+          "height": 32,
+          "hotspot": [
+            0,
+            0
+          ]
+        },
+        {
+          "width": 32,
+          "height": 32,
+          "hotspot": [
+            0,
+            0
+          ]
+        },
+        {
+          "width": 32,
+          "height": 32,
+          "hotspot": [
+            0,
+            0
+          ]
+        },
+        {
+          "width": 32,
+          "height": 32,
+          "hotspot": [
+            0,
+            0
+          ]
+        },
+        {
+          "width": 72,
+          "height": 72,
+          "hotspot": [
+            38,
+            64
+          ]
+        }
+      ],
+      "sha256": "009d73b4f943ef6a4c5ae2ad3f4899e089581d67396f3f2516a7c955ea53ac60"
+    }
+  },
+  "textures": 375,
+  "commandDeclarations": {
+    "count": 150,
+    "buttons": 132,
+    "cursors": 19,
+    "sha256": "ed62dd6faea1d3d3a45297122a6d6992f936caf3828193f57d043412cc1eebbd"
+  },
+  "commonMinimap": {
+    "rects": {
+      "MiniMap": {
+        "kind": "RectWH",
+        "values": [
+          0,
+          0,
+          273,
+          292
+        ]
+      },
+      "Back": {
+        "kind": "RectWH",
+        "values": [
+          0,
+          0,
+          273,
+          292
+        ]
+      }
+    },
+    "sha256": "4a3a97edef9baf4a80463dceefe16178fea19a1873971d207afa039b4471845b"
+  },
+  "missing": [
+    {
+      "id": "rome-cmd-wagon",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\CREATE MULE.BMP"
+    },
+    {
+      "id": "rome-cmd-attach",
+      "source": "INTERFACE\\CMDBARROME\\SPECIALS\\ATTACH.BMP"
+    }
+  ],
+  "cursorRuntimeMapping": "unverified",
+  "fonts": [
+    "FONTS\\ARIAL10.FNT",
+    "FONTS\\COURIER12.FNT",
+    "FONTS\\COURIER14.FNT",
+    "FONTS\\FIXEDSYS10.FNT",
+    "FONTS\\LUCIDA10.FNT",
+    "FONTS\\LUCIDA14.AAF",
+    "FONTS\\MS SANS SERIF10.FNT",
+    "FONTS\\MS SANS SERIF10B.FNT",
+    "FONTS\\MSSANS12.AAF",
+    "FONTS\\MSSANS12.FNT",
+    "FONTS\\MSSANS12B.AAF",
+    "FONTS\\MSSANS12B.FNT",
+    "FONTS\\MSSANS14.AAF",
+    "FONTS\\MSSANS14.FNT",
+    "FONTS\\MSSANS14B.AAF",
+    "FONTS\\MSSANS14B.FNT",
+    "FONTS\\MSSANS16.FNT",
+    "FONTS\\MSSANS16B.FNT",
+    "FONTS\\RENFREW14.AAF",
+    "FONTS\\RENFREW14B.AAF",
+    "FONTS\\RENFREW16.AAF",
+    "FONTS\\RENFREW16B.AAF",
+    "FONTS\\RENFREW18.AAF",
+    "FONTS\\RENFREW18B.AAF",
+    "FONTS\\TAHOMA 14B.FNT",
+    "FONTS\\TAHOMA16B.FNT",
+    "FONTS\\TIMES NEW ROMAN16B.FNT",
+    "FONTS\\TIMES NEW ROMAN24B.FNT"
+  ],
+  "previousTextures": 266,
+  "addedTextures": 109,
+  "previousTexturesUnchanged": 266,
+  "pngPixelRoundTrips": 375,
+  "decodedPixels": 1744915,
+  "manifestBytes": 103369,
+  "geometryArithmetic": [
+    {
+      "width": 640,
+      "height": 480,
+      "scale": 0.625,
+      "commandIconPixels": 31.875,
+      "selectionHealth": [
+        85.625,
+        24.375,
+        77.5,
+        2.5
+      ]
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "scale": 1.0,
+      "commandIconPixels": 51.0,
+      "selectionHealth": [
+        137.0,
+        39.0,
+        124.0,
+        4.0
+      ]
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "scale": 1.5,
+      "commandIconPixels": 76.5,
+      "selectionHealth": [
+        205.5,
+        58.5,
+        186.0,
+        6.0
+      ]
+    },
+    {
+      "width": 2560,
+      "height": 1440,
+      "scale": 2.0,
+      "commandIconPixels": 102.0,
+      "selectionHealth": [
+        274.0,
+        78.0,
+        248.0,
+        8.0
+      ]
+    },
+    {
+      "width": 3440,
+      "height": 1440,
+      "scale": 2.0,
+      "commandIconPixels": 102.0,
+      "selectionHealth": [
+        274.0,
+        78.0,
+        248.0,
+        8.0
+      ]
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "scale": 3,
+      "commandIconPixels": 153,
+      "selectionHealth": [
+        411,
+        117,
+        372,
+        12
+      ]
+    },
+    {
+      "width": 2560,
+      "height": 1080,
+      "scale": 1.5,
+      "commandIconPixels": 76.5,
+      "selectionHealth": [
+        205.5,
+        58.5,
+        186.0,
+        6.0
+      ]
+    }
+  ],
+  "pythonTests": {
+    "passed": 194,
+    "suites": 22
+  },
+  "nunitCasesAuthored": 13,
+  "runtimeVerified": false,
+  "baseVersion": "0.6.7.12",
+  "version": "0.6.7.13"
+}

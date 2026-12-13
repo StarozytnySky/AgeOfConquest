@@ -38,6 +38,10 @@ namespace Aoc.Prototype
         private const float MoveFeedbackDuration = .7f;
         private LocalClassicHudPack localHud;
         private ClassicHudMinimap hudMinimap;
+        private bool minimapDrag;
+        private int tooltipCommand = -1;
+        private float tooltipSince;
+        private string tooltipTitle;
         private string hudNation;
         public int RenderedSpriteCount => spriteRenderer?.VisibleCount ?? 0;
         [SerializeField] private bool useLocalAvoidance = false; // Legacy prototype/benchmark only; classic rules ignore this.
@@ -206,7 +210,8 @@ namespace Aoc.Prototype
         public void SetPaused(bool value)
         {
             paused = value;
-            dragging = false;
+            dragging = minimapDrag = false;
+            tooltipCommand = -1;
             armedCommand = -1;
             cameraRig?.Stop();
             accumulator = 0;
@@ -690,7 +695,7 @@ namespace Aoc.Prototype
             fidelitySpriteScale = pose.SpriteScale;
             if (classicSettlements != null) classicSettlements.VisualScale = fidelitySpriteScale;
             if (spriteRenderer != null) spriteRenderer.VisualScale = fidelitySpriteScale;
-            dragging = false; armedCommand = -1; suppressInputThroughFrame = Time.frameCount + 1;
+            dragging = minimapDrag = false; armedCommand = -1; suppressInputThroughFrame = Time.frameCount + 1;
             cameraRig.Apply(view);
             RefreshViews();
             return true;
@@ -763,7 +768,7 @@ namespace Aoc.Prototype
         {
             if (!Application.isFocused)
             {
-                dragging = false;
+                dragging = minimapDrag = false;
                 armedCommand = -1;
                 pendingTransport = TransportAction.None; pendingWrath = false; pendingRitual = null;
                 cameraRig.Stop();
@@ -774,8 +779,9 @@ namespace Aoc.Prototype
             Vector2 point = mouse != null ? mouse.position.ReadValue() : Vector2.zero;
             bool inside = mouse != null && view.pixelRect.Contains(point);
             bool overHud = inside && IsOverHud(point);
+            if (!dragging && HandleMinimapInput(mouse, point)) return;
             if (inside && !dragging && HandleConquestHud(mouse, keys, point)) { cameraRig.Stop(); return; }
-            if (mouse == null) { dragging = false; armedCommand = -1; }
+            if (mouse == null) { dragging = minimapDrag = false; armedCommand = -1; }
             if (mouse != null && !dragging && mouse.leftButton.wasPressedThisFrame)
             {
                 armedCommand = inside ? BattleLayout.HitCommand(BattleLayout.PanelPoint(point)) : -1;
@@ -927,6 +933,60 @@ namespace Aoc.Prototype
                 return;
             }
             if (inside && !overHud && mouse.rightButton.wasPressedThisFrame) IssueOrder(point);
+        }
+
+        /// <summary>Capture minimap drags independently of world selection and command clicks.</summary>
+        private bool HandleMinimapInput(Mouse mouse, Vector2 screen)
+        {
+            if (mouse == null || hudMinimap?.Texture == null)
+            {
+                minimapDrag = false;
+                return false;
+            }
+            var layout = BattleLayout;
+            Rect image = layout.MinimapImage((float)hudMinimap.Texture.width / hudMinimap.Texture.height);
+            Vector2 point = layout.PanelPoint(screen);
+            if (mouse.leftButton.wasPressedThisFrame && image.Contains(point))
+            {
+                minimapDrag = true;
+                armedCommand = -1;
+                SetStrategicView(false);
+                cameraRig.Stop();
+            }
+            if (!minimapDrag) return false;
+            if (mouse.leftButton.isPressed || mouse.leftButton.wasReleasedThisFrame)
+            {
+                cameraRig.Center(hudMinimap.WorldPoint(image, point));
+                cameraRig.Advance(Time.unscaledDeltaTime);
+                cameraRig.Apply(view);
+            }
+            if (!mouse.leftButton.isPressed) minimapDrag = false;
+            return true;
+        }
+
+        /// <summary>Display full command text after a stable hover without capturing pointer input.</summary>
+        private void DrawCommandTooltip(ClassicBattleLayout layout, int hovered, string title)
+        {
+            if (hovered < 0 || string.IsNullOrEmpty(title))
+            {
+                tooltipCommand = -1;
+                tooltipTitle = null;
+                return;
+            }
+            if (tooltipCommand != hovered || tooltipTitle != title)
+            {
+                tooltipCommand = hovered;
+                tooltipTitle = title;
+                tooltipSince = Time.unscaledTime;
+                return;
+            }
+            if (Time.unscaledTime - tooltipSince < .35f) return;
+            float scale = layout.Scale;
+            float width = Mathf.Min(layout.Width - 8 * scale, Mathf.Max(160 * scale, title.Length * 7 * scale));
+            float x = Mathf.Clamp(layout.CommandRect(hovered).center.x - width * .5f, 4 * scale, layout.Width - width - 4 * scale);
+            var rect = new Rect(x, layout.Bottom.y - 30 * scale, width, 27 * scale);
+            battleHud.Box(rect, "");
+            battleHud.Label(rect, title, 13 * scale, true);
         }
 
         /// <summary>Dispatch only commands supported by the current prototype.</summary>
@@ -1605,7 +1665,7 @@ namespace Aoc.Prototype
             foreach (GameObject obj in unitViews) Destroy(obj);
             unitViews.Clear(); unitRenderers.Clear(); unitFilters.Clear(); visualMeshIndices.Clear(); selection.Clear(); selectedIds.Clear();
             moveFeedbackStarted = float.NegativeInfinity;
-            controlGroups.Clear(); rosterPage = 0; tacticalPage = false; pendingTactical = TacticalOrderMode.None; pendingWrath = false; pendingRitual = null; selectedSettlement = armedCommand = -1; captureRequested = false; pendingTransport = TransportAction.None;
+            controlGroups.Clear(); rosterPage = 0; tacticalPage = false; pendingTactical = TacticalOrderMode.None; pendingWrath = false; pendingRitual = null; selectedSettlement = armedCommand = -1; minimapDrag = false; tooltipCommand = -1; captureRequested = false; pendingTransport = TransportAction.None;
             armyRenderer?.Dispose(); armyRenderer = null;
             spriteRenderer?.Dispose(); spriteRenderer = null;
             if (dynamicObstacle != null) { Destroy(dynamicObstacle); dynamicObstacle = null; }
@@ -1678,6 +1738,7 @@ namespace Aoc.Prototype
                 SettlementEconomy stock = match.SettlementEconomyAt(site);
                 gold = stock.Gold; food = stock.Food; population = stock.Population;
             }
+            bool compact = info.width / scale < 650;
             int columns = population >= 0 ? 5 : 4;
             float cell = info.width / columns;
             int column = 0;
@@ -1687,10 +1748,10 @@ namespace Aoc.Prototype
                 battleHud.Icon(new Rect(x,29*scale,18*scale,18*scale),localHud.Get("stat-" + key));
                 battleHud.Label(new Rect(x+20*scale,28*scale,Mathf.Max(0,cell-21*scale),21*scale),value,13*scale);
             }
-            Stat("gold",$"{L("Gold")}: {gold}");
-            Stat("food",$"{L("Food")}: {food}");
-            if (population >= 0) Stat("population",$"{L("Population")}: {population}");
-            Stat("army",$"{L("Army")}: {match.LivingCount(0)}");
+            Stat("gold",compact ? gold.ToString() : $"{L("Gold")}: {gold}");
+            Stat("food",compact ? food.ToString() : $"{L("Food")}: {food}");
+            if (population >= 0) Stat("population",compact ? population.ToString() : $"{L("Population")}: {population}");
+            Stat("army",compact ? match.LivingCount(0).ToString() : $"{L("Army")}: {match.LivingCount(0)}");
             battleHud.Label(new Rect(info.x+column*cell,28*scale,cell,21*scale),
                 $"{L("Time")}: {match.Tick / 20}s",13*scale);
         }
@@ -1706,9 +1767,11 @@ namespace Aoc.Prototype
             battleHud.Box(layout.Top, "");
             battleHud.Box(layout.Bottom, "");
             bool original = localHud != null;
+            bool hasSelection = selection.Count > 0 || selectedSettlement >= 0 || HasStructureSelection || stonehengeSelected;
             if (original)
             {
-                battleHud.Icon(layout.Top, localHud.Get(hudNation + "-top"), true);
+                battleHud.Icon(layout.Top, (hasSelection ? localHud.Get(hudNation + "-selected-top") : null) ??
+                    localHud.Get(hudNation + "-top"), true);
                 battleHud.Icon(layout.Bottom, localHud.Get(hudNation + "-bottom"), true);
             }
             Rect info = original ? layout.Info : new Rect(8 * scale, 0, layout.Width - 16 * scale, layout.Top.height);
@@ -1719,15 +1782,43 @@ namespace Aoc.Prototype
                 Rect inner = layout.PortraitImage;
                 battleHud.Icon(inner, localHud.Get("portrait-" + portrait));
                 if (healthFraction >= 0)
-                    battleHud.HealthBar(new Rect(inner.x,inner.yMax-6*scale,inner.width,6*scale),healthFraction);
+                {
+                    Texture2D frame = localHud.Get(hudNation + "-health");
+                    if (frame != null) battleHud.Icon(layout.SelectionHealthFrame, frame, true);
+                    battleHud.HealthBar(layout.SelectionHealth, healthFraction);
+                    Texture2D gradient = localHud.Get("health-gradient");
+                    if (gradient != null && healthFraction > 0)
+                    {
+                        Rect fill = layout.SelectionHealth;
+                        fill.width *= Mathf.Clamp01(healthFraction);
+                        battleHud.Icon(fill, gradient, true);
+                    }
+                }
                 hudMinimap.Refresh(match,Time.unscaledTime);
                 battleHud.Box(layout.Minimap,"");
                 if (hudMinimap.Texture != null)
-                    battleHud.Icon(layout.MinimapImage((float)hudMinimap.Texture.width / hudMinimap.Texture.height),hudMinimap.Texture);
+                {
+                    Rect image = layout.MinimapImage((float)hudMinimap.Texture.width / hudMinimap.Texture.height);
+                    battleHud.Icon(image,hudMinimap.Texture);
+                    if (!IsStrategicView)
+                    {
+                        Rect safe = Rect.MinMaxRect(0, layout.Bottom.height / layout.Height, 1, 1 - layout.Top.height / layout.Height);
+                        Rect footprint = hudMinimap.CameraBounds(image, cameraRig, view.aspect, safe);
+                        battleHud.Box(footprint, "", true);
+                    }
+                }
             }
             if ((int)match.VictoryRule >= (int)ClassicVictoryRule.ScoreLimit)
                 summary += $" | Rating (provisional): {match.TeamRating(0)}" + (match.InSuddenDeath ? $" | Sudden death {match.VictorySecondsRemaining}s" : match.VictoryRule == ClassicVictoryRule.ScoreLimit ? $" / {match.VictoryLimit}" : $" | {match.VictorySecondsRemaining}s left");
             if (match.NearScoreRating >= 0) summary += $" | Near score limit: {match.NearScoreRating}/{match.VictoryLimit}";
+            if (original && healthFraction >= 0)
+            {
+                int separator = summary.IndexOf(" | ", StringComparison.Ordinal);
+                string name = separator < 0 ? summary : summary.Substring(0, separator);
+                battleHud.Label(layout.SelectionName, name, 15 * scale);
+                info = layout.SelectionDetails;
+                if (separator >= 0) summary = summary.Substring(separator + 3);
+            }
             battleHud.Label(new Rect(info.x, 2 * scale, info.width, 24 * scale), summary, 16 * scale);
             if (original)
                 DrawClassicEconomy(info,scale);
@@ -1780,6 +1871,10 @@ namespace Aoc.Prototype
             if (pendingItemHero >= 0) detail = pendingItemTransfer ? "Transfer — right-click a friendly hero" : "Use item — right-click target";
             battleHud.Label(new Rect(info.x, 51 * scale, info.width, 22 * scale), detail, 12 * scale);
             bool muleCommands = match.ClassicRules && SelectedMulesOnly();
+            int hoveredCommand = -1;
+            string hoveredTitle = null;
+            var hudMouse = Mouse.current;
+            Vector2 hudPointer = hudMouse == null ? new Vector2(-1, -1) : layout.PanelPoint(hudMouse.position.ReadValue());
             for (int i = 0; i < ClassicBattleLayout.CommandCount; i++)
             {
                 var command = (BattleCommand)i;
@@ -1803,10 +1898,10 @@ namespace Aoc.Prototype
                     if (iconIndex == (int)UnitKind.Hero) iconIndex = (int)BattleCommand.Roster;
                 }
                 Texture2D originalIcon = null;
+                bool fullNativeButton = true;
                 if (original)
                 {
-                    var mouse = Mouse.current;
-                    bool hover = mouse != null && slot.Contains(layout.PanelPoint(mouse.position.ReadValue()));
+                    bool hover = slot.Contains(hudPointer);
                     int state = active || hover ? 1 : 0;
                     if (command == BattleCommand.Map) originalIcon = localHud.Get(hudNation + "-map-" + state);
                     else if (ShowTacticalCommands && i < 4)
@@ -1817,6 +1912,7 @@ namespace Aoc.Prototype
                         if (i == 0 && !match.HasHeroAttachCandidates(0, selectedHero, selection) || i == 1 && members == 0) state = 2;
                         string key = i == 0 ? "attach" : i == 1 ? "detach" : i == 2 ?
                             HeroFormationIcon(match.GetHeroFormation(0, selectedHero)) : null;
+                        fullNativeButton = key != null;
                         originalIcon = key == null ? localHud.Get("stat-army") : localHud.Command(hudNation, key, state);
                     }
                     else if (match.ClassicRules && i < 4)
@@ -1832,12 +1928,18 @@ namespace Aoc.Prototype
                             if (match.GetRecruitmentStatus(0,RecruitmentSite,id) != RecruitmentStatus.Available ||
                                 match.Result != MatchResult.Running) state = 2;
                             string key = LocalClassicHudPack.ClassKey(id,match.NationOf(0));
-                            originalIcon = localHud.Command(hudNation,key,state) ?? localHud.Get("portrait-" + key);
+                            originalIcon = localHud.Command(hudNation,key,state);
+                            if (originalIcon == null)
+                            {
+                                fullNativeButton = false;
+                                originalIcon = localHud.Get("portrait-" + key);
+                            }
                         }
                     }
                 }
                 if (originalIcon != null)
-                    battleHud.Icon(new Rect(slot.center.x - iconSize / 2, slot.y + 2 * scale, iconSize, iconSize), originalIcon);
+                    battleHud.Icon(fullNativeButton ? layout.CommandIconRect(i) :
+                        new Rect(slot.center.x - iconSize / 2, slot.y + 2 * scale, iconSize, iconSize), originalIcon);
                 else if (ShowTacticalCommands && i < 4)
                     battleHud.Label(new Rect(slot.x + scale, slot.y + 3 * scale, slot.width - 2 * scale, 27 * scale),
                         i == 0 ? "M" : i == 1 ? "A" : i == 2 ? "P" : "G", 18 * scale, true);
@@ -1850,8 +1952,10 @@ namespace Aoc.Prototype
                 else if (iconIndex >= 0)
                     battleHud.Icon(new Rect(slot.center.x - iconSize / 2, slot.y + 2 * scale, iconSize, iconSize), commandIcons[iconIndex]);
                 string title = CommandTitle(command, muleCommands, selectedHero);
-                battleHud.Label(new Rect(slot.x + scale, slot.y + 32 * scale, slot.width - 2 * scale, 18 * scale),
-                    title, 11 * scale, true);
+                if (originalIcon == null || !fullNativeButton)
+                    battleHud.Label(new Rect(slot.x + scale, slot.y + 32 * scale, slot.width - 2 * scale, 18 * scale),
+                        title, 11 * scale, true);
+                if (slot.Contains(hudPointer)) { hoveredCommand = i; hoveredTitle = title; }
             }
             if (renderDiagnostics)
             {
@@ -1912,6 +2016,7 @@ namespace Aoc.Prototype
                     (s.Kind == SettlementKind.Shipyard ? "Shipyard" : s.Kind == SettlementKind.GallicOutpost ? "Wooden outpost" : s.Kind == SettlementKind.RomanOutpost ? "Stone outpost" : s.Kind == SettlementKind.City ? L("City") : s.Fortress ? L("Fort") : L("Village")) + " / " + owner + capture + (current ? "" : " | " + L("Last seen")));
             }
             DrawConquestHud();
+            DrawCommandTooltip(layout, hoveredCommand, hoveredTitle);
             DrawMoveFeedback();
             if (dragging)
             {
@@ -1928,6 +2033,28 @@ namespace Aoc.Prototype
         private string SelectionSummary(out string portrait, out float healthFraction, out string progression)
         {
             portrait = ""; healthFraction = -1; progression = "";
+            if (stonehengeSelected && ShowsStonehenge)
+            {
+                portrait = "stonehenge";
+                return "Stonehenge";
+            }
+            if (HasStructureSelection)
+            {
+                ClassicStructureState structure = match.StructureAt(selectedStructure);
+                int owner = match.StructureOwner(selectedStructure);
+                int home = (uint)structure.Site < (uint)match.SettlementCount ?
+                    match.SettlementAt(structure.Site).HomeFaction : owner;
+                if (structure.Kind == ClassicStructureKind.Catapult) portrait = "catapult";
+                else if (home >= 0 && home < match.PlayerCount)
+                {
+                    string nation = LocalClassicHudPack.Nation(match.NationOf(home));
+                    portrait = nation + "-" + structure.Kind.ToString().ToLowerInvariant();
+                }
+                healthFraction = structure.MaximumHealth > 0 ?
+                    Mathf.Clamp01((float)structure.Health / structure.MaximumHealth) : 0;
+                return structure.Kind + " | " + ClassicPlayerColors.Name(owner) +
+                    $" | {L("Health")}: {structure.Health}/{structure.MaximumHealth}";
+            }
             if (selectedSettlement >= 0 && match.TryGetKnownSettlement(0, selectedSettlement, out SettlementState site, out bool current))
             {
                 string nation = site.HomeFaction >= 0 && match.NationOf(site.HomeFaction) == Civilization.Roman ? "rome" : "gaul";
@@ -1961,8 +2088,9 @@ namespace Aoc.Prototype
                 }
             }
             if (count == 0) return L("No selection") + " | " + L("Ctrl+1–9: store group");
+            match.TryGetNativeUnitVisualClass(portraitUnit.Id, out string sourceClass);
             portrait = count > 1 ? "multi" : classId == ClassicUnitClass.Peasant ?
-                LocalClassicHudPack.CivilianKey(match.NationOf(portraitUnit.Faction),portraitUnit.Id) :
+                LocalClassicHudPack.CivilianKey(match.NationOf(portraitUnit.Faction),portraitUnit.Id,sourceClass) :
                 LocalClassicHudPack.ClassKey(classId,match.NationOf(portraitUnit.Faction));
             healthFraction = maximum > 0 ? Mathf.Clamp01((float)health / maximum) : 0;
             int selectedHero = SelectedHero();

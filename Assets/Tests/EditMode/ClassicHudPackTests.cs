@@ -55,6 +55,55 @@ namespace Aoc.Tests
             Assert.That(image.height, Is.LessThan(layout.Minimap.height));
         }
 
+        [TestCase(640, 480)]
+        [TestCase(1024, 768)]
+        [TestCase(1920, 1080)]
+        [TestCase(2560, 1440)]
+        [TestCase(3440, 1440)]
+        [TestCase(3840, 2160)]
+        public void SourceHealthAndCommandIconsStayInsideTheirPanels(int width, int height)
+        {
+            var layout = new ClassicBattleLayout(width, height, true);
+            Assert.That(layout.SelectionName.xMax, Is.LessThan(layout.SelectionDetails.xMin));
+            Assert.That(layout.SelectionHealth.xMin, Is.GreaterThan(layout.SelectionHealthFrame.xMin));
+            Assert.That(layout.SelectionHealth.xMax, Is.LessThan(layout.SelectionHealthFrame.xMax));
+            Assert.That(layout.SelectionHealthFrame.yMax, Is.LessThan(layout.Top.yMax));
+            for (int i = 0; i < ClassicBattleLayout.CommandCount; i++)
+            {
+                Rect icon = layout.CommandIconRect(i), slot = layout.CommandRect(i);
+                Assert.That(icon.width, Is.EqualTo(icon.height));
+                Assert.That(icon.width, Is.LessThanOrEqualTo(slot.width));
+                Assert.That(layout.HitCommand(icon.center), Is.EqualTo(i));
+            }
+        }
+
+        [TestCase(.5f)]
+        [TestCase(1f)]
+        [TestCase(2f)]
+        public void MinimapMappingRoundTripsAndClamps(float aspect)
+        {
+            Rect image = new ClassicBattleLayout(1024, 768, true).MinimapImage(aspect);
+            Assert.That(ClassicBattleLayout.MinimapCoordinates(image, new Vector2(image.xMin, image.yMax)),
+                Is.EqualTo(Vector2.zero));
+            Assert.That(ClassicBattleLayout.MinimapCoordinates(image, new Vector2(image.xMax, image.yMin)),
+                Is.EqualTo(Vector2.one));
+            Vector2 point = ClassicBattleLayout.MinimapPoint(image, new Vector2(.25f, .75f));
+            Vector2 uv = ClassicBattleLayout.MinimapCoordinates(image, point);
+            Assert.That(uv.x, Is.EqualTo(.25f).Within(.0001f));
+            Assert.That(uv.y, Is.EqualTo(.75f).Within(.0001f));
+            Assert.That(ClassicBattleLayout.MinimapCoordinates(image, new Vector2(image.xMax + 100, image.yMax + 100)),
+                Is.EqualTo(new Vector2(1, 0)));
+        }
+
+        [TestCase("GVillager", "gvillager")]
+        [TestCase("GWVillager", "gwvillager")]
+        [TestCase("RVillager", "rvillager")]
+        [TestCase("RWVillager", "rwvillager")]
+        public void AuthoredCivilianPortraitMatchesSourceIdentity(string source, string expected)
+        {
+            Assert.That(LocalClassicHudPack.CivilianKey(Civilization.Gaul, 1, source), Is.EqualTo(expected));
+        }
+
         [Test]
         public void ManifestRejectsUnsafeIdsDuplicateEntriesAndExcessPixels()
         {

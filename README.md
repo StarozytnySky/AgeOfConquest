@@ -1,4 +1,8 @@
-# Age of Conquest — 0.6.7.12 Complete Classic Visuals (candidate)
+# Age of Conquest — 0.6.7.13 Complete Classic Visuals (candidate)
+
+## Native Contextual HUD & Input (0.6.7.13, candidate)
+
+Local HUD export now contains 375 source textures, including selected infobar artwork, health frames, structure and Teuton portraits, town action and ritual states. The retained HUD uses source selection coordinates and full-size command artwork where available, with a delayed tooltip and text fallback. The fog-filtered minimap supports camera click/drag and a conservative viewport indicator; no world order is generated. Regenerate only `LocalClassicArt/hud`; earlier packs remain compatible. Source font/cursor binding, exact context layout, original minimap projection and Unity acceptance are open. See `docs/ck/CK-0.6.7.13_HUD_CHECKPOINT.md`. Next implementation: 0.6.7.14 Terrain, Water, Vegetation & Environment.
 
 ## Native Combat & World Effects (0.6.7.12, candidate)
 

@@ -46,6 +46,30 @@ namespace Aoc.Prototype
             float height = width / aspect;
             return new Rect(area.center.x - width * .5f, area.center.y - height * .5f, width, height);
         }
+        /// <summary>Source infobar name and health coordinates at the 1024-pixel reference width.</summary>
+        public Rect SelectionName => new Rect(114 * Scale, 12 * Scale, 225 * Scale, 20 * Scale);
+        public Rect SelectionHealth => new Rect(137 * Scale, 39 * Scale, 124 * Scale, 4 * Scale);
+        public Rect SelectionHealthFrame => new Rect(110 * Scale, 30 * Scale, 164 * Scale, 30 * Scale);
+        public Rect SelectionDetails => Rect.MinMaxRect(353 * Scale, 0, Info.xMax, Top.yMax);
+
+        /// <summary>Fit a native 51-pixel command icon inside the existing hit target.</summary>
+        public Rect CommandIconRect(int index)
+        {
+            Rect slot = CommandRect(index);
+            float size = Mathf.Min(51 * Scale, Mathf.Min(slot.width, slot.height));
+            return new Rect(slot.center.x - size / 2, slot.center.y - size / 2, size, size);
+        }
+
+        /// <summary>Convert a minimap panel point into normalized map coordinates with north at the top.</summary>
+        public static Vector2 MinimapCoordinates(Rect image, Vector2 point) =>
+            new Vector2(Mathf.Clamp01((point.x - image.xMin) / Mathf.Max(.001f, image.width)),
+                Mathf.Clamp01((image.yMax - point.y) / Mathf.Max(.001f, image.height)));
+
+        /// <summary>Convert normalized map coordinates back to the same panel rectangle.</summary>
+        public static Vector2 MinimapPoint(Rect image, Vector2 normalized) =>
+            new Vector2(Mathf.Lerp(image.xMin, image.xMax, normalized.x),
+                Mathf.Lerp(image.yMax, image.yMin, normalized.y));
+
         public Rect Diagnostics => new Rect(Width - 300 * Scale, Top.yMax + 4 * Scale, 300 * Scale, 252 * Scale);
 
         /// <summary>Return the visible slot for a command, leaving gaps non-interactive.</summary>

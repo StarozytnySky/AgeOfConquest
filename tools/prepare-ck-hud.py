@@ -24,6 +24,15 @@ PORTRAITS = {
     "wagon":"WAGON", "multi":"MULTI", "gaul-city":"GTOWNHALL", "rome-city":"RTOWNHALL",
     "gaul-fortress":"GTOWNHALL", "rome-fortress":"RTOWNHALL",
     "gaul-village":"GHOUSE", "rome-village":"RHOUSE",
+    "teutonarcher":"TEUTONARCHER", "teutonmetal":"TEUTONMETAL", "teutonwolf":"TEUTONWOLF",
+    "gaul-barracks":"GBARRACKS", "rome-barracks":"RBARRACKS",
+    "gaul-blacksmith":"GBLACKSMITH", "rome-blacksmith":"RBLACKSMITH",
+    "gaul-tavern":"GTAVERN", "rome-tavern":"RTAVERN",
+    "gaul-arena":"GARENA", "rome-arena":"RARENA",
+    "gaul-religion":"GDRUIDHOUSE", "rome-religion":"RTEMPLE",
+    "gaul-wall":"GWALLS", "rome-wall":"RWALLS",
+    "gaul-gate":"GGATES", "rome-gate":"RGATES",
+    "gaul-tower":"GTOWER", "rome-tower":"RTOWER", "catapult":"CATAPULT",
 }
 COMMANDS = {
     "gswordsman":"TRAIN GSWORDSMAN", "garcher":"TRAIN GARCHER", "gaxeman":"TRAIN GAXEMAN",
@@ -36,6 +45,11 @@ COMMANDS = {
     "heal":"HEAL", "mass-healing":"MASS HEALING", "mist":"MIST", "possess":"POSSESS",
     "sacrifice":"SACRIFICE", "open-gate":"OPEN GATE", "close-gate":"CLOSE GATE",
     "capture":"CAPTURE", "repair":"REPAIR",
+    "add-population":"ADD POPULATION", "buy-food":"BUY FOOD", "invest":"INVEST",
+    "take-loan":"GET LOAN", "repay-loan":"REPAY LOAN", "cancel":"CANCEL",
+    "catapult-attack":"CATAPULT ATTACK", "desert-catapult":"DESERT CATAPULT",
+    "wind-of-wisdom":"WISE WIND", "starvation":"HUNGER", "golden-rain":"GOLD RAIN",
+    "death-wish":"LAST SACRIFICE", "teuton-uprising":"T INVASION",
 }
 HERO_COMMANDS = {
     "attach": ("SPECIALS", "ATTACH"), "detach": ("SPECIALS", "LEAVE ARMY"),
@@ -98,6 +112,8 @@ def export(source, output):
                 write(id+"-"+str(state),path,51,51,crop(w,h,px,state*51,0,51,51),digest,state)
         for nation,cmd in (("gaul","CMDBAR"),("rome","CMDBARROME")):
             single(nation+"-top",f"INTERFACE\\INFOBAR\\{nation.upper()}\\BACKEMPTY.BMP")
+            single(nation+"-selected-top",f"INTERFACE\\INFOBAR\\{nation.upper()}\\BACK.BMP")
+            single(nation+"-health",f"INTERFACE\\INFOBAR\\{nation.upper()}\\HEALTH.BMP",(0,255,0))
             single(nation+"-bottom",f"INTERFACE\\{cmd}\\CMDBAR.BMP")
             single(nation+"-frame",f"INTERFACE\\INFOBAR\\{nation.upper()}\\FRAMEWONMB.BMP",(0,255,0))
             strip(nation+"-map",f"INTERFACE\\{cmd}\\EMPTYMENU\\MINIMAP.BMP")
@@ -107,17 +123,18 @@ def export(source, output):
                     strip(nation+"-cmd-"+id,path)
                 else:
                     missing.append(dict(id=nation+"-cmd-"+id,source=path))
-            for id,(directory,filename) in HERO_COMMANDS.items():
+            for id,(directory,filename) in {**HERO_COMMANDS, "stop-selling-food": ("STATES", "STOP SELLING FOOD")}.items():
                 path=f"INTERFACE\\{cmd}\\{directory}\\{filename}.BMP"
                 if path in pack.entries:
                     strip(nation+"-cmd-"+id,path)
                 else:
                     missing.append(dict(id=nation+"-cmd-"+id,source=path))
+        single("health-gradient","INTERFACE\\INFOBAR\\HEALTH GRADIENT 2.BMP")
         for id,filename in PORTRAITS.items():
             single("portrait-"+id,f"INTERFACE\\ICONS\\{filename}.BMP",(0,255,0))
         for id,filename in STATS.items():
             single("stat-"+id,f"INTERFACE\\INFOBAR\\COMMON\\{filename}.BMP",(0,0,0))
-        ck.require(len(entries) <= 320 and len({e["id"] for e in entries}) == len(entries), "Invalid HUD pack")
+        ck.require(len(entries) <= 400 and len({e["id"] for e in entries}) == len(entries), "Invalid HUD pack")
         (stage/"hud.json").write_text(json.dumps(dict(schema=1,entries=entries,missing=missing),separators=(",",":")),encoding="utf-8")
         stage.rename(output)
     return entries

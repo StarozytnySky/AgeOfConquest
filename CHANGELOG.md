@@ -1,3 +1,9 @@
+# 0.6.7.13 — Native Contextual HUD & Input (candidate)
+
+- Extend local HUD to 375 original textures; preserve all 266 previous hashes, add source selection health/name geometry, structure and Teuton portraits, town actions and all six Stonehenge ritual icon states.
+- Add fog-filtered minimap camera click/drag capture, clipped camera footprint and delayed command tooltips; preserve command dispatch, fallback labels and selection identity.
+- Audit original INI, command, cursor and font metadata; 194 Python tests passed, 13 new NUnit cases authored and unexecuted. All H01–H06 remain partial; native context ordering, minimap projection, font/cursor and Unity acceptance open.
+
 # 0.6.7.12 — Native Combat & World Effects (candidate)
 
 - Decode 22 native feedback/ambient clips with strict RGB555 type-5 and compact boundary handling; retain four declared-versus-frame duration mismatches, add matched Gule shadow.

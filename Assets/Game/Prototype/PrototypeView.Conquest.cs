@@ -324,7 +324,11 @@ namespace Aoc.Prototype
                     if (!match.CanTownAction(0,selectedSettlement,action)) label = "× " + label;
                     int remaining = match.TownActionRemaining(0, selectedSettlement, action);
                     if (remaining > 0) label += $" | {(remaining + Match.TicksPerSecond - 1) / Match.TicksPerSecond}s";
-                    battleHud.Box(TownActionRect(i), label);
+                    string key = action == TownAction.IncreasePopulation ? "add-population" :
+                        action == TownAction.BuyFood ? "buy-food" : action == TownAction.InvestGold ? "invest" :
+                        action == TownAction.TakeLoan ? "take-loan" : "repay-loan";
+                    DrawFidelityCommand(TownActionRect(i), label, key,
+                        enabled:match.CanTownAction(0,selectedSettlement,action));
                 }
             }
             if (ShowsLoadedMules) for (int i = 0; i < 2; i++)
@@ -335,7 +339,10 @@ namespace Aoc.Prototype
             if (ShowsOutpost)
             {
                 battleHud.Box(GarrisonRect(), $"Exit garrison: {match.GarrisonCount(0,selectedSettlement)}");
-                battleHud.Box(StrategicServiceRect(), match.SettlementAt(selectedSettlement).Kind == SettlementKind.RomanOutpost ? "Interest: +8 / 2s at 2000 gold" : match.OutpostSellsFood(0,selectedSettlement) ? "Stop selling food" : "Sell food");
+                bool roman = match.SettlementAt(selectedSettlement).Kind == SettlementKind.RomanOutpost;
+                bool selling = !roman && match.OutpostSellsFood(0, selectedSettlement);
+                DrawFidelityCommand(StrategicServiceRect(), roman ? "Interest: +8 / 2s at 2000 gold" : selling ? "Stop selling food" : "Sell food",
+                    roman ? null : selling ? "stop-selling-food" : "sell-food");
             }
             if (ShowsScoutService) DrawFidelityCommand(StrategicServiceRect(), "Scout area (200 gold)","scout-area",pendingScoutSite == selectedSettlement,match.CanScoutArea(0,selectedSettlement));
             if (ShowsStonehenge)
@@ -356,7 +363,12 @@ namespace Aoc.Prototype
                             ritual == GlobalRitual.DeathWish ? "Death Wish" : ritual == GlobalRitual.TeutonUprising ? "Teuton Uprising" : ritual.ToString();
                         string label = active ? $"{name}: {(match.GlobalRitualRemaining+19)/20}s" :
                             !supported ? $"{name} — unavailable" : $"{(enabled ? "" : "× ")}{name} ({count}/{needed})";
-                        DrawFidelityCommand(StonehengeRitualRect(i),label,ritual == GlobalRitual.Bloodlust ? "bloodlust" : "",active,enabled);
+                        string key = ritual == GlobalRitual.WindOfWisdom ? "wind-of-wisdom" :
+                            ritual == GlobalRitual.Starvation ? "starvation" :
+                            ritual == GlobalRitual.GoldenRain ? "golden-rain" :
+                            ritual == GlobalRitual.DeathWish ? "death-wish" :
+                            ritual == GlobalRitual.Bloodlust ? "bloodlust" : "teuton-uprising";
+                        DrawFidelityCommand(StonehengeRitualRect(i),label,key,active,enabled);
                     }
                 }
             }

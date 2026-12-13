@@ -67,6 +67,31 @@ namespace Aoc.Prototype
             Texture.Apply(false,false);
         }
 
+        /// <summary>Resolve a panel click to a world position using the same north-up orientation as the texture.</summary>
+        internal Vector3 WorldPoint(Rect image, Vector2 point)
+        {
+            Vector2 uv = ClassicBattleLayout.MinimapCoordinates(image, point);
+            return new Vector3((uv.x * 2 - 1) * world.HalfWidth / 1000f, 0,
+                (uv.y * 2 - 1) * world.HalfDepth / 1000f);
+        }
+
+        /// <summary>Map the camera's ground footprint to a clipped, conservative minimap rectangle.</summary>
+        internal Rect CameraBounds(Rect image, ClassicCameraRig rig, float aspect, Rect viewport)
+        {
+            Vector2 min = new Vector2(1, 1), max = Vector2.zero;
+            for (int i = 0; i < 4; i++)
+            {
+                Vector3 p = rig.Focus + rig.Offset(new Vector2((i & 1) == 0 ? viewport.xMin : viewport.xMax,
+                    (i & 2) == 0 ? viewport.yMin : viewport.yMax), aspect, rig.Zoom);
+                Vector2 uv = new Vector2(Mathf.Clamp01((p.x * 1000 / world.HalfWidth + 1) * .5f),
+                    Mathf.Clamp01((p.z * 1000 / world.HalfDepth + 1) * .5f));
+                min = Vector2.Min(min, uv); max = Vector2.Max(max, uv);
+            }
+            Vector2 a = ClassicBattleLayout.MinimapPoint(image, new Vector2(min.x, max.y));
+            Vector2 b = ClassicBattleLayout.MinimapPoint(image, new Vector2(max.x, min.y));
+            return Rect.MinMaxRect(a.x, a.y, b.x, b.y);
+        }
+
         /// <summary>Use the same world bounds for all map markers.</summary>
         private void Plot(Position position, Color32 color, bool large)
         {
