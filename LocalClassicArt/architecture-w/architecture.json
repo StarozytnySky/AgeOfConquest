@@ -1,9 +1,9 @@
 {
-  "schema": 1,
+  "schema": 2,
   "season": "W",
   "width": 2048,
   "height": 2048,
-  "sha256": "a8ba801453f4e4f14c180c658acec6f5132a034884d57fe2a70b936a735c21c3",
+  "sha256": "875201c9630b31c6c96030d2a4f711b9a643607a7830631f14c20e2f0b358ba7",
   "pixelsPerWorldUnit": 44.0,
   "entries": [
     {
@@ -112,6 +112,33 @@
       "width": 269,
       "height": 403,
       "x": 2,
+      "y": 1206
+    },
+    {
+      "id": "teuton-camp",
+      "left": -202,
+      "top": -198,
+      "width": 395,
+      "height": 344,
+      "x": 275,
+      "y": 1206
+    },
+    {
+      "id": "cave-south-west",
+      "left": -281,
+      "top": -239,
+      "width": 519,
+      "height": 434,
+      "x": 674,
+      "y": 1206
+    },
+    {
+      "id": "cave-south-east",
+      "left": -250,
+      "top": -252,
+      "width": 519,
+      "height": 434,
+      "x": 1197,
       "y": 1206
     }
   ]

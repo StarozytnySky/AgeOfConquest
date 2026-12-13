@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "classic-local-winter",
   "layers": [
     {
@@ -113,6 +113,148 @@
       "width": 128,
       "height": 96,
       "sha256": "b9671c3741e20e7ace16201812267d352da55fd7325fd3369fc12458e59077e7"
+    }
+  ],
+  "waterFrames": [
+    {
+      "layer": 12,
+      "width": 512,
+      "height": 512,
+      "path": "textures/runtime-water-12.png",
+      "sha256": "df5780601efbfe8cd77e431dc4155bd5167813ea71cf3120fa22345676b74e07"
+    },
+    {
+      "layer": 12,
+      "width": 512,
+      "height": 512,
+      "path": "textures/runtime-water-12-1.png",
+      "sha256": "2a6f5b386fde9d61fd96b63ee9cfccfd9538b37601cdb6159f1c32d75f9152ea"
+    },
+    {
+      "layer": 12,
+      "width": 512,
+      "height": 512,
+      "path": "textures/runtime-water-12-2.png",
+      "sha256": "3ddd91ad756429ea002e3351c33d6e55804ae01edfe9b680be7921a78e9a670a"
+    },
+    {
+      "layer": 12,
+      "width": 512,
+      "height": 512,
+      "path": "textures/runtime-water-12-3.png",
+      "sha256": "c0f563128ad38afabc247a321c27ddc15b28800fe8e7cc65d26709e7e4667472"
+    },
+    {
+      "layer": 12,
+      "width": 512,
+      "height": 512,
+      "path": "textures/runtime-water-12-4.png",
+      "sha256": "15c2c9f787d9efa76fb79cb22a276ab70050ed53ebe8289e470979897ac0f99f"
+    },
+    {
+      "layer": 12,
+      "width": 512,
+      "height": 512,
+      "path": "textures/runtime-water-12-5.png",
+      "sha256": "d12afea5229a5edecb2e0ffa6095c4debe0446b165eef84d901552f57dacfcec"
+    },
+    {
+      "layer": 12,
+      "width": 512,
+      "height": 512,
+      "path": "textures/runtime-water-12-6.png",
+      "sha256": "9c9c5b4a07fa6bc0bdc09ce632831acb48e8714af7e180ac1a9fd3d97fc6ce76"
+    },
+    {
+      "layer": 12,
+      "width": 512,
+      "height": 512,
+      "path": "textures/runtime-water-12-7.png",
+      "sha256": "9d38c1e1a5490abbc861ae2811320b443ec7ccc3d42195dcb777f97bb904b12f"
+    },
+    {
+      "layer": 12,
+      "width": 512,
+      "height": 512,
+      "path": "textures/runtime-water-12-8.png",
+      "sha256": "2c190da861bb8d1550f46355ad32702f6d05f721d340f415a5598c6b598d2a93"
+    },
+    {
+      "layer": 12,
+      "width": 512,
+      "height": 512,
+      "path": "textures/runtime-water-12-9.png",
+      "sha256": "1a5deb6cb86ecafa49387ea39586192517ee75feed7e164c93e61243c243d772"
+    },
+    {
+      "layer": 13,
+      "width": 512,
+      "height": 512,
+      "path": "textures/runtime-water-13.png",
+      "sha256": "0fe83da7be1624bdaf7a2456f2b1366fac0c9d10be2d93c7bcdadf61b921ef60"
+    },
+    {
+      "layer": 13,
+      "width": 512,
+      "height": 512,
+      "path": "textures/runtime-water-13-1.png",
+      "sha256": "e123e92a2352beb46fc518d0b040225bb7dfc6885677952052a26e99a74a003c"
+    },
+    {
+      "layer": 13,
+      "width": 512,
+      "height": 512,
+      "path": "textures/runtime-water-13-2.png",
+      "sha256": "9f3632dd62c58153beedc5455f4f42abf153013d89643c3eae499b17ccc0d794"
+    },
+    {
+      "layer": 13,
+      "width": 512,
+      "height": 512,
+      "path": "textures/runtime-water-13-3.png",
+      "sha256": "c08553d857feff78c9d0b28ba81e3f724b9f92809eef00a216b0647a85e7af6b"
+    },
+    {
+      "layer": 13,
+      "width": 512,
+      "height": 512,
+      "path": "textures/runtime-water-13-4.png",
+      "sha256": "66273e192da6d4f95099031a04e383c425b50916c8a88e6ab90cf43c227b8351"
+    },
+    {
+      "layer": 13,
+      "width": 512,
+      "height": 512,
+      "path": "textures/runtime-water-13-5.png",
+      "sha256": "368cc03e088274ee7bb2ff8f0fc3f6eb4b5e0b8890c045a166699573527561a2"
+    },
+    {
+      "layer": 13,
+      "width": 512,
+      "height": 512,
+      "path": "textures/runtime-water-13-6.png",
+      "sha256": "9b826054f50027cd722c5b4381743bf30e22ffc32544e33d9aa7aa8a12c22006"
+    },
+    {
+      "layer": 13,
+      "width": 512,
+      "height": 512,
+      "path": "textures/runtime-water-13-7.png",
+      "sha256": "c616cedb5f641bcddfe32995319b779e8f6e334b0549bb71e25dea4011a0de0f"
+    },
+    {
+      "layer": 13,
+      "width": 512,
+      "height": 512,
+      "path": "textures/runtime-water-13-8.png",
+      "sha256": "de8a402e3489a696a1f79661aff555429a708727a5946df42b30b3ef1c0793c7"
+    },
+    {
+      "layer": 13,
+      "width": 512,
+      "height": 512,
+      "path": "textures/runtime-water-13-9.png",
+      "sha256": "8d614dff343b99ba740eca4af73f2477707ec6975923086bc31e761c903762c8"
     }
   ],
   "maskSha256": "941756bbe072bea9fba005f2da7ded96fbb5d04dacd308f18c14a866cfcab8fb"

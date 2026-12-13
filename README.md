@@ -1,4 +1,18 @@
-# Age of Conquest — 0.6.7.14 Complete Classic Visuals (candidate)
+# Age of Conquest — 0.6.7.15 Complete Classic Visuals (candidate)
+
+## Camera Calibration & Complete Local Art Pipeline (0.6.7.15, candidate)
+
+The central local art manager covers 25 runtime packs (21 standard, four experimental). It detects missing, unmanaged, stale, invalid and modified outputs, verifies complete inventories, and stages updates with previous packs retained locally. Existing runtime loaders and camera profile files remain unchanged on disk until explicitly updated. Measured camera profiles now use the current startup viewport height and support the authored zoom range. No new paired screenshot or Unity acceptance is claimed. Next: 0.6.7.16 Complete Visual Acceptance. See `docs/ck/CK-0.6.7.15_CAMERA_PIPELINE_CHECKPOINT.md`.
+
+```powershell
+$ck = "D:\Steam\steamapps\common\CK_RageOfWar"
+py -3 -m pip install -r requirements.txt
+py -3 tools/manage-ck-local-art.py status --source "$ck" --include-experimental
+py -3 tools/manage-ck-local-art.py update --source "$ck" --include-experimental
+py -3 tools/manage-ck-local-art.py verify --source "$ck" --include-experimental
+```
+
+Use `--pack hud --pack fidelity` for targeted updates; omit `--include-experimental` for standard packs. Existing unmanaged outputs are backed up on the first explicit update, not silently trusted. Original art is not distributed.
 
 ## Terrain, Water, Vegetation & Environment (0.6.7.14, candidate)
 

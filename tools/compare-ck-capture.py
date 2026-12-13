@@ -82,7 +82,7 @@ def compare(reference, capture):
     return result
 
 
-def camera_profile(axis_x, axis_z, distance, height):
+def camera_profile(axis_x, axis_z, distance, height, authored=False, sprite_scale=None):
     """Fit a fixed orthographic camera from signed equal ground-axis spans.
 
     Coordinates use screen X right, screen Y up. Distance is in Unity metres.
@@ -103,11 +103,54 @@ def camera_profile(axis_x, axis_z, distance, height):
                  -horizontal * math.sin(yaw), vertical * math.cos(yaw))
     residual = math.sqrt(sum((a-b)**2 for a, b in zip((xx, xy, zx, zy), predicted))) / horizontal
     size = height * distance / (2 * horizontal)
-    if residual > .025 or not 20 <= math.degrees(pitch) <= 80 or not 10 <= size <= 32:
+    minimum = 5 if authored else 10
+    if residual > .025 or not 20 <= math.degrees(pitch) <= 80 or not minimum <= size <= 32:
         raise ValueError("Measurement does not fit supported camera limits (2.5% residual)")
+    if sprite_scale is None:
+        sprite_scale = 44 / 64 if authored else 1
+    if not math.isfinite(sprite_scale) or not (.625 if authored else .75) <= sprite_scale <= 1.25:
+        raise ValueError("Sprite scale outside supported profile limits")
     return {"schema": 1, "pitch": math.degrees(pitch), "yaw": math.degrees(yaw),
-            "zoom": size, "relativeResidual": residual,
+            "zoom": size, "relativeResidual": residual, "spriteScale": sprite_scale,
             "referenceHeight": height, "worldDistance": distance}
+
+
+def authored_anchor_residuals(evidence):
+    """Check a fixed, axis-aligned authored projection against manually matched anchors.
+
+    Source Y and screenshot Y increase downwards. Height moves upward on screen.
+    Fit only translation: do not fit pitch, density or height from the same few anchors.
+    """
+    projection = evidence["projection"]
+    pitch = math.radians(float(projection["pitch_degrees"]))
+    source_units = float(projection["source_units_per_world_m"])
+    density = float(projection["reference_pixels_per_world_m"])
+    height_mm = float(projection["height_mm_per_sample"])
+    if (float(projection["yaw_degrees"]) != 0 or
+            not all(math.isfinite(x) and x > 0 for x in (source_units, density, height_mm)) or
+            not math.radians(20) <= pitch <= math.radians(80)):
+        raise ValueError("An explicit finite axis-aligned authored model is required")
+    offsets = []
+    anchors = projection["building_matches"]
+    if len(anchors) < 3 or len({(a["source_x"], a["source_y"]) for a in anchors}) < 3:
+        raise ValueError("At least three distinct anchors are required")
+    for anchor in anchors:
+        x, y, h, sx, sy = (float(anchor[k]) for k in ("source_x", "source_y", "raw_height", "screen_x", "screen_y"))
+        if not all(math.isfinite(v) for v in (x, y, h, sx, sy)):
+            raise ValueError("Non-finite anchor")
+        predicted_x = density * x / source_units
+        predicted_y = density * (math.sin(pitch) * y / source_units - math.cos(pitch) * h * height_mm / 1000)
+        offsets.append((sx - predicted_x, sy - predicted_y))
+    dx = sum(a for a, _ in offsets) / len(offsets)
+    dy = sum(b for _, b in offsets) / len(offsets)
+    residuals = [{"label": a.get("class_name", ""), "x": x - dx, "y": y - dy}
+                 for a, (x, y) in zip(anchors, offsets)]
+    return {"anchorCount": len(anchors), "translation": {"x": dx, "y": dy},
+            "maxAbsX": max(abs(r["x"]) for r in residuals),
+            "maxAbsY": max(abs(r["y"]) for r in residuals),
+            "rmsPixels": math.sqrt(sum(r["x"]**2 + r["y"]**2 for r in residuals) / len(residuals)),
+            "residuals": residuals, "referenceImageSha256": evidence.get("reference_image_sha256"),
+            "status": "open", "limit": "Fixed-model residuals from recorded anchors, not a new screenshot or runtime parity check."}
 
 
 def profile_cli(argv):
@@ -118,8 +161,10 @@ def profile_cli(argv):
     parser.add_argument("--distance", type=float, required=True)
     parser.add_argument("--height", type=float, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--authored", action="store_true", help="Use authored-map zoom and sprite-scale limits")
+    parser.add_argument("--sprite-scale", type=float, help="Explicit measured sprite scale, not a fitting parameter")
     args = parser.parse_args(argv)
-    profile = camera_profile(args.axis_x, args.axis_z, args.distance, args.height)
+    profile = camera_profile(args.axis_x, args.axis_z, args.distance, args.height, args.authored, args.sprite_scale)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("x", encoding="utf-8") as stream:
         json.dump(profile, stream, indent=2)
@@ -127,6 +172,12 @@ def profile_cli(argv):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "authored-anchors":
+        parser = argparse.ArgumentParser(description="Review recorded authored camera anchors")
+        parser.add_argument("evidence", type=Path)
+        args = parser.parse_args(sys.argv[2:])
+        print(json.dumps(authored_anchor_residuals(json.loads(args.evidence.read_text(encoding="utf-8-sig"))), indent=2))
+        sys.exit(0)
     if len(sys.argv) > 1 and sys.argv[1] == "camera-profile":
         profile_cli(sys.argv[2:])
         sys.exit(0)

@@ -50,6 +50,17 @@ namespace Aoc.Prototype
         public static float AuthoredZoom(int pixelHeight) =>
             Mathf.Clamp(pixelHeight / (2f * AuthoredPixelsPerWorldUnit), AuthoredMinimumZoom, MaximumZoom);
 
+        /// <summary>Preserve the measured pixel density at the initial viewport, subject to tactical limits.</summary>
+        public static float MeasuredZoom(float referenceZoom, float referenceHeight, int pixelHeight, bool authored)
+        {
+            float minimum = authored ? AuthoredMinimumZoom : MinimumZoom;
+            if (float.IsNaN(referenceZoom) || float.IsInfinity(referenceZoom) || referenceZoom <= 0f)
+                return authored ? AuthoredZoom(pixelHeight) : DefaultZoom;
+            if (float.IsNaN(referenceHeight) || float.IsInfinity(referenceHeight) || referenceHeight <= 0f || pixelHeight <= 0)
+                return Mathf.Clamp(referenceZoom, minimum, MaximumZoom);
+            return Mathf.Clamp(referenceZoom * (pixelHeight / referenceHeight), minimum, MaximumZoom);
+        }
+
         /// <summary>Move the desired focus in screen-relative directions, preserving diagonal speed.</summary>
         public void Pan(Vector2 direction, float sensitivity, float deltaTime)
         {

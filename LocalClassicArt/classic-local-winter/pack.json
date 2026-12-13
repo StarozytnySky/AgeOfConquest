@@ -621,6 +621,7 @@
   "water": {
     "frames": 10,
     "layout": "vertical strip",
-    "animated": false
+    "animated": true,
+    "playback": "provisional top-down order, 5 fps in Unity; native cadence unverified"
   }
 }

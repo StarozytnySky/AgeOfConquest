@@ -575,7 +575,8 @@ namespace Aoc.Prototype
             if ((frontendAttached ? preferences.localCameraProfile : useLocalCameraProfile) &&
                 ClassicCameraCalibration.TryLoad(out var profile, authored))
             {
-                pitch = profile.pitch; yaw = profile.yaw; zoom = profile.zoom;
+                pitch = profile.pitch; yaw = profile.yaw;
+                zoom = ClassicCameraRig.MeasuredZoom(profile.zoom, profile.referenceHeight, view.pixelHeight, authored);
                 fidelitySpriteScale = profile.SpriteScale;
             }
             cameraRig = new ClassicCameraRig(new Rect(-halfWidth, -halfDepth, halfWidth * 2f, halfDepth * 2f),

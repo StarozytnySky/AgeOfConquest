@@ -107,13 +107,14 @@ namespace Aoc.Prototype
             view = cameraObject.AddComponent<Camera>();
             view.clearFlags = CameraClearFlags.SolidColor;
             view.backgroundColor = new Color(.075f, .08f, .09f);
-            float pitch = Mathf.Asin(46f / 64f) * Mathf.Rad2Deg, yaw = 0f, zoom = ClassicCameraRig.DefaultZoom;
-            if (useMeasuredCamera && ClassicCameraCalibration.TryLoad(out var profile))
+            float pitch = ClassicCameraRig.AuthoredPitch, yaw = ClassicCameraRig.AuthoredYaw, zoom = ClassicCameraRig.AuthoredZoom(view.pixelHeight);
+            if (useMeasuredCamera && ClassicCameraCalibration.TryLoad(out var profile, authored: true))
             {
-                pitch = profile.pitch; yaw = profile.yaw; zoom = profile.zoom;
+                pitch = profile.pitch; yaw = profile.yaw;
+                zoom = ClassicCameraRig.MeasuredZoom(profile.zoom, profile.referenceHeight, view.pixelHeight, true);
             }
             rig = new ClassicCameraRig(new Rect(0, 0, Columns * Step, Rows * Step),
-                new Vector3(Columns * Step * .5f, 0, Rows * Step * .5f), 0, pitch, yaw, zoom);
+                new Vector3(Columns * Step * .5f, 0, Rows * Step * .5f), 0, pitch, yaw, zoom, ClassicCameraRig.AuthoredMinimumZoom);
             Fit();
         }
 

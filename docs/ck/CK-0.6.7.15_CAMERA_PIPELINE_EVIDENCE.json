@@ -1,0 +1,348 @@
+{
+  "version": "0.6.7.15",
+  "baseline": "0.6.7.14",
+  "reference": "Celtic Kings: Rage of War",
+  "projection": {
+    "anchorCount": 3,
+    "translation": {
+      "x": -6264.0,
+      "y": -843.6673562698194
+    },
+    "maxAbsX": 0.0,
+    "maxAbsY": 0.542147466354777,
+    "rmsPixels": 0.38849904445336647,
+    "residuals": [
+      {
+        "label": "RArena",
+        "x": 0.0,
+        "y": 0.19390926690209653
+      },
+      {
+        "label": "RBlacksmith",
+        "x": 0.0,
+        "y": 0.3482381994527941
+      },
+      {
+        "label": "RTownhall",
+        "x": 0.0,
+        "y": -0.542147466354777
+      }
+    ],
+    "referenceImageSha256": "d286a44a683b97188b810b879d15d0a43bef70a56639ec7cde20757ae6bb627a",
+    "status": "open",
+    "limit": "Fixed-model residuals from recorded anchors, not a new screenshot or runtime parity check."
+  },
+  "pipeline": {
+    "catalog_count": 25,
+    "standard_count": 21,
+    "experimental_count": 4,
+    "catalog": [
+      {
+        "name": "classic-local-spring",
+        "exporter": "prepare-ck-terrain.py",
+        "optional": false,
+        "verified_real_export": true
+      },
+      {
+        "name": "native-decor-spring",
+        "exporter": "prepare-ck-native-decor.py",
+        "optional": false,
+        "verified_real_export": false
+      },
+      {
+        "name": "classic-local-autumn",
+        "exporter": "prepare-ck-terrain.py",
+        "optional": false,
+        "verified_real_export": false
+      },
+      {
+        "name": "native-decor-autumn",
+        "exporter": "prepare-ck-native-decor.py",
+        "optional": false,
+        "verified_real_export": false
+      },
+      {
+        "name": "classic-local-winter",
+        "exporter": "prepare-ck-terrain.py",
+        "optional": false,
+        "verified_real_export": false
+      },
+      {
+        "name": "native-decor-winter",
+        "exporter": "prepare-ck-native-decor.py",
+        "optional": false,
+        "verified_real_export": false
+      },
+      {
+        "name": "architecture-as",
+        "exporter": "prepare-ck-architecture.py",
+        "optional": false,
+        "verified_real_export": true
+      },
+      {
+        "name": "fortifications-as",
+        "exporter": "prepare-ck-architecture.py",
+        "optional": false,
+        "verified_real_export": false
+      },
+      {
+        "name": "services-as",
+        "exporter": "prepare-ck-service-architecture.py",
+        "optional": false,
+        "verified_real_export": true
+      },
+      {
+        "name": "architecture-w",
+        "exporter": "prepare-ck-architecture.py",
+        "optional": false,
+        "verified_real_export": false
+      },
+      {
+        "name": "fortifications-w",
+        "exporter": "prepare-ck-architecture.py",
+        "optional": false,
+        "verified_real_export": false
+      },
+      {
+        "name": "services-w",
+        "exporter": "prepare-ck-service-architecture.py",
+        "optional": false,
+        "verified_real_export": false
+      },
+      {
+        "name": "foliage-s",
+        "exporter": "prepare-ck-foliage.py",
+        "optional": false,
+        "verified_real_export": true
+      },
+      {
+        "name": "foliage-a",
+        "exporter": "prepare-ck-foliage.py",
+        "optional": false,
+        "verified_real_export": false
+      },
+      {
+        "name": "foliage-w",
+        "exporter": "prepare-ck-foliage.py",
+        "optional": false,
+        "verified_real_export": false
+      },
+      {
+        "name": "units",
+        "exporter": "prepare-ck-units.py",
+        "optional": false,
+        "verified_real_export": false
+      },
+      {
+        "name": "supplement",
+        "exporter": "prepare-ck-extra-art.py",
+        "optional": false,
+        "verified_real_export": false
+      },
+      {
+        "name": "shadows",
+        "exporter": "prepare-ck-shadows.py",
+        "optional": false,
+        "verified_real_export": false
+      },
+      {
+        "name": "hud",
+        "exporter": "prepare-ck-hud.py",
+        "optional": false,
+        "verified_real_export": true
+      },
+      {
+        "name": "fidelity",
+        "exporter": "prepare-ck-fidelity-art.py",
+        "optional": false,
+        "verified_real_export": false
+      },
+      {
+        "name": "maps",
+        "exporter": "prepare-ck-maps.py",
+        "optional": false,
+        "verified_real_export": true
+      },
+      {
+        "name": "native-footprints.json",
+        "exporter": "inspect-ck-native-scenarios.py",
+        "optional": true,
+        "verified_real_export": false
+      },
+      {
+        "name": "native-gate-candidates.json",
+        "exporter": "inspect-ck-native-gates.py",
+        "optional": true,
+        "verified_real_export": true
+      },
+      {
+        "name": "native-access-candidates.json",
+        "exporter": "inspect-ck-native-access.py",
+        "optional": true,
+        "verified_real_export": false
+      },
+      {
+        "name": "native-water-candidates.json",
+        "exporter": "inspect-ck-native-closeout.py",
+        "optional": true,
+        "verified_real_export": false
+      }
+    ],
+    "real_exports": [
+      {
+        "name": "hud",
+        "files": 376,
+        "status": "current"
+      },
+      {
+        "name": "maps",
+        "files": 573,
+        "status": "current"
+      },
+      {
+        "name": "classic-local-spring",
+        "files": 97,
+        "status": "current"
+      },
+      {
+        "name": "architecture-as",
+        "files": 3,
+        "status": "current"
+      },
+      {
+        "name": "services-as",
+        "files": 5,
+        "status": "current"
+      },
+      {
+        "name": "foliage-s",
+        "files": 2,
+        "status": "current"
+      },
+      {
+        "name": "native-gate-candidates.json",
+        "files": 1,
+        "status": "current"
+      }
+    ],
+    "repeat_update_skipped": 7,
+    "verify_exit_code": 0,
+    "source_input_hashes": {
+      "assets.pak": {
+        "size": 136583746,
+        "sha256": "b37056cbb45dad69bef5b7f670756131bc3d376cefbda5888b3982d064a5c810"
+      },
+      "data.pak": {
+        "size": 1177217,
+        "sha256": "763580361887d7a330cf3f332e406303734412d85e23fca22365452246f3a7d4"
+      },
+      "rle.mmp": {
+        "size": 169864686,
+        "sha256": "7eeff852fe44e9055ff965d8197ffbfc5bfcf0d7c1b1421030e3b4801aeb0fe3"
+      },
+      "Scenarios/Ascendency.bfhp": {
+        "size": 1016349,
+        "sha256": "554f3470bf3d895023498d6a2ff4713599e2a2ae41641702b01b621da1fc3a82"
+      },
+      "Scenarios/Battle for Stonehenge.BFHP": {
+        "size": 1202688,
+        "sha256": "8a058bd40382d02e25a8c2fd889d1da940e2c7558d46dc94c04852e51d3d34f0"
+      },
+      "Scenarios/Four kingdoms.BFHP": {
+        "size": 1018988,
+        "sha256": "2702de0331541304b97f3afb4336cc3097406adfaa7879186db3f76e28e7aad8"
+      },
+      "Scenarios/I of the sea.BFHP": {
+        "size": 1037347,
+        "sha256": "b6b168ec93aae13bdfbb2f7fbd6a7ff8514703a39bf9dea2a583873e9db65a92"
+      },
+      "Scenarios/Island chaos.BFHP": {
+        "size": 1013822,
+        "sha256": "e3b806622feca10a168d44b03b99ee824c4e75d2a0aedf6f4a2ff665ea7fd6dc"
+      },
+      "Scenarios/Island troubles.BFHP": {
+        "size": 3714091,
+        "sha256": "aaa5e85797a70ab7c914f720d0743dba9fe9de56ba5285ef88f9f9a739f2df40"
+      },
+      "Scenarios/Islands war.BFHP": {
+        "size": 1007645,
+        "sha256": "b2567185e7b2c202e0efab36e15d48221090bda5f7c9c760d7c031e0ed5e7a27"
+      },
+      "Scenarios/Mountain Battlegrounds.BFHP": {
+        "size": 997654,
+        "sha256": "bf0b1c0722f94d74f91a6db423c722f316fe87967f18d91a849e17a53cb47bbe"
+      },
+      "Scenarios/North and South.BFHP": {
+        "size": 1004033,
+        "sha256": "f36d96a98e0381b023f740127cda09ae9d6a4e17806819398c21eae1796ba76b"
+      },
+      "Scenarios/River of Teutons.BFHP": {
+        "size": 986121,
+        "sha256": "b32f066335c474037b22b9d34ba8e9c6f2335ec77f0ace2338d3a96ce7c77129"
+      },
+      "Scenarios/Riverside.bfhp": {
+        "size": 305693,
+        "sha256": "ad41e71246a557a078973f043d26e69f89cc2f34f0a780a56aaf9687b0ea9833"
+      },
+      "Scenarios/Shattered lands.BFHP": {
+        "size": 1022493,
+        "sha256": "b0e6f13d4cc39d88ca982bd163caa6a95bf80c875db5da7620a49432df4f84f8"
+      },
+      "Scenarios/The Teuton Sun.BFHP": {
+        "size": 3716532,
+        "sha256": "1b0aac4968d0296e1a67db288bd26242179ef684dc8a17551ebb138170f210d9"
+      },
+      "Scenarios/The battle for survival.BFHP": {
+        "size": 1008663,
+        "sha256": "ac8fb6c3010a7c69c4f270dae7813ffa0458ed06c73c896abb9adf10b12dc190"
+      },
+      "Scenarios/The cross shaped islands.BFHP": {
+        "size": 1067565,
+        "sha256": "f3602237738d7f06d6950f7921fc438df9128ef02ac09941bb9120b539c413b3"
+      },
+      "Scenarios/The deadly triangle.BFHP": {
+        "size": 991771,
+        "sha256": "2fbe83b894d000aced5e285bdd63b08ef0156a850e0fd47a04f7b5aea1cd6dea"
+      },
+      "Scenarios/The fall of Avalon.BFHP": {
+        "size": 1291805,
+        "sha256": "55cead8eb53473b0c44f57530142a22e90bffd23f8e759b7b6aed31d2952981d"
+      },
+      "Scenarios/The mountain wall.BFHP": {
+        "size": 1006592,
+        "sha256": "d1a32e1e2bcac84a4f89c100e6951534c0d314c67f69833104418dbf361608a1"
+      },
+      "Scenarios/The northern coast.BFHP": {
+        "size": 970262,
+        "sha256": "013f9ca73e442941a1ebb65c0ac7c27abcfdf7e504f29819fc07374498e7aa56"
+      },
+      "Scenarios/Trial of heroes.BFHP": {
+        "size": 1018336,
+        "sha256": "0ff2e5946b67529fe245bb19feb77b81a305b27bf783b663f9f821a68ae64ae2"
+      },
+      "Scenarios/Volcano.BFHP": {
+        "size": 287261,
+        "sha256": "6d3faf99473ca11ea5f0519aa63454169cb08fa3b9e7c42b4fe90e69ec27232d"
+      },
+      "Scenarios/X marks the spot.BFHP": {
+        "size": 999941,
+        "sha256": "1d7580f5a0ee7b748465b9a2e3bb9cd6f43db7be431c2a81acd12fd7740a9f5e"
+      }
+    }
+  },
+  "verification": {
+    "python_suites": 24,
+    "python_tests_passed": 213,
+    "new_nunit_cases_authored": 7,
+    "unity_executed": false,
+    "dotnet_executed": false
+  },
+  "limitations": [
+    "Only seven of 25 packs were regenerated through the manager in this turn. All 25 entries were checked for registered exporter dependencies in tests.",
+    "Recorded Riverside anchor measurements are from the prior screenshot, not a new independent paired capture.",
+    "Measured startup zoom preserves density only inside the supported zoom limits; no change to the interactive zoom/pan policy.",
+    "Per-pack staged replacement and exception rollback are not a cross-pack transaction or a power-loss guarantee.",
+    "Existing unmanaged packs are preserved until explicit update, which creates local backups.",
+    "Local runtime loaders remain unchanged; full clean/old/absent/corrupt Unity verification is open."
+  ]
+}

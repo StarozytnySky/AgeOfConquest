@@ -40,7 +40,7 @@ namespace Aoc.Prototype
             public int schema = 3;
             public string version, mapFingerprint, cameraMode, terrainArt, cardMeasurement = "nominal fallback geometry; not opaque sprite bounds";
             public Presentation presentation;
-            public int width, height, requestedSeed, effectiveSeed, tick;
+            public int width, height, cameraPixelWidth, cameraPixelHeight, requestedSeed, effectiveSeed, tick;
             public bool originalHudSkin;
             public float pitch, yaw, orthographicSize, pixelsPerWorldUnit, axisXLength, axisZLength;
             public float topBarPixels, bottomBarPixels, infantryCardPixels, fortressCardPixels;
@@ -71,7 +71,8 @@ namespace Aoc.Prototype
             var report = new Report
             {
                 version = Application.version, presentation = presentation,
-                width = Screen.width, height = Screen.height, requestedSeed = requested, effectiveSeed = effective,
+                width = Screen.width, height = Screen.height, cameraPixelWidth = camera.pixelWidth, cameraPixelHeight = camera.pixelHeight,
+                requestedSeed = requested, effectiveSeed = effective,
                 tick = tick, mapFingerprint = fingerprint, terrainArt = terrainArt, cameraMode = rig.IsStrategic ? "strategic" : "tactical",
                 pitch = Mathf.DeltaAngle(0, camera.transform.eulerAngles.x), yaw = Mathf.DeltaAngle(0, camera.transform.eulerAngles.y),
                 orthographicSize = camera.orthographicSize, focus = rig.Focus, pixelsPerWorldUnit = pixels,

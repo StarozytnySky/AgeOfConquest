@@ -1,3 +1,10 @@
+# 0.6.7.15 — Camera Calibration & Complete Local Art Pipeline (candidate)
+
+- Support authored measured profiles, preserve startup pixel density within zoom limits, use authored terrain lab projection and capture actual camera pixel dimensions.
+- Recompute the recorded Riverside anchor residuals without claiming new screenshot or runtime evidence.
+- Add 25-pack local art manager with full inventory receipts, source and exporter dependency hashes, read-only status, verification, targeted updates, staging, backup and rollback. Existing unmanaged local packs remain untouched until explicit update.
+- Seven real packs / 1,057 files regenerated and verified; repeat update skipped all seven. 213 Python tests across 24 suites passed. Seven new NUnit cases authored, not run; Unity/.NET unavailable. All C01–C03 remain partial. Next: 0.6.7.16.
+
 # 0.6.7.14 — Terrain, Water, Vegetation & Environment (candidate)
 
 - Extend terrain lab to 96 source mask, layer and shoreline patches; audit all 22 maps, all 56 masks and three seasonal layer catalogues.

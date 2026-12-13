@@ -128,6 +128,26 @@ namespace Aoc.Tests
             finally { Object.DestroyImmediate(go); }
         }
 
+        /// <summary>Keep measured density across startup resolutions unless a tactical limit is reached.</summary>
+        [TestCase(720, true, 5.625f)]
+        [TestCase(1080, true, 8.4375f)]
+        [TestCase(2160, true, 16.875f)]
+        [TestCase(720, false, 10f)]
+        [TestCase(100, true, 5f)]
+        [TestCase(10000, true, 32f)]
+        public void MeasuredZoomPreservesDensity(int height, bool authored, float expected)
+        {
+            Assert.That(ClassicCameraRig.MeasuredZoom(9.375f, 1200f, height, authored), Is.EqualTo(expected).Within(.0001f));
+        }
+
+        /// <summary>Reject unusable viewport data without injecting NaN into the rig.</summary>
+        [Test]
+        public void MeasuredZoomInvalidViewportRetainsReference()
+        {
+            Assert.That(ClassicCameraRig.MeasuredZoom(18f, 0f, 0, false), Is.EqualTo(18f));
+            Assert.That(ClassicCameraRig.MeasuredZoom(float.NaN, 1080f, 1080, false), Is.EqualTo(ClassicCameraRig.DefaultZoom));
+        }
+
         /// <summary>Clamp zoom to the tactical range even with repeated scroll events.</summary>
         [Test]
         public void ZoomLimits()

@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.14 (Complete Classic Visuals candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.7.15 (Complete Classic Visuals candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 **0.6.7.10.8 hotfix 1:** Corrected the reported C# syntax errors in `ClassicMapTests.ExperimentalGateFixture` and the obsolete editor lookup in `ClassicFidelityLab.DrawLive`. Both fixture XML variants were independently parsed. Owner subsequently reported no remaining Unity compilation errors after Hotfix 1. NUnit and runtime acceptance remain open; no acceptance statuses changed.
@@ -12,7 +12,7 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 | Stage | Remaining scope | Status |
 | --- | --- | --- |
 | 0.6.6 | Complete Classic Gameplay | Audit source batch complete; two core rituals missing, 146 partial command cases awaiting paired observation; runtime acceptance open |
-| 0.6.7 | Complete Classic Visuals | 0.6.7.14 source candidate; 8/22 maps eligible for development previews; U01–U06, E01–E06, H01–H06 and T01–T04 partially implemented, 36 acceptance tasks open. Next implementation: 0.6.7.15; earlier blockers carried forward. |
+| 0.6.7 | Complete Classic Visuals | 0.6.7.15 source candidate; 8/22 maps eligible for development previews; U01–U06, E01–E06, H01–H06, T01–T04 and C01–C03 partially implemented; all 36 acceptance tasks open. Next: 0.6.7.16 visual acceptance; earlier blockers carried forward. |
 | 0.6.8 | Save, Load & Replay | Open; authoritative state, command boundary, schema, integrity, autosave, replay and migrations |
 | 0.6.9 | Map & Scenario Editor | Open; original map/scenario semantics, validation, trigger and event editing |
 | 0.6.10 | Audio, Tutorial & Classic Polish | Open; tutorial, audio and original multiplayer modes before parity gate |
@@ -22,7 +22,7 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 
 ### 0.6.7 — Complete Classic Visuals — consolidated remaining work (audit 2026-12-13)
 
-**Baseline:** 0.6.7.9 consolidated re-audit; current source candidate 0.6.7.14. The owner prioritized original authored maps over the random generator. All 36 acceptance tasks remain open (six architecture/map tasks, replacing the former five); A01–A05, U01–U06, E01–E06, H01–H06, T01–T04, C01 and C02 have partial implementation (29/36); A06 is deferred until Custom Map loading works.
+**Baseline:** 0.6.7.9 consolidated re-audit; current source candidate 0.6.7.15. The owner prioritized original authored maps over the random generator. All 36 acceptance tasks remain open (six architecture/map tasks, replacing the former five); A01–A05, U01–U06, E01–E06, H01–H06, T01–T04, C01–C03 have partial implementation (30/36); A06 is deferred until Custom Map loading works.
 **Status:** Source implementation and offline checks are not runtime acceptance. Original streams 0.6.7.1–0.6.7.7 remain acceptance categories. Continuation batches below are implementation packages; use larger batches when practical. The additional map task is a scope clarification, not a new game mode or a visual parity percentage.
 
 **Scope:** original Celtic Kings: Rage of War only. Adventure is optional and deferred. Remastered HD is blocked. Gameplay-dependent corrections (e.g. fortress collision, authoritative projectile impacts, rituals, neutral control) must be tracked against 0.6.6 as well; do not silently change simulation balance in a graphics-only patch. New graphics technologies or HD assets are not required here. Full multi-hour soak and cross-system release acceptance remain in 0.6.11; 0.6.7 still requires its own visual/runtime evidence and representative 20k full-render verification.
@@ -48,8 +48,8 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 | 0.6.7.12 | Native combat & world effects | 6 (6 partial) | Source candidate; feedback and decoded art wired, native flight/compositing/ambient rules and runtime open |
 | 0.6.7.13 | Native contextual HUD & input | 6 (6 partial) | Source candidate; geometry, contextual art, minimap and tooltips; complete native layout/input acceptance open |
 | 0.6.7.14 | Terrain, water, vegetation & environment | 4 (4 partial) | Source candidate; shoreline/lighting diagnostics, fish animation and source audit; native compositing/wind/runtime open |
-| 0.6.7.15 | Camera calibration & complete local art pipeline | 3 (2 partial) | NEXT implementation batch; measured scale and consolidated local pack verification |
-| 0.6.7.16 | Complete visual acceptance & regression closure | 5 | Actual compilation, paired evidence and measured render acceptance |
+| 0.6.7.15 | Camera calibration & complete local art pipeline | 3 (3 partial) | Source candidate; resolution-aware measured profiles, anchor audit, 25-pack manager; 7 real pack exports verified; runtime open |
+| 0.6.7.16 | Complete visual acceptance & regression closure | 5 | NEXT: actual compilation, paired evidence and measured render acceptance |
 
 **Execution order:** finish authored-map import/selection, then establish native grid projection and object mapping alongside C01/C02 and E01 before geometry or timing-dependent changes; finish calibration after the other implementation batches. Independent HUD/decoder/asset work may proceed in parallel. Large implementation batches are preferred. Run targeted compile/regression checks whenever available; reserve the complete paired runtime pass for V01–V05. A source change is not a PASS until its criteria are actually observed. If native semantics are not established, retain the blocker explicitly rather than invent a substitute or endlessly export gallery assets.
 
@@ -217,12 +217,15 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 ##### 0.6.7.15 — Camera calibration & complete local art pipeline (0.6.7.1 + shared)
 
 - [ ] **C01 — Measure + correct:** Measure original orthographic projection and zoom from known equal-length perpendicular ground axes and common world distance. Current pitch/yaw 45°, zoom 10–32/default 18 and 44 px/world-unit source art scale remain provisional.
+  - **0.6.7.15:** Recomputed prior Riverside anchors with fixed model (0 px X, max 0.542 px Y); new authored profile limits 5–32 and explicit sprite scale. No new independent capture.
   - **Acceptance:** Measured original PNG/JSON, fit residual and valid known span; calibrate defaults only from reproducible evidence.
   - **0.6.7.10.5:** Three original building matches support authored pitch 45/yaw 0, reference 64 px/m and resolution-based zoom. New paired runtime capture required.
 - [ ] **C02 — Measure + correct:** Compare unit/building/vegetation/terrain scale, anchor, panning/edge behavior, selection and tactical-to-overview restore at matched resolution; adjust shared transform rather than independent arbitrary offsets.
+  - **0.6.7.15:** Reference-height-aware initial zoom, authored terrain lab profile, F8 actual camera pixel dimensions; seven NUnit cases authored, not run. Matched runtime scale, controls and resizing remain open.
   - **Acceptance:** Matching silhouettes and ground scale, no clipping or projection/selection mismatch; retain reference and measured profile.
   - **0.6.7.10.5:** Authored visual scale 44/64, separate calibration file and corrected source anchors; unit scale and full runtime measurements open.
 - [ ] **C03 — Implement + verify:** Build a consolidated local-pack preparation/verification procedure for terrain S/A/W, architecture AS/W, units, supplement, shadows, foliage, HUD, fidelity, directional composite/layer packs. Validate dependency, version/schema, full pack inventory, optional features, clean old/absent/corrupt fallbacks and atomic replacement.
+  - **0.6.7.15:** 25-pack central manager with source/dependency hashes, complete inventory receipts, optional candidate packs, staged replacement and backups. Seven real packs / 1,057 files regenerated and verified; other 18 packs and runtime fallback acceptance open.
   - **Acceptance:** One repeatable documented sequence (or orchestration tool); complete export/verify logs, source and manifest hashes, no distributed original assets or Library changes.
 
 ##### 0.6.7.16 — Complete visual acceptance & regression closure (0.6.7.7)
@@ -1128,4 +1131,5 @@ Verification for 0.6.7.7: 127/127 Python tests passed across 14 suites; nine C# 
 
 - Historical continuation after 0.6.7.13: proceed to **0.6.7.14 — Terrain, Water, Vegetation & Environment**. H01–H06 remain partial; full context layout, native minimap, cursor/font and UI runtime acceptance remain open. See `docs/ck/CK-0.6.7.13_HUD_CHECKPOINT.md`. 0 accepted / 28 partial / 8 other open. 194 Python tests passed; 13 NUnit cases authored and unexecuted. Remastered HD blocked.
 
-- Current continuation after 0.6.7.14: proceed to **0.6.7.15 — Camera Calibration & Complete Local Art Pipeline**. T01–T04 remain partial. 0 accepted / 29 partial / 7 other open; 198 Python tests passed, two new NUnit cases authored and unexecuted. See `docs/ck/CK-0.6.7.14_ENVIRONMENT_CHECKPOINT.md`. Remastered HD blocked.
+- Historical continuation after 0.6.7.14: proceed to **0.6.7.15 — Camera Calibration & Complete Local Art Pipeline**. T01–T04 remain partial. 0 accepted / 29 partial / 7 other open; 198 Python tests passed, two new NUnit cases authored and unexecuted. See `docs/ck/CK-0.6.7.14_ENVIRONMENT_CHECKPOINT.md`. Remastered HD blocked.
+- Current continuation after 0.6.7.15: proceed to **0.6.7.16 — Complete Visual Acceptance**. C01–C03 remain partial. 0 accepted / 30 partial / 6 other open (A06 deferred; V01–V05 open). 213 Python tests passed across 24 suites; seven new NUnit cases authored and unexecuted. Seven real packs / 1,057 files verified, 18 additional pack paths not regenerated through the manager. See `docs/ck/CK-0.6.7.15_CAMERA_PIPELINE_CHECKPOINT.md`. Remastered HD blocked.
