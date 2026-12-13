@@ -39,7 +39,7 @@ namespace Aoc.Prototype
         {
             public int schema = 4, nativePlayerOwnerCode = -1;
             public string mapKind, nativeMapId;
-            public bool experimentalGatePanels, experimentalBuildingAccess, experimentalWaterPorts;
+            public bool experimentalGatePanels, experimentalBuildingAccess, experimentalWaterPorts, experimentalTeamGrouping;
             public string version, mapFingerprint, cameraMode, terrainArt, cardMeasurement = "nominal fallback geometry; not opaque sprite bounds";
             public Presentation presentation;
             public int width, height, cameraPixelWidth, cameraPixelHeight, requestedSeed, effectiveSeed, tick;
@@ -63,7 +63,7 @@ namespace Aoc.Prototype
         public static string Capture(Camera camera, ClassicCameraRig rig, ClassicBattleLayout layout,
             int requested, int effective, int tick, string fingerprint, string terrainArt = "unspecified", Presentation presentation = null,
             bool authored = false, string nativeMapId = null, bool experimentalGatePanels = false,
-            bool experimentalBuildingAccess = false, bool experimentalWaterPorts = false, int nativePlayerOwnerCode = -1)
+            bool experimentalBuildingAccess = false, bool experimentalWaterPorts = false, int nativePlayerOwnerCode = -1, bool experimentalTeamGrouping = false)
         {
             string folder = Path.Combine(Application.persistentDataPath, "VisualCaptures");
             Directory.CreateDirectory(folder);
@@ -80,6 +80,7 @@ namespace Aoc.Prototype
                 experimentalGatePanels = authored && experimentalGatePanels,
                 experimentalBuildingAccess = authored && experimentalBuildingAccess,
                 experimentalWaterPorts = authored && experimentalWaterPorts,
+                experimentalTeamGrouping = authored && experimentalTeamGrouping,
                 width = Screen.width, height = Screen.height, cameraPixelWidth = camera.pixelWidth, cameraPixelHeight = camera.pixelHeight,
                 requestedSeed = requested, effectiveSeed = effective,
                 tick = tick, mapFingerprint = fingerprint, terrainArt = terrainArt, cameraMode = rig.IsStrategic ? "strategic" : "tactical",

@@ -1,0 +1,749 @@
+{
+  "schema": 1,
+  "map_count": 22,
+  "strict_count": 8,
+  "experimental_count": 11,
+  "declarations": {
+    "WITCH HUT": {
+      "sha256": "ed9a05e0188a710550bb5756d29131d78b0402ade6b50ab7972406db70d2254b",
+      "properties": {
+        "edittree_pos": "Structures/Item holders/Witch hut",
+        "icon": "gameres/icons/Witch hut.bmp",
+        "radius": "50",
+        "selection_radius": "50",
+        "display_name": "Witch hut",
+        "respawn_time": "300000",
+        "respawn_item": "Rye spikes"
+      }
+    },
+    "CHEST": {
+      "sha256": "c63fef5449710bda05c82e6a92d3ff4792b2c1444a7bde1635519d060e424c3a",
+      "properties": {
+        "edittree_pos": "Structures/Item holders/Chest",
+        "icon": "gameres/icons/Chest.bmp",
+        "radius": "28",
+        "selection_radius": "30",
+        "display_name": "Chest"
+      }
+    },
+    "ITEMHOLDER": {
+      "sha256": "94d0cb815ca42e135a9fae1ad0feda4cec03176838149a2c8effb45a21d0acb8",
+      "properties": {
+        "interface": "items",
+        "inventory_size": "16",
+        "help": "/contents/items"
+      }
+    },
+    "DEFITEMHOLDER": {
+      "sha256": "8964b8100436253f0aff11488cf555b7f791aa9eae617c819073ab4c5f897569",
+      "properties": {
+        "delete_empty": "1",
+        "edittree_pos": "Structures/Item holders/Leather bag",
+        "icon": "gameres/icons/Leather bag.bmp",
+        "radius": "19",
+        "selection_radius": "20",
+        "display_name": "Leather bag"
+      }
+    }
+  },
+  "naval_scripts": {
+    "CREATE_FOOD_BOAT_BIG": {
+      "sha256": "f3041b0b2446972e7f689b4cc043b7a6c3ec47b9936df3f18785187402b14f34",
+      "calls_create_boat": true,
+      "uses_minimum": false,
+      "calls_create_ship": false
+    },
+    "CREATE_FOOD_BOAT_SMALL": {
+      "sha256": "f0593cdcc5abc54731c053ac392b1c0d50877bd53f6be31905a3d515fd569521",
+      "calls_create_boat": true,
+      "uses_minimum": false,
+      "calls_create_ship": false
+    },
+    "CREATE_GOLD_BOAT_BIG": {
+      "sha256": "2cfc9167dc77250124359e2f0fbad4ae526a4765a7c7dd5981af77022d3698bf",
+      "calls_create_boat": true,
+      "uses_minimum": false,
+      "calls_create_ship": false
+    },
+    "CREATE_GOLD_BOAT_SMALL": {
+      "sha256": "ec204f24abdda328350973d3a83c11e6c80007e277767a086f40268b2f0bb412",
+      "calls_create_boat": true,
+      "uses_minimum": false,
+      "calls_create_ship": false
+    },
+    "CREATE_FOOD_BOAT_VERIFY": {
+      "sha256": "700341bd8faeb13e8906b464dbce3923565da83ad9dff1fe48bcf4c164b8edbe",
+      "calls_create_boat": false,
+      "uses_minimum": true,
+      "calls_create_ship": false
+    },
+    "CREATE_GOLD_BOAT_VERIFY": {
+      "sha256": "31b19c14fd481cd1ff1de191181ef00a0832c7c3167fceb205769f6aa1dbafd6",
+      "calls_create_boat": false,
+      "uses_minimum": true,
+      "calls_create_ship": false
+    },
+    "SHIPYARD_BUILD_SHIP": {
+      "sha256": "fc1e15c8c5c10572e74c8f701c602ec46133c6aeb001b49c07f4a70becc06a2e",
+      "calls_create_boat": false,
+      "uses_minimum": false,
+      "calls_create_ship": true
+    }
+  },
+  "maps": [
+    {
+      "file": "Ascendency.bfhp",
+      "name": "Ascendancy (normal)",
+      "strict": false,
+      "candidate_with_experimental_groups": false,
+      "team_groups": null,
+      "blockers": [
+        "game:victory_threshold",
+        "owner:unmapped",
+        "player:AI",
+        "player:difficulty",
+        "player:relations"
+      ],
+      "source_sha256": "554f3470bf3d895023498d6a2ff4713599e2a2ae41641702b01b621da1fc3a82",
+      "levels": {
+        "0": 22,
+        "7": 3
+      },
+      "explicitly_owned_level_records": 4,
+      "witch_huts": 0,
+      "neutral_empty_huts": 0,
+      "chests": 0,
+      "ships": 0
+    },
+    {
+      "file": "Battle for Stonehenge.BFHP",
+      "name": "Battle for Stonehenge (normal)",
+      "strict": false,
+      "candidate_with_experimental_groups": false,
+      "team_groups": null,
+      "blockers": [
+        "owner:unmapped",
+        "player:allied",
+        "player:relations"
+      ],
+      "source_sha256": "8a058bd40382d02e25a8c2fd889d1da940e2c7558d46dc94c04852e51d3d34f0",
+      "levels": {
+        "11": 6,
+        "13": 10,
+        "19": 3,
+        "6": 52,
+        "7": 210,
+        "9": 162
+      },
+      "explicitly_owned_level_records": 0,
+      "witch_huts": 0,
+      "neutral_empty_huts": 0,
+      "chests": 0,
+      "ships": 0
+    },
+    {
+      "file": "Four kingdoms.BFHP",
+      "name": "Four kingdoms (normal)",
+      "strict": false,
+      "candidate_with_experimental_groups": false,
+      "team_groups": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blockers": [
+        "owner:unmapped"
+      ],
+      "source_sha256": "2702de0331541304b97f3afb4336cc3097406adfaa7879186db3f76e28e7aad8",
+      "levels": {
+        "0": 54,
+        "12": 25,
+        "13": 15,
+        "14": 72,
+        "15": 5,
+        "20": 30
+      },
+      "explicitly_owned_level_records": 0,
+      "witch_huts": 3,
+      "neutral_empty_huts": 3,
+      "chests": 0,
+      "ships": 0
+    },
+    {
+      "file": "I of the sea.BFHP",
+      "name": "I of the sea (normal)",
+      "strict": false,
+      "candidate_with_experimental_groups": false,
+      "team_groups": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blockers": [
+        "home:missing_ambiguous_or_race",
+        "owner:unmapped"
+      ],
+      "source_sha256": "b6b168ec93aae13bdfbb2f7fbd6a7ff8514703a39bf9dea2a583873e9db65a92",
+      "levels": {
+        "0": 99,
+        "11": 90,
+        "12": 26,
+        "14": 28,
+        "21": 29,
+        "22": 13,
+        "23": 13,
+        "31": 29,
+        "44": 1,
+        "45": 1
+      },
+      "explicitly_owned_level_records": 0,
+      "witch_huts": 3,
+      "neutral_empty_huts": 3,
+      "chests": 0,
+      "ships": 0
+    },
+    {
+      "file": "Island chaos.BFHP",
+      "name": "Island chaos (normal)",
+      "strict": true,
+      "candidate_with_experimental_groups": true,
+      "team_groups": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "blockers": [],
+      "source_sha256": "e3b806622feca10a168d44b03b99ee824c4e75d2a0aedf6f4a2ff665ea7fd6dc",
+      "levels": {
+        "0": 74,
+        "12": 32
+      },
+      "explicitly_owned_level_records": 0,
+      "witch_huts": 3,
+      "neutral_empty_huts": 3,
+      "chests": 0,
+      "ships": 0
+    },
+    {
+      "file": "Island troubles.BFHP",
+      "name": "Island troubles (huge)",
+      "strict": false,
+      "candidate_with_experimental_groups": false,
+      "team_groups": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "blockers": [
+        "home:missing_ambiguous_or_race",
+        "owner:unmapped"
+      ],
+      "source_sha256": "aaa5e85797a70ab7c914f720d0743dba9fe9de56ba5285ef88f9f9a739f2df40",
+      "levels": {
+        "0": 195,
+        "12": 57,
+        "31": 42
+      },
+      "explicitly_owned_level_records": 0,
+      "witch_huts": 9,
+      "neutral_empty_huts": 9,
+      "chests": 1,
+      "ships": 0
+    },
+    {
+      "file": "Islands war.BFHP",
+      "name": "Island war (normal)",
+      "strict": false,
+      "candidate_with_experimental_groups": true,
+      "team_groups": [
+        0,
+        0,
+        0,
+        3,
+        3,
+        3
+      ],
+      "blockers": [
+        "player:relations"
+      ],
+      "source_sha256": "b2567185e7b2c202e0efab36e15d48221090bda5f7c9c760d7c031e0ed5e7a27",
+      "levels": {
+        "0": 123
+      },
+      "explicitly_owned_level_records": 0,
+      "witch_huts": 0,
+      "neutral_empty_huts": 0,
+      "chests": 0,
+      "ships": 0
+    },
+    {
+      "file": "Mountain Battlegrounds.BFHP",
+      "name": "Mountain battlegrounds (normal)",
+      "strict": true,
+      "candidate_with_experimental_groups": true,
+      "team_groups": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blockers": [],
+      "source_sha256": "bf0b1c0722f94d74f91a6db423c722f316fe87967f18d91a849e17a53cb47bbe",
+      "levels": {
+        "0": 57,
+        "12": 23,
+        "20": 20
+      },
+      "explicitly_owned_level_records": 0,
+      "witch_huts": 3,
+      "neutral_empty_huts": 3,
+      "chests": 0,
+      "ships": 0
+    },
+    {
+      "file": "North and South.BFHP",
+      "name": "North and South (normal)",
+      "strict": false,
+      "candidate_with_experimental_groups": false,
+      "team_groups": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "blockers": [
+        "home:missing_ambiguous_or_race"
+      ],
+      "source_sha256": "f36d96a98e0381b023f740127cda09ae9d6a4e17806819398c21eae1796ba76b",
+      "levels": {
+        "0": 54,
+        "12": 24
+      },
+      "explicitly_owned_level_records": 0,
+      "witch_huts": 3,
+      "neutral_empty_huts": 3,
+      "chests": 0,
+      "ships": 0
+    },
+    {
+      "file": "River of Teutons.BFHP",
+      "name": "River of Teutons (normal)",
+      "strict": true,
+      "candidate_with_experimental_groups": true,
+      "team_groups": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "blockers": [],
+      "source_sha256": "b32f066335c474037b22b9d34ba8e9c6f2335ec77f0ace2338d3a96ce7c77129",
+      "levels": {},
+      "explicitly_owned_level_records": 0,
+      "witch_huts": 0,
+      "neutral_empty_huts": 0,
+      "chests": 0,
+      "ships": 0
+    },
+    {
+      "file": "Riverside.bfhp",
+      "name": "Riverside (small)",
+      "strict": true,
+      "candidate_with_experimental_groups": true,
+      "team_groups": [
+        0,
+        1
+      ],
+      "blockers": [],
+      "source_sha256": "ad41e71246a557a078973f043d26e69f89cc2f34f0a780a56aaf9687b0ea9833",
+      "levels": {
+        "0": 56,
+        "10": 14,
+        "15": 2
+      },
+      "explicitly_owned_level_records": 0,
+      "witch_huts": 0,
+      "neutral_empty_huts": 0,
+      "chests": 0,
+      "ships": 0
+    },
+    {
+      "file": "Shattered lands.BFHP",
+      "name": "Shattered lands (normal)",
+      "strict": false,
+      "candidate_with_experimental_groups": true,
+      "team_groups": [
+        0,
+        0,
+        0,
+        0,
+        4,
+        4,
+        4,
+        4
+      ],
+      "blockers": [
+        "player:relations"
+      ],
+      "source_sha256": "b0e6f13d4cc39d88ca982bd163caa6a95bf80c875db5da7620a49432df4f84f8",
+      "levels": {
+        "0": 3,
+        "1": 2,
+        "11": 3,
+        "15": 2,
+        "2": 1,
+        "4": 6,
+        "9": 3
+      },
+      "explicitly_owned_level_records": 0,
+      "witch_huts": 0,
+      "neutral_empty_huts": 0,
+      "chests": 0,
+      "ships": 0
+    },
+    {
+      "file": "The Teuton Sun.BFHP",
+      "name": "The Teuton Sun (huge)",
+      "strict": true,
+      "candidate_with_experimental_groups": true,
+      "team_groups": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "blockers": [],
+      "source_sha256": "1b0aac4968d0296e1a67db288bd26242179ef684dc8a17551ebb138170f210d9",
+      "levels": {
+        "0": 153,
+        "12": 48
+      },
+      "explicitly_owned_level_records": 0,
+      "witch_huts": 9,
+      "neutral_empty_huts": 9,
+      "chests": 0,
+      "ships": 0
+    },
+    {
+      "file": "The battle for survival.BFHP",
+      "name": "The battle for survival (normal)",
+      "strict": false,
+      "candidate_with_experimental_groups": false,
+      "team_groups": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "blockers": [
+        "home:missing_ambiguous_or_race",
+        "player:control_or_slot"
+      ],
+      "source_sha256": "ac8fb6c3010a7c69c4f270dae7813ffa0458ed06c73c896abb9adf10b12dc190",
+      "levels": {
+        "0": 115,
+        "12": 22
+      },
+      "explicitly_owned_level_records": 60,
+      "witch_huts": 3,
+      "neutral_empty_huts": 3,
+      "chests": 0,
+      "ships": 5
+    },
+    {
+      "file": "The cross shaped islands.BFHP",
+      "name": "The cross shaped islands (normal)",
+      "strict": false,
+      "candidate_with_experimental_groups": false,
+      "team_groups": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blockers": [
+        "owner:unmapped"
+      ],
+      "source_sha256": "f3602237738d7f06d6950f7921fc438df9128ef02ac09941bb9120b539c413b3",
+      "levels": {
+        "0": 112,
+        "21": 1
+      },
+      "explicitly_owned_level_records": 0,
+      "witch_huts": 6,
+      "neutral_empty_huts": 0,
+      "chests": 0,
+      "ships": 0
+    },
+    {
+      "file": "The deadly triangle.BFHP",
+      "name": "The deadly triangle (normal)",
+      "strict": false,
+      "candidate_with_experimental_groups": false,
+      "team_groups": [
+        0,
+        1,
+        2
+      ],
+      "blockers": [
+        "owner:unmapped"
+      ],
+      "source_sha256": "2fbe83b894d000aced5e285bdd63b08ef0156a850e0fd47a04f7b5aea1cd6dea",
+      "levels": {
+        "0": 79,
+        "12": 28,
+        "15": 12,
+        "23": 50,
+        "33": 21
+      },
+      "explicitly_owned_level_records": 0,
+      "witch_huts": 3,
+      "neutral_empty_huts": 3,
+      "chests": 0,
+      "ships": 0
+    },
+    {
+      "file": "The fall of Avalon.BFHP",
+      "name": "The Fall of Avalon (normal)",
+      "strict": false,
+      "candidate_with_experimental_groups": false,
+      "team_groups": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "blockers": [
+        "game:start_map",
+        "game:victory_condition",
+        "game:victory_threshold",
+        "home:missing_ambiguous_or_race",
+        "owner:unmapped",
+        "player:AI",
+        "player:control_or_slot",
+        "player:difficulty"
+      ],
+      "source_sha256": "55cead8eb53473b0c44f57530142a22e90bffd23f8e759b7b6aed31d2952981d",
+      "levels": {
+        "0": 501,
+        "19": 1,
+        "29": 162,
+        "59": 1
+      },
+      "explicitly_owned_level_records": 152,
+      "witch_huts": 0,
+      "neutral_empty_huts": 0,
+      "chests": 0,
+      "ships": 0
+    },
+    {
+      "file": "The mountain wall.BFHP",
+      "name": "The mountain wall (normal)",
+      "strict": true,
+      "candidate_with_experimental_groups": true,
+      "team_groups": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "blockers": [],
+      "source_sha256": "d1a32e1e2bcac84a4f89c100e6951534c0d314c67f69833104418dbf361608a1",
+      "levels": {
+        "0": 60,
+        "12": 29
+      },
+      "explicitly_owned_level_records": 0,
+      "witch_huts": 3,
+      "neutral_empty_huts": 3,
+      "chests": 0,
+      "ships": 0
+    },
+    {
+      "file": "The northern coast.BFHP",
+      "name": "The northern coast (normal)",
+      "strict": true,
+      "candidate_with_experimental_groups": true,
+      "team_groups": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blockers": [],
+      "source_sha256": "013f9ca73e442941a1ebb65c0ac7c27abcfdf7e504f29819fc07374498e7aa56",
+      "levels": {
+        "0": 28
+      },
+      "explicitly_owned_level_records": 0,
+      "witch_huts": 3,
+      "neutral_empty_huts": 3,
+      "chests": 0,
+      "ships": 0
+    },
+    {
+      "file": "Trial of heroes.BFHP",
+      "name": "Trial of heroes (normal)",
+      "strict": false,
+      "candidate_with_experimental_groups": false,
+      "team_groups": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blockers": [
+        "owner:unmapped",
+        "player:control_or_slot"
+      ],
+      "source_sha256": "0ff2e5946b67529fe245bb19feb77b81a305b27bf783b663f9f821a68ae64ae2",
+      "levels": {
+        "0": 64,
+        "14": 23,
+        "15": 23,
+        "16": 15,
+        "17": 9,
+        "18": 25,
+        "19": 6,
+        "20": 56,
+        "23": 6,
+        "31": 6,
+        "34": 1,
+        "41": 1
+      },
+      "explicitly_owned_level_records": 4,
+      "witch_huts": 0,
+      "neutral_empty_huts": 0,
+      "chests": 0,
+      "ships": 0
+    },
+    {
+      "file": "Volcano.BFHP",
+      "name": "Volcano (small)",
+      "strict": false,
+      "candidate_with_experimental_groups": true,
+      "team_groups": [
+        0,
+        0,
+        2,
+        2
+      ],
+      "blockers": [
+        "player:relations"
+      ],
+      "source_sha256": "6d3faf99473ca11ea5f0519aa63454169cb08fa3b9e7c42b4fe90e69ec27232d",
+      "levels": {
+        "0": 15,
+        "10": 12,
+        "15": 4
+      },
+      "explicitly_owned_level_records": 0,
+      "witch_huts": 0,
+      "neutral_empty_huts": 0,
+      "chests": 0,
+      "ships": 0
+    },
+    {
+      "file": "X marks the spot.BFHP",
+      "name": "X marks the spot (normal)",
+      "strict": true,
+      "candidate_with_experimental_groups": true,
+      "team_groups": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blockers": [],
+      "source_sha256": "1d7580f5a0ee7b748465b9a2e3bb9cd6f43db7be431c2a81acd12fd7740a9f5e",
+      "levels": {
+        "0": 103,
+        "12": 30,
+        "16": 17,
+        "23": 28
+      },
+      "explicitly_owned_level_records": 0,
+      "witch_huts": 3,
+      "neutral_empty_huts": 3,
+      "chests": 0,
+      "ships": 0
+    }
+  ],
+  "limitations": [
+    "0x15 is only a provisional team grouping; flag meanings and native allied victory are unverified.",
+    "No native starter army generation or inactive-owner semantics inferred.",
+    "Level zero maps to baseline and positive levels to the current minimum XP threshold; original indexing unverified.",
+    "Hut first-delay, collection, and chest access are provisional; source graphics and respawn declaration are explicit.",
+    "No Unity or .NET runtime acceptance is implied."
+  ],
+  "verification": {
+    "python_passed": 236,
+    "python_suites": 26,
+    "new_python_cases": 6,
+    "new_nunit_cases_unexecuted": 13,
+    "csharp_lexical_checks": 10,
+    "unity_compiled": false,
+    "runtime_accepted": false,
+    "owner_previous_menu_confirmed": true,
+    "seasonal_exports": {
+      "spring": {
+        "static_bodies": 195,
+        "shadows": 125,
+        "fish_frames": 80,
+        "unsupported": 0,
+        "manifest_sha256": {
+          "architecture.json": "3976b873c7d288a0cb64a4a33c5f319d2be17b32f81b88a55bbdec6135a36545",
+          "shadows.json": "eb7c08d971aba73ae0ef7be9a1117171b3a72d0fcd446f3454fb972691534346",
+          "fish.json": "6aaaec01ef95aca7c80e4b79bca6dc5ccfd453f8a92a657e58eaf0b1d36ed1be"
+        }
+      },
+      "autumn": {
+        "static_bodies": 195,
+        "shadows": 125,
+        "fish_frames": 80,
+        "unsupported": 0,
+        "manifest_sha256": {
+          "architecture.json": "07ea79db2bce669655f81a05583a4398077644f2ae2f2e640cb9d50501d99f32",
+          "shadows.json": "920ff1b0d9afe4d70286266d26d5209a259b6acecc3c752c8e5b83b66d7931c4",
+          "fish.json": "ec47b8a8ff7b8f81b2a579508581e604c04e7654369bf8a55550941cc3353223"
+        }
+      },
+      "winter": {
+        "static_bodies": 195,
+        "shadows": 125,
+        "fish_frames": 80,
+        "unsupported": 0,
+        "manifest_sha256": {
+          "architecture.json": "068fd24e01a90d0f2a7136b0e53d719001d6c8aede2bc3af3b4ad15c17c20ca4",
+          "shadows.json": "6bec00fd795b9265f927576b94402bfb938fbb95999cc1a07549d5dd2dcb5398",
+          "fish.json": "7e86d3a5c4a5b20d38c8364547c1942d67a09a3bdfa777833c7577a875f8627d"
+        }
+      }
+    }
+  }
+}

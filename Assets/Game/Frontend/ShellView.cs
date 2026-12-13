@@ -309,6 +309,7 @@ namespace Aoc.Frontend
             NavigationGrid diagnosticNavigation = null;
             string loadedMapId = null;
             NativeMatchPlan developmentPlan=null;
+            var previewTeams=new Toggle("Experimental team grouping (0x15 pattern)");
             var developmentStart=new Button(()=> { if (developmentPlan!=null) flow.StartNativeDevelopment(developmentPlan, loadedMapId); })
                 { name="native-development-start",text="Start Riverside — development preview" };
             developmentStart.SetEnabled(false);
@@ -376,7 +377,7 @@ namespace Aoc.Frontend
                         });
                     preview.image = nativeMapPreview;
                     if (footprintSummary!=null) details.text += "\n" + footprintSummary;
-                    string admission=NativeMatchPlan.ReviewLocalEliminationPreview(assembly,scenario,out var reviewed,localSlot.index);
+                    string admission=NativeMatchPlan.ReviewLocalEliminationPreview(assembly,scenario,out var reviewed,localSlot.index,previewTeams.value);
                     details.text += admission == null ? "\nLocal elimination metadata: candidate (not runtime acceptance)." :
                         "\nLocal elimination metadata blocker: " + admission;
                     developmentPlan=NativeMapCatalog.ReviewedDevelopmentPlan(map,assembly,reviewed);
@@ -390,6 +391,8 @@ namespace Aoc.Frontend
                     {
                         warning.text="Experimental: provisional scale and land mask. Gate changes, naval movement, decorations, scenario scripts and starter-army rules remain incomplete. Local Classic terrain and architecture packs required.";
                         warning.text += $"\nLocal source player: {developmentPlan.SourceOwnerCodeAt(0)}. Other slots use provisional engine AI.";
+                        if (developmentPlan.HasPreviewTeams)
+                            warning.text += "\nExperimental team grouping: symmetric source 0x15 groups become engine allies, without shared grants. Native diplomacy and allied victory are not decoded.";
                         developmentStart.SetEnabled(true);
                         try
                         {
@@ -419,7 +422,7 @@ namespace Aoc.Frontend
                             if (experimentalWaterPlan!=null)
                             {
                                 experimentalWaterStart.SetEnabled(true);
-                                warning.text += "\nWater experiment: candidate source mask and exact port pairs; native cargo and fish behavior remain unavailable.";
+                                warning.text += "\nWater experiment: candidate source mask and exact port pairs; cargo boats use candidate dock endpoints; native cargo fees and fish behavior remain unverified.";
                             }
                             else warning.text += "\nOptional water experiment requires local native-water-candidates.json.";
                         }
@@ -433,6 +436,7 @@ namespace Aoc.Frontend
             panel.Add(description);
             panel.Add(layerPicker);
             panel.Add(localSlot);
+            panel.Add(previewTeams);
             panel.Add(Text("Native XY samples — diagnostic, not engine projection. Terrain uses representative spring texture colors and gold crosses for declared player starts; pass bits are not interpreted as walkability. Topology uses exact source wall points: yellow gates, red unresolved joints, magenta unclassified objects. Land views compare a conservative coarse mask with sampled source-resolution bits, not dynamic native pathfinding. Fortification preview requires the local native-footprints.json pack: green = overlapping bits, orange = absent bits.", "muted"));
             panel.Add(preview);
             panel.Add(warning);
@@ -444,6 +448,7 @@ namespace Aoc.Frontend
             picker.RegisterValueChangedCallback(_ => UpdateMap());
             layerPicker.RegisterValueChangedCallback(_ => UpdateMap());
             localSlot.RegisterValueChangedCallback(_ => UpdateMap());
+            previewTeams.RegisterValueChangedCallback(_ => UpdateMap());
             UpdateMap();
         }
 

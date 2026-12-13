@@ -507,8 +507,11 @@ namespace Aoc.Prototype
                      string.Equals(obj.Source.ClassName,"RVillage",StringComparison.OrdinalIgnoreCase));
                 bool tower = obj.Role == NativeObjectRole.Tower;
                 bool fish = string.Equals(obj.Source.ClassName,"Fish",StringComparison.OrdinalIgnoreCase);
+                bool persistentHolder=obj.Role==NativeObjectRole.ItemHolder &&
+                    (string.Equals(obj.Source.ClassName,"Witch hut",StringComparison.OrdinalIgnoreCase) ||
+                     string.Equals(obj.Source.ClassName,"Chest",StringComparison.OrdinalIgnoreCase));
                 bool decoration = obj.Role == NativeObjectRole.House || obj.Role == NativeObjectRole.Decoration ||
-                    obj.Role == NativeObjectRole.Landmark || fish;
+                    obj.Role == NativeObjectRole.Landmark || fish || persistentHolder;
                 if (!village && !tower && !decoration) continue;
                 string key = obj.Source.ClassName.ToLowerInvariant();
                 int body = nativeBodies.Find(key);

@@ -72,7 +72,8 @@ namespace Aoc.Simulation
                 bool boat = OwnsTransportSite(owner,destination) && NavalEnabled && shipyardDocks.TryGetValue(yard,out DockPair from) && shipyardDocks.TryGetValue(targetYard,out DockPair to) &&
                     structures[yard].Alive && structures[targetYard].Alive && WaterRegion(from.Water) == WaterRegion(to.Water);
                 var hint = new NavigationGrid.RouteHint();
-                if (!boat && navigation != null && !navigation.TryGetWaypointForTick(settlements[source].Position,settlements[destination].Position,source,ref hint,out _,out _)) continue;
+                if (!boat && (!TryLandCargoPoint(source,out var fromLand) || !TryLandCargoPoint(destination,out var toLand) ||
+                    navigation!=null && !navigation.TryGetWaypointForTick(fromLand,toLand,source,ref hint,out _,out _))) continue;
                 int id = nextUnitId;
                 var creation = new Order { Faction = owner, SettlementId = source, TargetId = yard, ExpectedItem = outpost ? Math.Min(LargeCargoLoad,gold ? availableGold : availableFood) : LargeCargoLoad, Append = gold };
                 if (boat) ApplyCreateCargoBoat(creation); else if (outpost) CreateLoadedMule(creation); else ApplyCreateCargoMule(creation);

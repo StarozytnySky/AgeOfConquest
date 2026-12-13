@@ -1,4 +1,8 @@
-# Age of Conquest — 0.6.7.16.1 Classic Landmark & Interaction Backlog (candidate)
+# Age of Conquest — 0.6.7.16.2 Native Teams, Logistics & Item Holders (candidate)
+
+## Native Teams, Logistics & Item Holders (0.6.7.16.2)
+
+Eight strict authored map previews plus three opt-in experimental team scenarios. Native cargo uses admitted land/water access; new Witch hut and Chest support. Close Unity and regenerate only the three `native-decor-*` packs, using the Local Art Manager and your current `$ck` source path. See `docs/ck/CK-0.6.7.16.2_NATIVE_BACKLOG.md` for exact commands, test scope and limitations. Original diplomacy flags, engine-created armies, AI scripts, static collision removal and final acceptance remain open.
 
 ## Repository version hotfix (0.6.7.16.1 Hotfix 2)
 

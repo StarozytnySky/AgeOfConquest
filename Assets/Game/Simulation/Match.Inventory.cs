@@ -123,7 +123,8 @@ namespace Aoc.Simulation
                 GroundItem ground = groundItems[index];
                 if (hero.Position.DistanceSquared(ground.Position) > (long)ItemReach * ItemReach) continue;
                 Bag(pair.Key)[FreeItemSlot(pair.Key)] = ground.Item;
-                groundItems.RemoveAt(index); RefreshItemBonuses(pair.Key); finishedItemApproaches.Add(pair.Key);
+                groundItems.RemoveAt(index); NotifyNativeWitchHutPickup(ground.Item.Id);
+                RefreshItemBonuses(pair.Key); finishedItemApproaches.Add(pair.Key);
             }
             foreach (int id in finishedItemApproaches) itemApproaches.Remove(id);
             ResolveTargetedItemApproaches();

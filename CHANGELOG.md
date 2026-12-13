@@ -1,3 +1,10 @@
+# 0.6.7.16.2 — Native Teams, Logistics & Item Holders (candidate)
+
+- Preserve eight strict authored map candidates; add three explicitly experimental team previews with validated symmetric group patterns and local-slot remapping. No native grants or AI-script semantics inferred.
+- Preserve explicit unit owner and source level information with provisional progression mapping. Native cargo and tribute use validated domain access and stock accounting. Prevent destroyed dynamic gate closure; static collision attribution remains unresolved.
+- Add source-backed Witch hut item interval and neutral chest inventories with provisional ground pickup semantics; export original holder body/shadow art for all three seasons.
+- Owner confirmed previous main-menu hotfix works. 236 Python tests passed; 13 new NUnit cases unrun. No new Unity compilation, rendering or gameplay acceptance. All 36 Classic visual acceptance gates remain open.
+
 # 0.6.7.16.1 Hotfix 2 — repository release version validation (candidate)
 
 - Replace CLR assembly-version parsing with a bounded dotted numeric repository-version parser. Preserve extended release identifiers in Unity scene preparation, Windows builds and player manifests.

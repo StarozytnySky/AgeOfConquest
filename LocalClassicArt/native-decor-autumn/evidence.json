@@ -546,6 +546,22 @@
       "hasShadow": false
     },
     {
+      "id": "witch hut",
+      "declaration": "CLASSES\\WITCH HUT.SC.XML",
+      "entity": "ENTITIES\\ITEM_HOLDERS\\WITCH_HUT.ENT.XML",
+      "entitySha256": "6d3a2d315ea9d5afb17ce24bbef88d581b24eff105b57fa1df35490e42320e40",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "chest",
+      "declaration": "CLASSES\\CHEST.SC.XML",
+      "entity": "ENTITIES\\ITEM_HOLDERS\\CHEST.ENT.XML",
+      "entitySha256": "421bcea03bec203bdff0dbdde92eebb5cbeaacceb332bfa35fb63c341ab9480d",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
       "id": "decor-001",
       "declaration": "DECORS\\DECORS.INI",
       "entity": "DECORS\\3LTREES\\TR4\\A\\TR4_A.ENT.XML",

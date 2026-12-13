@@ -206,7 +206,7 @@ namespace Aoc.Simulation
         /// <summary>Assess whether the declarations fit a limited local elimination preview.
         /// This is deliberately not a generic interpreter of native scenario scripts or diplomacy.</summary>
         public static string ReviewLocalEliminationPreview(NativeWorldAssembly assembly, NativeScenarioMetadata scenario,
-            out NativeMatchPlan plan, int localSourceSlot = 0)
+            out NativeMatchPlan plan, int localSourceSlot = 0, bool experimentalTeams = false)
         {
             plan = null;
             if (assembly == null || scenario == null) return "Missing verified source.";
@@ -224,6 +224,7 @@ namespace Aoc.Simulation
             var nations = new List<Civilization>();
             var codes = new List<int>();
             var starts = new List<Position>();
+            var relationRows = new List<string>();
             foreach (var player in scenario.Players)
             {
                 if (!player.HumanCapable) continue;
@@ -236,10 +237,9 @@ namespace Aoc.Simulation
                     !PropertyEquals(player.Attributes,"AI","") ||
                     !PropertyEquals(player.Attributes,"difficulty","3"))
                     return "Unsupported alliance, bonus, AI script, or difficulty.";
-                // Match only the observed self-only declaration, without decoding relation flags.
-                string selfOnly = new string('0',player.Id*8+6) + "35" + new string('0',120-player.Id*8);
-                if (!PropertyEquals(player.Attributes,"relations",selfOnly))
-                    return "Non-default native relations require explicit interpretation.";
+                if (!player.Attributes.TryGetValue("relations",out string row))
+                    return "Missing native relations.";
+                relationRows.Add(row);
                 if (player.X < 0 || player.Y < 0 || player.X >= assembly.Source.Width || player.Y >= assembly.Source.Height)
                     return "Player start outside source bounds.";
                 int owner = player.Id+1;
@@ -258,6 +258,8 @@ namespace Aoc.Simulation
                 starts.Add(assembly.Project(player.X,player.Y));
             }
             if (nations.Count < 2) return "Fewer than two selectable local players.";
+            if (!TryPreviewTeams(relationRows,experimentalTeams,out var teams))
+                return "Non-default native relations require explicit interpretation or experimental team grouping.";
             foreach (var site in assembly.Source.Settlements)
             {
                 if (site.Owner.HasValue && site.Owner != 15 && site.Owner != 16 && !codes.Contains(site.Owner.Value))
@@ -286,10 +288,57 @@ namespace Aoc.Simulation
                 var nation=nations[localSourceSlot]; nations.RemoveAt(localSourceSlot); nations.Insert(0,nation);
                 int code=codes[localSourceSlot]; codes.RemoveAt(localSourceSlot); codes.Insert(0,code);
                 var start=starts[localSourceSlot]; starts.RemoveAt(localSourceSlot); starts.Insert(0,start);
+                int team=teams[localSourceSlot]; teams.RemoveAt(localSourceSlot); teams.Insert(0,team);
             }
-            plan = new NativeMatchPlan(assembly,new ClassicMatchOptions(nations,ClassicVictoryRule.Elimination),
+            plan = new NativeMatchPlan(assembly,new ClassicMatchOptions(nations,ClassicVictoryRule.Elimination,teams:teams),
                 codes,starts.ToArray());
             return null;
+        }
+
+        /// <summary>True when the local preview uses the provisional grouping of source relation rows.</summary>
+        public bool HasPreviewTeams
+        {
+            get
+            {
+                for (int i=0;i<Options.PlayerCount;i++)
+                    for (int j=0;j<i;j++) if (Options.TeamAt(i)==Options.TeamAt(j)) return true;
+                return false;
+            }
+        }
+
+        /// <summary>Accept only self-only rows or, when explicitly requested, complete symmetric groups of the observed 0x15 pattern.
+        /// This is a preview policy, not a decoding of individual flags or native allied victory.</summary>
+        internal static bool TryPreviewTeams(IReadOnlyList<string> rows,bool experimental,out List<int> teams)
+        {
+            teams=new List<int>();
+            int count=rows.Count;
+            if (count<2 || count>Match.MaximumPlayers) return false;
+            var linked=new bool[count,count];
+            for (int i=0;i<count;i++)
+            {
+                string row=rows[i];
+                if (row==null || row.Length!=128) return false;
+                for (int j=0;j<16;j++)
+                {
+                    string field=row.Substring(j*8,8);
+                    if (i==j) { if (field!="00000035") return false; linked[i,j]=true; }
+                    else if (experimental && j<count && field=="00000015") linked[i,j]=true;
+                    else if (field!="00000000") return false;
+                }
+            }
+            for (int i=0;i<count;i++) for (int j=0;j<count;j++)
+            {
+                if (linked[i,j]!=linked[j,i]) return false;
+                if (!linked[i,j]) continue;
+                for (int k=0;k<count;k++) if (linked[i,k]!=linked[j,k]) return false;
+            }
+            for (int i=0;i<count;i++)
+            {
+                int first=0; while (!linked[i,first]) first++;
+                teams.Add(first);
+            }
+            // A preview with no opposing group cannot exercise elimination.
+            return new HashSet<int>(teams).Count>=2;
         }
 
         /// <summary>Recognize the two original fortress centers for home validation.</summary>
@@ -340,7 +389,7 @@ namespace Aoc.Simulation
     }
 
     /// <summary>Identity domains for source-to-runtime references.</summary>
-    public enum NativeBindingKind { Structure, Unit, Wildlife, Cave, Camp, Ruin, Stonehenge, ItemBag }
+    public enum NativeBindingKind { Structure, Unit, Wildlife, Cave, Camp, Ruin, Stonehenge, ItemBag, WitchHut }
 
     /// <summary>A stable source identity references one specific runtime subsystem.</summary>
     public readonly struct NativeObjectBinding
@@ -357,6 +406,11 @@ namespace Aoc.Simulation
         private readonly Dictionary<int,NativeObjectBinding> nativeBindings = new Dictionary<int,NativeObjectBinding>();
         private readonly Dictionary<int,int> nativeStructureSources = new Dictionary<int,int>();
         private readonly Dictionary<int,int[]> nativeItemBags=new Dictionary<int,int[]>();
+        // Source Witch hut class: respawn_time=300000, respawn_item=Rye spikes.
+        public const int WitchHutRespawnTicks=300*TicksPerSecond;
+        private struct NativeWitchHut { public Position Center; public int ReadyTick, ItemId; }
+        private readonly List<NativeWitchHut> nativeWitchHuts=new List<NativeWitchHut>();
+        private readonly Dictionary<int,int> nativeWitchHutItems=new Dictionary<int,int>();
         private readonly Dictionary<int,Position> nativeInitialFacings=new Dictionary<int,Position>();
         private readonly Dictionary<int,string> nativeUnitVisualClasses = new Dictionary<int,string>();
 
@@ -401,6 +455,7 @@ namespace Aoc.Simulation
         private bool TrySetNativeGatePanel(int id,bool open)
         {
             if (!nativeGatePanels.TryGetValue(id,out var cells)) return false;
+            if (!open && !structures[id].Alive) return false;
             if (!open)
             {
                 // Check exact occupied cells before committing a closing panel. Never crush or relocate units.
@@ -549,7 +604,8 @@ namespace Aoc.Simulation
                 int site=-1;
                 if (obj.Source.SettlementId.HasValue && nativeSites.TryGetValue(obj.Source.SettlementId.Value,out int linked)) site=linked;
                 if (!plan.TryResolveOwner(obj.Source.Owner,out int owner)) continue;
-                if (site>=0) owner=settlements[site].Owner;
+                // Buildings follow site ownership; an explicitly owned unit retains its own source owner.
+                if (site>=0 && (obj.StructureKind.HasValue || !obj.Source.Owner.HasValue)) owner=settlements[site].Owner;
                 if (obj.StructureKind.HasValue)
                 {
                     var kind=obj.StructureKind.Value;
@@ -573,13 +629,16 @@ namespace Aoc.Simulation
                     case NativeObjectRole.Unit:
                         if (owner<0 || !obj.UnitClass.HasValue || obj.Source.HealthPercent==0) break;
                         var cls=obj.UnitClass.Value;
+                        if (!TryNativeUnitExperience(obj.Source,cls,out int experience)) break;
                         bool waterUnit=IsWaterUnit(cls);
                         if (waterUnit ? !IsNavigableWater(obj.Position) : !IsFlyingAnimal(cls) && !navigation.IsWalkable(obj.Position)) break;
                         int unitId=nextUnitId;
                         if (Spawn(owner,ClassicUnitCatalog.Get(cls).Archetype,obj.Position,cls))
                         {
                             int slot=unitSlots[unitId]; var unit=units[slot];
-                            unit.Health=Math.Max(1,NativeHealth(unit.Health,obj.Source.HealthPercent)); units[slot]=unit;
+                            unit.Experience=experience;
+                            unit.Health=Math.Max(1,NativeHealth(ClassicProgression.MaximumHealth(unit),obj.Source.HealthPercent));
+                            units[slot]=unit;
                             BindNative(obj,NativeBindingKind.Unit,unitId);
                             nativeUnitVisualClasses.Add(unitId,obj.Source.ClassName);
                             if (waterUnit) shipPassengers.Add(unitId,new List<int>());
@@ -617,7 +676,11 @@ namespace Aoc.Simulation
                         if (obj.Source.HealthPercent!=0) sourceCaves.Add(obj);
                         break;
                     case NativeObjectRole.ItemHolder:
-                        if (owner<0 && !obj.Source.SettlementId.HasValue) InitializeNativeItemBag(obj);
+                        if (owner<0 && !obj.Source.SettlementId.HasValue)
+                        {
+                            if (string.Equals(obj.Source.ClassName,"Witch hut",StringComparison.OrdinalIgnoreCase)) InitializeNativeWitchHut(obj);
+                            else InitializeNativeItemBag(obj);
+                        }
                         break;
                 }
             }
@@ -643,20 +706,58 @@ namespace Aoc.Simulation
             }
         }
 
-        /// <summary>Import complete ordinary neutral source bags; unsupported inventories are left unbound.</summary>
+        /// <summary>Register an empty neutral hut using a nearby free land cell, never a cleared pass bit.</summary>
+        private void InitializeNativeWitchHut(NativePlacedObject obj)
+        {
+            if (obj.Source.HealthPercent==0 || !obj.Source.Attributes.TryGetValue("inventorysize",out string size) || size!="0" ||
+                !TryNativePlacement(obj.Position,obj.Position,800,out _)) return;
+            int id=nativeWitchHuts.Count;
+            nativeWitchHuts.Add(new NativeWitchHut { Center=obj.Position,ReadyTick=WitchHutRespawnTicks,ItemId=-1 });
+            BindNative(obj,NativeBindingKind.WitchHut,id);
+        }
+
+        /// <summary>Produce one accessible item per hut after the source interval. The first-delay and pickup-reset policy are provisional.</summary>
+        private void ResolveNativeWitchHuts()
+        {
+            for (int i=0;i<nativeWitchHuts.Count;i++)
+            {
+                var hut=nativeWitchHuts[i];
+                if (hut.ItemId>=0 || Tick<hut.ReadyTick) continue;
+                if (!TryNativePlacement(hut.Center,hut.Center,800,out var point))
+                { hut.ReadyTick=Tick+TicksPerSecond; nativeWitchHuts[i]=hut; continue; }
+                int item=PlaceItem(ClassicItem.RyeSpikes,point);
+                if (item<0) { hut.ReadyTick=Tick+TicksPerSecond; nativeWitchHuts[i]=hut; continue; }
+                hut.ItemId=item; nativeWitchHuts[i]=hut;
+                nativeWitchHutItems.Add(item,i);
+            }
+        }
+
+        /// <summary>Only collection of this hut's item starts its next interval; dropping the same item elsewhere cannot duplicate it.</summary>
+        private void NotifyNativeWitchHutPickup(int item)
+        {
+            if (!nativeWitchHutItems.TryGetValue(item,out int index)) return;
+            nativeWitchHutItems.Remove(item);
+            var hut=nativeWitchHuts[index]; hut.ItemId=-1; hut.ReadyTick=Tick+WitchHutRespawnTicks;
+            nativeWitchHuts[index]=hut;
+        }
+
+        /// <summary>Import complete ordinary neutral bags and nonempty chests; unsupported inventories are left unbound.</summary>
         private void InitializeNativeItemBag(NativePlacedObject obj)
         {
-            if (!string.Equals(obj.Source.ClassName,"DefItemHolder",StringComparison.OrdinalIgnoreCase) ||
-                obj.Source.HealthPercent==0 || !navigation.IsWalkable(obj.Position) ||
+            bool chest=string.Equals(obj.Source.ClassName,"Chest",StringComparison.OrdinalIgnoreCase);
+            if ((!chest && !string.Equals(obj.Source.ClassName,"DefItemHolder",StringComparison.OrdinalIgnoreCase)) ||
+                obj.Source.HealthPercent==0 ||
                 !obj.Source.Attributes.TryGetValue("inventorysize",out string size) ||
                 !int.TryParse(size,System.Globalization.NumberStyles.None,System.Globalization.CultureInfo.InvariantCulture,out int count) ||
-                count<1 || count>ClassicItems.Slots) return;
+                count<1 || count>16) return; // ItemHolder source inventory_size; independent of the hero's four slots.
+            Position point=obj.Position;
+            if (!navigation.IsWalkable(point) && (!chest || !TryNativePlacement(point,point,450,out point))) return;
             var kinds=new ClassicItem[count];
             for (int i=0;i<count;i++)
                 if (!obj.Source.Attributes.TryGetValue("slot"+i,out string name) ||
                     !ClassicItems.TryFromSourceName(name,out kinds[i])) return;
             var ids=new int[count];
-            for (int i=0;i<count;i++) ids[i]=PlaceItem(kinds[i],obj.Position);
+            for (int i=0;i<count;i++) ids[i]=PlaceItem(kinds[i],point);
             nativeItemBags.Add(obj.Source.Id,ids);
             BindNative(obj,NativeBindingKind.ItemBag,ids[0]);
         }
@@ -686,6 +787,19 @@ namespace Aoc.Simulation
                     string.Equals(obj.Source.ClassName,"Teleport_1",StringComparison.OrdinalIgnoreCase)?ClassicCaveFacing.SouthWest:ClassicCaveFacing.SouthEast);
                 BindNative(obj,NativeBindingKind.Cave,index);
             }
+        }
+
+        /// <summary>Preview reconstruction: raw zero means baseline; positive source levels use the existing minimum XP threshold.
+        /// The exact native level indexing and fractional XP remain unverified.</summary>
+        internal static bool TryNativeUnitExperience(NativeSourceObject source,ClassicUnitClass cls,out int experience)
+        {
+            experience=0;
+            if (!source.Attributes.TryGetValue("Level",out string raw)) return true;
+            if (!int.TryParse(raw,System.Globalization.NumberStyles.None,System.Globalization.CultureInfo.InvariantCulture,out int level) ||
+                level<0 || level>ClassicProgression.MaximumLevel) return false;
+            if (!ClassicProgression.Eligible(cls)) return level<=1;
+            experience=ClassicProgression.Threshold(Math.Max(1,level));
+            return true;
         }
 
         /// <summary>Apply a source health percentage to the current runtime maximum.</summary>

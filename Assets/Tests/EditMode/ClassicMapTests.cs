@@ -586,6 +586,167 @@ namespace Aoc.Tests
             Assert.That(match.HomeSettlement(3),Is.EqualTo(3));
             Assert.That(match.TryGetNativeBinding(33,out var binding),Is.True);
             Assert.That(match.StructureAt(binding.RuntimeId).Position,Is.EqualTo(assembly.Project(2300,2000)));
+            for (int i=0;i<4;i++)
+            {
+                string filename="player"+i+".xml";
+                var player=System.Xml.Linq.XElement.Parse(System.Text.Encoding.UTF8.GetString(files[filename]));
+                var row=new System.Text.StringBuilder();
+                for (int j=0;j<16;j++) row.Append(i==j?"00000035":j<4 && i/2==j/2?"00000015":"00000000");
+                player.SetAttributeValue("relations",row.ToString());
+                files[filename]=System.Text.Encoding.UTF8.GetBytes(player.ToString());
+            }
+            var grouped=NativeScenarioMetadata.Load(8192,8192,n=>files[n]);
+            Assert.That(NativeMatchPlan.ReviewLocalEliminationPreview(assembly,grouped,out _,2),Is.Not.Null);
+            Assert.That(NativeMatchPlan.ReviewLocalEliminationPreview(assembly,grouped,out var groupedPlan,2,true),Is.Null);
+            Assert.That(groupedPlan.HasPreviewTeams,Is.True);
+            Assert.That(groupedPlan.SourceOwnerCodeAt(0),Is.EqualTo(3));
+            using var teamMatch=Match.CreateAuthored(groupedPlan);
+            Assert.That(teamMatch.Relation(0,3),Is.EqualTo(DiplomaticRelation.Ally));
+            Assert.That(teamMatch.Relation(0,1),Is.EqualTo(DiplomaticRelation.Enemy));
+            Assert.That(teamMatch.Policy(0,3),Is.EqualTo(DiplomaticPolicy.None));
+        }
+
+        /// <summary>Only complete, symmetric groups are admitted; raw relation grants are never inferred.</summary>
+        [TestCase("valid",true)]
+        [TestCase("asymmetric",false)]
+        [TestCase("transitive-gap",false)]
+        [TestCase("outside-slot",false)]
+        [TestCase("unknown-flag",false)]
+        [TestCase("one-group",false)]
+        public void NativePreviewTeamPatternsFailClosed(string variant,bool expected)
+        {
+            var fields=new string[4,16];
+            for (int i=0;i<4;i++) for (int j=0;j<16;j++) fields[i,j]=i==j?"00000035":j<4 && i/2==j/2?"00000015":"00000000";
+            if (variant=="asymmetric") fields[0,1]="00000000";
+            if (variant=="transitive-gap") fields[1,2]=fields[2,1]="00000015";
+            if (variant=="outside-slot") fields[0,8]="00000015";
+            if (variant=="unknown-flag") fields[0,1]="00000005";
+            if (variant=="one-group") for (int i=0;i<4;i++) for (int j=0;j<4;j++) if(i!=j) fields[i,j]="00000015";
+            var rows=new List<string>();
+            for (int i=0;i<4;i++) { var row=new System.Text.StringBuilder(); for (int j=0;j<16;j++) row.Append(fields[i,j]); rows.Add(row.ToString()); }
+            Assert.That(NativeMatchPlan.TryPreviewTeams(rows,false,out _),Is.False);
+            Assert.That(NativeMatchPlan.TryPreviewTeams(rows,true,out var teams),Is.EqualTo(expected));
+            if (expected) Assert.That(teams,Is.EqualTo(new[]{0,0,2,2}));
+        }
+
+        /// <summary>Authored unit ownership and recorded level are not replaced with the containing town's owner or level one.</summary>
+        [TestCase(0,1,true)]
+        [TestCase(14,14,true)]
+        [TestCase(101,1,false)]
+        public void NativeUnitLevelAndOwnershipArePreserved(int raw,int level,bool expected)
+        {
+            var files=LocalEliminationFiles();
+            var objects=System.Xml.Linq.XElement.Parse(System.Text.Encoding.UTF8.GetString(files["map.obj.xml"]));
+            objects.Element("settlement").Add(System.Xml.Linq.XElement.Parse($"<scriptobj class='GSwordsman' num='40' player='2' x='4000' y='4000' Level='{raw}' healthperc='50'/>"));
+            files["map.obj.xml"]=System.Text.Encoding.UTF8.GetBytes(objects.ToString());
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],4,2));
+            using var match=Match.CreateAuthored(new NativeMatchPlan(assembly,new ClassicMatchOptions(new[]{Civilization.Roman,Civilization.Gaul}),new[]{1,2}));
+            Assert.That(match.TryGetNativeBinding(40,out var binding),Is.EqualTo(expected));
+            if (!expected) return;
+            Assert.That(match.TryGetUnit(binding.RuntimeId,out var unit),Is.True);
+            Assert.That(unit.Faction,Is.EqualTo(1));
+            Assert.That(ClassicProgression.Level(unit.Experience),Is.EqualTo(level));
+            Assert.That(unit.Health,Is.EqualTo(ClassicProgression.MaximumHealth(unit)/2));
+        }
+
+        /// <summary>Source dock endpoints allow loaded boats even when the authored land center is blocked.</summary>
+        [Test]
+        public void NativeCargoBoatUsesWaterEndpointAndConservesStock()
+        {
+            var files=LocalEliminationFiles();
+            var objects=System.Xml.Linq.XElement.Parse(System.Text.Encoding.UTF8.GetString(files["map.obj.xml"]));
+            objects.Add(System.Xml.Linq.XElement.Parse("<settlement id='11' player='1' classoffirstbuilding='RShipyard1' gold='500'><scriptobj class='RShipyard1' num='40' x='110' y='24'/></settlement>"));
+            files["map.obj.xml"]=System.Text.Encoding.UTF8.GetBytes(objects.ToString());
+            int bit=512+6; files["Terrain.pass.grid"][20+(bit>>3)]|=(byte)(1<<(bit&7));
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],4,3));
+            var baseline=new NativeMatchPlan(assembly,new ClassicMatchOptions(new[]{Civilization.Roman,Civilization.Gaul}),new[]{1,2});
+            using var match=Match.CreateAuthored(baseline.WithExperimentalWaterPorts(new Dictionary<int,int[]> { {40,new[]{120,24,160,24}} }));
+            Assert.That(match.TryGetNativeSettlement(11,out int site),Is.True);
+            Assert.That(match.NativeNavigation.IsWalkable(match.SettlementAt(site).Position),Is.False);
+            int yard=match.ShipyardAt(site);
+            Assert.That(match.CanCreateCargoBoat(1,yard,true,Match.SmallCargoLoad),Is.False);
+            Assert.That(match.QueueCreateCargoBoat(0,yard,true,Match.SmallCargoLoad),Is.True);
+            match.Step();
+            Assert.That(match.UnitCount,Is.EqualTo(1));
+            var boat=match.UnitAt(0);
+            Assert.That(boat.ClassId,Is.EqualTo(ClassicUnitClass.ShipS));
+            Assert.That(boat.CargoGold,Is.EqualTo(250));
+            Assert.That(match.SettlementEconomyAt(site).Gold,Is.EqualTo(250));
+            match.QueueTransport(0,boat.Id,site,TransportAction.UnloadGold);
+            match.Step();
+            Assert.That(match.SettlementEconomyAt(site).Gold,Is.EqualTo(500));
+            Assert.That(match.LivingCount(0),Is.Zero);
+        }
+
+        /// <summary>Land cargo creation uses validated hall access instead of the blocked authored center.</summary>
+        [Test]
+        public void NativeCargoMuleUsesAdmittedAccessPoint()
+        {
+            var files=LocalEliminationFiles();
+            int bit=187*512+187; files["Terrain.pass.grid"][20+(bit>>3)]|=(byte)(1<<(bit&7));
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],3,2));
+            var baseline=new NativeMatchPlan(assembly,new ClassicMatchOptions(new[]{Civilization.Roman,Civilization.Gaul}),new[]{1,2});
+            var plan=baseline.WithExperimentalAccessPoints(new Dictionary<int,int[]> { {20,new[]{3024,3000}},{21,Array.Empty<int>()},{22,Array.Empty<int>()} });
+            using var match=Match.CreateAuthored(plan);
+            int site=match.HomeSettlement(0);
+            Assert.That(match.NativeNavigation.IsWalkable(match.SettlementAt(site).Position),Is.False);
+            Assert.That(match.QueueCreateCargoMule(0,site,true,Match.SmallCargoLoad),Is.True);
+            match.Step();
+            var mule=match.UnitAt(0);
+            Assert.That(mule.ClassId,Is.EqualTo(ClassicUnitClass.Wagon));
+            Assert.That(mule.Position,Is.EqualTo(assembly.Project(3024,3000)));
+            Assert.That(mule.CargoGold,Is.EqualTo(250));
+            Assert.That(match.SettlementEconomyAt(site).Gold,Is.EqualTo(2250));
+        }
+
+        /// <summary>Destroying a native gate removes only its experimental dynamic panel; static pass bits stay blocked.</summary>
+        [Test]
+        public void DestroyedNativeGateDoesNotRecloseOrClearStaticBits()
+        {
+            var plan=ExperimentalGateFixture().WithExperimentalGatePanels(new Dictionary<int,int[]> { {21,new[]{449*512+62}} });
+            using var match=Match.CreateAuthored(plan);
+            Assert.That(match.TryGetNativeBinding(21,out var gate),Is.True);
+            var flags=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic;
+            typeof(Match).GetMethod("DamageStructure",flags).Invoke(match,new object[]{gate.RuntimeId,int.MaxValue});
+            Assert.That(match.StructureAt(gate.RuntimeId).Alive,Is.False);
+            Assert.That(match.NativeNavigation.IsBlocked(62,449),Is.False);
+            Assert.That(match.NativeNavigation.IsBlocked(64,449),Is.True);
+            Assert.That(match.QueueGateMode(0,gate.RuntimeId,ClassicGateMode.Closed),Is.False);
+            Assert.That(typeof(Match).GetMethod("TrySetNativeGatePanel",flags).Invoke(match,new object[]{gate.RuntimeId,false}),Is.False);
+        }
+
+        /// <summary>Neutral empty huts produce one item per interval; picking it up restarts the timer without duplicating inventory.</summary>
+        [Test]
+        public void NativeWitchHutRespawnsAfterPickup()
+        {
+            var files=LocalEliminationFiles();
+            var objects=System.Xml.Linq.XElement.Parse(System.Text.Encoding.UTF8.GetString(files["map.obj.xml"]));
+            objects.Add(System.Xml.Linq.XElement.Parse("<scriptobj class='Witch hut' num='40' player='15' x='4000' y='4000' inventorysize='0'/>"));
+            objects.Add(System.Xml.Linq.XElement.Parse("<scriptobj class='RHero6' num='41' player='1' x='4000' y='4000' Level='0'/>"));
+            files["map.obj.xml"]=System.Text.Encoding.UTF8.GetBytes(objects.ToString());
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],5,2));
+            using var match=Match.CreateAuthored(new NativeMatchPlan(assembly,new ClassicMatchOptions(new[]{Civilization.Roman,Civilization.Gaul}),new[]{1,2}));
+            Assert.That(match.TryGetNativeBinding(40,out var hut),Is.True);
+            Assert.That(hut.Kind,Is.EqualTo(NativeBindingKind.WitchHut));
+            Assert.That(match.TryGetNativeBinding(41,out var hero),Is.True);
+            var tickSetter=typeof(Match).GetProperty("Tick").GetSetMethod(true);
+            var resolve=typeof(Match).GetMethod("ResolveNativeWitchHuts",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic);
+            tickSetter.Invoke(match,new object[]{Match.WitchHutRespawnTicks-1}); resolve.Invoke(match,null);
+            Assert.That(match.GroundItemCount,Is.Zero);
+            tickSetter.Invoke(match,new object[]{Match.WitchHutRespawnTicks}); resolve.Invoke(match,null); resolve.Invoke(match,null);
+            Assert.That(match.GroundItemCount,Is.EqualTo(1));
+            var item=match.GroundItemAt(0).Item;
+            Assert.That(item.Kind,Is.EqualTo(ClassicItem.RyeSpikes));
+            Assert.That(match.QueueItemPickup(0,hero.RuntimeId,item.Id),Is.True);
+            match.Step();
+            Assert.That(match.GroundItemCount,Is.Zero);
+            Assert.That(match.InventoryAt(0,hero.RuntimeId,0).Id,Is.EqualTo(item.Id));
+            int collected=match.Tick;
+            tickSetter.Invoke(match,new object[]{collected+Match.WitchHutRespawnTicks-1}); resolve.Invoke(match,null);
+            Assert.That(match.GroundItemCount,Is.Zero);
+            tickSetter.Invoke(match,new object[]{collected+Match.WitchHutRespawnTicks}); resolve.Invoke(match,null);
+            Assert.That(match.GroundItemCount,Is.EqualTo(1));
+            Assert.That(match.GroundItemAt(0).Item.Id,Is.Not.EqualTo(item.Id));
         }
 
         /// <summary>Unknown diplomacy, human-only opponents, AI scripts and unsupported rules fail closed.</summary>

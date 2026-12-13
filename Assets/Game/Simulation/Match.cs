@@ -588,8 +588,7 @@ namespace Aoc.Simulation
 
         /// <summary>Check the destination against the current owner and navigation state.</summary>
         private bool OwnsTransportSite(int faction, int siteId) =>
-            (uint)siteId < (uint)settlements.Count && settlements[siteId].Owner == faction &&
-            (navigation == null || navigation.IsWalkable(settlements[siteId].Position));
+            (uint)siteId < (uint)settlements.Count && settlements[siteId].Owner == faction && TryLandCargoPoint(siteId,out _);
 
         /// <summary>Legacy default-map clamp; new systems use the owning world.</summary>
         public static Position Clamp(Position p) => WorldLayout.Prototype.Clamp(p);
@@ -631,7 +630,7 @@ namespace Aoc.Simulation
             if (ClassicRules && !benchmark && teutonCamps.Count != 0) AdvanceTeutonCamps();
             if (ClassicRules && !benchmark) ResolveStructures();
             if (!benchmark) { if (ClassicRules) ResolveClassicCapture(); else CaptureSettlements(); }
-            if (ClassicRules && !benchmark) { ResolveItemApproaches(); ResolveReligiousOrders(); ResolveTownActions(); ResolveInfrastructure(); ResolveJupiterOrders(); ResolveRituals(); ResolveGlobalRitual(); ResolveLoans(); EvaluateClassicVictory(); }
+            if (ClassicRules && !benchmark) { ResolveItemApproaches(); ResolveNativeWitchHuts(); ResolveReligiousOrders(); ResolveTownActions(); ResolveInfrastructure(); ResolveJupiterOrders(); ResolveRituals(); ResolveGlobalRitual(); ResolveLoans(); EvaluateClassicVictory(); }
             // The spatial grid still refers to the current dense slots here.
             if (ClassicRules && !benchmark)
             {
@@ -1048,9 +1047,19 @@ namespace Aoc.Simulation
                 UnitState mule = units[slot];
                 int siteId = mule.TransportSite;
                 bool owned = mule.OnField && CanTransportAt(mule, siteId, mule.TransportAction);
-                if (owned && mule.Position.DistanceSquared(CargoDestination(mule, siteId)) >
-                    (long)ClassicSupply.ArrivalRadius * ClassicSupply.ArrivalRadius)
-                { i++; continue; }
+                if (owned)
+                {
+                    Position arrival=CargoDestination(mule,siteId);
+                    if (mule.Position.DistanceSquared(arrival)>(long)ClassicSupply.ArrivalRadius*ClassicSupply.ArrivalRadius)
+                    {
+                        if (!mule.Destination.Equals(arrival))
+                        {
+                            mule.Destination=arrival; units[slot]=mule;
+                            if (routeHints!=null) routeHints[slot]=default;
+                        }
+                        i++; continue;
+                    }
+                }
                 int transferred = 0;
                 bool unloading = mule.TransportAction == TransportAction.UnloadFood || mule.TransportAction == TransportAction.UnloadGold;
                 if (owned)
