@@ -133,7 +133,7 @@ namespace Aoc.Prototype
                 {
                     int ritual = StonehengeRitualAt(point);
                     if (ritual >= 0) match.QueueGlobalRitual(0,(GlobalRitual)ritual,selectedStonehenge);
-                    else { selection.Clear(); selectedSettlement = selectedStructure = -1; pendingScoutSite = -1; selectedStonehenge = StonehengeAtPoint(point); pendingLearn = pendingEnter = pendingCapture = pendingExplore = pendingCatapult = pendingWrath = false; pendingRitual = null; pendingTactical = TacticalOrderMode.None; pendingTransport = TransportAction.None; ClearItemTarget(); }
+                    else { selection.Clear(); selectedIds.Clear(); selectedSettlement = selectedStructure = -1; selectedStonehenge = StonehengeAtPoint(point); TryCancelHudTarget(); formationMenuHero = -1; }
                 }
                 return mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame;
             }
@@ -141,7 +141,7 @@ namespace Aoc.Prototype
             {
                 if (mouse.leftButton.wasPressedThisFrame)
                 {
-                    if (ShowsScoutService && match.CanScoutArea(0,selectedSettlement)) pendingScoutSite = selectedSettlement;
+                    if (ShowsScoutService && match.CanScoutArea(0,selectedSettlement)) { TryCancelHudTarget(); pendingScoutSite = selectedSettlement; }
                     else if (ShowsOutpost) match.QueueOutpostSales(0,selectedSettlement,!match.OutpostSellsFood(0,selectedSettlement));
                 }
                 return mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame;
@@ -178,7 +178,7 @@ namespace Aoc.Prototype
                 { ClearItemTarget(); match.QueueItemDrop(0, hero, i); }
                 else if (!item.Empty && mouse.leftButton.wasPressedThisFrame)
                 {
-                    ClearItemTarget(); pendingCapture = pendingExplore = pendingWrath = false;
+                    TryCancelHudTarget();
                     bool transfer = keys != null && (keys.leftShiftKey.isPressed || keys.rightShiftKey.isPressed);
                     ClassicItemSpec spec = ClassicItems.Get(item.Kind);
                     if (transfer || spec.Targeted)

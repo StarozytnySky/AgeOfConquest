@@ -101,7 +101,7 @@ namespace Aoc.Prototype
         internal static bool Valid(Descriptor descriptor, bool requireBaseSkin = true)
         {
             if (descriptor == null || descriptor.schema != 1 || descriptor.entries == null ||
-                descriptor.entries.Length < 4 || descriptor.entries.Length > 400) return false;
+                descriptor.entries.Length < 4 || descriptor.entries.Length > 512) return false;
             var ids = new HashSet<string>(StringComparer.Ordinal);
             long pixels = 0, fontPixels = 0;
             foreach (var e in descriptor.entries)

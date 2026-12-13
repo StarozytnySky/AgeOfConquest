@@ -89,6 +89,16 @@ def class_contexts(data):
     return result, errors
 
 
+def command_details(raw):
+    """Preserve declaration order, repeated commands and ordered source/target rules."""
+    result = []
+    for node in ET.fromstring(raw).findall("cmd"):
+        result.append(dict(attributes=dict(node.attrib),
+                           rules=[dict(tag=child.tag, attributes=dict(child.attrib),
+                                       text=(child.text or "").strip()) for child in node]))
+    return result
+
+
 def cursor_header(raw):
     """Read Windows cursor directory entries without guessing their runtime role."""
     if len(raw) < 6:
@@ -135,6 +145,7 @@ def audit(source, hud):
     return dict(layouts=layouts, cursors=cursors, textures=len(manifest["entries"]),
                 emptyMenuSlots=menus,classContexts=contexts,unparsedClasses=parse_errors,
                 sourceCommands=[dict(c.attrib) for c in commands],
+                commandDetails=command_details(commands_raw),
                 minimapEmptyColor=None if not empty else dict(packed=int(empty[1]),rgb555=list(ck.rgb555(int(empty[1]))),
                     interpretation="Source constant; exact runtime role unresolved"),
                 commandDeclarations=dict(count=len(commands), buttons=sum(bool(c.get("button")) for c in commands),

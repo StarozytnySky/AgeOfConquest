@@ -122,7 +122,7 @@ namespace Aoc.Frontend
             if (!Keyboard.current.escapeKey.wasPressedThisFrame) return;
             switch (Screen)
             {
-                case ShellScreen.Playing: Pause(); break;
+                case ShellScreen.Playing: if (match == null || !match.TryCancelHudTarget()) Pause(); break;
                 case ShellScreen.Paused: Resume(); break;
                 case ShellScreen.Confirm: CancelConfirmation(); break;
                 case ShellScreen.Settings: CloseSettings(); break;
@@ -353,7 +353,7 @@ namespace Aoc.Frontend
                     match.ConfigurePlayers(ScenarioPlayers);
                     match.ConfigureEnvironment(ScenarioSeason, ScenarioWeather, ScenarioDayNightCycle);
                 }
-                match.AttachFrontend();
+                match.AttachFrontend(Pause);
                 match.ApplyPreferences(profiles.Active.preferences);
             }
             SceneManager.SetActiveScene(scene);

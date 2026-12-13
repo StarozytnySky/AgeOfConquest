@@ -172,6 +172,11 @@ def export(source, output):
             single(nation+"-item-frame",f"INTERFACE\\INFOBAR\\{nation.upper()}\\H_ITEMS.BMP",(0,255,0))
             single(nation+"-item-glow",f"INTERFACE\\INFOBAR\\{nation.upper()}\\H_ITEMSGLOW.BMP",(0,255,0))
             strip(nation+"-map",f"INTERFACE\\{cmd}\\EMPTYMENU\\MINIMAP.BMP")
+            # Exact source empty-menu art; QLoad/QSave object names are inverted in the INI.
+            for key, filename in (("help","HELP"),("diplomacy","DIPLOMACY"),("save","QSAVE"),
+                                  ("party","PARTY"),("notes","NOTES"),("load","QLOAD"),
+                                  ("main-menu","MAINMENU"),("chat","CHAT")):
+                strip(nation+"-empty-"+key,f"INTERFACE\\{cmd}\\EMPTYMENU\\{filename}.BMP")
             for id,filename in COMMANDS.items():
                 path=f"INTERFACE\\{cmd}\\ACTIONS\\{filename}.BMP"
                 if path in pack.entries:
@@ -202,7 +207,7 @@ def export(source, output):
             single("portrait-"+id,f"INTERFACE\\ICONS\\{filename}.BMP",(0,255,0))
         for id,filename in STATS.items():
             single("stat-"+id,f"INTERFACE\\INFOBAR\\COMMON\\{filename}.BMP",(0,0,0))
-        ck.require(len(entries) <= 400 and len({e["id"] for e in entries}) == len(entries), "Invalid HUD pack")
+        ck.require(len(entries) <= 512 and len({e["id"] for e in entries}) == len(entries), "Invalid HUD pack")
         (stage/"hud.json").write_text(json.dumps(dict(schema=1,entries=entries,missing=missing),separators=(",",":")),encoding="utf-8")
         stage.rename(output)
     return entries

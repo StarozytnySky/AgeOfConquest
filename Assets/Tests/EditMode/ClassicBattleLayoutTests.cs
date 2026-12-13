@@ -35,6 +35,86 @@ namespace Aoc.Tests
             Assert.That(safe.yMax * height, Is.LessThan(height - layout.Top.height));
         }
 
+        [TestCase(640, 480, false)]
+        [TestCase(1024, 768, false)]
+        [TestCase(1024, 768, true)]
+        [TestCase(1920, 1080, true)]
+        [TestCase(2560, 1440, false)]
+        [TestCase(3440, 1440, true)]
+        [TestCase(3840, 2160, false)]
+        public void NativeEmptyMenuUsesSourceGeometry(int width, int height, bool roman)
+        {
+            var layout = new ClassicBattleLayout(width, height, true, roman);
+            for (int i = 0; i < ClassicBattleLayout.NativeEmptyCommandCount; i++)
+            {
+                Rect slot = layout.NativeEmptyCommandRect(i);
+                Assert.That(slot.x / layout.Scale, Is.EqualTo(i * 71).Within(.001f));
+                Assert.That((slot.y - layout.Bottom.y) / layout.Scale, Is.EqualTo(1).Within(.001f));
+                Assert.That(slot.width / layout.Scale, Is.EqualTo(51).Within(.001f));
+                Assert.That(slot.height / layout.Scale, Is.EqualTo(51).Within(.001f));
+                Assert.That(slot.xMax, Is.LessThanOrEqualTo(width));
+                Assert.That(slot.yMax, Is.LessThanOrEqualTo(height));
+                Assert.That(layout.HitNativeEmptyCommand(slot.center), Is.EqualTo(i));
+                Assert.That(layout.HitNativeEmptyCommand(new Vector2(slot.xMax + 10 * layout.Scale, slot.center.y)), Is.EqualTo(-1));
+            }
+        }
+
+        [TestCase(false, false)]
+        [TestCase(false, true)]
+        [TestCase(true, false)]
+        [TestCase(true, true)]
+        public void NativeEmptyMenuDoesNotDispatchUnsupportedCommands(bool frontend, bool diplomacy)
+        {
+            for (int i = 0; i < ClassicBattleLayout.NativeEmptyCommandCount; i++)
+                Assert.That(PrototypeView.NativeEmptyCommandAvailable(i, frontend, diplomacy),
+                    Is.EqualTo(i == 1 && diplomacy || i == 6 && frontend || i == 8));
+        }
+
+        [Test]
+        public void NativeFormationButtonsPreserveExplicitSourceOrder()
+        {
+            Assert.That(PrototypeView.FormationCommand(0), Is.EqualTo(Aoc.Simulation.HeroFormation.Line));
+            Assert.That(PrototypeView.FormationCommand(1), Is.EqualTo(Aoc.Simulation.HeroFormation.Block));
+            Assert.That(PrototypeView.FormationCommand(2), Is.EqualTo(Aoc.Simulation.HeroFormation.HorseWings));
+            Assert.That(PrototypeView.FormationCommand(3), Is.EqualTo(Aoc.Simulation.HeroFormation.RangedWings));
+            Assert.Throws<System.ArgumentOutOfRangeException>(() => PrototypeView.FormationCommand(4));
+        }
+
+        [Test]
+        public void NativeEmptyMenuCannotReuseContextualButtonPress()
+        {
+            var capture = new ClassicCommandPress();
+            var selection = new List<int>();
+            capture.Capture((-1, -1, -1, 0, 7, 0), selection);
+            Assert.That(capture.Matches((-1, -1, -1, 0, 6, 0), selection), Is.False);
+            Assert.That(capture.Matches((-1, -1, -1, 0, 7, 0), selection), Is.True);
+            Assert.That(capture.Matches((-1, -1, -1, 0, 22, 0), selection), Is.False);
+        }
+
+        [Test]
+        public void CancelPendingTargetClearsLocalModesAndIsIdempotent()
+        {
+            var obj = new GameObject("Local targeting test");
+            try
+            {
+                var view = obj.AddComponent<PrototypeView>();
+                const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+                var type = typeof(PrototypeView);
+                var scout = type.GetField("pendingScoutSite", flags);
+                var learn = type.GetField("pendingLearn", flags);
+                var item = type.GetField("pendingItemHero", flags);
+                scout.SetValue(view, 8);
+                learn.SetValue(view, true);
+                item.SetValue(view, 2);
+                Assert.That(view.TryCancelHudTarget(), Is.True);
+                Assert.That(scout.GetValue(view), Is.EqualTo(-1));
+                Assert.That(learn.GetValue(view), Is.EqualTo(false));
+                Assert.That(item.GetValue(view), Is.EqualTo(-1));
+                Assert.That(view.TryCancelHudTarget(), Is.False);
+            }
+            finally { Object.DestroyImmediate(obj); }
+        }
+
         [Test]
         public void ScreenPointUsesBottomLeftOrigin()
         {

@@ -41,6 +41,13 @@ class NativeHudAuditTests(unittest.TestCase):
         self.assertEqual(rows["Hero"]["defaults"][0]["commands"][0]["name"],"board")
         self.assertEqual(errors,[r"CLASSES\BAD.SC.XML"])
 
+    def test_command_details_preserve_order_and_explicit_exclusions(self):
+        rows = audit.command_details(b'<commands><cmd name="move" priority="0"><src obj="Unit" sticky="yes"/><nsrc obj="Hero"/><cmdtext target="" default-text="Right click"/></cmd><cmd name="move" priority="2"/></commands>')
+        self.assertEqual([x["attributes"]["priority"] for x in rows], ["0", "2"])
+        self.assertEqual([x["tag"] for x in rows[0]["rules"]], ["src", "nsrc", "cmdtext"])
+        self.assertEqual(rows[0]["rules"][2]["attributes"]["target"], "")
+        self.assertEqual(rows[0]["rules"][1]["attributes"]["obj"], "Hero")
+
     def test_cursor_directory_multiple_images(self):
         raw = struct.pack("<HHH", 0, 2, 2) + struct.pack("<BBBBHHII", 32,32,0,0,2,3,1,38) + struct.pack("<BBBBHHII", 0,0,0,0,10,20,1,39) + b"ab"
         self.assertEqual(audit.cursor_header(raw)["images"], [

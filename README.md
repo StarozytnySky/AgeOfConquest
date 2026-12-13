@@ -1,4 +1,10 @@
-# Age of Conquest — 0.6.7.16.9 Native Context Panels & Authoritative HUD (candidate)
+# Age of Conquest — 0.6.7.16.10 Native Command Layout & Input (candidate)
+
+## Native Command Layout & Input (0.6.7.16.10)
+
+H01/H02/H05/H06 advance: implement original nine-slot empty-menu order and 51×51 reference geometry with 20px gaps for both factions. Diplomacy, frontend menu and overview use existing actions; six unsupported menu actions remain disabled, and the overview is a project adaptation of the Minimap button. Direct hero formation page preserves source line/block/horse-wings declaration order, with ranged wings retained as an explicit project adaptation. Cancel local targeting through the source cancel icon or Escape without clearing authoritative queued orders; guard pointer release against page/context changes. Stonehenge no longer advertises home recruitment. Preserve ordered source command attributes and 243 child rules for all 150 declarations. 445 HUD textures decoded and hashed, all 397 previous textures byte-identical; independent Fidelity verifier passed (75 body / 61 shadow atlases, 111 HUD textures). 264/264 Python tests in 28 suites; 14 new NUnit cases authored, not run. C03 historical offline completion retained, changed HUD/Fidelity exports reverified. All 36 runtime acceptance gates remain open.
+
+See `docs/ck/CK-0.6.7.16.10_NATIVE_COMMAND_CHECKPOINT.md`. Regenerate local `hud` and `fidelity` packs before testing. In local Classic HUD with no selection, select a settlement to recruit; Escape cancels targeting before opening the pause menu. F10 opens the frontend menu in that context (Ctrl+F10 retains shore preview).
 
 ## Native Context Panels & Authoritative HUD (0.6.7.16.9)
 

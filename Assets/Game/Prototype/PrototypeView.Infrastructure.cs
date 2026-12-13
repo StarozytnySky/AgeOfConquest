@@ -80,12 +80,16 @@ namespace Aoc.Prototype
             if (!BlocksInfrastructureHud(point)) return false;
             if (mouse.leftButton.wasPressedThisFrame)
             {
-                pendingLearn = false;
                 if (BlocksRitualHud(point))
                 {
-                    for (int i=0;i<4;i++) if (HasRitualSelection((ClassicRitual)i) && RitualRect((ClassicRitual)i).Contains(point)) { pendingRitual = (ClassicRitual)i; break; }
-                    pendingWrath = pendingCapture = pendingExplore = pendingEnter = pendingCatapult = false;
-                    pendingTactical = TacticalOrderMode.None; pendingTransport = TransportAction.None; ClearItemTarget();
+                    for (int i=0;i<4;i++) if (HasRitualSelection((ClassicRitual)i) && RitualRect((ClassicRitual)i).Contains(point))
+                    {
+                        var kind = (ClassicRitual)i;
+                        bool arm = pendingRitual != kind;
+                        TryCancelHudTarget();
+                        if (arm) pendingRitual = kind;
+                        break;
+                    }
                 }
                 else if (ShowsResearch && ResearchToggleRect().Contains(point)) { researchOpen=!researchOpen; researchPage=0; }
                 else if (ShowsResearch && researchOpen && ResearchPanelRect().Contains(point))
@@ -97,9 +101,9 @@ namespace Aoc.Prototype
                     { int index=ResearchRowIndex(row); if(index>=0) match.QueueResearch(0,selectedSettlement,index); break; }
                 }
                 else if (HasSacrificeSelection(false) && SacrificeRect(false).Contains(point))
-                { foreach(int id in selection) match.QueueMassHeal(0,id); pendingWrath=false; }
+                { TryCancelHudTarget(); foreach(int id in selection) match.QueueMassHeal(0,id); }
                 else if (HasSacrificeSelection(true) && SacrificeRect(true).Contains(point))
-                { pendingWrath=true; pendingTactical = TacticalOrderMode.None; pendingTransport = TransportAction.None; pendingCapture=pendingExplore=pendingEnter=false; ClearItemTarget(); }
+                { bool arm = !pendingWrath; TryCancelHudTarget(); pendingWrath = arm; }
             }
             return mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame;
         }
