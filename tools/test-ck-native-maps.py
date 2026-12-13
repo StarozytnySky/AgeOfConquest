@@ -12,6 +12,11 @@ maps = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(maps)
 
 
+assembly_spec = importlib.util.spec_from_file_location("native_assembly_audit", Path(__file__).with_name("inspect-ck-native-world.py"))
+assembly = importlib.util.module_from_spec(assembly_spec)
+assembly_spec.loader.exec_module(assembly)
+
+
 class NativeMapTests(unittest.TestCase):
     def fixture(self, count):
         raw = bytearray(count * 512)
@@ -20,6 +25,32 @@ class NativeMapTests(unittest.TestCase):
 
     def inode(self, raw, index, length, depth, pointers):
         struct.pack_into("<II" + "I" * len(pointers), raw, index * 512, length, depth, *pointers)
+
+    def test_diagnostic_navigation_does_not_double_count_water_and_pass(self):
+        # 128 x 128 source units = one coarse cell and 64 fine samples.
+        raw_pass = struct.pack("<4s4I", b"DIRG", 16, 1, 128, 128) + bytes([0x81] + [0]*7)
+        raw_terrain = struct.pack("<4s4I", b"DIRG", 64, 4, 128, 128) + bytes([0x0d, 0])
+        result = assembly.coarse_navigation(raw_pass, raw_terrain, 128, 128)
+        self.assertEqual(result["cells"], 1)
+        self.assertEqual(result["both"], 1)
+        self.assertEqual(result["blocked"], 1)
+        self.assertEqual(result["fineBlocked"], 17)
+        self.assertEqual(result["fineClear"], 47)
+
+    def test_diagnostic_navigation_retains_fine_clear_cells(self):
+        raw_pass = struct.pack("<4s4I", b"DIRG", 16, 1, 128, 128) + bytes([1]+[0]*7)
+        raw_terrain = struct.pack("<4s4I", b"DIRG", 64, 4, 128, 128) + bytes(2)
+        result = assembly.coarse_navigation(raw_pass, raw_terrain, 128, 128)
+        self.assertEqual(result["clear"], 0)
+        self.assertEqual(result["fineClear"], 63)
+
+    def test_runtime_offsets_cover_exact_source_variants(self):
+        code = (Path(__file__).resolve().parents[1] / "Assets/Game/Simulation/NativeWorldAssembly.cs").read_text(encoding="utf-8")
+        offsets = assembly.runtime_offsets(code)
+        self.assertEqual(len(offsets), 32)
+        self.assertEqual(offsets["rwalls2"], [[110,-1],[-110,-1]])
+        self.assertEqual(offsets["ggate1"], [[220,110],[-220,-110]])
+        self.assertEqual(offsets["gwalls6"], [[-110,8],[110,8]])
 
     def test_fragmented_direct_inode(self):
         raw = self.fixture(6)

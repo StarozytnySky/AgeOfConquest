@@ -1,3 +1,11 @@
+# 0.6.7.10.3 — Native World Assembly, Terrain Chunks & Topology (candidate)
+
+- Preserve original object attributes, direction/health, settlement economy and cave destination references; validate all original scenario/player payloads.
+- Assemble projected native world records, source class roles, unique settlement anchors and exact wall/gate joints; keep unresolved joints and owner codes unchanged.
+- Add native-resolution terrain chunk data with explicit height conversion, fine source land queries and a conservative diagnostic NavigationGrid adapter.
+- Add authored topology and fine/coarse land previews; keep Custom Map gameplay Start disabled and Random Map unchanged.
+- Independently verify all 22 original BFHPs, 550 payloads, 173 recognized source classes and 32 wall/gate point definitions. 150 Python tests passed; five NUnit tests authored, not run.
+
 # 0.6.7.10.2 — Native DIRG Decoding & Source World Preview (candidate)
 
 - Decode all six native grids in engine-independent C# and mirror the packed sample reader in Python.

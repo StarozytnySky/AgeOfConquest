@@ -100,6 +100,134 @@ namespace Aoc.Tests
             Assert.Throws<KeyNotFoundException>(() => NativeWorldSource.Load(64,64,n => files[n],2,1));
         }
 
+        /// <summary>Create an aligned source-world fixture with known asymmetrical wall joints and authored economy.</summary>
+        private static Dictionary<string, byte[]> NativeAssemblyFiles()
+        {
+            const int size = 8192;
+            var files = new Dictionary<string, byte[]>();
+            foreach (var layer in new[] { (NativeGridLayer.Decoration,64,16), (NativeGridLayer.Height,32,8),
+                (NativeGridLayer.Light,32,8), (NativeGridLayer.Pass,16,1), (NativeGridLayer.Terrain,64,4),
+                (NativeGridLayer.Transition,64,4) })
+                files[NativeMapGrid.FileName(layer.Item1)] = GridBytes(layer.Item2, layer.Item3, size, size,
+                    new byte[size / layer.Item2 * (size / layer.Item2) * layer.Item3 / 8]);
+            files["Terrain.pass.grid"][20] = 1;
+            files["Terrain.terrain.grid"][21] = 0x0d;
+            files["Terrain.height.grid"][20] = 23;
+            files["map.obj.xml"] = System.Text.Encoding.UTF8.GetBytes(
+                "<mapobject><settlement id=\"8\" player=\"16\" classoffirstbuilding=\"RTownhall\" population=\"40\" gold=\"2500\" food=\"200\" maxpopulation=\"100\">" +
+                "<scriptobj class=\"RTownhall\" num=\"20\" x=\"3000\" y=\"3000\"/>" +
+                "<scriptobj class=\"Rwalls2\" num=\"21\" x=\"1000\" y=\"1000\" dir.x=\"-2\" dir.y=\"3\" healthperc=\"75\"/>" +
+                "<scriptobj class=\"RTower01\" num=\"22\" x=\"1110\" y=\"999\"/>" +
+                "<scriptobj class=\"RTower02\" num=\"23\" x=\"890\" y=\"999\"/>" +
+                "<scriptobj class=\"RTower02\" num=\"24\" x=\"890\" y=\"999\"/>" +
+                "</settlement><scriptobj class=\"UnknownSourceClass\" num=\"29\" x=\"8192\" y=\"8192\"/></mapobject>");
+            return files;
+        }
+
+        /// <summary>Native projection, object identity, economy, variants and raw coordinates survive assembly.</summary>
+        [Test]
+        public void NativeAssemblyPreservesAuthoredObjectsAndEconomy()
+        {
+            var files = NativeAssemblyFiles();
+            var source = NativeWorldSource.Load(8192,8192,n => files[n],6,1);
+            var assembly = new NativeWorldAssembly(source);
+            Assert.That(assembly.World.HalfWidth, Is.EqualTo(64000));
+            Assert.That(assembly.Project(0,0), Is.EqualTo(new Position(-64000,64000)));
+            Assert.That(assembly.Project(4096,4096), Is.EqualTo(new Position(0,0)));
+            Assert.That(assembly.Project(8192,8192), Is.EqualTo(new Position(64000,-64000)));
+            Assert.That(assembly.Objects.Count, Is.EqualTo(6));
+            Assert.That(assembly.UnknownObjectCount, Is.EqualTo(1));
+            Assert.That(assembly.AnchorId(8), Is.EqualTo(20));
+            Assert.That(assembly.CopyMembers(8), Is.EqualTo(new[] {20,21,22,23,24}));
+            Assert.That(source.Settlements[0].Owner, Is.EqualTo(16));
+            Assert.That(source.Settlements[0].Gold, Is.EqualTo(2500));
+            Assert.That(source.Settlements[0].Population, Is.EqualTo(40));
+            Assert.That(source.Settlements[0].MaxPopulation, Is.EqualTo(100));
+            Assert.That(assembly.TryGetObject(21, out var wall), Is.True);
+            Assert.That(wall.Source.ClassName, Is.EqualTo("Rwalls2"));
+            Assert.That(wall.StructureKind, Is.EqualTo(ClassicStructureKind.Wall));
+            Assert.That(wall.Source.DirectionX, Is.EqualTo(-2));
+            Assert.That(wall.Source.HealthPercent, Is.EqualTo(75));
+            Assert.That(wall.Source.Attributes["healthperc"], Is.EqualTo("75"));
+            Assert.That(source.Settlements[0].Attributes["maxpopulation"], Is.EqualTo("100"));
+        }
+
+        /// <summary>Only unique exact tower joins are resolved; no arbitrary snap or deduplication.</summary>
+        [Test]
+        public void NativeAssemblyPreservesAmbiguousJoints()
+        {
+            var files = NativeAssemblyFiles();
+            var assembly = new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n => files[n],6,1));
+            Assert.That(assembly.WallJoints.Count, Is.EqualTo(2));
+            Assert.That(assembly.ExactJointCount, Is.EqualTo(1));
+            Assert.That(assembly.WallJoints[0].NativePoint, Is.EqualTo(new Position(1110,999)));
+            Assert.That(assembly.WallJoints[0].TowerId, Is.EqualTo(22));
+            Assert.That(assembly.WallJoints[1].ExactCandidates, Is.EqualTo(2));
+            Assert.That(assembly.WallJoints[1].TowerId, Is.Null);
+        }
+
+        /// <summary>Coarse land navigation conservatively blocks any native obstacle or water sample.</summary>
+        [Test]
+        public void NativeAssemblyNavigationUsesSourceMask()
+        {
+            var files = NativeAssemblyFiles();
+            var assembly = new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n => files[n],6,1));
+            var nav = assembly.CreateDiagnosticNavigation();
+            Assert.That(assembly.IsDiagnosticLandBlocked(0,0), Is.True);
+            Assert.That(assembly.IsDiagnosticLandBlocked(16,0), Is.False);
+            Assert.That(assembly.IsDiagnosticLandBlocked(128,0), Is.True);
+            Assert.That(nav.IsStaticBlocked(0,nav.DepthCells-1), Is.True);
+            Assert.That(nav.IsStaticBlocked(1,nav.DepthCells-1), Is.True);
+            Assert.That(nav.IsStaticBlocked(2,nav.DepthCells-1), Is.False);
+            Assert.That(nav.IsStaticBlocked(0,0), Is.False);
+        }
+
+        /// <summary>Chunk meshes retain raw heights, explicit scale, valid indices and identical shared boundaries.</summary>
+        [Test]
+        public void NativeChunkMeshesShareSourceEdges()
+        {
+            var files = NativeAssemblyFiles();
+            var assembly = new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n => files[n],6,1));
+            var a = assembly.BuildTerrainChunk(12,10,20); // northern row of four chunks
+            var b = assembly.BuildTerrainChunk(13,10,20);
+            Assert.That(a.Columns, Is.EqualTo(64));
+            Assert.That(a.Rows, Is.EqualTo(64));
+            Assert.That(a.Vertices.Count, Is.EqualTo(65*65));
+            Assert.That(a.Indices.Count, Is.EqualTo(64*64*6));
+            Assert.That(a.Vertices[0].RawHeight, Is.EqualTo(23));
+            Assert.That(a.Vertices[0].Height, Is.EqualTo(30));
+            for (int row = 0; row <= a.Rows; row++)
+            {
+                var left = a.Vertices[row * 65 + 64];
+                var right = b.Vertices[row * 65];
+                Assert.That(left.Position, Is.EqualTo(right.Position));
+                Assert.That(left.Height, Is.EqualTo(right.Height));
+                Assert.That(left.TerrainId, Is.EqualTo(right.TerrainId));
+            }
+            foreach (int index in a.Indices) Assert.That(index, Is.InRange(0,a.Vertices.Count-1));
+        }
+
+        /// <summary>Verify the scenario/player payloads and keep inactive off-map coordinates and raw relations.</summary>
+        [Test]
+        public void NativeScenarioKeepsInactiveSlotCoordinates()
+        {
+            var files = new Dictionary<string, byte[]>();
+            void Put(string name, string xml) => files[name] = System.Text.Encoding.UTF8.GetBytes(xml);
+            Put("game.xml", "<game><properties adventure=\"0\" victory_condition=\"1 Elimination\" season=\"spring\"/></game>");
+            Put("map.xml", "<map><size x=\"8192\" y=\"8192\"/><expl NoFog=\"0\"/></map>");
+            for (int i = 0; i < 16; i++)
+                Put("player"+i+".xml", $"<playerdata id=\"{i}\" startx=\"{(i == 6 ? 9000 : 0)}\" starty=\"0\" control=\"{(i < 2 ? "Both" : "Disabled")}\" relations=\"000035\"/>");
+            var metadata = NativeScenarioMetadata.Load(8192,8192,n => files[n]);
+            Assert.That(metadata.Players.Count, Is.EqualTo(16));
+            Assert.That(metadata.Players[6].X, Is.EqualTo(9000));
+            Assert.That(metadata.Players[6].HumanCapable, Is.False);
+            Assert.That(metadata.Players[0].AiCapable, Is.True);
+            Assert.That(metadata.Players[0].Attributes["relations"], Is.EqualTo("000035"));
+            Assert.That(metadata.GameProperties["victory_condition"], Is.EqualTo("1 Elimination"));
+            Put("player0.xml","<playerdata id=\"0\" startx=\"9000\" starty=\"0\" control=\"Both\"/>");
+            Assert.Throws<System.IO.InvalidDataException>(() => NativeScenarioMetadata.Load(8192,8192,n => files[n]));
+        }
+
         /// <summary>Every family supports reproducible heights and five reachable settlements on multiple scales.</summary>
         [TestCase(MapFamily.Continent, 1, int.MinValue)] [TestCase(MapFamily.Continent, 4, -792389973)]
         [TestCase(MapFamily.Coastal, 1, int.MinValue)] [TestCase(MapFamily.Coastal, 4, -792389973)]

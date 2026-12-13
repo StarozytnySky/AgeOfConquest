@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using Aoc.Simulation;
 using System.Security.Cryptography;
 using UnityEngine;
-using Aoc.Simulation;
 
 namespace Aoc.Frontend
 {
@@ -142,6 +142,122 @@ namespace Aoc.Frontend
             if (map == null) throw new ArgumentNullException(nameof(map));
             return NativeWorldSource.Load(map.width, map.height, name => LoadPayload(map, name),
                 map.objectCount, map.settlementCount);
+        }
+
+        /// <summary>Check all original scenario/player payloads against the displayed catalog before assembling.</summary>
+        internal static NativeScenarioMetadata LoadScenario(Map map)
+        {
+            var scenario = NativeScenarioMetadata.Load(map.width, map.height, name => LoadPayload(map, name));
+            foreach (var declared in map.players)
+            {
+                var verified = scenario.Players[declared.id];
+                if (verified.Name != declared.name || verified.Race != declared.race || verified.Control != declared.control ||
+                    verified.X != declared.x || verified.Y != declared.y)
+                    throw new InvalidDataException("Native player metadata does not match the catalog.");
+            }
+            if (!scenario.GameProperties.TryGetValue("season", out string season) || season != map.season)
+                throw new InvalidDataException("Native season does not match the catalog.");
+            return scenario;
+        }
+
+        /// <summary>Draw actual authored positions and wall connections over diagnostic source terrain.</summary>
+        internal static Texture2D LoadAssemblyPreview(NativeWorldAssembly assembly, NavigationGrid navigation = null, bool fineLand = false)
+        {
+            int width = Math.Max(1, PreviewSize * assembly.Source.Width / Math.Max(assembly.Source.Width, assembly.Source.Height));
+            int height = Math.Max(1, PreviewSize * assembly.Source.Height / Math.Max(assembly.Source.Width, assembly.Source.Height));
+            var pixels = new Color32[width * height];
+            var terrain = assembly.Source.Grid(NativeGridLayer.Terrain);
+            var light = assembly.Source.Grid(NativeGridLayer.Light);
+            for (int y = 0; y < height; y++)
+            for (int x = 0; x < width; x++)
+            {
+                int sx = x * assembly.Source.Width / width, sy = y * assembly.Source.Height / height;
+                var color = TerrainColor(terrain.SampleAt(sx, sy));
+                if (navigation != null || fineLand)
+                {
+                    bool blocked;
+                    if (fineLand) blocked = assembly.IsDiagnosticLandBlocked(sx, sy);
+                    else
+                    {
+                        int cellX = sx * navigation.WidthCells / assembly.Source.Width;
+                        int cellZ = navigation.DepthCells - 1 - sy * navigation.DepthCells / assembly.Source.Height;
+                        blocked = navigation.IsBlocked(cellX, cellZ);
+                    }
+                    color = blocked ? new Color32(100, 54, 45, 255) : new Color32(66, 116, 77, 255);
+                }
+                else
+                {
+                    // Visual contrast only; the engine's original light response is still unknown.
+                    int factor = 144 + light.SampleAt(sx, sy) / 2;
+                    color = new Color32((byte)(color.r * factor / 272), (byte)(color.g * factor / 272),
+                        (byte)(color.b * factor / 272), 255);
+                }
+                pixels[(height - 1 - y) * width + x] = color;
+            }
+
+            // Preserve source-space geometry, including the unresolved ends. Never snap to a nearby tower.
+            foreach (var obj in assembly.Objects)
+            {
+                var source = obj.Source;
+                if (NativeWorldAssembly.TryWallOffsets(source.ClassName, out Position a, out Position b))
+                {
+                    DrawLine(source.X + a.X, source.Y + a.Z, source.X + b.X, source.Y + b.Z,
+                        obj.Role == NativeObjectRole.Gate ? new Color32(245, 180, 77, 255) : new Color32(213, 203, 180, 255));
+                    continue;
+                }
+                Color32 marker;
+                int radius = 0;
+                switch (obj.Role)
+                {
+                    case NativeObjectRole.Center: marker = new Color32(255, 236, 150, 255); radius = 2; break;
+                    case NativeObjectRole.Tower: marker = new Color32(229, 222, 207, 255); radius = 1; break;
+                    case NativeObjectRole.Service: case NativeObjectRole.House: case NativeObjectRole.Port:
+                        marker = new Color32(205, 164, 112, 255); break;
+                    case NativeObjectRole.Camp: case NativeObjectRole.Cave: case NativeObjectRole.Ruin: case NativeObjectRole.Stonehenge:
+                    case NativeObjectRole.ItemHolder: case NativeObjectRole.Landmark:
+                        marker = new Color32(179, 150, 220, 255); radius = 1; break;
+                    case NativeObjectRole.Unit: marker = new Color32(105, 207, 235, 255); break;
+                    case NativeObjectRole.Unknown: marker = new Color32(245, 92, 178, 255); break;
+                    default: continue; // Other roles remain in the assembly, not necessarily visible at map overview scale.
+                }
+                int px = PixelX(source.X), py = PixelY(source.Y);
+                for (int dy = -radius; dy <= radius; dy++)
+                for (int dx = -radius; dx <= radius; dx++) Put(px + dx, py + dy, marker);
+            }
+            foreach (var joint in assembly.WallJoints)
+                if (!joint.TowerId.HasValue)
+                    Put(PixelX(joint.NativePoint.X), PixelY(joint.NativePoint.Z), new Color32(255, 83, 91, 255));
+
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
+            try
+            {
+                texture.name = fineLand ? "Native source land mask" : navigation == null ? "Native authored topology" : "Native coarse navigation";
+                texture.filterMode = FilterMode.Point; texture.wrapMode = TextureWrapMode.Clamp;
+                texture.SetPixels32(pixels); texture.Apply(false, true);
+                return texture;
+            }
+            catch { UnityEngine.Object.Destroy(texture); throw; }
+
+            int PixelX(int x) => (int)((long)x * (width - 1) / assembly.Source.Width);
+            int PixelY(int y) => height - 1 - (int)((long)y * (height - 1) / assembly.Source.Height);
+            void Put(int x, int y, Color32 color)
+            {
+                if ((uint)x < (uint)width && (uint)y < (uint)height) pixels[y * width + x] = color;
+            }
+            void DrawLine(int x0, int y0, int x1, int y1, Color32 color)
+            {
+                int x = PixelX(x0), y = PixelY(y0), endX = PixelX(x1), endY = PixelY(y1);
+                int dx = Math.Abs(endX - x), sx = x < endX ? 1 : -1;
+                int dy = -Math.Abs(endY - y), sy = y < endY ? 1 : -1, err = dx + dy;
+                while (true)
+                {
+                    Put(x, y, color);
+                    if (x == endX && y == endY) break;
+                    int e = 2 * err;
+                    if (e >= dy) { err += dy; x += sx; }
+                    if (e <= dx) { err += dx; y += sy; }
+                }
+            }
         }
 
         // Representative RGB averages from the original spring terrain VQ textures (not the native minimap algorithm).

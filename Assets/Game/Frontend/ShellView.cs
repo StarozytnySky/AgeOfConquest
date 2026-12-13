@@ -290,7 +290,8 @@ namespace Aoc.Frontend
             var layerPicker = new DropdownField("Preview layer", new List<string>
             {
                 "Terrain IDs + starts", "Object positions", "Height (raw byte)", "Light (raw byte)",
-                "Pass mask (raw bits)", "Transition (raw IDs)", "Decoration (presence)"
+                "Pass mask (raw bits)", "Transition (raw IDs)", "Decoration (presence)",
+                "Authored settlement topology", "Conservative land navigation", "Source-resolution land mask"
             }, 0) { name = "native-map-layer-picker" };
             var preview = new Image { scaleMode = ScaleMode.ScaleToFit };
             preview.style.width = 320;
@@ -299,6 +300,9 @@ namespace Aoc.Frontend
             var warning = Text("", "notice");
             warning.enableRichText = false;
             NativeWorldSource source = null;
+            NativeWorldAssembly assembly = null;
+            NativeScenarioMetadata scenario = null;
+            NavigationGrid diagnosticNavigation = null;
             string loadedMapId = null;
             void UpdateMap()
             {
@@ -313,13 +317,24 @@ namespace Aoc.Frontend
                 {
                     if (loadedMapId != map.id || source == null)
                     {
-                        source = null;
+                        source = null; assembly = null; scenario = null; diagnosticNavigation = null;
                         loadedMapId = null;
-                        source = NativeMapCatalog.LoadWorldSource(map);
+                        var candidate = NativeMapCatalog.LoadWorldSource(map);
+                        var metadata = NativeMapCatalog.LoadScenario(map);
+                        var assembled = new NativeWorldAssembly(candidate);
+                        source = candidate; scenario = metadata; assembly = assembled;
                         loadedMapId = map.id;
                     }
-                    details.text += "\nSource grids and object index: validated.";
-                    nativeMapPreview = layerPicker.index == 1 ? NativeMapCatalog.LoadPreview(map)
+                    details.text += $"\nSource grids, scenario and player declarations: validated.\n" +
+                        $"Wall joints: {assembly.ExactJointCount}/{assembly.WallJoints.Count} exact; unclassified objects: {assembly.UnknownObjectCount}.";
+                    if (scenario.GameProperties.TryGetValue("victory_condition", out string victory))
+                        details.text += "\nOriginal victory declaration: " + victory;
+                    if (layerPicker.index == 8 && diagnosticNavigation == null)
+                        diagnosticNavigation = assembly.CreateDiagnosticNavigation();
+                    nativeMapPreview = layerPicker.index == 7 ? NativeMapCatalog.LoadAssemblyPreview(assembly)
+                        : layerPicker.index == 8 ? NativeMapCatalog.LoadAssemblyPreview(assembly, diagnosticNavigation)
+                        : layerPicker.index == 9 ? NativeMapCatalog.LoadAssemblyPreview(assembly, fineLand: true)
+                        : layerPicker.index == 1 ? NativeMapCatalog.LoadPreview(map)
                         : NativeMapCatalog.LoadGridPreview(source, map, layerPicker.index switch
                         {
                             0 => NativeGridLayer.Terrain, 2 => NativeGridLayer.Height, 3 => NativeGridLayer.Light,
@@ -334,7 +349,7 @@ namespace Aoc.Frontend
             panel.Add(details);
             panel.Add(description);
             panel.Add(layerPicker);
-            panel.Add(Text("Native XY samples — diagnostic, not engine projection. Terrain uses representative spring texture colors and gold crosses for declared player starts; pass bits are not interpreted as walkability. Numbered object markers show declared player positions.", "muted"));
+            panel.Add(Text("Native XY samples — diagnostic, not engine projection. Terrain uses representative spring texture colors and gold crosses for declared player starts; pass bits are not interpreted as walkability. Topology uses exact source wall points: yellow gates, red unresolved joints, magenta unclassified objects. Land views compare a conservative coarse mask with sampled source-resolution bits, not dynamic native pathfinding.", "muted"));
             panel.Add(preview);
             panel.Add(warning);
             Disabled(panel, "Start original map — pending world integration");
