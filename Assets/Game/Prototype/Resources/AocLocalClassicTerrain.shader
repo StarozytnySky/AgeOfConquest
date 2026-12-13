@@ -17,6 +17,7 @@ Shader "AgeOfConquest/LocalClassicTerrain"
         _Layer14 ("CK layer 14", 2D) = "white" {}
         _Corners ("Corner IDs", 2D) = "black" {}
         _Transitions ("Original transition masks", 2D) = "black" {}
+        _TexelDensity ("Source texels per world unit", Vector) = (32,23,0,0)
         _Grid ("Grid origin and inverse step", Vector) = (0,0,1,0)
         _GridSize ("Grid size and inverse", Vector) = (1,1,1,1)
         _EnvironmentLight ("Environment light", Float) = 1
@@ -52,7 +53,7 @@ Shader "AgeOfConquest/LocalClassicTerrain"
             TEXTURE2D(_Corners); SAMPLER(sampler_Corners);
             TEXTURE2D(_Transitions); SAMPLER(sampler_Transitions);
             CBUFFER_START(UnityPerMaterial)
-                float4 _Grid, _GridSize;
+                float4 _Grid, _GridSize, _TexelDensity;
                 float _EnvironmentLight, _WaterMode, _WaterTransitionsEnabled, _WavePhase;
                 float4 _Layer0_TexelSize; float4 _Layer3_TexelSize; float4 _Layer4_TexelSize; float4 _Layer5_TexelSize; float4 _Layer6_TexelSize; float4 _Layer7_TexelSize; float4 _Layer8_TexelSize; float4 _Layer9_TexelSize; float4 _Layer10_TexelSize; float4 _Layer11_TexelSize; float4 _Layer12_TexelSize; float4 _Layer13_TexelSize; float4 _Layer14_TexelSize;
             CBUFFER_END
@@ -71,7 +72,7 @@ Shader "AgeOfConquest/LocalClassicTerrain"
             // Retain original texture dimensions, global phase and repeating UVs.
             half3 ReadLayer(int layer, float2 p, float2 dx, float2 dy)
             {
-                p *= float2(32,23); dx *= float2(32,23); dy *= float2(32,23);
+                p *= _TexelDensity.xy; dx *= _TexelDensity.xy; dy *= _TexelDensity.xy;
                 if (layer == 3) return SAMPLE_TEXTURE2D_GRAD(_Layer3, sampler_Layer0, p * _Layer3_TexelSize.xy, dx * _Layer3_TexelSize.xy, dy * _Layer3_TexelSize.xy).rgb;
                 if (layer == 4) return SAMPLE_TEXTURE2D_GRAD(_Layer4, sampler_Layer0, p * _Layer4_TexelSize.xy, dx * _Layer4_TexelSize.xy, dy * _Layer4_TexelSize.xy).rgb;
                 if (layer == 5) return SAMPLE_TEXTURE2D_GRAD(_Layer5, sampler_Layer0, p * _Layer5_TexelSize.xy, dx * _Layer5_TexelSize.xy, dy * _Layer5_TexelSize.xy).rgb;
@@ -162,7 +163,7 @@ Shader "AgeOfConquest/LocalClassicTerrain"
             #pragma fragment FragDepth
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             CBUFFER_START(UnityPerMaterial)
-                float4 _Grid, _GridSize;
+                float4 _Grid, _GridSize, _TexelDensity;
                 float _EnvironmentLight, _WaterMode, _WaterTransitionsEnabled, _WavePhase;
                 float4 _Layer0_TexelSize; float4 _Layer3_TexelSize; float4 _Layer4_TexelSize; float4 _Layer5_TexelSize; float4 _Layer6_TexelSize; float4 _Layer7_TexelSize; float4 _Layer8_TexelSize; float4 _Layer9_TexelSize; float4 _Layer10_TexelSize; float4 _Layer11_TexelSize; float4 _Layer12_TexelSize; float4 _Layer13_TexelSize; float4 _Layer14_TexelSize;
             CBUFFER_END

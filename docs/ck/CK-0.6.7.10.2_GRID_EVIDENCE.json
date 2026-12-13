@@ -1,0 +1,1172 @@
+{
+  "schema": 1,
+  "mapCount": 22,
+  "maps": [
+    {
+      "id": "554f3470bf3d895023498d6a",
+      "name": "Ascendancy (normal)",
+      "sourceSha256": "554f3470bf3d895023498d6a2ff4713599e2a2ae41641702b01b621da1fc3a82",
+      "objects": 296,
+      "settlements": 44,
+      "grids": {
+        "Terrain.decor.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 65294
+        },
+        "Terrain.height.grid": {
+          "samples": 262144,
+          "minimum": 0,
+          "maximum": 255
+        },
+        "Terrain.light.grid": {
+          "samples": 262144,
+          "minimum": 0,
+          "maximum": 21
+        },
+        "Terrain.pass.grid": {
+          "samples": 1048576,
+          "minimum": 0,
+          "maximum": 1
+        },
+        "Terrain.terrain.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 14
+        },
+        "Terrain.trans.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 0
+        }
+      },
+      "horizontalEdges": 65280,
+      "lowNibbleDisagreements": 24087,
+      "highNibbleDisagreements": 30799
+    },
+    {
+      "id": "8a058bd40382d02e25a8c2fd",
+      "name": "Battle for Stonehenge (normal)",
+      "sourceSha256": "8a058bd40382d02e25a8c2fd889d1da940e2c7558d46dc94c04852e51d3d34f0",
+      "objects": 956,
+      "settlements": 67,
+      "grids": {
+        "Terrain.decor.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 65394
+        },
+        "Terrain.height.grid": {
+          "samples": 262144,
+          "minimum": 0,
+          "maximum": 255
+        },
+        "Terrain.light.grid": {
+          "samples": 262144,
+          "minimum": 0,
+          "maximum": 21
+        },
+        "Terrain.pass.grid": {
+          "samples": 1048576,
+          "minimum": 0,
+          "maximum": 1
+        },
+        "Terrain.terrain.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 14
+        },
+        "Terrain.trans.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 0
+        }
+      },
+      "horizontalEdges": 65280,
+      "lowNibbleDisagreements": 31139,
+      "highNibbleDisagreements": 34894
+    },
+    {
+      "id": "2702de0331541304b97f3afb",
+      "name": "Four kingdoms (normal)",
+      "sourceSha256": "2702de0331541304b97f3afb4336cc3097406adfaa7879186db3f76e28e7aad8",
+      "objects": 582,
+      "settlements": 41,
+      "grids": {
+        "Terrain.decor.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 65296
+        },
+        "Terrain.height.grid": {
+          "samples": 262144,
+          "minimum": 0,
+          "maximum": 255
+        },
+        "Terrain.light.grid": {
+          "samples": 262144,
+          "minimum": 0,
+          "maximum": 21
+        },
+        "Terrain.pass.grid": {
+          "samples": 1048576,
+          "minimum": 0,
+          "maximum": 1
+        },
+        "Terrain.terrain.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 14
+        },
+        "Terrain.trans.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 0
+        }
+      },
+      "horizontalEdges": 65280,
+      "lowNibbleDisagreements": 29658,
+      "highNibbleDisagreements": 31917
+    },
+    {
+      "id": "b6b168ec93aae13bdfbb2f7f",
+      "name": "I of the sea (normal)",
+      "sourceSha256": "b6b168ec93aae13bdfbb2f7fbd6a7ff8514703a39bf9dea2a583873e9db65a92",
+      "objects": 645,
+      "settlements": 48,
+      "grids": {
+        "Terrain.decor.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 65307
+        },
+        "Terrain.height.grid": {
+          "samples": 262144,
+          "minimum": 0,
+          "maximum": 230
+        },
+        "Terrain.light.grid": {
+          "samples": 262144,
+          "minimum": 0,
+          "maximum": 21
+        },
+        "Terrain.pass.grid": {
+          "samples": 1048576,
+          "minimum": 0,
+          "maximum": 1
+        },
+        "Terrain.terrain.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 14
+        },
+        "Terrain.trans.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 0
+        }
+      },
+      "horizontalEdges": 65280,
+      "lowNibbleDisagreements": 25344,
+      "highNibbleDisagreements": 28589
+    },
+    {
+      "id": "e3b806622feca10a168d44b0",
+      "name": "Island chaos (normal)",
+      "sourceSha256": "e3b806622feca10a168d44b03b99ee824c4e75d2a0aedf6f4a2ff665ea7fd6dc",
+      "objects": 561,
+      "settlements": 52,
+      "grids": {
+        "Terrain.decor.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 65308
+        },
+        "Terrain.height.grid": {
+          "samples": 262144,
+          "minimum": 0,
+          "maximum": 252
+        },
+        "Terrain.light.grid": {
+          "samples": 262144,
+          "minimum": 0,
+          "maximum": 21
+        },
+        "Terrain.pass.grid": {
+          "samples": 1048576,
+          "minimum": 0,
+          "maximum": 1
+        },
+        "Terrain.terrain.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 14
+        },
+        "Terrain.trans.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 0
+        }
+      },
+      "horizontalEdges": 65280,
+      "lowNibbleDisagreements": 25517,
+      "highNibbleDisagreements": 28705
+    },
+    {
+      "id": "aaa5e85797a70ab7c914f720",
+      "name": "Island troubles (huge)",
+      "sourceSha256": "aaa5e85797a70ab7c914f720d0743dba9fe9de56ba5285ef88f9f9a739f2df40",
+      "objects": 1119,
+      "settlements": 138,
+      "grids": {
+        "Terrain.decor.grid": {
+          "samples": 262144,
+          "minimum": 0,
+          "maximum": 65393
+        },
+        "Terrain.height.grid": {
+          "samples": 1048576,
+          "minimum": 0,
+          "maximum": 255
+        },
+        "Terrain.light.grid": {
+          "samples": 1048576,
+          "minimum": 0,
+          "maximum": 21
+        },
+        "Terrain.pass.grid": {
+          "samples": 4194304,
+          "minimum": 0,
+          "maximum": 1
+        },
+        "Terrain.terrain.grid": {
+          "samples": 262144,
+          "minimum": 0,
+          "maximum": 14
+        },
+        "Terrain.trans.grid": {
+          "samples": 262144,
+          "minimum": 0,
+          "maximum": 0
+        }
+      },
+      "horizontalEdges": 261632,
+      "lowNibbleDisagreements": 82345,
+      "highNibbleDisagreements": 96877
+    },
+    {
+      "id": "b2567185e7b2c202e0efab36",
+      "name": "Island war (normal)",
+      "sourceSha256": "b2567185e7b2c202e0efab36e15d48221090bda5f7c9c760d7c031e0ed5e7a27",
+      "objects": 524,
+      "settlements": 53,
+      "grids": {
+        "Terrain.decor.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 65428
+        },
+        "Terrain.height.grid": {
+          "samples": 262144,
+          "minimum": 0,
+          "maximum": 204
+        },
+        "Terrain.light.grid": {
+          "samples": 262144,
+          "minimum": 0,
+          "maximum": 21
+        },
+        "Terrain.pass.grid": {
+          "samples": 1048576,
+          "minimum": 0,
+          "maximum": 1
+        },
+        "Terrain.terrain.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 14
+        },
+        "Terrain.trans.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 0
+        }
+      },
+      "horizontalEdges": 65280,
+      "lowNibbleDisagreements": 21458,
+      "highNibbleDisagreements": 25321
+    },
+    {
+      "id": "bf0b1c0722f94d74f91a6db4",
+      "name": "Mountain battlegrounds (normal)",
+      "sourceSha256": "bf0b1c0722f94d74f91a6db423c722f316fe87967f18d91a849e17a53cb47bbe",
+      "objects": 450,
+      "settlements": 64,
+      "grids": {
+        "Terrain.decor.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 65392
+        },
+        "Terrain.height.grid": {
+          "samples": 262144,
+          "minimum": 0,
+          "maximum": 255
+        },
+        "Terrain.light.grid": {
+          "samples": 262144,
+          "minimum": 0,
+          "maximum": 21
+        },
+        "Terrain.pass.grid": {
+          "samples": 1048576,
+          "minimum": 0,
+          "maximum": 1
+        },
+        "Terrain.terrain.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 14
+        },
+        "Terrain.trans.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 0
+        }
+      },
+      "horizontalEdges": 65280,
+      "lowNibbleDisagreements": 31881,
+      "highNibbleDisagreements": 34141
+    },
+    {
+      "id": "f36d96a98e0381b023f74012",
+      "name": "North and South (normal)",
+      "sourceSha256": "f36d96a98e0381b023f740127cda09ae9d6a4e17806819398c21eae1796ba76b",
+      "objects": 524,
+      "settlements": 41,
+      "grids": {
+        "Terrain.decor.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 65391
+        },
+        "Terrain.height.grid": {
+          "samples": 262144,
+          "minimum": 0,
+          "maximum": 255
+        },
+        "Terrain.light.grid": {
+          "samples": 262144,
+          "minimum": 0,
+          "maximum": 21
+        },
+        "Terrain.pass.grid": {
+          "samples": 1048576,
+          "minimum": 0,
+          "maximum": 1
+        },
+        "Terrain.terrain.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 14
+        },
+        "Terrain.trans.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 0
+        }
+      },
+      "horizontalEdges": 65280,
+      "lowNibbleDisagreements": 30535,
+      "highNibbleDisagreements": 33455
+    },
+    {
+      "id": "b32f066335c474037b22b9d3",
+      "name": "River of Teutons (normal)",
+      "sourceSha256": "b32f066335c474037b22b9d34ba8e9c6f2335ec77f0ace2338d3a96ce7c77129",
+      "objects": 424,
+      "settlements": 47,
+      "grids": {
+        "Terrain.decor.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 65394
+        },
+        "Terrain.height.grid": {
+          "samples": 262144,
+          "minimum": 0,
+          "maximum": 255
+        },
+        "Terrain.light.grid": {
+          "samples": 262144,
+          "minimum": 0,
+          "maximum": 21
+        },
+        "Terrain.pass.grid": {
+          "samples": 1048576,
+          "minimum": 0,
+          "maximum": 1
+        },
+        "Terrain.terrain.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 14
+        },
+        "Terrain.trans.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 0
+        }
+      },
+      "horizontalEdges": 65280,
+      "lowNibbleDisagreements": 26897,
+      "highNibbleDisagreements": 30650
+    },
+    {
+      "id": "ad41e71246a557a078973f04",
+      "name": "Riverside (small)",
+      "sourceSha256": "ad41e71246a557a078973f043d26e69f89cc2f34f0a780a56aaf9687b0ea9833",
+      "objects": 274,
+      "settlements": 12,
+      "grids": {
+        "Terrain.decor.grid": {
+          "samples": 16384,
+          "minimum": 0,
+          "maximum": 65410
+        },
+        "Terrain.height.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 191
+        },
+        "Terrain.light.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 21
+        },
+        "Terrain.pass.grid": {
+          "samples": 262144,
+          "minimum": 0,
+          "maximum": 1
+        },
+        "Terrain.terrain.grid": {
+          "samples": 16384,
+          "minimum": 0,
+          "maximum": 14
+        },
+        "Terrain.trans.grid": {
+          "samples": 16384,
+          "minimum": 0,
+          "maximum": 0
+        }
+      },
+      "horizontalEdges": 16256,
+      "lowNibbleDisagreements": 4480,
+      "highNibbleDisagreements": 6233
+    },
+    {
+      "id": "b0e6f13d4cc39d88ca982bd1",
+      "name": "Shattered lands (normal)",
+      "sourceSha256": "b0e6f13d4cc39d88ca982bd163caa6a95bf80c875db5da7620a49432df4f84f8",
+      "objects": 613,
+      "settlements": 66,
+      "grids": {
+        "Terrain.decor.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 65394
+        },
+        "Terrain.height.grid": {
+          "samples": 262144,
+          "minimum": 0,
+          "maximum": 255
+        },
+        "Terrain.light.grid": {
+          "samples": 262144,
+          "minimum": 0,
+          "maximum": 21
+        },
+        "Terrain.pass.grid": {
+          "samples": 1048576,
+          "minimum": 0,
+          "maximum": 1
+        },
+        "Terrain.terrain.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 14
+        },
+        "Terrain.trans.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 0
+        }
+      },
+      "horizontalEdges": 65280,
+      "lowNibbleDisagreements": 27475,
+      "highNibbleDisagreements": 31362
+    },
+    {
+      "id": "ac8fb6c3010a7c69c4f270da",
+      "name": "The battle for survival (normal)",
+      "sourceSha256": "ac8fb6c3010a7c69c4f270dae7813ffa0458ed06c73c896abb9adf10b12dc190",
+      "objects": 518,
+      "settlements": 54,
+      "grids": {
+        "Terrain.decor.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 65322
+        },
+        "Terrain.height.grid": {
+          "samples": 262144,
+          "minimum": 0,
+          "maximum": 255
+        },
+        "Terrain.light.grid": {
+          "samples": 262144,
+          "minimum": 0,
+          "maximum": 21
+        },
+        "Terrain.pass.grid": {
+          "samples": 1048576,
+          "minimum": 0,
+          "maximum": 1
+        },
+        "Terrain.terrain.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 14
+        },
+        "Terrain.trans.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 0
+        }
+      },
+      "horizontalEdges": 65280,
+      "lowNibbleDisagreements": 32702,
+      "highNibbleDisagreements": 35306
+    },
+    {
+      "id": "f3602237738d7f06d6950f79",
+      "name": "The cross shaped islands (normal)",
+      "sourceSha256": "f3602237738d7f06d6950f7921fc438df9128ef02ac09941bb9120b539c413b3",
+      "objects": 1139,
+      "settlements": 36,
+      "grids": {
+        "Terrain.decor.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 65392
+        },
+        "Terrain.height.grid": {
+          "samples": 262144,
+          "minimum": 0,
+          "maximum": 255
+        },
+        "Terrain.light.grid": {
+          "samples": 262144,
+          "minimum": 0,
+          "maximum": 21
+        },
+        "Terrain.pass.grid": {
+          "samples": 1048576,
+          "minimum": 0,
+          "maximum": 1
+        },
+        "Terrain.terrain.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 14
+        },
+        "Terrain.trans.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 0
+        }
+      },
+      "horizontalEdges": 65280,
+      "lowNibbleDisagreements": 20970,
+      "highNibbleDisagreements": 25567
+    },
+    {
+      "id": "2fbe83b894d000aced5e285b",
+      "name": "The deadly triangle (normal)",
+      "sourceSha256": "2fbe83b894d000aced5e285bdd63b08ef0156a850e0fd47a04f7b5aea1cd6dea",
+      "objects": 437,
+      "settlements": 37,
+      "grids": {
+        "Terrain.decor.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 65391
+        },
+        "Terrain.height.grid": {
+          "samples": 262144,
+          "minimum": 0,
+          "maximum": 255
+        },
+        "Terrain.light.grid": {
+          "samples": 262144,
+          "minimum": 0,
+          "maximum": 21
+        },
+        "Terrain.pass.grid": {
+          "samples": 1048576,
+          "minimum": 0,
+          "maximum": 1
+        },
+        "Terrain.terrain.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 13
+        },
+        "Terrain.trans.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 0
+        }
+      },
+      "horizontalEdges": 65280,
+      "lowNibbleDisagreements": 24306,
+      "highNibbleDisagreements": 27343
+    },
+    {
+      "id": "55cead8eb53473b0c44f5753",
+      "name": "The Fall of Avalon (normal)",
+      "sourceSha256": "55cead8eb53473b0c44f57530142a22e90bffd23f8e759b7b6aed31d2952981d",
+      "objects": 1359,
+      "settlements": 36,
+      "grids": {
+        "Terrain.decor.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 65297
+        },
+        "Terrain.height.grid": {
+          "samples": 262144,
+          "minimum": 0,
+          "maximum": 255
+        },
+        "Terrain.light.grid": {
+          "samples": 262144,
+          "minimum": 0,
+          "maximum": 21
+        },
+        "Terrain.pass.grid": {
+          "samples": 1048576,
+          "minimum": 0,
+          "maximum": 1
+        },
+        "Terrain.terrain.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 14
+        },
+        "Terrain.trans.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 0
+        }
+      },
+      "horizontalEdges": 65280,
+      "lowNibbleDisagreements": 25332,
+      "highNibbleDisagreements": 29399
+    },
+    {
+      "id": "d1a32e1e2bcac84a4f89c100",
+      "name": "The mountain wall (normal)",
+      "sourceSha256": "d1a32e1e2bcac84a4f89c100e6951534c0d314c67f69833104418dbf361608a1",
+      "objects": 519,
+      "settlements": 54,
+      "grids": {
+        "Terrain.decor.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 65321
+        },
+        "Terrain.height.grid": {
+          "samples": 262144,
+          "minimum": 0,
+          "maximum": 255
+        },
+        "Terrain.light.grid": {
+          "samples": 262144,
+          "minimum": 0,
+          "maximum": 21
+        },
+        "Terrain.pass.grid": {
+          "samples": 1048576,
+          "minimum": 0,
+          "maximum": 1
+        },
+        "Terrain.terrain.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 14
+        },
+        "Terrain.trans.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 0
+        }
+      },
+      "horizontalEdges": 65280,
+      "lowNibbleDisagreements": 31552,
+      "highNibbleDisagreements": 33839
+    },
+    {
+      "id": "013f9ca73e442941a1ebb65c",
+      "name": "The northern coast (normal)",
+      "sourceSha256": "013f9ca73e442941a1ebb65c0ac7c27abcfdf7e504f29819fc07374498e7aa56",
+      "objects": 334,
+      "settlements": 43,
+      "grids": {
+        "Terrain.decor.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 65137
+        },
+        "Terrain.height.grid": {
+          "samples": 262144,
+          "minimum": 0,
+          "maximum": 255
+        },
+        "Terrain.light.grid": {
+          "samples": 262144,
+          "minimum": 0,
+          "maximum": 21
+        },
+        "Terrain.pass.grid": {
+          "samples": 1048576,
+          "minimum": 0,
+          "maximum": 1
+        },
+        "Terrain.terrain.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 14
+        },
+        "Terrain.trans.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 0
+        }
+      },
+      "horizontalEdges": 65280,
+      "lowNibbleDisagreements": 26691,
+      "highNibbleDisagreements": 29418
+    },
+    {
+      "id": "1b0aac4968d0296e1a67db28",
+      "name": "The Teuton Sun (huge)",
+      "sourceSha256": "1b0aac4968d0296e1a67db288bd26242179ef684dc8a17551ebb138170f210d9",
+      "objects": 1210,
+      "settlements": 134,
+      "grids": {
+        "Terrain.decor.grid": {
+          "samples": 262144,
+          "minimum": 0,
+          "maximum": 65394
+        },
+        "Terrain.height.grid": {
+          "samples": 1048576,
+          "minimum": 0,
+          "maximum": 254
+        },
+        "Terrain.light.grid": {
+          "samples": 1048576,
+          "minimum": 0,
+          "maximum": 21
+        },
+        "Terrain.pass.grid": {
+          "samples": 4194304,
+          "minimum": 0,
+          "maximum": 1
+        },
+        "Terrain.terrain.grid": {
+          "samples": 262144,
+          "minimum": 0,
+          "maximum": 14
+        },
+        "Terrain.trans.grid": {
+          "samples": 262144,
+          "minimum": 0,
+          "maximum": 0
+        }
+      },
+      "horizontalEdges": 261632,
+      "lowNibbleDisagreements": 112956,
+      "highNibbleDisagreements": 129413
+    },
+    {
+      "id": "0ff2e5946b67529fe245bb19",
+      "name": "Trial of heroes (normal)",
+      "sourceSha256": "0ff2e5946b67529fe245bb19feb77b81a305b27bf783b663f9f821a68ae64ae2",
+      "objects": 527,
+      "settlements": 48,
+      "grids": {
+        "Terrain.decor.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 65392
+        },
+        "Terrain.height.grid": {
+          "samples": 262144,
+          "minimum": 0,
+          "maximum": 255
+        },
+        "Terrain.light.grid": {
+          "samples": 262144,
+          "minimum": 0,
+          "maximum": 21
+        },
+        "Terrain.pass.grid": {
+          "samples": 1048576,
+          "minimum": 0,
+          "maximum": 1
+        },
+        "Terrain.terrain.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 14
+        },
+        "Terrain.trans.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 0
+        }
+      },
+      "horizontalEdges": 65280,
+      "lowNibbleDisagreements": 29996,
+      "highNibbleDisagreements": 33895
+    },
+    {
+      "id": "6d3faf99473ca11ea5f0519a",
+      "name": "Volcano (small)",
+      "sourceSha256": "6d3faf99473ca11ea5f0519aa63454169cb08fa3b9e7c42b4fe90e69ec27232d",
+      "objects": 168,
+      "settlements": 12,
+      "grids": {
+        "Terrain.decor.grid": {
+          "samples": 16384,
+          "minimum": 0,
+          "maximum": 65428
+        },
+        "Terrain.height.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 255
+        },
+        "Terrain.light.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 21
+        },
+        "Terrain.pass.grid": {
+          "samples": 262144,
+          "minimum": 0,
+          "maximum": 1
+        },
+        "Terrain.terrain.grid": {
+          "samples": 16384,
+          "minimum": 0,
+          "maximum": 14
+        },
+        "Terrain.trans.grid": {
+          "samples": 16384,
+          "minimum": 0,
+          "maximum": 0
+        }
+      },
+      "horizontalEdges": 16256,
+      "lowNibbleDisagreements": 3812,
+      "highNibbleDisagreements": 4851
+    },
+    {
+      "id": "1d7580f5a0ee7b748465b9a2",
+      "name": "X marks the spot (normal)",
+      "sourceSha256": "1d7580f5a0ee7b748465b9a2e3bb9cd6f43db7be431c2a81acd12fd7740a9f5e",
+      "objects": 488,
+      "settlements": 37,
+      "grids": {
+        "Terrain.decor.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 65032
+        },
+        "Terrain.height.grid": {
+          "samples": 262144,
+          "minimum": 0,
+          "maximum": 254
+        },
+        "Terrain.light.grid": {
+          "samples": 262144,
+          "minimum": 0,
+          "maximum": 21
+        },
+        "Terrain.pass.grid": {
+          "samples": 1048576,
+          "minimum": 0,
+          "maximum": 1
+        },
+        "Terrain.terrain.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 14
+        },
+        "Terrain.trans.grid": {
+          "samples": 65536,
+          "minimum": 0,
+          "maximum": 0
+        }
+      },
+      "horizontalEdges": 65280,
+      "lowNibbleDisagreements": 24150,
+      "highNibbleDisagreements": 27986
+    }
+  ],
+  "sampleTotals": {
+    "Terrain.decor.grid": 1736704,
+    "Terrain.height.grid": 6946816,
+    "Terrain.light.grid": 6946816,
+    "Terrain.pass.grid": 27787264,
+    "Terrain.terrain.grid": 1736704,
+    "Terrain.trans.grid": 1736704
+  },
+  "terrainCounts": {
+    "1": 67443,
+    "5": 530430,
+    "3": 197828,
+    "2": 46066,
+    "0": 137431,
+    "6": 76583,
+    "4": 218809,
+    "14": 31409,
+    "8": 42902,
+    "7": 22969,
+    "9": 34693,
+    "11": 5409,
+    "12": 79432,
+    "13": 245300
+  },
+  "transitionCounts": {
+    "0": 1736704
+  },
+  "objectOwnerCodes": {
+    "5": 887,
+    "2": 1205,
+    "3": 1070,
+    "absent": 993,
+    "1": 1875,
+    "4": 1120,
+    "13": 32,
+    "15": 2607,
+    "8": 901,
+    "16": 1710,
+    "6": 499,
+    "9": 561,
+    "7": 198,
+    "14": 9
+  },
+  "objectSampleCorrelations": {
+    "Fish": {
+      "terrain": {
+        "13": 215,
+        "12": 3
+      },
+      "passBits": {
+        "0": 216,
+        "1": 2
+      }
+    },
+    "Crow": {
+      "terrain": {
+        "5": 156,
+        "3": 61,
+        "1": 25,
+        "0": 46,
+        "4": 64,
+        "2": 14,
+        "8": 18,
+        "7": 3,
+        "12": 3,
+        "14": 2
+      },
+      "passBits": {
+        "0": 390,
+        "1": 2
+      }
+    },
+    "Wolf": {
+      "terrain": {
+        "5": 230,
+        "3": 86,
+        "2": 25,
+        "0": 72,
+        "1": 62,
+        "4": 82,
+        "8": 16,
+        "11": 4,
+        "12": 3,
+        "9": 7,
+        "14": 7
+      },
+      "passBits": {
+        "0": 594
+      }
+    },
+    "Deer": {
+      "terrain": {
+        "5": 246,
+        "4": 60,
+        "3": 81,
+        "1": 24,
+        "0": 69,
+        "2": 17,
+        "11": 2,
+        "8": 3,
+        "14": 1,
+        "7": 1
+      },
+      "passBits": {
+        "0": 504
+      }
+    },
+    "ROutpost": {
+      "terrain": {
+        "3": 24,
+        "5": 67,
+        "2": 10,
+        "0": 26,
+        "1": 4,
+        "4": 7
+      },
+      "passBits": {
+        "1": 138
+      }
+    },
+    "GOutpost": {
+      "terrain": {
+        "8": 2,
+        "4": 12,
+        "3": 22,
+        "14": 2,
+        "0": 14,
+        "5": 66,
+        "2": 11,
+        "7": 1,
+        "1": 1
+      },
+      "passBits": {
+        "1": 131
+      }
+    }
+  },
+  "limitations": [
+    "Source-space only; not a native engine projection.",
+    "Pass-bit polarity, height units, light and decoration semantics are not runtime-validated.",
+    "No playable world or scenario rules are assembled."
+  ],
+  "originalPayloadComparison": {
+    "maps": 22,
+    "files": 550,
+    "allByteIdentical": true
+  },
+  "terrainPaletteEvidence": {
+    "source": "assets.pak / TERRAIN/TERRAINS.XML and VQ entries",
+    "assetPackSha256": "b37056cbb45dad69bef5b7f670756131bc3d376cefbda5888b3982d064a5c810",
+    "season": "SPRING",
+    "method": "Rounded mean RGB over static image or first 512x512 frame for water, no native minimap shading inferred",
+    "colors": [
+      [
+        126,
+        105,
+        64
+      ],
+      [
+        125,
+        105,
+        65
+      ],
+      [
+        126,
+        105,
+        64
+      ],
+      [
+        94,
+        96,
+        48
+      ],
+      [
+        85,
+        80,
+        42
+      ],
+      [
+        74,
+        87,
+        27
+      ],
+      [
+        102,
+        98,
+        73
+      ],
+      [
+        133,
+        122,
+        79
+      ],
+      [
+        123,
+        115,
+        86
+      ],
+      [
+        142,
+        121,
+        72
+      ],
+      [
+        173,
+        197,
+        205
+      ],
+      [
+        127,
+        119,
+        84
+      ],
+      [
+        83,
+        121,
+        97
+      ],
+      [
+        15,
+        87,
+        78
+      ],
+      [
+        133,
+        129,
+        94
+      ],
+      [
+        255,
+        22,
+        255
+      ]
+    ]
+  },
+  "verification": {
+    "pythonCasesPassed": 147,
+    "pythonSuitesPassed": 15,
+    "nunitCasesAuthoredNotRun": 5,
+    "unityRun": false,
+    "dotnetRun": false
+  }
+}

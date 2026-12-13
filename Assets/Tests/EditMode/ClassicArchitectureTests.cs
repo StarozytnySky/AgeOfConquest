@@ -243,6 +243,31 @@ namespace Aoc.Tests
             }
         }
 
+        /// <summary>Reject duplicate and overlapping authored decoration atlas entries.</summary>
+        [Test]
+        public void NativeDecorDescriptorValidation()
+        {
+            var value=Descriptor();
+            value.schema=7; value.season="spring"; value.pixelsPerWorldUnit=44;
+            value.entries=new[] {
+                new LocalClassicArchitecturePack.Entry { id="decor-002",x=2,y=2,width=32,height=48 },
+                new LocalClassicArchitecturePack.Entry { id="statue1",x=38,y=2,width=32,height=48 }
+            };
+            Assert.That(LocalClassicArchitecturePack.ValidNativeDecor(value,"spring",false),Is.True);
+            Assert.That(LocalClassicArchitecturePack.ValidNativeDecor(value,"winter",false),Is.False);
+            value.entries[1].id="decor-002";
+            Assert.That(LocalClassicArchitecturePack.ValidNativeDecor(value,"spring",false),Is.False);
+            value.entries[1].id="statue1"; value.entries[1].x=2;
+            Assert.That(LocalClassicArchitecturePack.ValidNativeDecor(value,"spring",false),Is.False);
+        }
+
+        [TestCase(false,false,false,false)]
+        [TestCase(true,false,false,true)]
+        [TestCase(false,true,false,true)]
+        [TestCase(false,false,true,true)]
+        public void StructureLabelVisibility(bool diagnostics,bool selected,bool hovered,bool visible) =>
+            Assert.That(PrototypeView.ShouldDrawStructureLabel(diagnostics,selected,hovered),Is.EqualTo(visible));
+
         /// <summary>Depth offsets do not move the image in the projected plane.</summary>
         [Test]
         public void LayerSortPreservesScreenCrop()

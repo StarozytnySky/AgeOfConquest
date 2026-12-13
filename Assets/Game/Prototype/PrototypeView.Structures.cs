@@ -227,13 +227,25 @@ namespace Aoc.Prototype
             }
             return result;
         }
+        /// <summary>Keep labels contextual in tactical play; show every visible label only in diagnostics.</summary>
+        internal static bool ShouldDrawStructureLabel(bool diagnostics, bool selected, bool hovered) =>
+            diagnostics || selected || hovered;
+
         private void DrawStructureHud()
         {
             if (!match.StructuresEnabled) return;
             float scale = BattleLayout.Scale;
+            int hovered = -1;
+            var mouse = Mouse.current;
+            if (!IsStrategicView && !renderDiagnostics && !dragging && mouse != null)
+            {
+                Vector2 pointer = mouse.position.ReadValue();
+                if (view.pixelRect.Contains(pointer) && !IsOverHud(pointer)) hovered = PickStructure(pointer);
+            }
             if (!IsStrategicView) for (int i = 0; i < match.StructureCount; i++)
             {
-                if (!match.CanSeeStructure(0,i)) continue;
+                if (!ShouldDrawStructureLabel(renderDiagnostics, HasStructureSelection && selectedStructure == i, hovered == i) ||
+                    !match.CanSeeStructure(0,i)) continue;
                 var s = match.StructureAt(i); var rect = StructureRect(s);
                 if (rect.width <= 0 || IsOverHud(new Vector2(rect.center.x,Screen.height-rect.center.y))) continue;
                 string label = (s.Kind == ClassicStructureKind.SettlementCenter ? "Center" : s.Kind.ToString()) + (s.Alive ? s.Kind == ClassicStructureKind.Gate && s.GateOpen ? " (open)" : " " + s.Health : " (ruined)");

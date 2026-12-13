@@ -557,15 +557,20 @@ namespace Aoc.Prototype
             view.clearFlags = CameraClearFlags.SolidColor;
             view.backgroundColor = new Color(.10f, .14f, .17f);
             float halfWidth = match.World.HalfWidth / 1000f, halfDepth = match.World.HalfDepth / 1000f;
-            float pitch = classicPitch, yaw = classicYaw, zoom = classicZoom;
+            bool authored = nativePlan != null;
+            float pitch = authored ? ClassicCameraRig.AuthoredPitch : classicPitch;
+            float yaw = authored ? ClassicCameraRig.AuthoredYaw : classicYaw;
+            float zoom = authored ? ClassicCameraRig.AuthoredZoom(view.pixelHeight) : classicZoom;
+            fidelitySpriteScale = authored ? ClassicCameraRig.AuthoredSpriteScale : 1f;
             if ((frontendAttached ? preferences.localCameraProfile : useLocalCameraProfile) &&
-                ClassicCameraCalibration.TryLoad(out var profile))
+                ClassicCameraCalibration.TryLoad(out var profile, authored))
             {
                 pitch = profile.pitch; yaw = profile.yaw; zoom = profile.zoom;
                 fidelitySpriteScale = profile.SpriteScale;
             }
             cameraRig = new ClassicCameraRig(new Rect(-halfWidth, -halfDepth, halfWidth * 2f, halfDepth * 2f),
-                HomeFocus(), Terrain == null ? 0f : 12f, pitch, yaw, zoom);
+                HomeFocus(), Terrain == null ? 0f : 12f, pitch, yaw, zoom,
+                authored ? ClassicCameraRig.AuthoredMinimumZoom : ClassicCameraRig.MinimumZoom);
             cameraRig.Apply(view);
             GameObject sun = new GameObject("Sun");
             sun.transform.SetParent(transform, false);
@@ -671,10 +676,12 @@ namespace Aoc.Prototype
         /// <summary>Apply a bounded preview only in an editor tactical match, preserving the world and focus.</summary>
         public bool TryPreviewFidelity(ClassicFidelityPose pose)
         {
-            if (!Application.isEditor || !IsReady || IsStrategicView || !pose.IsValid) return false;
+            if (!Application.isEditor || !IsReady || IsStrategicView || !pose.IsValid ||
+                nativePlan == null && (pose.Zoom < ClassicCameraRig.MinimumZoom || pose.SpriteScale < .75f)) return false;
             float halfWidth = match.World.HalfWidth / 1000f, halfDepth = match.World.HalfDepth / 1000f;
             cameraRig = new ClassicCameraRig(new Rect(-halfWidth,-halfDepth,halfWidth*2f,halfDepth*2f),
-                cameraRig.Focus, Terrain == null ? 0f : 12f, pose.Pitch, pose.Yaw, pose.Zoom);
+                cameraRig.Focus, Terrain == null ? 0f : 12f, pose.Pitch, pose.Yaw, pose.Zoom,
+                nativePlan != null ? ClassicCameraRig.AuthoredMinimumZoom : ClassicCameraRig.MinimumZoom);
             fidelitySpriteScale = pose.SpriteScale;
             if (classicSettlements != null) classicSettlements.VisualScale = fidelitySpriteScale;
             if (spriteRenderer != null) spriteRenderer.VisualScale = fidelitySpriteScale;
@@ -704,6 +711,7 @@ namespace Aoc.Prototype
                 localMapObjects = classicSettlements?.UsesLocalMapObjects ?? false,
                 localDirectionalWalls = classicSettlements?.UsesDirectionalWalls ?? false,
                 localServiceLayers = classicSettlements?.UsesServiceLayers ?? false,
+                localNativeDecor = classicSettlements?.UsesNativeDecor ?? false,
                 vegetationArt = vegetationRenderer == null ? "none" : vegetationRenderer.UsesLocalFoliage ? "local-classic (grass fallback)" : vegetationRenderer.UsesClassicSprites ? "packaged-classic" : "mesh",
                 graphicsDevice = SystemInfo.graphicsDeviceType.ToString(),
                 allocatedBytes = UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong(),
@@ -724,6 +732,9 @@ namespace Aoc.Prototype
             p.gateSprites = classicSettlements?.VisibleGateCount ?? 0;
             p.openGateSprites = classicSettlements?.VisibleOpenGateCount ?? 0;
             p.serviceAtlasBytes = classicSettlements?.ServiceAtlasBytes ?? 0;
+            p.nativeDecorSprites = classicSettlements?.VisibleNativeDecorCount ?? 0;
+            p.missingNativeDecor = classicSettlements?.MissingNativeDecorCount ?? 0;
+            p.nativeDecorAtlasBytes = classicSettlements?.NativeDecorAtlasBytes ?? 0;
             p.droppedArrowVisuals = match?.ArrowVisualDropped ?? 0;
             p.localUnitShadows = spriteRenderer?.LocalShadowCount ?? 0; p.corpseSprites = spriteRenderer?.VisibleCorpseCount ?? 0;
             p.unitAtlasBytes = spriteRenderer?.UnitAtlasBytes ?? 0;
@@ -1872,6 +1883,9 @@ namespace Aoc.Prototype
                     ? classicSettlements.SiteLabel(i, center, s.Kind, view) : center + Vector3.up * 4;
                 Vector3 p = view.WorldToScreenPoint(anchor);
                 if (p.z <= 0 || p.x < 0 || p.x > Screen.width || p.y < 0 || p.y > Screen.height || IsOverHud(new Vector2(p.x, p.y))) continue;
+                // Keep tactical architecture unobstructed; selected sites and hovered labels remain available.
+                if (!IsStrategicView && !renderDiagnostics && selectedSettlement != i &&
+                    (Mouse.current == null || (Mouse.current.position.ReadValue() - new Vector2(p.x,p.y)).sqrMagnitude > 24f*24f)) continue;
                 // On crowded strategic maps retain all markers, but show neutral labels only on hover.
                 if (IsStrategicView && match.SettlementCount > 20 && s.HomeFaction < 0 && s.CaptureTicks == 0 &&
                     (Mouse.current == null || (Mouse.current.position.ReadValue() - new Vector2(p.x, p.y)).sqrMagnitude > 24f * 24f)) continue;

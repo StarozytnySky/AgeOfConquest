@@ -1,3 +1,10 @@
+# 0.6.7.10.5 — Native Projection, Settlement Art & Decoration Grid (candidate)
+
+- Calibrate authored camera, sprite scale and terrain height against three original building anchors; keep generated camera independent.
+- Add source-backed seasonal decoration packs and static object placements, native tower/village art and separate terrain texel density.
+- Hide permanent structure labels by default; retain contextual selection/hover and F7 diagnostics.
+- Verify 825 exported crops and pass 153 Python tests in 16 suites; add 13 unexecuted NUnit cases. Runtime visual acceptance, missing image variants, gates, scenario rules and native lighting remain open.
+
 # 0.6.7.10.4 — Authored Match & Riverside Development Preview (candidate)
 
 - Add explicit source ownership and source-to-runtime bindings, authored settlement inventory and structure initialization without procedural starting objects.

@@ -10,6 +10,11 @@ namespace Aoc.Prototype
         public const float MinimumZoom = 10f;
         public const float DefaultZoom = 18f;
         public const float MaximumZoom = 32f;
+        // Riverside paired-image measurements: native X is screen-horizontal, and 64 source pixels span one world unit.
+        public const float AuthoredYaw = 0f, AuthoredPitch = 45f, AuthoredPixelsPerWorldUnit = 64f;
+        public const float AuthoredSpriteScale = 44f / AuthoredPixelsPerWorldUnit;
+        public const float AuthoredMinimumZoom = 5f;
+        private readonly float minimumZoom;
         private const float Response = 12f;
         private readonly Quaternion orientation;
         private readonly Vector3 right, forward, groundUp;
@@ -26,9 +31,10 @@ namespace Aoc.Prototype
         public float Zoom { get; private set; }
 
         /// <summary>Initialize the rig with world-space X/Z bounds and a starting point.</summary>
-        public ClassicCameraRig(Rect worldBounds, Vector3 start, float verticalMargin = 0f, float pitch = Pitch, float yaw = Yaw, float startZoom = DefaultZoom)
+        public ClassicCameraRig(Rect worldBounds, Vector3 start, float verticalMargin = 0f, float pitch = Pitch, float yaw = Yaw, float startZoom = DefaultZoom, float minimumZoom = MinimumZoom)
         {
             bounds = worldBounds;
+            this.minimumZoom = Mathf.Clamp(minimumZoom, AuthoredMinimumZoom, MaximumZoom);
             orientation = Quaternion.Euler(Mathf.Clamp(pitch, 20f, 80f), yaw, 0f);
             right = orientation * Vector3.right;
             forward = orientation * Vector3.forward;
@@ -37,8 +43,12 @@ namespace Aoc.Prototype
             this.verticalMargin = Mathf.Max(0f, verticalMargin);
             distance = Mathf.Max(80f, new Vector2(bounds.width, bounds.height).magnitude);
             Focus = targetFocus = ClampFocus(start);
-            Zoom = targetZoom = Mathf.Clamp(startZoom, MinimumZoom, MaximumZoom);
+            Zoom = targetZoom = Mathf.Clamp(startZoom, this.minimumZoom, MaximumZoom);
         }
+
+        /// <summary>Choose a one-source-pixel-per-screen-pixel initial zoom, within authored safety limits.</summary>
+        public static float AuthoredZoom(int pixelHeight) =>
+            Mathf.Clamp(pixelHeight / (2f * AuthoredPixelsPerWorldUnit), AuthoredMinimumZoom, MaximumZoom);
 
         /// <summary>Move the desired focus in screen-relative directions, preserving diagonal speed.</summary>
         public void Pan(Vector2 direction, float sensitivity, float deltaTime)
@@ -55,7 +65,7 @@ namespace Aoc.Prototype
         {
             if (IsStrategic) return;
             float next = Mathf.Clamp(targetZoom * Mathf.Exp(-Mathf.Clamp(wheelSteps, -8f, 8f) * .14f * sensitivity),
-                MinimumZoom, MaximumZoom);
+                minimumZoom, MaximumZoom);
             targetFocus = ClampFocus(targetFocus + Offset(viewport, aspect, targetZoom - next));
             targetZoom = next;
         }

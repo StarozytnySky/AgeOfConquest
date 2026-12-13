@@ -291,6 +291,27 @@ namespace Aoc.Tests
             Assert.Throws<System.IO.InvalidDataException>(() => NativeScenarioMetadata.Load(8192,8192,n => files[n]));
         }
 
+        /// <summary>Decode paired Riverside tree samples into type and four-unit XY offsets.</summary>
+        [TestCase(62466,2,16,60)]
+        [TestCase(514,2,8,0)]
+        [TestCase(24066,2,56,20)]
+        [TestCase(47362,2,36,44)]
+        [TestCase(19202,2,44,16)]
+        [TestCase(39938,2,48,36)]
+        public void NativeDecorationOffsets(int raw,int type,int x,int y)
+        {
+            Assert.That(NativeWorldAssembly.TryDecodeDecoration(raw,out int actual,out int ox,out int oy),Is.True);
+            Assert.That(actual,Is.EqualTo(type));
+            Assert.That(ox,Is.EqualTo(x)); Assert.That(oy,Is.EqualTo(y));
+        }
+
+        [Test]
+        public void EmptyDecorationAndInvalidSample()
+        {
+            Assert.That(NativeWorldAssembly.TryDecodeDecoration(0,out _,out _,out _),Is.False);
+            Assert.Throws<ArgumentOutOfRangeException>(() => NativeWorldAssembly.TryDecodeDecoration(65536,out _,out _,out _));
+        }
+
         /// <summary>Every family supports reproducible heights and five reachable settlements on multiple scales.</summary>
         [TestCase(MapFamily.Continent, 1, int.MinValue)] [TestCase(MapFamily.Continent, 4, -792389973)]
         [TestCase(MapFamily.Coastal, 1, int.MinValue)] [TestCase(MapFamily.Coastal, 4, -792389973)]

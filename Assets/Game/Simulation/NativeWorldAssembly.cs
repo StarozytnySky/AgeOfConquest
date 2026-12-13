@@ -151,6 +151,17 @@ namespace Aoc.Simulation
             return new Position(Scale(x - Source.Width / 2), Scale(Source.Height / 2 - y));
         }
 
+        /// <summary>Decode a decoration sample: low byte is the DECORS.INI type, high nibbles are four-unit X/Y offsets.
+        /// This mapping was checked against six original Riverside tree positions.</summary>
+        public static bool TryDecodeDecoration(int value, out int type, out int offsetX, out int offsetY)
+        {
+            if ((uint)value > ushort.MaxValue) throw new ArgumentOutOfRangeException(nameof(value));
+            type = value & 255;
+            offsetX = ((value >> 8) & 15) * 4;
+            offsetY = ((value >> 12) & 15) * 4;
+            return type != 0;
+        }
+
         /// <summary>Look up original stable identity; never use a dense index as a source ID.</summary>
         public bool TryGetObject(int id, out NativePlacedObject value) => byId.TryGetValue(id, out value);
 
@@ -258,8 +269,10 @@ namespace Aoc.Simulation
             return new NavigationGrid(blocked, World);
         }
 
-        // Explicit development calibration, not a recovered native projection.
-        public const int PreviewHeightScale = 10, PreviewHeightZero = 0;
+        // Explicit measured development calibration; broader map and runtime acceptance is still required.
+        // Paired Riverside image: a 12-sample elevation difference shifts the screen origin by approximately 12 pixels.
+        // 22 mm at 64 px/m and 45 degrees projects to approximately 0.996 px per sample.
+        public const int PreviewHeightScale = 22, PreviewHeightZero = 0;
         public int HeightStep => Scale(Source.Grid(NativeGridLayer.Height).Step);
 
         /// <summary>Return the source lattice height in south-to-north world grid order.</summary>

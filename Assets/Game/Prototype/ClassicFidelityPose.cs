@@ -11,8 +11,8 @@ namespace Aoc.Prototype
 
         /// <summary>Reject invalid preview values without changing the current match.</summary>
         public bool IsValid => Pitch >= 20f && Pitch <= 80f && Yaw >= -180f && Yaw <= 180f &&
-            Zoom >= ClassicCameraRig.MinimumZoom && Zoom <= ClassicCameraRig.MaximumZoom &&
-            SpriteScale >= .75f && SpriteScale <= 1.25f;
+            Zoom >= ClassicCameraRig.AuthoredMinimumZoom && Zoom <= ClassicCameraRig.MaximumZoom &&
+            SpriteScale >= .625f && SpriteScale <= 1.25f;
 
         /// <summary>Convert two signed, equal-length perpendicular ground spans into a camera pose.</summary>
         public static bool TryFit(Vector2 x, Vector2 z, float distance, float height,

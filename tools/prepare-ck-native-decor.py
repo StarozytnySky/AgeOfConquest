@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""Export local authored-map static objects and original decoration types.
+
+Only supported indexed RLE crops are published. Unsupported encodings and absent
+entities are recorded explicitly; frame zero is a static preview, not animation.
+"""
+import argparse
+import configparser
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+import sys
+import tempfile
+import xml.etree.ElementTree as ET
+
+spec = importlib.util.spec_from_file_location("ck_native_decor_arch", Path(__file__).with_name("prepare-ck-architecture.py"))
+arch = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = arch
+spec.loader.exec_module(arch)
+ck = arch.ck
+
+STATIC_CLASSES = ('gtower01', 'gtower02', 'rtower01', 'rtower02', 'gvillage', 'rvillage', 'ghouse1', 'ghouse2', 'ghouse3', 'ghouse4', 'ghouse5', 'ghouse6', 'rhouse03', 'rhouse05', 'rhouse06', 'rarch', 'swamp', 'swamp1', 'swamp2', 'sanctuary', 'crops1', 'crops2', 'cropsfield', 'field3', 'field4', 'well1', 'well2', 'boulder', 'deadtree', 'oakstump', 'stonepile', 'treetrunk', 'sculltree', 'tent01', 'tent02', 'tent03', 'teleportrocks_3', 'teleportrocks_4', 'teleportrocks_5', 'cliffdirt', 'cliffs1', 'cliffs2', 'cliffs3', 'cliffs7', 'waterrocks01', 'waterrocks02', 'waterrocks03', 'waterrocks04', 'boat_wreck', 'ship_wreck', 'ship_wreck2', 'ruin_door01', 'ruin_door02', 'dolmen1', 'dolmen2', 'dolmen3', 'dolmen4', 'kolona1', 'kolona2', 'fountain', 'statue1', 'tombstone', 'lionthrone', 'grobj01', 'grobj02', 'sed2', 'ruins')
+SEASONS = ("spring", "autumn", "winter")
+
+
+def candidates(data, assets, season):
+    """Resolve class IDs and aliases from original declarations, and grid IDs from DECORS.INI."""
+    ck.require(season in SEASONS, "Invalid native decor season")
+    key = "entity_" + season
+    classes = {}
+    for entry in sorted(data.entries):
+        if not entry.startswith("CLASSES\\") or not entry.endswith(".SC.XML"):
+            continue
+        node = ET.fromstring(data.read(entry))
+        for name in (node.get("id"), node.get("altid")):
+            if name:
+                classes[name.lower()] = (entry, node)
+    for name in STATIC_CLASSES:
+        if name not in classes:
+            yield name, None, "Missing class declaration"
+            continue
+        entry, node = classes[name]
+        yield name, node.get(key) or node.get("entity"), entry
+    ini = "DECORS\\DECORS.INI"
+    parser = configparser.ConfigParser(interpolation=None, strict=False)
+    parser.read_string(assets.read(ini).decode("latin-1"))
+    seen = set()
+    for section in parser.sections():
+        node = parser[section]
+        if "type" not in node:
+            continue
+        kind = int(node["type"])
+        ck.require(0 < kind < 256 and kind not in seen, "Duplicate or invalid decoration type")
+        seen.add(kind)
+        yield f"decor-{kind:03d}", node.get(key) or node.get("entity"), ini
+
+
+def make_atlas(items, season, schema):
+    """Pack largest crops first for bounded memory, then sort metadata by stable ID."""
+    order = sorted(items, key=lambda k: (-items[k][3], -items[k][2], k))
+    ck.require(bool(order), "No supported native decor crops")
+    height, positions, pixels = arch.build_atlas([items[k] for k in order])
+    entries = []
+    for name, (x, y) in zip(order, positions):
+        left, top, width, h, _ = items[name]
+        entries.append(dict(id=name, x=x, y=y, left=left, top=top, width=width, height=h))
+    png = ck.png_bytes(arch.ATLAS_WIDTH, height, pixels)
+    return dict(schema=schema, season=season, width=arch.ATLAS_WIDTH, height=height,
+                sha256=hashlib.sha256(png).hexdigest(), pixelsPerWorldUnit=44.0,
+                entries=sorted(entries, key=lambda e: e["id"])), png
+
+
+def export(source, output, season):
+    """Publish a local pack atomically, recording each unsupported source separately."""
+    ck.require(not output.exists(), "Output directory already exists")
+    data, assets = ck.Pack(source/"data.pak"), ck.Pack(source/"assets.pak")
+    bodies, shadows, evidence, failures = {}, {}, [], []
+    with (source/"rle.mmp").open("rb") as stream:
+        for name, entity, source_entry in candidates(data, assets, season):
+            try:
+                ck.require(entity and entity.lower().startswith("assets/"), "Missing source entity")
+                key = ck.canonical(entity[7:])
+                _, digest, layers = arch.load_entity_key(assets, stream, key)
+                body = arch.compose(layers)
+                shadow = arch.compose_shadow(layers) if any(l["mode"] == "shadow" for l in layers) else None
+                bodies[name] = body
+                if shadow is not None:
+                    shadows[name] = shadow
+                evidence.append(dict(id=name, declaration=source_entry, entity=key, entitySha256=digest,
+                                     animated=any(l["frameCount"] > 1 for l in layers), hasShadow=shadow is not None))
+            except (ValueError, KeyError, ET.ParseError) as ex:
+                failures.append(dict(id=name, entity=entity, error=str(ex)))
+    body, body_png = make_atlas(bodies, season, 7)
+    shadow, shadow_png = make_atlas(shadows, season, 8)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".ck-native-decor-", dir=output.parent) as temp:
+        stage = Path(temp)/"pack"
+        stage.mkdir()
+        for name, descriptor, png in (("architecture",body,body_png),("shadows",shadow,shadow_png)):
+            (stage/(name+".json")).write_text(json.dumps(descriptor, indent=2), encoding="utf-8")
+            (stage/(name+".png")).write_bytes(png)
+        (stage/"evidence.json").write_text(json.dumps(dict(season=season, exported=evidence, unsupported=failures), indent=2), encoding="utf-8")
+        stage.rename(output)
+    return len(bodies), len(shadows), len(failures)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--season", choices=SEASONS, required=True)
+    args = parser.parse_args()
+    body, shadow, failed = export(args.source, args.output, args.season)
+    print(f"Exported {body} static body variants and {shadow} shadows; {failed} unsupported (see evidence.json).")

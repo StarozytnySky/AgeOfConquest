@@ -306,6 +306,79 @@ namespace Aoc.Prototype
             return true;
         }
 
+        /// <summary>Select the actual seasonal decoration pack; summer shares spring art.</summary>
+        internal static string NativeDecorSeason(WorldSeason season) => season == WorldSeason.Winter ? "winter" :
+            season == WorldSeason.Autumn ? "autumn" : "spring";
+
+        /// <summary>Resolve an exact class or decoration type from sorted, validated local metadata.</summary>
+        internal int Find(string id)
+        {
+            int lo = 0, hi = descriptor.entries.Length - 1;
+            while (lo <= hi)
+            {
+                int mid = lo + (hi-lo)/2;
+                int cmp = string.CompareOrdinal(descriptor.entries[mid].id,id);
+                if (cmp == 0) return mid;
+                if (cmp < 0) lo = mid + 1; else hi = mid - 1;
+            }
+            return -1;
+        }
+
+        /// <summary>Load only the explicit local authored object pack; old packs remain usable.</summary>
+        internal static LocalClassicArchitecturePack TryLoadNativeDecor(WorldSeason season, bool shadows)
+        {
+            if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return null;
+            Texture2D texture = null;
+            try
+            {
+                string key = NativeDecorSeason(season);
+                string folder = Path.Combine(LocalClassicTerrainPack.LocalRoot,"native-decor-" + key);
+                string stem = shadows ? "shadows" : "architecture";
+                string jsonPath = Path.Combine(folder, stem + ".json");
+                if (!File.Exists(jsonPath)) return null;
+                var value = JsonUtility.FromJson<Descriptor>(System.Text.Encoding.UTF8.GetString(
+                    LocalClassicTerrainPack.ReadBounded(jsonPath,131072)));
+                if (!ValidNativeDecor(value,key,shadows)) throw new InvalidDataException("Invalid authored decoration descriptor.");
+                texture = LocalClassicTerrainPack.LoadTexture(Path.Combine(folder, stem + ".png"),
+                    value.sha256,value.width,value.height,false,false);
+                texture.wrapMode = TextureWrapMode.Clamp; texture.filterMode = FilterMode.Point;
+                return new LocalClassicArchitecturePack(value,texture);
+            }
+            catch (Exception ex) when (ex is IOException || ex is InvalidDataException || ex is UnauthorizedAccessException ||
+                ex is ArgumentException || ex is InvalidOperationException || ex is UnityException ||
+                ex is System.Security.SecurityException)
+            {
+                if (texture != null) UnityEngine.Object.Destroy(texture);
+                Debug.LogWarning("Local authored decoration unavailable: " + ex.Message);
+                return null;
+            }
+        }
+
+        /// <summary>Reject duplicate IDs, overlapping rectangles, invalid crops, and mismatched seasonal metadata.</summary>
+        internal static bool ValidNativeDecor(Descriptor value,string season,bool shadows)
+        {
+            if (value == null || value.schema != (shadows ? 8 : 7) || value.season != season || value.width != 2048 ||
+                (value.height != 512 && value.height != 1024 && value.height != 2048 && value.height != 4096) ||
+                value.pixelsPerWorldUnit != 44f || string.IsNullOrEmpty(value.sha256) || value.sha256.Length != 64 ||
+                value.entries == null || value.entries.Length == 0 || value.entries.Length > 512) return false;
+            for (int i = 0; i < value.entries.Length; i++)
+            {
+                Entry e = value.entries[i];
+                if (e == null || string.IsNullOrEmpty(e.id) || e.id.Length > 64 ||
+                    i > 0 && string.CompareOrdinal(value.entries[i-1].id,e.id) >= 0 ||
+                    e.width < 1 || e.height < 1 || e.width > 1024 || e.height > 1024 ||
+                    e.x < 2 || e.y < 2 || e.x > value.width-e.width-2 || e.y > value.height-e.height-2 ||
+                    e.left < -1024 || e.left > 1024 || e.top < -1024 || e.top > 1024) return false;
+                for (int j = 0; j < i; j++)
+                {
+                    Entry o = value.entries[j];
+                    if (e.x < o.x + o.width + 2 && e.x + e.width + 2 > o.x &&
+                        e.y < o.y + o.height + 2 && e.y + e.height + 2 > o.y) return false;
+                }
+            }
+            return true;
+        }
+
         /// <summary>Release the local GPU texture once.</summary>
         public void Dispose()
         {

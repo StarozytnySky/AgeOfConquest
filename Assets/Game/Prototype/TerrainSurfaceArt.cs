@@ -116,6 +116,8 @@ namespace Aoc.Prototype
                 material=pack.CreateMaterial(corners,new Vector2(-assembly.World.HalfWidth/1000f-step*.5f,
                     -assembly.World.HalfDepth/1000f-step*.5f),step);
                 if (material==null) throw new InvalidOperationException("Native terrain shader is unavailable.");
+                // Each native 64-unit terrain cell spans one metre in the authored world.
+                material.SetVector("_TexelDensity", new Vector4(64f,46f,0f,0f));
                 return new TerrainSurfaceArt(material,corners,true,pack);
             }
             catch

@@ -1,0 +1,149 @@
+{
+  "version": "0.6.7.10.5",
+  "reference": "Celtic Kings: Rage of War; Riverside; user supplied original screenshot",
+  "source_hashes": {
+    "data.pak": "763580361887d7a330cf3f332e406303734412d85e23fca22365452246f3a7d4",
+    "assets.pak": "b37056cbb45dad69bef5b7f670756131bc3d376cefbda5888b3982d064a5c810",
+    "rle.mmp": "7eeff852fe44e9055ff965d8197ffbfc5bfcf0d7c1b1421030e3b4801aeb0fe3",
+    "Riverside.bfhp": "ad41e71246a557a078973f043d26e69f89cc2f34f0a780a56aaf9687b0ea9833"
+  },
+  "reference_image_sha256": "d286a44a683b97188b810b879d15d0a43bef70a56639ec7cde20757ae6bb627a",
+  "projection": {
+    "pitch_degrees": 45,
+    "yaw_degrees": 0,
+    "source_units_per_world_m": 64,
+    "reference_pixels_per_world_m": 64,
+    "sprite_scale": 0.6875,
+    "height_mm_per_sample": 22,
+    "x_offset": -6264,
+    "y_offset": -843.6673562698197,
+    "max_y_residual_px": 0.5421474663550043,
+    "building_matches": [
+      {
+        "class_name": "RArena",
+        "source_x": 6729,
+        "source_y": 1924,
+        "raw_height": 0,
+        "screen_x": 465,
+        "screen_y": 517,
+        "normalized_squared_difference": 0.0014757992466911674
+      },
+      {
+        "class_name": "RBlacksmith",
+        "source_x": 7388,
+        "source_y": 1846,
+        "raw_height": 0,
+        "screen_x": 1124,
+        "screen_y": 462,
+        "normalized_squared_difference": 0.006071729585528374
+      },
+      {
+        "class_name": "RTownhall",
+        "source_x": 7244,
+        "source_y": 2386,
+        "raw_height": 12,
+        "screen_x": 980,
+        "screen_y": 831,
+        "normalized_squared_difference": 0.007349110208451748
+      }
+    ]
+  },
+  "decoration": {
+    "source_grid_cell_units": 64,
+    "type_bits": "0..7",
+    "x_offset_bits": "8..11 multiplied by 4",
+    "y_offset_bits": "12..15 multiplied by 4",
+    "tree_matches": [
+      {
+        "cell_x": 109,
+        "cell_y": 37,
+        "offset_byte": 244,
+        "match_score": 0.0056,
+        "measured_dx": 16.0,
+        "measured_dy": 60.2,
+        "raw_height": 0.0
+      },
+      {
+        "cell_x": 108,
+        "cell_y": 39,
+        "offset_byte": 2,
+        "match_score": 0.0103,
+        "measured_dx": 8.0,
+        "measured_dy": 0.1,
+        "raw_height": 0.0
+      },
+      {
+        "cell_x": 106,
+        "cell_y": 40,
+        "offset_byte": 94,
+        "match_score": 0.0055,
+        "measured_dx": 56.0,
+        "measured_dy": 20.9,
+        "raw_height": 0.0
+      },
+      {
+        "cell_x": 105,
+        "cell_y": 41,
+        "offset_byte": 185,
+        "match_score": 0.0057,
+        "measured_dx": 36.0,
+        "measured_dy": 44.6,
+        "raw_height": 0.0
+      },
+      {
+        "cell_x": 112,
+        "cell_y": 41,
+        "offset_byte": 75,
+        "match_score": 0.0057,
+        "measured_dx": 44.0,
+        "measured_dy": 16.3,
+        "raw_height": 0.0
+      },
+      {
+        "cell_x": 111,
+        "cell_y": 42,
+        "offset_byte": 156,
+        "match_score": 0.0055,
+        "measured_dx": 48.0,
+        "measured_dy": 35.8,
+        "raw_height": 0.0
+      }
+    ],
+    "riverside_grid_nonempty": 1223,
+    "riverside_grid_supported": 909,
+    "riverside_selected_static_records": 133,
+    "riverside_supported_static_records": 132,
+    "seasonal_atlas_checks": {
+      "spring": {
+        "bodies": 159,
+        "shadows": 116,
+        "unsupported": 33,
+        "verified_crops": 275
+      },
+      "autumn": {
+        "bodies": 159,
+        "shadows": 116,
+        "unsupported": 33,
+        "verified_crops": 275
+      },
+      "winter": {
+        "bodies": 159,
+        "shadows": 116,
+        "unsupported": 33,
+        "verified_crops": 275
+      }
+    }
+  },
+  "verification": {
+    "python_suites": 16,
+    "python_tests_passed": 153,
+    "new_nunit_cases_authored": 13,
+    "unity_executed": false,
+    "dotnet_executed": false
+  },
+  "limitations": [
+    "Screenshot fit is not a new Unity capture.",
+    "Static initial decoration frames only; 33 variants not decoded per season.",
+    "Gate footprint, runtime routes, original lighting/transition blend and scenario rules remain open."
+  ]
+}

@@ -16,17 +16,17 @@ namespace Aoc.Prototype
         /// <summary>Reject measurements outside the camera rig's supported range.</summary>
         internal bool IsValid() => schema == 1 && Finite(pitch) && pitch >= 20f && pitch <= 80f &&
             Finite(yaw) && yaw >= -180f && yaw <= 180f && Finite(zoom) &&
-            zoom >= ClassicCameraRig.MinimumZoom && zoom <= ClassicCameraRig.MaximumZoom &&
+            zoom >= ClassicCameraRig.AuthoredMinimumZoom && zoom <= ClassicCameraRig.MaximumZoom &&
             Finite(relativeResidual) && relativeResidual >= 0f && relativeResidual <= .025f &&
-            Finite(referenceHeight) && referenceHeight > 0f && Finite(worldDistance) && worldDistance > 0f && SpriteScale >= .75f && SpriteScale <= 1.25f;
+            Finite(referenceHeight) && referenceHeight > 0f && Finite(worldDistance) && worldDistance > 0f && SpriteScale >= .625f && SpriteScale <= 1.25f;
 
         /// <summary>Read a bounded local profile; preserve the inspector defaults on failure.</summary>
-        internal static bool TryLoad(out ClassicCameraCalibration profile)
+        internal static bool TryLoad(out ClassicCameraCalibration profile, bool authored = false)
         {
             profile = null;
             try
             {
-                string path = Path.Combine(LocalClassicTerrainPack.LocalRoot, "camera.json");
+                string path = Path.Combine(LocalClassicTerrainPack.LocalRoot, authored ? "camera-authored.json" : "camera.json");
                 using var stream = File.OpenRead(path);
                 if (stream.Length <= 0 || stream.Length > 8192) throw new InvalidDataException("Invalid camera profile size.");
                 using var reader = new StreamReader(stream);
@@ -34,7 +34,9 @@ namespace Aoc.Prototype
                 int count = reader.ReadBlock(data, 0, data.Length);
                 if (count > 8192) throw new InvalidDataException("Camera profile is too large.");
                 profile = JsonUtility.FromJson<ClassicCameraCalibration>(new string(data, 0, count));
-                if (profile == null || !profile.IsValid()) throw new InvalidDataException("Invalid camera calibration.");
+                if (profile == null || !profile.IsValid() || !authored &&
+                    (profile.zoom < ClassicCameraRig.MinimumZoom || profile.SpriteScale < .75f))
+                    throw new InvalidDataException("Invalid camera calibration.");
                 return true;
             }
             catch (Exception ex) when (ex is IOException || ex is InvalidDataException || ex is UnauthorizedAccessException ||
