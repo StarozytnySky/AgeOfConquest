@@ -14,6 +14,7 @@ namespace Aoc.Tests
         [TestCase(ClassicUnitClass.Hero, 1, 17)]
         [TestCase(ClassicUnitClass.TeutonArcher, 0, 62)]
         [TestCase(ClassicUnitClass.TeutonMetal, 1, 63)]
+        [TestCase(ClassicUnitClass.TeutonWolf, 0, 63)]
         [TestCase(ClassicUnitClass.Wagon, 0, 64)]
         [TestCase(ClassicUnitClass.Legacy, 0, -1)]
         public void ClassMapping(ClassicUnitClass id, int faction, int expected) =>
@@ -29,6 +30,14 @@ namespace Aoc.Tests
             Assert.That(LocalClassicUnitPack.ClassIndex(ClassicUnitClass.Peasant,nation,id),Is.EqualTo(expected));
             Assert.That(LocalClassicUnitPack.AvailablePose(expected,2),Is.Zero);
         }
+
+        /// <summary>Authored source variants do not depend on faction index or runtime ID parity.</summary>
+        [TestCase("GVillager",53)]
+        [TestCase("GWVillager",54)]
+        [TestCase("RVillager",55)]
+        [TestCase("RWVillager",56)]
+        public void AuthoredCivilianVariants(string source,int expected) =>
+            Assert.That(LocalClassicUnitPack.AuthoredClassIndex(ClassicUnitClass.Peasant,0,20,source),Is.EqualTo(expected));
 
         /// <summary>Keep the original Teuton slots and gallery mapping independent of earlier unit IDs.</summary>
         [Test]
@@ -90,6 +99,9 @@ namespace Aoc.Tests
         }
 
         /// <summary>Original columns are ordered down, left, up and right for both observed direction counts.</summary>
+        [TestCase(-540f,8,0)]
+        [TestCase(-720f,12,6)]
+        [TestCase(810f,8,6)]
         [TestCase(180f,8,0)]
         [TestCase(-90f,8,2)]
         [TestCase(0f,8,4)]
@@ -132,6 +144,18 @@ namespace Aoc.Tests
             Assert.That(LocalClassicUnitPack.FrameIndex(d,3,180,false),Is.EqualTo(8));
             d.timelineRows=new[] { 1,0 };
             Assert.That(LocalClassicUnitPack.FrameIndex(d,0,180,true),Is.EqualTo(8));
+        }
+
+        /// <summary>Secondary layers may only reuse a body frame when their full timelines agree.</summary>
+        [Test]
+        public void SecondaryLayerTimelineCompatibility()
+        {
+            var body=Descriptor(); var layer=Descriptor();
+            Assert.That(LocalClassicUnitPack.CompatibleTimeline(body,layer),Is.True);
+            layer.timelineRows[1]=0;
+            Assert.That(LocalClassicUnitPack.CompatibleTimeline(body,layer),Is.False);
+            layer=Descriptor(); layer.durations[0]++; layer.durations[1]--;
+            Assert.That(LocalClassicUnitPack.CompatibleTimeline(body,layer),Is.False);
         }
 
         /// <summary>Reject malformed timelines, crops, overlapping rectangles and scale before texture upload.</summary>

@@ -1,3 +1,10 @@
+# 0.6.7.11 — Unit Animations, Palettes & Shadows (candidate)
+
+- Preserve authored civilian identities and the source Teuton rider entity alias.
+- Restore four original mage action body/shadow clips and read-only action timing, with bounded real field casualty history.
+- Decode compact empty shadow frames, restoring three base death shadows and Crow/death; verify matching ship reflection timelines and restrict alpha-254 indexed remapping.
+- Audit 72 base directional clip pairs; 1,348 new crop comparisons and 186 Python tests passed. Unity/NUnit runtime acceptance remains open.
+
 # 0.6.7.10.11 — Native Map Closeout & Naval Object Foundations (candidate)
 
 - Replace two-map frontend whitelist with the strict common preview review, allow local source-slot selection without altering source ownership or starts.

@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.10.11 (Complete Classic Visuals candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.7.11 (Complete Classic Visuals candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 **0.6.7.10.8 hotfix 1:** Corrected the reported C# syntax errors in `ClassicMapTests.ExperimentalGateFixture` and the obsolete editor lookup in `ClassicFidelityLab.DrawLive`. Both fixture XML variants were independently parsed. Owner subsequently reported no remaining Unity compilation errors after Hotfix 1. NUnit and runtime acceptance remain open; no acceptance statuses changed.
@@ -12,7 +12,7 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 | Stage | Remaining scope | Status |
 | --- | --- | --- |
 | 0.6.6 | Complete Classic Gameplay | Audit source batch complete; two core rituals missing, 146 partial command cases awaiting paired observation; runtime acceptance open |
-| 0.6.7 | Complete Classic Visuals | 0.6.7.10.11 source candidate; 8/22 maps eligible for development previews, opt-in water/port and ordinary item-holder support authored; 36 acceptance tasks open. Next implementation: 0.6.7.11; map blockers carried forward. |
+| 0.6.7 | Complete Classic Visuals | 0.6.7.11 source candidate; 8/22 maps eligible for development previews; U01–U06 partially implemented, 36 acceptance tasks open. Next implementation: 0.6.7.12; map and unit blockers carried forward. |
 | 0.6.8 | Save, Load & Replay | Open; authoritative state, command boundary, schema, integrity, autosave, replay and migrations |
 | 0.6.9 | Map & Scenario Editor | Open; original map/scenario semantics, validation, trigger and event editing |
 | 0.6.10 | Audio, Tutorial & Classic Polish | Open; tutorial, audio and original multiplayer modes before parity gate |
@@ -22,7 +22,7 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 
 ### 0.6.7 — Complete Classic Visuals — consolidated remaining work (audit 2026-12-13)
 
-**Baseline:** 0.6.7.9 consolidated re-audit; current source candidate 0.6.7.10.11. The owner prioritized original authored maps over the random generator. All 36 acceptance tasks remain open (six architecture/map tasks, replacing the former five); A01–A05, H05, T01, T03, T04, C01 and C02 have partial implementation (11/36); A06 is deferred until Custom Map loading works.
+**Baseline:** 0.6.7.9 consolidated re-audit; current source candidate 0.6.7.11. The owner prioritized original authored maps over the random generator. All 36 acceptance tasks remain open (six architecture/map tasks, replacing the former five); A01–A05, U01–U06, H05, T01, T03, T04, C01 and C02 have partial implementation (17/36); A06 is deferred until Custom Map loading works.
 **Status:** Source implementation and offline checks are not runtime acceptance. Original streams 0.6.7.1–0.6.7.7 remain acceptance categories. Continuation batches below are implementation packages; use larger batches when practical. The additional map task is a scope clarification, not a new game mode or a visual parity percentage.
 
 **Scope:** original Celtic Kings: Rage of War only. Adventure is optional and deferred. Remastered HD is blocked. Gameplay-dependent corrections (e.g. fortress collision, authoritative projectile impacts, rituals, neutral control) must be tracked against 0.6.6 as well; do not silently change simulation balance in a graphics-only patch. New graphics technologies or HD assets are not required here. Full multi-hour soak and cross-system release acceptance remain in 0.6.11; 0.6.7 still requires its own visual/runtime evidence and representative 20k full-render verification.
@@ -44,8 +44,8 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 | Batch | Scope | Open tasks | Main completion condition |
 | --- | --- | ---: | --- |
 | 0.6.7.10 (+ follow-ups) | Native maps, settlement topology, architecture & gates | 6 (5 partial) | Major implementation checkpoint reached; residual native semantics/runtime acceptance carried forward; Random Map remains deferred |
-| 0.6.7.11 | Unit animations, palettes & shadows | 6 | NEXT implementation batch; complete in-scope unit mapping, poses, shadows and colors |
-| 0.6.7.12 | Native combat & world effects | 6 | Native timing/effects and verified event coverage |
+| 0.6.7.11 | Unit animations, palettes & shadows | 6 (6 partial) | Source candidate; remaining unit mapping, poses, native palette and runtime acceptance open |
+| 0.6.7.12 | Native combat & world effects | 6 | NEXT implementation batch;  Native timing/effects and verified event coverage |
 | 0.6.7.13 | Native contextual HUD & input | 6 | Source-based contextual panels and input |
 | 0.6.7.14 | Terrain, water, vegetation & environment | 4 | Terrain/environment matches reference |
 | 0.6.7.15 | Camera calibration & complete local art pipeline | 3 | Measured scale and consolidated local pack verification |
@@ -132,16 +132,22 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 ##### 0.6.7.11 — Unit animations, palettes & shadows (0.6.7.4)
 
 - [ ] **U01 — Investigate + implement:** Audit all in-scope playable, neutral and transport class-to-entity mappings; replace remaining representative hero/civilian/ship/neutral mappings where native selection is established; distinguish campaign-only characters.
+  - **0.6.7.11:** Exact authored civilian visual IDs and TeutonWolf entity alias; other hero variants and generated civilian selection remain.
   - **Acceptance:** Coverage matrix by class and pose, no silent fallback for a supported original class when complete packs are installed.
 - [ ] **U02 — Investigate + implement:** Resolve five recorded source timeline discrepancies (Viking attack/death, druid/priest defence, Roman spearman idle), direction mapping, transition timing and special poses including heal/teach, catapult construction/fire, ship action and bird takeoff/landing.
+  - **0.6.7.11:** 72/72 base row maps checked, five declared-row discrepancies retained; four mage Heal/Teach body/shadow clips wired to current in-range actions. Transitions, remaining poses and native playback open.
   - **Acceptance:** Source timelines, action markers, direction and pose comparisons with original recordings; preserve known decoder constraints.
 - [ ] **U03 — Implement + verify:** Make visible casualty/retirement presentation reliable for all relevant classes, including off-screen/strategic switches and fog-safe reappearance where native behavior requires it; audit existing bounded death caches. Retain the distinct successful Trader retirement path and Teuton casualty events.
+  - **0.6.7.11:** Actual field casualty history (4096 entries, ten-second retention), fog and holder filters, no false delivery or wildlife release deaths; runtime acceptance open.
   - **Acceptance:** No false corpses after transport; actual combat death, no hidden enemy leaks, bounded cache and correct corpse lifetime.
 - [ ] **U04 — Investigate + implement:** Resolve three historically unsupported base death shadows (RPrinciple/death, RScout/death, HeroRoman/death; revalidate current manifest), Crow/death unmatched shadow, and remaining source-backed unit/service shadows; synchronize body and shadow frames, offsets, opacity, ground slope and airborne placement.
+  - **0.6.7.11:** Compact empty records restore all three base death shadows and Crow/death; all 72 base clip frame counts match. Runtime opacity, slope and other shadows open.
   - **Acceptance:** Verified manifest coverage, no substituted frames for incompatible sources; compare both original silhouette and runtime placement.
 - [ ] **U05 — Investigate + implement:** Calibrate original team-color palette/ramp, drawmode/remapping, alpha and shadow opacity. Current alpha-254 indexed mask and tint are inferred; preserve non-team RGB and selection behavior.
+  - **0.6.7.11:** 69/72 base marker checks match; three Gaul spearman clips require more evidence. Exact alpha-254 mask; native ramp remains open.
   - **Acceptance:** Paired palette swatches and unit/building crops for multiple owners; no color bleeding or transparent artifacts.
 - [ ] **U06 — Implement + verify:** Complete ship reflection layering, water occlusion and native unit depth ties; check body/shadow size, anchor, direction, selection and animation cadence at near/far zoom.
+  - **0.6.7.11:** Six ship reflection/body timing grids agree; cached compatibility gate added. Water occlusion, depth ties and runtime playback open.
   - **Acceptance:** Both ships, wildlife, Trader, Teutons and regular units in dense overlapping scenes; no terrain clipping or off-ground shadows.
 
 ##### 0.6.7.12 — Native combat & world effects (0.6.7.5)
@@ -236,7 +242,8 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 - Historical continuation after 0.6.7.10.8: compile and play-test both Riverside preview modes, validate experimental gate routes, animation and source panel geometry; recover actual entrance/exit and static destruction ownership, native scenario start/AI semantics and broader authored map admission. 0 accepted / 11 partial / 25 other open; 170 Python tests passed, three new NUnit tests authored and unexecuted. Remastered HD blocked.
 - Historical continuation after 0.6.7.10.9: validate actual Riverside building access, gate routing, candidate point semantics and holder fallback, then recover static collision ownership, scenario/AI starts and broader map admission. 0 accepted / 11 partial / 25 other open; 174 Python tests passed, three new NUnit tests authored and unexecuted. Remastered HD blocked.
 - Historical continuation after 0.6.7.10.10: compile and validate Riverside and Mountain Battlegrounds, including held recruitment, release and four-player performance. Resolve original initial armies, diplomacy/AI rules and unsupported source object subsystems, exact access/fortification ownership, then expand admission. 0 accepted / 11 partial / 25 other open; 179 Python tests passed, nine new NUnit cases authored and unexecuted. Remastered HD blocked.
-- Current continuation after 0.6.7.10.11: proceed to **0.6.7.11 — Unit Animations, Palettes & Shadows** (U01–U06). A01–A05 remain partial, A06 deferred. Explicit acceptance blockers: native starts/AI/relations, static footprint ownership, actual gate/access/naval paths, full object behavior, all eight preview launches and remaining map admission. Do not equate phase transition with map acceptance. 0 accepted / 11 partial / 25 other open. 183 Python tests passed; four new NUnit tests authored and unexecuted. Remastered HD blocked.
+- Historical continuation after 0.6.7.10.11: proceed to **0.6.7.11 — Unit Animations, Palettes & Shadows** (U01–U06). A01–A05 remain partial, A06 deferred. Explicit acceptance blockers: native starts/AI/relations, static footprint ownership, actual gate/access/naval paths, full object behavior, all eight preview launches and remaining map admission. Do not equate phase transition with map acceptance. 0 accepted / 11 partial / 25 other open. 183 Python tests passed; four new NUnit tests authored and unexecuted. Remastered HD blocked.
+- Current continuation after 0.6.7.11: proceed to **0.6.7.12 — Native Combat & World Effects**. U01–U06 remain partial; original hero variants, transitions, palette ramp, occlusion, paired runtime and 20k tests remain open. See `docs/ck/CK-0.6.7.11_UNIT_CHECKPOINT.md`. 0 accepted / 17 partial / 19 other open. 186 Python tests passed, ten new NUnit cases authored and not executed. Remastered HD blocked.
 
 #### Historical source checkpoint record (0.6.7 to 0.6.7.9)
 

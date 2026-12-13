@@ -27,6 +27,33 @@ namespace Aoc.Simulation
             orders.Add(new Order { Kind = OrderKind.Heal, Faction = faction, UnitId = healer, TargetId = target }); return true;
         }
         public bool IsHealing(int faction, int healer) => OwnsLivingUnit(faction, healer) && healOrders.ContainsKey(healer);
+        /// <summary>Read the current in-range mage action for presentation only; no order is advanced.</summary>
+        public bool TryGetMageVisualAction(int observer, int id, out bool teaching, out int elapsedTicks, out Position targetPosition)
+        {
+            teaching = false; elapsedTicks = 0; targetPosition = default;
+            if (!TryGetUnit(id, out UnitState mage) || !IsHealer(mage) || !CanSeeUnit(observer, mage)) return false;
+            if (healOrders.TryGetValue(id, out HealPlan heal) && heal.InRange &&
+                TryGetUnit(heal.Target, out UnitState patient) && CanSeeUnit(observer, patient))
+            {
+                int start = heal.Stationary ? heal.StationaryEnd - HealPeriod : heal.NextTick - HealAction;
+                if (!heal.Stationary && start > Tick) start -= HealPeriod;
+                elapsedTicks = Math.Max(0, Tick - start);
+                targetPosition = patient.Position; return true;
+            }
+            if (learnOrders.TryGetValue(id, out LearnPlan learn) && learn.InRange &&
+                TryGetUnit(learn.Target, out UnitState teacher) && CanSeeUnit(observer, teacher))
+            {
+                bool priest = mage.ClassId == ClassicUnitClass.RPriest;
+                int action = ClassicCombat.AnimationTicks(priest ? 280 : 560);
+                int period = ClassicCombat.AnimationTicks(priest ? 630 : 1330);
+                int start = learn.NextTick - action;
+                if (start > Tick) start -= period;
+                teaching = true; elapsedTicks = Math.Max(0, Tick - start);
+                targetPosition = teacher.Position; return true;
+            }
+            return false;
+        }
+
         private void ApplyHealOrder(Order order)
         {
             if (!OwnsLivingUnit(order.Faction, order.UnitId) || !TryGetUnit(order.TargetId, out UnitState target)) return;

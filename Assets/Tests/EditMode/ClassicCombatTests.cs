@@ -97,6 +97,10 @@ namespace Aoc.Tests
             learner.Position = learner.Destination = teacher.Position; store[1] = learner;
             Assert.That(match.QueueLearn(0, learner.Id, teacher.Id), Is.True);
             match.Step();
+            Assert.That(match.TryGetMageVisualAction(0,learner.Id,out bool teaching,out int elapsed,out Position target),Is.True);
+            Assert.That(teaching,Is.True);
+            Assert.That(elapsed,Is.Zero);
+            Assert.That(target,Is.EqualTo(teacher.Position));
             for (int i = 1; i < actionTicks; i++) match.Step();
             Assert.That(store[1].Experience, Is.Zero);
             match.Step();
@@ -105,6 +109,7 @@ namespace Aoc.Tests
             match.QueueMove(0, learner.Id, learner.Position);
             match.Step();
             Assert.That(match.IsLearning(0, learner.Id), Is.False);
+            Assert.That(match.TryGetMageVisualAction(0,learner.Id,out _,out _,out _),Is.False);
         }
 
         [Test]
@@ -225,6 +230,26 @@ namespace Aoc.Tests
             Assert.That(observed, Is.True);
             visual.SetArrowPresentation(false);
             Assert.That(visual.ArrowVisualCount, Is.Zero);
+        }
+
+        /// <summary>Actual combat retirement is observed once, independently of render cadence.</summary>
+        [Test]
+        public void FieldCasualtyPresentationUsesDeathTick()
+        {
+            var store = new ManagedUnitStore();
+            using var match = Match.CreateBenchmark(2,classicRules:true,unitStore:store);
+            var victim = store[1]; victim.ClassId=ClassicUnitClass.RGladiator; victim.Health=1; store[1]=victim;
+            match.SetUnitCasualtyPresentation(true);
+            var events = new System.Collections.Generic.List<Match.UnitCasualtyVisual>();
+            for (int i=0;i<200 && match.TryGetUnit(victim.Id,out _);i++) match.Step();
+            Assert.That(match.TryGetUnit(victim.Id,out _),Is.False);
+            match.CopyUnitCasualtyVisuals(-1,events);
+            Assert.That(events.Exists(x=>x.Unit.Id==victim.Id && x.DeathTick==match.Tick),Is.True);
+            match.CopyUnitCasualtyVisuals(match.Tick,events);
+            Assert.That(events,Is.Empty);
+            match.SetUnitCasualtyPresentation(false);
+            match.CopyUnitCasualtyVisuals(-1,events);
+            Assert.That(events,Is.Empty);
         }
 
         [Test]

@@ -283,6 +283,12 @@
       "bytes": 1048576
     },
     {
+      "id": "RPrinciple",
+      "pose": "death",
+      "frames": 144,
+      "bytes": 2097152
+    },
+    {
       "id": "RScout",
       "pose": "idle",
       "frames": 156,
@@ -299,6 +305,12 @@
       "pose": "attack",
       "frames": 120,
       "bytes": 4194304
+    },
+    {
+      "id": "RScout",
+      "pose": "death",
+      "frames": 240,
+      "bytes": 8388608
     },
     {
       "id": "RPraetorian",
@@ -413,35 +425,25 @@
       "pose": "attack",
       "frames": 120,
       "bytes": 4194304
+    },
+    {
+      "id": "HeroRoman",
+      "pose": "death",
+      "frames": 240,
+      "bytes": 65536
     }
   ],
   "architecture": [
     {
       "season": "AS",
-      "frames": 12,
+      "frames": 13,
       "bytes": 16777216
     },
     {
       "season": "W",
-      "frames": 12,
+      "frames": 13,
       "bytes": 16777216
     }
   ],
-  "unsupported": [
-    {
-      "id": "RPrinciple",
-      "pose": "death",
-      "reason": "Invalid frame count"
-    },
-    {
-      "id": "RScout",
-      "pose": "death",
-      "reason": "Invalid frame count"
-    },
-    {
-      "id": "HeroRoman",
-      "pose": "death",
-      "reason": "Invalid frame count"
-    }
-  ]
+  "unsupported": []
 }

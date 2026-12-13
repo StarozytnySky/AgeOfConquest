@@ -100,6 +100,265 @@
       ]
     },
     {
+      "classEntry": "CLASSES\\GDRUID.SC.XML",
+      "classSha256": "fe4737572752ad51a7b29f589b7cdbdff3518a8c01b90eaa08f7e40bf4dbdca2",
+      "entity": "ENTITIES\\UNITS\\GDRUID\\GDRUID.ENT.XML",
+      "entitySha256": "1962c0b9a7dc044434f294111e4e64488a2e20201c35e930a44ea2fd78133e2c",
+      "id": "GDruidHeal",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\UNITS\\GDRUID\\GDRUID_HEAL.RLE.MMP",
+          "sha256": "b38d156bc3e250fc252a71e43e2f8749fd56897c53f3de029fd5a5bd7d945736",
+          "animation": {
+            "idx": "17",
+            "name": "Heal",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "23",
+            "duration": "2184",
+            "default_duration": "104",
+            "action_time": "728",
+            "step": "40"
+          },
+          "image": {
+            "idx": "3",
+            "file": "GDruid_Heal",
+            "drawmode": "player_color",
+            "remaping": "pingpong",
+            "rows": "21",
+            "columns": "8"
+          },
+          "exactTimeline": false,
+          "exactRowMapping": true,
+          "frames": 88,
+          "width": 512,
+          "height": 512
+        }
+      ]
+    },
+    {
+      "classEntry": "CLASSES\\GDRUID.SC.XML",
+      "classSha256": "fe4737572752ad51a7b29f589b7cdbdff3518a8c01b90eaa08f7e40bf4dbdca2",
+      "entity": "ENTITIES\\UNITS\\GDRUID\\GDRUID.ENT.XML",
+      "entitySha256": "1962c0b9a7dc044434f294111e4e64488a2e20201c35e930a44ea2fd78133e2c",
+      "id": "GDruidTeach",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\UNITS\\GDRUID\\GDRUID_TEACH.RLE.MMP",
+          "sha256": "7ec976d8137aefed3a5ddf33465ac65a524f588348b26654f1073afaa1756705",
+          "animation": {
+            "idx": "19",
+            "name": "Teach",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "21",
+            "duration": "1330",
+            "default_duration": "70",
+            "action_time": "560",
+            "step": "0"
+          },
+          "image": {
+            "idx": "6",
+            "file": "GDruid_Teach",
+            "drawmode": "player_color",
+            "remaping": "pingpong",
+            "rows": "19",
+            "columns": "8"
+          },
+          "exactTimeline": false,
+          "exactRowMapping": true,
+          "frames": 80,
+          "width": 512,
+          "height": 512
+        }
+      ]
+    },
+    {
+      "classEntry": "CLASSES\\RPRIEST.SC.XML",
+      "classSha256": "ad3ae2f818abe379d85ea78a71de4dab8c69e885978729d3abf3b3e9bc814909",
+      "entity": "ENTITIES\\UNITS\\RPRIEST\\RPRIEST.ENT.XML",
+      "entitySha256": "f21d01228e8b8a0d86ab876001b7b58f069ebf90caf14a1092b30ff6196d59e4",
+      "id": "RPriestHeal",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\UNITS\\RPRIEST\\RPRIEST_HEAL.RLE.MMP",
+          "sha256": "d9de2948a3d2783a22beab6e4a18c511e7d2962cc2a4daa9ff962561e6f3252f",
+          "animation": {
+            "idx": "17",
+            "name": "Heal",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "23",
+            "duration": "2184",
+            "default_duration": "104",
+            "action_time": "728",
+            "step": "40"
+          },
+          "image": {
+            "idx": "3",
+            "file": "RPriest_Heal",
+            "drawmode": "player_color",
+            "remaping": "pingpong",
+            "rows": "21",
+            "columns": "8"
+          },
+          "exactTimeline": false,
+          "exactRowMapping": true,
+          "frames": 88,
+          "width": 512,
+          "height": 512
+        }
+      ]
+    },
+    {
+      "classEntry": "CLASSES\\RPRIEST.SC.XML",
+      "classSha256": "ad3ae2f818abe379d85ea78a71de4dab8c69e885978729d3abf3b3e9bc814909",
+      "entity": "ENTITIES\\UNITS\\RPRIEST\\RPRIEST.ENT.XML",
+      "entitySha256": "f21d01228e8b8a0d86ab876001b7b58f069ebf90caf14a1092b30ff6196d59e4",
+      "id": "RPriestTeach",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\UNITS\\RPRIEST\\RPRIEST_TEACH.RLE.MMP",
+          "sha256": "aa636b8f0f433c026d5313f1fb2c00c7901c1ecc09320e3144978003a55154cc",
+          "animation": {
+            "idx": "19",
+            "name": "Teach",
+            "startstate": "1",
+            "endstate": "1",
+            "frames": "11",
+            "duration": "630",
+            "default_duration": "70",
+            "action_time": "280",
+            "step": "0"
+          },
+          "image": {
+            "idx": "6",
+            "file": "RPriest_Teach",
+            "drawmode": "player_color",
+            "remaping": "pingpong",
+            "rows": "9",
+            "columns": "8"
+          },
+          "exactTimeline": false,
+          "exactRowMapping": true,
+          "frames": 40,
+          "width": 256,
+          "height": 512
+        }
+      ]
+    },
+    {
+      "id": "Arrow1",
+      "entity": "ENTITIES\\VISUALS\\ARROW\\ARROW.ENT.XML",
+      "entitySha256": "53ef0c1ecd321416abd9d2726bc26f5c4847954dccb7ad1fd7ed6326f860ed10",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\VISUALS\\ARROW\\ARROW1.RLE.MMP",
+          "sha256": "d37375ddbcfd0f37c01fb39f9590c8383cba26accb9f0f00bc2092e48c42bcc0",
+          "frames": 512,
+          "width": 512,
+          "height": 1024,
+          "exactTimeline": true,
+          "staticSample": false
+        }
+      ]
+    },
+    {
+      "id": "Arrow2",
+      "entity": "ENTITIES\\VISUALS\\ARROW\\ARROW.ENT.XML",
+      "entitySha256": "53ef0c1ecd321416abd9d2726bc26f5c4847954dccb7ad1fd7ed6326f860ed10",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\VISUALS\\ARROW\\ARROW2.RLE.MMP",
+          "sha256": "1fb56a255f78948c42945398e253e3b258841b65ca95c8d97d282ce1c6f117ad",
+          "frames": 512,
+          "width": 512,
+          "height": 1024,
+          "exactTimeline": true,
+          "staticSample": false
+        }
+      ]
+    },
+    {
+      "id": "Arrow3",
+      "entity": "ENTITIES\\VISUALS\\ARROW\\ARROW.ENT.XML",
+      "entitySha256": "53ef0c1ecd321416abd9d2726bc26f5c4847954dccb7ad1fd7ed6326f860ed10",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\VISUALS\\ARROW\\ARROW3.RLE.MMP",
+          "sha256": "6e38e1e75f347a98335a93ff55b0a5dddb7d56324f7096eff1314af5afe25510",
+          "frames": 512,
+          "width": 512,
+          "height": 1024,
+          "exactTimeline": true,
+          "staticSample": false
+        }
+      ]
+    },
+    {
+      "id": "FireArrow",
+      "entity": "ENTITIES\\VISUALS\\ARROW\\FIRE_ARROW.ENT.XML",
+      "entitySha256": "dcd2e14317f5abc94610e9971dbb37cc771d70d1a23245d9a9262e2883e16cfb",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\VISUALS\\ARROW\\FIRE_ARROW.RLE.MMP",
+          "sha256": "86cd9f845624f69b6e17cb07c5c2a76447d84eb8a776983b97ed75c3245f2811",
+          "frames": 512,
+          "width": 256,
+          "height": 2048,
+          "exactTimeline": true,
+          "staticSample": false
+        }
+      ]
+    },
+    {
+      "classEntry": "CLASSES\\TRADER.SC.XML",
+      "classSha256": "b5c05e961ea80eb1fb74de1b184eac94592961346ee71842cbeb33c5a7258ea0",
+      "entity": "ENTITIES\\UNITS\\TRADER\\TRADER.ENT.XML",
+      "entitySha256": "a3f62df3ac3ee40af8b48b31ccb1a6d5a280f069efd75cdebc9d40841a036d36",
+      "id": "Trader",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES\\UNITS\\TRADER\\TRADER_IDLE.RLE.MMP",
+          "sha256": "dd56760dd67771cdc0a85a3caa5e1b91cd2e062cd7beacef7fcf15f589846a77",
+          "frames": 84,
+          "width": 1024,
+          "height": 1024,
+          "exactTimeline": true,
+          "staticSample": false
+        },
+        {
+          "pose": "walk",
+          "source": "ENTITIES\\UNITS\\TRADER\\TRADER_WALK.RLE.MMP",
+          "sha256": "3485df6c61c228f66987a1e30f97a14849057222bc22ced269956f17d8623a16",
+          "frames": 180,
+          "width": 1024,
+          "height": 2048,
+          "exactTimeline": true,
+          "staticSample": false
+        },
+        {
+          "pose": "death",
+          "source": "ENTITIES\\UNITS\\TRADER\\TRADER_DEATH.RLE.MMP",
+          "sha256": "05acb8537efa59bd6a14aa9334f3adf1c74a2553f0644db3ea556a295b158351",
+          "frames": 240,
+          "width": 1024,
+          "height": 2048,
+          "exactTimeline": true,
+          "staticSample": false
+        }
+      ]
+    },
+    {
       "classEntry": "CLASSES\\GVILLAGER.SC.XML",
       "classSha256": "edb11d8c22ab2979b26f452923b241362a05955c81c6a2a2037527425f6e765c",
       "entity": "ENTITIES\\UNITS\\GVILLAGER\\GVILLAGER.ENT.XML",
@@ -701,6 +960,61 @@
       "frames": 240
     },
     {
+      "id": "GDruidHeal",
+      "pose": "idle",
+      "frames": 88
+    },
+    {
+      "id": "GDruidTeach",
+      "pose": "idle",
+      "frames": 80
+    },
+    {
+      "id": "RPriestHeal",
+      "pose": "idle",
+      "frames": 88
+    },
+    {
+      "id": "RPriestTeach",
+      "pose": "idle",
+      "frames": 40
+    },
+    {
+      "id": "Arrow1",
+      "pose": "idle",
+      "frames": 512
+    },
+    {
+      "id": "Arrow2",
+      "pose": "idle",
+      "frames": 512
+    },
+    {
+      "id": "Arrow3",
+      "pose": "idle",
+      "frames": 512
+    },
+    {
+      "id": "FireArrow",
+      "pose": "idle",
+      "frames": 512
+    },
+    {
+      "id": "Trader",
+      "pose": "idle",
+      "frames": 84
+    },
+    {
+      "id": "Trader",
+      "pose": "walk",
+      "frames": 180
+    },
+    {
+      "id": "Trader",
+      "pose": "death",
+      "frames": 240
+    },
+    {
       "id": "GVillager",
       "pose": "idle",
       "frames": 56
@@ -821,6 +1135,11 @@
       "frames": 120
     },
     {
+      "id": "Crow",
+      "pose": "death",
+      "frames": 132
+    },
+    {
       "id": "GGhost",
       "pose": "idle",
       "frames": 80
@@ -841,13 +1160,7 @@
       "frames": 1
     }
   ],
-  "unsupported": [
-    {
-      "id": "Crow",
-      "pose": "death",
-      "reason": "Invalid frame count"
-    }
-  ],
+  "unsupported": [],
   "hud": [
     {
       "id": "item-1",

@@ -1,4 +1,8 @@
-# Age of Conquest — 0.6.7.10.11 Complete Classic Visuals (candidate)
+# Age of Conquest — 0.6.7.11 Complete Classic Visuals (candidate)
+
+## Unit Animations, Palettes & Shadows (0.6.7.11, candidate)
+
+Native civilian identity, the Teuton rider alias, four mage action clips, recovered compact death shadows, actual field casualty events and synchronized ship reflection timelines are authored. Original palette ramp and full runtime fidelity remain open. Regenerate local shadows and fidelity packs using the checkpoint instructions. See `docs/ck/CK-0.6.7.11_UNIT_CHECKPOINT.md`.
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.

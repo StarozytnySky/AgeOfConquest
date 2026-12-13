@@ -1,0 +1,422 @@
+{
+  "schema": 1,
+  "maps": [
+    {
+      "mapId": "554f3470bf3d895023498d6a",
+      "width": 16384,
+      "height": 16384,
+      "season": "spring",
+      "passSha256": "a0a30a54483b44636c3ebb714f7fc38afc70a22c775b32d8bf309fa9bad36c8d",
+      "terrainSha256": "590bb17289f3d09fe31e4e9a9d0766d961fc636df4d8cbecb862ae392062855b",
+      "objectSha256": "0cb5189f13491df8818beb2584edf584264a57bc912c2d146bd95443f99a85ed",
+      "entries": []
+    },
+    {
+      "mapId": "8a058bd40382d02e25a8c2fd",
+      "width": 16384,
+      "height": 16384,
+      "season": "spring",
+      "passSha256": "bf1dfb10a62b1d91ffbcb53f00c04e3a45385e0707a3ab0271c79d3d4792957e",
+      "terrainSha256": "6480e1110461d5a44e1057ad049b2dc410ce6cdd17828f22d39eb4f361f55672",
+      "objectSha256": "672c4dd4e199f075244eb13a3d7ef6d66d1119f64d0188487e7e68423b51752d",
+      "entries": []
+    },
+    {
+      "mapId": "2702de0331541304b97f3afb",
+      "width": 16384,
+      "height": 16384,
+      "season": "spring",
+      "passSha256": "450a092a6e4743ee39799dc9dc1fd5e2dfef34df9a0f0f611f300d583f469dfa",
+      "terrainSha256": "0aaf00fa4b6ffcbc935e9437d6829f54bb8db5491b4fedfff2a60a55f9cdd79c",
+      "objectSha256": "9312d7a505334c97d4009e5e6efd6a321eaef1cd186d23fa08c09c709c52274a",
+      "entries": []
+    },
+    {
+      "mapId": "b6b168ec93aae13bdfbb2f7f",
+      "width": 16384,
+      "height": 16384,
+      "season": "spring",
+      "passSha256": "6fc9187672b0b0e66e9a2962150d89305139a176556512ee8c3d7938db5c76d0",
+      "terrainSha256": "4a83e3f459ab9f49d96fd0ec466f06783f9aaddc79d5ac0602187a21ef2930df",
+      "objectSha256": "0e03ee8c5abe8b1c5d94ab160fdaaf76da202e679ecbe8a3cc59f7d4dd593c83",
+      "entries": []
+    },
+    {
+      "mapId": "e3b806622feca10a168d44b0",
+      "width": 16384,
+      "height": 16384,
+      "season": "spring",
+      "passSha256": "f8541df84c7d84d3f0c75270c8e2dba0ad84962b5a78c5064ba6e0759a2e5459",
+      "terrainSha256": "17995020052255c169276f467a82fee242c937007013ba19e6a3affbcd5adbbf",
+      "objectSha256": "e6ecbcfd6899596ac2d3c71b9b9c769fc838b198aa3fe8752ad0e4c7b07708f0",
+      "entries": [
+        {
+          "sourceId": 535,
+          "className": "rshipyard4",
+          "points": [
+            9767,
+            10307,
+            10185,
+            9956
+          ]
+        },
+        {
+          "sourceId": 536,
+          "className": "gshipyard4",
+          "points": []
+        },
+        {
+          "sourceId": 537,
+          "className": "rshipyard3",
+          "points": []
+        }
+      ]
+    },
+    {
+      "mapId": "aaa5e85797a70ab7c914f720",
+      "width": 32768,
+      "height": 32768,
+      "season": "spring",
+      "passSha256": "3f8a9e1a8575e5c8f3bb250a699415133188a6b1a1067c857c228da923007369",
+      "terrainSha256": "397ee6e9442404ba2267f7314d080c5a350b214838f3fe6c84d766a655dddb3f",
+      "objectSha256": "4aa81cf19375af63b710f5a9dc14bed672d7d4b5bd7cd8a17b69ef1aa131edae",
+      "entries": [
+        {
+          "sourceId": 1062,
+          "className": "rshipyard2",
+          "points": []
+        },
+        {
+          "sourceId": 1065,
+          "className": "gshipyard3",
+          "points": []
+        },
+        {
+          "sourceId": 1066,
+          "className": "gshipyard4",
+          "points": []
+        },
+        {
+          "sourceId": 1067,
+          "className": "rshipyard1",
+          "points": []
+        },
+        {
+          "sourceId": 1068,
+          "className": "rshipyard3",
+          "points": []
+        },
+        {
+          "sourceId": 1069,
+          "className": "rshipyard3",
+          "points": []
+        },
+        {
+          "sourceId": 1070,
+          "className": "rshipyard2",
+          "points": []
+        },
+        {
+          "sourceId": 1071,
+          "className": "gshipyard1",
+          "points": [
+            28486,
+            3169,
+            28475,
+            3184
+          ]
+        }
+      ]
+    },
+    {
+      "mapId": "b2567185e7b2c202e0efab36",
+      "width": 16384,
+      "height": 16384,
+      "season": "spring",
+      "passSha256": "928158c6e452c83454b268885dbc3fb82bf3190f21360ec52cdf83c8a259f0b6",
+      "terrainSha256": "440cdef8e23777470aa40e9ac325ff54157b644e9be4dd0151047eaf270dca57",
+      "objectSha256": "54b71564090f9dd667f8acb17f1ad30eba73ae3879f61a93b6cc73824abe8cf1",
+      "entries": []
+    },
+    {
+      "mapId": "bf0b1c0722f94d74f91a6db4",
+      "width": 16384,
+      "height": 16384,
+      "season": "spring",
+      "passSha256": "be6cfbd81875f11d05f9138ac7c629cf1fcdd097b9eea835bcec8abe469b2efc",
+      "terrainSha256": "707b479ae0ce00a79ace440f4f4ce66bcf17412be27315c7bcb0be7ea2fcaef8",
+      "objectSha256": "f902bb1c1bc995cfc6cad73950b1260c93589c9dff5cf07e8943b95042cb6825",
+      "entries": []
+    },
+    {
+      "mapId": "f36d96a98e0381b023f74012",
+      "width": 16384,
+      "height": 16384,
+      "season": "spring",
+      "passSha256": "7ce0f25341efab17166be3b513f14ad8729e7dc97b664e0d36cb415381b5a958",
+      "terrainSha256": "6287509e11d02544db8258c749a7d6ddcf3c491f07c0142315d81bab303e54b1",
+      "objectSha256": "8e84f2bc35840abd4921804c5b21c0d78de705c7f308dd36762ff280b2029e6b",
+      "entries": [
+        {
+          "sourceId": 523,
+          "className": "rshipyard1",
+          "points": []
+        }
+      ]
+    },
+    {
+      "mapId": "b32f066335c474037b22b9d3",
+      "width": 16384,
+      "height": 16384,
+      "season": "spring",
+      "passSha256": "451bd2d689491c3b6fc77b81e9e2a7391962f7a9030df3a58e3efd0be0ddaaa6",
+      "terrainSha256": "07778f8d3162c4ae676c9f30520ad9c3c8e1c53c63ba9a79c8e0066a75a264ab",
+      "objectSha256": "246fd17991d5dbc64646e24077d559498fd94be039565cedcfcf0cb74041fb2a",
+      "entries": []
+    },
+    {
+      "mapId": "ad41e71246a557a078973f04",
+      "width": 8192,
+      "height": 8192,
+      "season": "spring",
+      "passSha256": "4f3aec396e3b75933ff6d8a854ca2162fc1adcdb0175485e2740796b98fa45ca",
+      "terrainSha256": "d17d7dc49bb2b34e2847ecbba645a04f98a903653e57abad8e4e27049ed93270",
+      "objectSha256": "6a7635175f4fcdaf5089e62085eb2a0ffdeccaf044330e17b5088642b26246fc",
+      "entries": []
+    },
+    {
+      "mapId": "b0e6f13d4cc39d88ca982bd1",
+      "width": 16384,
+      "height": 16384,
+      "season": "spring",
+      "passSha256": "8a194cd33c58e013bcee29e0217de5ab61af8e418cead74c108064c4a330f346",
+      "terrainSha256": "981160b3f1105df45e432fd0f0d46fedbf19194706cad197e5adb62668974625",
+      "objectSha256": "971fde3361d14c3065cdec818a47f472197fe35761d1002f4a480e38318e335d",
+      "entries": [
+        {
+          "sourceId": 571,
+          "className": "rshipyard1",
+          "points": []
+        },
+        {
+          "sourceId": 577,
+          "className": "gshipyard3",
+          "points": []
+        },
+        {
+          "sourceId": 578,
+          "className": "gshipyard2",
+          "points": [
+            12106,
+            8942,
+            12397,
+            8867
+          ]
+        },
+        {
+          "sourceId": 579,
+          "className": "gshipyard4",
+          "points": []
+        },
+        {
+          "sourceId": 580,
+          "className": "gshipyard3",
+          "points": []
+        },
+        {
+          "sourceId": 581,
+          "className": "rshipyard3",
+          "points": []
+        },
+        {
+          "sourceId": 582,
+          "className": "rshipyard3",
+          "points": []
+        },
+        {
+          "sourceId": 583,
+          "className": "rshipyard3",
+          "points": []
+        }
+      ]
+    },
+    {
+      "mapId": "ac8fb6c3010a7c69c4f270da",
+      "width": 16384,
+      "height": 16384,
+      "season": "spring",
+      "passSha256": "f75c61d5329149582a18c507f5b2a3391eaca614453237a0d8723fdc84a6900b",
+      "terrainSha256": "3a8f174ad30f229c1e453bf180b55c21097949fa5f4ab649ddf8f94d3ded162d",
+      "objectSha256": "50e13aba0c7e9ced3b35d4f23b66360c4c2b2098ea2cd4e399d4bd794bec56e9",
+      "entries": []
+    },
+    {
+      "mapId": "f3602237738d7f06d6950f79",
+      "width": 16384,
+      "height": 16384,
+      "season": "spring",
+      "passSha256": "71989f7c8253cf82c646d82d28f9248cff64b14a36f5d663e5d193cc65c3624f",
+      "terrainSha256": "30fb9c0c907e497a973db8846e1e44113dc08fde1021047913d9c5711160d673",
+      "objectSha256": "365c8633dd1148a0deb655d5223df671d8295d3c911f90d59b6ee69ab8e26a69",
+      "entries": [
+        {
+          "sourceId": 1132,
+          "className": "gshipyard1",
+          "points": [
+            4102,
+            4769,
+            4091,
+            4784
+          ]
+        },
+        {
+          "sourceId": 1136,
+          "className": "rshipyard3",
+          "points": []
+        },
+        {
+          "sourceId": 1137,
+          "className": "rshipyard4",
+          "points": [
+            12519,
+            12227,
+            12937,
+            11876
+          ]
+        },
+        {
+          "sourceId": 1138,
+          "className": "gshipyard2",
+          "points": [
+            4362,
+            13614,
+            4653,
+            13539
+          ]
+        }
+      ]
+    },
+    {
+      "mapId": "2fbe83b894d000aced5e285b",
+      "width": 16384,
+      "height": 16384,
+      "season": "spring",
+      "passSha256": "c05b23871323d727dd2e19570e2f44f71dffbe3bc6dd296336c0876c3c1795f9",
+      "terrainSha256": "89ac501dd0f7a2e5e9a37356cf38edcd4b4f37bf959258e8879ba82af3b5a4ad",
+      "objectSha256": "df2994be2649e720ba394b370985d62019a27f8d146984f3d8ddec85ff78101b",
+      "entries": [
+        {
+          "sourceId": 425,
+          "className": "gshipyard3",
+          "points": []
+        }
+      ]
+    },
+    {
+      "mapId": "55cead8eb53473b0c44f5753",
+      "width": 16384,
+      "height": 16384,
+      "season": "spring",
+      "passSha256": "c603fa78764ad1bf108fd2d2f334ef518859ca605d9f0af3459f93eee1231729",
+      "terrainSha256": "785597ce5d0a3f1fd2fa753c8b839859eec23208ecdcedea8165c2ceb5f94f99",
+      "objectSha256": "32ec1de164882d7ab4bf700c6a20d56f95e349722731b9e3aed279f00a7b8c85",
+      "entries": []
+    },
+    {
+      "mapId": "d1a32e1e2bcac84a4f89c100",
+      "width": 16384,
+      "height": 16384,
+      "season": "spring",
+      "passSha256": "d62ca63770faea68e48df766520a69173656a0350fc9aef343fb64ed3c7c81af",
+      "terrainSha256": "4b23274b45faa30536d7b0877ced6312e7b0dbd77a576fffeebaf82d84be7ae6",
+      "objectSha256": "8b93daf21a329a6b5a66e4b4c66f0cf8d981d648482bb9b12526082a3b0f7a01",
+      "entries": []
+    },
+    {
+      "mapId": "013f9ca73e442941a1ebb65c",
+      "width": 16384,
+      "height": 16384,
+      "season": "spring",
+      "passSha256": "fd3f48078b6010d4de22261a6a05587f05293d9dd9252a9e4ead5345f2148a72",
+      "terrainSha256": "1fa48d3ddd7fbb7d816c14b522f2d29a4752bfef8f46413c2e25138e0ab1acdb",
+      "objectSha256": "f47bd38790c274f6ced2a45974ad3223ed6143b6994ba15c452ee7b1d9c81e8d",
+      "entries": []
+    },
+    {
+      "mapId": "1b0aac4968d0296e1a67db28",
+      "width": 32768,
+      "height": 32768,
+      "season": "spring",
+      "passSha256": "95f93624b81b213746a81f4ec8a4851b3dcaf178f5392733dfca2cb600993496",
+      "terrainSha256": "429607f13eb33460b2c74120337723db7d200b56cefec285c8ba2cd8958ab1f7",
+      "objectSha256": "b51777031c8ec974bfa2e875f26ce8e715b72f5f90e39fbb73732c245ce84728",
+      "entries": []
+    },
+    {
+      "mapId": "0ff2e5946b67529fe245bb19",
+      "width": 16384,
+      "height": 16384,
+      "season": "spring",
+      "passSha256": "50f7eec3b26515f09359c2354af1952a1a8eda8971d233917f7801f0c8dbe204",
+      "terrainSha256": "ef9727bbb7cfcc555b7317d1067efe1f5ceaaf0115629910f1496b3d23c71295",
+      "objectSha256": "d7b35013278982ba8131f20134fbac928b8c232f6ddc2285d7bf0191684ddecd",
+      "entries": []
+    },
+    {
+      "mapId": "6d3faf99473ca11ea5f0519a",
+      "width": 8192,
+      "height": 8192,
+      "season": "spring",
+      "passSha256": "4ac2bc75e48b2eb7aac73cd1bc47a7d33a5a323ae2346a1b21c28fd7c3a6b49b",
+      "terrainSha256": "b4b249e725172ac3828c3fb4286119715ab97d13eeba96925ab1c00c0f097e25",
+      "objectSha256": "e0012ba3afdfebe7147780f64a1c4f2462cf70b7192bcee783c6905080fe9e71",
+      "entries": []
+    },
+    {
+      "mapId": "1d7580f5a0ee7b748465b9a2",
+      "width": 16384,
+      "height": 16384,
+      "season": "spring",
+      "passSha256": "267291a40007c8297ebe3267f6983ce4c95000cd62e482cb7ced432855419238",
+      "terrainSha256": "4f4a726a81d3038d825f73f6dc8c7a4135cf7872e92ab790f32b701450a80b90",
+      "objectSha256": "77c515d10566d17e08379cf1d196db41d2cb0f8168a950cdfd1ced8ba127bcd5",
+      "entries": [
+        {
+          "sourceId": 467,
+          "className": "rshipyard4",
+          "points": [
+            7271,
+            5827,
+            7689,
+            5476
+          ]
+        },
+        {
+          "sourceId": 468,
+          "className": "rshipyard2",
+          "points": []
+        },
+        {
+          "sourceId": 469,
+          "className": "gshipyard2",
+          "points": [
+            9930,
+            8302,
+            10221,
+            8227
+          ]
+        },
+        {
+          "sourceId": 470,
+          "className": "gshipyard1",
+          "points": [
+            8006,
+            11169,
+            7995,
+            11184
+          ]
+        }
+      ]
+    }
+  ]
+}

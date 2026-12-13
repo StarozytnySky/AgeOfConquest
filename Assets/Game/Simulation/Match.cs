@@ -66,6 +66,49 @@ namespace Aoc.Simulation
 
         /// <summary>Distinguish successful cargo consumption from a combat casualty.</summary>
         public bool WasCargoDelivered(int id) => recentCargoRetirements.Contains(id);
+        // Optional, bounded presentation history. Never used by simulation decisions.
+        public readonly struct UnitCasualtyVisual
+        {
+            public readonly UnitState Unit;
+            public readonly int DeathTick;
+            internal UnitCasualtyVisual(UnitState unit, int tick) { Unit = unit; DeathTick = tick; }
+        }
+        private const int UnitCasualtyVisualLimit = 4096;
+        private Queue<UnitCasualtyVisual> unitCasualtyVisuals;
+
+        /// <summary>Enable a match-owned history only for an active presentation consumer.</summary>
+        public void SetUnitCasualtyPresentation(bool enabled)
+        {
+            if (enabled) unitCasualtyVisuals ??= new Queue<UnitCasualtyVisual>();
+            else unitCasualtyVisuals = null;
+        }
+
+        /// <summary>Copy recent observed casualties after the caller's last tick, excluding hidden locations.</summary>
+        public void CopyUnitCasualtyVisuals(int afterTick, List<UnitCasualtyVisual> destination)
+        {
+            destination.Clear();
+            if (unitCasualtyVisuals == null) return;
+            while (unitCasualtyVisuals.Count > 0 && (long)Tick-unitCasualtyVisuals.Peek().DeathTick >= 10L*TicksPerSecond)
+                unitCasualtyVisuals.Dequeue();
+            foreach (var visual in unitCasualtyVisuals)
+                if (visual.DeathTick > afterTick && (long)Tick-visual.DeathTick < 10L*TicksPerSecond &&
+                    (Fog == null || Fog.At(0,visual.Unit.Position) == FogState.Visible))
+                    destination.Add(visual);
+        }
+
+        /// <summary>Record actual field deaths, not deliveries, wildlife releases or deaths inside holders.</summary>
+        private void RecordUnitCasualtyVisual(UnitState unit)
+        {
+            if (unitCasualtyVisuals == null || unit.HolderSite != 0 || unit.VehicleHolder != 0 ||
+                (unit.Faction != 0 && unit.RitualHidden) || WasCargoDelivered(unit.Id) ||
+                (IsWildlife(unit.ClassId) && WasWildlifeReleased(unit.Id)) ||
+                (Fog != null && Fog.At(0,unit.Position) != FogState.Visible)) return;
+            while (unitCasualtyVisuals.Count >= UnitCasualtyVisualLimit ||
+                (unitCasualtyVisuals.Count > 0 && (long)Tick-unitCasualtyVisuals.Peek().DeathTick >= 10L*TicksPerSecond))
+                unitCasualtyVisuals.Dequeue();
+            unitCasualtyVisuals.Enqueue(new UnitCasualtyVisual(unit, Tick));
+        }
+
         private readonly Stock[] stock;
         private int[] damage;
         private NavigationGrid.RouteHint[] routeHints;
@@ -1103,6 +1146,7 @@ namespace Aoc.Simulation
             {
                 UnitState unit = units[i];
                 if (unit.Alive) continue;
+                RecordUnitCasualtyVisual(unit);
                 int last = units.Count - 1;
                 CancelTactical(unit.Id); automaticTributeCarriers.Remove(unit.Id);
                 RetireHeroLinks(unit.Id); RetireVehicleMember(unit);

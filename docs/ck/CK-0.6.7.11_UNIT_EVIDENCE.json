@@ -1,0 +1,1087 @@
+{
+  "version": "0.6.7.11",
+  "baseline": "0.6.7.10.11",
+  "reference": "Celtic Kings: Rage of War",
+  "baseClips": [
+    {
+      "id": "GSwordsman",
+      "pose": "idle",
+      "bodyFrames": 56,
+      "shadowFrames": 56,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\GSWORDSMAN\\GSWORDSMAN_IDLE.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\GSWORDSMAN\\GSWORDSMAN_IDLE_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "GSwordsman",
+      "pose": "walk",
+      "bodyFrames": 120,
+      "shadowFrames": 120,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\GSWORDSMAN\\GSWORDSMAN_WALK.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\GSWORDSMAN\\GSWORDSMAN_WALK_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "GSwordsman",
+      "pose": "attack",
+      "bodyFrames": 120,
+      "shadowFrames": 120,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\GSWORDSMAN\\GSWORDSMAN_FIGHT.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\GSWORDSMAN\\GSWORDSMAN_FIGHT_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "GSwordsman",
+      "pose": "death",
+      "bodyFrames": 160,
+      "shadowFrames": 160,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\GSWORDSMAN\\GSWORDSMAN_DEATH.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\GSWORDSMAN\\GSWORDSMAN_DEATH_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "GArcher",
+      "pose": "idle",
+      "bodyFrames": 56,
+      "shadowFrames": 56,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\GARCHER\\GARCHER_IDLE.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\GARCHER\\GARCHER_IDLE_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "GArcher",
+      "pose": "walk",
+      "bodyFrames": 120,
+      "shadowFrames": 120,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\GARCHER\\GARCHER_WALK.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\GARCHER\\GARCHER_WALK_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "GArcher",
+      "pose": "attack",
+      "bodyFrames": 112,
+      "shadowFrames": 112,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\GARCHER\\GARCHER_FIGHT.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\GARCHER\\GARCHER_FIGHT_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "GArcher",
+      "pose": "death",
+      "bodyFrames": 160,
+      "shadowFrames": 160,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\GARCHER\\GARCHER_DEATH.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\GARCHER\\GARCHER_DEATH_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "GAxeman",
+      "pose": "idle",
+      "bodyFrames": 56,
+      "shadowFrames": 56,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\GAXEMAN\\GAXEMAN_IDLE.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\GAXEMAN\\GAXEMAN_IDLE_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "GAxeman",
+      "pose": "walk",
+      "bodyFrames": 120,
+      "shadowFrames": 120,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\GAXEMAN\\GAXEMAN_WALK.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\GAXEMAN\\GAXEMAN_WALK_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "GAxeman",
+      "pose": "attack",
+      "bodyFrames": 120,
+      "shadowFrames": 120,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\GAXEMAN\\GAXEMAN_FIGHT.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\GAXEMAN\\GAXEMAN_FIGHT_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "GAxeman",
+      "pose": "death",
+      "bodyFrames": 160,
+      "shadowFrames": 160,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\GAXEMAN\\GAXEMAN_DEATH.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\GAXEMAN\\GAXEMAN_DEATH_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "GSpearman",
+      "pose": "idle",
+      "bodyFrames": 56,
+      "shadowFrames": 56,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\GSPEARMAN\\GSPEARMAN_IDLE.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\GSPEARMAN\\GSPEARMAN_IDLE_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "GSpearman",
+      "pose": "walk",
+      "bodyFrames": 120,
+      "shadowFrames": 120,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 0,
+      "source": "ENTITIES\\UNITS\\GSPEARMAN\\GSPEARMAN_WALK.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\GSPEARMAN\\GSPEARMAN_WALK_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "GSpearman",
+      "pose": "attack",
+      "bodyFrames": 120,
+      "shadowFrames": 120,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 0,
+      "source": "ENTITIES\\UNITS\\GSPEARMAN\\GSPEARMAN_FIGHT.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\GSPEARMAN\\GSPEARMAN_FIGHT_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "GSpearman",
+      "pose": "death",
+      "bodyFrames": 160,
+      "shadowFrames": 160,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 0,
+      "source": "ENTITIES\\UNITS\\GSPEARMAN\\GSPEARMAN_DEATH.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\GSPEARMAN\\GSPEARMAN_DEATH_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "GHorseman",
+      "pose": "idle",
+      "bodyFrames": 84,
+      "shadowFrames": 84,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\GHORSEMAN\\GHORSEMAN_IDLE.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\GHORSEMAN\\GHORSEMAN_IDLE_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "GHorseman",
+      "pose": "walk",
+      "bodyFrames": 168,
+      "shadowFrames": 168,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\GHORSEMAN\\GHORSEMAN_WALK.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\GHORSEMAN\\GHORSEMAN_WALK_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "GHorseman",
+      "pose": "attack",
+      "bodyFrames": 180,
+      "shadowFrames": 180,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\GHORSEMAN\\GHORSEMAN_FIGHT.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\GHORSEMAN\\GHORSEMAN_FIGHT_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "GHorseman",
+      "pose": "death",
+      "bodyFrames": 240,
+      "shadowFrames": 240,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\GHORSEMAN\\GHORSEMAN_DEATH.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\GHORSEMAN\\GHORSEMAN_DEATH_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "GWFighter",
+      "pose": "idle",
+      "bodyFrames": 56,
+      "shadowFrames": 56,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\GWFIGHTER\\GWFIGHTER_IDLE.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\GWFIGHTER\\GWFIGHTER_IDLE_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "GWFighter",
+      "pose": "walk",
+      "bodyFrames": 128,
+      "shadowFrames": 128,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\GWFIGHTER\\GWFIGHTER_WALK.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\GWFIGHTER\\GWFIGHTER_WALK_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "GWFighter",
+      "pose": "attack",
+      "bodyFrames": 120,
+      "shadowFrames": 120,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\GWFIGHTER\\GWFIGHTER_FIGHT.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\GWFIGHTER\\GWFIGHTER_FIGHT_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "GWFighter",
+      "pose": "death",
+      "bodyFrames": 160,
+      "shadowFrames": 160,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\GWFIGHTER\\GWFIGHTER_DEATH.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\GWFIGHTER\\GWFIGHTER_DEATH_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "GVikingLord",
+      "pose": "idle",
+      "bodyFrames": 72,
+      "shadowFrames": 72,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\VIKING\\VIKING_IDLE.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\VIKING\\VIKING_IDLE_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "GVikingLord",
+      "pose": "walk",
+      "bodyFrames": 112,
+      "shadowFrames": 112,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\VIKING\\VIKING_WALK.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\VIKING\\VIKING_WALK_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "GVikingLord",
+      "pose": "attack",
+      "bodyFrames": 120,
+      "shadowFrames": 120,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": false,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\VIKING\\VIKING_FIGHT.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\VIKING\\VIKING_FIGHT_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "GVikingLord",
+      "pose": "death",
+      "bodyFrames": 160,
+      "shadowFrames": 160,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": false,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\VIKING\\VIKING_DEATH.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\VIKING\\VIKING_DEATH_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "GDruid",
+      "pose": "idle",
+      "bodyFrames": 56,
+      "shadowFrames": 56,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\GDRUID\\GDRUID_IDLE.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\GDRUID\\GDRUID_IDLE_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "GDruid",
+      "pose": "walk",
+      "bodyFrames": 112,
+      "shadowFrames": 112,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\GDRUID\\GDRUID_WALK.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\GDRUID\\GDRUID_WALK_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "GDruid",
+      "pose": "attack",
+      "bodyFrames": 48,
+      "shadowFrames": 48,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": false,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\GDRUID\\GDRUID_DEFENCE.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\GDRUID\\GDRUID_DEFENCE_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "GDruid",
+      "pose": "death",
+      "bodyFrames": 160,
+      "shadowFrames": 160,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\GDRUID\\GDRUID_DEATH.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\GDRUID\\GDRUID_DEATH_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "RHastatus",
+      "pose": "idle",
+      "bodyFrames": 64,
+      "shadowFrames": 64,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\RSWORDSMAN\\RSWORDSMAN_IDLE.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\RSWORDSMAN\\RSWORDSMAN_IDLE_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "RHastatus",
+      "pose": "walk",
+      "bodyFrames": 120,
+      "shadowFrames": 120,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\RSWORDSMAN\\RSWORDSMAN_WALK.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\RSWORDSMAN\\RSWORDSMAN_WALK_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "RHastatus",
+      "pose": "attack",
+      "bodyFrames": 112,
+      "shadowFrames": 112,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\RSWORDSMAN\\RSWORDSMAN_FIGHT.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\RSWORDSMAN\\RSWORDSMAN_FIGHT_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "RHastatus",
+      "pose": "death",
+      "bodyFrames": 160,
+      "shadowFrames": 160,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\RSWORDSMAN\\RSWORDSMAN_DEATH.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\RSWORDSMAN\\RSWORDSMAN_DEATH_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "RArcher",
+      "pose": "idle",
+      "bodyFrames": 64,
+      "shadowFrames": 64,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\RARCHER\\RARCHER_IDLE.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\RARCHER\\RARCHER_IDLE_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "RArcher",
+      "pose": "walk",
+      "bodyFrames": 120,
+      "shadowFrames": 120,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\RARCHER\\RARCHER_WALK.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\RARCHER\\RARCHER_WALK_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "RArcher",
+      "pose": "attack",
+      "bodyFrames": 120,
+      "shadowFrames": 120,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\RARCHER\\RARCHER_FIGHT.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\RARCHER\\RARCHER_FIGHT_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "RArcher",
+      "pose": "death",
+      "bodyFrames": 160,
+      "shadowFrames": 160,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\RARCHER\\RARCHER_DEATH.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\RARCHER\\RARCHER_DEATH_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "RGladiator",
+      "pose": "idle",
+      "bodyFrames": 64,
+      "shadowFrames": 64,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\RGLADIATOR\\RGLADIATOR_IDLE.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\RGLADIATOR\\RGLADIATOR_IDLE_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "RGladiator",
+      "pose": "walk",
+      "bodyFrames": 96,
+      "shadowFrames": 96,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\RGLADIATOR\\RGLADIATOR_WALK.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\RGLADIATOR\\RGLADIATOR_WALK_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "RGladiator",
+      "pose": "attack",
+      "bodyFrames": 120,
+      "shadowFrames": 120,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\RGLADIATOR\\RGLADIATOR_FIGHT.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\RGLADIATOR\\RGLADIATOR_FIGHT_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "RGladiator",
+      "pose": "death",
+      "bodyFrames": 160,
+      "shadowFrames": 160,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\RGLADIATOR\\RGLADIATOR_DEATH.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\RGLADIATOR\\RGLADIATOR_DEATH_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "RPrinciple",
+      "pose": "idle",
+      "bodyFrames": 32,
+      "shadowFrames": 32,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": false,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\RSPEARMAN\\RSPEARMAN_IDLE.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\RSPEARMAN\\RSPEARMAN_IDLE_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "RPrinciple",
+      "pose": "walk",
+      "bodyFrames": 112,
+      "shadowFrames": 112,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\RSPEARMAN\\RSPEARMAN_WALK.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\RSPEARMAN\\RSPEARMAN_WALK_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "RPrinciple",
+      "pose": "attack",
+      "bodyFrames": 56,
+      "shadowFrames": 56,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\RSPEARMAN\\RSPEARMAN_FIGHT.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\RSPEARMAN\\RSPEARMAN_FIGHT_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "RPrinciple",
+      "pose": "death",
+      "bodyFrames": 144,
+      "shadowFrames": 144,
+      "emptyShadows": 11,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\RSPEARMAN\\RSPEARMAN_DEATH.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\RSPEARMAN\\RSPEARMAN_DEATH_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "RScout",
+      "pose": "idle",
+      "bodyFrames": 156,
+      "shadowFrames": 156,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\RHORSEMAN\\RHORSEMAN_IDLE.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\RHORSEMAN\\RHORSEMAN_IDLE_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "RScout",
+      "pose": "walk",
+      "bodyFrames": 144,
+      "shadowFrames": 144,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\RHORSEMAN\\RHORSEMAN_WALK.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\RHORSEMAN\\RHORSEMAN_WALK_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "RScout",
+      "pose": "attack",
+      "bodyFrames": 120,
+      "shadowFrames": 120,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\RHORSEMAN\\RHORSEMAN_FIGHT.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\RHORSEMAN\\RHORSEMAN_FIGHT_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "RScout",
+      "pose": "death",
+      "bodyFrames": 240,
+      "shadowFrames": 240,
+      "emptyShadows": 6,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\RHORSEMAN\\RHORSEMAN_DEATH.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\RHORSEMAN\\RHORSEMAN_DEATH_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "RPraetorian",
+      "pose": "idle",
+      "bodyFrames": 56,
+      "shadowFrames": 56,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\PRETORIAN\\PRETORIAN_IDLE.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\PRETORIAN\\PRETORIAN_IDLE_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "RPraetorian",
+      "pose": "walk",
+      "bodyFrames": 120,
+      "shadowFrames": 120,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\PRETORIAN\\PRETORIAN_WALK.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\PRETORIAN\\PRETORIAN_WALK_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "RPraetorian",
+      "pose": "attack",
+      "bodyFrames": 120,
+      "shadowFrames": 120,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\PRETORIAN\\PRETORIAN_FIGHT.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\PRETORIAN\\PRETORIAN_FIGHT_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "RPraetorian",
+      "pose": "death",
+      "bodyFrames": 160,
+      "shadowFrames": 160,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\PRETORIAN\\PRETORIAN_DEATH.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\PRETORIAN\\PRETORIAN_DEATH_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "RLiberatus",
+      "pose": "idle",
+      "bodyFrames": 56,
+      "shadowFrames": 56,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\GHERO5\\GHERO5_IDLE.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\GHERO5\\GHERO5_IDLE_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "RLiberatus",
+      "pose": "walk",
+      "bodyFrames": 112,
+      "shadowFrames": 112,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\GHERO5\\GHERO5_WALK.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\GHERO5\\GHERO5_WALK_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "RLiberatus",
+      "pose": "attack",
+      "bodyFrames": 120,
+      "shadowFrames": 120,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\GHERO5\\GHERO5_FIGHT.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\GHERO5\\GHERO5_FIGHT_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "RLiberatus",
+      "pose": "death",
+      "bodyFrames": 112,
+      "shadowFrames": 112,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\GHERO5\\GHERO5_DEATH1.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\GHERO5\\GHERO5_DEATH1_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "RPriest",
+      "pose": "idle",
+      "bodyFrames": 56,
+      "shadowFrames": 56,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\RPRIEST\\RPRIEST_IDLE.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\RPRIEST\\RPRIEST_IDLE_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "RPriest",
+      "pose": "walk",
+      "bodyFrames": 112,
+      "shadowFrames": 112,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\RPRIEST\\RPRIEST_WALK.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\RPRIEST\\RPRIEST_WALK_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "RPriest",
+      "pose": "attack",
+      "bodyFrames": 48,
+      "shadowFrames": 48,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": false,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\RPRIEST\\RPRIEST_DEFENCE.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\RPRIEST\\RPRIEST_DEFENCE_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "RPriest",
+      "pose": "death",
+      "bodyFrames": 160,
+      "shadowFrames": 160,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\RPRIEST\\RPRIEST_DEATH.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\RPRIEST\\RPRIEST_DEATH_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "HeroGaul",
+      "pose": "idle",
+      "bodyFrames": 84,
+      "shadowFrames": 84,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\GHERO01\\GHERO01_IDLE.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\GHERO01\\GHERO01_IDLE_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "HeroGaul",
+      "pose": "walk",
+      "bodyFrames": 156,
+      "shadowFrames": 156,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\GHERO01\\GHERO01_WALK.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\GHERO01\\GHERO01_WALK_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "HeroGaul",
+      "pose": "attack",
+      "bodyFrames": 180,
+      "shadowFrames": 180,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\GHERO01\\GHERO01_FIGHT.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\GHERO01\\GHERO01_FIGHT_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "HeroGaul",
+      "pose": "death",
+      "bodyFrames": 240,
+      "shadowFrames": 240,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\GHERO01\\GHERO01_DEATH.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\GHERO01\\GHERO01_DEATH_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "HeroRoman",
+      "pose": "idle",
+      "bodyFrames": 156,
+      "shadowFrames": 156,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\RHERO6\\RHERO6_IDLE.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\RHERO6\\RHERO6_IDLE_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "HeroRoman",
+      "pose": "walk",
+      "bodyFrames": 144,
+      "shadowFrames": 144,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\RHERO6\\RHERO6_WALK.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\RHERO6\\RHERO6_WALK_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "HeroRoman",
+      "pose": "attack",
+      "bodyFrames": 120,
+      "shadowFrames": 120,
+      "emptyShadows": 0,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\RHERO6\\RHERO6_FIGHT.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\RHERO6\\RHERO6_FIGHT_SHADOW.RLE.MMP"
+    },
+    {
+      "id": "HeroRoman",
+      "pose": "death",
+      "bodyFrames": 240,
+      "shadowFrames": 240,
+      "emptyShadows": 238,
+      "rowMappingExact": true,
+      "declaredRowsMatch": true,
+      "teamIndices": 64,
+      "source": "ENTITIES\\UNITS\\RHERO6\\RHERO6_DEATH.RLE.MMP",
+      "shadowSource": "ENTITIES\\UNITS\\RHERO6\\RHERO6_DEATH_SHADOW.RLE.MMP"
+    }
+  ],
+  "sourceChecks": {
+    "baseClips": 72,
+    "baseBodyFrames": 8708,
+    "baseMatchedShadowFrames": 8708,
+    "exactRowMapping": 72,
+    "declaredRowDiscrepancies": 5,
+    "teamMaskMatches": 69,
+    "shipReflectionPairs": [
+      {
+        "id": "ShipL",
+        "pose": "idle",
+        "gridMatch": true,
+        "timelineMatch": true
+      },
+      {
+        "id": "ShipL",
+        "pose": "walk",
+        "gridMatch": true,
+        "timelineMatch": true
+      },
+      {
+        "id": "ShipL",
+        "pose": "death",
+        "gridMatch": true,
+        "timelineMatch": true
+      },
+      {
+        "id": "ShipS",
+        "pose": "idle",
+        "gridMatch": true,
+        "timelineMatch": true
+      },
+      {
+        "id": "ShipS",
+        "pose": "walk",
+        "gridMatch": true,
+        "timelineMatch": true
+      },
+      {
+        "id": "ShipS",
+        "pose": "death",
+        "gridMatch": true,
+        "timelineMatch": true
+      }
+    ]
+  },
+  "newExports": [
+    {
+      "id": "GDruidHeal",
+      "bodyFrames": 88,
+      "shadowFrames": 88,
+      "duration": 2184,
+      "actionTime": 728
+    },
+    {
+      "id": "GDruidTeach",
+      "bodyFrames": 80,
+      "shadowFrames": 80,
+      "duration": 1330,
+      "actionTime": 560
+    },
+    {
+      "id": "RPrinciple",
+      "pose": "death",
+      "shadowFrames": 144,
+      "empty": 11
+    },
+    {
+      "id": "RScout",
+      "pose": "death",
+      "shadowFrames": 240,
+      "empty": 6
+    },
+    {
+      "id": "RPriestHeal",
+      "bodyFrames": 88,
+      "shadowFrames": 88,
+      "duration": 2184,
+      "actionTime": 728
+    },
+    {
+      "id": "RPriestTeach",
+      "bodyFrames": 40,
+      "shadowFrames": 40,
+      "duration": 630,
+      "actionTime": 280
+    },
+    {
+      "id": "HeroRoman",
+      "pose": "death",
+      "shadowFrames": 240,
+      "empty": 238
+    },
+    {
+      "id": "Crow",
+      "pose": "death",
+      "shadowFrames": 132,
+      "empty": 2
+    }
+  ],
+  "verifiedCropCount": 1348,
+  "emptyRecoveredShadowFrames": 257,
+  "pythonTests": [
+    {
+      "name": "test-ck-architecture.py",
+      "returnCode": 0,
+      "tests": 16
+    },
+    {
+      "name": "test-ck-art-import.py",
+      "returnCode": 0,
+      "tests": 23
+    },
+    {
+      "name": "test-ck-atlas-streaming.py",
+      "returnCode": 0,
+      "tests": 5
+    },
+    {
+      "name": "test-ck-fidelity.py",
+      "returnCode": 0,
+      "tests": 14
+    },
+    {
+      "name": "test-ck-hud.py",
+      "returnCode": 0,
+      "tests": 8
+    },
+    {
+      "name": "test-ck-native-access.py",
+      "returnCode": 0,
+      "tests": 4
+    },
+    {
+      "name": "test-ck-native-admission.py",
+      "returnCode": 0,
+      "tests": 5
+    },
+    {
+      "name": "test-ck-native-closeout.py",
+      "returnCode": 0,
+      "tests": 4
+    },
+    {
+      "name": "test-ck-native-decor.py",
+      "returnCode": 0,
+      "tests": 3
+    },
+    {
+      "name": "test-ck-native-gates.py",
+      "returnCode": 0,
+      "tests": 6
+    },
+    {
+      "name": "test-ck-native-maps.py",
+      "returnCode": 0,
+      "tests": 19
+    },
+    {
+      "name": "test-ck-native-scenarios.py",
+      "returnCode": 0,
+      "tests": 5
+    },
+    {
+      "name": "test-ck-progression-reference.py",
+      "returnCode": 0,
+      "tests": 5
+    },
+    {
+      "name": "test-ck-projectile-art.py",
+      "returnCode": 0,
+      "tests": 4
+    },
+    {
+      "name": "test-ck-shadows.py",
+      "returnCode": 0,
+      "tests": 10
+    },
+    {
+      "name": "test-ck-sprite-depth.py",
+      "returnCode": 0,
+      "tests": 4
+    },
+    {
+      "name": "test-ck-terrain-preparation.py",
+      "returnCode": 0,
+      "tests": 16
+    },
+    {
+      "name": "test-ck-teuton-art.py",
+      "returnCode": 0,
+      "tests": 4
+    },
+    {
+      "name": "test-ck-units.py",
+      "returnCode": 0,
+      "tests": 9
+    },
+    {
+      "name": "test-classic-acceptance-continuation.py",
+      "returnCode": 0,
+      "tests": 7
+    },
+    {
+      "name": "test-classic-acceptance-review.py",
+      "returnCode": 0,
+      "tests": 15
+    }
+  ],
+  "unityExecuted": false,
+  "dotnetExecuted": false,
+  "limitations": [
+    "Source timing checks are not engine playback verification.",
+    "Native palette ramp is not recovered; three GSpearman clips lack known reserved-table marker.",
+    "Hero and non-authored civilian selection, transition and bird poses, occlusion and final performance remain open."
+  ]
+}

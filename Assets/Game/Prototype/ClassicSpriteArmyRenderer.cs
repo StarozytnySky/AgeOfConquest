@@ -24,6 +24,8 @@ namespace Aoc.Prototype
         private readonly Dictionary<int, History> history = new Dictionary<int, History>();
         private readonly List<int> retired = new List<int>();
         private readonly List<Corpse> corpses = new List<Corpse>();
+        private readonly List<Match.UnitCasualtyVisual> casualtyEvents = new List<Match.UnitCasualtyVisual>();
+        private int lastCasualtyTick = -1;
         private readonly HashSet<int> renderedShips = new HashSet<int>();
         private readonly HashSet<long> renderedCampTroops = new HashSet<long>();
         private readonly HashSet<int> renderedWildlife = new HashSet<int>();
@@ -53,6 +55,7 @@ namespace Aoc.Prototype
         private readonly BodyBatch fallback;
         private readonly BodyBatch[] batches = new BodyBatch[LocalClassicUnitPack.ClassCount * 4];
         private readonly BodyBatch[] shadowBatches = new BodyBatch[LocalClassicUnitPack.ClassCount * 4];
+        private readonly byte[] reflectionCompatibility = new byte[8];
 
         private struct History
         {
@@ -146,10 +149,18 @@ namespace Aoc.Prototype
                 h.Facing = match.TryGetNativeInitialFacing(unit.Id,out var direction)
                     ? new Vector3(direction.X,0,direction.Z) : Vector3.zero;
             h.Position = unit.Position; h.Tick = match.Tick; h.Pose = pose; h.Cooldown = unit.Cooldown;
-            h.Windup = unit.AttackWindup; h.ClassIndex = LocalClassicUnitPack.ClassIndex(unit.ClassId, match.NationOf(unit.Faction) == Civilization.Roman ? 1 : 0, unit.Id);
+            h.Windup = unit.AttackWindup; h.ClassIndex = ResolveVisualClass(match,unit);
             h.Faction = unit.Faction;
             history[unit.Id] = h;
             return h;
+        }
+
+        /// <summary>Resolve the source identity once per observation, preserving authored civilian variants.</summary>
+        private static int ResolveVisualClass(Match match, UnitState unit)
+        {
+            match.TryGetNativeUnitVisualClass(unit.Id,out string sourceClass);
+            return LocalClassicUnitPack.AuthoredClassIndex(unit.ClassId,
+                match.NationOf(unit.Faction) == Civilization.Roman ? 1 : 0,unit.Id,sourceClass);
         }
 
         /// <summary>Project cached world movement into the current camera plane, preserving all twelve directions.</summary>
@@ -160,32 +171,38 @@ namespace Aoc.Prototype
                 Vector3.Dot(facing,cameraUp)) * Mathf.Rad2Deg;
         }
 
-        /// <summary>Observe retired visible identities only; corpses are bounded, transient presentation snapshots.</summary>
+        /// <summary>Consume authoritative field-death events, retaining historical facing only as a visual hint.</summary>
         private void ObserveRetirements(Match match)
         {
             if (lastObservedTick == match.Tick) return;
             lastObservedTick = match.Tick;
-            bool prune = match.Tick - lastPruneTick >= 60;
-            if (prune) lastPruneTick = match.Tick;
-            if (local == null && !prune && history.Count <= match.UnitCount) return;
+            if (local != null)
+            {
+                match.CopyUnitCasualtyVisuals(lastCasualtyTick,casualtyEvents);
+                lastCasualtyTick = match.Tick;
+                foreach (var casualty in casualtyEvents)
+                {
+                    if (corpses.Count >= MaxCorpses) break;
+                    UnitState unit = casualty.Unit;
+                    if (!history.TryGetValue(unit.Id,out History h) || casualty.DeathTick-h.Tick > 5)
+                    {
+                        h = default;
+                        if (match.TryGetNativeInitialFacing(unit.Id,out var direction))
+                            h.Facing = new Vector3(direction.X,0,direction.Z);
+                    }
+                    h.Position = unit.Position; h.Faction = unit.Faction;
+                    h.ClassIndex = ResolveVisualClass(match,unit);
+                    var clip = local.Get(h.ClassIndex,3);
+                    if (clip != null || local.IsPending(h.ClassIndex,3))
+                        corpses.Add(new Corpse { Last = h, StartTick = casualty.DeathTick, Clip = clip });
+                }
+            }
+            if (match.Tick-lastPruneTick < 60 && history.Count <= match.UnitCount) return;
+            lastPruneTick = match.Tick;
             retired.Clear();
             foreach (var pair in history)
-            {
-                History h = pair.Value;
-                if (!match.TryGetUnit(pair.Key,out UnitState u) || !u.Alive)
-                {
-                    if (local != null && corpses.Count < MaxCorpses && match.Tick - h.Tick <= 5 &&
-                        !match.WasCargoDelivered(pair.Key) &&
-                        !(h.ClassIndex >= 18 && h.ClassIndex <= 21 && match.WasWildlifeReleased(pair.Key)) &&
-                        (match.Fog == null || match.Fog.At(0,h.Position) == FogState.Visible))
-                    {
-                        var clip = local.Get(h.ClassIndex,3);
-                        if (clip != null || local.IsPending(h.ClassIndex,3)) corpses.Add(new Corpse { Last = h, StartTick = match.Tick, Clip = clip });
-                    }
+                if (!match.TryGetUnit(pair.Key,out UnitState u) || !u.Alive || match.Tick-pair.Value.Tick > 60)
                     retired.Add(pair.Key);
-                }
-                else if (prune && match.Tick - h.Tick > 60) retired.Add(pair.Key);
-            }
             foreach (int id in retired) history.Remove(id);
         }
 
@@ -213,9 +230,10 @@ namespace Aoc.Prototype
             var arrow = !strategic && local?.HasArrowArt == true ? local.Get(LocalClassicUnitPack.Arrow1Index,0) : null;
             var fireArrow = !strategic && local?.HasFireArrowArt == true ? local.Get(LocalClassicUnitPack.FireArrowIndex,0) : null;
             match.SetArrowPresentation(arrow != null || fireArrow != null);
+            match.SetUnitCasualtyPresentation(local != null);
             if (strategic)
             {
-                history.Clear(); corpses.Clear(); lastObservedTick = -1;
+                history.Clear(); lastObservedTick = -1;
                 return;
             }
             ObserveRetirements(match);
@@ -235,14 +253,30 @@ namespace Aoc.Prototype
                 var color = new Vector4(tint.r,tint.g,tint.b,isSelected?1:0);
                 int pose = LocalClassicUnitPack.AvailablePose(h.ClassIndex,(int)h.Pose);
                 if (ship || Match.IsFlyingAnimal(unit.ClassId)) foot.y = chunks.SurfaceHeight(unit.Position) + (Match.IsFlyingAnimal(unit.ClassId) ? 2f : .12f);
-                var clip = local?.Get(h.ClassIndex,pose);
+                int renderClass = h.ClassIndex;
+                int elapsed = match.Tick-h.StartTick;
+                LocalClassicUnitPack.Clip clip = null;
+                if (local != null && (unit.ClassId == ClassicUnitClass.GDruid || unit.ClassId == ClassicUnitClass.RPriest) &&
+                    match.TryGetMageVisualAction(0,unit.Id,out bool teaching,out int actionElapsed,out Position target))
+                {
+                    int actionClass = LocalClassicUnitPack.MageActionStart +
+                        (unit.ClassId == ClassicUnitClass.RPriest ? 2 : 0) + (teaching ? 1 : 0);
+                    clip = local.Get(actionClass,0);
+                    if (clip != null)
+                    {
+                        renderClass = actionClass; pose = 0; elapsed = actionElapsed;
+                        var direction = new Vector3(target.X-unit.Position.X,0,target.Z-unit.Position.Z);
+                        if (direction.sqrMagnitude > 0) heading = Heading(direction);
+                    }
+                }
+                if (clip == null) clip = local?.Get(h.ClassIndex,pose);
                 // Idle is a safe temporary body while the requested movement clip streams.
                 if (clip == null && (ship || animal || mule) && pose != 0) { pose = 0; clip = local?.Get(h.ClassIndex,pose); }
                 if (clip == null && (ship || animal)) continue;
                 bool hasOriginalShadow = false;
                 if (clip != null)
                 {
-                    hasOriginalShadow = DrawLocal(clip,h.ClassIndex,pose,match.Tick-h.StartTick,heading,foot,color,camera,
+                    hasOriginalShadow = DrawLocal(clip,renderClass,pose,elapsed,heading,foot,color,camera,
                         Match.IsFlyingAnimal(unit.ClassId) ? SupplementalFoot(chunks,unit.Position,.06f) : (Vector3?)null);
                     LocalVisibleCount++;
                     if (ship) renderedShips.Add(unit.Id);
@@ -313,8 +347,14 @@ namespace Aoc.Prototype
             {
                 int reflectionIndex = classIndex == 23 ? LocalClassicUnitPack.ShipLReflectionIndex : LocalClassicUnitPack.ShipSReflectionIndex;
                 var reflection = local.Get(reflectionIndex,pose);
-                if (reflection != null && reflection.Data.rows == clip.Data.rows && reflection.Data.directions == clip.Data.directions)
-                    DrawLocalFrame(reflection,reflectionIndex,pose,index,foot,color,camera);
+                if (reflection != null)
+                {
+                    int slot = (classIndex-23)*4 + pose;
+                    if (reflectionCompatibility[slot] == 0)
+                        reflectionCompatibility[slot] = LocalClassicUnitPack.CompatibleTimeline(clip.Data,reflection.Data) ? (byte)1 : (byte)2;
+                    if (reflectionCompatibility[slot] == 1)
+                        DrawLocalFrame(reflection,reflectionIndex,pose,index,foot,color,camera);
+                }
             }
             return DrawLocalFrame(clip,classIndex,pose,index,foot,color,camera,shadowFoot);
         }

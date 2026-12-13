@@ -15,18 +15,22 @@ namespace Aoc.Prototype
         private const long SupplementBudget = 272L * 1024 * 1024;
         private const long FidelityBudget = 160L * 1024 * 1024;
         private const long TeutonBudget = 80L * 1024 * 1024;
-        internal const int BaseClassCount = 18, FidelityStart = 53, ClassCount = 69;
+        internal const int BaseClassCount = 18, FidelityStart = 53, ClassCount = 73;
         internal const int StonehengeIndex = 57, FeedbackIndex = 58, SiegeStoneIndex = 59;
         internal const int ShipLReflectionIndex = 60, ShipSReflectionIndex = 61;
         internal const int TeutonArcherIndex = 62, TeutonMetalIndex = 63;
         internal const int TraderIndex = 64, Arrow1Index = 65, FireArrowIndex = 68;
+        internal const int MageActionStart = 69, MageActionEnd = 72;
+        /// <summary>Recognize the four appended native mage action slots.</summary>
+        internal static bool IsMageAction(int index) => index >= MageActionStart && index <= MageActionEnd;
         private const long TraderBudget = 32L * 1024 * 1024;
         private const long ProjectileBudget = 48L * 1024 * 1024;
         [NoAutoStaticsCleanup] // Stable local-only extension IDs.
         internal static readonly string[] FidelityIds = {
             "GVillager", "GWVillager", "RVillager", "RWVillager", "Stonehenge",
             "Feedback", "SiegeStone", "ShipLReflection", "ShipSReflection", "TeutonArcher", "TeutonMetal",
-            "Trader", "Arrow1", "Arrow2", "Arrow3", "FireArrow"
+            "Trader", "Arrow1", "Arrow2", "Arrow3", "FireArrow",
+            "GDruidHeal", "GDruidTeach", "RPriestHeal", "RPriestTeach"
         };
         [NoAutoStaticsCleanup] // Fixed reference IDs, never match state.
         internal static readonly string[] Ids = {
@@ -166,6 +170,7 @@ namespace Aoc.Prototype
                 case ClassicUnitClass.Peasant: return FidelityStart + (faction == 1 ? 2 : 0) + (unitId & 1);
                 case ClassicUnitClass.Wagon: return TraderIndex;
                 case ClassicUnitClass.TeutonArcher: return TeutonArcherIndex;
+                case ClassicUnitClass.TeutonWolf:
                 case ClassicUnitClass.TeutonMetal: return TeutonMetalIndex;
                 case ClassicUnitClass.Wolf: return 18;
                 case ClassicUnitClass.Deer: return 19;
@@ -176,6 +181,19 @@ namespace Aoc.Prototype
                 case ClassicUnitClass.ShipS: return 24;
                 default: return -1;
             }
+        }
+
+        /// <summary>Prefer the original authored civilian identity over the generated parity-based variant.</summary>
+        internal static int AuthoredClassIndex(ClassicUnitClass id, int nation, int unitId, string sourceClass)
+        {
+            if (id == ClassicUnitClass.Peasant && sourceClass != null)
+            {
+                if (string.Equals(sourceClass,"GVillager",StringComparison.OrdinalIgnoreCase)) return FidelityStart;
+                if (string.Equals(sourceClass,"GWVillager",StringComparison.OrdinalIgnoreCase)) return FidelityStart+1;
+                if (string.Equals(sourceClass,"RVillager",StringComparison.OrdinalIgnoreCase)) return FidelityStart+2;
+                if (string.Equals(sourceClass,"RWVillager",StringComparison.OrdinalIgnoreCase)) return FidelityStart+3;
+            }
+            return ClassIndex(id,nation,unitId);
         }
 
         /// <summary>Resolve a fixed supplemental structure ID; walls and gates retain the existing atlas.</summary>
@@ -192,7 +210,7 @@ namespace Aoc.Prototype
 
         /// <summary>Map absent native attack clips to idle without repeatedly requesting nonexistent files.</summary>
         internal static int AvailablePose(int classIndex, int pose) =>
-            IsProjectile(classIndex) ? 0 :
+            (IsProjectile(classIndex) || IsMageAction(classIndex)) ? 0 :
             ((classIndex >= 19 && classIndex <= 24) || (classIndex >= FidelityStart && classIndex < StonehengeIndex) || classIndex == TraderIndex) && pose == 2 ? 0 : pose;
 
         /// <summary>Recognize only the four fixed source projectile assets.</summary>
@@ -200,7 +218,7 @@ namespace Aoc.Prototype
 
         /// <summary>Resolve the original row-major direction column. Zero faces down; indices increase toward screen left.</summary>
         internal static int Direction(float heading, int directions) =>
-            (Mathf.RoundToInt(heading * directions / 360f) + directions / 2 + directions) % directions;
+            ((Mathf.RoundToInt(heading * directions / 360f) % directions + directions / 2) % directions + directions) % directions;
 
         /// <summary>Sample original positive frame durations with looped idle/walk and clamped attack/death.</summary>
         internal static int FrameIndex(Descriptor d, int elapsedTicks, float heading, bool loop)
@@ -214,6 +232,20 @@ namespace Aoc.Prototype
                 time -= d.durations[i];
             }
             return row * d.directions + Direction(heading, d.directions);
+        }
+
+        /// <summary>Require identical frame grids and timing before sharing body frame indices with a secondary layer.</summary>
+        internal static bool CompatibleTimeline(Descriptor body, Descriptor layer)
+        {
+            if (body == null || layer == null || body.rows != layer.rows || body.directions != layer.directions ||
+                body.duration != layer.duration || body.actionTime != layer.actionTime ||
+                body.durations == null || layer.durations == null || body.timelineRows == null || layer.timelineRows == null ||
+                body.durations.Length != body.timelineRows.Length || layer.durations.Length != layer.timelineRows.Length ||
+                body.durations.Length != layer.durations.Length)
+                return false;
+            for (int i=0;i<body.durations.Length;i++)
+                if (body.durations[i] != layer.durations[i] || body.timelineRows[i] != layer.timelineRows[i]) return false;
+            return true;
         }
 
         /// <summary>Expand the validated timeline once; original durations and repeated/reversed rows are preserved.</summary>
@@ -281,7 +313,7 @@ namespace Aoc.Prototype
             if (disposed || classIndex < 0 || classIndex >= ClassCount || pose < 0 || pose >= Poses.Length || !hasGraphics) return null;
             bool extra = classIndex >= BaseClassCount;
             bool fidelity = classIndex >= FidelityStart;
-            if (IsProjectile(classIndex) && pose != 0 || classIndex == TraderIndex && pose == 2) return null;
+            if ((IsProjectile(classIndex) || IsMageAction(classIndex)) && pose != 0 || classIndex == TraderIndex && pose == 2) return null;
             if (fidelity ? !hasFidelity : extra && !hasSupplement) return null;
             int slot = classIndex * Poses.Length + pose;
             if (attempted[slot]) return clips[slot];

@@ -144,8 +144,18 @@ class Sprite:
         require(kind in (0, 1, 2, 4) and u1 == u2 == 0,
                 "Unsupported IMGRLE header")
         n = self.columns * self.rows
-        end = 26 + n * 54
-        require(0 < n <= MAX_FRAMES and len(data) >= end, "Invalid frame count")
+        require(0 < n <= MAX_FRAMES, "Invalid frame count")
+        # Empty shadow frames retain only the 16-byte inverted bounds record.
+        # Locate every entry sequentially; do not infer missing rows from file size.
+        positions = []
+        end = 26
+        for _ in range(n):
+            require(end + 16 <= len(data), "Truncated frame bounds")
+            x, y, x2, y2 = struct.unpack_from("<4i", data, end)
+            empty = kind == 4 and x > x2 and y > y2 and x2 == y2 == 0
+            positions.append((end, empty))
+            end += 16 if empty else 54
+            require(end <= len(data), "Truncated frame record")
         tail = data[end:]
         # Kind 1 also uses compact palettes (e.g. Tavern canopy and Roman temple door).
         require(len(tail) >= 4, "Missing palette header")
@@ -166,9 +176,12 @@ class Sprite:
             if kind == 2:
                 self.team_data = tail[1028:].hex()
         self.frames = []
-        for i in range(n):
-            pos = 26 + i * 54
+        for pos, empty in positions:
             x, y, x2, y2 = struct.unpack_from("<4i", data, pos)
+            if empty:
+                # A transparent pixel is the atlas representation of an empty crop.
+                self.frames.append(Frame(0, 0, 1, 1, 7, 0, 0))
+                continue
             require(data[pos+16:pos+20] == b"RLE2" and
                     data[pos+46:pos+50] == b"pamm", "Unsupported frame layout")
             w, h = struct.unpack_from("<2I", data, pos+20)
@@ -203,6 +216,8 @@ class Sprite:
         """Decode transparent runs and RGB555, indexed or monochrome shadow runs."""
         require(0 <= index < len(self.frames), "Frame index out of bounds")
         frame = self.frames[index]
+        if self.kind == 4 and frame.size == 0:
+            return bytes(4)
         stream.seek(frame.offset)
         raw = stream.read(frame.size)
         require(len(raw) == frame.size, "Truncated external frame")

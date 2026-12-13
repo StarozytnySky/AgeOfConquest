@@ -446,7 +446,7 @@ namespace Aoc.Simulation
                 case "rhero6": case "rhero08": case "rhero09": case "rhero10": case "rhero11":
                 case "nhero02": case "keltill": case "larax":
                     unit = ClassicUnitClass.Hero; return NativeObjectRole.Unit;
-                case "rvillager": case "rwvillager":
+                case "gvillager": case "gwvillager": case "rvillager": case "rwvillager":
                     unit = ClassicUnitClass.Peasant; return NativeObjectRole.Unit;
                 case "wolfunit": unit = ClassicUnitClass.Wolf; return NativeObjectRole.Unit;
                 case "crops1": case "crops2": case "cropsfield": case "field3": case "field4":

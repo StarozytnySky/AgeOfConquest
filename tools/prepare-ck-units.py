@@ -67,7 +67,7 @@ def layout(frames):
             shelf = max(shelf, h)
         if len(positions) != len(frames):
             continue
-        height = 1 << (y+shelf+PAD-1).bit_length()
+        height = max(64, 1 << (y+shelf+PAD-1).bit_length())
         candidate = (width*height, max(width,height), width, height, positions)
         if best is None or candidate[:3] < best[:3]:
             best = candidate
@@ -94,6 +94,7 @@ def export_clip(pack, stream, key, entity, pose, aliases, output):
     ck.require(1 <= rows <= 64, "Invalid decoded row count")
     ck.require(all(0 < f.width <= 512 and 0 < f.height <= 512 for f in sprite.frames), "Invalid body crop")
     durations, mapping, exact = timeline(anim, rows, image.get("remaping","none"))
+    row_mapping_exact = exact
     exact = exact and declared_rows == rows
     width, height, positions = layout(sprite.frames)
     rgba = bytearray(width*height*4)
@@ -110,10 +111,10 @@ def export_clip(pack, stream, key, entity, pose, aliases, output):
     result = dict(schema=1, pose=pose, width=width,height=height,sha256=hashlib.sha256(png).hexdigest(),
                   rows=rows,directions=directions,durations=durations,timelineRows=mapping,
                   duration=sum(durations), actionTime=int(anim.attrib["action_time"]),
-                  exactTimeline=exact, declaredRows=declared_rows, entries=entries, pixelsPerWorldUnit=44.0)
+                  exactTimeline=exact, exactRowMapping=row_mapping_exact, declaredRows=declared_rows, entries=entries, pixelsPerWorldUnit=44.0)
     (output/(pose+".json")).write_text(json.dumps(result,separators=(",",":")),encoding="utf-8")
     return dict(pose=pose, source=entry, sha256=hashlib.sha256(payload).hexdigest(),
-                animation=anim.attrib, image=image.attrib, exactTimeline=exact,
+                animation=anim.attrib, image=image.attrib, exactTimeline=exact, exactRowMapping=row_mapping_exact,
                 frames=len(entries), width=width,height=height)
 
 

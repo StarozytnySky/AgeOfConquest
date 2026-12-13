@@ -20,6 +20,25 @@ def palette_sprite():
 
 
 class ShadowTests(unittest.TestCase):
+    def test_compact_empty_shadow_frames(self):
+        import io
+        header = b"IMGRLE" + struct.pack("<5I",4,0,0,2,1)
+        empty = struct.pack("<4i",181,181,0,0)
+        sprite = shadows.ck.Sprite(header + empty*2 + bytes(4))
+        self.assertEqual(len(sprite.frames),2)
+        self.assertEqual(sprite.decode(io.BytesIO(),1),bytes(4))
+
+    def test_truncated_empty_shadow(self):
+        header = b"IMGRLE" + struct.pack("<5I",4,0,0,2,1)
+        empty = struct.pack("<4i",181,181,0,0)
+        with self.assertRaises(ValueError):
+            shadows.ck.Sprite(header + empty + bytes(4))
+
+    def test_empty_nonshadow_rejected(self):
+        header = b"IMGRLE" + struct.pack("<5I",2,0,0,1,1)
+        with self.assertRaises(ValueError):
+            shadows.ck.Sprite(header + struct.pack("<4i",181,181,0,0) + bytes(4))
+
     def test_reserved_index_marker(self):
         sprite = palette_sprite()
         marked = sprite.player_palette()

@@ -133,6 +133,22 @@ def export_projectiles(assets, stream, stage, evidence):
         evidence['shadows'].append(dict(id=id, pose='idle', frames=len(shadow['entries'])))
 
 
+def export_mage_actions(assets, data, stream, stage, evidence):
+    """Export the exact Heal/Teach body and shadow timelines for both mages."""
+    for id in ('GDruid', 'RPriest'):
+        key, entity, source = extra.entity_for(data, assets, id)
+        for action in ('heal', 'teach'):
+            visual_id = id + action.capitalize()
+            folder = stage / visual_id
+            folder.mkdir()
+            clip = extra.units.export_clip(assets, stream, key, entity, 'idle', (action,), folder)
+            shadow = shadows.unit_clip(assets, stream, key, entity, (action,),
+                                       stage / 'shadows' / visual_id, 'idle')
+            ck.require(len(shadow['entries']) == clip['frames'], 'Mage action shadow/body mismatch')
+            evidence['bodies'].append(dict(source, id=visual_id, clips=[clip]))
+            evidence['shadows'].append(dict(id=visual_id, pose='idle', frames=len(shadow['entries'])))
+
+
 def export(source, output):
     """Publish a complete local pack; unsupported shadow clips are explicitly recorded."""
     ck.require(not output.exists(), 'Output directory already exists')
@@ -144,6 +160,7 @@ def export(source, output):
         stage.mkdir()
         with (source/'rle.mmp').open('rb') as stream:
             export_teutons(assets, data, stream, stage, evidence)
+            export_mage_actions(assets, data, stream, stage, evidence)
             export_projectiles(assets, stream, stage, evidence)
             export_trader(assets, data, stream, stage, evidence)
             for id in VILLAGERS:

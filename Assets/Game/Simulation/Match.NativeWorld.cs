@@ -358,6 +358,11 @@ namespace Aoc.Simulation
         private readonly Dictionary<int,int> nativeStructureSources = new Dictionary<int,int>();
         private readonly Dictionary<int,int[]> nativeItemBags=new Dictionary<int,int[]>();
         private readonly Dictionary<int,Position> nativeInitialFacings=new Dictionary<int,Position>();
+        private readonly Dictionary<int,string> nativeUnitVisualClasses = new Dictionary<int,string>();
+
+        /// <summary>Retain the original class identity for presentation, independently of simulation archetype.</summary>
+        public bool TryGetNativeUnitVisualClass(int id,out string sourceClass) =>
+            nativeUnitVisualClasses.TryGetValue(id,out sourceClass);
 
         /// <summary>Copy stable runtime item IDs associated with one ordinary authored bag.</summary>
         public int[] CopyNativeItemIds(int sourceId) =>
@@ -576,6 +581,7 @@ namespace Aoc.Simulation
                             int slot=unitSlots[unitId]; var unit=units[slot];
                             unit.Health=Math.Max(1,NativeHealth(unit.Health,obj.Source.HealthPercent)); units[slot]=unit;
                             BindNative(obj,NativeBindingKind.Unit,unitId);
+                            nativeUnitVisualClasses.Add(unitId,obj.Source.ClassName);
                             if (waterUnit) shipPassengers.Add(unitId,new List<int>());
                             if (obj.Source.DirectionX.HasValue && obj.Source.DirectionY.HasValue)
                                 nativeInitialFacings.Add(unitId,new Position(obj.Source.DirectionX.Value,-obj.Source.DirectionY.Value));

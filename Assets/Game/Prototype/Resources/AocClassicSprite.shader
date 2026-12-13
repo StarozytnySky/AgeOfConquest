@@ -70,7 +70,7 @@ Shader "AgeOfConquest/ClassicSprite"
                 clip(c.a - .45);
                 float mask = _TeamRemap * smoothstep(.08,.35,min(c.r,c.b)-c.g);
                 // Alpha 254 marks an explicitly exported reserved palette index, not translucency.
-                float indexed = _IndexedTeam * step(c.a,.998);
+                float indexed = _IndexedTeam * step(253.5/255.0,c.a) * step(c.a,254.5/255.0);
                 mask = max(mask,indexed);
                 c.rgb = lerp(c.rgb,input.tint.rgb * (.35 + .65*max(c.r,c.b)),mask);
                 // Remembered settlements remain dim even when ground fog can no longer cut their cards.
