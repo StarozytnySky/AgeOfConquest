@@ -292,6 +292,51 @@ namespace Aoc.Tests
             Assert.Throws<ArgumentException>(()=>baseline.WithExperimentalGatePanels(new Dictionary<int,int[]> { {22,new[]{cell}} }));
         }
 
+        /// <summary>Admit a complete source access pack and select the nearest currently free point.</summary>
+        [Test]
+        public void ExperimentalBuildingAccessUsesExactSourcePoints()
+        {
+            var baseline=ExperimentalGateFixture();
+            var coords=new[]{3011,3011,3035,3011};
+            var input=new Dictionary<int,int[]> { {20,coords},{22,Array.Empty<int>()} };
+            var plan=baseline.WithExperimentalAccessPoints(input);
+            coords[0]=0;
+            Assert.That(baseline.ExperimentalAccessEnabled,Is.False);
+            using var match=Match.CreateAuthored(plan);
+            Assert.That(match.TryGetNativeBinding(20,out var hall),Is.True);
+            Assert.That(match.TryNativeBuildingAccess(hall.RuntimeId,baseline.Assembly.Project(3035,3011),out var access),Is.True);
+            Assert.That(access,Is.EqualTo(baseline.Assembly.Project(3035,3011)));
+            Assert.That(match.TryGetNativeBinding(22,out var other),Is.True);
+            Assert.That(match.TryNativeBuildingAccess(other.RuntimeId,baseline.Assembly.Project(6000,6000),out _),Is.False);
+        }
+
+        /// <summary>Reject missing, non-building, remote, duplicated and malformed access records.</summary>
+        [Test]
+        public void ExperimentalBuildingAccessFailsClosed()
+        {
+            var baseline=ExperimentalGateFixture();
+            Assert.Throws<ArgumentException>(()=>baseline.WithExperimentalAccessPoints(new Dictionary<int,int[]> { {20,new[]{3011,3011}} }));
+            Assert.Throws<ArgumentException>(()=>baseline.WithExperimentalAccessPoints(new Dictionary<int,int[]> { {20,new[]{3011}},{22,Array.Empty<int>()} }));
+            Assert.Throws<ArgumentException>(()=>baseline.WithExperimentalAccessPoints(new Dictionary<int,int[]> { {20,new[]{3011,3011,3011,3011}},{22,Array.Empty<int>()} }));
+            Assert.Throws<ArgumentException>(()=>baseline.WithExperimentalAccessPoints(new Dictionary<int,int[]> { {20,new[]{1000,1000}},{22,Array.Empty<int>()} }));
+            Assert.Throws<ArgumentException>(()=>baseline.WithExperimentalAccessPoints(new Dictionary<int,int[]> { {20,Array.Empty<int>()},{22,Array.Empty<int>()},{21,Array.Empty<int>()} }));
+        }
+
+        /// <summary>Gate and building access experiments preserve each other's validated data.</summary>
+        [Test]
+        public void ExperimentalBuildingAccessComposesWithGatePanels()
+        {
+            var baseline=ExperimentalGateFixture();
+            var plan=baseline.WithExperimentalAccessPoints(new Dictionary<int,int[]> { {20,new[]{3011,3011}},{22,Array.Empty<int>()} });
+            var combined=plan.WithExperimentalGatePanels(new Dictionary<int,int[]> { {21,new[]{449*512+62}} });
+            Assert.That(combined.ExperimentalAccessEnabled,Is.True);
+            Assert.That(combined.ExperimentalGatePanelsEnabled,Is.True);
+            using var match=Match.CreateAuthored(combined);
+            Assert.That(match.TryGetNativeBinding(20,out var hall),Is.True);
+            Assert.That(match.TryNativeBuildingAccess(hall.RuntimeId,baseline.Assembly.Project(3011,3011),out _),Is.True);
+            Assert.That(match.NativeNavigation.IsBlocked(62,449),Is.True);
+        }
+
         /// <summary>Source owner codes are explicit and unknown codes are never silently converted to neutral.</summary>
         [Test]
         public void NativeOwnerPolicyIsExplicit()

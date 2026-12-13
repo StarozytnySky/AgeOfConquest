@@ -55,6 +55,18 @@ namespace Aoc.Simulation
         private bool OwnsPeasantRecruitment(int faction, int site) => InfrastructureEnabled && ValidPlayer(faction) && !IsEliminated(faction) &&
             (uint)site < (uint)settlements.Count && settlements[site].Owner == faction && settlements[site].Kind != SettlementKind.Shipyard && !ClassicEconomy.IsOutpost(settlements[site].Kind);
 
+        /// <summary>Source village recruitment uses the village building, not a town tavern.</summary>
+        private bool RecruitmentServiceOperational(int site,SettlementService service)
+        {
+            if (NativePlan!=null && NativePlan.ExperimentalAccessEnabled && service==SettlementService.Tavern &&
+                settlements[site].Kind==SettlementKind.Village)
+            {
+                int center=SettlementCenterAt(site);
+                return center>=0 && structures[center].Alive;
+            }
+            return ServiceOperational(site,service);
+        }
+
         private bool ServiceHasRecruitment(int site, SettlementService service) => recruitmentJobs[site,(int)service]?.Count > 0;
         public int RecruitmentPrice(ClassicUnitClass id) => InfrastructureEnabled ? ClassicRecruitment.Spec(id).Gold : ClassicSupply.RecruitmentGold(id);
         public int RecruitmentPending(int faction, int site, SettlementService service) => InfrastructureEnabled && (OwnsGarrison(faction, site) || service == SettlementService.Tavern && OwnsPeasantRecruitment(faction, site)) && (uint)service < ClassicResearch.ServiceCount ? recruitmentJobs[site,(int)service]?.Count ?? 0 : 0;
@@ -71,7 +83,7 @@ namespace Aoc.Simulation
             if (id == ClassicUnitClass.Wagon) return ClassicEconomy.Check(settlements[site].Kind, localEconomies[site], ClassicSupply.RecruitmentGold(id), true);
             if (id == ClassicUnitClass.Peasant ? !OwnsPeasantRecruitment(faction, site) : !OwnsGarrison(faction, site)) return RecruitmentStatus.NoRecruitment;
             var spec = ClassicRecruitment.Spec(id); var e = localEconomies[site];
-            if (!ServiceOperational(site,spec.Service)) return RecruitmentStatus.ServiceBusy;
+            if (!RecruitmentServiceOperational(site,spec.Service)) return RecruitmentStatus.ServiceBusy;
             if (!string.IsNullOrEmpty(spec.Prerequisite) && LocalResearch(site, spec.Prerequisite) == 0) return RecruitmentStatus.MissingEquipment;
             if (spec.Service == SettlementService.Tavern && TownActionRemaining(faction, site) > 0 || researchJobs[site,(int)spec.Service].Finish != 0 || (recruitmentJobs[site,(int)spec.Service]?.Count ?? 0) >= RecruitmentQueueLimit) return RecruitmentStatus.ServiceBusy;
             if (e.Gold < spec.Gold) return RecruitmentStatus.InsufficientGold;
@@ -124,13 +136,13 @@ namespace Aoc.Simulation
             {
                 var queue = recruitmentJobs[site,b]; if (queue == null || queue.Count == 0) continue;
                 var job = queue.Peek(); if (job.Class == ClassicUnitClass.Peasant ? !OwnsPeasantRecruitment(job.Owner, site) : !OwnsGarrison(job.Owner, site)) { queue.Clear(); continue; }
-                if (!ServiceOperational(site,(SettlementService)b)) { if (job.Finish > 0) { job.Finish++; ReplaceRecruitmentHead(queue,job); } continue; }
+                if (!RecruitmentServiceOperational(site,(SettlementService)b)) { if (job.Finish > 0) { job.Finish++; ReplaceRecruitmentHead(queue,job); } continue; }
                 if (job.Finish == 0) { job.Finish = Tick + RecruitmentDuration(site, ClassicRecruitment.Spec(job.Class)); ReplaceRecruitmentHead(queue, job); continue; }
                 if (Tick < job.Finish) continue;
                 var spec = ClassicRecruitment.Spec(job.Class); var center = settlements[site].Position;
                 int offset = nextUnitId % 9;
                 Position requested = World.Clamp(new Position(center.X + (job.Owner == 0 ? 1 : -1) * (4000 + offset % 3 * 1000), center.Z + (offset / 3 - 1) * 1400));
-                if (!TryLocalRecruitPlacement(center, requested, out Position placement) || !Spawn(job.Owner, ClassicUnitCatalog.Get(job.Class).Archetype, placement, job.Class)) continue;
+                if (!TryRecruitmentExit(site,spec.Service,requested,out Position placement) || !Spawn(job.Owner, ClassicUnitCatalog.Get(job.Class).Archetype, placement, job.Class)) continue;
                 int id = nextUnitId - 1; int slot = unitSlots[id]; var unit = units[slot];
                 if (job.Class == ClassicUnitClass.Peasant)
                 {

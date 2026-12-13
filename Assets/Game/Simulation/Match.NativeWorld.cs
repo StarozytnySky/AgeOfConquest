@@ -11,6 +11,67 @@ namespace Aoc.Simulation
         public ClassicMatchOptions Options { get; }
         private readonly Position[] sourceStarts;
         private Dictionary<int,int[]> experimentalGatePanels;
+        private Dictionary<int,Position[]> experimentalAccessPoints;
+
+        /// <summary>Report whether the optional provisional building-point policy was admitted.</summary>
+        public bool ExperimentalAccessEnabled => experimentalAccessPoints != null;
+
+        /// <summary>Copy and validate local candidate coordinates without altering the source mask.</summary>
+        public NativeMatchPlan WithExperimentalAccessPoints(IReadOnlyDictionary<int,int[]> points)
+        {
+            if (points == null || points.Count == 0) throw new ArgumentException("Missing access candidates.");
+            var codes = new int[Options.PlayerCount];
+            foreach (var owner in owners) codes[owner.Value] = owner.Key;
+            var plan = new NativeMatchPlan(Assembly,Options,codes,sourceStarts);
+            plan.experimentalGatePanels = experimentalGatePanels;
+            var validated = new Dictionary<int,Position[]>();
+            foreach (var entry in points)
+            {
+                if (!Assembly.TryGetObject(entry.Key,out var obj) || !IsAccessCandidateClass(obj.Source.ClassName) ||
+                    entry.Value == null || entry.Value.Length > 64 || entry.Value.Length % 2 != 0)
+                    throw new ArgumentException("Invalid building access candidate.");
+                var result = new Position[entry.Value.Length/2];
+                var unique = new HashSet<Position>();
+                for (int i=0;i<result.Length;i++)
+                {
+                    int x=entry.Value[i*2], y=entry.Value[i*2+1];
+                    if (x<0 || y<0 || x>=Assembly.Source.Width || y>=Assembly.Source.Height ||
+                        Math.Abs((long)x-obj.Source.X)>512 || Math.Abs((long)y-obj.Source.Y)>512 ||
+                        Assembly.IsDiagnosticLandBlocked(x,y))
+                        throw new ArgumentException("Access candidate must be nearby free source land.");
+                    var point=Assembly.Project(x,y);
+                    if (!unique.Add(point)) throw new ArgumentException("Duplicate access candidate.");
+                    result[i]=point;
+                }
+                validated.Add(entry.Key,result);
+            }
+            foreach (var obj in Assembly.Objects)
+                if (IsAccessCandidateClass(obj.Source.ClassName) && !validated.ContainsKey(obj.Source.Id))
+                    throw new ArgumentException("Missing authored building access record.");
+            plan.experimentalAccessPoints=validated;
+            return plan;
+        }
+
+        /// <summary>Match the audited class scope of the seasonal local access exporter.</summary>
+        private static bool IsAccessCandidateClass(string cls)
+        {
+            switch ((cls??"").ToLowerInvariant())
+            {
+                case "gtownhall": case "rtownhall": case "gvillage": case "rvillage":
+                case "goutpost": case "routpost": case "gbarracks": case "rbarracks":
+                case "garena1": case "garena2": case "rarena":
+                case "gtavern": case "rtavern": case "rtavern2": case "rtemple": case "gdruidhouse":
+                    return true;
+                default: return false;
+            }
+        }
+
+        /// <summary>Read immutable plan-owned candidate points; an empty record is explicitly unavailable.</summary>
+        internal bool TryGetExperimentalAccessPoints(int sourceId,out Position[] points)
+        {
+            points=null;
+            return experimentalAccessPoints!=null && experimentalAccessPoints.TryGetValue(sourceId,out points);
+        }
 
         /// <summary>True only for a separately admitted geometric gate experiment, not native collision parity.</summary>
         public bool ExperimentalGatePanelsEnabled => experimentalGatePanels != null;
@@ -45,6 +106,7 @@ namespace Aoc.Simulation
             if (validated.Count == 0 || validated.Count != panels.Count)
                 throw new ArgumentException("Experimental gate panels must match every source gate exactly.");
             plan.experimentalGatePanels = validated;
+            plan.experimentalAccessPoints = experimentalAccessPoints;
             return plan;
         }
 
@@ -393,6 +455,33 @@ namespace Aoc.Simulation
 
         /// <summary>Apply a source health percentage to the current runtime maximum.</summary>
         private static int NativeHealth(int maximum,int? percent) => (int)((long)maximum*Math.Max(0,Math.Min(100,percent??100))/100);
+
+        /// <summary>Choose a currently free declared point nearest the requested location; never clear collision bits.</summary>
+        public bool TryNativeBuildingAccess(int structureId,Position requested,out Position result)
+        {
+            result=default;
+            if (NativePlan==null || (uint)structureId >= (uint)structures.Count || !structures[structureId].Alive ||
+                !nativeStructureSources.TryGetValue(structureId,out int sourceId) ||
+                !NativePlan.TryGetExperimentalAccessPoints(sourceId,out var points)) return false;
+            long best=long.MaxValue;
+            foreach (var point in points)
+            {
+                if (!navigation.IsWalkable(point)) continue;
+                long distance=point.DistanceSquared(requested);
+                if (distance<best) { best=distance; result=point; }
+            }
+            return best!=long.MaxValue;
+        }
+
+        /// <summary>Use the actual authored recruitment building rather than an arbitrary offset around its settlement.</summary>
+        private bool TryRecruitmentExit(int site,SettlementService service,Position requested,out Position result)
+        {
+            var center=settlements[site].Position;
+            if (NativePlan==null || !NativePlan.ExperimentalAccessEnabled)
+                return TryLocalRecruitPlacement(center,requested,out result);
+            int structure=settlements[site].Kind==SettlementKind.Village ? SettlementCenterAt(site) : ServiceStructure(site,service);
+            return TryNativeBuildingAccess(structure,settlements[site].Kind==SettlementKind.Village ? requested : center,out result);
+        }
 
         /// <summary>Find a nearby free native cell using a bounded search rather than a global scan.</summary>
         private bool TryNativePlacement(Position center,Position requested,int radius,out Position result)

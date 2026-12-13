@@ -173,6 +173,68 @@ namespace Aoc.Frontend
         }
 
         [Serializable]
+        private sealed class AccessCandidatePack
+        {
+            public int schema;
+            public AccessCandidateMap[] maps;
+        }
+
+        [Serializable]
+        private sealed class AccessCandidateMap
+        {
+            public string mapId, season, passSha256, terrainSha256, objectSha256;
+            public int width, height;
+            public AccessCandidateEntry[] entries;
+        }
+
+        [Serializable]
+        private sealed class AccessCandidateEntry
+        {
+            public int sourceId;
+            public string className;
+            public int[] points;
+        }
+
+        /// <summary>Load the optional provisional access experiment only for a matching verified map.</summary>
+        internal static NativeMatchPlan LoadExperimentalAccessPlan(Map map,NativeMatchPlan baseline)
+        {
+            string path=Path.Combine(Path.GetDirectoryName(Root),"native-access-candidates.json");
+            if (!File.Exists(path)) return null;
+            var pack=JsonUtility.FromJson<AccessCandidatePack>(System.Text.Encoding.UTF8.GetString(ReadBounded(path,4*1024*1024)));
+            if (pack==null || pack.schema!=1 || pack.maps==null || pack.maps.Length>256)
+                throw new InvalidDataException("Invalid access candidate pack.");
+            AccessCandidateMap selected=null;
+            foreach (var entry in pack.maps)
+            {
+                if (entry==null || entry.mapId!=map.id) continue;
+                if (selected!=null) throw new InvalidDataException("Duplicate access candidate map.");
+                selected=entry;
+            }
+            if (selected==null || selected.width!=map.width || selected.height!=map.height || selected.season!=map.season ||
+                selected.entries==null || selected.entries.Length>10000)
+                throw new InvalidDataException("Access candidate map identity does not match.");
+            bool pass=false, terrain=false, objects=false;
+            foreach (var payload in map.files)
+            {
+                if (payload==null) continue;
+                if (payload.name=="Terrain.pass.grid") pass=Hex(selected.passSha256,64) && payload.sha256==selected.passSha256;
+                if (payload.name=="Terrain.terrain.grid") terrain=Hex(selected.terrainSha256,64) && payload.sha256==selected.terrainSha256;
+                if (payload.name=="map.obj.xml") objects=Hex(selected.objectSha256,64) && payload.sha256==selected.objectSha256;
+            }
+            if (!pass || !terrain || !objects) throw new InvalidDataException("Access candidate source digests do not match.");
+            var points=new Dictionary<int,int[]>();
+            foreach (var entry in selected.entries)
+            {
+                if (entry==null || points.ContainsKey(entry.sourceId) ||
+                    !baseline.Assembly.TryGetObject(entry.sourceId,out var obj) ||
+                    !string.Equals(entry.className,obj.Source.ClassName,StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidDataException("Access candidate does not match an authored object.");
+                points.Add(entry.sourceId,entry.points);
+            }
+            return baseline.WithExperimentalAccessPoints(points);
+        }
+
+        [Serializable]
         private sealed class GateCandidatePack
         {
             public int schema;

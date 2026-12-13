@@ -1,7 +1,11 @@
-# Age of Conquest — 0.6.7.10.8 Complete Classic Visuals (candidate)
+# Age of Conquest — 0.6.7.10.9 Complete Classic Visuals (candidate)
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## Native Settlement Entrances, Object Lifecycle & Map Admission (0.6.7.10.9, candidate)
+
+A separate Riverside building-access experiment uses local, identity-checked source type-2 point candidates for service recruitment and garrison entry/exit. Source pass bits remain immutable. Authored garrison release preflights every occupant before capture; missing free exits defer release. 1,149 buildings on 22 maps were audited; 832 have at least one candidate. Exact native point semantics and broader map admission remain open. See `docs/ck/CK-0.6.7.10.9_MAP_CHECKPOINT.md`.
 
 ## Native Gate States & Authored World Navigation (0.6.7.10.8, candidate)
 

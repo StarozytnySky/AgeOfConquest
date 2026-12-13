@@ -1,3 +1,10 @@
+# 0.6.7.10.9 — Native Settlement Entrances, Object Lifecycle & Map Admission (candidate)
+
+- Audit 16 seasonal building classes and 1,149 source buildings; export a local source-bound type-2 access candidate pack.
+- Add opt-in Riverside building access preview, actual service-building recruitment and candidate-based garrison movement; preserve gate-only and baseline modes.
+- Preflight authored holder release before capture, avoid blocked-center placement, and explicitly preserve static wall pass bits.
+- 174 Python tests passed in 19 suites; three new NUnit cases authored but not executed. Native point selection, full destruction ownership, additional map admission and runtime remain open.
+
 # 0.6.7.10.8 — Native Gate States & Authored World Navigation (candidate)
 
 - Hotfix 1: correct over-escaped XML literals in the experimental gate NUnit fixture and replace the obsolete editor object lookup. No simulation or version changes; Unity compilation still requires verification.

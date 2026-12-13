@@ -313,10 +313,15 @@ namespace Aoc.Frontend
             var experimentalGateStart=new Button(()=> { if (experimentalGatePlan!=null) flow.StartNativeDevelopment(experimentalGatePlan); })
                 { name="native-gate-experiment-start",text="Start Riverside — experimental gate panels" };
             experimentalGateStart.SetEnabled(false);
+            NativeMatchPlan experimentalAccessPlan=null;
+            var experimentalAccessStart=new Button(()=> { if (experimentalAccessPlan!=null) flow.StartNativeDevelopment(experimentalAccessPlan); })
+                { name="native-access-experiment-start",text="Start Riverside — experimental building access" };
+            experimentalAccessStart.SetEnabled(false);
             void UpdateMap()
             {
                 developmentPlan=null; developmentStart.SetEnabled(false);
                 experimentalGatePlan=null; experimentalGateStart.SetEnabled(false);
+                experimentalAccessPlan=null; experimentalAccessStart.SetEnabled(false);
                 preview.image = null;
                 ReleaseNativeMapPreview();
                 var map = catalog.maps[picker.index];
@@ -372,6 +377,17 @@ namespace Aoc.Frontend
                             else warning.text += "\\nOptional gate experiment requires local native-gate-candidates.json.";
                         }
                         catch (System.Exception ex) { warning.text += "\\nGate experiment unavailable: " + ex.Message; }
+                        try
+                        {
+                            experimentalAccessPlan=NativeMapCatalog.LoadExperimentalAccessPlan(map,experimentalGatePlan ?? developmentPlan);
+                            if (experimentalAccessPlan!=null)
+                            {
+                                experimentalAccessStart.SetEnabled(true);
+                                warning.text += "\\nBuilding access experiment: type-2 points; missing or blocked exits defer actions.";
+                            }
+                            else warning.text += "\\nOptional access experiment requires local native-access-candidates.json.";
+                        }
+                        catch (System.Exception ex) { warning.text += "\\nAccess experiment unavailable: " + ex.Message; }
                     }
                 }
                 catch (System.Exception ex) { warning.text += "\\nPreview unavailable: " + ex.Message; }
@@ -385,6 +401,7 @@ namespace Aoc.Frontend
             panel.Add(warning);
             panel.Add(developmentStart);
             panel.Add(experimentalGateStart);
+            panel.Add(experimentalAccessStart);
             Disabled(panel, "Start original map — pending world integration");
             picker.RegisterValueChangedCallback(_ => UpdateMap());
             layerPicker.RegisterValueChangedCallback(_ => UpdateMap());

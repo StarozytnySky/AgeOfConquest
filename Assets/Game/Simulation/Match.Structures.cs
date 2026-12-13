@@ -258,7 +258,7 @@ namespace Aoc.Simulation
                 building.GateMode = ClassicGateMode.Automatic; building.GateOverrideUntilTick = 0;
                 structures[id] = building; SetGateOpen(id, true);
             }
-            else if (building.Kind == ClassicStructureKind.Wall && navigation != null)
+            else if (building.Kind == ClassicStructureKind.Wall && navigation != null && NativePlan == null)
                 TrySetObstacle(World.XCell(building.Position.X, NavigationGrid.CellSize), World.ZCell(building.Position.Z, NavigationGrid.CellSize), false);
             if (building.Kind == ClassicStructureKind.Catapult) ReleaseCatapult(id);
         }

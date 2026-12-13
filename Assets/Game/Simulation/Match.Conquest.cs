@@ -147,8 +147,8 @@ namespace Aoc.Simulation
                 if (Tick % LoyaltyInterval == 0)
                 {
                     site.Loyalty = valid ? Math.Max(0, site.Loyalty - Math.Min(LoyaltyChangeCap, attackers)) : Math.Min(MaximumLoyalty, site.Loyalty + LoyaltyChangeCap);
-                    if (valid && site.Loyalty == 0)
-                    { ReleaseGarrison(i); CancelInfrastructureWork(i); ResetOutpostPolicy(i); site.Owner = attacker; site.Loyalty = MaximumLoyalty; site.CaptureFaction = -1; valid = false; }
+                    if (valid && site.Loyalty == 0 && ReleaseGarrison(i))
+                    { CancelInfrastructureWork(i); ResetOutpostPolicy(i); site.Owner = attacker; site.Loyalty = MaximumLoyalty; site.CaptureFaction = -1; valid = false; }
                 }
                 site.CaptureTicks = valid ? (MaximumLoyalty - site.Loyalty) * LoyaltyInterval / LoyaltyChangeCap : 0;
                 settlements[i] = site; Territories.UpdateControl(i, site.Owner, contested || valid);

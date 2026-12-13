@@ -33,6 +33,8 @@ namespace Aoc.Simulation
         public bool QueueGarrisonEntry(int faction, IReadOnlyList<int> ids, int site)
         {
             if (!ClassicRules || benchmark || Result != MatchResult.Running || ids == null || (uint)site >= (uint)settlements.Count) return false;
+            if (NativePlan!=null && NativePlan.ExperimentalAccessEnabled &&
+                !TryNativeBuildingAccess(SettlementCenterAt(site),settlements[site].Position,out _)) return false;
             var valid = new SortedSet<int>();
             foreach (int id in ids) if (OwnsLivingUnit(faction, id) && !IsWaterUnit(units[unitSlots[id]].ClassId) && !IsWildlife(units[unitSlots[id]].ClassId) && CanEnterSettlement(units[unitSlots[id]], site)) valid.Add(id);
             if (valid.Count == 0) return false;
@@ -43,6 +45,8 @@ namespace Aoc.Simulation
         public bool QueueGarrisonExit(int faction, int site)
         {
             if (Result != MatchResult.Running || GarrisonCount(faction, site) == 0) return false;
+            if (NativePlan!=null && NativePlan.ExperimentalAccessEnabled &&
+                !TryNativeBuildingAccess(SettlementCenterAt(site),settlements[site].Position,out _)) return false;
             orders.Add(new Order { Kind = OrderKind.ExitGarrison, Faction = faction, SettlementId = site }); return true;
         }
         private void ApplyGarrisonOrder(Order order)
@@ -53,8 +57,12 @@ namespace Aoc.Simulation
             foreach (int id in order.Members)
             {
                 if (!OwnsLivingUnit(order.Faction, id) || IsWaterUnit(units[unitSlots[id]].ClassId) || IsWildlife(units[unitSlots[id]].ClassId) || !CanEnterSettlement(units[unitSlots[id]], order.SettlementId)) continue;
-                CancelTactical(id); SuspendHeroFollow(id); ApplyMoveTo(id, center, 0);
-                var u = units[unitSlots[id]]; u.TacticalMode = TacticalOrderMode.Move; u.TacticalDestination = center; units[unitSlots[id]] = u;
+                Position destination=center;
+                if (NativePlan!=null && NativePlan.ExperimentalAccessEnabled &&
+                    !TryNativeBuildingAccess(SettlementCenterAt(order.SettlementId),units[unitSlots[id]].Position,out destination))
+                    continue;
+                CancelTactical(id); SuspendHeroFollow(id); ApplyMoveTo(id, destination, 0);
+                var u = units[unitSlots[id]]; u.TacticalMode = TacticalOrderMode.Move; u.TacticalDestination = destination; units[unitSlots[id]] = u;
                 entryOrders[id] = order.SettlementId;
             }
         }
@@ -66,9 +74,27 @@ namespace Aoc.Simulation
             foreach (int id in entryUpdates)
             {
                 int site = entryOrders[id]; Position center = settlements[site].Position;
-                if (!TryGetUnit(id, out UnitState u) || !OwnsLivingUnit(u.Faction, id) || !CanEnterSettlement(u, site) ||
-                    !u.Destination.Equals(center)) { entryOrders.Remove(id); continue; }
-                if (u.Position.DistanceSquared(center) > (long)ClassicSupply.ArrivalRadius * ClassicSupply.ArrivalRadius) continue;
+                if (!TryGetUnit(id, out UnitState u) || !OwnsLivingUnit(u.Faction, id) || !CanEnterSettlement(u, site)) { entryOrders.Remove(id); continue; }
+                Position destination = center;
+                int arrivalRadius = ClassicSupply.ArrivalRadius;
+                if (NativePlan!=null && NativePlan.ExperimentalAccessEnabled)
+                {
+                    destination=u.TacticalDestination;
+                    if (!u.Destination.Equals(destination)) { entryOrders.Remove(id); continue; }
+                    int structure=SettlementCenterAt(site);
+                    if (!nativeStructureSources.TryGetValue(structure,out int sourceId) ||
+                        !NativePlan.TryGetExperimentalAccessPoints(sourceId,out var points) ||
+                        Array.IndexOf(points,destination)<0)
+                    { entryOrders.Remove(id); continue; }
+                    if (!navigation.IsWalkable(destination)) continue;
+                    // Require arrival in the actual free access cell, not a radius across a wall.
+                    if (World.XCell(u.Position.X,navigation.CellSizeMillimeters)!=World.XCell(destination.X,navigation.CellSizeMillimeters) ||
+                        World.ZCell(u.Position.Z,navigation.CellSizeMillimeters)!=World.ZCell(destination.Z,navigation.CellSizeMillimeters))
+                        continue;
+                    arrivalRadius=navigation.CellSizeMillimeters;
+                }
+                else if (!u.Destination.Equals(center)) { entryOrders.Remove(id); continue; }
+                if (u.Position.DistanceSquared(destination) > (long)arrivalRadius * arrivalRadius) continue;
                 CancelTactical(id);
                 if (u.ClassId == ClassicUnitClass.Peasant)
                 {
@@ -86,23 +112,40 @@ namespace Aoc.Simulation
             }
         }
         /// <summary>Release occupants after an explicit exit or before ownership changes; no units are duplicated.</summary>
-        private void ReleaseGarrison(int site)
+        private bool ReleaseGarrison(int site)
         {
             Position center = settlements[site].Position;
             var occupants = garrisons[site];
+            if (occupants.Count==0) return true;
+            // Preflight every living occupant before changing any holder or chunk counters.
+            var exits = new Position[occupants.Count];
             for (int i = 0; i < occupants.Count; i++)
             {
                 int id = occupants[i]; if (!unitSlots.TryGetValue(id, out int slot)) continue;
                 var u = units[slot]; if (!u.Alive || u.HolderSite != site + 1) continue;
                 int sign = u.Faction == 0 ? 1 : -1;
                 Position requested = World.Clamp(new Position(center.X + sign * (3000 + i % 4 * 700), center.Z + (i % 7 - 3) * 700));
-                if (!TryLocalRecruitPlacement(center, requested, out Position exit)) exit = center;
+                bool found = NativePlan!=null && NativePlan.ExperimentalAccessEnabled
+                    ? TryNativeBuildingAccess(SettlementCenterAt(site),requested,out exits[i])
+                    : TryLocalRecruitPlacement(center,requested,out exits[i]);
+                if (!found)
+                {
+                    if (NativePlan!=null) return false;
+                    exits[i]=center;
+                }
+            }
+            for (int i=0;i<occupants.Count;i++)
+            {
+                int id=occupants[i]; if (!unitSlots.TryGetValue(id,out int slot)) continue;
+                var u=units[slot]; if (!u.Alive || u.HolderSite!=site+1) continue;
+                Position exit=exits[i];
                 int before = World.ChunkAt(u.Position), after = World.ChunkAt(exit);
                 if (before != after) { chunkPopulation[before * PlayerCount + u.Faction]--; chunkPopulation[after * PlayerCount + u.Faction]++; }
                 u.HolderSite = 0; u.Position = u.Destination = exit; units[slot] = u;
                 if (routeHints != null) routeHints[slot] = default;
             }
             occupants.Clear();
+            return true;
         }
     }
 }
