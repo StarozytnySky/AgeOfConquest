@@ -388,6 +388,85 @@ namespace Aoc.Tests
             Assert.That(point,Is.EqualTo(assembly.Project(6000,6000)));
         }
 
+
+        /// <summary>Local slot selection remaps nation, owner and start without modifying source coordinates.</summary>
+        [Test]
+        public void NativePreviewRemapsSelectedLocalSlot()
+        {
+            var files=LocalEliminationFiles();
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],3,2));
+            var metadata=NativeScenarioMetadata.Load(8192,8192,n=>files[n]);
+            Assert.That(NativeMatchPlan.ReviewLocalEliminationPreview(assembly,metadata,out var plan,1),Is.Null);
+            Assert.That(plan.SourceOwnerCodeAt(0),Is.EqualTo(2));
+            Assert.That(plan.SourceOwnerCodeAt(1),Is.EqualTo(1));
+            Assert.That(plan.TryResolveOwner(2,out int faction),Is.True);
+            Assert.That(faction,Is.Zero);
+            Assert.That(plan.TryGetSourceStart(0,out var start),Is.True);
+            Assert.That(start,Is.EqualTo(assembly.Project(6000,6000)));
+            Assert.That(NativeMatchPlan.ReviewLocalEliminationPreview(assembly,metadata,out var invalid,2),Is.Not.Null);
+            Assert.That(invalid,Is.Null);
+        }
+
+        /// <summary>Water regions use source water and pass bits rather than generated hydrology.</summary>
+        [Test]
+        public void NativeWaterGridDoesNotOpenLandOrBlockedWater()
+        {
+            var files=NativeAssemblyFiles();
+            files["Terrain.pass.grid"][21]=1;
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],6,1));
+            var nav=assembly.CreateFineWaterNavigation(out var regions);
+            Assert.That(nav,Is.Not.Null);
+            Assert.That(nav.IsBlocked(8,511),Is.True);
+            Assert.That(nav.IsBlocked(9,511),Is.False);
+            Assert.That(nav.IsBlocked(1,511),Is.True);
+            Assert.That(regions[511*512+8],Is.Zero);
+            Assert.That(regions[511*512+9],Is.GreaterThan(0));
+            Assert.That(regions[510*512+9],Is.EqualTo(regions[511*512+9]));
+            files["Terrain.terrain.grid"][21]=0;
+            var dry=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],6,1));
+            Assert.That(dry.CreateFineWaterNavigation(out var empty),Is.Null);
+            Assert.That(empty,Is.Null);
+        }
+
+
+        /// <summary>Port candidates are copied and rejected when either side is not the appropriate free surface.</summary>
+        [Test]
+        public void NativeWaterPortPlanRejectsInvalidPairs()
+        {
+            var files=LocalEliminationFiles();
+            var objects=System.Xml.Linq.XElement.Parse(System.Text.Encoding.UTF8.GetString(files["map.obj.xml"]));
+            objects.Add(System.Xml.Linq.XElement.Parse("<settlement id='11' player='1' classoffirstbuilding='RShipyard1'><scriptobj class='RShipyard1' num='40' x='110' y='24'/></settlement>"));
+            files["map.obj.xml"]=System.Text.Encoding.UTF8.GetBytes(objects.ToString());
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],4,3));
+            var plan=new NativeMatchPlan(assembly,new ClassicMatchOptions(new[]{Civilization.Roman,Civilization.Gaul}),new[]{1,2});
+            Assert.Throws<ArgumentException>(()=>plan.WithExperimentalWaterPorts(new Dictionary<int,int[]>()));
+            Assert.Throws<ArgumentException>(()=>plan.WithExperimentalWaterPorts(new Dictionary<int,int[]> { {40,new[]{160,24,110,24}} }));
+            var points=new[]{110,24,160,24};
+            var experimental=plan.WithExperimentalWaterPorts(new Dictionary<int,int[]> { {40,points} });
+            points[0]=0;
+            Assert.That(plan.ExperimentalWaterEnabled,Is.False);
+            Assert.That(experimental.ExperimentalWaterEnabled,Is.True);
+        }
+
+        /// <summary>Only known item names in complete ordinary source holders are materialized.</summary>
+        [Test]
+        public void NativeLeatherBagImportIsAtomic()
+        {
+            var files=LocalEliminationFiles();
+            var objects=System.Xml.Linq.XElement.Parse(System.Text.Encoding.UTF8.GetString(files["map.obj.xml"]));
+            objects.Add(System.Xml.Linq.XElement.Parse("<scriptobj class='DefItemHolder' num='40' x='4000' y='4000' inventorysize='2' slot0='Bear teeth amulet' slot1='Eagle feather'/>"));
+            objects.Add(System.Xml.Linq.XElement.Parse("<scriptobj class='DefItemHolder' num='41' x='4200' y='4200' inventorysize='2' slot0='Bear teeth amulet' slot1='Unknown item'/>"));
+            files["map.obj.xml"]=System.Text.Encoding.UTF8.GetBytes(objects.ToString());
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],5,2));
+            var plan=new NativeMatchPlan(assembly,new ClassicMatchOptions(new[]{Civilization.Roman,Civilization.Gaul}),new[]{1,2});
+            using var match=Match.CreateAuthored(plan);
+            Assert.That(match.GroundItemCount,Is.EqualTo(2));
+            Assert.That(match.CopyNativeItemIds(40).Length,Is.EqualTo(2));
+            Assert.That(match.CopyNativeItemIds(41),Is.Empty);
+            Assert.That(match.TryGetNativeBinding(40,out var binding),Is.True);
+            Assert.That(binding.Kind,Is.EqualTo(NativeBindingKind.ItemBag));
+        }
+
         /// <summary>Four-player authored preview retains slot order and never generates starter armies.</summary>
         [Test]
         public void LocalEliminationReviewSupportsFourSourceHomes()

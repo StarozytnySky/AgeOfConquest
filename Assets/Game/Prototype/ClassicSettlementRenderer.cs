@@ -39,8 +39,9 @@ namespace Aoc.Prototype
         {
             internal readonly Position Position;
             internal readonly int Body, Shadow;
-            internal NativeDecorPlacement(Position position,int body,int shadow)
-            { Position=position; Body=body; Shadow=shadow; }
+            internal readonly bool VisibleOnly;
+            internal NativeDecorPlacement(Position position,int body,int shadow,bool visibleOnly)
+            { Position=position; Body=body; Shadow=shadow; VisibleOnly=visibleOnly; }
         }
         internal bool UsesServiceLayers => serviceMaterial != null && serviceShadowMaterial != null;
         internal int VisibleServiceCount { get; private set; }
@@ -486,8 +487,9 @@ namespace Aoc.Prototype
                     (string.Equals(obj.Source.ClassName,"GVillage",StringComparison.OrdinalIgnoreCase) ||
                      string.Equals(obj.Source.ClassName,"RVillage",StringComparison.OrdinalIgnoreCase));
                 bool tower = obj.Role == NativeObjectRole.Tower;
+                bool fish = string.Equals(obj.Source.ClassName,"Fish",StringComparison.OrdinalIgnoreCase);
                 bool decoration = obj.Role == NativeObjectRole.House || obj.Role == NativeObjectRole.Decoration ||
-                    obj.Role == NativeObjectRole.Landmark;
+                    obj.Role == NativeObjectRole.Landmark || fish;
                 if (!village && !tower && !decoration) continue;
                 string key = obj.Source.ClassName.ToLowerInvariant();
                 int body = nativeBodies.Find(key);
@@ -505,15 +507,15 @@ namespace Aoc.Prototype
                     continue;
                 }
                 if (obj.Source.HealthPercent == 0) continue;
-                Add(obj.Position,body,nativeShadows?.Find(key) ?? -1);
+                Add(obj.Position,body,nativeShadows?.Find(key) ?? -1,fish);
             }
             return lists;
 
-            void Add(Position position,int body,int shadow)
+            void Add(Position position,int body,int shadow,bool visibleOnly=false)
             {
                 int chunk = assembly.World.ChunkAt(position);
                 if (lists[chunk] == null) lists[chunk] = new List<NativeDecorPlacement>();
-                lists[chunk].Add(new NativeDecorPlacement(position,body,shadow));
+                lists[chunk].Add(new NativeDecorPlacement(position,body,shadow,visibleOnly));
             }
         }
 
@@ -528,7 +530,7 @@ namespace Aoc.Prototype
                 foreach (var item in nativeStatic[chunk])
                 {
                     FogState fog = match.Fog == null ? FogState.Visible : match.Fog.At(0,item.Position);
-                    if (fog == FogState.Unexplored) continue;
+                    if (fog == FogState.Unexplored || item.VisibleOnly && fog != FogState.Visible) continue;
                     Add(item.Position,item.Body,item.Shadow,new Vector4(1,1,1,fog == FogState.Remembered && depthScale < 1f ? 1f : 0f));
                 }
             }

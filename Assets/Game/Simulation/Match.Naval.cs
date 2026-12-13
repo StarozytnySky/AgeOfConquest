@@ -9,6 +9,7 @@ namespace Aoc.Simulation
         private const int DockArrival = 1400;
         private NavigationGrid waterNavigation;
         private WorldHydrology waterTopology;
+        private int[] nativeWaterRegions;
         private struct DockPair { public Position Land, Water; }
         private struct BoardingPlan { public int Ship; public DockPair Dock; }
         private struct ShipJob { public int Owner, Finish; }
@@ -100,7 +101,15 @@ namespace Aoc.Simulation
             }
             return bestSite;
         }
-        private int WaterRegion(Position position) => waterTopology.RegionAt(World.XCell(position.X,NavigationGrid.CellSize),World.ZCell(position.Z,NavigationGrid.CellSize));
+        private int WaterRegion(Position position)
+        {
+            if (waterNavigation==null) return 0;
+            if (nativeWaterRegions==null)
+                return waterTopology.RegionAt(World.XCell(position.X,NavigationGrid.CellSize),World.ZCell(position.Z,NavigationGrid.CellSize));
+            if (!World.Contains(position)) return 0;
+            int size=waterNavigation.CellSizeMillimeters;
+            return nativeWaterRegions[World.ZCell(position.Z,size)*waterNavigation.WidthCells+World.XCell(position.X,size)];
+        }
         private bool TryDock(Position requested, Position vessel, long maximumDistance, out DockPair result)
         {
             result = default; if (waterNavigation == null || !waterNavigation.IsWalkable(vessel)) return false;

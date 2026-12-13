@@ -172,14 +172,13 @@ namespace Aoc.Frontend
             catch (ArgumentException) { return null; }
         }
 
-        /// <summary>Admit the separately labeled four-player Mountain Battlegrounds preview only.</summary>
-        internal static NativeMatchPlan MountainDevelopmentPlan(Map map,NativeWorldAssembly assembly,
-            NativeScenarioMetadata scenario,NativeMatchPlan reviewed)
+        /// <summary>Admit a separately labeled preview only after the common source review succeeds.</summary>
+        internal static NativeMatchPlan ReviewedDevelopmentPlan(Map map,NativeWorldAssembly assembly,NativeMatchPlan reviewed)
         {
-            if (reviewed == null || reviewed.Assembly != assembly || !string.Equals(map.file,"Mountain Battlegrounds.bfhp",StringComparison.OrdinalIgnoreCase) ||
-                map.width!=16384 || map.height!=16384 || map.humanSlots!=4 || map.aiSlots!=4 ||
-                !scenario.GameProperties.TryGetValue("name",out string name) || name!="Mountain battlegrounds (normal)" ||
-                reviewed.Options.PlayerCount!=4) return null;
+            if (map == null || reviewed == null || reviewed.Assembly != assembly ||
+                map.width != assembly.Source.Width || map.height != assembly.Source.Height ||
+                map.humanSlots != reviewed.Options.PlayerCount || map.aiSlots != reviewed.Options.PlayerCount ||
+                map.season != "spring") return null;
             return reviewed;
         }
 
@@ -207,9 +206,17 @@ namespace Aoc.Frontend
         }
 
         /// <summary>Load the optional provisional access experiment only for a matching verified map.</summary>
-        internal static NativeMatchPlan LoadExperimentalAccessPlan(Map map,NativeMatchPlan baseline)
+        internal static NativeMatchPlan LoadExperimentalAccessPlan(Map map,NativeMatchPlan baseline) =>
+            LoadExperimentalPointPlan(map,baseline,false);
+
+        /// <summary>Load the separately opt-in water and port candidate pack with matching source hashes.</summary>
+        internal static NativeMatchPlan LoadExperimentalWaterPlan(Map map,NativeMatchPlan baseline) =>
+            LoadExperimentalPointPlan(map,baseline,true);
+
+        /// <summary>Verify the same source identity and digest contract for both coordinate packs.</summary>
+        private static NativeMatchPlan LoadExperimentalPointPlan(Map map,NativeMatchPlan baseline,bool water)
         {
-            string path=Path.Combine(Path.GetDirectoryName(Root),"native-access-candidates.json");
+            string path=Path.Combine(Path.GetDirectoryName(Root),water?"native-water-candidates.json":"native-access-candidates.json");
             if (!File.Exists(path)) return null;
             var pack=JsonUtility.FromJson<AccessCandidatePack>(System.Text.Encoding.UTF8.GetString(ReadBounded(path,4*1024*1024)));
             if (pack==null || pack.schema!=1 || pack.maps==null || pack.maps.Length>256)
@@ -242,7 +249,7 @@ namespace Aoc.Frontend
                     throw new InvalidDataException("Access candidate does not match an authored object.");
                 points.Add(entry.sourceId,entry.points);
             }
-            return baseline.WithExperimentalAccessPoints(points);
+            return water ? baseline.WithExperimentalWaterPorts(points) : baseline.WithExperimentalAccessPoints(points);
         }
 
         [Serializable]

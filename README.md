@@ -1,7 +1,11 @@
-# Age of Conquest — 0.6.7.10.10 Complete Classic Visuals (candidate)
+# Age of Conquest — 0.6.7.10.11 Complete Classic Visuals (candidate)
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## Native Map Closeout & Naval Object Foundations (0.6.7.10.11, candidate)
+
+The shared, strict local elimination metadata review now admits separately labeled development previews for all eight eligible original maps, including local source-slot selection. Normal Custom Map Start remains disabled. Optional identity-checked water/port candidates add a separate fine source water grid, exact berth endpoints and existing ship movement/building integration; cargo creation remains disabled for authored matches. Ordinary neutral item holders can import complete supported inventories, authored initial unit facing is retained for initial rendering, and an optional first-frame fish visual is visible only in current fog visibility. Original starting-army creation, non-default diplomacy, native AI, fish behavior, static destruction and berth/clearance semantics remain open. The random generator itself is unchanged; 17 source templates and their placement groups were audited. Next implementation batch: 0.6.7.11 Unit Animations, Palettes & Shadows, with map acceptance blockers retained. See `docs/ck/CK-0.6.7.10.11_MAP_CHECKPOINT.md`.
 
 ## Native Scenario Rules, Object Integration & Map Expansion (0.6.7.10.10, candidate)
 

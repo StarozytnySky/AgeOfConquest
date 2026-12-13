@@ -1,3 +1,10 @@
+# 0.6.7.10.11 — Native Map Closeout & Naval Object Foundations (candidate)
+
+- Replace two-map frontend whitelist with the strict common preview review, allow local source-slot selection without altering source ownership or starts.
+- Add optional authored water navigation, identity-checked port pairs, supported owned ship initialization, complete neutral ordinary bag import and initial source-facing presentation.
+- Add optional static fish visual; no fish behavior or new fishing resource. Audit 22 original maps, 8 shipyard classes and 17 random settlement templates. Keep original static masks immutable and generated worlds unchanged.
+- 183 Python tests across 21 suites passed (one environment-dependent case passed on rerun); 4 NUnit cases authored, not executed. Unity and .NET not available here. Carry outstanding map acceptance into later validation; next independent implementation batch 0.6.7.11.
+
 # 0.6.7.10.10 — Native Scenario Rules, Object Integration & Map Expansion (candidate)
 
 - Implement an authored-only direct barracks holder fallback when no candidate exit is free, preserving paid recruitment, unit identity and ordinary release checks.

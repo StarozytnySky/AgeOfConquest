@@ -12,6 +12,54 @@ namespace Aoc.Simulation
         private readonly Position[] sourceStarts;
         private Dictionary<int,int[]> experimentalGatePanels;
         private Dictionary<int,Position[]> experimentalAccessPoints;
+        private Dictionary<int,Position[]> experimentalWaterPorts;
+
+        /// <summary>Report whether a separate, validated water and port candidate pack was admitted.</summary>
+        public bool ExperimentalWaterEnabled => experimentalWaterPorts != null;
+
+        /// <summary>Admit exact land/water endpoint pairs or explicit unavailable entries for all source ports.</summary>
+        public NativeMatchPlan WithExperimentalWaterPorts(IReadOnlyDictionary<int,int[]> ports)
+        {
+            if (ports==null) throw new ArgumentNullException(nameof(ports));
+            var codes=new int[Options.PlayerCount];
+            foreach (var owner in owners) codes[owner.Value]=owner.Key;
+            var plan=new NativeMatchPlan(Assembly,Options,codes,sourceStarts);
+            plan.experimentalGatePanels=experimentalGatePanels;
+            plan.experimentalAccessPoints=experimentalAccessPoints;
+            var validated=new Dictionary<int,Position[]>();
+            foreach (var obj in Assembly.Objects)
+            {
+                if (obj.Role!=NativeObjectRole.Port) continue;
+                if (!ports.TryGetValue(obj.Source.Id,out var values) || values==null ||
+                    (values.Length!=0 && values.Length!=4))
+                    throw new ArgumentException("Missing or malformed port candidate.");
+                if (values.Length==0) { validated.Add(obj.Source.Id,Array.Empty<Position>()); continue; }
+                for (int i=0;i<4;i+=2)
+                {
+                    int x=values[i],y=values[i+1];
+                    if (x<0 || y<0 || x>=Assembly.Source.Width || y>=Assembly.Source.Height ||
+                        Math.Abs((long)x-obj.Source.X)>512 || Math.Abs((long)y-obj.Source.Y)>512)
+                        throw new ArgumentException("Port candidate outside source bounds.");
+                }
+                if (Assembly.IsDiagnosticLandBlocked(values[0],values[1]) ||
+                    !Assembly.IsDiagnosticWaterNavigable(values[2],values[3]))
+                    throw new ArgumentException("Port requires separate free land and water points.");
+                validated.Add(obj.Source.Id,new[]{Assembly.Project(values[0],values[1]),Assembly.Project(values[2],values[3])});
+            }
+            if (validated.Count!=ports.Count) throw new ArgumentException("Unexpected source port identity.");
+            plan.experimentalWaterPorts=validated;
+            return plan;
+        }
+
+        /// <summary>Read a complete port pair only when admitted.</summary>
+        internal bool TryGetExperimentalWaterPort(int sourceId,out Position land,out Position water)
+        {
+            land=water=default;
+            if (experimentalWaterPorts==null || !experimentalWaterPorts.TryGetValue(sourceId,out var pair) ||
+                pair.Length!=2) return false;
+            land=pair[0]; water=pair[1]; return true;
+        }
+
 
         /// <summary>Report whether the optional provisional building-point policy was admitted.</summary>
         public bool ExperimentalAccessEnabled => experimentalAccessPoints != null;
@@ -49,6 +97,7 @@ namespace Aoc.Simulation
                 if (IsAccessCandidateClass(obj.Source.ClassName) && !validated.ContainsKey(obj.Source.Id))
                     throw new ArgumentException("Missing authored building access record.");
             plan.experimentalAccessPoints=validated;
+            plan.experimentalWaterPorts=experimentalWaterPorts;
             return plan;
         }
 
@@ -107,6 +156,7 @@ namespace Aoc.Simulation
                 throw new ArgumentException("Experimental gate panels must match every source gate exactly.");
             plan.experimentalGatePanels = validated;
             plan.experimentalAccessPoints = experimentalAccessPoints;
+            plan.experimentalWaterPorts=experimentalWaterPorts;
             return plan;
         }
 
@@ -156,7 +206,7 @@ namespace Aoc.Simulation
         /// <summary>Assess whether the declarations fit a limited local elimination preview.
         /// This is deliberately not a generic interpreter of native scenario scripts or diplomacy.</summary>
         public static string ReviewLocalEliminationPreview(NativeWorldAssembly assembly, NativeScenarioMetadata scenario,
-            out NativeMatchPlan plan)
+            out NativeMatchPlan plan, int localSourceSlot = 0)
         {
             plan = null;
             if (assembly == null || scenario == null) return "Missing verified source.";
@@ -167,7 +217,7 @@ namespace Aoc.Simulation
                 !PropertyEquals(scenario.GameProperties,"single_only","0") ||
                 !PropertyEquals(scenario.GameProperties,"user_interface","0"))
                 return "Unsupported scenario rule, season, or interface.";
-            // Both observed start_player values are retained in the source; preview explicitly uses slot zero.
+            // Both observed start_player values are retained in the source; preview selects an explicitly admitted local slot.
             if (!PropertyEquals(scenario.GameProperties,"start_player","0") &&
                 !PropertyEquals(scenario.GameProperties,"start_player","1"))
                 return "Unsupported start-player declaration.";
@@ -230,6 +280,13 @@ namespace Aoc.Simulation
                 if (obj.Source.Owner.HasValue && obj.Source.Owner != 15 && obj.Source.Owner != 16 &&
                     !codes.Contains(obj.Source.Owner.Value)) return "Unmapped source object owner.";
             }
+            if ((uint)localSourceSlot >= (uint)nations.Count) return "Selected local slot is unavailable.";
+            if (localSourceSlot != 0)
+            {
+                var nation=nations[localSourceSlot]; nations.RemoveAt(localSourceSlot); nations.Insert(0,nation);
+                int code=codes[localSourceSlot]; codes.RemoveAt(localSourceSlot); codes.Insert(0,code);
+                var start=starts[localSourceSlot]; starts.RemoveAt(localSourceSlot); starts.Insert(0,start);
+            }
             plan = new NativeMatchPlan(assembly,new ClassicMatchOptions(nations,ClassicVictoryRule.Elimination),
                 codes,starts.ToArray());
             return null;
@@ -243,6 +300,13 @@ namespace Aoc.Simulation
         /// <summary>Compare an explicitly required raw source property without assigning missing values.</summary>
         private static bool PropertyEquals(IReadOnlyDictionary<string,string> properties,string key,string expected) =>
             properties.TryGetValue(key,out string value) && string.Equals(value,expected,StringComparison.Ordinal);
+
+        /// <summary>Return the original owner code for a runtime faction.</summary>
+        public int SourceOwnerCodeAt(int faction)
+        {
+            foreach (var owner in owners) if (owner.Value==faction) return owner.Key;
+            throw new ArgumentOutOfRangeException(nameof(faction));
+        }
 
         /// <summary>Bind source owner codes in runtime faction order without inferring them from slot IDs.</summary>
         public NativeMatchPlan(NativeWorldAssembly assembly, ClassicMatchOptions options, IReadOnlyList<int> ownerCodes)
@@ -276,7 +340,7 @@ namespace Aoc.Simulation
     }
 
     /// <summary>Identity domains for source-to-runtime references.</summary>
-    public enum NativeBindingKind { Structure, Unit, Wildlife, Cave, Camp, Ruin, Stonehenge }
+    public enum NativeBindingKind { Structure, Unit, Wildlife, Cave, Camp, Ruin, Stonehenge, ItemBag }
 
     /// <summary>A stable source identity references one specific runtime subsystem.</summary>
     public readonly struct NativeObjectBinding
@@ -292,6 +356,20 @@ namespace Aoc.Simulation
         private readonly List<int> nativeSiteSources = new List<int>();
         private readonly Dictionary<int,NativeObjectBinding> nativeBindings = new Dictionary<int,NativeObjectBinding>();
         private readonly Dictionary<int,int> nativeStructureSources = new Dictionary<int,int>();
+        private readonly Dictionary<int,int[]> nativeItemBags=new Dictionary<int,int[]>();
+        private readonly Dictionary<int,Position> nativeInitialFacings=new Dictionary<int,Position>();
+
+        /// <summary>Copy stable runtime item IDs associated with one ordinary authored bag.</summary>
+        public int[] CopyNativeItemIds(int sourceId) =>
+            nativeItemBags.TryGetValue(sourceId,out var ids) ? (int[])ids.Clone() : Array.Empty<int>();
+
+        /// <summary>Read the authored initial facing before simulation movement takes precedence.</summary>
+        public bool TryGetNativeInitialFacing(int id,out Position direction)
+        {
+            direction=default;
+            return Tick<=1 && nativeInitialFacings.TryGetValue(id,out direction);
+        }
+
         private readonly Dictionary<int,int[]> nativeGatePanels = new Dictionary<int,int[]>();
 
         /// <summary>Report whether a runtime structure has an admitted experimental dynamic panel.</summary>
@@ -458,6 +536,8 @@ namespace Aoc.Simulation
             shipyardStructures=new int[settlements.Count]; Array.Fill(shipyardStructures,-1);
             settlementCenters=new int[settlements.Count]; Array.Fill(settlementCenters,-1);
             for (int i=0;i<settlements.Count;i++) for (int j=0;j<ClassicResearch.ServiceCount;j++) serviceStructures[i,j]=-1;
+            if (plan.ExperimentalWaterEnabled)
+                waterNavigation=plan.Assembly.CreateFineWaterNavigation(out nativeWaterRegions);
             var sourceCaves=new List<NativePlacedObject>();
             foreach (var obj in plan.Assembly.Objects)
             {
@@ -486,15 +566,19 @@ namespace Aoc.Simulation
                 switch (obj.Role)
                 {
                     case NativeObjectRole.Unit:
-                        if (owner<0 || !obj.UnitClass.HasValue || IsWaterUnit(obj.UnitClass.Value) || obj.Source.HealthPercent==0) break;
+                        if (owner<0 || !obj.UnitClass.HasValue || obj.Source.HealthPercent==0) break;
                         var cls=obj.UnitClass.Value;
-                        if (!IsFlyingAnimal(cls) && !navigation.IsWalkable(obj.Position)) break;
+                        bool waterUnit=IsWaterUnit(cls);
+                        if (waterUnit ? !IsNavigableWater(obj.Position) : !IsFlyingAnimal(cls) && !navigation.IsWalkable(obj.Position)) break;
                         int unitId=nextUnitId;
                         if (Spawn(owner,ClassicUnitCatalog.Get(cls).Archetype,obj.Position,cls))
                         {
                             int slot=unitSlots[unitId]; var unit=units[slot];
                             unit.Health=Math.Max(1,NativeHealth(unit.Health,obj.Source.HealthPercent)); units[slot]=unit;
                             BindNative(obj,NativeBindingKind.Unit,unitId);
+                            if (waterUnit) shipPassengers.Add(unitId,new List<int>());
+                            if (obj.Source.DirectionX.HasValue && obj.Source.DirectionY.HasValue)
+                                nativeInitialFacings.Add(unitId,new Position(obj.Source.DirectionX.Value,-obj.Source.DirectionY.Value));
                         }
                         break;
                     case NativeObjectRole.Wildlife:
@@ -523,10 +607,49 @@ namespace Aoc.Simulation
                     case NativeObjectRole.Cave:
                         if (obj.Source.HealthPercent!=0) sourceCaves.Add(obj);
                         break;
+                    case NativeObjectRole.ItemHolder:
+                        if (owner<0 && !obj.Source.SettlementId.HasValue) InitializeNativeItemBag(obj);
+                        break;
                 }
             }
             InitializeNativeCaves(sourceCaves);
             InitializeNativeGatePanels(plan);
+            InitializeNativeWaterPorts(plan);
+        }
+
+        /// <summary>Register exact source port candidates only after gate occupancy has been initialized.</summary>
+        private void InitializeNativeWaterPorts(NativeMatchPlan plan)
+        {
+            if (!NavalEnabled || !plan.ExperimentalWaterEnabled) return;
+            foreach (var obj in plan.Assembly.Objects)
+            {
+                if (obj.Role!=NativeObjectRole.Port ||
+                    !plan.TryGetExperimentalWaterPort(obj.Source.Id,out var land,out var water) ||
+                    !TryGetNativeBinding(obj.Source.Id,out var binding) || binding.Kind!=NativeBindingKind.Structure ||
+                    !navigation.IsWalkable(land) || !IsNavigableWater(water)) continue;
+                int id=binding.RuntimeId,site=structures[id].Site;
+                if (site<0 || shipyardStructures[site]!=id || independentPorts.ContainsKey(site)) continue;
+                var dock=new DockPair { Land=land,Water=water };
+                independentPorts.Add(site,dock); shipyardDocks.Add(id,dock); docks.Add(dock);
+            }
+        }
+
+        /// <summary>Import complete ordinary neutral source bags; unsupported inventories are left unbound.</summary>
+        private void InitializeNativeItemBag(NativePlacedObject obj)
+        {
+            if (!string.Equals(obj.Source.ClassName,"DefItemHolder",StringComparison.OrdinalIgnoreCase) ||
+                obj.Source.HealthPercent==0 || !navigation.IsWalkable(obj.Position) ||
+                !obj.Source.Attributes.TryGetValue("inventorysize",out string size) ||
+                !int.TryParse(size,System.Globalization.NumberStyles.None,System.Globalization.CultureInfo.InvariantCulture,out int count) ||
+                count<1 || count>ClassicItems.Slots) return;
+            var kinds=new ClassicItem[count];
+            for (int i=0;i<count;i++)
+                if (!obj.Source.Attributes.TryGetValue("slot"+i,out string name) ||
+                    !ClassicItems.TryFromSourceName(name,out kinds[i])) return;
+            var ids=new int[count];
+            for (int i=0;i<count;i++) ids[i]=PlaceItem(kinds[i],obj.Position);
+            nativeItemBags.Add(obj.Source.Id,ids);
+            BindNative(obj,NativeBindingKind.ItemBag,ids[0]);
         }
 
         /// <summary>Link only unique reciprocal source cave destinations.</summary>

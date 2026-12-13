@@ -1,0 +1,1660 @@
+{
+  "schema": 1,
+  "map_count": 22,
+  "port_classes": 8,
+  "totals": {
+    "explicit_units": 1838,
+    "selectable_owned_units": 220,
+    "fish": 218,
+    "fish_free_water": 216,
+    "leather_bags": 3,
+    "leather_bag_slots": 8,
+    "leather_bags_free_land": 3,
+    "ports": 29,
+    "ports_with_pair": 9,
+    "shipl": 5,
+    "shipl_free_water": 5
+  },
+  "maps": [
+    {
+      "filename": "Ascendency.bfhp",
+      "name": "Ascendancy (normal)",
+      "width": 16384,
+      "height": 16384,
+      "compatible_metadata": false,
+      "blockers": [
+        "game:victory_threshold",
+        "owner:unmapped",
+        "player:AI",
+        "player:difficulty",
+        "player:relations"
+      ],
+      "counts": {
+        "explicit_units": 25,
+        "selectable_owned_units": 4
+      },
+      "profiles": [
+        {
+          "id": 0,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "DEFENSIVE",
+          "difficulty": "0",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "86d58e4fc8b1f2a633d1194a342b0223b37d36185836c7b2f1410d13b0c9146f"
+        },
+        {
+          "id": 1,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "DEFENSIVE",
+          "difficulty": "0",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "29b125167172a5e12fab2d0a21a82f598c3a2a3c47c26cf8166386db068cd947"
+        },
+        {
+          "id": 2,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "DEFENSIVE",
+          "difficulty": "0",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "db4d02611882e6e6ac385913c27388ca362b8454f78c288867d3c25cb376e139"
+        },
+        {
+          "id": 3,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "DEFENSIVE",
+          "difficulty": "0",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "dd4561427d9b8fcf903eac620f7ec22bcab9631b21b17c5a58e2422e20072ccd"
+        }
+      ]
+    },
+    {
+      "filename": "Battle for Stonehenge.BFHP",
+      "name": "Battle for Stonehenge (normal)",
+      "width": 16384,
+      "height": 16384,
+      "compatible_metadata": false,
+      "blockers": [
+        "owner:unmapped",
+        "player:allied",
+        "player:relations"
+      ],
+      "counts": {
+        "explicit_units": 443,
+        "selectable_owned_units": 0
+      },
+      "profiles": [
+        {
+          "id": 0,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "1",
+          "relation_sha256": "e299002b3124217c93a382e255e8b04bc2b74c13757ceb553c3f71ddc64d8d36"
+        },
+        {
+          "id": 1,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "1",
+          "relation_sha256": "1a846069319f3db9a79a67637d365ccc823793d893f46b07d06c187a58459a63"
+        },
+        {
+          "id": 2,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "1",
+          "relation_sha256": "eecc6cf2689d5244ddce1af8bfcf099d093e34c7891c2a148d8f6b8f05f3a15d"
+        },
+        {
+          "id": 3,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "a5ad8c1f1066265bf20a195667bf328ca96dd24478d0e41e818d23aac6ae0f68"
+        },
+        {
+          "id": 4,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "1",
+          "relation_sha256": "7c6d14645a715f841d6f565b0aec1e12dd5bc3039cbcf591a1d7710c88a7ed45"
+        }
+      ]
+    },
+    {
+      "filename": "Four kingdoms.BFHP",
+      "name": "Four kingdoms (normal)",
+      "width": 16384,
+      "height": 16384,
+      "compatible_metadata": false,
+      "blockers": [
+        "owner:unmapped"
+      ],
+      "counts": {
+        "explicit_units": 122,
+        "selectable_owned_units": 0
+      },
+      "profiles": [
+        {
+          "id": 0,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "bd17e8159dbc4a509d157b16fea2d6b1c497dac18df71cf0a27d8be520c45fb7"
+        },
+        {
+          "id": 1,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "76f6d53a87f25448c2fd1c9bf18995f26522f36cdae5954a474001e915c2b5f6"
+        },
+        {
+          "id": 2,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "30bd09aa5eb1e2f4a7e3a2b56aa9f3f4fea8212b4ab4c236631d28177009dc95"
+        },
+        {
+          "id": 3,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "2561594a0fdb092e8c1dc1187718cf7609ad972e3ea53e653f11d96811a108e8"
+        }
+      ]
+    },
+    {
+      "filename": "I of the sea.BFHP",
+      "name": "I of the sea (normal)",
+      "width": 16384,
+      "height": 16384,
+      "compatible_metadata": false,
+      "blockers": [
+        "home:missing_ambiguous_or_race",
+        "owner:unmapped"
+      ],
+      "counts": {
+        "fish": 44,
+        "fish_free_water": 44,
+        "explicit_units": 206,
+        "selectable_owned_units": 0
+      },
+      "profiles": [
+        {
+          "id": 0,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "bd17e8159dbc4a509d157b16fea2d6b1c497dac18df71cf0a27d8be520c45fb7"
+        },
+        {
+          "id": 1,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "76f6d53a87f25448c2fd1c9bf18995f26522f36cdae5954a474001e915c2b5f6"
+        },
+        {
+          "id": 2,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "30bd09aa5eb1e2f4a7e3a2b56aa9f3f4fea8212b4ab4c236631d28177009dc95"
+        },
+        {
+          "id": 3,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "2561594a0fdb092e8c1dc1187718cf7609ad972e3ea53e653f11d96811a108e8"
+        }
+      ]
+    },
+    {
+      "filename": "Island chaos.BFHP",
+      "name": "Island chaos (normal)",
+      "width": 16384,
+      "height": 16384,
+      "compatible_metadata": true,
+      "blockers": [],
+      "counts": {
+        "fish": 15,
+        "fish_free_water": 15,
+        "leather_bags": 1,
+        "leather_bag_slots": 2,
+        "leather_bags_free_land": 1,
+        "ports": 3,
+        "ports_with_pair": 1
+      },
+      "profiles": [
+        {
+          "id": 0,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "bd17e8159dbc4a509d157b16fea2d6b1c497dac18df71cf0a27d8be520c45fb7"
+        },
+        {
+          "id": 1,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "76f6d53a87f25448c2fd1c9bf18995f26522f36cdae5954a474001e915c2b5f6"
+        },
+        {
+          "id": 2,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "30bd09aa5eb1e2f4a7e3a2b56aa9f3f4fea8212b4ab4c236631d28177009dc95"
+        },
+        {
+          "id": 3,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "2561594a0fdb092e8c1dc1187718cf7609ad972e3ea53e653f11d96811a108e8"
+        },
+        {
+          "id": 4,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "e27e665bdc2aff8dee24f219c480d637eaf6565627ad55c73ac1a606e956808a"
+        },
+        {
+          "id": 5,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "8f5313ed824a8b54ef7a734c457c2b53bac2a168245687aebac7437e0529c5e0"
+        }
+      ]
+    },
+    {
+      "filename": "Island troubles.BFHP",
+      "name": "Island troubles (huge)",
+      "width": 32768,
+      "height": 32768,
+      "compatible_metadata": false,
+      "blockers": [
+        "home:missing_ambiguous_or_race",
+        "owner:unmapped"
+      ],
+      "counts": {
+        "fish": 47,
+        "fish_free_water": 47,
+        "explicit_units": 42,
+        "selectable_owned_units": 0,
+        "leather_bags": 1,
+        "leather_bag_slots": 4,
+        "leather_bags_free_land": 1,
+        "ports": 8,
+        "ports_with_pair": 1
+      },
+      "profiles": [
+        {
+          "id": 0,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "bd17e8159dbc4a509d157b16fea2d6b1c497dac18df71cf0a27d8be520c45fb7"
+        },
+        {
+          "id": 1,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "76f6d53a87f25448c2fd1c9bf18995f26522f36cdae5954a474001e915c2b5f6"
+        },
+        {
+          "id": 2,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "30bd09aa5eb1e2f4a7e3a2b56aa9f3f4fea8212b4ab4c236631d28177009dc95"
+        },
+        {
+          "id": 3,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "2561594a0fdb092e8c1dc1187718cf7609ad972e3ea53e653f11d96811a108e8"
+        },
+        {
+          "id": 4,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "e27e665bdc2aff8dee24f219c480d637eaf6565627ad55c73ac1a606e956808a"
+        },
+        {
+          "id": 5,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "8f5313ed824a8b54ef7a734c457c2b53bac2a168245687aebac7437e0529c5e0"
+        },
+        {
+          "id": 6,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "3917bb19995663db1bbc73e0a0387f1e26b2b100b5fd1be10d95582266025fa1"
+        },
+        {
+          "id": 7,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "72f91d6e6a1ca4e789b3cb104ab9965fb0e23c7ea10367bfcfa8ad921595978b"
+        }
+      ]
+    },
+    {
+      "filename": "Islands war.BFHP",
+      "name": "Island war (normal)",
+      "width": 16384,
+      "height": 16384,
+      "compatible_metadata": false,
+      "blockers": [
+        "player:relations"
+      ],
+      "counts": {
+        "fish": 23,
+        "fish_free_water": 23
+      },
+      "profiles": [
+        {
+          "id": 0,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "fd31eeee3986b4051d31baeb955b0f8383e14ca9de8ca4a4bd0b978e54403410"
+        },
+        {
+          "id": 1,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "1a8bd78c2b866a04e9727f7b2727813900b1bb519599b20254457936fa1b9e85"
+        },
+        {
+          "id": 2,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "460aa972c9455960bb461155458626d7ec3237fb7a320f59b02f51c7566f4d4e"
+        },
+        {
+          "id": 3,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "dc893a40d2e6b9abbc6f27c39076ffed7ae4a3acc5eb4ba62dbfa734c9ae95d1"
+        },
+        {
+          "id": 4,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "79cd491a9423b59f9923b8248e90b07264d6f697545a72438fde242c03ae5001"
+        },
+        {
+          "id": 5,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "2802658770951edf134582775e7ef979d8fbb05ccbf78845a050793ae69ac316"
+        }
+      ]
+    },
+    {
+      "filename": "Mountain Battlegrounds.BFHP",
+      "name": "Mountain battlegrounds (normal)",
+      "width": 16384,
+      "height": 16384,
+      "compatible_metadata": true,
+      "blockers": [],
+      "counts": {},
+      "profiles": [
+        {
+          "id": 0,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "bd17e8159dbc4a509d157b16fea2d6b1c497dac18df71cf0a27d8be520c45fb7"
+        },
+        {
+          "id": 1,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "76f6d53a87f25448c2fd1c9bf18995f26522f36cdae5954a474001e915c2b5f6"
+        },
+        {
+          "id": 2,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "30bd09aa5eb1e2f4a7e3a2b56aa9f3f4fea8212b4ab4c236631d28177009dc95"
+        },
+        {
+          "id": 3,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "2561594a0fdb092e8c1dc1187718cf7609ad972e3ea53e653f11d96811a108e8"
+        }
+      ]
+    },
+    {
+      "filename": "North and South.BFHP",
+      "name": "North and South (normal)",
+      "width": 16384,
+      "height": 16384,
+      "compatible_metadata": false,
+      "blockers": [
+        "home:missing_ambiguous_or_race"
+      ],
+      "counts": {
+        "ports": 1,
+        "ports_with_pair": 0
+      },
+      "profiles": [
+        {
+          "id": 0,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "bd17e8159dbc4a509d157b16fea2d6b1c497dac18df71cf0a27d8be520c45fb7"
+        },
+        {
+          "id": 1,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "76f6d53a87f25448c2fd1c9bf18995f26522f36cdae5954a474001e915c2b5f6"
+        },
+        {
+          "id": 2,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "30bd09aa5eb1e2f4a7e3a2b56aa9f3f4fea8212b4ab4c236631d28177009dc95"
+        },
+        {
+          "id": 3,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "2561594a0fdb092e8c1dc1187718cf7609ad972e3ea53e653f11d96811a108e8"
+        },
+        {
+          "id": 4,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "e27e665bdc2aff8dee24f219c480d637eaf6565627ad55c73ac1a606e956808a"
+        },
+        {
+          "id": 5,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "8f5313ed824a8b54ef7a734c457c2b53bac2a168245687aebac7437e0529c5e0"
+        }
+      ]
+    },
+    {
+      "filename": "River of Teutons.BFHP",
+      "name": "River of Teutons (normal)",
+      "width": 16384,
+      "height": 16384,
+      "compatible_metadata": true,
+      "blockers": [],
+      "counts": {},
+      "profiles": [
+        {
+          "id": 0,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "bd17e8159dbc4a509d157b16fea2d6b1c497dac18df71cf0a27d8be520c45fb7"
+        },
+        {
+          "id": 1,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "76f6d53a87f25448c2fd1c9bf18995f26522f36cdae5954a474001e915c2b5f6"
+        },
+        {
+          "id": 2,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "30bd09aa5eb1e2f4a7e3a2b56aa9f3f4fea8212b4ab4c236631d28177009dc95"
+        },
+        {
+          "id": 3,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "2561594a0fdb092e8c1dc1187718cf7609ad972e3ea53e653f11d96811a108e8"
+        },
+        {
+          "id": 4,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "e27e665bdc2aff8dee24f219c480d637eaf6565627ad55c73ac1a606e956808a"
+        },
+        {
+          "id": 5,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "8f5313ed824a8b54ef7a734c457c2b53bac2a168245687aebac7437e0529c5e0"
+        }
+      ]
+    },
+    {
+      "filename": "Riverside.bfhp",
+      "name": "Riverside (small)",
+      "width": 8192,
+      "height": 8192,
+      "compatible_metadata": true,
+      "blockers": [],
+      "counts": {
+        "fish": 13,
+        "fish_free_water": 13
+      },
+      "profiles": [
+        {
+          "id": 0,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "bd17e8159dbc4a509d157b16fea2d6b1c497dac18df71cf0a27d8be520c45fb7"
+        },
+        {
+          "id": 1,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "76f6d53a87f25448c2fd1c9bf18995f26522f36cdae5954a474001e915c2b5f6"
+        }
+      ]
+    },
+    {
+      "filename": "Shattered lands.BFHP",
+      "name": "Shattered lands (normal)",
+      "width": 16384,
+      "height": 16384,
+      "compatible_metadata": false,
+      "blockers": [
+        "player:relations"
+      ],
+      "counts": {
+        "explicit_units": 14,
+        "selectable_owned_units": 0,
+        "ports": 8,
+        "ports_with_pair": 1
+      },
+      "profiles": [
+        {
+          "id": 0,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "78054d6188f5054736052c9b76471a253cc02789d369fa6bc0adf80a78412eff"
+        },
+        {
+          "id": 1,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "4f63f15488ba153a7e205d6c89bfb272b9430fd89fe639ee4d28666972042caf"
+        },
+        {
+          "id": 2,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "69e375b65d459878b8927691d97ed77b7120dbff2fc31237d1bab19b69bacdaa"
+        },
+        {
+          "id": 3,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "19c9054682c9f93946ccaa3d56262250479190153e3a9fde2335113eee1d5500"
+        },
+        {
+          "id": 4,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "41b461ddd250e22332f2790887b89d115462b76c320edfc77d0d69a13150a72e"
+        },
+        {
+          "id": 5,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "c1e1ebd160bf536cdfd67db0f2cb6aeec5bc1970922cc7b6eccf539f4eb89ddf"
+        },
+        {
+          "id": 6,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "f78a9fab8cd387bfa8c86aaec425d4fbba6f782d1d04ef4db7f1876af7f5a479"
+        },
+        {
+          "id": 7,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "224886be39fd04ed78ef6d1e3eba222c9e0f7c3f8bbcf083da1d5eeebfbe870b"
+        }
+      ]
+    },
+    {
+      "filename": "The battle for survival.BFHP",
+      "name": "The battle for survival (normal)",
+      "width": 16384,
+      "height": 16384,
+      "compatible_metadata": false,
+      "blockers": [
+        "home:missing_ambiguous_or_race",
+        "player:control_or_slot"
+      ],
+      "counts": {
+        "explicit_units": 60,
+        "selectable_owned_units": 60,
+        "shipl": 5,
+        "shipl_free_water": 5
+      },
+      "profiles": [
+        {
+          "id": 0,
+          "race": "Roman",
+          "control": "Human",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "bd17e8159dbc4a509d157b16fea2d6b1c497dac18df71cf0a27d8be520c45fb7"
+        },
+        {
+          "id": 1,
+          "race": "Roman",
+          "control": "Human",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "76f6d53a87f25448c2fd1c9bf18995f26522f36cdae5954a474001e915c2b5f6"
+        },
+        {
+          "id": 2,
+          "race": "Roman",
+          "control": "Human",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "30bd09aa5eb1e2f4a7e3a2b56aa9f3f4fea8212b4ab4c236631d28177009dc95"
+        },
+        {
+          "id": 3,
+          "race": "Gaul",
+          "control": "Human",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "2561594a0fdb092e8c1dc1187718cf7609ad972e3ea53e653f11d96811a108e8"
+        },
+        {
+          "id": 4,
+          "race": "Gaul",
+          "control": "Human",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "e27e665bdc2aff8dee24f219c480d637eaf6565627ad55c73ac1a606e956808a"
+        }
+      ]
+    },
+    {
+      "filename": "The cross shaped islands.BFHP",
+      "name": "The cross shaped islands (normal)",
+      "width": 16384,
+      "height": 16384,
+      "compatible_metadata": false,
+      "blockers": [
+        "owner:unmapped"
+      ],
+      "counts": {
+        "explicit_units": 8,
+        "selectable_owned_units": 0,
+        "fish": 7,
+        "fish_free_water": 7,
+        "leather_bags": 1,
+        "leather_bag_slots": 2,
+        "leather_bags_free_land": 1,
+        "ports": 4,
+        "ports_with_pair": 3
+      },
+      "profiles": [
+        {
+          "id": 0,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "bd17e8159dbc4a509d157b16fea2d6b1c497dac18df71cf0a27d8be520c45fb7"
+        },
+        {
+          "id": 1,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "76f6d53a87f25448c2fd1c9bf18995f26522f36cdae5954a474001e915c2b5f6"
+        },
+        {
+          "id": 2,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "30bd09aa5eb1e2f4a7e3a2b56aa9f3f4fea8212b4ab4c236631d28177009dc95"
+        },
+        {
+          "id": 3,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "2561594a0fdb092e8c1dc1187718cf7609ad972e3ea53e653f11d96811a108e8"
+        }
+      ]
+    },
+    {
+      "filename": "The deadly triangle.BFHP",
+      "name": "The deadly triangle (normal)",
+      "width": 16384,
+      "height": 16384,
+      "compatible_metadata": false,
+      "blockers": [
+        "owner:unmapped"
+      ],
+      "counts": {
+        "fish": 26,
+        "fish_free_water": 26,
+        "explicit_units": 83,
+        "selectable_owned_units": 0,
+        "ports": 1,
+        "ports_with_pair": 0
+      },
+      "profiles": [
+        {
+          "id": 0,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "bd17e8159dbc4a509d157b16fea2d6b1c497dac18df71cf0a27d8be520c45fb7"
+        },
+        {
+          "id": 1,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "76f6d53a87f25448c2fd1c9bf18995f26522f36cdae5954a474001e915c2b5f6"
+        },
+        {
+          "id": 2,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "30bd09aa5eb1e2f4a7e3a2b56aa9f3f4fea8212b4ab4c236631d28177009dc95"
+        }
+      ]
+    },
+    {
+      "filename": "The fall of Avalon.BFHP",
+      "name": "The Fall of Avalon (normal)",
+      "width": 16384,
+      "height": 16384,
+      "compatible_metadata": false,
+      "blockers": [
+        "game:start_map",
+        "game:victory_condition",
+        "game:victory_threshold",
+        "home:missing_ambiguous_or_race",
+        "owner:unmapped",
+        "player:AI",
+        "player:control_or_slot",
+        "player:difficulty"
+      ],
+      "counts": {
+        "explicit_units": 665,
+        "selectable_owned_units": 152
+      },
+      "profiles": [
+        {
+          "id": 0,
+          "race": "Roman",
+          "control": "Human",
+          "ai": "CHAOTIC",
+          "difficulty": "1",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "bd17e8159dbc4a509d157b16fea2d6b1c497dac18df71cf0a27d8be520c45fb7"
+        },
+        {
+          "id": 1,
+          "race": "Gaul",
+          "control": "Human",
+          "ai": "",
+          "difficulty": "0",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "76f6d53a87f25448c2fd1c9bf18995f26522f36cdae5954a474001e915c2b5f6"
+        },
+        {
+          "id": 2,
+          "race": "Roman",
+          "control": "Human",
+          "ai": "",
+          "difficulty": "0",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "30bd09aa5eb1e2f4a7e3a2b56aa9f3f4fea8212b4ab4c236631d28177009dc95"
+        },
+        {
+          "id": 3,
+          "race": "Gaul",
+          "control": "Human",
+          "ai": "CHAOTIC",
+          "difficulty": "0",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "2561594a0fdb092e8c1dc1187718cf7609ad972e3ea53e653f11d96811a108e8"
+        },
+        {
+          "id": 4,
+          "race": "Gaul",
+          "control": "Human",
+          "ai": "",
+          "difficulty": "0",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "e27e665bdc2aff8dee24f219c480d637eaf6565627ad55c73ac1a606e956808a"
+        },
+        {
+          "id": 5,
+          "race": "Roman",
+          "control": "Human",
+          "ai": "",
+          "difficulty": "0",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "8f5313ed824a8b54ef7a734c457c2b53bac2a168245687aebac7437e0529c5e0"
+        },
+        {
+          "id": 6,
+          "race": "Gaul",
+          "control": "Human",
+          "ai": "",
+          "difficulty": "0",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "3917bb19995663db1bbc73e0a0387f1e26b2b100b5fd1be10d95582266025fa1"
+        },
+        {
+          "id": 7,
+          "race": "Roman",
+          "control": "Human",
+          "ai": "DEFENSIVE",
+          "difficulty": "0",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "72f91d6e6a1ca4e789b3cb104ab9965fb0e23c7ea10367bfcfa8ad921595978b"
+        }
+      ]
+    },
+    {
+      "filename": "The mountain wall.BFHP",
+      "name": "The mountain wall (normal)",
+      "width": 16384,
+      "height": 16384,
+      "compatible_metadata": true,
+      "blockers": [],
+      "counts": {},
+      "profiles": [
+        {
+          "id": 0,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "bd17e8159dbc4a509d157b16fea2d6b1c497dac18df71cf0a27d8be520c45fb7"
+        },
+        {
+          "id": 1,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "76f6d53a87f25448c2fd1c9bf18995f26522f36cdae5954a474001e915c2b5f6"
+        },
+        {
+          "id": 2,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "30bd09aa5eb1e2f4a7e3a2b56aa9f3f4fea8212b4ab4c236631d28177009dc95"
+        },
+        {
+          "id": 3,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "2561594a0fdb092e8c1dc1187718cf7609ad972e3ea53e653f11d96811a108e8"
+        },
+        {
+          "id": 4,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "e27e665bdc2aff8dee24f219c480d637eaf6565627ad55c73ac1a606e956808a"
+        },
+        {
+          "id": 5,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "8f5313ed824a8b54ef7a734c457c2b53bac2a168245687aebac7437e0529c5e0"
+        }
+      ]
+    },
+    {
+      "filename": "The northern coast.BFHP",
+      "name": "The northern coast (normal)",
+      "width": 16384,
+      "height": 16384,
+      "compatible_metadata": true,
+      "blockers": [],
+      "counts": {},
+      "profiles": [
+        {
+          "id": 0,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "bd17e8159dbc4a509d157b16fea2d6b1c497dac18df71cf0a27d8be520c45fb7"
+        },
+        {
+          "id": 1,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "76f6d53a87f25448c2fd1c9bf18995f26522f36cdae5954a474001e915c2b5f6"
+        },
+        {
+          "id": 2,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "30bd09aa5eb1e2f4a7e3a2b56aa9f3f4fea8212b4ab4c236631d28177009dc95"
+        },
+        {
+          "id": 3,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "2561594a0fdb092e8c1dc1187718cf7609ad972e3ea53e653f11d96811a108e8"
+        }
+      ]
+    },
+    {
+      "filename": "The Teuton Sun.BFHP",
+      "name": "The Teuton Sun (huge)",
+      "width": 32768,
+      "height": 32768,
+      "compatible_metadata": true,
+      "blockers": [],
+      "counts": {
+        "fish": 3,
+        "fish_free_water": 2
+      },
+      "profiles": [
+        {
+          "id": 0,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "bd17e8159dbc4a509d157b16fea2d6b1c497dac18df71cf0a27d8be520c45fb7"
+        },
+        {
+          "id": 1,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "76f6d53a87f25448c2fd1c9bf18995f26522f36cdae5954a474001e915c2b5f6"
+        },
+        {
+          "id": 2,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "30bd09aa5eb1e2f4a7e3a2b56aa9f3f4fea8212b4ab4c236631d28177009dc95"
+        },
+        {
+          "id": 3,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "2561594a0fdb092e8c1dc1187718cf7609ad972e3ea53e653f11d96811a108e8"
+        },
+        {
+          "id": 4,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "e27e665bdc2aff8dee24f219c480d637eaf6565627ad55c73ac1a606e956808a"
+        },
+        {
+          "id": 5,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "8f5313ed824a8b54ef7a734c457c2b53bac2a168245687aebac7437e0529c5e0"
+        },
+        {
+          "id": 6,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "3917bb19995663db1bbc73e0a0387f1e26b2b100b5fd1be10d95582266025fa1"
+        },
+        {
+          "id": 7,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "72f91d6e6a1ca4e789b3cb104ab9965fb0e23c7ea10367bfcfa8ad921595978b"
+        }
+      ]
+    },
+    {
+      "filename": "Trial of heroes.BFHP",
+      "name": "Trial of heroes (normal)",
+      "width": 16384,
+      "height": 16384,
+      "compatible_metadata": false,
+      "blockers": [
+        "owner:unmapped",
+        "player:control_or_slot"
+      ],
+      "counts": {
+        "explicit_units": 144,
+        "selectable_owned_units": 4
+      },
+      "profiles": [
+        {
+          "id": 0,
+          "race": "Roman",
+          "control": "Human",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "bd17e8159dbc4a509d157b16fea2d6b1c497dac18df71cf0a27d8be520c45fb7"
+        },
+        {
+          "id": 1,
+          "race": "Roman",
+          "control": "Human",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "76f6d53a87f25448c2fd1c9bf18995f26522f36cdae5954a474001e915c2b5f6"
+        },
+        {
+          "id": 2,
+          "race": "Gaul",
+          "control": "Human",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "30bd09aa5eb1e2f4a7e3a2b56aa9f3f4fea8212b4ab4c236631d28177009dc95"
+        },
+        {
+          "id": 3,
+          "race": "Gaul",
+          "control": "Human",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "2561594a0fdb092e8c1dc1187718cf7609ad972e3ea53e653f11d96811a108e8"
+        }
+      ]
+    },
+    {
+      "filename": "Volcano.BFHP",
+      "name": "Volcano (small)",
+      "width": 8192,
+      "height": 8192,
+      "compatible_metadata": false,
+      "blockers": [
+        "player:relations"
+      ],
+      "counts": {},
+      "profiles": [
+        {
+          "id": 0,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "60dfdabd82120104eab4e65277b1561a11d9470900a427b30c62b50d6db23476"
+        },
+        {
+          "id": 1,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "cce7b395bc4ef46ca15faf7c459df0d3643ff6736ed2dd76c8644d550c35a8fa"
+        },
+        {
+          "id": 2,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "8803478c6030dd58174d41757ce8424e0859df3d64d47a6e684e9aeeb1ef877e"
+        },
+        {
+          "id": 3,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "09888c847ba47fa99ad615ea9a1e340e9d8e88be37b5998712f00cb25c9d1842"
+        }
+      ]
+    },
+    {
+      "filename": "X marks the spot.BFHP",
+      "name": "X marks the spot (normal)",
+      "width": 16384,
+      "height": 16384,
+      "compatible_metadata": true,
+      "blockers": [],
+      "counts": {
+        "fish": 40,
+        "fish_free_water": 39,
+        "explicit_units": 26,
+        "selectable_owned_units": 0,
+        "ports": 4,
+        "ports_with_pair": 3
+      },
+      "profiles": [
+        {
+          "id": 0,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "bd17e8159dbc4a509d157b16fea2d6b1c497dac18df71cf0a27d8be520c45fb7"
+        },
+        {
+          "id": 1,
+          "race": "Roman",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "76f6d53a87f25448c2fd1c9bf18995f26522f36cdae5954a474001e915c2b5f6"
+        },
+        {
+          "id": 2,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "30bd09aa5eb1e2f4a7e3a2b56aa9f3f4fea8212b4ab4c236631d28177009dc95"
+        },
+        {
+          "id": 3,
+          "race": "Gaul",
+          "control": "Both",
+          "ai": "",
+          "difficulty": "3",
+          "bonus": "-1",
+          "allied": "0",
+          "relation_sha256": "2561594a0fdb092e8c1dc1187718cf7609ad972e3ea53e653f11d96811a108e8"
+        }
+      ]
+    }
+  ],
+  "source_hashes": {
+    "GAMESCRIPTS\\1 ELIMINATION.VS": "1bc578c8eee284a5e3e7397a36529a89b02211f8dedf58720b9b6bd95d39e1a0",
+    "SUBAI\\SHIPYARD_BUILD_SHIP.VS": "fc1e15c8c5c10572e74c8f701c602ec46133c6aeb001b49c07f4a70becc06a2e",
+    "SUBAI\\SHIPYARD_IDLE.VS": "362d6bab25ddd08518667f315542303613515afe1434be9979e7f65d2d277daa",
+    "SUBAI\\FISH_IDLE.VS": "b4fc9c9703f4e11f2245ec80565489d3be38f9cc115aaf3552c84ed884a4b258",
+    "CLASSES\\FISH.SC.XML": "f0b4fbf6b7c34d22c4b351cc2f0d4f050626bdde4b9398a1c4220400100b627e",
+    "CLASSES\\DEFITEMHOLDER.SC.XML": "8964b8100436253f0aff11488cf555b7f791aa9eae617c819073ab4c5f897569",
+    "INTERFACE\\EDITOR\\ADVDIPLOMACY.INI": "a8e413003644d6ea34b1644c7c9bb6382efc3328d88db274ac52f29bc8f17f79"
+  },
+  "random_templates": {
+    "count": 17,
+    "members": 239,
+    "templates": [
+      {
+        "id": 10,
+        "primary": "RTownhall",
+        "members": 54,
+        "max_offset": 1023
+      },
+      {
+        "id": 15,
+        "primary": "GTownhall",
+        "members": 49,
+        "max_offset": 1079
+      },
+      {
+        "id": 16,
+        "primary": "GVillage",
+        "members": 6,
+        "max_offset": 512
+      },
+      {
+        "id": 17,
+        "primary": "RVillage",
+        "members": 6,
+        "max_offset": 648
+      },
+      {
+        "id": 19,
+        "primary": "GVillage",
+        "members": 5,
+        "max_offset": 536
+      },
+      {
+        "id": 20,
+        "primary": "RVillage",
+        "members": 5,
+        "max_offset": 571
+      },
+      {
+        "id": 21,
+        "primary": "GTownhall",
+        "members": 48,
+        "max_offset": 958
+      },
+      {
+        "id": 22,
+        "primary": "RTownhall",
+        "members": 52,
+        "max_offset": 1045
+      },
+      {
+        "id": 23,
+        "primary": "GShipyard1",
+        "members": 1,
+        "max_offset": 0
+      },
+      {
+        "id": 47,
+        "primary": "GShipyard2",
+        "members": 1,
+        "max_offset": 0
+      },
+      {
+        "id": 48,
+        "primary": "GShipyard3",
+        "members": 1,
+        "max_offset": 0
+      },
+      {
+        "id": 49,
+        "primary": "GShipyard4",
+        "members": 1,
+        "max_offset": 0
+      },
+      {
+        "id": 50,
+        "primary": "RShipyard1",
+        "members": 1,
+        "max_offset": 0
+      },
+      {
+        "id": 52,
+        "primary": "RShipyard3",
+        "members": 1,
+        "max_offset": 0
+      },
+      {
+        "id": 70,
+        "primary": "RShipyard4",
+        "members": 1,
+        "max_offset": 0
+      },
+      {
+        "id": 90,
+        "primary": "RShipyard2",
+        "members": 1,
+        "max_offset": 0
+      },
+      {
+        "id": 91,
+        "primary": "RVillage",
+        "members": 6,
+        "max_offset": 537
+      }
+    ],
+    "placement_groups": [
+      {
+        "size": 8192,
+        "declarations": 16
+      },
+      {
+        "size": 16384,
+        "declarations": 22
+      },
+      {
+        "size": 32768,
+        "declarations": 23
+      }
+    ],
+    "template_sha256": "5f278611f12eed4fcc80f106fe6293aab8744064bb9e0aa991e719981d776b9d",
+    "placement_sha256": "f63eef5d3edc7ad291f47580ca403a4faf3a9bb19e08323bef01745048ed280a"
+  },
+  "limitations": [
+    "Type-2 positive Y points and water IDs 12/13 with pass bit zero are candidate semantics.",
+    "A complete pair does not establish native berth or path clearance.",
+    "Explicit unit records exclude engine-created starting armies; no army is fabricated.",
+    "Relation hashes preserve differing declarations but do not decode native diplomacy."
+  ]
+}

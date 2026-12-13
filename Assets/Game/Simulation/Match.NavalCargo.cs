@@ -10,7 +10,7 @@ namespace Aoc.Simulation
         /// <summary>Original loaded-boat commands require a functioning owned shipyard and at least 100 local resources.</summary>
         public bool CanCreateCargoBoat(int faction,int yard,bool gold,int amount)
         {
-            if (!NavalEnabled || Result != MatchResult.Running || !OwnsStructure(faction,yard) ||
+            if (NativePlan!=null || !NavalEnabled || Result != MatchResult.Running || !OwnsStructure(faction,yard) ||
                 structures[yard].Kind != ClassicStructureKind.Shipyard || !structures[yard].Alive ||
                 !shipyardDocks.ContainsKey(yard) || (amount != SmallCargoLoad && amount != LargeCargoLoad)) return false;
             var stock = localEconomies[structures[yard].Site];

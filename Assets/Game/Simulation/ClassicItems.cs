@@ -46,6 +46,15 @@ namespace Aoc.Simulation
             new ClassicItemSpec("Glowing gem", cursed: true),
             new ClassicItemSpec("Gem of power", cursed: true)
         };
+        /// <summary>Resolve an exact original ordinary item name without substituting quest items.</summary>
+        public static bool TryFromSourceName(string name,out ClassicItem kind)
+        {
+            for (int i=1;i<(int)ClassicItem.Bloodstone;i++)
+                if (string.Equals(name,Specs[i].Name,StringComparison.OrdinalIgnoreCase))
+                { kind=(ClassicItem)i; return true; }
+            kind=ClassicItem.None; return false;
+        }
+
         public static ClassicItemSpec Get(ClassicItem item) => (uint)item < (uint)Specs.Length ? Specs[(int)item] : throw new ArgumentOutOfRangeException(nameof(item));
     }
 

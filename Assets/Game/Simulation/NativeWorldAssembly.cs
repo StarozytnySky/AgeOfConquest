@@ -261,6 +261,56 @@ namespace Aoc.Simulation
             return raw != 0 || terrain == 12 || terrain == 13;
         }
 
+        /// <summary>Candidate source water semantics: water terrain IDs and an unset pass bit.</summary>
+        public bool IsDiagnosticWaterNavigable(int x,int y)
+        {
+            int terrain=Source.Grid(NativeGridLayer.Terrain).SampleAt(x,y);
+            return (terrain==12 || terrain==13) && Source.Grid(NativeGridLayer.Pass).SampleAt(x,y)==0;
+        }
+
+        /// <summary>Build a separate fine water grid and cardinal component IDs, without mutating land.</summary>
+        public NavigationGrid CreateFineWaterNavigation(out int[] regions)
+        {
+            var pass=Source.Grid(NativeGridLayer.Pass);
+            int width=pass.Columns,height=pass.Rows,size=Scale(pass.Step);
+            if (size!=250 || World.Columns(size)!=width || World.Rows(size)!=height)
+                throw new InvalidOperationException("Native water navigation alignment mismatch.");
+            var blocked=new bool[width*height];
+            bool anyWater=false;
+            for (int z=0;z<height;z++)
+            for (int x=0;x<width;x++)
+            {
+                bool free=IsDiagnosticWaterNavigable(x*pass.Step,(height-1-z)*pass.Step);
+                blocked[z*width+x]=!free; anyWater|=free;
+            }
+            regions=null;
+            if (!anyWater) return null;
+            var labels=new int[blocked.Length];
+            var queue=new int[blocked.Length];
+            int region=0;
+            for (int i=0;i<blocked.Length;i++)
+            {
+                if (blocked[i] || labels[i]!=0) continue;
+                region++;
+                int head=0,tail=0; queue[tail++]=i; labels[i]=region;
+                while (head<tail)
+                {
+                    int cell=queue[head++],x=cell%width,z=cell/width;
+                    if (x>0) Visit(cell-1);
+                    if (x+1<width) Visit(cell+1);
+                    if (z>0) Visit(cell-width);
+                    if (z+1<height) Visit(cell+width);
+                }
+                void Visit(int cell)
+                {
+                    if (blocked[cell] || labels[cell]!=0) return;
+                    labels[cell]=region; queue[tail++]=cell;
+                }
+            }
+            regions=labels;
+            return new NavigationGrid(blocked,World,cellSizeMillimeters:size);
+        }
+
         /// <summary>
         /// Build a conservative diagnostic land mask: block a coarse cell if any underlying pass bit is set
         /// or any source terrain sample is water. This cannot handle gates, clearance or native fine paths.

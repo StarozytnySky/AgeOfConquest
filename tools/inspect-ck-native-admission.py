@@ -91,7 +91,7 @@ def inspect(root):
     return dict(schema=1, map_count=len(rows), compatible_metadata=sum(r["compatible_metadata"] for r in rows),
                 scripts=scripts, maps=rows, limitations=[
                     "Metadata compatibility does not prove script execution, object binding, AI or runtime parity.",
-                    "Only Riverside and Mountain Battlegrounds are explicitly admitted as development previews.",
+                    "Metadata-compatible maps are eligible for separately labeled development previews, not full native matches.",
                     "Original static pass bits are never cleared."])
 
 

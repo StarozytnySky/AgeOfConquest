@@ -142,7 +142,9 @@ namespace Aoc.Prototype
                     unit.AttackWindup > 0 && (h.Windup <= 0 || unit.AttackWindup > h.Windup));
             if (!exists || pose != h.Pose || newAttack) h.StartTick = match.Tick;
             if (delta.sqrMagnitude > 0) h.Facing = delta;
-            else if (!exists) h.Facing = Vector3.zero;
+            else if (!exists)
+                h.Facing = match.TryGetNativeInitialFacing(unit.Id,out var direction)
+                    ? new Vector3(direction.X,0,direction.Z) : Vector3.zero;
             h.Position = unit.Position; h.Tick = match.Tick; h.Pose = pose; h.Cooldown = unit.Cooldown;
             h.Windup = unit.AttackWindup; h.ClassIndex = LocalClassicUnitPack.ClassIndex(unit.ClassId, match.NationOf(unit.Faction) == Civilization.Roman ? 1 : 0, unit.Id);
             h.Faction = unit.Faction;
