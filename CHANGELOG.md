@@ -1,3 +1,9 @@
+# 0.6.7.16 Hotfix 2 — acceptance diagnostics (candidate)
+
+- Add `--tests-only` for managed, player launcher and Unity EditMode/PlayMode regression without repeating benchmarks or building a player.
+- Extract NUnit XML counts, failed cases, suite failures, messages and stack traces into `unity-test-diagnostics.json`; missing, invalid or incomplete reports fail the Unity gate even if the child returns zero.
+- Prevent test-only evidence from qualifying as a standard final run. Four new Python cases; all 230 tests across 25 suites passed. No new managed or Unity run completed here; the local toolchain is unavailable. Hotfix 1 runtime confirmation remains open.
+
 # 0.6.7.16 Hotfix 1 — runtime regression fixes (candidate)
 
 - Preserve authoritative unit state after direct-order cancellation, preventing cancelled invisibility contributors from becoming hidden again. Cover the same stale-state pattern in move, attack and transport.

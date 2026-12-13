@@ -5,6 +5,8 @@ Status: implemented means source exists; verified means actually executed in a s
 
 **0.6.7.10.8 hotfix 1:** Corrected the reported C# syntax errors in `ClassicMapTests.ExperimentalGateFixture` and the obsolete editor lookup in `ClassicFidelityLab.DrawLive`. Both fixture XML variants were independently parsed. Owner subsequently reported no remaining Unity compilation errors after Hotfix 1. NUnit and runtime acceptance remain open; no acceptance statuses changed.
 
+**0.6.7.16 Hotfix 2 — acceptance diagnostics:** Added targeted `--tests-only` regression and structured NUnit XML diagnostics. Offline: 230/230 Python tests in 25 suites (4 new). Managed and Unity test execution remains blocked in the assistant environment; no post-Hotfix 1 owner test result supplied. Owner baseline 530/532 managed, 13/13 simulation benchmark jobs, successful Windows build, failed Unity modes remain historical evidence only. V01–V05 stay open; no new rendering or visual evidence. Test-only runs cannot close the final gate.
+
 ## Active Classic-only release sequence (supersedes historical next-stage labels)
 
 User reported that all requested 0.6.5.1 tests passed. No individual logs were supplied in that message; do not infer manual, GPU or soak acceptance. Complete remaining 0.6.x stages without per-stage approval. Classic fidelity is a hard prerequisite for Remastered HD. On 2026-12-12 the project owner deferred Adventure/campaign as an optional add-on. Only confirmed campaign-exclusive features are excluded; original multiplayer modes are included in eventual Classic acceptance, while new online features are outside it.

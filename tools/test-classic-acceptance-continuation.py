@@ -6,6 +6,9 @@ import struct
 import tempfile
 import unittest
 import zipfile
+import sys
+from unittest.mock import patch
+from types import SimpleNamespace
 
 
 def module(name):
@@ -31,6 +34,73 @@ class ContinuationTests(unittest.TestCase):
         for change in ({"ObservableStateSha256": "b" * 64}, {"FogEnabled": False}, {"Seed": 1}, {"Completed": False}):
             self.assertFalse(runner.matching_observable_state(snapshot, {**snapshot, **change}))
         self.assertFalse(runner.matching_observable_state({}, {}))
+
+    def write_unity_fixture(self, directory, mode, passed=400, failed=0, result="Passed", body=""):
+        directory.mkdir(parents=True, exist_ok=True)
+        (directory / (mode + ".xml")).write_text(
+            f'<test-run total="{passed + failed}" passed="{passed}" failed="{failed}" '
+            f'skipped="0" inconclusive="0" result="{result}">{body}</test-run>', encoding="utf-8")
+
+    def test_unity_diagnostics_extract_case_and_suite_failure(self):
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp)
+            self.write_unity_fixture(directory, "EditMode")
+            self.write_unity_fixture(directory, "PlayMode", 26, 1, "Failed",
+                '<test-suite fullname="Fixture"><failure><message>Setup failed</message></failure>'
+                '<test-case fullname="Fixture.Test" result="Failed"><failure><message>Assertion failed</message>'
+                '<stack-trace>at Fixture.Test()</stack-trace></failure></test-case></test-suite>')
+            first, second = runner.unity_test_diagnostics(directory)
+            self.assertEqual(first["status"], "passed")
+            self.assertEqual(second["status"], "failed")
+            self.assertEqual(second["failures"][0]["stackTrace"], "at Fixture.Test()")
+            self.assertEqual(second["failures"][1]["message"], "Setup failed")
+            self.assertIn("Fixture.Test", runner.describe_unity_tests([first, second]))
+
+    def test_unity_missing_malformed_and_insufficient_results_fail(self):
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp)
+            (directory / "EditMode.xml").write_text("<test-run")
+            first, second = runner.unity_test_diagnostics(directory)
+            self.assertEqual([first["status"], second["status"]], ["failed", "failed"])
+            self.write_unity_fixture(directory, "EditMode", passed=338)
+            self.write_unity_fixture(directory, "PlayMode", passed=26)
+            first, second = runner.unity_test_diagnostics(directory)
+            self.assertEqual([first["status"], second["status"]], ["failed", "passed"])
+
+    def test_tests_only_runs_three_jobs_and_never_qualifies_as_final(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "tools").mkdir()
+            (root / "VERSION").write_text("0.6.7.16")
+            commands = []
+
+            def execute(command, **kwargs):
+                commands.append(command)
+                if "unity-tests" in command:
+                    directory = Path(command[-1])
+                    self.write_unity_fixture(directory, "EditMode")
+                    self.write_unity_fixture(directory, "PlayMode", passed=26)
+                return SimpleNamespace(returncode=0)
+
+            with patch.object(runner, "__file__", str(root / "tools/runner.py")), \
+                    patch.object(sys, "argv", ["runner", "--tests-only"]), \
+                    patch.object(runner.platform, "platform", return_value="fixture"), \
+                    patch.object(runner.platform, "processor", return_value="fixture"), \
+                    patch.object(runner.subprocess, "run", side_effect=execute):
+                self.assertEqual(runner.main(), 0)
+            directory = next((root / "TestResults").iterdir())
+            summary = json.loads((directory / "summary.json").read_text())
+            self.assertEqual(summary["plannedJobs"], ["managed-tests", "player-launcher-tests", "unity-tests"])
+            self.assertEqual(len(commands), 3)
+            self.assertEqual(summary["finalClassicAcceptance"], "open")
+            self.assertEqual(review.review_run(directory, "0.6.7.16")["status"], "open")
+            self.assertTrue((directory / "unity-test-diagnostics.json").is_file())
+
+    def test_tests_only_rejects_final_combination(self):
+        with patch.object(sys, "argv", ["runner", "--tests-only", "--final"]):
+            with self.assertRaises(SystemExit) as exc:
+                runner.main()
+            self.assertEqual(exc.exception.code, 2)
 
     def test_infrastructure_cannot_be_omitted(self):
         snapshot = {"Passed": True, "Completed": True, "Mode": "gameplay", "Players": 2,

@@ -2,6 +2,9 @@
 
 ## Complete Visual Acceptance (0.6.7.16, open)
 
+**Hotfix 2 — targeted regression.** Close Unity, then run `py -3 tools/run-classic-acceptance.py --tests-only` to rerun the managed tests, player launcher tests and both Unity test modes without repeating the simulation benchmarks. The result directory includes `summary.json`, managed/launcher logs and `unity-test-diagnostics.json` (when the Unity launcher runs), with full NUnit failures and stack traces. This is not a replacement for `--final`. If XML is absent, supply the relevant `unity/EditMode.log` or `unity/PlayMode.log`. No art regeneration is required.
+
+
 This checkpoint fixes the Fidelity Lab authored zoom/profile mismatch, records authored map and owner identity in F8 schema-4 captures, adds hashed CSV benchmark metadata, and introduces a 45-case visual/lifecycle review (22 authored maps, 17 thematic groups, six lifecycle checks). It is not a visual parity certification. The owner supplied a 25/25 source-checked local art verification for 0.6.7.15; seven available packs were independently reverified unchanged. No art regeneration is required for this source batch.
 
 ```powershell

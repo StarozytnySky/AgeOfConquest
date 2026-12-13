@@ -149,7 +149,7 @@ def review_run(directory, version):
     options = summary.get("options", {})
     ticks = options.get("ticks", 0)
     if (summary.get("version") != version or options.get("final") is not True
-            or options.get("quick") or not isinstance(ticks, int) or ticks < 1200):
+            or options.get("quick") or options.get("tests_only") or not isinstance(ticks, int) or ticks < 1200):
         return {"status": "open", "reason": "A current-version standard --final run is required"}
     rows = summary.get("jobs", [])
     results = {row["name"]: row for row in rows}

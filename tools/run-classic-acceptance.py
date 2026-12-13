@@ -8,6 +8,7 @@ from pathlib import Path
 import subprocess
 import sys
 import time
+import xml.etree.ElementTree as ET
 
 
 def matching_observable_state(first, second):
@@ -21,9 +22,77 @@ def matching_observable_state(first, second):
             and second.get("ObservableStateSha256") == digest)
 
 
+UNITY_TEST_MODES = (("EditMode", 339), ("PlayMode", 26))
+
+
+def unity_test_diagnostics(directory):
+    """Summarize fresh NUnit results without treating absent or incomplete XML as success."""
+    results = []
+    for mode, minimum in UNITY_TEST_MODES:
+        path = directory / (mode + ".xml")
+        row = {"mode": mode, "minimumPassed": minimum, "status": "failed",
+               "xml": path.name, "log": mode + ".log", "failures": []}
+        try:
+            root = ET.parse(path).getroot()
+            if root.tag != "test-run":
+                raise ValueError("Expected NUnit test-run root")
+            for key in ("total", "passed", "failed", "skipped", "inconclusive"):
+                row[key] = int(root.attrib[key])
+                if row[key] < 0:
+                    raise ValueError("Negative NUnit count: " + key)
+            row["result"] = root.get("result")
+            for case in root.iter("test-case"):
+                if case.get("result") != "Failed":
+                    continue
+                failure = case.find("failure")
+                row["failures"].append({
+                    "name": case.get("fullname") or case.get("name") or "(unnamed)",
+                    "message": (failure.findtext("message") or "").strip() if failure is not None else "",
+                    "stackTrace": (failure.findtext("stack-trace") or "").strip() if failure is not None else ""})
+            # A setup/teardown failure can occur at suite level without a failed test-case.
+            for suite in root.iter("test-suite"):
+                failure = suite.find("failure")
+                if failure is not None:
+                    row["failures"].append({
+                        "name": suite.get("fullname") or suite.get("name") or "(suite)",
+                        "message": (failure.findtext("message") or "").strip(),
+                        "stackTrace": (failure.findtext("stack-trace") or "").strip()})
+            if (row["result"] == "Passed" and row["passed"] >= minimum and row["failed"] == 0
+                    and not row["failures"] and row["total"] == sum(row[key] for key in
+                        ("passed", "failed", "skipped", "inconclusive"))):
+                row["status"] = "passed"
+            else:
+                row["reason"] = "NUnit result, count or completion criteria not satisfied"
+        except (OSError, ET.ParseError, ValueError, KeyError) as exc:
+            row["reason"] = str(exc)
+        results.append(row)
+    return results
+
+
+def describe_unity_tests(results):
+    """Provide a compact console summary; full messages and traces remain in JSON."""
+    details = []
+    for row in results:
+        mode = row["mode"]
+        if "passed" in row:
+            detail = f"{mode}: {row['passed']} passed, {row.get('failed', '?')} failed"
+        else:
+            detail = f"{mode}: no usable NUnit XML"
+        if row["status"] != "passed":
+            detail += f" ({row.get('reason', 'failed')})"
+            if row["failures"]:
+                first = row["failures"][0]
+                message = " ".join(first["message"].split())[:240]
+                detail += f"; {first['name']}: {message}"
+        details.append(detail)
+    return " | ".join(details)
+
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--final", action="store_true", help="Run standard, stress, profiling, both Unity test modes, launcher tests and Windows build; manual gates remain open")
+    parser.add_argument("--tests-only", action="store_true", help="Run managed, launcher and both Unity test modes only; never full acceptance")
     parser.add_argument("--soak", action="store_true", help="Include the long gameplay workload")
     parser.add_argument("--soak-minutes", type=int, choices=(5, 15, 30, 180), default=180)
     parser.add_argument("--unity", action="store_true")
@@ -37,6 +106,8 @@ def main():
     args = parser.parse_args()
     if not 1 <= args.ticks <= 1000000 or not 0 <= args.warmup <= 1000:
         parser.error("ticks or warmup outside launcher bounds")
+    if args.tests_only and any((args.final, args.soak, args.quick, args.extreme, args.profile, args.stress, args.repeat)):
+        parser.error("--tests-only cannot be combined with benchmark or full acceptance modes")
     if args.final and (args.quick or args.ticks < 1200):
         parser.error("--final requires the standard workload with at least 1200 ticks")
     if args.final:
@@ -46,7 +117,7 @@ def main():
     output.mkdir(parents=True, exist_ok=False)
     launcher = ["dotnet", "run", "--project", "Developer/Aoc.Launcher", "-c", "Release", "--"]
     jobs = [("managed-tests", ["dotnet", "test", "Developer/AgeOfConquest.Dev.sln", "-c", "Release"], True, None)]
-    if args.final:
+    if args.final or args.tests_only:
         jobs.append(("player-launcher-tests", ["dotnet", "test", "Launcher/Aoc.PlayerLauncher.Tests/Aoc.PlayerLauncher.Tests.csproj", "-c", "Release"], True, None))
     counts = [5000, 20000] if args.quick else [5000, 10000, 20000]
     if args.extreme:
@@ -58,9 +129,10 @@ def main():
         report = output / (name + ".json")
         jobs.append((name, launcher + ["benchmark-classic", str(count), str(duration), str(report), mode, str(args.warmup), str(players), workload], required, report))
 
-    for count in counts:
-        for mode in ("fixed", "gameplay"):
-            add(mode, count, ticks, count <= 20000)
+    if not args.tests_only:
+        for count in counts:
+            for mode in ("fixed", "gameplay"):
+                add(mode, count, ticks, count <= 20000)
     if args.repeat:
         add("gameplay", 20000, ticks, True, "repeat")
     if args.profile:
@@ -72,7 +144,7 @@ def main():
             add("gameplay", 20000, ticks, True, workload, 2, workload)
     if args.soak:
         add("gameplay", 20000, args.soak_minutes * 60 * 20, True, "soak")
-    if args.unity:
+    if args.unity or args.tests_only:
         jobs.append(("unity-tests", launcher + ["unity-tests", str(output / "unity")], True, None))
     if args.final:
         jobs.append(("windows-build", launcher + ["build"], True, None))
@@ -123,6 +195,12 @@ def main():
                     detail = f"Missing or invalid benchmark report: {exc}"
                     if status == "passed":
                         status = "failed"
+            if name == "unity-tests" and status != "blocked":
+                diagnostics = unity_test_diagnostics(output / "unity")
+                (output / "unity-test-diagnostics.json").write_text(json.dumps(diagnostics, indent=2, ensure_ascii=False), encoding="utf-8")
+                detail = describe_unity_tests(diagnostics) + "; see unity-test-diagnostics.json"
+                if any(row["status"] != "passed" for row in diagnostics):
+                    status = "failed"
             if name == "windows-build" and status != "blocked":
                 try:
                     shutil.copyfile(root / "Logs" / "rider-build.log", output / "unity-build.log")
