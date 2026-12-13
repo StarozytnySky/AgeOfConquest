@@ -8,7 +8,7 @@ namespace Aoc.Simulation
         private void SplitLargeWolfPack(ref WildlifeState wolf)
         {
             if (wolf.PackId < 0) return;
-            int radius = 2*ClassicUnitCatalog.Get(wolf.ClassId).Sight*ReferenceScale;
+            int radius = 2*ClassicUnitCatalog.ReferenceDistance(ClassicUnitCatalog.Get(wolf.ClassId).Sight,NativePlan!=null);
             int count = 1;
             for (int i = 0; i < wildlife.Count; i++)
             {
@@ -33,7 +33,7 @@ namespace Aoc.Simulation
         /// <summary>Choose vulnerable prey when wounded or when prey is close; armed threats take priority.</summary>
         private void SelectWolfPrey(ref WildlifeState wolf)
         {
-            int sight = ClassicUnitCatalog.Get(wolf.ClassId).Sight*ReferenceScale;
+            int sight = ClassicUnitCatalog.ReferenceDistance(ClassicUnitCatalog.Get(wolf.ClassId).Sight,NativePlan!=null);
             if (TryArmedWildlifeThreat(wolf.Position,sight,out _))
             { if (wolf.HuntAnimal >= 0 || wolf.HuntUnit >= 0) EndWolfHunt(ref wolf); return; }
             int radius = wolf.Health < ClassicUnitCatalog.Get(wolf.ClassId).Health ? sight : sight/4;
@@ -71,12 +71,12 @@ namespace Aoc.Simulation
             else if (wolf.HuntUnit >= 0 && TryGetUnit(wolf.HuntUnit,out target) && NeutralLandTarget(target) && !IsEliminated(target.Faction))
                 point = target.Position;
             else { EndWolfHunt(ref wolf); return; }
-            int sight = ClassicUnitCatalog.Get(wolf.ClassId).Sight*ReferenceScale;
+            int sight = ClassicUnitCatalog.ReferenceDistance(ClassicUnitCatalog.Get(wolf.ClassId).Sight,NativePlan!=null);
             long distance = wolf.Position.DistanceSquared(point);
             if (distance > (long)sight*sight || !WildlifeRoute(wolf,point)) { EndWolfHunt(ref wolf); return; }
             wolf.Health = Math.Max(0,wolf.Health-NeutralRetaliation(wolf.Position,wolf.ClassId,-1,wolf.Health));
             if (!wolf.Neutral) { EndWolfHunt(ref wolf); return; }
-            var spec = ClassicUnitCatalog.Spec(wolf.ClassId);
+            var spec = ClassicUnitCatalog.Spec(wolf.ClassId,NativePlan != null);
             wolf.SpeedPercent = 100;
             if (distance > (long)spec.Range*spec.Range) { wolf.Destination = point; return; }
             wolf.Destination = wolf.Position;

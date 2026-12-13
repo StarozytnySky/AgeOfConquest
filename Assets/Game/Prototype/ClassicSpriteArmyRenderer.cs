@@ -252,7 +252,7 @@ namespace Aoc.Prototype
                 float size=unit.Kind==UnitKind.Cavalry ? 2.8f : unit.Kind==UnitKind.Hero ? 2.5f : 2.15f;
                 Vector3 foot=new Vector3(unit.Position.X/1000f,chunks.GroundHeight(unit.Position)+.06f,unit.Position.Z/1000f);
                 float heading = Heading(h.Facing);
-                Color tint=ClassicPlayerColors.At(unit.Faction);
+                Color tint=ClassicPlayerColors.At(match,unit.Faction);
                 bool isSelected = selected.Contains(unit.Id);
                 var color = new Vector4(tint.r,tint.g,tint.b,isSelected?1:0);
                 int pose = LocalClassicUnitPack.AvailablePose(h.ClassIndex,(int)h.Pose);
@@ -333,7 +333,7 @@ namespace Aoc.Prototype
                 if (!chunks.IsVisible(pos)) continue;
                 Vector3 foot = new Vector3(pos.X/1000f,chunks.GroundHeight(pos)+.06f,pos.Z/1000f);
                 if (corpse.Last.ClassIndex == 23 || corpse.Last.ClassIndex == 24) foot.y = chunks.SurfaceHeight(pos)+.12f;
-                Color tint = ClassicPlayerColors.At(corpse.Last.Faction);
+                Color tint = ClassicPlayerColors.At(match,corpse.Last.Faction);
                 DrawLocal(corpse.Clip,corpse.Last.ClassIndex,3,elapsed,Heading(corpse.Last.Facing),foot,
                     new Vector4(tint.r,tint.g,tint.b,0),camera);
                 VisibleCorpseCount++;
@@ -426,7 +426,7 @@ namespace Aoc.Prototype
                 if (founder < 0 && structure.Site >= 0) roman = ClassicSettlementRenderer.FoundingNation(match.SettlementAt(structure.Site).Id,-1) == 1;
                 int index = LocalClassicUnitPack.StructureIndex(structure.Kind,roman,match.Environment.Season);
                 if (index < 0) continue;
-                Color tint = ClassicPlayerColors.At(owner);
+                Color tint = ClassicPlayerColors.At(match,owner);
                 var color = new Vector4(tint.r,tint.g,tint.b,0);
                 Vector3 foot = SupplementalFoot(chunks,structure.Position,.08f);
                 if (structure.Kind == ClassicStructureKind.Catapult)
@@ -498,7 +498,7 @@ namespace Aoc.Prototype
             for (int camp = 0; camp < match.TeutonCampCount; camp++)
             {
                 var tent = match.TeutonCampAt(camp);
-                Color tint = ClassicPlayerColors.At(tent.Owner);
+                Color tint = ClassicPlayerColors.At(match,tent.Owner);
                 var color = new Vector4(tint.r,tint.g,tint.b,0);
                 for (int i = 0; i < match.TeutonTroopCount(camp); i++)
                 {
@@ -536,7 +536,7 @@ namespace Aoc.Prototype
                 var clip = local.Get(index,3);
                 int elapsed = match.Tick-casualty.DeathTick;
                 if (clip == null || (long)elapsed*1000 >= (long)clip.Data.duration*Match.TicksPerSecond) continue;
-                Color tint = ClassicPlayerColors.At(casualty.Owner);
+                Color tint = ClassicPlayerColors.At(match,casualty.Owner);
                 DrawLocal(clip,index,3,elapsed,Heading(new Vector3(casualty.Facing.X,0,casualty.Facing.Z)),
                     SupplementalFoot(chunks,casualty.Position,.06f),new Vector4(tint.r,tint.g,tint.b,0),camera);
                 VisibleCorpseCount++;

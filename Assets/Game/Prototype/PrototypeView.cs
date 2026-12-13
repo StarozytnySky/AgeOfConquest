@@ -475,11 +475,11 @@ namespace Aoc.Prototype
                 foreach (string issue in artCatalog.Validate()) Debug.LogWarning("World art: " + issue);
             unitArt = new UnitArtLibrary(artCatalog);
             Material unitTemplate = artCatalog == null ? null : artCatalog.unitMaterial;
-            player = MakeMaterial(playerColor, unitTemplate);
-            opponent = MakeMaterial(opponentColor, unitTemplate);
+            player = MakeMaterial(match.NativePlan == null ? playerColor : ClassicPlayerColors.At(match,0), unitTemplate);
+            opponent = MakeMaterial(match.NativePlan == null ? opponentColor : ClassicPlayerColors.At(match,1), unitTemplate);
             neutral = MakeMaterial(new Color(0.69f, 0.61f, 0.42f), unitTemplate);
             factionMaterials = new Material[match.PlayerCount]; factionMaterials[0] = player; factionMaterials[1] = opponent;
-            for (int f = 2; f < factionMaterials.Length; f++) factionMaterials[f] = MakeMaterial(ClassicPlayerColors.At(f), unitTemplate);
+            for (int f = 2; f < factionMaterials.Length; f++) factionMaterials[f] = MakeMaterial(ClassicPlayerColors.At(match,f), unitTemplate);
             selected = MakeMaterial(new Color(0.36f, 0.95f, 0.39f), unitTemplate);
             ground = MakeMaterial(new Color(0.27f, 0.37f, 0.24f), artCatalog == null ? null : artCatalog.groundMaterial);
             stone = MakeMaterial(new Color(0.48f, 0.47f, 0.42f), artCatalog == null ? null : artCatalog.buildingMaterial);

@@ -202,17 +202,21 @@ namespace Aoc.Simulation
                 if (!OwnsLivingUnit(order.Faction, member)) continue;
                 var unit = units[unitSlots[member]];
                 if (IsWaterUnit(unit.ClassId) || !ClassicCombat.CanAttack(unit.ClassId)) continue;
-                if (!TryStructureApproach(unit.Position, center, out Position approach)) continue;
+                if (!TryStructureApproach(unit.Position, center, StructureAttackRange(unit),out Position approach)) continue;
                 CancelTactical(member); SuspendHeroFollow(member); ApplyMoveTo(member, approach, 0);
                 unit = units[unitSlots[member]]; unit.TacticalMode = TacticalOrderMode.Move; unit.TacticalDestination = approach; units[unitSlots[member]] = unit;
                 structureAttacks[member] = new StructureAttack { Target = id, Approach = approach, NextHit = Tick, CaptureAfter = order.Append };
             }
         }
-        private bool TryStructureApproach(Position origin, Position center, out Position approach)
+        /// <summary>Use the same effective range for approach selection and the eventual structure strike.</summary>
+        private int StructureAttackRange(UnitState unit) => Math.Max(GetUnitSpec(unit).Range,NavigationGrid.CellSize+500);
+
+        /// <summary>Never choose an authored approach outside the attacker's effective range.</summary>
+        private bool TryStructureApproach(Position origin, Position center,int range,out Position approach)
         {
             approach = center;
             if (navigation == null || navigation.IsWalkable(center)) return true;
-            if (NativePlan != null) return TryNativePlacement(center,origin,4000,out approach);
+            if (NativePlan != null) return TryNativePlacement(center,origin,Math.Min(4000,range),out approach);
             int cx = World.XCell(center.X, NavigationGrid.CellSize), cz = World.ZCell(center.Z, NavigationGrid.CellSize);
             long best = long.MaxValue;
             for (int z = Math.Max(0, cz - 1); z <= Math.Min(navigation.DepthCells - 1, cz + 1); z++)
@@ -280,7 +284,7 @@ namespace Aoc.Simulation
                 }
                 if (!CanAttackStructure(unit.Faction, plan.Target)) { structureAttacks.Remove(id); continue; }
                 var building = structures[plan.Target];
-                int range = Math.Max(GetUnitSpec(unit).Range, NavigationGrid.CellSize + 500);
+                int range = StructureAttackRange(unit);
                 if (unit.Position.DistanceSquared(building.Position) > (long)range * range || Tick < plan.NextHit) continue;
                 // Building defense is zero in the base definition; unit-versus-building rounding remains provisional.
                 var definition = ClassicUnitCatalog.Get(unit.ClassId);
@@ -328,7 +332,7 @@ namespace Aoc.Simulation
                 }
                 else if (building.Kind == ClassicStructureKind.Tower && Tick >= structureFireTick[id])
                 {
-                    int target = FindStructureTarget(owner, building.Position, 250 * ReferenceScale, 500 * ReferenceScale);
+                    int target = FindStructureTarget(owner, building.Position, ClassicUnitCatalog.ReferenceDistance(250,NativePlan!=null), ClassicUnitCatalog.ReferenceDistance(500,NativePlan!=null));
                     if (target >= 0)
                     {
                         if (arrowVisuals != null && CanSeeStructure(0,id) &&

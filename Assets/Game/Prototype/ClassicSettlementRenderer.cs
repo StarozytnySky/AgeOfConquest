@@ -273,7 +273,7 @@ namespace Aoc.Prototype
                 cards[index] = entry == null ? Matrix4x4.TRS(anchor, camera.transform.rotation, Vector3.one * size)
                     : entry.Matrix(anchor, camera, EffectivePixelsPerUnit);
                 frames[index] = entry == null ? Frame(state.Kind, nations[i]) : entry.Frame(local.Width, local.Height);
-                Color tint = ClassicPlayerColors.At(state.Owner);
+                Color tint = ClassicPlayerColors.At(match,state.Owner);
                 tints[index] = new Vector4(tint.r,tint.g,tint.b,!current && spriteDepthScale < 1f ? 1f : 0f);
                 if (shadowAtlas != null && camera.transform.forward.y < -.05f)
                 {
@@ -329,7 +329,7 @@ namespace Aoc.Prototype
                 var entry = local.At(slot);
                 cards[count] = entry.Matrix(center+Vector3.up*bodyLift,camera,EffectivePixelsPerUnit);
                 frames[count] = entry.Frame(local.Width,local.Height);
-                Color tint = ClassicPlayerColors.At(match.StructureOwner(i));
+                Color tint = ClassicPlayerColors.At(match,match.StructureOwner(i));
                 tints[count++] = new Vector4(tint.r,tint.g,tint.b,0);
                 if (shadowAtlas != null && camera.transform.forward.y < -.05f)
                 {
@@ -391,7 +391,7 @@ namespace Aoc.Prototype
                     : gate ? LongGateIndex(nations[s.Site],axis) : ShortWallIndex(nations[s.Site],axis);
                 if (slot<0 || gate && s.GateOpen && !wallBodies.IsLayered) continue;
                 Vector3 center = new Vector3(s.Position.X/1000f,chunks.GroundHeight(s.Position),s.Position.Z/1000f);
-                Color tint = ClassicPlayerColors.At(match.StructureOwner(i));
+                Color tint = ClassicPlayerColors.At(match,match.StructureOwner(i));
                 if (!gate) VisibleDirectionalWallCount++;
                 else { VisibleGateCount++; if (s.GateOpen) VisibleOpenGateCount++; }
                 int start = wallBodies.IsLayered ? LocalClassicArchitecturePack.WallLayerStart(slot) : slot;
@@ -460,7 +460,7 @@ namespace Aoc.Prototype
                     count = shadows = 0;
                 }
                 Vector3 center = new Vector3(s.Position.X/1000f,chunks.GroundHeight(s.Position),s.Position.Z/1000f);
-                Color tint = ClassicPlayerColors.At(match.StructureOwner(i));
+                Color tint = ClassicPlayerColors.At(match,match.StructureOwner(i));
                 int start = LocalClassicArchitecturePack.ServiceLayerStart(slot);
                 for (int layer = 0; layer < layers; layer++)
                 {
@@ -563,7 +563,7 @@ namespace Aoc.Prototype
                 if (slot < 0 || !match.CanSeeStructure(0,i)) continue;
                 var structure=match.StructureAt(i);
                 if (!structure.Alive || !chunks.IsVisible(structure.Position)) continue;
-                Color tint=ClassicPlayerColors.At(match.StructureOwner(i));
+                Color tint=ClassicPlayerColors.At(match,match.StructureOwner(i));
                 Add(structure.Position,slot,nativeShadows?.Find(nativeBodies.At(slot).id) ?? -1,new Vector4(tint.r,tint.g,tint.b,0));
             }
             for (int i=0;i<nativeVillageSlots.Length;i++)
@@ -571,7 +571,7 @@ namespace Aoc.Prototype
                 int slot=nativeVillageSlots[i];
                 if (slot < 0 || !Handles(i) || !match.TryGetKnownSettlement(0,i,out var state,out bool current) ||
                     !chunks.IsVisible(state.Position)) continue;
-                Color tint=ClassicPlayerColors.At(state.Owner);
+                Color tint=ClassicPlayerColors.At(match,state.Owner);
                 Add(state.Position,slot,nativeShadows?.Find(nativeBodies.At(slot).id) ?? -1,
                     new Vector4(tint.r,tint.g,tint.b,!current && depthScale < 1f ? 1f : 0f));
             }

@@ -1,10 +1,19 @@
 using UnityEngine;
+using Aoc.Simulation;
 
 namespace Aoc.Prototype
 {
     /// <summary>Stable per-player visual palette, independent of nation.</summary>
     internal static class ClassicPlayerColors
     {
+        /// <summary>Expand the authored packed RGB555 color using the same conversion as the local art decoder.</summary>
+        internal static Color32 FromSourceColor(int value) => new Color32(
+            (byte)(((value >> 10) & 31)*255/31), (byte)(((value >> 5) & 31)*255/31), (byte)((value & 31)*255/31),255);
+
+        /// <summary>Use authored slot colors when present, preserving the generated-world fallback.</summary>
+        internal static Color At(Match match,int faction) => match?.NativePlan != null &&
+            match.NativePlan.TryGetSourceColor(faction,out int value) ? (Color)FromSourceColor(value) : At(faction);
+
         internal static Color At(int faction)
         {
             switch (faction)

@@ -118,20 +118,23 @@ namespace Aoc.Simulation
             return RosterAt(nation, kind == UnitKind.Hero ? 8 : (int)kind);
         }
 
-        /// <summary>Convert reference speed to integer millimeters per tick; exact scale remains a calibration gate.</summary>
-        public static UnitSpec Spec(ClassicUnitClass id)
+        /// <summary>Convert source-space distances using the authored 64 units per meter projection or the generated-world scale.</summary>
+        public static int ReferenceDistance(int units,bool authored) => authored ? (int)(((long)units*125+4)/8) : units*MillimetersPerReferenceUnit;
+
+        /// <summary>Convert reference speed to integer millimeters per tick; native movement integration remains provisional.</summary>
+        public static UnitSpec Spec(ClassicUnitClass id,bool authored=false)
         {
             var d = Get(id);
-            int range = (d.Range + (d.Range < 100 ? d.Radius + 15 : 0)) * MillimetersPerReferenceUnit;
+            int range = ReferenceDistance(d.Range + (d.Range < 100 ? d.Radius + 15 : 0),authored);
             return new UnitSpec(d.Health, (d.MinAttack + d.MaxAttack) / 2, range,
-                Math.Max(1, d.ReferenceSpeed * MillimetersPerReferenceUnit / Match.TicksPerSecond),
+                Math.Max(1, ReferenceDistance(d.ReferenceSpeed,authored) / Match.TicksPerSecond),
                 Math.Max(0, d.Gold), 0);
         }
 
         /// <summary>Convert observed sight radius to fog cells, rounding up; legacy sources keep their old radii.</summary>
-        public static int SightCells(UnitState unit) => unit.ClassId == ClassicUnitClass.Legacy ?
+        public static int SightCells(UnitState unit,bool authored=false) => unit.ClassId == ClassicUnitClass.Legacy ?
             (unit.Kind == UnitKind.Hero ? 8 : unit.Kind == UnitKind.Cavalry ? 7 : 5) :
-            (Get(unit.ClassId).Sight * MillimetersPerReferenceUnit + WorldFog.CellSize - 1) / WorldFog.CellSize;
+            (ReferenceDistance(Get(unit.ClassId).Sight,authored) + WorldFog.CellSize - 1) / WorldFog.CellSize;
     }
 
 #pragma warning restore UAL0010, UAL0013

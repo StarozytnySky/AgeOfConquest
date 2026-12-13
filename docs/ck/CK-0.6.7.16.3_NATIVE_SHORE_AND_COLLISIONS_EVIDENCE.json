@@ -1,0 +1,1057 @@
+{
+  "schema": 1,
+  "map_count": 22,
+  "totals": {
+    "fortification_claims": 379292,
+    "unique_cells": 289010,
+    "blocked_overlapping_cells": 89487,
+    "blocked_single_claim_cells": 197283,
+    "unblocked_cells": 2240,
+    "fortifications": 4584,
+    "other_mask_objects": 5393,
+    "unresolved_or_no_mask_objects": 3690
+  },
+  "palette": {
+    "id1": [
+      255,
+      23,
+      23
+    ],
+    "id2": [
+      255,
+      255,
+      0
+    ],
+    "id3": [
+      0,
+      255,
+      0
+    ],
+    "id4": [
+      0,
+      232,
+      232
+    ],
+    "id5": [
+      237,
+      160,
+      255
+    ],
+    "id6": [
+      182,
+      230,
+      134
+    ],
+    "id7": [
+      174,
+      0,
+      0
+    ],
+    "id8": [
+      249,
+      155,
+      32
+    ],
+    "id9": [
+      16,
+      155,
+      18
+    ],
+    "id10": [
+      0,
+      0,
+      248
+    ],
+    "id11": [
+      196,
+      13,
+      198
+    ],
+    "id12": [
+      159,
+      154,
+      0
+    ],
+    "id13": [
+      128,
+      128,
+      128
+    ]
+  },
+  "packed_color_counts": {
+    "31810": 21,
+    "30367": 12,
+    "2658": 4,
+    "31": 1,
+    "32736": 20,
+    "992": 19,
+    "957": 19,
+    "23440": 8,
+    "21504": 3,
+    "32356": 4,
+    "18470": 1,
+    "25632": 1
+  },
+  "matched_slot_colors": 111,
+  "total_slot_colors": 113,
+  "build_ship": {
+    "costgold": "1000",
+    "costfood": "0",
+    "execdelay": "20000",
+    "traincommand": "yes"
+  },
+  "ship_scripts": {
+    "SHIPYARD_BUILD_SHIP": "fc1e15c8c5c10572e74c8f701c602ec46133c6aeb001b49c07f4a70becc06a2e",
+    "SHIP_BOARD": "33c01947daf36b535b4be63b3d1fc500a7343532621eaf593f177f45a75ff3ab",
+    "SHIP_BOARD_VERIFY": "482c0d3ff947e702998936340fc9f6a3cbd53ec36894de1a243a3c721ecea5ba",
+    "SHIP_UNBOARD_ALL": "b6f8094fadc0b2efd5dd64e4cc48bfdb176d8ca48c5deb9325c8dfad861a2294",
+    "SHIP_UNBOARD_ALL_VERIFY": "31477569ae23f6a5531a81c17b9c62545f3d35a32757a3c63e9c7cc095d2ed54"
+  },
+  "unavailable_mask_classes": {},
+  "maps": [
+    {
+      "name": "Ascendancy (normal)",
+      "sourceSha256": "554f3470bf3d895023498d6a2ff4713599e2a2ae41641702b01b621da1fc3a82",
+      "season": "spring",
+      "counts": {
+        "fortification_claims": 14576,
+        "unique_cells": 11018,
+        "blocked_overlapping_cells": 3435,
+        "blocked_single_claim_cells": 7521,
+        "unblocked_cells": 62,
+        "fortifications": 178,
+        "other_mask_objects": 89,
+        "unresolved_or_no_mask_objects": 29
+      },
+      "player_colors": [
+        {
+          "slot": 0,
+          "color": 31810,
+          "palette_match": true
+        },
+        {
+          "slot": 1,
+          "color": 30367,
+          "palette_match": true
+        },
+        {
+          "slot": 2,
+          "color": 2658,
+          "palette_match": true
+        },
+        {
+          "slot": 3,
+          "color": 31,
+          "palette_match": true
+        }
+      ]
+    },
+    {
+      "name": "Battle for Stonehenge (normal)",
+      "sourceSha256": "8a058bd40382d02e25a8c2fd889d1da940e2c7558d46dc94c04852e51d3d34f0",
+      "season": "spring",
+      "counts": {
+        "fortification_claims": 22322,
+        "unique_cells": 17295,
+        "blocked_single_claim_cells": 11975,
+        "blocked_overlapping_cells": 5110,
+        "unblocked_cells": 210,
+        "fortifications": 262,
+        "other_mask_objects": 249,
+        "unresolved_or_no_mask_objects": 445
+      },
+      "player_colors": [
+        {
+          "slot": 0,
+          "color": 31810,
+          "palette_match": true
+        },
+        {
+          "slot": 1,
+          "color": 32736,
+          "palette_match": true
+        },
+        {
+          "slot": 2,
+          "color": 992,
+          "palette_match": true
+        },
+        {
+          "slot": 3,
+          "color": 957,
+          "palette_match": true
+        },
+        {
+          "slot": 4,
+          "color": 30367,
+          "palette_match": true
+        }
+      ]
+    },
+    {
+      "name": "Four kingdoms (normal)",
+      "sourceSha256": "2702de0331541304b97f3afb4336cc3097406adfaa7879186db3f76e28e7aad8",
+      "season": "spring",
+      "counts": {
+        "fortification_claims": 17784,
+        "unique_cells": 13930,
+        "blocked_overlapping_cells": 3863,
+        "blocked_single_claim_cells": 9754,
+        "unblocked_cells": 313,
+        "fortifications": 206,
+        "other_mask_objects": 174,
+        "unresolved_or_no_mask_objects": 202
+      },
+      "player_colors": [
+        {
+          "slot": 0,
+          "color": 31810,
+          "palette_match": true
+        },
+        {
+          "slot": 1,
+          "color": 32736,
+          "palette_match": true
+        },
+        {
+          "slot": 2,
+          "color": 992,
+          "palette_match": true
+        },
+        {
+          "slot": 3,
+          "color": 957,
+          "palette_match": true
+        }
+      ]
+    },
+    {
+      "name": "I of the sea (normal)",
+      "sourceSha256": "b6b168ec93aae13bdfbb2f7fbd6a7ff8514703a39bf9dea2a583873e9db65a92",
+      "season": "spring",
+      "counts": {
+        "fortification_claims": 12333,
+        "unique_cells": 9383,
+        "blocked_overlapping_cells": 2913,
+        "blocked_single_claim_cells": 6422,
+        "unblocked_cells": 48,
+        "fortifications": 146,
+        "other_mask_objects": 169,
+        "unresolved_or_no_mask_objects": 330
+      },
+      "player_colors": [
+        {
+          "slot": 0,
+          "color": 31810,
+          "palette_match": true
+        },
+        {
+          "slot": 1,
+          "color": 32736,
+          "palette_match": true
+        },
+        {
+          "slot": 2,
+          "color": 992,
+          "palette_match": true
+        },
+        {
+          "slot": 3,
+          "color": 957,
+          "palette_match": true
+        }
+      ]
+    },
+    {
+      "name": "Island chaos (normal)",
+      "sourceSha256": "e3b806622feca10a168d44b03b99ee824c4e75d2a0aedf6f4a2ff665ea7fd6dc",
+      "season": "spring",
+      "counts": {
+        "fortification_claims": 18719,
+        "unique_cells": 14352,
+        "blocked_overlapping_cells": 4333,
+        "blocked_single_claim_cells": 9932,
+        "unblocked_cells": 87,
+        "fortifications": 220,
+        "other_mask_objects": 234,
+        "unresolved_or_no_mask_objects": 107
+      },
+      "player_colors": [
+        {
+          "slot": 0,
+          "color": 31810,
+          "palette_match": true
+        },
+        {
+          "slot": 1,
+          "color": 32736,
+          "palette_match": true
+        },
+        {
+          "slot": 2,
+          "color": 992,
+          "palette_match": true
+        },
+        {
+          "slot": 3,
+          "color": 957,
+          "palette_match": true
+        },
+        {
+          "slot": 4,
+          "color": 30367,
+          "palette_match": true
+        },
+        {
+          "slot": 5,
+          "color": 23440,
+          "palette_match": true
+        }
+      ]
+    },
+    {
+      "name": "Island troubles (huge)",
+      "sourceSha256": "aaa5e85797a70ab7c914f720d0743dba9fe9de56ba5285ef88f9f9a739f2df40",
+      "season": "spring",
+      "counts": {
+        "fortification_claims": 24803,
+        "unique_cells": 18978,
+        "blocked_overlapping_cells": 5822,
+        "blocked_single_claim_cells": 13107,
+        "unblocked_cells": 49,
+        "fortifications": 292,
+        "other_mask_objects": 532,
+        "unresolved_or_no_mask_objects": 295
+      },
+      "player_colors": [
+        {
+          "slot": 0,
+          "color": 31810,
+          "palette_match": true
+        },
+        {
+          "slot": 1,
+          "color": 32736,
+          "palette_match": true
+        },
+        {
+          "slot": 2,
+          "color": 992,
+          "palette_match": true
+        },
+        {
+          "slot": 3,
+          "color": 957,
+          "palette_match": true
+        },
+        {
+          "slot": 4,
+          "color": 30367,
+          "palette_match": true
+        },
+        {
+          "slot": 5,
+          "color": 23440,
+          "palette_match": true
+        },
+        {
+          "slot": 6,
+          "color": 21504,
+          "palette_match": true
+        },
+        {
+          "slot": 7,
+          "color": 32356,
+          "palette_match": true
+        }
+      ]
+    },
+    {
+      "name": "Island war (normal)",
+      "sourceSha256": "b2567185e7b2c202e0efab36e15d48221090bda5f7c9c760d7c031e0ed5e7a27",
+      "season": "spring",
+      "counts": {
+        "fortification_claims": 18489,
+        "unique_cells": 14100,
+        "blocked_overlapping_cells": 4519,
+        "blocked_single_claim_cells": 9507,
+        "unblocked_cells": 74,
+        "fortifications": 220,
+        "other_mask_objects": 181,
+        "unresolved_or_no_mask_objects": 123
+      },
+      "player_colors": [
+        {
+          "slot": 0,
+          "color": 31810,
+          "palette_match": true
+        },
+        {
+          "slot": 1,
+          "color": 32736,
+          "palette_match": true
+        },
+        {
+          "slot": 2,
+          "color": 957,
+          "palette_match": true
+        },
+        {
+          "slot": 3,
+          "color": 2658,
+          "palette_match": true
+        },
+        {
+          "slot": 4,
+          "color": 992,
+          "palette_match": true
+        },
+        {
+          "slot": 5,
+          "color": 30367,
+          "palette_match": true
+        }
+      ]
+    },
+    {
+      "name": "Mountain battlegrounds (normal)",
+      "sourceSha256": "bf0b1c0722f94d74f91a6db423c722f316fe87967f18d91a849e17a53cb47bbe",
+      "season": "spring",
+      "counts": {
+        "fortification_claims": 12229,
+        "unique_cells": 9300,
+        "blocked_single_claim_cells": 6210,
+        "blocked_overlapping_cells": 3049,
+        "unblocked_cells": 41,
+        "fortifications": 146,
+        "other_mask_objects": 204,
+        "unresolved_or_no_mask_objects": 100
+      },
+      "player_colors": [
+        {
+          "slot": 0,
+          "color": 31810,
+          "palette_match": true
+        },
+        {
+          "slot": 1,
+          "color": 32736,
+          "palette_match": true
+        },
+        {
+          "slot": 2,
+          "color": 992,
+          "palette_match": true
+        },
+        {
+          "slot": 3,
+          "color": 957,
+          "palette_match": true
+        }
+      ]
+    },
+    {
+      "name": "North and South (normal)",
+      "sourceSha256": "f36d96a98e0381b023f740127cda09ae9d6a4e17806819398c21eae1796ba76b",
+      "season": "spring",
+      "counts": {
+        "fortification_claims": 18604,
+        "unique_cells": 14226,
+        "blocked_single_claim_cells": 9715,
+        "blocked_overlapping_cells": 4426,
+        "unblocked_cells": 85,
+        "fortifications": 220,
+        "other_mask_objects": 226,
+        "unresolved_or_no_mask_objects": 78
+      },
+      "player_colors": [
+        {
+          "slot": 0,
+          "color": 31810,
+          "palette_match": true
+        },
+        {
+          "slot": 1,
+          "color": 32736,
+          "palette_match": true
+        },
+        {
+          "slot": 2,
+          "color": 992,
+          "palette_match": true
+        },
+        {
+          "slot": 3,
+          "color": 957,
+          "palette_match": true
+        },
+        {
+          "slot": 4,
+          "color": 30367,
+          "palette_match": true
+        },
+        {
+          "slot": 5,
+          "color": 23440,
+          "palette_match": true
+        }
+      ]
+    },
+    {
+      "name": "River of Teutons (normal)",
+      "sourceSha256": "b32f066335c474037b22b9d34ba8e9c6f2335ec77f0ace2338d3a96ce7c77129",
+      "season": "spring",
+      "counts": {
+        "fortification_claims": 18428,
+        "unique_cells": 14052,
+        "blocked_single_claim_cells": 9501,
+        "blocked_overlapping_cells": 4442,
+        "unblocked_cells": 109,
+        "fortifications": 218,
+        "other_mask_objects": 206,
+        "unresolved_or_no_mask_objects": 0
+      },
+      "player_colors": [
+        {
+          "slot": 0,
+          "color": 31810,
+          "palette_match": true
+        },
+        {
+          "slot": 1,
+          "color": 32736,
+          "palette_match": true
+        },
+        {
+          "slot": 2,
+          "color": 992,
+          "palette_match": true
+        },
+        {
+          "slot": 3,
+          "color": 957,
+          "palette_match": true
+        },
+        {
+          "slot": 4,
+          "color": 30367,
+          "palette_match": true
+        },
+        {
+          "slot": 5,
+          "color": 23440,
+          "palette_match": true
+        }
+      ]
+    },
+    {
+      "name": "Riverside (small)",
+      "sourceSha256": "ad41e71246a557a078973f043d26e69f89cc2f34f0a780a56aaf9687b0ea9833",
+      "season": "spring",
+      "counts": {
+        "fortification_claims": 8276,
+        "unique_cells": 6237,
+        "blocked_single_claim_cells": 4264,
+        "blocked_overlapping_cells": 1872,
+        "unblocked_cells": 101,
+        "fortifications": 100,
+        "other_mask_objects": 102,
+        "unresolved_or_no_mask_objects": 72
+      },
+      "player_colors": [
+        {
+          "slot": 0,
+          "color": 18470,
+          "palette_match": false
+        },
+        {
+          "slot": 1,
+          "color": 25632,
+          "palette_match": false
+        }
+      ]
+    },
+    {
+      "name": "Shattered lands (normal)",
+      "sourceSha256": "b0e6f13d4cc39d88ca982bd163caa6a95bf80c875db5da7620a49432df4f84f8",
+      "season": "spring",
+      "counts": {
+        "fortification_claims": 26573,
+        "unique_cells": 20238,
+        "blocked_overlapping_cells": 6158,
+        "blocked_single_claim_cells": 13965,
+        "unblocked_cells": 115,
+        "fortifications": 318,
+        "other_mask_objects": 275,
+        "unresolved_or_no_mask_objects": 20
+      },
+      "player_colors": [
+        {
+          "slot": 0,
+          "color": 31810,
+          "palette_match": true
+        },
+        {
+          "slot": 1,
+          "color": 32736,
+          "palette_match": true
+        },
+        {
+          "slot": 2,
+          "color": 957,
+          "palette_match": true
+        },
+        {
+          "slot": 3,
+          "color": 2658,
+          "palette_match": true
+        },
+        {
+          "slot": 4,
+          "color": 992,
+          "palette_match": true
+        },
+        {
+          "slot": 5,
+          "color": 30367,
+          "palette_match": true
+        },
+        {
+          "slot": 6,
+          "color": 23440,
+          "palette_match": true
+        },
+        {
+          "slot": 7,
+          "color": 32356,
+          "palette_match": true
+        }
+      ]
+    },
+    {
+      "name": "The Teuton Sun (huge)",
+      "sourceSha256": "1b0aac4968d0296e1a67db288bd26242179ef684dc8a17551ebb138170f210d9",
+      "season": "spring",
+      "counts": {
+        "fortification_claims": 29934,
+        "unique_cells": 22963,
+        "blocked_overlapping_cells": 6990,
+        "blocked_single_claim_cells": 15800,
+        "unblocked_cells": 173,
+        "fortifications": 352,
+        "other_mask_objects": 657,
+        "unresolved_or_no_mask_objects": 201
+      },
+      "player_colors": [
+        {
+          "slot": 0,
+          "color": 31810,
+          "palette_match": true
+        },
+        {
+          "slot": 1,
+          "color": 32736,
+          "palette_match": true
+        },
+        {
+          "slot": 2,
+          "color": 992,
+          "palette_match": true
+        },
+        {
+          "slot": 3,
+          "color": 957,
+          "palette_match": true
+        },
+        {
+          "slot": 4,
+          "color": 30367,
+          "palette_match": true
+        },
+        {
+          "slot": 5,
+          "color": 23440,
+          "palette_match": true
+        },
+        {
+          "slot": 6,
+          "color": 21504,
+          "palette_match": true
+        },
+        {
+          "slot": 7,
+          "color": 32356,
+          "palette_match": true
+        }
+      ]
+    },
+    {
+      "name": "The battle for survival (normal)",
+      "sourceSha256": "ac8fb6c3010a7c69c4f270dae7813ffa0458ed06c73c896abb9adf10b12dc190",
+      "season": "spring",
+      "counts": {
+        "fortification_claims": 15789,
+        "unique_cells": 12171,
+        "blocked_single_claim_cells": 8402,
+        "blocked_overlapping_cells": 3725,
+        "unblocked_cells": 44,
+        "fortifications": 186,
+        "other_mask_objects": 195,
+        "unresolved_or_no_mask_objects": 137
+      },
+      "player_colors": [
+        {
+          "slot": 0,
+          "color": 31810,
+          "palette_match": true
+        },
+        {
+          "slot": 1,
+          "color": 32736,
+          "palette_match": true
+        },
+        {
+          "slot": 2,
+          "color": 992,
+          "palette_match": true
+        },
+        {
+          "slot": 3,
+          "color": 957,
+          "palette_match": true
+        },
+        {
+          "slot": 4,
+          "color": 30367,
+          "palette_match": true
+        }
+      ]
+    },
+    {
+      "name": "The cross shaped islands (normal)",
+      "sourceSha256": "f3602237738d7f06d6950f7921fc438df9128ef02ac09941bb9120b539c413b3",
+      "season": "spring",
+      "counts": {
+        "fortification_claims": 12622,
+        "unique_cells": 9768,
+        "blocked_single_claim_cells": 6693,
+        "blocked_overlapping_cells": 3021,
+        "unblocked_cells": 54,
+        "fortifications": 148,
+        "other_mask_objects": 877,
+        "unresolved_or_no_mask_objects": 114
+      },
+      "player_colors": [
+        {
+          "slot": 0,
+          "color": 31810,
+          "palette_match": true
+        },
+        {
+          "slot": 1,
+          "color": 32736,
+          "palette_match": true
+        },
+        {
+          "slot": 2,
+          "color": 992,
+          "palette_match": true
+        },
+        {
+          "slot": 3,
+          "color": 957,
+          "palette_match": true
+        }
+      ]
+    },
+    {
+      "name": "The deadly triangle (normal)",
+      "sourceSha256": "2fbe83b894d000aced5e285bdd63b08ef0156a850e0fd47a04f7b5aea1cd6dea",
+      "season": "spring",
+      "counts": {
+        "fortification_claims": 8567,
+        "unique_cells": 6261,
+        "blocked_overlapping_cells": 2310,
+        "blocked_single_claim_cells": 3929,
+        "unblocked_cells": 22,
+        "fortifications": 106,
+        "other_mask_objects": 141,
+        "unresolved_or_no_mask_objects": 190
+      },
+      "player_colors": [
+        {
+          "slot": 0,
+          "color": 31810,
+          "palette_match": true
+        },
+        {
+          "slot": 1,
+          "color": 32736,
+          "palette_match": true
+        },
+        {
+          "slot": 2,
+          "color": 992,
+          "palette_match": true
+        }
+      ]
+    },
+    {
+      "name": "The Fall of Avalon (normal)",
+      "sourceSha256": "55cead8eb53473b0c44f57530142a22e90bffd23f8e759b7b6aed31d2952981d",
+      "season": "spring",
+      "counts": {
+        "fortification_claims": 40941,
+        "unique_cells": 30303,
+        "blocked_overlapping_cells": 9711,
+        "blocked_single_claim_cells": 20236,
+        "unblocked_cells": 356,
+        "fortifications": 576,
+        "other_mask_objects": 97,
+        "unresolved_or_no_mask_objects": 686
+      },
+      "player_colors": [
+        {
+          "slot": 0,
+          "color": 31810,
+          "palette_match": true
+        },
+        {
+          "slot": 1,
+          "color": 32736,
+          "palette_match": true
+        },
+        {
+          "slot": 2,
+          "color": 992,
+          "palette_match": true
+        },
+        {
+          "slot": 3,
+          "color": 957,
+          "palette_match": true
+        },
+        {
+          "slot": 4,
+          "color": 30367,
+          "palette_match": true
+        },
+        {
+          "slot": 5,
+          "color": 23440,
+          "palette_match": true
+        },
+        {
+          "slot": 6,
+          "color": 21504,
+          "palette_match": true
+        },
+        {
+          "slot": 7,
+          "color": 32356,
+          "palette_match": true
+        }
+      ]
+    },
+    {
+      "name": "The mountain wall (normal)",
+      "sourceSha256": "d1a32e1e2bcac84a4f89c100e6951534c0d314c67f69833104418dbf361608a1",
+      "season": "spring",
+      "counts": {
+        "fortification_claims": 17974,
+        "unique_cells": 13536,
+        "blocked_single_claim_cells": 9072,
+        "blocked_overlapping_cells": 4394,
+        "unblocked_cells": 70,
+        "fortifications": 214,
+        "other_mask_objects": 216,
+        "unresolved_or_no_mask_objects": 89
+      },
+      "player_colors": [
+        {
+          "slot": 0,
+          "color": 31810,
+          "palette_match": true
+        },
+        {
+          "slot": 1,
+          "color": 32736,
+          "palette_match": true
+        },
+        {
+          "slot": 2,
+          "color": 992,
+          "palette_match": true
+        },
+        {
+          "slot": 3,
+          "color": 957,
+          "palette_match": true
+        },
+        {
+          "slot": 4,
+          "color": 30367,
+          "palette_match": true
+        },
+        {
+          "slot": 5,
+          "color": 23440,
+          "palette_match": true
+        }
+      ]
+    },
+    {
+      "name": "The northern coast (normal)",
+      "sourceSha256": "013f9ca73e442941a1ebb65c0ac7c27abcfdf7e504f29819fc07374498e7aa56",
+      "season": "spring",
+      "counts": {
+        "fortification_claims": 12405,
+        "unique_cells": 9474,
+        "blocked_overlapping_cells": 3031,
+        "blocked_single_claim_cells": 6357,
+        "unblocked_cells": 86,
+        "fortifications": 148,
+        "other_mask_objects": 158,
+        "unresolved_or_no_mask_objects": 28
+      },
+      "player_colors": [
+        {
+          "slot": 0,
+          "color": 31810,
+          "palette_match": true
+        },
+        {
+          "slot": 1,
+          "color": 32736,
+          "palette_match": true
+        },
+        {
+          "slot": 2,
+          "color": 992,
+          "palette_match": true
+        },
+        {
+          "slot": 3,
+          "color": 957,
+          "palette_match": true
+        }
+      ]
+    },
+    {
+      "name": "Trial of heroes (normal)",
+      "sourceSha256": "0ff2e5946b67529fe245bb19feb77b81a305b27bf783b663f9f821a68ae64ae2",
+      "season": "spring",
+      "counts": {
+        "fortification_claims": 12229,
+        "unique_cells": 9300,
+        "blocked_single_claim_cells": 6353,
+        "blocked_overlapping_cells": 2874,
+        "unblocked_cells": 73,
+        "fortifications": 146,
+        "other_mask_objects": 146,
+        "unresolved_or_no_mask_objects": 235
+      },
+      "player_colors": [
+        {
+          "slot": 0,
+          "color": 31810,
+          "palette_match": true
+        },
+        {
+          "slot": 1,
+          "color": 32736,
+          "palette_match": true
+        },
+        {
+          "slot": 2,
+          "color": 992,
+          "palette_match": true
+        },
+        {
+          "slot": 3,
+          "color": 957,
+          "palette_match": true
+        }
+      ]
+    },
+    {
+      "name": "Volcano (small)",
+      "sourceSha256": "6d3faf99473ca11ea5f0519aa63454169cb08fa3b9e7c42b4fe90e69ec27232d",
+      "season": "spring",
+      "counts": {
+        "fortification_claims": 3236,
+        "unique_cells": 2573,
+        "blocked_single_claim_cells": 1923,
+        "blocked_overlapping_cells": 625,
+        "unblocked_cells": 25,
+        "fortifications": 36,
+        "other_mask_objects": 101,
+        "unresolved_or_no_mask_objects": 31
+      },
+      "player_colors": [
+        {
+          "slot": 0,
+          "color": 31810,
+          "palette_match": true
+        },
+        {
+          "slot": 1,
+          "color": 32736,
+          "palette_match": true
+        },
+        {
+          "slot": 2,
+          "color": 957,
+          "palette_match": true
+        },
+        {
+          "slot": 3,
+          "color": 2658,
+          "palette_match": true
+        }
+      ]
+    },
+    {
+      "name": "X marks the spot (normal)",
+      "sourceSha256": "1d7580f5a0ee7b748465b9a2e3bb9cd6f43db7be431c2a81acd12fd7740a9f5e",
+      "season": "spring",
+      "counts": {
+        "fortification_claims": 12459,
+        "unique_cells": 9552,
+        "blocked_overlapping_cells": 2864,
+        "blocked_single_claim_cells": 6645,
+        "unblocked_cells": 43,
+        "fortifications": 146,
+        "other_mask_objects": 164,
+        "unresolved_or_no_mask_objects": 178
+      },
+      "player_colors": [
+        {
+          "slot": 0,
+          "color": 31810,
+          "palette_match": true
+        },
+        {
+          "slot": 1,
+          "color": 32736,
+          "palette_match": true
+        },
+        {
+          "slot": 2,
+          "color": 992,
+          "palette_match": true
+        },
+        {
+          "slot": 3,
+          "color": 957,
+          "palette_match": true
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "The Y-flipped mask transform is a measured hypothesis.",
+    "A blocked single-claim cell does not establish exclusive ownership: terrain, decoration and implicit obstacles are unresolved.",
+    "No original pass bits are removed. Native team palette ramp and shore routing remain experimental."
+  ]
+}

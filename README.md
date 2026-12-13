@@ -1,4 +1,8 @@
-# Age of Conquest — 0.6.7.16.2 Native Teams, Logistics & Item Holders (candidate)
+# Age of Conquest — 0.6.7.16.3 Native Shore, Source Scale & Collision Claims (candidate)
+
+## Native Shore, Source Scale & Collision Claims (0.6.7.16.3)
+
+Authored natural-shore boarding/unloading, source slot colors, authored catalog speed/range calibration and conservative collision-claim audit. No local art regeneration required for this update. See `docs/ck/CK-0.6.7.16.3_NATIVE_SHORE_AND_COLLISIONS.md`. Native starter armies, exact AI/diplomacy, static destruction and eleven blocked maps remain open; no new runtime acceptance.
 
 ## Native Teams, Logistics & Item Holders (0.6.7.16.2)
 

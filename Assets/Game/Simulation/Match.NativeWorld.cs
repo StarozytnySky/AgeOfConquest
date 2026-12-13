@@ -10,6 +10,7 @@ namespace Aoc.Simulation
         public NativeWorldAssembly Assembly { get; }
         public ClassicMatchOptions Options { get; }
         private readonly Position[] sourceStarts;
+        private readonly int[] sourceColors;
         private Dictionary<int,int[]> experimentalGatePanels;
         private Dictionary<int,Position[]> experimentalAccessPoints;
         private Dictionary<int,Position[]> experimentalWaterPorts;
@@ -23,7 +24,7 @@ namespace Aoc.Simulation
             if (ports==null) throw new ArgumentNullException(nameof(ports));
             var codes=new int[Options.PlayerCount];
             foreach (var owner in owners) codes[owner.Value]=owner.Key;
-            var plan=new NativeMatchPlan(Assembly,Options,codes,sourceStarts);
+            var plan=new NativeMatchPlan(Assembly,Options,codes,sourceStarts,sourceColors);
             plan.experimentalGatePanels=experimentalGatePanels;
             plan.experimentalAccessPoints=experimentalAccessPoints;
             var validated=new Dictionary<int,Position[]>();
@@ -70,7 +71,7 @@ namespace Aoc.Simulation
             if (points == null || points.Count == 0) throw new ArgumentException("Missing access candidates.");
             var codes = new int[Options.PlayerCount];
             foreach (var owner in owners) codes[owner.Value] = owner.Key;
-            var plan = new NativeMatchPlan(Assembly,Options,codes,sourceStarts);
+            var plan = new NativeMatchPlan(Assembly,Options,codes,sourceStarts,sourceColors);
             plan.experimentalGatePanels = experimentalGatePanels;
             var validated = new Dictionary<int,Position[]>();
             foreach (var entry in points)
@@ -131,7 +132,7 @@ namespace Aoc.Simulation
             if (panels == null) throw new ArgumentNullException(nameof(panels));
             var codes = new int[Options.PlayerCount];
             foreach (var owner in owners) codes[owner.Value] = owner.Key;
-            var plan = new NativeMatchPlan(Assembly,Options,codes,sourceStarts);
+            var plan = new NativeMatchPlan(Assembly,Options,codes,sourceStarts,sourceColors);
             var validated = new Dictionary<int,int[]>();
             int columns = Assembly.Source.Width / 16, rows = Assembly.Source.Height / 16;
             foreach (var obj in Assembly.Objects)
@@ -200,7 +201,8 @@ namespace Aoc.Simulation
                 throw new ArgumentException("Unsupported Riverside player declarations.");
             var options = new ClassicMatchOptions(new[]{Civilization.Roman,Civilization.Gaul}, ClassicVictoryRule.Elimination);
             return new NativeMatchPlan(assembly, options, new[]{1,2},
-                new[]{assembly.Project(roman.X,roman.Y),assembly.Project(gaul.X,gaul.Y)});
+                new[]{assembly.Project(roman.X,roman.Y),assembly.Project(gaul.X,gaul.Y)},
+                new[]{ReadSourceColor(roman),ReadSourceColor(gaul)});
         }
 
         /// <summary>Assess whether the declarations fit a limited local elimination preview.
@@ -225,6 +227,7 @@ namespace Aoc.Simulation
             var codes = new List<int>();
             var starts = new List<Position>();
             var relationRows = new List<string>();
+            var colors = new List<int>();
             foreach (var player in scenario.Players)
             {
                 if (!player.HumanCapable) continue;
@@ -255,6 +258,7 @@ namespace Aoc.Simulation
                 if (halls != 1) return "Player does not have exactly one authored home.";
                 nations.Add(player.Race=="Roman" ? Civilization.Roman : Civilization.Gaul);
                 codes.Add(owner);
+                colors.Add(ReadSourceColor(player));
                 starts.Add(assembly.Project(player.X,player.Y));
             }
             if (nations.Count < 2) return "Fewer than two selectable local players.";
@@ -287,11 +291,12 @@ namespace Aoc.Simulation
             {
                 var nation=nations[localSourceSlot]; nations.RemoveAt(localSourceSlot); nations.Insert(0,nation);
                 int code=codes[localSourceSlot]; codes.RemoveAt(localSourceSlot); codes.Insert(0,code);
+                int color=colors[localSourceSlot]; colors.RemoveAt(localSourceSlot); colors.Insert(0,color);
                 var start=starts[localSourceSlot]; starts.RemoveAt(localSourceSlot); starts.Insert(0,start);
                 int team=teams[localSourceSlot]; teams.RemoveAt(localSourceSlot); teams.Insert(0,team);
             }
             plan = new NativeMatchPlan(assembly,new ClassicMatchOptions(nations,ClassicVictoryRule.Elimination,teams:teams),
-                codes,starts.ToArray());
+                codes,starts.ToArray(),colors.ToArray());
             return null;
         }
 
@@ -350,6 +355,19 @@ namespace Aoc.Simulation
         private static bool PropertyEquals(IReadOnlyDictionary<string,string> properties,string key,string expected) =>
             properties.TryGetValue(key,out string value) && string.Equals(value,expected,StringComparison.Ordinal);
 
+        /// <summary>Read the packed source color, or retain an explicit missing-color sentinel.</summary>
+        private static int ReadSourceColor(NativePlayerDeclaration player) =>
+            player.Attributes.TryGetValue("color",out string raw) && int.TryParse(raw,System.Globalization.NumberStyles.None,
+                System.Globalization.CultureInfo.InvariantCulture,out int color) && color >= 0 && color <= 32767 ? color : -1;
+
+        /// <summary>Return an authored RGB555 color in runtime slot order without inferring a palette from faction identity.</summary>
+        public bool TryGetSourceColor(int faction,out int color)
+        {
+            color=-1;
+            if (sourceColors==null || (uint)faction>=sourceColors.Length || sourceColors[faction]<0) return false;
+            color=sourceColors[faction]; return true;
+        }
+
         /// <summary>Return the original owner code for a runtime faction.</summary>
         public int SourceOwnerCodeAt(int faction)
         {
@@ -363,11 +381,14 @@ namespace Aoc.Simulation
 
         /// <summary>Store a validated, immutable scenario start list independently of economic home sites.</summary>
         private NativeMatchPlan(NativeWorldAssembly assembly, ClassicMatchOptions options,
-            IReadOnlyList<int> ownerCodes, Position[] starts)
+            IReadOnlyList<int> ownerCodes, Position[] starts, int[] colors = null)
         {
             Assembly = assembly ?? throw new ArgumentNullException(nameof(assembly));
             Options = options ?? throw new ArgumentNullException(nameof(options));
             sourceStarts = starts == null ? null : (Position[])starts.Clone();
+            sourceColors = colors == null ? null : (int[])colors.Clone();
+            if (sourceColors != null && sourceColors.Length != options.PlayerCount)
+                throw new ArgumentException("Expected one authored color per player.");
             if (ownerCodes == null || ownerCodes.Count != options.PlayerCount || !options.EnableInfrastructure ||
                 options.GenerateTeutonCamps || options.TeutonCampCount != 0 || options.CaveCount != 0 || options.ScenarioCargoBoats)
                 throw new ArgumentException("Authored matches require explicit owners and no generated or duplicate authored objects.");
@@ -687,6 +708,7 @@ namespace Aoc.Simulation
             InitializeNativeCaves(sourceCaves);
             InitializeNativeGatePanels(plan);
             InitializeNativeWaterPorts(plan);
+            InitializeNativeShoreDocks();
         }
 
         /// <summary>Register exact source port candidates only after gate occupancy has been initialized.</summary>

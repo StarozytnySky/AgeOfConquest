@@ -23,7 +23,7 @@ namespace Aoc.Simulation
         public UnitSpec GetUnitSpec(UnitState unit)
         {
             if (unit.ClassId == ClassicUnitClass.Legacy) return Balance.Get(unit.Kind);
-            UnitSpec spec = ClassicUnitCatalog.Spec(unit.ClassId);
+            UnitSpec spec = ClassicUnitCatalog.Spec(unit.ClassId,NativePlan != null);
             if (!ClassicProgression.Eligible(unit.ClassId)) return spec;
             if (unit.Experience < ClassicProgression.ExperienceB && unit.ItemHealth == 0) return spec;
             return new UnitSpec(ClassicProgression.MaximumHealth(unit), spec.Damage, spec.Range, spec.Speed, spec.Gold, spec.Food);
@@ -353,7 +353,7 @@ namespace Aoc.Simulation
                 Territories = new WorldTerritories(World, null, settlements, PlayerCount, nativePlan.Assembly);
                 if (fogOfWar)
                 {
-                    Fog = new WorldFog(World, settlements.Count, PlayerCount);
+                    Fog = new WorldFog(World, settlements.Count, PlayerCount,authored:true);
                     Fog.Refresh(units, settlements, structures, SharedSightMasks());
                 }
                 return;
@@ -442,7 +442,7 @@ namespace Aoc.Simulation
             if (nextUnitId == int.MaxValue) throw new InvalidOperationException("Unit identity space exhausted.");
             int slot = units.Count;
             if (ClassicRules && classId == ClassicUnitClass.Legacy) classId = ClassicUnitCatalog.DefaultClass(NationOf(faction), kind);
-            UnitSpec spec = classId == ClassicUnitClass.Legacy ? Balance.Get(kind) : ClassicUnitCatalog.Spec(classId);
+            UnitSpec spec = classId == ClassicUnitClass.Legacy ? Balance.Get(kind) : ClassicUnitCatalog.Spec(classId,NativePlan != null);
             units.Add(new UnitState { Id = nextUnitId, Faction = faction, Kind = kind, ClassId = classId,
                 Health = spec.Health, Food = ClassicRules && !benchmark ? ClassicSupply.FoodCapacity(classId) : 0, TransportSite = -1,
                 HolderSite = holderSite + 1,
@@ -763,7 +763,7 @@ namespace Aoc.Simulation
             else if (!Balance.CanRecruit(kind)) return;
             SettlementState home = settlements[faction];
             if (home.Owner != faction) return;
-            UnitSpec spec = classId == ClassicUnitClass.Legacy ? Balance.Get(kind) : ClassicUnitCatalog.Spec(classId);
+            UnitSpec spec = classId == ClassicUnitClass.Legacy ? Balance.Get(kind) : ClassicUnitCatalog.Spec(classId,NativePlan != null);
             Stock current = stock[faction];
             if (current.Gold < spec.Gold || current.Food < spec.Food) return;
             int slot = nextUnitId % 9;

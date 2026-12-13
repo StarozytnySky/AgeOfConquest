@@ -70,7 +70,8 @@ namespace Aoc.Simulation
         private bool CatapultInRange(ClassicStructureState catapult, Position target)
         {
             long distance = catapult.Position.DistanceSquared(target);
-            return distance >= 301L * ReferenceScale * 301 * ReferenceScale && distance <= 800L * ReferenceScale * 800 * ReferenceScale;
+            int minimum=ClassicUnitCatalog.ReferenceDistance(301,NativePlan!=null), maximum=ClassicUnitCatalog.ReferenceDistance(800,NativePlan!=null);
+            return distance >= (long)minimum*minimum && distance <= (long)maximum*maximum;
         }
         private void ApplyCatapultOrder(Order order)
         {
@@ -195,7 +196,7 @@ namespace Aoc.Simulation
                 if (!explicitOrder) catapultAutoStructures[id] = target;
                 LaunchCatapultShot(catapult,structures[target].Position,crew.Count); return;
             }
-            int unit = FindStructureTarget(catapult.Owner,catapult.Position,301*ReferenceScale,800*ReferenceScale);
+            int unit = FindStructureTarget(catapult.Owner,catapult.Position,ClassicUnitCatalog.ReferenceDistance(301,NativePlan!=null),ClassicUnitCatalog.ReferenceDistance(800,NativePlan!=null));
             if (unit >= 0 && TryGetUnit(unit,out UnitState enemy))
             { catapultAutoUnits[id] = unit; LaunchCatapultShot(catapult,enemy.Position,crew.Count); }
             else structureFireTick[id] = Tick + TicksPerSecond;

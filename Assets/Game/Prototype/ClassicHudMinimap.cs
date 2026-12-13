@@ -77,11 +77,11 @@ namespace Aoc.Prototype
             for (int i = 0; i < match.UnitCount; i++)
             {
                 UnitState unit = match.UnitAt(i);
-                if (match.CanSeeUnit(0,unit)) Plot(unit.Position, Owner(unit.Faction), false);
+                if (match.CanSeeUnit(0,unit)) Plot(unit.Position, Owner(match,unit.Faction), false);
             }
             for (int i = 0; i < match.SettlementCount; i++)
                 if (match.TryGetKnownSettlement(0,i,out SettlementState site,out bool current))
-                    Plot(site.Position, current ? Owner(site.Owner) : new Color32(130,130,130,255), true);
+                    Plot(site.Position, current ? Owner(match,site.Owner) : new Color32(130,130,130,255), true);
             // The original cave and ruin class declarations specify black minimap markers.
             for (int i=0;i<match.CaveCount;i++)
                 if (match.CanSeeCave(0,i)) Plot(match.CaveAt(i).Position,new Color32(0,0,0,255),false);
@@ -131,7 +131,7 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Use existing prototype ownership colors rather than infer an enemy faction.</summary>
-        private static Color32 Owner(int faction) => ClassicPlayerColors.At(faction);
+        private static Color32 Owner(Match match,int faction) => ClassicPlayerColors.At(match,faction);
 
         /// <summary>Dispose the one generated texture.</summary>
         public void Dispose()

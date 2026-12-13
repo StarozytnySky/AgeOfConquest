@@ -213,7 +213,7 @@ namespace Aoc.Simulation
                     if (target >= 0) QueueCatapultAttack(faction,engine.Id,target);
                     else
                     {
-                        int enemy = FindStructureTarget(faction,engine.Position,301*ReferenceScale,800*ReferenceScale);
+                        int enemy = FindStructureTarget(faction,engine.Position,ClassicUnitCatalog.ReferenceDistance(301,NativePlan!=null),ClassicUnitCatalog.ReferenceDistance(800,NativePlan!=null));
                         if (enemy >= 0) QueueCatapultUnit(faction,engine.Id,enemy);
                     }
                 }

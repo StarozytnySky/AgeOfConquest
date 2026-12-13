@@ -14,6 +14,7 @@ namespace Aoc.Simulation
         private struct BoardingPlan { public int Ship; public DockPair Dock; }
         private struct ShipJob { public int Owner, Finish; }
         private readonly List<DockPair> docks = new List<DockPair>();
+        private readonly Dictionary<int,List<DockPair>> nativeShoreDocks = new Dictionary<int,List<DockPair>>();
         private readonly Dictionary<int, DockPair> shipyardDocks = new Dictionary<int, DockPair>();
         private readonly SortedDictionary<int, ShipJob> shipJobs = new SortedDictionary<int, ShipJob>();
         private readonly SortedDictionary<int, List<int>> shipPassengers = new SortedDictionary<int, List<int>>();
@@ -110,22 +111,61 @@ namespace Aoc.Simulation
             int size=waterNavigation.CellSizeMillimeters;
             return nativeWaterRegions[World.ZCell(position.Z,size)*waterNavigation.WidthCells+World.XCell(position.X,size)];
         }
+        /// <summary>Build candidate shoreline pairs once on the native fine grid, indexed by connected water region.
+        /// This is a conservative reconstruction; it never creates a port or clears original pass bits.</summary>
+        private void InitializeNativeShoreDocks()
+        {
+            if (NativePlan == null || nativeWaterRegions == null || waterNavigation == null) return;
+            int width=waterNavigation.WidthCells, height=waterNavigation.DepthCells;
+            for (int z=0;z<height;z++)
+            for (int x=0;x<width;x++)
+            {
+                if (navigation.IsStaticBlocked(x,z)) continue;
+                for (int direction=0;direction<4;direction++)
+                {
+                    int nx=x+(direction==0?-1:direction==1?1:0), nz=z+(direction==2?-1:direction==3?1:0);
+                    if ((uint)nx>=width || (uint)nz>=height) continue;
+                    int region=nativeWaterRegions[nz*width+nx];
+                    if (region==0) continue;
+                    if (!nativeShoreDocks.TryGetValue(region,out var pairs))
+                    { pairs=new List<DockPair>(); nativeShoreDocks.Add(region,pairs); }
+                    pairs.Add(new DockPair { Land=navigation.GetCellCenter(x,z), Water=waterNavigation.GetCellCenter(nx,nz) });
+                }
+            }
+        }
+
+        /// <summary>Count source-backed natural shoreline candidates, independently of constructed ports.</summary>
+        public int NativeShoreDockCount
+        {
+            get { int count=0; foreach (var pair in nativeShoreDocks) count+=pair.Value.Count; return count; }
+        }
+
+        /// <summary>Find a current land/water rendezvous in the vessel's own connected water region.</summary>
         private bool TryDock(Position requested, Position vessel, long maximumDistance, out DockPair result)
         {
-            result = default; if (waterNavigation == null || !waterNavigation.IsWalkable(vessel)) return false;
-            int region = WaterRegion(vessel); long best = maximumDistance;
-            bool found = false;
-            foreach (var dock in docks)
+            result=default;
+            if (waterNavigation==null || !waterNavigation.IsWalkable(vessel)) return false;
+            int region=WaterRegion(vessel); if (region==0) return false;
+            long best=maximumDistance;
+            bool found=false; DockPair selected=default;
+            Consider(docks);
+            if (nativeShoreDocks.TryGetValue(region,out var shore)) Consider(shore);
+            result=selected; return found;
+
+            void Consider(List<DockPair> candidates)
             {
-                long distance = requested.DistanceSquared(dock.Land);
-                if (distance > best || (found && distance == best) || !navigation.IsWalkable(dock.Land) || WaterRegion(dock.Water) != region) continue;
-                best = distance; result = dock; found = true;
+                foreach (var dock in candidates)
+                {
+                    long distance=requested.DistanceSquared(dock.Land);
+                    if (distance>best || (found && distance==best) || !navigation.IsWalkable(dock.Land) ||
+                        !IsNavigableWater(dock.Water) || WaterRegion(dock.Water)!=region) continue;
+                    best=distance; selected=dock; found=true;
+                }
             }
-            return found;
         }
         private bool OwnsVessel(int faction, int id) => OwnsLivingUnit(faction,id) && IsWaterUnit(units[unitSlots[id]].ClassId);
         private bool OwnsShip(int faction, int id) => OwnsLivingUnit(faction,id) && units[unitSlots[id]].ClassId == ClassicUnitClass.ShipL;
-        public bool CanBuildShip(int faction, int yard) => NavalEnabled && OwnsStructure(faction,yard) && structures[yard].Alive && shipyardDocks.ContainsKey(yard) && !shipJobs.ContainsKey(yard) && localEconomies[structures[yard].Site].Gold >= ShipGold;
+        public bool CanBuildShip(int faction, int yard) => NavalEnabled && OwnsStructure(faction,yard) && structures[yard].Alive && shipyardDocks.TryGetValue(yard,out var dock) && IsNavigableWater(dock.Water) && !shipJobs.ContainsKey(yard) && localEconomies[structures[yard].Site].Gold >= ShipGold;
         public bool QueueBuildShip(int faction, int yard)
         {
             if (Result != MatchResult.Running || !CanBuildShip(faction,yard)) return false;
@@ -285,7 +325,7 @@ namespace Aoc.Simulation
                 if (!TryGetUnit(id,out UnitState u) || !OwnsLivingUnit(u.Faction,id) || !CanContinueBoarding(u.Faction,plan.Ship) || !u.Destination.Equals(plan.Dock.Land) || ShipPassengerCount(plan.Ship) >= ShipCapacity)
                 { CancelBoardingPassenger(id,plan); continue; }
                 var ship = units[unitSlots[plan.Ship]];
-                if (!ship.Destination.Equals(plan.Dock.Water) || ship.TargetId >= 0) { CancelBoardingPassenger(id,plan); continue; }
+                if (!ship.Destination.Equals(plan.Dock.Water) || ship.TargetId >= 0 || !navigation.IsWalkable(plan.Dock.Land) || !IsNavigableWater(plan.Dock.Water)) { CancelBoardingPassenger(id,plan); continue; }
                 if (ship.Position.DistanceSquared(plan.Dock.Water) > (long)DockArrival*DockArrival || u.Position.DistanceSquared(plan.Dock.Land) > (long)DockArrival*DockArrival) continue;
                 EnterVehicle(id,plan.Ship+1,ship.Position); shipPassengers[plan.Ship].Add(id);
             }
@@ -293,7 +333,7 @@ namespace Aoc.Simulation
             foreach (int id in navalUpdates)
             {
                 var dock = unloading[id];
-                if (!TryGetUnit(id,out UnitState ship) || !ship.OnField || !ship.Destination.Equals(dock.Water) || !navigation.IsWalkable(dock.Land)) { unloading.Remove(id); continue; }
+                if (!TryGetUnit(id,out UnitState ship) || !ship.OnField || !ship.Destination.Equals(dock.Water) || !navigation.IsWalkable(dock.Land) || !IsNavigableWater(dock.Water)) { unloading.Remove(id); continue; }
                 if (ship.Position.DistanceSquared(dock.Water) > (long)DockArrival*DockArrival) continue;
                 foreach (int member in shipPassengers[id]) if (TryGetUnit(member,out UnitState u) && u.Alive) ExitVehicle(member,dock.Land);
                 shipPassengers[id].Clear(); unloading.Remove(id);

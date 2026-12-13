@@ -8,6 +8,16 @@ namespace Aoc.Tests
     /// <summary>Regression gates for measured camera calibration and local foliage geometry.</summary>
     public sealed class ClassicFidelityTests
     {
+        /// <summary>Decode the observed source palette without swapping red and blue channels.</summary>
+        [TestCase(31810,255,16,16)]
+        [TestCase(32736,255,255,0)]
+        [TestCase(31,0,0,255)]
+        public void PackedSourcePlayerColor(int packed,int r,int g,int b)
+        {
+            Color32 actual=ClassicPlayerColors.FromSourceColor(packed);
+            Assert.That(actual,Is.EqualTo(new Color32((byte)r,(byte)g,(byte)b,255)));
+        }
+
         [TestCase(45f,45f,18f)]
         [TestCase(35f,-30f,12f)]
         [TestCase(70f,110f,30f)]

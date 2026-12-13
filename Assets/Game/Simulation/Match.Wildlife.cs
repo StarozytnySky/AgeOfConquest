@@ -173,7 +173,7 @@ namespace Aoc.Simulation
                     AdvanceWolfHunt(ref animal);
                 if (animal.Neutral && animal.Wandering)
                 {
-                    int speed = Math.Max(1, ClassicUnitCatalog.Spec(animal.ClassId).Speed * animal.SpeedPercent / 100);
+                    int speed = Math.Max(1, ClassicUnitCatalog.Spec(animal.ClassId,NativePlan != null).Speed * animal.SpeedPercent / 100);
                     Position next = MovementKernel.Advance(new MovementInput { From = animal.Position, To = animal.Destination, Speed = speed });
                     if (!IsFlyingAnimal(animal.ClassId) && navigation != null && !navigation.HasDirectRoute(animal.Position,next,8))
                     { animal.Destination = animal.Position; animal.Grazing = false; }

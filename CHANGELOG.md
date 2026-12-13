@@ -1,3 +1,11 @@
+# 0.6.7.16.3 — Native Shore, Source Scale & Collision Claims (candidate)
+
+- Preserve packed authored player colors in runtime slot order throughout simulation plan copies and presentation.
+- Derive region-indexed natural shore rendezvous pairs on admitted native water maps, retaining validated port-only recruitment/cargo and live collision checks.
+- Use authored source projection scale for catalog speed, range, unit sight, selected wildlife and siege distances; bound structure approaches by effective strike range.
+- Audit overlap of static collision hypotheses across 22 maps without clearing pass bits; confirm existing ship construction price and duration. Eleven maps, initial armies, exact native AI and static destruction remain open.
+- 239/239 Python tests; six NUnit cases unrun. No local art regeneration or new runtime acceptance.
+
 # 0.6.7.16.2 — Native Teams, Logistics & Item Holders (candidate)
 
 - Preserve eight strict authored map candidates; add three explicitly experimental team previews with validated symmetric group patterns and local-slot remapping. No native grants or AI-script semantics inferred.

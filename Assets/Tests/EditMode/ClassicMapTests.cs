@@ -407,6 +407,70 @@ namespace Aoc.Tests
             Assert.That(invalid,Is.Null);
         }
 
+        /// <summary>Preserve packed source colors with player-slot remapping and independent optional pack composition.</summary>
+        [Test]
+        public void NativePlayerColorFollowsSelectedSlot()
+        {
+            var files=LocalEliminationFiles();
+            for (int i=0;i<2;i++)
+            {
+                string key="player"+i+".xml";
+                var player=System.Xml.Linq.XElement.Parse(System.Text.Encoding.UTF8.GetString(files[key]));
+                player.SetAttributeValue("color",i==0?18470:25632);
+                files[key]=System.Text.Encoding.UTF8.GetBytes(player.ToString());
+            }
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],3,2));
+            var metadata=NativeScenarioMetadata.Load(8192,8192,n=>files[n]);
+            Assert.That(NativeMatchPlan.ReviewLocalEliminationPreview(assembly,metadata,out var plan,1),Is.Null);
+            plan=plan.WithExperimentalWaterPorts(new Dictionary<int,int[]>());
+            Assert.That(plan.TryGetSourceColor(0,out int local),Is.True);
+            Assert.That(local,Is.EqualTo(25632));
+            Assert.That(plan.TryGetSourceColor(1,out int remote),Is.True);
+            Assert.That(remote,Is.EqualTo(18470));
+            Assert.That(plan.TryGetSourceColor(-1,out _),Is.False);
+        }
+
+        /// <summary>Use the 64 source-unit world scale without changing the existing procedural calibration.</summary>
+        [Test]
+        public void AuthoredShipSpeedAndRangeUseSourceScale()
+        {
+            var native=ClassicUnitCatalog.Spec(ClassicUnitClass.ShipL,true);
+            var generated=ClassicUnitCatalog.Spec(ClassicUnitClass.ShipL);
+            Assert.That(native.Range,Is.EqualTo(7813));
+            Assert.That(native.Speed,Is.EqualTo(187));
+            Assert.That(generated.Range,Is.EqualTo(12500));
+            Assert.That(generated.Speed,Is.EqualTo(300));
+            Assert.That(native.Health,Is.EqualTo(generated.Health));
+            Assert.That(ClassicUnitCatalog.ReferenceDistance(64,true),Is.EqualTo(1000));
+        }
+
+        /// <summary>Board and unload on a natural shoreline without a port, while keeping the water mask separate.</summary>
+        [Test]
+        public void NativeNaturalShoreSupportsBoardingAndUnloading()
+        {
+            var files=LocalEliminationFiles();
+            var objects=System.Xml.Linq.XElement.Parse(System.Text.Encoding.UTF8.GetString(files["map.obj.xml"]));
+            objects.Add(System.Xml.Linq.XElement.Parse("<scriptobj class='ShipL' num='40' player='1' x='152' y='24'/>"));
+            objects.Add(System.Xml.Linq.XElement.Parse("<scriptobj class='RHastatus' num='41' player='1' x='120' y='24'/>"));
+            files["map.obj.xml"]=System.Text.Encoding.UTF8.GetBytes(objects.ToString());
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],5,2));
+            var plan=new NativeMatchPlan(assembly,new ClassicMatchOptions(new[]{Civilization.Roman,Civilization.Gaul}),new[]{1,2});
+            using var match=Match.CreateAuthored(plan.WithExperimentalWaterPorts(new Dictionary<int,int[]>()));
+            Assert.That(match.NativeShoreDockCount,Is.GreaterThan(0));
+            Assert.That(match.NearestOwnedPort(0,match.HomeSettlement(0)),Is.EqualTo(-1));
+            Assert.That(match.TryGetNativeBinding(40,out var ship),Is.True);
+            Assert.That(match.TryGetNativeBinding(41,out var passenger),Is.True);
+            Assert.That(match.QueueBoardShip(0,new[]{passenger.RuntimeId},ship.RuntimeId),Is.True);
+            for (int i=0;i<10 && match.ShipPassengerCount(ship.RuntimeId)==0;i++) match.Step();
+            Assert.That(match.ShipPassengerCount(ship.RuntimeId),Is.EqualTo(1));
+            Assert.That(match.QueueUnloadShip(0,ship.RuntimeId,assembly.Project(120,24)),Is.True);
+            for (int i=0;i<10 && match.ShipPassengerCount(ship.RuntimeId)>0;i++) match.Step();
+            Assert.That(match.ShipPassengerCount(ship.RuntimeId),Is.Zero);
+            Assert.That(match.TryGetUnit(passenger.RuntimeId,out var unit),Is.True);
+            Assert.That(unit.OnField,Is.True);
+            Assert.That(match.NativeNavigation.IsWalkable(unit.Position),Is.True);
+        }
+
         /// <summary>Water regions use source water and pass bits rather than generated hydrology.</summary>
         [Test]
         public void NativeWaterGridDoesNotOpenLandOrBlockedWater()

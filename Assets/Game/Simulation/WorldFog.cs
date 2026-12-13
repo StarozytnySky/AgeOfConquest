@@ -18,6 +18,7 @@ namespace Aoc.Simulation
         public const int CellSize = 2000, RefreshPeriod = 4, AlgorithmVersion = 1;
         private const int MaxRadius = 12;
         private readonly int Factions;
+        private readonly bool authored;
         private readonly byte[][] sources, previous;
         private readonly FogState[][] states;
         private readonly SettlementState[][] intel;
@@ -33,10 +34,10 @@ namespace Aoc.Simulation
         public int CellCount => Columns * Rows;
 
         /// <summary>Allocate reusable grids and integer circle spans for a fixed world and settlement count.</summary>
-        public WorldFog(WorldLayout world, int settlementCount, int playerCount = 2)
+        public WorldFog(WorldLayout world, int settlementCount, int playerCount = 2,bool authored=false)
         {
             if (playerCount < 2 || playerCount > Match.MaximumPlayers) throw new ArgumentOutOfRangeException(nameof(playerCount));
-            Factions = playerCount;
+            Factions = playerCount; this.authored=authored;
             sources = new byte[Factions][]; previous = new byte[Factions][]; states = new FogState[Factions][]; intel = new SettlementState[Factions][]; known = new bool[Factions][];
             explored = new int[Factions]; visible = new int[Factions]; revisions = new int[Factions]; explorationRevisions = new int[Factions];
             World = world ?? throw new ArgumentNullException(nameof(world));
@@ -96,19 +97,19 @@ namespace Aoc.Simulation
             for (int i = 0; i < units.Count; i++)
             {
                 UnitState u = units[i];
-                if (u.OnField) Add(u.Faction, u.Position, ClassicUnitCatalog.SightCells(u));
+                if (u.OnField) Add(u.Faction, u.Position, ClassicUnitCatalog.SightCells(u,authored));
             }
             for (int i = 0; i < settlements.Count; i++)
             {
                 SettlementState s = settlements[i];
-                Add(s.Owner, s.Position, s.Kind == SettlementKind.Shipyard || ClassicEconomy.IsOutpost(s.Kind) ? (900 * ClassicUnitCatalog.MillimetersPerReferenceUnit + CellSize - 1) / CellSize : s.Kind == SettlementKind.City ? 10 : s.Fortress ? 9 : 7);
+                Add(s.Owner, s.Position, s.Kind == SettlementKind.Shipyard || ClassicEconomy.IsOutpost(s.Kind) ? (ClassicUnitCatalog.ReferenceDistance(900,authored) + CellSize - 1) / CellSize : s.Kind == SettlementKind.City ? 10 : s.Fortress ? 9 : 7);
             }
             if (structures != null) foreach (var building in structures)
             {
                 if (!building.Alive || building.Kind == ClassicStructureKind.SettlementCenter) continue;
                 int owner = building.Site >= 0 ? settlements[building.Site].Owner : building.Owner;
                 int sight = building.Kind == ClassicStructureKind.Shipyard ? 900 : building.Kind == ClassicStructureKind.Tower ? 500 : building.Kind == ClassicStructureKind.Catapult ? (building.Built ? 850 : 150) : 600;
-                Add(owner, building.Position, (sight * ClassicUnitCatalog.MillimetersPerReferenceUnit + CellSize - 1) / CellSize);
+                Add(owner, building.Position, (ClassicUnitCatalog.ReferenceDistance(sight,authored) + CellSize - 1) / CellSize);
             }
             if (temporarySight != null) foreach (var scout in temporarySight) Add(scout.Owner, scout.Center, Match.ScoutAreaRadiusCells);
             for (int f = 0; f < Factions; f++)

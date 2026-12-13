@@ -227,7 +227,7 @@ namespace Aoc.Simulation
         private void AdvanceTeutonCamps()
         {
             PruneTeutonCasualties();
-            int sight = ClassicTeutonCamp.Sight*ReferenceScale;
+            int sight = ClassicUnitCatalog.ReferenceDistance(ClassicTeutonCamp.Sight,NativePlan!=null);
             for (int index = 0; index < teutonCamps.Count; index++)
             {
                 var camp = teutonCamps[index];
@@ -271,7 +271,7 @@ namespace Aoc.Simulation
                     Position goal = camp.Position;
                     if (enemy >= 0 && TryGetUnit(enemy,out UnitState target) && target.Position.DistanceSquared(camp.Position) <= (long)sight*sight)
                     {
-                        var spec = ClassicUnitCatalog.Spec(troop.ClassId);
+                        var spec = ClassicUnitCatalog.Spec(troop.ClassId,NativePlan != null);
                         if (troop.Position.DistanceSquared(target.Position) <= (long)spec.Range*spec.Range)
                         {
                             if (Tick >= troop.NextStrikeTick)
@@ -288,7 +288,7 @@ namespace Aoc.Simulation
                         }
                         goal = target.Position;
                     }
-                    Position next = MovementKernel.Advance(new MovementInput { From = troop.Position, To = goal, Speed = ClassicUnitCatalog.Spec(troop.ClassId).Speed });
+                    Position next = MovementKernel.Advance(new MovementInput { From = troop.Position, To = goal, Speed = ClassicUnitCatalog.Spec(troop.ClassId,NativePlan != null).Speed });
                     if (navigation == null || navigation.HasDirectRoute(troop.Position,next,8))
                     {
                         if (!next.Equals(troop.Position))
