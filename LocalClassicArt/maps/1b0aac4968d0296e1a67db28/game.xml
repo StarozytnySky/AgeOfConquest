@@ -1,0 +1,15 @@
+	<game>
+		<properties
+			adventure="0"
+			name="The Teuton Sun (huge)"
+			author="Haemimont Games"
+			description="A land map abundant with numerous lakes that make traveling difficult. The one who manages to gain control of the Roman stronghold guarded by a vast number of Teutons in the center of the area will gain a great advantage."
+			last_edited_map="1"
+			start_map="1"
+			victory_condition="1 Elimination"
+			victory_threshold="0"
+			single_only="0"
+			start_player="0"
+			season="spring"
+			user_interface="0"/>
+	</game>

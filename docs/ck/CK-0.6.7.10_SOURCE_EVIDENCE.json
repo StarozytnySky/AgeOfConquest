@@ -1,0 +1,224 @@
+{
+  "version": "0.6.7.10",
+  "dataPakSha256": "763580361887d7a330cf3f332e406303734412d85e23fca22365452246f3a7d4",
+  "assetsPakSha256": "b37056cbb45dad69bef5b7f670756131bc3d376cefbda5888b3982d064a5c810",
+  "nativeFortificationClasses": {
+    "tower": 5,
+    "gate": 16,
+    "wall": 16
+  },
+  "gateClasses": [
+    {
+      "id": "GGate0",
+      "classEntry": "CLASSES\\GWALLL00.SC.XML",
+      "classSha256": "04c8961013db5cdddcf8a9ea0485256eae90df57183cf59b54efbd5323a9588e",
+      "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL00\\GWALLL00_AS.ENT.XML",
+      "entitySha256": "149688f99449f30d1de36d8c90d5c0513187e5dc7d5d67b40f60c1d668dfd64b"
+    },
+    {
+      "id": "GGate1",
+      "classEntry": "CLASSES\\GWALLL01.SC.XML",
+      "classSha256": "e44161de29c2a7563422397abb97ddec2da9d749eedfc60dc65f171bea39b13a",
+      "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL01\\GWALLL01_AS.ENT.XML",
+      "entitySha256": "58581148d3ab87b1fbdf9e0b6b963081c03645d4f31f25b7c959618fa96f42e8"
+    },
+    {
+      "id": "GGate2",
+      "classEntry": "CLASSES\\GWALLL02.SC.XML",
+      "classSha256": "bca13d01275ebe5f47728257e6ac548f035361723ca16f42c9eab7259d5d1611",
+      "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL02\\GWALLL02_AS.ENT.XML",
+      "entitySha256": "3019c646ef7c791e009c1a1e9af7ab0b3f30657dfa0f7b7d32963476e2a29b3c"
+    },
+    {
+      "id": "GGate3",
+      "classEntry": "CLASSES\\GWALLL03.SC.XML",
+      "classSha256": "fd387a2ee9080aa883778ab089d3bae625c8577ea4deec673fa81fd979bfa203",
+      "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL03\\GWALLL03_AS.ENT.XML",
+      "entitySha256": "eaea0359e57f3750c36f53335fb70b0d17f628d0d603705e71e67375dee4c7aa"
+    },
+    {
+      "id": "GGate4",
+      "classEntry": "CLASSES\\GWALLL04.SC.XML",
+      "classSha256": "47809dcd1966efac04deb7e2f274bf458ba13a52fa10335ca213005effe150af",
+      "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL04\\GWALLL04_AS.ENT.XML",
+      "entitySha256": "af9e54274c77f3a1b58331284eba35a050e8dc3fcf049e58066831b0cd8e466e"
+    },
+    {
+      "id": "GGate5",
+      "classEntry": "CLASSES\\GWALLL05.SC.XML",
+      "classSha256": "005d93b5203cbd45ffcac95d033c93222247d9b06f785e35bedb8d8a78182e9f",
+      "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL05\\GWALLL05_AS.ENT.XML",
+      "entitySha256": "163d452cab11adc3a14c2a951ffdbe62b84bf6a9df47d9d98c116f98e86dd6fd"
+    },
+    {
+      "id": "GGate6",
+      "classEntry": "CLASSES\\GWALLL06.SC.XML",
+      "classSha256": "698871761bf38a370c4fdafc4d1a99905d3b868968f2540c4eb8c1bca5ef257f",
+      "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL06\\GWALLL06_AS.ENT.XML",
+      "entitySha256": "21ecaa7bbdcbd9cd4fde736cc6655e082fb3ea41efed9eb899d9e4886575125d"
+    },
+    {
+      "id": "GGate7",
+      "classEntry": "CLASSES\\GWALLL07.SC.XML",
+      "classSha256": "0f8b96f313e71056a82603b20af488189166e74dc3129a8ccff510e20b97344d",
+      "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL07\\GWALLL07_AS.ENT.XML",
+      "entitySha256": "6c7b16258e09601428f3d6180b2010218e68e8e3b4fdcd6ccca7eb3d34325fe1"
+    },
+    {
+      "id": "RWallL00",
+      "classEntry": "CLASSES\\RWALLL00.SC.XML",
+      "classSha256": "98dd45d627ddd63e670492d493d355386bdc03fa1655a388ec133af589d28acb",
+      "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL00\\RWALLL00_AS.ENT.XML",
+      "entitySha256": "2b1a6e6381866aba59f632082dd7879e94e1b18b25ddc916192f05bca2758483"
+    },
+    {
+      "id": "RWallL01",
+      "classEntry": "CLASSES\\RWALLL01.SC.XML",
+      "classSha256": "4bdeec6cd0b753eb0b0ffc975e6b26a5368a7c1296487fbe884ca226a4dc3166",
+      "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL01\\RWALLL01_AS.ENT.XML",
+      "entitySha256": "84ed998e18f5d7d160cf64e91503f1d3c0bf708fd89d8e8e809e97441426aae0"
+    },
+    {
+      "id": "RWallL02",
+      "classEntry": "CLASSES\\RWALLL02.SC.XML",
+      "classSha256": "b2c9925f7cb925f2240b4dd91070072c7eef1648e6542a489e1cde415e1ee98f",
+      "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL02\\RWALLL02_AS.ENT.XML",
+      "entitySha256": "f10f808c39f693f7d42f87c4adb8eea3c227a94298956d51f231d8589a16fd78"
+    },
+    {
+      "id": "RWallL03",
+      "classEntry": "CLASSES\\RWALLL03.SC.XML",
+      "classSha256": "b811d0421851c4b6874b4519d9806d4753fd601150558613564e31f0fb94f105",
+      "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL03\\RWALLL03_AS.ENT.XML",
+      "entitySha256": "f9f54f09a87210f79b619e3d45a1a82f6d7011cce4af22f89d025039122f09d8"
+    },
+    {
+      "id": "RWallL04",
+      "classEntry": "CLASSES\\RWALLL04.SC.XML",
+      "classSha256": "46a3b05f0fae22efaada2bf709ff5a6c4fda437087fb03f7fee71c5eb7b74505",
+      "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL04\\RWALLL04_AS.ENT.XML",
+      "entitySha256": "18c24e0d2deb3e841d9359808fa3e5661fcec04409dc2d06259009c73a09111b"
+    },
+    {
+      "id": "RWallL05",
+      "classEntry": "CLASSES\\RWALLL05.SC.XML",
+      "classSha256": "9ae84fd4290f00cd371ed6f5ce6711cd546aa4da18e6560928e4da78c7f0411e",
+      "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL05\\RWALLL05_AS.ENT.XML",
+      "entitySha256": "32b60fd7a000b0b290f41295ab718e504ccb31bc9ce982d1505b1155e12b8e08"
+    },
+    {
+      "id": "RWallL06",
+      "classEntry": "CLASSES\\RWALLL06.SC.XML",
+      "classSha256": "143e3a63356121bcbcdccdce91f5abc50dee00dbd07bdd6443cdd00f42d62053",
+      "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL06\\RWALLL06_AS.ENT.XML",
+      "entitySha256": "8cdb6bb79e5ef2c4c106c812b76788df0f0fb0e8db67e7da0ae880b6084cd92d"
+    },
+    {
+      "id": "RWallL07",
+      "classEntry": "CLASSES\\RWALLL07.SC.XML",
+      "classSha256": "1201922b14b7d591d575c2d0b20f192ce919f65173a98c30ee939a97df18089a",
+      "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL07\\RWALLL07_AS.ENT.XML",
+      "entitySha256": "fd0bea5b5dd8855c314ca851154b8533307a2c0ba5fda745e432e90203fbce32"
+    }
+  ],
+  "mapScans": [
+    {
+      "name": "Four kingdoms.BFHP",
+      "sha256": "2702de0331541304b97f3afb4336cc3097406adfaa7879186db3f76e28e7aad8",
+      "openingTags": 41,
+      "readableSettlements": 38,
+      "unreadableBlocks": 3,
+      "fortifiedTowns": 4
+    },
+    {
+      "name": "North and South.BFHP",
+      "sha256": "f36d96a98e0381b023f740127cda09ae9d6a4e17806819398c21eae1796ba76b",
+      "openingTags": 42,
+      "readableSettlements": 38,
+      "unreadableBlocks": 2,
+      "fortifiedTowns": 4
+    },
+    {
+      "name": "Riverside.bfhp",
+      "sha256": "ad41e71246a557a078973f043d26e69f89cc2f34f0a780a56aaf9687b0ea9833",
+      "openingTags": 12,
+      "readableSettlements": 12,
+      "unreadableBlocks": 0,
+      "fortifiedTowns": 2
+    },
+    {
+      "name": "The battle for survival.BFHP",
+      "sha256": "ac8fb6c3010a7c69c4f270dae7813ffa0458ed06c73c896abb9adf10b12dc190",
+      "openingTags": 54,
+      "readableSettlements": 53,
+      "unreadableBlocks": 1,
+      "fortifiedTowns": 4
+    },
+    {
+      "name": "The northern coast.BFHP",
+      "sha256": "013f9ca73e442941a1ebb65c0ac7c27abcfdf7e504f29819fc07374498e7aa56",
+      "openingTags": 43,
+      "readableSettlements": 41,
+      "unreadableBlocks": 2,
+      "fortifiedTowns": 4
+    }
+  ],
+  "fortifiedTownCount": 18,
+  "fortifiedTownNations": {
+    "GTownhall": 6,
+    "RTownhall": 12
+  },
+  "connectionCandidates": 716,
+  "exactUniqueTowerMatches": 691,
+  "within16NativeUnits": 716,
+  "nativeGatePanelLayersConfirmed": 32,
+  "servicePacks": [
+    {
+      "season": "AS",
+      "variants": 12,
+      "bodyLayers": 32,
+      "shadows": 11,
+      "bodyAtlasSha256": "7d39388090530b8ef6a29be39f2bd220021fc3c15c5c5bb1a6e6b33742104299",
+      "shadowAtlasSha256": "d55a34ea5142ccfdf058db99e1b9dd58001c754246162a74fbf937ef735a0df7"
+    },
+    {
+      "season": "W",
+      "variants": 12,
+      "bodyLayers": 32,
+      "shadows": 11,
+      "bodyAtlasSha256": "8d7a33405e35ee75a06450633534cddc1b1c790785b02db2f3af05510683f376",
+      "shadowAtlasSha256": "d55a34ea5142ccfdf058db99e1b9dd58001c754246162a74fbf937ef735a0df7"
+    }
+  ],
+  "verifiedServiceBodyCrops": 64,
+  "verifiedServiceShadows": 22,
+  "tests": {
+    "pythonTotal": 133,
+    "pythonPassed": 133,
+    "suites": 14,
+    "newNUnitCasesAuthored": 16,
+    "nunitExecuted": false,
+    "unityExecuted": false
+  },
+  "limitations": [
+    "Raw readable HPFS settlement block scanner only; does not decode fragmented sectors or LZIS.",
+    "Coordinates remain native units; no verified transform to simulation or complete connected perimeter.",
+    "Static open state hides source gate panel layer; animation and open shadow are not verified.",
+    "Service depth band and sort point interpretation remain provisional.",
+    "Alternative service variants are imported but not yet selected by a native template."
+  ],
+  "fortificationExports": [
+    {
+      "season": "AS",
+      "variants": 32,
+      "gatePanelReferences": 16,
+      "verifiedAtlasHashes": 3
+    },
+    {
+      "season": "W",
+      "variants": 32,
+      "gatePanelReferences": 16,
+      "verifiedAtlasHashes": 3
+    }
+  ]
+}

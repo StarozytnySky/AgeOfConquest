@@ -1,7 +1,19 @@
-# Age of Conquest — 0.6.7.10 Complete Classic Visuals (candidate)
+# Age of Conquest — 0.6.7.10.1 Complete Classic Visuals (candidate)
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## Native Custom Map Catalog & HPFS Import (0.6.7.10.1, candidate)
+
+The strategic-game menu separates `Random Map` (existing playable generator) from `Custom Map (original CK)` (local authored-map browser). Prepare a local catalog from the original installation:
+
+```powershell
+py -3 -m pip install -r requirements.txt
+py -3 tools/prepare-ck-maps.py --source "D:\Steam\steamapps\common\CK_RageOfWar" --output "LocalClassicArt/maps"
+py -3 tools/prepare-ck-maps.py --verify "LocalClassicArt/maps"
+```
+
+The importer reconstructs full native map-object and metadata XML, all 16 player records and six native grid payloads. The menu shows map metadata and a schematic native XY position preview, not the original terrain or engine projection. **Custom Map start is intentionally disabled** until the original grid semantics, object assembly and navigation are integrated. The random generator is unchanged. For exact settlement inspection and outstanding scope see [map checkpoint](docs/ck/CK-0.6.7.10.1_MAP_CHECKPOINT.md).
 
 ## Classic Settlement Sources, Gate States & Service Layers (0.6.7.10, candidate)
 

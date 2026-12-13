@@ -1,0 +1,13 @@
+	<playerdata
+		id="5"
+		name="Player 6"
+		race="Gaul"
+		control="Disabled"
+		AI=""
+		difficulty="3"
+		startx="8611"
+		starty="9711"
+		color="23440"
+		allied="0"
+		bonus="-1"
+		relations="00000000000000000000000000000000000000000000003500000000000000000000000000000000000000000000000000000000000000000000000000000000"/>

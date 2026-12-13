@@ -1,0 +1,15 @@
+	<game>
+		<properties
+			adventure="0"
+			name="Island chaos (normal)"
+			author="Haemimont Games"
+			description="An island map that has three large islands, with two strongholds each. While players could attack each other on sea and land there are things to be gained by exploring the smaller islands.\nThe map is best suited for three teams of two players each."
+			last_edited_map="1"
+			start_map="1"
+			victory_condition="1 Elimination"
+			victory_threshold="0"
+			single_only="0"
+			start_player="0"
+			season="spring"
+			user_interface="0"/>
+	</game>

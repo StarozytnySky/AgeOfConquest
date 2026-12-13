@@ -1,0 +1,4 @@
+<!-- edited with XML Spy v4.4 U (http://www.xmlspy.com) by Gronko Grondadze (Grin Incorporated) -->
+<game>
+	<properties adventure="0" name="The Fall of Avalon (normal)" author="Haemimont Games" description="For generations Avalon has prospered, yet no more. With the death of its king the once majestic city has been divided in four and placed under siege by numerous enemies. Could the heirs of Avalon work together and save their home from utter destruction?" last_edited_map="2" start_map="2" victory_condition="4 Time limit (score)" victory_threshold="3600" single_only="0" start_player="0" season="spring" user_interface="0"/>
+</game>

@@ -1,0 +1,3154 @@
+{
+  "schema": 1,
+  "version": "0.6.7.10.1",
+  "source": "original CK Rage of War local archive / Scenarios",
+  "mapCount": 22,
+  "maps": [
+    {
+      "file": "Ascendency.bfhp",
+      "sourceSha256": "554f3470bf3d895023498d6a2ff4713599e2a2ae41641702b01b621da1fc3a82",
+      "mapId": "1",
+      "width": 16384,
+      "height": 16384,
+      "objectCount": 296,
+      "settlementCount": 44,
+      "humanSlots": 4,
+      "aiSlots": 4,
+      "payloadCount": 25,
+      "gridCount": 6,
+      "parsedSettlements": 44,
+      "endpointCount": 178,
+      "exactUniqueTowerEndpoints": 175,
+      "sourcePayloads": [
+        {
+          "name": "Terrain.decor.grid",
+          "bytes": 131092,
+          "sha256": "98bb62182eb7cb4bbf4cff2600eb580740369ff1f856eccc89d13ff2b7d4d4f4"
+        },
+        {
+          "name": "Terrain.height.grid",
+          "bytes": 262164,
+          "sha256": "9db03a0ac7f1aafbc2ac044aa6d5b4fdf9ac7876e8c9efadc6da27ddaa14bf09"
+        },
+        {
+          "name": "Terrain.light.grid",
+          "bytes": 262164,
+          "sha256": "d1f688e9c2106b234d844dc43d9c22bd74deca193c86544c5883b6665f1b08c8"
+        },
+        {
+          "name": "Terrain.pass.grid",
+          "bytes": 131092,
+          "sha256": "a0a30a54483b44636c3ebb714f7fc38afc70a22c775b32d8bf309fa9bad36c8d"
+        },
+        {
+          "name": "Terrain.terrain.grid",
+          "bytes": 32788,
+          "sha256": "590bb17289f3d09fe31e4e9a9d0766d961fc636df4d8cbecb862ae392062855b"
+        },
+        {
+          "name": "Terrain.trans.grid",
+          "bytes": 32788,
+          "sha256": "38bea391ac4473dd2ab37b7539386807c7b3e56f3cd0c8b5c4dd9c54d3a40b24"
+        },
+        {
+          "name": "game.xml",
+          "bytes": 534,
+          "sha256": "3176d1e6458e27e2c2b30426f5b7a3a7860ac2889e59ebe337da7974da07a9ca"
+        },
+        {
+          "name": "map.obj.xml",
+          "bytes": 66495,
+          "sha256": "0cb5189f13491df8818beb2584edf584264a57bc912c2d146bd95443f99a85ed"
+        },
+        {
+          "name": "map.xml",
+          "bytes": 242,
+          "sha256": "a8c1d42729e64f4fb2b4435461b05cb3fd731510b1012d3a4473307b18526efa"
+        },
+        {
+          "name": "player0.xml",
+          "bytes": 338,
+          "sha256": "20f3bf33dbf99209f99c9042113dd43c5eba789f7fb74e74fa09ede086e28665"
+        },
+        {
+          "name": "player1.xml",
+          "bytes": 338,
+          "sha256": "6b4fd9a8dbbcd272c1daec1ce443944656beefb19daf13ff2f94a83b48840cf6"
+        },
+        {
+          "name": "player10.xml",
+          "bytes": 330,
+          "sha256": "277fa91dda9c5f52807f9d3856ae7fd837b75d00ef27e62e5a13d3ba1f68d3c0"
+        },
+        {
+          "name": "player11.xml",
+          "bytes": 330,
+          "sha256": "85f4575156968fd8ca5e31937cc2c30c703d402b6f7787387f217e349f2ce76f"
+        },
+        {
+          "name": "player12.xml",
+          "bytes": 330,
+          "sha256": "08367c1fd94b22bad335924345ad0316d8badf0eb42758f1e47c1106432e12f8"
+        },
+        {
+          "name": "player13.xml",
+          "bytes": 326,
+          "sha256": "fb50963b6eb0b4be73d7ca4beffb0fa19f247323dd10b2b96c5b5b6586a46904"
+        },
+        {
+          "name": "player14.xml",
+          "bytes": 326,
+          "sha256": "0b8a017c013e8e383774254a9af7a8f5e95978eb6df1e41b27031e3a232219ed"
+        },
+        {
+          "name": "player15.xml",
+          "bytes": 324,
+          "sha256": "9adad44ad382baa193bec1f3da1a6c555a8a66b4ad5c197dd67efe766d8f6274"
+        },
+        {
+          "name": "player2.xml",
+          "bytes": 337,
+          "sha256": "5af3969617c834515309b2fcedd8690bf15c64db70009db48cb04cdc4312b57d"
+        },
+        {
+          "name": "player3.xml",
+          "bytes": 337,
+          "sha256": "e0caee7ebdb25adc8e5e915a9af3261fa9e21413b044b4a2cb8957161752e861"
+        },
+        {
+          "name": "player4.xml",
+          "bytes": 327,
+          "sha256": "1858ab2228f64217c0418f419cad3c884e83355e8630ef7e89d20f5896a87d0f"
+        },
+        {
+          "name": "player5.xml",
+          "bytes": 326,
+          "sha256": "3c0b1c221f901a4ead50be30ceedfbc0171fea1cc917aebe178f1f236cf47a8e"
+        },
+        {
+          "name": "player6.xml",
+          "bytes": 325,
+          "sha256": "480ae28582d14b3c1c5881a7f1b0d503919aceef2c7d99d4340dd42b6e9219bf"
+        },
+        {
+          "name": "player7.xml",
+          "bytes": 326,
+          "sha256": "b698f9a5afd5182e2ca1fa7ca26111c8af21833b6570f4836228c9c074bfdd06"
+        },
+        {
+          "name": "player8.xml",
+          "bytes": 327,
+          "sha256": "6400d28f26aaeaeb24e572afa69add9638ea2d0df324dd7666110c02970d178d"
+        },
+        {
+          "name": "player9.xml",
+          "bytes": 326,
+          "sha256": "34f58b0ebd12e75005acde2fb8f3b5b48af957babf86d09a3adf7f8f8594d14d"
+        }
+      ]
+    },
+    {
+      "file": "Battle for Stonehenge.BFHP",
+      "sourceSha256": "8a058bd40382d02e25a8c2fd889d1da940e2c7558d46dc94c04852e51d3d34f0",
+      "mapId": "1",
+      "width": 16384,
+      "height": 16384,
+      "objectCount": 956,
+      "settlementCount": 67,
+      "humanSlots": 5,
+      "aiSlots": 5,
+      "payloadCount": 25,
+      "gridCount": 6,
+      "parsedSettlements": 67,
+      "endpointCount": 262,
+      "exactUniqueTowerEndpoints": 257,
+      "sourcePayloads": [
+        {
+          "name": "Terrain.decor.grid",
+          "bytes": 131092,
+          "sha256": "b4d6b4221e579e60c5bfcc11533ed0c8a84a49ef8528b3c40dbb96d4afa2a01d"
+        },
+        {
+          "name": "Terrain.height.grid",
+          "bytes": 262164,
+          "sha256": "95883b0841e48f7ae1056c69510ce7ad6038443398c2c0474d279cafbd251158"
+        },
+        {
+          "name": "Terrain.light.grid",
+          "bytes": 262164,
+          "sha256": "11c31827bf4077e6b945525a3f15dc13228c4de9755b9060ac797a58cff8e969"
+        },
+        {
+          "name": "Terrain.pass.grid",
+          "bytes": 131092,
+          "sha256": "bf1dfb10a62b1d91ffbcb53f00c04e3a45385e0707a3ab0271c79d3d4792957e"
+        },
+        {
+          "name": "Terrain.terrain.grid",
+          "bytes": 32788,
+          "sha256": "6480e1110461d5a44e1057ad049b2dc410ce6cdd17828f22d39eb4f361f55672"
+        },
+        {
+          "name": "Terrain.trans.grid",
+          "bytes": 32788,
+          "sha256": "38bea391ac4473dd2ab37b7539386807c7b3e56f3cd0c8b5c4dd9c54d3a40b24"
+        },
+        {
+          "name": "game.xml",
+          "bytes": 520,
+          "sha256": "b9a7164136b61bf4462ff59c86e8ac84af809fae1ef27e5fab38c8d1ef4d81b3"
+        },
+        {
+          "name": "map.obj.xml",
+          "bytes": 214590,
+          "sha256": "672c4dd4e199f075244eb13a3d7ef6d66d1119f64d0188487e7e68423b51752d"
+        },
+        {
+          "name": "map.xml",
+          "bytes": 242,
+          "sha256": "19bb7f05850adef0f1946f6ba09e33f37b9d240f51931d063607df4aa7e5cfff"
+        },
+        {
+          "name": "player0.xml",
+          "bytes": 329,
+          "sha256": "d4b06b2c5160cf040ee87c5246a8d852d1a47d2df38882ec43c00385a12cd13f"
+        },
+        {
+          "name": "player1.xml",
+          "bytes": 329,
+          "sha256": "274bdd149661d5db9f8fd87b84d164d542135017e57717edffaa9e05a5e6f7d1"
+        },
+        {
+          "name": "player10.xml",
+          "bytes": 328,
+          "sha256": "0c7435b808174c35701df5bf33a742bd21601cafe34071af126abfb2c968e361"
+        },
+        {
+          "name": "player11.xml",
+          "bytes": 329,
+          "sha256": "4657d5a6c125a976e2793ee31e559c59b78647741202941d5e437145ccf1f619"
+        },
+        {
+          "name": "player12.xml",
+          "bytes": 329,
+          "sha256": "49d5e737143f88621a6d20c386767da7aae42302407f0c6a3023fffd84ad9628"
+        },
+        {
+          "name": "player13.xml",
+          "bytes": 324,
+          "sha256": "b1f8a3d219a9d3a99a5afaff9dbd1a405e08105d40d22ec7668872b8ea75644a"
+        },
+        {
+          "name": "player14.xml",
+          "bytes": 325,
+          "sha256": "a9d35911e451201429bf7aa050e544cf042995f9bb8b9ddc8ad48163caa371e9"
+        },
+        {
+          "name": "player15.xml",
+          "bytes": 323,
+          "sha256": "d2267eac1b8319c3724445b7e7e413fe925707f22f84d58850e3cb49a52a5698"
+        },
+        {
+          "name": "player2.xml",
+          "bytes": 328,
+          "sha256": "864dc907e03716376cd9ea7ec3369f49f6ba24c84367ee7998a64c7567b8e3ad"
+        },
+        {
+          "name": "player3.xml",
+          "bytes": 327,
+          "sha256": "a2d75a38b9aef78f803044177232234c187453a309ef55699d9be6a9738ca064"
+        },
+        {
+          "name": "player4.xml",
+          "bytes": 328,
+          "sha256": "2d3657ac2bc2aa99a714f9b408b728abdebde5b7bc10ead1a8a18f9a09862791"
+        },
+        {
+          "name": "player5.xml",
+          "bytes": 332,
+          "sha256": "6385fd20461d7363f3736b8b001da495055092d081f7ec82acb6506e97d0b699"
+        },
+        {
+          "name": "player6.xml",
+          "bytes": 327,
+          "sha256": "3710b4cf9ff096373e660491c2f9182e723aee7340b820e7f16a0e4a5809d5a8"
+        },
+        {
+          "name": "player7.xml",
+          "bytes": 332,
+          "sha256": "568074a106ef7d20eb5ad3610152d2266f945ea3ad5a6fc8d42f966c33757eec"
+        },
+        {
+          "name": "player8.xml",
+          "bytes": 326,
+          "sha256": "7c0573e8b0322535d616942152cc8ac93cf69eb1a3a09631290a687615c228f3"
+        },
+        {
+          "name": "player9.xml",
+          "bytes": 325,
+          "sha256": "8739ded0e581bc75c2018ac9aa14c2ec7b62856a7d9731f9f90505ed5f21634e"
+        }
+      ]
+    },
+    {
+      "file": "Four kingdoms.BFHP",
+      "sourceSha256": "2702de0331541304b97f3afb4336cc3097406adfaa7879186db3f76e28e7aad8",
+      "mapId": "1",
+      "width": 16384,
+      "height": 16384,
+      "objectCount": 582,
+      "settlementCount": 41,
+      "humanSlots": 4,
+      "aiSlots": 4,
+      "payloadCount": 25,
+      "gridCount": 6,
+      "parsedSettlements": 41,
+      "endpointCount": 206,
+      "exactUniqueTowerEndpoints": 199,
+      "sourcePayloads": [
+        {
+          "name": "Terrain.decor.grid",
+          "bytes": 131092,
+          "sha256": "cc25e22224530f1c287d841fe350be4fc9bab526be913867dceab9aa73cc6f31"
+        },
+        {
+          "name": "Terrain.height.grid",
+          "bytes": 262164,
+          "sha256": "abcf0b7d64ea12d86f0f0ccc9815d62dbd5049ef6cf9a89e478999f537097cde"
+        },
+        {
+          "name": "Terrain.light.grid",
+          "bytes": 262164,
+          "sha256": "16d0b6449f4f1fb52e66b5725012002c41bf1fee1e1028fa76898c5e1b904db2"
+        },
+        {
+          "name": "Terrain.pass.grid",
+          "bytes": 131092,
+          "sha256": "450a092a6e4743ee39799dc9dc1fd5e2dfef34df9a0f0f611f300d583f469dfa"
+        },
+        {
+          "name": "Terrain.terrain.grid",
+          "bytes": 32788,
+          "sha256": "0aaf00fa4b6ffcbc935e9437d6829f54bb8db5491b4fedfff2a60a55f9cdd79c"
+        },
+        {
+          "name": "Terrain.trans.grid",
+          "bytes": 32788,
+          "sha256": "38bea391ac4473dd2ab37b7539386807c7b3e56f3cd0c8b5c4dd9c54d3a40b24"
+        },
+        {
+          "name": "game.xml",
+          "bytes": 476,
+          "sha256": "1c44f44562b56679c652eb08d8dabfa9d27bc7dc6bfdf3dfcb6ceec16718eb03"
+        },
+        {
+          "name": "map.obj.xml",
+          "bytes": 115308,
+          "sha256": "9312d7a505334c97d4009e5e6efd6a321eaef1cd186d23fa08c09c709c52274a"
+        },
+        {
+          "name": "map.xml",
+          "bytes": 241,
+          "sha256": "562ab716d91057cc74dbc672450f854fcf5f1fdb34bf84f1f8bfb6a2a7b5b0d5"
+        },
+        {
+          "name": "player0.xml",
+          "bytes": 328,
+          "sha256": "a553c7a1c382ccb2976473139e5d6c94a1dedd01fde80f5b44c1a8fa7db5a05d"
+        },
+        {
+          "name": "player1.xml",
+          "bytes": 331,
+          "sha256": "a07a979c1b28407227be1a4e28198d233b263dbb563533b82c7637bd7dd3889a"
+        },
+        {
+          "name": "player10.xml",
+          "bytes": 329,
+          "sha256": "3509298f819522600ba655e35505fe31e6af5e3a8bed9f087b98bb13d4bc219f"
+        },
+        {
+          "name": "player11.xml",
+          "bytes": 328,
+          "sha256": "e3e8a04759a1c47b5bad21e5a69dd67e6d134afae1078daf7404fbc9cce951ca"
+        },
+        {
+          "name": "player12.xml",
+          "bytes": 329,
+          "sha256": "49d5e737143f88621a6d20c386767da7aae42302407f0c6a3023fffd84ad9628"
+        },
+        {
+          "name": "player13.xml",
+          "bytes": 325,
+          "sha256": "20548756a2a71342d89a9fb9c9851dba8adefd6231ed8d3cf16150a657559376"
+        },
+        {
+          "name": "player14.xml",
+          "bytes": 325,
+          "sha256": "a9d35911e451201429bf7aa050e544cf042995f9bb8b9ddc8ad48163caa371e9"
+        },
+        {
+          "name": "player15.xml",
+          "bytes": 324,
+          "sha256": "08b42f339ec1a8d6ed28d47918eb6c6447a496b6a4b1a81b561e9040c7983b11"
+        },
+        {
+          "name": "player2.xml",
+          "bytes": 328,
+          "sha256": "c77377e51f1ef3ebc52fbc2b062c4e67fcdfd1b250cbae70d5ef8f945ac12ffa"
+        },
+        {
+          "name": "player3.xml",
+          "bytes": 326,
+          "sha256": "90ce8d17a50ce05244b873e9879444610f8b43cb116875ed744950c6f28bc107"
+        },
+        {
+          "name": "player4.xml",
+          "bytes": 327,
+          "sha256": "86b767d4a6367a111c314dd591e51a5b7a047e455c42857ae17245c30239e414"
+        },
+        {
+          "name": "player5.xml",
+          "bytes": 326,
+          "sha256": "3c0b1c221f901a4ead50be30ceedfbc0171fea1cc917aebe178f1f236cf47a8e"
+        },
+        {
+          "name": "player6.xml",
+          "bytes": 327,
+          "sha256": "3710b4cf9ff096373e660491c2f9182e723aee7340b820e7f16a0e4a5809d5a8"
+        },
+        {
+          "name": "player7.xml",
+          "bytes": 326,
+          "sha256": "4ee4864d04821e806d34f66aa04b1047b752f59bd9a34e3ad00840d2dcb6351a"
+        },
+        {
+          "name": "player8.xml",
+          "bytes": 325,
+          "sha256": "733b1cd8ed82fb9fa7dd55cd7c1f9a0e56382c698601bbe3c29f162391d3a84f"
+        },
+        {
+          "name": "player9.xml",
+          "bytes": 324,
+          "sha256": "85710eabd948a6c13c0fd45d8a78614fa0d2bbf22ddd5a430789af354e659a07"
+        }
+      ]
+    },
+    {
+      "file": "I of the sea.BFHP",
+      "sourceSha256": "b6b168ec93aae13bdfbb2f7fbd6a7ff8514703a39bf9dea2a583873e9db65a92",
+      "mapId": "1",
+      "width": 16384,
+      "height": 16384,
+      "objectCount": 645,
+      "settlementCount": 48,
+      "humanSlots": 4,
+      "aiSlots": 4,
+      "payloadCount": 25,
+      "gridCount": 6,
+      "parsedSettlements": 48,
+      "endpointCount": 146,
+      "exactUniqueTowerEndpoints": 138,
+      "sourcePayloads": [
+        {
+          "name": "Terrain.decor.grid",
+          "bytes": 131092,
+          "sha256": "e7ee940c1ac2124c05b8c7071df58a4eb47a9f8b53dbedf1526adc6a7a34e4bd"
+        },
+        {
+          "name": "Terrain.height.grid",
+          "bytes": 262164,
+          "sha256": "22de25bf410c391b42fd2ca8aed619f44ffdac426ea373f481717ec54208fca9"
+        },
+        {
+          "name": "Terrain.light.grid",
+          "bytes": 262164,
+          "sha256": "e49766b91240105e7fc78bc712f418511aa60ec089b718a73309fd71bdfd892c"
+        },
+        {
+          "name": "Terrain.pass.grid",
+          "bytes": 131092,
+          "sha256": "6fc9187672b0b0e66e9a2962150d89305139a176556512ee8c3d7938db5c76d0"
+        },
+        {
+          "name": "Terrain.terrain.grid",
+          "bytes": 32788,
+          "sha256": "4a83e3f459ab9f49d96fd0ec466f06783f9aaddc79d5ac0602187a21ef2930df"
+        },
+        {
+          "name": "Terrain.trans.grid",
+          "bytes": 32788,
+          "sha256": "38bea391ac4473dd2ab37b7539386807c7b3e56f3cd0c8b5c4dd9c54d3a40b24"
+        },
+        {
+          "name": "game.xml",
+          "bytes": 547,
+          "sha256": "9d7c725a239537a0361a89204ef68694e56285894e4ffcd756728c2581d0d414"
+        },
+        {
+          "name": "map.obj.xml",
+          "bytes": 132901,
+          "sha256": "0e03ee8c5abe8b1c5d94ab160fdaaf76da202e679ecbe8a3cc59f7d4dd593c83"
+        },
+        {
+          "name": "map.xml",
+          "bytes": 242,
+          "sha256": "63916d0ef96dc0bb922e4b62518cb186c318aaa3a0da46eb583baa060ff14852"
+        },
+        {
+          "name": "player0.xml",
+          "bytes": 329,
+          "sha256": "8bdc0d98687a8e32937857bd3fb6b1622dee260d6e25ce3b4c8516a60791b642"
+        },
+        {
+          "name": "player1.xml",
+          "bytes": 329,
+          "sha256": "f5c3a0b641940016e3270ddb03e82b8545874c3f2865c5940a4ae6a5999aea8e"
+        },
+        {
+          "name": "player10.xml",
+          "bytes": 329,
+          "sha256": "3509298f819522600ba655e35505fe31e6af5e3a8bed9f087b98bb13d4bc219f"
+        },
+        {
+          "name": "player11.xml",
+          "bytes": 329,
+          "sha256": "4657d5a6c125a976e2793ee31e559c59b78647741202941d5e437145ccf1f619"
+        },
+        {
+          "name": "player12.xml",
+          "bytes": 329,
+          "sha256": "49d5e737143f88621a6d20c386767da7aae42302407f0c6a3023fffd84ad9628"
+        },
+        {
+          "name": "player13.xml",
+          "bytes": 325,
+          "sha256": "20548756a2a71342d89a9fb9c9851dba8adefd6231ed8d3cf16150a657559376"
+        },
+        {
+          "name": "player14.xml",
+          "bytes": 324,
+          "sha256": "6822ba53b901aabcd75c64dedeaf0c54ce5a78bb695d3a0fc97711f784fa61cd"
+        },
+        {
+          "name": "player15.xml",
+          "bytes": 324,
+          "sha256": "08b42f339ec1a8d6ed28d47918eb6c6447a496b6a4b1a81b561e9040c7983b11"
+        },
+        {
+          "name": "player2.xml",
+          "bytes": 326,
+          "sha256": "06adb52134a60c4018e7cfd01164fa63c8a5fd6aab3667fce21ca7353f87b632"
+        },
+        {
+          "name": "player3.xml",
+          "bytes": 328,
+          "sha256": "609f56e089b4053796cc112f68a51928e52175757789f9a7e79d4447ec44f308"
+        },
+        {
+          "name": "player4.xml",
+          "bytes": 326,
+          "sha256": "412c980ecb53d147cc5ecfa981012c6867cf493bf6b0fd57953d2ac16c9d5ac7"
+        },
+        {
+          "name": "player5.xml",
+          "bytes": 326,
+          "sha256": "3c0b1c221f901a4ead50be30ceedfbc0171fea1cc917aebe178f1f236cf47a8e"
+        },
+        {
+          "name": "player6.xml",
+          "bytes": 327,
+          "sha256": "3710b4cf9ff096373e660491c2f9182e723aee7340b820e7f16a0e4a5809d5a8"
+        },
+        {
+          "name": "player7.xml",
+          "bytes": 326,
+          "sha256": "4ee4864d04821e806d34f66aa04b1047b752f59bd9a34e3ad00840d2dcb6351a"
+        },
+        {
+          "name": "player8.xml",
+          "bytes": 325,
+          "sha256": "733b1cd8ed82fb9fa7dd55cd7c1f9a0e56382c698601bbe3c29f162391d3a84f"
+        },
+        {
+          "name": "player9.xml",
+          "bytes": 325,
+          "sha256": "8739ded0e581bc75c2018ac9aa14c2ec7b62856a7d9731f9f90505ed5f21634e"
+        }
+      ]
+    },
+    {
+      "file": "Island chaos.BFHP",
+      "sourceSha256": "e3b806622feca10a168d44b03b99ee824c4e75d2a0aedf6f4a2ff665ea7fd6dc",
+      "mapId": "1",
+      "width": 16384,
+      "height": 16384,
+      "objectCount": 561,
+      "settlementCount": 52,
+      "humanSlots": 6,
+      "aiSlots": 6,
+      "payloadCount": 25,
+      "gridCount": 6,
+      "parsedSettlements": 52,
+      "endpointCount": 220,
+      "exactUniqueTowerEndpoints": 209,
+      "sourcePayloads": [
+        {
+          "name": "Terrain.decor.grid",
+          "bytes": 131092,
+          "sha256": "2806a73380ca91ead011660d60a75bad05ee561977757a7496bca8434e230642"
+        },
+        {
+          "name": "Terrain.height.grid",
+          "bytes": 262164,
+          "sha256": "c6a870cee8ee165ea0c00104eaf71dc937cfc483ef9f51768bbdff47aff09dac"
+        },
+        {
+          "name": "Terrain.light.grid",
+          "bytes": 262164,
+          "sha256": "f803f7ffc30aea0b3272ef92280c55d16c9695b39fdbec9dbc906336fbce1380"
+        },
+        {
+          "name": "Terrain.pass.grid",
+          "bytes": 131092,
+          "sha256": "f8541df84c7d84d3f0c75270c8e2dba0ad84962b5a78c5064ba6e0759a2e5459"
+        },
+        {
+          "name": "Terrain.terrain.grid",
+          "bytes": 32788,
+          "sha256": "17995020052255c169276f467a82fee242c937007013ba19e6a3affbcd5adbbf"
+        },
+        {
+          "name": "Terrain.trans.grid",
+          "bytes": 32788,
+          "sha256": "38bea391ac4473dd2ab37b7539386807c7b3e56f3cd0c8b5c4dd9c54d3a40b24"
+        },
+        {
+          "name": "game.xml",
+          "bytes": 574,
+          "sha256": "d8818b3ea258481754536821fa9ab602add70c8f4b34d52663a0da865a3a9631"
+        },
+        {
+          "name": "map.obj.xml",
+          "bytes": 111074,
+          "sha256": "e6ecbcfd6899596ac2d3c71b9b9c769fc838b198aa3fe8752ad0e4c7b07708f0"
+        },
+        {
+          "name": "map.xml",
+          "bytes": 240,
+          "sha256": "7c459841f522b0cb0e3fef7fc7072c20d49f744638eb51a7fec9cfddb7157852"
+        },
+        {
+          "name": "player0.xml",
+          "bytes": 327,
+          "sha256": "2f8610ac9eccbe6f99e041b4b736aeffa192eff743e4927b6a15e4be88b8d5cd"
+        },
+        {
+          "name": "player1.xml",
+          "bytes": 329,
+          "sha256": "e9fd8cf7af3dd0579154d20952f1523205b974ee1dd80a26ef615ac7d830b7fd"
+        },
+        {
+          "name": "player10.xml",
+          "bytes": 328,
+          "sha256": "0c7435b808174c35701df5bf33a742bd21601cafe34071af126abfb2c968e361"
+        },
+        {
+          "name": "player11.xml",
+          "bytes": 328,
+          "sha256": "e3e8a04759a1c47b5bad21e5a69dd67e6d134afae1078daf7404fbc9cce951ca"
+        },
+        {
+          "name": "player12.xml",
+          "bytes": 329,
+          "sha256": "49d5e737143f88621a6d20c386767da7aae42302407f0c6a3023fffd84ad9628"
+        },
+        {
+          "name": "player13.xml",
+          "bytes": 325,
+          "sha256": "20548756a2a71342d89a9fb9c9851dba8adefd6231ed8d3cf16150a657559376"
+        },
+        {
+          "name": "player14.xml",
+          "bytes": 325,
+          "sha256": "a9d35911e451201429bf7aa050e544cf042995f9bb8b9ddc8ad48163caa371e9"
+        },
+        {
+          "name": "player15.xml",
+          "bytes": 325,
+          "sha256": "2666b7afa3feeb5b76f18af9cd301adc4de87ebbb3a01c588b26fd9fb31c49be"
+        },
+        {
+          "name": "player2.xml",
+          "bytes": 327,
+          "sha256": "5204cf4cbe47f6fd8e34a045b635ba90442f94e48a1e0cc8e0ab4acbf349d5b0"
+        },
+        {
+          "name": "player3.xml",
+          "bytes": 328,
+          "sha256": "757aea2044c4ce35f7cd6605a560650aa2164018a5cdb5214adfa60f374a8a5c"
+        },
+        {
+          "name": "player4.xml",
+          "bytes": 329,
+          "sha256": "d79966a55021e760c88d327cd99b2adabfa36b46d49ad8998f2abab32801c2d3"
+        },
+        {
+          "name": "player5.xml",
+          "bytes": 331,
+          "sha256": "e2c8b02d0bbc9d4843d4f361d781a79528c2000ecc348431b7ff16e3cb816949"
+        },
+        {
+          "name": "player6.xml",
+          "bytes": 326,
+          "sha256": "b89566ed53f8cff8971df0681d16c3a5f0aabd233deb28e5293661b11906a2c7"
+        },
+        {
+          "name": "player7.xml",
+          "bytes": 326,
+          "sha256": "4ee4864d04821e806d34f66aa04b1047b752f59bd9a34e3ad00840d2dcb6351a"
+        },
+        {
+          "name": "player8.xml",
+          "bytes": 326,
+          "sha256": "7c0573e8b0322535d616942152cc8ac93cf69eb1a3a09631290a687615c228f3"
+        },
+        {
+          "name": "player9.xml",
+          "bytes": 325,
+          "sha256": "8739ded0e581bc75c2018ac9aa14c2ec7b62856a7d9731f9f90505ed5f21634e"
+        }
+      ]
+    },
+    {
+      "file": "Island troubles.BFHP",
+      "sourceSha256": "aaa5e85797a70ab7c914f720d0743dba9fe9de56ba5285ef88f9f9a739f2df40",
+      "mapId": "1",
+      "width": 32768,
+      "height": 32768,
+      "objectCount": 1119,
+      "settlementCount": 138,
+      "humanSlots": 8,
+      "aiSlots": 8,
+      "payloadCount": 25,
+      "gridCount": 6,
+      "parsedSettlements": 138,
+      "endpointCount": 292,
+      "exactUniqueTowerEndpoints": 279,
+      "sourcePayloads": [
+        {
+          "name": "Terrain.decor.grid",
+          "bytes": 524308,
+          "sha256": "adc0e7cf5cc9353ca8b3781795e0f9189108148464da291db60519c98809cd10"
+        },
+        {
+          "name": "Terrain.height.grid",
+          "bytes": 1048596,
+          "sha256": "a2f1eedef13a3b04fece6de4701d89610c6c1ac83f3977b3c4e8e97dcbea5d56"
+        },
+        {
+          "name": "Terrain.light.grid",
+          "bytes": 1048596,
+          "sha256": "12a2acb469b3b659728597ed74a8c852f0f3cf5444a4b9368dba8525a6819227"
+        },
+        {
+          "name": "Terrain.pass.grid",
+          "bytes": 524308,
+          "sha256": "3f8a9e1a8575e5c8f3bb250a699415133188a6b1a1067c857c228da923007369"
+        },
+        {
+          "name": "Terrain.terrain.grid",
+          "bytes": 131092,
+          "sha256": "397ee6e9442404ba2267f7314d080c5a350b214838f3fe6c84d766a655dddb3f"
+        },
+        {
+          "name": "Terrain.trans.grid",
+          "bytes": 131092,
+          "sha256": "514147e1b25e7f2c913619d7472e3032286b5c132193b7424c138a7906fec3d7"
+        },
+        {
+          "name": "game.xml",
+          "bytes": 506,
+          "sha256": "c47e351269cf7044938c0f087fe09d086ebe0e56b6fa860fc7a4aeaeb87104f6"
+        },
+        {
+          "name": "map.obj.xml",
+          "bytes": 233003,
+          "sha256": "4aa81cf19375af63b710f5a9dc14bed672d7d4b5bd7cd8a17b69ef1aa131edae"
+        },
+        {
+          "name": "map.xml",
+          "bytes": 242,
+          "sha256": "cac796bd8b81e3e94cfec47539bb202a3a0e9792b9287ac0d86ed3aad6182ae0"
+        },
+        {
+          "name": "player0.xml",
+          "bytes": 331,
+          "sha256": "0518a4303e3580f83b837d0f07cd5511ee25a64a0ed7879eeef1940ec60ae0e4"
+        },
+        {
+          "name": "player1.xml",
+          "bytes": 330,
+          "sha256": "f18dcbba08f0fef6684d14c16b74c1b4c0ebf7316ea93299780bdfe0a26a95d1"
+        },
+        {
+          "name": "player10.xml",
+          "bytes": 328,
+          "sha256": "0c7435b808174c35701df5bf33a742bd21601cafe34071af126abfb2c968e361"
+        },
+        {
+          "name": "player11.xml",
+          "bytes": 329,
+          "sha256": "4657d5a6c125a976e2793ee31e559c59b78647741202941d5e437145ccf1f619"
+        },
+        {
+          "name": "player12.xml",
+          "bytes": 328,
+          "sha256": "e0221e0c4e3596bc59c0ddf8e5bf461cf7fe9c0ffd4398032ad7142ac24da8e6"
+        },
+        {
+          "name": "player13.xml",
+          "bytes": 325,
+          "sha256": "20548756a2a71342d89a9fb9c9851dba8adefd6231ed8d3cf16150a657559376"
+        },
+        {
+          "name": "player14.xml",
+          "bytes": 330,
+          "sha256": "55bcf8d62f6d39609c69007e42ebe140408d3eb120719b77bf9cc929698c9519"
+        },
+        {
+          "name": "player15.xml",
+          "bytes": 324,
+          "sha256": "08b42f339ec1a8d6ed28d47918eb6c6447a496b6a4b1a81b561e9040c7983b11"
+        },
+        {
+          "name": "player2.xml",
+          "bytes": 329,
+          "sha256": "63e9be759cfac56117e800ee2d1d5adb0f3c038e36f59a6516302ba173bed988"
+        },
+        {
+          "name": "player3.xml",
+          "bytes": 327,
+          "sha256": "5266967f66dfb1a6e67e45846bdb58695a0e2809b44a49ca29efbf58fc2c96ef"
+        },
+        {
+          "name": "player4.xml",
+          "bytes": 330,
+          "sha256": "05b22f1432e0eca52e3a067a322c0a012ae6b2e8a7f19a4255aab37574610e77"
+        },
+        {
+          "name": "player5.xml",
+          "bytes": 329,
+          "sha256": "0c5c0fdc8494a1617951eead0c2d72b12817736fe7b3744763bd9795b190f321"
+        },
+        {
+          "name": "player6.xml",
+          "bytes": 329,
+          "sha256": "1ee9eb54d28a8aaa63f6b043a23453623d039c506693b74e92027c5fa445aecc"
+        },
+        {
+          "name": "player7.xml",
+          "bytes": 329,
+          "sha256": "63e3b3a7d653f7b748c4ab955d6af00938fac869de3754582034da198640b048"
+        },
+        {
+          "name": "player8.xml",
+          "bytes": 326,
+          "sha256": "7c0573e8b0322535d616942152cc8ac93cf69eb1a3a09631290a687615c228f3"
+        },
+        {
+          "name": "player9.xml",
+          "bytes": 325,
+          "sha256": "8739ded0e581bc75c2018ac9aa14c2ec7b62856a7d9731f9f90505ed5f21634e"
+        }
+      ]
+    },
+    {
+      "file": "Islands war.BFHP",
+      "sourceSha256": "b2567185e7b2c202e0efab36e15d48221090bda5f7c9c760d7c031e0ed5e7a27",
+      "mapId": "1",
+      "width": 16384,
+      "height": 16384,
+      "objectCount": 524,
+      "settlementCount": 53,
+      "humanSlots": 6,
+      "aiSlots": 6,
+      "payloadCount": 25,
+      "gridCount": 6,
+      "parsedSettlements": 53,
+      "endpointCount": 220,
+      "exactUniqueTowerEndpoints": 215,
+      "sourcePayloads": [
+        {
+          "name": "Terrain.decor.grid",
+          "bytes": 131092,
+          "sha256": "049627da2dd908c95bc18e7c25846b44c0206419f848ee4585c6cad93827d677"
+        },
+        {
+          "name": "Terrain.height.grid",
+          "bytes": 262164,
+          "sha256": "70efab10d65e2cf6d2802a72e2c10f5ad90c334a6a8fd62790f8fec87fd46a2c"
+        },
+        {
+          "name": "Terrain.light.grid",
+          "bytes": 262164,
+          "sha256": "8ad61e90b4738532f092e61656d876aea940af6bbbb404910641aad6c7689c83"
+        },
+        {
+          "name": "Terrain.pass.grid",
+          "bytes": 131092,
+          "sha256": "928158c6e452c83454b268885dbc3fb82bf3190f21360ec52cdf83c8a259f0b6"
+        },
+        {
+          "name": "Terrain.terrain.grid",
+          "bytes": 32788,
+          "sha256": "440cdef8e23777470aa40e9ac325ff54157b644e9be4dd0151047eaf270dca57"
+        },
+        {
+          "name": "Terrain.trans.grid",
+          "bytes": 32788,
+          "sha256": "38bea391ac4473dd2ab37b7539386807c7b3e56f3cd0c8b5c4dd9c54d3a40b24"
+        },
+        {
+          "name": "game.xml",
+          "bytes": 605,
+          "sha256": "47e67321753e9cfc58760ae0c38e0eead899ec95f71c6a8e188d7c346727cc22"
+        },
+        {
+          "name": "map.obj.xml",
+          "bytes": 104929,
+          "sha256": "54b71564090f9dd667f8acb17f1ad30eba73ae3879f61a93b6cc73824abe8cf1"
+        },
+        {
+          "name": "map.xml",
+          "bytes": 241,
+          "sha256": "b95b6a7f9ec626d88e008c554bfdbd5026663ad5341f0cfbb849022e78b00ab9"
+        },
+        {
+          "name": "player0.xml",
+          "bytes": 327,
+          "sha256": "dbb52b9e406e51af66fa5e0c5aeb1eb5add77de61178e14f91b2f9934ae1a81e"
+        },
+        {
+          "name": "player1.xml",
+          "bytes": 328,
+          "sha256": "866ce92b16693a14e087a9802be7a55fc16e26c9aadda5619dac955f54ddc787"
+        },
+        {
+          "name": "player10.xml",
+          "bytes": 328,
+          "sha256": "b47978eae6bff5fc663ab78925f08f3aa417ca6cd843dbcfd027c42c73755e62"
+        },
+        {
+          "name": "player11.xml",
+          "bytes": 328,
+          "sha256": "31e0ceba8074b766d87443e27f789fa500a9e2791a86d8c8faeee51412b6c1bc"
+        },
+        {
+          "name": "player12.xml",
+          "bytes": 329,
+          "sha256": "18557e01692165e61e8b7d344e85543e1b9f57051365f28e5c31a62fd8014739"
+        },
+        {
+          "name": "player13.xml",
+          "bytes": 328,
+          "sha256": "033e84ab318531ec1725309041492ed839f09acbe16b618b4e3f02711263d161"
+        },
+        {
+          "name": "player14.xml",
+          "bytes": 329,
+          "sha256": "c85f07bf74c37abe02108d2aef3e5e25924a922ecb1837269681610e75ce8d63"
+        },
+        {
+          "name": "player15.xml",
+          "bytes": 326,
+          "sha256": "dd810ce7c0ef61f52599d6fc57373a16361ebee1b06e53cb92f781c24e6a011c"
+        },
+        {
+          "name": "player2.xml",
+          "bytes": 326,
+          "sha256": "ff04cb08b5bd9fc20ed1ee3bdff2c5ddd6e255a216cdaf00bbeddb8ef8b4eab6"
+        },
+        {
+          "name": "player3.xml",
+          "bytes": 329,
+          "sha256": "e762d08491fd0257950463293371af2f8c0acad6e02db1244f02a0c233552db8"
+        },
+        {
+          "name": "player4.xml",
+          "bytes": 328,
+          "sha256": "2b7e91f9b48e8c7699edaf9996cd0ff211b0c56ce85ab14366302d9007c99482"
+        },
+        {
+          "name": "player5.xml",
+          "bytes": 330,
+          "sha256": "97d1b8e8c3bef67e95d4c7c696e583c6bcbdae3dea18b48c888ce3aed2e3537b"
+        },
+        {
+          "name": "player6.xml",
+          "bytes": 332,
+          "sha256": "e6eb84df7cfc9790988a4c703e5f55d165fdd0c2469ee2e340a0930494de3f5c"
+        },
+        {
+          "name": "player7.xml",
+          "bytes": 331,
+          "sha256": "d3444428b580a5c73c15a9168ef35aef333632526b745b0a8aab0cdfb99413cc"
+        },
+        {
+          "name": "player8.xml",
+          "bytes": 326,
+          "sha256": "fc8625f8c8e60f98a06d6cc5d22c4ba2c7b39ac5946ee18883ffe50a8d2bcedb"
+        },
+        {
+          "name": "player9.xml",
+          "bytes": 324,
+          "sha256": "85710eabd948a6c13c0fd45d8a78614fa0d2bbf22ddd5a430789af354e659a07"
+        }
+      ]
+    },
+    {
+      "file": "Mountain Battlegrounds.BFHP",
+      "sourceSha256": "bf0b1c0722f94d74f91a6db423c722f316fe87967f18d91a849e17a53cb47bbe",
+      "mapId": "1",
+      "width": 16384,
+      "height": 16384,
+      "objectCount": 450,
+      "settlementCount": 64,
+      "humanSlots": 4,
+      "aiSlots": 4,
+      "payloadCount": 25,
+      "gridCount": 6,
+      "parsedSettlements": 64,
+      "endpointCount": 146,
+      "exactUniqueTowerEndpoints": 144,
+      "sourcePayloads": [
+        {
+          "name": "Terrain.decor.grid",
+          "bytes": 131092,
+          "sha256": "40315f2a4f995a8b3ad55938d8aa0d73d43b53c2b7870e54ac56a83b0111c1d4"
+        },
+        {
+          "name": "Terrain.height.grid",
+          "bytes": 262164,
+          "sha256": "6c0b9df6c87e33fb1b55061bb84e80c7b9c897bce610c4c5dd1b0d2b9016a1a8"
+        },
+        {
+          "name": "Terrain.light.grid",
+          "bytes": 262164,
+          "sha256": "4681edcc8e2fda6aef03351c5f7c3f0ee81826e6a65253149025e2e8f4a0e928"
+        },
+        {
+          "name": "Terrain.pass.grid",
+          "bytes": 131092,
+          "sha256": "be6cfbd81875f11d05f9138ac7c629cf1fcdd097b9eea835bcec8abe469b2efc"
+        },
+        {
+          "name": "Terrain.terrain.grid",
+          "bytes": 32788,
+          "sha256": "707b479ae0ce00a79ace440f4f4ce66bcf17412be27315c7bcb0be7ea2fcaef8"
+        },
+        {
+          "name": "Terrain.trans.grid",
+          "bytes": 32788,
+          "sha256": "38bea391ac4473dd2ab37b7539386807c7b3e56f3cd0c8b5c4dd9c54d3a40b24"
+        },
+        {
+          "name": "game.xml",
+          "bytes": 475,
+          "sha256": "d3fa2f96aada5336a28c956be80cab95105ffb357233f9d4aae6f6101ace3d23"
+        },
+        {
+          "name": "map.obj.xml",
+          "bytes": 94998,
+          "sha256": "f902bb1c1bc995cfc6cad73950b1260c93589c9dff5cf07e8943b95042cb6825"
+        },
+        {
+          "name": "map.xml",
+          "bytes": 240,
+          "sha256": "6152e3401f5ac3bbc7cd81c8b31f1f2167ee1c8a3c0749a84dd699d365b76bee"
+        },
+        {
+          "name": "player0.xml",
+          "bytes": 327,
+          "sha256": "9579b1097cf8f65e9ee8c27c38620597723e1693f6d6d59f5ad90308e7c5457f"
+        },
+        {
+          "name": "player1.xml",
+          "bytes": 330,
+          "sha256": "7daa8172e42a07dbb655f6d4939ac14ee62d289ad74b63bdb9db79e058e38adf"
+        },
+        {
+          "name": "player10.xml",
+          "bytes": 329,
+          "sha256": "3509298f819522600ba655e35505fe31e6af5e3a8bed9f087b98bb13d4bc219f"
+        },
+        {
+          "name": "player11.xml",
+          "bytes": 328,
+          "sha256": "e3e8a04759a1c47b5bad21e5a69dd67e6d134afae1078daf7404fbc9cce951ca"
+        },
+        {
+          "name": "player12.xml",
+          "bytes": 329,
+          "sha256": "49d5e737143f88621a6d20c386767da7aae42302407f0c6a3023fffd84ad9628"
+        },
+        {
+          "name": "player13.xml",
+          "bytes": 325,
+          "sha256": "20548756a2a71342d89a9fb9c9851dba8adefd6231ed8d3cf16150a657559376"
+        },
+        {
+          "name": "player14.xml",
+          "bytes": 324,
+          "sha256": "6822ba53b901aabcd75c64dedeaf0c54ce5a78bb695d3a0fc97711f784fa61cd"
+        },
+        {
+          "name": "player15.xml",
+          "bytes": 324,
+          "sha256": "08b42f339ec1a8d6ed28d47918eb6c6447a496b6a4b1a81b561e9040c7983b11"
+        },
+        {
+          "name": "player2.xml",
+          "bytes": 327,
+          "sha256": "0db01be81958792629c9561188670e2e0aff525a91e36f3e4223cec006a066d5"
+        },
+        {
+          "name": "player3.xml",
+          "bytes": 329,
+          "sha256": "15c4a82c3ab58dbcbad2030bdf9f28088df20a022a20f3cc3f5bd81c58ee979b"
+        },
+        {
+          "name": "player4.xml",
+          "bytes": 327,
+          "sha256": "86b767d4a6367a111c314dd591e51a5b7a047e455c42857ae17245c30239e414"
+        },
+        {
+          "name": "player5.xml",
+          "bytes": 327,
+          "sha256": "4526721a7ddab7620ade5a090233abf7c3f7d0404d03bcc764ce6bf27bcec949"
+        },
+        {
+          "name": "player6.xml",
+          "bytes": 326,
+          "sha256": "b89566ed53f8cff8971df0681d16c3a5f0aabd233deb28e5293661b11906a2c7"
+        },
+        {
+          "name": "player7.xml",
+          "bytes": 327,
+          "sha256": "82a69f7fd57a2763c447b53edd407160647520379fefce3196917478aea58f84"
+        },
+        {
+          "name": "player8.xml",
+          "bytes": 325,
+          "sha256": "733b1cd8ed82fb9fa7dd55cd7c1f9a0e56382c698601bbe3c29f162391d3a84f"
+        },
+        {
+          "name": "player9.xml",
+          "bytes": 325,
+          "sha256": "8739ded0e581bc75c2018ac9aa14c2ec7b62856a7d9731f9f90505ed5f21634e"
+        }
+      ]
+    },
+    {
+      "file": "North and South.BFHP",
+      "sourceSha256": "f36d96a98e0381b023f740127cda09ae9d6a4e17806819398c21eae1796ba76b",
+      "mapId": "1",
+      "width": 16384,
+      "height": 16384,
+      "objectCount": 524,
+      "settlementCount": 41,
+      "humanSlots": 6,
+      "aiSlots": 6,
+      "payloadCount": 25,
+      "gridCount": 6,
+      "parsedSettlements": 41,
+      "endpointCount": 220,
+      "exactUniqueTowerEndpoints": 212,
+      "sourcePayloads": [
+        {
+          "name": "Terrain.decor.grid",
+          "bytes": 131092,
+          "sha256": "a6f121d315dd926625c54f266f1ae2f7d362cfa3eb64151b07b6785a2064805d"
+        },
+        {
+          "name": "Terrain.height.grid",
+          "bytes": 262164,
+          "sha256": "96cc688e8e6b97cfa2fc74c2d776d4aad3497f42d0ec6ec5a4d58557de5d76ee"
+        },
+        {
+          "name": "Terrain.light.grid",
+          "bytes": 262164,
+          "sha256": "63d0005da656f40c93963ad2f72a8bf84c300d96b0456d653f50e577a0034183"
+        },
+        {
+          "name": "Terrain.pass.grid",
+          "bytes": 131092,
+          "sha256": "7ce0f25341efab17166be3b513f14ad8729e7dc97b664e0d36cb415381b5a958"
+        },
+        {
+          "name": "Terrain.terrain.grid",
+          "bytes": 32788,
+          "sha256": "6287509e11d02544db8258c749a7d6ddcf3c491f07c0142315d81bab303e54b1"
+        },
+        {
+          "name": "Terrain.trans.grid",
+          "bytes": 32788,
+          "sha256": "38bea391ac4473dd2ab37b7539386807c7b3e56f3cd0c8b5c4dd9c54d3a40b24"
+        },
+        {
+          "name": "game.xml",
+          "bytes": 513,
+          "sha256": "61b2d47c7be38738339bc7c9d6c3b1b5251cdb06003c9e4c2e51cbeba53054e3"
+        },
+        {
+          "name": "map.obj.xml",
+          "bytes": 101220,
+          "sha256": "8e84f2bc35840abd4921804c5b21c0d78de705c7f308dd36762ff280b2029e6b"
+        },
+        {
+          "name": "map.xml",
+          "bytes": 242,
+          "sha256": "806ed40a162cbbb8638166e3c28c93451d2bf72f07df6eed0234be75973237fc"
+        },
+        {
+          "name": "player0.xml",
+          "bytes": 329,
+          "sha256": "a461311246d7d828f244e38f563eb0caa7ec35c5da373970bb0da11805474494"
+        },
+        {
+          "name": "player1.xml",
+          "bytes": 329,
+          "sha256": "ceb806cdb499410983615a347017e25f0da8f33404c5455c852acf2dd0b7767d"
+        },
+        {
+          "name": "player10.xml",
+          "bytes": 328,
+          "sha256": "0c7435b808174c35701df5bf33a742bd21601cafe34071af126abfb2c968e361"
+        },
+        {
+          "name": "player11.xml",
+          "bytes": 329,
+          "sha256": "4657d5a6c125a976e2793ee31e559c59b78647741202941d5e437145ccf1f619"
+        },
+        {
+          "name": "player12.xml",
+          "bytes": 329,
+          "sha256": "49d5e737143f88621a6d20c386767da7aae42302407f0c6a3023fffd84ad9628"
+        },
+        {
+          "name": "player13.xml",
+          "bytes": 324,
+          "sha256": "b1f8a3d219a9d3a99a5afaff9dbd1a405e08105d40d22ec7668872b8ea75644a"
+        },
+        {
+          "name": "player14.xml",
+          "bytes": 332,
+          "sha256": "50fe9df2cc79566561eca83c18a472dd2f330045554fed44b2fada9718476d95"
+        },
+        {
+          "name": "player15.xml",
+          "bytes": 325,
+          "sha256": "2666b7afa3feeb5b76f18af9cd301adc4de87ebbb3a01c588b26fd9fb31c49be"
+        },
+        {
+          "name": "player2.xml",
+          "bytes": 326,
+          "sha256": "3b9d8af3fba3cb61b1940555054e41522329d53467c622f8658d5fa8505b4e80"
+        },
+        {
+          "name": "player3.xml",
+          "bytes": 328,
+          "sha256": "905163bd8128674c68ff442b657838055b5933ea92bee27c523d2bcad2e45ce9"
+        },
+        {
+          "name": "player4.xml",
+          "bytes": 328,
+          "sha256": "06b61af135bace1a8065e286a47c37a64a18ff9e8e0b19072d331f2e0eaacb14"
+        },
+        {
+          "name": "player5.xml",
+          "bytes": 329,
+          "sha256": "ac675f6688a31ad776105581b4faac2ec0780a023fdddcb7922e0e12585771a0"
+        },
+        {
+          "name": "player6.xml",
+          "bytes": 334,
+          "sha256": "1acbd8c9ffbaa756dc3bd03b92b0249cf81f29b3b207492f61c908e472088780"
+        },
+        {
+          "name": "player7.xml",
+          "bytes": 327,
+          "sha256": "82a69f7fd57a2763c447b53edd407160647520379fefce3196917478aea58f84"
+        },
+        {
+          "name": "player8.xml",
+          "bytes": 326,
+          "sha256": "7c0573e8b0322535d616942152cc8ac93cf69eb1a3a09631290a687615c228f3"
+        },
+        {
+          "name": "player9.xml",
+          "bytes": 325,
+          "sha256": "8739ded0e581bc75c2018ac9aa14c2ec7b62856a7d9731f9f90505ed5f21634e"
+        }
+      ]
+    },
+    {
+      "file": "River of Teutons.BFHP",
+      "sourceSha256": "b32f066335c474037b22b9d34ba8e9c6f2335ec77f0ace2338d3a96ce7c77129",
+      "mapId": "1",
+      "width": 16384,
+      "height": 16384,
+      "objectCount": 424,
+      "settlementCount": 47,
+      "humanSlots": 6,
+      "aiSlots": 6,
+      "payloadCount": 25,
+      "gridCount": 6,
+      "parsedSettlements": 47,
+      "endpointCount": 218,
+      "exactUniqueTowerEndpoints": 211,
+      "sourcePayloads": [
+        {
+          "name": "Terrain.decor.grid",
+          "bytes": 131092,
+          "sha256": "f0dce6ce27a97f7ceffa10f12c35621a1fab0732240ec9af4aab8e5ef3b4e6c3"
+        },
+        {
+          "name": "Terrain.height.grid",
+          "bytes": 262164,
+          "sha256": "d1e813ac134e73fc4702fae645da27c09d2d96b4d6b6ce504c7749a8aa65db51"
+        },
+        {
+          "name": "Terrain.light.grid",
+          "bytes": 262164,
+          "sha256": "b1d514e464adfe5c754a282a8af17b70735baf6254eb425dec430bf1110de0b8"
+        },
+        {
+          "name": "Terrain.pass.grid",
+          "bytes": 131092,
+          "sha256": "451bd2d689491c3b6fc77b81e9e2a7391962f7a9030df3a58e3efd0be0ddaaa6"
+        },
+        {
+          "name": "Terrain.terrain.grid",
+          "bytes": 32788,
+          "sha256": "07778f8d3162c4ae676c9f30520ad9c3c8e1c53c63ba9a79c8e0066a75a264ab"
+        },
+        {
+          "name": "Terrain.trans.grid",
+          "bytes": 32788,
+          "sha256": "38bea391ac4473dd2ab37b7539386807c7b3e56f3cd0c8b5c4dd9c54d3a40b24"
+        },
+        {
+          "name": "game.xml",
+          "bytes": 521,
+          "sha256": "4ffc30f3b0b5e47915ad7f65aface53a6830a7704b387ababe0c41b5f2f4da1d"
+        },
+        {
+          "name": "map.obj.xml",
+          "bytes": 83251,
+          "sha256": "246fd17991d5dbc64646e24077d559498fd94be039565cedcfcf0cb74041fb2a"
+        },
+        {
+          "name": "map.xml",
+          "bytes": 242,
+          "sha256": "5817f6165c8cec06fdfb3b9f646627ea4b5d96295aac1e5934f11f73a08a766e"
+        },
+        {
+          "name": "player0.xml",
+          "bytes": 329,
+          "sha256": "86216c94e25d9fb9fa006fe2f017be0866a58b34c6f8f2a98267d7485a266999"
+        },
+        {
+          "name": "player1.xml",
+          "bytes": 330,
+          "sha256": "479612910a6ffe305935c06f5cd8f23204ac67e359367952b9a73e43e249b0f9"
+        },
+        {
+          "name": "player10.xml",
+          "bytes": 328,
+          "sha256": "0c7435b808174c35701df5bf33a742bd21601cafe34071af126abfb2c968e361"
+        },
+        {
+          "name": "player11.xml",
+          "bytes": 329,
+          "sha256": "4657d5a6c125a976e2793ee31e559c59b78647741202941d5e437145ccf1f619"
+        },
+        {
+          "name": "player12.xml",
+          "bytes": 329,
+          "sha256": "49d5e737143f88621a6d20c386767da7aae42302407f0c6a3023fffd84ad9628"
+        },
+        {
+          "name": "player13.xml",
+          "bytes": 324,
+          "sha256": "b1f8a3d219a9d3a99a5afaff9dbd1a405e08105d40d22ec7668872b8ea75644a"
+        },
+        {
+          "name": "player14.xml",
+          "bytes": 325,
+          "sha256": "a9d35911e451201429bf7aa050e544cf042995f9bb8b9ddc8ad48163caa371e9"
+        },
+        {
+          "name": "player15.xml",
+          "bytes": 325,
+          "sha256": "2666b7afa3feeb5b76f18af9cd301adc4de87ebbb3a01c588b26fd9fb31c49be"
+        },
+        {
+          "name": "player2.xml",
+          "bytes": 328,
+          "sha256": "19ad3424dfd0753132a557dbaec97a375ba1a32a4ea0a9d4814031e1186f3623"
+        },
+        {
+          "name": "player3.xml",
+          "bytes": 326,
+          "sha256": "3734e5e727d5ca3e9e25e85e3ec0c12fdbe3ae1d87eed276001c3867844bd9ab"
+        },
+        {
+          "name": "player4.xml",
+          "bytes": 328,
+          "sha256": "cca36c47adb94e4a9c4c429ead5a5c7c8d7ea3aa4ade630c27c046dbd30fa829"
+        },
+        {
+          "name": "player5.xml",
+          "bytes": 330,
+          "sha256": "940e6dcc1ccc90d8a9f1e915a272a0d6e15cffa061ad10ecfb838bd2c7534351"
+        },
+        {
+          "name": "player6.xml",
+          "bytes": 326,
+          "sha256": "b89566ed53f8cff8971df0681d16c3a5f0aabd233deb28e5293661b11906a2c7"
+        },
+        {
+          "name": "player7.xml",
+          "bytes": 327,
+          "sha256": "82a69f7fd57a2763c447b53edd407160647520379fefce3196917478aea58f84"
+        },
+        {
+          "name": "player8.xml",
+          "bytes": 326,
+          "sha256": "7c0573e8b0322535d616942152cc8ac93cf69eb1a3a09631290a687615c228f3"
+        },
+        {
+          "name": "player9.xml",
+          "bytes": 325,
+          "sha256": "8739ded0e581bc75c2018ac9aa14c2ec7b62856a7d9731f9f90505ed5f21634e"
+        }
+      ]
+    },
+    {
+      "file": "Riverside.bfhp",
+      "sourceSha256": "ad41e71246a557a078973f043d26e69f89cc2f34f0a780a56aaf9687b0ea9833",
+      "mapId": "1",
+      "width": 8192,
+      "height": 8192,
+      "objectCount": 274,
+      "settlementCount": 12,
+      "humanSlots": 2,
+      "aiSlots": 2,
+      "payloadCount": 25,
+      "gridCount": 6,
+      "parsedSettlements": 12,
+      "endpointCount": 100,
+      "exactUniqueTowerEndpoints": 97,
+      "sourcePayloads": [
+        {
+          "name": "Terrain.decor.grid",
+          "bytes": 32788,
+          "sha256": "176763746f27fc23b6ed1b7924aac189ee96154c9387a483813297c20b48f901"
+        },
+        {
+          "name": "Terrain.height.grid",
+          "bytes": 65556,
+          "sha256": "5ce7515d5a2e1d7e8b2950d5774f34cf0caf1ebbaae226875ae510ade0250a8d"
+        },
+        {
+          "name": "Terrain.light.grid",
+          "bytes": 65556,
+          "sha256": "1230b3c10380976c2714bd587d5891a97760a2800681aa3b3e02c5c6c0d54e13"
+        },
+        {
+          "name": "Terrain.pass.grid",
+          "bytes": 32788,
+          "sha256": "4f3aec396e3b75933ff6d8a854ca2162fc1adcdb0175485e2740796b98fa45ca"
+        },
+        {
+          "name": "Terrain.terrain.grid",
+          "bytes": 8212,
+          "sha256": "d17d7dc49bb2b34e2847ecbba645a04f98a903653e57abad8e4e27049ed93270"
+        },
+        {
+          "name": "Terrain.trans.grid",
+          "bytes": 8212,
+          "sha256": "68c56da4fc2ee4394f892e25beac7ac35f0ded31b8462f2825e5429ad05b5d42"
+        },
+        {
+          "name": "game.xml",
+          "bytes": 486,
+          "sha256": "797e153fb4b96a6242912e0e1b44552aeebf36553def4169c4eaa56aabeb01f6"
+        },
+        {
+          "name": "map.obj.xml",
+          "bytes": 49545,
+          "sha256": "6a7635175f4fcdaf5089e62085eb2a0ffdeccaf044330e17b5088642b26246fc"
+        },
+        {
+          "name": "map.xml",
+          "bytes": 233,
+          "sha256": "982a1c2433527fd7764df9c9e52f61f36e49a95343608dfccc5416bf037b3bf8"
+        },
+        {
+          "name": "player0.xml",
+          "bytes": 329,
+          "sha256": "82a39504347071dde65a8d5eba943098b789057e621d7067e1d54c5732c40b86"
+        },
+        {
+          "name": "player1.xml",
+          "bytes": 328,
+          "sha256": "b5926b39c2562285a13c2cd748ac198e254a5bbe613d5fb5c2036d4fa084a834"
+        },
+        {
+          "name": "player10.xml",
+          "bytes": 328,
+          "sha256": "b47978eae6bff5fc663ab78925f08f3aa417ca6cd843dbcfd027c42c73755e62"
+        },
+        {
+          "name": "player11.xml",
+          "bytes": 328,
+          "sha256": "31e0ceba8074b766d87443e27f789fa500a9e2791a86d8c8faeee51412b6c1bc"
+        },
+        {
+          "name": "player12.xml",
+          "bytes": 329,
+          "sha256": "18557e01692165e61e8b7d344e85543e1b9f57051365f28e5c31a62fd8014739"
+        },
+        {
+          "name": "player13.xml",
+          "bytes": 328,
+          "sha256": "033e84ab318531ec1725309041492ed839f09acbe16b618b4e3f02711263d161"
+        },
+        {
+          "name": "player14.xml",
+          "bytes": 329,
+          "sha256": "c85f07bf74c37abe02108d2aef3e5e25924a922ecb1837269681610e75ce8d63"
+        },
+        {
+          "name": "player15.xml",
+          "bytes": 328,
+          "sha256": "a1a408dbf3155758be636cc48e559f83791003ff9147fa0c8da59f94c73ce2d9"
+        },
+        {
+          "name": "player2.xml",
+          "bytes": 327,
+          "sha256": "73c61fcab8a28e0ac8649c22ed7aac13b4fe480b8ff09ba1247971f54879d545"
+        },
+        {
+          "name": "player3.xml",
+          "bytes": 326,
+          "sha256": "0723599bf8828db5c13e7e09aca402450550ba67598145d4558a479df8b61a85"
+        },
+        {
+          "name": "player4.xml",
+          "bytes": 327,
+          "sha256": "d43e7c8b4838b44ec075a4b4bd8150b975b68ec6b78315ac26944c6a6a99ef86"
+        },
+        {
+          "name": "player5.xml",
+          "bytes": 327,
+          "sha256": "0afc38d8a8490a9bb2b84d91d4074621fa8468704740f0f0f3ba4fbdf56a22a0"
+        },
+        {
+          "name": "player6.xml",
+          "bytes": 325,
+          "sha256": "afcd3ce48fcbc0bc4044e528e883f0d060420cbc18edff54ae1dce665e793711"
+        },
+        {
+          "name": "player7.xml",
+          "bytes": 326,
+          "sha256": "7fbc99f9871fa9e549ab50407845ee8d7b3a0b8cd3cb8dba5952724bee76fe6f"
+        },
+        {
+          "name": "player8.xml",
+          "bytes": 326,
+          "sha256": "fc8625f8c8e60f98a06d6cc5d22c4ba2c7b39ac5946ee18883ffe50a8d2bcedb"
+        },
+        {
+          "name": "player9.xml",
+          "bytes": 324,
+          "sha256": "85710eabd948a6c13c0fd45d8a78614fa0d2bbf22ddd5a430789af354e659a07"
+        }
+      ]
+    },
+    {
+      "file": "Shattered lands.BFHP",
+      "sourceSha256": "b0e6f13d4cc39d88ca982bd163caa6a95bf80c875db5da7620a49432df4f84f8",
+      "mapId": "1",
+      "width": 16384,
+      "height": 16384,
+      "objectCount": 613,
+      "settlementCount": 66,
+      "humanSlots": 8,
+      "aiSlots": 8,
+      "payloadCount": 25,
+      "gridCount": 6,
+      "parsedSettlements": 66,
+      "endpointCount": 318,
+      "exactUniqueTowerEndpoints": 303,
+      "sourcePayloads": [
+        {
+          "name": "Terrain.decor.grid",
+          "bytes": 131092,
+          "sha256": "de490b49dab2b4221ea1002bb68d5b853eb99632e1592e7794b8aa2b6573918e"
+        },
+        {
+          "name": "Terrain.height.grid",
+          "bytes": 262164,
+          "sha256": "eeca1270d2beaffe1471bbb5b7597c0fd8d04dcd2768e31df5fb031e5def052a"
+        },
+        {
+          "name": "Terrain.light.grid",
+          "bytes": 262164,
+          "sha256": "21d815fa450af7a5e0e043311f605fa378704066e462c3c9d445b32a79bb3efb"
+        },
+        {
+          "name": "Terrain.pass.grid",
+          "bytes": 131092,
+          "sha256": "8a194cd33c58e013bcee29e0217de5ab61af8e418cead74c108064c4a330f346"
+        },
+        {
+          "name": "Terrain.terrain.grid",
+          "bytes": 32788,
+          "sha256": "981160b3f1105df45e432fd0f0d46fedbf19194706cad197e5adb62668974625"
+        },
+        {
+          "name": "Terrain.trans.grid",
+          "bytes": 32788,
+          "sha256": "38bea391ac4473dd2ab37b7539386807c7b3e56f3cd0c8b5c4dd9c54d3a40b24"
+        },
+        {
+          "name": "game.xml",
+          "bytes": 560,
+          "sha256": "9beaeec59bb0fa9e6891e37a28531e4ec64c3305796149eef10bd0c2a207e226"
+        },
+        {
+          "name": "map.obj.xml",
+          "bytes": 119679,
+          "sha256": "971fde3361d14c3065cdec818a47f472197fe35761d1002f4a480e38318e335d"
+        },
+        {
+          "name": "map.xml",
+          "bytes": 241,
+          "sha256": "819989f2daeac5361995a52e920b55a412b6c584daeeeeeac95345343859d34d"
+        },
+        {
+          "name": "player0.xml",
+          "bytes": 329,
+          "sha256": "e60d201269e3ca41805fa10bfb435d8971c824e7f7d811312f9484da6f9627b4"
+        },
+        {
+          "name": "player1.xml",
+          "bytes": 328,
+          "sha256": "cdfce30d7499420ed7571c9a449f0575a094d898b07226f46f49c3a227803475"
+        },
+        {
+          "name": "player10.xml",
+          "bytes": 328,
+          "sha256": "b47978eae6bff5fc663ab78925f08f3aa417ca6cd843dbcfd027c42c73755e62"
+        },
+        {
+          "name": "player11.xml",
+          "bytes": 328,
+          "sha256": "31e0ceba8074b766d87443e27f789fa500a9e2791a86d8c8faeee51412b6c1bc"
+        },
+        {
+          "name": "player12.xml",
+          "bytes": 329,
+          "sha256": "18557e01692165e61e8b7d344e85543e1b9f57051365f28e5c31a62fd8014739"
+        },
+        {
+          "name": "player13.xml",
+          "bytes": 328,
+          "sha256": "033e84ab318531ec1725309041492ed839f09acbe16b618b4e3f02711263d161"
+        },
+        {
+          "name": "player14.xml",
+          "bytes": 329,
+          "sha256": "c85f07bf74c37abe02108d2aef3e5e25924a922ecb1837269681610e75ce8d63"
+        },
+        {
+          "name": "player15.xml",
+          "bytes": 326,
+          "sha256": "dd810ce7c0ef61f52599d6fc57373a16361ebee1b06e53cb92f781c24e6a011c"
+        },
+        {
+          "name": "player2.xml",
+          "bytes": 326,
+          "sha256": "29a264eb9943f1414a3ac0163978eb009c214fdb025f22189fdcca791e5b7612"
+        },
+        {
+          "name": "player3.xml",
+          "bytes": 327,
+          "sha256": "ad1dd3c8f6b8b571c0774129b461f7ada69e7ef914c9f8c6cab7903c19032f2f"
+        },
+        {
+          "name": "player4.xml",
+          "bytes": 327,
+          "sha256": "bd3650a234467452fb0536214ca9eb1c5b21ee8a0e51d1eb46fb82bf6088ea49"
+        },
+        {
+          "name": "player5.xml",
+          "bytes": 330,
+          "sha256": "ab2dcaa5035c1b80fefe1ebe0fc551a8ba22bfbb0ee2b352553cfe3185f2cd40"
+        },
+        {
+          "name": "player6.xml",
+          "bytes": 329,
+          "sha256": "5c1e88f550f6201e2903f732fb1bec846a4a70371e6e1da2129af4f3bebd94bd"
+        },
+        {
+          "name": "player7.xml",
+          "bytes": 328,
+          "sha256": "872db547ba52dc6675d779a8844f674028762296571b40ba7b2ac90e1e1e0265"
+        },
+        {
+          "name": "player8.xml",
+          "bytes": 326,
+          "sha256": "fc8625f8c8e60f98a06d6cc5d22c4ba2c7b39ac5946ee18883ffe50a8d2bcedb"
+        },
+        {
+          "name": "player9.xml",
+          "bytes": 324,
+          "sha256": "85710eabd948a6c13c0fd45d8a78614fa0d2bbf22ddd5a430789af354e659a07"
+        }
+      ]
+    },
+    {
+      "file": "The battle for survival.BFHP",
+      "sourceSha256": "ac8fb6c3010a7c69c4f270dae7813ffa0458ed06c73c896abb9adf10b12dc190",
+      "mapId": "1",
+      "width": 16384,
+      "height": 16384,
+      "objectCount": 518,
+      "settlementCount": 54,
+      "humanSlots": 5,
+      "aiSlots": 0,
+      "payloadCount": 25,
+      "gridCount": 6,
+      "parsedSettlements": 54,
+      "endpointCount": 186,
+      "exactUniqueTowerEndpoints": 180,
+      "sourcePayloads": [
+        {
+          "name": "Terrain.decor.grid",
+          "bytes": 131092,
+          "sha256": "147fce6d2b2b047510199d3dafaad484abda85593a79c5851c816c66fc2963f3"
+        },
+        {
+          "name": "Terrain.height.grid",
+          "bytes": 262164,
+          "sha256": "ba911e60e6bdd1fc097fa77c92e330a7a7317c824a2509b2085a8751040543d8"
+        },
+        {
+          "name": "Terrain.light.grid",
+          "bytes": 262164,
+          "sha256": "b27b583f363045fe10fc4d2b6f2acecee382673fcd3e1ca2f56cb62954ce6f11"
+        },
+        {
+          "name": "Terrain.pass.grid",
+          "bytes": 131092,
+          "sha256": "f75c61d5329149582a18c507f5b2a3391eaca614453237a0d8723fdc84a6900b"
+        },
+        {
+          "name": "Terrain.terrain.grid",
+          "bytes": 32788,
+          "sha256": "3a8f174ad30f229c1e453bf180b55c21097949fa5f4ab649ddf8f94d3ded162d"
+        },
+        {
+          "name": "Terrain.trans.grid",
+          "bytes": 32788,
+          "sha256": "38bea391ac4473dd2ab37b7539386807c7b3e56f3cd0c8b5c4dd9c54d3a40b24"
+        },
+        {
+          "name": "game.xml",
+          "bytes": 535,
+          "sha256": "33f33f11004ff3672eca86eb406a8a9855e8cef352bc5b02e2c48527a97ea7d7"
+        },
+        {
+          "name": "map.obj.xml",
+          "bytes": 105751,
+          "sha256": "50e13aba0c7e9ced3b35d4f23b66360c4c2b2098ea2cd4e399d4bd794bec56e9"
+        },
+        {
+          "name": "map.xml",
+          "bytes": 242,
+          "sha256": "ac14cfd694f0651d592bc1231f7d666e99bebee1141d7272d39ec5cf870e25f1"
+        },
+        {
+          "name": "player0.xml",
+          "bytes": 330,
+          "sha256": "2e62b3187b4bb7d8dce500e06cc1f195d000f5c1f602f9301e20ca1dce08545a"
+        },
+        {
+          "name": "player1.xml",
+          "bytes": 331,
+          "sha256": "dfc1b545cc4ad3c6024457e2da8f1471649b5fc94d3a5a48cdc6073565d06847"
+        },
+        {
+          "name": "player10.xml",
+          "bytes": 329,
+          "sha256": "3509298f819522600ba655e35505fe31e6af5e3a8bed9f087b98bb13d4bc219f"
+        },
+        {
+          "name": "player11.xml",
+          "bytes": 328,
+          "sha256": "e3e8a04759a1c47b5bad21e5a69dd67e6d134afae1078daf7404fbc9cce951ca"
+        },
+        {
+          "name": "player12.xml",
+          "bytes": 329,
+          "sha256": "49d5e737143f88621a6d20c386767da7aae42302407f0c6a3023fffd84ad9628"
+        },
+        {
+          "name": "player13.xml",
+          "bytes": 325,
+          "sha256": "20548756a2a71342d89a9fb9c9851dba8adefd6231ed8d3cf16150a657559376"
+        },
+        {
+          "name": "player14.xml",
+          "bytes": 324,
+          "sha256": "6822ba53b901aabcd75c64dedeaf0c54ce5a78bb695d3a0fc97711f784fa61cd"
+        },
+        {
+          "name": "player15.xml",
+          "bytes": 324,
+          "sha256": "08b42f339ec1a8d6ed28d47918eb6c6447a496b6a4b1a81b561e9040c7983b11"
+        },
+        {
+          "name": "player2.xml",
+          "bytes": 328,
+          "sha256": "68c1710aa000a273bd1f1773032e4e21fd1143c9f9e14e7ed59b42c42ef35f9d"
+        },
+        {
+          "name": "player3.xml",
+          "bytes": 328,
+          "sha256": "a0cf1c7842dd76127d5b67031d756b79ccc733d350a869b83bb8cb38d3c516b0"
+        },
+        {
+          "name": "player4.xml",
+          "bytes": 329,
+          "sha256": "392718762b00f01ad07ef1f00fb969f11c6a2a3c0fc6aab14016a1271e934663"
+        },
+        {
+          "name": "player5.xml",
+          "bytes": 326,
+          "sha256": "3c0b1c221f901a4ead50be30ceedfbc0171fea1cc917aebe178f1f236cf47a8e"
+        },
+        {
+          "name": "player6.xml",
+          "bytes": 326,
+          "sha256": "b89566ed53f8cff8971df0681d16c3a5f0aabd233deb28e5293661b11906a2c7"
+        },
+        {
+          "name": "player7.xml",
+          "bytes": 326,
+          "sha256": "4ee4864d04821e806d34f66aa04b1047b752f59bd9a34e3ad00840d2dcb6351a"
+        },
+        {
+          "name": "player8.xml",
+          "bytes": 325,
+          "sha256": "733b1cd8ed82fb9fa7dd55cd7c1f9a0e56382c698601bbe3c29f162391d3a84f"
+        },
+        {
+          "name": "player9.xml",
+          "bytes": 325,
+          "sha256": "8739ded0e581bc75c2018ac9aa14c2ec7b62856a7d9731f9f90505ed5f21634e"
+        }
+      ]
+    },
+    {
+      "file": "The cross shaped islands.BFHP",
+      "sourceSha256": "f3602237738d7f06d6950f7921fc438df9128ef02ac09941bb9120b539c413b3",
+      "mapId": "1",
+      "width": 16384,
+      "height": 16384,
+      "objectCount": 1139,
+      "settlementCount": 36,
+      "humanSlots": 4,
+      "aiSlots": 4,
+      "payloadCount": 25,
+      "gridCount": 6,
+      "parsedSettlements": 36,
+      "endpointCount": 148,
+      "exactUniqueTowerEndpoints": 146,
+      "sourcePayloads": [
+        {
+          "name": "Terrain.decor.grid",
+          "bytes": 131092,
+          "sha256": "12b2dbff2f50a42bc1fdc7f272960acb03c97a98546e8051d037855453537d4f"
+        },
+        {
+          "name": "Terrain.height.grid",
+          "bytes": 262164,
+          "sha256": "cb3088bec5c81b7c2bc662743f2b895216ad9cf7b37509e3ad4a63b77cb7a0ea"
+        },
+        {
+          "name": "Terrain.light.grid",
+          "bytes": 262164,
+          "sha256": "0708d6aaa92b713a50233e680b056d1835e3342c7dc35ad2cfc60216a34dd1c3"
+        },
+        {
+          "name": "Terrain.pass.grid",
+          "bytes": 131092,
+          "sha256": "71989f7c8253cf82c646d82d28f9248cff64b14a36f5d663e5d193cc65c3624f"
+        },
+        {
+          "name": "Terrain.terrain.grid",
+          "bytes": 32788,
+          "sha256": "30fb9c0c907e497a973db8846e1e44113dc08fde1021047913d9c5711160d673"
+        },
+        {
+          "name": "Terrain.trans.grid",
+          "bytes": 32788,
+          "sha256": "38bea391ac4473dd2ab37b7539386807c7b3e56f3cd0c8b5c4dd9c54d3a40b24"
+        },
+        {
+          "name": "game.xml",
+          "bytes": 452,
+          "sha256": "0562956599f20842bea41606b51e5a10e5a78467132698af77a8f443c2accb78"
+        },
+        {
+          "name": "map.obj.xml",
+          "bytes": 164397,
+          "sha256": "365c8633dd1148a0deb655d5223df671d8295d3c911f90d59b6ee69ab8e26a69"
+        },
+        {
+          "name": "map.xml",
+          "bytes": 242,
+          "sha256": "6a4171e59944e2373bd71f2e0e15c4a44a87bbd4dc03ad0a431896bdff2110f6"
+        },
+        {
+          "name": "player0.xml",
+          "bytes": 330,
+          "sha256": "d71a475ef3c986b7043b5544816fa60e0576242827f7ad906c248f81e389bf84"
+        },
+        {
+          "name": "player1.xml",
+          "bytes": 331,
+          "sha256": "19f187653f95aad460fb84aa6770b12e881e0a0c8dabd535a9fe613f25b76948"
+        },
+        {
+          "name": "player10.xml",
+          "bytes": 329,
+          "sha256": "3509298f819522600ba655e35505fe31e6af5e3a8bed9f087b98bb13d4bc219f"
+        },
+        {
+          "name": "player11.xml",
+          "bytes": 329,
+          "sha256": "4657d5a6c125a976e2793ee31e559c59b78647741202941d5e437145ccf1f619"
+        },
+        {
+          "name": "player12.xml",
+          "bytes": 328,
+          "sha256": "e0221e0c4e3596bc59c0ddf8e5bf461cf7fe9c0ffd4398032ad7142ac24da8e6"
+        },
+        {
+          "name": "player13.xml",
+          "bytes": 324,
+          "sha256": "b1f8a3d219a9d3a99a5afaff9dbd1a405e08105d40d22ec7668872b8ea75644a"
+        },
+        {
+          "name": "player14.xml",
+          "bytes": 324,
+          "sha256": "6822ba53b901aabcd75c64dedeaf0c54ce5a78bb695d3a0fc97711f784fa61cd"
+        },
+        {
+          "name": "player15.xml",
+          "bytes": 325,
+          "sha256": "2666b7afa3feeb5b76f18af9cd301adc4de87ebbb3a01c588b26fd9fb31c49be"
+        },
+        {
+          "name": "player2.xml",
+          "bytes": 325,
+          "sha256": "8fd3b5f04e35eea02ef41b126fe2b8e526555bd02c995599a6f1e94ae63445ef"
+        },
+        {
+          "name": "player3.xml",
+          "bytes": 328,
+          "sha256": "156a1e9ca45f93afda6ba7c2cf831131f8054c97cb30efe14485cfa9ed1daaf4"
+        },
+        {
+          "name": "player4.xml",
+          "bytes": 326,
+          "sha256": "412c980ecb53d147cc5ecfa981012c6867cf493bf6b0fd57953d2ac16c9d5ac7"
+        },
+        {
+          "name": "player5.xml",
+          "bytes": 327,
+          "sha256": "4526721a7ddab7620ade5a090233abf7c3f7d0404d03bcc764ce6bf27bcec949"
+        },
+        {
+          "name": "player6.xml",
+          "bytes": 327,
+          "sha256": "3710b4cf9ff096373e660491c2f9182e723aee7340b820e7f16a0e4a5809d5a8"
+        },
+        {
+          "name": "player7.xml",
+          "bytes": 326,
+          "sha256": "4ee4864d04821e806d34f66aa04b1047b752f59bd9a34e3ad00840d2dcb6351a"
+        },
+        {
+          "name": "player8.xml",
+          "bytes": 326,
+          "sha256": "7c0573e8b0322535d616942152cc8ac93cf69eb1a3a09631290a687615c228f3"
+        },
+        {
+          "name": "player9.xml",
+          "bytes": 325,
+          "sha256": "8739ded0e581bc75c2018ac9aa14c2ec7b62856a7d9731f9f90505ed5f21634e"
+        }
+      ]
+    },
+    {
+      "file": "The deadly triangle.BFHP",
+      "sourceSha256": "2fbe83b894d000aced5e285bdd63b08ef0156a850e0fd47a04f7b5aea1cd6dea",
+      "mapId": "1",
+      "width": 16384,
+      "height": 16384,
+      "objectCount": 437,
+      "settlementCount": 37,
+      "humanSlots": 3,
+      "aiSlots": 3,
+      "payloadCount": 25,
+      "gridCount": 6,
+      "parsedSettlements": 37,
+      "endpointCount": 106,
+      "exactUniqueTowerEndpoints": 104,
+      "sourcePayloads": [
+        {
+          "name": "Terrain.decor.grid",
+          "bytes": 131092,
+          "sha256": "f8a568b58257a73bc43541bc96967c90e102e6426fafb1a823790dc562d8af66"
+        },
+        {
+          "name": "Terrain.height.grid",
+          "bytes": 262164,
+          "sha256": "8ef9a9f91c3d9ecc558b668734e57c8d8697a7aaa07047eb0b475401218c49d1"
+        },
+        {
+          "name": "Terrain.light.grid",
+          "bytes": 262164,
+          "sha256": "5f528e76dcb8dd862d5888d3b1790fa0ce93de025dedf6e90a49bf0150801dc6"
+        },
+        {
+          "name": "Terrain.pass.grid",
+          "bytes": 131092,
+          "sha256": "c05b23871323d727dd2e19570e2f44f71dffbe3bc6dd296336c0876c3c1795f9"
+        },
+        {
+          "name": "Terrain.terrain.grid",
+          "bytes": 32788,
+          "sha256": "89ac501dd0f7a2e5e9a37356cf38edcd4b4f37bf959258e8879ba82af3b5a4ad"
+        },
+        {
+          "name": "Terrain.trans.grid",
+          "bytes": 32788,
+          "sha256": "38bea391ac4473dd2ab37b7539386807c7b3e56f3cd0c8b5c4dd9c54d3a40b24"
+        },
+        {
+          "name": "game.xml",
+          "bytes": 539,
+          "sha256": "11b539c823f95ac2e3a3a26627a8b4ec52a48c5e1025ee570402ab66e6f03227"
+        },
+        {
+          "name": "map.obj.xml",
+          "bytes": 88895,
+          "sha256": "df2994be2649e720ba394b370985d62019a27f8d146984f3d8ddec85ff78101b"
+        },
+        {
+          "name": "map.xml",
+          "bytes": 242,
+          "sha256": "6d0d7427f3c0cf669dded795d4031a30e07b1c007fb9e5d63a3627fceec73881"
+        },
+        {
+          "name": "player0.xml",
+          "bytes": 329,
+          "sha256": "80ebdfe1626f0c7ea6a84b424c5f4c6ef9fed951f1cd8599ce9d5c17ddae148e"
+        },
+        {
+          "name": "player1.xml",
+          "bytes": 329,
+          "sha256": "9429e12682795ccd6e66f46590baf5ed9acb2d401e228cc57251ae679033ab60"
+        },
+        {
+          "name": "player10.xml",
+          "bytes": 329,
+          "sha256": "3509298f819522600ba655e35505fe31e6af5e3a8bed9f087b98bb13d4bc219f"
+        },
+        {
+          "name": "player11.xml",
+          "bytes": 329,
+          "sha256": "4657d5a6c125a976e2793ee31e559c59b78647741202941d5e437145ccf1f619"
+        },
+        {
+          "name": "player12.xml",
+          "bytes": 328,
+          "sha256": "e0221e0c4e3596bc59c0ddf8e5bf461cf7fe9c0ffd4398032ad7142ac24da8e6"
+        },
+        {
+          "name": "player13.xml",
+          "bytes": 324,
+          "sha256": "b1f8a3d219a9d3a99a5afaff9dbd1a405e08105d40d22ec7668872b8ea75644a"
+        },
+        {
+          "name": "player14.xml",
+          "bytes": 325,
+          "sha256": "a9d35911e451201429bf7aa050e544cf042995f9bb8b9ddc8ad48163caa371e9"
+        },
+        {
+          "name": "player15.xml",
+          "bytes": 325,
+          "sha256": "2666b7afa3feeb5b76f18af9cd301adc4de87ebbb3a01c588b26fd9fb31c49be"
+        },
+        {
+          "name": "player2.xml",
+          "bytes": 326,
+          "sha256": "0baac157cfdf41598c1ac7ed443f6c1dc81046ce5326043c2a5c6b939981e075"
+        },
+        {
+          "name": "player3.xml",
+          "bytes": 325,
+          "sha256": "f940039999cc9f12ebfbe422eb797f9271b13badbb98e7008fa5a6e3132c5644"
+        },
+        {
+          "name": "player4.xml",
+          "bytes": 326,
+          "sha256": "412c980ecb53d147cc5ecfa981012c6867cf493bf6b0fd57953d2ac16c9d5ac7"
+        },
+        {
+          "name": "player5.xml",
+          "bytes": 327,
+          "sha256": "4526721a7ddab7620ade5a090233abf7c3f7d0404d03bcc764ce6bf27bcec949"
+        },
+        {
+          "name": "player6.xml",
+          "bytes": 327,
+          "sha256": "3710b4cf9ff096373e660491c2f9182e723aee7340b820e7f16a0e4a5809d5a8"
+        },
+        {
+          "name": "player7.xml",
+          "bytes": 326,
+          "sha256": "4ee4864d04821e806d34f66aa04b1047b752f59bd9a34e3ad00840d2dcb6351a"
+        },
+        {
+          "name": "player8.xml",
+          "bytes": 326,
+          "sha256": "7c0573e8b0322535d616942152cc8ac93cf69eb1a3a09631290a687615c228f3"
+        },
+        {
+          "name": "player9.xml",
+          "bytes": 324,
+          "sha256": "85710eabd948a6c13c0fd45d8a78614fa0d2bbf22ddd5a430789af354e659a07"
+        }
+      ]
+    },
+    {
+      "file": "The fall of Avalon.BFHP",
+      "sourceSha256": "55cead8eb53473b0c44f57530142a22e90bffd23f8e759b7b6aed31d2952981d",
+      "mapId": "2",
+      "width": 16384,
+      "height": 16384,
+      "objectCount": 1359,
+      "settlementCount": 36,
+      "humanSlots": 8,
+      "aiSlots": 0,
+      "payloadCount": 25,
+      "gridCount": 6,
+      "parsedSettlements": 36,
+      "endpointCount": 564,
+      "exactUniqueTowerEndpoints": 564,
+      "sourcePayloads": [
+        {
+          "name": "Terrain.decor.grid",
+          "bytes": 131092,
+          "sha256": "6ea4c02800e8093a831f63017dbe978513fb5ff8737cb6aaef602456628551fe"
+        },
+        {
+          "name": "Terrain.height.grid",
+          "bytes": 262164,
+          "sha256": "c978b389130ccce21837bc3ca18561452dbb8676c53c856ea337f22e3145af40"
+        },
+        {
+          "name": "Terrain.light.grid",
+          "bytes": 262164,
+          "sha256": "715d5cefd48b05a6e578b55af9dfbe882e572caa9c535df4a22c5d616a2fa619"
+        },
+        {
+          "name": "Terrain.pass.grid",
+          "bytes": 131092,
+          "sha256": "c603fa78764ad1bf108fd2d2f334ef518859ca605d9f0af3459f93eee1231729"
+        },
+        {
+          "name": "Terrain.terrain.grid",
+          "bytes": 32788,
+          "sha256": "785597ce5d0a3f1fd2fa753c8b839859eec23208ecdcedea8165c2ceb5f94f99"
+        },
+        {
+          "name": "Terrain.trans.grid",
+          "bytes": 32788,
+          "sha256": "38bea391ac4473dd2ab37b7539386807c7b3e56f3cd0c8b5c4dd9c54d3a40b24"
+        },
+        {
+          "name": "game.xml",
+          "bytes": 644,
+          "sha256": "40279646dd5fb3f9a4f964e71830eca802e6ee8f021445efd278ddb312f1784f"
+        },
+        {
+          "name": "map.obj.xml",
+          "bytes": 291102,
+          "sha256": "32ec1de164882d7ab4bf700c6a20d56f95e349722731b9e3aed279f00a7b8c85"
+        },
+        {
+          "name": "map.xml",
+          "bytes": 252,
+          "sha256": "1f08c8ff6d7a92b5b580628310c6c9b249136c337b4be4a7b7e6f97e1ff5799d"
+        },
+        {
+          "name": "player0.xml",
+          "bytes": 338,
+          "sha256": "630740d60bdd59c228bad2ab739d2c282149495b462650c4deff4f66835d12a9"
+        },
+        {
+          "name": "player1.xml",
+          "bytes": 329,
+          "sha256": "d93a04d42b5ae456b1c5070e3d640417c6e8f41f438458e334a157cc468e356c"
+        },
+        {
+          "name": "player10.xml",
+          "bytes": 330,
+          "sha256": "277fa91dda9c5f52807f9d3856ae7fd837b75d00ef27e62e5a13d3ba1f68d3c0"
+        },
+        {
+          "name": "player11.xml",
+          "bytes": 330,
+          "sha256": "85f4575156968fd8ca5e31937cc2c30c703d402b6f7787387f217e349f2ce76f"
+        },
+        {
+          "name": "player12.xml",
+          "bytes": 330,
+          "sha256": "08367c1fd94b22bad335924345ad0316d8badf0eb42758f1e47c1106432e12f8"
+        },
+        {
+          "name": "player13.xml",
+          "bytes": 326,
+          "sha256": "fb50963b6eb0b4be73d7ca4beffb0fa19f247323dd10b2b96c5b5b6586a46904"
+        },
+        {
+          "name": "player14.xml",
+          "bytes": 326,
+          "sha256": "0b8a017c013e8e383774254a9af7a8f5e95978eb6df1e41b27031e3a232219ed"
+        },
+        {
+          "name": "player15.xml",
+          "bytes": 326,
+          "sha256": "96a9bd7d931f1927cb2e819c677afd0b3a39aa2ad776dc93211df28c67991439"
+        },
+        {
+          "name": "player2.xml",
+          "bytes": 329,
+          "sha256": "39865e3cbc1150723720f0d2a52b7218f813fc4960a829edfef650dcd3c36244"
+        },
+        {
+          "name": "player3.xml",
+          "bytes": 334,
+          "sha256": "2d261976bfa9b431957f7696afc5d23072714167545b9b0b6692fc9268ec662d"
+        },
+        {
+          "name": "player4.xml",
+          "bytes": 329,
+          "sha256": "f222fe7a2459f3f1695d1c5e460306c4c61cc5ee25a09c514abc39cbd4758863"
+        },
+        {
+          "name": "player5.xml",
+          "bytes": 330,
+          "sha256": "9e1677e3989982fe56d09b28e5deaadedf36b07b7b8c2c94389905c5539c4dee"
+        },
+        {
+          "name": "player6.xml",
+          "bytes": 330,
+          "sha256": "d39b1f6ba55cc3deb90c1955a08c0a0f85fe5b772ce76d4419c571097459c5ac"
+        },
+        {
+          "name": "player7.xml",
+          "bytes": 333,
+          "sha256": "5b486caa9a46c0f0dd614b11bb183c481edd356ca49f5e240d475ec6d655d974"
+        },
+        {
+          "name": "player8.xml",
+          "bytes": 327,
+          "sha256": "6400d28f26aaeaeb24e572afa69add9638ea2d0df324dd7666110c02970d178d"
+        },
+        {
+          "name": "player9.xml",
+          "bytes": 326,
+          "sha256": "34f58b0ebd12e75005acde2fb8f3b5b48af957babf86d09a3adf7f8f8594d14d"
+        }
+      ]
+    },
+    {
+      "file": "The mountain wall.BFHP",
+      "sourceSha256": "d1a32e1e2bcac84a4f89c100e6951534c0d314c67f69833104418dbf361608a1",
+      "mapId": "1",
+      "width": 16384,
+      "height": 16384,
+      "objectCount": 519,
+      "settlementCount": 54,
+      "humanSlots": 6,
+      "aiSlots": 6,
+      "payloadCount": 25,
+      "gridCount": 6,
+      "parsedSettlements": 54,
+      "endpointCount": 214,
+      "exactUniqueTowerEndpoints": 205,
+      "sourcePayloads": [
+        {
+          "name": "Terrain.decor.grid",
+          "bytes": 131092,
+          "sha256": "1c99bb678937d79b0d3151ba6c4ff745c8b13eff267bc453fbacdf5dfc10800e"
+        },
+        {
+          "name": "Terrain.height.grid",
+          "bytes": 262164,
+          "sha256": "dffe80ddda8d93acd529a1221c22f00ffb824781bd9802aa447a94295e608938"
+        },
+        {
+          "name": "Terrain.light.grid",
+          "bytes": 262164,
+          "sha256": "b8ab6df622d8801bf409dd99767093aabd9294caa511bdcf00ba17cf779c25a3"
+        },
+        {
+          "name": "Terrain.pass.grid",
+          "bytes": 131092,
+          "sha256": "d62ca63770faea68e48df766520a69173656a0350fc9aef343fb64ed3c7c81af"
+        },
+        {
+          "name": "Terrain.terrain.grid",
+          "bytes": 32788,
+          "sha256": "4b23274b45faa30536d7b0877ced6312e7b0dbd77a576fffeebaf82d84be7ae6"
+        },
+        {
+          "name": "Terrain.trans.grid",
+          "bytes": 32788,
+          "sha256": "38bea391ac4473dd2ab37b7539386807c7b3e56f3cd0c8b5c4dd9c54d3a40b24"
+        },
+        {
+          "name": "game.xml",
+          "bytes": 470,
+          "sha256": "4b2106f7ef84da4bbd7f06e0ed6b85d71ba15ab6797da215b31c46a22a4ba562"
+        },
+        {
+          "name": "map.obj.xml",
+          "bytes": 103469,
+          "sha256": "8b93daf21a329a6b5a66e4b4c66f0cf8d981d648482bb9b12526082a3b0f7a01"
+        },
+        {
+          "name": "map.xml",
+          "bytes": 241,
+          "sha256": "e265af05592e9c6b570c0f3e315bc3d29e8cd4b71eef94b1a132171c0768784e"
+        },
+        {
+          "name": "player0.xml",
+          "bytes": 328,
+          "sha256": "fec60126d45dc9ff31c3c87a5a77bdc49e0be8a948be1939ac0aa1ce58b68e29"
+        },
+        {
+          "name": "player1.xml",
+          "bytes": 330,
+          "sha256": "ae95b4954169ac2b927198fc469f993a7151920256a3f1d03667992acf35d12d"
+        },
+        {
+          "name": "player10.xml",
+          "bytes": 329,
+          "sha256": "3509298f819522600ba655e35505fe31e6af5e3a8bed9f087b98bb13d4bc219f"
+        },
+        {
+          "name": "player11.xml",
+          "bytes": 329,
+          "sha256": "4657d5a6c125a976e2793ee31e559c59b78647741202941d5e437145ccf1f619"
+        },
+        {
+          "name": "player12.xml",
+          "bytes": 328,
+          "sha256": "e0221e0c4e3596bc59c0ddf8e5bf461cf7fe9c0ffd4398032ad7142ac24da8e6"
+        },
+        {
+          "name": "player13.xml",
+          "bytes": 324,
+          "sha256": "b1f8a3d219a9d3a99a5afaff9dbd1a405e08105d40d22ec7668872b8ea75644a"
+        },
+        {
+          "name": "player14.xml",
+          "bytes": 325,
+          "sha256": "a9d35911e451201429bf7aa050e544cf042995f9bb8b9ddc8ad48163caa371e9"
+        },
+        {
+          "name": "player15.xml",
+          "bytes": 325,
+          "sha256": "2666b7afa3feeb5b76f18af9cd301adc4de87ebbb3a01c588b26fd9fb31c49be"
+        },
+        {
+          "name": "player2.xml",
+          "bytes": 326,
+          "sha256": "acc30723123c971f53511a4f5e39504d8432d374b1f91c9aaabb0e0321f7df05"
+        },
+        {
+          "name": "player3.xml",
+          "bytes": 328,
+          "sha256": "c252fb3b4cde733015c298352d6bfefb9f2c74d713852343052cf1a1a334e5c7"
+        },
+        {
+          "name": "player4.xml",
+          "bytes": 328,
+          "sha256": "125c9095ca7f491c67a4331e319f39040248814ef72f4a48149ce1e65b4285a0"
+        },
+        {
+          "name": "player5.xml",
+          "bytes": 329,
+          "sha256": "a03557356af17eeb48782f6920a254084d31c63989bf4752d6f46783774aca27"
+        },
+        {
+          "name": "player6.xml",
+          "bytes": 327,
+          "sha256": "3710b4cf9ff096373e660491c2f9182e723aee7340b820e7f16a0e4a5809d5a8"
+        },
+        {
+          "name": "player7.xml",
+          "bytes": 327,
+          "sha256": "82a69f7fd57a2763c447b53edd407160647520379fefce3196917478aea58f84"
+        },
+        {
+          "name": "player8.xml",
+          "bytes": 326,
+          "sha256": "7c0573e8b0322535d616942152cc8ac93cf69eb1a3a09631290a687615c228f3"
+        },
+        {
+          "name": "player9.xml",
+          "bytes": 324,
+          "sha256": "85710eabd948a6c13c0fd45d8a78614fa0d2bbf22ddd5a430789af354e659a07"
+        }
+      ]
+    },
+    {
+      "file": "The northern coast.BFHP",
+      "sourceSha256": "013f9ca73e442941a1ebb65c0ac7c27abcfdf7e504f29819fc07374498e7aa56",
+      "mapId": "1",
+      "width": 16384,
+      "height": 16384,
+      "objectCount": 334,
+      "settlementCount": 43,
+      "humanSlots": 4,
+      "aiSlots": 4,
+      "payloadCount": 25,
+      "gridCount": 6,
+      "parsedSettlements": 43,
+      "endpointCount": 148,
+      "exactUniqueTowerEndpoints": 145,
+      "sourcePayloads": [
+        {
+          "name": "Terrain.decor.grid",
+          "bytes": 131092,
+          "sha256": "8afc164bef49ede624d1c7d4dcc9199f5e364b076428ca11845a24a4d3dd82aa"
+        },
+        {
+          "name": "Terrain.height.grid",
+          "bytes": 262164,
+          "sha256": "5e5e68821b97f19b7a51bce957c6f3fbab93dac7798edfad92668090b6f9c676"
+        },
+        {
+          "name": "Terrain.light.grid",
+          "bytes": 262164,
+          "sha256": "4fac7ad587f4dc7deb2db7bd5b771c7ab2f2cf7d5eb5dbb38582a3b2abeb5f4a"
+        },
+        {
+          "name": "Terrain.pass.grid",
+          "bytes": 131092,
+          "sha256": "fd3f48078b6010d4de22261a6a05587f05293d9dd9252a9e4ead5345f2148a72"
+        },
+        {
+          "name": "Terrain.terrain.grid",
+          "bytes": 32788,
+          "sha256": "1fa48d3ddd7fbb7d816c14b522f2d29a4752bfef8f46413c2e25138e0ab1acdb"
+        },
+        {
+          "name": "Terrain.trans.grid",
+          "bytes": 32788,
+          "sha256": "38bea391ac4473dd2ab37b7539386807c7b3e56f3cd0c8b5c4dd9c54d3a40b24"
+        },
+        {
+          "name": "game.xml",
+          "bytes": 448,
+          "sha256": "569ea85c0a81e70d43a9a642e0082010bf5eb9565b946f7d4e152ce0316de9dc"
+        },
+        {
+          "name": "map.obj.xml",
+          "bytes": 67815,
+          "sha256": "f47bd38790c274f6ced2a45974ad3223ed6143b6994ba15c452ee7b1d9c81e8d"
+        },
+        {
+          "name": "map.xml",
+          "bytes": 242,
+          "sha256": "41a3c0201f67fc77fc377ed5aef100576364fa2e177ea5eced4b2db14d15eb89"
+        },
+        {
+          "name": "player0.xml",
+          "bytes": 329,
+          "sha256": "8623d65b17a2c7f51b313b8950a0bcee26bb28e2499fa1b1496bbcd3f7a68f46"
+        },
+        {
+          "name": "player1.xml",
+          "bytes": 329,
+          "sha256": "cd30730a3331d73585fd7e97d16c500fb3040c3847d173206d26440b05508552"
+        },
+        {
+          "name": "player10.xml",
+          "bytes": 328,
+          "sha256": "0c7435b808174c35701df5bf33a742bd21601cafe34071af126abfb2c968e361"
+        },
+        {
+          "name": "player11.xml",
+          "bytes": 329,
+          "sha256": "4657d5a6c125a976e2793ee31e559c59b78647741202941d5e437145ccf1f619"
+        },
+        {
+          "name": "player12.xml",
+          "bytes": 329,
+          "sha256": "49d5e737143f88621a6d20c386767da7aae42302407f0c6a3023fffd84ad9628"
+        },
+        {
+          "name": "player13.xml",
+          "bytes": 324,
+          "sha256": "b1f8a3d219a9d3a99a5afaff9dbd1a405e08105d40d22ec7668872b8ea75644a"
+        },
+        {
+          "name": "player14.xml",
+          "bytes": 324,
+          "sha256": "6822ba53b901aabcd75c64dedeaf0c54ce5a78bb695d3a0fc97711f784fa61cd"
+        },
+        {
+          "name": "player15.xml",
+          "bytes": 325,
+          "sha256": "2666b7afa3feeb5b76f18af9cd301adc4de87ebbb3a01c588b26fd9fb31c49be"
+        },
+        {
+          "name": "player2.xml",
+          "bytes": 327,
+          "sha256": "193db03c964e021e2b42b9110ab1737ad507ea2407dcd08be062d4cee4f0d899"
+        },
+        {
+          "name": "player3.xml",
+          "bytes": 327,
+          "sha256": "e5866851f12240a1f9e1c09520bf1b414c146ba9a3d40c59c98af1b7293caad8"
+        },
+        {
+          "name": "player4.xml",
+          "bytes": 326,
+          "sha256": "412c980ecb53d147cc5ecfa981012c6867cf493bf6b0fd57953d2ac16c9d5ac7"
+        },
+        {
+          "name": "player5.xml",
+          "bytes": 327,
+          "sha256": "4526721a7ddab7620ade5a090233abf7c3f7d0404d03bcc764ce6bf27bcec949"
+        },
+        {
+          "name": "player6.xml",
+          "bytes": 326,
+          "sha256": "b89566ed53f8cff8971df0681d16c3a5f0aabd233deb28e5293661b11906a2c7"
+        },
+        {
+          "name": "player7.xml",
+          "bytes": 326,
+          "sha256": "4ee4864d04821e806d34f66aa04b1047b752f59bd9a34e3ad00840d2dcb6351a"
+        },
+        {
+          "name": "player8.xml",
+          "bytes": 326,
+          "sha256": "7c0573e8b0322535d616942152cc8ac93cf69eb1a3a09631290a687615c228f3"
+        },
+        {
+          "name": "player9.xml",
+          "bytes": 325,
+          "sha256": "8739ded0e581bc75c2018ac9aa14c2ec7b62856a7d9731f9f90505ed5f21634e"
+        }
+      ]
+    },
+    {
+      "file": "The Teuton Sun.BFHP",
+      "sourceSha256": "1b0aac4968d0296e1a67db288bd26242179ef684dc8a17551ebb138170f210d9",
+      "mapId": "1",
+      "width": 32768,
+      "height": 32768,
+      "objectCount": 1210,
+      "settlementCount": 134,
+      "humanSlots": 8,
+      "aiSlots": 8,
+      "payloadCount": 25,
+      "gridCount": 6,
+      "parsedSettlements": 134,
+      "endpointCount": 352,
+      "exactUniqueTowerEndpoints": 342,
+      "sourcePayloads": [
+        {
+          "name": "Terrain.decor.grid",
+          "bytes": 524308,
+          "sha256": "2135ad88c1f5bf4eb2ccea4af9cd3f5ea297214508f5a520317c5f4eb880f73a"
+        },
+        {
+          "name": "Terrain.height.grid",
+          "bytes": 1048596,
+          "sha256": "43781a8cf89ed69bc797097815274f368c31a7d7a725a9f5bf9a6fe055761faf"
+        },
+        {
+          "name": "Terrain.light.grid",
+          "bytes": 1048596,
+          "sha256": "654ec469442898f2c371ff6815ae61f8fc9bf9a5991819e94cf2408a48300cdb"
+        },
+        {
+          "name": "Terrain.pass.grid",
+          "bytes": 524308,
+          "sha256": "95f93624b81b213746a81f4ec8a4851b3dcaf178f5392733dfca2cb600993496"
+        },
+        {
+          "name": "Terrain.terrain.grid",
+          "bytes": 131092,
+          "sha256": "429607f13eb33460b2c74120337723db7d200b56cefec285c8ba2cd8958ab1f7"
+        },
+        {
+          "name": "Terrain.trans.grid",
+          "bytes": 131092,
+          "sha256": "514147e1b25e7f2c913619d7472e3032286b5c132193b7424c138a7906fec3d7"
+        },
+        {
+          "name": "game.xml",
+          "bytes": 546,
+          "sha256": "05450af5a343b68bf17201b17a8d2ad7e852952c8d8c741f6310b3d9aafb920c"
+        },
+        {
+          "name": "map.obj.xml",
+          "bytes": 234932,
+          "sha256": "b51777031c8ec974bfa2e875f26ce8e715b72f5f90e39fbb73732c245ce84728"
+        },
+        {
+          "name": "map.xml",
+          "bytes": 242,
+          "sha256": "a5ef16eb2d2aec287643b660fff4eee8e58a6fc4673680f4de61df3d1cae30ee"
+        },
+        {
+          "name": "player0.xml",
+          "bytes": 329,
+          "sha256": "4cfd9e6e38dc7c80079a92bd62dc83f10abba2c18ece784c8a5c31abb893e2ff"
+        },
+        {
+          "name": "player1.xml",
+          "bytes": 329,
+          "sha256": "84b2db894f029db9e7a800560835ab43bc491c8350e1fcbac45a0775f025f61f"
+        },
+        {
+          "name": "player10.xml",
+          "bytes": 328,
+          "sha256": "0c7435b808174c35701df5bf33a742bd21601cafe34071af126abfb2c968e361"
+        },
+        {
+          "name": "player11.xml",
+          "bytes": 329,
+          "sha256": "4657d5a6c125a976e2793ee31e559c59b78647741202941d5e437145ccf1f619"
+        },
+        {
+          "name": "player12.xml",
+          "bytes": 329,
+          "sha256": "49d5e737143f88621a6d20c386767da7aae42302407f0c6a3023fffd84ad9628"
+        },
+        {
+          "name": "player13.xml",
+          "bytes": 324,
+          "sha256": "b1f8a3d219a9d3a99a5afaff9dbd1a405e08105d40d22ec7668872b8ea75644a"
+        },
+        {
+          "name": "player14.xml",
+          "bytes": 333,
+          "sha256": "71aa606282440deabbd13d9f34d252130b0ef6bdda8c662a7bf0b86e7f577263"
+        },
+        {
+          "name": "player15.xml",
+          "bytes": 325,
+          "sha256": "2666b7afa3feeb5b76f18af9cd301adc4de87ebbb3a01c588b26fd9fb31c49be"
+        },
+        {
+          "name": "player2.xml",
+          "bytes": 328,
+          "sha256": "9cabd4a0d85c0726dc122f088c0a4033059e291f3a3ec0dca7b548994b189f41"
+        },
+        {
+          "name": "player3.xml",
+          "bytes": 328,
+          "sha256": "e149c7cff91fad49948b2f5f8768d343080fc62ed5b6561a2dd55f0b91fb15ac"
+        },
+        {
+          "name": "player4.xml",
+          "bytes": 329,
+          "sha256": "9d42fa77b3e83dc53e744f1054c0a7d90e0ffdb0b381b57040bfbf3128eee032"
+        },
+        {
+          "name": "player5.xml",
+          "bytes": 331,
+          "sha256": "3cdd231a74a34d8560344d42bfe4728e0f91941417e68207ac7882f04bf7d7c4"
+        },
+        {
+          "name": "player6.xml",
+          "bytes": 329,
+          "sha256": "5b4744900a0e3c166f1e83567a520b7a876f615ec2cebf04d2f7df8dedcda73f"
+        },
+        {
+          "name": "player7.xml",
+          "bytes": 331,
+          "sha256": "031b2ea321476c4d3abc01c6165b7ae21279e069a079020502aabfcaaccbc178"
+        },
+        {
+          "name": "player8.xml",
+          "bytes": 326,
+          "sha256": "7c0573e8b0322535d616942152cc8ac93cf69eb1a3a09631290a687615c228f3"
+        },
+        {
+          "name": "player9.xml",
+          "bytes": 325,
+          "sha256": "8739ded0e581bc75c2018ac9aa14c2ec7b62856a7d9731f9f90505ed5f21634e"
+        }
+      ]
+    },
+    {
+      "file": "Trial of heroes.BFHP",
+      "sourceSha256": "0ff2e5946b67529fe245bb19feb77b81a305b27bf783b663f9f821a68ae64ae2",
+      "mapId": "1",
+      "width": 16384,
+      "height": 16384,
+      "objectCount": 527,
+      "settlementCount": 48,
+      "humanSlots": 4,
+      "aiSlots": 0,
+      "payloadCount": 25,
+      "gridCount": 6,
+      "parsedSettlements": 48,
+      "endpointCount": 146,
+      "exactUniqueTowerEndpoints": 144,
+      "sourcePayloads": [
+        {
+          "name": "Terrain.decor.grid",
+          "bytes": 131092,
+          "sha256": "2a9b28c0938a17c7bcd58559b98ae2b148ac1f709d1cc55df55e944adcaee6b6"
+        },
+        {
+          "name": "Terrain.height.grid",
+          "bytes": 262164,
+          "sha256": "33ebc019df56569e2842dcf1effffdcd84f12b086060e562875f0bae5450bb34"
+        },
+        {
+          "name": "Terrain.light.grid",
+          "bytes": 262164,
+          "sha256": "92acc227928c84c9c50a50bd77aef5e2cd6ada174dbb824b08b3f7f9c983f32b"
+        },
+        {
+          "name": "Terrain.pass.grid",
+          "bytes": 131092,
+          "sha256": "50f7eec3b26515f09359c2354af1952a1a8eda8971d233917f7801f0c8dbe204"
+        },
+        {
+          "name": "Terrain.terrain.grid",
+          "bytes": 32788,
+          "sha256": "ef9727bbb7cfcc555b7317d1067efe1f5ceaaf0115629910f1496b3d23c71295"
+        },
+        {
+          "name": "Terrain.trans.grid",
+          "bytes": 32788,
+          "sha256": "38bea391ac4473dd2ab37b7539386807c7b3e56f3cd0c8b5c4dd9c54d3a40b24"
+        },
+        {
+          "name": "game.xml",
+          "bytes": 490,
+          "sha256": "e59ad0e9498cdea88d2833a6c16a7a3a2d586fb7c3b91a33097e5562a4b04079"
+        },
+        {
+          "name": "map.obj.xml",
+          "bytes": 109536,
+          "sha256": "d7b35013278982ba8131f20134fbac928b8c232f6ddc2285d7bf0191684ddecd"
+        },
+        {
+          "name": "map.xml",
+          "bytes": 242,
+          "sha256": "684adae89ec8b83b158f897d518978fd1a348e478a1f0cceb6be08a05fc9517c"
+        },
+        {
+          "name": "player0.xml",
+          "bytes": 331,
+          "sha256": "9b31aba6ed06525834ce5549431914a8165eeb23c67293d30b29faf4cfa74166"
+        },
+        {
+          "name": "player1.xml",
+          "bytes": 330,
+          "sha256": "8ba87287f5b494e11d6ccb344cfec8f95c74fd6e17fb03ecf0c65f94f86d01f7"
+        },
+        {
+          "name": "player10.xml",
+          "bytes": 328,
+          "sha256": "0c7435b808174c35701df5bf33a742bd21601cafe34071af126abfb2c968e361"
+        },
+        {
+          "name": "player11.xml",
+          "bytes": 329,
+          "sha256": "4657d5a6c125a976e2793ee31e559c59b78647741202941d5e437145ccf1f619"
+        },
+        {
+          "name": "player12.xml",
+          "bytes": 329,
+          "sha256": "49d5e737143f88621a6d20c386767da7aae42302407f0c6a3023fffd84ad9628"
+        },
+        {
+          "name": "player13.xml",
+          "bytes": 324,
+          "sha256": "b1f8a3d219a9d3a99a5afaff9dbd1a405e08105d40d22ec7668872b8ea75644a"
+        },
+        {
+          "name": "player14.xml",
+          "bytes": 325,
+          "sha256": "a9d35911e451201429bf7aa050e544cf042995f9bb8b9ddc8ad48163caa371e9"
+        },
+        {
+          "name": "player15.xml",
+          "bytes": 325,
+          "sha256": "2666b7afa3feeb5b76f18af9cd301adc4de87ebbb3a01c588b26fd9fb31c49be"
+        },
+        {
+          "name": "player2.xml",
+          "bytes": 328,
+          "sha256": "f2677e1c3f11fa61968d19f3ecb7b64153f2762cb158697c3e2769a0f74b5f60"
+        },
+        {
+          "name": "player3.xml",
+          "bytes": 327,
+          "sha256": "d0be6ceedc8ceab76060f15735e037d8e616a7a47d821fdba26bd68d4492f7d5"
+        },
+        {
+          "name": "player4.xml",
+          "bytes": 326,
+          "sha256": "412c980ecb53d147cc5ecfa981012c6867cf493bf6b0fd57953d2ac16c9d5ac7"
+        },
+        {
+          "name": "player5.xml",
+          "bytes": 327,
+          "sha256": "4526721a7ddab7620ade5a090233abf7c3f7d0404d03bcc764ce6bf27bcec949"
+        },
+        {
+          "name": "player6.xml",
+          "bytes": 326,
+          "sha256": "b89566ed53f8cff8971df0681d16c3a5f0aabd233deb28e5293661b11906a2c7"
+        },
+        {
+          "name": "player7.xml",
+          "bytes": 326,
+          "sha256": "4ee4864d04821e806d34f66aa04b1047b752f59bd9a34e3ad00840d2dcb6351a"
+        },
+        {
+          "name": "player8.xml",
+          "bytes": 326,
+          "sha256": "7c0573e8b0322535d616942152cc8ac93cf69eb1a3a09631290a687615c228f3"
+        },
+        {
+          "name": "player9.xml",
+          "bytes": 325,
+          "sha256": "8739ded0e581bc75c2018ac9aa14c2ec7b62856a7d9731f9f90505ed5f21634e"
+        }
+      ]
+    },
+    {
+      "file": "Volcano.BFHP",
+      "sourceSha256": "6d3faf99473ca11ea5f0519aa63454169cb08fa3b9e7c42b4fe90e69ec27232d",
+      "mapId": "1",
+      "width": 8192,
+      "height": 8192,
+      "objectCount": 168,
+      "settlementCount": 12,
+      "humanSlots": 4,
+      "aiSlots": 4,
+      "payloadCount": 25,
+      "gridCount": 6,
+      "parsedSettlements": 12,
+      "endpointCount": 32,
+      "exactUniqueTowerEndpoints": 32,
+      "sourcePayloads": [
+        {
+          "name": "Terrain.decor.grid",
+          "bytes": 32788,
+          "sha256": "61e61d10bc2101a053e8eeea6c1ff4201743e4dcf4b9c4ce25528420e035fbbf"
+        },
+        {
+          "name": "Terrain.height.grid",
+          "bytes": 65556,
+          "sha256": "cacb4ed686008689d742f0b48eee5456556c1b9c5bd7607492da9cd2c6b84047"
+        },
+        {
+          "name": "Terrain.light.grid",
+          "bytes": 65556,
+          "sha256": "a1c70dcd86a78189600a4b28bf77ff978bdb08e22bf9274c2449665df7767bf8"
+        },
+        {
+          "name": "Terrain.pass.grid",
+          "bytes": 32788,
+          "sha256": "4ac2bc75e48b2eb7aac73cd1bc47a7d33a5a323ae2346a1b21c28fd7c3a6b49b"
+        },
+        {
+          "name": "Terrain.terrain.grid",
+          "bytes": 8212,
+          "sha256": "b4b249e725172ac3828c3fb4286119715ab97d13eeba96925ab1c00c0f097e25"
+        },
+        {
+          "name": "Terrain.trans.grid",
+          "bytes": 8212,
+          "sha256": "68c56da4fc2ee4394f892e25beac7ac35f0ded31b8462f2825e5429ad05b5d42"
+        },
+        {
+          "name": "game.xml",
+          "bytes": 499,
+          "sha256": "8bffc4b40d15b7706c247971c9d55c5f244e53bc39aa695f2d0c10eae748f398"
+        },
+        {
+          "name": "map.obj.xml",
+          "bytes": 31131,
+          "sha256": "e0012ba3afdfebe7147780f64a1c4f2462cf70b7192bcee783c6905080fe9e71"
+        },
+        {
+          "name": "map.xml",
+          "bytes": 233,
+          "sha256": "982a1c2433527fd7764df9c9e52f61f36e49a95343608dfccc5416bf037b3bf8"
+        },
+        {
+          "name": "player0.xml",
+          "bytes": 328,
+          "sha256": "51d14920fb92af46fda46205a34f8f3c90080ec29b9d7a446f0f915a1cbad56e"
+        },
+        {
+          "name": "player1.xml",
+          "bytes": 328,
+          "sha256": "3c8bb27c2a538240023557e3ee425ad3ad6352901ce16d92055c4ad21bc8b7e0"
+        },
+        {
+          "name": "player10.xml",
+          "bytes": 328,
+          "sha256": "b47978eae6bff5fc663ab78925f08f3aa417ca6cd843dbcfd027c42c73755e62"
+        },
+        {
+          "name": "player11.xml",
+          "bytes": 328,
+          "sha256": "31e0ceba8074b766d87443e27f789fa500a9e2791a86d8c8faeee51412b6c1bc"
+        },
+        {
+          "name": "player12.xml",
+          "bytes": 329,
+          "sha256": "18557e01692165e61e8b7d344e85543e1b9f57051365f28e5c31a62fd8014739"
+        },
+        {
+          "name": "player13.xml",
+          "bytes": 328,
+          "sha256": "033e84ab318531ec1725309041492ed839f09acbe16b618b4e3f02711263d161"
+        },
+        {
+          "name": "player14.xml",
+          "bytes": 329,
+          "sha256": "c85f07bf74c37abe02108d2aef3e5e25924a922ecb1837269681610e75ce8d63"
+        },
+        {
+          "name": "player15.xml",
+          "bytes": 326,
+          "sha256": "dd810ce7c0ef61f52599d6fc57373a16361ebee1b06e53cb92f781c24e6a011c"
+        },
+        {
+          "name": "player2.xml",
+          "bytes": 327,
+          "sha256": "2d1cdb945b32a6629285a85c3a3e6bde56f8186145d6034ada68b61c93d8b70b"
+        },
+        {
+          "name": "player3.xml",
+          "bytes": 328,
+          "sha256": "e44c4e141142a11d0ba0708e0c659736afda3039056aacd38b89844f60745d12"
+        },
+        {
+          "name": "player4.xml",
+          "bytes": 326,
+          "sha256": "13e808829e29c5fa2db20f1f8a6eeac23095f9069e59c0a676117c6353226dc4"
+        },
+        {
+          "name": "player5.xml",
+          "bytes": 327,
+          "sha256": "72d69b012e48fcb05e015ead69cdbe8967295d878e97b6c1805bd0601532c9e2"
+        },
+        {
+          "name": "player6.xml",
+          "bytes": 326,
+          "sha256": "7f24ae6c35798f8ab2d36e078879f32ef884f69f815d3371f4709f012cc94625"
+        },
+        {
+          "name": "player7.xml",
+          "bytes": 327,
+          "sha256": "abb65daae77121073d922d0369fce72ca3ddbbfd396f42816e6ec66801e73122"
+        },
+        {
+          "name": "player8.xml",
+          "bytes": 326,
+          "sha256": "fc8625f8c8e60f98a06d6cc5d22c4ba2c7b39ac5946ee18883ffe50a8d2bcedb"
+        },
+        {
+          "name": "player9.xml",
+          "bytes": 324,
+          "sha256": "85710eabd948a6c13c0fd45d8a78614fa0d2bbf22ddd5a430789af354e659a07"
+        }
+      ]
+    },
+    {
+      "file": "X marks the spot.BFHP",
+      "sourceSha256": "1d7580f5a0ee7b748465b9a2e3bb9cd6f43db7be431c2a81acd12fd7740a9f5e",
+      "mapId": "1",
+      "width": 16384,
+      "height": 16384,
+      "objectCount": 488,
+      "settlementCount": 37,
+      "humanSlots": 4,
+      "aiSlots": 4,
+      "payloadCount": 25,
+      "gridCount": 6,
+      "parsedSettlements": 37,
+      "endpointCount": 146,
+      "exactUniqueTowerEndpoints": 138,
+      "sourcePayloads": [
+        {
+          "name": "Terrain.decor.grid",
+          "bytes": 131092,
+          "sha256": "86bb17781fe3dea9a8709becc60dc4b0a89d1485fce4cfd8a22ba44191082442"
+        },
+        {
+          "name": "Terrain.height.grid",
+          "bytes": 262164,
+          "sha256": "ed120734f1d2f7370aea6fb666a2660da1222db39620b8926e9289ca17be155f"
+        },
+        {
+          "name": "Terrain.light.grid",
+          "bytes": 262164,
+          "sha256": "09e7748bf6ff98dddfcc9bab1b3f9f5f474c29592cbf6c7e3b59d6b60e01657b"
+        },
+        {
+          "name": "Terrain.pass.grid",
+          "bytes": 131092,
+          "sha256": "267291a40007c8297ebe3267f6983ce4c95000cd62e482cb7ced432855419238"
+        },
+        {
+          "name": "Terrain.terrain.grid",
+          "bytes": 32788,
+          "sha256": "4f4a726a81d3038d825f73f6dc8c7a4135cf7872e92ab790f32b701450a80b90"
+        },
+        {
+          "name": "Terrain.trans.grid",
+          "bytes": 32788,
+          "sha256": "38bea391ac4473dd2ab37b7539386807c7b3e56f3cd0c8b5c4dd9c54d3a40b24"
+        },
+        {
+          "name": "game.xml",
+          "bytes": 517,
+          "sha256": "cb981171a09395a9ec817d0e6cfb7dfebc17651a716cfd54772a12ebf5d5d061"
+        },
+        {
+          "name": "map.obj.xml",
+          "bytes": 97089,
+          "sha256": "77c515d10566d17e08379cf1d196db41d2cb0f8168a950cdfd1ced8ba127bcd5"
+        },
+        {
+          "name": "map.xml",
+          "bytes": 242,
+          "sha256": "cb44d0da9cbca8975aba4f7e0fd4abfc4ae1f2b8690b237ba06fadc43ede15c3"
+        },
+        {
+          "name": "player0.xml",
+          "bytes": 330,
+          "sha256": "322e26d35f5456ba88dfedd775a7b51ac0880ca9362bc7cbe38d8a400986ee2e"
+        },
+        {
+          "name": "player1.xml",
+          "bytes": 329,
+          "sha256": "d5331266ddf06a554e1932174b71336a54d19581f92819c840d02f19bd707bf0"
+        },
+        {
+          "name": "player10.xml",
+          "bytes": 328,
+          "sha256": "0c7435b808174c35701df5bf33a742bd21601cafe34071af126abfb2c968e361"
+        },
+        {
+          "name": "player11.xml",
+          "bytes": 329,
+          "sha256": "4657d5a6c125a976e2793ee31e559c59b78647741202941d5e437145ccf1f619"
+        },
+        {
+          "name": "player12.xml",
+          "bytes": 329,
+          "sha256": "49d5e737143f88621a6d20c386767da7aae42302407f0c6a3023fffd84ad9628"
+        },
+        {
+          "name": "player13.xml",
+          "bytes": 324,
+          "sha256": "b1f8a3d219a9d3a99a5afaff9dbd1a405e08105d40d22ec7668872b8ea75644a"
+        },
+        {
+          "name": "player14.xml",
+          "bytes": 325,
+          "sha256": "a9d35911e451201429bf7aa050e544cf042995f9bb8b9ddc8ad48163caa371e9"
+        },
+        {
+          "name": "player15.xml",
+          "bytes": 325,
+          "sha256": "2666b7afa3feeb5b76f18af9cd301adc4de87ebbb3a01c588b26fd9fb31c49be"
+        },
+        {
+          "name": "player2.xml",
+          "bytes": 328,
+          "sha256": "0c0b06a5039cbc0d51cd95445e0485cd28371df2c2490e1fe455ee48d3b49a2b"
+        },
+        {
+          "name": "player3.xml",
+          "bytes": 327,
+          "sha256": "018c0030bf5d5f786f2ab002abef9f0eb72023caaab21563e4d520c0656fb9a2"
+        },
+        {
+          "name": "player4.xml",
+          "bytes": 327,
+          "sha256": "86b767d4a6367a111c314dd591e51a5b7a047e455c42857ae17245c30239e414"
+        },
+        {
+          "name": "player5.xml",
+          "bytes": 326,
+          "sha256": "3c0b1c221f901a4ead50be30ceedfbc0171fea1cc917aebe178f1f236cf47a8e"
+        },
+        {
+          "name": "player6.xml",
+          "bytes": 327,
+          "sha256": "3710b4cf9ff096373e660491c2f9182e723aee7340b820e7f16a0e4a5809d5a8"
+        },
+        {
+          "name": "player7.xml",
+          "bytes": 326,
+          "sha256": "4ee4864d04821e806d34f66aa04b1047b752f59bd9a34e3ad00840d2dcb6351a"
+        },
+        {
+          "name": "player8.xml",
+          "bytes": 326,
+          "sha256": "7c0573e8b0322535d616942152cc8ac93cf69eb1a3a09631290a687615c228f3"
+        },
+        {
+          "name": "player9.xml",
+          "bytes": 325,
+          "sha256": "8739ded0e581bc75c2018ac9aa14c2ec7b62856a7d9731f9f90505ed5f21634e"
+        }
+      ]
+    }
+  ]
+}

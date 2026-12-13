@@ -1,3 +1,12 @@
+# 0.6.7.10.1 — Native Custom Map Catalog & HPFS Import (candidate)
+
+- Separate Custom Map browsing from Random Map generation in the frontend.
+- Decode observed HPFS direct and single-indirect sector tables, reconstruct complete map XML, player definitions and six original DIRG layers; reject malformed references and unsupported maps.
+- Prepare and verify a local map catalog with native metadata and schematic position previews. No original files are distributed. Custom Map start remains disabled until authoritative world loading is implemented.
+- Default settlement inspection now uses exact HPFS reconstruction; retain the historical fragment scanner as explicit `--raw-scan`.
+- Verify all 22 original skirmish maps (550 preserved data files, 13,667 script-object records, 1,164 settlement elements, 111 fortified layouts). 143 Python cases passed; one PlayMode test authored, not run.
+- Reorder the architecture work to authored-map-first (A01–A06). Grid semantics, projection, scripted rules, world assembly, collision and rendering acceptance remain open.
+
 # 0.6.7.10 — Classic Settlement Sources, Gate States & Service Layers (candidate)
 
 - Recover readable native HPFS settlement records, class IDs, relative anchors and wall/gate connection candidates from local original skirmish maps; report malformed or fragmented blocks.

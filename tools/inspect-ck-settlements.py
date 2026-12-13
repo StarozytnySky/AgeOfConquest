@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Extract readable native settlement records from local CK skirmish HPFS maps.
+"""Extract exact native settlement records from local CK skirmish HPFS maps.
 
-This is a bounded reference extractor, not an HPFS filesystem or compressed LZIS decoder.
-Coordinates remain in native map units; no uncalibrated Unity transform is applied.
+The default uses the bounded sector reader. --raw-scan retains the historical
+fragment scan for investigation only. Coordinates remain in native map units.
 """
 import argparse
 import hashlib
@@ -17,6 +17,10 @@ spec = importlib.util.spec_from_file_location("ck_settlement_import", Path(__fil
 ck = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = ck
 spec.loader.exec_module(ck)
+
+map_spec = importlib.util.spec_from_file_location("ck_map_import", Path(__file__).with_name("prepare-ck-maps.py"))
+native_maps = importlib.util.module_from_spec(map_spec)
+map_spec.loader.exec_module(native_maps)
 
 MAX_MAP_BYTES = 64 * 1024 * 1024
 MAX_BLOCKS = 4096
@@ -118,15 +122,33 @@ def inspect_map(path, catalog):
                 openingTags=len(re.findall(rb"<settlement\b",raw)))
 
 
+def inspect_map_exact(path, catalog):
+    """Read the entire map-object XML through the HPFS directory, not byte scanning."""
+    meta, _, objects = native_maps.read_map(path)
+    nodes = objects.findall("settlement")
+    records, errors = [], []
+    for node in nodes:
+        try:
+            records.append(settlement_record(node, catalog))
+        except (ValueError, TypeError) as ex:
+            errors.append(dict(id=node.get("id"), reason=str(ex)))
+    return dict(name=path.name, sha256=meta["sourceSha256"], mapId=meta["mapId"],
+                method="hpfs-sector-reader", readableSettlements=records,
+                unreadableBlocks=errors, openingTags=len(nodes))
+
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, required=True, help="Local original installation containing data.pak and assets.pak")
     parser.add_argument("--map", type=Path, action="append", required=True, help="Original skirmish BFHP; repeat for more maps")
     parser.add_argument("--output", type=Path, required=True, help="Local reference JSON (not a distributable game asset)")
+    parser.add_argument("--raw-scan", action="store_true", help="Historical fragment scanner; not complete")
     args = parser.parse_args()
     catalog = class_catalog(ck.Pack(args.source/"data.pak"),ck.Pack(args.source/"assets.pak"))
+    inspect = inspect_map if args.raw_scan else inspect_map_exact
     report = dict(schema=1, coordinateSpace="native-map-units", classes=list(catalog.values()),
-                  maps=[inspect_map(path,catalog) for path in args.map])
+                  maps=[inspect(path,catalog) for path in args.map])
     args.output.parent.mkdir(parents=True,exist_ok=True)
     with args.output.open("x",encoding="utf-8") as stream:
         json.dump(report,stream,indent=2)

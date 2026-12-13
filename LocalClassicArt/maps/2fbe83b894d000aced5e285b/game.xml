@@ -1,0 +1,15 @@
+	<game>
+		<properties
+			adventure="0"
+			name="The deadly triangle (normal)"
+			author="Haemimont Games"
+			description="A three person map in which every player is for himself, and while attacking one's enemies directly could lead to victory there are a number of islands that could give an advantage to those who dare seek it."
+			last_edited_map="1"
+			start_map="1"
+			victory_condition="1 Elimination"
+			victory_threshold="0"
+			single_only="0"
+			start_player="0"
+			season="spring"
+			user_interface="0"/>
+	</game>

@@ -1,0 +1,15 @@
+	<game>
+		<properties
+			adventure="0"
+			name="Battle for Stonehenge (normal)"
+			author="Haemimont Games"
+			description="A mountainous area which is dominated by a powerful Roman AI. The map holds five players whose goal is to eliminate the AI.\nIt is strongly recommended that all players play in one team."
+			last_edited_map="1"
+			start_map="1"
+			victory_condition="1 Elimination"
+			victory_threshold="0"
+			single_only="0"
+			start_player="0"
+			season="spring"
+			user_interface="0"/>
+	</game>

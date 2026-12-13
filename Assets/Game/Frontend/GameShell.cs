@@ -84,7 +84,11 @@ namespace Aoc.Frontend
         private void OnEnable() => SceneManager.sceneLoaded += OnSceneLoaded;
 
         /// <summary>Release the scene event subscription when the frontend is removed.</summary>
-        private void OnDisable() => SceneManager.sceneLoaded -= OnSceneLoaded;
+        private void OnDisable()
+        {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            screens?.ReleaseNativeMapPreview();
+        }
 
         /// <summary>Prepare the actual runtime panel and display the boot screen before entering the menu.</summary>
         private IEnumerator Start()

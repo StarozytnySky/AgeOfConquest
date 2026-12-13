@@ -1,0 +1,15 @@
+	<game>
+		<properties
+			adventure="0"
+			name="Four kingdoms (normal)"
+			author="Haemimont Games"
+			description="A map with mountainous terrain and narrow passages, with a central Roman stronghold that can give an advantage to the player who manages to keep it.\n"
+			last_edited_map="1"
+			start_map="1"
+			victory_condition="1 Elimination"
+			victory_threshold="0"
+			single_only="0"
+			start_player="0"
+			season="spring"
+			user_interface="0"/>
+	</game>

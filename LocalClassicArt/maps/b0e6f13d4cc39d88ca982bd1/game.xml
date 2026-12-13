@@ -1,0 +1,15 @@
+	<game>
+		<properties
+			adventure="0"
+			name="Shattered lands (normal)"
+			author="Haemimont Games"
+			description="A coastal map with two major peninsulas, one governed by the Romans, the other by the Gauls. Because of the broken terrain battles are possible in sea as well as on land.\nThe map is best suited for two teams of four players each.\n"
+			last_edited_map="1"
+			start_map="1"
+			victory_condition="1 Elimination"
+			victory_threshold="0"
+			single_only="0"
+			start_player="1"
+			season="spring"
+			user_interface="0"/>
+	</game>

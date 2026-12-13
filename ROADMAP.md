@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.10 (Complete Classic Visuals candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.7.10.1 (Complete Classic Visuals candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Active Classic-only release sequence (supersedes historical next-stage labels)
@@ -10,7 +10,7 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 | Stage | Remaining scope | Status |
 | --- | --- | --- |
 | 0.6.6 | Complete Classic Gameplay | Audit source batch complete; two core rituals missing, 146 partial command cases awaiting paired observation; runtime acceptance open |
-| 0.6.7 | Complete Classic Visuals | 0.6.7.10 source candidate; 35 open acceptance tasks in seven batches; A01/A03/A04/A05 advanced, A02 still open; next: calibrated native layouts and connected perimeter; paired runtime acceptance open |
+| 0.6.7 | Complete Classic Visuals | 0.6.7.10.1 source candidate; 36 open acceptance tasks in seven batches; authored-map-first A01–A06; exact HPFS import and catalog authored; native world integration open |
 | 0.6.8 | Save, Load & Replay | Open; authoritative state, command boundary, schema, integrity, autosave, replay and migrations |
 | 0.6.9 | Map & Scenario Editor | Open; original map/scenario semantics, validation, trigger and event editing |
 | 0.6.10 | Audio, Tutorial & Classic Polish | Open; tutorial, audio and original multiplayer modes before parity gate |
@@ -20,8 +20,8 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 
 ### 0.6.7 — Complete Classic Visuals — consolidated remaining work (audit 2026-12-13)
 
-**Baseline:** 0.6.7.9 consolidated re-audit; current source candidate 0.6.7.10. All 35 acceptance tasks remain open, with implementation progress in A01, A03, A04 and A05.
-**Status:** source implementation is advanced but visual parity is not accepted. The seven original substreams 0.6.7.1–0.6.7.7 remain open as acceptance categories, not as release numbers. The proposed continuation versions below are implementation batches; combine them when practical rather than releasing another atlas-only checkpoint. All 35 tasks remain open for acceptance; four architecture tasks advanced in 0.6.7.10. This is not a count of unimplemented features. Do not assign a percentage of visual parity from this count.
+**Baseline:** 0.6.7.9 consolidated re-audit; current source candidate 0.6.7.10.1. The owner prioritized original authored maps over the random generator. All 36 acceptance tasks remain open (six architecture/map tasks, replacing the former five); A01–A05 have partial implementation, A06 is deferred until Custom Map loading works.
+**Status:** Source implementation and offline checks are not runtime acceptance. Original streams 0.6.7.1–0.6.7.7 remain acceptance categories. Continuation batches below are implementation packages; use larger batches when practical. The additional map task is a scope clarification, not a new game mode or a visual parity percentage.
 
 **Scope:** original Celtic Kings: Rage of War only. Adventure is optional and deferred. Remastered HD is blocked. Gameplay-dependent corrections (e.g. fortress collision, authoritative projectile impacts, rituals, neutral control) must be tracked against 0.6.6 as well; do not silently change simulation balance in a graphics-only patch. New graphics technologies or HD assets are not required here. Full multi-hour soak and cross-system release acceptance remain in 0.6.11; 0.6.7 still requires its own visual/runtime evidence and representative 20k full-render verification.
 
@@ -31,17 +31,17 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 | --- | --- | --- |
 | 0.6.7.1 Camera & World Scale | Fixed orthographic rig, measured-profile lab, PNG/JSON schema 3 and comparison tools; default 45°/45° is provisional | C01–C02 |
 | 0.6.7.2 Terrain, Water & Vegetation | Original seasonal textures, 20 water frames per terrain pack, shoreline masks and wave/rock textures, 12 foliage samples per season | T01–T04 |
-| 0.6.7.3 Settlements, Buildings & Fortifications | Original camp/cave and service art, 64 directional wall bodies/shadows, 144 verified source layers; short-wall samples and long-wall gate proxy in renderer; timed gate orders | A01–A05 |
+| 0.6.7.3 Settlements, Buildings & Fortifications | Original camp/cave and service art, 64 directional wall bodies/shadows, 144 verified source layers; short-wall samples and long-wall gate proxy in renderer; timed gate orders | A01–A06 |
 | 0.6.7.4 Units, Animations & Shadows | Base/supplement/fidelity atlas loaders; original villagers, wildlife, ships, Teutons and Trader; Teuton death events, Trader retirement fix, shared texture caches | U01–U06 |
 | 0.6.7.5 Combat Effects & Projectiles | Ordinary/FireArrow art and shadows, bounded cosmetic traces from bow/tower/ship/camp attacks; siege stone and accepted-order effects | E01–E06 |
 | 0.6.7.6 Classic HUD & Interface | Nation-specific 80/53px reference bars, portraits, original icon states, inventory and tactical/service actions, contextual gate/port/repair routing, read-only minimap | H01–H06 |
 | 0.6.7.7 Complete Visual Audit | Comparison galleries, Fidelity Lab, F8, pair recorder, renderer benchmark, offline exporters and verifiers | C03, V01–V05 |
 
-#### Active continuation sequence (35 tracked tasks)
+#### Active continuation sequence (36 tracked tasks)
 
 | Batch | Scope | Open tasks | Main completion condition |
 | --- | --- | ---: | --- |
-| 0.6.7.10 | Settlement topology, architecture & gates | 5 (4 advanced) | Native connected layouts and real gate states in gameplay; continue A01/A02/A03 before closing |
+| 0.6.7.10 (+ follow-ups) | Native maps, settlement topology, architecture & gates | 6 (5 partial) | Authored Custom Map source, native world loading and connected layouts; Random Map follows |
 | 0.6.7.11 | Unit animations, palettes & shadows | 6 | Complete in-scope unit mapping, poses, shadows and colors |
 | 0.6.7.12 | Native combat & world effects | 6 | Native timing/effects and verified event coverage |
 | 0.6.7.13 | Native contextual HUD & input | 6 | Source-based contextual panels and input |
@@ -49,27 +49,31 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 | 0.6.7.15 | Camera calibration & complete local art pipeline | 3 | Measured scale and consolidated local pack verification |
 | 0.6.7.16 | Complete visual acceptance & regression closure | 5 | Actual compilation, paired evidence and measured render acceptance |
 
-**Execution order:** start reference measurement/source investigation (C01/C02) alongside A01 and E01 before making geometry or timing-dependent changes; finish calibration after the other implementation batches. Independent HUD/decoder/asset work may proceed in parallel. Large implementation batches are preferred. Run targeted compile/regression checks whenever available; reserve the complete paired runtime pass for V01–V05. A source change is not a PASS until its criteria are actually observed. If native semantics are not established, retain the blocker explicitly rather than invent a substitute or endlessly export gallery assets.
+**Execution order:** finish authored-map import/selection, then establish native grid projection and object mapping alongside C01/C02 and E01 before geometry or timing-dependent changes; finish calibration after the other implementation batches. Independent HUD/decoder/asset work may proceed in parallel. Large implementation batches are preferred. Run targeted compile/regression checks whenever available; reserve the complete paired runtime pass for V01–V05. A source change is not a PASS until its criteria are actually observed. If native semantics are not established, retain the blocker explicitly rather than invent a substitute or endlessly export gallery assets.
 
 #### Detailed actionable checklist
 
-##### 0.6.7.10 — Settlement topology, architecture & gates (0.6.7.3)
+##### 0.6.7.10 — Native Custom Maps, Settlement Topology, Architecture & Gates (0.6.7.3)
 
-- [ ] **A01 — Implement + verify:** Recover native settlement and fortification layout templates for both nations and site kinds; determine connection coordinate transform and scale from source and measured original maps. Do not infer a full city from gallery samples.
-  - **0.6.7.10:** Partial. Local `inspect-ck-settlements.py` scans readable HPFS settlement records from five original skirmish maps. Recovered 182 readable settlements, including 18 fortified towns (6 Gaul, 12 Roman). Of 716 source type-7 connection endpoints, 691 match a unique tower exactly and all 716 are within 16 native units. Eight matched blocks failed parsing; two additional opening tags have no recovered complete block. Native map-to-Unity transform, full template extraction and paired calibration remain open.
-  - **Acceptance:** Original layout references and deterministic template tests; measured connections rather than guessed geometry.
-- [ ] **A02 — Implement + verify:** Replace the prototype wall/tower/gate sample with connected perimeter segments, corners and entry gaps for supported fortress/city layouts; use all required directional short/long variants and stable structure identity.
-  - **0.6.7.10:** Open. The source extractor now supplies real object classes and connection candidates, but the current single-cell sample remains. Do not construct a perimeter before the native coordinate transform and footprint validation are established.
-  - **Acceptance:** Closed connected perimeter except intentional openings; no overlaps/gaps at joints; same layout used for render, pathing, targeting and selection.
-- [ ] **A03 — Investigate + implement:** Resolve actual native gate render states/layers and transitions. Native `GGate0–7` and `RWallL00–07` derive from `Gate`/`CVXGate`; source layer 3 is the Gallic middle panel or Roman bars. Recover native motion and collision behavior rather than inventing a timeline.
-  - **0.6.7.10:** Partial. All 32 seasonal gate entity definitions confirm the panel layer. Runtime now uses the native long-gate connection axes and hides only layer 3 while `GateOpen` is true, retaining other layers and the existing union shadow. Older composite packs retain prior fallback. Motion, open-shadow changes, native direction from a calibrated template and runtime collision alignment remain open.
-  - **Acceptance:** Paired open/close recording for Gaul/Rome; collision/visibility state agrees with actual opening, timed and permanent modes remain intact.
-- [ ] **A04 — Implement + verify:** Extend separate source layer rendering and sort offsets beyond the wall sample to towns, halls, service structures, towers, Stonehenge and relevant scenery; preserve appropriate union or separate shadows as source dictates.
-  - **0.6.7.10:** Partial. Added optional schema-5/6 service body-layer and silhouette atlases (32 body layers and 11 silhouettes per season); actual source crops verified. Runtime draws the five service kinds at their authoritative positions using projected source sort offsets and suppresses duplicate composite sprites. Source `layerZ` is retained but its exact rendering interpretation, equal-depth tie behavior and remaining architecture groups are open.
-  - **Acceptance:** Units and objects occlude correctly at multiple depths, both seasons and equal-depth ties; no clipping or duplicate shadow.
-- [ ] **A05 — Implement + verify:** Complete native building variant and state coverage: individual service structures, outpost/fortress/village layouts, port, camp, caves, ruins, damage/destruction/repair art where present; audit missing service silhouettes and interactive footprints.
-  - **0.6.7.10:** Partial. Corrected Roman tavern to `RTavern` / `RHouse01`; preserved alternate Gallic arena and Roman tavern variants in the local pack. Ten base service variants are wired into the runtime, two alternates await native template selection. Gallic barracks has no separate native shadow. Ports, other tower variants, damage states, native footprints and selection acceptance remain open.
-  - **Acceptance:** Both nations and AS/W, selection/ownership and fog, actual structure-state sprites; explicit evidence for any unsupported state, no invented cave shadow.
+- [ ] **A01 — Classic Map Importer:** Reconstruct original BFHP/HPFS containers and preserve native metadata, object records, grids and player slots.
+  - **0.6.7.10.1:** Partial, core sector decoding verified. `prepare-ck-maps.py` reconstructs direct and single-indirect sector layouts. All 22 supplied strategic maps pass; 25 native data files per map (550 total), 132 grid payloads and 352 player definitions verified. Original XML is complete, not scanned fragments. Interpret grid ordering/terrain and passability semantics, height units and transition/decor payloads; investigate remaining sequences, notes, resources and scenario rules. Unsupported multi-map scenarios and unknown sector depths are rejected.
+  - **Acceptance:** Lossless in-scope source decoding and consistent native metadata; establish authoritative grid semantics and source-backed map geometry; no invented missing data.
+- [ ] **A02 — Classic Map Selection:** Browse installed authored maps with source description, size, player slots and preview. Separate from Random Map.
+  - **0.6.7.10.1:** Partial. Local integrity-checked catalog; menu separates Random Map from Custom Map. Native XY schematic preview and actual slot metadata; three maps have human-only declared slots. Start is disabled; no silent generated fallback. Unity UI validation, actual terrain preview, configuration and ready-state gating remain open.
+  - **Acceptance:** List all installed compatible maps; accurate terrain preview and native player/AI restrictions; selection and options actually launch the chosen map once A05 is implemented.
+- [ ] **A03 — Native Settlement Topology:** Recover real layouts, classes, connected perimeters and gates from authored maps before designing random templates.
+  - **0.6.7.10.1:** Partial. Exact settlement inspection is now the default (`--raw-scan` retains historical fragment scan). Across all 22 maps: 1,164 settlement elements, 111 layouts containing walls/gates, 4,568 connection endpoints, 4,439 unique exact tower matches, zero settlement parse failures. Non-exact joints, coordinate transform, authoritative topology and collisions remain open. Previous 182-record fragment audit is historical.
+  - **Acceptance:** Source-backed layout, object identity, real joints/entry gaps and full footprints; render, targeting, collision and navigation agree.
+- [ ] **A04 — Architecture, Gates & Navigation:** Native service/building variants, independent source layers, seasonal states, gate motion/shadows and navigation footprints.
+  - **0.6.7.10:** Partial. Existing gate classes `GGate0–7` and `RWallL00–07` use native layer 3 for the blocking panel; static state only. The optional service pack includes 32 layers and 11 silhouettes per season; ten base service variants are wired and two alternates await layout selection. Preserve original classes, correct Roman tavern and retain old atlas fallback.
+  - **0.6.7.10.1:** No new runtime architecture changes. Source-specific footprints, connected perimeters, depth sorting, motion and shadow transitions remain open; do not infer them from the schematic preview.
+  - **Acceptance:** Original classes, state sprites, matching gate collision and depth order for both nations and seasons, no duplicates or invented shadows.
+- [ ] **A05 — Native Map Integration:** Provide a distinct authored-world input to simulation, navigation and renderer. Preserve terrain, heights, paths, units, buildings, ownership, starts and scenario rules. Connect exact native data, without regenerating the map.
+  - **0.6.7.10.1:** Partial groundwork. Local source payload contract and catalog are available; no gameplay world constructed from it. Establish projection/scale, authoritative grids, native class mappings, neutral factions, ownership and start/scenario rules, then connect world loading, restart identity and error handling. Human-only maps must not be silently offered as AI scenarios. Save/replay persistence follows 0.6.8.
+  - **Acceptance:** At least one real authored map loaded and compared end-to-end before expanding to all supported maps; no procedural substitute and no accidental AI or object changes; deterministic map identity and verified navigation. Unsupported authored map rules must be explicit blockers.
+- [ ] **A06 — Classic Random Map Generator:** Retain the existing separate generated world route, then adapt it to source-backed native settlement templates, object placement and map restrictions after A01–A05.
+  - **0.6.7.10.1:** No generator changes. Existing playable random route preserved; no new speculative layouts.
+  - **Acceptance:** Deterministic generated maps using validated templates and source-supported placement rules; existing random-only options, map validation and performance preserved.
 
 ##### 0.6.7.11 — Unit animations, palettes & shadows (0.6.7.4)
 

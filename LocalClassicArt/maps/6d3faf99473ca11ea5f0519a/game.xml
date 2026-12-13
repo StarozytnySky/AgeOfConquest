@@ -1,0 +1,15 @@
+	<game>
+		<properties
+			adventure="0"
+			name="Volcano (small)"
+			author="Haemimont Games"
+			description="A mountainous map in which the four strongholds are located near a huge volcano. Because of this there is absolutely no vegetation in the area, nor are there any neutral enemies.\n"
+			last_edited_map="1"
+			start_map="1"
+			victory_condition="1 Elimination"
+			victory_threshold="0"
+			single_only="0"
+			start_player="1"
+			season="spring"
+			user_interface="0"/>
+	</game>

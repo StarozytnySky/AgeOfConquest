@@ -1,0 +1,15 @@
+	<game>
+		<properties
+			adventure="0"
+			name="The battle for survival (normal)"
+			author="Haemimont Games"
+			description="A land mission in which the player must escape the lake he is prisoner of and capture a stronghold in less than 3 minutes, before doing anything else.\nThis map can be played only by human players.\n"
+			last_edited_map="1"
+			start_map="1"
+			victory_condition="1 Elimination"
+			victory_threshold="0"
+			single_only="0"
+			start_player="0"
+			season="spring"
+			user_interface="0"/>
+	</game>

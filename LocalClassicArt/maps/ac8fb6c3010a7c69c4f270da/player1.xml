@@ -1,0 +1,13 @@
+	<playerdata
+		id="1"
+		name="Player 2"
+		race="Roman"
+		control="Human"
+		AI=""
+		difficulty="3"
+		startx="12683"
+		starty="4431"
+		color="32736"
+		allied="0"
+		bonus="-1"
+		relations="00000000000000350000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"/>

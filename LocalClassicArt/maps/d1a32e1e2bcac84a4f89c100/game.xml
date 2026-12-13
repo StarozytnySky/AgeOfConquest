@@ -1,0 +1,15 @@
+	<game>
+		<properties
+			adventure="0"
+			name="The mountain wall (normal)"
+			author="Haemimont Games"
+			description="A land map with two teams of three players each, in which both sides are separated by a large mountain chain that separates the area in two."
+			last_edited_map="1"
+			start_map="1"
+			victory_condition="1 Elimination"
+			victory_threshold="0"
+			single_only="0"
+			start_player="0"
+			season="spring"
+			user_interface="0"/>
+	</game>

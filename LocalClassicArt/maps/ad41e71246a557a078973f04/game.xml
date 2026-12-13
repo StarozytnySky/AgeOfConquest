@@ -1,0 +1,15 @@
+	<game>
+		<properties
+			adventure="0"
+			name="Riverside (small)"
+			author="Haemimont Games"
+			description="A land map with a river dividing the area in two parts - one under Roman control, the other belonging to the Gauls.\nThe map is best suited for head to head games.\n"
+			last_edited_map="1"
+			start_map="1"
+			victory_condition="1 Elimination"
+			victory_threshold="0"
+			single_only="0"
+			start_player="1"
+			season="spring"
+			user_interface="0"/>
+	</game>

@@ -17,6 +17,7 @@ namespace Aoc.Frontend
         private Label loadingLabel;
         private int lastPercent;
         private Button firstButton;
+        private Texture2D nativeMapPreview;
 
         /// <summary>Bind the retained panel and shared style sheet for all screens.</summary>
         public ShellView(VisualElement root, StyleSheet style, GameShell flow)
@@ -35,6 +36,7 @@ namespace Aoc.Frontend
         /// <summary>Rebuild only when the screen changes; playing has no panel picking surface.</summary>
         public void Show(ShellScreen screen, string notice, string loadingMessage)
         {
+            ReleaseNativeMapPreview();
             root.Clear();
             progressFill = null;
             progressText = null;
@@ -141,11 +143,27 @@ namespace Aoc.Frontend
         private void Skirmish(VisualElement body, string notice)
         {
             var panel = Panel(body, "Strategic game", "Select a battlefield");
-            panel.Add(new FortressBackdrop());
-            panel.Add(Text("Borderlands / Development scenario", "subtitle"));
-            panel.Add(Text("2–8 local players · One human against AI", "copy"));
-            panel.Add(Text("Elimination: recover a town hall within three minutes of losing the last one.", "muted"));
-            if (!string.IsNullOrEmpty(notice)) panel.Add(Text(notice, "notice"));
+            var mode = new DropdownField("Map source", new List<string> { "Random Map", "Custom Map (original CK)" }, 0) { name = "map-source" };
+            panel.Add(mode);
+            var customPanel = new VisualElement { name = "custom-map-panel" };
+            var randomPanel = new VisualElement { name = "random-map-panel" };
+            panel.Add(customPanel);
+            panel.Add(randomPanel);
+            customPanel.style.display = DisplayStyle.None;
+            mode.RegisterValueChangedCallback(_ =>
+            {
+                bool custom = mode.index == 1;
+                randomPanel.style.display = custom ? DisplayStyle.None : DisplayStyle.Flex;
+                customPanel.style.display = custom ? DisplayStyle.Flex : DisplayStyle.None;
+                ReleaseNativeMapPreview();
+                customPanel.Clear();
+                if (custom) ShowNativeMaps(customPanel);
+            });
+            randomPanel.Add(new FortressBackdrop());
+            randomPanel.Add(Text("Borderlands / Development scenario", "subtitle"));
+            randomPanel.Add(Text("2–8 local players · One human against AI", "copy"));
+            randomPanel.Add(Text("Elimination: recover a town hall within three minutes of losing the last one.", "muted"));
+            if (!string.IsNullOrEmpty(notice)) randomPanel.Add(Text(notice, "notice"));
             var seed = new IntegerField(L("Map seed")) { value = flow.ScenarioSeed };
             var scales = new System.Collections.Generic.List<string> { L("Small"), L("Medium"), L("Large"), L("Huge") };
             int selectedScale = flow.ScenarioScale == 8 ? 3 : flow.ScenarioScale == 4 ? 2 : flow.ScenarioScale == 2 ? 1 : 0;
@@ -209,14 +227,15 @@ namespace Aoc.Frontend
             settlementDensity.RegisterValueChangedCallback(_ => UpdateTarget());
             settlementCount.RegisterValueChangedCallback(_ => UpdateTarget());
             UpdateTarget();
-            panel.Add(family); panel.Add(seed); panel.Add(size); panel.Add(density); panel.Add(settlementDensity); panel.Add(settlementCount); panel.Add(target); panel.Add(population); panel.Add(fog);
-            panel.Add(season); panel.Add(weather); panel.Add(dayNight); panel.Add(playerCount);
-            for (int i=0; i<nationFields.Length; i++) { panel.Add(nationFields[i]); panel.Add(teamFields[i]); panel.Add(difficultyFields[i]); }
-            panel.Add(support);
-            panel.Add(sharedVision); panel.Add(sharedControl); panel.Add(cargoBoats);
-            panel.Add(disableTents); panel.Add(disableWildlife); panel.Add(disableRuins); panel.Add(disableStonehenge); panel.Add(victory); panel.Add(scoreLimit); panel.Add(timeLimit);
-            Action(panel, "Start battle", () =>
+            randomPanel.Add(family); randomPanel.Add(seed); randomPanel.Add(size); randomPanel.Add(density); randomPanel.Add(settlementDensity); randomPanel.Add(settlementCount); randomPanel.Add(target); randomPanel.Add(population); randomPanel.Add(fog);
+            randomPanel.Add(season); randomPanel.Add(weather); randomPanel.Add(dayNight); randomPanel.Add(playerCount);
+            for (int i=0; i<nationFields.Length; i++) { randomPanel.Add(nationFields[i]); randomPanel.Add(teamFields[i]); randomPanel.Add(difficultyFields[i]); }
+            randomPanel.Add(support);
+            randomPanel.Add(sharedVision); randomPanel.Add(sharedControl); randomPanel.Add(cargoBoats);
+            randomPanel.Add(disableTents); randomPanel.Add(disableWildlife); randomPanel.Add(disableRuins); randomPanel.Add(disableStonehenge); randomPanel.Add(victory); randomPanel.Add(scoreLimit); randomPanel.Add(timeLimit);
+            Action(randomPanel, "Start battle", () =>
             {
+                if (mode.index != 0) return;
                 int value = settlementCount.value;
                 if (value != 0 && (value < WorldSettlements.MinimumCount || value > WorldSettlements.MaximumCount)) { UpdateTarget(); return; }
                 int participants = playerCount.index + 2;
@@ -236,6 +255,65 @@ namespace Aoc.Frontend
                 flow.StartSkirmish();
             }, true);
             Action(panel, "Back", flow.BackToMenu);
+        }
+
+        /// <summary>Release the previous local preview when changing a map, mode or screen.</summary>
+        internal void ReleaseNativeMapPreview()
+        {
+            if (nativeMapPreview != null)
+            {
+                UnityEngine.Object.Destroy(nativeMapPreview);
+                nativeMapPreview = null;
+            }
+        }
+
+        /// <summary>Browse imported authored maps without substituting a generated battlefield.</summary>
+        private void ShowNativeMaps(VisualElement panel)
+        {
+            panel.Add(Text("Custom Map — native catalog", "subtitle"));
+            panel.Add(Text("Original map data is available for inspection. Starting imported maps is disabled until terrain, objects and navigation are integrated.", "muted"));
+            NativeMapCatalog.Catalog catalog;
+            try { catalog = NativeMapCatalog.Load(); }
+            catch (System.Exception ex)
+            {
+                panel.Add(Text("No usable local map catalog: " + ex.Message, "notice"));
+                panel.Add(Text("Prepare it with tools/prepare-ck-maps.py; see the Classic map checkpoint.", "copy"));
+                return;
+            }
+            var names = new List<string>();
+            foreach (var map in catalog.maps) names.Add(map.name + " [" + map.file + "]");
+            var picker = new DropdownField("Original map", names, 0) { name = "native-map-picker" };
+            var details = Text("", "copy");
+            details.enableRichText = false;
+            var description = Text("", "muted");
+            description.enableRichText = false;
+            var preview = new Image { scaleMode = ScaleMode.ScaleToFit };
+            preview.style.width = 320;
+            preview.style.maxWidth = Length.Percent(100);
+            preview.style.height = 320;
+            var warning = Text("", "notice");
+            warning.enableRichText = false;
+            void UpdateMap()
+            {
+                preview.image = null;
+                ReleaseNativeMapPreview();
+                var map = catalog.maps[picker.index];
+                details.text = $"{map.width} × {map.height} native units | {map.humanSlots} human-capable slots | {map.aiSlots} human/AI slots\\n" +
+                    $"{map.objectCount} object records | {map.settlementCount} settlement elements | Season: {map.season}";
+                description.text = map.description;
+                warning.text = map.aiSlots == 0 ? "Original player slots are human-only." : "Native gameplay import is not enabled.";
+                try { nativeMapPreview = NativeMapCatalog.LoadPreview(map); preview.image = nativeMapPreview; }
+                catch (System.Exception ex) { warning.text += "\\nPreview unavailable: " + ex.Message; }
+            }
+            panel.Add(picker);
+            panel.Add(details);
+            panel.Add(description);
+            panel.Add(Text("Native XY position diagram — not original terrain. Numbered markers are declared player positions.", "muted"));
+            panel.Add(preview);
+            panel.Add(warning);
+            Disabled(panel, "Start original map — pending world integration");
+            picker.RegisterValueChangedCallback(_ => UpdateMap());
+            UpdateMap();
         }
 
         /// <summary>Document the actual controls of the current prototype.</summary>

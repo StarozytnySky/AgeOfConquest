@@ -93,6 +93,29 @@ namespace Aoc.Tests
             yield return null;
         }
 
+        /// <summary>Custom map browsing never enables a generated substitute or loads a match.</summary>
+        [UnityTest]
+        public IEnumerator NativeMapSourceRemainsSeparateFromRandomBattle()
+        {
+            shell.OpenSkirmish();
+            var root = shell.GetComponent<UIDocument>().rootVisualElement;
+            var mode = root.Q<DropdownField>("map-source");
+            Assert.That(mode, Is.Not.Null);
+            mode.index = 1;
+            yield return null;
+            Assert.That(root.Q<VisualElement>("random-map-panel").resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
+            Assert.That(root.Q<VisualElement>("custom-map-panel").resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
+            Assert.That(root.Q<VisualElement>("custom-map-panel").Query<Button>().ToList().Any(b => b.text.StartsWith("Start", StringComparison.Ordinal) && b.enabledInHierarchy), Is.False);
+            Assert.That(shell.Screen, Is.EqualTo(ShellScreen.Skirmish));
+            Assert.That(shell.CurrentMatch, Is.Null);
+            Assert.That(SceneManager.GetSceneByPath(GameShell.MatchScenePath).isLoaded, Is.False);
+            mode.index = 0;
+            yield return null;
+            Assert.That(root.Q<VisualElement>("random-map-panel").resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
+            Assert.That(root.Q<VisualElement>("custom-map-panel").resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
+            shell.BackToMenu();
+        }
+
         /// <summary>Verify the frontend's explicit font and positive glyph metrics across screen rebuilds.</summary>
         [UnityTest]
         public IEnumerator MenuTypographySurvivesNavigation()
