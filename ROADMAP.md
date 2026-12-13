@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.10.1 (Complete Classic Visuals candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.7.10.2 (Complete Classic Visuals candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Active Classic-only release sequence (supersedes historical next-stage labels)
@@ -10,7 +10,7 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 | Stage | Remaining scope | Status |
 | --- | --- | --- |
 | 0.6.6 | Complete Classic Gameplay | Audit source batch complete; two core rituals missing, 146 partial command cases awaiting paired observation; runtime acceptance open |
-| 0.6.7 | Complete Classic Visuals | 0.6.7.10.1 source candidate; 36 open acceptance tasks in seven batches; authored-map-first A01–A06; exact HPFS import and catalog authored; native world integration open |
+| 0.6.7 | Complete Classic Visuals | 0.6.7.10.2 source candidate; 36 open acceptance tasks in seven batches; authored-map-first A01–A06; DIRG decoding and source-space previews authored; native match integration open |
 | 0.6.8 | Save, Load & Replay | Open; authoritative state, command boundary, schema, integrity, autosave, replay and migrations |
 | 0.6.9 | Map & Scenario Editor | Open; original map/scenario semantics, validation, trigger and event editing |
 | 0.6.10 | Audio, Tutorial & Classic Polish | Open; tutorial, audio and original multiplayer modes before parity gate |
@@ -20,7 +20,7 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 
 ### 0.6.7 — Complete Classic Visuals — consolidated remaining work (audit 2026-12-13)
 
-**Baseline:** 0.6.7.9 consolidated re-audit; current source candidate 0.6.7.10.1. The owner prioritized original authored maps over the random generator. All 36 acceptance tasks remain open (six architecture/map tasks, replacing the former five); A01–A05 have partial implementation, A06 is deferred until Custom Map loading works.
+**Baseline:** 0.6.7.9 consolidated re-audit; current source candidate 0.6.7.10.2. The owner prioritized original authored maps over the random generator. All 36 acceptance tasks remain open (six architecture/map tasks, replacing the former five); A01–A05 have partial implementation, A06 is deferred until Custom Map loading works.
 **Status:** Source implementation and offline checks are not runtime acceptance. Original streams 0.6.7.1–0.6.7.7 remain acceptance categories. Continuation batches below are implementation packages; use larger batches when practical. The additional map task is a scope clarification, not a new game mode or a visual parity percentage.
 
 **Scope:** original Celtic Kings: Rage of War only. Adventure is optional and deferred. Remastered HD is blocked. Gameplay-dependent corrections (e.g. fortress collision, authoritative projectile impacts, rituals, neutral control) must be tracked against 0.6.6 as well; do not silently change simulation balance in a graphics-only patch. New graphics technologies or HD assets are not required here. Full multi-hour soak and cross-system release acceptance remain in 0.6.11; 0.6.7 still requires its own visual/runtime evidence and representative 20k full-render verification.
@@ -57,22 +57,28 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 
 - [ ] **A01 — Classic Map Importer:** Reconstruct original BFHP/HPFS containers and preserve native metadata, object records, grids and player slots.
   - **0.6.7.10.1:** Partial, core sector decoding verified. `prepare-ck-maps.py` reconstructs direct and single-indirect sector layouts. All 22 supplied strategic maps pass; 25 native data files per map (550 total), 132 grid payloads and 352 player definitions verified. Original XML is complete, not scanned fragments. Interpret grid ordering/terrain and passability semantics, height units and transition/decor payloads; investigate remaining sequences, notes, resources and scenario rules. Unsupported multi-map scenarios and unknown sector depths are rejected.
+  - **0.6.7.10.2:** All 132 DIRG layers decoded in Python (46,891,008 raw samples); matching C# decoder authored. Low-nibble-first evidence across 22 maps and native object correlations recorded. All 550 payloads rechecked against original BFHPs. Height scale, transition/decor/light meaning and complete scenario data remain open.
   - **Acceptance:** Lossless in-scope source decoding and consistent native metadata; establish authoritative grid semantics and source-backed map geometry; no invented missing data.
 - [ ] **A02 — Classic Map Selection:** Browse installed authored maps with source description, size, player slots and preview. Separate from Random Map.
   - **0.6.7.10.1:** Partial. Local integrity-checked catalog; menu separates Random Map from Custom Map. Native XY schematic preview and actual slot metadata; three maps have human-only declared slots. Start is disabled; no silent generated fallback. Unity UI validation, actual terrain preview, configuration and ready-state gating remain open.
+  - **0.6.7.10.2:** Source-space terrain-ID preview with native player starts and six diagnostic alternatives authored; existing local catalogs compatible. Unity UI verification and launch remain open; this is not the native isometric map render.
   - **Acceptance:** List all installed compatible maps; accurate terrain preview and native player/AI restrictions; selection and options actually launch the chosen map once A05 is implemented.
 - [ ] **A03 — Native Settlement Topology:** Recover real layouts, classes, connected perimeters and gates from authored maps before designing random templates.
   - **0.6.7.10.1:** Partial. Exact settlement inspection is now the default (`--raw-scan` retains historical fragment scan). Across all 22 maps: 1,164 settlement elements, 111 layouts containing walls/gates, 4,568 connection endpoints, 4,439 unique exact tower matches, zero settlement parse failures. Non-exact joints, coordinate transform, authoritative topology and collisions remain open. Previous 182-record fragment audit is historical.
+  - **0.6.7.10.2:** Source object index authored (native ID, class, X/Y, owner, settlement membership, complete XML retained). Independently checked 13,667 object records and 1,164 settlement identities. Native footprints, projection, connected geometry and collisions remain open.
   - **Acceptance:** Source-backed layout, object identity, real joints/entry gaps and full footprints; render, targeting, collision and navigation agree.
 - [ ] **A04 — Architecture, Gates & Navigation:** Native service/building variants, independent source layers, seasonal states, gate motion/shadows and navigation footprints.
   - **0.6.7.10:** Partial. Existing gate classes `GGate0–7` and `RWallL00–07` use native layer 3 for the blocking panel; static state only. The optional service pack includes 32 layers and 11 silhouettes per season; ten base service variants are wired and two alternates await layout selection. Preserve original classes, correct Roman tavern and retain old atlas fallback.
   - **0.6.7.10.1:** No new runtime architecture changes. Source-specific footprints, connected perimeters, depth sorting, motion and shadow transitions remain open; do not infer them from the schematic preview.
+  - **0.6.7.10.2:** No new gate/building renderer or navigation changes. Source mask evidence (animals on bit 0, outposts on bit 1) informs later footprint work; do not treat it as the complete dynamic navigation model.
   - **Acceptance:** Original classes, state sprites, matching gate collision and depth order for both nations and seasons, no duplicates or invented shadows.
 - [ ] **A05 — Native Map Integration:** Provide a distinct authored-world input to simulation, navigation and renderer. Preserve terrain, heights, paths, units, buildings, ownership, starts and scenario rules. Connect exact native data, without regenerating the map.
   - **0.6.7.10.1:** Partial groundwork. Local source payload contract and catalog are available; no gameplay world constructed from it. Establish projection/scale, authoritative grids, native class mappings, neutral factions, ownership and start/scenario rules, then connect world loading, restart identity and error handling. Human-only maps must not be silently offered as AI scenarios. Save/replay persistence follows 0.6.8.
+  - **0.6.7.10.2:** `NativeWorldSource` C# source-space snapshot and checksum-gated frontend loader authored; all six grids plus object XML. It is not a playable world. Riverside remains blocked until source-backed projection, class/owner mapping, scenario rules and actual Match/render/navigation construction are integrated. No random substitute.
   - **Acceptance:** At least one real authored map loaded and compared end-to-end before expanding to all supported maps; no procedural substitute and no accidental AI or object changes; deterministic map identity and verified navigation. Unsupported authored map rules must be explicit blockers.
 - [ ] **A06 — Classic Random Map Generator:** Retain the existing separate generated world route, then adapt it to source-backed native settlement templates, object placement and map restrictions after A01–A05.
   - **0.6.7.10.1:** No generator changes. Existing playable random route preserved; no new speculative layouts.
+  - **0.6.7.10.2:** Random generator unchanged; deferred behind the authored world path.
   - **Acceptance:** Deterministic generated maps using validated templates and source-supported placement rules; existing random-only options, map validation and performance preserved.
 
 ##### 0.6.7.11 — Unit animations, palettes & shadows (0.6.7.4)

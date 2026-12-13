@@ -287,12 +287,19 @@ namespace Aoc.Frontend
             details.enableRichText = false;
             var description = Text("", "muted");
             description.enableRichText = false;
+            var layerPicker = new DropdownField("Preview layer", new List<string>
+            {
+                "Terrain IDs + starts", "Object positions", "Height (raw byte)", "Light (raw byte)",
+                "Pass mask (raw bits)", "Transition (raw IDs)", "Decoration (presence)"
+            }, 0) { name = "native-map-layer-picker" };
             var preview = new Image { scaleMode = ScaleMode.ScaleToFit };
             preview.style.width = 320;
             preview.style.maxWidth = Length.Percent(100);
             preview.style.height = 320;
             var warning = Text("", "notice");
             warning.enableRichText = false;
+            NativeWorldSource source = null;
+            string loadedMapId = null;
             void UpdateMap()
             {
                 preview.image = null;
@@ -302,17 +309,37 @@ namespace Aoc.Frontend
                     $"{map.objectCount} object records | {map.settlementCount} settlement elements | Season: {map.season}";
                 description.text = map.description;
                 warning.text = map.aiSlots == 0 ? "Original player slots are human-only." : "Native gameplay import is not enabled.";
-                try { nativeMapPreview = NativeMapCatalog.LoadPreview(map); preview.image = nativeMapPreview; }
+                try
+                {
+                    if (loadedMapId != map.id || source == null)
+                    {
+                        source = null;
+                        loadedMapId = null;
+                        source = NativeMapCatalog.LoadWorldSource(map);
+                        loadedMapId = map.id;
+                    }
+                    details.text += "\nSource grids and object index: validated.";
+                    nativeMapPreview = layerPicker.index == 1 ? NativeMapCatalog.LoadPreview(map)
+                        : NativeMapCatalog.LoadGridPreview(source, map, layerPicker.index switch
+                        {
+                            0 => NativeGridLayer.Terrain, 2 => NativeGridLayer.Height, 3 => NativeGridLayer.Light,
+                            4 => NativeGridLayer.Pass, 5 => NativeGridLayer.Transition, 6 => NativeGridLayer.Decoration,
+                            _ => throw new System.InvalidOperationException("Unknown preview layer.")
+                        });
+                    preview.image = nativeMapPreview;
+                }
                 catch (System.Exception ex) { warning.text += "\\nPreview unavailable: " + ex.Message; }
             }
             panel.Add(picker);
             panel.Add(details);
             panel.Add(description);
-            panel.Add(Text("Native XY position diagram — not original terrain. Numbered markers are declared player positions.", "muted"));
+            panel.Add(layerPicker);
+            panel.Add(Text("Native XY samples — diagnostic, not engine projection. Terrain uses representative spring texture colors and gold crosses for declared player starts; pass bits are not interpreted as walkability. Numbered object markers show declared player positions.", "muted"));
             panel.Add(preview);
             panel.Add(warning);
             Disabled(panel, "Start original map — pending world integration");
             picker.RegisterValueChangedCallback(_ => UpdateMap());
+            layerPicker.RegisterValueChangedCallback(_ => UpdateMap());
             UpdateMap();
         }
 

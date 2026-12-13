@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Security.Cryptography;
 using UnityEngine;
+using Aoc.Simulation;
 
 namespace Aoc.Frontend
 {
@@ -27,6 +28,14 @@ namespace Aoc.Frontend
             public int width, height, objectCount, settlementCount, humanSlots, aiSlots;
             public bool playable;
             public Player[] players;
+            public Payload[] files;
+        }
+
+        [Serializable]
+        internal sealed class Payload
+        {
+            public string name, sha256;
+            public int bytes;
         }
 
         [Serializable]
@@ -103,6 +112,118 @@ namespace Aoc.Frontend
             }
             if (stream.ReadByte() != -1) throw new InvalidDataException("Local map file changed during read.");
             return bytes;
+        }
+
+        /// <summary>Read an original payload with an exact inventory entry, size and digest.</summary>
+        private static byte[] LoadPayload(Map map, string name)
+        {
+            if (map == null || !Hex(map.id, 24) || map.files == null)
+                throw new InvalidDataException("Missing native payload inventory.");
+            Payload found = null;
+            foreach (Payload entry in map.files)
+            {
+                if (entry == null || entry.name != name) continue;
+                if (found != null) throw new InvalidDataException("Duplicate native payload.");
+                found = entry;
+            }
+            if (found == null || !Hex(found.sha256, 64) || found.bytes <= 0 || found.bytes > 64 * 1024 * 1024)
+                throw new InvalidDataException("Invalid native payload entry: " + name);
+            byte[] raw = ReadBounded(Path.Combine(Root, map.id, name), found.bytes);
+            using var sha = SHA256.Create();
+            string digest = BitConverter.ToString(sha.ComputeHash(raw)).Replace("-", "").ToLowerInvariant();
+            if (raw.Length != found.bytes || digest != found.sha256)
+                throw new InvalidDataException("Native payload checksum or size mismatch: " + name);
+            return raw;
+        }
+
+        /// <summary>Load all six grids and the native object index from verified local payloads.</summary>
+        internal static NativeWorldSource LoadWorldSource(Map map)
+        {
+            if (map == null) throw new ArgumentNullException(nameof(map));
+            return NativeWorldSource.Load(map.width, map.height, name => LoadPayload(map, name),
+                map.objectCount, map.settlementCount);
+        }
+
+        // Representative RGB averages from the original spring terrain VQ textures (not the native minimap algorithm).
+        /// <summary>Return a diagnostic terrain color for each original layer ID.</summary>
+        private static Color32 TerrainColor(int id)
+        {
+            return id switch
+            {
+                0 => new Color32(126,105,64,255),
+                1 => new Color32(125,105,65,255),
+                2 => new Color32(126,105,64,255),
+                3 => new Color32(94,96,48,255),
+                4 => new Color32(85,80,42,255),
+                5 => new Color32(74,87,27,255),
+                6 => new Color32(102,98,73,255),
+                7 => new Color32(133,122,79,255),
+                8 => new Color32(123,115,86,255),
+                9 => new Color32(142,121,72,255),
+                10 => new Color32(173,197,205,255),
+                11 => new Color32(127,119,84,255),
+                12 => new Color32(83,121,97,255),
+                13 => new Color32(15,87,78,255),
+                14 => new Color32(133,129,94,255),
+                _ => new Color32(255,22,255,255)
+            };
+        }
+
+        /// <summary>Build a bounded source XY preview of one grid; bit polarity and height scale remain unassigned.</summary>
+        internal static Texture2D LoadGridPreview(NativeWorldSource source, Map map, NativeGridLayer layer)
+        {
+            NativeMapGrid grid = source.Grid(layer);
+            int width = Math.Max(1, PreviewSize * grid.Width / Math.Max(grid.Width, grid.Height));
+            int height = Math.Max(1, PreviewSize * grid.Height / Math.Max(grid.Width, grid.Height));
+            var pixels = new Color32[width * height];
+            for (int y = 0; y < height; y++)
+                for (int x = 0; x < width; x++)
+                {
+                    int value = grid.Sample(x * grid.Columns / width, y * grid.Rows / height);
+                    Color32 color;
+                    if (layer == NativeGridLayer.Terrain) color = TerrainColor(value);
+                    else if (layer == NativeGridLayer.Pass)
+                        color = value == 0 ? new Color32(32,32,32,255) : new Color32(232,232,232,255);
+                    else if (layer == NativeGridLayer.Decoration)
+                        color = value == 0 ? new Color32(32,32,32,255) : new Color32(190,154,85,255);
+                    else
+                    {
+                        byte shade = (byte)(layer == NativeGridLayer.Transition ? value * 17 : value);
+                        color = new Color32(shade,shade,shade,255);
+                    }
+                    // PNG position diagrams use source Y increasing downwards; Unity pixels increase upwards.
+                    pixels[(height - 1 - y) * width + x] = color;
+                }
+            if (layer == NativeGridLayer.Terrain)
+                foreach (Player player in map.players)
+                {
+                    if (player.id >= 8 || (player.control != "Human" && player.control != "Both") ||
+                        player.x < 0 || player.x > grid.Width || player.y < 0 || player.y > grid.Height) continue;
+                    int px = Math.Min(width - 1, player.x * width / grid.Width);
+                    int py = height - 1 - Math.Min(height - 1, player.y * height / grid.Height);
+                    for (int delta = -4; delta <= 4; delta++)
+                    {
+                        if (px + delta >= 0 && px + delta < width)
+                            pixels[py * width + px + delta] = new Color32(255,215,105,255);
+                        if (py + delta >= 0 && py + delta < height)
+                            pixels[(py + delta) * width + px] = new Color32(255,215,105,255);
+                    }
+                }
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
+            try
+            {
+                texture.name = "Native grid: " + layer;
+                texture.filterMode = FilterMode.Point;
+                texture.wrapMode = TextureWrapMode.Clamp;
+                texture.SetPixels32(pixels);
+                texture.Apply(false, true);
+                return texture;
+            }
+            catch
+            {
+                UnityEngine.Object.Destroy(texture);
+                throw;
+            }
         }
 
         /// <summary>Load the schematic position preview only after verifying its checksum and PNG dimensions.</summary>

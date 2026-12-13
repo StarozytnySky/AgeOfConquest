@@ -5,6 +5,7 @@ The archive layer is decoded; grid payloads are preserved losslessly. Grid proje
 terrain semantics, scripted rules and authoritative world loading are not inferred.
 """
 import argparse
+from collections import Counter
 import hashlib
 import json
 from pathlib import Path
@@ -108,6 +109,23 @@ def grid_header(raw, name, width, height):
     require(len(raw) == 20 + ((w // step) * (h // step) * bits + 7) // 8,
             "Invalid grid payload length: " + name)
     return dict(name=name, step=step, bits=bits, columns=w // step, rows=h // step)
+
+
+def grid_samples(raw, name, width, height):
+    """Yield source-space unsigned samples; low bits first, little-endian 16-bit."""
+    info = grid_header(raw, name, width, height)
+    count = info["columns"] * info["rows"]
+    bits = info["bits"]
+    payload = memoryview(raw)[20:]
+    if bits == 16:
+        yield from (value[0] for value in struct.iter_unpack("<H", payload))
+    elif bits == 8:
+        yield from payload
+    else:
+        mask = (1 << bits) - 1
+        for index in range(count):
+            bit = index * bits
+            yield (payload[bit // 8] >> (bit % 8)) & mask
 
 
 def read_map(path):
@@ -284,20 +302,97 @@ def verify(pack):
     return data["maps"]
 
 
+def inspect_grids(pack):
+    """Report source samples and coordinate correlations, never infer playable navigation."""
+    catalog = verify(pack)
+    total = Counter()
+    terrain_counts, transition_counts, owners = Counter(), Counter(), Counter()
+    classes = {name: {"terrain": Counter(), "passBits": Counter()}
+               for name in ("Fish", "Crow", "Wolf", "Deer", "ROutpost", "GOutpost")}
+    reports = []
+    for m in catalog:
+        folder = pack / m["id"]
+        width, height = m["width"], m["height"]
+        names = {g["name"]: g for g in m["grids"]}
+        stats = {}
+        raw = {}
+        for name, info in names.items():
+            raw[name] = (folder / name).read_bytes()
+            counts = Counter(grid_samples(raw[name], name, width, height))
+            count = info["columns"] * info["rows"]
+            require(sum(counts.values()) == count, "Decoded grid sample count mismatch")
+            total[name] += count
+            stats[name] = dict(samples=count, minimum=min(counts), maximum=max(counts))
+            if name == "Terrain.terrain.grid":
+                terrain_counts.update(counts)
+            elif name == "Terrain.trans.grid":
+                transition_counts.update(counts)
+        terrain_name = "Terrain.terrain.grid"
+        t = bytes(grid_samples(raw[terrain_name], terrain_name, width, height))
+        tc = width // 64
+        # Compare adjacent samples without crossing row boundaries. High-nibble-first
+        # is the competing packing; this is evidence, not an engine disassembly.
+        alternative = bytes(v for b in raw[terrain_name][20:] for v in (b >> 4, b & 15))
+        edges = (tc - 1) * (height // 64)
+        def disagreements(values):
+            return sum(values[i] != values[i-1] for i in range(1, len(values)) if i % tc)
+        low_edges = disagreements(t)
+        high_edges = disagreements(alternative[:len(t)])
+        pass_data = raw["Terrain.pass.grid"][20:]
+        obj = xml((folder / "map.obj.xml").read_bytes(), "mapobject")
+        ids = set()
+        settlements = obj.findall("settlement")
+        settle_ids = [int(e.get("id")) for e in settlements]
+        require(len(set(settle_ids)) == len(settle_ids) and all(i >= 0 for i in settle_ids),
+                "Invalid settlement IDs")
+        for record in obj.findall(".//scriptobj"):
+            oid, x, y = (int(record.get(a)) for a in ("num", "x", "y"))
+            require(oid >= 0 and oid not in ids and 0 <= x <= width and 0 <= y <= height
+                    and bool(record.get("class")), "Invalid native object index")
+            ids.add(oid)
+            owners[record.get("player", "absent")] += 1
+            name = record.get("class")
+            if name not in classes or x == width or y == height:
+                continue
+            classes[name]["terrain"][t[(y // 64) * tc + x // 64]] += 1
+            bit = (y // 16) * (width // 16) + x // 16
+            classes[name]["passBits"][(pass_data[bit // 8] >> (bit % 8)) & 1] += 1
+        require(len(ids) == m["objectCount"] and len(settle_ids) == m["settlementCount"],
+                "Source index count mismatch")
+        reports.append(dict(id=m["id"], name=m["name"], sourceSha256=m["sourceSha256"],
+                            objects=len(ids), settlements=len(settle_ids), grids=stats,
+                            horizontalEdges=edges, lowNibbleDisagreements=low_edges,
+                            highNibbleDisagreements=high_edges))
+    return dict(schema=1, mapCount=len(reports), maps=reports, sampleTotals=dict(total),
+                terrainCounts=dict(terrain_counts), transitionCounts=dict(transition_counts),
+                objectOwnerCodes=dict(owners), objectSampleCorrelations=classes,
+                limitations=["Source-space only; not a native engine projection.",
+                             "Pass-bit polarity, height units, light and decoration semantics are not runtime-validated.",
+                             "No playable world or scenario rules are assembled."])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, help="Local CK installation with Scenarios directory")
     parser.add_argument("--output", type=Path, help="Fresh local catalog directory")
     parser.add_argument("--verify", type=Path, help="Verify an existing local catalog")
+    parser.add_argument("--inspect-grids", type=Path, help="Inspect a verified native catalog")
+    parser.add_argument("--report", type=Path, help="New JSON report for --inspect-grids")
     args = parser.parse_args()
-    if args.verify and not args.source and not args.output:
+    if args.inspect_grids and args.report and not args.verify and not args.source and not args.output:
+        report = inspect_grids(args.inspect_grids)
+        with args.report.open("x", encoding="utf-8") as stream:
+            json.dump(report, stream, indent=2)
+            stream.write("\n")
+        print(f"Inspected {report['mapCount']} maps; source-space diagnostics only.")
+    elif args.verify and not args.source and not args.output and not args.inspect_grids and not args.report:
         maps = verify(args.verify)
         print(f"Verified {len(maps)} local maps.")
-    elif args.source and args.output and not args.verify:
+    elif args.source and args.output and not args.verify and not args.inspect_grids and not args.report:
         maps = prepare(args.source, args.output)
         print(f"Imported {len(maps)} native maps; preview/catalog only, gameplay loading is not enabled.")
     else:
-        parser.error("Use --source and --output, or --verify alone.")
+        parser.error("Use --source and --output, --verify alone, or --inspect-grids and --report.")
 
 
 if __name__ == "__main__":

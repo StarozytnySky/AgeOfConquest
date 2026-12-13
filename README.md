@@ -1,7 +1,17 @@
-# Age of Conquest — 0.6.7.10.1 Complete Classic Visuals (candidate)
+# Age of Conquest — 0.6.7.10.2 Complete Classic Visuals (candidate)
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## Native DIRG Decoding & Source World Preview (0.6.7.10.2, candidate)
+
+The existing local map catalog now supports native terrain-ID previews with original declared player starts, plus raw height, light, pass, transition and decoration views. All six DIRG layers and native object identities are loaded into an immutable source-space snapshot; this is not yet a playable world. Existing map packs do not require reimport. To inspect the verified catalog:
+
+```powershell
+py -3 tools/prepare-ck-maps.py --inspect-grids "LocalClassicArt/maps" --report "native-grid-report.json"
+```
+
+See [map checkpoint](docs/ck/CK-0.6.7.10.2_MAP_CHECKPOINT.md) and [grid evidence](docs/ck/CK-0.6.7.10.2_GRID_EVIDENCE.json). Custom Map start stays disabled until the native simulation/render/navigation path is ready. Random Map remains unchanged.
 
 ## Native Custom Map Catalog & HPFS Import (0.6.7.10.1, candidate)
 

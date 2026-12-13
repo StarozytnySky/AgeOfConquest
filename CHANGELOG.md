@@ -1,3 +1,11 @@
+# 0.6.7.10.2 — Native DIRG Decoding & Source World Preview (candidate)
+
+- Decode all six native grids in engine-independent C# and mirror the packed sample reader in Python.
+- Load checksum-verified source snapshots with native object identity, coordinates, owner codes, settlement membership and preserved object XML.
+- Show terrain-ID colors and starts plus six diagnostic preview modes in the Custom Map browser; preserve existing local schema-1 packs.
+- Add a reproducible grid inspection report; verify 22 BFHPs against 550 catalog files, 132 grids and 46,891,008 samples. 147 Python tests passed; five NUnit cases authored, not run.
+- Keep gameplay loading blocked: original world projection, native semantics, authoritative Match assembly and navigation still require integration. Random Map unchanged.
+
 # 0.6.7.10.1 — Native Custom Map Catalog & HPFS Import (candidate)
 
 - Separate Custom Map browsing from Random Map generation in the frontend.

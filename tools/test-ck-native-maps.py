@@ -79,6 +79,25 @@ class NativeMapTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             maps.grid_header(data, "Terrain.decor.grid", 128, 128)
 
+    def test_low_nibble_first_and_row_order(self):
+        raw = struct.pack("<4s4I", b"DIRG", 64, 4, 128, 128) + b"\x21\x43"
+        self.assertEqual(list(maps.grid_samples(raw, "Terrain.terrain.grid", 128, 128)), [1,2,3,4])
+
+    def test_low_bit_first_with_partial_byte(self):
+        raw = struct.pack("<4s4I", b"DIRG", 16, 1, 48, 16) + b"\xfd"
+        self.assertEqual(list(maps.grid_samples(raw, "Terrain.pass.grid", 48, 16)), [1,0,1])
+
+    def test_unsigned_byte_and_little_endian_word(self):
+        raw = struct.pack("<4s4I", b"DIRG", 32, 8, 64, 32) + b"\x80\xff"
+        self.assertEqual(list(maps.grid_samples(raw, "Terrain.height.grid", 64, 32)), [128,255])
+        raw = struct.pack("<4s4I", b"DIRG", 64, 16, 128, 64) + b"\x34\x12\xff\xff"
+        self.assertEqual(list(maps.grid_samples(raw, "Terrain.decor.grid", 128, 64)), [4660,65535])
+
+    def test_grid_sample_decoder_rejects_bad_length(self):
+        raw = struct.pack("<4s4I", b"DIRG", 64, 4, 128, 128) + b"\x21"
+        with self.assertRaises(ValueError):
+            list(maps.grid_samples(raw, "Terrain.terrain.grid", 128, 128))
+
     def test_xml_entity_declaration_rejected(self):
         with self.assertRaises(ValueError):
             maps.xml(b'<!DOCTYPE game [<!ENTITY x "x">]><game>&x;</game>', "game")
