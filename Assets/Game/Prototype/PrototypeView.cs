@@ -652,7 +652,7 @@ namespace Aoc.Prototype
             vegetationRenderer?.Render(view, IsStrategicView, match.Fog, chunkRenderer, spriteDepthScale,
                 fogRenderer?.Mask, fogRenderer == null ? Vector4.zero : fogRenderer.Bounds);
             territoryRenderer?.Render(view);
-            classicSettlements?.Render(match, view, chunkRenderer, IsStrategicView, spriteDepthScale);
+            classicSettlements?.Render(match, view, chunkRenderer, IsStrategicView, spriteDepthScale, preferences.reduceEnvironmentEffects || stressUnits >= 2);
             long renderStart = System.Diagnostics.Stopwatch.GetTimestamp();
             spriteRenderer?.Render(match, selectedIds, view, chunkRenderer, IsStrategicView, spriteDepthScale, classicSettlements?.UsesServiceLayers == true);
             DrawNavalVisuals();
@@ -723,6 +723,9 @@ namespace Aoc.Prototype
                 localServiceLayers = classicSettlements?.UsesServiceLayers ?? false,
                 localNativeDecor = classicSettlements?.UsesNativeDecor ?? false,
                 nativeLightPreview = chunkRenderer?.NativeLightPreview ?? false,
+                nativeShorePreview = chunkRenderer?.NativeShorePreview ?? false,
+                nativeLightMap = chunkRenderer?.NativeLightMap ?? false,
+                animatedFishSprites = classicSettlements?.VisibleAnimatedFishCount ?? 0,
                 vegetationArt = vegetationRenderer == null ? "none" : vegetationRenderer.UsesLocalFoliage ? "local-classic (grass fallback)" : vegetationRenderer.UsesClassicSprites ? "packaged-classic" : "mesh",
                 graphicsDevice = SystemInfo.graphicsDeviceType.ToString(),
                 allocatedBytes = UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong(),
@@ -893,6 +896,8 @@ namespace Aoc.Prototype
                 if (keys.f6Key.wasPressedThisFrame && match.Fog == null) ToggleDynamicObstacle();
                 if (keys.f7Key.wasPressedThisFrame) renderDiagnostics = !renderDiagnostics;
                 if (keys.f9Key.wasPressedThisFrame) chunkRenderer?.ToggleNativeLightPreview();
+                if (keys.f10Key.wasPressedThisFrame) chunkRenderer?.ToggleNativeShorePreview();
+                if (keys.f11Key.wasPressedThisFrame) chunkRenderer?.ToggleNativeLightMap();
             }
 
             if (!dragging && !IsStrategicView)

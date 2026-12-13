@@ -48,9 +48,17 @@ namespace Aoc.Prototype
         public bool UsesLocalClassicSurface => surfaceArt?.IsLocalClassic ?? false;
         internal bool UsesAnimatedLocalWater => surfaceArt?.HasAnimatedLocalWater == true;
         internal bool NativeLightPreview => surfaceArt?.NativeLightPreview == true;
+        internal bool NativeShorePreview => surfaceArt?.NativeShorePreview == true;
+        internal bool NativeLightMap => surfaceArt?.NativeLightMap == true;
 
         /// <summary>Toggle the authored light calibration preview without rebuilding chunks.</summary>
         internal void ToggleNativeLightPreview() => surfaceArt?.ToggleNativeLightPreview();
+
+        /// <summary>Toggle the authored shore preview without changing geometry or pathfinding.</summary>
+        internal void ToggleNativeShorePreview() => surfaceArt?.ToggleNativeShorePreview();
+
+        /// <summary>Toggle the independent raw authored light diagnostic.</summary>
+        internal void ToggleNativeLightMap() => surfaceArt?.ToggleNativeLightMap();
         public int VisibleCount => visibility.Count;
         public int AllocatedTileCount { get; private set; }
         public int ResidentVisibleCount { get; private set; }

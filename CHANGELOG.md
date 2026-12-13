@@ -1,3 +1,10 @@
+# 0.6.7.14 — Terrain, Water, Vegetation & Environment (candidate)
+
+- Extend terrain lab to 96 source mask, layer and shoreline patches; audit all 22 maps, all 56 masks and three seasonal layer catalogues.
+- Add an optional authored shallow-water wave band (F10), independent raw light diagnostic (F11), and capture counters; no native blend/cadence or light equation is claimed.
+- Export a separate 80-frame fish atlas and render source-direction animation with current visibility, reduced-motion freeze and bounded chunk batches. Existing static artwork is byte-identical; native fish movement and tree timing remain open.
+- 198 Python tests passed; two new NUnit cases authored and unexecuted. All T01–T04 remain partial. Next: 0.6.7.15.
+
 # 0.6.7.13 — Native Contextual HUD & Input (candidate)
 
 - Extend local HUD to 375 original textures; preserve all 266 previous hashes, add source selection health/name geometry, structure and Teuton portraits, town actions and all six Stonehenge ritual icon states.

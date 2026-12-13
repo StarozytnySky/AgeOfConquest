@@ -538,6 +538,14 @@
       "hasShadow": true
     },
     {
+      "id": "fish",
+      "declaration": "CLASSES\\FISH.SC.XML",
+      "entity": "ENTITIES\\UNITS\\FISH\\FISH.ENT.XML",
+      "entitySha256": "332a440a9fdf37ca7d5d9e5c98bfda84c4d095ecc8bb32fd99e6150155726aa9",
+      "animated": true,
+      "hasShadow": false
+    },
+    {
       "id": "decor-001",
       "declaration": "DECORS\\DECORS.INI",
       "entity": "DECORS\\3LTREES\\TR4\\S\\TR4_S.ENT.XML",
@@ -1538,5 +1546,16 @@
       "hasShadow": false
     }
   ],
-  "unsupported": []
+  "unsupported": [],
+  "fishAnimation": {
+    "entity": "ENTITIES\\UNITS\\FISH\\FISH.ENT.XML",
+    "entitySha256": "332a440a9fdf37ca7d5d9e5c98bfda84c4d095ecc8bb32fd99e6150155726aa9",
+    "source": "ENTITIES\\UNITS\\FISH\\FISH_SWIMMING.RLE.MMP",
+    "sourceSha256": "be6421b1fabe9b3f916bcc053c31d94c6546b48d66f703d33e882adf1bd9143e",
+    "rows": 10,
+    "directions": 8,
+    "frameDuration": 72,
+    "duration": 720,
+    "opacityPercent": 50
+  }
 }

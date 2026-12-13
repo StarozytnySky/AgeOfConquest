@@ -1,4 +1,8 @@
-# Age of Conquest — 0.6.7.13 Complete Classic Visuals (candidate)
+# Age of Conquest — 0.6.7.14 Complete Classic Visuals (candidate)
+
+## Terrain, Water, Vegetation & Environment (0.6.7.14, candidate)
+
+The terrain lab now includes 96 patches covering every source layer ID and additional shoreline combinations. The authored renderer exposes an optional shallow-water transition wave band (F10) and a raw source light visualization (F11), separate from F9 candidate lighting. The optional seasonal native-decor pack adds a separate 80-frame fish animation atlas; regenerate only native-decor packs to activate it. Previous static artwork and other local packs remain compatible. Fish movement, native shoreline cadence and compositing, vegetation timing, and full lighting parity remain open. See `docs/ck/CK-0.6.7.14_ENVIRONMENT_CHECKPOINT.md`. Next implementation: 0.6.7.15 Camera Calibration & Complete Local Art Pipeline.
 
 ## Native Contextual HUD & Input (0.6.7.13, candidate)
 

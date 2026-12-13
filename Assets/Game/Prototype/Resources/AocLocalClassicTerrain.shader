@@ -25,6 +25,8 @@ Shader "AgeOfConquest/LocalClassicTerrain"
         _GridSize ("Grid size and inverse", Vector) = (1,1,1,1)
         _EnvironmentLight ("Environment light", Float) = 1
         _NativeLightPreview ("Experimental authored light", Float) = 0
+        _NativeShorePreview ("Experimental authored shallow waves", Float) = 0
+        _NativeLightMap ("Raw authored light diagnostic", Float) = 0
         _WaterMode ("Water mode", Float) = 0
         _WaterTransitionsEnabled ("Water transition lattice", Float) = 0
         _WavePhase ("Shore animation phase", Float) = 0
@@ -62,7 +64,7 @@ Shader "AgeOfConquest/LocalClassicTerrain"
             CBUFFER_START(UnityPerMaterial)
                 float4 _Grid, _GridSize, _TexelDensity;
                 float _EnvironmentLight, _WaterMode, _WaterTransitionsEnabled, _WavePhase;
-                float _NativeLightPreview;
+                float _NativeLightPreview, _NativeShorePreview, _NativeLightMap;
                 float4 _Layer1_TexelSize; float4 _Layer2_TexelSize; float4 _Layer15_TexelSize; float4 _Layer0_TexelSize; float4 _Layer3_TexelSize; float4 _Layer4_TexelSize; float4 _Layer5_TexelSize; float4 _Layer6_TexelSize; float4 _Layer7_TexelSize; float4 _Layer8_TexelSize; float4 _Layer9_TexelSize; float4 _Layer10_TexelSize; float4 _Layer11_TexelSize; float4 _Layer12_TexelSize; float4 _Layer13_TexelSize; float4 _Layer14_TexelSize;
             CBUFFER_END
             struct Attributes { float4 positionOS : POSITION; float4 color : COLOR; };
@@ -145,6 +147,12 @@ Shader "AgeOfConquest/LocalClassicTerrain"
             half4 Frag(Varyings i) : SV_Target
             {
                 float2 dx = ddx(i.world), dy = ddy(i.world);
+                // Raw grid visualization, not an engine lighting equation. 21 is the observed maximum.
+                if (_NativeLightMap > .5)
+                {
+                    half rawLight = saturate(i.light / 21.0);
+                    return half4(rawLight,rawLight,rawLight,1);
+                }
                 if (_WaterMode > .5 && _WaterTransitionsEnabled < .5)
                     return half4(ReadLayer(_WaterMode > 1.5 ? 13 : 12, i.world, dx, dy) * _EnvironmentLight, 1);
                 float2 grid = clamp((i.world-_Grid.xy)*_Grid.z, 0, _GridSize.xy-.0001);
@@ -160,6 +168,20 @@ Shader "AgeOfConquest/LocalClassicTerrain"
                 if (b != a) color = lerp(color, ReadLayer(b,i.world,dx,dy), Coverage(c,b,family,local));
                 if (d != b) color = lerp(color, ReadLayer(d,i.world,dx,dy), Coverage(c,d,family,local));
                 if (e != d) color = lerp(color, ReadLayer(e,i.world,dx,dy), Coverage(c,e,family,local));
+                // Native TERRAIN XML links shallow water (12) to animated transition (10).
+                // This band is a candidate compositing equation, not the original engine's blend.
+                if (_NativeShorePreview > .5 && any(c == 12) && any(c < 12))
+                {
+                    int4 wet = int4(c.x >= 12 && c.x <= 13 ? 12 : 9,
+                                    c.y >= 12 && c.y <= 13 ? 12 : 9,
+                                    c.z >= 12 && c.z <= 13 ? 12 : 9,
+                                    c.w >= 12 && c.w <= 13 ? 12 : 9);
+                    half shoreCoverage = Coverage(wet,12,family,local);
+                    half deepCoverage = Coverage(c,13,family,local);
+                    half band = 4 * shoreCoverage * (1-shoreCoverage) * (1-deepCoverage);
+                    if (band > .001)
+                        color = lerp(color, ReadLayer(10,i.world,dx,dy), band * .35);
+                }
                 // Diagnostic normalization only; the native lighting equation is not yet established.
                 half light = lerp(1.0, min(i.light,21.0) / 16.0, _NativeLightPreview);
                 return half4(color * _EnvironmentLight * light,1);
@@ -179,7 +201,7 @@ Shader "AgeOfConquest/LocalClassicTerrain"
             CBUFFER_START(UnityPerMaterial)
                 float4 _Grid, _GridSize, _TexelDensity;
                 float _EnvironmentLight, _WaterMode, _WaterTransitionsEnabled, _WavePhase;
-                float _NativeLightPreview;
+                float _NativeLightPreview, _NativeShorePreview, _NativeLightMap;
                 float4 _Layer1_TexelSize; float4 _Layer2_TexelSize; float4 _Layer15_TexelSize; float4 _Layer0_TexelSize; float4 _Layer3_TexelSize; float4 _Layer4_TexelSize; float4 _Layer5_TexelSize; float4 _Layer6_TexelSize; float4 _Layer7_TexelSize; float4 _Layer8_TexelSize; float4 _Layer9_TexelSize; float4 _Layer10_TexelSize; float4 _Layer11_TexelSize; float4 _Layer12_TexelSize; float4 _Layer13_TexelSize; float4 _Layer14_TexelSize;
             CBUFFER_END
             float4 VertDepth(float4 positionOS : POSITION) : SV_POSITION { return TransformObjectToHClip(positionOS.xyz); }

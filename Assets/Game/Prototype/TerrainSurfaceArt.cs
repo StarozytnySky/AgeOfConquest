@@ -17,6 +17,8 @@ namespace Aoc.Prototype
         private readonly Texture2D mask, waterMask;
         private readonly bool native;
         internal bool NativeLightPreview { get; private set; }
+        internal bool NativeShorePreview { get; private set; }
+        internal bool NativeLightMap { get; private set; }
         private readonly LocalClassicTerrainPack localPack;
         public bool IsLocalClassic => localPack != null;
         internal bool HasAnimatedLocalWater => localPack?.HasAnimatedWater == true;
@@ -215,7 +217,27 @@ namespace Aoc.Prototype
         {
             if (!native) return;
             NativeLightPreview = !NativeLightPreview;
+            NativeLightMap = false;
+            Material.SetFloat("_NativeLightMap",0f);
             Material.SetFloat("_NativeLightPreview", NativeLightPreview ? 1f : 0f);
+        }
+
+        /// <summary>Display raw authored vertex light as grayscale, independently of textures and candidate lighting.</summary>
+        internal void ToggleNativeLightMap()
+        {
+            if (!native) return;
+            NativeLightMap = !NativeLightMap;
+            NativeLightPreview = false;
+            Material.SetFloat("_NativeLightPreview",0f);
+            Material.SetFloat("_NativeLightMap",NativeLightMap ? 1f : 0f);
+        }
+
+        /// <summary>Toggle the candidate shallow-water transition independently of light calibration.</summary>
+        internal void ToggleNativeShorePreview()
+        {
+            if (!native) return;
+            NativeShorePreview = !NativeShorePreview;
+            Material.SetFloat("_NativeShorePreview", NativeShorePreview ? 1f : 0f);
         }
 
         /// <summary>Apply time-of-day lighting without changing the authored material colors.</summary>

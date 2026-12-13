@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.13 (Complete Classic Visuals candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.7.14 (Complete Classic Visuals candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 **0.6.7.10.8 hotfix 1:** Corrected the reported C# syntax errors in `ClassicMapTests.ExperimentalGateFixture` and the obsolete editor lookup in `ClassicFidelityLab.DrawLive`. Both fixture XML variants were independently parsed. Owner subsequently reported no remaining Unity compilation errors after Hotfix 1. NUnit and runtime acceptance remain open; no acceptance statuses changed.
@@ -12,7 +12,7 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 | Stage | Remaining scope | Status |
 | --- | --- | --- |
 | 0.6.6 | Complete Classic Gameplay | Audit source batch complete; two core rituals missing, 146 partial command cases awaiting paired observation; runtime acceptance open |
-| 0.6.7 | Complete Classic Visuals | 0.6.7.13 source candidate; 8/22 maps eligible for development previews; U01–U06, E01–E06 and H01–H06 partially implemented, 36 acceptance tasks open. Next implementation: 0.6.7.14; earlier blockers carried forward. |
+| 0.6.7 | Complete Classic Visuals | 0.6.7.14 source candidate; 8/22 maps eligible for development previews; U01–U06, E01–E06, H01–H06 and T01–T04 partially implemented, 36 acceptance tasks open. Next implementation: 0.6.7.15; earlier blockers carried forward. |
 | 0.6.8 | Save, Load & Replay | Open; authoritative state, command boundary, schema, integrity, autosave, replay and migrations |
 | 0.6.9 | Map & Scenario Editor | Open; original map/scenario semantics, validation, trigger and event editing |
 | 0.6.10 | Audio, Tutorial & Classic Polish | Open; tutorial, audio and original multiplayer modes before parity gate |
@@ -22,7 +22,7 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 
 ### 0.6.7 — Complete Classic Visuals — consolidated remaining work (audit 2026-12-13)
 
-**Baseline:** 0.6.7.9 consolidated re-audit; current source candidate 0.6.7.13. The owner prioritized original authored maps over the random generator. All 36 acceptance tasks remain open (six architecture/map tasks, replacing the former five); A01–A05, U01–U06, E01–E06, H01–H06, T01, T03, T04, C01 and C02 have partial implementation (28/36); A06 is deferred until Custom Map loading works.
+**Baseline:** 0.6.7.9 consolidated re-audit; current source candidate 0.6.7.14. The owner prioritized original authored maps over the random generator. All 36 acceptance tasks remain open (six architecture/map tasks, replacing the former five); A01–A05, U01–U06, E01–E06, H01–H06, T01–T04, C01 and C02 have partial implementation (29/36); A06 is deferred until Custom Map loading works.
 **Status:** Source implementation and offline checks are not runtime acceptance. Original streams 0.6.7.1–0.6.7.7 remain acceptance categories. Continuation batches below are implementation packages; use larger batches when practical. The additional map task is a scope clarification, not a new game mode or a visual parity percentage.
 
 **Scope:** original Celtic Kings: Rage of War only. Adventure is optional and deferred. Remastered HD is blocked. Gameplay-dependent corrections (e.g. fortress collision, authoritative projectile impacts, rituals, neutral control) must be tracked against 0.6.6 as well; do not silently change simulation balance in a graphics-only patch. New graphics technologies or HD assets are not required here. Full multi-hour soak and cross-system release acceptance remain in 0.6.11; 0.6.7 still requires its own visual/runtime evidence and representative 20k full-render verification.
@@ -47,8 +47,8 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 | 0.6.7.11 | Unit animations, palettes & shadows | 6 (6 partial) | Source candidate; remaining unit mapping, poses, native palette and runtime acceptance open |
 | 0.6.7.12 | Native combat & world effects | 6 (6 partial) | Source candidate; feedback and decoded art wired, native flight/compositing/ambient rules and runtime open |
 | 0.6.7.13 | Native contextual HUD & input | 6 (6 partial) | Source candidate; geometry, contextual art, minimap and tooltips; complete native layout/input acceptance open |
-| 0.6.7.14 | Terrain, water, vegetation & environment | 4 (3 partial) | NEXT implementation batch; terrain/environment matches reference |
-| 0.6.7.15 | Camera calibration & complete local art pipeline | 3 | Measured scale and consolidated local pack verification |
+| 0.6.7.14 | Terrain, water, vegetation & environment | 4 (4 partial) | Source candidate; shoreline/lighting diagnostics, fish animation and source audit; native compositing/wind/runtime open |
+| 0.6.7.15 | Camera calibration & complete local art pipeline | 3 (2 partial) | NEXT implementation batch; measured scale and consolidated local pack verification |
 | 0.6.7.16 | Complete visual acceptance & regression closure | 5 | Actual compilation, paired evidence and measured render acceptance |
 
 **Execution order:** finish authored-map import/selection, then establish native grid projection and object mapping alongside C01/C02 and E01 before geometry or timing-dependent changes; finish calibration after the other implementation batches. Independent HUD/decoder/asset work may proceed in parallel. Large implementation batches are preferred. Run targeted compile/regression checks whenever available; reserve the complete paired runtime pass for V01–V05. A source change is not a PASS until its criteria are actually observed. If native semantics are not established, retain the blocker explicitly rather than invent a substitute or endlessly export gallery assets.
@@ -199,16 +199,20 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
   - **Acceptance:** Aligned terrain patch comparisons, chunk seams and correct map-type/season transitions.
   - **0.6.7.10.5:** Separate authored texel density (64,46); exact transitions and mask semantics remain open.
   - **0.6.7.10.6:** Preserve IDs 0–15 in authored corner lattice and bind source Ground 2 separately (67,443 ID-1 samples across maps). Layer 2 retains its original priority and texture alias. All original transition-grid values are zero; actual mask blend/phase remains open.
+  - **0.6.7.14:** 96 comparison patches, 16 uniform source IDs and eight shoreline cases. All 56 masks, all 22 maps and all 1,736,704 zero transition samples audited; source blend and phase remain open.
 - [ ] **T02 — Investigate + implement:** Measure actual shallow/deep water cadence and shoreline wave behavior; provisional 5 FPS water, four-second wave cycle and 35% maximum blend are not native measurements.
   - **Acceptance:** Paired sequence comparisons across seasons, clear coast/river/lake boundaries; reduced-motion behavior remains deliberate.
+  - **0.6.7.14:** Source layer 12 → 10 wave association confirmed; F10 opt-in authored shallow/land wave band, 33,350 interior matching patches. Native blend/cadence and runtime open; no navigation changes.
 - [ ] **T03 — Investigate + implement:** Complete native natural-object/vegetation coverage and variant placement where supported; original 12 static foliage samples per season coexist with fallback grass and provisional scales. Determine actual wind/tree motion and ground shadows.
   - **Acceptance:** Three seasons, native variants/anchors and wind/grass if present, fog/terrain overlap, no collision changes without gameplay review.
   - **0.6.7.10.5:** Source DECORS offsets and optional seasonal atlas packs; 159 body/116 shadow entries per season, 33 unsupported variants. Animations remain open.
   - **0.6.7.10.6:** 192 bodies/123 shadows, zero unsupported entries per seasonal selected catalog; all 945 atlas crops checked. 40 direct-color frames independently decoded; Riverside coverage 1,223/1,223 grid and 133/133 selected static records. Animation, depth and runtime acceptance remain open.
+  - **0.6.7.14:** 80 source fish frames (720 ms loop), 240 verified seasonal crops, optional separate atlas, visible-only instanced animation and reduced-motion freeze; all previous static art byte-identical. 26/27/14 multi-row seasonal decoration declarations audited; 18/19/6 timing mismatches retained. Tree wind, fish movement and native shadow parity open.
 - [ ] **T04 — Verify + correct:** Compare terrain elevation/relief, fog explored/unexplored presentation, territory/strategic overlay, weather and day/night only as supported by original Classic; identify deliberate AoC-only presentation rather than silently treating it as native.
   - **Acceptance:** Paired map scenes, tactical/strategic transitions, no private information leaks, no invented native effects.
   - **0.6.7.10.5:** Raw height conversion 22 mm/sample fitted to original screenshot; native light and remaining presentation acceptance open.
   - **0.6.7.10.6:** Exact source light bytes attached to authored mesh vertices; F9 toggles a provisional 16-neutral visualization (off by default), F8 records the mode. No claim of original light equation or sprite lighting parity.
+  - **0.6.7.14:** 6,946,816 light samples audited (0–21); independent F11 raw light visualization, F8 capture flags. Actual light equation, sprite/environment lighting, fog and Unity acceptance open.
 
 ##### 0.6.7.15 — Camera calibration & complete local art pipeline (0.6.7.1 + shared)
 
@@ -1122,4 +1126,6 @@ CK-11/12: see `docs/ck/CK-11_12_HUD_VISUAL_VALIDATION.md`. Do not mark visual pa
 
 Verification for 0.6.7.7: 127/127 Python tests passed across 14 suites; nine C# NUnit cases authored, not run. C# and Unity runtime/visual comparison are unverified.
 
-- Current continuation after 0.6.7.13: proceed to **0.6.7.14 — Terrain, Water, Vegetation & Environment**. H01–H06 remain partial; full context layout, native minimap, cursor/font and UI runtime acceptance remain open. See `docs/ck/CK-0.6.7.13_HUD_CHECKPOINT.md`. 0 accepted / 28 partial / 8 other open. 194 Python tests passed; 13 NUnit cases authored and unexecuted. Remastered HD blocked.
+- Historical continuation after 0.6.7.13: proceed to **0.6.7.14 — Terrain, Water, Vegetation & Environment**. H01–H06 remain partial; full context layout, native minimap, cursor/font and UI runtime acceptance remain open. See `docs/ck/CK-0.6.7.13_HUD_CHECKPOINT.md`. 0 accepted / 28 partial / 8 other open. 194 Python tests passed; 13 NUnit cases authored and unexecuted. Remastered HD blocked.
+
+- Current continuation after 0.6.7.14: proceed to **0.6.7.15 — Camera Calibration & Complete Local Art Pipeline**. T01–T04 remain partial. 0 accepted / 29 partial / 7 other open; 198 Python tests passed, two new NUnit cases authored and unexecuted. See `docs/ck/CK-0.6.7.14_ENVIRONMENT_CHECKPOINT.md`. Remastered HD blocked.

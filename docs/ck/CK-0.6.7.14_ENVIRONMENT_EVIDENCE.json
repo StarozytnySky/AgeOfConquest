@@ -1,0 +1,3654 @@
+{
+  "schema": 1,
+  "map_count": 22,
+  "seasons": {
+    "spring": {
+      "layers": [
+        {
+          "z": 0,
+          "type": 2,
+          "entry": "TERRAIN\\SPRING\\GROUND1024.VQ",
+          "attributes": {
+            "display": "Ground 1",
+            "minimap": "%Season%/ground1024.bmp"
+          }
+        },
+        {
+          "z": 1,
+          "type": 2,
+          "entry": "TERRAIN\\SPRING\\GROUND256.VQ",
+          "attributes": {
+            "display": "Ground 2",
+            "minimap": "%Season%/ground256.bmp"
+          }
+        },
+        {
+          "z": 2,
+          "type": 2,
+          "entry": "TERRAIN\\SPRING\\GROUND1024.VQ",
+          "attributes": {
+            "display": "Ground 3",
+            "minimap": "%Season%/ground1024.bmp"
+          }
+        },
+        {
+          "z": 3,
+          "type": 1,
+          "entry": "TERRAIN\\SPRING\\GRASS1024.VQ",
+          "attributes": {
+            "display": "Grass 1",
+            "minimap": "%Season%/grass1024.bmp"
+          }
+        },
+        {
+          "z": 4,
+          "type": 1,
+          "entry": "TERRAIN\\SPRING\\GRASS2.VQ",
+          "attributes": {
+            "display": "Grass 2",
+            "minimap": "%Season%/grass2.bmp"
+          }
+        },
+        {
+          "z": 5,
+          "type": 1,
+          "entry": "TERRAIN\\SPRING\\GRASS3.VQ",
+          "attributes": {
+            "display": "Grass 3",
+            "minimap": "%Season%/grass3.bmp"
+          }
+        },
+        {
+          "z": 6,
+          "type": 5,
+          "entry": "TERRAIN\\SPRING\\ROCKS1024.VQ",
+          "attributes": {
+            "display": "Mountain rocks",
+            "passable": "0",
+            "minimap": "%Season%/rocks1024.bmp"
+          }
+        },
+        {
+          "z": 7,
+          "type": 6,
+          "entry": "TERRAIN\\SPRING\\ROADS.VQ",
+          "attributes": {
+            "display": "Roads",
+            "minimap": "%Season%/roads.bmp"
+          }
+        },
+        {
+          "z": 8,
+          "type": 5,
+          "entry": "TERRAIN\\SPRING\\ROCKS256.VQ",
+          "attributes": {
+            "display": "Rocks",
+            "minimap": "%Season%/rocks256.bmp"
+          }
+        },
+        {
+          "z": 9,
+          "type": 3,
+          "entry": "TERRAIN\\SPRING\\SANDS.VQ",
+          "attributes": {
+            "display": "Sand",
+            "minimap": "%Season%/sands.bmp"
+          }
+        },
+        {
+          "z": 10,
+          "type": 7,
+          "entry": "TERRAIN\\WAVES.VQ",
+          "attributes": {
+            "minimap": "waves.bmp"
+          }
+        },
+        {
+          "z": 11,
+          "type": 5,
+          "entry": "TERRAIN\\SPRING\\ROCKS2.VQ",
+          "attributes": {
+            "display": "Shore rocks",
+            "minimap": "rocks2.bmp"
+          }
+        },
+        {
+          "z": 12,
+          "type": 4,
+          "entry": "TERRAIN\\SWATER.VQ",
+          "attributes": {
+            "display": "Shallow water",
+            "dark": "1",
+            "minimap": "swater.bmp",
+            "frames": "10",
+            "transition_terrain": "10",
+            "animate_transition": "1",
+            "transition": "2"
+          }
+        },
+        {
+          "z": 13,
+          "type": 4,
+          "entry": "TERRAIN\\DWATER.VQ",
+          "attributes": {
+            "display": "Water",
+            "dark": "1",
+            "minimap": "dwater.bmp",
+            "passable_water": "1",
+            "frames": "10",
+            "transition": "2"
+          }
+        },
+        {
+          "z": 14,
+          "type": 6,
+          "entry": "TERRAIN\\SPRING\\RROADS.VQ",
+          "attributes": {
+            "display": "Roman roads",
+            "minimap": "%Season%/rroads.bmp"
+          }
+        },
+        {
+          "z": 15,
+          "type": 0,
+          "entry": "TERRAIN\\INVALID.VQ",
+          "attributes": {
+            "display": "Invalid",
+            "minimap": "invalid.bmp"
+          }
+        }
+      ],
+      "textures": {
+        "TERRAIN\\SPRING\\GROUND1024.VQ": {
+          "width": 1024,
+          "height": 682,
+          "sha256": "8c6aabbe1d3237d19320cd57a5182214cb17f4aaf0bbd7b7389c7b97ba53eba2",
+          "rgba_sha256": "6ddfc49594a147d6887d10b6ec2bfe22be5d16df9295fac464ab1e34bc944122"
+        },
+        "TERRAIN\\SPRING\\GROUND256.VQ": {
+          "width": 256,
+          "height": 200,
+          "sha256": "6aabe8ecac9bdbf75feb804aab748911ee541e7cbe2642e472e04278d1835570",
+          "rgba_sha256": "be29a4c740bc33f0cc8d83556fcc198e89054bf21777af76a1f2e59394089704"
+        },
+        "TERRAIN\\SPRING\\GRASS1024.VQ": {
+          "width": 1024,
+          "height": 682,
+          "sha256": "f771839dc50fcba1631035ff96cf6b2e5bacaac5a213c3f66b7748b2c3773494",
+          "rgba_sha256": "8d7b40ff27cd1a61dcd36159197e0ff3cd2a224320667bc2d47d14960f71d2a1"
+        },
+        "TERRAIN\\SPRING\\GRASS2.VQ": {
+          "width": 1024,
+          "height": 682,
+          "sha256": "799b96c6f651b96ded54d36b3d317c263dfd81ef2bd53308c5d62a22fa654fa3",
+          "rgba_sha256": "c51ee4dfb33f90a0f534debf9bd3c9e0743c671f8e6d8657c0939cd6d1099563"
+        },
+        "TERRAIN\\SPRING\\GRASS3.VQ": {
+          "width": 512,
+          "height": 380,
+          "sha256": "929b42449a4c05f4906d1e74d46aecf22643ea5d6fdcd388e738fd44b7d2c31a",
+          "rgba_sha256": "8c64966aa7ca6e23b0a103d27391349e735f08ce4efea0aaf8110577a6a211c4"
+        },
+        "TERRAIN\\SPRING\\ROCKS1024.VQ": {
+          "width": 1024,
+          "height": 1024,
+          "sha256": "2a5b238ff80c5a4e4cb1efc4dbf847b9201c22acf4166a175842acea53d8bdc0",
+          "rgba_sha256": "45cff509247d44a1ef3dd0d74b9d0c43259c805698d635f15219800d1b90afe6"
+        },
+        "TERRAIN\\SPRING\\ROADS.VQ": {
+          "width": 256,
+          "height": 200,
+          "sha256": "b985c3f4f090f87ce56dad58e4098e2013947648ea2f27ff74a898512f4b2d17",
+          "rgba_sha256": "fcfd8665566b044e03ca78ffc74d4b80d44374a0d81fbba85fde918a09f6f2bf"
+        },
+        "TERRAIN\\SPRING\\ROCKS256.VQ": {
+          "width": 256,
+          "height": 200,
+          "sha256": "a76eee4e540fea07062e0f43617804f0d1381baf13ecbaea5819676cf2fc312b",
+          "rgba_sha256": "ccc47b35424d82f1dc7ca71542fc7b8679257a3b266fc6dcb742d871ac7ba13c"
+        },
+        "TERRAIN\\SPRING\\SANDS.VQ": {
+          "width": 512,
+          "height": 390,
+          "sha256": "6db144b53dea5b8028771b5b7ddbf199db4ebd9e8b53670e3625fa8fdfaa08ac",
+          "rgba_sha256": "c20e30fdb5d40c695f7d9cc62595edc3255d4acd9504b520722611c7ba2545ff"
+        },
+        "TERRAIN\\WAVES.VQ": {
+          "width": 256,
+          "height": 199,
+          "sha256": "93bde8abd3f5949a1e880b9b921082fcbeb05d05bf236e1dbc331735cdfc472d",
+          "rgba_sha256": "612a77ba43778c15ccbc1e7d22338e4994c16a2b7fe15c4d70f05c4f6f1d3b7d"
+        },
+        "TERRAIN\\SPRING\\ROCKS2.VQ": {
+          "width": 512,
+          "height": 380,
+          "sha256": "7fa26920b9bf9d385525fd42f6996e12ce03845788a319e5617137d22738dd64",
+          "rgba_sha256": "e624193a24a34d377d59e8805d1dc3b92f54c34744876ea064fe67ed9de81eff"
+        },
+        "TERRAIN\\SWATER.VQ": {
+          "width": 512,
+          "height": 5120,
+          "sha256": "26e193453c734c04757836ddaced3ad2b83b316714d80d5d2001b2733014aadd",
+          "rgba_sha256": "2272ec3e6031a40941f389ea24739c12486f5d550fa68f1afb8415339fc2984f",
+          "frame_sha256": [
+            "9a936e86448abc99ccc994c0d89031300491c3e8a3b0b36fe324f118c9a6b9c2",
+            "e9fccf94697f8bdee5119fcfe994ff922e3b2896b1eaa3489f99c2c628f15e1c",
+            "e44ca382d3ce5599c749e5eb21a0c271d4ff0cc57fc7773afb66b671e111c422",
+            "01743b7c12e3c646d49dc9b4f88c58c28b879a41c2fba2690dd88f30b3bbee89",
+            "187d73838f4e21feeaf5ca7af06371c16315d147d244f615ee5397d46687444e",
+            "c30c800a09d42207f74f70cb162caedd21b47bca3ee321e3fc9d2e4cc428de08",
+            "8754fb8a0d628bc172d8a6e6f2b80839bccc6de896f69dd2f95ca923356e6d88",
+            "29c25218eac6b36af7945dfd003e4b1a6e776b3c1bfc51e9a9ee5842d353dac4",
+            "19c7484b91697c75b2ed5de8149930f7c17530f8459db5d86ac406f4788035c4",
+            "70c0020e6f9030612a076b012ae205ace6fa32ae993eb8d3a5aa4059af949d46"
+          ]
+        },
+        "TERRAIN\\DWATER.VQ": {
+          "width": 512,
+          "height": 5120,
+          "sha256": "e984e9113187776477ee47671bab1c37b635c924c82c8d46f84905bc5d1323b4",
+          "rgba_sha256": "17a8b77a7284b7f9e6a0030b1e00e5b0cfcd2606db7c1b3023d3af11a4689532",
+          "frame_sha256": [
+            "33ef5888c0d7482db14950e04c10b440c4f8eab85f3447db98d07aeeed40c219",
+            "45e3e7aa9cee1e2e64c26e16df0e581b5197c93d19f1dd9b6c873b003c70fbc8",
+            "f503fe515d74969e8220f81e74498f0b365b6e70645f4679895b5e004d9d4b0b",
+            "dd149bbbdb12120fccabee2335475b05bbcad5c41752bc4b650933794ed83665",
+            "dd6dea1236c2b2f74a8552544090ee1e722e7d5bda05cfb66498ef8a512fec6c",
+            "5a08116e101f95b78e6b2df7777565dae0907b9e378c1411f4026719769e2750",
+            "a8c81bb8ed8d16a5d212a78b1b0a9a0875b27b5cacc98b9a0a7fe1c4a2bf17e6",
+            "5b75a8adc1d29223ddf5819ed9548738cfbb2e224fbb6746ee793d48092ea75f",
+            "02eeda11e34d13529eac9dd2c28e41e9e3408206c3b2b070348622b6743c748e",
+            "5cd0ed18b657c4e890d50d4a396198ebc96eb58e6a228ea9c89db25ffd864eba"
+          ]
+        },
+        "TERRAIN\\SPRING\\RROADS.VQ": {
+          "width": 512,
+          "height": 512,
+          "sha256": "285275438e48c3c337b9daf25c99231db21496f54913bb8bcf016ab189795594",
+          "rgba_sha256": "c35944f6b16597d6f994f0ead672378ffddb2ed1f4222097304c1afed971477c"
+        },
+        "TERRAIN\\INVALID.VQ": {
+          "width": 128,
+          "height": 96,
+          "sha256": "ae733dab0147213a047d0fb25249f1ea1e916f831dd2cdf2b69ded5990a8774c",
+          "rgba_sha256": "4774d6a464f5120c0baebe2b6e320c7f8e17064688c01fccfd10ae42075f1b7d"
+        }
+      },
+      "decor_animations": [
+        {
+          "id": "crops1",
+          "entity": "DECORS\\CORNSMALL\\CORN_SMALL_S1.ENT.XML",
+          "animation": "cornsm_s1",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "crops2",
+          "entity": "DECORS\\CORNBIG\\CORN_BIG_S1.ENT.XML",
+          "animation": "cornbig_s1",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "cropsfield",
+          "entity": "DECORS\\NIVA1_S\\NIVA1_S.ENT.XML",
+          "animation": "niva1 s",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "well1",
+          "entity": "ENTITIES\\MAPOBJECTS\\BUNAR\\BUNAR_ASW.ENT.XML",
+          "animation": "bunar_asw",
+          "declared_duration": 1000,
+          "frame_duration_sum": 1000,
+          "frame_count": 7,
+          "positive_frames": 5,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 5,
+              "columns": 1,
+              "remap": "none",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "well2",
+          "entity": "ENTITIES\\MAPOBJECTS\\BUNAR2_ASW\\BUNAR2_ASW.ENT.XML",
+          "animation": "bunar_asw",
+          "declared_duration": 2800,
+          "frame_duration_sum": 2800,
+          "frame_count": 16,
+          "positive_frames": 14,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 14,
+              "columns": 1,
+              "remap": "none",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "oakstump",
+          "entity": "ENTITIES\\ITEM_HOLDERS\\OAK_STUMP.ENT.XML",
+          "animation": "Oak_stump",
+          "declared_duration": 1400,
+          "frame_duration_sum": 1400,
+          "frame_count": 9,
+          "positive_frames": 7,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 7,
+              "columns": 1,
+              "remap": "none",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "boat_wreck",
+          "entity": "ENTITIES\\MAPOBJECTS\\WATEROBJECTS\\BOAT_WRECK\\BOAT_WRECK.ENT.XML",
+          "animation": "Boat_wreck",
+          "declared_duration": 1000,
+          "frame_duration_sum": 1000,
+          "frame_count": 7,
+          "positive_frames": 5,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 5,
+              "columns": 1,
+              "remap": "none",
+              "drawmode": "normal"
+            },
+            {
+              "layer": 2,
+              "rows": 5,
+              "columns": 1,
+              "remap": "none",
+              "drawmode": "shadow"
+            },
+            {
+              "layer": 3,
+              "rows": 5,
+              "columns": 1,
+              "remap": "none",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "ship_wreck",
+          "entity": "ENTITIES\\MAPOBJECTS\\SHIP_WRECK\\SHIP_WRECK.ENT.XML",
+          "animation": "ship_wreck",
+          "declared_duration": 1000,
+          "frame_duration_sum": 1000,
+          "frame_count": 7,
+          "positive_frames": 5,
+          "replacements": [
+            {
+              "layer": 3,
+              "rows": 5,
+              "columns": 1,
+              "remap": "none",
+              "drawmode": "normal"
+            },
+            {
+              "layer": 4,
+              "rows": 5,
+              "columns": 1,
+              "remap": "none",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "ship_wreck2",
+          "entity": "ENTITIES\\MAPOBJECTS\\SHIP_WRECK2\\SHIP_WRECK2.ENT.XML",
+          "animation": "ship_wreck2",
+          "declared_duration": 1000,
+          "frame_duration_sum": 1000,
+          "frame_count": 7,
+          "positive_frames": 5,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 5,
+              "columns": 1,
+              "remap": "none",
+              "drawmode": "normal"
+            },
+            {
+              "layer": 2,
+              "rows": 5,
+              "columns": 1,
+              "remap": "none",
+              "drawmode": "shadow"
+            },
+            {
+              "layer": 3,
+              "rows": 5,
+              "columns": 1,
+              "remap": "none",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "fountain",
+          "entity": "ENTITIES\\MAPOBJECTS\\RWELL\\RWELL.ENT.XML",
+          "animation": "RWell",
+          "declared_duration": 1000,
+          "frame_duration_sum": 1000,
+          "frame_count": 7,
+          "positive_frames": 5,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 5,
+              "columns": 1,
+              "remap": "none",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "fish",
+          "entity": "ENTITIES\\UNITS\\FISH\\FISH.ENT.XML",
+          "animation": "Fish_Swimming",
+          "declared_duration": 720,
+          "frame_duration_sum": 720,
+          "frame_count": 12,
+          "positive_frames": 10,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 10,
+              "columns": 8,
+              "remap": "none",
+              "drawmode": "player_color"
+            }
+          ]
+        },
+        {
+          "id": "decor-001",
+          "entity": "DECORS\\3LTREES\\TR4\\S\\TR4_S.ENT.XML",
+          "animation": "test_tree",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-013",
+          "entity": "DECORS\\3LTREES\\TR1\\S\\TR1_S.ENT.XML",
+          "animation": "test_tree",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-014",
+          "entity": "DECORS\\3LTREES\\TR2\\S\\TR2_S.ENT.XML",
+          "animation": "test_tree",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-015",
+          "entity": "DECORS\\3LTREES\\TR3\\S\\TR3_S.ENT.XML",
+          "animation": "test_tree",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-016",
+          "entity": "DECORS\\3LTREES\\TR5\\S\\TR5_S.ENT.XML",
+          "animation": "test_tree",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-017",
+          "entity": "DECORS\\3LTREES\\TR6\\S\\TR6_S.ENT.XML",
+          "animation": "test_tree",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-018",
+          "entity": "DECORS\\3LTREES\\TR7\\S\\TR7_S.ENT.XML",
+          "animation": "test_tree",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-027",
+          "entity": "DECORS\\SHU1\\SHU1_S.ENT.XML",
+          "animation": "test_tree",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-028",
+          "entity": "DECORS\\SHU2\\SHU2_A.ENT.XML",
+          "animation": "test_tree",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-029",
+          "entity": "DECORS\\SHU3\\SHU3_S.ENT.XML",
+          "animation": "test_tree",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-022",
+          "entity": "DECORS\\TR91\\S\\TR91_S.ENT.XML",
+          "animation": "niva1 a",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-023",
+          "entity": "DECORS\\TR92\\S\\TR92_S.ENT.XML",
+          "animation": "niva1 a",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-049",
+          "entity": "DECORS\\NIVA1_S\\NIVA1_S.ENT.XML",
+          "animation": "niva1 s",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-052",
+          "entity": "DECORS\\CORNSMALL\\CORN_SMALL_S1.ENT.XML",
+          "animation": "cornsm_s1",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-053",
+          "entity": "DECORS\\CORNBIG\\CORN_BIG_S1.ENT.XML",
+          "animation": "cornbig_s1",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        }
+      ]
+    },
+    "autumn": {
+      "layers": [
+        {
+          "z": 0,
+          "type": 2,
+          "entry": "TERRAIN\\AUTUMN\\GROUND1024.VQ",
+          "attributes": {
+            "display": "Ground 1",
+            "minimap": "%Season%/ground1024.bmp"
+          }
+        },
+        {
+          "z": 1,
+          "type": 2,
+          "entry": "TERRAIN\\AUTUMN\\GROUND256.VQ",
+          "attributes": {
+            "display": "Ground 2",
+            "minimap": "%Season%/ground256.bmp"
+          }
+        },
+        {
+          "z": 2,
+          "type": 2,
+          "entry": "TERRAIN\\AUTUMN\\GROUND1024.VQ",
+          "attributes": {
+            "display": "Ground 3",
+            "minimap": "%Season%/ground1024.bmp"
+          }
+        },
+        {
+          "z": 3,
+          "type": 1,
+          "entry": "TERRAIN\\AUTUMN\\GRASS1024.VQ",
+          "attributes": {
+            "display": "Grass 1",
+            "minimap": "%Season%/grass1024.bmp"
+          }
+        },
+        {
+          "z": 4,
+          "type": 1,
+          "entry": "TERRAIN\\AUTUMN\\GRASS2.VQ",
+          "attributes": {
+            "display": "Grass 2",
+            "minimap": "%Season%/grass2.bmp"
+          }
+        },
+        {
+          "z": 5,
+          "type": 1,
+          "entry": "TERRAIN\\AUTUMN\\GRASS3.VQ",
+          "attributes": {
+            "display": "Grass 3",
+            "minimap": "%Season%/grass3.bmp"
+          }
+        },
+        {
+          "z": 6,
+          "type": 5,
+          "entry": "TERRAIN\\AUTUMN\\ROCKS1024.VQ",
+          "attributes": {
+            "display": "Mountain rocks",
+            "passable": "0",
+            "minimap": "%Season%/rocks1024.bmp"
+          }
+        },
+        {
+          "z": 7,
+          "type": 6,
+          "entry": "TERRAIN\\AUTUMN\\ROADS.VQ",
+          "attributes": {
+            "display": "Roads",
+            "minimap": "%Season%/roads.bmp"
+          }
+        },
+        {
+          "z": 8,
+          "type": 5,
+          "entry": "TERRAIN\\AUTUMN\\ROCKS256.VQ",
+          "attributes": {
+            "display": "Rocks",
+            "minimap": "%Season%/rocks256.bmp"
+          }
+        },
+        {
+          "z": 9,
+          "type": 3,
+          "entry": "TERRAIN\\AUTUMN\\SANDS.VQ",
+          "attributes": {
+            "display": "Sand",
+            "minimap": "%Season%/sands.bmp"
+          }
+        },
+        {
+          "z": 10,
+          "type": 7,
+          "entry": "TERRAIN\\WAVES.VQ",
+          "attributes": {
+            "minimap": "waves.bmp"
+          }
+        },
+        {
+          "z": 11,
+          "type": 5,
+          "entry": "TERRAIN\\AUTUMN\\ROCKS2.VQ",
+          "attributes": {
+            "display": "Shore rocks",
+            "minimap": "rocks2.bmp"
+          }
+        },
+        {
+          "z": 12,
+          "type": 4,
+          "entry": "TERRAIN\\SWATER.VQ",
+          "attributes": {
+            "display": "Shallow water",
+            "dark": "1",
+            "minimap": "swater.bmp",
+            "frames": "10",
+            "transition_terrain": "10",
+            "animate_transition": "1",
+            "transition": "2"
+          }
+        },
+        {
+          "z": 13,
+          "type": 4,
+          "entry": "TERRAIN\\DWATER.VQ",
+          "attributes": {
+            "display": "Water",
+            "dark": "1",
+            "minimap": "dwater.bmp",
+            "passable_water": "1",
+            "frames": "10",
+            "transition": "2"
+          }
+        },
+        {
+          "z": 14,
+          "type": 6,
+          "entry": "TERRAIN\\AUTUMN\\RROADS.VQ",
+          "attributes": {
+            "display": "Roman roads",
+            "minimap": "%Season%/rroads.bmp"
+          }
+        },
+        {
+          "z": 15,
+          "type": 0,
+          "entry": "TERRAIN\\INVALID.VQ",
+          "attributes": {
+            "display": "Invalid",
+            "minimap": "invalid.bmp"
+          }
+        }
+      ],
+      "textures": {
+        "TERRAIN\\AUTUMN\\GROUND1024.VQ": {
+          "width": 1024,
+          "height": 682,
+          "sha256": "8c6aabbe1d3237d19320cd57a5182214cb17f4aaf0bbd7b7389c7b97ba53eba2",
+          "rgba_sha256": "6ddfc49594a147d6887d10b6ec2bfe22be5d16df9295fac464ab1e34bc944122"
+        },
+        "TERRAIN\\AUTUMN\\GROUND256.VQ": {
+          "width": 256,
+          "height": 200,
+          "sha256": "6aabe8ecac9bdbf75feb804aab748911ee541e7cbe2642e472e04278d1835570",
+          "rgba_sha256": "be29a4c740bc33f0cc8d83556fcc198e89054bf21777af76a1f2e59394089704"
+        },
+        "TERRAIN\\AUTUMN\\GRASS1024.VQ": {
+          "width": 1024,
+          "height": 682,
+          "sha256": "387c5beb3c925bcd3784e321c7e2ffec0e152e50202d630e29f994b34b961b4e",
+          "rgba_sha256": "85d459a0ad03c862cce41129888dfaa89b177fe0cc60aa0b076411a8893aefa6"
+        },
+        "TERRAIN\\AUTUMN\\GRASS2.VQ": {
+          "width": 1024,
+          "height": 682,
+          "sha256": "3aca498226c23d8fa4c75549db050988d8ae7f49c5659baa3d86995f1230ce90",
+          "rgba_sha256": "cef2fd7666a73ba886db4e8e681d3d15101ce3801c3d0a1a17026c55da1438df"
+        },
+        "TERRAIN\\AUTUMN\\GRASS3.VQ": {
+          "width": 512,
+          "height": 380,
+          "sha256": "b8b88a988805cfb79879ab51c3f3cda4e28229b65f915a98b33b4956af46f63a",
+          "rgba_sha256": "446b0e37411df2c61c38fa906cba8f5376325b50347c21b92cad861f7a3f0553"
+        },
+        "TERRAIN\\AUTUMN\\ROCKS1024.VQ": {
+          "width": 1024,
+          "height": 1024,
+          "sha256": "2a5b238ff80c5a4e4cb1efc4dbf847b9201c22acf4166a175842acea53d8bdc0",
+          "rgba_sha256": "45cff509247d44a1ef3dd0d74b9d0c43259c805698d635f15219800d1b90afe6"
+        },
+        "TERRAIN\\AUTUMN\\ROADS.VQ": {
+          "width": 256,
+          "height": 200,
+          "sha256": "b985c3f4f090f87ce56dad58e4098e2013947648ea2f27ff74a898512f4b2d17",
+          "rgba_sha256": "fcfd8665566b044e03ca78ffc74d4b80d44374a0d81fbba85fde918a09f6f2bf"
+        },
+        "TERRAIN\\AUTUMN\\ROCKS256.VQ": {
+          "width": 256,
+          "height": 200,
+          "sha256": "a76eee4e540fea07062e0f43617804f0d1381baf13ecbaea5819676cf2fc312b",
+          "rgba_sha256": "ccc47b35424d82f1dc7ca71542fc7b8679257a3b266fc6dcb742d871ac7ba13c"
+        },
+        "TERRAIN\\AUTUMN\\SANDS.VQ": {
+          "width": 512,
+          "height": 390,
+          "sha256": "6db144b53dea5b8028771b5b7ddbf199db4ebd9e8b53670e3625fa8fdfaa08ac",
+          "rgba_sha256": "c20e30fdb5d40c695f7d9cc62595edc3255d4acd9504b520722611c7ba2545ff"
+        },
+        "TERRAIN\\WAVES.VQ": {
+          "width": 256,
+          "height": 199,
+          "sha256": "93bde8abd3f5949a1e880b9b921082fcbeb05d05bf236e1dbc331735cdfc472d",
+          "rgba_sha256": "612a77ba43778c15ccbc1e7d22338e4994c16a2b7fe15c4d70f05c4f6f1d3b7d"
+        },
+        "TERRAIN\\AUTUMN\\ROCKS2.VQ": {
+          "width": 512,
+          "height": 380,
+          "sha256": "7fa26920b9bf9d385525fd42f6996e12ce03845788a319e5617137d22738dd64",
+          "rgba_sha256": "e624193a24a34d377d59e8805d1dc3b92f54c34744876ea064fe67ed9de81eff"
+        },
+        "TERRAIN\\SWATER.VQ": {
+          "width": 512,
+          "height": 5120,
+          "sha256": "26e193453c734c04757836ddaced3ad2b83b316714d80d5d2001b2733014aadd",
+          "rgba_sha256": "2272ec3e6031a40941f389ea24739c12486f5d550fa68f1afb8415339fc2984f",
+          "frame_sha256": [
+            "9a936e86448abc99ccc994c0d89031300491c3e8a3b0b36fe324f118c9a6b9c2",
+            "e9fccf94697f8bdee5119fcfe994ff922e3b2896b1eaa3489f99c2c628f15e1c",
+            "e44ca382d3ce5599c749e5eb21a0c271d4ff0cc57fc7773afb66b671e111c422",
+            "01743b7c12e3c646d49dc9b4f88c58c28b879a41c2fba2690dd88f30b3bbee89",
+            "187d73838f4e21feeaf5ca7af06371c16315d147d244f615ee5397d46687444e",
+            "c30c800a09d42207f74f70cb162caedd21b47bca3ee321e3fc9d2e4cc428de08",
+            "8754fb8a0d628bc172d8a6e6f2b80839bccc6de896f69dd2f95ca923356e6d88",
+            "29c25218eac6b36af7945dfd003e4b1a6e776b3c1bfc51e9a9ee5842d353dac4",
+            "19c7484b91697c75b2ed5de8149930f7c17530f8459db5d86ac406f4788035c4",
+            "70c0020e6f9030612a076b012ae205ace6fa32ae993eb8d3a5aa4059af949d46"
+          ]
+        },
+        "TERRAIN\\DWATER.VQ": {
+          "width": 512,
+          "height": 5120,
+          "sha256": "e984e9113187776477ee47671bab1c37b635c924c82c8d46f84905bc5d1323b4",
+          "rgba_sha256": "17a8b77a7284b7f9e6a0030b1e00e5b0cfcd2606db7c1b3023d3af11a4689532",
+          "frame_sha256": [
+            "33ef5888c0d7482db14950e04c10b440c4f8eab85f3447db98d07aeeed40c219",
+            "45e3e7aa9cee1e2e64c26e16df0e581b5197c93d19f1dd9b6c873b003c70fbc8",
+            "f503fe515d74969e8220f81e74498f0b365b6e70645f4679895b5e004d9d4b0b",
+            "dd149bbbdb12120fccabee2335475b05bbcad5c41752bc4b650933794ed83665",
+            "dd6dea1236c2b2f74a8552544090ee1e722e7d5bda05cfb66498ef8a512fec6c",
+            "5a08116e101f95b78e6b2df7777565dae0907b9e378c1411f4026719769e2750",
+            "a8c81bb8ed8d16a5d212a78b1b0a9a0875b27b5cacc98b9a0a7fe1c4a2bf17e6",
+            "5b75a8adc1d29223ddf5819ed9548738cfbb2e224fbb6746ee793d48092ea75f",
+            "02eeda11e34d13529eac9dd2c28e41e9e3408206c3b2b070348622b6743c748e",
+            "5cd0ed18b657c4e890d50d4a396198ebc96eb58e6a228ea9c89db25ffd864eba"
+          ]
+        },
+        "TERRAIN\\AUTUMN\\RROADS.VQ": {
+          "width": 512,
+          "height": 512,
+          "sha256": "d3fcbe028fb98b5a802d25df96b155f913264177d7415ec769f786c1a36238ef",
+          "rgba_sha256": "b920350d38dbaa75e2d9836967c7da6f8a38505f8199802993045fc4a3cedb53"
+        },
+        "TERRAIN\\INVALID.VQ": {
+          "width": 128,
+          "height": 96,
+          "sha256": "ae733dab0147213a047d0fb25249f1ea1e916f831dd2cdf2b69ded5990a8774c",
+          "rgba_sha256": "4774d6a464f5120c0baebe2b6e320c7f8e17064688c01fccfd10ae42075f1b7d"
+        }
+      },
+      "decor_animations": [
+        {
+          "id": "crops1",
+          "entity": "DECORS\\CORNSMALL\\CORN_SMALL_S1.ENT.XML",
+          "animation": "cornsm_s1",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "crops2",
+          "entity": "DECORS\\CORNBIG\\CORN_BIG_S1.ENT.XML",
+          "animation": "cornbig_s1",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "cropsfield",
+          "entity": "DECORS\\NIVA1_A\\NIVA1_A.ENT.XML",
+          "animation": "niva1 a",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "well1",
+          "entity": "ENTITIES\\MAPOBJECTS\\BUNAR\\BUNAR_ASW.ENT.XML",
+          "animation": "bunar_asw",
+          "declared_duration": 1000,
+          "frame_duration_sum": 1000,
+          "frame_count": 7,
+          "positive_frames": 5,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 5,
+              "columns": 1,
+              "remap": "none",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "well2",
+          "entity": "ENTITIES\\MAPOBJECTS\\BUNAR2_ASW\\BUNAR2_ASW.ENT.XML",
+          "animation": "bunar_asw",
+          "declared_duration": 2800,
+          "frame_duration_sum": 2800,
+          "frame_count": 16,
+          "positive_frames": 14,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 14,
+              "columns": 1,
+              "remap": "none",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "oakstump",
+          "entity": "ENTITIES\\ITEM_HOLDERS\\OAK_STUMP.ENT.XML",
+          "animation": "Oak_stump",
+          "declared_duration": 1400,
+          "frame_duration_sum": 1400,
+          "frame_count": 9,
+          "positive_frames": 7,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 7,
+              "columns": 1,
+              "remap": "none",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "boat_wreck",
+          "entity": "ENTITIES\\MAPOBJECTS\\WATEROBJECTS\\BOAT_WRECK\\BOAT_WRECK.ENT.XML",
+          "animation": "Boat_wreck",
+          "declared_duration": 1000,
+          "frame_duration_sum": 1000,
+          "frame_count": 7,
+          "positive_frames": 5,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 5,
+              "columns": 1,
+              "remap": "none",
+              "drawmode": "normal"
+            },
+            {
+              "layer": 2,
+              "rows": 5,
+              "columns": 1,
+              "remap": "none",
+              "drawmode": "shadow"
+            },
+            {
+              "layer": 3,
+              "rows": 5,
+              "columns": 1,
+              "remap": "none",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "ship_wreck",
+          "entity": "ENTITIES\\MAPOBJECTS\\SHIP_WRECK\\SHIP_WRECK.ENT.XML",
+          "animation": "ship_wreck",
+          "declared_duration": 1000,
+          "frame_duration_sum": 1000,
+          "frame_count": 7,
+          "positive_frames": 5,
+          "replacements": [
+            {
+              "layer": 3,
+              "rows": 5,
+              "columns": 1,
+              "remap": "none",
+              "drawmode": "normal"
+            },
+            {
+              "layer": 4,
+              "rows": 5,
+              "columns": 1,
+              "remap": "none",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "ship_wreck2",
+          "entity": "ENTITIES\\MAPOBJECTS\\SHIP_WRECK2\\SHIP_WRECK2.ENT.XML",
+          "animation": "ship_wreck2",
+          "declared_duration": 1000,
+          "frame_duration_sum": 1000,
+          "frame_count": 7,
+          "positive_frames": 5,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 5,
+              "columns": 1,
+              "remap": "none",
+              "drawmode": "normal"
+            },
+            {
+              "layer": 2,
+              "rows": 5,
+              "columns": 1,
+              "remap": "none",
+              "drawmode": "shadow"
+            },
+            {
+              "layer": 3,
+              "rows": 5,
+              "columns": 1,
+              "remap": "none",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "fountain",
+          "entity": "ENTITIES\\MAPOBJECTS\\RWELL\\RWELL.ENT.XML",
+          "animation": "RWell",
+          "declared_duration": 1000,
+          "frame_duration_sum": 1000,
+          "frame_count": 7,
+          "positive_frames": 5,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 5,
+              "columns": 1,
+              "remap": "none",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "fish",
+          "entity": "ENTITIES\\UNITS\\FISH\\FISH.ENT.XML",
+          "animation": "Fish_Swimming",
+          "declared_duration": 720,
+          "frame_duration_sum": 720,
+          "frame_count": 12,
+          "positive_frames": 10,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 10,
+              "columns": 8,
+              "remap": "none",
+              "drawmode": "player_color"
+            }
+          ]
+        },
+        {
+          "id": "decor-001",
+          "entity": "DECORS\\3LTREES\\TR4\\A\\TR4_A.ENT.XML",
+          "animation": "test_tree",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-013",
+          "entity": "DECORS\\3LTREES\\TR1\\A\\TR1_A.ENT.XML",
+          "animation": "test_tree",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-014",
+          "entity": "DECORS\\3LTREES\\TR2\\A\\TR2_A.ENT.XML",
+          "animation": "test_tree",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-015",
+          "entity": "DECORS\\3LTREES\\TR3\\A\\TR3_A.ENT.XML",
+          "animation": "test_tree",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-016",
+          "entity": "DECORS\\3LTREES\\TR5\\A\\TR5_A.ENT.XML",
+          "animation": "test_tree",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-017",
+          "entity": "DECORS\\3LTREES\\TR6\\A\\TR6_A.ENT.XML",
+          "animation": "test_tree",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-018",
+          "entity": "DECORS\\3LTREES\\TR7\\A\\TR7_A.ENT.XML",
+          "animation": "test_tree",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-027",
+          "entity": "DECORS\\SHU1\\SHU1_A.ENT.XML",
+          "animation": "test_tree",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-028",
+          "entity": "DECORS\\SHU2\\SHU2_A.ENT.XML",
+          "animation": "test_tree",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-029",
+          "entity": "DECORS\\SHU3\\SHU3_A.ENT.XML",
+          "animation": "test_tree",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-021",
+          "entity": "DECORS\\TR9\\A\\TR9_A.ENT.XML",
+          "animation": "tr9_a",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-022",
+          "entity": "DECORS\\TR91\\A\\TR91_A.ENT.XML",
+          "animation": "niva1 a",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-023",
+          "entity": "DECORS\\TR92\\A\\TR92_A.ENT.XML",
+          "animation": "niva1 a",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-049",
+          "entity": "DECORS\\NIVA1_A\\NIVA1_A.ENT.XML",
+          "animation": "niva1 a",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-052",
+          "entity": "DECORS\\CORNSMALL\\CORN_SMALL_S1.ENT.XML",
+          "animation": "cornsm_s1",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-053",
+          "entity": "DECORS\\CORNBIG\\CORN_BIG_S1.ENT.XML",
+          "animation": "cornbig_s1",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        }
+      ]
+    },
+    "winter": {
+      "layers": [
+        {
+          "z": 0,
+          "type": 2,
+          "entry": "TERRAIN\\WINTER\\GROUND1024.VQ",
+          "attributes": {
+            "display": "Ground 1",
+            "minimap": "%Season%/ground1024.bmp"
+          }
+        },
+        {
+          "z": 1,
+          "type": 2,
+          "entry": "TERRAIN\\WINTER\\GROUND256.VQ",
+          "attributes": {
+            "display": "Ground 2",
+            "minimap": "%Season%/ground256.bmp"
+          }
+        },
+        {
+          "z": 2,
+          "type": 2,
+          "entry": "TERRAIN\\WINTER\\GROUND1024.VQ",
+          "attributes": {
+            "display": "Ground 3",
+            "minimap": "%Season%/ground1024.bmp"
+          }
+        },
+        {
+          "z": 3,
+          "type": 1,
+          "entry": "TERRAIN\\WINTER\\GRASS1024.VQ",
+          "attributes": {
+            "display": "Grass 1",
+            "minimap": "%Season%/grass1024.bmp"
+          }
+        },
+        {
+          "z": 4,
+          "type": 1,
+          "entry": "TERRAIN\\WINTER\\GRASS2.VQ",
+          "attributes": {
+            "display": "Grass 2",
+            "minimap": "%Season%/grass2.bmp"
+          }
+        },
+        {
+          "z": 5,
+          "type": 1,
+          "entry": "TERRAIN\\WINTER\\GRASS3.VQ",
+          "attributes": {
+            "display": "Grass 3",
+            "minimap": "%Season%/grass3.bmp"
+          }
+        },
+        {
+          "z": 6,
+          "type": 5,
+          "entry": "TERRAIN\\WINTER\\ROCKS1024.VQ",
+          "attributes": {
+            "display": "Mountain rocks",
+            "passable": "0",
+            "minimap": "%Season%/rocks1024.bmp"
+          }
+        },
+        {
+          "z": 7,
+          "type": 6,
+          "entry": "TERRAIN\\WINTER\\ROADS.VQ",
+          "attributes": {
+            "display": "Roads",
+            "minimap": "%Season%/roads.bmp"
+          }
+        },
+        {
+          "z": 8,
+          "type": 5,
+          "entry": "TERRAIN\\WINTER\\ROCKS256.VQ",
+          "attributes": {
+            "display": "Rocks",
+            "minimap": "%Season%/rocks256.bmp"
+          }
+        },
+        {
+          "z": 9,
+          "type": 3,
+          "entry": "TERRAIN\\WINTER\\SANDS.VQ",
+          "attributes": {
+            "display": "Sand",
+            "minimap": "%Season%/sands.bmp"
+          }
+        },
+        {
+          "z": 10,
+          "type": 7,
+          "entry": "TERRAIN\\WAVES.VQ",
+          "attributes": {
+            "minimap": "waves.bmp"
+          }
+        },
+        {
+          "z": 11,
+          "type": 5,
+          "entry": "TERRAIN\\WINTER\\ROCKS2.VQ",
+          "attributes": {
+            "display": "Shore rocks",
+            "minimap": "rocks2.bmp"
+          }
+        },
+        {
+          "z": 12,
+          "type": 4,
+          "entry": "TERRAIN\\SWATER.VQ",
+          "attributes": {
+            "display": "Shallow water",
+            "dark": "1",
+            "minimap": "swater.bmp",
+            "frames": "10",
+            "transition_terrain": "10",
+            "animate_transition": "1",
+            "transition": "2"
+          }
+        },
+        {
+          "z": 13,
+          "type": 4,
+          "entry": "TERRAIN\\DWATER.VQ",
+          "attributes": {
+            "display": "Water",
+            "dark": "1",
+            "minimap": "dwater.bmp",
+            "passable_water": "1",
+            "frames": "10",
+            "transition": "2"
+          }
+        },
+        {
+          "z": 14,
+          "type": 6,
+          "entry": "TERRAIN\\WINTER\\RROADS.VQ",
+          "attributes": {
+            "display": "Roman roads",
+            "minimap": "%Season%/rroads.bmp"
+          }
+        },
+        {
+          "z": 15,
+          "type": 0,
+          "entry": "TERRAIN\\INVALID.VQ",
+          "attributes": {
+            "display": "Invalid",
+            "minimap": "invalid.bmp"
+          }
+        }
+      ],
+      "textures": {
+        "TERRAIN\\WINTER\\GROUND1024.VQ": {
+          "width": 1024,
+          "height": 682,
+          "sha256": "baf96a2caa552466b4427d931f634123419244df330a412491dea5522213dd71",
+          "rgba_sha256": "b0054d86928b494b2b1ad61e56b8aa4fe789963cdb0c07e136d4ab7217dc3727"
+        },
+        "TERRAIN\\WINTER\\GROUND256.VQ": {
+          "width": 256,
+          "height": 200,
+          "sha256": "b565922035535ba12177a87d388769d8784ec3ec1c33bc07010cc1b7810aaa93",
+          "rgba_sha256": "812389a2993cf96d7c1b9fd8571ea95ec0093c0ecfe48fb4c53ffdbbeb43a1e8"
+        },
+        "TERRAIN\\WINTER\\GRASS1024.VQ": {
+          "width": 256,
+          "height": 200,
+          "sha256": "d2bc16e4aeaa963e4e89b3ed5d0590da11470743dc16cf487c11e7d71dfc6f2b",
+          "rgba_sha256": "7cf6b5b681ccc753257a30c19ae532587c7bf50e84a57e8d286e0f62297c10bb"
+        },
+        "TERRAIN\\WINTER\\GRASS2.VQ": {
+          "width": 512,
+          "height": 380,
+          "sha256": "9183286aad99600ae16471e8081d615ed4e7e1666514318cef48d4ae71bf9d51",
+          "rgba_sha256": "afaac3da7488a7bea8ddcfc6b711cafcaa637da2dda826d290f7f8e14cf7da34"
+        },
+        "TERRAIN\\WINTER\\GRASS3.VQ": {
+          "width": 512,
+          "height": 380,
+          "sha256": "57b559433da24543a81b99d0e4fa7a177c13f7efc73142f0b2235bfb0a8cea65",
+          "rgba_sha256": "de9f10b49c8784e17fc7c06f98c52f4f3f4bbc8e8b75693a4ed87811d38ff8e1"
+        },
+        "TERRAIN\\WINTER\\ROCKS1024.VQ": {
+          "width": 1024,
+          "height": 1024,
+          "sha256": "2a357beed6a73e9593dcc9775cb64ce4431f13dcaa168b9fef942bfb5416bb1a",
+          "rgba_sha256": "c2f916b6fa335db1a0b525531bf82e448680cba102875bbfea7e4b925b86e5f2"
+        },
+        "TERRAIN\\WINTER\\ROADS.VQ": {
+          "width": 256,
+          "height": 200,
+          "sha256": "7d122c65fcd84da620d06eb043a3661c6428fc61c1b1d46ff90dd6c0a4371c7b",
+          "rgba_sha256": "cfb7b236990b9c59757753939a134d6a463b9a4c115ef5782d0c4135658bd37e"
+        },
+        "TERRAIN\\WINTER\\ROCKS256.VQ": {
+          "width": 256,
+          "height": 200,
+          "sha256": "b85292e681448402cab7c4034efcda44628e585f587cd6bf07fedf3cfa74d77a",
+          "rgba_sha256": "1d21f825bfed91e3e801dd7f2cbd5f95d5b284eb961c40050545883b04c6e02b"
+        },
+        "TERRAIN\\WINTER\\SANDS.VQ": {
+          "width": 512,
+          "height": 390,
+          "sha256": "2dab8052d558e94ce060180ddb5d413007f76f894f6160f307b746b81d16afee",
+          "rgba_sha256": "eda045f1e5d466e81ac837f08e489bac33f14a0e7eeb4c29d7e59f4bb3101c08"
+        },
+        "TERRAIN\\WAVES.VQ": {
+          "width": 256,
+          "height": 199,
+          "sha256": "93bde8abd3f5949a1e880b9b921082fcbeb05d05bf236e1dbc331735cdfc472d",
+          "rgba_sha256": "612a77ba43778c15ccbc1e7d22338e4994c16a2b7fe15c4d70f05c4f6f1d3b7d"
+        },
+        "TERRAIN\\WINTER\\ROCKS2.VQ": {
+          "width": 256,
+          "height": 200,
+          "sha256": "db8ee5032454348638a965a3a3527e971d25695b1978f9b759ccfd7e3933e486",
+          "rgba_sha256": "9f25412193b4ad3c8a95a9cba5fb4b29e3960b087c3aa4d2d0191dca2472fdd8"
+        },
+        "TERRAIN\\SWATER.VQ": {
+          "width": 512,
+          "height": 5120,
+          "sha256": "26e193453c734c04757836ddaced3ad2b83b316714d80d5d2001b2733014aadd",
+          "rgba_sha256": "2272ec3e6031a40941f389ea24739c12486f5d550fa68f1afb8415339fc2984f",
+          "frame_sha256": [
+            "9a936e86448abc99ccc994c0d89031300491c3e8a3b0b36fe324f118c9a6b9c2",
+            "e9fccf94697f8bdee5119fcfe994ff922e3b2896b1eaa3489f99c2c628f15e1c",
+            "e44ca382d3ce5599c749e5eb21a0c271d4ff0cc57fc7773afb66b671e111c422",
+            "01743b7c12e3c646d49dc9b4f88c58c28b879a41c2fba2690dd88f30b3bbee89",
+            "187d73838f4e21feeaf5ca7af06371c16315d147d244f615ee5397d46687444e",
+            "c30c800a09d42207f74f70cb162caedd21b47bca3ee321e3fc9d2e4cc428de08",
+            "8754fb8a0d628bc172d8a6e6f2b80839bccc6de896f69dd2f95ca923356e6d88",
+            "29c25218eac6b36af7945dfd003e4b1a6e776b3c1bfc51e9a9ee5842d353dac4",
+            "19c7484b91697c75b2ed5de8149930f7c17530f8459db5d86ac406f4788035c4",
+            "70c0020e6f9030612a076b012ae205ace6fa32ae993eb8d3a5aa4059af949d46"
+          ]
+        },
+        "TERRAIN\\DWATER.VQ": {
+          "width": 512,
+          "height": 5120,
+          "sha256": "e984e9113187776477ee47671bab1c37b635c924c82c8d46f84905bc5d1323b4",
+          "rgba_sha256": "17a8b77a7284b7f9e6a0030b1e00e5b0cfcd2606db7c1b3023d3af11a4689532",
+          "frame_sha256": [
+            "33ef5888c0d7482db14950e04c10b440c4f8eab85f3447db98d07aeeed40c219",
+            "45e3e7aa9cee1e2e64c26e16df0e581b5197c93d19f1dd9b6c873b003c70fbc8",
+            "f503fe515d74969e8220f81e74498f0b365b6e70645f4679895b5e004d9d4b0b",
+            "dd149bbbdb12120fccabee2335475b05bbcad5c41752bc4b650933794ed83665",
+            "dd6dea1236c2b2f74a8552544090ee1e722e7d5bda05cfb66498ef8a512fec6c",
+            "5a08116e101f95b78e6b2df7777565dae0907b9e378c1411f4026719769e2750",
+            "a8c81bb8ed8d16a5d212a78b1b0a9a0875b27b5cacc98b9a0a7fe1c4a2bf17e6",
+            "5b75a8adc1d29223ddf5819ed9548738cfbb2e224fbb6746ee793d48092ea75f",
+            "02eeda11e34d13529eac9dd2c28e41e9e3408206c3b2b070348622b6743c748e",
+            "5cd0ed18b657c4e890d50d4a396198ebc96eb58e6a228ea9c89db25ffd864eba"
+          ]
+        },
+        "TERRAIN\\WINTER\\RROADS.VQ": {
+          "width": 512,
+          "height": 512,
+          "sha256": "f53d075722e232f9f39482f375c94c9e5430d334cbe32d5fc498d8bf445af16e",
+          "rgba_sha256": "84c9c2af2d69650d828fac4f8c4160f0ea99a03a371aaf9866f2b2814bf49f55"
+        },
+        "TERRAIN\\INVALID.VQ": {
+          "width": 128,
+          "height": 96,
+          "sha256": "ae733dab0147213a047d0fb25249f1ea1e916f831dd2cdf2b69ded5990a8774c",
+          "rgba_sha256": "4774d6a464f5120c0baebe2b6e320c7f8e17064688c01fccfd10ae42075f1b7d"
+        }
+      },
+      "decor_animations": [
+        {
+          "id": "crops1",
+          "entity": "DECORS\\CORNSMALL\\CORN_SMALL_S1.ENT.XML",
+          "animation": "cornsm_s1",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "crops2",
+          "entity": "DECORS\\CORNBIG\\CORN_BIG_S1.ENT.XML",
+          "animation": "cornbig_s1",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "cropsfield",
+          "entity": "DECORS\\NIVA1_S\\NIVA1_S.ENT.XML",
+          "animation": "niva1 s",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "well1",
+          "entity": "ENTITIES\\MAPOBJECTS\\BUNAR\\BUNAR_ASW.ENT.XML",
+          "animation": "bunar_asw",
+          "declared_duration": 1000,
+          "frame_duration_sum": 1000,
+          "frame_count": 7,
+          "positive_frames": 5,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 5,
+              "columns": 1,
+              "remap": "none",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "well2",
+          "entity": "ENTITIES\\MAPOBJECTS\\BUNAR2_ASW\\BUNAR2_ASW.ENT.XML",
+          "animation": "bunar_asw",
+          "declared_duration": 2800,
+          "frame_duration_sum": 2800,
+          "frame_count": 16,
+          "positive_frames": 14,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 14,
+              "columns": 1,
+              "remap": "none",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "oakstump",
+          "entity": "ENTITIES\\ITEM_HOLDERS\\OAK_STUMP.ENT.XML",
+          "animation": "Oak_stump",
+          "declared_duration": 1400,
+          "frame_duration_sum": 1400,
+          "frame_count": 9,
+          "positive_frames": 7,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 7,
+              "columns": 1,
+              "remap": "none",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "boat_wreck",
+          "entity": "ENTITIES\\MAPOBJECTS\\WATEROBJECTS\\BOAT_WRECK\\BOAT_WRECK.ENT.XML",
+          "animation": "Boat_wreck",
+          "declared_duration": 1000,
+          "frame_duration_sum": 1000,
+          "frame_count": 7,
+          "positive_frames": 5,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 5,
+              "columns": 1,
+              "remap": "none",
+              "drawmode": "normal"
+            },
+            {
+              "layer": 2,
+              "rows": 5,
+              "columns": 1,
+              "remap": "none",
+              "drawmode": "shadow"
+            },
+            {
+              "layer": 3,
+              "rows": 5,
+              "columns": 1,
+              "remap": "none",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "ship_wreck",
+          "entity": "ENTITIES\\MAPOBJECTS\\SHIP_WRECK\\SHIP_WRECK.ENT.XML",
+          "animation": "ship_wreck",
+          "declared_duration": 1000,
+          "frame_duration_sum": 1000,
+          "frame_count": 7,
+          "positive_frames": 5,
+          "replacements": [
+            {
+              "layer": 3,
+              "rows": 5,
+              "columns": 1,
+              "remap": "none",
+              "drawmode": "normal"
+            },
+            {
+              "layer": 4,
+              "rows": 5,
+              "columns": 1,
+              "remap": "none",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "ship_wreck2",
+          "entity": "ENTITIES\\MAPOBJECTS\\SHIP_WRECK2\\SHIP_WRECK2.ENT.XML",
+          "animation": "ship_wreck2",
+          "declared_duration": 1000,
+          "frame_duration_sum": 1000,
+          "frame_count": 7,
+          "positive_frames": 5,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 5,
+              "columns": 1,
+              "remap": "none",
+              "drawmode": "normal"
+            },
+            {
+              "layer": 2,
+              "rows": 5,
+              "columns": 1,
+              "remap": "none",
+              "drawmode": "shadow"
+            },
+            {
+              "layer": 3,
+              "rows": 5,
+              "columns": 1,
+              "remap": "none",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "fountain",
+          "entity": "ENTITIES\\MAPOBJECTS\\RWELL\\RWELL.ENT.XML",
+          "animation": "RWell",
+          "declared_duration": 1000,
+          "frame_duration_sum": 1000,
+          "frame_count": 7,
+          "positive_frames": 5,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 5,
+              "columns": 1,
+              "remap": "none",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "fish",
+          "entity": "ENTITIES\\UNITS\\FISH\\FISH.ENT.XML",
+          "animation": "Fish_Swimming",
+          "declared_duration": 720,
+          "frame_duration_sum": 720,
+          "frame_count": 12,
+          "positive_frames": 10,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 10,
+              "columns": 8,
+              "remap": "none",
+              "drawmode": "player_color"
+            }
+          ]
+        },
+        {
+          "id": "decor-049",
+          "entity": "DECORS\\NIVA1_S\\NIVA1_S.ENT.XML",
+          "animation": "niva1 s",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-052",
+          "entity": "DECORS\\CORNSMALL\\CORN_SMALL_S1.ENT.XML",
+          "animation": "cornsm_s1",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-053",
+          "entity": "DECORS\\CORNBIG\\CORN_BIG_S1.ENT.XML",
+          "animation": "cornbig_s1",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "masks": {
+    "A0001": {
+      "sha256": "1ed6b09f2eb6503af05453d30d3b515da3ce7e14fb766c09c589543b8b8b1769",
+      "grayscale_sha256": "3c28f7f3ee63759f98ffc62e027ea519cdc0779483608f8351c87c5b50ca64d2"
+    },
+    "A0010": {
+      "sha256": "f109638658f2abfa22f400fcadcb54757a00cd435ce896042e1b64e5f79e56db",
+      "grayscale_sha256": "a1155c4ed7a29bf8e8c4ebb1ad7d6a684e83bb888388c396a5076a5b187fa855"
+    },
+    "A0011": {
+      "sha256": "1b32f7fc5fa039409618c81f4daed6ccf59e10f3ffe08582f6d03793a9dc0b13",
+      "grayscale_sha256": "643435c1b203c8e22c57d7a2897b1e9b7d4e247824f20f7b77f7b01714cfc2a9"
+    },
+    "A0100": {
+      "sha256": "838eaeafedc8e756a09ba3dfcd863f255cfd0253366511ea93bd3a9f6558de0b",
+      "grayscale_sha256": "5b490fdf569ecf27845bf0c44341402af8e4d949e108bfabc2be5698a2f708e0"
+    },
+    "A0101": {
+      "sha256": "f5e4e3bf93ed0fd5a70e5c99f6f6c11521ed05d9a5660705103cf358ca9a88a1",
+      "grayscale_sha256": "be910dd4a7f22f92dcf52b7512ecb7eaeaa46b87c5a2bdfdd687c553b100ab28"
+    },
+    "A0110": {
+      "sha256": "8ef31b9cd8fb2b23aef03142d26a39131e1992373acd25297f0c316a3627fee4",
+      "grayscale_sha256": "1a4f9c6c52f6acad5a1e504cc1475b1ff7bab133aea8596785ede361adf46140"
+    },
+    "A0111": {
+      "sha256": "916a0989f43cca82717c4311f07779d033584f7ab3d2da3e9b6bfa7c1489d01b",
+      "grayscale_sha256": "eed9345abb515d712ae9d5be2d152a352459700ab5c12161cd8a862d06f34b93"
+    },
+    "A1000": {
+      "sha256": "8309bf2b302c7dbc2012acbbeba2c0a2ccba069519a2b08efff2271889adb2f1",
+      "grayscale_sha256": "a5d7dc4bc8cadf6603b0ae3a0b94d312474537eab46a3f1a5111ca834e05c10f"
+    },
+    "A1001": {
+      "sha256": "2bc34501aee0ae117187d6e4e720cd17146d91712f13174e485717084513e706",
+      "grayscale_sha256": "6012d94295cfbc92e84f7342f15676949a0f1de47f5330df6ce2f2707b7bd88f"
+    },
+    "A1010": {
+      "sha256": "a81e3406185b0b7d2675b3d1a59e52948e0fb65c6f42f56395a65f7d20402d5a",
+      "grayscale_sha256": "b0b6673490cf91259f9656287b02d5cc209db30d2a3a4621a55df750d8914863"
+    },
+    "A1011": {
+      "sha256": "0a5111b4914fa879a7216b74cba67a23c89beaebd83c2fa4373dbae8145bb0ba",
+      "grayscale_sha256": "fbe2b479b486ea3abc34dae99e8eb07c403d758f4c29da284057b65d5e542d6a"
+    },
+    "A1100": {
+      "sha256": "9f38a71376d58760caad0a0e46aa3838a96e3fb918bd2f3a3b05fe4e2c655cec",
+      "grayscale_sha256": "a67ae50052ad35881b8c19b068345a42d8db4f82f1ea479a92a549aa806fb48a"
+    },
+    "A1101": {
+      "sha256": "e5a5f488a97921c5fb1961af911681b8e74a21f45648d69651bca22f3d567ac3",
+      "grayscale_sha256": "ec99614040e51a0e16ebb3e770dbb61578a83e6c82243d0c44f14799ffb237c2"
+    },
+    "A1110": {
+      "sha256": "25bba82c6ee5ef6b329ae2d153b5b4248893daad69ea59eaca2f3ccf95630b26",
+      "grayscale_sha256": "1946e7e63b0cb6d48c5e826621900cf95597268247170b8d4e49734b65fba5ce"
+    },
+    "B0001": {
+      "sha256": "a24cea9ad91974afb77f3bcaccb94c8fcdf35aafd6d322170e6e453897bd59a0",
+      "grayscale_sha256": "77a49f01bd5c8e759ff7096f34d232f5378a19099263735d1c9daaf49f551e32"
+    },
+    "B0010": {
+      "sha256": "a628b2ea6ff2d1395ddc3543651a73abd7dcd7051c50f153a86390438a7cee46",
+      "grayscale_sha256": "26ba630d1ee541aaaf8828632550d9e1ee983471ef516e21c86bed1292aad995"
+    },
+    "B0011": {
+      "sha256": "0a5facca8dea5286907a61c1e4df57f533ca072a0a6c77f4916472f3c5ca322b",
+      "grayscale_sha256": "b6c6e52d748cc8da825ec9b13d7312161aabaf1116ea3996a7718ab550495b11"
+    },
+    "B0100": {
+      "sha256": "17fcbfc6519dc273404f5c01ab24436a9d2e231075f0f0c8a5655f741e2cc7fc",
+      "grayscale_sha256": "1711f5359926eeed358d63609b58eef98ba55fe770faba0745317fcbf22d6f38"
+    },
+    "B0101": {
+      "sha256": "9308185a6d25f229744abc9fe842fdfa67038e77bd55768cf2482e020c9ca5b5",
+      "grayscale_sha256": "80cf02a19be327673aba09ae1c1fe61f426f2e1c78516ce463a73c0420904456"
+    },
+    "B0110": {
+      "sha256": "c058cd43bc5bb0af9eda223651b85d97de85261fe3739d3d97013379d6fdf5f4",
+      "grayscale_sha256": "decd625cb335d36342caf049120dfd2c66d0253a6ec642eefb72c7d35a1ec845"
+    },
+    "B0111": {
+      "sha256": "92d3e091fdeb47e9bee380435b798f222c5170311aeff8360f65f6c37cda9b3e",
+      "grayscale_sha256": "36794bf8c6b0c9589512ed279f3dd6f498b7aecc82aa674be962a14c7f6dcd9d"
+    },
+    "B1000": {
+      "sha256": "e1564af98591d78597907f301057ad78bdbea310938b9cfed3be1a4b9223f40f",
+      "grayscale_sha256": "60e5fe4178ea092e7b5756d9d04c2e709c92f155108ae303641502d327cd2805"
+    },
+    "B1001": {
+      "sha256": "378a2115f592d532f2407497350aeeae71c28670c996e49d0e34e45aa8bdbd8b",
+      "grayscale_sha256": "3debe472de9cc466f5763cfff298538f1b718eb85fe0961cecbf0317f7d107c9"
+    },
+    "B1010": {
+      "sha256": "375ebbc3b2ece982506bfdd4603ec55abdc6c03ed6b0824192f4ba42a7edff4a",
+      "grayscale_sha256": "5254f30b50a1bb39517bb926b70b61b2c8d2852ee4ac6beba5c2fcedb4156f6d"
+    },
+    "B1011": {
+      "sha256": "111abff17a2e8a41cbba9352b35179bea5e68057d568a7ede78da83151acaa3c",
+      "grayscale_sha256": "f729e3fcd9798a5e5b5a12bb8c582118941b73c91e3d5632897291f058c7d545"
+    },
+    "B1100": {
+      "sha256": "895073c0aab800afd77681973da9b7c3ec50f7885a37f5987258ff88398ac4fd",
+      "grayscale_sha256": "8de9e603afcd648b5f0226874f2ca59d6471ce3fef112e122db471f5be933dc4"
+    },
+    "B1101": {
+      "sha256": "a41c22048d0b4e187a5911d916c0641dea3936d0fc357fe81c571ee8164cab16",
+      "grayscale_sha256": "50d3fa30d400faee442c00b132c4b66fff359c5ce5a413dc03f140534c29fc68"
+    },
+    "B1110": {
+      "sha256": "20814b520bee275a5773304f54f7608e20176e2535515a4f4725d41ef0dc717d",
+      "grayscale_sha256": "ff7ee8ded11e8c6be8dccc92bae137ad0c88b41750fdacce8aecacf8ad9f346b"
+    },
+    "C0001": {
+      "sha256": "9148b9fefc1ee4f54b45310867cbc927b2623d6fb59760553b8c29df895f2d93",
+      "grayscale_sha256": "8875f4118d53573a7bf1951c341578e4e7df7a1a7017100e9b39371850bc86ae"
+    },
+    "C0010": {
+      "sha256": "916b2c6a2310246f116ecae20e392fb43fb19ccce6a8a0ce1664f20ca9f9de89",
+      "grayscale_sha256": "8d99a9724b4d5f5a90e86663c66eb2052ce6274b9b3d8fb4f00ab6e038f0ab4c"
+    },
+    "C0011": {
+      "sha256": "8edbe71a6815e6a510606aacfdfc3da1e34ccc27a61eff33763af33b1543db94",
+      "grayscale_sha256": "494463c0cd7c0c130b4b2807714e2375c26b8ed762d4d3fc066bf87a5aac620d"
+    },
+    "C0100": {
+      "sha256": "e87fe373b27b5f8988c4ca5c95719284fc47c55efb8b24ee8a0c361a6d403fcb",
+      "grayscale_sha256": "eb6a371e9c4de1dcec67904df514f038f4045d3bd466e9d21b4f3d162a437027"
+    },
+    "C0101": {
+      "sha256": "4d3d3b7c6ef28fea2a6739aa2c7451e6b3a3acd5095e312c402d6525325d7af1",
+      "grayscale_sha256": "b04b1e059f6cb375d19655bf155ab54dc9bdc95df592e3ce40d115d0932bff22"
+    },
+    "C0110": {
+      "sha256": "f59ca443530037009f1eb20d80dfe87afb3bf4cc244d6b9d8ac6aa68dfe0c3a3",
+      "grayscale_sha256": "6b2a42ecc573587797e20b823e95a12dfc5cfc0efaa5b727366ad5dc323dbb72"
+    },
+    "C0111": {
+      "sha256": "26f139cb0aa807ffa25bc9a841211e05e2db96b5e80e84718d210f9c6917c44b",
+      "grayscale_sha256": "79c43722b49bcd43671d98c3ee20cbf07360a36b866e56e70b119a6d910da2c4"
+    },
+    "C1000": {
+      "sha256": "1fc097ccdc0d262e431304b5e34b798a2ada53a0f21348e172d99df8bf1d8278",
+      "grayscale_sha256": "23094b1fef77928ee015dba9f3fc8f0437765d9314f2994bb41007b43c8ecc78"
+    },
+    "C1001": {
+      "sha256": "70870e9dd316fe1441e50804202b996b5811de5b0c098fb0b0ad3f9d8dc5a63e",
+      "grayscale_sha256": "c1b3deb095aecdd04af713c55ddf417570baa7a8a483eca2bd5148a4727d23ce"
+    },
+    "C1010": {
+      "sha256": "d78a6646097f4e0a4674314eaaf6030b9aee83fcffdbea2520f88938a17b52c9",
+      "grayscale_sha256": "b8ac235f30387f6991b77450e91c377c4ec30dccd05601dc23060434afa12181"
+    },
+    "C1011": {
+      "sha256": "966d8a2f7f6d4565df6c8dd89c86dbf5eb51252d0e1bc3272690d33d46e5e8f0",
+      "grayscale_sha256": "9a3f27ae7b7a6d2fbbe68594a67d14a3e1fafa75d9ff153457ad4eea6d07fc1b"
+    },
+    "C1100": {
+      "sha256": "9f15382777638ed30eeea3946c3df86baee8e59fa284c70434bc480d0d5e2b11",
+      "grayscale_sha256": "f4c2810160054bf9b877803e94a89f9fe9397650ac93ffaefb573cee824beb44"
+    },
+    "C1101": {
+      "sha256": "f0b1b142fe4484ffa6ea78737a314511c3e546787aa2cc8e8a8a7ccbb7c68263",
+      "grayscale_sha256": "7a81874eb7795b91604cb8c93367e5dec758a77902a72a2e8fae1a61701b1a3e"
+    },
+    "C1110": {
+      "sha256": "8e2f8d0a9d3cace758e93d8827f3493b219dead46f18a6d8d4fb8456608d05ca",
+      "grayscale_sha256": "fe2c62bbe66c79a52160aa542e48fb77aa2dba0a0572a1cc22290448a7f79161"
+    },
+    "D0001": {
+      "sha256": "f9c40f19cfa7627fbb54c7ca872a402b5d8bcc4447612b5474d327136a6f5aa8",
+      "grayscale_sha256": "fa0cab30f1061ffb18b231b535599906206166a6446ab2cf9b42a4db6d780452"
+    },
+    "D0010": {
+      "sha256": "26126464ba66ffb93c4fc2752c63bbabca0d4dd9138d512f4aa51872c8c0f62c",
+      "grayscale_sha256": "ef5546189aecbf4ae2fd40d7414bb328ecba2364b6e15e2762efde979e3ddb39"
+    },
+    "D0011": {
+      "sha256": "c418d09d7583f7d180ed97ddf86440c7f632a1de6138b16aa18672786b81206a",
+      "grayscale_sha256": "3976848cb70fb86fd18a52ad3a9898febaaccbe36d5afcfa474b7394de5ca47f"
+    },
+    "D0100": {
+      "sha256": "1d26923bd06b1866c3c7e1ae39bdc4e275a2469119d6481c6f4ebfdf715193d4",
+      "grayscale_sha256": "1922b84a56d5f19380dd8eefe95c54387ef5b908278512fee2e32572ba39060b"
+    },
+    "D0101": {
+      "sha256": "1d6727c21c97534ed527d480b8dfe53c26c9c6d3ecebe42a555f423bc72e78ec",
+      "grayscale_sha256": "081043a11d03064583ed2b0c706173254c03f3f58cfc15c59018211a5a6b1a35"
+    },
+    "D0110": {
+      "sha256": "7dae905d9600cf5f5d4581053ece2c98ec22953e29e6b082c769cf4b3b8bb754",
+      "grayscale_sha256": "7eab605b68252ef8c5546eb0e078e013b92090986accedc30ddc773c37c75312"
+    },
+    "D0111": {
+      "sha256": "57f7d1b61063bd78f1c37b16f7dba26036105680de1156f1d92f3cda9a9ac2b7",
+      "grayscale_sha256": "203d0da75239822034b158499208988af28b3a9349451b1e3be5ca89afa575a7"
+    },
+    "D1000": {
+      "sha256": "7234cf21bab5e24b7261f7ab7d0922a3b7c6e2980fcedd8202e1caed74efeb11",
+      "grayscale_sha256": "b994b5c106c94620de1a746b3851b6b5f7e72d1d675188da36aa3f8a2e369541"
+    },
+    "D1001": {
+      "sha256": "180e800d3ffd30de7e8a1e1e180f2d3da66ff10fe1e3e4080224a734207664f6",
+      "grayscale_sha256": "c600f09d8d5cc665a7c8fdab40342468fbb72caad84a47c06f4436a5f8f4aaf6"
+    },
+    "D1010": {
+      "sha256": "edcb1d705047ba42d13b413799ce5e5eb150d5ae8f19065abf2a48530f56fe69",
+      "grayscale_sha256": "94ca4bb4870a2def04cc6d54932189da7cfcaead177115043d69981733499cf7"
+    },
+    "D1011": {
+      "sha256": "49a98ba3816b07f03d909aef31b0700f889b338c373db3d935e602294ef2330f",
+      "grayscale_sha256": "50fcd0d235b4a4e98219c631dd0abdc70fcf0be5f23d2abc67480822fc1606d6"
+    },
+    "D1100": {
+      "sha256": "5eb0803409718146722af579993abd30d937bc5072423997ee6b0a080842ac6f",
+      "grayscale_sha256": "759361de0ab44215a5d7b69c3fce1bf6984d6b2899335e7804f11eab21d5031c"
+    },
+    "D1101": {
+      "sha256": "c9ec6fa2a026f6cbf322a807d422212a9ba94f3521bf4a3d49aee8ec2a43f41c",
+      "grayscale_sha256": "2fd34847befd65348bba9372d0435ff2f9008645731852d0d4da3e05557191c5"
+    },
+    "D1110": {
+      "sha256": "149c4e16c1f9e688135ca412ebb5f63904dd70bc145a0d8d7e8d8562beba4eff",
+      "grayscale_sha256": "d0fe77e716ee32798b7557a3020630797f37e5f19c3630b05d0c3c7c5ca5f564"
+    }
+  },
+  "maps": [
+    {
+      "map_id": "554f3470bf3d895023498d6a",
+      "name": "Ascendancy (normal)",
+      "layers": {
+        "0": 3766,
+        "1": 4884,
+        "2": 2273,
+        "3": 4210,
+        "4": 18983,
+        "5": 10173,
+        "6": 6460,
+        "7": 5639,
+        "8": 6276,
+        "9": 805,
+        "11": 196,
+        "12": 43,
+        "14": 1828
+      },
+      "transitions": {
+        "0": 65536
+      },
+      "lights": {
+        "0": 2205,
+        "1": 384,
+        "2": 827,
+        "3": 993,
+        "4": 1474,
+        "5": 1069,
+        "6": 2961,
+        "7": 1942,
+        "8": 3697,
+        "9": 2906,
+        "10": 6444,
+        "11": 4704,
+        "12": 9895,
+        "13": 7679,
+        "14": 14167,
+        "15": 11569,
+        "16": 120718,
+        "17": 10470,
+        "18": 12064,
+        "19": 6219,
+        "20": 9221,
+        "21": 30536
+      },
+      "shores": {
+        "shallow_land": 53
+      },
+      "fish": {}
+    },
+    {
+      "map_id": "8a058bd40382d02e25a8c2fd",
+      "name": "Battle for Stonehenge (normal)",
+      "layers": {
+        "0": 8305,
+        "1": 2962,
+        "2": 2532,
+        "3": 7840,
+        "4": 16033,
+        "5": 22048,
+        "6": 3924,
+        "7": 469,
+        "8": 244,
+        "9": 84,
+        "11": 1,
+        "12": 2,
+        "14": 1092
+      },
+      "transitions": {
+        "0": 65536
+      },
+      "lights": {
+        "0": 968,
+        "1": 228,
+        "2": 279,
+        "3": 278,
+        "4": 354,
+        "5": 308,
+        "6": 522,
+        "7": 556,
+        "8": 775,
+        "9": 795,
+        "10": 1561,
+        "11": 2614,
+        "12": 4761,
+        "13": 8908,
+        "14": 15011,
+        "15": 24234,
+        "16": 123331,
+        "17": 30334,
+        "18": 17300,
+        "19": 10541,
+        "20": 5440,
+        "21": 13046
+      },
+      "shores": {
+        "shallow_land": 8
+      },
+      "fish": {}
+    },
+    {
+      "map_id": "2702de0331541304b97f3afb",
+      "name": "Four kingdoms (normal)",
+      "layers": {
+        "0": 5984,
+        "1": 2322,
+        "2": 2099,
+        "3": 9436,
+        "4": 4611,
+        "5": 27382,
+        "6": 12162,
+        "7": 420,
+        "8": 135,
+        "9": 65,
+        "12": 6,
+        "14": 914
+      },
+      "transitions": {
+        "0": 65536
+      },
+      "lights": {
+        "0": 5229,
+        "1": 436,
+        "2": 421,
+        "3": 460,
+        "4": 472,
+        "5": 577,
+        "6": 1555,
+        "7": 1345,
+        "8": 1938,
+        "9": 2263,
+        "10": 3268,
+        "11": 4063,
+        "12": 4916,
+        "13": 6511,
+        "14": 8431,
+        "15": 14722,
+        "16": 133875,
+        "17": 25124,
+        "18": 10347,
+        "19": 7201,
+        "20": 5270,
+        "21": 23720
+      },
+      "shores": {
+        "shallow_land": 14
+      },
+      "fish": {}
+    },
+    {
+      "map_id": "b6b168ec93aae13bdfbb2f7f",
+      "name": "I of the sea (normal)",
+      "layers": {
+        "0": 6277,
+        "1": 2060,
+        "2": 2037,
+        "3": 7390,
+        "4": 2776,
+        "5": 20105,
+        "7": 464,
+        "9": 1849,
+        "11": 12,
+        "12": 4411,
+        "13": 17527,
+        "14": 628
+      },
+      "transitions": {
+        "0": 65536
+      },
+      "lights": {
+        "0": 35,
+        "1": 20,
+        "2": 43,
+        "3": 62,
+        "4": 90,
+        "5": 235,
+        "6": 552,
+        "7": 844,
+        "8": 1269,
+        "9": 1855,
+        "10": 2645,
+        "11": 3708,
+        "12": 4868,
+        "13": 6358,
+        "14": 8921,
+        "15": 14645,
+        "16": 167090,
+        "17": 19866,
+        "18": 7846,
+        "19": 5512,
+        "20": 4092,
+        "21": 11588
+      },
+      "shores": {
+        "shallow_deep": 2075,
+        "shallow_land": 2072
+      },
+      "fish": {
+        "objects": 44,
+        "explicit_directions": 44,
+        "nonzero_directions": 44
+      }
+    },
+    {
+      "map_id": "e3b806622feca10a168d44b0",
+      "name": "Island chaos (normal)",
+      "layers": {
+        "0": 6768,
+        "1": 2114,
+        "2": 2282,
+        "3": 8174,
+        "4": 2812,
+        "5": 20229,
+        "7": 913,
+        "9": 1336,
+        "11": 234,
+        "12": 3277,
+        "13": 16539,
+        "14": 858
+      },
+      "transitions": {
+        "0": 65536
+      },
+      "lights": {
+        "0": 68,
+        "1": 68,
+        "2": 39,
+        "3": 68,
+        "4": 97,
+        "5": 164,
+        "6": 308,
+        "7": 489,
+        "8": 693,
+        "9": 1428,
+        "10": 1928,
+        "11": 2557,
+        "12": 3118,
+        "13": 4541,
+        "14": 6221,
+        "15": 12377,
+        "16": 176650,
+        "17": 24516,
+        "18": 8686,
+        "19": 5566,
+        "20": 3783,
+        "21": 8779
+      },
+      "shores": {
+        "shallow_land": 1379,
+        "shallow_deep": 1513,
+        "deep_land": 18,
+        "all_three": 11
+      },
+      "fish": {
+        "objects": 15,
+        "explicit_directions": 15,
+        "nonzero_directions": 15
+      }
+    },
+    {
+      "map_id": "aaa5e85797a70ab7c914f720",
+      "name": "Island troubles (huge)",
+      "layers": {
+        "0": 12835,
+        "1": 4588,
+        "2": 3816,
+        "3": 23026,
+        "4": 36647,
+        "5": 64395,
+        "6": 1990,
+        "7": 2003,
+        "8": 3663,
+        "9": 6138,
+        "11": 1820,
+        "12": 14136,
+        "13": 85887,
+        "14": 1200
+      },
+      "transitions": {
+        "0": 262144
+      },
+      "lights": {
+        "0": 708,
+        "1": 126,
+        "2": 200,
+        "3": 275,
+        "4": 416,
+        "5": 689,
+        "6": 1310,
+        "7": 1849,
+        "8": 2710,
+        "9": 4507,
+        "10": 7145,
+        "11": 10403,
+        "12": 15561,
+        "13": 22860,
+        "14": 34860,
+        "15": 56971,
+        "16": 673031,
+        "17": 95560,
+        "18": 43474,
+        "19": 26472,
+        "20": 17166,
+        "21": 32283
+      },
+      "shores": {
+        "shallow_deep": 6265,
+        "shallow_land": 6319,
+        "deep_land": 58,
+        "all_three": 28
+      },
+      "fish": {
+        "objects": 47,
+        "explicit_directions": 47,
+        "nonzero_directions": 47
+      }
+    },
+    {
+      "map_id": "b2567185e7b2c202e0efab36",
+      "name": "Island war (normal)",
+      "layers": {
+        "0": 3731,
+        "1": 1316,
+        "2": 1391,
+        "3": 6344,
+        "4": 2210,
+        "5": 13404,
+        "7": 1207,
+        "8": 138,
+        "9": 3217,
+        "11": 1255,
+        "12": 11119,
+        "13": 19049,
+        "14": 1155
+      },
+      "transitions": {
+        "0": 65536
+      },
+      "lights": {
+        "0": 68,
+        "1": 9,
+        "2": 23,
+        "3": 38,
+        "4": 91,
+        "5": 110,
+        "6": 191,
+        "7": 261,
+        "8": 472,
+        "9": 775,
+        "10": 1324,
+        "11": 1696,
+        "12": 2569,
+        "13": 4291,
+        "14": 5629,
+        "15": 9901,
+        "16": 193984,
+        "17": 17723,
+        "18": 7513,
+        "19": 4830,
+        "20": 3422,
+        "21": 7224
+      },
+      "shores": {
+        "shallow_land": 3618,
+        "shallow_deep": 5042,
+        "deep_land": 9,
+        "all_three": 9
+      },
+      "fish": {
+        "objects": 23,
+        "explicit_directions": 23,
+        "nonzero_directions": 23
+      }
+    },
+    {
+      "map_id": "bf0b1c0722f94d74f91a6db4",
+      "name": "Mountain battlegrounds (normal)",
+      "layers": {
+        "0": 8163,
+        "1": 2648,
+        "2": 2620,
+        "3": 10128,
+        "4": 4139,
+        "5": 29213,
+        "6": 7324,
+        "7": 538,
+        "9": 75,
+        "12": 4,
+        "14": 684
+      },
+      "transitions": {
+        "0": 65536
+      },
+      "lights": {
+        "0": 2778,
+        "1": 401,
+        "2": 495,
+        "3": 377,
+        "4": 586,
+        "5": 408,
+        "6": 951,
+        "7": 812,
+        "8": 1075,
+        "9": 1348,
+        "10": 2215,
+        "11": 2998,
+        "12": 4310,
+        "13": 6634,
+        "14": 10709,
+        "15": 21592,
+        "16": 129914,
+        "17": 32214,
+        "18": 13376,
+        "19": 7646,
+        "20": 5135,
+        "21": 16170
+      },
+      "shores": {
+        "shallow_land": 15
+      },
+      "fish": {}
+    },
+    {
+      "map_id": "f36d96a98e0381b023f74012",
+      "name": "North and South (normal)",
+      "layers": {
+        "0": 5809,
+        "1": 3930,
+        "2": 1858,
+        "3": 10360,
+        "4": 3979,
+        "5": 28204,
+        "6": 5880,
+        "7": 1047,
+        "9": 152,
+        "11": 29,
+        "12": 1023,
+        "13": 2016,
+        "14": 1249
+      },
+      "transitions": {
+        "0": 65536
+      },
+      "lights": {
+        "0": 1327,
+        "1": 403,
+        "2": 344,
+        "3": 431,
+        "4": 526,
+        "5": 539,
+        "6": 930,
+        "7": 1012,
+        "8": 1155,
+        "9": 1553,
+        "10": 2145,
+        "11": 3297,
+        "12": 5099,
+        "13": 8794,
+        "14": 14918,
+        "15": 23906,
+        "16": 115237,
+        "17": 30137,
+        "18": 15349,
+        "19": 10008,
+        "20": 6848,
+        "21": 18186
+      },
+      "shores": {
+        "shallow_land": 399,
+        "shallow_deep": 354,
+        "deep_land": 13,
+        "all_three": 10
+      },
+      "fish": {}
+    },
+    {
+      "map_id": "b32f066335c474037b22b9d3",
+      "name": "River of Teutons (normal)",
+      "layers": {
+        "0": 3433,
+        "1": 1127,
+        "2": 1068,
+        "3": 8632,
+        "4": 18458,
+        "5": 23352,
+        "6": 7813,
+        "7": 621,
+        "9": 60,
+        "12": 2,
+        "14": 970
+      },
+      "transitions": {
+        "0": 65536
+      },
+      "lights": {
+        "0": 2405,
+        "1": 719,
+        "2": 204,
+        "3": 150,
+        "4": 1220,
+        "5": 190,
+        "6": 1547,
+        "7": 332,
+        "8": 625,
+        "9": 2761,
+        "10": 1661,
+        "11": 3804,
+        "12": 4998,
+        "13": 7980,
+        "14": 15082,
+        "15": 21017,
+        "16": 125201,
+        "17": 23496,
+        "18": 14045,
+        "19": 10366,
+        "20": 5615,
+        "21": 18726
+      },
+      "shores": {
+        "shallow_land": 8
+      },
+      "fish": {}
+    },
+    {
+      "map_id": "ad41e71246a557a078973f04",
+      "name": "Riverside (small)",
+      "layers": {
+        "0": 878,
+        "1": 2545,
+        "2": 37,
+        "3": 4277,
+        "4": 134,
+        "5": 475,
+        "6": 1419,
+        "7": 800,
+        "8": 1144,
+        "9": 462,
+        "11": 14,
+        "12": 2265,
+        "13": 734,
+        "14": 1200
+      },
+      "transitions": {
+        "0": 16384
+      },
+      "lights": {
+        "0": 532,
+        "1": 168,
+        "2": 72,
+        "3": 110,
+        "4": 334,
+        "5": 132,
+        "6": 351,
+        "7": 288,
+        "8": 274,
+        "9": 614,
+        "10": 800,
+        "11": 685,
+        "12": 854,
+        "13": 1434,
+        "14": 1785,
+        "15": 1311,
+        "16": 46248,
+        "17": 1197,
+        "18": 1101,
+        "19": 1479,
+        "20": 791,
+        "21": 4976
+      },
+      "shores": {
+        "shallow_land": 740,
+        "shallow_deep": 671,
+        "deep_land": 10,
+        "all_three": 6
+      },
+      "fish": {
+        "objects": 13,
+        "explicit_directions": 13,
+        "nonzero_directions": 13
+      }
+    },
+    {
+      "map_id": "b0e6f13d4cc39d88ca982bd1",
+      "name": "Shattered lands (normal)",
+      "layers": {
+        "0": 4193,
+        "1": 6721,
+        "2": 1452,
+        "3": 8301,
+        "4": 3564,
+        "5": 19653,
+        "6": 707,
+        "7": 1754,
+        "8": 1404,
+        "9": 2245,
+        "11": 572,
+        "12": 4875,
+        "13": 8887,
+        "14": 1208
+      },
+      "transitions": {
+        "0": 65536
+      },
+      "lights": {
+        "0": 306,
+        "1": 70,
+        "2": 231,
+        "3": 246,
+        "4": 166,
+        "5": 398,
+        "6": 690,
+        "7": 994,
+        "8": 1385,
+        "9": 2313,
+        "10": 2644,
+        "11": 3652,
+        "12": 5025,
+        "13": 6080,
+        "14": 8438,
+        "15": 14183,
+        "16": 155347,
+        "17": 22050,
+        "18": 9459,
+        "19": 6483,
+        "20": 4703,
+        "21": 17281
+      },
+      "shores": {
+        "shallow_land": 2033,
+        "shallow_deep": 2469,
+        "deep_land": 123,
+        "all_three": 61
+      },
+      "fish": {}
+    },
+    {
+      "map_id": "1b0aac4968d0296e1a67db28",
+      "name": "The Teuton Sun (huge)",
+      "layers": {
+        "0": 19360,
+        "1": 6261,
+        "2": 5945,
+        "3": 29267,
+        "4": 56004,
+        "5": 85207,
+        "7": 1239,
+        "8": 12369,
+        "9": 8726,
+        "11": 35,
+        "12": 14880,
+        "13": 21545,
+        "14": 1306
+      },
+      "transitions": {
+        "0": 262144
+      },
+      "lights": {
+        "0": 6,
+        "1": 16,
+        "2": 39,
+        "3": 71,
+        "4": 145,
+        "5": 442,
+        "6": 1608,
+        "7": 2763,
+        "8": 3740,
+        "9": 5640,
+        "10": 9275,
+        "11": 13596,
+        "12": 17789,
+        "13": 25446,
+        "14": 37960,
+        "15": 67935,
+        "16": 612600,
+        "17": 111620,
+        "18": 43245,
+        "19": 28091,
+        "20": 19582,
+        "21": 46967
+      },
+      "shores": {
+        "shallow_land": 7166,
+        "shallow_deep": 4922,
+        "deep_land": 5,
+        "all_three": 4
+      },
+      "fish": {
+        "objects": 3,
+        "explicit_directions": 3,
+        "nonzero_directions": 3
+      }
+    },
+    {
+      "map_id": "ac8fb6c3010a7c69c4f270da",
+      "name": "The battle for survival (normal)",
+      "layers": {
+        "0": 8004,
+        "1": 2576,
+        "2": 2601,
+        "3": 10156,
+        "4": 4350,
+        "5": 29435,
+        "7": 657,
+        "9": 1018,
+        "11": 1,
+        "12": 2058,
+        "13": 3766,
+        "14": 914
+      },
+      "transitions": {
+        "0": 65536
+      },
+      "lights": {
+        "0": 48,
+        "1": 30,
+        "2": 51,
+        "3": 70,
+        "4": 119,
+        "5": 284,
+        "6": 743,
+        "7": 866,
+        "8": 1218,
+        "9": 1739,
+        "10": 2318,
+        "11": 3082,
+        "12": 3767,
+        "13": 5300,
+        "14": 8183,
+        "15": 17333,
+        "16": 154129,
+        "17": 28938,
+        "18": 10323,
+        "19": 6533,
+        "20": 4657,
+        "21": 12413
+      },
+      "shores": {
+        "shallow_land": 976,
+        "shallow_deep": 982
+      },
+      "fish": {}
+    },
+    {
+      "map_id": "f3602237738d7f06d6950f79",
+      "name": "The cross shaped islands (normal)",
+      "layers": {
+        "0": 3854,
+        "1": 2885,
+        "2": 1239,
+        "3": 4616,
+        "4": 2823,
+        "5": 10311,
+        "7": 1259,
+        "8": 1239,
+        "9": 1960,
+        "11": 1191,
+        "12": 9965,
+        "13": 21421,
+        "14": 2773
+      },
+      "transitions": {
+        "0": 65536
+      },
+      "lights": {
+        "0": 217,
+        "1": 43,
+        "2": 63,
+        "3": 82,
+        "4": 125,
+        "5": 210,
+        "6": 580,
+        "7": 785,
+        "8": 1125,
+        "9": 1461,
+        "10": 1996,
+        "11": 2820,
+        "12": 4024,
+        "13": 5377,
+        "14": 7077,
+        "15": 10986,
+        "16": 174583,
+        "17": 19291,
+        "18": 10085,
+        "19": 6338,
+        "20": 4293,
+        "21": 10583
+      },
+      "shores": {
+        "shallow_land": 2730,
+        "shallow_deep": 5845,
+        "deep_land": 210,
+        "all_three": 98
+      },
+      "fish": {
+        "objects": 7,
+        "explicit_directions": 7,
+        "nonzero_directions": 7
+      }
+    },
+    {
+      "map_id": "2fbe83b894d000aced5e285b",
+      "name": "The deadly triangle (normal)",
+      "layers": {
+        "0": 5933,
+        "1": 2056,
+        "2": 1990,
+        "3": 6833,
+        "4": 2757,
+        "5": 18861,
+        "6": 5550,
+        "7": 775,
+        "9": 1790,
+        "12": 3112,
+        "13": 15879
+      },
+      "transitions": {
+        "0": 65536
+      },
+      "lights": {
+        "0": 2855,
+        "1": 193,
+        "2": 254,
+        "3": 279,
+        "4": 396,
+        "5": 460,
+        "6": 1076,
+        "7": 1189,
+        "8": 1509,
+        "9": 1950,
+        "10": 2878,
+        "11": 3553,
+        "12": 4068,
+        "13": 5142,
+        "14": 7155,
+        "15": 13087,
+        "16": 156786,
+        "17": 23269,
+        "18": 9108,
+        "19": 6098,
+        "20": 4453,
+        "21": 16386
+      },
+      "shores": {
+        "shallow_deep": 1449,
+        "shallow_land": 1580,
+        "deep_land": 20,
+        "all_three": 7
+      },
+      "fish": {
+        "objects": 26,
+        "explicit_directions": 26,
+        "nonzero_directions": 26
+      }
+    },
+    {
+      "map_id": "55cead8eb53473b0c44f5753",
+      "name": "The Fall of Avalon (normal)",
+      "layers": {
+        "0": 4414,
+        "1": 4156,
+        "2": 2715,
+        "3": 5357,
+        "4": 6501,
+        "5": 14584,
+        "6": 6428,
+        "8": 10923,
+        "9": 24,
+        "11": 3,
+        "14": 10431
+      },
+      "transitions": {
+        "0": 65536
+      },
+      "lights": {
+        "0": 3963,
+        "1": 1034,
+        "2": 1473,
+        "3": 1365,
+        "4": 1103,
+        "5": 1901,
+        "6": 5911,
+        "7": 2687,
+        "8": 2140,
+        "9": 2429,
+        "10": 3985,
+        "11": 5994,
+        "12": 7260,
+        "13": 9014,
+        "14": 11272,
+        "15": 15983,
+        "16": 106907,
+        "17": 16620,
+        "18": 11089,
+        "19": 7866,
+        "20": 6291,
+        "21": 35857
+      },
+      "shores": {},
+      "fish": {}
+    },
+    {
+      "map_id": "d1a32e1e2bcac84a4f89c100",
+      "name": "The mountain wall (normal)",
+      "layers": {
+        "0": 8018,
+        "1": 2683,
+        "2": 2499,
+        "3": 10584,
+        "4": 4119,
+        "5": 29052,
+        "6": 7103,
+        "7": 795,
+        "9": 54,
+        "12": 1,
+        "14": 628
+      },
+      "transitions": {
+        "0": 65536
+      },
+      "lights": {
+        "0": 3322,
+        "1": 218,
+        "2": 327,
+        "3": 341,
+        "4": 347,
+        "5": 445,
+        "6": 1279,
+        "7": 1291,
+        "8": 1602,
+        "9": 2213,
+        "10": 3103,
+        "11": 4106,
+        "12": 5063,
+        "13": 6327,
+        "14": 8736,
+        "15": 16626,
+        "16": 137478,
+        "17": 25468,
+        "18": 10254,
+        "19": 7042,
+        "20": 5102,
+        "21": 21454
+      },
+      "shores": {
+        "shallow_land": 4
+      },
+      "fish": {}
+    },
+    {
+      "map_id": "013f9ca73e442941a1ebb65c",
+      "name": "The northern coast (normal)",
+      "layers": {
+        "0": 6324,
+        "1": 2068,
+        "2": 1986,
+        "3": 7993,
+        "4": 3331,
+        "5": 23194,
+        "6": 900,
+        "7": 612,
+        "9": 1948,
+        "12": 2611,
+        "13": 13941,
+        "14": 628
+      },
+      "transitions": {
+        "0": 65536
+      },
+      "lights": {
+        "0": 623,
+        "1": 92,
+        "2": 134,
+        "3": 242,
+        "4": 320,
+        "5": 456,
+        "6": 807,
+        "7": 1023,
+        "8": 1416,
+        "9": 2083,
+        "10": 3051,
+        "11": 4037,
+        "12": 4739,
+        "13": 6229,
+        "14": 8945,
+        "15": 16904,
+        "16": 160378,
+        "17": 22538,
+        "18": 8115,
+        "19": 5120,
+        "20": 3974,
+        "21": 10918
+      },
+      "shores": {
+        "shallow_deep": 1095,
+        "shallow_land": 1542
+      },
+      "fish": {}
+    },
+    {
+      "map_id": "0ff2e5946b67529fe245bb19",
+      "name": "Trial of heroes (normal)",
+      "layers": {
+        "0": 5993,
+        "1": 1912,
+        "2": 1945,
+        "3": 7605,
+        "4": 21894,
+        "5": 21674,
+        "6": 3180,
+        "7": 562,
+        "9": 85,
+        "12": 2,
+        "14": 684
+      },
+      "transitions": {
+        "0": 65536
+      },
+      "lights": {
+        "0": 979,
+        "1": 238,
+        "2": 286,
+        "3": 160,
+        "4": 296,
+        "5": 187,
+        "6": 554,
+        "7": 346,
+        "8": 771,
+        "9": 807,
+        "10": 1602,
+        "11": 2960,
+        "12": 5262,
+        "13": 9264,
+        "14": 16276,
+        "15": 26664,
+        "16": 108830,
+        "17": 37281,
+        "18": 20263,
+        "19": 11203,
+        "20": 5886,
+        "21": 12029
+      },
+      "shores": {
+        "shallow_land": 8
+      },
+      "fish": {}
+    },
+    {
+      "map_id": "6d3faf99473ca11ea5f0519a",
+      "name": "Volcano (small)",
+      "layers": {
+        "0": 40,
+        "1": 3853,
+        "2": 8,
+        "3": 54,
+        "4": 22,
+        "5": 165,
+        "6": 5743,
+        "7": 645,
+        "8": 5367,
+        "14": 487
+      },
+      "transitions": {
+        "0": 16384
+      },
+      "lights": {
+        "0": 1500,
+        "1": 271,
+        "2": 750,
+        "3": 848,
+        "4": 542,
+        "5": 531,
+        "6": 1309,
+        "7": 1109,
+        "8": 711,
+        "9": 1609,
+        "10": 2981,
+        "11": 757,
+        "12": 1080,
+        "13": 5346,
+        "14": 1232,
+        "15": 1447,
+        "16": 22927,
+        "17": 974,
+        "18": 1141,
+        "19": 5485,
+        "20": 775,
+        "21": 12211
+      },
+      "shores": {},
+      "fish": {}
+    },
+    {
+      "map_id": "1d7580f5a0ee7b748465b9a2",
+      "name": "X marks the spot (normal)",
+      "layers": {
+        "0": 5349,
+        "1": 1776,
+        "2": 1673,
+        "3": 7245,
+        "4": 2662,
+        "5": 19314,
+        "7": 550,
+        "9": 2600,
+        "11": 46,
+        "12": 5640,
+        "13": 18109,
+        "14": 572
+      },
+      "transitions": {
+        "0": 65536
+      },
+      "lights": {
+        "0": 94,
+        "1": 43,
+        "2": 105,
+        "3": 155,
+        "4": 203,
+        "5": 398,
+        "6": 1098,
+        "7": 1215,
+        "8": 1638,
+        "9": 2115,
+        "10": 2831,
+        "11": 3300,
+        "12": 3919,
+        "13": 4787,
+        "14": 6136,
+        "15": 12066,
+        "16": 167066,
+        "17": 22411,
+        "18": 8660,
+        "19": 5866,
+        "20": 4422,
+        "21": 13616
+      },
+      "shores": {
+        "shallow_deep": 2593,
+        "shallow_land": 2686,
+        "deep_land": 20,
+        "all_three": 15
+      },
+      "fish": {
+        "objects": 40,
+        "explicit_directions": 40,
+        "nonzero_directions": 40
+      }
+    }
+  ],
+  "totals": {
+    "layers": {
+      "0": 137431,
+      "1": 67443,
+      "2": 46066,
+      "3": 197828,
+      "4": 218809,
+      "5": 530430,
+      "6": 76583,
+      "7": 22969,
+      "8": 42902,
+      "9": 34693,
+      "11": 5409,
+      "12": 79432,
+      "13": 245300,
+      "14": 31409
+    },
+    "transitions": {
+      "0": 1736704
+    },
+    "lights": {
+      "0": 30236,
+      "1": 5210,
+      "2": 6660,
+      "3": 7101,
+      "4": 9422,
+      "5": 10133,
+      "6": 26833,
+      "7": 23998,
+      "8": 31938,
+      "9": 45164,
+      "10": 67800,
+      "11": 88386,
+      "12": 122945,
+      "13": 174302,
+      "14": 257144,
+      "15": 425459,
+      "16": 3962310,
+      "17": 641097,
+      "18": 292843,
+      "19": 191965,
+      "20": 130921,
+      "21": 394949
+    },
+    "shores": {
+      "shallow_land": 33350,
+      "shallow_deep": 35275,
+      "deep_land": 486,
+      "all_three": 249
+    },
+    "fish": {
+      "objects": 218,
+      "explicit_directions": 218,
+      "nonzero_directions": 218
+    }
+  },
+  "fish_script_sha256": "b4fc9c9703f4e11f2245ec80565489d3be38f9cc115aaf3552c84ed884a4b258",
+  "limitations": [
+    "Source transition values do not establish nonzero mask-family semantics.",
+    "Water strip order, cadence and shoreline blend remain candidate presentation.",
+    "The source fish script moves units in water; this release animates static authored placements only.",
+    "Raw light histograms do not establish the engine lighting equation."
+  ],
+  "verification": {
+    "python_tests": 198,
+    "python_suites": 23,
+    "python_failed_suites": 0,
+    "fish_atlas_crop_checks": 240,
+    "fish_atlas_dimensions": [
+      2048,
+      512
+    ],
+    "static_pack_byte_identical_files": 12,
+    "nunit_new_cases_authored_not_run": 2,
+    "unity_compilation": "not available",
+    "shader_compilation": "not available",
+    "runtime_playtest": "not run"
+  },
+  "fish_exports": {
+    "spring": {
+      "static_bodies": 193,
+      "shadows": 123,
+      "unsupported": 0,
+      "fish_frames": 80,
+      "fish_sha256": "fd5bf42c57993a6b08e75d74173f2585445fd7a2c218a12f4d3b5e671eeebb0e",
+      "source": {
+        "entity": "ENTITIES\\UNITS\\FISH\\FISH.ENT.XML",
+        "entitySha256": "332a440a9fdf37ca7d5d9e5c98bfda84c4d095ecc8bb32fd99e6150155726aa9",
+        "source": "ENTITIES\\UNITS\\FISH\\FISH_SWIMMING.RLE.MMP",
+        "sourceSha256": "be6421b1fabe9b3f916bcc053c31d94c6546b48d66f703d33e882adf1bd9143e",
+        "rows": 10,
+        "directions": 8,
+        "frameDuration": 72,
+        "duration": 720,
+        "opacityPercent": 50
+      },
+      "previous_static_files_unchanged": true
+    },
+    "autumn": {
+      "static_bodies": 193,
+      "shadows": 123,
+      "unsupported": 0,
+      "fish_frames": 80,
+      "fish_sha256": "fd5bf42c57993a6b08e75d74173f2585445fd7a2c218a12f4d3b5e671eeebb0e",
+      "source": {
+        "entity": "ENTITIES\\UNITS\\FISH\\FISH.ENT.XML",
+        "entitySha256": "332a440a9fdf37ca7d5d9e5c98bfda84c4d095ecc8bb32fd99e6150155726aa9",
+        "source": "ENTITIES\\UNITS\\FISH\\FISH_SWIMMING.RLE.MMP",
+        "sourceSha256": "be6421b1fabe9b3f916bcc053c31d94c6546b48d66f703d33e882adf1bd9143e",
+        "rows": 10,
+        "directions": 8,
+        "frameDuration": 72,
+        "duration": 720,
+        "opacityPercent": 50
+      },
+      "previous_static_files_unchanged": true
+    },
+    "winter": {
+      "static_bodies": 193,
+      "shadows": 123,
+      "unsupported": 0,
+      "fish_frames": 80,
+      "fish_sha256": "fd5bf42c57993a6b08e75d74173f2585445fd7a2c218a12f4d3b5e671eeebb0e",
+      "source": {
+        "entity": "ENTITIES\\UNITS\\FISH\\FISH.ENT.XML",
+        "entitySha256": "332a440a9fdf37ca7d5d9e5c98bfda84c4d095ecc8bb32fd99e6150155726aa9",
+        "source": "ENTITIES\\UNITS\\FISH\\FISH_SWIMMING.RLE.MMP",
+        "sourceSha256": "be6421b1fabe9b3f916bcc053c31d94c6546b48d66f703d33e882adf1bd9143e",
+        "rows": 10,
+        "directions": 8,
+        "frameDuration": 72,
+        "duration": 720,
+        "opacityPercent": 50
+      },
+      "previous_static_files_unchanged": true
+    }
+  }
+}

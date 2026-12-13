@@ -117,16 +117,56 @@ namespace Aoc.Tests
         public void ComparisonGridCoverage()
         {
             var grid = ClassicTerrainComparison.BuildGrid();
-            Assert.That(grid.Length, Is.EqualTo(72));
+            Assert.That(grid.Length, Is.EqualTo(96));
             for (int i = 0; i < 64; i++)
             {
                 Color32 c = grid[i];
                 Assert.That(c.r / 16, Is.EqualTo(i / 16));
                 Assert.That(ClassicTerrainCorners.Mask(c.r % 16, c.g, c.b, c.a, 3), Is.EqualTo(i % 16));
             }
-            Assert.That(ClassicTerrainComparison.PatchCount, Is.EqualTo(72));
+            Assert.That(ClassicTerrainComparison.PatchCount, Is.EqualTo(96));
             Assert.That(grid[70], Is.EqualTo(new Color32(10,10,9,9)));
             Assert.That(grid[71], Is.EqualTo(new Color32(11,11,9,9)));
+            for (int layer=0;layer<16;layer++)
+                Assert.That(grid[72+layer],Is.EqualTo(new Color32((byte)layer,(byte)layer,(byte)layer,(byte)layer)));
+            for (int i=0;i<8;i++)
+                Assert.That(grid[88+i],Is.EqualTo(ClassicTerrainComparison.ShorePatch(i)));
+        }
+
+        /// <summary>Use the source 720 ms timeline with eight directions and a frozen reduced-motion row.</summary>
+        [Test]
+        public void FishSwimmingTimeline()
+        {
+            for (int tick=0;tick<200;tick++)
+            for (int direction=0;direction<8;direction++)
+            {
+                int row = (int)(((long)tick*1000/Match.TicksPerSecond)%720/72);
+                Assert.That(ClassicSettlementRenderer.FishAnimationIndex(tick,direction,false),Is.EqualTo(row*8+direction));
+                Assert.That(ClassicSettlementRenderer.FishAnimationIndex(tick,direction,true),Is.EqualTo(direction));
+            }
+            Assert.That(ClassicSettlementRenderer.FishAnimationIndex(-1,0,false),Is.Zero);
+        }
+
+        /// <summary>Incomplete or conflicting fish atlases must retain the previous static fallback.</summary>
+        [Test]
+        public void FishAtlasRejectsIncompleteData()
+        {
+            var descriptor = new LocalClassicArchitecturePack.Descriptor
+            {
+                schema=9, season="spring", width=2048, height=512,
+                pixelsPerWorldUnit=44f, sha256=new string('a',64),
+                entries=new LocalClassicArchitecturePack.Entry[80]
+            };
+            for (int i=0;i<80;i++)
+                descriptor.entries[i] = new LocalClassicArchitecturePack.Entry
+                {
+                    id="fish-swim-"+i.ToString("D2",System.Globalization.CultureInfo.InvariantCulture),
+                    x=2+i*6, y=2, width=2, height=2
+                };
+            Assert.That(LocalClassicArchitecturePack.ValidNativeDecor(descriptor,"spring",false,true),Is.True);
+            Assert.That(LocalClassicArchitecturePack.ValidNativeDecor(descriptor,"winter",false,true),Is.False);
+            descriptor.entries[79].id="fish-swim-78";
+            Assert.That(LocalClassicArchitecturePack.ValidNativeDecor(descriptor,"spring",false,true),Is.False);
         }
 
         /// <summary>Only exported local filenames can be consumed by the loader.</summary>

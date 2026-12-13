@@ -7,7 +7,7 @@ namespace Aoc.Prototype
     /// <summary>Isolated developer map using exactly the same local terrain shader as gameplay.</summary>
     public sealed class ClassicTerrainComparison : MonoBehaviour
     {
-        public const int Columns = 8, Rows = 9, PatchCount = 72;
+        public const int Columns = 8, Rows = 12, PatchCount = 96;
         private const float Step = 2f;
         [SerializeField] private WorldSeason season = WorldSeason.Spring;
         [SerializeField] private bool showLabels = true;
@@ -27,6 +27,17 @@ namespace Aoc.Prototype
             var result = new Color32[Columns * Rows];
             for (int i = 0; i < PatchCount; i++)
             {
+                if (i >= 72 && i < 88)
+                {
+                    int layer = i-72;
+                    result[i] = ClassicTerrainCorners.Encode(layer,layer,layer,layer);
+                    continue;
+                }
+                if (i >= 88)
+                {
+                    result[i] = ShorePatch(i-88);
+                    continue;
+                }
                 int bits = i % 16, family = i / 16, lower = 0, upper = 3;
                 if (i >= 64)
                 {
@@ -39,6 +50,19 @@ namespace Aoc.Prototype
             }
             return result;
         }
+
+        /// <summary>Exercise shallow, deep, sand and rock combinations, including diagonal boundaries.</summary>
+        internal static Color32 ShorePatch(int i) => i switch
+        {
+            0 => ClassicTerrainCorners.Encode(9,12,12,9),
+            1 => ClassicTerrainCorners.Encode(12,9,12,9),
+            2 => ClassicTerrainCorners.Encode(12,13,9,11),
+            3 => ClassicTerrainCorners.Encode(11,12,12,11),
+            4 => ClassicTerrainCorners.Encode(13,13,9,9),
+            5 => ClassicTerrainCorners.Encode(12,13,13,12),
+            6 => ClassicTerrainCorners.Encode(3,12,9,12),
+            _ => ClassicTerrainCorners.Encode(9,11,12,13)
+        };
 
         /// <summary>Use the most relevant pairs from the local comparison-map manifest.</summary>
         private static void Pair(int i, out int lower, out int upper)
@@ -59,7 +83,7 @@ namespace Aoc.Prototype
         /// <summary>Load local assets on Play; never store the decoded data in the scene.</summary>
         private void Start()
         {
-            pack = LocalClassicTerrainPack.TryLoad(season);
+            pack = LocalClassicTerrainPack.TryLoad(season,authored:true);
             if (pack == null)
             {
                 error = "Local original CK pack is missing or invalid. Export it with tools/prepare-ck-terrain.py.";
@@ -72,8 +96,9 @@ namespace Aoc.Prototype
                 error = "Local terrain shader is unavailable.";
                 return;
             }
+            material.SetFloat("_NativeShorePreview",1f);
             mesh = CreateMesh();
-            var surface = new GameObject("72 local terrain comparison patches");
+            var surface = new GameObject("96 local terrain comparison patches");
             surface.transform.SetParent(transform, false);
             surface.AddComponent<MeshFilter>().sharedMesh = mesh;
             surface.AddComponent<MeshRenderer>().sharedMaterial = material;
@@ -135,7 +160,7 @@ namespace Aoc.Prototype
         {
             if (error != null) { GUI.Label(new Rect(16, 16, Screen.width - 32, 60), error); return; }
             if (view == null) return;
-            GUI.Label(new Rect(12, 8, Screen.width - 24, 25), "CK terrain comparison | " + season + " | A-D masks + eight layer pairs");
+            GUI.Label(new Rect(12, 8, Screen.width - 24, 25), "CK terrain comparison | " + season + " | A-D masks, 16 layers and eight shoreline cases");
             GUI.Label(new Rect(12, Screen.height - 30, Screen.width - 24, 24), "Synthetic grid, provisional blend and scale; not a decoded CK scenario.");
             if (!showLabels) return;
             for (int i = 0; i < PatchCount; i++)
@@ -143,7 +168,9 @@ namespace Aoc.Prototype
                 Vector3 p = view.WorldToScreenPoint(new Vector3((i % Columns + .5f) * Step, .01f, (i / Columns + .5f) * Step));
                 string label;
                 if (i < 64) label = ((char)('A' + i / 16)).ToString() + System.Convert.ToString(i % 16, 2).PadLeft(4, '0');
-                else { Pair(i - 64, out int lower, out int upper); label = lower + " > " + upper; }
+                else if (i < 72) { Pair(i - 64, out int lower, out int upper); label = lower + " > " + upper; }
+                else if (i < 88) label = "Layer " + (i-72);
+                else label = "Shore " + (i-87);
                 GUI.Label(new Rect(p.x - 25, Screen.height - p.y - 9, 60, 20), label);
             }
         }

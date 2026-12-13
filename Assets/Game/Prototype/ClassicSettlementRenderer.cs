@@ -24,24 +24,28 @@ namespace Aoc.Prototype
         private readonly Material wallMaterial, wallShadowMaterial;
         private readonly LocalClassicArchitecturePack serviceBodies, serviceShadows;
         private readonly Material serviceMaterial, serviceShadowMaterial;
-        private readonly LocalClassicArchitecturePack nativeBodies, nativeShadows;
-        private readonly Material nativeMaterial, nativeShadowMaterial;
-        private readonly List<NativeDecorPlacement>[] nativeStatic;
+        private readonly LocalClassicArchitecturePack nativeBodies, nativeShadows, nativeFish;
+        private readonly Material nativeMaterial, nativeShadowMaterial, nativeFishMaterial;
+        private readonly int[] nativeFishFrames;
+        internal int VisibleAnimatedFishCount { get; private set; }
+        private readonly List<NativeDecorPlacement>[] nativeStatic, nativeFishStatic;
         private readonly int[] nativeVillageSlots;
         private readonly int[] nativeTowerSlots;
         internal bool UsesNativeDecor => nativeMaterial != null;
         internal int VisibleNativeDecorCount { get; private set; }
         internal int MissingNativeDecorCount { get; private set; }
         internal long NativeDecorAtlasBytes => !UsesNativeDecor ? 0L : 4L *
-            (nativeBodies.Width * nativeBodies.Height + (nativeShadows == null ? 0 : nativeShadows.Width * nativeShadows.Height));
+            (nativeBodies.Width * nativeBodies.Height + (nativeShadows == null ? 0 : nativeShadows.Width * nativeShadows.Height) +
+                (nativeFish == null ? 0 : nativeFish.Width * nativeFish.Height));
 
         private readonly struct NativeDecorPlacement
         {
             internal readonly Position Position;
             internal readonly int Body, Shadow;
             internal readonly bool VisibleOnly;
-            internal NativeDecorPlacement(Position position,int body,int shadow,bool visibleOnly)
-            { Position=position; Body=body; Shadow=shadow; VisibleOnly=visibleOnly; }
+            internal readonly int DirectionX, DirectionY;
+            internal NativeDecorPlacement(Position position,int body,int shadow,bool visibleOnly,int directionX,int directionY)
+            { Position=position; Body=body; Shadow=shadow; VisibleOnly=visibleOnly; DirectionX=directionX; DirectionY=directionY; }
         }
         internal bool UsesServiceLayers => serviceMaterial != null && serviceShadowMaterial != null;
         internal int VisibleServiceCount { get; private set; }
@@ -148,6 +152,19 @@ namespace Aoc.Prototype
                                 mainTexture = nativeBodies.Texture };
                             nativeMaterial.SetFloat("_TeamRemap",0); nativeMaterial.SetFloat("_IndexedTeam",1);
                             nativeMaterial.SetFloat("_RememberedShade",1);
+                            nativeFish = LocalClassicArchitecturePack.TryLoadNativeDecor(match.Environment.Season,false,fish:true);
+                            nativeFishFrames = nativeFish == null ? null : ResolveFishFrames(nativeFish);
+                            if (nativeFishFrames != null)
+                            {
+                                // Source layer declares 50% opacity. The alpha blend equation is a preview.
+                                nativeFishMaterial = new Material(nativeMaterial) { name = "Authored swimming fish", renderQueue = 2990, mainTexture = nativeFish.Texture };
+                                nativeFishMaterial.SetFloat("_IndexedTeam",0);
+                                nativeFishMaterial.SetFloat("_RememberedShade",0);
+                                nativeFishMaterial.SetFloat("_Opacity",.5f);
+                                nativeFishMaterial.SetFloat("_ZWrite",0);
+                                nativeFishMaterial.SetFloat("_SrcBlend",(float)BlendMode.SrcAlpha);
+                                nativeFishMaterial.SetFloat("_DstBlend",(float)BlendMode.OneMinusSrcAlpha);
+                            }
                             if (nativeShadows != null)
                             {
                                 nativeShadowMaterial = new Material(shader) { name = "Authored decoration shadows", enableInstancing = true,
@@ -159,6 +176,7 @@ namespace Aoc.Prototype
                             }
                             nativeVillageSlots = new int[match.SettlementCount]; Array.Fill(nativeVillageSlots,-1);
                             nativeTowerSlots = new int[match.StructureCount]; Array.Fill(nativeTowerSlots,-1);
+                            if (nativeFishFrames != null) nativeFishStatic = new List<NativeDecorPlacement>[match.NativePlan.Assembly.World.ChunkCount];
                             nativeStatic = BuildNativeDecor(match);
                         }
                     }
@@ -177,7 +195,8 @@ namespace Aoc.Prototype
                 serviceBodies?.Dispose(); serviceShadows?.Dispose();
                 if (nativeMaterial != null) UnityEngine.Object.Destroy(nativeMaterial);
                 if (nativeShadowMaterial != null) UnityEngine.Object.Destroy(nativeShadowMaterial);
-                nativeBodies?.Dispose(); nativeShadows?.Dispose();
+                if (nativeFishMaterial != null) UnityEngine.Object.Destroy(nativeFishMaterial);
+                nativeBodies?.Dispose(); nativeShadows?.Dispose(); nativeFish?.Dispose();
                 shadowPack?.Dispose();
                 local?.Dispose();
                 throw;
@@ -227,9 +246,9 @@ namespace Aoc.Prototype
                 local.At(LocalClassicArchitecturePack.SiteIndex(kind, nations[index])).Label(center + Vector3.up * bodyLift, camera, EffectivePixelsPerUnit);
 
         /// <summary>Submit visible known settlements in one bounded batch; remembered ownership is respected.</summary>
-        internal void Render(Match match, Camera camera, ChunkTerrainRenderer chunks, bool strategic, float spriteDepthScale = 1f)
+        internal void Render(Match match, Camera camera, ChunkTerrainRenderer chunks, bool strategic, float spriteDepthScale = 1f, bool reducedMotion = false)
         {
-            VisibleCount = VisibleDirectionalWallCount = VisibleServiceCount = VisibleGateCount = VisibleOpenGateCount = VisibleNativeDecorCount = 0;
+            VisibleCount = VisibleDirectionalWallCount = VisibleServiceCount = VisibleGateCount = VisibleOpenGateCount = VisibleNativeDecorCount = VisibleAnimatedFishCount = 0;
             int shadowCount = 0;
             if (strategic) return;
             for (int i = 0; i < match.SettlementCount; i++)
@@ -270,7 +289,7 @@ namespace Aoc.Prototype
                 RenderFortifications(match,camera,chunks,spriteDepthScale);
                 RenderMapObjects(match,camera,chunks,spriteDepthScale);
                 RenderServices(match,camera,chunks,spriteDepthScale);
-                RenderNativeDecor(match,camera,chunks,spriteDepthScale);
+                RenderNativeDecor(match,camera,chunks,spriteDepthScale,reducedMotion);
                 return;
             }
             if (shadowCount > 0)
@@ -289,7 +308,7 @@ namespace Aoc.Prototype
             RenderFortifications(match,camera,chunks,spriteDepthScale);
             RenderMapObjects(match,camera,chunks,spriteDepthScale);
             RenderServices(match,camera,chunks,spriteDepthScale);
-            RenderNativeDecor(match,camera,chunks,spriteDepthScale);
+            RenderNativeDecor(match,camera,chunks,spriteDepthScale,reducedMotion);
         }
 
         /// <summary>Render the already exported independent original fortification cards in bounded batches.</summary>
@@ -507,20 +526,21 @@ namespace Aoc.Prototype
                     continue;
                 }
                 if (obj.Source.HealthPercent == 0) continue;
-                Add(obj.Position,body,nativeShadows?.Find(key) ?? -1,fish);
+                Add(obj.Position,body,nativeShadows?.Find(key) ?? -1,fish,obj.Source.DirectionX ?? 0,obj.Source.DirectionY ?? 0);
             }
             return lists;
 
-            void Add(Position position,int body,int shadow,bool visibleOnly=false)
+            void Add(Position position,int body,int shadow,bool visibleOnly=false,int directionX=0,int directionY=0)
             {
                 int chunk = assembly.World.ChunkAt(position);
-                if (lists[chunk] == null) lists[chunk] = new List<NativeDecorPlacement>();
-                lists[chunk].Add(new NativeDecorPlacement(position,body,shadow,visibleOnly));
+                var target = visibleOnly && nativeFishStatic != null ? nativeFishStatic : lists;
+                if (target[chunk] == null) target[chunk] = new List<NativeDecorPlacement>();
+                target[chunk].Add(new NativeDecorPlacement(position,body,shadow,visibleOnly,directionX,directionY));
             }
         }
 
         /// <summary>Render original static decorations and exact source tower/village variants without creating scene objects.</summary>
-        private void RenderNativeDecor(Match match,Camera camera,ChunkTerrainRenderer chunks,float depthScale)
+        private void RenderNativeDecor(Match match,Camera camera,ChunkTerrainRenderer chunks,float depthScale,bool reducedMotion)
         {
             if (!UsesNativeDecor) return;
             int count=0, shadows=0;
@@ -553,6 +573,7 @@ namespace Aoc.Prototype
                     new Vector4(tint.r,tint.g,tint.b,!current && depthScale < 1f ? 1f : 0f));
             }
             FlushLayerBatch(camera,depthScale,count,shadows,nativeMaterial,nativeShadowMaterial);
+            RenderNativeFish(match,camera,chunks,depthScale,reducedMotion);
 
             void Add(Position position,int body,int shadow,Vector4 tint)
             {
@@ -574,6 +595,57 @@ namespace Aoc.Prototype
                     count=shadows=0;
                 }
             }
+        }
+
+        /// <summary>Resolve a complete animation once; old or incomplete packs retain their static fish.</summary>
+        private static int[] ResolveFishFrames(LocalClassicArchitecturePack pack)
+        {
+            var slots = new int[80];
+            for (int i=0;i<slots.Length;i++)
+            {
+                slots[i] = pack.Find("fish-swim-" + i.ToString("D2",CultureInfo.InvariantCulture));
+                if (slots[i] < 0) return null;
+            }
+            return slots;
+        }
+
+        /// <summary>Sample the ten 72 ms rows without frame-rate dependence; reduced motion freezes the first row.</summary>
+        internal static int FishAnimationIndex(int tick,int direction,bool reducedMotion)
+        {
+            long ms = (long)Math.Max(0,tick)*1000/Match.TicksPerSecond;
+            int row = reducedMotion ? 0 : (int)(ms % 720 / 72);
+            return row*8 + (direction & 7);
+        }
+
+        /// <summary>Draw visible fish with their authored position, source heading and shared atlas; no movement simulation is invented.</summary>
+        private void RenderNativeFish(Match match,Camera camera,ChunkTerrainRenderer chunks,float depthScale,bool reducedMotion)
+        {
+            if (nativeFishMaterial == null || nativeFishStatic == null) return;
+            int count=0;
+            for (int chunk=0;chunk<nativeFishStatic.Length;chunk++)
+            {
+                if (nativeFishStatic[chunk] == null || !chunks.IsResidentVisible(chunk)) continue;
+                foreach (var item in nativeFishStatic[chunk])
+                {
+                    if (match.Fog != null && match.Fog.At(0,item.Position) != FogState.Visible) continue;
+                    var facing = new Vector3(item.DirectionX,0,-item.DirectionY);
+                    int direction = facing.sqrMagnitude == 0 ? 0 : LocalClassicUnitPack.Direction(
+                        Mathf.Atan2(Vector3.Dot(facing,camera.transform.right),Vector3.Dot(facing,camera.transform.up))*Mathf.Rad2Deg,8);
+                    var entry = nativeFish.At(nativeFishFrames[FishAnimationIndex(match.Tick,direction,reducedMotion)]);
+                    var center = new Vector3(item.Position.X/1000f,chunks.SurfaceHeight(item.Position),item.Position.Z/1000f);
+                    cards[count] = entry.Matrix(center,camera,EffectivePixelsPerUnit);
+                    frames[count] = entry.Frame(nativeFish.Width,nativeFish.Height);
+                    tints[count++] = new Vector4(1,1,1,0);
+                    VisibleAnimatedFishCount++;
+                    VisibleNativeDecorCount++;
+                    if (count == Capacity)
+                    {
+                        FlushLayerBatch(camera,depthScale,count,0,nativeFishMaterial,null);
+                        count=0;
+                    }
+                }
+            }
+            FlushLayerBatch(camera,depthScale,count,0,nativeFishMaterial,null);
         }
 
         /// <summary>Render visible original cave entrances and Teuton camps in the same bounded sprite batches.</summary>
@@ -647,7 +719,8 @@ namespace Aoc.Prototype
             serviceBodies?.Dispose(); serviceShadows?.Dispose();
             if (nativeMaterial != null) UnityEngine.Object.Destroy(nativeMaterial);
             if (nativeShadowMaterial != null) UnityEngine.Object.Destroy(nativeShadowMaterial);
-            nativeBodies?.Dispose(); nativeShadows?.Dispose();
+            if (nativeFishMaterial != null) UnityEngine.Object.Destroy(nativeFishMaterial);
+            nativeBodies?.Dispose(); nativeShadows?.Dispose(); nativeFish?.Dispose();
             shadowPack?.Dispose();
             local?.Dispose();
         }

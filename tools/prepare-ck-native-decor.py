@@ -71,6 +71,35 @@ def make_atlas(items, season, schema):
                 entries=sorted(entries, key=lambda e: e["id"])), png
 
 
+def fish_frames(assets, stream):
+    """Decode all authored swimming crops, validating the observed timeline and opacity."""
+    key = r"ENTITIES\UNITS\FISH\FISH.ENT.XML"
+    raw = assets.read(key)
+    root = ET.fromstring(raw)
+    anim = root.find("./anims/anim")
+    layer = root.find("./layers/layer")
+    replace = anim.find("replace")
+    image = root.find("./images/image")
+    durations = [int(f.attrib["duration"]) for f in anim.findall("frame")]
+    ck.require(anim.get("name") == "Fish_Swimming" and durations == [0] + [72]*10 + [0]
+               and int(anim.get("duration")) == 720 and layer.get("percent") == "50"
+               and image.get("remaping") == "none" and image.get("columns") == "8"
+               and image.get("rows") == "10", "Unexpected fish animation definition")
+    source = key.rsplit("\\", 1)[0] + "\\" + image.attrib["file"].upper() + ".RLE.MMP"
+    payload = assets.read(source)
+    sprite = ck.Sprite(payload)
+    ck.require(sprite.rows == 10 and sprite.columns == 8 and sprite.kind == 1,
+               "Unexpected fish sprite layout")
+    crops = {}
+    for i, frame in enumerate(sprite.frames):
+        crops[f"fish-swim-{i:02d}"] = (
+            int(replace.attrib["offsetx"]) + frame.x, int(replace.attrib["offsety"]) + frame.y,
+            frame.width, frame.height, sprite.decode(stream, i, player_color=False))
+    return crops, dict(entity=key, entitySha256=hashlib.sha256(raw).hexdigest(),
+                       source=source, sourceSha256=hashlib.sha256(payload).hexdigest(),
+                       rows=10, directions=8, frameDuration=72, duration=720, opacityPercent=50)
+
+
 def export(source, output, season):
     """Publish a local pack atomically, recording each unsupported source separately."""
     ck.require(not output.exists(), "Output directory already exists")
@@ -91,16 +120,18 @@ def export(source, output, season):
                                      animated=any(l["frameCount"] > 1 for l in layers), hasShadow=shadow is not None))
             except (ValueError, KeyError, ET.ParseError) as ex:
                 failures.append(dict(id=name, entity=entity, error=str(ex)))
+        swimming, fish_evidence = fish_frames(assets, stream)
+    fish, fish_png = make_atlas(swimming, season, 9)
     body, body_png = make_atlas(bodies, season, 7)
     shadow, shadow_png = make_atlas(shadows, season, 8)
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".ck-native-decor-", dir=output.parent) as temp:
         stage = Path(temp)/"pack"
         stage.mkdir()
-        for name, descriptor, png in (("architecture",body,body_png),("shadows",shadow,shadow_png)):
+        for name, descriptor, png in (("architecture",body,body_png),("shadows",shadow,shadow_png),("fish",fish,fish_png)):
             (stage/(name+".json")).write_text(json.dumps(descriptor, indent=2), encoding="utf-8")
             (stage/(name+".png")).write_bytes(png)
-        (stage/"evidence.json").write_text(json.dumps(dict(season=season, exported=evidence, unsupported=failures), indent=2), encoding="utf-8")
+        (stage/"evidence.json").write_text(json.dumps(dict(season=season, exported=evidence, unsupported=failures, fishAnimation=fish_evidence), indent=2), encoding="utf-8")
         stage.rename(output)
     return len(bodies), len(shadows), len(failures)
 
@@ -112,4 +143,4 @@ if __name__ == "__main__":
     parser.add_argument("--season", choices=SEASONS, required=True)
     args = parser.parse_args()
     body, shadow, failed = export(args.source, args.output, args.season)
-    print(f"Exported {body} static body variants and {shadow} shadows; {failed} unsupported (see evidence.json).")
+    print(f"Exported {body} static body variants, 80 fish animation frames and {shadow} shadows; {failed} unsupported (see evidence.json).")
