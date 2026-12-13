@@ -17,7 +17,27 @@ assembly = importlib.util.module_from_spec(assembly_spec)
 assembly_spec.loader.exec_module(assembly)
 
 
+footprint_spec = importlib.util.spec_from_file_location("native_footprint_audit", Path(__file__).with_name("inspect-ck-native-footprints.py"))
+footprints = importlib.util.module_from_spec(footprint_spec)
+footprint_spec.loader.exec_module(footprints)
+
+
 class NativeMapTests(unittest.TestCase):
+    def test_native_footprint_center_and_bounds(self):
+        raw = bytearray(struct.pack("<4s4I", b"DIRG", 16, 1, 2048, 2048) + bytes(2048))
+        for x, y in ((63, 64), (65, 66)):
+            bit = y * 128 + x
+            raw[20 + bit // 8] |= 1 << (bit % 8)
+        points, metadata = footprints.mask_summary(bytes(raw))
+        self.assertEqual(points, [(-1, 0), (1, 2)])
+        self.assertEqual(metadata["centered_bounds"], [-1, 0, 1, 2])
+        self.assertEqual(metadata["blocked"], 2)
+
+    def test_native_footprint_overlap_clips_edges(self):
+        raw = struct.pack("<4s4I", b"DIRG", 16, 1, 128, 128) + bytes([1] + [0]*7)
+        candidate = footprints.compare_centered_mask([(0, 0), (-8, 0)], raw, 128, 128, 0, 0)
+        self.assertEqual(candidate, dict(dx=0, dy=0, in_bounds=1, overlap=1))
+
     def fixture(self, count):
         raw = bytearray(count * 512)
         struct.pack_into("<4sII", raw, 0, b"HPFS", 512, count)

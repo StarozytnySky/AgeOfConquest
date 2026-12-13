@@ -136,12 +136,12 @@ class Frame:
 
 
 class Sprite:
-    """Decode standard external RLE2 tables, retaining crop and palette metadata."""
+    """Decode external RLE2 tables for RGB555, indexed color and shadows."""
     def __init__(self, data):
         require(len(data) >= 26 and data[:6] == b"IMGRLE", "Not IMGRLE")
         kind, u1, u2, self.columns, self.rows = struct.unpack_from("<5I", data, 6)
         self.kind = kind
-        require(kind in (1, 2, 4) and u1 == u2 == 0,
+        require(kind in (0, 1, 2, 4) and u1 == u2 == 0,
                 "Unsupported IMGRLE header")
         n = self.columns * self.rows
         end = 26 + n * 54
@@ -150,14 +150,16 @@ class Sprite:
         # Kind 1 also uses compact palettes (e.g. Tavern canopy and Roman temple door).
         require(len(tail) >= 4, "Missing palette header")
         palette_count = struct.unpack_from("<I", tail)[0]
-        if kind == 1:
+        if kind == 0:
+            require(palette_count == 0 and len(tail) == 4, "Unexpected direct-color palette")
+        elif kind == 1:
             require(1 <= palette_count <= 256 and len(tail) == 4 + palette_count * 4,
                     "Unsupported compact palette layout")
         else:
             require(len(tail) == {2: 1540, 4: 4}[kind], "Unsupported palette layout")
         self.palette = []
         self.team_data = None
-        if kind != 4:
+        if kind in (1, 2):
             require(kind == 1 or palette_count == 256, "Unsupported palette count")
             self.palette = [(r, g, b, 255) for b, g, r, _ in
                             struct.iter_unpack("4B", tail[4:4 + palette_count * 4])]
@@ -177,7 +179,7 @@ class Sprite:
             row_bytes = 4 if wide else 2
             require(0 < w * h <= MAX_PIXELS and h <= 32767 and
                     x2-x+1 == w and y2-y+1 == h and
-                    enc == (7 if kind == 4 else 1) and
+                    enc == {0: 3, 1: 1, 2: 1, 4: 7}[kind] and
                     row_bytes*h <= size <= (MAX_ENTRY if wide else 65535), "Unsupported frame dimensions or encoding")
             self.frames.append(Frame(x, y, w, h, enc, size, offset, row_bytes))
 
@@ -198,7 +200,7 @@ class Sprite:
         return palette
 
     def decode(self, stream, index, shadow_alpha=128, player_color=False):
-        """Decode transparent runs and palette runs (or a monochrome shadow)."""
+        """Decode transparent runs and RGB555, indexed or monochrome shadow runs."""
         require(0 <= index < len(self.frames), "Frame index out of bounds")
         frame = self.frames[index]
         stream.seek(frame.offset)
@@ -209,6 +211,7 @@ class Sprite:
 
 def decode_rows(raw, frame, palette, shadow_alpha=128):
     w, h = frame.width, frame.height
+    require(frame.encoding in (1, 3, 7), "Unsupported run encoding")
     require(frame.row_bytes in (2, 4), "Unsupported row offset width")
     table_size = h * frame.row_bytes
     require(len(raw) >= table_size, "Truncated row table")
@@ -232,6 +235,13 @@ def decode_rows(raw, frame, palette, shadow_alpha=128):
                     at = (y*w+x+i)*4
                     output[at:at+4] = bytes(palette[value])
                 pos += count
+            elif frame.encoding == 3:
+                require(pos + count*2 <= end, "Truncated direct-color run")
+                for i, (value,) in enumerate(struct.iter_unpack("<H", raw[pos:pos+count*2])):
+                    require(value < 0x8000, "Unsupported direct-color high bit")
+                    at = (y*w+x+i)*4
+                    output[at:at+4] = bytes((*rgb555(value), 255))
+                pos += count*2
             else:
                 at = (y*w+x)*4
                 output[at:at+count*4] = bytes((0,0,0,shadow_alpha))*count

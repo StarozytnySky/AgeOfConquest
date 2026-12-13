@@ -1,0 +1,3383 @@
+{
+  "version": "0.6.7.10.6",
+  "reference": "Celtic Kings: Rage of War",
+  "source_hashes": {
+    "data.pak": "763580361887d7a330cf3f332e406303734412d85e23fca22365452246f3a7d4",
+    "assets.pak": "b37056cbb45dad69bef5b7f670756131bc3d376cefbda5888b3982d064a5c810",
+    "rle.mmp": "7eeff852fe44e9055ff965d8197ffbfc5bfcf0d7c1b1421030e3b4801aeb0fe3"
+  },
+  "direct_color": {
+    "kind": 0,
+    "encoding": 3,
+    "palette_count": 0,
+    "distinct_sprite_sources": 30,
+    "frames_independently_checked": 40,
+    "opaque_samples": 551465,
+    "high_bit_set_samples": 0,
+    "header_key_samples_in_runs": 0,
+    "observed_header_keys": {
+      "31744": 1,
+      "31775": 14,
+      "992": 25
+    },
+    "interpretation": "little-endian RGB555, opacity from row runs; native screenshot color response not verified"
+  },
+  "seasonal_decor": {
+    "spring": {
+      "bodies": 192,
+      "shadows": 123,
+      "atlas_crops_checked": 315,
+      "unsupported": 0,
+      "riverside": {
+        "grid": [
+          1223,
+          1223
+        ],
+        "static": [
+          133,
+          133
+        ]
+      },
+      "all_map_grid": {
+        "total": 41198,
+        "supported": 41198
+      },
+      "all_map_selected_static": {
+        "total": 5455,
+        "supported": 5455
+      },
+      "dimensions": [
+        [
+          2048,
+          4096
+        ],
+        [
+          2048,
+          2048
+        ]
+      ]
+    },
+    "autumn": {
+      "bodies": 192,
+      "shadows": 123,
+      "atlas_crops_checked": 315,
+      "unsupported": 0,
+      "riverside": {
+        "grid": [
+          1223,
+          1223
+        ],
+        "static": [
+          133,
+          133
+        ]
+      },
+      "all_map_grid": {
+        "total": 41198,
+        "supported": 41198
+      },
+      "all_map_selected_static": {
+        "total": 5455,
+        "supported": 5455
+      },
+      "dimensions": [
+        [
+          2048,
+          4096
+        ],
+        [
+          2048,
+          2048
+        ]
+      ]
+    },
+    "winter": {
+      "bodies": 192,
+      "shadows": 123,
+      "atlas_crops_checked": 315,
+      "unsupported": 0,
+      "riverside": {
+        "grid": [
+          1223,
+          1223
+        ],
+        "static": [
+          133,
+          133
+        ]
+      },
+      "all_map_grid": {
+        "total": 41198,
+        "supported": 41198
+      },
+      "all_map_selected_static": {
+        "total": 5455,
+        "supported": 5455
+      },
+      "dimensions": [
+        [
+          2048,
+          4096
+        ],
+        [
+          2048,
+          2048
+        ]
+      ]
+    }
+  },
+  "footprint_and_terrain_audit": {
+    "schema": 1,
+    "map_count": 22,
+    "classes": {
+      "ggate0": {
+        "seasons": {
+          "spring": {
+            "sha256": "9570597d53b34ba241db92d66104916bd24f2cd5569707a00447069da6cee413",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 127,
+            "centered_bounds": [
+              -9,
+              -16,
+              7,
+              15
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL00\\GWALLL00.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL00\\GWALLL00_AS.ENT.XML",
+            "type10_count": 3
+          },
+          "autumn": {
+            "sha256": "9570597d53b34ba241db92d66104916bd24f2cd5569707a00447069da6cee413",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 127,
+            "centered_bounds": [
+              -9,
+              -16,
+              7,
+              15
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL00\\GWALLL00.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL00\\GWALLL00_AS.ENT.XML",
+            "type10_count": 3
+          },
+          "winter": {
+            "sha256": "9570597d53b34ba241db92d66104916bd24f2cd5569707a00447069da6cee413",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 127,
+            "centered_bounds": [
+              -9,
+              -16,
+              7,
+              15
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL00\\GWALLL00.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL00\\GWALLL00_W.ENT.XML",
+            "type10_count": 3
+          }
+        },
+        "same_mask": true
+      },
+      "ggate1": {
+        "seasons": {
+          "spring": {
+            "sha256": "89708f09d6b5682b19a58a292a8abefeb245486f1d14abb06c9902b332e6260c",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 139,
+            "centered_bounds": [
+              -14,
+              -9,
+              13,
+              10
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL01\\GWALLL01.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL01\\GWALLL01_AS.ENT.XML",
+            "type10_count": 3
+          },
+          "autumn": {
+            "sha256": "89708f09d6b5682b19a58a292a8abefeb245486f1d14abb06c9902b332e6260c",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 139,
+            "centered_bounds": [
+              -14,
+              -9,
+              13,
+              10
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL01\\GWALLL01.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL01\\GWALLL01_AS.ENT.XML",
+            "type10_count": 3
+          },
+          "winter": {
+            "sha256": "89708f09d6b5682b19a58a292a8abefeb245486f1d14abb06c9902b332e6260c",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 139,
+            "centered_bounds": [
+              -14,
+              -9,
+              13,
+              10
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL01\\GWALLL01.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL01\\GWALLL01_W.ENT.XML",
+            "type10_count": 3
+          }
+        },
+        "same_mask": true
+      },
+      "ggate2": {
+        "seasons": {
+          "spring": {
+            "sha256": "4af07863d6d06f591d65cb71fd5c763176bd65dc0541f89192d66f47189ced92",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 148,
+            "centered_bounds": [
+              -15,
+              -9,
+              13,
+              10
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL02\\GWALLL02.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL02\\GWALLL02_AS.ENT.XML",
+            "type10_count": 3
+          },
+          "autumn": {
+            "sha256": "4af07863d6d06f591d65cb71fd5c763176bd65dc0541f89192d66f47189ced92",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 148,
+            "centered_bounds": [
+              -15,
+              -9,
+              13,
+              10
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL02\\GWALLL02.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL02\\GWALLL02_AS.ENT.XML",
+            "type10_count": 3
+          },
+          "winter": {
+            "sha256": "4af07863d6d06f591d65cb71fd5c763176bd65dc0541f89192d66f47189ced92",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 148,
+            "centered_bounds": [
+              -15,
+              -9,
+              13,
+              10
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL02\\GWALLL02.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL02\\GWALLL02_W.ENT.XML",
+            "type10_count": 3
+          }
+        },
+        "same_mask": true
+      },
+      "ggate3": {
+        "seasons": {
+          "spring": {
+            "sha256": "f2ce7989d10fbefe963196b4bdbe98ea555caa53b22fbc0b40aa2466517d7fd2",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 127,
+            "centered_bounds": [
+              -9,
+              -16,
+              6,
+              15
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL03\\GWALLL03.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL03\\GWALLL03_AS.ENT.XML",
+            "type10_count": 3
+          },
+          "autumn": {
+            "sha256": "f2ce7989d10fbefe963196b4bdbe98ea555caa53b22fbc0b40aa2466517d7fd2",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 127,
+            "centered_bounds": [
+              -9,
+              -16,
+              6,
+              15
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL03\\GWALLL03.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL03\\GWALLL03_AS.ENT.XML",
+            "type10_count": 3
+          },
+          "winter": {
+            "sha256": "f2ce7989d10fbefe963196b4bdbe98ea555caa53b22fbc0b40aa2466517d7fd2",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 127,
+            "centered_bounds": [
+              -9,
+              -16,
+              6,
+              15
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL03\\GWALLL03.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL03\\GWALLL03_W.ENT.XML",
+            "type10_count": 3
+          }
+        },
+        "same_mask": true
+      },
+      "ggate4": {
+        "seasons": {
+          "spring": {
+            "sha256": "46e14bbe09acf5fe0090bf6521e5398d5acdc86cbf39b1045c11d69cc2b815d8",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 117,
+            "centered_bounds": [
+              -8,
+              -16,
+              7,
+              15
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL04\\GWALLL04.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL04\\GWALLL04_AS.ENT.XML",
+            "type10_count": 3
+          },
+          "autumn": {
+            "sha256": "46e14bbe09acf5fe0090bf6521e5398d5acdc86cbf39b1045c11d69cc2b815d8",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 117,
+            "centered_bounds": [
+              -8,
+              -16,
+              7,
+              15
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL04\\GWALLL04.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL04\\GWALLL04_AS.ENT.XML",
+            "type10_count": 3
+          },
+          "winter": {
+            "sha256": "46e14bbe09acf5fe0090bf6521e5398d5acdc86cbf39b1045c11d69cc2b815d8",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 117,
+            "centered_bounds": [
+              -8,
+              -16,
+              7,
+              15
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL04\\GWALLL04.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL04\\GWALLL04_W.ENT.XML",
+            "type10_count": 3
+          }
+        },
+        "same_mask": true
+      },
+      "ggate5": {
+        "seasons": {
+          "spring": {
+            "sha256": "3867822bcce0bc3c524d01c8241dff23af114ca1a6b8f505033cb46bb16503f9",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 136,
+            "centered_bounds": [
+              -15,
+              -9,
+              13,
+              10
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL05\\GWALLL05.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL05\\GWALLL05_AS.ENT.XML",
+            "type10_count": 3
+          },
+          "autumn": {
+            "sha256": "3867822bcce0bc3c524d01c8241dff23af114ca1a6b8f505033cb46bb16503f9",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 136,
+            "centered_bounds": [
+              -15,
+              -9,
+              13,
+              10
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL05\\GWALLL05.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL05\\GWALLL05_AS.ENT.XML",
+            "type10_count": 3
+          },
+          "winter": {
+            "sha256": "3867822bcce0bc3c524d01c8241dff23af114ca1a6b8f505033cb46bb16503f9",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 136,
+            "centered_bounds": [
+              -15,
+              -9,
+              13,
+              10
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL05\\GWALLL05.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL05\\GWALLL05_W.ENT.XML",
+            "type10_count": 3
+          }
+        },
+        "same_mask": true
+      },
+      "ggate6": {
+        "seasons": {
+          "spring": {
+            "sha256": "d270afe61d3fa5f07dcbc40fe6c2987cd314c0e8cf2a84dede3fe135f9a36643",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 141,
+            "centered_bounds": [
+              -15,
+              -10,
+              13,
+              10
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL06\\GWALLL06.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL06\\GWALLL06_AS.ENT.XML",
+            "type10_count": 3
+          },
+          "autumn": {
+            "sha256": "d270afe61d3fa5f07dcbc40fe6c2987cd314c0e8cf2a84dede3fe135f9a36643",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 141,
+            "centered_bounds": [
+              -15,
+              -10,
+              13,
+              10
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL06\\GWALLL06.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL06\\GWALLL06_AS.ENT.XML",
+            "type10_count": 3
+          },
+          "winter": {
+            "sha256": "d270afe61d3fa5f07dcbc40fe6c2987cd314c0e8cf2a84dede3fe135f9a36643",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 141,
+            "centered_bounds": [
+              -15,
+              -10,
+              13,
+              10
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL06\\GWALLL06.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL06\\GWALLL06_W.ENT.XML",
+            "type10_count": 3
+          }
+        },
+        "same_mask": true
+      },
+      "ggate7": {
+        "seasons": {
+          "spring": {
+            "sha256": "241737561a079c842b8199e9d7cd33b33cdb4dfbae184a45fda07641f3874186",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 135,
+            "centered_bounds": [
+              -9,
+              -17,
+              6,
+              16
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL07\\GWALLL07.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL07\\GWALLL07_AS.ENT.XML",
+            "type10_count": 3
+          },
+          "autumn": {
+            "sha256": "241737561a079c842b8199e9d7cd33b33cdb4dfbae184a45fda07641f3874186",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 135,
+            "centered_bounds": [
+              -9,
+              -17,
+              6,
+              16
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL07\\GWALLL07.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL07\\GWALLL07_AS.ENT.XML",
+            "type10_count": 3
+          },
+          "winter": {
+            "sha256": "241737561a079c842b8199e9d7cd33b33cdb4dfbae184a45fda07641f3874186",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 135,
+            "centered_bounds": [
+              -9,
+              -17,
+              6,
+              16
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL07\\GWALLL07.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLL07\\GWALLL07_W.ENT.XML",
+            "type10_count": 3
+          }
+        },
+        "same_mask": true
+      },
+      "gwalls0": {
+        "seasons": {
+          "spring": {
+            "sha256": "770ff321a0a3d78e1cc9da135316f3d96d63d64967a3c26c62d5c683019297e6",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 62,
+            "centered_bounds": [
+              -2,
+              -6,
+              1,
+              9
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS0\\GWALLS0.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS0\\GWALLS0_AS.ENT.XML",
+            "type10_count": 0
+          },
+          "autumn": {
+            "sha256": "770ff321a0a3d78e1cc9da135316f3d96d63d64967a3c26c62d5c683019297e6",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 62,
+            "centered_bounds": [
+              -2,
+              -6,
+              1,
+              9
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS0\\GWALLS0.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS0\\GWALLS0_AS.ENT.XML",
+            "type10_count": 0
+          },
+          "winter": {
+            "sha256": "770ff321a0a3d78e1cc9da135316f3d96d63d64967a3c26c62d5c683019297e6",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 62,
+            "centered_bounds": [
+              -2,
+              -6,
+              1,
+              9
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS0\\GWALLS0.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS0\\GWALLS0_W.ENT.XML",
+            "type10_count": 0
+          }
+        },
+        "same_mask": true
+      },
+      "gwalls1": {
+        "seasons": {
+          "spring": {
+            "sha256": "46ce3dbd3b8093ea5732533b128175ec993e77b0b75a709eef726fc034a462f8",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 116,
+            "centered_bounds": [
+              -7,
+              -7,
+              7,
+              10
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS1\\GWALLS1.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS1\\GWALLS1_AS.ENT.XML",
+            "type10_count": 0
+          },
+          "autumn": {
+            "sha256": "46ce3dbd3b8093ea5732533b128175ec993e77b0b75a709eef726fc034a462f8",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 116,
+            "centered_bounds": [
+              -7,
+              -7,
+              7,
+              10
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS1\\GWALLS1.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS1\\GWALLS1_AS.ENT.XML",
+            "type10_count": 0
+          },
+          "winter": {
+            "sha256": "46ce3dbd3b8093ea5732533b128175ec993e77b0b75a709eef726fc034a462f8",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 116,
+            "centered_bounds": [
+              -7,
+              -7,
+              7,
+              10
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS1\\GWALLS1.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS1\\GWALLS1_W.ENT.XML",
+            "type10_count": 0
+          }
+        },
+        "same_mask": true
+      },
+      "gwalls2": {
+        "seasons": {
+          "spring": {
+            "sha256": "b4be23c8051bd85b5cce0fdb7ef39a1ec1101e24ea43ebca2058e7a7275c412f",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 68,
+            "centered_bounds": [
+              -6,
+              -1,
+              5,
+              4
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS2\\GWALLS2.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS2\\GWALLS2_AS.ENT.XML",
+            "type10_count": 0
+          },
+          "autumn": {
+            "sha256": "b4be23c8051bd85b5cce0fdb7ef39a1ec1101e24ea43ebca2058e7a7275c412f",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 68,
+            "centered_bounds": [
+              -6,
+              -1,
+              5,
+              4
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS2\\GWALLS2.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS2\\GWALLS2_AS.ENT.XML",
+            "type10_count": 0
+          },
+          "winter": {
+            "sha256": "b4be23c8051bd85b5cce0fdb7ef39a1ec1101e24ea43ebca2058e7a7275c412f",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 68,
+            "centered_bounds": [
+              -6,
+              -1,
+              5,
+              4
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS2\\GWALLS2.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS2\\GWALLS2_W.ENT.XML",
+            "type10_count": 0
+          }
+        },
+        "same_mask": true
+      },
+      "gwalls3": {
+        "seasons": {
+          "spring": {
+            "sha256": "f456c94a37ced6db852f81ddf60dd05e0a91c7714b63be37e5fb307323e0e106",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 108,
+            "centered_bounds": [
+              -8,
+              -8,
+              6,
+              8
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS3\\GWALLS3.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS3\\GWALLS3_AS.ENT.XML",
+            "type10_count": 0
+          },
+          "autumn": {
+            "sha256": "f456c94a37ced6db852f81ddf60dd05e0a91c7714b63be37e5fb307323e0e106",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 108,
+            "centered_bounds": [
+              -8,
+              -8,
+              6,
+              8
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS3\\GWALLS3.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS3\\GWALLS3_AS.ENT.XML",
+            "type10_count": 0
+          },
+          "winter": {
+            "sha256": "f456c94a37ced6db852f81ddf60dd05e0a91c7714b63be37e5fb307323e0e106",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 108,
+            "centered_bounds": [
+              -8,
+              -8,
+              6,
+              8
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS3\\GWALLS3.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS3\\GWALLS3_W.ENT.XML",
+            "type10_count": 0
+          }
+        },
+        "same_mask": true
+      },
+      "gwalls4": {
+        "seasons": {
+          "spring": {
+            "sha256": "f99f67025ee70ee61bc078d26cb036dfaeb9cbcbef690ab97cd4b62118e5a199",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 64,
+            "centered_bounds": [
+              -2,
+              -7,
+              1,
+              9
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS4\\GWALLS4.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS4\\GWALLS4_AS.ENT.XML",
+            "type10_count": 0
+          },
+          "autumn": {
+            "sha256": "f99f67025ee70ee61bc078d26cb036dfaeb9cbcbef690ab97cd4b62118e5a199",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 64,
+            "centered_bounds": [
+              -2,
+              -7,
+              1,
+              9
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS4\\GWALLS4.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS4\\GWALLS4_AS.ENT.XML",
+            "type10_count": 0
+          },
+          "winter": {
+            "sha256": "f99f67025ee70ee61bc078d26cb036dfaeb9cbcbef690ab97cd4b62118e5a199",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 64,
+            "centered_bounds": [
+              -2,
+              -7,
+              1,
+              9
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS4\\GWALLS4.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS4\\GWALLS4_W.ENT.XML",
+            "type10_count": 0
+          }
+        },
+        "same_mask": true
+      },
+      "gwalls5": {
+        "seasons": {
+          "spring": {
+            "sha256": "322b892c94b77fd7d45a71d53643119d96e9b065e229131dd6b05d474b08a5a9",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 106,
+            "centered_bounds": [
+              -7,
+              -8,
+              7,
+              8
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS5\\GWALLS5.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS5\\GWALLS5_AS.ENT.XML",
+            "type10_count": 0
+          },
+          "autumn": {
+            "sha256": "322b892c94b77fd7d45a71d53643119d96e9b065e229131dd6b05d474b08a5a9",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 106,
+            "centered_bounds": [
+              -7,
+              -8,
+              7,
+              8
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS5\\GWALLS5.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS5\\GWALLS5_AS.ENT.XML",
+            "type10_count": 0
+          },
+          "winter": {
+            "sha256": "322b892c94b77fd7d45a71d53643119d96e9b065e229131dd6b05d474b08a5a9",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 106,
+            "centered_bounds": [
+              -7,
+              -8,
+              7,
+              8
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS5\\GWALLS5.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS5\\GWALLS5_W.ENT.XML",
+            "type10_count": 0
+          }
+        },
+        "same_mask": true
+      },
+      "gwalls6": {
+        "seasons": {
+          "spring": {
+            "sha256": "8bb9c33cadf615e13a2e5259a80f524d4fa434a2e38bb3b9b3186de39327426e",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 68,
+            "centered_bounds": [
+              -6,
+              -2,
+              5,
+              3
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS6\\GWALLS6.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS6\\GWALLS6_AS.ENT.XML",
+            "type10_count": 0
+          },
+          "autumn": {
+            "sha256": "8bb9c33cadf615e13a2e5259a80f524d4fa434a2e38bb3b9b3186de39327426e",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 68,
+            "centered_bounds": [
+              -6,
+              -2,
+              5,
+              3
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS6\\GWALLS6.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS6\\GWALLS6_AS.ENT.XML",
+            "type10_count": 0
+          },
+          "winter": {
+            "sha256": "8bb9c33cadf615e13a2e5259a80f524d4fa434a2e38bb3b9b3186de39327426e",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 68,
+            "centered_bounds": [
+              -6,
+              -2,
+              5,
+              3
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS6\\GWALLS6.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS6\\GWALLS6_W.ENT.XML",
+            "type10_count": 0
+          }
+        },
+        "same_mask": true
+      },
+      "gwalls7": {
+        "seasons": {
+          "spring": {
+            "sha256": "93329e99fe747492f41a17e18919451d86d9a3385a7080a0c8c1106df7b275a2",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 97,
+            "centered_bounds": [
+              -7,
+              -8,
+              7,
+              8
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS7\\GWALLS7.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS7\\GWALLS7_AS.ENT.XML",
+            "type10_count": 0
+          },
+          "autumn": {
+            "sha256": "93329e99fe747492f41a17e18919451d86d9a3385a7080a0c8c1106df7b275a2",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 97,
+            "centered_bounds": [
+              -7,
+              -8,
+              7,
+              8
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS7\\GWALLS7.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS7\\GWALLS7_AS.ENT.XML",
+            "type10_count": 0
+          },
+          "winter": {
+            "sha256": "93329e99fe747492f41a17e18919451d86d9a3385a7080a0c8c1106df7b275a2",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 97,
+            "centered_bounds": [
+              -7,
+              -8,
+              7,
+              8
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS7\\GWALLS7.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\GWALLS\\GWALLS7\\GWALLS7_W.ENT.XML",
+            "type10_count": 0
+          }
+        },
+        "same_mask": true
+      },
+      "rtower01": {
+        "seasons": {
+          "spring": {
+            "sha256": "4341edac450c3075a09dee7b5d5786d8abfd4634fe6c78040c4221527b5d77af",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 52,
+            "centered_bounds": [
+              -4,
+              -3,
+              3,
+              4
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RTOWER01\\RTOWER01.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RTOWER01\\RTOWER01_AS.ENT.XML",
+            "type10_count": 0
+          },
+          "autumn": {
+            "sha256": "4341edac450c3075a09dee7b5d5786d8abfd4634fe6c78040c4221527b5d77af",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 52,
+            "centered_bounds": [
+              -4,
+              -3,
+              3,
+              4
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RTOWER01\\RTOWER01.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RTOWER01\\RTOWER01_AS.ENT.XML",
+            "type10_count": 0
+          },
+          "winter": {
+            "sha256": "4341edac450c3075a09dee7b5d5786d8abfd4634fe6c78040c4221527b5d77af",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 52,
+            "centered_bounds": [
+              -4,
+              -3,
+              3,
+              4
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RTOWER01\\RTOWER01.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RTOWER01\\RTOWER01_W.ENT.XML",
+            "type10_count": 0
+          }
+        },
+        "same_mask": true
+      },
+      "rtower02": {
+        "seasons": {
+          "spring": {
+            "sha256": "4341edac450c3075a09dee7b5d5786d8abfd4634fe6c78040c4221527b5d77af",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 52,
+            "centered_bounds": [
+              -4,
+              -3,
+              3,
+              4
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RTOWER02\\RTOWER02.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RTOWER02\\RTOWER02_AS.ENT.XML",
+            "type10_count": 0
+          },
+          "autumn": {
+            "sha256": "4341edac450c3075a09dee7b5d5786d8abfd4634fe6c78040c4221527b5d77af",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 52,
+            "centered_bounds": [
+              -4,
+              -3,
+              3,
+              4
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RTOWER02\\RTOWER02.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RTOWER02\\RTOWER02_AS.ENT.XML",
+            "type10_count": 0
+          },
+          "winter": {
+            "sha256": "4341edac450c3075a09dee7b5d5786d8abfd4634fe6c78040c4221527b5d77af",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 52,
+            "centered_bounds": [
+              -4,
+              -3,
+              3,
+              4
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RTOWER02\\RTOWER02.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RTOWER02\\RTOWER02_W.ENT.XML",
+            "type10_count": 0
+          }
+        },
+        "same_mask": true
+      },
+      "rwalll00": {
+        "seasons": {
+          "spring": {
+            "sha256": "f4549e61176e8d7c2a020f9130b4a6f34d69568f45c19d7137c8c9fcd8f33cb1",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 217,
+            "centered_bounds": [
+              -10,
+              -11,
+              7,
+              19
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL00\\RWALLL00.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL00\\RWALLL00_AS.ENT.XML",
+            "type10_count": 3
+          },
+          "autumn": {
+            "sha256": "f4549e61176e8d7c2a020f9130b4a6f34d69568f45c19d7137c8c9fcd8f33cb1",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 217,
+            "centered_bounds": [
+              -10,
+              -11,
+              7,
+              19
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL00\\RWALLL00.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL00\\RWALLL00_AS.ENT.XML",
+            "type10_count": 3
+          },
+          "winter": {
+            "sha256": "f4549e61176e8d7c2a020f9130b4a6f34d69568f45c19d7137c8c9fcd8f33cb1",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 217,
+            "centered_bounds": [
+              -10,
+              -11,
+              7,
+              19
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL00\\RWALLL00.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL00\\RWALLL00_W.ENT.XML",
+            "type10_count": 3
+          }
+        },
+        "same_mask": true
+      },
+      "rwalll01": {
+        "seasons": {
+          "spring": {
+            "sha256": "a59ba8bc1efc8d207ecb7700490e1c7760e425c3254fcddfba78196073487795",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 233,
+            "centered_bounds": [
+              -13,
+              -7,
+              12,
+              13
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL01\\RWALLL01.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL01\\RWALLL01_AS.ENT.XML",
+            "type10_count": 3
+          },
+          "autumn": {
+            "sha256": "a59ba8bc1efc8d207ecb7700490e1c7760e425c3254fcddfba78196073487795",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 233,
+            "centered_bounds": [
+              -13,
+              -7,
+              12,
+              13
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL01\\RWALLL01.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL01\\RWALLL01_AS.ENT.XML",
+            "type10_count": 3
+          },
+          "winter": {
+            "sha256": "a59ba8bc1efc8d207ecb7700490e1c7760e425c3254fcddfba78196073487795",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 233,
+            "centered_bounds": [
+              -13,
+              -7,
+              12,
+              13
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL01\\RWALLL01.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL01\\RWALLL01_W.ENT.XML",
+            "type10_count": 3
+          }
+        },
+        "same_mask": true
+      },
+      "rwalll02": {
+        "seasons": {
+          "spring": {
+            "sha256": "e51f1648152d222ad8a1ad38b59703b5ce49cf7ed5099b45d8a50326a0b713a3",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 239,
+            "centered_bounds": [
+              -13,
+              -8,
+              12,
+              13
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL02\\RWALLL02.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL02\\RWALLL02_AS.ENT.XML",
+            "type10_count": 3
+          },
+          "autumn": {
+            "sha256": "e51f1648152d222ad8a1ad38b59703b5ce49cf7ed5099b45d8a50326a0b713a3",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 239,
+            "centered_bounds": [
+              -13,
+              -8,
+              12,
+              13
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL02\\RWALLL02.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL02\\RWALLL02_AS.ENT.XML",
+            "type10_count": 3
+          },
+          "winter": {
+            "sha256": "e51f1648152d222ad8a1ad38b59703b5ce49cf7ed5099b45d8a50326a0b713a3",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 239,
+            "centered_bounds": [
+              -13,
+              -8,
+              12,
+              13
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL02\\RWALLL02.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL02\\RWALLL02_W.ENT.XML",
+            "type10_count": 3
+          }
+        },
+        "same_mask": true
+      },
+      "rwalll03": {
+        "seasons": {
+          "spring": {
+            "sha256": "f45816cafb527a031f9244da845ab7ce50ba4a7bad33be8f6221a334e27e3c99",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 236,
+            "centered_bounds": [
+              -9,
+              -14,
+              8,
+              19
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL03\\RWALLL03.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL03\\RWALLL03_AS.ENT.XML",
+            "type10_count": 3
+          },
+          "autumn": {
+            "sha256": "f45816cafb527a031f9244da845ab7ce50ba4a7bad33be8f6221a334e27e3c99",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 236,
+            "centered_bounds": [
+              -9,
+              -14,
+              8,
+              19
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL03\\RWALLL03.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL03\\RWALLL03_AS.ENT.XML",
+            "type10_count": 3
+          },
+          "winter": {
+            "sha256": "f45816cafb527a031f9244da845ab7ce50ba4a7bad33be8f6221a334e27e3c99",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 236,
+            "centered_bounds": [
+              -9,
+              -14,
+              8,
+              19
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL03\\RWALLL03.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL03\\RWALLL03_W.ENT.XML",
+            "type10_count": 3
+          }
+        },
+        "same_mask": true
+      },
+      "rwalll04": {
+        "seasons": {
+          "spring": {
+            "sha256": "0ae92946e4d022758b177ae4c2e08061156a056c2bc9439a86403760a798b8bc",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 207,
+            "centered_bounds": [
+              -10,
+              -13,
+              7,
+              15
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL04\\RWALLL04.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL04\\RWALLL04_AS.ENT.XML",
+            "type10_count": 3
+          },
+          "autumn": {
+            "sha256": "0ae92946e4d022758b177ae4c2e08061156a056c2bc9439a86403760a798b8bc",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 207,
+            "centered_bounds": [
+              -10,
+              -13,
+              7,
+              15
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL04\\RWALLL04.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL04\\RWALLL04_AS.ENT.XML",
+            "type10_count": 3
+          },
+          "winter": {
+            "sha256": "0ae92946e4d022758b177ae4c2e08061156a056c2bc9439a86403760a798b8bc",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 207,
+            "centered_bounds": [
+              -10,
+              -13,
+              7,
+              15
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL04\\RWALLL04.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL04\\RWALLL04_W.ENT.XML",
+            "type10_count": 3
+          }
+        },
+        "same_mask": true
+      },
+      "rwalll05": {
+        "seasons": {
+          "spring": {
+            "sha256": "f33e4a5c45523e86cc459c1b1838b9f13a571bb7a520a55a746ecca87b1d60c6",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 227,
+            "centered_bounds": [
+              -13,
+              -7,
+              12,
+              13
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL05\\RWALLL05.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL05\\RWALLL05_AS.ENT.XML",
+            "type10_count": 3
+          },
+          "autumn": {
+            "sha256": "f33e4a5c45523e86cc459c1b1838b9f13a571bb7a520a55a746ecca87b1d60c6",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 227,
+            "centered_bounds": [
+              -13,
+              -7,
+              12,
+              13
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL05\\RWALLL05.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL05\\RWALLL05_AS.ENT.XML",
+            "type10_count": 3
+          },
+          "winter": {
+            "sha256": "f33e4a5c45523e86cc459c1b1838b9f13a571bb7a520a55a746ecca87b1d60c6",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 227,
+            "centered_bounds": [
+              -13,
+              -7,
+              12,
+              13
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL05\\RWALLL05.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL05\\RWALLL05_W.ENT.XML",
+            "type10_count": 3
+          }
+        },
+        "same_mask": true
+      },
+      "rwalll06": {
+        "seasons": {
+          "spring": {
+            "sha256": "54cb7c2dc78fdc7698f4c574726411d4509e54a7e20cd575d451031d86806066",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 216,
+            "centered_bounds": [
+              -13,
+              -8,
+              11,
+              12
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL06\\RWALLL06.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL06\\RWALLL06_AS.ENT.XML",
+            "type10_count": 3
+          },
+          "autumn": {
+            "sha256": "54cb7c2dc78fdc7698f4c574726411d4509e54a7e20cd575d451031d86806066",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 216,
+            "centered_bounds": [
+              -13,
+              -8,
+              11,
+              12
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL06\\RWALLL06.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL06\\RWALLL06_AS.ENT.XML",
+            "type10_count": 3
+          },
+          "winter": {
+            "sha256": "54cb7c2dc78fdc7698f4c574726411d4509e54a7e20cd575d451031d86806066",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 216,
+            "centered_bounds": [
+              -13,
+              -8,
+              11,
+              12
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL06\\RWALLL06.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL06\\RWALLL06_W.ENT.XML",
+            "type10_count": 3
+          }
+        },
+        "same_mask": true
+      },
+      "rwalll07": {
+        "seasons": {
+          "spring": {
+            "sha256": "895f6eeb9157f14ef1b7863ca2f4dfbdfb7acf65a2aab72d99ecf755e2565a24",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 194,
+            "centered_bounds": [
+              -8,
+              -13,
+              9,
+              14
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL07\\RWALLL07.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL07\\RWALLL07_AS.ENT.XML",
+            "type10_count": 3
+          },
+          "autumn": {
+            "sha256": "895f6eeb9157f14ef1b7863ca2f4dfbdfb7acf65a2aab72d99ecf755e2565a24",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 194,
+            "centered_bounds": [
+              -8,
+              -13,
+              9,
+              14
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL07\\RWALLL07.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL07\\RWALLL07_AS.ENT.XML",
+            "type10_count": 3
+          },
+          "winter": {
+            "sha256": "895f6eeb9157f14ef1b7863ca2f4dfbdfb7acf65a2aab72d99ecf755e2565a24",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 194,
+            "centered_bounds": [
+              -8,
+              -13,
+              9,
+              14
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL07\\RWALLL07.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLL07\\RWALLL07_W.ENT.XML",
+            "type10_count": 3
+          }
+        },
+        "same_mask": true
+      },
+      "rwalls0": {
+        "seasons": {
+          "spring": {
+            "sha256": "fd66ed9fdf64a6d8be7fd7236373353da54fd45def9fabd19c9e15c9cb2c4242",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 64,
+            "centered_bounds": [
+              -2,
+              -5,
+              1,
+              10
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS0\\RWALLS0.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS0\\RWALLS0_AS.ENT.XML",
+            "type10_count": 0
+          },
+          "autumn": {
+            "sha256": "fd66ed9fdf64a6d8be7fd7236373353da54fd45def9fabd19c9e15c9cb2c4242",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 64,
+            "centered_bounds": [
+              -2,
+              -5,
+              1,
+              10
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS0\\RWALLS0.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS0\\RWALLS0_AS.ENT.XML",
+            "type10_count": 0
+          },
+          "winter": {
+            "sha256": "fd66ed9fdf64a6d8be7fd7236373353da54fd45def9fabd19c9e15c9cb2c4242",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 64,
+            "centered_bounds": [
+              -2,
+              -5,
+              1,
+              10
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS0\\RWALLS0.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS0\\RWALLS0_W.ENT.XML",
+            "type10_count": 0
+          }
+        },
+        "same_mask": true
+      },
+      "rwalls1": {
+        "seasons": {
+          "spring": {
+            "sha256": "3af8cf48f4198aa6f85d8320777dd627e1e0d66c0ebb9b5706c228dcdf1c0167",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 152,
+            "centered_bounds": [
+              -6,
+              -6,
+              6,
+              12
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS1\\RWALLS1.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS1\\RWALLS1_AS.ENT.XML",
+            "type10_count": 0
+          },
+          "autumn": {
+            "sha256": "3af8cf48f4198aa6f85d8320777dd627e1e0d66c0ebb9b5706c228dcdf1c0167",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 152,
+            "centered_bounds": [
+              -6,
+              -6,
+              6,
+              12
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS1\\RWALLS1.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS1\\RWALLS1_AS.ENT.XML",
+            "type10_count": 0
+          },
+          "winter": {
+            "sha256": "3af8cf48f4198aa6f85d8320777dd627e1e0d66c0ebb9b5706c228dcdf1c0167",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 152,
+            "centered_bounds": [
+              -6,
+              -6,
+              6,
+              12
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS1\\RWALLS1.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS1\\RWALLS1_W.ENT.XML",
+            "type10_count": 0
+          }
+        },
+        "same_mask": true
+      },
+      "rwalls2": {
+        "seasons": {
+          "spring": {
+            "sha256": "dd6b56a67d783a70c2e8f00ab7cbbdf3895f55d58108fb55481f20400148aabd",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 84,
+            "centered_bounds": [
+              -6,
+              -2,
+              5,
+              4
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS2\\RWALLS2.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS2\\RWALLS2_AS.ENT.XML",
+            "type10_count": 0
+          },
+          "autumn": {
+            "sha256": "dd6b56a67d783a70c2e8f00ab7cbbdf3895f55d58108fb55481f20400148aabd",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 84,
+            "centered_bounds": [
+              -6,
+              -2,
+              5,
+              4
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS2\\RWALLS2.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS2\\RWALLS2_AS.ENT.XML",
+            "type10_count": 0
+          },
+          "winter": {
+            "sha256": "dd6b56a67d783a70c2e8f00ab7cbbdf3895f55d58108fb55481f20400148aabd",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 84,
+            "centered_bounds": [
+              -6,
+              -2,
+              5,
+              4
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS2\\RWALLS2.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS2\\RWALLS2_W.ENT.XML",
+            "type10_count": 0
+          }
+        },
+        "same_mask": true
+      },
+      "rwalls3": {
+        "seasons": {
+          "spring": {
+            "sha256": "61734535ce9f0b610ee0ab290eb08cfc2c5fa1f8637ecaa3015169d258eacdfb",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 122,
+            "centered_bounds": [
+              -7,
+              -7,
+              5,
+              10
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS3\\RWALLS3.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS3\\RWALLS3_AS.ENT.XML",
+            "type10_count": 0
+          },
+          "autumn": {
+            "sha256": "61734535ce9f0b610ee0ab290eb08cfc2c5fa1f8637ecaa3015169d258eacdfb",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 122,
+            "centered_bounds": [
+              -7,
+              -7,
+              5,
+              10
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS3\\RWALLS3.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS3\\RWALLS3_AS.ENT.XML",
+            "type10_count": 0
+          },
+          "winter": {
+            "sha256": "61734535ce9f0b610ee0ab290eb08cfc2c5fa1f8637ecaa3015169d258eacdfb",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 122,
+            "centered_bounds": [
+              -7,
+              -7,
+              5,
+              10
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS3\\RWALLS3.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS3\\RWALLS3_W.ENT.XML",
+            "type10_count": 0
+          }
+        },
+        "same_mask": true
+      },
+      "rwalls4": {
+        "seasons": {
+          "spring": {
+            "sha256": "91eebb768bccf250a4f0e5d2612eefbea7ee634120c9686598bfcc08b72fb82b",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 75,
+            "centered_bounds": [
+              -3,
+              -5,
+              1,
+              9
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS4\\RWALLS4.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS4\\RWALLS4_AS.ENT.XML",
+            "type10_count": 0
+          },
+          "autumn": {
+            "sha256": "91eebb768bccf250a4f0e5d2612eefbea7ee634120c9686598bfcc08b72fb82b",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 75,
+            "centered_bounds": [
+              -3,
+              -5,
+              1,
+              9
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS4\\RWALLS4.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS4\\RWALLS4_AS.ENT.XML",
+            "type10_count": 0
+          },
+          "winter": {
+            "sha256": "91eebb768bccf250a4f0e5d2612eefbea7ee634120c9686598bfcc08b72fb82b",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 75,
+            "centered_bounds": [
+              -3,
+              -5,
+              1,
+              9
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS4\\RWALLS4.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS4\\RWALLS4_W.ENT.XML",
+            "type10_count": 0
+          }
+        },
+        "same_mask": true
+      },
+      "rwalls5": {
+        "seasons": {
+          "spring": {
+            "sha256": "281f0de9e51a62e45a7e33db5451abb0e8d840bc0522ffc8c49f4d65ed9a070f",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 137,
+            "centered_bounds": [
+              -7,
+              -7,
+              6,
+              10
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS5\\RWALLS5.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS5\\RWALLS5_AS.ENT.XML",
+            "type10_count": 0
+          },
+          "autumn": {
+            "sha256": "281f0de9e51a62e45a7e33db5451abb0e8d840bc0522ffc8c49f4d65ed9a070f",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 137,
+            "centered_bounds": [
+              -7,
+              -7,
+              6,
+              10
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS5\\RWALLS5.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS5\\RWALLS5_AS.ENT.XML",
+            "type10_count": 0
+          },
+          "winter": {
+            "sha256": "281f0de9e51a62e45a7e33db5451abb0e8d840bc0522ffc8c49f4d65ed9a070f",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 137,
+            "centered_bounds": [
+              -7,
+              -7,
+              6,
+              10
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS5\\RWALLS5.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS5\\RWALLS5_W.ENT.XML",
+            "type10_count": 0
+          }
+        },
+        "same_mask": true
+      },
+      "rwalls6": {
+        "seasons": {
+          "spring": {
+            "sha256": "f7a9c5cf80d8cbbc597b52f24283399af3dd762934292f8f9486127dfa9f87a9",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 70,
+            "centered_bounds": [
+              -6,
+              -2,
+              5,
+              3
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS6\\RWALLS6.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS6\\RWALLS6_AS.ENT.XML",
+            "type10_count": 0
+          },
+          "autumn": {
+            "sha256": "f7a9c5cf80d8cbbc597b52f24283399af3dd762934292f8f9486127dfa9f87a9",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 70,
+            "centered_bounds": [
+              -6,
+              -2,
+              5,
+              3
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS6\\RWALLS6.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS6\\RWALLS6_AS.ENT.XML",
+            "type10_count": 0
+          },
+          "winter": {
+            "sha256": "f7a9c5cf80d8cbbc597b52f24283399af3dd762934292f8f9486127dfa9f87a9",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 70,
+            "centered_bounds": [
+              -6,
+              -2,
+              5,
+              3
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS6\\RWALLS6.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS6\\RWALLS6_W.ENT.XML",
+            "type10_count": 0
+          }
+        },
+        "same_mask": true
+      },
+      "rwalls7": {
+        "seasons": {
+          "spring": {
+            "sha256": "fba562061f186985e8e5f9232abaad74c4b251a33e7bfa77f8fce5abf51aed87",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 128,
+            "centered_bounds": [
+              -7,
+              -7,
+              6,
+              10
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS7\\RWALLS7.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS7\\RWALLS7_AS.ENT.XML",
+            "type10_count": 0
+          },
+          "autumn": {
+            "sha256": "fba562061f186985e8e5f9232abaad74c4b251a33e7bfa77f8fce5abf51aed87",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 128,
+            "centered_bounds": [
+              -7,
+              -7,
+              6,
+              10
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS7\\RWALLS7.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS7\\RWALLS7_AS.ENT.XML",
+            "type10_count": 0
+          },
+          "winter": {
+            "sha256": "fba562061f186985e8e5f9232abaad74c4b251a33e7bfa77f8fce5abf51aed87",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 128,
+            "centered_bounds": [
+              -7,
+              -7,
+              6,
+              10
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS7\\RWALLS7.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RWALLS7\\RWALLS7_W.ENT.XML",
+            "type10_count": 0
+          }
+        },
+        "same_mask": true
+      },
+      "gtower01": {
+        "seasons": {
+          "spring": {
+            "sha256": "739442f4c433c3d34bf834f479453845a5d2a84a25f83b548bda851a21ce63d5",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 62,
+            "centered_bounds": [
+              -4,
+              -2,
+              3,
+              6
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\TOWER01\\TOWER01.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\TOWER01\\TOWER01_AS.ENT.XML",
+            "type10_count": 0
+          },
+          "autumn": {
+            "sha256": "739442f4c433c3d34bf834f479453845a5d2a84a25f83b548bda851a21ce63d5",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 62,
+            "centered_bounds": [
+              -4,
+              -2,
+              3,
+              6
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\TOWER01\\TOWER01.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\TOWER01\\TOWER01_AS.ENT.XML",
+            "type10_count": 0
+          },
+          "winter": {
+            "sha256": "739442f4c433c3d34bf834f479453845a5d2a84a25f83b548bda851a21ce63d5",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 62,
+            "centered_bounds": [
+              -4,
+              -2,
+              3,
+              6
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\TOWER01\\TOWER01.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\TOWER01\\TOWER01_W.ENT.XML",
+            "type10_count": 0
+          }
+        },
+        "same_mask": true
+      },
+      "gtower02": {
+        "seasons": {
+          "spring": {
+            "sha256": "72354af0485a491d79d9401a99bf031f03cc4cb5187a65efcfbd212d5fc7be45",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 70,
+            "centered_bounds": [
+              -4,
+              -2,
+              3,
+              9
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\TOWER02\\TOWER02.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\TOWER02\\TOWER02_AS.ENT.XML",
+            "type10_count": 0
+          },
+          "autumn": {
+            "sha256": "72354af0485a491d79d9401a99bf031f03cc4cb5187a65efcfbd212d5fc7be45",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 70,
+            "centered_bounds": [
+              -4,
+              -2,
+              3,
+              9
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\TOWER02\\TOWER02.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\TOWER02\\TOWER02_AS.ENT.XML",
+            "type10_count": 0
+          },
+          "winter": {
+            "sha256": "72354af0485a491d79d9401a99bf031f03cc4cb5187a65efcfbd212d5fc7be45",
+            "step": 16,
+            "columns": 128,
+            "rows": 128,
+            "blocked": 70,
+            "centered_bounds": [
+              -4,
+              -2,
+              3,
+              9
+            ],
+            "entry": "ENTITIES\\BUILDINGS\\TOWER02\\TOWER02.PASS",
+            "entity": "ENTITIES\\BUILDINGS\\TOWER02\\TOWER02_W.ENT.XML",
+            "type10_count": 0
+          }
+        },
+        "same_mask": true
+      }
+    },
+    "terrain": {
+      "0": 137431,
+      "1": 67443,
+      "2": 46066,
+      "3": 197828,
+      "4": 218809,
+      "5": 530430,
+      "6": 76583,
+      "7": 22969,
+      "8": 42902,
+      "9": 34693,
+      "11": 5409,
+      "12": 79432,
+      "13": 245300,
+      "14": 31409
+    },
+    "light": {
+      "0": 30236,
+      "1": 5210,
+      "2": 6660,
+      "3": 7101,
+      "4": 9422,
+      "5": 10133,
+      "6": 26833,
+      "7": 23998,
+      "8": 31938,
+      "9": 45164,
+      "10": 67800,
+      "11": 88386,
+      "12": 122945,
+      "13": 174302,
+      "14": 257144,
+      "15": 425459,
+      "16": 3962310,
+      "17": 641097,
+      "18": 292843,
+      "19": 191965,
+      "20": 130921,
+      "21": 394949
+    },
+    "transition": {
+      "0": 1736704
+    },
+    "maps": [
+      {
+        "name": "Ascendancy (normal)",
+        "sha256": "554f3470bf3d895023498d6a2ff4713599e2a2ae41641702b01b621da1fc3a82",
+        "histograms": {
+          "Terrain.terrain.grid": {
+            "0": 3766,
+            "1": 4884,
+            "2": 2273,
+            "3": 4210,
+            "4": 18983,
+            "5": 10173,
+            "6": 6460,
+            "7": 5639,
+            "8": 6276,
+            "9": 805,
+            "11": 196,
+            "12": 43,
+            "14": 1828
+          },
+          "Terrain.light.grid": {
+            "0": 2205,
+            "1": 384,
+            "2": 827,
+            "3": 993,
+            "4": 1474,
+            "5": 1069,
+            "6": 2961,
+            "7": 1942,
+            "8": 3697,
+            "9": 2906,
+            "10": 6444,
+            "11": 4704,
+            "12": 9895,
+            "13": 7679,
+            "14": 14167,
+            "15": 11569,
+            "16": 120718,
+            "17": 10470,
+            "18": 12064,
+            "19": 6219,
+            "20": 9221,
+            "21": 30536
+          },
+          "Terrain.trans.grid": {
+            "0": 65536
+          }
+        },
+        "scenario": {
+          "victory_condition": "1 Elimination",
+          "victory_threshold": "",
+          "start_player": "0",
+          "single_only": "0"
+        },
+        "human_slots": 4,
+        "ai_slots": 4
+      },
+      {
+        "name": "Battle for Stonehenge (normal)",
+        "sha256": "8a058bd40382d02e25a8c2fd889d1da940e2c7558d46dc94c04852e51d3d34f0",
+        "histograms": {
+          "Terrain.terrain.grid": {
+            "0": 8305,
+            "1": 2962,
+            "2": 2532,
+            "3": 7840,
+            "4": 16033,
+            "5": 22048,
+            "6": 3924,
+            "7": 469,
+            "8": 244,
+            "9": 84,
+            "11": 1,
+            "12": 2,
+            "14": 1092
+          },
+          "Terrain.light.grid": {
+            "0": 968,
+            "1": 228,
+            "2": 279,
+            "3": 278,
+            "4": 354,
+            "5": 308,
+            "6": 522,
+            "7": 556,
+            "8": 775,
+            "9": 795,
+            "10": 1561,
+            "11": 2614,
+            "12": 4761,
+            "13": 8908,
+            "14": 15011,
+            "15": 24234,
+            "16": 123331,
+            "17": 30334,
+            "18": 17300,
+            "19": 10541,
+            "20": 5440,
+            "21": 13046
+          },
+          "Terrain.trans.grid": {
+            "0": 65536
+          }
+        },
+        "scenario": {
+          "victory_condition": "1 Elimination",
+          "victory_threshold": "0",
+          "start_player": "0",
+          "single_only": "0"
+        },
+        "human_slots": 5,
+        "ai_slots": 5
+      },
+      {
+        "name": "Four kingdoms (normal)",
+        "sha256": "2702de0331541304b97f3afb4336cc3097406adfaa7879186db3f76e28e7aad8",
+        "histograms": {
+          "Terrain.terrain.grid": {
+            "0": 5984,
+            "1": 2322,
+            "2": 2099,
+            "3": 9436,
+            "4": 4611,
+            "5": 27382,
+            "6": 12162,
+            "7": 420,
+            "8": 135,
+            "9": 65,
+            "12": 6,
+            "14": 914
+          },
+          "Terrain.light.grid": {
+            "0": 5229,
+            "1": 436,
+            "2": 421,
+            "3": 460,
+            "4": 472,
+            "5": 577,
+            "6": 1555,
+            "7": 1345,
+            "8": 1938,
+            "9": 2263,
+            "10": 3268,
+            "11": 4063,
+            "12": 4916,
+            "13": 6511,
+            "14": 8431,
+            "15": 14722,
+            "16": 133875,
+            "17": 25124,
+            "18": 10347,
+            "19": 7201,
+            "20": 5270,
+            "21": 23720
+          },
+          "Terrain.trans.grid": {
+            "0": 65536
+          }
+        },
+        "scenario": {
+          "victory_condition": "1 Elimination",
+          "victory_threshold": "0",
+          "start_player": "0",
+          "single_only": "0"
+        },
+        "human_slots": 4,
+        "ai_slots": 4
+      },
+      {
+        "name": "I of the sea (normal)",
+        "sha256": "b6b168ec93aae13bdfbb2f7fbd6a7ff8514703a39bf9dea2a583873e9db65a92",
+        "histograms": {
+          "Terrain.terrain.grid": {
+            "0": 6277,
+            "1": 2060,
+            "2": 2037,
+            "3": 7390,
+            "4": 2776,
+            "5": 20105,
+            "7": 464,
+            "9": 1849,
+            "11": 12,
+            "12": 4411,
+            "13": 17527,
+            "14": 628
+          },
+          "Terrain.light.grid": {
+            "0": 35,
+            "1": 20,
+            "2": 43,
+            "3": 62,
+            "4": 90,
+            "5": 235,
+            "6": 552,
+            "7": 844,
+            "8": 1269,
+            "9": 1855,
+            "10": 2645,
+            "11": 3708,
+            "12": 4868,
+            "13": 6358,
+            "14": 8921,
+            "15": 14645,
+            "16": 167090,
+            "17": 19866,
+            "18": 7846,
+            "19": 5512,
+            "20": 4092,
+            "21": 11588
+          },
+          "Terrain.trans.grid": {
+            "0": 65536
+          }
+        },
+        "scenario": {
+          "victory_condition": "1 Elimination",
+          "victory_threshold": "0",
+          "start_player": "0",
+          "single_only": "0"
+        },
+        "human_slots": 4,
+        "ai_slots": 4
+      },
+      {
+        "name": "Island chaos (normal)",
+        "sha256": "e3b806622feca10a168d44b03b99ee824c4e75d2a0aedf6f4a2ff665ea7fd6dc",
+        "histograms": {
+          "Terrain.terrain.grid": {
+            "0": 6768,
+            "1": 2114,
+            "2": 2282,
+            "3": 8174,
+            "4": 2812,
+            "5": 20229,
+            "7": 913,
+            "9": 1336,
+            "11": 234,
+            "12": 3277,
+            "13": 16539,
+            "14": 858
+          },
+          "Terrain.light.grid": {
+            "0": 68,
+            "1": 68,
+            "2": 39,
+            "3": 68,
+            "4": 97,
+            "5": 164,
+            "6": 308,
+            "7": 489,
+            "8": 693,
+            "9": 1428,
+            "10": 1928,
+            "11": 2557,
+            "12": 3118,
+            "13": 4541,
+            "14": 6221,
+            "15": 12377,
+            "16": 176650,
+            "17": 24516,
+            "18": 8686,
+            "19": 5566,
+            "20": 3783,
+            "21": 8779
+          },
+          "Terrain.trans.grid": {
+            "0": 65536
+          }
+        },
+        "scenario": {
+          "victory_condition": "1 Elimination",
+          "victory_threshold": "0",
+          "start_player": "0",
+          "single_only": "0"
+        },
+        "human_slots": 6,
+        "ai_slots": 6
+      },
+      {
+        "name": "Island troubles (huge)",
+        "sha256": "aaa5e85797a70ab7c914f720d0743dba9fe9de56ba5285ef88f9f9a739f2df40",
+        "histograms": {
+          "Terrain.terrain.grid": {
+            "0": 12835,
+            "1": 4588,
+            "2": 3816,
+            "3": 23026,
+            "4": 36647,
+            "5": 64395,
+            "6": 1990,
+            "7": 2003,
+            "8": 3663,
+            "9": 6138,
+            "11": 1820,
+            "12": 14136,
+            "13": 85887,
+            "14": 1200
+          },
+          "Terrain.light.grid": {
+            "0": 708,
+            "1": 126,
+            "2": 200,
+            "3": 275,
+            "4": 416,
+            "5": 689,
+            "6": 1310,
+            "7": 1849,
+            "8": 2710,
+            "9": 4507,
+            "10": 7145,
+            "11": 10403,
+            "12": 15561,
+            "13": 22860,
+            "14": 34860,
+            "15": 56971,
+            "16": 673031,
+            "17": 95560,
+            "18": 43474,
+            "19": 26472,
+            "20": 17166,
+            "21": 32283
+          },
+          "Terrain.trans.grid": {
+            "0": 262144
+          }
+        },
+        "scenario": {
+          "victory_condition": "1 Elimination",
+          "victory_threshold": "0",
+          "start_player": "0",
+          "single_only": "0"
+        },
+        "human_slots": 8,
+        "ai_slots": 8
+      },
+      {
+        "name": "Island war (normal)",
+        "sha256": "b2567185e7b2c202e0efab36e15d48221090bda5f7c9c760d7c031e0ed5e7a27",
+        "histograms": {
+          "Terrain.terrain.grid": {
+            "0": 3731,
+            "1": 1316,
+            "2": 1391,
+            "3": 6344,
+            "4": 2210,
+            "5": 13404,
+            "7": 1207,
+            "8": 138,
+            "9": 3217,
+            "11": 1255,
+            "12": 11119,
+            "13": 19049,
+            "14": 1155
+          },
+          "Terrain.light.grid": {
+            "0": 68,
+            "1": 9,
+            "2": 23,
+            "3": 38,
+            "4": 91,
+            "5": 110,
+            "6": 191,
+            "7": 261,
+            "8": 472,
+            "9": 775,
+            "10": 1324,
+            "11": 1696,
+            "12": 2569,
+            "13": 4291,
+            "14": 5629,
+            "15": 9901,
+            "16": 193984,
+            "17": 17723,
+            "18": 7513,
+            "19": 4830,
+            "20": 3422,
+            "21": 7224
+          },
+          "Terrain.trans.grid": {
+            "0": 65536
+          }
+        },
+        "scenario": {
+          "victory_condition": "1 Elimination",
+          "victory_threshold": "0",
+          "start_player": "1",
+          "single_only": "0"
+        },
+        "human_slots": 6,
+        "ai_slots": 6
+      },
+      {
+        "name": "Mountain battlegrounds (normal)",
+        "sha256": "bf0b1c0722f94d74f91a6db423c722f316fe87967f18d91a849e17a53cb47bbe",
+        "histograms": {
+          "Terrain.terrain.grid": {
+            "0": 8163,
+            "1": 2648,
+            "2": 2620,
+            "3": 10128,
+            "4": 4139,
+            "5": 29213,
+            "6": 7324,
+            "7": 538,
+            "9": 75,
+            "12": 4,
+            "14": 684
+          },
+          "Terrain.light.grid": {
+            "0": 2778,
+            "1": 401,
+            "2": 495,
+            "3": 377,
+            "4": 586,
+            "5": 408,
+            "6": 951,
+            "7": 812,
+            "8": 1075,
+            "9": 1348,
+            "10": 2215,
+            "11": 2998,
+            "12": 4310,
+            "13": 6634,
+            "14": 10709,
+            "15": 21592,
+            "16": 129914,
+            "17": 32214,
+            "18": 13376,
+            "19": 7646,
+            "20": 5135,
+            "21": 16170
+          },
+          "Terrain.trans.grid": {
+            "0": 65536
+          }
+        },
+        "scenario": {
+          "victory_condition": "1 Elimination",
+          "victory_threshold": "0",
+          "start_player": "0",
+          "single_only": "0"
+        },
+        "human_slots": 4,
+        "ai_slots": 4
+      },
+      {
+        "name": "North and South (normal)",
+        "sha256": "f36d96a98e0381b023f740127cda09ae9d6a4e17806819398c21eae1796ba76b",
+        "histograms": {
+          "Terrain.terrain.grid": {
+            "0": 5809,
+            "1": 3930,
+            "2": 1858,
+            "3": 10360,
+            "4": 3979,
+            "5": 28204,
+            "6": 5880,
+            "7": 1047,
+            "9": 152,
+            "11": 29,
+            "12": 1023,
+            "13": 2016,
+            "14": 1249
+          },
+          "Terrain.light.grid": {
+            "0": 1327,
+            "1": 403,
+            "2": 344,
+            "3": 431,
+            "4": 526,
+            "5": 539,
+            "6": 930,
+            "7": 1012,
+            "8": 1155,
+            "9": 1553,
+            "10": 2145,
+            "11": 3297,
+            "12": 5099,
+            "13": 8794,
+            "14": 14918,
+            "15": 23906,
+            "16": 115237,
+            "17": 30137,
+            "18": 15349,
+            "19": 10008,
+            "20": 6848,
+            "21": 18186
+          },
+          "Terrain.trans.grid": {
+            "0": 65536
+          }
+        },
+        "scenario": {
+          "victory_condition": "1 Elimination",
+          "victory_threshold": "0",
+          "start_player": "0",
+          "single_only": "0"
+        },
+        "human_slots": 6,
+        "ai_slots": 6
+      },
+      {
+        "name": "River of Teutons (normal)",
+        "sha256": "b32f066335c474037b22b9d34ba8e9c6f2335ec77f0ace2338d3a96ce7c77129",
+        "histograms": {
+          "Terrain.terrain.grid": {
+            "0": 3433,
+            "1": 1127,
+            "2": 1068,
+            "3": 8632,
+            "4": 18458,
+            "5": 23352,
+            "6": 7813,
+            "7": 621,
+            "9": 60,
+            "12": 2,
+            "14": 970
+          },
+          "Terrain.light.grid": {
+            "0": 2405,
+            "1": 719,
+            "2": 204,
+            "3": 150,
+            "4": 1220,
+            "5": 190,
+            "6": 1547,
+            "7": 332,
+            "8": 625,
+            "9": 2761,
+            "10": 1661,
+            "11": 3804,
+            "12": 4998,
+            "13": 7980,
+            "14": 15082,
+            "15": 21017,
+            "16": 125201,
+            "17": 23496,
+            "18": 14045,
+            "19": 10366,
+            "20": 5615,
+            "21": 18726
+          },
+          "Terrain.trans.grid": {
+            "0": 65536
+          }
+        },
+        "scenario": {
+          "victory_condition": "1 Elimination",
+          "victory_threshold": "0",
+          "start_player": "0",
+          "single_only": "0"
+        },
+        "human_slots": 6,
+        "ai_slots": 6
+      },
+      {
+        "name": "Riverside (small)",
+        "sha256": "ad41e71246a557a078973f043d26e69f89cc2f34f0a780a56aaf9687b0ea9833",
+        "histograms": {
+          "Terrain.terrain.grid": {
+            "0": 878,
+            "1": 2545,
+            "2": 37,
+            "3": 4277,
+            "4": 134,
+            "5": 475,
+            "6": 1419,
+            "7": 800,
+            "8": 1144,
+            "9": 462,
+            "11": 14,
+            "12": 2265,
+            "13": 734,
+            "14": 1200
+          },
+          "Terrain.light.grid": {
+            "0": 532,
+            "1": 168,
+            "2": 72,
+            "3": 110,
+            "4": 334,
+            "5": 132,
+            "6": 351,
+            "7": 288,
+            "8": 274,
+            "9": 614,
+            "10": 800,
+            "11": 685,
+            "12": 854,
+            "13": 1434,
+            "14": 1785,
+            "15": 1311,
+            "16": 46248,
+            "17": 1197,
+            "18": 1101,
+            "19": 1479,
+            "20": 791,
+            "21": 4976
+          },
+          "Terrain.trans.grid": {
+            "0": 16384
+          }
+        },
+        "scenario": {
+          "victory_condition": "1 Elimination",
+          "victory_threshold": "0",
+          "start_player": "1",
+          "single_only": "0"
+        },
+        "human_slots": 2,
+        "ai_slots": 2,
+        "gate_overlap": [
+          {
+            "id": 139,
+            "cls": "rwalll02",
+            "mask_bits": 239,
+            "best": {
+              "dx": 1,
+              "dy": 1,
+              "in_bounds": 239,
+              "overlap": 103
+            }
+          },
+          {
+            "id": 158,
+            "cls": "rwalll03",
+            "mask_bits": 236,
+            "best": {
+              "dx": -1,
+              "dy": 1,
+              "in_bounds": 236,
+              "overlap": 42
+            }
+          },
+          {
+            "id": 188,
+            "cls": "rwalll05",
+            "mask_bits": 227,
+            "best": {
+              "dx": 0,
+              "dy": 1,
+              "in_bounds": 227,
+              "overlap": 98
+            }
+          },
+          {
+            "id": 208,
+            "cls": "ggate1",
+            "mask_bits": 139,
+            "best": {
+              "dx": -1,
+              "dy": -1,
+              "in_bounds": 139,
+              "overlap": 19
+            }
+          },
+          {
+            "id": 233,
+            "cls": "ggate7",
+            "mask_bits": 135,
+            "best": {
+              "dx": -1,
+              "dy": -1,
+              "in_bounds": 135,
+              "overlap": 4
+            }
+          },
+          {
+            "id": 252,
+            "cls": "ggate6",
+            "mask_bits": 141,
+            "best": {
+              "dx": 1,
+              "dy": 1,
+              "in_bounds": 141,
+              "overlap": 5
+            }
+          }
+        ]
+      },
+      {
+        "name": "Shattered lands (normal)",
+        "sha256": "b0e6f13d4cc39d88ca982bd163caa6a95bf80c875db5da7620a49432df4f84f8",
+        "histograms": {
+          "Terrain.terrain.grid": {
+            "0": 4193,
+            "1": 6721,
+            "2": 1452,
+            "3": 8301,
+            "4": 3564,
+            "5": 19653,
+            "6": 707,
+            "7": 1754,
+            "8": 1404,
+            "9": 2245,
+            "11": 572,
+            "12": 4875,
+            "13": 8887,
+            "14": 1208
+          },
+          "Terrain.light.grid": {
+            "0": 306,
+            "1": 70,
+            "2": 231,
+            "3": 246,
+            "4": 166,
+            "5": 398,
+            "6": 690,
+            "7": 994,
+            "8": 1385,
+            "9": 2313,
+            "10": 2644,
+            "11": 3652,
+            "12": 5025,
+            "13": 6080,
+            "14": 8438,
+            "15": 14183,
+            "16": 155347,
+            "17": 22050,
+            "18": 9459,
+            "19": 6483,
+            "20": 4703,
+            "21": 17281
+          },
+          "Terrain.trans.grid": {
+            "0": 65536
+          }
+        },
+        "scenario": {
+          "victory_condition": "1 Elimination",
+          "victory_threshold": "0",
+          "start_player": "1",
+          "single_only": "0"
+        },
+        "human_slots": 8,
+        "ai_slots": 8
+      },
+      {
+        "name": "The Teuton Sun (huge)",
+        "sha256": "1b0aac4968d0296e1a67db288bd26242179ef684dc8a17551ebb138170f210d9",
+        "histograms": {
+          "Terrain.terrain.grid": {
+            "0": 19360,
+            "1": 6261,
+            "2": 5945,
+            "3": 29267,
+            "4": 56004,
+            "5": 85207,
+            "7": 1239,
+            "8": 12369,
+            "9": 8726,
+            "11": 35,
+            "12": 14880,
+            "13": 21545,
+            "14": 1306
+          },
+          "Terrain.light.grid": {
+            "0": 6,
+            "1": 16,
+            "2": 39,
+            "3": 71,
+            "4": 145,
+            "5": 442,
+            "6": 1608,
+            "7": 2763,
+            "8": 3740,
+            "9": 5640,
+            "10": 9275,
+            "11": 13596,
+            "12": 17789,
+            "13": 25446,
+            "14": 37960,
+            "15": 67935,
+            "16": 612600,
+            "17": 111620,
+            "18": 43245,
+            "19": 28091,
+            "20": 19582,
+            "21": 46967
+          },
+          "Terrain.trans.grid": {
+            "0": 262144
+          }
+        },
+        "scenario": {
+          "victory_condition": "1 Elimination",
+          "victory_threshold": "0",
+          "start_player": "0",
+          "single_only": "0"
+        },
+        "human_slots": 8,
+        "ai_slots": 8
+      },
+      {
+        "name": "The battle for survival (normal)",
+        "sha256": "ac8fb6c3010a7c69c4f270dae7813ffa0458ed06c73c896abb9adf10b12dc190",
+        "histograms": {
+          "Terrain.terrain.grid": {
+            "0": 8004,
+            "1": 2576,
+            "2": 2601,
+            "3": 10156,
+            "4": 4350,
+            "5": 29435,
+            "7": 657,
+            "9": 1018,
+            "11": 1,
+            "12": 2058,
+            "13": 3766,
+            "14": 914
+          },
+          "Terrain.light.grid": {
+            "0": 48,
+            "1": 30,
+            "2": 51,
+            "3": 70,
+            "4": 119,
+            "5": 284,
+            "6": 743,
+            "7": 866,
+            "8": 1218,
+            "9": 1739,
+            "10": 2318,
+            "11": 3082,
+            "12": 3767,
+            "13": 5300,
+            "14": 8183,
+            "15": 17333,
+            "16": 154129,
+            "17": 28938,
+            "18": 10323,
+            "19": 6533,
+            "20": 4657,
+            "21": 12413
+          },
+          "Terrain.trans.grid": {
+            "0": 65536
+          }
+        },
+        "scenario": {
+          "victory_condition": "1 Elimination",
+          "victory_threshold": "0",
+          "start_player": "0",
+          "single_only": "0"
+        },
+        "human_slots": 5,
+        "ai_slots": 0
+      },
+      {
+        "name": "The cross shaped islands (normal)",
+        "sha256": "f3602237738d7f06d6950f7921fc438df9128ef02ac09941bb9120b539c413b3",
+        "histograms": {
+          "Terrain.terrain.grid": {
+            "0": 3854,
+            "1": 2885,
+            "2": 1239,
+            "3": 4616,
+            "4": 2823,
+            "5": 10311,
+            "7": 1259,
+            "8": 1239,
+            "9": 1960,
+            "11": 1191,
+            "12": 9965,
+            "13": 21421,
+            "14": 2773
+          },
+          "Terrain.light.grid": {
+            "0": 217,
+            "1": 43,
+            "2": 63,
+            "3": 82,
+            "4": 125,
+            "5": 210,
+            "6": 580,
+            "7": 785,
+            "8": 1125,
+            "9": 1461,
+            "10": 1996,
+            "11": 2820,
+            "12": 4024,
+            "13": 5377,
+            "14": 7077,
+            "15": 10986,
+            "16": 174583,
+            "17": 19291,
+            "18": 10085,
+            "19": 6338,
+            "20": 4293,
+            "21": 10583
+          },
+          "Terrain.trans.grid": {
+            "0": 65536
+          }
+        },
+        "scenario": {
+          "victory_condition": "1 Elimination",
+          "victory_threshold": "0",
+          "start_player": "0",
+          "single_only": "0"
+        },
+        "human_slots": 4,
+        "ai_slots": 4
+      },
+      {
+        "name": "The deadly triangle (normal)",
+        "sha256": "2fbe83b894d000aced5e285bdd63b08ef0156a850e0fd47a04f7b5aea1cd6dea",
+        "histograms": {
+          "Terrain.terrain.grid": {
+            "0": 5933,
+            "1": 2056,
+            "2": 1990,
+            "3": 6833,
+            "4": 2757,
+            "5": 18861,
+            "6": 5550,
+            "7": 775,
+            "9": 1790,
+            "12": 3112,
+            "13": 15879
+          },
+          "Terrain.light.grid": {
+            "0": 2855,
+            "1": 193,
+            "2": 254,
+            "3": 279,
+            "4": 396,
+            "5": 460,
+            "6": 1076,
+            "7": 1189,
+            "8": 1509,
+            "9": 1950,
+            "10": 2878,
+            "11": 3553,
+            "12": 4068,
+            "13": 5142,
+            "14": 7155,
+            "15": 13087,
+            "16": 156786,
+            "17": 23269,
+            "18": 9108,
+            "19": 6098,
+            "20": 4453,
+            "21": 16386
+          },
+          "Terrain.trans.grid": {
+            "0": 65536
+          }
+        },
+        "scenario": {
+          "victory_condition": "1 Elimination",
+          "victory_threshold": "0",
+          "start_player": "0",
+          "single_only": "0"
+        },
+        "human_slots": 3,
+        "ai_slots": 3
+      },
+      {
+        "name": "The Fall of Avalon (normal)",
+        "sha256": "55cead8eb53473b0c44f57530142a22e90bffd23f8e759b7b6aed31d2952981d",
+        "histograms": {
+          "Terrain.terrain.grid": {
+            "0": 4414,
+            "1": 4156,
+            "2": 2715,
+            "3": 5357,
+            "4": 6501,
+            "5": 14584,
+            "6": 6428,
+            "8": 10923,
+            "9": 24,
+            "11": 3,
+            "14": 10431
+          },
+          "Terrain.light.grid": {
+            "0": 3963,
+            "1": 1034,
+            "2": 1473,
+            "3": 1365,
+            "4": 1103,
+            "5": 1901,
+            "6": 5911,
+            "7": 2687,
+            "8": 2140,
+            "9": 2429,
+            "10": 3985,
+            "11": 5994,
+            "12": 7260,
+            "13": 9014,
+            "14": 11272,
+            "15": 15983,
+            "16": 106907,
+            "17": 16620,
+            "18": 11089,
+            "19": 7866,
+            "20": 6291,
+            "21": 35857
+          },
+          "Terrain.trans.grid": {
+            "0": 65536
+          }
+        },
+        "scenario": {
+          "victory_condition": "4 Time limit (score)",
+          "victory_threshold": "3600",
+          "start_player": "0",
+          "single_only": "0"
+        },
+        "human_slots": 8,
+        "ai_slots": 0
+      },
+      {
+        "name": "The mountain wall (normal)",
+        "sha256": "d1a32e1e2bcac84a4f89c100e6951534c0d314c67f69833104418dbf361608a1",
+        "histograms": {
+          "Terrain.terrain.grid": {
+            "0": 8018,
+            "1": 2683,
+            "2": 2499,
+            "3": 10584,
+            "4": 4119,
+            "5": 29052,
+            "6": 7103,
+            "7": 795,
+            "9": 54,
+            "12": 1,
+            "14": 628
+          },
+          "Terrain.light.grid": {
+            "0": 3322,
+            "1": 218,
+            "2": 327,
+            "3": 341,
+            "4": 347,
+            "5": 445,
+            "6": 1279,
+            "7": 1291,
+            "8": 1602,
+            "9": 2213,
+            "10": 3103,
+            "11": 4106,
+            "12": 5063,
+            "13": 6327,
+            "14": 8736,
+            "15": 16626,
+            "16": 137478,
+            "17": 25468,
+            "18": 10254,
+            "19": 7042,
+            "20": 5102,
+            "21": 21454
+          },
+          "Terrain.trans.grid": {
+            "0": 65536
+          }
+        },
+        "scenario": {
+          "victory_condition": "1 Elimination",
+          "victory_threshold": "0",
+          "start_player": "0",
+          "single_only": "0"
+        },
+        "human_slots": 6,
+        "ai_slots": 6
+      },
+      {
+        "name": "The northern coast (normal)",
+        "sha256": "013f9ca73e442941a1ebb65c0ac7c27abcfdf7e504f29819fc07374498e7aa56",
+        "histograms": {
+          "Terrain.terrain.grid": {
+            "0": 6324,
+            "1": 2068,
+            "2": 1986,
+            "3": 7993,
+            "4": 3331,
+            "5": 23194,
+            "6": 900,
+            "7": 612,
+            "9": 1948,
+            "12": 2611,
+            "13": 13941,
+            "14": 628
+          },
+          "Terrain.light.grid": {
+            "0": 623,
+            "1": 92,
+            "2": 134,
+            "3": 242,
+            "4": 320,
+            "5": 456,
+            "6": 807,
+            "7": 1023,
+            "8": 1416,
+            "9": 2083,
+            "10": 3051,
+            "11": 4037,
+            "12": 4739,
+            "13": 6229,
+            "14": 8945,
+            "15": 16904,
+            "16": 160378,
+            "17": 22538,
+            "18": 8115,
+            "19": 5120,
+            "20": 3974,
+            "21": 10918
+          },
+          "Terrain.trans.grid": {
+            "0": 65536
+          }
+        },
+        "scenario": {
+          "victory_condition": "1 Elimination",
+          "victory_threshold": "0",
+          "start_player": "0",
+          "single_only": "0"
+        },
+        "human_slots": 4,
+        "ai_slots": 4
+      },
+      {
+        "name": "Trial of heroes (normal)",
+        "sha256": "0ff2e5946b67529fe245bb19feb77b81a305b27bf783b663f9f821a68ae64ae2",
+        "histograms": {
+          "Terrain.terrain.grid": {
+            "0": 5993,
+            "1": 1912,
+            "2": 1945,
+            "3": 7605,
+            "4": 21894,
+            "5": 21674,
+            "6": 3180,
+            "7": 562,
+            "9": 85,
+            "12": 2,
+            "14": 684
+          },
+          "Terrain.light.grid": {
+            "0": 979,
+            "1": 238,
+            "2": 286,
+            "3": 160,
+            "4": 296,
+            "5": 187,
+            "6": 554,
+            "7": 346,
+            "8": 771,
+            "9": 807,
+            "10": 1602,
+            "11": 2960,
+            "12": 5262,
+            "13": 9264,
+            "14": 16276,
+            "15": 26664,
+            "16": 108830,
+            "17": 37281,
+            "18": 20263,
+            "19": 11203,
+            "20": 5886,
+            "21": 12029
+          },
+          "Terrain.trans.grid": {
+            "0": 65536
+          }
+        },
+        "scenario": {
+          "victory_condition": "1 Elimination",
+          "victory_threshold": "0",
+          "start_player": "0",
+          "single_only": "0"
+        },
+        "human_slots": 4,
+        "ai_slots": 0
+      },
+      {
+        "name": "Volcano (small)",
+        "sha256": "6d3faf99473ca11ea5f0519aa63454169cb08fa3b9e7c42b4fe90e69ec27232d",
+        "histograms": {
+          "Terrain.terrain.grid": {
+            "0": 40,
+            "1": 3853,
+            "2": 8,
+            "3": 54,
+            "4": 22,
+            "5": 165,
+            "6": 5743,
+            "7": 645,
+            "8": 5367,
+            "14": 487
+          },
+          "Terrain.light.grid": {
+            "0": 1500,
+            "1": 271,
+            "2": 750,
+            "3": 848,
+            "4": 542,
+            "5": 531,
+            "6": 1309,
+            "7": 1109,
+            "8": 711,
+            "9": 1609,
+            "10": 2981,
+            "11": 757,
+            "12": 1080,
+            "13": 5346,
+            "14": 1232,
+            "15": 1447,
+            "16": 22927,
+            "17": 974,
+            "18": 1141,
+            "19": 5485,
+            "20": 775,
+            "21": 12211
+          },
+          "Terrain.trans.grid": {
+            "0": 16384
+          }
+        },
+        "scenario": {
+          "victory_condition": "1 Elimination",
+          "victory_threshold": "0",
+          "start_player": "1",
+          "single_only": "0"
+        },
+        "human_slots": 4,
+        "ai_slots": 4
+      },
+      {
+        "name": "X marks the spot (normal)",
+        "sha256": "1d7580f5a0ee7b748465b9a2e3bb9cd6f43db7be431c2a81acd12fd7740a9f5e",
+        "histograms": {
+          "Terrain.terrain.grid": {
+            "0": 5349,
+            "1": 1776,
+            "2": 1673,
+            "3": 7245,
+            "4": 2662,
+            "5": 19314,
+            "7": 550,
+            "9": 2600,
+            "11": 46,
+            "12": 5640,
+            "13": 18109,
+            "14": 572
+          },
+          "Terrain.light.grid": {
+            "0": 94,
+            "1": 43,
+            "2": 105,
+            "3": 155,
+            "4": 203,
+            "5": 398,
+            "6": 1098,
+            "7": 1215,
+            "8": 1638,
+            "9": 2115,
+            "10": 2831,
+            "11": 3300,
+            "12": 3919,
+            "13": 4787,
+            "14": 6136,
+            "15": 12066,
+            "16": 167066,
+            "17": 22411,
+            "18": 8660,
+            "19": 5866,
+            "20": 4422,
+            "21": 13616
+          },
+          "Terrain.trans.grid": {
+            "0": 65536
+          }
+        },
+        "scenario": {
+          "victory_condition": "1 Elimination",
+          "victory_threshold": "0",
+          "start_player": "0",
+          "single_only": "0"
+        },
+        "human_slots": 4,
+        "ai_slots": 4
+      }
+    ],
+    "limitations": [
+      "Centered footprint placement is a hypothesis, not a native transform.",
+      "Map pass bits are not established as the complete dynamic obstacle layer.",
+      "Light equation, gate panel rasterization and scenario execution remain unresolved."
+    ]
+  },
+  "verification": {
+    "python_suites": 16,
+    "python_tests_passed": 159,
+    "new_nunit_cases_authored": 5,
+    "unity_executed": false,
+    "dotnet_executed": false,
+    "atlas_comparison": "All PNG crop pixels compared to reconstructed source layer composites; direct RGB555 frame decoding separately compared with independent array-based decoder."
+  }
+}

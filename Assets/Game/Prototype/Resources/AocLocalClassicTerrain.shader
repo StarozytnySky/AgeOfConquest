@@ -3,6 +3,8 @@ Shader "AgeOfConquest/LocalClassicTerrain"
     Properties
     {
         _Layer0 ("CK layer 0", 2D) = "white" {}
+        _Layer1 ("CK layer 1", 2D) = "white" {}
+        _Layer2 ("CK layer 2", 2D) = "white" {}
         _Layer3 ("CK layer 3", 2D) = "white" {}
         _Layer4 ("CK layer 4", 2D) = "white" {}
         _Layer5 ("CK layer 5", 2D) = "white" {}
@@ -15,12 +17,14 @@ Shader "AgeOfConquest/LocalClassicTerrain"
         _Layer12 ("CK layer 12", 2D) = "white" {}
         _Layer13 ("CK layer 13", 2D) = "white" {}
         _Layer14 ("CK layer 14", 2D) = "white" {}
+        _Layer15 ("CK layer 15", 2D) = "white" {}
         _Corners ("Corner IDs", 2D) = "black" {}
         _Transitions ("Original transition masks", 2D) = "black" {}
         _TexelDensity ("Source texels per world unit", Vector) = (32,23,0,0)
         _Grid ("Grid origin and inverse step", Vector) = (0,0,1,0)
         _GridSize ("Grid size and inverse", Vector) = (1,1,1,1)
         _EnvironmentLight ("Environment light", Float) = 1
+        _NativeLightPreview ("Experimental authored light", Float) = 0
         _WaterMode ("Water mode", Float) = 0
         _WaterTransitionsEnabled ("Water transition lattice", Float) = 0
         _WavePhase ("Shore animation phase", Float) = 0
@@ -49,22 +53,27 @@ Shader "AgeOfConquest/LocalClassicTerrain"
             TEXTURE2D(_Layer12);
             TEXTURE2D(_Layer13);
             TEXTURE2D(_Layer14);
+            TEXTURE2D(_Layer1);
+            TEXTURE2D(_Layer2);
+            TEXTURE2D(_Layer15);
             SAMPLER(sampler_Layer0);
             TEXTURE2D(_Corners); SAMPLER(sampler_Corners);
             TEXTURE2D(_Transitions); SAMPLER(sampler_Transitions);
             CBUFFER_START(UnityPerMaterial)
                 float4 _Grid, _GridSize, _TexelDensity;
                 float _EnvironmentLight, _WaterMode, _WaterTransitionsEnabled, _WavePhase;
-                float4 _Layer0_TexelSize; float4 _Layer3_TexelSize; float4 _Layer4_TexelSize; float4 _Layer5_TexelSize; float4 _Layer6_TexelSize; float4 _Layer7_TexelSize; float4 _Layer8_TexelSize; float4 _Layer9_TexelSize; float4 _Layer10_TexelSize; float4 _Layer11_TexelSize; float4 _Layer12_TexelSize; float4 _Layer13_TexelSize; float4 _Layer14_TexelSize;
+                float _NativeLightPreview;
+                float4 _Layer1_TexelSize; float4 _Layer2_TexelSize; float4 _Layer15_TexelSize; float4 _Layer0_TexelSize; float4 _Layer3_TexelSize; float4 _Layer4_TexelSize; float4 _Layer5_TexelSize; float4 _Layer6_TexelSize; float4 _Layer7_TexelSize; float4 _Layer8_TexelSize; float4 _Layer9_TexelSize; float4 _Layer10_TexelSize; float4 _Layer11_TexelSize; float4 _Layer12_TexelSize; float4 _Layer13_TexelSize; float4 _Layer14_TexelSize;
             CBUFFER_END
-            struct Attributes { float4 positionOS : POSITION; };
-            struct Varyings { float4 positionCS : SV_POSITION; float2 world : TEXCOORD0; };
+            struct Attributes { float4 positionOS : POSITION; float4 color : COLOR; };
+            struct Varyings { float4 positionCS : SV_POSITION; float2 world : TEXCOORD0; float light : TEXCOORD1; };
             Varyings Vert(Attributes v)
             {
                 Varyings o;
                 float3 world = TransformObjectToWorld(v.positionOS.xyz);
                 o.positionCS = TransformWorldToHClip(world);
                 o.world = world.xz;
+                o.light = v.color.r * 255.0;
                 return o;
             }
 
@@ -85,6 +94,9 @@ Shader "AgeOfConquest/LocalClassicTerrain"
                 if (layer == 12) return SAMPLE_TEXTURE2D_GRAD(_Layer12, sampler_Layer0, p * _Layer12_TexelSize.xy, dx * _Layer12_TexelSize.xy, dy * _Layer12_TexelSize.xy).rgb;
                 if (layer == 13) return SAMPLE_TEXTURE2D_GRAD(_Layer13, sampler_Layer0, p * _Layer13_TexelSize.xy, dx * _Layer13_TexelSize.xy, dy * _Layer13_TexelSize.xy).rgb;
                 if (layer == 14) return SAMPLE_TEXTURE2D_GRAD(_Layer14, sampler_Layer0, p * _Layer14_TexelSize.xy, dx * _Layer14_TexelSize.xy, dy * _Layer14_TexelSize.xy).rgb;
+                if (layer == 1) return SAMPLE_TEXTURE2D_GRAD(_Layer1, sampler_Layer0, p * _Layer1_TexelSize.xy, dx * _Layer1_TexelSize.xy, dy * _Layer1_TexelSize.xy).rgb;
+                if (layer == 2) return SAMPLE_TEXTURE2D_GRAD(_Layer2, sampler_Layer0, p * _Layer2_TexelSize.xy, dx * _Layer2_TexelSize.xy, dy * _Layer2_TexelSize.xy).rgb;
+                if (layer == 15) return SAMPLE_TEXTURE2D_GRAD(_Layer15, sampler_Layer0, p * _Layer15_TexelSize.xy, dx * _Layer15_TexelSize.xy, dy * _Layer15_TexelSize.xy).rgb;
                 return SAMPLE_TEXTURE2D_GRAD(_Layer0, sampler_Layer0, p * _Layer0_TexelSize.xy, dx * _Layer0_TexelSize.xy, dy * _Layer0_TexelSize.xy).rgb;
             }
 
@@ -148,7 +160,9 @@ Shader "AgeOfConquest/LocalClassicTerrain"
                 if (b != a) color = lerp(color, ReadLayer(b,i.world,dx,dy), Coverage(c,b,family,local));
                 if (d != b) color = lerp(color, ReadLayer(d,i.world,dx,dy), Coverage(c,d,family,local));
                 if (e != d) color = lerp(color, ReadLayer(e,i.world,dx,dy), Coverage(c,e,family,local));
-                return half4(color * _EnvironmentLight,1);
+                // Diagnostic normalization only; the native lighting equation is not yet established.
+                half light = lerp(1.0, min(i.light,21.0) / 16.0, _NativeLightPreview);
+                return half4(color * _EnvironmentLight * light,1);
             }
             ENDHLSL
         }
@@ -165,7 +179,8 @@ Shader "AgeOfConquest/LocalClassicTerrain"
             CBUFFER_START(UnityPerMaterial)
                 float4 _Grid, _GridSize, _TexelDensity;
                 float _EnvironmentLight, _WaterMode, _WaterTransitionsEnabled, _WavePhase;
-                float4 _Layer0_TexelSize; float4 _Layer3_TexelSize; float4 _Layer4_TexelSize; float4 _Layer5_TexelSize; float4 _Layer6_TexelSize; float4 _Layer7_TexelSize; float4 _Layer8_TexelSize; float4 _Layer9_TexelSize; float4 _Layer10_TexelSize; float4 _Layer11_TexelSize; float4 _Layer12_TexelSize; float4 _Layer13_TexelSize; float4 _Layer14_TexelSize;
+                float _NativeLightPreview;
+                float4 _Layer1_TexelSize; float4 _Layer2_TexelSize; float4 _Layer15_TexelSize; float4 _Layer0_TexelSize; float4 _Layer3_TexelSize; float4 _Layer4_TexelSize; float4 _Layer5_TexelSize; float4 _Layer6_TexelSize; float4 _Layer7_TexelSize; float4 _Layer8_TexelSize; float4 _Layer9_TexelSize; float4 _Layer10_TexelSize; float4 _Layer11_TexelSize; float4 _Layer12_TexelSize; float4 _Layer13_TexelSize; float4 _Layer14_TexelSize;
             CBUFFER_END
             float4 VertDepth(float4 positionOS : POSITION) : SV_POSITION { return TransformObjectToHClip(positionOS.xyz); }
             half4 FragDepth() : SV_Target { return 0; }

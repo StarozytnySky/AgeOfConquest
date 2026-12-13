@@ -15,18 +15,21 @@ namespace Aoc.Prototype
         public Material Material { get; }
         public bool IsClassic { get; }
         private readonly Texture2D mask, waterMask;
+        private readonly bool native;
+        internal bool NativeLightPreview { get; private set; }
         private readonly LocalClassicTerrainPack localPack;
         public bool IsLocalClassic => localPack != null;
         internal bool HasAnimatedLocalWater => localPack?.HasAnimatedWater == true;
 
         /// <summary>Own the per-match material and mask; source textures remain shared Resources assets.</summary>
-        private TerrainSurfaceArt(Material material, Texture2D mask, bool classic = false, LocalClassicTerrainPack localPack = null, Texture2D waterMask = null)
+        private TerrainSurfaceArt(Material material, Texture2D mask, bool classic = false, LocalClassicTerrainPack localPack = null, Texture2D waterMask = null, bool native = false)
         {
             Material = material;
             this.mask = mask;
             this.waterMask = waterMask;
             IsClassic = classic;
             this.localPack = localPack;
+            this.native = native;
         }
 
         /// <summary>Encode independent rock and road coverage and main-road emphasis in linear channels.</summary>
@@ -99,26 +102,20 @@ namespace Aoc.Prototype
         {
             var grid=assembly.Source.Grid(NativeGridLayer.Terrain);
             if (grid.Columns+1>SystemInfo.maxTextureSize||grid.Rows+1>SystemInfo.maxTextureSize) return null;
-            var pack=LocalClassicTerrainPack.TryLoad(season);
+            var pack=LocalClassicTerrainPack.TryLoad(season, authored: true);
             if (pack==null) return null;
             Texture2D corners=null; Material material=null;
             try
             {
-                var cells=new byte[grid.Columns*grid.Rows];
-                for (int z=0;z<grid.Rows;z++) for (int x=0;x<grid.Columns;x++)
-                {
-                    int id=grid.Sample(x,grid.Rows-1-z);
-                    cells[z*grid.Columns+x]=(byte)(id==1||id==2||id==15?0:id);
-                }
                 corners=ClassicTerrainCorners.CreateTexture(grid.Columns+1,grid.Rows+1,
-                    ClassicTerrainCorners.BuildFromCells(cells,grid.Columns,grid.Rows));
+                    ClassicTerrainCorners.BuildNative(grid));
                 float step=2f*assembly.World.HalfWidth/1000f/grid.Columns;
                 material=pack.CreateMaterial(corners,new Vector2(-assembly.World.HalfWidth/1000f-step*.5f,
                     -assembly.World.HalfDepth/1000f-step*.5f),step);
                 if (material==null) throw new InvalidOperationException("Native terrain shader is unavailable.");
                 // Each native 64-unit terrain cell spans one metre in the authored world.
                 material.SetVector("_TexelDensity", new Vector4(64f,46f,0f,0f));
-                return new TerrainSurfaceArt(material,corners,true,pack);
+                return new TerrainSurfaceArt(material,corners,true,pack,native: true);
             }
             catch
             {
@@ -204,6 +201,21 @@ namespace Aoc.Prototype
                 500f / world.HalfWidth, 500f / world.HalfDepth));
             material.SetFloat("_Season", (int)season);
             return new TerrainSurfaceArt(material, texture, true);
+        }
+
+        /// <summary>Preserve the exact unsigned light byte as a vertex attribute.</summary>
+        internal static Color32 EncodeNativeLight(int raw)
+        {
+            if ((uint)raw > byte.MaxValue) throw new ArgumentOutOfRangeException(nameof(raw));
+            return new Color32((byte)raw, 0, 0, 255);
+        }
+
+        /// <summary>Opt-in calibration preview: raw 16 is treated as neutral, not a verified native light equation.</summary>
+        internal void ToggleNativeLightPreview()
+        {
+            if (!native) return;
+            NativeLightPreview = !NativeLightPreview;
+            Material.SetFloat("_NativeLightPreview", NativeLightPreview ? 1f : 0f);
         }
 
         /// <summary>Apply time-of-day lighting without changing the authored material colors.</summary>

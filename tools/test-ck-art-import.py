@@ -134,6 +134,45 @@ class ImportTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             ck.Sprite(compact).decode(io.BytesIO(raw), 0)
 
+    def direct_sprite(self, wide=False, value=0x7c00):
+        """Construct an external kind-zero frame with two opaque RGB555 pixels."""
+        table = struct.pack("<I" if wide else "<H", 4 if wide else 2)
+        raw = table + bytes((1, 2)) + struct.pack("<2H", value, 0x001f) + bytes((1, 0))
+        data = (b"IMGRLE" + struct.pack("<5I", 0, 0, 0, 1, 1) +
+                struct.pack("<4i", 2, 3, 5, 3) + b"RLE2" +
+                struct.pack("<2IHI", 4, 1, 3, len(raw)) +
+                struct.pack("<3I", 0, int(wide), 0x7c1f) + b"pamm" +
+                struct.pack("<I", 0) + bytes(4))
+        return data, raw
+
+    def test_direct_color_narrow_and_wide_rows(self):
+        for wide in (False, True):
+            with self.subTest(wide=wide):
+                data, raw = self.direct_sprite(wide)
+                asset = ck.Sprite(data)
+                self.assertEqual(asset.palette, [])
+                self.assertEqual(asset.frames[0].encoding, 3)
+                self.assertEqual(asset.decode(io.BytesIO(raw), 0),
+                                 bytes((0,0,0,0,255,0,0,255,0,0,255,255,0,0,0,0)))
+
+    def test_direct_color_high_bit_is_rejected(self):
+        data, raw = self.direct_sprite(value=0x8000)
+        with self.assertRaisesRegex(ValueError, "high bit"):
+            ck.Sprite(data).decode(io.BytesIO(raw), 0)
+
+    def test_direct_color_truncated_run(self):
+        data, raw = self.direct_sprite()
+        frame = ck.Sprite(data).frames[0]
+        with self.assertRaisesRegex(ValueError, "Truncated direct-color run"):
+            ck.decode_rows(raw[:5], frame, [])
+
+    def test_direct_color_rejects_palette_and_wrong_encoding(self):
+        data, _ = self.direct_sprite()
+        for malformed in (data[:-4] + struct.pack("<I", 1), data[:54] + bytes((1, 0)) + data[56:]):
+            with self.subTest(malformed=malformed):
+                with self.assertRaises(ValueError):
+                    ck.Sprite(malformed)
+
     def test_team_data_retained(self):
         data, raw = sprite(2)
         asset = ck.Sprite(data)

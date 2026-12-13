@@ -46,11 +46,12 @@ namespace Aoc.Prototype
             (season == WorldSeason.Winter ? "winter" : season == WorldSeason.Autumn ? "autumn" : "spring");
 
         /// <summary>Resolve the explicit local selection without discovering arbitrary external folders.</summary>
-        internal static LocalClassicTerrainPack TryLoad(WorldSeason season)
+        internal static LocalClassicTerrainPack TryLoad(WorldSeason season, bool authored = false)
         {
             if (GraphicsSettings.currentRenderPipeline == null || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
                 return null;
             var pack = new LocalClassicTerrainPack();
+            var fileDigests = new Dictionary<string, string>(StringComparer.Ordinal);
             try
             {
                 string id = SeasonId(season);
@@ -67,16 +68,18 @@ namespace Aoc.Prototype
                     if (layer == null || layer.layer != i || layer.width < 1 || layer.height < 1 ||
                         layer.width > 1024 || layer.height > 1024)
                         throw new InvalidDataException("Unexpected terrain layer metadata.");
-                    // Duplicate ground and invalid terrain are not used by the runtime mapping.
-                    if (i == 1 || i == 2 || i == 15) continue;
+                    // Generated terrain never uses these IDs. Authored terrain preserves the full source layer order.
+                    if (!authored && (i == 1 || i == 2 || i == 15)) continue;
                     if (!ValidTexturePath(layer.path))
                         throw new InvalidDataException("Invalid terrain texture path.");
                     if (!pack.files.TryGetValue(layer.path, out Texture2D texture))
                     {
                         texture = LoadTexture(Path.Combine(folder, layer.path), layer.sha256, layer.width, layer.height, false, true);
                         pack.files.Add(layer.path, texture);
+                        fileDigests.Add(layer.path, layer.sha256);
                     }
-                    else if (texture.width != layer.width || texture.height != layer.height)
+                    else if (texture.width != layer.width || texture.height != layer.height ||
+                        !string.Equals(fileDigests[layer.path], layer.sha256, StringComparison.OrdinalIgnoreCase))
                         throw new InvalidDataException("Conflicting terrain texture metadata.");
                     pack.textures.Add(i, texture);
                 }
@@ -301,6 +304,19 @@ namespace Aoc.Prototype
                     Wet(terrain, x, z - 1) || Wet(terrain, x, z + 1);
                 cells[z * w + x] = (byte)Layer(terrain.SurfaceAt(x, z), roads?.At(x, z) ?? RoadKind.None, shore);
             }
+            return BuildFromCells(cells, w, h);
+        }
+
+        /// <summary>Preserve all authored layer IDs while converting source-down Y to world-up Z.</summary>
+        internal static Color32[] BuildNative(NativeMapGrid grid)
+        {
+            if (grid == null || grid.Layer != NativeGridLayer.Terrain)
+                throw new ArgumentException("Expected a native terrain grid.", nameof(grid));
+            int w = grid.Columns, h = grid.Rows;
+            var cells = new byte[w * h];
+            for (int z = 0; z < h; z++)
+            for (int x = 0; x < w; x++)
+                cells[z * w + x] = (byte)grid.Sample(x, h - 1 - z);
             return BuildFromCells(cells, w, h);
         }
 

@@ -712,6 +712,7 @@ namespace Aoc.Prototype
                 localDirectionalWalls = classicSettlements?.UsesDirectionalWalls ?? false,
                 localServiceLayers = classicSettlements?.UsesServiceLayers ?? false,
                 localNativeDecor = classicSettlements?.UsesNativeDecor ?? false,
+                nativeLightPreview = chunkRenderer?.NativeLightPreview ?? false,
                 vegetationArt = vegetationRenderer == null ? "none" : vegetationRenderer.UsesLocalFoliage ? "local-classic (grass fallback)" : vegetationRenderer.UsesClassicSprites ? "packaged-classic" : "mesh",
                 graphicsDevice = SystemInfo.graphicsDeviceType.ToString(),
                 allocatedBytes = UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong(),
@@ -877,6 +878,7 @@ namespace Aoc.Prototype
                 if (UsesClassicGameplay && keys.eKey.wasPressedThisFrame && selection.Count > 0) { pendingLearn = false; pendingRitual = null; pendingCatapult = false; pendingExplore = !pendingExplore; pendingEnter = pendingCapture = false; ClearItemTarget(); pendingTactical = TacticalOrderMode.None; pendingWrath = false; pendingRitual = null; pendingTransport = TransportAction.None; }
                 if (keys.f6Key.wasPressedThisFrame && match.Fog == null) ToggleDynamicObstacle();
                 if (keys.f7Key.wasPressedThisFrame) renderDiagnostics = !renderDiagnostics;
+                if (keys.f9Key.wasPressedThisFrame) chunkRenderer?.ToggleNativeLightPreview();
             }
 
             if (!dragging && !IsStrategicView)

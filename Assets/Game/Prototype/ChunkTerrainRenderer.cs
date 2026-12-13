@@ -24,6 +24,7 @@ namespace Aoc.Prototype
         private readonly TerrainSurfaceArt surfaceArt;
         private readonly List<Vector3> vertices = new List<Vector3>();
         private readonly List<Vector3> normals = new List<Vector3>();
+        private readonly List<Color32> nativeLight = new List<Color32>();
         private readonly List<Vector2> uv = new List<Vector2>();
         private readonly List<Vector4> tangents = new List<Vector4>();
         private readonly int[] cellMaterials = new int[(WorldLayout.ChunkSize / ProceduralTerrain.Step) * (WorldLayout.ChunkSize / ProceduralTerrain.Step)];
@@ -46,6 +47,10 @@ namespace Aoc.Prototype
         public bool UsesClassicSurface => surfaceArt?.IsClassic ?? false;
         public bool UsesLocalClassicSurface => surfaceArt?.IsLocalClassic ?? false;
         internal bool UsesAnimatedLocalWater => surfaceArt?.HasAnimatedLocalWater == true;
+        internal bool NativeLightPreview => surfaceArt?.NativeLightPreview == true;
+
+        /// <summary>Toggle the authored light calibration preview without rebuilding chunks.</summary>
+        internal void ToggleNativeLightPreview() => surfaceArt?.ToggleNativeLightPreview();
         public int VisibleCount => visibility.Count;
         public int AllocatedTileCount { get; private set; }
         public int ResidentVisibleCount { get; private set; }
@@ -202,11 +207,12 @@ namespace Aoc.Prototype
         {
             var native=terrain.NativeAssembly;
             var chunk=native.BuildTerrainChunk(id,NativeWorldAssembly.PreviewHeightScale,NativeWorldAssembly.PreviewHeightZero);
-            vertices.Clear(); normals.Clear(); indices[0].Clear();
+            vertices.Clear(); normals.Clear(); nativeLight.Clear(); indices[0].Clear();
             int step=native.HeightStep;
             foreach (var vertex in chunk.Vertices)
             {
                 vertices.Add(new Vector3((vertex.Position.X-minimum.X)/1000f,vertex.Height/1000f,(vertex.Position.Z-minimum.Z)/1000f));
+                nativeLight.Add(TerrainSurfaceArt.EncodeNativeLight(vertex.Light));
                 int x=(vertex.Position.X+world.HalfWidth)/step,z=(vertex.Position.Z+world.HalfDepth)/step;
                 int left=Math.Max(0,x-1),right=Math.Min(world.Columns(step),x+1);
                 int bottom=Math.Max(0,z-1),top=Math.Min(world.Rows(step),z+1);
@@ -215,7 +221,7 @@ namespace Aoc.Prototype
                 normals.Add(new Vector3(-dx,1,-dz).normalized);
             }
             foreach (int index in chunk.Indices) indices[0].Add(index);
-            mesh.Clear(); mesh.SetVertices(vertices); mesh.SetNormals(normals); mesh.subMeshCount=1;
+            mesh.Clear(); mesh.SetVertices(vertices); mesh.SetNormals(normals); mesh.SetColors(nativeLight); mesh.subMeshCount=1;
             mesh.SetTriangles(indices[0],0); mesh.RecalculateBounds();
             return indices[0].Count/3;
         }

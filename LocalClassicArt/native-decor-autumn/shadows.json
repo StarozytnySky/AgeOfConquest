@@ -1,0 +1,1117 @@
+{
+  "schema": 8,
+  "season": "autumn",
+  "width": 2048,
+  "height": 2048,
+  "sha256": "dfdc3534426dbed9073de73897ea2660f1275c6d76cc51c5853e9ef0c29aa213",
+  "pixelsPerWorldUnit": 44.0,
+  "entries": [
+    {
+      "id": "boat_wreck",
+      "x": 1369,
+      "y": 1000,
+      "left": -73,
+      "top": -27,
+      "width": 110,
+      "height": 80
+    },
+    {
+      "id": "cliffs2",
+      "x": 1497,
+      "y": 632,
+      "left": -148,
+      "top": -123,
+      "width": 56,
+      "height": 119
+    },
+    {
+      "id": "cliffs3",
+      "x": 1163,
+      "y": 632,
+      "left": -150,
+      "top": -166,
+      "width": 50,
+      "height": 122
+    },
+    {
+      "id": "crops1",
+      "x": 1150,
+      "y": 1087,
+      "left": -49,
+      "top": -30,
+      "width": 72,
+      "height": 63
+    },
+    {
+      "id": "crops2",
+      "x": 140,
+      "y": 1087,
+      "left": -70,
+      "top": -31,
+      "width": 112,
+      "height": 76
+    },
+    {
+      "id": "cropsfield",
+      "x": 2,
+      "y": 298,
+      "left": -132,
+      "top": -79,
+      "width": 246,
+      "height": 177
+    },
+    {
+      "id": "decor-001",
+      "x": 1397,
+      "y": 298,
+      "left": -145,
+      "top": -118,
+      "width": 247,
+      "height": 160
+    },
+    {
+      "id": "decor-002",
+      "x": 205,
+      "y": 1167,
+      "left": -42,
+      "top": -16,
+      "width": 68,
+      "height": 46
+    },
+    {
+      "id": "decor-003",
+      "x": 376,
+      "y": 1000,
+      "left": -66,
+      "top": -47,
+      "width": 123,
+      "height": 83
+    },
+    {
+      "id": "decor-004",
+      "x": 1483,
+      "y": 1000,
+      "left": -101,
+      "top": -69,
+      "width": 117,
+      "height": 78
+    },
+    {
+      "id": "decor-005",
+      "x": 1568,
+      "y": 1087,
+      "left": -101,
+      "top": -65,
+      "width": 153,
+      "height": 59
+    },
+    {
+      "id": "decor-006",
+      "x": 503,
+      "y": 1000,
+      "left": -63,
+      "top": -38,
+      "width": 123,
+      "height": 83
+    },
+    {
+      "id": "decor-007",
+      "x": 234,
+      "y": 886,
+      "left": -101,
+      "top": -55,
+      "width": 161,
+      "height": 107
+    },
+    {
+      "id": "decor-008",
+      "x": 549,
+      "y": 886,
+      "left": -100,
+      "top": -55,
+      "width": 149,
+      "height": 102
+    },
+    {
+      "id": "decor-009",
+      "x": 1725,
+      "y": 1000,
+      "left": -86,
+      "top": -52,
+      "width": 114,
+      "height": 77
+    },
+    {
+      "id": "decor-010",
+      "x": 1247,
+      "y": 1000,
+      "left": -81,
+      "top": -44,
+      "width": 118,
+      "height": 81
+    },
+    {
+      "id": "decor-011",
+      "x": 399,
+      "y": 886,
+      "left": -101,
+      "top": -58,
+      "width": 146,
+      "height": 105
+    },
+    {
+      "id": "decor-012",
+      "x": 1404,
+      "y": 886,
+      "left": -76,
+      "top": -42,
+      "width": 137,
+      "height": 90
+    },
+    {
+      "id": "decor-013",
+      "x": 958,
+      "y": 298,
+      "left": -127,
+      "top": -148,
+      "width": 257,
+      "height": 168
+    },
+    {
+      "id": "decor-014",
+      "x": 796,
+      "y": 766,
+      "left": -80,
+      "top": -91,
+      "width": 140,
+      "height": 115
+    },
+    {
+      "id": "decor-015",
+      "x": 770,
+      "y": 632,
+      "left": -138,
+      "top": -84,
+      "width": 247,
+      "height": 124
+    },
+    {
+      "id": "decor-016",
+      "x": 1648,
+      "y": 298,
+      "left": -141,
+      "top": -123,
+      "width": 247,
+      "height": 160
+    },
+    {
+      "id": "decor-017",
+      "x": 1217,
+      "y": 632,
+      "left": -80,
+      "top": -118,
+      "width": 119,
+      "height": 120
+    },
+    {
+      "id": "decor-018",
+      "x": 1673,
+      "y": 766,
+      "left": -78,
+      "top": -77,
+      "width": 185,
+      "height": 111
+    },
+    {
+      "id": "decor-019",
+      "x": 630,
+      "y": 1000,
+      "left": -63,
+      "top": -38,
+      "width": 123,
+      "height": 83
+    },
+    {
+      "id": "decor-020",
+      "x": 2,
+      "y": 632,
+      "left": -133,
+      "top": -71,
+      "width": 196,
+      "height": 130
+    },
+    {
+      "id": "decor-021",
+      "x": 1135,
+      "y": 886,
+      "left": -96,
+      "top": -75,
+      "width": 178,
+      "height": 91
+    },
+    {
+      "id": "decor-022",
+      "x": 200,
+      "y": 1000,
+      "left": -95,
+      "top": -32,
+      "width": 172,
+      "height": 83
+    },
+    {
+      "id": "decor-023",
+      "x": 1843,
+      "y": 1000,
+      "left": -84,
+      "top": -39,
+      "width": 168,
+      "height": 76
+    },
+    {
+      "id": "decor-024",
+      "x": 1013,
+      "y": 1087,
+      "left": -49,
+      "top": -27,
+      "width": 32,
+      "height": 64
+    },
+    {
+      "id": "decor-025",
+      "x": 1545,
+      "y": 886,
+      "left": -64,
+      "top": -58,
+      "width": 64,
+      "height": 88
+    },
+    {
+      "id": "decor-027",
+      "x": 618,
+      "y": 766,
+      "left": -108,
+      "top": -93,
+      "width": 174,
+      "height": 115
+    },
+    {
+      "id": "decor-028",
+      "x": 1539,
+      "y": 766,
+      "left": -71,
+      "top": -100,
+      "width": 130,
+      "height": 112
+    },
+    {
+      "id": "decor-029",
+      "x": 1777,
+      "y": 479,
+      "left": -68,
+      "top": -115,
+      "width": 131,
+      "height": 131
+    },
+    {
+      "id": "decor-031",
+      "x": 1753,
+      "y": 632,
+      "left": -167,
+      "top": -160,
+      "width": 201,
+      "height": 116
+    },
+    {
+      "id": "decor-032",
+      "x": 893,
+      "y": 1167,
+      "left": -54,
+      "top": -16,
+      "width": 11,
+      "height": 19
+    },
+    {
+      "id": "decor-038",
+      "x": 410,
+      "y": 766,
+      "left": -128,
+      "top": -85,
+      "width": 204,
+      "height": 115
+    },
+    {
+      "id": "decor-041",
+      "x": 1882,
+      "y": 1087,
+      "left": -54,
+      "top": -46,
+      "width": 108,
+      "height": 59
+    },
+    {
+      "id": "decor-042",
+      "x": 1862,
+      "y": 766,
+      "left": -74,
+      "top": -97,
+      "width": 159,
+      "height": 110
+    },
+    {
+      "id": "decor-044",
+      "x": 691,
+      "y": 1167,
+      "left": -53,
+      "top": -21,
+      "width": 94,
+      "height": 24
+    },
+    {
+      "id": "decor-045",
+      "x": 908,
+      "y": 1167,
+      "left": -31,
+      "top": -9,
+      "width": 32,
+      "height": 18
+    },
+    {
+      "id": "decor-046",
+      "x": 961,
+      "y": 1167,
+      "left": -15,
+      "top": -1,
+      "width": 10,
+      "height": 14
+    },
+    {
+      "id": "decor-047",
+      "x": 944,
+      "y": 1167,
+      "left": -25,
+      "top": -6,
+      "width": 13,
+      "height": 16
+    },
+    {
+      "id": "decor-049",
+      "x": 252,
+      "y": 298,
+      "left": -132,
+      "top": -79,
+      "width": 246,
+      "height": 177
+    },
+    {
+      "id": "decor-050",
+      "x": 975,
+      "y": 1167,
+      "left": -18,
+      "top": -17,
+      "width": 8,
+      "height": 13
+    },
+    {
+      "id": "decor-051",
+      "x": 564,
+      "y": 1167,
+      "left": -31,
+      "top": -13,
+      "width": 29,
+      "height": 29
+    },
+    {
+      "id": "decor-052",
+      "x": 1226,
+      "y": 1087,
+      "left": -49,
+      "top": -30,
+      "width": 72,
+      "height": 63
+    },
+    {
+      "id": "decor-053",
+      "x": 256,
+      "y": 1087,
+      "left": -70,
+      "top": -31,
+      "width": 112,
+      "height": 76
+    },
+    {
+      "id": "decor-102",
+      "x": 400,
+      "y": 1167,
+      "left": -17,
+      "top": -19,
+      "width": 34,
+      "height": 36
+    },
+    {
+      "id": "decor-103",
+      "x": 476,
+      "y": 1167,
+      "left": -21,
+      "top": -28,
+      "width": 40,
+      "height": 32
+    },
+    {
+      "id": "decor-104",
+      "x": 1029,
+      "y": 479,
+      "left": -57,
+      "top": -121,
+      "width": 149,
+      "height": 139
+    },
+    {
+      "id": "decor-105",
+      "x": 1009,
+      "y": 886,
+      "left": -75,
+      "top": -76,
+      "width": 122,
+      "height": 100
+    },
+    {
+      "id": "decor-106",
+      "x": 789,
+      "y": 1167,
+      "left": -23,
+      "top": -12,
+      "width": 37,
+      "height": 24
+    },
+    {
+      "id": "decor-107",
+      "x": 661,
+      "y": 1167,
+      "left": -16,
+      "top": -14,
+      "width": 26,
+      "height": 25
+    },
+    {
+      "id": "decor-108",
+      "x": 874,
+      "y": 1087,
+      "left": -34,
+      "top": -14,
+      "width": 95,
+      "height": 66
+    },
+    {
+      "id": "decor-109",
+      "x": 2,
+      "y": 1000,
+      "left": -122,
+      "top": -49,
+      "width": 194,
+      "height": 83
+    },
+    {
+      "id": "decor-110",
+      "x": 1613,
+      "y": 886,
+      "left": -72,
+      "top": -66,
+      "width": 174,
+      "height": 86
+    },
+    {
+      "id": "decor-111",
+      "x": 2,
+      "y": 479,
+      "left": -136,
+      "top": -79,
+      "width": 211,
+      "height": 149
+    },
+    {
+      "id": "decor-112",
+      "x": 573,
+      "y": 632,
+      "left": -123,
+      "top": -70,
+      "width": 193,
+      "height": 127
+    },
+    {
+      "id": "decor-113",
+      "x": 1021,
+      "y": 632,
+      "left": -93,
+      "top": -48,
+      "width": 138,
+      "height": 122
+    },
+    {
+      "id": "decor-114",
+      "x": 1219,
+      "y": 298,
+      "left": -122,
+      "top": -55,
+      "width": 174,
+      "height": 162
+    },
+    {
+      "id": "decor-115",
+      "x": 1101,
+      "y": 766,
+      "left": -83,
+      "top": -57,
+      "width": 155,
+      "height": 112
+    },
+    {
+      "id": "decor-116",
+      "x": 277,
+      "y": 1167,
+      "left": -43,
+      "top": -28,
+      "width": 82,
+      "height": 45
+    },
+    {
+      "id": "decor-117",
+      "x": 1400,
+      "y": 766,
+      "left": -73,
+      "top": -50,
+      "width": 135,
+      "height": 112
+    },
+    {
+      "id": "decor-118",
+      "x": 1340,
+      "y": 632,
+      "left": -75,
+      "top": -66,
+      "width": 153,
+      "height": 119
+    },
+    {
+      "id": "decor-119",
+      "x": 372,
+      "y": 1087,
+      "left": -51,
+      "top": -42,
+      "width": 82,
+      "height": 76
+    },
+    {
+      "id": "decor-120",
+      "x": 1317,
+      "y": 886,
+      "left": -43,
+      "top": -48,
+      "width": 83,
+      "height": 91
+    },
+    {
+      "id": "decor-121",
+      "x": 143,
+      "y": 1167,
+      "left": -35,
+      "top": -24,
+      "width": 58,
+      "height": 47
+    },
+    {
+      "id": "decor-122",
+      "x": 822,
+      "y": 886,
+      "left": -88,
+      "top": -52,
+      "width": 183,
+      "height": 100
+    },
+    {
+      "id": "decor-124",
+      "x": 1123,
+      "y": 1000,
+      "left": -64,
+      "top": -31,
+      "width": 120,
+      "height": 81
+    },
+    {
+      "id": "decor-125",
+      "x": 1260,
+      "y": 766,
+      "left": -75,
+      "top": -49,
+      "width": 136,
+      "height": 112
+    },
+    {
+      "id": "decor-126",
+      "x": 742,
+      "y": 1087,
+      "left": -73,
+      "top": -29,
+      "width": 128,
+      "height": 66
+    },
+    {
+      "id": "decor-127",
+      "x": 458,
+      "y": 1087,
+      "left": -51,
+      "top": -24,
+      "width": 96,
+      "height": 74
+    },
+    {
+      "id": "decor-128",
+      "x": 598,
+      "y": 1087,
+      "left": -39,
+      "top": -27,
+      "width": 80,
+      "height": 70
+    },
+    {
+      "id": "decor-129",
+      "x": 520,
+      "y": 1167,
+      "left": -25,
+      "top": -29,
+      "width": 40,
+      "height": 32
+    },
+    {
+      "id": "decor-130",
+      "x": 438,
+      "y": 1167,
+      "left": -18,
+      "top": -20,
+      "width": 34,
+      "height": 36
+    },
+    {
+      "id": "decor-147",
+      "x": 631,
+      "y": 1167,
+      "left": -29,
+      "top": -6,
+      "width": 26,
+      "height": 26
+    },
+    {
+      "id": "decor-148",
+      "x": 597,
+      "y": 1167,
+      "left": -38,
+      "top": -6,
+      "width": 30,
+      "height": 28
+    },
+    {
+      "id": "decor-149",
+      "x": 830,
+      "y": 1167,
+      "left": -30,
+      "top": -8,
+      "width": 10,
+      "height": 23
+    },
+    {
+      "id": "dolmen1",
+      "x": 2,
+      "y": 1167,
+      "left": -69,
+      "top": -57,
+      "width": 46,
+      "height": 55
+    },
+    {
+      "id": "dolmen2",
+      "x": 1994,
+      "y": 1087,
+      "left": -38,
+      "top": -50,
+      "width": 23,
+      "height": 56
+    },
+    {
+      "id": "dolmen3",
+      "x": 558,
+      "y": 1087,
+      "left": -68,
+      "top": -69,
+      "width": 36,
+      "height": 73
+    },
+    {
+      "id": "dolmen4",
+      "x": 363,
+      "y": 1167,
+      "left": -55,
+      "top": -38,
+      "width": 33,
+      "height": 40
+    },
+    {
+      "id": "fountain",
+      "x": 1302,
+      "y": 1087,
+      "left": -84,
+      "top": -45,
+      "width": 62,
+      "height": 63
+    },
+    {
+      "id": "ghouse1",
+      "x": 1572,
+      "y": 479,
+      "left": -109,
+      "top": -67,
+      "width": 201,
+      "height": 131
+    },
+    {
+      "id": "ghouse2",
+      "x": 1366,
+      "y": 479,
+      "left": -109,
+      "top": -70,
+      "width": 202,
+      "height": 131
+    },
+    {
+      "id": "ghouse3",
+      "x": 207,
+      "y": 766,
+      "left": -116,
+      "top": -63,
+      "width": 199,
+      "height": 116
+    },
+    {
+      "id": "ghouse4",
+      "x": 1557,
+      "y": 632,
+      "left": -105,
+      "top": -52,
+      "width": 192,
+      "height": 118
+    },
+    {
+      "id": "ghouse5",
+      "x": 664,
+      "y": 479,
+      "left": -120,
+      "top": -79,
+      "width": 216,
+      "height": 141
+    },
+    {
+      "id": "ghouse6",
+      "x": 202,
+      "y": 632,
+      "left": -102,
+      "top": -65,
+      "width": 182,
+      "height": 128
+    },
+    {
+      "id": "gtower01",
+      "x": 884,
+      "y": 479,
+      "left": -92,
+      "top": -113,
+      "width": 141,
+      "height": 141
+    },
+    {
+      "id": "gtower02",
+      "x": 518,
+      "y": 479,
+      "left": -81,
+      "top": -112,
+      "width": 142,
+      "height": 142
+    },
+    {
+      "id": "gvillage",
+      "x": 2,
+      "y": 2,
+      "left": -217,
+      "top": -115,
+      "width": 437,
+      "height": 292
+    },
+    {
+      "id": "kolona1",
+      "x": 787,
+      "y": 298,
+      "left": -180,
+      "top": -187,
+      "width": 167,
+      "height": 171
+    },
+    {
+      "id": "kolona2",
+      "x": 1522,
+      "y": 1087,
+      "left": -78,
+      "top": -54,
+      "width": 42,
+      "height": 61
+    },
+    {
+      "id": "rarch",
+      "x": 1126,
+      "y": 2,
+      "left": -201,
+      "top": -112,
+      "width": 268,
+      "height": 204
+    },
+    {
+      "id": "rhouse03",
+      "x": 1182,
+      "y": 479,
+      "left": -169,
+      "top": -43,
+      "width": 180,
+      "height": 137
+    },
+    {
+      "id": "rhouse05",
+      "x": 875,
+      "y": 2,
+      "left": -125,
+      "top": -141,
+      "width": 247,
+      "height": 212
+    },
+    {
+      "id": "rhouse06",
+      "x": 1697,
+      "y": 2,
+      "left": -161,
+      "top": -96,
+      "width": 316,
+      "height": 197
+    },
+    {
+      "id": "rtower01",
+      "x": 1899,
+      "y": 298,
+      "left": -106,
+      "top": -116,
+      "width": 129,
+      "height": 150
+    },
+    {
+      "id": "rtower02",
+      "x": 217,
+      "y": 479,
+      "left": -107,
+      "top": -115,
+      "width": 122,
+      "height": 148
+    },
+    {
+      "id": "ruin_door01",
+      "x": 85,
+      "y": 886,
+      "left": -61,
+      "top": -47,
+      "width": 145,
+      "height": 108
+    },
+    {
+      "id": "ruin_door02",
+      "x": 702,
+      "y": 886,
+      "left": -71,
+      "top": -52,
+      "width": 116,
+      "height": 102
+    },
+    {
+      "id": "ruins",
+      "x": 1368,
+      "y": 1087,
+      "left": -103,
+      "top": -47,
+      "width": 150,
+      "height": 61
+    },
+    {
+      "id": "rvillage",
+      "x": 940,
+      "y": 766,
+      "left": -232,
+      "top": -162,
+      "width": 157,
+      "height": 112
+    },
+    {
+      "id": "sanctuary",
+      "x": 343,
+      "y": 479,
+      "left": -111,
+      "top": -125,
+      "width": 171,
+      "height": 143
+    },
+    {
+      "id": "sculltree",
+      "x": 844,
+      "y": 1167,
+      "left": -31,
+      "top": -34,
+      "width": 45,
+      "height": 22
+    },
+    {
+      "id": "sed2",
+      "x": 682,
+      "y": 1087,
+      "left": -92,
+      "top": -29,
+      "width": 56,
+      "height": 69
+    },
+    {
+      "id": "ship_wreck",
+      "x": 1398,
+      "y": 2,
+      "left": -212,
+      "top": -73,
+      "width": 295,
+      "height": 199
+    },
+    {
+      "id": "ship_wreck2",
+      "x": 850,
+      "y": 1000,
+      "left": -159,
+      "top": -16,
+      "width": 269,
+      "height": 81
+    },
+    {
+      "id": "statue1",
+      "x": 2,
+      "y": 886,
+      "left": -67,
+      "top": -109,
+      "width": 79,
+      "height": 110
+    },
+    {
+      "id": "swamp",
+      "x": 2,
+      "y": 766,
+      "left": -167,
+      "top": -160,
+      "width": 201,
+      "height": 116
+    },
+    {
+      "id": "swamp1",
+      "x": 1604,
+      "y": 1000,
+      "left": -101,
+      "top": -69,
+      "width": 117,
+      "height": 78
+    },
+    {
+      "id": "swamp2",
+      "x": 1725,
+      "y": 1087,
+      "left": -101,
+      "top": -65,
+      "width": 153,
+      "height": 59
+    },
+    {
+      "id": "tent01",
+      "x": 757,
+      "y": 1000,
+      "left": -79,
+      "top": -25,
+      "width": 89,
+      "height": 82
+    },
+    {
+      "id": "tent02",
+      "x": 502,
+      "y": 298,
+      "left": -140,
+      "top": -70,
+      "width": 281,
+      "height": 172
+    },
+    {
+      "id": "tent03",
+      "x": 388,
+      "y": 632,
+      "left": -86,
+      "top": -75,
+      "width": 181,
+      "height": 128
+    },
+    {
+      "id": "waterrocks01",
+      "x": 973,
+      "y": 1087,
+      "left": -87,
+      "top": -53,
+      "width": 36,
+      "height": 66
+    },
+    {
+      "id": "waterrocks02",
+      "x": 1049,
+      "y": 1087,
+      "left": -114,
+      "top": -42,
+      "width": 97,
+      "height": 63
+    },
+    {
+      "id": "waterrocks03",
+      "x": 2,
+      "y": 1087,
+      "left": -78,
+      "top": -52,
+      "width": 134,
+      "height": 76
+    },
+    {
+      "id": "waterrocks04",
+      "x": 52,
+      "y": 1167,
+      "left": -55,
+      "top": -53,
+      "width": 87,
+      "height": 54
+    },
+    {
+      "id": "well1",
+      "x": 1791,
+      "y": 886,
+      "left": -64,
+      "top": -39,
+      "width": 100,
+      "height": 86
+    },
+    {
+      "id": "well2",
+      "x": 443,
+      "y": 2,
+      "left": -199,
+      "top": -120,
+      "width": 428,
+      "height": 267
+    }
+  ]
+}

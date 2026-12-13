@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Export local authored-map static objects and original decoration types.
 
-Only supported indexed RLE crops are published. Unsupported encodings and absent
+Supported indexed and RGB555 RLE crops are published. Unsupported encodings and absent
 entities are recorded explicitly; frame zero is a static preview, not animation.
 """
 import argparse

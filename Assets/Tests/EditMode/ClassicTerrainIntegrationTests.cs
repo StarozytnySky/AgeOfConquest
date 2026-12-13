@@ -32,6 +32,33 @@ namespace Aoc.Tests
             Assert.That(lattice[1].g, Is.EqualTo(lattice[4].b));
         }
 
+        /// <summary>Native terrain retains distinct ground IDs, the invalid ID and source Y orientation.</summary>
+        [Test]
+        public void NativeLayerIdsAndOrientation()
+        {
+            // DIRG, step 64, four bits per sample, 128 x 128 source units.
+            byte[] raw = { 68, 73, 82, 71, 64, 0, 0, 0, 4, 0, 0, 0,
+                128, 0, 0, 0, 128, 0, 0, 0, 0x21, 0xf3 };
+            var grid = NativeMapGrid.Decode(NativeGridLayer.Terrain, raw, 128, 128);
+            var lattice = ClassicTerrainCorners.BuildNative(grid);
+            Assert.That(lattice[4], Is.EqualTo(new Color32(1, 2, 15, 3)));
+            Assert.That(lattice[0], Is.EqualTo(new Color32(3, 3, 3, 3)));
+            Assert.That(lattice[8], Is.EqualTo(new Color32(2, 2, 2, 2)));
+            Assert.Throws<System.ArgumentException>(() => ClassicTerrainCorners.BuildNative(null));
+        }
+
+        /// <summary>Native light samples remain exact bytes until the optional shader calibration.</summary>
+        [TestCase(0)]
+        [TestCase(16)]
+        [TestCase(21)]
+        [TestCase(255)]
+        public void NativeLightBytes(int value)
+        {
+            Assert.That(TerrainSurfaceArt.EncodeNativeLight(value), Is.EqualTo(new Color32((byte)value, 0, 0, 255)));
+            Assert.Throws<System.ArgumentOutOfRangeException>(() => TerrainSurfaceArt.EncodeNativeLight(-1));
+            Assert.Throws<System.ArgumentOutOfRangeException>(() => TerrainSurfaceArt.EncodeNativeLight(256));
+        }
+
         /// <summary>The provisional animation loops and handles frozen or invalid time.</summary>
         [TestCase(0f, 0)]
         [TestCase(.25f, 1)]

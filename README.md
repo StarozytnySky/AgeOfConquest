@@ -1,7 +1,11 @@
-# Age of Conquest — 0.6.7.10.5 Complete Classic Visuals (candidate)
+# Age of Conquest — 0.6.7.10.6 Complete Classic Visuals (candidate)
 
 Independent original Windows x64 RTS/RPG, a spiritual successor to Celtic Kings: Rage of War with classic strategic perspective, original assets and a 20,000-active-unit gameplay target. Single-player first.
 The name is provisional, not cleared for commercial use. No Imperivm code, art, executables or assets are included.
+
+## Native Terrain, Decoration & Architecture Completion (0.6.7.10.6, candidate)
+
+The local decoration exporter now handles observed RGB555 RLE2 direct-color frames, recovering all 33 formerly unsupported variants in each of the three seasonal catalogs. Authored terrain preserves all 16 original layer identifiers, including Ground 2. F9 toggles an experimental source-light visualization, off by default; F8 records its state. Source fortification footprints and map metadata are audited by `tools/inspect-ck-native-footprints.py`, without altering navigation. Rebuild local decoration packs to see new art; original files remain local only. See `docs/ck/CK-0.6.7.10.6_VISUAL_CHECKPOINT.md`. Unity runtime, blend calibration, dynamic gates and scenario execution remain open.
 
 ## Native Projection, Settlement Art & Decoration Grid (0.6.7.10.5, candidate)
 

@@ -1,0 +1,1542 @@
+{
+  "season": "winter",
+  "exported": [
+    {
+      "id": "gtower01",
+      "declaration": "CLASSES\\TOWER01.SC.XML",
+      "entity": "ENTITIES\\BUILDINGS\\TOWER01\\TOWER01_W.ENT.XML",
+      "entitySha256": "6b57b03ed3edc372ea05d531b223e504ac17fc80167b0bd542bf49d6e61cc4d9",
+      "animated": true,
+      "hasShadow": true
+    },
+    {
+      "id": "gtower02",
+      "declaration": "CLASSES\\TOWER02.SC.XML",
+      "entity": "ENTITIES\\BUILDINGS\\TOWER02\\TOWER02_W.ENT.XML",
+      "entitySha256": "8cd90605a90fc7922b91674414d6400b5bcfc672b183213490ee8647d457bd8a",
+      "animated": true,
+      "hasShadow": true
+    },
+    {
+      "id": "rtower01",
+      "declaration": "CLASSES\\RTOWER01.SC.XML",
+      "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RTOWER01\\RTOWER01_W.ENT.XML",
+      "entitySha256": "03ab3ead62fe9ded641a05c8f56bf83b2e07e22b7a1e83ce45c05e02179a6298",
+      "animated": true,
+      "hasShadow": true
+    },
+    {
+      "id": "rtower02",
+      "declaration": "CLASSES\\RTOWER02.SC.XML",
+      "entity": "ENTITIES\\BUILDINGS\\RWALLS\\RTOWER02\\RTOWER02_W.ENT.XML",
+      "entitySha256": "d791e0a94a1d82ed724946c00777143cbde0bc1829cb0fd244995ca1446d06b5",
+      "animated": true,
+      "hasShadow": true
+    },
+    {
+      "id": "gvillage",
+      "declaration": "CLASSES\\VILLAGE.SC.XML",
+      "entity": "ENTITIES\\BUILDINGS\\WAREHOUSE\\WAREHOUSE 01 W.ENT.XML",
+      "entitySha256": "a568a351e9c774476771298871a92145820054d172bf3950cddd20c26b741495",
+      "animated": true,
+      "hasShadow": true
+    },
+    {
+      "id": "rvillage",
+      "declaration": "CLASSES\\RWAREHOUSE.SC.XML",
+      "entity": "ENTITIES\\BUILDINGS\\RWAREHOUSE\\RWAREHOUSE_W.ENT.XML",
+      "entitySha256": "4af371ff71cb43c49c23ceb6433f1e6298b5417ccfece5b302ec3718174b821b",
+      "animated": true,
+      "hasShadow": true
+    },
+    {
+      "id": "ghouse1",
+      "declaration": "CLASSES\\HOUSE1.SC.XML",
+      "entity": "ENTITIES\\BUILDINGS\\HOUSE1\\HOUSE 01 W.ENT.XML",
+      "entitySha256": "fcb5a049aa5d079c87236e4f08b540bab86213d21561185208792583f6f6d09a",
+      "animated": true,
+      "hasShadow": true
+    },
+    {
+      "id": "ghouse2",
+      "declaration": "CLASSES\\HOUSE2.SC.XML",
+      "entity": "ENTITIES\\BUILDINGS\\HOUSE2\\HOUSE 02 W.ENT.XML",
+      "entitySha256": "2b411af10f87777c3bb9461489eac6786ff35c12b0df27423d02f4fc649e70d1",
+      "animated": true,
+      "hasShadow": true
+    },
+    {
+      "id": "ghouse3",
+      "declaration": "CLASSES\\HOUSE3.SC.XML",
+      "entity": "ENTITIES\\BUILDINGS\\HOUSE3\\HOUSE 03 W.ENT.XML",
+      "entitySha256": "285cc4f61a9f9324858da513344e9cbe29cdcc49910fe1655a9fe96188e14fe0",
+      "animated": true,
+      "hasShadow": true
+    },
+    {
+      "id": "ghouse4",
+      "declaration": "CLASSES\\HOUSE4.SC.XML",
+      "entity": "ENTITIES\\BUILDINGS\\HOUSE4\\HOUSE 04 W.ENT.XML",
+      "entitySha256": "f1b851a7f0cc0341d57d449445ff0da4775ee5c88ab658a56352d87209270857",
+      "animated": true,
+      "hasShadow": true
+    },
+    {
+      "id": "ghouse5",
+      "declaration": "CLASSES\\HOUSE5.SC.XML",
+      "entity": "ENTITIES\\BUILDINGS\\HOUSE5\\HOUSE 05 W.ENT.XML",
+      "entitySha256": "7d2bdf761a8c7b53ec1fc2d5c0fc542dc71a78d696f1ed79a0a98dfe96340622",
+      "animated": true,
+      "hasShadow": true
+    },
+    {
+      "id": "ghouse6",
+      "declaration": "CLASSES\\HOUSE6.SC.XML",
+      "entity": "ENTITIES\\BUILDINGS\\HOUSE6\\HOUSE 06 W.ENT.XML",
+      "entitySha256": "a6467762a17aa9470462dd41ca18f17fc09218de87c1fee7c1758a5443bcb854",
+      "animated": true,
+      "hasShadow": true
+    },
+    {
+      "id": "rhouse03",
+      "declaration": "CLASSES\\RHOUSE03.SC.XML",
+      "entity": "ENTITIES\\BUILDINGS\\RHOUSE03\\RHOUSE03_W.ENT.XML",
+      "entitySha256": "c6ea6653ff6349978d8525f26c58e7a6394653225a500a6f8925803a6775ab0b",
+      "animated": true,
+      "hasShadow": true
+    },
+    {
+      "id": "rhouse05",
+      "declaration": "CLASSES\\RHOUSE05.SC.XML",
+      "entity": "ENTITIES\\BUILDINGS\\RHOUSE05\\RHOUSE05_W.ENT.XML",
+      "entitySha256": "3e9cdec6975a5b63f8eb1edecc933a7539a71cc29ea1567a9aa4a936940b5db2",
+      "animated": true,
+      "hasShadow": true
+    },
+    {
+      "id": "rhouse06",
+      "declaration": "CLASSES\\RHOUSE06.SC.XML",
+      "entity": "ENTITIES\\BUILDINGS\\RHOUSE06\\RHOUSE06_W.ENT.XML",
+      "entitySha256": "886960b225bcd67a7087fb20590d90f36e1c39671f93ab8c16851c93d6290090",
+      "animated": true,
+      "hasShadow": true
+    },
+    {
+      "id": "rarch",
+      "declaration": "CLASSES\\RARCH.SC.XML",
+      "entity": "ENTITIES\\BUILDINGS\\RARCH\\RARCH_W.ENT.XML",
+      "entitySha256": "db816a2cf3a78b5ad204ac22944cc27c7af364ed30eabccb385c0f80025ee09f",
+      "animated": true,
+      "hasShadow": true
+    },
+    {
+      "id": "swamp",
+      "declaration": "CLASSES\\SWAMP.SC.XML",
+      "entity": "DECORS\\BLATOBIG\\BLATOBIG_W.ENT.XML",
+      "entitySha256": "37997445b525f1c08b7ed2c39a03a81238cfce5b1073ec6656911d83c901e98d",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "swamp1",
+      "declaration": "CLASSES\\SWAMP1.SC.XML",
+      "entity": "DECORS\\BLATOSMALL01\\BLATOSMALL01_W.ENT.XML",
+      "entitySha256": "9fb4ade1a29de721b73d4954d02f807f8c198be3e0746752b46bbc8e49d5cfcc",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "swamp2",
+      "declaration": "CLASSES\\SWAMP2.SC.XML",
+      "entity": "DECORS\\BLATOSMALL02\\BLATOSMALL02_W.ENT.XML",
+      "entitySha256": "edf92191d3bfd327a5ed4a1e869d7789a75156bac5d46ca7d7193cce226184c7",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "sanctuary",
+      "declaration": "CLASSES\\SANCTUARY.SC.XML",
+      "entity": "ENTITIES\\MAPOBJECTS\\SANCTUARY\\SANCTUARY.ENT.XML",
+      "entitySha256": "d399010436ccf815b0c08456255ab17e996d5af2b7922633e6b2d148ddf2b9b1",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "crops1",
+      "declaration": "CLASSES\\CROPS1.SC.XML",
+      "entity": "DECORS\\CORNSMALL\\CORN_SMALL_S1.ENT.XML",
+      "entitySha256": "ca30cd3b9b68d8bab6e10bcef1d304f3d0415817f9638b8cb7e0998c51161a3a",
+      "animated": true,
+      "hasShadow": true
+    },
+    {
+      "id": "crops2",
+      "declaration": "CLASSES\\CROPS2.SC.XML",
+      "entity": "DECORS\\CORNBIG\\CORN_BIG_S1.ENT.XML",
+      "entitySha256": "22dfced0bb574d7194c2ccb03bdf8b4d6e1011b203f0bab2b9382b9302226b0e",
+      "animated": true,
+      "hasShadow": true
+    },
+    {
+      "id": "cropsfield",
+      "declaration": "CLASSES\\CROPSFIELD.SC.XML",
+      "entity": "DECORS\\NIVA1_S\\NIVA1_S.ENT.XML",
+      "entitySha256": "24615abcd3efb742017f61148583a87f6494a4882279d15fc4f75837b7797012",
+      "animated": true,
+      "hasShadow": true
+    },
+    {
+      "id": "field3",
+      "declaration": "CLASSES\\FIELD3.SC.XML",
+      "entity": "DECORS\\NIVI\\NIVA_04_W.ENT.XML",
+      "entitySha256": "c934d027ad8a04de1631af5a0fc92428c2b818e2a5c8359bc08cb05792f4d4fb",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "field4",
+      "declaration": "CLASSES\\FIELD4.SC.XML",
+      "entity": "DECORS\\NIVI\\NIVA_05_W.ENT.XML",
+      "entitySha256": "7703f28e338dcd36824888675267cf26f401715737c58c388fc9ee7bdede5d15",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "well1",
+      "declaration": "CLASSES\\WELL1.SC.XML",
+      "entity": "ENTITIES\\MAPOBJECTS\\BUNAR\\BUNAR_ASW.ENT.XML",
+      "entitySha256": "02eba02c61f471d6bde02c0f134026cc04846c041fd261ce217938a171d15e0e",
+      "animated": true,
+      "hasShadow": true
+    },
+    {
+      "id": "well2",
+      "declaration": "CLASSES\\WELL2.SC.XML",
+      "entity": "ENTITIES\\MAPOBJECTS\\BUNAR2_ASW\\BUNAR2_ASW.ENT.XML",
+      "entitySha256": "28ec7c76513e88697ad3f95bd4e3c0f8e1b96db9749a2a3d29716ee3bcb07b93",
+      "animated": true,
+      "hasShadow": true
+    },
+    {
+      "id": "boulder",
+      "declaration": "CLASSES\\BOULDER.SC.XML",
+      "entity": "ENTITIES\\ITEM_HOLDERS\\BOULDER.ENT.XML",
+      "entitySha256": "b6535284d34bf0f7d72b4817fff4fecc58a72909603d32b3eef4e49b44657aa1",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "deadtree",
+      "declaration": "CLASSES\\DEADTREE.SC.XML",
+      "entity": "ENTITIES\\ITEM_HOLDERS\\DEAD_TREE.ENT.XML",
+      "entitySha256": "3fc0e1014930cf4aa00d9c5d4427450186691ed735bffb1f063a27b32429c4c7",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "oakstump",
+      "declaration": "CLASSES\\OAKSTUMP.SC.XML",
+      "entity": "ENTITIES\\ITEM_HOLDERS\\OAK_STUMP.ENT.XML",
+      "entitySha256": "aed512999dbf5ca3254c51f1bb611f50da2e724553736552b9357cdd7e45b178",
+      "animated": true,
+      "hasShadow": false
+    },
+    {
+      "id": "stonepile",
+      "declaration": "CLASSES\\STONEPILE.SC.XML",
+      "entity": "ENTITIES\\ITEM_HOLDERS\\STONE_PILE.ENT.XML",
+      "entitySha256": "ae7c5a36644b4e4124bf6d5e986f68278973f3eaff62b7ca9932d5d68df4c861",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "treetrunk",
+      "declaration": "CLASSES\\TREETRUNK.SC.XML",
+      "entity": "ENTITIES\\ITEM_HOLDERS\\TREETRUNK.ENT.XML",
+      "entitySha256": "8c5a8732709f5f7816fd9d90f0a41bbd9c55160dc19c07b64da8c904b967d392",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "sculltree",
+      "declaration": "CLASSES\\SCULLTREE.SC.XML",
+      "entity": "ENTITIES\\ITEM_HOLDERS\\SCULL_TREE.ENT.XML",
+      "entitySha256": "ea4b198779963adacb8dd3f6837ff04f45b5ab1539d3093678496664b2e0955e",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "tent01",
+      "declaration": "CLASSES\\TENT01.SC.XML",
+      "entity": "ENTITIES\\BUILDINGS\\TENT01\\TENT01_W.ENT.XML",
+      "entitySha256": "9fb506adacb42b51d07068ed96255a4c8c368d81f35c15f786bab33f9a4ee5e7",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "tent02",
+      "declaration": "CLASSES\\TENT02.SC.XML",
+      "entity": "ENTITIES\\BUILDINGS\\TENT02\\TENT02_W.ENT.XML",
+      "entitySha256": "82a0aecab19877f1cb5cfb699ad5ceedc39a7e22730353a3d12952e55e3864fd",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "tent03",
+      "declaration": "CLASSES\\TENT03.SC.XML",
+      "entity": "ENTITIES\\BUILDINGS\\TENT03\\TENT03_W.ENT.XML",
+      "entitySha256": "6fa28483d0489677edaa0372d9c2267cab914eb4cf11df6cfe7d6700eadd6b13",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "teleportrocks_3",
+      "declaration": "CLASSES\\TELEPORTROCKS_3.SC.XML",
+      "entity": "ENTITIES\\MAPOBJECTS\\TELEPORTROCKS_3\\TELEPORTROCKS_3.ENT.XML",
+      "entitySha256": "b326a078bc26a0fc8885f837824e3113c7e5dfa420cf4783d2e3b9beffce6f27",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "teleportrocks_4",
+      "declaration": "CLASSES\\TELEPORTROCKS_4.SC.XML",
+      "entity": "ENTITIES\\MAPOBJECTS\\TELEPORTROCKS_4\\TELEPORTROCKS_4.ENT.XML",
+      "entitySha256": "2ba0eb218766893784d21fd24fe114352120e7f6f017232e33d9c3bd8ca004fc",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "teleportrocks_5",
+      "declaration": "CLASSES\\TELEPORTROCKS_5.SC.XML",
+      "entity": "ENTITIES\\MAPOBJECTS\\TELEPORTROCKS_5\\TELEPORTROCKS_5.ENT.XML",
+      "entitySha256": "66c1154a225f0d3707f5282e214864e88a8d02d533c67f101a168af0eac2be60",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "cliffdirt",
+      "declaration": "CLASSES\\CLIFFDIRT.SC.XML",
+      "entity": "DECORS\\TOBJ25\\TOBJ25.ENT.XML",
+      "entitySha256": "b380edc0217401d7b8adbff3ebeecc6691b7106aee8fa52828cc7512354487b1",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "cliffs1",
+      "declaration": "CLASSES\\CLIFFS1.SC.XML",
+      "entity": "ENTITIES\\MAPOBJECTS\\CLIFFS1\\CLIFS1_AS.ENT.XML",
+      "entitySha256": "d39dab2df9732dc5fa0331ce9fb8559032fc0acff6f4939a0a5359acd63be576",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "cliffs2",
+      "declaration": "CLASSES\\CLIFFS2.SC.XML",
+      "entity": "ENTITIES\\MAPOBJECTS\\CLIFFS2\\CLIFS2_AS.ENT.XML",
+      "entitySha256": "5f4901dd4e90e0062f15e3e29a2c993403593043569ca75443bf862b148f1954",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "cliffs3",
+      "declaration": "CLASSES\\CLIFFS3.SC.XML",
+      "entity": "ENTITIES\\MAPOBJECTS\\CLIFFS3\\CLIFS3_AS.ENT.XML",
+      "entitySha256": "8f1a2dfc31a8e786ffe6b48ffda844db064d5781ccf0f0afd942afdca56dcfa9",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "cliffs7",
+      "declaration": "CLASSES\\CLIFFS7.SC.XML",
+      "entity": "ENTITIES\\MAPOBJECTS\\CLIFFS7\\CLIFS7_AS.ENT.XML",
+      "entitySha256": "3bba4ba411d49343cf688a882771280b9654ce02a95174daf97108fc5b6b6f3d",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "waterrocks01",
+      "declaration": "CLASSES\\ROCKS01.SC.XML",
+      "entity": "ENTITIES\\MAPOBJECTS\\WATEROBJECTS\\ROCKS\\ROCKS01\\ROCKS01.ENT.XML",
+      "entitySha256": "0e73c715708c7a2c0c778a2fbf4005dfbe248a0e1302ef7e86b67c07f6f7d4d5",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "waterrocks02",
+      "declaration": "CLASSES\\ROCKS02.SC.XML",
+      "entity": "ENTITIES\\MAPOBJECTS\\WATEROBJECTS\\ROCKS\\ROCKS02\\ROCKS02.ENT.XML",
+      "entitySha256": "199152fedd301843688cd1b68d30a831f0560043f112d10d0f54de6adfc2a070",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "waterrocks03",
+      "declaration": "CLASSES\\ROCKS03.SC.XML",
+      "entity": "ENTITIES\\MAPOBJECTS\\WATEROBJECTS\\ROCKS\\ROCKS03\\ROCKS03.ENT.XML",
+      "entitySha256": "fa51d45b2637a3fde0c98bd3f627dcc17ab88ccd037cb5f8608f43ac22a873d1",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "waterrocks04",
+      "declaration": "CLASSES\\ROCKS04.SC.XML",
+      "entity": "ENTITIES\\MAPOBJECTS\\WATEROBJECTS\\ROCKS\\ROCKS04\\ROCKS04.ENT.XML",
+      "entitySha256": "d15546a77c13a82a0d47fab60d6d9862d42d0ca4e203347f1d6c3c3ef61aff1d",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "boat_wreck",
+      "declaration": "CLASSES\\BOAT_WRECK.SC.XML",
+      "entity": "ENTITIES\\MAPOBJECTS\\WATEROBJECTS\\BOAT_WRECK\\BOAT_WRECK.ENT.XML",
+      "entitySha256": "2cfec4b34774d31c496a2d6358b31b97c10fa837282779080156d789823c43f1",
+      "animated": true,
+      "hasShadow": true
+    },
+    {
+      "id": "ship_wreck",
+      "declaration": "CLASSES\\SHIP_WRECK.SC.XML",
+      "entity": "ENTITIES\\MAPOBJECTS\\SHIP_WRECK\\SHIP_WRECK.ENT.XML",
+      "entitySha256": "989e9ce4170375cba0e39d588568f4b2bea97b4412724586b79eb5d32222e831",
+      "animated": true,
+      "hasShadow": true
+    },
+    {
+      "id": "ship_wreck2",
+      "declaration": "CLASSES\\SHIP_WRECK2.SC.XML",
+      "entity": "ENTITIES\\MAPOBJECTS\\SHIP_WRECK2\\SHIP_WRECK2.ENT.XML",
+      "entitySha256": "bb07e96783b011dcd4cdcd20523e3e87f43a780b4647efae841682ee7a8ccc07",
+      "animated": true,
+      "hasShadow": true
+    },
+    {
+      "id": "ruin_door01",
+      "declaration": "CLASSES\\RUIN_DOOR01_ASW.SC.XML",
+      "entity": "ENTITIES\\MAPOBJECTS\\RUIN_DOOR01\\RUIN_DOOR01_ASW.ENT.XML",
+      "entitySha256": "7444735639d27860a3582c8862f2be84a2ffe390960aa14cd3fc9a9da8e39911",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "ruin_door02",
+      "declaration": "CLASSES\\RUIN_DOOR02_ASW.SC.XML",
+      "entity": "ENTITIES\\MAPOBJECTS\\RUIN_DOOR02\\RUIN_DOOR02_ASW.ENT.XML",
+      "entitySha256": "ba0a72795a1a55f514c99abae62e3752e1a37d8a66eac5c53b576ac497a1296b",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "dolmen1",
+      "declaration": "CLASSES\\DOLMEN1.SC.XML",
+      "entity": "ENTITIES\\MAPOBJECTS\\DOLMENS\\DOLMEN1\\DOLMEN1.ENT.XML",
+      "entitySha256": "dd96332fd595dc3a9603f80317cb2c429507788f97f49732d6a227198701c8ed",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "dolmen2",
+      "declaration": "CLASSES\\DOLMEN2.SC.XML",
+      "entity": "ENTITIES\\MAPOBJECTS\\DOLMENS\\DOLMEN2\\DOLMEN2.ENT.XML",
+      "entitySha256": "2cdfe08d94e8c91ce13374616183f796f842e6485367c09faf5b3a43c3d50dd2",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "dolmen3",
+      "declaration": "CLASSES\\DOLMEN3.SC.XML",
+      "entity": "ENTITIES\\MAPOBJECTS\\DOLMENS\\DOLMEN3\\DOLMEN3.ENT.XML",
+      "entitySha256": "ce49de18b98ed3359363a0facf711b8aaa807be2be6c1601dfcf120ec2b00e62",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "dolmen4",
+      "declaration": "CLASSES\\DOLMEN4.SC.XML",
+      "entity": "ENTITIES\\MAPOBJECTS\\DOLMENS\\DOLMEN4\\DOLMEN4.ENT.XML",
+      "entitySha256": "c2824e0b5e624838c1aa68664704e5bb4c074f8324a248d02b819c6283aa9ac6",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "kolona1",
+      "declaration": "CLASSES\\KOLONA1.SC.XML",
+      "entity": "ENTITIES\\MAPOBJECTS\\STATUES\\KOLONA1.ENT.XML",
+      "entitySha256": "0abb086ff254ef693383bfb04999b91bc6c4c77860ccca51b27afe58e499e661",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "kolona2",
+      "declaration": "CLASSES\\KOLONA2.SC.XML",
+      "entity": "ENTITIES\\MAPOBJECTS\\KOLONA2\\KOLONA2_AS.ENT.XML",
+      "entitySha256": "3d167728da4bad4e3f37b18853e95cb42bac46c1f4f1f301302ad53c9951532d",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "fountain",
+      "declaration": "CLASSES\\FOUNTAIN.SC.XML",
+      "entity": "ENTITIES\\MAPOBJECTS\\RWELL\\RWELL.ENT.XML",
+      "entitySha256": "57ba273b944fee62e90dfa8b523ae4441246b70023ca8b0fc311dde24ec08cf5",
+      "animated": true,
+      "hasShadow": true
+    },
+    {
+      "id": "statue1",
+      "declaration": "CLASSES\\STATUE1.SC.XML",
+      "entity": "ENTITIES\\MAPOBJECTS\\STATUES\\STATUE1.ENT.XML",
+      "entitySha256": "d1ba3f6e3d19340e6bd1ef60cd5288271ee049ff8aa8ba1781014c3150b5b6f9",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "tombstone",
+      "declaration": "CLASSES\\TOMBSTONE.SC.XML",
+      "entity": "ENTITIES\\ITEM_HOLDERS\\TOMBSTONE.ENT.XML",
+      "entitySha256": "95dc9f2a9eb49766d021514b11d9bc534a975a41389e18ede9a52cba9992c13c",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "lionthrone",
+      "declaration": "CLASSES\\LIONTHRONE.SC.XML",
+      "entity": "ENTITIES\\ITEM_HOLDERS\\LION_THRONE.ENT.XML",
+      "entitySha256": "d5c44b82d121900aaca2b824f17f7ec5120cdbec590f819ce99273b2e9607d76",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "grobj01",
+      "declaration": "CLASSES\\GROBJ01.SC.XML",
+      "entity": "ENTITIES\\MAPOBJECTS\\GROUNDOBJECTS\\GROBJ01.ENT.XML",
+      "entitySha256": "300b5a77427256e414a762abf235d16ae5231b8835e447e127424138c65791d7",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "grobj02",
+      "declaration": "CLASSES\\GROBJ02.SC.XML",
+      "entity": "ENTITIES\\MAPOBJECTS\\GROUNDOBJECTS\\GROBJ02.ENT.XML",
+      "entitySha256": "6381d5c848519cfa918f06ffb6c111c726f91479b155e2ff9eb490b4952fda29",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "sed2",
+      "declaration": "CLASSES\\SED2_ASW.SC.XML",
+      "entity": "ENTITIES\\MAPOBJECTS\\SED2\\SED2_ASW.ENT.XML",
+      "entitySha256": "917a64414bf3345f4196e38c6eff5d2fac75547bffafe43efdfbe6e78c65d048",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "ruins",
+      "declaration": "CLASSES\\RUINS.SC.XML",
+      "entity": "ENTITIES\\MAPOBJECTS\\RUINS\\RUINS_W.ENT.XML",
+      "entitySha256": "7bb6ed1a9d6ab6de1bbc788630496e15dd655f53fc9bd8c849f7305cdc619841",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-001",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\TR31\\W\\TR3_W.ENT.XML",
+      "entitySha256": "313b5741b521619b5eb3a997a80107e4e8b85850f312c21c6f138445a86939c9",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-013",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\TR1\\W\\TR1_W.ENT.XML",
+      "entitySha256": "b9435fc45e589180ec8ff676f20025f0de69defbef8ffe26bf97b6c3b8b0a9c2",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-014",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\TR2\\W\\TR2_W.ENT.XML",
+      "entitySha256": "717fa36985aaee43df330f69005038bfeb8abb30aad6badb717586f6d1d1fb14",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-015",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\TR3\\W\\TR3_W.ENT.XML",
+      "entitySha256": "313b5741b521619b5eb3a997a80107e4e8b85850f312c21c6f138445a86939c9",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-016",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\TR4\\W\\TR4_W.ENT.XML",
+      "entitySha256": "89bd8ec5bf1fb3155d7108155ccd3c2869bd0ebb854ea0ae853d1500be3a5df9",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-017",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\TR5\\W\\TR5_W.ENT.XML",
+      "entitySha256": "a6abf40293bf09326c85c87c8ec601874772562c1700a3fd140844739aca5e6a",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-018",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\TR6\\W\\TR6_W.ENT.XML",
+      "entitySha256": "43a8908309827f663ee51b3139e8dab3df9bb6712ee6ce50ea709a43a4ee1e97",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-002",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\ELHASMALL\\W\\ELHASMALL_W.ENT.XML",
+      "entitySha256": "db738377234bffa4c5966673bddb2eb048b51b1d9f5ce8e5bc9cebb0004de3bd",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-006",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\IGLOLIST1\\ELHA_W1.ENT.XML",
+      "entitySha256": "73e26bd297fcac4d64d2d96eb7077d4b7b7f0456185878e1ccd7223ff12b7347",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-007",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\BOR1\\BOR1_W.ENT.XML",
+      "entitySha256": "5d74e3ddac0107f243ef0c6383777cb56425c3c6f0cdf25bc2206bd8bb65e710",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-008",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\BOR2\\BOR2_W.ENT.XML",
+      "entitySha256": "a45ac0f9a428394a47b98f500b9881afd720559c30400f8a922b922c3062e614",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-009",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\BOR3\\BOR3_W.ENT.XML",
+      "entitySha256": "dbc8b92c6dc46507a48ddc222e38f657750a74358ccca0545019a043a91e160d",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-010",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\BOR4\\BOR4_W.ENT.XML",
+      "entitySha256": "c1b0b76bcdf452306c4ac4ffa936e042c7bc0207b4a685f8619728abf09cc5d7",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-011",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\BOR5\\BOR5_W.ENT.XML",
+      "entitySha256": "d0945bc108eff3aa78e8d5c0a0220691e3e238c8d29b65cb8403a1c7fe2233b0",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-019",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\IGLOLIST1\\ELHA_W1.ENT.XML",
+      "entitySha256": "73e26bd297fcac4d64d2d96eb7077d4b7b7f0456185878e1ccd7223ff12b7347",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-020",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\TR8\\W\\TR8_W.ENT.XML",
+      "entitySha256": "d39add585b37d88bae3144773fefad071793b3431075d3585b461bb64178ee93",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-003",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\SUHO1\\W\\SUHO1_W.ENT.XML",
+      "entitySha256": "aea08c0c7b80c8a4979dd53abc1524aa7f125344f7ca1376c9d908d1a796c8fe",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-038",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\SUHO01\\SUHO01.ENT.XML",
+      "entitySha256": "ff2b509b8a198f23ccd1ab456e0cbe658f316008e46262dc99521cd4b8f3950d",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-039",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\SUHO02\\SUHO02.ENT.XML",
+      "entitySha256": "009c960516137c3a767da1c4af9df04c5c5661f6f0a8fbc0fa9736efcc0ed018",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-040",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\SUHO03\\SUHO03.ENT.XML",
+      "entitySha256": "58f92ba839b40440e160efc668db84a56d846d8f6f81c5c1f7af92363eed11b0",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-012",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\BOR6\\BOR6_W.ENT.XML",
+      "entitySha256": "fe329f9af8c5bcefa6315908c0feae9cc38768ee983c6c8c289c47ba6feeff48",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-107",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\GROUNDOBJECTS\\DEADTREES\\DEADTREE06\\DEADTREE06.ENT.XML",
+      "entitySha256": "251f7a246baca5954f1d8f1e9456b1d686d325f8d0aaacc575e2deca5a82fb29",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-108",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\GROUNDOBJECTS\\DEADTREES\\DEADTREE07\\DEADTREE07.ENT.XML",
+      "entitySha256": "c8e0d54dc41c68049937d7101633575bcfa7250c633e61c430b878b9d9ecda93",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-109",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\GROUNDOBJECTS\\DEADTREES\\DEADTREE08\\DEADTREE08.ENT.XML",
+      "entitySha256": "b4bcd99c693921c21c81d01a536b2251ea95e1c8f23e07187b04d5c302830aa2",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-110",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\GROUNDOBJECTS\\DEADTREES\\DEADTREE09\\DEADTREE09.ENT.XML",
+      "entitySha256": "b28c279155e24fe27b731c18d9158029a9095a19c186f2d643bd89384ab34e01",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-050",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\PUN\\PUN_W.ENT.XML",
+      "entitySha256": "6cae60142f36965908df9fd31aef5586c8d484354076bc07cadbac75930ab8cc",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-051",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\PUN_0\\PUN_0_W.ENT.XML",
+      "entitySha256": "846ea068118a9d09f5dfcd03e00024514eb575f6a0efc72126d9e4062dac8ec9",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-027",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\SHU1\\SHU1_W.ENT.XML",
+      "entitySha256": "abf05a0b2859a002595acf75277b6402bc5d73db634582d730a5553ab7d62bfd",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-028",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\SHU2\\SHU2_W.ENT.XML",
+      "entitySha256": "3a9d4ccb8373909c0267f56a3a303f8f897cf18ea05c5ef74e2109c8a1b1e78e",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-029",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\SHU3\\SHU3_W.ENT.XML",
+      "entitySha256": "b8777281a44a2499e25a4cc13bfb4f7d36e69dffdb5a89286de4779afba4f41f",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-021",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\TR9\\W\\TR9_W.ENT.XML",
+      "entitySha256": "51e4c92eab690a8b5b12d01c471f6125eb0189c9747799755eb3ab82ff436e61",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-022",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\TR91\\W\\TR91_W.ENT.XML",
+      "entitySha256": "cb60dd6d65f198f0ca176aecefcda3884265979dfbc6762c58d0cad6f4baf47b",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-023",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\TR92\\W\\TR92_W.ENT.XML",
+      "entitySha256": "218986cc1b5784d683a2a80d4f606196cbbdb1332d7c2ae7d7ec2fb920ca0678",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-041",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\SUHHRAST1\\SUHHRAST1.ENT.XML",
+      "entitySha256": "1a904dc0f0ba76cefb48052e703dc62c090891eb9a75b81fd895e2615a8a3a0c",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-042",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\SUHHRAST2\\SUHHRAST2.ENT.XML",
+      "entitySha256": "5deb6b1cedd83fab8c158143efeefd62432fa0619990dc9006f892dd84fe5a3b",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-049",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\NIVA1_S\\NIVA1_S.ENT.XML",
+      "entitySha256": "24615abcd3efb742017f61148583a87f6494a4882279d15fc4f75837b7797012",
+      "animated": true,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-052",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\CORNSMALL\\CORN_SMALL_S1.ENT.XML",
+      "entitySha256": "ca30cd3b9b68d8bab6e10bcef1d304f3d0415817f9638b8cb7e0998c51161a3a",
+      "animated": true,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-053",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\CORNBIG\\CORN_BIG_S1.ENT.XML",
+      "entitySha256": "22dfced0bb574d7194c2ccb03bdf8b4d6e1011b203f0bab2b9382b9302226b0e",
+      "animated": true,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-024",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\ROCKS1\\ROCKS1.ENT.XML",
+      "entitySha256": "897942321b935258836dfe20d5be859a104e28ef3ebe1e387151e2785121052d",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-025",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\ROCKS2\\ROCKS2.ENT.XML",
+      "entitySha256": "4a19d9466f9bbf362848db6011b235c67ff30588295d81c226f33842ff0b5303",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-026",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\ROCKS3\\ROCKS3.ENT.XML",
+      "entitySha256": "4cb393ca9101c3ee6d13bedc926bb3916155de3cc1f8879818b6a9b0af593f02",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-032",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\KAMANAK\\KAMANAK_ASW.ENT.XML",
+      "entitySha256": "af68112723287ab9f3fa16c481353419919f9f4e2731c476a606ec3f1b4d068e",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-044",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\KAMANAK2\\KAMANAK2_ASW.ENT.XML",
+      "entitySha256": "0359ced990fa9db620e1e9fd82ad68abced4a4e854c380400fad0ca9c557b152",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-045",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\KAMANAK3\\KAMANAK3_ASW.ENT.XML",
+      "entitySha256": "965d28c82979c0e86635fecc58fa6c1c6d46c5f05444ce22a1b6d5b7d83f8f38",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-046",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\KAMANAK4\\KAMANAK4_ASW.ENT.XML",
+      "entitySha256": "485a0b2294e07857ffe254ebe6305e764329121e271990d35eeb8e18840bcc21",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-047",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\KAMANAK5\\KAMANAK5_ASW.ENT.XML",
+      "entitySha256": "f7eca8dd1a3346b54990aedf3e4c3d4a115994b2ce7b77e7ea9464f711e53ab8",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-059",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\TOBJ1\\TOBJ1.ENT.XML",
+      "entitySha256": "8c2ec0762e0c5dcbd8fd87f8ebb1d444c99f25983c32a3d2599f248b911321a2",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-060",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\TOBJ2\\TOBJ2.ENT.XML",
+      "entitySha256": "2a018bae8c4b80c4609b3f7e198be99f8579118e1ce178e4e27aaccb745edb1f",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-061",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\TOBJ3\\TOBJ3.ENT.XML",
+      "entitySha256": "6cb55f93e50d5900b45787b9d482883c32eeb9b1aba48608fb22531873f20bfd",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-062",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\TOBJ4\\TOBJ4.ENT.XML",
+      "entitySha256": "c271cfc616663ae34157b2a6dd9135b70675b1b80e836eec432657d5a23515f7",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-063",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\TOBJ5\\TOBJ5.ENT.XML",
+      "entitySha256": "55af25f8041a55cafe21300b86aff62f64372ce65c641f601fff0ba1e0a6cf9f",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-064",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\TOBJ6\\TOBJ6.ENT.XML",
+      "entitySha256": "1309546e48bc5ad80ee8015cafbe91ac4469c68cbeb77b81f1a3e69b8f13ec5d",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-065",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\TOBJ7\\TOBJ7.ENT.XML",
+      "entitySha256": "39ccf7fd0260cdf463761e4c32d303e2cab0b15923506a531b6f22ac77a75cfc",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-066",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\TOBJ8\\TOBJ8.ENT.XML",
+      "entitySha256": "c9e0e6358504bf821d9d860a8cb6c3c252c59f4f53c992e609e6c84bd0ae78ca",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-067",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\TOBJ9\\TOBJ9.ENT.XML",
+      "entitySha256": "921698b5ef4c8788c5aa124f11fd9884a2524bfecd61e05efc80a7485cb90541",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-068",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\TOBJ10\\TOBJ10.ENT.XML",
+      "entitySha256": "169ad2efb3a1a84f8698751422226856b6548cb5a3043a17b2cddb2078022562",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-069",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\TOBJ11\\TOBJ11.ENT.XML",
+      "entitySha256": "4bcfb7cc7942ba8abe7d1434ac5deb9953e394321425afa5cf0eafbeccf181c0",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-070",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\TOBJ12\\TOBJ12.ENT.XML",
+      "entitySha256": "be6b119487e104ec7c7ede4934281aa16cf9f66a751c48e98173bb124240b753",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-071",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\TOBJ13\\TOBJ13.ENT.XML",
+      "entitySha256": "72801bfe32dc4bed77fb887683c5548d27d6e6192dc5b66335c43aab45db17ab",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-072",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\TOBJ14\\TOBJ14.ENT.XML",
+      "entitySha256": "1b7c16fbf8fd045ffaf4d65f19fb21f73549990885367c9af8ed1579b8986ba2",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-073",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\TOBJ15\\TOBJ15.ENT.XML",
+      "entitySha256": "14aa71b1687de2df6fd051dff0b1bda69a82ec27bc657c0958331ff991a39202",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-074",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\TOBJ16\\TOBJ16.ENT.XML",
+      "entitySha256": "686d976d539fea2444183ccb93191f33d6aff5f653b68256145f56fe74d660b7",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-075",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\TOBJ17\\TOBJ17.ENT.XML",
+      "entitySha256": "93425486f5f4f3dfd14a45be16934e8976c3ff22667d568ed980a77c97edba1c",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-076",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\TOBJ18\\TOBJ18.ENT.XML",
+      "entitySha256": "7588693c3cbf7feb1aa935734c3332388b8f5dd20845fb89b19391f0360a505d",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-077",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\TOBJ19\\TOBJ19.ENT.XML",
+      "entitySha256": "29abca05dd3b22075429a8f3b46e3d3d6d192e3dce053eb9eca8785c438a7ffe",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-078",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\TOBJ20\\TOBJ20.ENT.XML",
+      "entitySha256": "a5c9f895d271d3cecfc10e84af5238ec5adef716929bcd57dab1e512b9e9c295",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-079",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\TOBJ21\\TOBJ21.ENT.XML",
+      "entitySha256": "a6c1db220287cd69b40c6ea9587485ce84adcd57d0da44e533a6d0371a85d039",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-080",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\TOBJ22\\TOBJ22.ENT.XML",
+      "entitySha256": "f713319d17bd9b17426952ad74d00dfd67aad1d72468af4c90041d3ee3120a6e",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-081",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\TOBJ23\\TOBJ23.ENT.XML",
+      "entitySha256": "48af2d250bc23925383823b83bdc1dfa1d0ff97e02ddad0cf5dce8eb6ed70fd0",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-082",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\TOBJ24\\TOBJ24.ENT.XML",
+      "entitySha256": "b840baa3bf7b2a68dd872840409f7e7dfdfbc033fafb72016cca61715bd2b4d5",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-048",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\NIVAG1\\NIVAG1_ASW.ENT.XML",
+      "entitySha256": "7a8ac9f54ccf21328103b0aff30da93f09b5ecb00453d51079b5a6883a7cc63c",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-083",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\TOBJ25\\TOBJ25.ENT.XML",
+      "entitySha256": "b380edc0217401d7b8adbff3ebeecc6691b7106aee8fa52828cc7512354487b1",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-031",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\BLATOBIG\\BLATOBIG_W.ENT.XML",
+      "entitySha256": "37997445b525f1c08b7ed2c39a03a81238cfce5b1073ec6656911d83c901e98d",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-004",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\BLATOSMALL01\\BLATOSMALL01_W.ENT.XML",
+      "entitySha256": "9fb4ade1a29de721b73d4954d02f807f8c198be3e0746752b46bbc8e49d5cfcc",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-005",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\BLATOSMALL02\\BLATOSMALL02_W.ENT.XML",
+      "entitySha256": "edf92191d3bfd327a5ed4a1e869d7789a75156bac5d46ca7d7193cce226184c7",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-100",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\SKELETONS\\SKELETON1.ENT.XML",
+      "entitySha256": "3222372a51cf58b99e35045902310c37cc94d1eb9c537481c3e0aa3f25016e61",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-101",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\SKELETONS\\SKELETON2.ENT.XML",
+      "entitySha256": "cfdfd7dc4badda2cf9ef358a3daff9feb166045b0942244edcecc55b368a8461",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-102",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\PUN1\\PUN1.ENT.XML",
+      "entitySha256": "1e37947fb114684f71229c6210d835ba4e3ac91531231fed4f8d601f15bb3258",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-103",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\PUN2\\PUN2.ENT.XML",
+      "entitySha256": "6f9d6983d748332115c62da60b7cc64559903068b1aaba7a336569b80bc233d8",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-129",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\PATCHES\\PATCH15.ENT.XML",
+      "entitySha256": "f2ef7bd008f9e2ff74a72244adfd0df9e633a08330a47cf22d60de5a1ac8dccf",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-130",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\PATCHES\\PATCH16.ENT.XML",
+      "entitySha256": "b4eaa0265d9d089e2b63b759d6e53e92e32a6923117e82b514c4e01c4db019d0",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-104",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\PUN3\\PUN3.ENT.XML",
+      "entitySha256": "c659aa02c49ece347e27c920429038a1048be11bd84e1bde31623bd1057b761d",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-105",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\PUN4\\PUN4.ENT.XML",
+      "entitySha256": "c126015dc6d1b53b0ced3cc23e629d665802315bfc8e5516cd66e9002b9eb476",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-121",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\PATCHES\\PATCH07.ENT.XML",
+      "entitySha256": "2aab07d6fc6dd9b226df099906bc990c41a46655b245e1e6954ed1f9c57d48fd",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-111",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\GROUNDOBJECTS\\BUSHES\\BUSH01\\BUSH01_W.ENT.XML",
+      "entitySha256": "e54fe53ee54d4672330036a07cc31641ea96226ebc6c87b5cf13c263d08c93da",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-112",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\GROUNDOBJECTS\\BUSHES\\BUSH02\\BUSH02_W.ENT.XML",
+      "entitySha256": "632b80457de4d976ebfeeb0b8027e7c3feda7eba54028eaba116c36b9ea19a63",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-113",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\GROUNDOBJECTS\\BUSHES\\BUSH03\\BUSH03_W.ENT.XML",
+      "entitySha256": "435be58a0ba3e752539a6ac650c785d3dcb8ff7525a4eb86069ad037d8a40b97",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-114",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\GROUNDOBJECTS\\BUSHES\\BUSH04\\BUSH04_W.ENT.XML",
+      "entitySha256": "242bec6070b564864043191b15a0af11268b40480e325bfc64756780f0ba64a9",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-115",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\PATCHES\\PATCH01.ENT.XML",
+      "entitySha256": "3a9749cf0a5b5f3d82c1b2d15aaebf4364fdee7ba9a244b1aa3db0359328b817",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-116",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\PATCHES\\PATCH02.ENT.XML",
+      "entitySha256": "f96b9a6d9cfa2e60f7d313d51f1c5934c07f9184ca4e5d7ece0b693f05ef5e4d",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-117",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\PATCHES\\PATCH03.ENT.XML",
+      "entitySha256": "a2261e0aafa67f83f263a6f2fd4e3b109aadccdb7bc310c300b6daa827b3b974",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-119",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\PATCHES\\PATCH05.ENT.XML",
+      "entitySha256": "2f9b4126f0293a99e94cfee5c7f3ee059bdc0caf6dc68eff74d5598a45c33f7c",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-122",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\PATCHES\\PATCH08.ENT.XML",
+      "entitySha256": "9bbbaef0fc45451cc53dc699353861a3d55ab8769339ba262610b8fb8e0e346a",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-123",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\PATCHES\\PATCH09.ENT.XML",
+      "entitySha256": "16e5cf74b3f6b134d360572c3781accd0e92816f4db1bd58eb4029f8d5c004f3",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-118",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\PATCHES\\PATCH04.ENT.XML",
+      "entitySha256": "6514ba9562ae294130e25168a06f1cf8b5a5a73ffeedad8ea9aa49d6391435f5",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-120",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\PATCHES\\PATCH06.ENT.XML",
+      "entitySha256": "1a4bdb68e8ef96c19a728aa7782a0a29bacefcc284218c8b7620eb84a5a6d8aa",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-125",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\PATCHES\\PATCH11.ENT.XML",
+      "entitySha256": "679cf5e4f98ac74f059f55a01df509b1a41356e8e6c7b8a9c05b01968867baed",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-124",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\PATCHES\\PATCH10.ENT.XML",
+      "entitySha256": "da8566d00f025bc34241506b5c715e2eed7f48f7658e81a2b5d9f0f240d48632",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-126",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\PATCHES\\PATCH12.ENT.XML",
+      "entitySha256": "8e560087a7a1c2c2e1add4563bcd45669cfe0333019002bc9220b36ae95c7b27",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-127",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\PATCHES\\PATCH13.ENT.XML",
+      "entitySha256": "fcb398f8bdfa6cdd6f68adda17c8c1717e065b1ff1e810a7948176b7dc41024e",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-128",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\PATCHES\\PATCH14.ENT.XML",
+      "entitySha256": "58de60b2d211bb3aa6464c14da2133e826b1f8f749fad616a1e15b61f91118a5",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-132",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\SKELETONS\\SKELETON03.ENT.XML",
+      "entitySha256": "410f51a7357370fe440a1db84f9ca623c8a9462e649f9f2afa9f1ff6118d2063",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-133",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\SKELETONS\\SKELETON04.ENT.XML",
+      "entitySha256": "328d57f0cd6bb824ff8362fef9d3e8d744579eec4a18bf76bf64b64eb202e026",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-134",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\SKELETONS\\SKELETON05.ENT.XML",
+      "entitySha256": "370eddc555a8b43d1c9489aa3c2694e1c70961c31d89e2a349f7f3651abde58d",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-135",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\SKELETONS\\SKELETON06.ENT.XML",
+      "entitySha256": "89f69e913046aa04de7d40a888cd3981496c919ec40d34a4eee108475c06060f",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-136",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\SKELETONS\\SKELETON07.ENT.XML",
+      "entitySha256": "907e47c4cbd81d56fa4f8d69b5bfed0d48eb79ab7aef65a3c9dbdf3d5f88b90b",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-137",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\SKELETONS\\SKELETON08.ENT.XML",
+      "entitySha256": "489ae1bd9b501a16b3448bf5e64a14f46e07861b6807cf44260b979ca81d0662",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-138",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\SKELETONS\\SKELETON09.ENT.XML",
+      "entitySha256": "a80b086b7daa5e7a030e174ab55a905be42a08ab2952b401265fb65db3dc77c4",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-139",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\SKELETONS\\SKELETON10.ENT.XML",
+      "entitySha256": "d169484f52942748ec0120389f234507be9eae5d85e6af0d5204d9f69fe5ccb3",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-140",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\SKELETONS\\SKELETON11.ENT.XML",
+      "entitySha256": "775640001d2e2f5d017873b0ab21a3ee69d6e8a2a5970d7951adcc39ec1154e1",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-141",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\SKELETONS\\SKELETON12.ENT.XML",
+      "entitySha256": "746011f6750ad3ca675871db91854938a6f3bf751dabc62ec69e905ab4585830",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-106",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\SKULL1\\SKULL1.ENT.XML",
+      "entitySha256": "b999fcfa873d983eccf1460fb7282541eb8f4ffa775f22b5260d27dcbc025048",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-142",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\GROUNDOBJECTS\\GROBJ03.ENT.XML",
+      "entitySha256": "1aa3627e3d75e0dce199397c9869626a576e639b45cd6af2dc5d76cc1a7473e1",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-143",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\GROUNDOBJECTS\\GROBJ04.ENT.XML",
+      "entitySha256": "7f5b3744e45e008fffbc0bbb42a8475ed884360c1fa6ae036cc898b2916d80f0",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-144",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\GROUNDOBJECTS\\GROBJ05.ENT.XML",
+      "entitySha256": "28da6c90bc9d840b192e116bbbf0daaeefc073f6a0a48363f4033f3dc60e1fcf",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-145",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\GROUNDOBJECTS\\GROBJ06.ENT.XML",
+      "entitySha256": "76a3064ff65c2ee9193d765cf88793062d420f642962cb47672ee670e396244a",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-146",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\GROUNDOBJECTS\\GROBJ07.ENT.XML",
+      "entitySha256": "fb76250e3cbe3ab0148e7de72beaca0fc572c9dd87fce510edc6625de38bc0c6",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-131",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\PATCHES\\PATCH17.ENT.XML",
+      "entitySha256": "c63e8e9269b8bf3cbd656c88e43c46c8ff874d0fdac8abf6e4b0bd0910f3e32f",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-147",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\GROUNDOBJECTS\\GROBJ08.ENT.XML",
+      "entitySha256": "9ffdfb98b5a7e25454a18826fb0d9fdd8aae06378cac8a3b3d50c85bbf09d53c",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-148",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\GROUNDOBJECTS\\GROBJ09.ENT.XML",
+      "entitySha256": "5fe8b0590f8022fe4764c07fc91d219aa19652cc9d3bfe83dbd58848f0617ba9",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-149",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\GROUNDOBJECTS\\GROBJ10.ENT.XML",
+      "entitySha256": "68eb952033d8521bb2d124b481e37ebd6731fb4c0a529acc8824e68574846ce0",
+      "animated": false,
+      "hasShadow": true
+    },
+    {
+      "id": "decor-150",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\NIVI\\NIVA_02_W.ENT.XML",
+      "entitySha256": "b99d5b424b2a2f862f8280a4eede99b2e29a9eb18af26aee5ac4052ae1354728",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-151",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\NIVI\\NIVA_03_W.ENT.XML",
+      "entitySha256": "262c797812caac63850afd64c1dd0c1db723e7518376cc3660e1727bcad44704",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-152",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\NIVI\\NIVA_04_W.ENT.XML",
+      "entitySha256": "c934d027ad8a04de1631af5a0fc92428c2b818e2a5c8359bc08cb05792f4d4fb",
+      "animated": false,
+      "hasShadow": false
+    },
+    {
+      "id": "decor-153",
+      "declaration": "DECORS\\DECORS.INI",
+      "entity": "DECORS\\NIVI\\NIVA_05_W.ENT.XML",
+      "entitySha256": "7703f28e338dcd36824888675267cf26f401715737c58c388fc9ee7bdede5d15",
+      "animated": false,
+      "hasShadow": false
+    }
+  ],
+  "unsupported": []
+}

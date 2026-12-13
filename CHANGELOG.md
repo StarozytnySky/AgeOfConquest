@@ -1,3 +1,10 @@
+# 0.6.7.10.6 — Native Terrain, Decoration & Architecture Completion (candidate)
+
+- Decode observed kind-0 direct-color RGB555 RLE2 frames, including 16/32-bit row offsets; recover all 33 missing seasonal decoration variants.
+- Preserve all original authored terrain layer IDs and validate duplicate texture metadata. Add opt-in F9 source-light preview with capture state; Random Map mapping unchanged.
+- Audit original static pass masks for 32 directional walls/gates and four towers, all 22 strategic maps and scenario declarations. No speculative dynamic collision changes.
+- 159 Python tests passed; five new NUnit cases authored, not executed. Unity, native lighting/transition blend, dynamic gates and scenario acceptance remain open.
+
 # 0.6.7.10.5 — Native Projection, Settlement Art & Decoration Grid (candidate)
 
 - Calibrate authored camera, sprite scale and terrain height against three original building anchors; keep generated camera independent.
