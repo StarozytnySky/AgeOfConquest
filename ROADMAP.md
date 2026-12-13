@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.15 (Complete Classic Visuals candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.7.16 (Complete Classic Visuals acceptance candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 **0.6.7.10.8 hotfix 1:** Corrected the reported C# syntax errors in `ClassicMapTests.ExperimentalGateFixture` and the obsolete editor lookup in `ClassicFidelityLab.DrawLive`. Both fixture XML variants were independently parsed. Owner subsequently reported no remaining Unity compilation errors after Hotfix 1. NUnit and runtime acceptance remain open; no acceptance statuses changed.
@@ -12,7 +12,7 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 | Stage | Remaining scope | Status |
 | --- | --- | --- |
 | 0.6.6 | Complete Classic Gameplay | Audit source batch complete; two core rituals missing, 146 partial command cases awaiting paired observation; runtime acceptance open |
-| 0.6.7 | Complete Classic Visuals | 0.6.7.15 source candidate; 8/22 maps eligible for development previews; U01–U06, E01–E06, H01–H06, T01–T04 and C01–C03 partially implemented; all 36 acceptance tasks open. Next: 0.6.7.16 visual acceptance; earlier blockers carried forward. |
+| 0.6.7 | Complete Classic Visuals | 0.6.7.16 acceptance candidate; 8/22 maps eligible for development previews; 30 implementation tasks partial, V01–V04 evidence tooling/source checks prepared, A06 deferred, V05 open. All 36 acceptance gates remain open; current runtime evidence required. |
 | 0.6.8 | Save, Load & Replay | Open; authoritative state, command boundary, schema, integrity, autosave, replay and migrations |
 | 0.6.9 | Map & Scenario Editor | Open; original map/scenario semantics, validation, trigger and event editing |
 | 0.6.10 | Audio, Tutorial & Classic Polish | Open; tutorial, audio and original multiplayer modes before parity gate |
@@ -22,7 +22,7 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 
 ### 0.6.7 — Complete Classic Visuals — consolidated remaining work (audit 2026-12-13)
 
-**Baseline:** 0.6.7.9 consolidated re-audit; current source candidate 0.6.7.15. The owner prioritized original authored maps over the random generator. All 36 acceptance tasks remain open (six architecture/map tasks, replacing the former five); A01–A05, U01–U06, E01–E06, H01–H06, T01–T04, C01–C03 have partial implementation (30/36); A06 is deferred until Custom Map loading works.
+**Baseline:** 0.6.7.9 consolidated re-audit; current source candidate 0.6.7.16. The owner prioritized original authored maps over the random generator. All 36 acceptance tasks remain open (six architecture/map tasks, replacing the former five); A01–A05, U01–U06, E01–E06, H01–H06, T01–T04, C01–C03 have partial implementation (30/36); A06 is deferred until Custom Map loading works. V01–V04 have evidence tooling or source checks advanced in 0.6.7.16, but no runtime acceptance; V05 remains open.
 **Status:** Source implementation and offline checks are not runtime acceptance. Original streams 0.6.7.1–0.6.7.7 remain acceptance categories. Continuation batches below are implementation packages; use larger batches when practical. The additional map task is a scope clarification, not a new game mode or a visual parity percentage.
 
 **Scope:** original Celtic Kings: Rage of War only. Adventure is optional and deferred. Remastered HD is blocked. Gameplay-dependent corrections (e.g. fortress collision, authoritative projectile impacts, rituals, neutral control) must be tracked against 0.6.6 as well; do not silently change simulation balance in a graphics-only patch. New graphics technologies or HD assets are not required here. Full multi-hour soak and cross-system release acceptance remain in 0.6.11; 0.6.7 still requires its own visual/runtime evidence and representative 20k full-render verification.
@@ -49,7 +49,7 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 | 0.6.7.13 | Native contextual HUD & input | 6 (6 partial) | Source candidate; geometry, contextual art, minimap and tooltips; complete native layout/input acceptance open |
 | 0.6.7.14 | Terrain, water, vegetation & environment | 4 (4 partial) | Source candidate; shoreline/lighting diagnostics, fish animation and source audit; native compositing/wind/runtime open |
 | 0.6.7.15 | Camera calibration & complete local art pipeline | 3 (3 partial) | Source candidate; resolution-aware measured profiles, anchor audit, 25-pack manager; 7 real pack exports verified; runtime open |
-| 0.6.7.16 | Complete visual acceptance & regression closure | 5 | NEXT: actual compilation, paired evidence and measured render acceptance |
+| 0.6.7.16 | Complete visual acceptance & regression closure | 5 | In progress: offline regression and source audit; 45-case evidence matrix, F8 identity and benchmark metadata; actual compilation, paired captures and render acceptance blocked/not run |
 
 **Execution order:** finish authored-map import/selection, then establish native grid projection and object mapping alongside C01/C02 and E01 before geometry or timing-dependent changes; finish calibration after the other implementation batches. Independent HUD/decoder/asset work may proceed in parallel. Large implementation batches are preferred. Run targeted compile/regression checks whenever available; reserve the complete paired runtime pass for V01–V05. A source change is not a PASS until its criteria are actually observed. If native semantics are not established, retain the blocker explicitly rather than invent a substitute or endlessly export gallery assets.
 
@@ -225,21 +225,26 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
   - **Acceptance:** Matching silhouettes and ground scale, no clipping or projection/selection mismatch; retain reference and measured profile.
   - **0.6.7.10.5:** Authored visual scale 44/64, separate calibration file and corrected source anchors; unit scale and full runtime measurements open.
 - [ ] **C03 — Implement + verify:** Build a consolidated local-pack preparation/verification procedure for terrain S/A/W, architecture AS/W, units, supplement, shadows, foliage, HUD, fidelity, directional composite/layer packs. Validate dependency, version/schema, full pack inventory, optional features, clean old/absent/corrupt fallbacks and atomic replacement.
-  - **0.6.7.15:** 25-pack central manager with source/dependency hashes, complete inventory receipts, optional candidate packs, staged replacement and backups. Seven real packs / 1,057 files regenerated and verified; other 18 packs and runtime fallback acceptance open.
+  - **0.6.7.15:** 25-pack central manager with source/dependency hashes, complete inventory receipts, optional candidate packs, staged replacement and backups. Seven real packs / 1,057 files regenerated and verified here in 0.6.7.15. Owner supplied a subsequent 25/25 current, source-checked verify log for 0.6.7.15. The seven available packs also verified unchanged with 0.6.7.16; runtime loading/fallback acceptance remains open.
   - **Acceptance:** One repeatable documented sequence (or orchestration tool); complete export/verify logs, source and manifest hashes, no distributed original assets or Library changes.
 
 ##### 0.6.7.16 — Complete visual acceptance & regression closure (0.6.7.7)
 
 - [ ] **V01 — Verify + correct:** Compile managed solution and Unity, import shaders, run full NUnit EditMode and PlayMode suite after implementation batches; keep actual test logs and fix compile/runtime regressions.
   - **Acceptance:** All required tests discovered and pass, clean logs for relevant code/shaders; no historical Python result substituted for C# execution.
+  - **0.6.7.16:** 226/226 offline Python regression tests passed across 25 suites (13 new); the standard `--final` runner was attempted but all 17 jobs were blocked because `dotnet` was not executable here. Unity/NUnit and shaders not compiled; no runtime pass.
 - [ ] **V02 — Verify + correct:** Execute paired original-vs-candidate visual matrix: camera, all seasons/maps, both nations, cities/fortifications, all unit/pose groups, effects, HUD/controls, color/shadows/fog. Use Fidelity Lab/F8 and video for timing.
   - **Acceptance:** Per-case PASS/FAIL/BLOCKED/NOT RUN, original/candidate PNG+JSON or recorded sequence with settings, reproducible steps and discrepancy closure.
+  - **0.6.7.16:** 39 comparison cases (22 authored maps, 17 thematic groups), including 14 authored gameplay previews blocked by admission. F8 schema 4 records actual map ID, player owner code and experimental flags. Fidelity Lab exports reference identity, mode, season and optional world span; correct authored profile/slider limits. No new paired originals or timing recordings supplied.
 - [ ] **V03 — Verify + correct:** Run actual full-render 5k/10k/20k active-unit Unity and Windows player workloads with real AI/economy/combat, dense visible fight, fog and tactical/strategic switches; verify steady >=20k actual living units for final workload, report dropped effects.
   - **Acceptance:** CPU/GPU P95/P99/max, memory/VRAM, allocations, sprite/atlas diagnostics and no unexplained overflow. Do not infer performance from nominal atlas bytes.
+  - **0.6.7.16:** New JSON metadata bound to the fixture CSV by SHA-256; review recomputes 300-frame actual living-count, frame timing and overflow diagnostics, separates editor and Windows player 5k/10k/20k coverage. No actual render samples; current fixture is tactical only and does not prove a long soak or dense fight.
 - [ ] **V04 — Verify + correct:** Validate fresh startup, asset load failure/retry, repeated match start/end, scene switching, fallback, memory release and original clipping/text regressions. Confirm clean package and local-only originals.
   - **Acceptance:** Actual logs/profiler and Windows player run; no source art redistribution.
+  - **0.6.7.16:** Six explicit lifecycle evidence cases and source archive validation. Actual clean import, pack fallback/retry, repeated match cleanup, player launch and memory tests still open.
 - [ ] **V05 — Acceptance:** Reconcile all above and earlier FA-V01–V04/CK-12.10 visual gates. Close only source-backed implemented and executed cases. Carry independent gameplay gaps to 0.6.6 and final integration to 0.6.11; no Adventure requirement.
   - **Acceptance:** Signed-off evidence checklist with no unresolved mandatory 0.6.7 defects; Remastered HD still blocked until all Classic gates close.
+  - **0.6.7.16:** OPEN. No 1:1 visual certification or automatic acceptance; the new review tool checks evidence completeness and descriptive statistics only. Remaining A/U/E/H/T/C defects and gameplay gaps are not waived.
 
 #### Evidence and re-audit findings
 
@@ -1132,4 +1137,12 @@ Verification for 0.6.7.7: 127/127 Python tests passed across 14 suites; nine C# 
 - Historical continuation after 0.6.7.13: proceed to **0.6.7.14 — Terrain, Water, Vegetation & Environment**. H01–H06 remain partial; full context layout, native minimap, cursor/font and UI runtime acceptance remain open. See `docs/ck/CK-0.6.7.13_HUD_CHECKPOINT.md`. 0 accepted / 28 partial / 8 other open. 194 Python tests passed; 13 NUnit cases authored and unexecuted. Remastered HD blocked.
 
 - Historical continuation after 0.6.7.14: proceed to **0.6.7.15 — Camera Calibration & Complete Local Art Pipeline**. T01–T04 remain partial. 0 accepted / 29 partial / 7 other open; 198 Python tests passed, two new NUnit cases authored and unexecuted. See `docs/ck/CK-0.6.7.14_ENVIRONMENT_CHECKPOINT.md`. Remastered HD blocked.
-- Current continuation after 0.6.7.15: proceed to **0.6.7.16 — Complete Visual Acceptance**. C01–C03 remain partial. 0 accepted / 30 partial / 6 other open (A06 deferred; V01–V05 open). 213 Python tests passed across 24 suites; seven new NUnit cases authored and unexecuted. Seven real packs / 1,057 files verified, 18 additional pack paths not regenerated through the manager. See `docs/ck/CK-0.6.7.15_CAMERA_PIPELINE_CHECKPOINT.md`. Remastered HD blocked.
+- Historical continuation after 0.6.7.15: proceed to **0.6.7.16 — Complete Visual Acceptance**. C01–C03 remain partial. 0 accepted / 30 partial / 6 other open (A06 deferred; V01–V05 open). 213 Python tests passed across 24 suites; seven new NUnit cases authored and unexecuted. Seven real packs / 1,057 files verified, 18 additional pack paths not regenerated through the manager. See `docs/ck/CK-0.6.7.15_CAMERA_PIPELINE_CHECKPOINT.md`. Remastered HD blocked.
+
+## Current continuation — 0.6.7.16 acceptance candidate
+
+- 0 accepted / 30 partially implemented / 4 acceptance tasks advanced through tooling or source checks / 2 other open (A06 deferred; V05 open). All 36 acceptance gates remain open.
+- Owner-reported 25/25 current source-checked local packs on 0.6.7.15; 7/7 available packs independently reverified unchanged in this environment. No exporter dependencies changed.
+- 226/226 Python tests in 25 suites, including 13 new evidence-review tests. Standard final runner attempted: 17/17 jobs blocked (dotnet unavailable/not executable); no new paired images or render samples. Source-only archive and patch checks are separate from Unity execution.
+- Next: run V01 on the owner Windows/Unity installation; use the 45-case evidence matrix for V02/V04 and 5k/10k/20k renderer reports for V03. Resolve observed discrepancies before V05. Do not start Remastered HD. Adventure remains deferred; independent gameplay gaps remain in 0.6.6 and later Classic gates.
+- See `docs/ck/CK-0.6.7.16_VISUAL_ACCEPTANCE_CHECKPOINT.md` and `tools/review-classic-visual.py`.

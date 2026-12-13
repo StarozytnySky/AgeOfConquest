@@ -309,19 +309,19 @@ namespace Aoc.Frontend
             NavigationGrid diagnosticNavigation = null;
             string loadedMapId = null;
             NativeMatchPlan developmentPlan=null;
-            var developmentStart=new Button(()=> { if (developmentPlan!=null) flow.StartNativeDevelopment(developmentPlan); })
+            var developmentStart=new Button(()=> { if (developmentPlan!=null) flow.StartNativeDevelopment(developmentPlan, loadedMapId); })
                 { name="native-development-start",text="Start Riverside — development preview" };
             developmentStart.SetEnabled(false);
             NativeMatchPlan experimentalGatePlan=null;
-            var experimentalGateStart=new Button(()=> { if (experimentalGatePlan!=null) flow.StartNativeDevelopment(experimentalGatePlan); })
+            var experimentalGateStart=new Button(()=> { if (experimentalGatePlan!=null) flow.StartNativeDevelopment(experimentalGatePlan, loadedMapId); })
                 { name="native-gate-experiment-start",text="Start Riverside — experimental gate panels" };
             experimentalGateStart.SetEnabled(false);
             NativeMatchPlan experimentalAccessPlan=null;
-            var experimentalAccessStart=new Button(()=> { if (experimentalAccessPlan!=null) flow.StartNativeDevelopment(experimentalAccessPlan); })
+            var experimentalAccessStart=new Button(()=> { if (experimentalAccessPlan!=null) flow.StartNativeDevelopment(experimentalAccessPlan, loadedMapId); })
                 { name="native-access-experiment-start",text="Start Riverside — experimental building access" };
             experimentalAccessStart.SetEnabled(false);
             NativeMatchPlan experimentalWaterPlan=null;
-            var experimentalWaterStart=new Button(()=> { if (experimentalWaterPlan!=null) flow.StartNativeDevelopment(experimentalWaterPlan); })
+            var experimentalWaterStart=new Button(()=> { if (experimentalWaterPlan!=null) flow.StartNativeDevelopment(experimentalWaterPlan, loadedMapId); })
                 { name="native-water-experiment-start",text="Start — experimental water and ports" };
             experimentalWaterStart.SetEnabled(false);
             void UpdateMap()

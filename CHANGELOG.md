@@ -1,3 +1,11 @@
+# 0.6.7.16 — Complete Visual Acceptance (candidate; OPEN)
+
+- Correct authored zoom and sprite-scale sliders in Fidelity Lab; separate authored/generated profile save targets and export measured original identity, season, mode and optional world span.
+- Record actual authored map catalog ID, source owner code and experimental flags in schema-4 F8 reports. Keep generated map fingerprints separate.
+- Add benchmark JSON metadata with source version, hardware, editor/player identity, warmup and SHA-256 binding to CSV; review measured population, timings, atlas failures and dropped visuals without certifying a full workload.
+- Add 45-case visual/lifecycle matrix and evidence reviewer; require separate decoded PNG pairs, matching map identity/season/mode, recordings for motion and supporting logs for lifecycle; preserve unresolved observations.
+- Owner reported 25/25 local packs verified on 0.6.7.15; seven available packs reverified on this version. 226 Python tests passed across 25 suites, 13 new. Standard final runner blocked in this environment (dotnet not executable); no C#/Unity runtime, paired capture or actual rendering benchmark claims. All Classic visual acceptance gates remain open.
+
 # 0.6.7.15 — Camera Calibration & Complete Local Art Pipeline (candidate)
 
 - Support authored measured profiles, preserve startup pixel density within zoom limits, use authored terrain lab projection and capture actual camera pixel dimensions.

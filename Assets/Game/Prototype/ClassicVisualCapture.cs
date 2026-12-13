@@ -37,7 +37,9 @@ namespace Aoc.Prototype
         [Serializable]
         private sealed class Report
         {
-            public int schema = 3;
+            public int schema = 4, nativePlayerOwnerCode = -1;
+            public string mapKind, nativeMapId;
+            public bool experimentalGatePanels, experimentalBuildingAccess, experimentalWaterPorts;
             public string version, mapFingerprint, cameraMode, terrainArt, cardMeasurement = "nominal fallback geometry; not opaque sprite bounds";
             public Presentation presentation;
             public int width, height, cameraPixelWidth, cameraPixelHeight, requestedSeed, effectiveSeed, tick;
@@ -59,7 +61,9 @@ namespace Aoc.Prototype
 
         /// <summary>Write a local JSON report and request an end-of-frame screenshot in the same resolution.</summary>
         public static string Capture(Camera camera, ClassicCameraRig rig, ClassicBattleLayout layout,
-            int requested, int effective, int tick, string fingerprint, string terrainArt = "unspecified", Presentation presentation = null)
+            int requested, int effective, int tick, string fingerprint, string terrainArt = "unspecified", Presentation presentation = null,
+            bool authored = false, string nativeMapId = null, bool experimentalGatePanels = false,
+            bool experimentalBuildingAccess = false, bool experimentalWaterPorts = false, int nativePlayerOwnerCode = -1)
         {
             string folder = Path.Combine(Application.persistentDataPath, "VisualCaptures");
             Directory.CreateDirectory(folder);
@@ -71,6 +75,11 @@ namespace Aoc.Prototype
             var report = new Report
             {
                 version = Application.version, presentation = presentation,
+                mapKind = authored ? "authored" : "generated", nativeMapId = authored ? nativeMapId : null,
+                nativePlayerOwnerCode = authored ? nativePlayerOwnerCode : -1,
+                experimentalGatePanels = authored && experimentalGatePanels,
+                experimentalBuildingAccess = authored && experimentalBuildingAccess,
+                experimentalWaterPorts = authored && experimentalWaterPorts,
                 width = Screen.width, height = Screen.height, cameraPixelWidth = camera.pixelWidth, cameraPixelHeight = camera.pixelHeight,
                 requestedSeed = requested, effectiveSeed = effective,
                 tick = tick, mapFingerprint = fingerprint, terrainArt = terrainArt, cameraMode = rig.IsStrategic ? "strategic" : "tactical",

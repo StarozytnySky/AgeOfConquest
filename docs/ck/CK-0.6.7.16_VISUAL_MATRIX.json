@@ -1,0 +1,430 @@
+{
+  "schema": 1,
+  "reference": "Celtic Kings: Rage of War",
+  "baseline": "0.6.7.15",
+  "cases": [
+    {
+      "id": "MAP-554f3470bf3d895023498d6a",
+      "gate": "V02",
+      "title": "Ascendancy (normal) — authored tactical view",
+      "kind": "pair",
+      "mapId": "554f3470bf3d895023498d6a",
+      "cameraMode": "tactical",
+      "season": "spring",
+      "initialStatus": "blocked",
+      "blocker": "No admitted authored gameplay preview in the 0.6.7.15 baseline. Static map diagnostics do not establish gameplay."
+    },
+    {
+      "id": "MAP-8a058bd40382d02e25a8c2fd",
+      "gate": "V02",
+      "title": "Battle for Stonehenge (normal) — authored tactical view",
+      "kind": "pair",
+      "mapId": "8a058bd40382d02e25a8c2fd",
+      "cameraMode": "tactical",
+      "season": "spring",
+      "initialStatus": "blocked",
+      "blocker": "No admitted authored gameplay preview in the 0.6.7.15 baseline. Static map diagnostics do not establish gameplay."
+    },
+    {
+      "id": "MAP-2702de0331541304b97f3afb",
+      "gate": "V02",
+      "title": "Four kingdoms (normal) — authored tactical view",
+      "kind": "pair",
+      "mapId": "2702de0331541304b97f3afb",
+      "cameraMode": "tactical",
+      "season": "spring",
+      "initialStatus": "blocked",
+      "blocker": "No admitted authored gameplay preview in the 0.6.7.15 baseline. Static map diagnostics do not establish gameplay."
+    },
+    {
+      "id": "MAP-b6b168ec93aae13bdfbb2f7f",
+      "gate": "V02",
+      "title": "I of the sea (normal) — authored tactical view",
+      "kind": "pair",
+      "mapId": "b6b168ec93aae13bdfbb2f7f",
+      "cameraMode": "tactical",
+      "season": "spring",
+      "initialStatus": "blocked",
+      "blocker": "No admitted authored gameplay preview in the 0.6.7.15 baseline. Static map diagnostics do not establish gameplay."
+    },
+    {
+      "id": "MAP-e3b806622feca10a168d44b0",
+      "gate": "V02",
+      "title": "Island chaos (normal) — authored tactical view",
+      "kind": "pair",
+      "mapId": "e3b806622feca10a168d44b0",
+      "cameraMode": "tactical",
+      "season": "spring",
+      "initialStatus": "not-run",
+      "blocker": ""
+    },
+    {
+      "id": "MAP-aaa5e85797a70ab7c914f720",
+      "gate": "V02",
+      "title": "Island troubles (huge) — authored tactical view",
+      "kind": "pair",
+      "mapId": "aaa5e85797a70ab7c914f720",
+      "cameraMode": "tactical",
+      "season": "spring",
+      "initialStatus": "blocked",
+      "blocker": "No admitted authored gameplay preview in the 0.6.7.15 baseline. Static map diagnostics do not establish gameplay."
+    },
+    {
+      "id": "MAP-b2567185e7b2c202e0efab36",
+      "gate": "V02",
+      "title": "Island war (normal) — authored tactical view",
+      "kind": "pair",
+      "mapId": "b2567185e7b2c202e0efab36",
+      "cameraMode": "tactical",
+      "season": "spring",
+      "initialStatus": "blocked",
+      "blocker": "No admitted authored gameplay preview in the 0.6.7.15 baseline. Static map diagnostics do not establish gameplay."
+    },
+    {
+      "id": "MAP-bf0b1c0722f94d74f91a6db4",
+      "gate": "V02",
+      "title": "Mountain battlegrounds (normal) — authored tactical view",
+      "kind": "pair",
+      "mapId": "bf0b1c0722f94d74f91a6db4",
+      "cameraMode": "tactical",
+      "season": "spring",
+      "initialStatus": "not-run",
+      "blocker": ""
+    },
+    {
+      "id": "MAP-f36d96a98e0381b023f74012",
+      "gate": "V02",
+      "title": "North and South (normal) — authored tactical view",
+      "kind": "pair",
+      "mapId": "f36d96a98e0381b023f74012",
+      "cameraMode": "tactical",
+      "season": "spring",
+      "initialStatus": "blocked",
+      "blocker": "No admitted authored gameplay preview in the 0.6.7.15 baseline. Static map diagnostics do not establish gameplay."
+    },
+    {
+      "id": "MAP-b32f066335c474037b22b9d3",
+      "gate": "V02",
+      "title": "River of Teutons (normal) — authored tactical view",
+      "kind": "pair",
+      "mapId": "b32f066335c474037b22b9d3",
+      "cameraMode": "tactical",
+      "season": "spring",
+      "initialStatus": "not-run",
+      "blocker": ""
+    },
+    {
+      "id": "MAP-ad41e71246a557a078973f04",
+      "gate": "V02",
+      "title": "Riverside (small) — authored tactical view",
+      "kind": "pair",
+      "mapId": "ad41e71246a557a078973f04",
+      "cameraMode": "tactical",
+      "season": "spring",
+      "initialStatus": "not-run",
+      "blocker": ""
+    },
+    {
+      "id": "MAP-b0e6f13d4cc39d88ca982bd1",
+      "gate": "V02",
+      "title": "Shattered lands (normal) — authored tactical view",
+      "kind": "pair",
+      "mapId": "b0e6f13d4cc39d88ca982bd1",
+      "cameraMode": "tactical",
+      "season": "spring",
+      "initialStatus": "blocked",
+      "blocker": "No admitted authored gameplay preview in the 0.6.7.15 baseline. Static map diagnostics do not establish gameplay."
+    },
+    {
+      "id": "MAP-ac8fb6c3010a7c69c4f270da",
+      "gate": "V02",
+      "title": "The battle for survival (normal) — authored tactical view",
+      "kind": "pair",
+      "mapId": "ac8fb6c3010a7c69c4f270da",
+      "cameraMode": "tactical",
+      "season": "spring",
+      "initialStatus": "blocked",
+      "blocker": "No admitted authored gameplay preview in the 0.6.7.15 baseline. Static map diagnostics do not establish gameplay."
+    },
+    {
+      "id": "MAP-f3602237738d7f06d6950f79",
+      "gate": "V02",
+      "title": "The cross shaped islands (normal) — authored tactical view",
+      "kind": "pair",
+      "mapId": "f3602237738d7f06d6950f79",
+      "cameraMode": "tactical",
+      "season": "spring",
+      "initialStatus": "blocked",
+      "blocker": "No admitted authored gameplay preview in the 0.6.7.15 baseline. Static map diagnostics do not establish gameplay."
+    },
+    {
+      "id": "MAP-2fbe83b894d000aced5e285b",
+      "gate": "V02",
+      "title": "The deadly triangle (normal) — authored tactical view",
+      "kind": "pair",
+      "mapId": "2fbe83b894d000aced5e285b",
+      "cameraMode": "tactical",
+      "season": "spring",
+      "initialStatus": "blocked",
+      "blocker": "No admitted authored gameplay preview in the 0.6.7.15 baseline. Static map diagnostics do not establish gameplay."
+    },
+    {
+      "id": "MAP-55cead8eb53473b0c44f5753",
+      "gate": "V02",
+      "title": "The Fall of Avalon (normal) — authored tactical view",
+      "kind": "pair",
+      "mapId": "55cead8eb53473b0c44f5753",
+      "cameraMode": "tactical",
+      "season": "spring",
+      "initialStatus": "blocked",
+      "blocker": "No admitted authored gameplay preview in the 0.6.7.15 baseline. Static map diagnostics do not establish gameplay."
+    },
+    {
+      "id": "MAP-d1a32e1e2bcac84a4f89c100",
+      "gate": "V02",
+      "title": "The mountain wall (normal) — authored tactical view",
+      "kind": "pair",
+      "mapId": "d1a32e1e2bcac84a4f89c100",
+      "cameraMode": "tactical",
+      "season": "spring",
+      "initialStatus": "not-run",
+      "blocker": ""
+    },
+    {
+      "id": "MAP-013f9ca73e442941a1ebb65c",
+      "gate": "V02",
+      "title": "The northern coast (normal) — authored tactical view",
+      "kind": "pair",
+      "mapId": "013f9ca73e442941a1ebb65c",
+      "cameraMode": "tactical",
+      "season": "spring",
+      "initialStatus": "not-run",
+      "blocker": ""
+    },
+    {
+      "id": "MAP-1b0aac4968d0296e1a67db28",
+      "gate": "V02",
+      "title": "The Teuton Sun (huge) — authored tactical view",
+      "kind": "pair",
+      "mapId": "1b0aac4968d0296e1a67db28",
+      "cameraMode": "tactical",
+      "season": "spring",
+      "initialStatus": "not-run",
+      "blocker": ""
+    },
+    {
+      "id": "MAP-0ff2e5946b67529fe245bb19",
+      "gate": "V02",
+      "title": "Trial of heroes (normal) — authored tactical view",
+      "kind": "pair",
+      "mapId": "0ff2e5946b67529fe245bb19",
+      "cameraMode": "tactical",
+      "season": "spring",
+      "initialStatus": "blocked",
+      "blocker": "No admitted authored gameplay preview in the 0.6.7.15 baseline. Static map diagnostics do not establish gameplay."
+    },
+    {
+      "id": "MAP-6d3faf99473ca11ea5f0519a",
+      "gate": "V02",
+      "title": "Volcano (small) — authored tactical view",
+      "kind": "pair",
+      "mapId": "6d3faf99473ca11ea5f0519a",
+      "cameraMode": "tactical",
+      "season": "spring",
+      "initialStatus": "blocked",
+      "blocker": "No admitted authored gameplay preview in the 0.6.7.15 baseline. Static map diagnostics do not establish gameplay."
+    },
+    {
+      "id": "MAP-1d7580f5a0ee7b748465b9a2",
+      "gate": "V02",
+      "title": "X marks the spot (normal) — authored tactical view",
+      "kind": "pair",
+      "mapId": "1d7580f5a0ee7b748465b9a2",
+      "cameraMode": "tactical",
+      "season": "spring",
+      "initialStatus": "not-run",
+      "blocker": ""
+    },
+    {
+      "id": "CAM-TACTICAL",
+      "gate": "V02",
+      "title": "Tactical projection, known world span, zoom and object scale",
+      "kind": "pair",
+      "cameraMode": "tactical",
+      "initialStatus": "not-run"
+    },
+    {
+      "id": "CAM-STRATEGIC",
+      "gate": "V02",
+      "title": "Strategic overview, switch and restored tactical focus",
+      "kind": "pair-motion",
+      "cameraMode": "strategic",
+      "initialStatus": "not-run"
+    },
+    {
+      "id": "TERRAIN-SPRING",
+      "gate": "V02",
+      "title": "Spring terrain, roads, transitions, shallow/deep water and shore",
+      "kind": "pair-motion",
+      "cameraMode": "tactical",
+      "initialStatus": "not-run",
+      "season": "spring"
+    },
+    {
+      "id": "TERRAIN-AUTUMN",
+      "gate": "V02",
+      "title": "Autumn terrain, foliage and weather",
+      "kind": "pair-motion",
+      "cameraMode": "tactical",
+      "initialStatus": "not-run",
+      "season": "autumn"
+    },
+    {
+      "id": "TERRAIN-WINTER",
+      "gate": "V02",
+      "title": "Winter terrain, snow and seasonal objects",
+      "kind": "pair-motion",
+      "cameraMode": "tactical",
+      "initialStatus": "not-run",
+      "season": "winter"
+    },
+    {
+      "id": "ARCH-GAUL",
+      "gate": "V02",
+      "title": "Gaul fortress, village, outpost, services, gates, occlusion and navigation",
+      "kind": "pair-motion",
+      "cameraMode": "tactical",
+      "initialStatus": "not-run"
+    },
+    {
+      "id": "ARCH-ROMAN",
+      "gate": "V02",
+      "title": "Roman fortress, village, outpost, services, gates, occlusion and navigation",
+      "kind": "pair-motion",
+      "cameraMode": "tactical",
+      "initialStatus": "not-run"
+    },
+    {
+      "id": "UNIT-GAUL",
+      "gate": "V02",
+      "title": "Gaul roster, all source directions, idle, walk, attack, special action, death and shadow",
+      "kind": "pair-motion",
+      "cameraMode": "tactical",
+      "initialStatus": "not-run"
+    },
+    {
+      "id": "UNIT-ROMAN",
+      "gate": "V02",
+      "title": "Roman roster, all source directions, idle, walk, attack, special action, death and shadow",
+      "kind": "pair-motion",
+      "cameraMode": "tactical",
+      "initialStatus": "not-run"
+    },
+    {
+      "id": "UNIT-OTHER",
+      "gate": "V02",
+      "title": "Teutons, heroes, villagers, mules, wildlife, vessels and reflections",
+      "kind": "pair-motion",
+      "cameraMode": "tactical",
+      "initialStatus": "not-run"
+    },
+    {
+      "id": "UNIT-PALETTE",
+      "gate": "V02",
+      "title": "Team palettes, occlusion, depth, shadows and fog visibility",
+      "kind": "pair-motion",
+      "cameraMode": "tactical",
+      "initialStatus": "not-run"
+    },
+    {
+      "id": "FX-PROJECTILES",
+      "gate": "V02",
+      "title": "Bows, fire arrows, catapults, launch/impact and hit timing",
+      "kind": "pair-motion",
+      "cameraMode": "tactical",
+      "initialStatus": "not-run"
+    },
+    {
+      "id": "FX-MAGIC",
+      "gate": "V02",
+      "title": "Heal, teach, items, rituals and environmental emissions",
+      "kind": "pair-motion",
+      "cameraMode": "tactical",
+      "initialStatus": "not-run"
+    },
+    {
+      "id": "HUD-UNIT",
+      "gate": "V02",
+      "title": "Single/group selection, hero inventory, commands, tooltip, fonts and cursor",
+      "kind": "pair-motion",
+      "cameraMode": "tactical",
+      "initialStatus": "not-run"
+    },
+    {
+      "id": "HUD-STRUCTURE",
+      "gate": "V02",
+      "title": "Settlement, building, recruitment, economy, gate and ritual contexts",
+      "kind": "pair-motion",
+      "cameraMode": "tactical",
+      "initialStatus": "not-run"
+    },
+    {
+      "id": "HUD-MINIMAP",
+      "gate": "V02",
+      "title": "Minimap projection, drag/click, fog and input isolation",
+      "kind": "pair-motion",
+      "cameraMode": "tactical",
+      "initialStatus": "not-run"
+    },
+    {
+      "id": "HUD-RESOLUTION",
+      "gate": "V02",
+      "title": "4:3, 16:9, ultrawide and 4K layout, clipping and text (one pair per tested setting; additional files)",
+      "kind": "pair-motion",
+      "cameraMode": "tactical",
+      "initialStatus": "not-run"
+    },
+    {
+      "id": "LIFE-CLEAN",
+      "gate": "V04",
+      "title": "Clean import, startup and Windows player launch, no bundled original art",
+      "kind": "runtime",
+      "initialStatus": "not-run"
+    },
+    {
+      "id": "LIFE-PACKS",
+      "gate": "V04",
+      "title": "Missing/invalid pack fallback, retry with corrected pack, no silent failure",
+      "kind": "runtime",
+      "initialStatus": "not-run"
+    },
+    {
+      "id": "LIFE-RESTART",
+      "gate": "V04",
+      "title": "Repeated start/end/restart, main menu return and scene switching",
+      "kind": "runtime",
+      "initialStatus": "not-run"
+    },
+    {
+      "id": "LIFE-MEMORY",
+      "gate": "V04",
+      "title": "Memory/atlas release after repeated matches, profiler measurements",
+      "kind": "runtime",
+      "initialStatus": "not-run"
+    },
+    {
+      "id": "LIFE-UI",
+      "gate": "V04",
+      "title": "Original clipping, text and shader regressions on supported resolutions",
+      "kind": "runtime",
+      "initialStatus": "not-run"
+    },
+    {
+      "id": "LIFE-PLAYER",
+      "gate": "V04",
+      "title": "Windows player local art loading and fallback; clean build and runtime data paths",
+      "kind": "runtime",
+      "initialStatus": "not-run"
+    }
+  ]
+}

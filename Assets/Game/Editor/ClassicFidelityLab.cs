@@ -39,7 +39,9 @@ namespace Aoc.Editor
         private sealed class Measurements
         {
             public int schema = 1, width, height;
-            public string image, source;
+            public string image, source, reference, cameraMode, nativeMapId, season;
+            public float groundAxisWorldDistance;
+            public bool hasGroundAxisWorldDistance;
             public Vector2 axisX, axisZ, objectSizePixels;
             public string objectLabel;
             public bool hasObjectMeasurement;
@@ -50,8 +52,9 @@ namespace Aoc.Editor
         private Vector2 scroll;
         private float pitch = 45, yaw = 45, zoom = 18, spriteScale = 1, opacity = .5f, distance;
         private float refTop, refBottom, candidateTop, candidateBottom;
-        private bool overlay, localArt = true, fog, freezeAtStart = true;
-        private WorldSeason season = WorldSeason.Spring;
+        private bool overlay, localArt = true, fog, freezeAtStart = true, authoredProfile, strategicReference;
+        private string referenceMapId = "";
+        private WorldSeason season = WorldSeason.Spring, referenceSeason = WorldSeason.Spring;
         private string status, objectLabel = "Same object / pose";
         private PrototypeView baselineView;
         private ClassicFidelityPose baseline;
@@ -140,8 +143,9 @@ namespace Aoc.Editor
             bool ready = view != null && view.IsReady && !view.IsStrategicView;
             pitch = EditorGUILayout.Slider("Pitch", pitch, 20, 80);
             yaw = EditorGUILayout.Slider("Yaw", yaw, -180, 180);
-            zoom = EditorGUILayout.Slider("Zoom", zoom, 10, 32);
-            spriteScale = EditorGUILayout.Slider("Local unit/building scale", spriteScale, .75f, 1.25f);
+            bool authored = view != null ? view.IsAuthoredWorld : authoredProfile;
+            zoom = EditorGUILayout.Slider("Zoom", zoom, authored ? ClassicCameraRig.AuthoredMinimumZoom : ClassicCameraRig.MinimumZoom, ClassicCameraRig.MaximumZoom);
+            spriteScale = EditorGUILayout.Slider("Local unit/building scale", spriteScale, authored ? .625f : .75f, 1.25f);
             using (new EditorGUI.DisabledScope(!ready))
             {
                 if (GUILayout.Button("Read current camera / scale"))
@@ -306,15 +310,21 @@ namespace Aoc.Editor
         {
             EditorGUILayout.LabelField("Measured camera profile",EditorStyles.boldLabel);
             EditorGUILayout.HelpBox("Click the origin and positive endpoints of two equal perpendicular ground edges. Do not use arbitrary building edges. Enter their independently established world distance; an unknown distance means no calibrated zoom.",MessageType.Info);
+            authoredProfile = EditorGUILayout.Toggle("Authored map profile", authoredProfile);
+            strategicReference = EditorGUILayout.Toggle("Strategic reference capture", strategicReference);
+            referenceMapId = EditorGUILayout.TextField("Reference map ID (optional)", referenceMapId);
+            referenceSeason = (WorldSeason)EditorGUILayout.EnumPopup("Reference season", referenceSeason);
             distance = EditorGUILayout.FloatField("Equal edge world distance",distance);
-            if (reference.Texture != null && reference.Count >= 3 && ClassicFidelityPose.TryFit(reference.X, reference.Z, distance, reference.Texture.height, out var fit, out float error))
+            EditorGUILayout.HelpBox("Use the original map catalog ID for authored map evidence. For runtime candidate evidence, use F8; manually measured candidate images are not version-certified.", MessageType.Info);
+            if (reference.Texture != null && reference.Count >= 3 && ClassicFidelityPose.TryFit(reference.X, reference.Z, distance, reference.Texture.height, out var fit, out float error) &&
+                !strategicReference && (authoredProfile || fit.Zoom >= ClassicCameraRig.MinimumZoom && spriteScale >= .75f))
             {
                 EditorGUILayout.LabelField("Fit",$"{fit.Pitch:F2}° / {fit.Yaw:F2}° / {fit.Zoom:F2} | residual {error:P2}");
                 if (GUILayout.Button("Use measured camera in preview sliders")) { pitch=fit.Pitch; yaw=fit.Yaw; zoom=fit.Zoom; }
-                if (GUILayout.Button("Save measured camera.json (local)"))
+                if (GUILayout.Button(authoredProfile ? "Save measured camera-authored.json (local)" : "Save measured camera.json (local)"))
                 {
                     string folder = Path.Combine(System.IO.Path.GetDirectoryName(Application.dataPath),"LocalClassicArt");
-                    string path = Path.Combine(folder,"camera.json");
+                    string path = Path.Combine(folder,authoredProfile ? "camera-authored.json" : "camera.json");
                     if (!File.Exists(path) || EditorUtility.DisplayDialog("Replace local profile?",path,"Replace","Cancel"))
                     {
                         var profile = new Profile { pitch=fit.Pitch,yaw=fit.Yaw,zoom=fit.Zoom,relativeResidual=error,
@@ -340,7 +350,12 @@ namespace Aoc.Editor
             string path=EditorUtility.SaveFilePanel("Save measured capture","",source+"-measurements","json");
             if (string.IsNullOrEmpty(path)) return;
             var data=new Measurements { width=sample.Texture.width,height=sample.Texture.height,image=System.IO.Path.GetFileName(sample.Path),
-                source=source,axisX=sample.X,axisZ=sample.Z,topBarPixels=top,bottomBarPixels=bottom,
+                source=source, reference=source=="original" ? "Celtic Kings: Rage of War" : "",
+                cameraMode=strategicReference ? "strategic" : "tactical", nativeMapId=referenceMapId.Trim(),
+                season=referenceSeason.ToString(),
+                groundAxisWorldDistance=distance > 0 && !float.IsInfinity(distance) ? distance : 0f,
+                hasGroundAxisWorldDistance=distance > 0 && !float.IsInfinity(distance),
+                axisX=sample.X,axisZ=sample.Z,topBarPixels=top,bottomBarPixels=bottom,
                 objectLabel=objectLabel,hasObjectMeasurement=sample.Count==5 && sample.ObjectSize.x>0 && sample.ObjectSize.y>0,
                 objectSizePixels=sample.Count==5 ? sample.ObjectSize : Vector2.zero };
             try { File.WriteAllText(path,JsonUtility.ToJson(data,true)); status="Saved measurements: "+path; }

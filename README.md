@@ -1,4 +1,17 @@
-# Age of Conquest — 0.6.7.15 Complete Classic Visuals (candidate)
+# Age of Conquest — 0.6.7.16 Complete Classic Visuals (acceptance candidate)
+
+## Complete Visual Acceptance (0.6.7.16, open)
+
+This checkpoint fixes the Fidelity Lab authored zoom/profile mismatch, records authored map and owner identity in F8 schema-4 captures, adds hashed CSV benchmark metadata, and introduces a 45-case visual/lifecycle review (22 authored maps, 17 thematic groups, six lifecycle checks). It is not a visual parity certification. The owner supplied a 25/25 source-checked local art verification for 0.6.7.15; seven available packs were independently reverified unchanged. No art regeneration is required for this source batch.
+
+```powershell
+dotnet test Developer/AgeOfConquest.Dev.sln -c Release
+py -3 tools/run-classic-acceptance.py --final
+py -3 tools/review-classic-visual.py --output TestResults/visual-0.6.7.16-draft.json
+```
+
+See `docs/ck/CK-0.6.7.16_VISUAL_ACCEPTANCE_CHECKPOINT.md` for matched original/candidate observations, F8, benchmark import and lifecycle checks. 226 Python tests passed. The managed/Unity runner was blocked here; actual runtime, visual, performance and final acceptance remain open.
+
 
 ## Camera Calibration & Complete Local Art Pipeline (0.6.7.15, candidate)
 

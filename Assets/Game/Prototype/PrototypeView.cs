@@ -152,11 +152,13 @@ namespace Aoc.Prototype
         private Material[] factionMaterials;
         private ClassicMatchOptions matchOptions;
         private NativeMatchPlan nativePlan;
+        private string nativeMapId;
         /// <summary>Configure the authored development match before scene initialization.</summary>
-        public void ConfigureNativePlan(NativeMatchPlan plan)
+        public void ConfigureNativePlan(NativeMatchPlan plan, string mapId = null)
         {
             if (match!=null) throw new InvalidOperationException("Configure the authored world before Start.");
             nativePlan=plan??throw new ArgumentNullException(nameof(plan));
+            nativeMapId=mapId;
         }
         public void ConfigurePlayers(ClassicMatchOptions options) { if (match != null) throw new InvalidOperationException("Configure players before Start."); matchOptions = options; }
         private float accumulator;
@@ -199,6 +201,7 @@ namespace Aoc.Prototype
         public bool IsReady { get; private set; }
         public bool IsPaused => paused;
         public int SimulationTick => match?.Tick ?? 0;
+        public bool IsAuthoredWorld => nativePlan != null;
 
         /// <summary>Enable the frontend-specific control hint without changing simulation ownership.</summary>
         public void AttachFrontend() => frontendAttached = true;
@@ -669,7 +672,9 @@ namespace Aoc.Prototype
                     string path = ClassicVisualCapture.Capture(view, cameraRig, BattleLayout, terrainSeed,
                         EffectiveMapSeed, match.Tick, MapValidation == null ? "" : MapValidation.Fingerprint.ToString(),
                         chunkRenderer.UsesLocalClassicSurface ? "local-classic" : chunkRenderer.UsesClassicSurface ? "packaged-classic" : "fallback",
-                        FidelitySnapshot());
+                        FidelitySnapshot(), nativePlan != null, nativeMapId,
+                        nativePlan?.ExperimentalGatePanelsEnabled ?? false, nativePlan?.ExperimentalAccessEnabled ?? false,
+                        nativePlan?.ExperimentalWaterEnabled ?? false, nativePlan?.SourceOwnerCodeAt(0) ?? -1);
                     Debug.Log("AOC visual capture requested: " + path);
                 }
                 catch (Exception ex) { Debug.LogWarning("AOC visual capture failed: " + ex.Message); }

@@ -31,7 +31,7 @@ def metrics(data):
     result = axis_metrics(x, z)
     # A relative angle alone cannot detect a change in tactical world scale.
     # Require an explicit, independently measured world span on both sides.
-    if "groundAxisWorldDistance" in data:
+    if "groundAxisWorldDistance" in data and data.get("hasGroundAxisWorldDistance", True):
         span = float(data["groundAxisWorldDistance"])
         if not math.isfinite(span) or span <= 0:
             raise ValueError("Invalid measured ground-axis distance.")

@@ -21,6 +21,15 @@ namespace Aoc.Prototype
         private bool done;
         internal string ReportPath { get; private set; }
 
+        [Serializable]
+        private sealed class ReportMetadata
+        {
+            public int schema = 1;
+            public string gameVersion, unityVersion, operatingSystem, cpu, gpu, graphicsApi, cameraMode = "tactical", csvSha256;
+            public int requestedUnits, sampleCount, warmupFrames, stableWarmupFrames, seed, vSync, targetFrameRate, graphicsMemoryMB;
+            public bool editor, localArtRequested, optimizedAtlases, fog, infrastructure;
+        }
+
         private struct Sample
         {
             internal int Tick, Alive, Sprites, Local, Shadows, Batches, Pending, Failed, R8, Width, Height, Arrows, Walls, Services;
@@ -101,7 +110,25 @@ namespace Aoc.Prototype
                 csv.AppendFormat(CultureInfo.InvariantCulture,"{0},{1},{2},{3},{4},{5},{6},{7},{8},{9},{10},{11},{12},{13:F4},{14:F4},{15:F4},{16},{17},{18:F4},{19:F4},{20},{21},{22},{23},{24},{25},{26},{27},{28}\n",
                     s.Tick,s.Alive,s.Sprites,s.Local,s.Shadows,s.Batches,s.Pending,s.Failed,s.R8,s.UnitBytes,s.ShadowBytes,s.Width,s.Height,s.FrameMs,s.SpriteCpuMs,s.UploadMs,s.ManagedBytes,s.TotalAllocatedBytes,s.DeviceCpuMs,s.DeviceGpuMs,s.Arrows,s.Walls,s.WallBytes,s.DroppedArrows,s.Services,s.ServiceBytes,s.Effects,s.EffectEvents,s.DroppedEffects);
             }
-            File.WriteAllText(stem+".csv",csv.ToString());
+            string csvPath = stem + ".csv";
+            File.WriteAllText(csvPath, csv.ToString());
+            string csvHash;
+            using (var stream = File.OpenRead(csvPath))
+            using (var sha = System.Security.Cryptography.SHA256.Create())
+                csvHash = BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "").ToLowerInvariant();
+            var metadata = new ReportMetadata
+            {
+                gameVersion = Application.version, unityVersion = Application.unityVersion,
+                operatingSystem = SystemInfo.operatingSystem, cpu = SystemInfo.processorType,
+                gpu = SystemInfo.graphicsDeviceName, graphicsApi = SystemInfo.graphicsDeviceType.ToString(),
+                graphicsMemoryMB = SystemInfo.graphicsMemorySize, requestedUnits = requestedUnits,
+                sampleCount = count, warmupFrames = warmup, stableWarmupFrames = stable,
+                seed = view.EffectiveMapSeed, vSync = QualitySettings.vSyncCount,
+                targetFrameRate = Application.targetFrameRate, editor = Application.isEditor,
+                localArtRequested = localArt, optimizedAtlases = optimizedAtlases,
+                fog = view.FogEnabled, infrastructure = view.InfrastructureEnabled, csvSha256 = csvHash
+            };
+
             var text = new StringBuilder();
             text.AppendLine("CK-12.12 classic world rendering benchmark (device timings may be delayed or unsupported)");
             text.AppendLine($"Unity={Application.unityVersion}; game={Application.version}; editor={Application.isEditor}; CPU={SystemInfo.processorType}; GPU={SystemInfo.graphicsDeviceName}; API={SystemInfo.graphicsDeviceType}; VRAM reported MB={SystemInfo.graphicsMemorySize}; OS={SystemInfo.operatingSystem}");
@@ -121,8 +148,9 @@ namespace Aoc.Prototype
             AppendDeviceStats(text, "Unity device CPU", samples, count, false);
             AppendDeviceStats(text, "Unity device GPU", samples, count, true);
             text.AppendLine("Not a PASS/FAIL threshold. Live population can fall due to normal combat; submitted sprites are camera/chunk-filtered and need not equal living population. Local pack fallback and pending uploads are reported; compare identical resolution, seed, camera path and pack selection.");
-            ReportPath = stem+".txt";
-            File.WriteAllText(ReportPath,text.ToString());
+            File.WriteAllText(stem + ".txt", text.ToString());
+            File.WriteAllText(stem + ".json", JsonUtility.ToJson(metadata, true));
+            ReportPath = stem + ".txt";
             Debug.Log("AOC classic rendering benchmark: " + ReportPath + "\n" + text);
         }
 
