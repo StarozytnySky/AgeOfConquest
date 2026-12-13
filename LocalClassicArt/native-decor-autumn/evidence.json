@@ -1615,5 +1615,107 @@
       "frameDuration": 200,
       "duration": 1000
     }
+  ],
+  "wreckAnimations": [
+    {
+      "id": "boat_wreck",
+      "entity": "ENTITIES\\MAPOBJECTS\\WATEROBJECTS\\BOAT_WRECK\\BOAT_WRECK.ENT.XML",
+      "entitySha256": "2cfec4b34774d31c496a2d6358b31b97c10fa837282779080156d789823c43f1",
+      "rows": 5,
+      "frameDuration": 200,
+      "duration": 1000,
+      "layers": [
+        {
+          "source": "ENTITIES\\MAPOBJECTS\\WATEROBJECTS\\BOAT_WRECK\\BOAT_WRECK.RLE.MMP",
+          "sha256": "1d59cd6ca42544cc0932f796dd8a1d299a8d80628456b906addd91bea9aa3b1f",
+          "rows": 5,
+          "opacity": 100,
+          "mode": "normal"
+        },
+        {
+          "source": "ENTITIES\\MAPOBJECTS\\WATEROBJECTS\\BOAT_WRECK\\BOAT_WRECK_SHADOW.RLE.MMP",
+          "sha256": "eef03a329607dc0ec4db1b6c7851a9b848600b89757bb856adb4f95f8a62dd63",
+          "rows": 5,
+          "opacity": 100,
+          "mode": "shadow"
+        },
+        {
+          "source": "ENTITIES\\MAPOBJECTS\\WATEROBJECTS\\BOAT_WRECK\\BOAT_WRECK_R.RLE.MMP",
+          "sha256": "e4e3e063c075af0d5c3aadcf4053aa1bbd917c58b10249f4cb6c238e93f638ff",
+          "rows": 5,
+          "opacity": 50,
+          "mode": "normal"
+        }
+      ]
+    },
+    {
+      "id": "ship_wreck",
+      "entity": "ENTITIES\\MAPOBJECTS\\SHIP_WRECK\\SHIP_WRECK.ENT.XML",
+      "entitySha256": "989e9ce4170375cba0e39d588568f4b2bea97b4412724586b79eb5d32222e831",
+      "rows": 5,
+      "frameDuration": 200,
+      "duration": 1000,
+      "layers": [
+        {
+          "source": "ENTITIES\\MAPOBJECTS\\SHIP_WRECK\\SHIP_WRECK.RLE.MMP",
+          "sha256": "f66a80048b80291983566f3dcd5b1250e9964374286dcd0f2fc92a6dd0c1d384",
+          "rows": 1,
+          "opacity": 100,
+          "mode": "normal"
+        },
+        {
+          "source": "ENTITIES\\MAPOBJECTS\\SHIP_WRECK\\SHIP_WRECK_SHADOW.RLE.MMP",
+          "sha256": "01f6277fe530f6c7cc217e9e1c8e206908a321c8f62b6f114d9d119ca5cb3424",
+          "rows": 1,
+          "opacity": 100,
+          "mode": "shadow"
+        },
+        {
+          "source": "ENTITIES\\MAPOBJECTS\\SHIP_WRECK\\SHIP_WRECK_SAIL.RLE.MMP",
+          "sha256": "9069be3894841a71a5ae4dc9d892eccaf7b2f43ffdf1fe673667d2b071b2ac95",
+          "rows": 5,
+          "opacity": 100,
+          "mode": "normal"
+        },
+        {
+          "source": "ENTITIES\\MAPOBJECTS\\SHIP_WRECK\\SHIP_WRECK_REFLECTION.RLE.MMP",
+          "sha256": "31964347215475c6841f270e7779ec6583724e8f45e3daf613d9373bb91c6eb1",
+          "rows": 5,
+          "opacity": 50,
+          "mode": "normal"
+        }
+      ]
+    },
+    {
+      "id": "ship_wreck2",
+      "entity": "ENTITIES\\MAPOBJECTS\\SHIP_WRECK2\\SHIP_WRECK2.ENT.XML",
+      "entitySha256": "bb07e96783b011dcd4cdcd20523e3e87f43a780b4647efae841682ee7a8ccc07",
+      "rows": 5,
+      "frameDuration": 200,
+      "duration": 1000,
+      "layers": [
+        {
+          "source": "ENTITIES\\MAPOBJECTS\\SHIP_WRECK2\\SHIP_WRECK2.RLE.MMP",
+          "sha256": "49a9e72c9120a0ce7f8aa851f31e630987dfb2d69686b9ee5c4fa75a0da7aefa",
+          "rows": 5,
+          "opacity": 100,
+          "mode": "normal"
+        },
+        {
+          "source": "ENTITIES\\MAPOBJECTS\\SHIP_WRECK2\\SHIP_WRECK2_SHADOW.RLE.MMP",
+          "sha256": "a17aea68b979b3ab7c49a10d4f0b6b6af882a1df38bdd913040d6ae424732b01",
+          "rows": 5,
+          "opacity": 100,
+          "mode": "shadow"
+        },
+        {
+          "source": "ENTITIES\\MAPOBJECTS\\SHIP_WRECK2\\SHIP_WRECK2_REFLECTION.RLE.MMP",
+          "sha256": "7400d99d5f3051b6e714cfbf393905cce17171ad8d15163907e622d58b301094",
+          "rows": 5,
+          "opacity": 100,
+          "mode": "normal"
+        }
+      ]
+    }
   ]
 }

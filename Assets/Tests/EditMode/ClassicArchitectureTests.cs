@@ -268,6 +268,54 @@ namespace Aoc.Tests
         public void StructureLabelVisibility(bool diagnostics,bool selected,bool hovered,bool visible) =>
             Assert.That(PrototypeView.ShouldDrawStructureLabel(diagnostics,selected,hovered),Is.EqualTo(visible));
 
+
+        /// <summary>Validate the independent body, reflection and shadow slots in source order.</summary>
+        [TestCase(0,"boat_wreck-body-00")]
+        [TestCase(5,"boat_wreck-reflection-00")]
+        [TestCase(14,"boat_wreck-shadow-04")]
+        [TestCase(15,"ship_wreck-body-00")]
+        [TestCase(29,"ship_wreck-shadow-04")]
+        [TestCase(30,"ship_wreck2-body-00")]
+        [TestCase(44,"ship_wreck2-shadow-04")]
+        [TestCase(45,null)]
+        [TestCase(-1,null)]
+        public void WreckAtlasSlots(int slot,string expected) =>
+            Assert.That(LocalClassicArchitecturePack.WreckEntryId(slot),Is.EqualTo(expected));
+
+        /// <summary>Require the complete wreck descriptor, nonoverlapping crops and exact seasonal identity.</summary>
+        [Test]
+        public void WreckDescriptorValidation()
+        {
+            var value=Descriptor();
+            value.schema=12; value.season="spring";
+            value.entries=new LocalClassicArchitecturePack.Entry[45];
+            for (int i=0;i<45;i++)
+                value.entries[i]=new LocalClassicArchitecturePack.Entry {
+                    id=LocalClassicArchitecturePack.WreckEntryId(i),
+                    x=2+i%20*40,y=2+i/20*60,width=32,height=48
+                };
+            Assert.That(LocalClassicArchitecturePack.ValidNativeDecor(value,"spring",false,wreck:true),Is.True);
+            Assert.That(LocalClassicArchitecturePack.ValidNativeDecor(value,"winter",false,wreck:true),Is.False);
+            Assert.That(LocalClassicArchitecturePack.ValidNativeDecor(value,"spring",false),Is.False);
+            Assert.That(LocalClassicArchitecturePack.ValidNativeDecor(value,"spring",true,wreck:true),Is.False);
+            value.entries[5].id=value.entries[0].id;
+            Assert.That(LocalClassicArchitecturePack.ValidNativeDecor(value,"spring",false,wreck:true),Is.False);
+        }
+
+        /// <summary>Keep all three wreck layers on one clock and freeze remembered objects.</summary>
+        [TestCase(0,false,0)]
+        [TestCase(1,false,1)]
+        [TestCase(4,false,4)]
+        [TestCase(5,false,0)]
+        [TestCase(4,true,0)]
+        public void WreckLayerClock(int frame,bool frozen,int expected)
+        {
+            int tick=frame*Match.TicksPerSecond/5;
+            for (int layer=0;layer<3;layer++)
+                Assert.That(ClassicSettlementRenderer.MotionFrame(15+layer*5,5,tick,frozen),
+                    Is.EqualTo(15+layer*5+expected));
+        }
+
         /// <summary>Depth offsets do not move the image in the projected plane.</summary>
         [Test]
         public void LayerSortPreservesScreenCrop()

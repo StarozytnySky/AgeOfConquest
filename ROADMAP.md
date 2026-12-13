@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.16.11 (Native Terrain & Environment; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.7.16.12 (Native Environment & Animation Continuation; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 **0.6.7.10.8 hotfix 1:** Corrected the reported C# syntax errors in `ClassicMapTests.ExperimentalGateFixture` and the obsolete editor lookup in `ClassicFidelityLab.DrawLive`. Both fixture XML variants were independently parsed. Owner subsequently reported no remaining Unity compilation errors after Hotfix 1. NUnit and runtime acceptance remain open; no acceptance statuses changed.
@@ -40,7 +40,7 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 | Stage | Remaining scope | Status |
 | --- | --- | --- |
 | 0.6.6 | Complete Classic Gameplay | Audit source batch complete; two core rituals missing, 146 partial command cases awaiting paired observation; runtime acceptance open |
-| 0.6.7 | Complete Classic Visuals | 0.6.7.16.11 backlog candidate; 8/22 strict previews + 5 opt-in experimental candidates; 29 partial implementation tasks + C03 complete offline (runtime open), V01–V04 evidence tooling/source checks prepared, A06 deferred, V05 open. All 36 acceptance gates remain open; owner baseline runtime evidence recorded (Hotfix 1 below); post-fix acceptance still required. |
+| 0.6.7 | Complete Classic Visuals | 0.6.7.16.12 backlog candidate; 8/22 strict previews + 5 opt-in experimental candidates; 29 partial implementation tasks + C03 complete offline (runtime open), V01–V04 evidence tooling/source checks prepared, A06 deferred, V05 open. All 36 acceptance gates remain open; owner baseline runtime evidence recorded (Hotfix 1 below); post-fix acceptance still required. |
 | 0.6.8 | Save, Load & Replay | Open; authoritative state, command boundary, schema, integrity, autosave, replay and migrations |
 | 0.6.9 | Map & Scenario Editor | Open; original map/scenario semantics, validation, trigger and event editing |
 | 0.6.10 | Audio, Tutorial & Classic Polish | Open; tutorial, audio and original multiplayer modes before parity gate |
@@ -50,7 +50,7 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
 
 ### 0.6.7 — Complete Classic Visuals — consolidated remaining work (audit 2026-12-13)
 
-**Baseline:** 0.6.7.9 consolidated re-audit; current source candidate 0.6.7.16.11. The owner prioritized original authored maps over the random generator. All 36 acceptance tasks remain open (six architecture/map tasks, replacing the former five); A01–A05, U01–U06, E01–E06, H01–H06, T01–T04, C01–C02 have partial implementation (29/36); C03 is implemented and verified offline (1/36), with runtime fallback still open; A06 is deferred until Custom Map loading works. V01–V04 have evidence tooling or source checks advanced in 0.6.7.16, but no runtime acceptance; V05 remains open.
+**Baseline:** 0.6.7.9 consolidated re-audit; current source candidate 0.6.7.16.12. The owner prioritized original authored maps over the random generator. All 36 acceptance tasks remain open (six architecture/map tasks, replacing the former five); A01–A05, U01–U06, E01–E06, H01–H06, T01–T04, C01–C02 have partial implementation (29/36); C03 is implemented and verified offline (1/36), with runtime fallback still open; A06 is deferred until Custom Map loading works. V01–V04 have evidence tooling or source checks advanced in 0.6.7.16, but no runtime acceptance; V05 remains open.
 **Status:** Source implementation and offline checks are not runtime acceptance. Original streams 0.6.7.1–0.6.7.7 remain acceptance categories. Continuation batches below are implementation packages; use larger batches when practical. The additional map task is a scope clarification, not a new game mode or a visual parity percentage.
 
 **Scope:** original Celtic Kings: Rage of War only. Adventure is optional and deferred. Remastered HD is blocked. Gameplay-dependent corrections (e.g. fortress collision, authoritative projectile impacts, rituals, neutral control) must be tracked against 0.6.6 as well; do not silently change simulation balance in a graphics-only patch. New graphics technologies or HD assets are not required here. Full multi-hour soak and cross-system release acceptance remain in 0.6.11; 0.6.7 still requires its own visual/runtime evidence and representative 20k full-render verification.
@@ -280,6 +280,7 @@ User reported that all requested 0.6.5.1 tests passed. No individual logs were s
   - **0.6.7.10.6:** 192 bodies/123 shadows, zero unsupported entries per seasonal selected catalog; all 945 atlas crops checked. 40 direct-color frames independently decoded; Riverside coverage 1,223/1,223 grid and 133/133 selected static records. Animation, depth and runtime acceptance remain open.
   - **0.6.7.14:** 80 source fish frames (720 ms loop), 240 verified seasonal crops, optional separate atlas, visible-only instanced animation and reduced-motion freeze; all previous static art byte-identical. 26/27/14 multi-row seasonal decoration declarations audited; 18/19/6 timing mismatches retained. Tree wind, fish movement and native shadow parity open.
   - **0.6.7.16.11:** Oak stump: seven source frames at 200 ms; 31 motion rows per season, old 24-row atlas remains accepted. Verified all 93 crops, including 72 prior crops; 18 existing other atlas files identical. Source trigger and wreck/tree/crop behavior remain open.
+  - **0.6.7.16.12:** All three wrecks now use 45 independently exported body/reflection/shadow crops per season, shared 1000 ms clock and static fallback. 135/135 crops verified; 24 previous files identical. Exact native depth/blend, GPU and paired runtime comparison remain open. Tree/crop mapping remains unproven (43 seasonal declarations).
 - [ ] **T04 — Verify + correct:** Compare terrain elevation/relief, fog explored/unexplored presentation, territory/strategic overlay, weather and day/night only as supported by original Classic; identify deliberate AoC-only presentation rather than silently treating it as native.
   - **Acceptance:** Paired map scenes, tactical/strategic transitions, no private information leaks, no invented native effects.
   - **0.6.7.10.5:** Raw height conversion 22 mm/sample fitted to original screenshot; native light and remaining presentation acceptance open.
@@ -1259,9 +1260,16 @@ Verification for 0.6.7.7: 127/127 Python tests passed across 14 suites; nine C# 
 - Evidence: `docs/ck/CK-0.6.7.16.10_NATIVE_COMMAND_CHECKPOINT.md` and `docs/ck/CK-0.6.7.16.10_NATIVE_COMMAND_EVIDENCE.json`.
 
 
-## Current continuation — 0.6.7.16.11
+## Historical continuation — 0.6.7.16.11
 
 - T01–T04 advance: audit all 56 original masks (224/224 corner polarity checks; rectangular edges disagree), add an opt-in F12 continuous-edge normalized blend, off by default. Correct Roman-road shore classification; 22 maps / 1,724,950 interior patches audited, 26 additional shallow-land patches (33,376 total), no pathfinding or collision changes. Expand the local decoration motion atlas to 31 frames per season, including seven oak-stump rows at 200 ms (1400 ms cycle); accept old 24-row schema and freeze reduced/remembered motion. All 93 motion crops verified against source; 72 prior crops identical, 18 static/shadow/fish files byte-identical. 195 bodies, 125 shadows and zero unsupported selected variants per season. Capture actual weather, daylight, wind and preview flags separately from configured mode; source Fogs/Watersteps declarations audited, no unsupported native weather or fog equation inferred. 269/269 Python tests in 29 suites; 13 additional NUnit cases authored, not run. C03 historical offline completion retained, changed native-decor exports reverified. All 36 runtime acceptance gates remain open.
 - Status: 0/36 runtime acceptance; 29 partial, 1 complete offline (runtime open), 4 verification advanced, 2 other open (A06 deferred; V05 open).
 - Next: source-backed multi-layer wreck animations, tree/crop timing, water cadence, native fog and paired runtime comparison; preserve Adventure deferral and HD block.
 - Evidence: `docs/ck/CK-0.6.7.16.11_NATIVE_ENVIRONMENT_CHECKPOINT.md` and `docs/ck/CK-0.6.7.16.11_NATIVE_ENVIRONMENT_EVIDENCE.json`.
+
+## Current continuation — 0.6.7.16.12
+
+- T03 advance: separate native wreck hull/sail, reflection and shadow animation layers for all three variants (five frames, 200 ms each, 1000 ms cycle). Schema 12 optional atlas, 45 crops per season; 135/135 crops and anchors checked, all 24 previous atlas/descriptor files byte-identical. Additional 16 MiB atlas loaded only on authored wreck maps; static fallback for old packs, frozen remembered/reduced motion, hidden unexplored. F8 records actual pack and visible wreck count. 15 wrecks across four of 22 source scenarios. T01/T02/T04 evidence: 43 seasonal tree/crop timing mismatches; source Mist/Fogs share clouds art; Watersteps duration confirmed but trigger unresolved. No speculative water, terrain or fog change. 270/270 Python tests in 29 suites; 15 additional NUnit cases authored, not run. C03 historical offline completion retained, no runtime acceptance gate closed.
+- Status: 0/36 runtime acceptance; 29 partial, 1 complete offline (runtime open), 4 verification advanced, 2 other open (A06 deferred; V05 open).
+- Next: tree/crop timing, water cadence, fog and source-backed rendering; preserve HD block and Adventure deferral.
+- Evidence: `docs/ck/CK-0.6.7.16.12_NATIVE_ENVIRONMENT_CHECKPOINT.md` and `docs/ck/CK-0.6.7.16.12_NATIVE_ENVIRONMENT_EVIDENCE.json`.

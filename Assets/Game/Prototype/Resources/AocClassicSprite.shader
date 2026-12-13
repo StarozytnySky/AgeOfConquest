@@ -15,6 +15,7 @@ Shader "AgeOfConquest/ClassicSprite"
         _DstBlend ("Destination blend", Float) = 0
         _ZWrite ("Depth write", Float) = 1
         _Opacity ("Body layer opacity", Float) = 1
+        _SourceAlpha ("Preserve source alpha", Float) = 0
         _SpriteDepthScale ("Tactical sprite depth band", Float) = 1
     }
     SubShader
@@ -33,7 +34,7 @@ Shader "AgeOfConquest/ClassicSprite"
             #pragma multi_compile_instancing
             #include "UnityCG.cginc"
             sampler2D _MainTex;
-            float _Shadow, _TeamRemap, _AtlasShadow, _AtlasShadowR8, _IndexedTeam, _SpriteDepthScale, _RememberedShade, _Opacity;
+            float _Shadow, _TeamRemap, _AtlasShadow, _AtlasShadowR8, _IndexedTeam, _SpriteDepthScale, _RememberedShade, _Opacity, _SourceAlpha;
             UNITY_INSTANCING_BUFFER_START(Props)
                 UNITY_DEFINE_INSTANCED_PROP(float4, _Frame)
                 UNITY_DEFINE_INSTANCED_PROP(float4, _Tint)
@@ -75,7 +76,7 @@ Shader "AgeOfConquest/ClassicSprite"
                 c.rgb = lerp(c.rgb,input.tint.rgb * (.35 + .65*max(c.r,c.b)),mask);
                 // Remembered settlements remain dim even when ground fog can no longer cut their cards.
                 c.rgb = lerp(c.rgb,float3(.025,.035,.04),_RememberedShade * input.tint.a * (145.0/255.0));
-                return float4(c.rgb,_Opacity);
+                return float4(c.rgb,_Opacity * lerp(1,c.a,_SourceAlpha));
             }
             ENDCG
         }

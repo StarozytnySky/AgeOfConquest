@@ -1,0 +1,1395 @@
+{
+  "version": "0.6.7.16.12",
+  "base": "0.6.7.16.11",
+  "source": "Celtic Kings: Rage of War",
+  "seasons": {
+    "spring": {
+      "previous_atlases_identical": {
+        "shadows.png": true,
+        "motion.json": true,
+        "fish.json": true,
+        "architecture.png": true,
+        "shadows.json": true,
+        "motion.png": true,
+        "architecture.json": true,
+        "fish.png": true
+      },
+      "wreck_entries": 45,
+      "wreck_verified_crops": 45,
+      "atlas_size": [
+        2048,
+        2048
+      ],
+      "atlas_sha256": "fc6a9e6e22d1862a0bb22a13d9660a85daa4f8426081e3e9f1aba9e235ff3731",
+      "source": [
+        {
+          "id": "boat_wreck",
+          "entity": "ENTITIES\\MAPOBJECTS\\WATEROBJECTS\\BOAT_WRECK\\BOAT_WRECK.ENT.XML",
+          "entitySha256": "2cfec4b34774d31c496a2d6358b31b97c10fa837282779080156d789823c43f1",
+          "rows": 5,
+          "frameDuration": 200,
+          "duration": 1000,
+          "layers": [
+            {
+              "source": "ENTITIES\\MAPOBJECTS\\WATEROBJECTS\\BOAT_WRECK\\BOAT_WRECK.RLE.MMP",
+              "sha256": "1d59cd6ca42544cc0932f796dd8a1d299a8d80628456b906addd91bea9aa3b1f",
+              "rows": 5,
+              "opacity": 100,
+              "mode": "normal"
+            },
+            {
+              "source": "ENTITIES\\MAPOBJECTS\\WATEROBJECTS\\BOAT_WRECK\\BOAT_WRECK_SHADOW.RLE.MMP",
+              "sha256": "eef03a329607dc0ec4db1b6c7851a9b848600b89757bb856adb4f95f8a62dd63",
+              "rows": 5,
+              "opacity": 100,
+              "mode": "shadow"
+            },
+            {
+              "source": "ENTITIES\\MAPOBJECTS\\WATEROBJECTS\\BOAT_WRECK\\BOAT_WRECK_R.RLE.MMP",
+              "sha256": "e4e3e063c075af0d5c3aadcf4053aa1bbd917c58b10249f4cb6c238e93f638ff",
+              "rows": 5,
+              "opacity": 50,
+              "mode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "ship_wreck",
+          "entity": "ENTITIES\\MAPOBJECTS\\SHIP_WRECK\\SHIP_WRECK.ENT.XML",
+          "entitySha256": "989e9ce4170375cba0e39d588568f4b2bea97b4412724586b79eb5d32222e831",
+          "rows": 5,
+          "frameDuration": 200,
+          "duration": 1000,
+          "layers": [
+            {
+              "source": "ENTITIES\\MAPOBJECTS\\SHIP_WRECK\\SHIP_WRECK.RLE.MMP",
+              "sha256": "f66a80048b80291983566f3dcd5b1250e9964374286dcd0f2fc92a6dd0c1d384",
+              "rows": 1,
+              "opacity": 100,
+              "mode": "normal"
+            },
+            {
+              "source": "ENTITIES\\MAPOBJECTS\\SHIP_WRECK\\SHIP_WRECK_SHADOW.RLE.MMP",
+              "sha256": "01f6277fe530f6c7cc217e9e1c8e206908a321c8f62b6f114d9d119ca5cb3424",
+              "rows": 1,
+              "opacity": 100,
+              "mode": "shadow"
+            },
+            {
+              "source": "ENTITIES\\MAPOBJECTS\\SHIP_WRECK\\SHIP_WRECK_SAIL.RLE.MMP",
+              "sha256": "9069be3894841a71a5ae4dc9d892eccaf7b2f43ffdf1fe673667d2b071b2ac95",
+              "rows": 5,
+              "opacity": 100,
+              "mode": "normal"
+            },
+            {
+              "source": "ENTITIES\\MAPOBJECTS\\SHIP_WRECK\\SHIP_WRECK_REFLECTION.RLE.MMP",
+              "sha256": "31964347215475c6841f270e7779ec6583724e8f45e3daf613d9373bb91c6eb1",
+              "rows": 5,
+              "opacity": 50,
+              "mode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "ship_wreck2",
+          "entity": "ENTITIES\\MAPOBJECTS\\SHIP_WRECK2\\SHIP_WRECK2.ENT.XML",
+          "entitySha256": "bb07e96783b011dcd4cdcd20523e3e87f43a780b4647efae841682ee7a8ccc07",
+          "rows": 5,
+          "frameDuration": 200,
+          "duration": 1000,
+          "layers": [
+            {
+              "source": "ENTITIES\\MAPOBJECTS\\SHIP_WRECK2\\SHIP_WRECK2.RLE.MMP",
+              "sha256": "49a9e72c9120a0ce7f8aa851f31e630987dfb2d69686b9ee5c4fa75a0da7aefa",
+              "rows": 5,
+              "opacity": 100,
+              "mode": "normal"
+            },
+            {
+              "source": "ENTITIES\\MAPOBJECTS\\SHIP_WRECK2\\SHIP_WRECK2_SHADOW.RLE.MMP",
+              "sha256": "a17aea68b979b3ab7c49a10d4f0b6b6af882a1df38bdd913040d6ae424732b01",
+              "rows": 5,
+              "opacity": 100,
+              "mode": "shadow"
+            },
+            {
+              "source": "ENTITIES\\MAPOBJECTS\\SHIP_WRECK2\\SHIP_WRECK2_REFLECTION.RLE.MMP",
+              "sha256": "7400d99d5f3051b6e714cfbf393905cce17171ad8d15163907e622d58b301094",
+              "rows": 5,
+              "opacity": 100,
+              "mode": "normal"
+            }
+          ]
+        }
+      ],
+      "unresolved_timing": [
+        {
+          "id": "crops1",
+          "entity": "DECORS\\CORNSMALL\\CORN_SMALL_S1.ENT.XML",
+          "animation": "cornsm_s1",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "crops2",
+          "entity": "DECORS\\CORNBIG\\CORN_BIG_S1.ENT.XML",
+          "animation": "cornbig_s1",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "cropsfield",
+          "entity": "DECORS\\NIVA1_S\\NIVA1_S.ENT.XML",
+          "animation": "niva1 s",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-001",
+          "entity": "DECORS\\3LTREES\\TR4\\S\\TR4_S.ENT.XML",
+          "animation": "test_tree",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-013",
+          "entity": "DECORS\\3LTREES\\TR1\\S\\TR1_S.ENT.XML",
+          "animation": "test_tree",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-014",
+          "entity": "DECORS\\3LTREES\\TR2\\S\\TR2_S.ENT.XML",
+          "animation": "test_tree",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-015",
+          "entity": "DECORS\\3LTREES\\TR3\\S\\TR3_S.ENT.XML",
+          "animation": "test_tree",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-016",
+          "entity": "DECORS\\3LTREES\\TR5\\S\\TR5_S.ENT.XML",
+          "animation": "test_tree",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-017",
+          "entity": "DECORS\\3LTREES\\TR6\\S\\TR6_S.ENT.XML",
+          "animation": "test_tree",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-018",
+          "entity": "DECORS\\3LTREES\\TR7\\S\\TR7_S.ENT.XML",
+          "animation": "test_tree",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-027",
+          "entity": "DECORS\\SHU1\\SHU1_S.ENT.XML",
+          "animation": "test_tree",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-028",
+          "entity": "DECORS\\SHU2\\SHU2_A.ENT.XML",
+          "animation": "test_tree",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-029",
+          "entity": "DECORS\\SHU3\\SHU3_S.ENT.XML",
+          "animation": "test_tree",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-022",
+          "entity": "DECORS\\TR91\\S\\TR91_S.ENT.XML",
+          "animation": "niva1 a",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-023",
+          "entity": "DECORS\\TR92\\S\\TR92_S.ENT.XML",
+          "animation": "niva1 a",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-049",
+          "entity": "DECORS\\NIVA1_S\\NIVA1_S.ENT.XML",
+          "animation": "niva1 s",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-052",
+          "entity": "DECORS\\CORNSMALL\\CORN_SMALL_S1.ENT.XML",
+          "animation": "cornsm_s1",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-053",
+          "entity": "DECORS\\CORNBIG\\CORN_BIG_S1.ENT.XML",
+          "animation": "cornbig_s1",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        }
+      ]
+    },
+    "autumn": {
+      "previous_atlases_identical": {
+        "shadows.png": true,
+        "motion.json": true,
+        "fish.json": true,
+        "architecture.png": true,
+        "shadows.json": true,
+        "motion.png": true,
+        "architecture.json": true,
+        "fish.png": true
+      },
+      "wreck_entries": 45,
+      "wreck_verified_crops": 45,
+      "atlas_size": [
+        2048,
+        2048
+      ],
+      "atlas_sha256": "fc6a9e6e22d1862a0bb22a13d9660a85daa4f8426081e3e9f1aba9e235ff3731",
+      "source": [
+        {
+          "id": "boat_wreck",
+          "entity": "ENTITIES\\MAPOBJECTS\\WATEROBJECTS\\BOAT_WRECK\\BOAT_WRECK.ENT.XML",
+          "entitySha256": "2cfec4b34774d31c496a2d6358b31b97c10fa837282779080156d789823c43f1",
+          "rows": 5,
+          "frameDuration": 200,
+          "duration": 1000,
+          "layers": [
+            {
+              "source": "ENTITIES\\MAPOBJECTS\\WATEROBJECTS\\BOAT_WRECK\\BOAT_WRECK.RLE.MMP",
+              "sha256": "1d59cd6ca42544cc0932f796dd8a1d299a8d80628456b906addd91bea9aa3b1f",
+              "rows": 5,
+              "opacity": 100,
+              "mode": "normal"
+            },
+            {
+              "source": "ENTITIES\\MAPOBJECTS\\WATEROBJECTS\\BOAT_WRECK\\BOAT_WRECK_SHADOW.RLE.MMP",
+              "sha256": "eef03a329607dc0ec4db1b6c7851a9b848600b89757bb856adb4f95f8a62dd63",
+              "rows": 5,
+              "opacity": 100,
+              "mode": "shadow"
+            },
+            {
+              "source": "ENTITIES\\MAPOBJECTS\\WATEROBJECTS\\BOAT_WRECK\\BOAT_WRECK_R.RLE.MMP",
+              "sha256": "e4e3e063c075af0d5c3aadcf4053aa1bbd917c58b10249f4cb6c238e93f638ff",
+              "rows": 5,
+              "opacity": 50,
+              "mode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "ship_wreck",
+          "entity": "ENTITIES\\MAPOBJECTS\\SHIP_WRECK\\SHIP_WRECK.ENT.XML",
+          "entitySha256": "989e9ce4170375cba0e39d588568f4b2bea97b4412724586b79eb5d32222e831",
+          "rows": 5,
+          "frameDuration": 200,
+          "duration": 1000,
+          "layers": [
+            {
+              "source": "ENTITIES\\MAPOBJECTS\\SHIP_WRECK\\SHIP_WRECK.RLE.MMP",
+              "sha256": "f66a80048b80291983566f3dcd5b1250e9964374286dcd0f2fc92a6dd0c1d384",
+              "rows": 1,
+              "opacity": 100,
+              "mode": "normal"
+            },
+            {
+              "source": "ENTITIES\\MAPOBJECTS\\SHIP_WRECK\\SHIP_WRECK_SHADOW.RLE.MMP",
+              "sha256": "01f6277fe530f6c7cc217e9e1c8e206908a321c8f62b6f114d9d119ca5cb3424",
+              "rows": 1,
+              "opacity": 100,
+              "mode": "shadow"
+            },
+            {
+              "source": "ENTITIES\\MAPOBJECTS\\SHIP_WRECK\\SHIP_WRECK_SAIL.RLE.MMP",
+              "sha256": "9069be3894841a71a5ae4dc9d892eccaf7b2f43ffdf1fe673667d2b071b2ac95",
+              "rows": 5,
+              "opacity": 100,
+              "mode": "normal"
+            },
+            {
+              "source": "ENTITIES\\MAPOBJECTS\\SHIP_WRECK\\SHIP_WRECK_REFLECTION.RLE.MMP",
+              "sha256": "31964347215475c6841f270e7779ec6583724e8f45e3daf613d9373bb91c6eb1",
+              "rows": 5,
+              "opacity": 50,
+              "mode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "ship_wreck2",
+          "entity": "ENTITIES\\MAPOBJECTS\\SHIP_WRECK2\\SHIP_WRECK2.ENT.XML",
+          "entitySha256": "bb07e96783b011dcd4cdcd20523e3e87f43a780b4647efae841682ee7a8ccc07",
+          "rows": 5,
+          "frameDuration": 200,
+          "duration": 1000,
+          "layers": [
+            {
+              "source": "ENTITIES\\MAPOBJECTS\\SHIP_WRECK2\\SHIP_WRECK2.RLE.MMP",
+              "sha256": "49a9e72c9120a0ce7f8aa851f31e630987dfb2d69686b9ee5c4fa75a0da7aefa",
+              "rows": 5,
+              "opacity": 100,
+              "mode": "normal"
+            },
+            {
+              "source": "ENTITIES\\MAPOBJECTS\\SHIP_WRECK2\\SHIP_WRECK2_SHADOW.RLE.MMP",
+              "sha256": "a17aea68b979b3ab7c49a10d4f0b6b6af882a1df38bdd913040d6ae424732b01",
+              "rows": 5,
+              "opacity": 100,
+              "mode": "shadow"
+            },
+            {
+              "source": "ENTITIES\\MAPOBJECTS\\SHIP_WRECK2\\SHIP_WRECK2_REFLECTION.RLE.MMP",
+              "sha256": "7400d99d5f3051b6e714cfbf393905cce17171ad8d15163907e622d58b301094",
+              "rows": 5,
+              "opacity": 100,
+              "mode": "normal"
+            }
+          ]
+        }
+      ],
+      "unresolved_timing": [
+        {
+          "id": "crops1",
+          "entity": "DECORS\\CORNSMALL\\CORN_SMALL_S1.ENT.XML",
+          "animation": "cornsm_s1",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "crops2",
+          "entity": "DECORS\\CORNBIG\\CORN_BIG_S1.ENT.XML",
+          "animation": "cornbig_s1",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "cropsfield",
+          "entity": "DECORS\\NIVA1_A\\NIVA1_A.ENT.XML",
+          "animation": "niva1 a",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-001",
+          "entity": "DECORS\\3LTREES\\TR4\\A\\TR4_A.ENT.XML",
+          "animation": "test_tree",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-013",
+          "entity": "DECORS\\3LTREES\\TR1\\A\\TR1_A.ENT.XML",
+          "animation": "test_tree",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-014",
+          "entity": "DECORS\\3LTREES\\TR2\\A\\TR2_A.ENT.XML",
+          "animation": "test_tree",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-015",
+          "entity": "DECORS\\3LTREES\\TR3\\A\\TR3_A.ENT.XML",
+          "animation": "test_tree",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-016",
+          "entity": "DECORS\\3LTREES\\TR5\\A\\TR5_A.ENT.XML",
+          "animation": "test_tree",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-017",
+          "entity": "DECORS\\3LTREES\\TR6\\A\\TR6_A.ENT.XML",
+          "animation": "test_tree",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-018",
+          "entity": "DECORS\\3LTREES\\TR7\\A\\TR7_A.ENT.XML",
+          "animation": "test_tree",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-027",
+          "entity": "DECORS\\SHU1\\SHU1_A.ENT.XML",
+          "animation": "test_tree",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-028",
+          "entity": "DECORS\\SHU2\\SHU2_A.ENT.XML",
+          "animation": "test_tree",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-029",
+          "entity": "DECORS\\SHU3\\SHU3_A.ENT.XML",
+          "animation": "test_tree",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-021",
+          "entity": "DECORS\\TR9\\A\\TR9_A.ENT.XML",
+          "animation": "tr9_a",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-022",
+          "entity": "DECORS\\TR91\\A\\TR91_A.ENT.XML",
+          "animation": "niva1 a",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-023",
+          "entity": "DECORS\\TR92\\A\\TR92_A.ENT.XML",
+          "animation": "niva1 a",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-049",
+          "entity": "DECORS\\NIVA1_A\\NIVA1_A.ENT.XML",
+          "animation": "niva1 a",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-052",
+          "entity": "DECORS\\CORNSMALL\\CORN_SMALL_S1.ENT.XML",
+          "animation": "cornsm_s1",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-053",
+          "entity": "DECORS\\CORNBIG\\CORN_BIG_S1.ENT.XML",
+          "animation": "cornbig_s1",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        }
+      ]
+    },
+    "winter": {
+      "previous_atlases_identical": {
+        "shadows.png": true,
+        "motion.json": true,
+        "fish.json": true,
+        "architecture.png": true,
+        "shadows.json": true,
+        "motion.png": true,
+        "architecture.json": true,
+        "fish.png": true
+      },
+      "wreck_entries": 45,
+      "wreck_verified_crops": 45,
+      "atlas_size": [
+        2048,
+        2048
+      ],
+      "atlas_sha256": "fc6a9e6e22d1862a0bb22a13d9660a85daa4f8426081e3e9f1aba9e235ff3731",
+      "source": [
+        {
+          "id": "boat_wreck",
+          "entity": "ENTITIES\\MAPOBJECTS\\WATEROBJECTS\\BOAT_WRECK\\BOAT_WRECK.ENT.XML",
+          "entitySha256": "2cfec4b34774d31c496a2d6358b31b97c10fa837282779080156d789823c43f1",
+          "rows": 5,
+          "frameDuration": 200,
+          "duration": 1000,
+          "layers": [
+            {
+              "source": "ENTITIES\\MAPOBJECTS\\WATEROBJECTS\\BOAT_WRECK\\BOAT_WRECK.RLE.MMP",
+              "sha256": "1d59cd6ca42544cc0932f796dd8a1d299a8d80628456b906addd91bea9aa3b1f",
+              "rows": 5,
+              "opacity": 100,
+              "mode": "normal"
+            },
+            {
+              "source": "ENTITIES\\MAPOBJECTS\\WATEROBJECTS\\BOAT_WRECK\\BOAT_WRECK_SHADOW.RLE.MMP",
+              "sha256": "eef03a329607dc0ec4db1b6c7851a9b848600b89757bb856adb4f95f8a62dd63",
+              "rows": 5,
+              "opacity": 100,
+              "mode": "shadow"
+            },
+            {
+              "source": "ENTITIES\\MAPOBJECTS\\WATEROBJECTS\\BOAT_WRECK\\BOAT_WRECK_R.RLE.MMP",
+              "sha256": "e4e3e063c075af0d5c3aadcf4053aa1bbd917c58b10249f4cb6c238e93f638ff",
+              "rows": 5,
+              "opacity": 50,
+              "mode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "ship_wreck",
+          "entity": "ENTITIES\\MAPOBJECTS\\SHIP_WRECK\\SHIP_WRECK.ENT.XML",
+          "entitySha256": "989e9ce4170375cba0e39d588568f4b2bea97b4412724586b79eb5d32222e831",
+          "rows": 5,
+          "frameDuration": 200,
+          "duration": 1000,
+          "layers": [
+            {
+              "source": "ENTITIES\\MAPOBJECTS\\SHIP_WRECK\\SHIP_WRECK.RLE.MMP",
+              "sha256": "f66a80048b80291983566f3dcd5b1250e9964374286dcd0f2fc92a6dd0c1d384",
+              "rows": 1,
+              "opacity": 100,
+              "mode": "normal"
+            },
+            {
+              "source": "ENTITIES\\MAPOBJECTS\\SHIP_WRECK\\SHIP_WRECK_SHADOW.RLE.MMP",
+              "sha256": "01f6277fe530f6c7cc217e9e1c8e206908a321c8f62b6f114d9d119ca5cb3424",
+              "rows": 1,
+              "opacity": 100,
+              "mode": "shadow"
+            },
+            {
+              "source": "ENTITIES\\MAPOBJECTS\\SHIP_WRECK\\SHIP_WRECK_SAIL.RLE.MMP",
+              "sha256": "9069be3894841a71a5ae4dc9d892eccaf7b2f43ffdf1fe673667d2b071b2ac95",
+              "rows": 5,
+              "opacity": 100,
+              "mode": "normal"
+            },
+            {
+              "source": "ENTITIES\\MAPOBJECTS\\SHIP_WRECK\\SHIP_WRECK_REFLECTION.RLE.MMP",
+              "sha256": "31964347215475c6841f270e7779ec6583724e8f45e3daf613d9373bb91c6eb1",
+              "rows": 5,
+              "opacity": 50,
+              "mode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "ship_wreck2",
+          "entity": "ENTITIES\\MAPOBJECTS\\SHIP_WRECK2\\SHIP_WRECK2.ENT.XML",
+          "entitySha256": "bb07e96783b011dcd4cdcd20523e3e87f43a780b4647efae841682ee7a8ccc07",
+          "rows": 5,
+          "frameDuration": 200,
+          "duration": 1000,
+          "layers": [
+            {
+              "source": "ENTITIES\\MAPOBJECTS\\SHIP_WRECK2\\SHIP_WRECK2.RLE.MMP",
+              "sha256": "49a9e72c9120a0ce7f8aa851f31e630987dfb2d69686b9ee5c4fa75a0da7aefa",
+              "rows": 5,
+              "opacity": 100,
+              "mode": "normal"
+            },
+            {
+              "source": "ENTITIES\\MAPOBJECTS\\SHIP_WRECK2\\SHIP_WRECK2_SHADOW.RLE.MMP",
+              "sha256": "a17aea68b979b3ab7c49a10d4f0b6b6af882a1df38bdd913040d6ae424732b01",
+              "rows": 5,
+              "opacity": 100,
+              "mode": "shadow"
+            },
+            {
+              "source": "ENTITIES\\MAPOBJECTS\\SHIP_WRECK2\\SHIP_WRECK2_REFLECTION.RLE.MMP",
+              "sha256": "7400d99d5f3051b6e714cfbf393905cce17171ad8d15163907e622d58b301094",
+              "rows": 5,
+              "opacity": 100,
+              "mode": "normal"
+            }
+          ]
+        }
+      ],
+      "unresolved_timing": [
+        {
+          "id": "crops1",
+          "entity": "DECORS\\CORNSMALL\\CORN_SMALL_S1.ENT.XML",
+          "animation": "cornsm_s1",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "crops2",
+          "entity": "DECORS\\CORNBIG\\CORN_BIG_S1.ENT.XML",
+          "animation": "cornbig_s1",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "cropsfield",
+          "entity": "DECORS\\NIVA1_S\\NIVA1_S.ENT.XML",
+          "animation": "niva1 s",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-049",
+          "entity": "DECORS\\NIVA1_S\\NIVA1_S.ENT.XML",
+          "animation": "niva1 s",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-052",
+          "entity": "DECORS\\CORNSMALL\\CORN_SMALL_S1.ENT.XML",
+          "animation": "cornsm_s1",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        },
+        {
+          "id": "decor-053",
+          "entity": "DECORS\\CORNBIG\\CORN_BIG_S1.ENT.XML",
+          "animation": "cornbig_s1",
+          "declared_duration": 6200,
+          "frame_duration_sum": 3460,
+          "frame_count": 13,
+          "positive_frames": 13,
+          "replacements": [
+            {
+              "layer": 1,
+              "rows": 11,
+              "columns": 1,
+              "remap": "pingpong",
+              "drawmode": "normal"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "maps": [
+    {
+      "id": "554f3470bf3d895023498d6a",
+      "name": "Ascendancy (normal)",
+      "wrecks": {}
+    },
+    {
+      "id": "8a058bd40382d02e25a8c2fd",
+      "name": "Battle for Stonehenge (normal)",
+      "wrecks": {}
+    },
+    {
+      "id": "2702de0331541304b97f3afb",
+      "name": "Four kingdoms (normal)",
+      "wrecks": {}
+    },
+    {
+      "id": "b6b168ec93aae13bdfbb2f7f",
+      "name": "I of the sea (normal)",
+      "wrecks": {}
+    },
+    {
+      "id": "e3b806622feca10a168d44b0",
+      "name": "Island chaos (normal)",
+      "wrecks": {}
+    },
+    {
+      "id": "aaa5e85797a70ab7c914f720",
+      "name": "Island troubles (huge)",
+      "wrecks": {}
+    },
+    {
+      "id": "b2567185e7b2c202e0efab36",
+      "name": "Island war (normal)",
+      "wrecks": {}
+    },
+    {
+      "id": "bf0b1c0722f94d74f91a6db4",
+      "name": "Mountain battlegrounds (normal)",
+      "wrecks": {}
+    },
+    {
+      "id": "f36d96a98e0381b023f74012",
+      "name": "North and South (normal)",
+      "wrecks": {}
+    },
+    {
+      "id": "b32f066335c474037b22b9d3",
+      "name": "River of Teutons (normal)",
+      "wrecks": {}
+    },
+    {
+      "id": "ad41e71246a557a078973f04",
+      "name": "Riverside (small)",
+      "wrecks": {
+        "ship_wreck2": 1,
+        "boat_wreck": 1
+      }
+    },
+    {
+      "id": "b0e6f13d4cc39d88ca982bd1",
+      "name": "Shattered lands (normal)",
+      "wrecks": {
+        "ship_wreck2": 2,
+        "ship_wreck": 1
+      }
+    },
+    {
+      "id": "1b0aac4968d0296e1a67db28",
+      "name": "The Teuton Sun (huge)",
+      "wrecks": {
+        "ship_wreck": 3,
+        "boat_wreck": 3,
+        "ship_wreck2": 2
+      }
+    },
+    {
+      "id": "ac8fb6c3010a7c69c4f270da",
+      "name": "The battle for survival (normal)",
+      "wrecks": {}
+    },
+    {
+      "id": "f3602237738d7f06d6950f79",
+      "name": "The cross shaped islands (normal)",
+      "wrecks": {
+        "ship_wreck2": 1,
+        "ship_wreck": 1
+      }
+    },
+    {
+      "id": "2fbe83b894d000aced5e285b",
+      "name": "The deadly triangle (normal)",
+      "wrecks": {}
+    },
+    {
+      "id": "55cead8eb53473b0c44f5753",
+      "name": "The Fall of Avalon (normal)",
+      "wrecks": {}
+    },
+    {
+      "id": "d1a32e1e2bcac84a4f89c100",
+      "name": "The mountain wall (normal)",
+      "wrecks": {}
+    },
+    {
+      "id": "013f9ca73e442941a1ebb65c",
+      "name": "The northern coast (normal)",
+      "wrecks": {}
+    },
+    {
+      "id": "0ff2e5946b67529fe245bb19",
+      "name": "Trial of heroes (normal)",
+      "wrecks": {}
+    },
+    {
+      "id": "6d3faf99473ca11ea5f0519a",
+      "name": "Volcano (small)",
+      "wrecks": {}
+    },
+    {
+      "id": "1d7580f5a0ee7b748465b9a2",
+      "name": "X marks the spot (normal)",
+      "wrecks": {}
+    }
+  ],
+  "feedback": {
+    "Fogs": {
+      "class": "CLASSES\\FOGS.SC.XML",
+      "class_sha256": "62689f8fce793812c000147bbbbd89e629a3444a66134f14d59032507d573939",
+      "cpp_class": "CVXDecor",
+      "parent": "Object",
+      "entity": "ENTITIES\\VISUALS\\FOGS\\FOGS.ENT.XML",
+      "entity_sha256": "43b454f8eb681ed1f4282a826ce3135bd0fef87e5f67710af5840e740da2982a",
+      "images": [
+        {
+          "idx": "1",
+          "file": "fog1",
+          "drawmode": "clouds",
+          "remaping": "none",
+          "rows": "15",
+          "columns": "1"
+        },
+        {
+          "idx": "2",
+          "file": "fog2",
+          "drawmode": "clouds",
+          "remaping": "none",
+          "rows": "15",
+          "columns": "1"
+        }
+      ],
+      "animations": [
+        {
+          "name": "fog1",
+          "duration": 1500,
+          "positive_frames": 15
+        },
+        {
+          "name": "fog2",
+          "duration": 1500,
+          "positive_frames": 15
+        }
+      ]
+    },
+    "Mist": {
+      "class": "CLASSES\\MIST.SC.XML",
+      "class_sha256": "2c20d708eb7a8b43ea6da0ebae8a129e2993864b1f9471390adbb75606c26ab9",
+      "cpp_class": "CVXSacrifice",
+      "parent": "Sacrifice",
+      "entity": "ENTITIES\\VISUALS\\FOGS\\FOGS.ENT.XML",
+      "entity_sha256": "43b454f8eb681ed1f4282a826ce3135bd0fef87e5f67710af5840e740da2982a",
+      "images": [
+        {
+          "idx": "1",
+          "file": "fog1",
+          "drawmode": "clouds",
+          "remaping": "none",
+          "rows": "15",
+          "columns": "1"
+        },
+        {
+          "idx": "2",
+          "file": "fog2",
+          "drawmode": "clouds",
+          "remaping": "none",
+          "rows": "15",
+          "columns": "1"
+        }
+      ],
+      "animations": [
+        {
+          "name": "fog1",
+          "duration": 1500,
+          "positive_frames": 15
+        },
+        {
+          "name": "fog2",
+          "duration": 1500,
+          "positive_frames": 15
+        }
+      ]
+    },
+    "Watersteps": {
+      "class": "CLASSES\\WATERSTEPS.SC.XML",
+      "class_sha256": "73564ac06867b3ffeca0ef66fde0fc9e9769e6258cd29a4b9b481282e521b98c",
+      "cpp_class": "CVXFeedback",
+      "parent": "Object",
+      "entity": "ENTITIES\\VISUALS\\WATERSTEPS\\WATERSTEPS.ENT.XML",
+      "entity_sha256": "bbd3441cb6002cbcc1f3bb2fe478d82749ddaaea4932bb36212d03ebb0a88d1a",
+      "images": [
+        {
+          "idx": "1",
+          "file": "watersteps",
+          "drawmode": "normal",
+          "remaping": "none",
+          "rows": "4",
+          "columns": "8"
+        }
+      ],
+      "animations": [
+        {
+          "name": "watersteps",
+          "duration": 800,
+          "positive_frames": 4
+        }
+      ]
+    }
+  },
+  "totals": {
+    "maps": 22,
+    "maps_with_wrecks": 4,
+    "wreck_placements": 15,
+    "verified_layer_crops": 135,
+    "previous_atlas_files_identical": 24,
+    "unresolved_seasonal_timing_declarations": 43,
+    "python_tests_passed": 270,
+    "new_nunit_cases_unexecuted": 15
+  },
+  "limitations": [
+    "Wreck rendering uses a provisional source-over reflection blend and ground shadow projection; Unity not executed.",
+    "Tree/crop timing has 11 sprite rows, 13 frame durations, sum 3460 ms versus declared 6200 ms. No mapping invented.",
+    "Fogs uses clouds draw mode and is also referenced by Mist; no native fog-of-war semantics inferred.",
+    "Watersteps has four rows, eight directions and 800 ms duration; trigger not established.",
+    "No terrain seam or water cadence changes. No runtime acceptance gates closed."
+  ]
+}

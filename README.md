@@ -1,4 +1,10 @@
-# Age of Conquest — 0.6.7.16.11 Native Terrain & Environment (candidate)
+# Age of Conquest — 0.6.7.16.12 Native Environment & Animation Continuation (candidate)
+
+## Native Environment & Animation Continuation (0.6.7.16.12)
+
+T03 advance: separate native wreck hull/sail, reflection and shadow animation layers for all three variants (five frames, 200 ms each, 1000 ms cycle). Schema 12 optional atlas, 45 crops per season; 135/135 crops and anchors checked, all 24 previous atlas/descriptor files byte-identical. Additional 16 MiB atlas loaded only on authored wreck maps; static fallback for old packs, frozen remembered/reduced motion, hidden unexplored. F8 records actual pack and visible wreck count. 15 wrecks across four of 22 source scenarios. T01/T02/T04 evidence: 43 seasonal tree/crop timing mismatches; source Mist/Fogs share clouds art; Watersteps duration confirmed but trigger unresolved. No speculative water, terrain or fog change. 270/270 Python tests in 29 suites; 15 additional NUnit cases authored, not run. C03 historical offline completion retained, no runtime acceptance gate closed.
+
+See `docs/ck/CK-0.6.7.16.12_NATIVE_ENVIRONMENT_CHECKPOINT.md`. Regenerate the three `native-decor-*` packs. No other local art packs require regeneration.
 
 ## Native Terrain & Environment (0.6.7.16.11)
 

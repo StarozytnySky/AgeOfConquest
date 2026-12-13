@@ -99,6 +99,7 @@ def inspect(root):
             masks[key] = dict(sha256=hashlib.sha256(raw).hexdigest(),
                               grayscale_sha256=hashlib.sha256(mask).hexdigest())
     rows, layers_total, transition_total, light_total, shore_total, fish_total = [], Counter(), Counter(), Counter(), Counter(), Counter()
+    wreck_total = Counter()
     for path in sorted((root/"Scenarios").iterdir()):
         if path.suffix.lower() != ".bfhp":
             continue
@@ -113,9 +114,12 @@ def inspect(root):
         layers, transitions = Counter(cells), Counter(trans)
         lights = Counter(payloads["Terrain.light.grid"][20:])
         shores = Counter(shore_counts(cells,columns,grid_rows))
-        fish = Counter()
+        fish, wrecks = Counter(), Counter()
         for obj in objects.iter("scriptobj"):
-            if obj.get("class","").lower() != "fish":
+            kind = obj.get("class","").lower()
+            if kind in decor.WRECKS:
+                wrecks[kind] += 1
+            if kind != "fish":
                 continue
             fish["objects"] += 1
             if obj.get("dir.x") is not None and obj.get("dir.y") is not None:
@@ -123,14 +127,14 @@ def inspect(root):
                 if int(obj.get("dir.x")) or int(obj.get("dir.y")):
                     fish["nonzero_directions"] += 1
         layers_total.update(layers); transition_total.update(transitions); light_total.update(lights)
-        shore_total.update(shores); fish_total.update(fish)
+        shore_total.update(shores); fish_total.update(fish); wreck_total.update(wrecks)
         rows.append(dict(map_id=info["id"],name=info["name"],layers=dict(sorted(layers.items())),
                          transitions=dict(sorted(transitions.items())),lights=dict(sorted(lights.items())),
-                         shores=dict(shores),fish=dict(fish)))
+                         shores=dict(shores),fish=dict(fish),wrecks=dict(wrecks)))
     return dict(schema=1,map_count=len(rows),seasons=seasons,masks=masks,maps=rows,
                 totals=dict(layers=dict(sorted(layers_total.items())),
                             transitions=dict(sorted(transition_total.items())),lights=dict(sorted(light_total.items())),
-                            shores=dict(shore_total),fish=dict(fish_total)),
+                            shores=dict(shore_total),fish=dict(fish_total),wrecks=dict(wreck_total)),
                 fish_script_sha256=hashlib.sha256(data.read("SUBAI/FISH_IDLE.VS")).hexdigest(),
                 limitations=["Source transition values do not establish nonzero mask-family semantics.",
                              "Water strip order, cadence and shoreline blend remain candidate presentation.",

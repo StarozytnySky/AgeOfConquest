@@ -145,6 +145,84 @@ def motion_frames(data, assets, stream, season):
     return crops, evidence
 
 
+
+WRECKS = ("boat_wreck", "ship_wreck", "ship_wreck2")
+WRECK_LAYOUT = {
+    # (image rows, layer opacity, draw mode), in XML layer order
+    "boat_wreck": ((5, 100, "normal"), (5, 100, "shadow"), (5, 50, "normal")),
+    "ship_wreck": ((1, 100, "normal"), (1, 100, "shadow"), (5, 100, "normal"), (5, 50, "normal")),
+    "ship_wreck2": ((5, 100, "normal"), (5, 100, "shadow"), (5, 100, "normal")),
+}
+
+
+def wreck_frames(data, assets, stream, season):
+    """Decode synchronized wreck hull/sail, reflection and shadow crops independently."""
+    crops, evidence = {}, []
+    for name, entity, _ in candidates(data, assets, season):
+        if name not in WRECKS:
+            continue
+        key = ck.canonical(entity[7:])
+        raw = assets.read(key)
+        root = ET.fromstring(raw)
+        anims = root.findall("./anims/anim")
+        ck.require(len(anims) == 1, "Unexpected wreck animation count")
+        anim = anims[0]
+        ck.require([int(f.attrib["duration"]) for f in anim.findall("frame")] == [0] + [200]*5 + [0]
+                   and anim.get("duration") == "1000" and anim.get("startstate") == anim.get("endstate"),
+                   "Unexpected wreck timeline")
+        images = {i.attrib["idx"]: i for i in root.findall("./images/image")}
+        replacements = {i.attrib["layer"]: i for i in anim.findall("replace")}
+        nodes = root.findall("./layers/layer")
+        layout = WRECK_LAYOUT[name]
+        ck.require(len(nodes) == len(layout) and set(replacements) ==
+                   {n.attrib["idx"] for n, (rows, _, _) in zip(nodes, layout) if rows == 5},
+                   "Unexpected wreck layer mapping")
+        decoded, sources = [], []
+        for i, (node, (rows, opacity, mode)) in enumerate(zip(nodes, layout)):
+            image = images[node.attrib["image"]]
+            r = replacements.get(node.attrib["idx"], node)
+            ck.require(r.get("image") == image.get("idx") and image.get("drawmode") == mode
+                       and image.get("remaping") == "none" and image.get("rows") == str(rows)
+                       and image.get("columns") == "1" and int(node.get("percent", "100")) == opacity,
+                       "Unexpected wreck image definition")
+            path = key.rsplit("\\", 1)[0] + "\\" + image.attrib["file"].upper() + ".RLE.MMP"
+            payload = assets.read(path)
+            sprite = ck.Sprite(payload)
+            ck.require(sprite.rows == rows and sprite.columns == 1 and
+                       (sprite.kind == 4 if mode == "shadow" else sprite.kind in (0, 1)),
+                       "Unexpected wreck sprite encoding")
+            frames = []
+            for j, frame in enumerate(sprite.frames):
+                pixels = sprite.decode(stream, j, player_color=False)
+                if opacity != 100:
+                    pixels = bytearray(pixels)
+                    for a in range(3, len(pixels), 4):
+                        pixels[a] = (pixels[a]*opacity + 50)//100
+                    pixels = bytes(pixels)
+                frames.append(dict(index=int(node.attrib["idx"]), mode=mode,
+                    z=int(node.attrib["z"]), sortY=int(node.get("sortoffsety", "0")),
+                    x=int(r.attrib["offsetx"])+frame.x, y=int(r.attrib["offsety"])+frame.y,
+                    width=frame.width, height=frame.height, pixels=pixels))
+            decoded.append(frames)
+            sources.append(dict(source=path, sha256=hashlib.sha256(payload).hexdigest(),
+                                rows=rows, opacity=opacity, mode=mode))
+        for row in range(5):
+            layers = [frames[row if len(frames) == 5 else 0] for frames in decoded]
+            reflection = layers[-1]
+            ck.require(reflection["mode"] == "normal" and reflection["z"] == 950 and
+                       all(l["z"] > 950 for l in layers[:-1] if l["mode"] != "shadow"),
+                       "Unexpected wreck draw order")
+            body = arch.compose(layers[:-1])
+            shadow = arch.compose_shadow(layers[:-1])
+            reflect = tuple(reflection[k] for k in ("x", "y", "width", "height", "pixels"))
+            for part, crop in (("body", body), ("reflection", reflect), ("shadow", shadow)):
+                crops[f"{name}-{part}-{row:02d}"] = crop
+        evidence.append(dict(id=name, entity=key, entitySha256=hashlib.sha256(raw).hexdigest(),
+                             rows=5, frameDuration=200, duration=1000, layers=sources))
+    ck.require(len(crops) == 45, "Incomplete wreck animation set")
+    return crops, evidence
+
+
 def export(source, output, season):
     """Publish a local pack atomically, recording each unsupported source separately."""
     ck.require(not output.exists(), "Output directory already exists")
@@ -167,7 +245,9 @@ def export(source, output, season):
                 failures.append(dict(id=name, entity=entity, error=str(ex)))
         swimming, fish_evidence = fish_frames(assets, stream)
         motions, motion_evidence = motion_frames(data, assets, stream, season)
+        wrecks, wreck_evidence = wreck_frames(data, assets, stream, season)
     motion, motion_png = make_atlas(motions, season, 11)
+    wreck, wreck_png = make_atlas(wrecks, season, 12)
     fish, fish_png = make_atlas(swimming, season, 9)
     body, body_png = make_atlas(bodies, season, 7)
     shadow, shadow_png = make_atlas(shadows, season, 8)
@@ -175,10 +255,10 @@ def export(source, output, season):
     with tempfile.TemporaryDirectory(prefix=".ck-native-decor-", dir=output.parent) as temp:
         stage = Path(temp)/"pack"
         stage.mkdir()
-        for name, descriptor, png in (("architecture",body,body_png),("shadows",shadow,shadow_png),("fish",fish,fish_png),("motion",motion,motion_png)):
+        for name, descriptor, png in (("architecture",body,body_png),("shadows",shadow,shadow_png),("fish",fish,fish_png),("motion",motion,motion_png),("wreck",wreck,wreck_png)):
             (stage/(name+".json")).write_text(json.dumps(descriptor, indent=2), encoding="utf-8")
             (stage/(name+".png")).write_bytes(png)
-        (stage/"evidence.json").write_text(json.dumps(dict(season=season, exported=evidence, unsupported=failures, fishAnimation=fish_evidence, motionAnimations=motion_evidence), indent=2), encoding="utf-8")
+        (stage/"evidence.json").write_text(json.dumps(dict(season=season, exported=evidence, unsupported=failures, fishAnimation=fish_evidence, motionAnimations=motion_evidence, wreckAnimations=wreck_evidence), indent=2), encoding="utf-8")
         stage.rename(output)
     return len(bodies), len(shadows), len(failures)
 

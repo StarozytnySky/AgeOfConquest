@@ -787,6 +787,8 @@ namespace Aoc.Prototype
                 nativeLightMap = chunkRenderer?.NativeLightMap ?? false,
                 nativeSeamPreview = chunkRenderer?.NativeSeamPreview ?? false,
                 animatedFishSprites = classicSettlements?.VisibleAnimatedFishCount ?? 0,
+                localNativeWrecks = classicSettlements?.UsesNativeWrecks ?? false,
+                animatedWreckSprites = classicSettlements?.VisibleAnimatedWreckCount ?? 0,
                 vegetationArt = vegetationRenderer == null ? "none" : vegetationRenderer.UsesLocalFoliage ? "local-classic (grass fallback)" : vegetationRenderer.UsesClassicSprites ? "packaged-classic" : "mesh",
                 graphicsDevice = SystemInfo.graphicsDeviceType.ToString(),
                 allocatedBytes = UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong(),

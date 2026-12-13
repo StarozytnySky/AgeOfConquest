@@ -13,9 +13,9 @@ namespace Aoc.Prototype
             public string season, weather, currentWeather, vegetationArt, graphicsDevice;
             public bool dayNightCycle, reducedEnvironmentEffects, brightEnvironment, precipitationVisible;
             public int minuteOfDay, daylightPermille, windPermille;
-            public bool fog, localHud, localArchitecture, localArchitectureShadows, localAnimatedWater, localMapObjects, localDirectionalWalls, localServiceLayers, localNativeDecor, nativeLightPreview, nativeShorePreview, nativeLightMap, nativeSeamPreview;
+            public bool fog, localHud, localArchitecture, localArchitectureShadows, localAnimatedWater, localMapObjects, localDirectionalWalls, localServiceLayers, localNativeDecor, nativeLightPreview, nativeShorePreview, nativeLightMap, nativeSeamPreview, localNativeWrecks;
             public int localUnits, spriteUnits, localUnitShadows, corpseSprites, spriteBatches, settlementSprites,
-                activeUnits, vegetationInstances, vegetationBatches, terrainChunks, arrowSprites, directionalWallSprites, serviceSprites, gateSprites, openGateSprites, nativeDecorSprites, missingNativeDecor, animatedFishSprites;
+                activeUnits, vegetationInstances, vegetationBatches, terrainChunks, arrowSprites, directionalWallSprites, serviceSprites, gateSprites, openGateSprites, nativeDecorSprites, missingNativeDecor, animatedFishSprites, animatedWreckSprites;
             public int worldEffectSprites, worldEffectEvents;
             public long droppedWorldEffects;
             public float spriteScale, frameMilliseconds;

@@ -24,12 +24,15 @@ namespace Aoc.Prototype
         private readonly Material wallMaterial, wallShadowMaterial;
         private readonly LocalClassicArchitecturePack serviceBodies, serviceShadows;
         private readonly Material serviceMaterial, serviceShadowMaterial;
-        private readonly LocalClassicArchitecturePack nativeBodies, nativeShadows, nativeFish, nativeMotion;
-        private readonly Material nativeMaterial, nativeShadowMaterial, nativeFishMaterial, nativeMotionMaterial;
+        private readonly LocalClassicArchitecturePack nativeBodies, nativeShadows, nativeFish, nativeMotion, nativeWreck;
+        private readonly Material nativeMaterial, nativeShadowMaterial, nativeFishMaterial, nativeMotionMaterial, nativeWreckBodyMaterial, nativeWreckReflectionMaterial, nativeWreckShadowMaterial;
         private readonly int[] nativeFishFrames;
         private readonly int[] nativeMotionStarts, nativeMotionRows;
-        private readonly List<NativeDecorPlacement>[] nativeMotionStatic;
+        private readonly List<NativeDecorPlacement>[] nativeMotionStatic, nativeWreckStatic;
+        private readonly int[] nativeWreckStarts;
         internal int VisibleAnimatedFishCount { get; private set; }
+        internal int VisibleAnimatedWreckCount { get; private set; }
+        internal bool UsesNativeWrecks => nativeWreck != null;
         private readonly List<NativeDecorPlacement>[] nativeStatic, nativeFishStatic;
         private readonly int[] nativeVillageSlots;
         private readonly int[] nativeTowerSlots;
@@ -39,7 +42,8 @@ namespace Aoc.Prototype
         internal long NativeDecorAtlasBytes => !UsesNativeDecor ? 0L : 4L *
             (nativeBodies.Width * nativeBodies.Height + (nativeShadows == null ? 0 : nativeShadows.Width * nativeShadows.Height) +
                 (nativeFish == null ? 0 : nativeFish.Width * nativeFish.Height) +
-                (nativeMotion == null ? 0 : nativeMotion.Width * nativeMotion.Height));
+                (nativeMotion == null ? 0 : nativeMotion.Width * nativeMotion.Height) +
+                (nativeWreck == null ? 0 : nativeWreck.Width * nativeWreck.Height));
 
         private readonly struct NativeDecorPlacement
         {
@@ -194,6 +198,36 @@ namespace Aoc.Prototype
                                 }
                                 nativeMotionStatic = new List<NativeDecorPlacement>[match.NativePlan.Assembly.World.ChunkCount];
                             }
+                            // Load the additional atlas only if an authored wreck is present.
+                            foreach (var obj in match.NativePlan.Assembly.Objects)
+                            {
+                                string id = obj.Source.ClassName.ToLowerInvariant();
+                                if (id != "boat_wreck" && id != "ship_wreck" && id != "ship_wreck2") continue;
+                                nativeWreck = LocalClassicArchitecturePack.TryLoadNativeDecor(match.Environment.Season,false,wreck:true);
+                                break;
+                            }
+                            if (nativeWreck != null)
+                            {
+                                nativeWreckBodyMaterial = new Material(nativeMaterial) { name = "Authored wreck hulls and sails", mainTexture = nativeWreck.Texture };
+                                nativeWreckBodyMaterial.SetFloat("_IndexedTeam",0);
+                                nativeWreckReflectionMaterial = new Material(nativeWreckBodyMaterial) { name = "Authored wreck reflections", renderQueue = 2445 };
+                                nativeWreckReflectionMaterial.SetFloat("_SourceAlpha",1);
+                                nativeWreckReflectionMaterial.SetFloat("_ZWrite",0);
+                                nativeWreckReflectionMaterial.SetFloat("_SrcBlend",(float)BlendMode.SrcAlpha);
+                                nativeWreckReflectionMaterial.SetFloat("_DstBlend",(float)BlendMode.OneMinusSrcAlpha);
+                                nativeWreckShadowMaterial = new Material(nativeWreckBodyMaterial) { name = "Authored wreck shadows", renderQueue = 2440 };
+                                nativeWreckShadowMaterial.SetFloat("_AtlasShadow",1);
+                                nativeWreckShadowMaterial.SetFloat("_ZWrite",0);
+                                nativeWreckShadowMaterial.SetFloat("_SrcBlend",(float)BlendMode.SrcAlpha);
+                                nativeWreckShadowMaterial.SetFloat("_DstBlend",(float)BlendMode.OneMinusSrcAlpha);
+                                nativeWreckStarts = new int[nativeBodies.EntryCount]; Array.Fill(nativeWreckStarts,-1);
+                                foreach (string id in new[] { "boat_wreck", "ship_wreck", "ship_wreck2" })
+                                {
+                                    int body = nativeBodies.Find(id);
+                                    if (body >= 0) nativeWreckStarts[body] = nativeWreck.Find(id+"-body-00");
+                                }
+                                nativeWreckStatic = new List<NativeDecorPlacement>[match.NativePlan.Assembly.World.ChunkCount];
+                            }
                             nativeVillageSlots = new int[match.SettlementCount]; Array.Fill(nativeVillageSlots,-1);
                             nativeTowerSlots = new int[match.StructureCount]; Array.Fill(nativeTowerSlots,-1);
                             if (nativeFishFrames != null) nativeFishStatic = new List<NativeDecorPlacement>[match.NativePlan.Assembly.World.ChunkCount];
@@ -217,7 +251,10 @@ namespace Aoc.Prototype
                 if (nativeShadowMaterial != null) UnityEngine.Object.Destroy(nativeShadowMaterial);
                 if (nativeFishMaterial != null) UnityEngine.Object.Destroy(nativeFishMaterial);
                 if (nativeMotionMaterial != null) UnityEngine.Object.Destroy(nativeMotionMaterial);
-                nativeBodies?.Dispose(); nativeShadows?.Dispose(); nativeFish?.Dispose(); nativeMotion?.Dispose();
+                if (nativeWreckBodyMaterial != null) UnityEngine.Object.Destroy(nativeWreckBodyMaterial);
+                if (nativeWreckReflectionMaterial != null) UnityEngine.Object.Destroy(nativeWreckReflectionMaterial);
+                if (nativeWreckShadowMaterial != null) UnityEngine.Object.Destroy(nativeWreckShadowMaterial);
+                nativeBodies?.Dispose(); nativeShadows?.Dispose(); nativeFish?.Dispose(); nativeMotion?.Dispose(); nativeWreck?.Dispose();
                 shadowPack?.Dispose();
                 local?.Dispose();
                 throw;
@@ -269,7 +306,7 @@ namespace Aoc.Prototype
         /// <summary>Submit visible known settlements in one bounded batch; remembered ownership is respected.</summary>
         internal void Render(Match match, Camera camera, ChunkTerrainRenderer chunks, bool strategic, float spriteDepthScale = 1f, bool reducedMotion = false)
         {
-            VisibleCount = VisibleDirectionalWallCount = VisibleServiceCount = VisibleGateCount = VisibleOpenGateCount = VisibleNativeDecorCount = VisibleAnimatedFishCount = 0;
+            VisibleCount = VisibleDirectionalWallCount = VisibleServiceCount = VisibleGateCount = VisibleOpenGateCount = VisibleNativeDecorCount = VisibleAnimatedFishCount = VisibleAnimatedWreckCount = 0;
             int shadowCount = 0;
             if (strategic) return;
             for (int i = 0; i < match.SettlementCount; i++)
@@ -558,6 +595,7 @@ namespace Aoc.Prototype
             {
                 int chunk = assembly.World.ChunkAt(position);
                 var target = visibleOnly && nativeFishStatic != null ? nativeFishStatic :
+                    nativeWreckStarts != null && nativeWreckStarts[body] >= 0 ? nativeWreckStatic :
                     nativeMotionStarts != null && nativeMotionStarts[body] >= 0 ? nativeMotionStatic : lists;
                 if (target[chunk] == null) target[chunk] = new List<NativeDecorPlacement>();
                 target[chunk].Add(new NativeDecorPlacement(position,body,shadow,visibleOnly,directionX,directionY));
@@ -615,6 +653,7 @@ namespace Aoc.Prototype
                 }
                 FlushLayerBatch(camera,depthScale,count,shadows,nativeMotionMaterial,nativeShadowMaterial);
             }
+            RenderNativeWrecks(match,camera,chunks,depthScale,reducedMotion);
             RenderNativeFish(match,camera,chunks,depthScale,reducedMotion);
 
             void Add(Position position,int body,int shadow,Vector4 tint,bool motion=false)
@@ -636,6 +675,46 @@ namespace Aoc.Prototype
                 {
                     FlushLayerBatch(camera,depthScale,count,shadows,motion ? nativeMotionMaterial : nativeMaterial,nativeShadowMaterial);
                     count=shadows=0;
+                }
+            }
+        }
+
+        /// <summary>Draw synchronized wreck layers with independent opacity and ground shadows.</summary>
+        private void RenderNativeWrecks(Match match,Camera camera,ChunkTerrainRenderer chunks,float depthScale,bool reducedMotion)
+        {
+            if (nativeWreckStatic == null) return;
+            for (int layer=2;layer>=0;layer--)
+            {
+                if (layer == 2 && camera.transform.forward.y >= -.05f) continue;
+                Material draw = layer == 2 ? nativeWreckShadowMaterial : layer == 1 ? nativeWreckReflectionMaterial : nativeWreckBodyMaterial;
+                int count=0;
+                for (int chunk=0;chunk<nativeWreckStatic.Length;chunk++)
+                {
+                    if (nativeWreckStatic[chunk] == null || !chunks.IsResidentVisible(chunk)) continue;
+                    foreach (var item in nativeWreckStatic[chunk])
+                    {
+                        FogState fog = match.Fog == null ? FogState.Visible : match.Fog.At(0,item.Position);
+                        if (fog == FogState.Unexplored) continue;
+                        int slot = MotionFrame(nativeWreckStarts[item.Body]+layer*5,5,match.Tick,reducedMotion || fog != FogState.Visible);
+                        var entry = nativeWreck.At(slot);
+                        var center = new Vector3(item.Position.X/1000f,chunks.GroundHeight(item.Position),item.Position.Z/1000f);
+                        cards[count] = layer == 2 ? entry.GroundMatrix(center+Vector3.up*.025f,camera,EffectivePixelsPerUnit)
+                            : entry.Matrix(center+Vector3.up*bodyLift,camera,EffectivePixelsPerUnit);
+                        frames[count] = entry.Frame(nativeWreck.Width,nativeWreck.Height);
+                        tints[count++] = new Vector4(1,1,1,fog == FogState.Remembered && depthScale < 1f ? 1f : 0f);
+                        if (layer == 0) { VisibleNativeDecorCount++; VisibleAnimatedWreckCount++; }
+                        if (count == Capacity) Flush();
+                    }
+                }
+                Flush();
+
+                void Flush()
+                {
+                    if (count == 0) return;
+                    block.Clear(); block.SetVectorArray("_Frame",frames); block.SetVectorArray("_Tint",tints);
+                    draw.SetFloat("_SpriteDepthScale",depthScale);
+                    Graphics.DrawMeshInstanced(card,0,draw,cards,count,block,ShadowCastingMode.Off,false,0,camera,LightProbeUsage.Off);
+                    count=0;
                 }
             }
         }
@@ -771,7 +850,10 @@ namespace Aoc.Prototype
             if (nativeShadowMaterial != null) UnityEngine.Object.Destroy(nativeShadowMaterial);
             if (nativeFishMaterial != null) UnityEngine.Object.Destroy(nativeFishMaterial);
             if (nativeMotionMaterial != null) UnityEngine.Object.Destroy(nativeMotionMaterial);
-            nativeBodies?.Dispose(); nativeShadows?.Dispose(); nativeFish?.Dispose(); nativeMotion?.Dispose();
+            if (nativeWreckBodyMaterial != null) UnityEngine.Object.Destroy(nativeWreckBodyMaterial);
+            if (nativeWreckReflectionMaterial != null) UnityEngine.Object.Destroy(nativeWreckReflectionMaterial);
+            if (nativeWreckShadowMaterial != null) UnityEngine.Object.Destroy(nativeWreckShadowMaterial);
+            nativeBodies?.Dispose(); nativeShadows?.Dispose(); nativeFish?.Dispose(); nativeMotion?.Dispose(); nativeWreck?.Dispose();
             shadowPack?.Dispose();
             local?.Dispose();
         }
