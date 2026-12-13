@@ -19,7 +19,7 @@ namespace Aoc.Prototype
             public int worldEffectSprites, worldEffectEvents, mistSprites;
             public bool combatEffectPreview;
             public int damagePreviewSprites, siegePreviewSprites;
-            public long droppedWorldEffects;
+            public long droppedWorldEffects, droppedUnitCasualties;
             public float spriteScale, frameMilliseconds;
             public int unitAtlases, shadowAtlases, compactShadowAtlases, pendingAtlases, failedAtlases;
             public long unitAtlasBytes, shadowAtlasBytes, directionalWallBytes, droppedArrowVisuals, serviceAtlasBytes, nativeDecorAtlasBytes;

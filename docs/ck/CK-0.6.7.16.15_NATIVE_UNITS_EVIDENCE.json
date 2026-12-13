@@ -1,0 +1,339 @@
+{
+  "version": "0.6.7.16.15",
+  "baseVersion": "0.6.7.16.14",
+  "sourceAudit": {
+    "heroClasses": {
+      "GHero02": {
+        "idleBody": 84,
+        "idleShadow": 84,
+        "walkBody": 156,
+        "walkShadow": 156,
+        "attackBody": 180,
+        "attackShadow": 180,
+        "deathBody": 240,
+        "deathShadow": 240
+      },
+      "GHero03": {
+        "idleBody": 84,
+        "idleShadow": 84,
+        "walkBody": 156,
+        "walkShadow": 156,
+        "attackBody": 180,
+        "attackShadow": 180,
+        "deathBody": 240,
+        "deathShadow": 240
+      },
+      "GHeroWoman": {
+        "idleBody": 84,
+        "idleShadow": 84,
+        "walkBody": 156,
+        "walkShadow": 156,
+        "attackBody": 180,
+        "attackShadow": 180,
+        "deathBody": 240,
+        "deathShadow": 240
+      },
+      "NHero01": {
+        "idleBody": 84,
+        "idleShadow": 84,
+        "walkBody": 156,
+        "walkShadow": 156,
+        "attackBody": 180,
+        "attackShadow": 180,
+        "deathBody": 240,
+        "deathShadow": 240
+      },
+      "NHero02": {
+        "idleBody": 84,
+        "idleShadow": 84,
+        "walkBody": 156,
+        "walkShadow": 156,
+        "attackBody": 144,
+        "attackShadow": 144,
+        "deathBody": 240,
+        "deathShadow": 240
+      },
+      "RHero08": {
+        "idleBody": 156,
+        "idleShadow": 156,
+        "walkBody": 144,
+        "walkShadow": 144,
+        "attackBody": 120,
+        "attackShadow": 120,
+        "deathBody": 240,
+        "deathShadow": 240
+      },
+      "RHero09": {
+        "idleBody": 156,
+        "idleShadow": 156,
+        "walkBody": 144,
+        "walkShadow": 144,
+        "attackBody": 132,
+        "attackShadow": 132,
+        "deathBody": 240,
+        "deathShadow": 240
+      },
+      "RHero10": {
+        "idleBody": 156,
+        "idleShadow": 156,
+        "walkBody": 144,
+        "walkShadow": 144,
+        "attackBody": 108,
+        "attackShadow": 108,
+        "deathBody": 240,
+        "deathShadow": 240
+      },
+      "RHero11": {
+        "idleBody": 156,
+        "idleShadow": 156,
+        "walkBody": 144,
+        "walkShadow": 144,
+        "attackBody": 120,
+        "attackShadow": 120,
+        "deathBody": 240,
+        "deathShadow": 240
+      },
+      "Keltill": {
+        "idleBody": 84,
+        "idleShadow": 84,
+        "walkBody": 168,
+        "walkShadow": 168,
+        "attackBody": 180,
+        "attackShadow": 180,
+        "deathBody": 240,
+        "deathShadow": 240
+      },
+      "Larax": {
+        "idleBody": 84,
+        "idleShadow": 84,
+        "walkBody": 156,
+        "walkShadow": 156,
+        "attackBody": 168,
+        "attackShadow": 168,
+        "deathBody": 240,
+        "deathShadow": 240
+      }
+    },
+    "catapultTurn": {
+      "idleBody": 56,
+      "idleShadow": 56,
+      "duration": 504,
+      "rows": 7,
+      "directions": 8,
+      "leftRows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "rightRows": [
+        6,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ]
+    },
+    "bodyFrames": 7280,
+    "shadowFrames": 7280,
+    "sourceEntities": {
+      "GHero02": {
+        "classEntry": "CLASSES\\GHERO02.SC.XML",
+        "classSha256": "ca1432c5c7b40bbeb03b1b5f258690401007bafe28b9b348276f804589d7f971",
+        "entity": "ENTITIES\\UNITS\\GHERO02\\GHERO02.ENT.XML",
+        "entitySha256": "ee9701cb56e5a1e7a3387b02ccfa16889db9d14aea6a3e2f5d24c887f70a6713"
+      },
+      "GHero03": {
+        "classEntry": "CLASSES\\GHERO03.SC.XML",
+        "classSha256": "b97b18bc54a361b8e1e3918da1b26129132840ac2f2b23b1ad79b28223ae6e6a",
+        "entity": "ENTITIES\\UNITS\\GHERO03\\GHERO03.ENT.XML",
+        "entitySha256": "1b4dc1c0522c33575d3d93b126e825c332a293733f597e011f4f5f3a32f086d6"
+      },
+      "GHeroWoman": {
+        "classEntry": "CLASSES\\GHEROWOMAN.SC.XML",
+        "classSha256": "39f16d5657272d0d1281e715a4e27d160feb186f6675c2e650008fc565d7b47c",
+        "entity": "ENTITIES\\UNITS\\GHEROWOMAN\\GHEROWOMAN.ENT.XML",
+        "entitySha256": "4b634c3b2ad9480d11554aece410bea9d2dfd220f2cafc34e862891953bab4ad"
+      },
+      "NHero01": {
+        "classEntry": "CLASSES\\NHERO01.SC.XML",
+        "classSha256": "6bd1c04adc83fdf6ada7cb86be6d5ff9eb308b03b6e6e7371225c131e9117d4e",
+        "entity": "ENTITIES\\UNITS\\NHERO01\\NHERO01.ENT.XML",
+        "entitySha256": "770ae4f76146f9d4f9f47e08e50205bd93d5c5996611c95e930487de504f95be"
+      },
+      "NHero02": {
+        "classEntry": "CLASSES\\NHERO02.SC.XML",
+        "classSha256": "5e445347239fca235598d46248a72ad5fd98cea297aa969339a4d61adfa02ef0",
+        "entity": "ENTITIES\\UNITS\\NHERO02\\NHERO02.ENT.XML",
+        "entitySha256": "4bff96e460736072c0386c98391e9c620264e7e05efd1d29b792c8cc6ae10918"
+      },
+      "RHero08": {
+        "classEntry": "CLASSES\\RHERO08.SC.XML",
+        "classSha256": "f8ad78fd41b48f24a0535ccedd76287258f202003741b996e1c02a6441eb4785",
+        "entity": "ENTITIES\\UNITS\\RHERO08\\RHERO08.ENT.XML",
+        "entitySha256": "4c42dd2dbdd99893ba3ce41682071b6973b0c4a6d6a7b10b5b1cd70bac416ef6"
+      },
+      "RHero09": {
+        "classEntry": "CLASSES\\RHERO09.SC.XML",
+        "classSha256": "69d5ea440a55e613cc1263ade54a4a11f4d9c1a93c1d1b3d88f0172cea02c173",
+        "entity": "ENTITIES\\UNITS\\RHERO09\\RHERO09.ENT.XML",
+        "entitySha256": "d6f6db1a97fb9ed80c2de0407ec0a6508d3ba57ddc966bf220457b9f8d70e806"
+      },
+      "RHero10": {
+        "classEntry": "CLASSES\\RHERO10.SC.XML",
+        "classSha256": "035d7971f22a348ac27c3e8ecf023f17c240a42887394115451a461f89ef92ab",
+        "entity": "ENTITIES\\UNITS\\RHERO10\\RHERO10.ENT.XML",
+        "entitySha256": "2e0102e12c0d4eb13437f49983750497fdda9fd915034bb8181d09a002f9519c"
+      },
+      "RHero11": {
+        "classEntry": "CLASSES\\RHERO11.SC.XML",
+        "classSha256": "4328c011d1876b9ab0d2591ce3242ba76483ce7ced2a994029c0c4c470f74df0",
+        "entity": "ENTITIES\\UNITS\\RHERO11\\RHERO11.ENT.XML",
+        "entitySha256": "eebc41d010740f31a590fd8274656bfaeb02a936a86c3e043ac14b3124fec311"
+      },
+      "Keltill": {
+        "classEntry": "CLASSES\\KELTILL.SC.XML",
+        "classSha256": "929d066655c71a5ada9e4908d99e32bfa2379551a637965b8b9b895e97e9e2e7",
+        "entity": "ENTITIES\\UNITS\\KELTILL\\KELTILL.ENT.XML",
+        "entitySha256": "d685e02a26b5819cd634d88cd7d88dae95b3b710138681e257ee1535703edaff"
+      },
+      "Larax": {
+        "classEntry": "CLASSES\\LARAX.SC.XML",
+        "classSha256": "fe2c3d28d8908c3d4d2fbb501c51f1c28e5ecbd4cae5c84b56b19344daa0b274",
+        "entity": "ENTITIES\\UNITS\\LARAX\\LARAX.ENT.XML",
+        "entitySha256": "6bbae7231b9f1a6a5b0ddeecd2872a3a133d1efb1eb698960a8bd1224b0a47f7"
+      },
+      "CatapultTurn": {
+        "classEntry": "CLASSES\\CATAPULT.SC.XML",
+        "classSha256": "c9b4f52acfce2cb1308d07774661416ed3c9467921eddf525cab4bd8c0077aca",
+        "entity": "ENTITIES\\CATAPULT\\CATAPULT.ENT.XML",
+        "entitySha256": "14c511559a7ec963ab7348e0463f17c774b1356435ad85d287c8277e95449d7b"
+      }
+    }
+  },
+  "sourceMapHeroCounts": {
+    "Ascendency": {
+      "rhero09": 1,
+      "gherowoman": 1,
+      "rhero10": 1,
+      "ghero03": 1
+    },
+    "Battle for Stonehenge": {
+      "rhero10": 3,
+      "rhero6": 2,
+      "rhero09": 2,
+      "rhero08": 1,
+      "rhero11": 1
+    },
+    "The battle for survival": {
+      "rhero09": 1,
+      "gherowoman": 1,
+      "rhero11": 1,
+      "rhero6": 1,
+      "ghero01": 1
+    },
+    "The fall of Avalon": {
+      "ghero03": 1,
+      "rhero08": 1,
+      "keltill": 1,
+      "rhero11": 1,
+      "larax": 1,
+      "ghero01": 1,
+      "rhero10": 1,
+      "rhero6": 1
+    },
+    "Trial of heroes": {
+      "nhero02": 1,
+      "rhero10": 1,
+      "rhero09": 1,
+      "ghero02": 1,
+      "ghero01": 1,
+      "gherowoman": 1
+    }
+  },
+  "heroAtlasMiB": {
+    "ghero02": [
+      36.0,
+      8.5
+    ],
+    "ghero03": [
+      36.0,
+      6.5
+    ],
+    "gherowoman": [
+      36.0,
+      5.5
+    ],
+    "nhero01": [
+      36.0,
+      8.5
+    ],
+    "nhero02": [
+      36.0,
+      7.5
+    ],
+    "rhero08": [
+      40.0,
+      7.0
+    ],
+    "rhero09": [
+      40.0,
+      7.0
+    ],
+    "rhero10": [
+      40.0,
+      7.0
+    ],
+    "rhero11": [
+      40.0,
+      5.0
+    ],
+    "keltill": [
+      36.0,
+      4.5
+    ],
+    "larax": [
+      36.0,
+      5.5
+    ]
+  },
+  "memoryPolicyMiB": {
+    "heroBodies": 240,
+    "heroShadows": 144,
+    "mapPeakBody": 228,
+    "mapPeakShadowR8": 35.5,
+    "mapPeakShadowRGBA": 142
+  },
+  "previousPngsByteIdentical": 255,
+  "packVerification": {
+    "bodyAtlases": 124,
+    "bodyFrames": 15278,
+    "shadowAtlases": 110,
+    "shadowFrames": 16380,
+    "hudTextures": 111,
+    "bodyBytes": 806092800,
+    "shadowR8Bytes": 120537088,
+    "hudBytes": 1519728
+  },
+  "python": {
+    "passed": 285,
+    "suites": 30,
+    "mockedUnityFixturesNotRuntime": true
+  },
+  "nunitAuthored": 40,
+  "nunitExecuted": false,
+  "runtimeAcceptanceClosed": 0,
+  "runtimeAcceptanceTotal": 36,
+  "limitations": [
+    "turn gallery only",
+    "HUD hero portraits not updated",
+    "arrow fallback is presentation policy",
+    "Unity and .NET not available",
+    "no 20000-unit measured result"
+  ]
+}

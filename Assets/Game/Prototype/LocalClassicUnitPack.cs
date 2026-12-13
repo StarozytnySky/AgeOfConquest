@@ -14,8 +14,10 @@ namespace Aoc.Prototype
         // Independent cap: supplemental assets must never starve the original unit cache.
         private const long SupplementBudget = 272L * 1024 * 1024;
         private const long FidelityBudget = 160L * 1024 * 1024;
+        // Additional authored hero identities must not consume the shared effect/service budget.
+        private const long HeroVariantBudget = 240L * 1024 * 1024; // Worst audited strategic map uses 228 MiB.
         private const long TeutonBudget = 80L * 1024 * 1024;
-        internal const int BaseClassCount = 18, FidelityStart = 53, ClassCount = 109;
+        internal const int BaseClassCount = 18, FidelityStart = 53, ClassCount = 121;
         internal const int CatapultIndex = 25;
         internal const int StonehengeSecondIndex = 95, NativeRuinIndex = 96;
         internal const int SpecialClipStart = 97, SpecialClipEnd = 106, ItemBagIndex = 107;
@@ -32,7 +34,29 @@ namespace Aoc.Prototype
         internal const int WorldEffectStart = 73, WorldEffectEnd = 94;
         internal const int WaterStepsIndex = WorldEffectStart + 13, FogIntroIndex = WorldEffectEnd - 1, FogLoopIndex = WorldEffectEnd;
         internal const int MistClipDurationMs = 1500;
-        internal const int CatapultDestroyIndex = 108, Lightning3Index = WorldEffectStart + 16;
+        internal const int CatapultDestroyIndex = 108, CatapultTurnIndex = 109, Lightning3Index = WorldEffectStart + 16;
+        internal const int HeroVariantStart = 110, HeroVariantEnd = 120;
+        internal const int CatapultTurnDurationMs = 504;
+
+        /// <summary>Recognize the additional source hero models without changing the existing base IDs.</summary>
+        internal static bool IsHeroVariant(int index) => index >= HeroVariantStart && index <= HeroVariantEnd;
+
+        /// <summary>Use the shared physical rotation rows; the source right animation reverses them.</summary>
+        internal static bool ValidCatapultTurnClip(Descriptor data)
+        {
+            if (data == null || data.rows != 7 || data.directions != 8 || data.duration != CatapultTurnDurationMs ||
+                data.durations == null || data.timelineRows == null || data.durations.Length != 7 ||
+                data.timelineRows.Length != 7) return false;
+            for (int i=0;i<7;i++) if (data.durations[i] != 72 || data.timelineRows[i] != i) return false;
+            return true;
+        }
+
+        /// <summary>Sample the reverse-remapped source rows without allocating a second body or shadow atlas.</summary>
+        internal static int CatapultTurnFrame(Descriptor data,int elapsedTicks,float heading,bool reverse)
+        {
+            int frame = FrameIndex(data,elapsedTicks,heading,false);
+            return reverse ? (data.rows-1-frame/data.directions)*data.directions+frame%data.directions : frame;
+        }
         internal const int SiegeFireIndex = WorldEffectStart + 7, SiegeSmokeIndex = WorldEffectStart + 8;
         internal const int FireStartIndex = WorldEffectStart + 10, SmokeStartIndex = WorldEffectStart + 17;
         // Source XML declares 385 ms / 7x1; the actual RLE contains 10x8.
@@ -101,7 +125,8 @@ namespace Aoc.Prototype
             "SiegeFire", "SiegeSmoke", "ChimneySmoke", "Fire0", "Fire1", "Fire2", "WaterSteps",
             "DeathMagic", "DeathMagic2", "Lightning3", "Smoke1", "Smoke2", "Smoke3", "Fog1", "Fog2", "Stonehenge2", "Ruins1",
             "GDruidBeforeSacrifice", "RPriestSacrifice", "VikingTaunt", "CrowIdle2", "CrowFlightOut", "CrowAlighting",
-            "CrowToAlighting", "CrowToFlightOut", "EagleTurnLeft", "EagleTurnRight", "ItemBag", "CatapultDestroy"
+            "CrowToAlighting", "CrowToFlightOut", "EagleTurnLeft", "EagleTurnRight", "ItemBag", "CatapultDestroy", "CatapultTurn",
+            "GHero02", "GHero03", "GHeroWoman", "NHero01", "NHero02", "RHero08", "RHero09", "RHero10", "RHero11", "Keltill", "Larax"
         };
         [NoAutoStaticsCleanup] // Fixed reference IDs, never match state.
         internal static readonly string[] Ids = {
@@ -214,7 +239,7 @@ namespace Aoc.Prototype
         }
         private readonly Clip[] clips = new Clip[ClassCount * 4];
         private readonly bool[] attempted = new bool[ClassCount * 4];
-        private long bytes, supplementalBytes, fidelityBytes, teutonBytes, traderBytes, projectileBytes, worldEffectBytes;
+        private long bytes, supplementalBytes, fidelityBytes, teutonBytes, traderBytes, projectileBytes, worldEffectBytes, heroVariantBytes;
         private bool disposed;
 
         /// <summary>Create an empty cache; no original asset is required to start a match.</summary>
@@ -225,8 +250,11 @@ namespace Aoc.Prototype
             root = LocalClassicTerrainPack.LocalRoot;
             hasSupplement = Directory.Exists(Path.Combine(root,"supplement"));
             hasFidelity = Directory.Exists(Path.Combine(root,"fidelity"));
-            string arrowPath = Path.Combine(root,"fidelity","Arrow1","idle");
-            HasArrowArt = hasFidelity && File.Exists(arrowPath+".json") && File.Exists(arrowPath+".png");
+            for (int i=Arrow1Index;i<FireArrowIndex;i++)
+            {
+                string arrowPath = Path.Combine(root,"fidelity",FidelityIds[i-FidelityStart],"idle");
+                if (hasFidelity && File.Exists(arrowPath+".json") && File.Exists(arrowPath+".png")) { HasArrowArt = true; break; }
+            }
             string firePath = Path.Combine(root,"fidelity","FireArrow","idle");
             HasFireArrowArt = hasFidelity && File.Exists(firePath+".json") && File.Exists(firePath+".png");
             hasFidelityCatapult = hasFidelity && HasCatapultClip("idle") && HasCatapultClip("walk") && HasCatapultClip("attack");
@@ -280,6 +308,24 @@ namespace Aoc.Prototype
                 if (string.Equals(sourceClass,"RVillager",StringComparison.OrdinalIgnoreCase)) return FidelityStart+2;
                 if (string.Equals(sourceClass,"RWVillager",StringComparison.OrdinalIgnoreCase)) return FidelityStart+3;
             }
+            if (id == ClassicUnitClass.Hero && !string.IsNullOrEmpty(sourceClass))
+            {
+                // Class XML aliases point to the same physical entity; do not infer a generated roster.
+                if (string.Equals(sourceClass,"GHero01",StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(sourceClass,"GHero24",StringComparison.OrdinalIgnoreCase)) return 16;
+                if (string.Equals(sourceClass,"RHero6",StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(sourceClass,"RHero24",StringComparison.OrdinalIgnoreCase)) return 17;
+                if (string.Equals(sourceClass,"GHero21",StringComparison.OrdinalIgnoreCase)) return HeroVariantStart;
+                if (string.Equals(sourceClass,"GHero22",StringComparison.OrdinalIgnoreCase)) return HeroVariantStart+1;
+                if (string.Equals(sourceClass,"GHero23",StringComparison.OrdinalIgnoreCase)) return HeroVariantStart+2;
+                if (string.Equals(sourceClass,"GHero20",StringComparison.OrdinalIgnoreCase)) return HeroVariantStart+3;
+                if (string.Equals(sourceClass,"RHero20",StringComparison.OrdinalIgnoreCase)) return HeroVariantStart+5;
+                if (string.Equals(sourceClass,"RHero22",StringComparison.OrdinalIgnoreCase)) return HeroVariantStart+6;
+                if (string.Equals(sourceClass,"RHero21",StringComparison.OrdinalIgnoreCase)) return HeroVariantStart+7;
+                if (string.Equals(sourceClass,"RHero23",StringComparison.OrdinalIgnoreCase)) return HeroVariantStart+8;
+                for (int i=HeroVariantStart;i<=HeroVariantEnd;i++)
+                    if (string.Equals(sourceClass,FidelityIds[i-FidelityStart],StringComparison.OrdinalIgnoreCase)) return i;
+            }
             return ClassIndex(id,nation,unitId);
         }
 
@@ -297,7 +343,7 @@ namespace Aoc.Prototype
 
         /// <summary>Map absent native attack clips to idle without repeatedly requesting nonexistent files.</summary>
         internal static int AvailablePose(int classIndex, int pose) =>
-            classIndex == CatapultIndex && pose == 3 ? 0 : (IsProjectile(classIndex) || IsMageAction(classIndex) || IsWorldEffect(classIndex) || IsSpecialClip(classIndex) || classIndex == CatapultDestroyIndex || classIndex == ItemBagIndex || classIndex == StonehengeSecondIndex || classIndex == NativeRuinIndex) ? 0 :
+            classIndex == CatapultIndex && pose == 3 ? 0 : (IsProjectile(classIndex) || IsMageAction(classIndex) || IsWorldEffect(classIndex) || IsSpecialClip(classIndex) || classIndex == CatapultDestroyIndex || classIndex == CatapultTurnIndex || classIndex == ItemBagIndex || classIndex == StonehengeSecondIndex || classIndex == NativeRuinIndex) ? 0 :
             ((classIndex >= 19 && classIndex <= 24) || (classIndex >= FidelityStart && classIndex < StonehengeIndex) || classIndex == TraderIndex) && pose == 2 ? 0 : pose;
 
         /// <summary>Recognize only the four fixed source projectile assets.</summary>
@@ -401,7 +447,7 @@ namespace Aoc.Prototype
             bool extra = classIndex >= BaseClassCount;
             bool catapult = classIndex == CatapultIndex && hasFidelityCatapult;
             bool fidelity = classIndex >= FidelityStart || catapult;
-            if ((IsProjectile(classIndex) || IsMageAction(classIndex) || IsWorldEffect(classIndex) || IsSpecialClip(classIndex) || classIndex == CatapultDestroyIndex || classIndex == ItemBagIndex || classIndex == StonehengeSecondIndex || classIndex == NativeRuinIndex) && pose != 0 || classIndex == TraderIndex && pose == 2 || classIndex == CatapultIndex && pose == 3) return null;
+            if ((IsProjectile(classIndex) || IsMageAction(classIndex) || IsWorldEffect(classIndex) || IsSpecialClip(classIndex) || classIndex == CatapultDestroyIndex || classIndex == CatapultTurnIndex || classIndex == ItemBagIndex || classIndex == StonehengeSecondIndex || classIndex == NativeRuinIndex) && pose != 0 || classIndex == TraderIndex && pose == 2 || classIndex == CatapultIndex && pose == 3) return null;
             if (fidelity ? !hasFidelity : extra && !hasSupplement) return null;
             int slot = classIndex * Poses.Length + pose;
             if (attempted[slot]) return clips[slot];
@@ -410,6 +456,8 @@ namespace Aoc.Prototype
             string name = id + " " + Poses[pose];
             string path = Path.Combine(root,fidelity ? "fidelity" : extra ? "supplement" : "units",id,Poses[pose]);
             string poseName = Poses[pose];
+            if ((IsHeroVariant(classIndex) || classIndex == CatapultTurnIndex) &&
+                (!File.Exists(path+".json") || !File.Exists(path+".png"))) return null;
             if (queue != null)
             {
                 pending[slot] = true;
@@ -455,10 +503,10 @@ namespace Aoc.Prototype
             int classIndex = slot / Poses.Length;
             bool teuton = classIndex == TeutonArcherIndex || classIndex == TeutonMetalIndex;
             bool trader = classIndex == TraderIndex, projectile = IsProjectile(classIndex);
-            bool effect = IsWorldEffect(classIndex);
-            if (size > (effect ? WorldEffectBudget-worldEffectBytes : projectile ? ProjectileBudget - projectileBytes : trader ? TraderBudget - traderBytes : teuton ? TeutonBudget - teutonBytes :
+            bool effect = IsWorldEffect(classIndex), heroVariant = IsHeroVariant(classIndex);
+            if (size > (heroVariant ? HeroVariantBudget-heroVariantBytes : effect ? WorldEffectBudget-worldEffectBytes : projectile ? ProjectileBudget - projectileBytes : trader ? TraderBudget - traderBytes : teuton ? TeutonBudget - teutonBytes :
                 fidelity ? FidelityBudget - fidelityBytes : extra ? SupplementBudget - supplementalBytes :
-                Budget - (bytes - supplementalBytes - fidelityBytes - teutonBytes - traderBytes - projectileBytes - worldEffectBytes)))
+                Budget - (bytes - supplementalBytes - fidelityBytes - teutonBytes - traderBytes - projectileBytes - worldEffectBytes - heroVariantBytes)))
                 throw new InvalidDataException("Unit texture cache budget exceeded.");
             Texture2D texture = null;
             Material material = null;
@@ -488,7 +536,7 @@ namespace Aoc.Prototype
                 }
                 var clip = new Clip(d,texture,material);
                 clips[slot] = clip; bytes += size;
-                if (effect) worldEffectBytes += size; else if (projectile) projectileBytes += size; else if (trader) traderBytes += size; else if (teuton) teutonBytes += size; else if (fidelity) fidelityBytes += size; else if (extra) supplementalBytes += size;
+                if (heroVariant) heroVariantBytes += size; else if (effect) worldEffectBytes += size; else if (projectile) projectileBytes += size; else if (trader) traderBytes += size; else if (teuton) teutonBytes += size; else if (fidelity) fidelityBytes += size; else if (extra) supplementalBytes += size;
                 ResidentCount++;
                 return clip;
             }
@@ -516,7 +564,7 @@ namespace Aoc.Prototype
             Array.Clear(pending,0,pending.Length);
             foreach (Clip clip in clips) clip?.Dispose();
             Array.Clear(clips, 0, clips.Length);
-            bytes = supplementalBytes = fidelityBytes = teutonBytes = traderBytes = projectileBytes = worldEffectBytes = 0; ResidentCount = 0;
+            bytes = supplementalBytes = fidelityBytes = teutonBytes = traderBytes = projectileBytes = worldEffectBytes = heroVariantBytes = 0; ResidentCount = 0;
         }
     }
 }

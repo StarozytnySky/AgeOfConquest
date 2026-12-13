@@ -74,13 +74,17 @@ namespace Aoc.Simulation
             internal UnitCasualtyVisual(UnitState unit, int tick) { Unit = unit; DeathTick = tick; }
         }
         private const int UnitCasualtyVisualLimit = 4096;
+        // The longest supported hero death timeline is 14234 ms; keep up to 15 seconds of known deaths.
+        public const int UnitCasualtyRetentionTicks = 15 * TicksPerSecond;
+        public long UnitCasualtyVisualDropped { get; private set; }
         private Queue<UnitCasualtyVisual> unitCasualtyVisuals;
+        private int lastUnitCasualtyVisualTick = -1;
 
         /// <summary>Enable a match-owned history only for an active presentation consumer.</summary>
         public void SetUnitCasualtyPresentation(bool enabled)
         {
             if (enabled) unitCasualtyVisuals ??= new Queue<UnitCasualtyVisual>();
-            else unitCasualtyVisuals = null;
+            else { unitCasualtyVisuals = null; UnitCasualtyVisualDropped = 0; lastUnitCasualtyVisualTick = -1; }
         }
 
         /// <summary>Copy recent observed casualties after the caller's last tick, excluding hidden locations.</summary>
@@ -88,10 +92,11 @@ namespace Aoc.Simulation
         {
             destination.Clear();
             if (unitCasualtyVisuals == null) return;
-            while (unitCasualtyVisuals.Count > 0 && (long)Tick-unitCasualtyVisuals.Peek().DeathTick >= 10L*TicksPerSecond)
+            while (unitCasualtyVisuals.Count > 0 && (long)Tick-unitCasualtyVisuals.Peek().DeathTick >= UnitCasualtyRetentionTicks)
                 unitCasualtyVisuals.Dequeue();
+            if (afterTick >= lastUnitCasualtyVisualTick) return;
             foreach (var visual in unitCasualtyVisuals)
-                if (visual.DeathTick > afterTick && (long)Tick-visual.DeathTick < 10L*TicksPerSecond &&
+                if (visual.DeathTick > afterTick && (long)Tick-visual.DeathTick < UnitCasualtyRetentionTicks &&
                     (Fog == null || Fog.At(0,visual.Unit.Position) == FogState.Visible))
                     destination.Add(visual);
         }
@@ -103,10 +108,16 @@ namespace Aoc.Simulation
                 (unit.Faction != 0 && unit.RitualHidden) || WasCargoDelivered(unit.Id) ||
                 (IsWildlife(unit.ClassId) && WasWildlifeReleased(unit.Id)) ||
                 (Fog != null && Fog.At(0,unit.Position) != FogState.Visible)) return;
-            while (unitCasualtyVisuals.Count >= UnitCasualtyVisualLimit ||
-                (unitCasualtyVisuals.Count > 0 && (long)Tick-unitCasualtyVisuals.Peek().DeathTick >= 10L*TicksPerSecond))
+            while (unitCasualtyVisuals.Count > 0 &&
+                (long)Tick-unitCasualtyVisuals.Peek().DeathTick >= UnitCasualtyRetentionTicks)
                 unitCasualtyVisuals.Dequeue();
+            if (unitCasualtyVisuals.Count >= UnitCasualtyVisualLimit)
+            {
+                unitCasualtyVisuals.Dequeue();
+                UnitCasualtyVisualDropped++;
+            }
             unitCasualtyVisuals.Enqueue(new UnitCasualtyVisual(unit, Tick));
+            lastUnitCasualtyVisualTick = Tick;
         }
 
         private readonly Stock[] stock;

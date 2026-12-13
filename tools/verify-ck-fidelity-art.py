@@ -81,6 +81,24 @@ def verify(pack):
         d=json.loads((pack/'CatapultDestroy'/'idle.json').read_text(encoding='utf-8'))
         require(d['directions']==8 and d['rows']==10 and d['duration']==550 and d['durations']==[55]*10 and
                 d['timelineRows']==list(range(10)), 'Invalid catapult destruction timeline')
+    turn = ('CatapultTurn','idle')
+    if turn in body_frames or turn in shadow_frames:
+        require(body_frames.get(turn) == shadow_frames.get(turn) == 56,
+                'Incomplete catapult turn body/shadow grid')
+        d = json.loads((pack/'CatapultTurn'/'idle.json').read_text(encoding='utf-8'))
+        require(d['directions'] == 8 and d['rows'] == 7 and d['duration'] == 504 and
+                d['durations'] == [72]*7 and d['timelineRows'] == list(range(7)),
+                'Invalid catapult turn timeline')
+    hero_ids = ('GHero02','GHero03','GHeroWoman','NHero01','NHero02','RHero08','RHero09','RHero10','RHero11','Keltill','Larax')
+    if any(id in hero_ids for id,_ in body_frames) or any(id in hero_ids for id,_ in shadow_frames):
+        for id in hero_ids:
+            for pose in ('idle','walk','attack','death'):
+                key = (id,pose)
+                require(key in body_frames and body_frames[key] == shadow_frames.get(key),
+                        f'Incomplete hero variant body/shadow pair: {id}/{pose}')
+                d = json.loads((pack/id/(pose+'.json')).read_text(encoding='utf-8'))
+                require(d['directions'] == 12 and d['duration'] == {'idle':1361,'walk':695,'attack':892,'death':14234}[pose],
+                        f'Invalid hero variant timeline: {id}/{pose}')
     for landmark in ('Stonehenge', 'Stonehenge2', 'Ruins1'):
         key = (landmark, 'idle')
         if key in body_frames or key in shadow_frames:

@@ -45,6 +45,63 @@ class ProjectileTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     fidelity.export_projectiles(assets, None, Path(temp), dict(bodies=[], shadows=[]))
 
+
+    @staticmethod
+    def catapult_turn_fixture():
+        """Minimal XML with one shared physical image per layer and the source reverse remap."""
+        import xml.etree.ElementTree as ET
+        root = ET.Element("entity")
+        images = ET.SubElement(root,"images")
+        animations = ET.SubElement(root,"anims")
+        for index,name in enumerate(("ToLeft","ToRight")):
+            anim = ET.SubElement(animations,"anim",name=name,duration="504",action_time="0")
+            for layer,mode in ((1,"index"),(2,"shadow")):
+                image = str(index*2+layer)
+                ET.SubElement(images,"image",idx=image,file=mode,drawmode=mode,rows="7",columns="8",
+                              remaping="none" if index == 0 else "reverse")
+                ET.SubElement(anim,"replace",layer=str(layer),image=image,offsetx="-173",offsety="-175")
+            for duration in [0]+[72]*7+[0]:
+                ET.SubElement(anim,"frame",duration=str(duration))
+        return root
+
+    def test_catapult_turn_shared_reverse_mapping(self):
+        timeline = fidelity.catapult_turn_timeline(self.catapult_turn_fixture())
+        self.assertEqual(timeline["duration"],504)
+        self.assertEqual(timeline["leftRows"],list(range(7)))
+        self.assertEqual(timeline["rightRows"],list(range(6,-1,-1)))
+
+    def test_catapult_turn_rejects_wrong_reverse_and_offset(self):
+        root = self.catapult_turn_fixture()
+        root.find("images/image[@idx='3']").set("remaping","none")
+        with self.assertRaisesRegex(ValueError,"reverse remap"):
+            fidelity.catapult_turn_timeline(root)
+        root = self.catapult_turn_fixture()
+        root.find("anims/anim[@name='ToRight']/replace[@layer='2']").set("offsetx","0")
+        with self.assertRaisesRegex(ValueError,"reverse remap"):
+            fidelity.catapult_turn_timeline(root)
+
+    def test_catapult_turn_rejects_wrong_timing(self):
+        root = self.catapult_turn_fixture()
+        root.find("anims/anim[@name='ToRight']").set("duration","505")
+        with self.assertRaisesRegex(ValueError,"rotation timing"):
+            fidelity.catapult_turn_timeline(root)
+
+    def test_hero_variant_catalog_has_distinct_source_ids(self):
+        self.assertEqual(len(fidelity.HERO_VARIANTS),11)
+        self.assertEqual(len(set(fidelity.HERO_VARIANTS)),11)
+        self.assertIn("Keltill",fidelity.HERO_VARIANTS)
+        self.assertIn("Larax",fidelity.HERO_VARIANTS)
+
+    def test_verifier_rejects_incomplete_hero_variants(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path=Path(temp)
+            fidelity.extra.write_clip(path/"GHero02","idle",[(0,0,1,1,bytes([0,0,0,255]))]*12,
+                                      1,12,[1361],[0])
+            evidence=dict(schema=1,bodies=[dict(id="GHero02",clips=[dict(pose="idle",frames=12)])],shadows=[],hud=[])
+            (path/"fidelity.json").write_text(json.dumps(evidence),encoding="utf-8")
+            with self.assertRaisesRegex(ValueError,"Incomplete hero variant"):
+                verify.verify(path)
+
     @staticmethod
     def direct_effect(before=False, after=False, middle=False):
         """One opaque RGB555 pixel and optional compact empty boundary records."""

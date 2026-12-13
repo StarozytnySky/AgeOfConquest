@@ -810,6 +810,7 @@ namespace Aoc.Prototype
             p.siegePreviewSprites = spriteRenderer?.VisibleSiegeLayerCount ?? 0;
             p.worldEffectEvents = match?.WorldEffectCount ?? 0;
             p.droppedWorldEffects = match?.WorldEffectDropped ?? 0;
+            p.droppedUnitCasualties = match?.UnitCasualtyVisualDropped ?? 0;
             p.directionalWallSprites = classicSettlements?.VisibleDirectionalWallCount ?? 0;
             p.directionalWallBytes = classicSettlements?.DirectionalWallBytes ?? 0;
             p.serviceSprites = classicSettlements?.VisibleServiceCount ?? 0;

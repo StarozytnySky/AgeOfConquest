@@ -296,6 +296,61 @@ def export_special_clips(assets, data, stream, stage, evidence):
         evidence['shadows'].append(dict(id=id,pose='idle',frames=body['frames']))
 
 
+HERO_VARIANTS = ('GHero02', 'GHero03', 'GHeroWoman', 'NHero01', 'NHero02',
+                 'RHero08', 'RHero09', 'RHero10', 'RHero11', 'Keltill', 'Larax')
+
+
+def export_hero_variants(assets, data, stream, stage, evidence):
+    """Export all distinct source hero identities not covered by the two base hero atlases."""
+    for id in HERO_VARIANTS:
+        key, entity, source = extra.entity_for(data, assets, id)
+        folder = stage / id
+        folder.mkdir()
+        clips = []
+        for pose, aliases in extra.units.POSES:
+            body = extra.units.export_clip(assets, stream, key, entity, pose, aliases, folder)
+            shadow = shadows.unit_clip(assets, stream, key, entity, aliases, stage/'shadows'/id, pose)
+            ck.require(body['exactTimeline'] and len(shadow['entries']) == body['frames'],
+                       'Hero variant body/shadow timeline mismatch')
+            clips.append(body)
+            evidence['shadows'].append(dict(id=id, pose=pose, frames=body['frames']))
+        evidence['bodies'].append(dict(source, id=id, clips=clips))
+
+
+def catapult_turn_timeline(entity):
+    """Validate shared physical rows and the exact source reverse remap; no engine turn scheduling."""
+    animations = [next(a for a in entity.findall('anims/anim') if a.get('name') == name)
+                  for name in ('ToLeft', 'ToRight')]
+    for anim in animations:
+        ck.require(int(anim.attrib['duration']) == 504 and int(anim.attrib['action_time']) == 0
+                   and [int(x.attrib['duration']) for x in anim.findall('frame')] == [0]+[72]*7+[0],
+                   'Unexpected catapult rotation timing')
+    for layer, mode in ((1, 'index'), (2, 'shadow')):
+        replacements = [anim.find(f"replace[@layer='{layer}']") for anim in animations]
+        images = [entity.find(f"images/image[@idx='{rep.attrib['image']}']") for rep in replacements]
+        ck.require(all(img.get('drawmode') == mode and img.get('rows') == '7' and
+                       img.get('columns') == '8' for img in images)
+                   and images[0].get('remaping') == 'none' and images[1].get('remaping') == 'reverse'
+                   and images[0].get('file') == images[1].get('file')
+                   and all(replacements[0].get(k) == replacements[1].get(k) for k in ('offsetx', 'offsety')),
+                   'Unexpected catapult reverse remap')
+    return dict(duration=504, rows=7, directions=8, leftRows=list(range(7)),
+                rightRows=list(range(6,-1,-1)))
+
+
+def export_catapult_turn(assets, data, stream, stage, evidence):
+    """Store one body/shadow pair; right-turn playback reverses row order without duplicate textures."""
+    key, entity, source = extra.entity_for(data, assets, 'Catapult')
+    timeline = catapult_turn_timeline(entity)
+    body = extra.body_clip(assets, stream, key, entity, 'idle', ('toleft',), stage/'CatapultTurn')
+    shadow = shadows.unit_clip(assets, stream, key, entity, ('toleft',), stage/'shadows'/'CatapultTurn', 'idle')
+    ck.require(body['exactTimeline'] and body['frames'] == len(shadow['entries']) == 56,
+               'Catapult rotation body/shadow grid mismatch')
+    body.update(turnTimeline=timeline)
+    evidence['bodies'].append(dict(source, id='CatapultTurn', clips=[body]))
+    evidence['shadows'].append(dict(id='CatapultTurn', pose='idle', frames=56))
+
+
 def export_catapult_layers(assets, data, stream, stage, evidence):
     """Preserve existing catapult body clips and supply matched original ground shadows."""
     key, entity, source = extra.entity_for(data, assets, 'Catapult')
@@ -393,6 +448,8 @@ def export(source, output):
             export_item_bag(assets, data, stream, stage, evidence)
             export_catapult_layers(assets, data, stream, stage, evidence)
             export_catapult_destruction(assets, data, stream, stage, evidence)
+            export_catapult_turn(assets, data, stream, stage, evidence)
+            export_hero_variants(assets, data, stream, stage, evidence)
             export_projectiles(assets, stream, stage, evidence)
             export_world_effects(assets, stream, stage, evidence)
             export_trader(assets, data, stream, stage, evidence)

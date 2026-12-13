@@ -1,4 +1,10 @@
-# Age of Conquest — 0.6.7.16.14 Native Combat Effects & Environmental Feedback (candidate)
+# Age of Conquest — 0.6.7.16.15 Native Units, Projectiles & Combat Continuation (candidate)
+
+## Native Units, Projectiles & Combat Continuation (0.6.7.16.15)
+
+U01/U02/U03/U04/E02/E06 advance: 11 authored hero identities (including Keltill and Larax), four native poses and matched shadows; preserve authored aliases and representative fallback. 32 placed heroes on five original scenarios audited. Catapult turn left/right gallery uses 7x8 physical grid, 504 ms, shared source with reversed row order for right; runtime turn scheduling remains open. Unit casualty presentation retention raised to 15 seconds for 14234 ms source death clips, bounded at 4096 with dropped-event diagnostics; old fog-hidden known corpses are retained until expiry without rendering through fog. Ordinary arrow fallback uses available variants without replacing fire arrows. Independent supplemental hero cache caps 240 MiB body and 144 MiB shadow; map audit peak 228 MiB body and 35.5 MiB R8 shadow (142 MiB RGBA fallback), not a whole-match GPU benchmark. 7280 body and 7280 shadow crops and origins matched; 255 previous textures unchanged. Full pack verifier: 124 body atlases/15278 frames, 110 shadow atlases/16380 frames, 111 HUD textures. 285/285 Python tests in 30 suites, 40 new NUnit cases authored, not executed. No Unity/.NET/shader or runtime acceptance result. No admission changes or gameplay projectile trajectory changes; exact hero portraits, source turn scheduling, death/flight timing, blends and dense-battle performance remain open. No acceptance gate closed.
+
+Update the local Fidelity pack. See `docs/ck/CK-0.6.7.16.15_NATIVE_UNITS_CHECKPOINT.md`.
 
 ## Native Combat Effects & Environmental Feedback (0.6.7.16.14)
 

@@ -18,13 +18,18 @@ namespace Aoc.Prototype
             "Siege fire", "Siege smoke", "Chimney smoke", "Fire0", "Fire1", "Fire2", "Water steps",
             "Death magic", "Death magic2", "Lightning3", "Smoke1", "Smoke2", "Smoke3", "Fog1", "Fog2",
             "Druid ritual", "Priest ritual", "Viking taunt", "Crow idle 2", "Crow takeoff", "Crow landing",
-            "Crow to landing", "Crow to takeoff", "Eagle turn L", "Eagle turn R", "Leather bag", "Mist sequence", "Catapult destroy (preview)", "Catapult"
+            "Crow to landing", "Crow to takeoff", "Eagle turn L", "Eagle turn R", "Leather bag", "Mist sequence", "Catapult destroy (preview)", "Catapult", "Catapult turn L", "Catapult turn R",
+            "GHero02", "GHero03", "GHeroWoman", "NHero01", "NHero02", "RHero08", "RHero09", "RHero10", "RHero11", "Keltill", "Larax"
         };
 
         /// <summary>Map the final gallery entries to their appended local atlas slots.</summary>
         internal const int MistSequenceChoice = 58;
         internal const int CatapultDestroyChoice = 59, CatapultChoice = 60;
-        internal static int GalleryClassIndex(int choice) => choice == CatapultChoice ? LocalClassicUnitPack.CatapultIndex :
+        internal const int CatapultTurnLeftChoice = 61, CatapultTurnRightChoice = 62, HeroVariantChoice = 63;
+        internal static int GalleryClassIndex(int choice) => choice >= HeroVariantChoice ?
+            LocalClassicUnitPack.HeroVariantStart+choice-HeroVariantChoice :
+            choice == CatapultTurnLeftChoice || choice == CatapultTurnRightChoice ? LocalClassicUnitPack.CatapultTurnIndex :
+            choice == CatapultChoice ? LocalClassicUnitPack.CatapultIndex :
             choice == CatapultDestroyChoice ? LocalClassicUnitPack.CatapultDestroyIndex :
             choice == MistSequenceChoice ? LocalClassicUnitPack.FogIntroIndex :
             choice < LocalClassicUnitPack.BaseClassCount
@@ -37,10 +42,18 @@ namespace Aoc.Prototype
         /// <summary>Initialize the local-only loader and preview clock.</summary>
         private void Start()
         {
+            ReloadPack();
+            startTime = Time.unscaledTime;
+        }
+
+        /// <summary>Release cached clips when browsing large, mutually exclusive hero sets.</summary>
+        private void ReloadPack()
+        {
+            shadows?.Dispose(); pack?.Dispose();
+            shadows = null; pack = null;
             Shader shader = Resources.Load<Shader>("AocClassicSprite");
             if (shader != null && shader.isSupported)
             { pack = new LocalClassicUnitPack(shader); shadows = new LocalClassicShadowPack(shader); }
-            startTime = Time.unscaledTime;
         }
 
         /// <summary>Update the preview tick without touching any match state.</summary>
@@ -67,7 +80,12 @@ namespace Aoc.Prototype
             int nextPose = GUI.SelectionGrid(new Rect(12, poseY, Mathf.Max(1,Screen.width - 260), 26),
                 selectedPose, LocalClassicUnitPack.Poses, 4);
             if (nextClass != selectedClass || nextPose != selectedPose)
-            { selectedClass = nextClass; selectedPose = nextPose; Restart(); }
+            {
+                if (nextClass != selectedClass &&
+                    (nextClass >= HeroVariantChoice || selectedClass >= HeroVariantChoice))
+                    ReloadPack();
+                selectedClass = nextClass; selectedPose = nextPose; Restart();
+            }
             if (GUI.Button(new Rect(Screen.width - 232, poseY, 100, 26), "Restart")) Restart();
             if (GUI.Button(new Rect(Screen.width - 124, poseY, 112, 26), paused ? "Resume" : "Pause"))
             {
@@ -93,8 +111,14 @@ namespace Aoc.Prototype
                 GUI.Label(new Rect(12,poseY+32,Screen.width-24,22),"Invalid original Mist phase timeline.");
                 return;
             }
+            bool turn = classIndex == LocalClassicUnitPack.CatapultTurnIndex;
+            if (turn && !LocalClassicUnitPack.ValidCatapultTurnClip(d))
+            {
+                GUI.Label(new Rect(12,poseY+32,Screen.width-24,22),"Invalid original catapult rotation timeline.");
+                return;
+            }
             bool watersteps = classIndex == LocalClassicUnitPack.WaterStepsIndex;
-            bool oneShot = !mistSequence && (LocalClassicUnitPack.IsWorldEffect(classIndex) || classIndex == LocalClassicUnitPack.CatapultDestroyIndex);
+            bool oneShot = !mistSequence && (LocalClassicUnitPack.IsWorldEffect(classIndex) || classIndex == LocalClassicUnitPack.CatapultDestroyIndex || turn);
             bool effectExpired = oneShot && !LocalClassicUnitPack.EffectAlive(tick,d.duration);
             var shadow = shadows?.Unit(classIndex,pose,clip);
             int columns = d.directions == 1 ? 1 : LocalClassicUnitPack.IsProjectile(classIndex) ? 8 : 4;
@@ -105,11 +129,13 @@ namespace Aoc.Prototype
             GUI.Label(new Rect(12, poseY+32, Screen.width - 24, 22),
                 $"{d.directions} directions | {d.rows} image rows | {d.duration} ms | " +
                 (mistSequence ? (classIndex == LocalClassicUnitPack.FogIntroIndex ? "Mist intro" : "Mist loop") :
+                    turn ? (effectExpired ? "Turn finished — Restart to replay" : selectedClass == CatapultTurnRightChoice ? "Reverse source remap" : "Forward source rows") :
                     oneShot ? (effectExpired ? "Effect finished — Restart to replay" : watersteps ? "Watersteps one-shot" : classIndex == LocalClassicUnitPack.CatapultDestroyIndex ? "Physical RLE rows — provisional cadence" : "One-shot effect") : $"action {d.actionTime} ms"));
             for (int direction = 0; direction < d.directions; direction++)
             {
                 float heading = direction * 360f / d.directions - 180f;
-                int index = LocalClassicUnitPack.FrameIndex(d,phaseTick,heading,pose < 2 && !LocalClassicUnitPack.IsProjectile(classIndex) && !LocalClassicUnitPack.IsWorldEffect(classIndex) && !LocalClassicUnitPack.IsSpecialClip(classIndex) && classIndex != LocalClassicUnitPack.ItemBagIndex && classIndex != LocalClassicUnitPack.CatapultDestroyIndex);
+                int index = turn ? LocalClassicUnitPack.CatapultTurnFrame(d,phaseTick,heading,selectedClass == CatapultTurnRightChoice) :
+                    LocalClassicUnitPack.FrameIndex(d,phaseTick,heading,pose < 2 && !LocalClassicUnitPack.IsProjectile(classIndex) && !LocalClassicUnitPack.IsWorldEffect(classIndex) && !LocalClassicUnitPack.IsSpecialClip(classIndex) && classIndex != LocalClassicUnitPack.ItemBagIndex && classIndex != LocalClassicUnitPack.CatapultDestroyIndex);
                 var entry = d.entries[index];
                 float left = 12 + direction % columns * cellWidth, top = bodyY + direction / columns * cellHeight;
                 float ox = left + cellWidth * .5f, oy = top + (cellHeight - 22f) * .75f;

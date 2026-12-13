@@ -66,7 +66,7 @@ namespace Aoc.Prototype
         {
             public Position Position;
             public Vector3 Facing;
-            public int Tick, StartTick, Cooldown, Windup, ClassIndex, Faction;
+            public int Tick, StartTick, Cooldown, Windup, ClassIndex, Faction, FallbackClass;
             public ClassicSpritePose Pose;
         }
 
@@ -176,11 +176,37 @@ namespace Aoc.Prototype
                 Vector3.Dot(facing,cameraUp)) * Mathf.Rad2Deg;
         }
 
+        /// <summary>Wait for the authored death clip, or use its base hero only if the optional clip is unavailable.</summary>
+        private LocalClassicUnitPack.Clip ResolveDeathClip(ref History h)
+        {
+            var clip = local.Get(h.ClassIndex,3);
+            if (clip != null || local.IsPending(h.ClassIndex,3) || h.FallbackClass < 0) return clip;
+            h.ClassIndex = h.FallbackClass;
+            h.FallbackClass = -1;
+            return local.Get(h.ClassIndex,3);
+        }
+
+        /// <summary>Remove expired entries before admitting new casualties, including after a strategic view.</summary>
+        private void PruneCorpses(Match match)
+        {
+            for (int i=corpses.Count-1;i>=0;i--)
+            {
+                var corpse = corpses[i];
+                int elapsed = match.Tick-corpse.StartTick;
+                int duration = corpse.Clip?.Data.duration ?? Match.UnitCasualtyRetentionTicks*1000/Match.TicksPerSecond;
+                if (elapsed >= 0 && LocalClassicUnitPack.EffectAlive(elapsed,duration)) continue;
+                int last = corpses.Count-1;
+                corpses[i] = corpses[last];
+                corpses.RemoveAt(last);
+            }
+        }
+
         /// <summary>Consume authoritative field-death events, retaining historical facing only as a visual hint.</summary>
         private void ObserveRetirements(Match match)
         {
             if (lastObservedTick == match.Tick) return;
             lastObservedTick = match.Tick;
+            PruneCorpses(match);
             if (local != null)
             {
                 match.CopyUnitCasualtyVisuals(lastCasualtyTick,casualtyEvents);
@@ -197,7 +223,10 @@ namespace Aoc.Prototype
                     }
                     h.Position = unit.Position; h.Faction = unit.Faction;
                     h.ClassIndex = ResolveVisualClass(match,unit);
-                    var clip = local.Get(h.ClassIndex,3);
+                    h.FallbackClass = LocalClassicUnitPack.IsHeroVariant(h.ClassIndex)
+                        ? LocalClassicUnitPack.ClassIndex(unit.ClassId,match.NationOf(unit.Faction) == Civilization.Roman ? 1 : 0,unit.Id)
+                        : -1;
+                    var clip = ResolveDeathClip(ref h);
                     if (clip != null || local.IsPending(h.ClassIndex,3))
                         corpses.Add(new Corpse { Last = h, StartTick = casualty.DeathTick, Clip = clip });
                 }
@@ -236,7 +265,10 @@ namespace Aoc.Prototype
             var fireArrow = !strategic && local?.HasFireArrowArt == true ? local.Get(LocalClassicUnitPack.FireArrowIndex,0) : null;
             var arrow2 = !strategic && local?.HasArrowArt == true ? local.Get(LocalClassicUnitPack.Arrow1Index+1,0) : null;
             var arrow3 = !strategic && local?.HasArrowArt == true ? local.Get(LocalClassicUnitPack.Arrow1Index+2,0) : null;
-            match.SetArrowPresentation(arrow != null || arrow2 != null || arrow3 != null || fireArrow != null);
+            match.SetArrowPresentation(!strategic && local != null &&
+                (arrow != null || arrow2 != null || arrow3 != null || fireArrow != null ||
+                 local.IsPending(LocalClassicUnitPack.Arrow1Index,0) || local.IsPending(LocalClassicUnitPack.Arrow1Index+1,0) ||
+                 local.IsPending(LocalClassicUnitPack.Arrow1Index+2,0) || local.IsPending(LocalClassicUnitPack.FireArrowIndex,0)));
             match.SetWorldEffectPresentation(!strategic && (local?.HasWorldEffectArt == true || combatEffectPreview && !reducedEffects && local?.HasCatapultDestroyArt == true));
             match.SetUnitCasualtyPresentation(local != null);
             if (strategic)
@@ -301,6 +333,13 @@ namespace Aoc.Prototype
                     }
                 }
                 if (clip == null) clip = local?.Get(h.ClassIndex,pose);
+                if (clip == null && LocalClassicUnitPack.IsHeroVariant(h.ClassIndex))
+                {
+                    // Older local packs and an exhausted variant budget retain the original base hero art.
+                    renderClass = LocalClassicUnitPack.ClassIndex(unit.ClassId,
+                        match.NationOf(unit.Faction) == Civilization.Roman ? 1 : 0,unit.Id);
+                    clip = local?.Get(renderClass,pose);
+                }
                 // Idle is a safe temporary body while the requested movement clip streams.
                 if (clip == null && (ship || animal || mule) && pose != 0) { pose = 0; clip = local?.Get(h.ClassIndex,pose); }
                 if (clip == null && (ship || animal)) continue;
@@ -349,11 +388,13 @@ namespace Aoc.Prototype
                 bool visible = match.Fog == null || match.Fog.At(0,corpse.Last.Position) == FogState.Visible;
                 if (corpse.Clip == null && visible)
                 {
-                    corpse.Clip = local.Get(corpse.Last.ClassIndex,3);
-                    if (corpse.Clip == null && local.IsPending(corpse.Last.ClassIndex,3) && elapsed < 5*Match.TicksPerSecond) continue;
+                    corpse.Clip = ResolveDeathClip(ref corpse.Last);
                     corpses[i] = corpse;
+                    if (corpse.Clip == null && local.IsPending(corpse.Last.ClassIndex,3) &&
+                        elapsed < Match.UnitCasualtyRetentionTicks) continue;
                 }
-                if (corpse.Clip == null || !visible || (long)elapsed * 1000 / Match.TicksPerSecond >= corpse.Clip.Data.duration)
+                if (!visible) continue;
+                if (corpse.Clip == null || !LocalClassicUnitPack.EffectAlive(elapsed,corpse.Clip.Data.duration))
                 {
                     int last = corpses.Count - 1;
                     corpses[i] = corpses[last]; corpses.RemoveAt(last);
@@ -597,16 +638,29 @@ namespace Aoc.Prototype
             Mathf.RoundToInt(Mathf.Lerp(shot.Origin.X,shot.Target.X,Mathf.Clamp01(progress))),
             Mathf.RoundToInt(Mathf.Lerp(shot.Origin.Z,shot.Target.Z,Mathf.Clamp01(progress))));
 
+        /// <summary>Choose an available ordinary variant without substituting an ordinary arrow for fire.</summary>
+        internal static int AvailableArrowVariant(int requested,bool arrow1,bool arrow2,bool arrow3,bool fire)
+        {
+            if (requested == 3) return fire ? 3 : -1;
+            if (requested < 0 || requested > 2) return -1;
+            for (int i=0;i<3;i++)
+            {
+                int variant = (requested+i)%3;
+                if (variant == 0 ? arrow1 : variant == 1 ? arrow2 : arrow3) return variant;
+            }
+            return -1;
+        }
+
         /// <summary>Draw the original directional arrow clip and ground shadow for visible committed attacks.</summary>
         private void DrawArrows(Match match, Camera camera, ChunkTerrainRenderer chunks, LocalClassicUnitPack.Clip arrow, LocalClassicUnitPack.Clip arrow2, LocalClassicUnitPack.Clip arrow3, LocalClassicUnitPack.Clip fireArrow)
         {
             for (int i = 0; i < match.ArrowVisualCount; i++)
             {
                 var shot = match.ArrowVisualAt(i);
-                int variant = Match.ArrowPresentationVariant(shot);
+                int variant = AvailableArrowVariant(Match.ArrowPresentationVariant(shot),
+                    arrow != null,arrow2 != null,arrow3 != null,fireArrow != null);
+                if (variant < 0) continue;
                 var clip = variant == 3 ? fireArrow : variant == 2 ? arrow3 : variant == 1 ? arrow2 : arrow;
-                if (clip == null && variant != 3) { variant = 0; clip = arrow; }
-                if (clip == null) continue;
                 int elapsed = match.Tick - shot.Tick;
                 int duration = Match.ArrowPresentationTicks(shot.Kind);
                 if (elapsed < 0 || elapsed >= duration) continue;

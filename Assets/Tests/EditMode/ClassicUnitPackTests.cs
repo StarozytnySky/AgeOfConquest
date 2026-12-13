@@ -232,6 +232,91 @@ namespace Aoc.Tests
         public void DirectionMapping(float heading,int directions,int expected) =>
             Assert.That(LocalClassicUnitPack.Direction(heading,directions),Is.EqualTo(expected));
 
+
+        /// <summary>Source class aliases must resolve their physical hero identity rather than faction parity.</summary>
+        [TestCase("GHero01",16)]
+        [TestCase("GHero24",16)]
+        [TestCase("RHero6",17)]
+        [TestCase("RHero24",17)]
+        [TestCase("GHero02",110)]
+        [TestCase("GHero21",110)]
+        [TestCase("GHero03",111)]
+        [TestCase("GHero22",111)]
+        [TestCase("GHeroWoman",112)]
+        [TestCase("GHero23",112)]
+        [TestCase("NHero01",113)]
+        [TestCase("GHero20",113)]
+        [TestCase("NHero02",114)]
+        [TestCase("RHero08",115)]
+        [TestCase("RHero20",115)]
+        [TestCase("RHero09",116)]
+        [TestCase("RHero22",116)]
+        [TestCase("RHero10",117)]
+        [TestCase("RHero21",117)]
+        [TestCase("RHero11",118)]
+        [TestCase("RHero23",118)]
+        [TestCase("Keltill",119)]
+        [TestCase("larax",120)]
+        public void SourceHeroIdentity(string source,int expected)
+        {
+            Assert.That(LocalClassicUnitPack.AuthoredClassIndex(ClassicUnitClass.Hero,0,1,source),Is.EqualTo(expected));
+            Assert.That(LocalClassicUnitPack.AuthoredClassIndex(ClassicUnitClass.Hero,1,2,source),Is.EqualTo(expected));
+        }
+
+        /// <summary>Unknown/generated heroes retain the faction representative and existing pose support.</summary>
+        [Test]
+        public void HeroVariantFallbackAndGallery()
+        {
+            Assert.That(LocalClassicUnitPack.AuthoredClassIndex(ClassicUnitClass.Hero,0,1,null),Is.EqualTo(16));
+            Assert.That(LocalClassicUnitPack.AuthoredClassIndex(ClassicUnitClass.Hero,1,1,"unknown"),Is.EqualTo(17));
+            for (int i=LocalClassicUnitPack.HeroVariantStart;i<=LocalClassicUnitPack.HeroVariantEnd;i++)
+            {
+                Assert.That(LocalClassicUnitPack.IsHeroVariant(i),Is.True);
+                Assert.That(LocalClassicUnitPack.AvailablePose(i,2),Is.EqualTo(2));
+                Assert.That(ClassicUnitComparison.GalleryClassIndex(ClassicUnitComparison.HeroVariantChoice+i-LocalClassicUnitPack.HeroVariantStart),Is.EqualTo(i));
+            }
+            Assert.That(LocalClassicUnitPack.AvailablePose(LocalClassicUnitPack.CatapultTurnIndex,3),Is.Zero);
+            Assert.That(ClassicUnitComparison.GalleryClassIndex(ClassicUnitComparison.CatapultTurnLeftChoice),Is.EqualTo(LocalClassicUnitPack.CatapultTurnIndex));
+            Assert.That(ClassicUnitComparison.GalleryClassIndex(ClassicUnitComparison.CatapultTurnRightChoice),Is.EqualTo(LocalClassicUnitPack.CatapultTurnIndex));
+        }
+
+        /// <summary>Forward and reverse use identical directional columns and mirrored stored rows.</summary>
+        [TestCase(0,0)]
+        [TestCase(1,0)]
+        [TestCase(2,1)]
+        [TestCase(9,6)]
+        [TestCase(10,6)]
+        [TestCase(11,6)]
+        public void CatapultTurnRows(int tick,int row)
+        {
+            var d=Descriptor();
+            d.rows=7; d.directions=8; d.duration=504;
+            d.durations=new[] {72,72,72,72,72,72,72}; d.timelineRows=new[] {0,1,2,3,4,5,6};
+            Assert.That(LocalClassicUnitPack.ValidCatapultTurnClip(d),Is.True);
+            Assert.That(LocalClassicUnitPack.CatapultTurnFrame(d,tick,-90f,false),Is.EqualTo(row*8+2));
+            Assert.That(LocalClassicUnitPack.CatapultTurnFrame(d,tick,-90f,true),Is.EqualTo((6-row)*8+2));
+            d.timelineRows[2]=3;
+            Assert.That(LocalClassicUnitPack.ValidCatapultTurnClip(d),Is.False);
+        }
+
+        /// <summary>Fallback never loses an available ordinary variant or replaces fire with ordinary art.</summary>
+        [TestCase(0,false,true,true,false,1)]
+        [TestCase(1,false,false,true,false,2)]
+        [TestCase(2,true,false,false,false,0)]
+        [TestCase(2,false,true,false,false,1)]
+        [TestCase(1,false,false,false,true,-1)]
+        [TestCase(3,true,true,true,false,-1)]
+        [TestCase(3,false,false,false,true,3)]
+        [TestCase(-1,true,true,true,true,-1)]
+        [TestCase(4,true,true,true,true,-1)]
+        public void AvailableArrowFallback(int requested,bool a,bool b,bool c,bool fire,int expected) =>
+            Assert.That(ClassicSpriteArmyRenderer.AvailableArrowVariant(requested,a,b,c,fire),Is.EqualTo(expected));
+
+        /// <summary>Retain observed deaths for the longest verified source hero sequence.</summary>
+        [Test]
+        public void CasualtyRetentionCoversHeroTimeline() =>
+            Assert.That((long)Match.UnitCasualtyRetentionTicks*1000/Match.TicksPerSecond,Is.GreaterThanOrEqualTo(14234));
+
         /// <summary>Build a small synthetic atlas with two source rows and an unequal timeline.</summary>
         private static LocalClassicUnitPack.Descriptor Descriptor()
         {
