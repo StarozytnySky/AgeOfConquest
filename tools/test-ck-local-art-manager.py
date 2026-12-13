@@ -143,6 +143,77 @@ class PipelineTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             manager.inventory(f, manager.PACKS[f.name])
 
+    def test_report_distinguishes_subset_and_unchecked_source(self):
+        self.build()
+        report = manager.verify_packs(self.root, [self.name], {}, False)
+        self.assertTrue(report["allCurrent"])
+        self.assertFalse(report["completeCatalog"])
+        self.assertFalse(report["sourceChecked"])
+        self.assertFalse(report["offlineComplete"])
+        self.assertFalse(report["runtimeVerified"])
+        self.assertEqual(report["totals"]["files"], 2)
+        self.assertEqual(len(report["packs"][0]["receiptSha256"]), 64)
+
+    def test_deep_verification_rejects_bad_png_even_with_matching_receipt(self):
+        self.build()  # Fixture bytes are intentionally not a PNG.
+        report = manager.verify_packs(self.root, [self.name], {self.name: self.signature}, True)
+        self.assertFalse(report["allCurrent"])
+        self.assertEqual(report["packs"][0]["status"], "invalid")
+        self.assertEqual(report["packs"][0]["decodedPng"], 0)
+
+    def test_deep_verification_decodes_valid_png(self):
+        from PIL import Image
+        def export_png(script, args):
+            self.export(script, args)
+            target = Path(args[args.index("--output") + 1])
+            Image.new("RGBA", (2, 2), (1, 2, 3, 255)).save(target / "icon.png")
+        with patch.object(manager, "run_tool", side_effect=export_png):
+            manager.build(self.root, self.name, self.source, self.signature)
+        report = manager.verify_packs(self.root, [self.name], {self.name: self.signature}, True)
+        self.assertTrue(report["allCurrent"])
+        self.assertEqual(report["totals"]["decodedPng"], 1)
+
+    def test_failed_independent_verifier_does_not_hide_other_results(self):
+        from dataclasses import replace
+        with patch.dict(manager.PACKS, {self.name: replace(manager.PACKS[self.name], verifier=("prepare-ck-maps.py", "--verify"))}):
+            # The mocked verifier must not create output when build invokes it.
+            with patch.object(manager, "run_tool", side_effect=lambda script, args: self.export(script, args) if "--output" in args else None):
+                manager.build(self.root, self.name, self.source, self.signature)
+            with patch.object(manager, "run_tool", side_effect=ValueError("independent failure")):
+                report = manager.verify_packs(self.root, [self.name, "units"], {}, False)
+        self.assertEqual([r["status"] for r in report["packs"]], ["invalid", "missing"])
+        self.assertEqual(report["packs"][0]["independentVerifier"], "failed")
+        self.assertFalse(report["allCurrent"])
+
+    def test_verify_report_cli_and_update_lock(self):
+        self.build()
+        path = Path(self.temp.name) / "report.json"
+        args = ["verify", "--root", str(self.root), "--pack", self.name, "--report", str(path)]
+        self.assertEqual(manager.main(args), 0)
+        self.assertFalse(json.loads(path.read_text())["offlineComplete"])
+        lock = self.root / manager.CONTROL / "update.lock"
+        self.assertFalse(lock.exists())
+        lock.write_text("another process")
+        with self.assertRaises(FileExistsError):
+            manager.main(args)
+        self.assertEqual(lock.read_text(), "another process")
+
+    def test_report_cannot_pollute_pack_inventory(self):
+        with self.assertRaises(SystemExit):
+            manager.main(["verify", "--root", str(self.root), "--pack", self.name,
+                          "--report", str(self.root / "report.json")])
+
+    def test_report_detects_changed_source(self):
+        self.build()
+        path = Path(self.temp.name) / "report.json"
+        with patch.object(manager, "source_signature", side_effect=[{self.name: self.signature}, {self.name: {"changed": 1}}]):
+            result = manager.main(["verify", "--root", str(self.root), "--source", str(self.source),
+                                   "--pack", self.name, "--report", str(path)])
+        report = json.loads(path.read_text())
+        self.assertEqual(result, 1)
+        self.assertTrue(report["sourceChangedDuringVerification"])
+        self.assertFalse(report["allCurrent"])
+
     def test_authored_camera_fit_and_sprite_scale(self):
         profile = camera.camera_profile((64, 0), (0, 64 * 2 ** -.5), 1, 1080, authored=True)
         self.assertAlmostEqual(profile["zoom"], 8.4375)

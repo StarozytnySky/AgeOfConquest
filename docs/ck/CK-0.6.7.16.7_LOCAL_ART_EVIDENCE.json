@@ -1,0 +1,1075 @@
+{
+  "allCurrent": true,
+  "completeCatalog": true,
+  "deepPngVerification": true,
+  "offlineComplete": true,
+  "packs": [
+    {
+      "bytes": 9827233,
+      "decodedPng": 38,
+      "files": 97,
+      "independentVerifier": "not-run",
+      "pack": "classic-local-spring",
+      "reason": "Inventory and exporter match; source checked",
+      "receiptSha256": "c161bf699ce8e116135e5f31d0e9fe29ddefa31ce19c5c4bb6dc5e6455d8fe5d",
+      "sourceChecked": true,
+      "status": "current"
+    },
+    {
+      "bytes": 6720125,
+      "decodedPng": 4,
+      "files": 9,
+      "independentVerifier": "not-run",
+      "pack": "native-decor-spring",
+      "reason": "Inventory and exporter match; source checked",
+      "receiptSha256": "bc3653caa3845a154d115e32427ae4b78557fc5f3659d365f9aa72d2ade60af8",
+      "sourceChecked": true,
+      "status": "current"
+    },
+    {
+      "bytes": 9812301,
+      "decodedPng": 38,
+      "files": 97,
+      "independentVerifier": "not-run",
+      "pack": "classic-local-autumn",
+      "reason": "Inventory and exporter match; source checked",
+      "receiptSha256": "1d40f5c8d73e72bfc0b21a30693b1dda23321c2d3b366400c2bd078992720953",
+      "sourceChecked": true,
+      "status": "current"
+    },
+    {
+      "bytes": 6751114,
+      "decodedPng": 4,
+      "files": 9,
+      "independentVerifier": "not-run",
+      "pack": "native-decor-autumn",
+      "reason": "Inventory and exporter match; source checked",
+      "receiptSha256": "b636f7853c50de46bdc9fa74adaa5d345cb8451f8cf9415164cfac126ddc3eca",
+      "sourceChecked": true,
+      "status": "current"
+    },
+    {
+      "bytes": 8492264,
+      "decodedPng": 38,
+      "files": 97,
+      "independentVerifier": "not-run",
+      "pack": "classic-local-winter",
+      "reason": "Inventory and exporter match; source checked",
+      "receiptSha256": "9795944a5ac7ebd21b309f209e96757c7dfcaa06b2c9dbfc434bb0494a469cdd",
+      "sourceChecked": true,
+      "status": "current"
+    },
+    {
+      "bytes": 6378293,
+      "decodedPng": 4,
+      "files": 9,
+      "independentVerifier": "not-run",
+      "pack": "native-decor-winter",
+      "reason": "Inventory and exporter match; source checked",
+      "receiptSha256": "27b868dd40b2f9fd51535c28ab4bee0f46c736f8e04631b9c6abe15290133f41",
+      "sourceChecked": true,
+      "status": "current"
+    },
+    {
+      "bytes": 1897589,
+      "decodedPng": 1,
+      "files": 3,
+      "independentVerifier": "not-run",
+      "pack": "architecture-as",
+      "reason": "Inventory and exporter match; source checked",
+      "receiptSha256": "b333337250baaa90a30b697c711289d5ff60d078e8b0293ae3812d995f7fb0f9",
+      "sourceChecked": true,
+      "status": "current"
+    },
+    {
+      "bytes": 4050166,
+      "decodedPng": 3,
+      "files": 7,
+      "independentVerifier": "not-run",
+      "pack": "fortifications-as",
+      "reason": "Inventory and exporter match; source checked",
+      "receiptSha256": "c0084ef3fc74056632f5d4103a72855caa08d4dbb825a68ee2d8cedef4799736",
+      "sourceChecked": true,
+      "status": "current"
+    },
+    {
+      "bytes": 2188225,
+      "decodedPng": 2,
+      "files": 5,
+      "independentVerifier": "not-run",
+      "pack": "services-as",
+      "reason": "Inventory and exporter match; source checked",
+      "receiptSha256": "b503cbb23e510a0f4ccc64ce801733330331511ec1999ac754a3788f85b1f937",
+      "sourceChecked": true,
+      "status": "current"
+    },
+    {
+      "bytes": 1828894,
+      "decodedPng": 1,
+      "files": 3,
+      "independentVerifier": "not-run",
+      "pack": "architecture-w",
+      "reason": "Inventory and exporter match; source checked",
+      "receiptSha256": "0aaa778e76ff272323ee67f4be493281dd945add84ed8dd9e48f9e7f8bb9744c",
+      "sourceChecked": true,
+      "status": "current"
+    },
+    {
+      "bytes": 3845064,
+      "decodedPng": 3,
+      "files": 7,
+      "independentVerifier": "not-run",
+      "pack": "fortifications-w",
+      "reason": "Inventory and exporter match; source checked",
+      "receiptSha256": "a4e561d667e26d509f7fc1c33e7ac567cbef3cac43bd4e5efb34c9cd6171f1ed",
+      "sourceChecked": true,
+      "status": "current"
+    },
+    {
+      "bytes": 2060069,
+      "decodedPng": 2,
+      "files": 5,
+      "independentVerifier": "not-run",
+      "pack": "services-w",
+      "reason": "Inventory and exporter match; source checked",
+      "receiptSha256": "9add127a64533e023d5311260e85431db97d0aac77c74d1d2486c7da2dc4f6ed",
+      "sourceChecked": true,
+      "status": "current"
+    },
+    {
+      "bytes": 490994,
+      "decodedPng": 1,
+      "files": 2,
+      "independentVerifier": "not-run",
+      "pack": "foliage-s",
+      "reason": "Inventory and exporter match; source checked",
+      "receiptSha256": "5b171633104546a1b0f74b52102adca0bf16eba98c4d4082bad8968999b7f785",
+      "sourceChecked": true,
+      "status": "current"
+    },
+    {
+      "bytes": 484894,
+      "decodedPng": 1,
+      "files": 2,
+      "independentVerifier": "not-run",
+      "pack": "foliage-a",
+      "reason": "Inventory and exporter match; source checked",
+      "receiptSha256": "25e7472dc590337bf2f4536562746e07c4de6294783651fe8c7b0e5466514504",
+      "sourceChecked": true,
+      "status": "current"
+    },
+    {
+      "bytes": 329374,
+      "decodedPng": 1,
+      "files": 2,
+      "independentVerifier": "not-run",
+      "pack": "foliage-w",
+      "reason": "Inventory and exporter match; source checked",
+      "receiptSha256": "90459df80ca77596da017a39a986d96e77b3e182581692d1af2823d539da71ab",
+      "sourceChecked": true,
+      "status": "current"
+    },
+    {
+      "bytes": 20712248,
+      "decodedPng": 72,
+      "files": 145,
+      "independentVerifier": "not-run",
+      "pack": "units",
+      "reason": "Inventory and exporter match; source checked",
+      "receiptSha256": "0f1d6420f9b8879b27430d75c6ac14e0fdbf7eb5d3265314afb0cad2c87b9380",
+      "sourceChecked": true,
+      "status": "current"
+    },
+    {
+      "bytes": 18086362,
+      "decodedPng": 52,
+      "files": 105,
+      "independentVerifier": "not-run",
+      "pack": "supplement",
+      "reason": "Inventory and exporter match; source checked",
+      "receiptSha256": "6f8fb0d6cbac61e3523b1fcd04292e9fb2630fe29f0dd85cbd08d62a6afd7b75",
+      "sourceChecked": true,
+      "status": "current"
+    },
+    {
+      "bytes": 2578603,
+      "decodedPng": 74,
+      "files": 149,
+      "independentVerifier": "not-run",
+      "pack": "shadows",
+      "reason": "Inventory and exporter match; source checked",
+      "receiptSha256": "5d6311900b8417f4923b852c0ab479abe44fa3a857082dc5995cd890bd8e8d57",
+      "sourceChecked": true,
+      "status": "current"
+    },
+    {
+      "bytes": 2272246,
+      "decodedPng": 392,
+      "files": 393,
+      "independentVerifier": "not-run",
+      "pack": "hud",
+      "reason": "Inventory and exporter match; source checked",
+      "receiptSha256": "2872765626dbfb13b66eae50209de3d0c29411212a835e03c3915e9e93a0092e",
+      "sourceChecked": true,
+      "status": "current"
+    },
+    {
+      "bytes": 17642748,
+      "decodedPng": 247,
+      "files": 385,
+      "independentVerifier": "passed",
+      "pack": "fidelity",
+      "reason": "Inventory and exporter match; source checked",
+      "receiptSha256": "1d89eb1cf0b3bb382509b866946dd3693cca3e1dcd14bb390b4f9deeb5caf36d",
+      "sourceChecked": true,
+      "status": "current"
+    },
+    {
+      "bytes": 25722277,
+      "decodedPng": 22,
+      "files": 573,
+      "independentVerifier": "passed",
+      "pack": "maps",
+      "reason": "Inventory and exporter match; source checked",
+      "receiptSha256": "3913b2889a9fe8c5b7e45ef1692497874153e16f0be3e1bfe62bfef90394f78e",
+      "sourceChecked": true,
+      "status": "current"
+    },
+    {
+      "bytes": 103349,
+      "decodedPng": 0,
+      "files": 1,
+      "independentVerifier": "not-run",
+      "pack": "native-footprints.json",
+      "reason": "Inventory and exporter match; source checked",
+      "receiptSha256": "93727474bb288ff93d9847009d40fa595867db0d1cfc925b3ccf49af04a7b6d1",
+      "sourceChecked": true,
+      "status": "current"
+    },
+    {
+      "bytes": 145726,
+      "decodedPng": 0,
+      "files": 1,
+      "independentVerifier": "not-run",
+      "pack": "native-gate-candidates.json",
+      "reason": "Inventory and exporter match; source checked",
+      "receiptSha256": "fc6d549d6fd1400328f55ed540aa7ff335426f655464babbfbb50dd87b4e7eb2",
+      "sourceChecked": true,
+      "status": "current"
+    },
+    {
+      "bytes": 216184,
+      "decodedPng": 0,
+      "files": 1,
+      "independentVerifier": "not-run",
+      "pack": "native-access-candidates.json",
+      "reason": "Inventory and exporter match; source checked",
+      "receiptSha256": "1c2a4d42e592a60a271af3ca99c2019ed8a40d7e5a7c2cac7510b4c25182365c",
+      "sourceChecked": true,
+      "status": "current"
+    },
+    {
+      "bytes": 13121,
+      "decodedPng": 0,
+      "files": 1,
+      "independentVerifier": "not-run",
+      "pack": "native-water-candidates.json",
+      "reason": "Inventory and exporter match; source checked",
+      "receiptSha256": "333414258c4d3b486488a64a50d2feaf7b470e5b98e295f0c7496b23d4c38445",
+      "sourceChecked": true,
+      "status": "current"
+    }
+  ],
+  "projectVersion": "0.6.7.16.7",
+  "runtimeVerified": false,
+  "schema": 1,
+  "sourceChecked": true,
+  "sourceSignatures": {
+    "architecture-as": {
+      "assets.pak": {
+        "sha256": "b37056cbb45dad69bef5b7f670756131bc3d376cefbda5888b3982d064a5c810",
+        "size": 136583746
+      },
+      "data.pak": {
+        "sha256": "763580361887d7a330cf3f332e406303734412d85e23fca22365452246f3a7d4",
+        "size": 1177217
+      },
+      "rle.mmp": {
+        "sha256": "7eeff852fe44e9055ff965d8197ffbfc5bfcf0d7c1b1421030e3b4801aeb0fe3",
+        "size": 169864686
+      }
+    },
+    "architecture-w": {
+      "assets.pak": {
+        "sha256": "b37056cbb45dad69bef5b7f670756131bc3d376cefbda5888b3982d064a5c810",
+        "size": 136583746
+      },
+      "data.pak": {
+        "sha256": "763580361887d7a330cf3f332e406303734412d85e23fca22365452246f3a7d4",
+        "size": 1177217
+      },
+      "rle.mmp": {
+        "sha256": "7eeff852fe44e9055ff965d8197ffbfc5bfcf0d7c1b1421030e3b4801aeb0fe3",
+        "size": 169864686
+      }
+    },
+    "classic-local-autumn": {
+      "assets.pak": {
+        "sha256": "b37056cbb45dad69bef5b7f670756131bc3d376cefbda5888b3982d064a5c810",
+        "size": 136583746
+      },
+      "data.pak": {
+        "sha256": "763580361887d7a330cf3f332e406303734412d85e23fca22365452246f3a7d4",
+        "size": 1177217
+      },
+      "rle.mmp": {
+        "sha256": "7eeff852fe44e9055ff965d8197ffbfc5bfcf0d7c1b1421030e3b4801aeb0fe3",
+        "size": 169864686
+      }
+    },
+    "classic-local-spring": {
+      "assets.pak": {
+        "sha256": "b37056cbb45dad69bef5b7f670756131bc3d376cefbda5888b3982d064a5c810",
+        "size": 136583746
+      },
+      "data.pak": {
+        "sha256": "763580361887d7a330cf3f332e406303734412d85e23fca22365452246f3a7d4",
+        "size": 1177217
+      },
+      "rle.mmp": {
+        "sha256": "7eeff852fe44e9055ff965d8197ffbfc5bfcf0d7c1b1421030e3b4801aeb0fe3",
+        "size": 169864686
+      }
+    },
+    "classic-local-winter": {
+      "assets.pak": {
+        "sha256": "b37056cbb45dad69bef5b7f670756131bc3d376cefbda5888b3982d064a5c810",
+        "size": 136583746
+      },
+      "data.pak": {
+        "sha256": "763580361887d7a330cf3f332e406303734412d85e23fca22365452246f3a7d4",
+        "size": 1177217
+      },
+      "rle.mmp": {
+        "sha256": "7eeff852fe44e9055ff965d8197ffbfc5bfcf0d7c1b1421030e3b4801aeb0fe3",
+        "size": 169864686
+      }
+    },
+    "fidelity": {
+      "assets.pak": {
+        "sha256": "b37056cbb45dad69bef5b7f670756131bc3d376cefbda5888b3982d064a5c810",
+        "size": 136583746
+      },
+      "data.pak": {
+        "sha256": "763580361887d7a330cf3f332e406303734412d85e23fca22365452246f3a7d4",
+        "size": 1177217
+      },
+      "rle.mmp": {
+        "sha256": "7eeff852fe44e9055ff965d8197ffbfc5bfcf0d7c1b1421030e3b4801aeb0fe3",
+        "size": 169864686
+      }
+    },
+    "foliage-a": {
+      "assets.pak": {
+        "sha256": "b37056cbb45dad69bef5b7f670756131bc3d376cefbda5888b3982d064a5c810",
+        "size": 136583746
+      },
+      "data.pak": {
+        "sha256": "763580361887d7a330cf3f332e406303734412d85e23fca22365452246f3a7d4",
+        "size": 1177217
+      },
+      "rle.mmp": {
+        "sha256": "7eeff852fe44e9055ff965d8197ffbfc5bfcf0d7c1b1421030e3b4801aeb0fe3",
+        "size": 169864686
+      }
+    },
+    "foliage-s": {
+      "assets.pak": {
+        "sha256": "b37056cbb45dad69bef5b7f670756131bc3d376cefbda5888b3982d064a5c810",
+        "size": 136583746
+      },
+      "data.pak": {
+        "sha256": "763580361887d7a330cf3f332e406303734412d85e23fca22365452246f3a7d4",
+        "size": 1177217
+      },
+      "rle.mmp": {
+        "sha256": "7eeff852fe44e9055ff965d8197ffbfc5bfcf0d7c1b1421030e3b4801aeb0fe3",
+        "size": 169864686
+      }
+    },
+    "foliage-w": {
+      "assets.pak": {
+        "sha256": "b37056cbb45dad69bef5b7f670756131bc3d376cefbda5888b3982d064a5c810",
+        "size": 136583746
+      },
+      "data.pak": {
+        "sha256": "763580361887d7a330cf3f332e406303734412d85e23fca22365452246f3a7d4",
+        "size": 1177217
+      },
+      "rle.mmp": {
+        "sha256": "7eeff852fe44e9055ff965d8197ffbfc5bfcf0d7c1b1421030e3b4801aeb0fe3",
+        "size": 169864686
+      }
+    },
+    "fortifications-as": {
+      "assets.pak": {
+        "sha256": "b37056cbb45dad69bef5b7f670756131bc3d376cefbda5888b3982d064a5c810",
+        "size": 136583746
+      },
+      "data.pak": {
+        "sha256": "763580361887d7a330cf3f332e406303734412d85e23fca22365452246f3a7d4",
+        "size": 1177217
+      },
+      "rle.mmp": {
+        "sha256": "7eeff852fe44e9055ff965d8197ffbfc5bfcf0d7c1b1421030e3b4801aeb0fe3",
+        "size": 169864686
+      }
+    },
+    "fortifications-w": {
+      "assets.pak": {
+        "sha256": "b37056cbb45dad69bef5b7f670756131bc3d376cefbda5888b3982d064a5c810",
+        "size": 136583746
+      },
+      "data.pak": {
+        "sha256": "763580361887d7a330cf3f332e406303734412d85e23fca22365452246f3a7d4",
+        "size": 1177217
+      },
+      "rle.mmp": {
+        "sha256": "7eeff852fe44e9055ff965d8197ffbfc5bfcf0d7c1b1421030e3b4801aeb0fe3",
+        "size": 169864686
+      }
+    },
+    "hud": {
+      "assets.pak": {
+        "sha256": "b37056cbb45dad69bef5b7f670756131bc3d376cefbda5888b3982d064a5c810",
+        "size": 136583746
+      },
+      "data.pak": {
+        "sha256": "763580361887d7a330cf3f332e406303734412d85e23fca22365452246f3a7d4",
+        "size": 1177217
+      },
+      "rle.mmp": {
+        "sha256": "7eeff852fe44e9055ff965d8197ffbfc5bfcf0d7c1b1421030e3b4801aeb0fe3",
+        "size": 169864686
+      }
+    },
+    "maps": {
+      "Scenarios/Ascendency.bfhp": {
+        "sha256": "554f3470bf3d895023498d6a2ff4713599e2a2ae41641702b01b621da1fc3a82",
+        "size": 1016349
+      },
+      "Scenarios/Battle for Stonehenge.BFHP": {
+        "sha256": "8a058bd40382d02e25a8c2fd889d1da940e2c7558d46dc94c04852e51d3d34f0",
+        "size": 1202688
+      },
+      "Scenarios/Four kingdoms.BFHP": {
+        "sha256": "2702de0331541304b97f3afb4336cc3097406adfaa7879186db3f76e28e7aad8",
+        "size": 1018988
+      },
+      "Scenarios/I of the sea.BFHP": {
+        "sha256": "b6b168ec93aae13bdfbb2f7fbd6a7ff8514703a39bf9dea2a583873e9db65a92",
+        "size": 1037347
+      },
+      "Scenarios/Island chaos.BFHP": {
+        "sha256": "e3b806622feca10a168d44b03b99ee824c4e75d2a0aedf6f4a2ff665ea7fd6dc",
+        "size": 1013822
+      },
+      "Scenarios/Island troubles.BFHP": {
+        "sha256": "aaa5e85797a70ab7c914f720d0743dba9fe9de56ba5285ef88f9f9a739f2df40",
+        "size": 3714091
+      },
+      "Scenarios/Islands war.BFHP": {
+        "sha256": "b2567185e7b2c202e0efab36e15d48221090bda5f7c9c760d7c031e0ed5e7a27",
+        "size": 1007645
+      },
+      "Scenarios/Mountain Battlegrounds.BFHP": {
+        "sha256": "bf0b1c0722f94d74f91a6db423c722f316fe87967f18d91a849e17a53cb47bbe",
+        "size": 997654
+      },
+      "Scenarios/North and South.BFHP": {
+        "sha256": "f36d96a98e0381b023f740127cda09ae9d6a4e17806819398c21eae1796ba76b",
+        "size": 1004033
+      },
+      "Scenarios/River of Teutons.BFHP": {
+        "sha256": "b32f066335c474037b22b9d34ba8e9c6f2335ec77f0ace2338d3a96ce7c77129",
+        "size": 986121
+      },
+      "Scenarios/Riverside.bfhp": {
+        "sha256": "ad41e71246a557a078973f043d26e69f89cc2f34f0a780a56aaf9687b0ea9833",
+        "size": 305693
+      },
+      "Scenarios/Shattered lands.BFHP": {
+        "sha256": "b0e6f13d4cc39d88ca982bd163caa6a95bf80c875db5da7620a49432df4f84f8",
+        "size": 1022493
+      },
+      "Scenarios/The Teuton Sun.BFHP": {
+        "sha256": "1b0aac4968d0296e1a67db288bd26242179ef684dc8a17551ebb138170f210d9",
+        "size": 3716532
+      },
+      "Scenarios/The battle for survival.BFHP": {
+        "sha256": "ac8fb6c3010a7c69c4f270dae7813ffa0458ed06c73c896abb9adf10b12dc190",
+        "size": 1008663
+      },
+      "Scenarios/The cross shaped islands.BFHP": {
+        "sha256": "f3602237738d7f06d6950f7921fc438df9128ef02ac09941bb9120b539c413b3",
+        "size": 1067565
+      },
+      "Scenarios/The deadly triangle.BFHP": {
+        "sha256": "2fbe83b894d000aced5e285bdd63b08ef0156a850e0fd47a04f7b5aea1cd6dea",
+        "size": 991771
+      },
+      "Scenarios/The fall of Avalon.BFHP": {
+        "sha256": "55cead8eb53473b0c44f57530142a22e90bffd23f8e759b7b6aed31d2952981d",
+        "size": 1291805
+      },
+      "Scenarios/The mountain wall.BFHP": {
+        "sha256": "d1a32e1e2bcac84a4f89c100e6951534c0d314c67f69833104418dbf361608a1",
+        "size": 1006592
+      },
+      "Scenarios/The northern coast.BFHP": {
+        "sha256": "013f9ca73e442941a1ebb65c0ac7c27abcfdf7e504f29819fc07374498e7aa56",
+        "size": 970262
+      },
+      "Scenarios/Trial of heroes.BFHP": {
+        "sha256": "0ff2e5946b67529fe245bb19feb77b81a305b27bf783b663f9f821a68ae64ae2",
+        "size": 1018336
+      },
+      "Scenarios/Volcano.BFHP": {
+        "sha256": "6d3faf99473ca11ea5f0519aa63454169cb08fa3b9e7c42b4fe90e69ec27232d",
+        "size": 287261
+      },
+      "Scenarios/X marks the spot.BFHP": {
+        "sha256": "1d7580f5a0ee7b748465b9a2e3bb9cd6f43db7be431c2a81acd12fd7740a9f5e",
+        "size": 999941
+      }
+    },
+    "native-access-candidates.json": {
+      "Scenarios/Ascendency.bfhp": {
+        "sha256": "554f3470bf3d895023498d6a2ff4713599e2a2ae41641702b01b621da1fc3a82",
+        "size": 1016349
+      },
+      "Scenarios/Battle for Stonehenge.BFHP": {
+        "sha256": "8a058bd40382d02e25a8c2fd889d1da940e2c7558d46dc94c04852e51d3d34f0",
+        "size": 1202688
+      },
+      "Scenarios/Four kingdoms.BFHP": {
+        "sha256": "2702de0331541304b97f3afb4336cc3097406adfaa7879186db3f76e28e7aad8",
+        "size": 1018988
+      },
+      "Scenarios/I of the sea.BFHP": {
+        "sha256": "b6b168ec93aae13bdfbb2f7fbd6a7ff8514703a39bf9dea2a583873e9db65a92",
+        "size": 1037347
+      },
+      "Scenarios/Island chaos.BFHP": {
+        "sha256": "e3b806622feca10a168d44b03b99ee824c4e75d2a0aedf6f4a2ff665ea7fd6dc",
+        "size": 1013822
+      },
+      "Scenarios/Island troubles.BFHP": {
+        "sha256": "aaa5e85797a70ab7c914f720d0743dba9fe9de56ba5285ef88f9f9a739f2df40",
+        "size": 3714091
+      },
+      "Scenarios/Islands war.BFHP": {
+        "sha256": "b2567185e7b2c202e0efab36e15d48221090bda5f7c9c760d7c031e0ed5e7a27",
+        "size": 1007645
+      },
+      "Scenarios/Mountain Battlegrounds.BFHP": {
+        "sha256": "bf0b1c0722f94d74f91a6db423c722f316fe87967f18d91a849e17a53cb47bbe",
+        "size": 997654
+      },
+      "Scenarios/North and South.BFHP": {
+        "sha256": "f36d96a98e0381b023f740127cda09ae9d6a4e17806819398c21eae1796ba76b",
+        "size": 1004033
+      },
+      "Scenarios/River of Teutons.BFHP": {
+        "sha256": "b32f066335c474037b22b9d34ba8e9c6f2335ec77f0ace2338d3a96ce7c77129",
+        "size": 986121
+      },
+      "Scenarios/Riverside.bfhp": {
+        "sha256": "ad41e71246a557a078973f043d26e69f89cc2f34f0a780a56aaf9687b0ea9833",
+        "size": 305693
+      },
+      "Scenarios/Shattered lands.BFHP": {
+        "sha256": "b0e6f13d4cc39d88ca982bd163caa6a95bf80c875db5da7620a49432df4f84f8",
+        "size": 1022493
+      },
+      "Scenarios/The Teuton Sun.BFHP": {
+        "sha256": "1b0aac4968d0296e1a67db288bd26242179ef684dc8a17551ebb138170f210d9",
+        "size": 3716532
+      },
+      "Scenarios/The battle for survival.BFHP": {
+        "sha256": "ac8fb6c3010a7c69c4f270dae7813ffa0458ed06c73c896abb9adf10b12dc190",
+        "size": 1008663
+      },
+      "Scenarios/The cross shaped islands.BFHP": {
+        "sha256": "f3602237738d7f06d6950f7921fc438df9128ef02ac09941bb9120b539c413b3",
+        "size": 1067565
+      },
+      "Scenarios/The deadly triangle.BFHP": {
+        "sha256": "2fbe83b894d000aced5e285bdd63b08ef0156a850e0fd47a04f7b5aea1cd6dea",
+        "size": 991771
+      },
+      "Scenarios/The fall of Avalon.BFHP": {
+        "sha256": "55cead8eb53473b0c44f57530142a22e90bffd23f8e759b7b6aed31d2952981d",
+        "size": 1291805
+      },
+      "Scenarios/The mountain wall.BFHP": {
+        "sha256": "d1a32e1e2bcac84a4f89c100e6951534c0d314c67f69833104418dbf361608a1",
+        "size": 1006592
+      },
+      "Scenarios/The northern coast.BFHP": {
+        "sha256": "013f9ca73e442941a1ebb65c0ac7c27abcfdf7e504f29819fc07374498e7aa56",
+        "size": 970262
+      },
+      "Scenarios/Trial of heroes.BFHP": {
+        "sha256": "0ff2e5946b67529fe245bb19feb77b81a305b27bf783b663f9f821a68ae64ae2",
+        "size": 1018336
+      },
+      "Scenarios/Volcano.BFHP": {
+        "sha256": "6d3faf99473ca11ea5f0519aa63454169cb08fa3b9e7c42b4fe90e69ec27232d",
+        "size": 287261
+      },
+      "Scenarios/X marks the spot.BFHP": {
+        "sha256": "1d7580f5a0ee7b748465b9a2e3bb9cd6f43db7be431c2a81acd12fd7740a9f5e",
+        "size": 999941
+      },
+      "assets.pak": {
+        "sha256": "b37056cbb45dad69bef5b7f670756131bc3d376cefbda5888b3982d064a5c810",
+        "size": 136583746
+      },
+      "data.pak": {
+        "sha256": "763580361887d7a330cf3f332e406303734412d85e23fca22365452246f3a7d4",
+        "size": 1177217
+      },
+      "rle.mmp": {
+        "sha256": "7eeff852fe44e9055ff965d8197ffbfc5bfcf0d7c1b1421030e3b4801aeb0fe3",
+        "size": 169864686
+      }
+    },
+    "native-decor-autumn": {
+      "assets.pak": {
+        "sha256": "b37056cbb45dad69bef5b7f670756131bc3d376cefbda5888b3982d064a5c810",
+        "size": 136583746
+      },
+      "data.pak": {
+        "sha256": "763580361887d7a330cf3f332e406303734412d85e23fca22365452246f3a7d4",
+        "size": 1177217
+      },
+      "rle.mmp": {
+        "sha256": "7eeff852fe44e9055ff965d8197ffbfc5bfcf0d7c1b1421030e3b4801aeb0fe3",
+        "size": 169864686
+      }
+    },
+    "native-decor-spring": {
+      "assets.pak": {
+        "sha256": "b37056cbb45dad69bef5b7f670756131bc3d376cefbda5888b3982d064a5c810",
+        "size": 136583746
+      },
+      "data.pak": {
+        "sha256": "763580361887d7a330cf3f332e406303734412d85e23fca22365452246f3a7d4",
+        "size": 1177217
+      },
+      "rle.mmp": {
+        "sha256": "7eeff852fe44e9055ff965d8197ffbfc5bfcf0d7c1b1421030e3b4801aeb0fe3",
+        "size": 169864686
+      }
+    },
+    "native-decor-winter": {
+      "assets.pak": {
+        "sha256": "b37056cbb45dad69bef5b7f670756131bc3d376cefbda5888b3982d064a5c810",
+        "size": 136583746
+      },
+      "data.pak": {
+        "sha256": "763580361887d7a330cf3f332e406303734412d85e23fca22365452246f3a7d4",
+        "size": 1177217
+      },
+      "rle.mmp": {
+        "sha256": "7eeff852fe44e9055ff965d8197ffbfc5bfcf0d7c1b1421030e3b4801aeb0fe3",
+        "size": 169864686
+      }
+    },
+    "native-footprints.json": {
+      "Scenarios/Ascendency.bfhp": {
+        "sha256": "554f3470bf3d895023498d6a2ff4713599e2a2ae41641702b01b621da1fc3a82",
+        "size": 1016349
+      },
+      "Scenarios/Battle for Stonehenge.BFHP": {
+        "sha256": "8a058bd40382d02e25a8c2fd889d1da940e2c7558d46dc94c04852e51d3d34f0",
+        "size": 1202688
+      },
+      "Scenarios/Four kingdoms.BFHP": {
+        "sha256": "2702de0331541304b97f3afb4336cc3097406adfaa7879186db3f76e28e7aad8",
+        "size": 1018988
+      },
+      "Scenarios/I of the sea.BFHP": {
+        "sha256": "b6b168ec93aae13bdfbb2f7fbd6a7ff8514703a39bf9dea2a583873e9db65a92",
+        "size": 1037347
+      },
+      "Scenarios/Island chaos.BFHP": {
+        "sha256": "e3b806622feca10a168d44b03b99ee824c4e75d2a0aedf6f4a2ff665ea7fd6dc",
+        "size": 1013822
+      },
+      "Scenarios/Island troubles.BFHP": {
+        "sha256": "aaa5e85797a70ab7c914f720d0743dba9fe9de56ba5285ef88f9f9a739f2df40",
+        "size": 3714091
+      },
+      "Scenarios/Islands war.BFHP": {
+        "sha256": "b2567185e7b2c202e0efab36e15d48221090bda5f7c9c760d7c031e0ed5e7a27",
+        "size": 1007645
+      },
+      "Scenarios/Mountain Battlegrounds.BFHP": {
+        "sha256": "bf0b1c0722f94d74f91a6db423c722f316fe87967f18d91a849e17a53cb47bbe",
+        "size": 997654
+      },
+      "Scenarios/North and South.BFHP": {
+        "sha256": "f36d96a98e0381b023f740127cda09ae9d6a4e17806819398c21eae1796ba76b",
+        "size": 1004033
+      },
+      "Scenarios/River of Teutons.BFHP": {
+        "sha256": "b32f066335c474037b22b9d34ba8e9c6f2335ec77f0ace2338d3a96ce7c77129",
+        "size": 986121
+      },
+      "Scenarios/Riverside.bfhp": {
+        "sha256": "ad41e71246a557a078973f043d26e69f89cc2f34f0a780a56aaf9687b0ea9833",
+        "size": 305693
+      },
+      "Scenarios/Shattered lands.BFHP": {
+        "sha256": "b0e6f13d4cc39d88ca982bd163caa6a95bf80c875db5da7620a49432df4f84f8",
+        "size": 1022493
+      },
+      "Scenarios/The Teuton Sun.BFHP": {
+        "sha256": "1b0aac4968d0296e1a67db288bd26242179ef684dc8a17551ebb138170f210d9",
+        "size": 3716532
+      },
+      "Scenarios/The battle for survival.BFHP": {
+        "sha256": "ac8fb6c3010a7c69c4f270dae7813ffa0458ed06c73c896abb9adf10b12dc190",
+        "size": 1008663
+      },
+      "Scenarios/The cross shaped islands.BFHP": {
+        "sha256": "f3602237738d7f06d6950f7921fc438df9128ef02ac09941bb9120b539c413b3",
+        "size": 1067565
+      },
+      "Scenarios/The deadly triangle.BFHP": {
+        "sha256": "2fbe83b894d000aced5e285bdd63b08ef0156a850e0fd47a04f7b5aea1cd6dea",
+        "size": 991771
+      },
+      "Scenarios/The fall of Avalon.BFHP": {
+        "sha256": "55cead8eb53473b0c44f57530142a22e90bffd23f8e759b7b6aed31d2952981d",
+        "size": 1291805
+      },
+      "Scenarios/The mountain wall.BFHP": {
+        "sha256": "d1a32e1e2bcac84a4f89c100e6951534c0d314c67f69833104418dbf361608a1",
+        "size": 1006592
+      },
+      "Scenarios/The northern coast.BFHP": {
+        "sha256": "013f9ca73e442941a1ebb65c0ac7c27abcfdf7e504f29819fc07374498e7aa56",
+        "size": 970262
+      },
+      "Scenarios/Trial of heroes.BFHP": {
+        "sha256": "0ff2e5946b67529fe245bb19feb77b81a305b27bf783b663f9f821a68ae64ae2",
+        "size": 1018336
+      },
+      "Scenarios/Volcano.BFHP": {
+        "sha256": "6d3faf99473ca11ea5f0519aa63454169cb08fa3b9e7c42b4fe90e69ec27232d",
+        "size": 287261
+      },
+      "Scenarios/X marks the spot.BFHP": {
+        "sha256": "1d7580f5a0ee7b748465b9a2e3bb9cd6f43db7be431c2a81acd12fd7740a9f5e",
+        "size": 999941
+      },
+      "assets.pak": {
+        "sha256": "b37056cbb45dad69bef5b7f670756131bc3d376cefbda5888b3982d064a5c810",
+        "size": 136583746
+      },
+      "data.pak": {
+        "sha256": "763580361887d7a330cf3f332e406303734412d85e23fca22365452246f3a7d4",
+        "size": 1177217
+      },
+      "rle.mmp": {
+        "sha256": "7eeff852fe44e9055ff965d8197ffbfc5bfcf0d7c1b1421030e3b4801aeb0fe3",
+        "size": 169864686
+      }
+    },
+    "native-gate-candidates.json": {
+      "Scenarios/Ascendency.bfhp": {
+        "sha256": "554f3470bf3d895023498d6a2ff4713599e2a2ae41641702b01b621da1fc3a82",
+        "size": 1016349
+      },
+      "Scenarios/Battle for Stonehenge.BFHP": {
+        "sha256": "8a058bd40382d02e25a8c2fd889d1da940e2c7558d46dc94c04852e51d3d34f0",
+        "size": 1202688
+      },
+      "Scenarios/Four kingdoms.BFHP": {
+        "sha256": "2702de0331541304b97f3afb4336cc3097406adfaa7879186db3f76e28e7aad8",
+        "size": 1018988
+      },
+      "Scenarios/I of the sea.BFHP": {
+        "sha256": "b6b168ec93aae13bdfbb2f7fbd6a7ff8514703a39bf9dea2a583873e9db65a92",
+        "size": 1037347
+      },
+      "Scenarios/Island chaos.BFHP": {
+        "sha256": "e3b806622feca10a168d44b03b99ee824c4e75d2a0aedf6f4a2ff665ea7fd6dc",
+        "size": 1013822
+      },
+      "Scenarios/Island troubles.BFHP": {
+        "sha256": "aaa5e85797a70ab7c914f720d0743dba9fe9de56ba5285ef88f9f9a739f2df40",
+        "size": 3714091
+      },
+      "Scenarios/Islands war.BFHP": {
+        "sha256": "b2567185e7b2c202e0efab36e15d48221090bda5f7c9c760d7c031e0ed5e7a27",
+        "size": 1007645
+      },
+      "Scenarios/Mountain Battlegrounds.BFHP": {
+        "sha256": "bf0b1c0722f94d74f91a6db423c722f316fe87967f18d91a849e17a53cb47bbe",
+        "size": 997654
+      },
+      "Scenarios/North and South.BFHP": {
+        "sha256": "f36d96a98e0381b023f740127cda09ae9d6a4e17806819398c21eae1796ba76b",
+        "size": 1004033
+      },
+      "Scenarios/River of Teutons.BFHP": {
+        "sha256": "b32f066335c474037b22b9d34ba8e9c6f2335ec77f0ace2338d3a96ce7c77129",
+        "size": 986121
+      },
+      "Scenarios/Riverside.bfhp": {
+        "sha256": "ad41e71246a557a078973f043d26e69f89cc2f34f0a780a56aaf9687b0ea9833",
+        "size": 305693
+      },
+      "Scenarios/Shattered lands.BFHP": {
+        "sha256": "b0e6f13d4cc39d88ca982bd163caa6a95bf80c875db5da7620a49432df4f84f8",
+        "size": 1022493
+      },
+      "Scenarios/The Teuton Sun.BFHP": {
+        "sha256": "1b0aac4968d0296e1a67db288bd26242179ef684dc8a17551ebb138170f210d9",
+        "size": 3716532
+      },
+      "Scenarios/The battle for survival.BFHP": {
+        "sha256": "ac8fb6c3010a7c69c4f270dae7813ffa0458ed06c73c896abb9adf10b12dc190",
+        "size": 1008663
+      },
+      "Scenarios/The cross shaped islands.BFHP": {
+        "sha256": "f3602237738d7f06d6950f7921fc438df9128ef02ac09941bb9120b539c413b3",
+        "size": 1067565
+      },
+      "Scenarios/The deadly triangle.BFHP": {
+        "sha256": "2fbe83b894d000aced5e285bdd63b08ef0156a850e0fd47a04f7b5aea1cd6dea",
+        "size": 991771
+      },
+      "Scenarios/The fall of Avalon.BFHP": {
+        "sha256": "55cead8eb53473b0c44f57530142a22e90bffd23f8e759b7b6aed31d2952981d",
+        "size": 1291805
+      },
+      "Scenarios/The mountain wall.BFHP": {
+        "sha256": "d1a32e1e2bcac84a4f89c100e6951534c0d314c67f69833104418dbf361608a1",
+        "size": 1006592
+      },
+      "Scenarios/The northern coast.BFHP": {
+        "sha256": "013f9ca73e442941a1ebb65c0ac7c27abcfdf7e504f29819fc07374498e7aa56",
+        "size": 970262
+      },
+      "Scenarios/Trial of heroes.BFHP": {
+        "sha256": "0ff2e5946b67529fe245bb19feb77b81a305b27bf783b663f9f821a68ae64ae2",
+        "size": 1018336
+      },
+      "Scenarios/Volcano.BFHP": {
+        "sha256": "6d3faf99473ca11ea5f0519aa63454169cb08fa3b9e7c42b4fe90e69ec27232d",
+        "size": 287261
+      },
+      "Scenarios/X marks the spot.BFHP": {
+        "sha256": "1d7580f5a0ee7b748465b9a2e3bb9cd6f43db7be431c2a81acd12fd7740a9f5e",
+        "size": 999941
+      },
+      "assets.pak": {
+        "sha256": "b37056cbb45dad69bef5b7f670756131bc3d376cefbda5888b3982d064a5c810",
+        "size": 136583746
+      },
+      "data.pak": {
+        "sha256": "763580361887d7a330cf3f332e406303734412d85e23fca22365452246f3a7d4",
+        "size": 1177217
+      },
+      "rle.mmp": {
+        "sha256": "7eeff852fe44e9055ff965d8197ffbfc5bfcf0d7c1b1421030e3b4801aeb0fe3",
+        "size": 169864686
+      }
+    },
+    "native-water-candidates.json": {
+      "Scenarios/Ascendency.bfhp": {
+        "sha256": "554f3470bf3d895023498d6a2ff4713599e2a2ae41641702b01b621da1fc3a82",
+        "size": 1016349
+      },
+      "Scenarios/Battle for Stonehenge.BFHP": {
+        "sha256": "8a058bd40382d02e25a8c2fd889d1da940e2c7558d46dc94c04852e51d3d34f0",
+        "size": 1202688
+      },
+      "Scenarios/Four kingdoms.BFHP": {
+        "sha256": "2702de0331541304b97f3afb4336cc3097406adfaa7879186db3f76e28e7aad8",
+        "size": 1018988
+      },
+      "Scenarios/I of the sea.BFHP": {
+        "sha256": "b6b168ec93aae13bdfbb2f7fbd6a7ff8514703a39bf9dea2a583873e9db65a92",
+        "size": 1037347
+      },
+      "Scenarios/Island chaos.BFHP": {
+        "sha256": "e3b806622feca10a168d44b03b99ee824c4e75d2a0aedf6f4a2ff665ea7fd6dc",
+        "size": 1013822
+      },
+      "Scenarios/Island troubles.BFHP": {
+        "sha256": "aaa5e85797a70ab7c914f720d0743dba9fe9de56ba5285ef88f9f9a739f2df40",
+        "size": 3714091
+      },
+      "Scenarios/Islands war.BFHP": {
+        "sha256": "b2567185e7b2c202e0efab36e15d48221090bda5f7c9c760d7c031e0ed5e7a27",
+        "size": 1007645
+      },
+      "Scenarios/Mountain Battlegrounds.BFHP": {
+        "sha256": "bf0b1c0722f94d74f91a6db423c722f316fe87967f18d91a849e17a53cb47bbe",
+        "size": 997654
+      },
+      "Scenarios/North and South.BFHP": {
+        "sha256": "f36d96a98e0381b023f740127cda09ae9d6a4e17806819398c21eae1796ba76b",
+        "size": 1004033
+      },
+      "Scenarios/River of Teutons.BFHP": {
+        "sha256": "b32f066335c474037b22b9d34ba8e9c6f2335ec77f0ace2338d3a96ce7c77129",
+        "size": 986121
+      },
+      "Scenarios/Riverside.bfhp": {
+        "sha256": "ad41e71246a557a078973f043d26e69f89cc2f34f0a780a56aaf9687b0ea9833",
+        "size": 305693
+      },
+      "Scenarios/Shattered lands.BFHP": {
+        "sha256": "b0e6f13d4cc39d88ca982bd163caa6a95bf80c875db5da7620a49432df4f84f8",
+        "size": 1022493
+      },
+      "Scenarios/The Teuton Sun.BFHP": {
+        "sha256": "1b0aac4968d0296e1a67db288bd26242179ef684dc8a17551ebb138170f210d9",
+        "size": 3716532
+      },
+      "Scenarios/The battle for survival.BFHP": {
+        "sha256": "ac8fb6c3010a7c69c4f270dae7813ffa0458ed06c73c896abb9adf10b12dc190",
+        "size": 1008663
+      },
+      "Scenarios/The cross shaped islands.BFHP": {
+        "sha256": "f3602237738d7f06d6950f7921fc438df9128ef02ac09941bb9120b539c413b3",
+        "size": 1067565
+      },
+      "Scenarios/The deadly triangle.BFHP": {
+        "sha256": "2fbe83b894d000aced5e285bdd63b08ef0156a850e0fd47a04f7b5aea1cd6dea",
+        "size": 991771
+      },
+      "Scenarios/The fall of Avalon.BFHP": {
+        "sha256": "55cead8eb53473b0c44f57530142a22e90bffd23f8e759b7b6aed31d2952981d",
+        "size": 1291805
+      },
+      "Scenarios/The mountain wall.BFHP": {
+        "sha256": "d1a32e1e2bcac84a4f89c100e6951534c0d314c67f69833104418dbf361608a1",
+        "size": 1006592
+      },
+      "Scenarios/The northern coast.BFHP": {
+        "sha256": "013f9ca73e442941a1ebb65c0ac7c27abcfdf7e504f29819fc07374498e7aa56",
+        "size": 970262
+      },
+      "Scenarios/Trial of heroes.BFHP": {
+        "sha256": "0ff2e5946b67529fe245bb19feb77b81a305b27bf783b663f9f821a68ae64ae2",
+        "size": 1018336
+      },
+      "Scenarios/Volcano.BFHP": {
+        "sha256": "6d3faf99473ca11ea5f0519aa63454169cb08fa3b9e7c42b4fe90e69ec27232d",
+        "size": 287261
+      },
+      "Scenarios/X marks the spot.BFHP": {
+        "sha256": "1d7580f5a0ee7b748465b9a2e3bb9cd6f43db7be431c2a81acd12fd7740a9f5e",
+        "size": 999941
+      },
+      "assets.pak": {
+        "sha256": "b37056cbb45dad69bef5b7f670756131bc3d376cefbda5888b3982d064a5c810",
+        "size": 136583746
+      },
+      "data.pak": {
+        "sha256": "763580361887d7a330cf3f332e406303734412d85e23fca22365452246f3a7d4",
+        "size": 1177217
+      },
+      "rle.mmp": {
+        "sha256": "7eeff852fe44e9055ff965d8197ffbfc5bfcf0d7c1b1421030e3b4801aeb0fe3",
+        "size": 169864686
+      }
+    },
+    "services-as": {
+      "assets.pak": {
+        "sha256": "b37056cbb45dad69bef5b7f670756131bc3d376cefbda5888b3982d064a5c810",
+        "size": 136583746
+      },
+      "data.pak": {
+        "sha256": "763580361887d7a330cf3f332e406303734412d85e23fca22365452246f3a7d4",
+        "size": 1177217
+      },
+      "rle.mmp": {
+        "sha256": "7eeff852fe44e9055ff965d8197ffbfc5bfcf0d7c1b1421030e3b4801aeb0fe3",
+        "size": 169864686
+      }
+    },
+    "services-w": {
+      "assets.pak": {
+        "sha256": "b37056cbb45dad69bef5b7f670756131bc3d376cefbda5888b3982d064a5c810",
+        "size": 136583746
+      },
+      "data.pak": {
+        "sha256": "763580361887d7a330cf3f332e406303734412d85e23fca22365452246f3a7d4",
+        "size": 1177217
+      },
+      "rle.mmp": {
+        "sha256": "7eeff852fe44e9055ff965d8197ffbfc5bfcf0d7c1b1421030e3b4801aeb0fe3",
+        "size": 169864686
+      }
+    },
+    "shadows": {
+      "assets.pak": {
+        "sha256": "b37056cbb45dad69bef5b7f670756131bc3d376cefbda5888b3982d064a5c810",
+        "size": 136583746
+      },
+      "data.pak": {
+        "sha256": "763580361887d7a330cf3f332e406303734412d85e23fca22365452246f3a7d4",
+        "size": 1177217
+      },
+      "rle.mmp": {
+        "sha256": "7eeff852fe44e9055ff965d8197ffbfc5bfcf0d7c1b1421030e3b4801aeb0fe3",
+        "size": 169864686
+      }
+    },
+    "supplement": {
+      "assets.pak": {
+        "sha256": "b37056cbb45dad69bef5b7f670756131bc3d376cefbda5888b3982d064a5c810",
+        "size": 136583746
+      },
+      "data.pak": {
+        "sha256": "763580361887d7a330cf3f332e406303734412d85e23fca22365452246f3a7d4",
+        "size": 1177217
+      },
+      "rle.mmp": {
+        "sha256": "7eeff852fe44e9055ff965d8197ffbfc5bfcf0d7c1b1421030e3b4801aeb0fe3",
+        "size": 169864686
+      }
+    },
+    "units": {
+      "assets.pak": {
+        "sha256": "b37056cbb45dad69bef5b7f670756131bc3d376cefbda5888b3982d064a5c810",
+        "size": 136583746
+      },
+      "data.pak": {
+        "sha256": "763580361887d7a330cf3f332e406303734412d85e23fca22365452246f3a7d4",
+        "size": 1177217
+      },
+      "rle.mmp": {
+        "sha256": "7eeff852fe44e9055ff965d8197ffbfc5bfcf0d7c1b1421030e3b4801aeb0fe3",
+        "size": 169864686
+      }
+    }
+  },
+  "totals": {
+    "bytes": 152649463,
+    "current": 25,
+    "decodedPng": 1000,
+    "files": 2108,
+    "packs": 25
+  },
+  "verifiedAtUtc": "2026-12-13T19:23:14.951164+00:00"
+}

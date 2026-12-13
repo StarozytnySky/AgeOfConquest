@@ -46,7 +46,11 @@ namespace Aoc.Prototype
             (season == WorldSeason.Winter ? "winter" : season == WorldSeason.Autumn ? "autumn" : "spring");
 
         /// <summary>Resolve the explicit local selection without discovering arbitrary external folders.</summary>
-        internal static LocalClassicTerrainPack TryLoad(WorldSeason season, bool authored = false)
+        internal static LocalClassicTerrainPack TryLoad(WorldSeason season, bool authored = false) =>
+            TryLoadFrom(LocalRoot, season, authored);
+
+        /// <summary>Load from an explicit root for isolated lifecycle testing without modifying installed packs.</summary>
+        internal static LocalClassicTerrainPack TryLoadFrom(string localRoot, WorldSeason season, bool authored = false)
         {
             if (GraphicsSettings.currentRenderPipeline == null || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
                 return null;
@@ -55,7 +59,7 @@ namespace Aoc.Prototype
             try
             {
                 string id = SeasonId(season);
-                string folder = Path.Combine(LocalRoot, id);
+                string folder = Path.Combine(localRoot, id);
                 string descriptorPath = Path.Combine(folder, "runtime.json");
                 byte[] json = ReadBounded(descriptorPath, 65536);
                 var descriptor = JsonUtility.FromJson<Descriptor>(System.Text.Encoding.UTF8.GetString(json));

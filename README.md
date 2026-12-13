@@ -1,4 +1,16 @@
-# Age of Conquest — 0.6.7.16.6 Native Layout & Collision Ownership (candidate)
+# Age of Conquest — 0.6.7.16.7 Local Art Pipeline Offline Completion (candidate)
+
+## Local Art Pipeline Offline Completion (0.6.7.16.7)
+
+C03 offline pipeline complete: all 25 packs clean-exported from the original source, 2,108 files / 152,649,463 bytes independently inventoried, all 1,000 PNGs verified and decoded, source SHA-256 checked, independent maps/fidelity verifiers passed. Add aggregate verification reports, deep decoding, exclusive verify/update lock and source-change detection. C02: preserve calibrated tactical density on viewport resize (including saved strategic return pose), cancel stale pointer capture. Two synthetic PlayMode loader lifecycle fixtures and three camera NUnit cases authored, not executed. 256/256 Python tests across 28 suites. No exporter signatures changed, no art regeneration required for already-current packs. C03 implementation and offline verification complete; runtime loading/fallback gate, C01/C02 paired calibration and all 36 visual acceptance gates remain open.
+
+```powershell
+# Set $ck to the actual original Celtic Kings installation first.
+py -3 tools/manage-ck-local-art.py update --source "$ck" --include-experimental
+py -3 tools/manage-ck-local-art.py verify --source "$ck" --include-experimental --deep --report TestResults/local-art-verification.json
+```
+
+See `docs/ck/CK-0.6.7.16.7_LOCAL_ART_PIPELINE.md`. The report is local integrity evidence, not proof of native visual or runtime parity.
 
 ## Native Layout & Collision Ownership (0.6.7.16.6)
 

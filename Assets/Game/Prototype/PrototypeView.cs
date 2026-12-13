@@ -107,6 +107,8 @@ namespace Aoc.Prototype
         private int strategicTick = -1;
         private bool strategicDirty;
         private int strategicWidth, strategicHeight;
+        private int tacticalViewportWidth, tacticalViewportHeight;
+        private bool preserveTacticalDensity;
         public bool IsStrategicView => cameraRig != null && cameraRig.IsStrategic;
         public int StrategicMarkerCount => IsStrategicView ? strategicRenderer.Groups.VisibleCount : 0;
         public int StrategicRepresentedUnits => IsStrategicView ? strategicRenderer.Groups.LivingCount : 0;
@@ -577,9 +579,11 @@ namespace Aoc.Prototype
             float yaw = authored ? ClassicCameraRig.AuthoredYaw : classicYaw;
             float zoom = authored ? ClassicCameraRig.AuthoredZoom(view.pixelHeight) : classicZoom;
             fidelitySpriteScale = authored ? ClassicCameraRig.AuthoredSpriteScale : 1f;
+            preserveTacticalDensity = authored;
             if ((frontendAttached ? preferences.localCameraProfile : useLocalCameraProfile) &&
                 ClassicCameraCalibration.TryLoad(out var profile, authored))
             {
+                preserveTacticalDensity = profile.referenceHeight > 0f || authored;
                 pitch = profile.pitch; yaw = profile.yaw;
                 zoom = ClassicCameraRig.MeasuredZoom(profile.zoom, profile.referenceHeight, view.pixelHeight, authored);
                 fidelitySpriteScale = profile.SpriteScale;
@@ -588,6 +592,7 @@ namespace Aoc.Prototype
                 InitialFocus(), Terrain == null ? 0f : 12f, pitch, yaw, zoom,
                 authored ? ClassicCameraRig.AuthoredMinimumZoom : ClassicCameraRig.MinimumZoom);
             cameraRig.Apply(view);
+            tacticalViewportWidth = view.pixelWidth; tacticalViewportHeight = view.pixelHeight;
             GameObject sun = new GameObject("Sun");
             sun.transform.SetParent(transform, false);
             Light light = sun.AddComponent<Light>();
@@ -604,6 +609,7 @@ namespace Aoc.Prototype
         private void Update()
         {
             if (!IsReady || match == null) return;
+            UpdateTacticalViewport();
             if (IsStrategicView) UpdateStrategicFit();
             if (paused) return;
             if (Time.frameCount > suppressInputThroughFrame) ReadControls();
@@ -703,6 +709,8 @@ namespace Aoc.Prototype
             cameraRig = new ClassicCameraRig(new Rect(-halfWidth,-halfDepth,halfWidth*2f,halfDepth*2f),
                 cameraRig.Focus, Terrain == null ? 0f : 12f, pose.Pitch, pose.Yaw, pose.Zoom,
                 nativePlan != null ? ClassicCameraRig.AuthoredMinimumZoom : ClassicCameraRig.MinimumZoom);
+            preserveTacticalDensity = true;
+            tacticalViewportWidth = view.pixelWidth; tacticalViewportHeight = view.pixelHeight;
             fidelitySpriteScale = pose.SpriteScale;
             if (classicSettlements != null) classicSettlements.VisualScale = fidelitySpriteScale;
             if (spriteRenderer != null) spriteRenderer.VisualScale = fidelitySpriteScale;
@@ -1061,10 +1069,24 @@ namespace Aoc.Prototype
         /// <summary>Reserve both information and command bars for strategic fit.</summary>
         private Rect StrategicViewport() => BattleLayout.StrategicViewport();
 
+        /// <summary>Cancel pointer capture and preserve calibrated tactical density when the render viewport changes.</summary>
+        private void UpdateTacticalViewport()
+        {
+            int width = view.pixelWidth, height = view.pixelHeight;
+            if (width <= 0 || height <= 0 || (width == tacticalViewportWidth && height == tacticalViewportHeight)) return;
+            if (preserveTacticalDensity) cameraRig.ResizeTactical(tacticalViewportHeight, height);
+            cameraRig.Stop();
+            tacticalViewportWidth = width; tacticalViewportHeight = height;
+            dragging = minimapDrag = false; armedCommand = -1;
+            suppressInputThroughFrame = Time.frameCount + 1;
+            if (!IsStrategicView) cameraRig.Apply(view);
+        }
+
         /// <summary>Refit on resolution/aspect changes and cancel any drag with a stale projection.</summary>
         private void UpdateStrategicFit()
         {
-            if (strategicWidth == view.pixelWidth && strategicHeight == view.pixelHeight) return;
+            if (view.pixelWidth <= 0 || view.pixelHeight <= 0 ||
+                (strategicWidth == view.pixelWidth && strategicHeight == view.pixelHeight)) return;
             strategicWidth = view.pixelWidth; strategicHeight = view.pixelHeight;
             dragging = false;
             cameraRig.FitStrategic(view.aspect, StrategicViewport());

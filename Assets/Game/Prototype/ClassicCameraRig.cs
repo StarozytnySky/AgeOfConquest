@@ -135,6 +135,21 @@ namespace Aoc.Prototype
             Zoom = targetZoom = tacticalZoom;
         }
 
+        /// <summary>Preserve tactical pixel density on a viewport-height change, including the saved overview return pose.</summary>
+        public void ResizeTactical(int previousHeight, int newHeight)
+        {
+            if (previousHeight <= 0 || newHeight <= 0 || previousHeight == newHeight) return;
+            float ratio = (float)newHeight / previousHeight;
+            if (IsStrategic)
+            {
+                tacticalZoom = Mathf.Clamp(tacticalZoom * ratio, minimumZoom, MaximumZoom);
+                return; // Overview is fitted separately to the new aspect and safe viewport.
+            }
+            // Cancel pending anchored zoom/pan: its original pointer projection no longer exists.
+            Zoom = targetZoom = Mathf.Clamp(Zoom * ratio, minimumZoom, MaximumZoom);
+            targetFocus = Focus;
+        }
+
         /// <summary>Discard pending easing so drag selection and pause keep an unchanged projection.</summary>
         public void Stop()
         {

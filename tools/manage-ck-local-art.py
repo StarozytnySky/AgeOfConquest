@@ -157,9 +157,9 @@ def exporter_signature(spec):
             "required": list(spec.required), "file": spec.file}
 
 
-def check_dependencies(names, command):
+def check_dependencies(names, command, deep=False):
     """Fail before any export when required image dependencies are missing."""
-    if command == "status" or not set(names).intersection(("maps", "fidelity")):
+    if command == "status" or not (deep or set(names).intersection(("maps", "fidelity"))):
         return
     try:
         version = importlib.metadata.version("Pillow")
@@ -290,6 +290,75 @@ def build(root, name, source, signature):
     print(f"{name}: installed ({len(files)} files)" + (f"; backup: {backup}" if moved else ""))
 
 
+
+def verify_images(target, files):
+    """Independently decode every PNG in a verified receipt, one image at a time."""
+    from PIL import Image
+    count = 0
+    for name in sorted(files):
+        if not name.lower().endswith(".png"):
+            continue
+        path = target / name
+        safe_path(path)
+        try:
+            with Image.open(path) as image:
+                if image.format != "PNG":
+                    raise ValueError(f"Not a PNG: {name}")
+                image.verify()
+            with Image.open(path) as image:
+                image.load()
+        except Image.DecompressionBombError as error:
+            raise ValueError(f"PNG exceeds safe decode limits: {name}") from error
+        count += 1
+    return count
+
+
+def verify_packs(root, names, signatures, deep=False):
+    """Audit every requested pack, even if an independent verifier fails."""
+    rows = []
+    for name in names:
+        status, reason = inspect(root, name, signatures.get(name))
+        row = {"pack": name, "status": status, "reason": reason,
+               "sourceChecked": name in signatures, "files": 0, "bytes": 0,
+               "decodedPng": 0, "independentVerifier": "not-run"}
+        if status == "current":
+            try:
+                receipt = receipt_path(root, name)
+                data = json.loads(receipt.read_text(encoding="utf-8"))
+                files = data["inventory"]
+                row.update(files=len(files), bytes=sum(f["size"] for f in files.values()),
+                           receiptSha256=digest(receipt)["sha256"])
+                if PACKS[name].verifier:
+                    run_tool(PACKS[name].verifier[0], [*PACKS[name].verifier[1:], root / name])
+                    row["independentVerifier"] = "passed"
+                if deep and not PACKS[name].file:
+                    row["decodedPng"] = verify_images(root / name, files)
+                # Detect concurrent/external mutation after the expensive verification.
+                if digest(receipt)["sha256"] != row["receiptSha256"]:
+                    raise ValueError("Receipt changed during verification")
+                final_status, final_reason = inspect(root, name, signatures.get(name))
+                if final_status != "current":
+                    raise ValueError(f"Pack changed during verification: {final_reason}")
+            except (OSError, ValueError, TypeError, KeyError, SyntaxError, subprocess.CalledProcessError) as error:
+                row.update(status="invalid", reason=str(error))
+                if row["independentVerifier"] == "not-run" and PACKS[name].verifier:
+                    row["independentVerifier"] = "failed"
+        rows.append(row)
+        print(f"{name}: {row['status']} — {row['reason']}", flush=True)
+    complete = set(names) == set(PACKS)
+    all_current = all(row["status"] == "current" for row in rows)
+    return {"schema": 1, "projectVersion": (PROJECT / "VERSION").read_text().strip(),
+            "verifiedAtUtc": datetime.now(timezone.utc).isoformat(),
+            "completeCatalog": complete, "sourceChecked": len(signatures) == len(names),
+            "deepPngVerification": deep, "allCurrent": all_current,
+            "offlineComplete": complete and all_current and len(signatures) == len(names) and deep,
+            "runtimeVerified": False, "packs": rows,
+            "totals": {"packs": len(rows), "current": sum(r["status"] == "current" for r in rows),
+                       "files": sum(r["files"] for r in rows), "bytes": sum(r["bytes"] for r in rows),
+                       "decodedPng": sum(r["decodedPng"] for r in rows)},
+            "sourceSignatures": signatures}
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("status", "verify", "update"))
@@ -298,11 +367,15 @@ def main(argv=None):
     parser.add_argument("--pack", action="append", choices=sorted(PACKS))
     parser.add_argument("--include-experimental", action="store_true", help="Include optional candidate navigation packs")
     parser.add_argument("--force", action="store_true", help="Re-export even current packs (update only)")
+    parser.add_argument("--deep", action="store_true", help="Decode every PNG during verify")
+    parser.add_argument("--report", type=Path, help="Write structured verification evidence outside source/output directories")
     args = parser.parse_args(argv)
     if args.command == "update" and args.source is None:
         parser.error("update requires --source")
     if args.force and args.command != "update":
         parser.error("--force requires update")
+    if (args.deep or args.report) and args.command != "verify":
+        parser.error("--deep and --report require verify")
     names = list(dict.fromkeys(args.pack or [n for n, s in PACKS.items() if args.include_experimental or not s.optional]))
     root = args.root.absolute()
     safe_path(root)
@@ -313,17 +386,46 @@ def main(argv=None):
         source = source.resolve()
     if source and (root == source or root in source.parents or source in root.parents):
         parser.error("Source installation and local output must not overlap")
-    check_dependencies(names, args.command)
+    report_path = args.report.absolute() if args.report else None
+    if report_path:
+        safe_path(report_path)
+        report_path = report_path.resolve()
+        if report_path == root or root in report_path.parents or (source and (report_path == source or source in report_path.parents)):
+            parser.error("Verification report must be outside source and local output")
+    check_dependencies(names, args.command, args.deep)
     signatures = source_signature(source, names) if source else {}
-    if args.command != "update":
-        failed = False
+    if args.command == "status":
         for name in names:
             status, reason = inspect(root, name, signatures.get(name))
-            if args.command == "verify" and status == "current" and PACKS[name].verifier:
-                run_tool(PACKS[name].verifier[0], [*PACKS[name].verifier[1:], root / name])
             print(f"{name}: {status} — {reason}")
-            failed |= status != "current"
-        return int(failed) if args.command == "verify" else 0
+        return 0
+    if args.command == "verify":
+        # Do not read a half-installed pack or compete with another manager invocation.
+        control = root / CONTROL
+        safe_path(control)
+        if root.exists():
+            control.mkdir(parents=True, exist_ok=True)
+            lock = control / "update.lock"
+            safe_path(lock)
+            with lock.open("x", encoding="utf-8") as handle:
+                handle.write("Verification active. Remove only after confirming no manager is active.\n")
+            try:
+                report = verify_packs(root, names, signatures, args.deep)
+            finally:
+                lock.unlink()
+        else:
+            report = verify_packs(root, names, signatures, args.deep)
+        if source:
+            try:
+                if source_signature(source, names) != signatures:
+                    raise ValueError("Source signature changed during verification")
+            except (OSError, ValueError) as error:
+                report.update(allCurrent=False, offlineComplete=False, sourceChangedDuringVerification=True,
+                              sourceError=str(error))
+        if report_path:
+            atomic_json(report_path, report)
+            print(f"Verification report: {report_path}")
+        return int(not report["allCurrent"])
     control = root / CONTROL
     safe_path(control)
     control.mkdir(parents=True, exist_ok=True)

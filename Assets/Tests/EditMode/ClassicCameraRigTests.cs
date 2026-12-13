@@ -159,6 +159,54 @@ namespace Aoc.Tests
             Assert.That(ClassicCameraRig.MeasuredZoom(float.NaN, 1080f, 1080, false), Is.EqualTo(ClassicCameraRig.DefaultZoom));
         }
 
+        /// <summary>Preserve tactical center and pixel density, cancelling a pending pointer zoom.</summary>
+        [Test]
+        public void ResizingCalibratedTacticalViewPreservesDensity()
+        {
+            var rig = new ClassicCameraRig(new Rect(-64, -64, 128, 128), new Vector3(3, 0, 4),
+                startZoom: ClassicCameraRig.AuthoredZoom(768), minimumZoom: ClassicCameraRig.AuthoredMinimumZoom);
+            Vector3 center = rig.Focus;
+            rig.ZoomAt(3, new Vector2(.8f, .3f), 4f / 3f, 1);
+            rig.ResizeTactical(768, 1080);
+            Settle(rig);
+            Assert.That(rig.Zoom, Is.EqualTo(1080f / 128f).Within(.0001f));
+            Assert.That(rig.Focus, Is.EqualTo(center));
+            rig.ResizeTactical(1080, 768);
+            Assert.That(rig.Zoom, Is.EqualTo(6f).Within(.0001f));
+        }
+
+        /// <summary>Resize the saved tactical pose without applying tactical limits to the fitted overview.</summary>
+        [Test]
+        public void ResizeWhileStrategicPreservesReturnDensity()
+        {
+            var rig = new ClassicCameraRig(new Rect(-64, -64, 128, 128), new Vector3(3, 0, 4),
+                startZoom: 6f, minimumZoom: ClassicCameraRig.AuthoredMinimumZoom);
+            Vector3 center = rig.Focus;
+            rig.EnterStrategic(4f / 3f, new Rect(.1f, .1f, .8f, .8f));
+            float overview = rig.Zoom;
+            rig.ResizeTactical(768, 2160);
+            Assert.That(rig.Zoom, Is.EqualTo(overview));
+            rig.FitStrategic(16f / 9f, new Rect(.1f, .1f, .8f, .8f));
+            rig.ExitStrategic();
+            Assert.That(rig.Zoom, Is.EqualTo(16.875f).Within(.0001f));
+            Assert.That(rig.Focus, Is.EqualTo(center));
+        }
+
+        /// <summary>Respect tactical limits and ignore invalid or unchanged viewport heights.</summary>
+        [Test]
+        public void ResizeTacticalClampsAndIgnoresInvalidHeights()
+        {
+            var rig = Create();
+            rig.ResizeTactical(0, 1080);
+            rig.ResizeTactical(1080, 0);
+            rig.ResizeTactical(1080, 1080);
+            Assert.That(rig.Zoom, Is.EqualTo(ClassicCameraRig.DefaultZoom));
+            rig.ResizeTactical(1080, 100);
+            Assert.That(rig.Zoom, Is.EqualTo(ClassicCameraRig.MinimumZoom));
+            rig.ResizeTactical(100, 10000);
+            Assert.That(rig.Zoom, Is.EqualTo(ClassicCameraRig.MaximumZoom));
+        }
+
         /// <summary>Clamp zoom to the tactical range even with repeated scroll events.</summary>
         [Test]
         public void ZoomLimits()

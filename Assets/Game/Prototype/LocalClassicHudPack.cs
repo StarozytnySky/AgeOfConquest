@@ -127,13 +127,16 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Load a bounded, hash-validated pack once per match; fail closed on invalid local data.</summary>
-        internal static LocalClassicHudPack TryLoad()
+        internal static LocalClassicHudPack TryLoad() => TryLoadFrom(LocalClassicTerrainPack.LocalRoot);
+
+        /// <summary>Load from an explicit root for isolated lifecycle testing; callers use the configured local root.</summary>
+        internal static LocalClassicHudPack TryLoadFrom(string localRoot)
         {
             if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return null;
             var pack = new LocalClassicHudPack();
             try
             {
-                string folder = Path.Combine(LocalClassicTerrainPack.LocalRoot, "hud");
+                string folder = Path.Combine(localRoot, "hud");
                 byte[] json = LocalClassicTerrainPack.ReadBounded(Path.Combine(folder, "hud.json"), 262144);
                 var descriptor = JsonUtility.FromJson<Descriptor>(System.Text.Encoding.UTF8.GetString(json));
                 if (!Valid(descriptor)) throw new InvalidDataException("Invalid HUD manifest.");
@@ -147,7 +150,7 @@ namespace Aoc.Prototype
                     pack.textures.Add(e.id, texture);
                     pack.metadata.Add(e.id,e);
                 }
-                pack.TryLoadFidelityHud();
+                pack.TryLoadFidelityHud(localRoot);
                 return pack;
             }
             catch (Exception ex) when (ex is IOException || ex is InvalidDataException ||
@@ -182,9 +185,9 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Install the optional independently validated extension without replacing any base skin texture.</summary>
-        private void TryLoadFidelityHud()
+        private void TryLoadFidelityHud(string localRoot)
         {
-            string folder = Path.Combine(LocalClassicTerrainPack.LocalRoot,"fidelity","hud");
+            string folder = Path.Combine(localRoot,"fidelity","hud");
             if (!File.Exists(Path.Combine(folder,"hud.json"))) return;
             var staged = new Dictionary<string,Texture2D>(StringComparer.Ordinal);
             try
