@@ -10,6 +10,8 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />
     <PackageReference Include="NUnit" Version="3.14.0" />
     <PackageReference Include="NUnit3TestAdapter" Version="5.2.0" />
+    <Compile Include="../../Assets/Game/Editor/RepositoryVersion.cs" Link="Editor/RepositoryVersion.cs" />
+    <Compile Include="../../Assets/Tests/EditMode/RepositoryVersionTests.cs" Link="Tests/RepositoryVersionTests.cs" />
     <Compile Include="../../Assets/Tests/EditMode/ClassicStrategicFidelityTests.cs" Link="Tests/ClassicStrategicFidelityTests.cs" />
     <Compile Include="../../Assets/Tests/EditMode/ClassicFinalExpansionTests.cs" Link="Tests/ClassicFinalExpansionTests.cs" />
     <Compile Include="../../Assets/Tests/EditMode/ClassicCompletionTests.cs" Link="Tests/ClassicCompletionTests.cs" />

@@ -1,0 +1,288 @@
+{
+  "schema": 1,
+  "version": "0.6.7.16.1",
+  "source": "Original Celtic Kings: Rage of War",
+  "map_count": 22,
+  "eligible_maps": 8,
+  "totals": {
+    "stonehenge1": 20,
+    "stonehenge2": 14,
+    "ruins": 123,
+    "cave_endpoints": 110,
+    "reciprocal_endpoints": 110
+  },
+  "eligible_totals": {
+    "stonehenge1": 13,
+    "stonehenge2": 7,
+    "ruins": 36,
+    "cave_endpoints": 48,
+    "reciprocal_endpoints": 48
+  },
+  "source_sha256": {
+    "CLASSES\\STONEHENGE.SC.XML": "7f0a0804dd9d0557d357034671cbac4d3838d956f3e47e6471e0b3efe793490a",
+    "CLASSES\\STONEHENGE1.SC.XML": "0e19b67a73b86faad72ce974a072a458eda3dd813f0ace0a92c75ecb9733dc28",
+    "CLASSES\\STONEHENGE2.SC.XML": "b1fd968fc24d99a91b7e305b52265a6f1847359ed60b3a7dda07113a1f7a6081",
+    "CLASSES\\RUINS1.SC.XML": "5340953b4bdf222dcd351fe1b6ccb8c6a1cc12025715c9925a667284497776a5",
+    "CLASSES\\TELEPORT.SC.XML": "cc748edd61595bc25ebbf9b8fe2d25ad807fef75adab08f373f428aedd211bc1",
+    "CLASSES\\TELEPORT_1.SC.XML": "7886f2f17e7084c998ce588bb107f7cd24765d32bfe85d9a806c2790eb4e61d1",
+    "CLASSES\\TELEPORT_2.SC.XML": "f3a81759cae7d150a5f0999c2ea0e12f5da3a8b14bdbf0b82d6ac6dccf945414",
+    "SUBAI\\RUIN_BEHAVIOR.VS": "f3f2b67dac4ab96711f28fab61ffa33e72cdb048022032bc28315ea125d20e5f",
+    "SUBAI\\UNIT_TELEPORT.VS": "55c91c7e730b55dbb530252285daf94dcbb5686c1a32b1ab71ff5edb2132527b",
+    "SUBAI\\HERO_TELEPORT.VS": "52b3a186350d361ec87ff64e5249fc841f2069471de761aa081f3b901fcb483b",
+    "SUBAI\\STONEHENGE_STARVATION.VS": "d036d938ee53dadaa0369823e3ea7d24baac5566a9a85d953650a53e8b42e16f",
+    "SUBAI\\STONEHENGE_TEUTON_DISASTER.VS": "6267d16c90ac38bc6bf907d979f29aee7257bdbf48176429a59647efa1723599",
+    "assets.pak:ENTITIES\\MAPOBJECTS\\STONEHENGE2\\STONEHENGE2.ENT.XML": "fb0546be7b4722237ab44dacb865191c92b993e1363f454207304487a775a14b",
+    "assets.pak:ENTITIES\\MAPOBJECTS\\ORACUL\\ORACUL.ENT.XML": "a656943e22fc1781da58bd2950de7c459130ad2e9fbbc39e89e1b80af93418ce"
+  },
+  "maps": [
+    {
+      "map": "Ascendency.bfhp",
+      "sha256": "554f3470bf3d895023498d6a2ff4713599e2a2ae41641702b01b621da1fc3a82",
+      "preview_eligible": false,
+      "stonehenge1": 0,
+      "stonehenge2": 0,
+      "ruins": 4,
+      "cave_endpoints": 0,
+      "reciprocal_endpoints": 0
+    },
+    {
+      "map": "Battle for Stonehenge.BFHP",
+      "sha256": "8a058bd40382d02e25a8c2fd889d1da940e2c7558d46dc94c04852e51d3d34f0",
+      "preview_eligible": false,
+      "stonehenge1": 1,
+      "stonehenge2": 0,
+      "ruins": 9,
+      "cave_endpoints": 4,
+      "reciprocal_endpoints": 4
+    },
+    {
+      "map": "Four kingdoms.BFHP",
+      "sha256": "2702de0331541304b97f3afb4336cc3097406adfaa7879186db3f76e28e7aad8",
+      "preview_eligible": false,
+      "stonehenge1": 0,
+      "stonehenge2": 0,
+      "ruins": 8,
+      "cave_endpoints": 0,
+      "reciprocal_endpoints": 0
+    },
+    {
+      "map": "I of the sea.BFHP",
+      "sha256": "b6b168ec93aae13bdfbb2f7fbd6a7ff8514703a39bf9dea2a583873e9db65a92",
+      "preview_eligible": false,
+      "stonehenge1": 0,
+      "stonehenge2": 0,
+      "ruins": 4,
+      "cave_endpoints": 12,
+      "reciprocal_endpoints": 12
+    },
+    {
+      "map": "Island chaos.BFHP",
+      "sha256": "e3b806622feca10a168d44b03b99ee824c4e75d2a0aedf6f4a2ff665ea7fd6dc",
+      "preview_eligible": true,
+      "stonehenge1": 0,
+      "stonehenge2": 1,
+      "ruins": 5,
+      "cave_endpoints": 6,
+      "reciprocal_endpoints": 6
+    },
+    {
+      "map": "Island troubles.BFHP",
+      "sha256": "aaa5e85797a70ab7c914f720d0743dba9fe9de56ba5285ef88f9f9a739f2df40",
+      "preview_eligible": false,
+      "stonehenge1": 0,
+      "stonehenge2": 0,
+      "ruins": 23,
+      "cave_endpoints": 8,
+      "reciprocal_endpoints": 8
+    },
+    {
+      "map": "Islands war.BFHP",
+      "sha256": "b2567185e7b2c202e0efab36e15d48221090bda5f7c9c760d7c031e0ed5e7a27",
+      "preview_eligible": false,
+      "stonehenge1": 0,
+      "stonehenge2": 0,
+      "ruins": 4,
+      "cave_endpoints": 12,
+      "reciprocal_endpoints": 12
+    },
+    {
+      "map": "Mountain Battlegrounds.BFHP",
+      "sha256": "bf0b1c0722f94d74f91a6db423c722f316fe87967f18d91a849e17a53cb47bbe",
+      "preview_eligible": true,
+      "stonehenge1": 1,
+      "stonehenge2": 1,
+      "ruins": 3,
+      "cave_endpoints": 8,
+      "reciprocal_endpoints": 8
+    },
+    {
+      "map": "North and South.BFHP",
+      "sha256": "f36d96a98e0381b023f740127cda09ae9d6a4e17806819398c21eae1796ba76b",
+      "preview_eligible": false,
+      "stonehenge1": 1,
+      "stonehenge2": 1,
+      "ruins": 3,
+      "cave_endpoints": 0,
+      "reciprocal_endpoints": 0
+    },
+    {
+      "map": "River of Teutons.BFHP",
+      "sha256": "b32f066335c474037b22b9d34ba8e9c6f2335ec77f0ace2338d3a96ce7c77129",
+      "preview_eligible": true,
+      "stonehenge1": 1,
+      "stonehenge2": 1,
+      "ruins": 3,
+      "cave_endpoints": 0,
+      "reciprocal_endpoints": 0
+    },
+    {
+      "map": "Riverside.bfhp",
+      "sha256": "ad41e71246a557a078973f043d26e69f89cc2f34f0a780a56aaf9687b0ea9833",
+      "preview_eligible": true,
+      "stonehenge1": 0,
+      "stonehenge2": 0,
+      "ruins": 1,
+      "cave_endpoints": 2,
+      "reciprocal_endpoints": 2
+    },
+    {
+      "map": "Shattered lands.BFHP",
+      "sha256": "b0e6f13d4cc39d88ca982bd163caa6a95bf80c875db5da7620a49432df4f84f8",
+      "preview_eligible": false,
+      "stonehenge1": 0,
+      "stonehenge2": 1,
+      "ruins": 7,
+      "cave_endpoints": 4,
+      "reciprocal_endpoints": 4
+    },
+    {
+      "map": "The Teuton Sun.BFHP",
+      "sha256": "1b0aac4968d0296e1a67db288bd26242179ef684dc8a17551ebb138170f210d9",
+      "preview_eligible": true,
+      "stonehenge1": 8,
+      "stonehenge2": 0,
+      "ruins": 11,
+      "cave_endpoints": 16,
+      "reciprocal_endpoints": 16
+    },
+    {
+      "map": "The battle for survival.BFHP",
+      "sha256": "ac8fb6c3010a7c69c4f270dae7813ffa0458ed06c73c896abb9adf10b12dc190",
+      "preview_eligible": false,
+      "stonehenge1": 1,
+      "stonehenge2": 1,
+      "ruins": 3,
+      "cave_endpoints": 6,
+      "reciprocal_endpoints": 6
+    },
+    {
+      "map": "The cross shaped islands.BFHP",
+      "sha256": "f3602237738d7f06d6950f7921fc438df9128ef02ac09941bb9120b539c413b3",
+      "preview_eligible": false,
+      "stonehenge1": 1,
+      "stonehenge2": 0,
+      "ruins": 2,
+      "cave_endpoints": 4,
+      "reciprocal_endpoints": 4
+    },
+    {
+      "map": "The deadly triangle.BFHP",
+      "sha256": "2fbe83b894d000aced5e285bdd63b08ef0156a850e0fd47a04f7b5aea1cd6dea",
+      "preview_eligible": false,
+      "stonehenge1": 1,
+      "stonehenge2": 0,
+      "ruins": 5,
+      "cave_endpoints": 0,
+      "reciprocal_endpoints": 0
+    },
+    {
+      "map": "The fall of Avalon.BFHP",
+      "sha256": "55cead8eb53473b0c44f57530142a22e90bffd23f8e759b7b6aed31d2952981d",
+      "preview_eligible": false,
+      "stonehenge1": 1,
+      "stonehenge2": 4,
+      "ruins": 4,
+      "cave_endpoints": 0,
+      "reciprocal_endpoints": 0
+    },
+    {
+      "map": "The mountain wall.BFHP",
+      "sha256": "d1a32e1e2bcac84a4f89c100e6951534c0d314c67f69833104418dbf361608a1",
+      "preview_eligible": true,
+      "stonehenge1": 1,
+      "stonehenge2": 1,
+      "ruins": 6,
+      "cave_endpoints": 8,
+      "reciprocal_endpoints": 8
+    },
+    {
+      "map": "The northern coast.BFHP",
+      "sha256": "013f9ca73e442941a1ebb65c0ac7c27abcfdf7e504f29819fc07374498e7aa56",
+      "preview_eligible": true,
+      "stonehenge1": 1,
+      "stonehenge2": 1,
+      "ruins": 3,
+      "cave_endpoints": 6,
+      "reciprocal_endpoints": 6
+    },
+    {
+      "map": "Trial of heroes.BFHP",
+      "sha256": "0ff2e5946b67529fe245bb19feb77b81a305b27bf783b663f9f821a68ae64ae2",
+      "preview_eligible": false,
+      "stonehenge1": 1,
+      "stonehenge2": 0,
+      "ruins": 11,
+      "cave_endpoints": 8,
+      "reciprocal_endpoints": 8
+    },
+    {
+      "map": "Volcano.BFHP",
+      "sha256": "6d3faf99473ca11ea5f0519aa63454169cb08fa3b9e7c42b4fe90e69ec27232d",
+      "preview_eligible": false,
+      "stonehenge1": 0,
+      "stonehenge2": 0,
+      "ruins": 0,
+      "cave_endpoints": 4,
+      "reciprocal_endpoints": 4
+    },
+    {
+      "map": "X marks the spot.BFHP",
+      "sha256": "1d7580f5a0ee7b748465b9a2e3bb9cd6f43db7be431c2a81acd12fd7740a9f5e",
+      "preview_eligible": true,
+      "stonehenge1": 1,
+      "stonehenge2": 2,
+      "ruins": 4,
+      "cave_endpoints": 2,
+      "reciprocal_endpoints": 2
+    }
+  ],
+  "verified_fidelity": {
+    "body_atlases": 64,
+    "body_frames": 6504,
+    "shadow_atlases": 51,
+    "shadow_frames": 7613,
+    "hud_textures": 111,
+    "unmatched_shadow_clips": 0
+  },
+  "intermediate_export_comparison": {
+    "files": 338,
+    "different": [],
+    "scope": "same candidate before Ruins1 was appended; not baseline 0.6.7.16"
+  },
+  "tests": {
+    "python_passed": 230,
+    "python_suites": 25,
+    "new_nunit_cases": 5,
+    "nunit_executed": false,
+    "unity_executed": false
+  },
+  "limitations": [
+    "Source counts and exported atlases are not runtime acceptance.",
+    "Static landmark layer composition and placement require paired visual verification.",
+    "Native cave and ruin access candidates do not reconstruct engine GetExitPoint or its path/reachability rules.",
+    "Starvation and Teuton Uprising engine effect parameters are not exposed by the inspected scripts.",
+    "Only one global ritual may run at a time; original simultaneous behavior remains unknown.",
+    "Minimap palette is provisional; source terrain IDs and orientation are retained.",
+    "All 36 visual acceptance criteria remain open."
+  ]
+}

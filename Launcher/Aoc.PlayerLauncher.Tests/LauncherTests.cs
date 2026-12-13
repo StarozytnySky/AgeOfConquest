@@ -110,6 +110,16 @@ public sealed class LauncherTests
             Assert.That(progress.Values, Is.EqualTo(new[] { 33, 66, 100 }));
     }
 
+    /// <summary>Preserve the extended Classic release identifier through manifest loading and verification.</summary>
+    [Test]
+    public async Task ExtendedReleaseVersionVerifies()
+    {
+        WriteManifest(CreateManifest() with { Version = "0.6.7.16.1" });
+        var install = GameInstallation.Open(game);
+        Assert.That(install.Version, Is.EqualTo("0.6.7.16.1"));
+        Assert.That((await install.VerifyAsync()).Success, Is.True);
+    }
+
     /// <summary>Detect content changes even when the file size stays the same.</summary>
     [Test]
     public async Task ChangedContentFailsVerification()

@@ -31,9 +31,7 @@ namespace Aoc.Editor
         /// <summary>Read the canonical repository version for both the player and its manifest.</summary>
         public static string ReadVersion()
         {
-            string version = File.ReadAllText("VERSION").Trim();
-            if (!Version.TryParse(version, out _)) throw new InvalidDataException("Invalid VERSION file.");
-            return version;
+            return RepositoryVersion.Parse(File.ReadAllText("VERSION"));
         }
 
         /// <summary>Hash each regular output file, including the executable and native libraries.</summary>

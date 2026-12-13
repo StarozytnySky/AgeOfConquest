@@ -1,3 +1,8 @@
+# 0.6.7.16.1 Hotfix 2 — repository release version validation (candidate)
+
+- Replace CLR assembly-version parsing with a bounded dotted numeric repository-version parser. Preserve extended release identifiers in Unity scene preparation, Windows builds and player manifests.
+- Add 21 parser test cases for managed and Unity EditMode suites and one launcher manifest case. No runtime or compiler verification in this environment; the owner must reopen the main menu and rerun tests. No art regeneration required.
+
 # 0.6.7.16.1 Hotfix 1 — Unity projection and smoke-test diagnostics (candidate)
 
 - Bind pixel-projection tests to explicit 4:3 and 16:9 render targets; retain authored angle and zoom checks, including an explicit 64 px/world-unit assertion. Match the calibration test camera aspect to its target texture.

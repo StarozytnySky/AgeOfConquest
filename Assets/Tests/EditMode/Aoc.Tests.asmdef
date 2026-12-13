@@ -3,7 +3,8 @@
   "references": [
     "Aoc.Simulation",
     "Aoc.Jobs",
-    "Aoc.Prototype"
+    "Aoc.Prototype",
+    "Aoc.Editor"
   ],
   "includePlatforms": [
     "Editor"
