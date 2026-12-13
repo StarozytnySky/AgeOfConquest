@@ -14,6 +14,24 @@ namespace Aoc.Simulation
         private Dictionary<int,int[]> experimentalGatePanels;
         private Dictionary<int,Position[]> experimentalAccessPoints;
         private Dictionary<int,Position[]> experimentalWaterPorts;
+        private HashSet<int> previewLandmarkIds;
+        public bool HasMixedHomePreview { get; private set; }
+        public bool HasUnmappedLandmarkPreview => previewLandmarkIds != null && previewLandmarkIds.Count > 0;
+
+        /// <summary>Copy preview exceptions without relaxing the general owner mapping.</summary>
+        private NativeMatchPlan CopyPreviewPolicy(NativeMatchPlan plan)
+        {
+            plan.HasMixedHomePreview=HasMixedHomePreview;
+            plan.previewLandmarkIds=previewLandmarkIds;
+            return plan;
+        }
+
+        /// <summary>Only explicitly reviewed owner-independent landmarks may bypass faction resolution.</summary>
+        internal bool TryResolveObjectOwner(NativePlacedObject obj,out int owner)
+        {
+            if (TryResolveOwner(obj.Source.Owner,out owner)) return true;
+            return obj.Role==NativeObjectRole.Stonehenge && previewLandmarkIds!=null && previewLandmarkIds.Contains(obj.Source.Id);
+        }
 
         /// <summary>Report whether a separate, validated water and port candidate pack was admitted.</summary>
         public bool ExperimentalWaterEnabled => experimentalWaterPorts != null;
@@ -49,7 +67,7 @@ namespace Aoc.Simulation
             }
             if (validated.Count!=ports.Count) throw new ArgumentException("Unexpected source port identity.");
             plan.experimentalWaterPorts=validated;
-            return plan;
+            return CopyPreviewPolicy(plan);
         }
 
         /// <summary>Read a complete port pair only when admitted.</summary>
@@ -99,7 +117,7 @@ namespace Aoc.Simulation
                     throw new ArgumentException("Missing authored building access record.");
             plan.experimentalAccessPoints=validated;
             plan.experimentalWaterPorts=experimentalWaterPorts;
-            return plan;
+            return CopyPreviewPolicy(plan);
         }
 
         /// <summary>Match the audited class scope of the seasonal local access exporter.</summary>
@@ -158,7 +176,7 @@ namespace Aoc.Simulation
             plan.experimentalGatePanels = validated;
             plan.experimentalAccessPoints = experimentalAccessPoints;
             plan.experimentalWaterPorts=experimentalWaterPorts;
-            return plan;
+            return CopyPreviewPolicy(plan);
         }
 
         /// <summary>Resolve the validated internal immutable candidate for a source gate.</summary>
@@ -205,15 +223,14 @@ namespace Aoc.Simulation
                 new[]{ReadSourceColor(roman),ReadSourceColor(gaul)});
         }
 
-        /// <summary>Assess whether the declarations fit a limited local elimination preview.
+        /// <summary>Assess whether the declarations fit a limited local scenario preview. Strict elimination remains the default.
         /// This is deliberately not a generic interpreter of native scenario scripts or diplomacy.</summary>
         public static string ReviewLocalEliminationPreview(NativeWorldAssembly assembly, NativeScenarioMetadata scenario,
-            out NativeMatchPlan plan, int localSourceSlot = 0, bool experimentalTeams = false)
+            out NativeMatchPlan plan, int localSourceSlot = 0, bool experimentalTeams = false, bool experimentalLayout = false, bool experimentalVictory = false)
         {
             plan = null;
             if (assembly == null || scenario == null) return "Missing verified source.";
-            if (!PropertyEquals(scenario.GameProperties,"victory_condition","1 Elimination") ||
-                !PropertyEquals(scenario.GameProperties,"victory_threshold","0") ||
+            if (!TryPreviewVictory(scenario.GameProperties,experimentalVictory,out var victoryRule,out int victoryLimit) ||
                 !PropertyEquals(scenario.GameProperties,"season","spring") ||
                 !PropertyEquals(scenario.GameProperties,"start_map","1") ||
                 !PropertyEquals(scenario.GameProperties,"single_only","0") ||
@@ -228,6 +245,8 @@ namespace Aoc.Simulation
             var starts = new List<Position>();
             var relationRows = new List<string>();
             var colors = new List<int>();
+            bool mixedHome=false;
+            var landmarkIds=new HashSet<int>();
             foreach (var player in scenario.Players)
             {
                 if (!player.HumanCapable) continue;
@@ -252,8 +271,12 @@ namespace Aoc.Simulation
                 {
                     if (site.Owner != owner || !IsNativeHall(site.PrimaryClass)) continue;
                     halls++;
-                    if (!string.Equals(site.PrimaryClass,homeClass,StringComparison.OrdinalIgnoreCase) ||
-                        !assembly.AnchorId(site.Id).HasValue) return "Owned home civilization or anchor mismatch.";
+                    if (!assembly.AnchorId(site.Id).HasValue) return "Owned home anchor mismatch.";
+                    if (!string.Equals(site.PrimaryClass,homeClass,StringComparison.OrdinalIgnoreCase))
+                    {
+                        if (!experimentalLayout) return "Owned home civilization mismatch.";
+                        mixedHome=true;
+                    }
                 }
                 if (halls != 1) return "Player does not have exactly one authored home.";
                 nations.Add(player.Race=="Roman" ? Civilization.Roman : Civilization.Gaul);
@@ -267,7 +290,11 @@ namespace Aoc.Simulation
             foreach (var site in assembly.Source.Settlements)
             {
                 if (site.Owner.HasValue && site.Owner != 15 && site.Owner != 16 && !codes.Contains(site.Owner.Value))
-                    return "Unmapped source settlement owner.";
+                {
+                    if (!experimentalLayout || !TryPreviewLandmark(assembly,scenario,site,out int landmark))
+                        return "Unmapped source settlement owner.";
+                    landmarkIds.Add(landmark);
+                }
                 // A missing economic anchor would fail Match construction. Reject it before enabling Start.
                 if (IsNativeHall(site.PrimaryClass) ||
                     string.Equals(site.PrimaryClass,"GVillage",StringComparison.OrdinalIgnoreCase) ||
@@ -284,7 +311,7 @@ namespace Aoc.Simulation
             foreach (var obj in assembly.Objects)
             {
                 if (obj.Source.Owner.HasValue && obj.Source.Owner != 15 && obj.Source.Owner != 16 &&
-                    !codes.Contains(obj.Source.Owner.Value)) return "Unmapped source object owner.";
+                    !codes.Contains(obj.Source.Owner.Value) && !landmarkIds.Contains(obj.Source.Id)) return "Unmapped source object owner.";
             }
             if ((uint)localSourceSlot >= (uint)nations.Count) return "Selected local slot is unavailable.";
             if (localSourceSlot != 0)
@@ -295,9 +322,51 @@ namespace Aoc.Simulation
                 var start=starts[localSourceSlot]; starts.RemoveAt(localSourceSlot); starts.Insert(0,start);
                 int team=teams[localSourceSlot]; teams.RemoveAt(localSourceSlot); teams.Insert(0,team);
             }
-            plan = new NativeMatchPlan(assembly,new ClassicMatchOptions(nations,ClassicVictoryRule.Elimination,teams:teams),
+            plan = new NativeMatchPlan(assembly,new ClassicMatchOptions(nations,victoryRule,teams:teams,victoryLimit:victoryLimit),
                 codes,starts.ToArray(),colors.ToArray());
+            plan.HasMixedHomePreview=mixedHome;
+            plan.previewLandmarkIds=landmarkIds;
             return null;
+        }
+
+        /// <summary>Read exact script names and bounded parameters. Non-elimination previews use provisional engine ratings, never native score parity.</summary>
+        internal static bool TryPreviewVictory(IReadOnlyDictionary<string,string> properties,bool experimental,
+            out ClassicVictoryRule rule,out int limit)
+        {
+            rule=ClassicVictoryRule.Elimination; limit=0;
+            if (!properties.TryGetValue("victory_condition",out var name) ||
+                !properties.TryGetValue("victory_threshold",out var raw)) return false;
+            if (name=="1 Elimination") return raw=="0" || experimental && raw=="";
+            if (!experimental) return false;
+            switch (name)
+            {
+                case "2 Score limit": rule=ClassicVictoryRule.ScoreLimit; break;
+                case "3 Time limit (military rating)": rule=ClassicVictoryRule.TimeLimitMilitary; break;
+                case "4 Time limit (score)": rule=ClassicVictoryRule.TimeLimitScore; break;
+                default: return false;
+            }
+            if (string.IsNullOrEmpty(raw) || raw.Length>10) return false;
+            foreach (char digit in raw) if (digit<'0' || digit>'9') return false;
+            return int.TryParse(raw,System.Globalization.NumberStyles.None,System.Globalization.CultureInfo.InvariantCulture,out limit) && limit>0 && limit<=1000000;
+        }
+
+        /// <summary>Admit a lone, empty Stonehenge container of a non-playable Computer slot as an owner-independent preview only.
+        /// The raw owner remains in source metadata; no other units or economic sites inherit this exception.</summary>
+        private static bool TryPreviewLandmark(NativeWorldAssembly assembly,NativeScenarioMetadata scenario,
+            NativeSourceSettlement site,out int landmark)
+        {
+            landmark=-1;
+            if (!site.Owner.HasValue || site.Owner.Value<9 || site.Owner.Value>14 ||
+                scenario.Players[site.Owner.Value-1].Control!="Computer" ||
+                site.Population!=0 || site.Gold!=0 || site.Food!=0 ||
+                site.MaxPopulation!=0 || site.MaxGold!=0 || site.MaxFood!=0) return false;
+            var members=assembly.CopyMembers(site.Id);
+            if (members.Length!=1 || !assembly.TryGetObject(members[0],out var obj) ||
+                obj.Role!=NativeObjectRole.Stonehenge || obj.Source.Owner!=site.Owner ||
+                !string.Equals(site.PrimaryClass,obj.Source.ClassName,StringComparison.OrdinalIgnoreCase) ||
+                obj.Source.HealthPercent!=100 || !obj.Source.Attributes.TryGetValue("inventorysize",out var size) || size!="0") return false;
+            landmark=obj.Source.Id;
+            return true;
         }
 
         /// <summary>True when the local preview uses the provisional grouping of source relation rows.</summary>
@@ -624,7 +693,7 @@ namespace Aoc.Simulation
             {
                 int site=-1;
                 if (obj.Source.SettlementId.HasValue && nativeSites.TryGetValue(obj.Source.SettlementId.Value,out int linked)) site=linked;
-                if (!plan.TryResolveOwner(obj.Source.Owner,out int owner)) continue;
+                if (!plan.TryResolveObjectOwner(obj,out int owner)) continue;
                 // Buildings follow site ownership; an explicitly owned unit retains its own source owner.
                 if (site>=0 && (obj.StructureKind.HasValue || !obj.Source.Owner.HasValue)) owner=settlements[site].Owner;
                 if (obj.StructureKind.HasValue)

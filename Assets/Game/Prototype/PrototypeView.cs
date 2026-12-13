@@ -677,7 +677,9 @@ namespace Aoc.Prototype
                         chunkRenderer.UsesLocalClassicSurface ? "local-classic" : chunkRenderer.UsesClassicSurface ? "packaged-classic" : "fallback",
                         FidelitySnapshot(), nativePlan != null, nativeMapId,
                         nativePlan?.ExperimentalGatePanelsEnabled ?? false, nativePlan?.ExperimentalAccessEnabled ?? false,
-                        nativePlan?.ExperimentalWaterEnabled ?? false, nativePlan?.SourceOwnerCodeAt(0) ?? -1, nativePlan?.HasPreviewTeams ?? false);
+                        nativePlan?.ExperimentalWaterEnabled ?? false, nativePlan?.SourceOwnerCodeAt(0) ?? -1, nativePlan?.HasPreviewTeams ?? false,
+                        nativePlan?.HasMixedHomePreview ?? false, nativePlan?.HasUnmappedLandmarkPreview ?? false,
+                        nativePlan?.Options.VictoryRule.ToString(), nativePlan?.Options.VictoryLimit ?? 0);
                     Debug.Log("AOC visual capture requested: " + path);
                 }
                 catch (Exception ex) { Debug.LogWarning("AOC visual capture failed: " + ex.Message); }

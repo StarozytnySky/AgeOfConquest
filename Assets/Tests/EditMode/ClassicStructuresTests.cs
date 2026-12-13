@@ -28,10 +28,10 @@ namespace Aoc.Tests
             using var match = new Match(classicRules:true, navigation:navigation,
                 matchOptions:new ClassicMatchOptions(new[] { Civilization.Gaul, Civilization.Roman }));
             int x = 0, z = 0;
-            Assert.That(match.TrySetObstacle(x,z,true), Is.True);
             var add = typeof(Match).GetMethod("AddStructure",BindingFlags.Instance | BindingFlags.NonPublic);
             int gate = (int)add.Invoke(match,new object[] { ClassicStructureKind.Gate, match.HomeSettlement(0),
                 0, navigation.GetCellCenter(x,z), Match.BuildingHealth, true });
+            Assert.That(match.SetGeneratedStructureFootprint(gate,true),Is.True);
             for (int i = 0; i < Match.TicksPerSecond/2-1; i++) match.Step();
             Assert.That(match.QueueGateMode(1,gate,ClassicGateMode.TemporaryOpen), Is.False);
             Assert.That(match.QueueGateMode(0,gate,(ClassicGateMode)99), Is.False);
@@ -46,6 +46,29 @@ namespace Aoc.Tests
             match.Step();
             Assert.That(match.StructureAt(gate).GateMode, Is.EqualTo(ClassicGateMode.Automatic));
             Assert.That(match.GateOverrideRemaining(gate), Is.Zero);
+        }
+
+        /// <summary>Destruction, repair and opening of known generated claims cannot erase another obstacle.</summary>
+        [TestCase(ClassicStructureKind.Wall)]
+        [TestCase(ClassicStructureKind.Gate)]
+        public void GeneratedFortificationClaimIsIndependent(ClassicStructureKind kind)
+        {
+            var nav=new NavigationGrid(new bool[NavigationGrid.Columns*NavigationGrid.Rows]);
+            using var match=new Match(classicRules:true,navigation:nav,
+                matchOptions:new ClassicMatchOptions(new[]{Civilization.Gaul,Civilization.Roman}));
+            var add=typeof(Match).GetMethod("AddStructure",BindingFlags.Instance|BindingFlags.NonPublic);
+            int id=(int)add.Invoke(match,new object[]{kind,match.HomeSettlement(0),0,nav.GetCellCenter(0,0),Match.BuildingHealth,true});
+            Assert.That(match.SetGeneratedStructureFootprint(id,true),Is.True);
+            Assert.That(match.TrySetObstacle(0,0,true),Is.True);
+            typeof(Match).GetMethod("DamageStructure",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(match,new object[]{id,Match.BuildingHealth});
+            Assert.That(match.StructureAt(id).Alive,Is.False);
+            Assert.That(nav.IsBlocked(0,0),Is.True);
+            Assert.That(match.TrySetObstacle(0,0,false),Is.True);
+            Assert.That(nav.IsBlocked(0,0),Is.False);
+            Assert.That(match.QueueStructureRepair(0,id),Is.True);
+            for (int i=0;i<3*Match.TicksPerSecond;i++) match.Step();
+            Assert.That(match.StructureAt(id).Alive,Is.True);
+            Assert.That(nav.IsBlocked(0,0),Is.True);
         }
 
         [Test]

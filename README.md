@@ -1,4 +1,8 @@
-# Age of Conquest — 0.6.7.16.5 Runtime Actions & Native HUD Preview (candidate)
+# Age of Conquest — 0.6.7.16.6 Native Layout & Collision Ownership (candidate)
+
+## Native Layout & Collision Ownership (0.6.7.16.6)
+
+A02/A04/A05 and 0.6.6 advance: retain eight strict authored preview candidates, plus three existing team candidates and two new opt-in layout candidates (North and South, The cross shaped islands). Preserve source architecture and player nation separately; allow an object-scoped owner-independent Stonehenge only under the narrow empty Computer-container rule. Nine scenarios remain blocked. Add independent opt-in parsing of bounded score/time victory rules; existing scoring is provisional and no additional victory-dependent map is admitted. Separate generated wall/gate collision claims from debug obstacles; add exact-union checked permanent/dynamic decomposition API, not activated for imported static masks. No native static bit cleared. Use authored source item distances (GiveDistance 25, BoarToothUseRadius 400) and revalidate pending interactions. Native starter armies, AI, holder GUI and static mask attribution remain open. 249/249 Python tests in 28 suites; 19 new NUnit cases unexecuted. All 36 acceptance gates remain open. See `docs/ck/CK-0.6.7.16.6_NATIVE_LAYOUT_AND_COLLISIONS.md`. No art regeneration required for this update.
 
 ## Runtime Actions & Native HUD Preview (0.6.7.16.5)
 

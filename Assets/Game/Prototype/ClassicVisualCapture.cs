@@ -38,8 +38,9 @@ namespace Aoc.Prototype
         private sealed class Report
         {
             public int schema = 4, nativePlayerOwnerCode = -1;
-            public string mapKind, nativeMapId;
-            public bool experimentalGatePanels, experimentalBuildingAccess, experimentalWaterPorts, experimentalTeamGrouping;
+            public string mapKind, nativeMapId, nativeVictoryRule;
+            public int nativeVictoryLimit;
+            public bool experimentalGatePanels, experimentalBuildingAccess, experimentalWaterPorts, experimentalTeamGrouping, experimentalMixedHomes, experimentalUnmappedLandmark;
             public string version, mapFingerprint, cameraMode, terrainArt, cardMeasurement = "nominal fallback geometry; not opaque sprite bounds";
             public Presentation presentation;
             public int width, height, cameraPixelWidth, cameraPixelHeight, requestedSeed, effectiveSeed, tick;
@@ -63,7 +64,9 @@ namespace Aoc.Prototype
         public static string Capture(Camera camera, ClassicCameraRig rig, ClassicBattleLayout layout,
             int requested, int effective, int tick, string fingerprint, string terrainArt = "unspecified", Presentation presentation = null,
             bool authored = false, string nativeMapId = null, bool experimentalGatePanels = false,
-            bool experimentalBuildingAccess = false, bool experimentalWaterPorts = false, int nativePlayerOwnerCode = -1, bool experimentalTeamGrouping = false)
+            bool experimentalBuildingAccess = false, bool experimentalWaterPorts = false, int nativePlayerOwnerCode = -1, bool experimentalTeamGrouping = false,
+            bool experimentalMixedHomes = false, bool experimentalUnmappedLandmark = false,
+            string nativeVictoryRule = null, int nativeVictoryLimit = 0)
         {
             string folder = Path.Combine(Application.persistentDataPath, "VisualCaptures");
             Directory.CreateDirectory(folder);
@@ -81,6 +84,9 @@ namespace Aoc.Prototype
                 experimentalBuildingAccess = authored && experimentalBuildingAccess,
                 experimentalWaterPorts = authored && experimentalWaterPorts,
                 experimentalTeamGrouping = authored && experimentalTeamGrouping,
+                nativeVictoryRule = authored ? nativeVictoryRule : null, nativeVictoryLimit = authored ? nativeVictoryLimit : 0,
+                experimentalMixedHomes = authored && experimentalMixedHomes,
+                experimentalUnmappedLandmark = authored && experimentalUnmappedLandmark,
                 width = Screen.width, height = Screen.height, cameraPixelWidth = camera.pixelWidth, cameraPixelHeight = camera.pixelHeight,
                 requestedSeed = requested, effectiveSeed = effective,
                 tick = tick, mapFingerprint = fingerprint, terrainArt = terrainArt, cameraMode = rig.IsStrategic ? "strategic" : "tactical",

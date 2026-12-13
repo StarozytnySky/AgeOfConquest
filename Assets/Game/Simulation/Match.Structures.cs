@@ -80,8 +80,9 @@ namespace Aoc.Simulation
                     Position position = navigation.GetCellCenter(x, z);
                     if (occupied.Contains(position) || !navigation.IsWalkable(position) || position.DistanceSquared(center) < 4000L * 4000) continue;
                     var kind = part == 0 ? ClassicStructureKind.Wall : part == 1 ? ClassicStructureKind.Gate : ClassicStructureKind.Tower;
-                    if (kind != ClassicStructureKind.Tower && !TrySetObstacle(x, z, true)) continue;
-                    AddStructure(kind, site, settlements[site].Owner, position, kind == ClassicStructureKind.Tower ? TowerHealth : BuildingHealth);
+                    if (kind != ClassicStructureKind.Tower && !CanBlockGeneratedStructureCell(x,z)) continue;
+                    int id=AddStructure(kind, site, settlements[site].Owner, position, kind == ClassicStructureKind.Tower ? TowerHealth : BuildingHealth);
+                    if (kind!=ClassicStructureKind.Tower) SetGeneratedStructureFootprint(id,true);
                     occupied.Add(position);
                 }
             }
@@ -241,14 +242,41 @@ namespace Aoc.Simulation
         public static ClassicGateMode EffectiveGateMode(ClassicGateMode mode, int until, int tick) =>
             IsTemporaryGateMode(mode) && tick >= until ? ClassicGateMode.Automatic : mode;
 
-        /// <summary>Change passability only when the navigation grid accepts the new obstacle.</summary>
+        /// <summary>Do not close or restore a generated fortification over a living land occupant.</summary>
+        private bool CanBlockGeneratedStructureCell(int x,int z)
+        {
+            if (navigation==null || NativePlan!=null || navigation.IsStaticBlocked(x,z)) return false;
+            for (int i=0;i<units.Count;i++)
+            {
+                var unit=units[i];
+                if (unit.OnField && !IsWaterUnit(unit.ClassId) && !IsFlyingAnimal(unit.ClassId) &&
+                    navigation.Contains(x,z,unit.Position)) return false;
+            }
+            foreach (var animal in wildlife)
+                if (animal.Neutral && !IsFlyingAnimal(animal.ClassId) && navigation.Contains(x,z,animal.Position)) return false;
+            return true;
+        }
+
+        /// <summary>Replace only this generated wall or gate's own dynamic claim. Debug obstacles remain independent.</summary>
+        internal bool SetGeneratedStructureFootprint(int id,bool blocked)
+        {
+            if (NativePlan!=null || navigation==null || (uint)id>=structures.Count) return false;
+            var structure=structures[id];
+            if (structure.Kind!=ClassicStructureKind.Wall && structure.Kind!=ClassicStructureKind.Gate) return false;
+            int x=World.XCell(structure.Position.X,navigation.CellSizeMillimeters);
+            int z=World.ZCell(structure.Position.Z,navigation.CellSizeMillimeters);
+            if (blocked && !CanBlockGeneratedStructureCell(x,z)) return false;
+            navigation.ReplaceDynamicFootprint(id,blocked ? new[]{z*navigation.WidthCells+x} : Array.Empty<int>());
+            return true;
+        }
+
+        /// <summary>Change gate state only when its independent collision claim is accepted.</summary>
         private void SetGateOpen(int id, bool open)
         {
             var gate = structures[id];
             if (navigation == null || gate.GateOpen == open) return;
             if (NativePlan != null) { TrySetNativeGatePanel(id,open); return; }
-            int x = World.XCell(gate.Position.X, NavigationGrid.CellSize), z = World.ZCell(gate.Position.Z, NavigationGrid.CellSize);
-            if (!TrySetObstacle(x, z, !open)) return;
+            if (!SetGeneratedStructureFootprint(id,!open)) return;
             gate.GateOpen = open; structures[id] = gate;
         }
         private void DamageStructure(int id, int amount)
@@ -263,7 +291,7 @@ namespace Aoc.Simulation
                 structures[id] = building; SetGateOpen(id, true);
             }
             else if (building.Kind == ClassicStructureKind.Wall && navigation != null && NativePlan == null)
-                TrySetObstacle(World.XCell(building.Position.X, NavigationGrid.CellSize), World.ZCell(building.Position.Z, NavigationGrid.CellSize), false);
+                SetGeneratedStructureFootprint(id,false);
             if (building.Kind == ClassicStructureKind.Catapult) ReleaseCatapult(id);
         }
         private void ResolveStructures()
@@ -309,7 +337,7 @@ namespace Aoc.Simulation
                         building.Health = building.MaximumHealth; structures[id] = building; structureRepairTick[id] = 0; continue;
                     }
                     bool restoring = !building.Alive;
-                    if (restoring && building.Kind == ClassicStructureKind.Wall && navigation != null && NativePlan == null && !TrySetObstacle(World.XCell(building.Position.X, NavigationGrid.CellSize), World.ZCell(building.Position.Z, NavigationGrid.CellSize), true)) continue;
+                    if (restoring && building.Kind == ClassicStructureKind.Wall && navigation != null && NativePlan == null && !SetGeneratedStructureFootprint(id,true)) continue;
                     building.Health = Math.Min(building.MaximumHealth, building.Health + 250); structures[id] = building;
                     structureRepairTick[id] = building.Health == building.MaximumHealth ? 0 : Tick + RepairInterval;
                 }

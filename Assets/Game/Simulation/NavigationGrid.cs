@@ -89,6 +89,46 @@ namespace Aoc.Simulation
             for (int i = 0; i < slots.Length; i++) slots[i] = -1;
         }
 
+        /// <summary>Build navigation from an independently established permanent mask and complete owner claims.
+        /// The exact union must reproduce the observed initial mask; a matching union alone is not evidence of ownership.
+        /// No native source pass bits are classified by this API.</summary>
+        internal static NavigationGrid CreateWithSeparatedObstacles(bool[] observed, bool[] permanent,
+            IReadOnlyDictionary<int,int[]> owners, WorldLayout world, int cellSizeMillimeters=CellSize)
+        {
+            if (world==null || observed==null || permanent==null || owners==null || observed.Length!=permanent.Length ||
+                (cellSizeMillimeters!=CellSize && cellSizeMillimeters!=250) ||
+                observed.Length!=world.Columns(cellSizeMillimeters)*world.Rows(cellSizeMillimeters))
+                throw new ArgumentException("Invalid separated collision masks.");
+            var union=(bool[])permanent.Clone();
+            var validated=new SortedDictionary<int,int[]>();
+            foreach (var entry in owners)
+            {
+                if (entry.Key<0 || entry.Value==null || entry.Value.Length==0) throw new ArgumentException("Invalid obstacle owner.");
+                var cells=new SortedSet<int>();
+                foreach (int cell in entry.Value)
+                {
+                    if ((uint)cell>=union.Length || !cells.Add(cell)) throw new ArgumentException("Invalid or duplicate obstacle cell.");
+                    union[cell]=true;
+                }
+                var copy=new int[cells.Count]; cells.CopyTo(copy); validated.Add(entry.Key,copy);
+            }
+            for (int i=0;i<union.Length;i++) if (union[i]!=observed[i])
+                throw new ArgumentException("Separated obstacle union differs from the observed mask.");
+            // Construct with the observed union so the initial hierarchy/cache topology is exact.
+            var grid=new NavigationGrid(union,world,cellSizeMillimeters:cellSizeMillimeters);
+            Array.Copy(permanent,grid.staticBlocked,permanent.Length);
+            if (validated.Count!=0)
+            {
+                grid.footprintCounts=new int[grid.CellCount]; grid.legacyDynamic=new bool[grid.CellCount];
+                foreach (var entry in validated)
+                {
+                    grid.dynamicFootprints.Add(entry.Key,entry.Value);
+                    foreach (int cell in entry.Value) grid.footprintCounts[cell]++;
+                }
+            }
+            return grid;
+        }
+
         /// <summary>Create the reproducible obstacle demonstration, leaving forts and villages accessible.</summary>
         public static NavigationGrid CreatePrototype(WorldLayout world = null)
         {

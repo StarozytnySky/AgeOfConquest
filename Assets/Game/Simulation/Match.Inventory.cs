@@ -5,8 +5,9 @@ namespace Aoc.Simulation
 {
     public sealed partial class Match
     {
-        private const int ItemReach = 2000;
-        private const int BoarToothRadius = 400 * ClassicUnitCatalog.MillimetersPerReferenceUnit;
+        // Source GiveDistance=25 and BoarToothUseRadius=400. Preserve the legacy procedural pickup radius.
+        private int ItemReach => NativePlan==null ? 2000 : ClassicUnitCatalog.ReferenceDistance(25,true);
+        private int BoarToothRadius => ClassicUnitCatalog.ReferenceDistance(400,NativePlan!=null);
         private readonly Dictionary<int, ItemInstance[]> inventories = new Dictionary<int, ItemInstance[]>();
         private readonly List<GroundItem> groundItems = new List<GroundItem>();
         private readonly SortedDictionary<int, int> itemApproaches = new SortedDictionary<int, int>();
@@ -103,7 +104,7 @@ namespace Aoc.Simulation
                 Bag(hero)[slot] = default; RefreshItemBonuses(hero); return;
             }
             if (!spec.Active) return;
-            if (item.Kind == ClassicItem.BoarTooth && TryGetUnit(order.TargetId, out UnitState victim) && victim.Alive &&
+            if (item.Kind == ClassicItem.BoarTooth && TryGetUnit(order.TargetId, out UnitState victim) && victim.OnField &&
                 IsHostile(owner.Faction, victim.Faction) && CanSeeUnit(owner.Faction, victim) &&
                 owner.Position.DistanceSquared(victim.Position) >= (long)BoarToothRadius * BoarToothRadius)
             { ApproachItemTarget(order, victim); return; }
@@ -119,11 +120,16 @@ namespace Aoc.Simulation
             foreach (var pair in itemApproaches)
             {
                 int index = GroundIndex(pair.Value);
-                if (index < 0 || !TryGetUnit(pair.Key, out UnitState hero) || !hero.Alive || FreeItemSlot(pair.Key) < 0 || !hero.Destination.Equals(groundItems[index].Position)) { finishedItemApproaches.Add(pair.Key); continue; }
+                if (!TryGetUnit(pair.Key, out UnitState hero) || !hero.OnField || HeroCapacity(hero.Faction,pair.Key)==0 ||
+                    index < 0 || FreeItemSlot(pair.Key) < 0 || !hero.Destination.Equals(groundItems[index].Position) ||
+                    !CanSeeItem(hero.Faction,groundItems[index]))
+                { finishedItemApproaches.Add(pair.Key); continue; }
                 GroundItem ground = groundItems[index];
                 if (hero.Position.DistanceSquared(ground.Position) > (long)ItemReach * ItemReach) continue;
                 Bag(pair.Key)[FreeItemSlot(pair.Key)] = ground.Item;
                 groundItems.RemoveAt(index); NotifyNativeWitchHutPickup(ground.Item.Id);
+                // Stop at the interaction radius instead of continuing through the holder.
+                hero.Destination=hero.Position; hero.TacticalDestination=hero.Position; units[unitSlots[hero.Id]]=hero;
                 RefreshItemBonuses(pair.Key); finishedItemApproaches.Add(pair.Key);
             }
             foreach (int id in finishedItemApproaches) itemApproaches.Remove(id);
@@ -142,11 +148,11 @@ namespace Aoc.Simulation
             foreach (var pair in targetedItemApproaches)
             {
                 Order order = pair.Value;
-                if (!TryGetUnit(pair.Key, out UnitState hero) || !hero.Alive || InventoryAt(order.Faction, pair.Key, order.SettlementId).Id != order.ExpectedItem ||
-                    !TryGetUnit(order.TargetId, out UnitState target) || !target.Alive ||
+                if (!TryGetUnit(pair.Key, out UnitState hero) || !hero.OnField || InventoryAt(order.Faction, pair.Key, order.SettlementId).Id != order.ExpectedItem ||
+                    !TryGetUnit(order.TargetId, out UnitState target) || !target.OnField ||
                     (order.Kind == OrderKind.ItemTransfer ? target.Faction != hero.Faction || HeroCapacity(hero.Faction, target.Id) == 0 || FreeItemSlot(target.Id) < 0 :
                         !IsHostile(hero.Faction, target.Faction) || !CanSeeUnit(hero.Faction, target)))
-                { finishedItemApproaches.Add(pair.Key); if (hero.Alive) { hero.Destination = hero.Position; units[unitSlots[hero.Id]] = hero; } continue; }
+                { finishedItemApproaches.Add(pair.Key); if (hero.OnField) { hero.Destination = hero.Position; units[unitSlots[hero.Id]] = hero; } continue; }
                 long distance = hero.Position.DistanceSquared(target.Position);
                 bool reached = order.Kind == OrderKind.ItemTransfer ? distance <= (long)ItemReach * ItemReach : distance < (long)BoarToothRadius * BoarToothRadius;
                 if (reached) { finishedItemApproaches.Add(pair.Key); readyItemActions.Add(order); hero.Destination = hero.Position; }
@@ -277,7 +283,7 @@ namespace Aoc.Simulation
                     if (!TryGetUnit(targetId, out UnitState target) || !target.OnField || target.Id == owner.Id) return 0;
                     bool boar = item.Kind == ClassicItem.BoarTooth;
                     int radius = boar ? BoarToothRadius : TacticalSight(owner) * 3 / 2;
-                    if (owner.Position.DistanceSquared(target.Position) > (long)radius * radius || IsHostile(owner.Faction, target.Faction) != boar || boar && !CanSeeUnit(owner.Faction, target)) return 0;
+                    if ((boar ? owner.Position.DistanceSquared(target.Position) >= (long)radius * radius : owner.Position.DistanceSquared(target.Position) > (long)radius * radius) || IsHostile(owner.Faction, target.Faction) != boar || boar && !CanSeeUnit(owner.Faction, target)) return 0;
                     int floor = target.ClassId == ClassicUnitClass.Hero ? GetUnitSpec(target).Health / (boar ? 2 : 5) : 0;
                     int transfer = Math.Min(target.Health - floor, boar ? owner.Health - max / 5 : max - owner.Health);
                     if (transfer <= 0) return 0;

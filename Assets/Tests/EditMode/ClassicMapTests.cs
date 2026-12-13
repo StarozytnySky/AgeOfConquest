@@ -813,6 +813,101 @@ namespace Aoc.Tests
             Assert.That(match.GroundItemAt(0).Item.Id,Is.Not.EqualTo(item.Id));
         }
 
+        /// <summary>Authored item pickup uses the source GiveDistance and stops on collection, not the legacy two-meter radius.</summary>
+        [Test]
+        public void NativePickupUsesSourceInteractionDistance()
+        {
+            var files=LocalEliminationFiles();
+            var objects=System.Xml.Linq.XElement.Parse(System.Text.Encoding.UTF8.GetString(files["map.obj.xml"]));
+            objects.Add(System.Xml.Linq.XElement.Parse("<scriptobj class='RHero6' num='41' player='1' x='4000' y='4000' Level='0'/>"));
+            files["map.obj.xml"]=System.Text.Encoding.UTF8.GetBytes(objects.ToString());
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],4,2));
+            using var match=Match.CreateAuthored(new NativeMatchPlan(assembly,new ClassicMatchOptions(new[]{Civilization.Roman,Civilization.Gaul}),new[]{1,2}));
+            Assert.That(match.TryGetNativeBinding(41,out var hero),Is.True);
+            var point=assembly.Project(4096,4000);
+            int item=match.PlaceItem(ClassicItem.EagleFeather,point);
+            Assert.That(item,Is.GreaterThan(0));
+            Assert.That(match.QueueItemPickup(0,hero.RuntimeId,item),Is.True);
+            match.Step();
+            Assert.That(match.InventoryAt(0,hero.RuntimeId,0).Empty,Is.True);
+            for (int tick=0;tick<200 && match.GroundItemCount>0;tick++) match.Step();
+            Assert.That(match.InventoryAt(0,hero.RuntimeId,0).Id,Is.EqualTo(item));
+            Assert.That(match.TryGetUnit(hero.RuntimeId,out var state),Is.True);
+            Assert.That(state.Position.DistanceSquared(point),Is.LessThanOrEqualTo(391L*391));
+            Assert.That(state.Destination,Is.EqualTo(state.Position));
+        }
+
+        /// <summary>Mixed architecture remains opt-in and does not change the declared player nation or original source class.</summary>
+        [Test]
+        public void MixedHomePreviewPreservesSlotAndSourceArchitecture()
+        {
+            var files=LocalEliminationFiles();
+            var player=System.Xml.Linq.XElement.Parse(System.Text.Encoding.UTF8.GetString(files["player0.xml"]));
+            player.SetAttributeValue("race","Gaul"); files["player0.xml"]=System.Text.Encoding.UTF8.GetBytes(player.ToString());
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],3,2));
+            var metadata=NativeScenarioMetadata.Load(8192,8192,n=>files[n]);
+            Assert.That(NativeMatchPlan.ReviewLocalEliminationPreview(assembly,metadata,out _),Is.Not.Null);
+            Assert.That(NativeMatchPlan.ReviewLocalEliminationPreview(assembly,metadata,out var plan,experimentalLayout:true),Is.Null);
+            Assert.That(plan.HasMixedHomePreview,Is.True);
+            using var match=Match.CreateAuthored(plan);
+            Assert.That(match.NationOf(0),Is.EqualTo(Civilization.Gaul));
+            Assert.That(match.TryGetNativeStructureSource(match.SettlementCenterAt(match.HomeSettlement(0)),out var center),Is.True);
+            Assert.That(center.Source.ClassName,Is.EqualTo("RTownhall"));
+        }
+
+        /// <summary>Only a single empty Stonehenge may bypass a non-playable Computer owner; no economy or additional troops are admitted.</summary>
+        [TestCase("valid",true)]
+        [TestCase("stock",false)]
+        [TestCase("troop",false)]
+        [TestCase("same-owner-troop",false)]
+        [TestCase("disabled",false)]
+        public void NonPlayableLandmarkPreviewIsObjectScoped(string variant,bool accepted)
+        {
+            var files=LocalEliminationFiles();
+            var objects=System.Xml.Linq.XElement.Parse(System.Text.Encoding.UTF8.GetString(files["map.obj.xml"]));
+            var site=System.Xml.Linq.XElement.Parse("<settlement id='99' player='14' classoffirstbuilding='Stonehenge1' population='0' gold='0' food='0' maxpopulation='0' maxgold='0' maxfood='0'><scriptobj class='Stonehenge1' num='40' player='14' x='4000' y='4000' healthperc='100' inventorysize='0'/></settlement>");
+            int objectCount=4;
+            if (variant=="stock") site.SetAttributeValue("gold","1");
+            if (variant=="troop") { site.Add(System.Xml.Linq.XElement.Parse("<scriptobj class='RArcher' num='41' player='14' x='4100' y='4000'/>")); objectCount++; }
+            if (variant=="same-owner-troop") { objects.Add(System.Xml.Linq.XElement.Parse("<scriptobj class='RArcher' num='41' player='14' x='4100' y='4000'/>")); objectCount++; }
+            if (variant=="disabled")
+            {
+                var player=System.Xml.Linq.XElement.Parse(System.Text.Encoding.UTF8.GetString(files["player13.xml"]));
+                player.SetAttributeValue("control","Disabled"); files["player13.xml"]=System.Text.Encoding.UTF8.GetBytes(player.ToString());
+            }
+            objects.Add(site); files["map.obj.xml"]=System.Text.Encoding.UTF8.GetBytes(objects.ToString());
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],objectCount,3));
+            var metadata=NativeScenarioMetadata.Load(8192,8192,n=>files[n]);
+            Assert.That(NativeMatchPlan.ReviewLocalEliminationPreview(assembly,metadata,out _),Is.Not.Null);
+            string reason=NativeMatchPlan.ReviewLocalEliminationPreview(assembly,metadata,out var plan,experimentalLayout:true);
+            Assert.That(reason==null,Is.EqualTo(accepted));
+            if (!accepted) return;
+            Assert.That(plan.HasUnmappedLandmarkPreview,Is.True);
+            Assert.That(plan.TryResolveOwner(14,out _),Is.False);
+            var combined=plan.WithExperimentalAccessPoints(new Dictionary<int,int[]> { {20,Array.Empty<int>()},{21,Array.Empty<int>()},{22,Array.Empty<int>()} });
+            Assert.That(combined.HasUnmappedLandmarkPreview,Is.True);
+            using var match=Match.CreateAuthored(combined);
+            Assert.That(match.TryGetNativeBinding(40,out var binding),Is.True);
+            Assert.That(binding.Kind,Is.EqualTo(NativeBindingKind.Stonehenge));
+        }
+
+        /// <summary>Exact supported victory script names are opt-in except strict elimination; malformed thresholds fail closed.</summary>
+        [TestCase("1 Elimination","0",false,true,ClassicVictoryRule.Elimination)]
+        [TestCase("1 Elimination","",true,true,ClassicVictoryRule.Elimination)]
+        [TestCase("2 Score limit","5000",true,true,ClassicVictoryRule.ScoreLimit)]
+        [TestCase("3 Time limit (military rating)","1800",true,true,ClassicVictoryRule.TimeLimitMilitary)]
+        [TestCase("4 Time limit (score)","3600",true,true,ClassicVictoryRule.TimeLimitScore)]
+        [TestCase("4 Time limit (score)","3600",false,false,ClassicVictoryRule.Elimination)]
+        [TestCase("4 Time limit (score)","0",true,false,ClassicVictoryRule.TimeLimitScore)]
+        [TestCase("4 Time limit (score)","1000001",true,false,ClassicVictoryRule.TimeLimitScore)]
+        [TestCase("4 Time limit (score)"," 10",true,false,ClassicVictoryRule.TimeLimitScore)]
+        public void NativeVictoryMetadataIsBounded(string name,string raw,bool experimental,bool accepted,ClassicVictoryRule expected)
+        {
+            var properties=new Dictionary<string,string>{{"victory_condition",name},{"victory_threshold",raw}};
+            Assert.That(NativeMatchPlan.TryPreviewVictory(properties,experimental,out var rule,out int limit),Is.EqualTo(accepted));
+            if (accepted) Assert.That(rule,Is.EqualTo(expected));
+        }
+
         /// <summary>Unknown diplomacy, human-only opponents, AI scripts and unsupported rules fail closed.</summary>
         [TestCase("relations","0015",1)]
         [TestCase("control","Human",1)]
@@ -945,6 +1040,31 @@ namespace Aoc.Tests
             Assert.That(nav.Revision,Is.EqualTo(4));
             Assert.That(nav.IsBlocked(1,0),Is.True);
             Assert.That(nav.IsBlocked(5,0),Is.False);
+        }
+
+        /// <summary>Require the exact observed union before registering an independently established permanent mask and owners.</summary>
+        [Test]
+        public void SeparatedObstaclesRequireExactUnionAndRetainOverlap()
+        {
+            var world=WorldLayout.Prototype;
+            var observed=new bool[NavigationGrid.Columns*NavigationGrid.Rows];
+            var permanent=new bool[observed.Length];
+            observed[1]=observed[2]=observed[3]=observed[4]=true; permanent[1]=true;
+            var claims=new Dictionary<int,int[]> {{10,new[]{1,2,3}},{11,new[]{3,4}}};
+            var nav=NavigationGrid.CreateWithSeparatedObstacles(observed,permanent,claims,world);
+            Assert.That(nav.Revision,Is.Zero);
+            Assert.That(nav.IsStaticBlocked(1,0),Is.True);
+            Assert.That(nav.IsStaticBlocked(2,0),Is.False);
+            nav.ReplaceDynamicFootprint(10,Array.Empty<int>());
+            Assert.That(nav.IsBlocked(1,0),Is.True);
+            Assert.That(nav.IsBlocked(2,0),Is.False);
+            Assert.That(nav.IsBlocked(3,0),Is.True);
+            nav.ReplaceDynamicFootprint(11,Array.Empty<int>());
+            Assert.That(nav.IsBlocked(3,0),Is.False);
+            observed[4]=false;
+            Assert.Throws<ArgumentException>(()=>NavigationGrid.CreateWithSeparatedObstacles(observed,permanent,claims,world));
+            observed[4]=observed[5]=true;
+            Assert.Throws<ArgumentException>(()=>NavigationGrid.CreateWithSeparatedObstacles(observed,permanent,claims,world));
         }
 
         /// <summary>Legacy one-cell obstacles and independent multi-cell owners can coexist without clearing each other.</summary>
