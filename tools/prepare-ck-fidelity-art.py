@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import struct
 from pathlib import Path
 import tempfile
 
@@ -29,6 +30,125 @@ EFFECTS = (
     ('Feedback', r'ENTITIES\VISUALS\FEEDBACK\FEEDBACK.ENT.XML', 'anim'),
     ('SiegeStone', r'ENTITIES\VISUALS\GULE\GULE.ENT.XML', 'gule'),
 )
+
+WORLD_EFFECTS = (
+    ('HealEffect', 'HEAL', 'HEAL', 'heal'),
+    ('TeachEffect', 'TEACH', 'TEACH', 'teach'),
+    ('SiegeExplosion', 'GULE', 'GULE_EXPLOSION', 'gule_explosion'),
+    ('SiegeFire', 'GULE', 'GULE_FIRE', 'gule_fire'),
+    ('SiegeSmoke', 'GULE', 'GULE_SMOKE', 'gule_smoke'),
+    ('ChimneySmoke', 'CHIMNEYSMOKE', 'CHIMNEYSMOKE', 'anim'),
+    ('Fire0', 'FIRE', 'FIRE', 'fire0'),
+    ('Fire1', 'FIRE', 'FIRE', 'fire1'),
+    ('Fire2', 'FIRE', 'FIRE', 'fire2'),
+    ('WaterSteps', 'WATERSTEPS', 'WATERSTEPS', 'watersteps'),
+    ('Damage1', 'DAMAGE', 'DAMAGE1', 'damage1'),
+    ('Damage2', 'DAMAGE', 'DAMAGE2', 'damage2'),
+    ('DeathMagic', 'DEATH_MAGIC', 'DEATH_MAGIC', 'lightning'),
+    ('DeathMagic2', 'DEATH_MAGIC', 'DEATH_MAGIC2', 'lightning'),
+    ('Lightning', 'LIGHTNING', 'LIGHTNING', 'lightning'),
+    ('Lightning2', 'LIGHTNING2', 'LIGHTNING2', 'lightning2'),
+    ('Lightning3', 'LIGHTNING3', 'LIGHTNING3', 'lightning3'),
+    ('Smoke1', 'SMOKE', 'SMOKE', 'anim1'),
+    ('Smoke2', 'SMOKE', 'SMOKE', 'anim2'),
+    ('Smoke3', 'SMOKE', 'SMOKE', 'anim3'),
+    ('Fog1', 'FOGS', 'FOGS', 'fog1'),
+    ('Fog2', 'FOGS', 'FOGS', 'fog2'),
+)
+
+def effect_sprite(payload, rows, directions):
+    """Validate RGB555 type 5 and discard only observed empty boundary records."""
+    ck.require(len(payload)>=26 and payload[:6]==b'IMGRLE' and 1<=rows<=64
+               and directions in (1,8), 'Invalid effect header')
+    kind, u1, u2, columns, stored_rows = struct.unpack_from('<5I', payload, 6)
+    ck.require(kind in (1,5) and u1==u2==0 and columns==directions
+               and rows<=stored_rows<=rows+2, 'Unexpected effect grid')
+    if kind==1:
+        ck.require(stored_rows==rows, 'Unexpected indexed effect rows')
+        return ck.Sprite(payload),0
+    # Kind 5 has RGB555 samples; compositing remains unverified.
+    # Damage effects additionally store empty boundary records omitted by XML.
+    offset, records, empty_indices = 26, [], []
+    for index in range(columns*stored_rows):
+        ck.require(offset+16<=len(payload), 'Truncated effect record')
+        x,y,x2,y2 = struct.unpack_from('<4i',payload,offset)
+        if x>x2 and y>y2 and x2==y2==0:
+            empty_indices.append(index)
+            offset += 16
+        else:
+            ck.require(offset+54<=len(payload), 'Truncated effect frame')
+            records.append(payload[offset:offset+54])
+            offset += 54
+    ck.require(len(records)==rows*directions and payload[offset:]==bytes(4)
+               and (not empty_indices or directions==1)
+               and all(i in (0,columns*stored_rows-1) for i in empty_indices),
+               'Unexpected effect boundary records')
+    normalized = payload[:6]+bytes(4)+payload[10:22]+struct.pack('<I',rows)+b''.join(records)+payload[offset:]
+    return ck.Sprite(normalized),len(empty_indices)
+
+
+def export_world_effects(assets, stream, stage, evidence):
+    """Export direct RGB555 effect samples; blending remains a runtime reconstruction."""
+    for id, folder, name, alias in WORLD_EFFECTS:
+        key = '/'.join(('ENTITIES','VISUALS',folder,name+'.ENT.XML'))
+        raw = assets.read(key)
+        entity = extra.ET.fromstring(raw)
+        anim = next(x for x in entity.findall('anims/anim') if x.get('name','').lower() == alias)
+        replace = anim.find("replace[@layer='1']")
+        image = entity.find(f"images/image[@idx='{replace.attrib['image']}']")
+        source = key.rsplit('/',1)[0] + '/' + image.attrib['file'].upper() + '.RLE.MMP'
+        payload = assets.read(source)
+        kind = int.from_bytes(payload[6:10], 'little')
+        ck.require(kind in (1, 5), 'Unexpected effect encoding')
+        directions = int(image.attrib['columns'])
+        rows = int(image.attrib['rows'])
+        sprite, empty_boundaries = effect_sprite(payload,rows,directions)
+        durations = [int(x.attrib['duration']) for x in anim.findall('frame')]
+        ck.require(len(durations) == int(anim.attrib['frames']) and all(0 <= x <= 60000 for x in durations),
+                   'Invalid effect timeline')
+        positive = [x for x in durations if x > 0]
+        ck.require(directions in (1, 8) and sprite.columns == directions and sprite.rows == rows
+                   and len(positive) == rows and durations[0] == durations[-1] == 0
+                   and all(x > 0 for x in durations[1:-1]), 'Unexpected effect row mapping')
+        crops = [(int(replace.attrib['offsetx'])+fr.x, int(replace.attrib['offsety'])+fr.y,
+                  fr.width, fr.height, sprite.decode(stream,i)) for i,fr in enumerate(sprite.frames)]
+        desc = extra.write_clip(stage/id,'idle',crops,rows,directions,positive,list(range(rows)))
+        clip = dict(pose='idle',source=source,sha256=hashlib.sha256(payload).hexdigest(),
+                    frames=len(crops),width=desc['width'],height=desc['height'],
+                    declaredDuration=int(anim.attrib['duration']), frameDuration=desc['duration'],
+                    encoding=kind, drawMode=image.attrib['drawmode'], emptyBoundaries=empty_boundaries)
+        evidence['bodies'].append(dict(id=id,entity=key,entitySha256=hashlib.sha256(raw).hexdigest(),clips=[clip]))
+
+def export_siege_shadow(assets, stream, stage, evidence):
+    """Match the independent Gule shadow entity to the stone's source timeline."""
+    key = 'ENTITIES/VISUALS/GULE/GULE_SHADOW.ENT.XML'
+    entity = extra.ET.fromstring(assets.read(key))
+    anim = entity.find('anims/anim')
+    replace = anim.find("replace[@layer='1']")
+    image = entity.find(f"images/image[@idx='{replace.attrib['image']}']")
+    source = key.rsplit('/',1)[0] + '/' + image.attrib['file'].upper() + '.RLE.MMP'
+    payload = assets.read(source)
+    sprite = ck.Sprite(payload)
+    body = json.loads((stage/'SiegeStone'/'idle.json').read_text(encoding='utf-8'))
+    durations, timeline, exact = extra.units.timeline(anim,sprite.rows)
+    ck.require(sprite.kind==4 and image.get('drawmode')=='shadow'
+               and sprite.columns==body['directions'] and sprite.rows==body['rows']
+               and durations==body['durations'] and timeline==body['timelineRows'] and exact,
+               'Siege shadow timeline mismatch')
+    width,height,positions = extra.units.layout(sprite.frames)
+    width,height = max(64,width),max(64,height)
+    rgba = bytearray(width*height*4)
+    entries = []
+    for i,(fr,(x,y)) in enumerate(zip(sprite.frames,positions)):
+        pixels = sprite.decode(stream,i)
+        for row in range(fr.height):
+            dst = ((y+row)*width+x)*4
+            rgba[dst:dst+fr.width*4] = pixels[row*fr.width*4:(row+1)*fr.width*4]
+        entries.append(dict(x=x,y=y,width=fr.width,height=fr.height,
+                            left=int(replace.attrib['offsetx'])+fr.x,top=int(replace.attrib['offsety'])+fr.y))
+    shadows.write_atlas(stage/'shadows'/'SiegeStone','idle',width,height,rgba,entries)
+    evidence['shadows'].append(dict(id='SiegeStone',pose='idle',frames=len(entries),
+                                    source=source,sourceSha256=hashlib.sha256(payload).hexdigest()))
 
 def static_layers(assets, stream, key):
     """Retain original crop offsets and sort keys, including separate shadow layers."""
@@ -162,6 +282,7 @@ def export(source, output):
             export_teutons(assets, data, stream, stage, evidence)
             export_mage_actions(assets, data, stream, stage, evidence)
             export_projectiles(assets, stream, stage, evidence)
+            export_world_effects(assets, stream, stage, evidence)
             export_trader(assets, data, stream, stage, evidence)
             for id in VILLAGERS:
                 key, entity, record = extra.entity_for(data, assets, id)
@@ -187,6 +308,7 @@ def export(source, output):
                 entity = extra.ET.fromstring(raw)
                 evidence['bodies'].append(dict(id=id,entity=key,entitySha256=hashlib.sha256(raw).hexdigest(),
                     clips=[extra.body_clip(assets,stream,key,entity,'idle',(alias,),stage/id)]))
+            export_siege_shadow(assets,stream,stage,evidence)
             key = r'ENTITIES\MAPOBJECTS\STONEHENGE\STONEHENGE.ENT.XML'
             raw,layers = static_layers(assets,stream,key)
             desc=extra.write_clip(stage/'Stonehenge','idle',[extra.arch.compose(layers)],1,1,[1000],[0])

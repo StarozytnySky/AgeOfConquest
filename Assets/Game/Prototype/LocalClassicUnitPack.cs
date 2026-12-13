@@ -15,7 +15,7 @@ namespace Aoc.Prototype
         private const long SupplementBudget = 272L * 1024 * 1024;
         private const long FidelityBudget = 160L * 1024 * 1024;
         private const long TeutonBudget = 80L * 1024 * 1024;
-        internal const int BaseClassCount = 18, FidelityStart = 53, ClassCount = 73;
+        internal const int BaseClassCount = 18, FidelityStart = 53, ClassCount = 95;
         internal const int StonehengeIndex = 57, FeedbackIndex = 58, SiegeStoneIndex = 59;
         internal const int ShipLReflectionIndex = 60, ShipSReflectionIndex = 61;
         internal const int TeutonArcherIndex = 62, TeutonMetalIndex = 63;
@@ -23,6 +23,15 @@ namespace Aoc.Prototype
         internal const int MageActionStart = 69, MageActionEnd = 72;
         /// <summary>Recognize the four appended native mage action slots.</summary>
         internal static bool IsMageAction(int index) => index >= MageActionStart && index <= MageActionEnd;
+        internal const int WorldEffectStart = 73, WorldEffectEnd = 94;
+        private const long WorldEffectBudget = 32L * 1024 * 1024;
+
+        /// <summary>Recognize the appended one-shot world effect slots.</summary>
+        internal static bool IsWorldEffect(int index) => index >= WorldEffectStart && index <= WorldEffectEnd;
+
+        /// <summary>Translate a simulation feedback kind to its fixed local atlas slot.</summary>
+        internal static int EffectIndex(ClassicWorldEffectKind kind) => WorldEffectStart + (int)kind;
+
         private const long TraderBudget = 32L * 1024 * 1024;
         private const long ProjectileBudget = 48L * 1024 * 1024;
         [NoAutoStaticsCleanup] // Stable local-only extension IDs.
@@ -30,7 +39,10 @@ namespace Aoc.Prototype
             "GVillager", "GWVillager", "RVillager", "RWVillager", "Stonehenge",
             "Feedback", "SiegeStone", "ShipLReflection", "ShipSReflection", "TeutonArcher", "TeutonMetal",
             "Trader", "Arrow1", "Arrow2", "Arrow3", "FireArrow",
-            "GDruidHeal", "GDruidTeach", "RPriestHeal", "RPriestTeach"
+            "GDruidHeal", "GDruidTeach", "RPriestHeal", "RPriestTeach",
+            "HealEffect", "TeachEffect", "SiegeExplosion", "Damage1", "Damage2", "Lightning", "Lightning2",
+            "SiegeFire", "SiegeSmoke", "ChimneySmoke", "Fire0", "Fire1", "Fire2", "WaterSteps",
+            "DeathMagic", "DeathMagic2", "Lightning3", "Smoke1", "Smoke2", "Smoke3", "Fog1", "Fog2"
         };
         [NoAutoStaticsCleanup] // Fixed reference IDs, never match state.
         internal static readonly string[] Ids = {
@@ -127,6 +139,7 @@ namespace Aoc.Prototype
         internal bool HasFidelity => hasFidelity;
         internal bool HasArrowArt { get; }
         internal bool HasFireArrowArt { get; }
+        internal bool HasWorldEffectArt { get; }
         internal long ResidentBytes => bytes;
         internal int ResidentCount { get; private set; }
         internal int FailedCount { get; private set; }
@@ -140,7 +153,7 @@ namespace Aoc.Prototype
         }
         private readonly Clip[] clips = new Clip[ClassCount * 4];
         private readonly bool[] attempted = new bool[ClassCount * 4];
-        private long bytes, supplementalBytes, fidelityBytes, teutonBytes, traderBytes, projectileBytes;
+        private long bytes, supplementalBytes, fidelityBytes, teutonBytes, traderBytes, projectileBytes, worldEffectBytes;
         private bool disposed;
 
         /// <summary>Create an empty cache; no original asset is required to start a match.</summary>
@@ -155,6 +168,11 @@ namespace Aoc.Prototype
             HasArrowArt = hasFidelity && File.Exists(arrowPath+".json") && File.Exists(arrowPath+".png");
             string firePath = Path.Combine(root,"fidelity","FireArrow","idle");
             HasFireArrowArt = hasFidelity && File.Exists(firePath+".json") && File.Exists(firePath+".png");
+            for (int i=WorldEffectStart;i<=EffectIndex(ClassicWorldEffectKind.Lightning2);i++)
+            {
+                string path = Path.Combine(root,"fidelity",FidelityIds[i-FidelityStart],"idle");
+                if (File.Exists(path+".json") && File.Exists(path+".png")) { HasWorldEffectArt = true; break; }
+            }
             if (streaming && hasGraphics) queue = new ClassicAtlasQueue<Prepared>();
         }
 
@@ -210,7 +228,7 @@ namespace Aoc.Prototype
 
         /// <summary>Map absent native attack clips to idle without repeatedly requesting nonexistent files.</summary>
         internal static int AvailablePose(int classIndex, int pose) =>
-            (IsProjectile(classIndex) || IsMageAction(classIndex)) ? 0 :
+            (IsProjectile(classIndex) || IsMageAction(classIndex) || IsWorldEffect(classIndex)) ? 0 :
             ((classIndex >= 19 && classIndex <= 24) || (classIndex >= FidelityStart && classIndex < StonehengeIndex) || classIndex == TraderIndex) && pose == 2 ? 0 : pose;
 
         /// <summary>Recognize only the four fixed source projectile assets.</summary>
@@ -313,7 +331,7 @@ namespace Aoc.Prototype
             if (disposed || classIndex < 0 || classIndex >= ClassCount || pose < 0 || pose >= Poses.Length || !hasGraphics) return null;
             bool extra = classIndex >= BaseClassCount;
             bool fidelity = classIndex >= FidelityStart;
-            if ((IsProjectile(classIndex) || IsMageAction(classIndex)) && pose != 0 || classIndex == TraderIndex && pose == 2) return null;
+            if ((IsProjectile(classIndex) || IsMageAction(classIndex) || IsWorldEffect(classIndex)) && pose != 0 || classIndex == TraderIndex && pose == 2) return null;
             if (fidelity ? !hasFidelity : extra && !hasSupplement) return null;
             int slot = classIndex * Poses.Length + pose;
             if (attempted[slot]) return clips[slot];
@@ -367,9 +385,10 @@ namespace Aoc.Prototype
             int classIndex = slot / Poses.Length;
             bool teuton = classIndex == TeutonArcherIndex || classIndex == TeutonMetalIndex;
             bool trader = classIndex == TraderIndex, projectile = IsProjectile(classIndex);
-            if (size > (projectile ? ProjectileBudget - projectileBytes : trader ? TraderBudget - traderBytes : teuton ? TeutonBudget - teutonBytes :
+            bool effect = IsWorldEffect(classIndex);
+            if (size > (effect ? WorldEffectBudget-worldEffectBytes : projectile ? ProjectileBudget - projectileBytes : trader ? TraderBudget - traderBytes : teuton ? TeutonBudget - teutonBytes :
                 fidelity ? FidelityBudget - fidelityBytes : extra ? SupplementBudget - supplementalBytes :
-                Budget - (bytes - supplementalBytes - fidelityBytes - teutonBytes - traderBytes - projectileBytes)))
+                Budget - (bytes - supplementalBytes - fidelityBytes - teutonBytes - traderBytes - projectileBytes - worldEffectBytes)))
                 throw new InvalidDataException("Unit texture cache budget exceeded.");
             Texture2D texture = null;
             Material material = null;
@@ -387,9 +406,19 @@ namespace Aoc.Prototype
                     material.SetFloat("_SrcBlend",(float)BlendMode.SrcAlpha);
                     material.SetFloat("_DstBlend",(float)BlendMode.OneMinusSrcAlpha);
                 }
+                if (effect)
+                {
+                    // Kind 5 source color samples are decoded, but native blend semantics are unknown.
+                    // Additive preview for those samples; indexed explosion uses ordinary alpha.
+                    material.renderQueue = 3000;
+                    material.SetFloat("_ZWrite",0);
+                    material.SetFloat("_SrcBlend",(float)BlendMode.SrcAlpha);
+                    material.SetFloat("_DstBlend",(float)((classIndex == EffectIndex(ClassicWorldEffectKind.SiegeExplosion) || classIndex == WorldEffectStart+13)
+                        ? BlendMode.OneMinusSrcAlpha : BlendMode.One));
+                }
                 var clip = new Clip(d,texture,material);
                 clips[slot] = clip; bytes += size;
-                if (projectile) projectileBytes += size; else if (trader) traderBytes += size; else if (teuton) teutonBytes += size; else if (fidelity) fidelityBytes += size; else if (extra) supplementalBytes += size;
+                if (effect) worldEffectBytes += size; else if (projectile) projectileBytes += size; else if (trader) traderBytes += size; else if (teuton) teutonBytes += size; else if (fidelity) fidelityBytes += size; else if (extra) supplementalBytes += size;
                 ResidentCount++;
                 return clip;
             }
@@ -417,7 +446,7 @@ namespace Aoc.Prototype
             Array.Clear(pending,0,pending.Length);
             foreach (Clip clip in clips) clip?.Dispose();
             Array.Clear(clips, 0, clips.Length);
-            bytes = supplementalBytes = fidelityBytes = teutonBytes = traderBytes = projectileBytes = 0; ResidentCount = 0;
+            bytes = supplementalBytes = fidelityBytes = teutonBytes = traderBytes = projectileBytes = worldEffectBytes = 0; ResidentCount = 0;
         }
     }
 }

@@ -17,6 +17,18 @@ namespace Aoc.Simulation
         { Origin = origin; Target = target; Tick = tick; Kind = kind; }
     }
 
+    /// <summary>Presentation-only feedback with stable atlas order, not a damage command.</summary>
+    public enum ClassicWorldEffectKind { Heal, Teach, SiegeExplosion, Damage1, Damage2, Lightning, Lightning2 }
+
+    public readonly struct ClassicWorldEffect
+    {
+        public readonly Position Position;
+        public readonly int Tick;
+        public readonly ClassicWorldEffectKind Kind;
+        public ClassicWorldEffect(Position position, int tick, ClassicWorldEffectKind kind)
+        { Position = position; Tick = tick; Kind = kind; }
+    }
+
     public sealed partial class Match
     {
         // All scratch data uses dense slots only until retirement. Persistent history uses stable IDs.
@@ -29,7 +41,21 @@ namespace Aoc.Simulation
         private readonly List<int> activeTraining = new List<int>();
         // Original Arrow1 clip lasts 495ms; its use as a cosmetic travel duration is provisional.
         public const int ArrowVisualDurationTicks = 10;
+        public const int FireArrowVisualDurationTicks = 11;
         public const int ArrowVisualCapacity = 8192;
+
+        /// <summary>Round the source clip lengths up to simulation ticks; this is not physical flight time.</summary>
+        public static int ArrowPresentationTicks(ClassicArrowKind kind) =>
+            kind == ClassicArrowKind.FireArrow ? FireArrowVisualDurationTicks : ArrowVisualDurationTicks;
+
+        /// <summary>Choose a stable cosmetic variant; native variant-selection rules are unknown.</summary>
+        public static int ArrowPresentationVariant(ClassicArrowVisual shot)
+        {
+            if (shot.Kind == ClassicArrowKind.FireArrow) return 3;
+            uint key = unchecked((uint)shot.Origin.X*73856093u ^ (uint)shot.Origin.Z*19349663u ^
+                (uint)shot.Target.X*83492791u ^ (uint)shot.Target.Z*2654435761u ^ (uint)shot.Tick);
+            return (int)(key % 3u);
+        }
         private ClassicArrowVisual[] arrowVisuals;
         private int arrowVisualHead, arrowVisualCount;
         public int ArrowVisualCount => arrowVisualCount;
@@ -58,11 +84,22 @@ namespace Aoc.Simulation
         /// <summary>Discard expired traces without affecting the authoritative simulation.</summary>
         private void PruneArrowVisuals()
         {
-            while (arrowVisualCount > 0 && (long)Tick - arrowVisuals[arrowVisualHead].Tick >= ArrowVisualDurationTicks)
+            while (arrowVisualCount > 0 &&
+                (long)Tick-arrowVisuals[arrowVisualHead].Tick >= FireArrowVisualDurationTicks)
             {
                 arrowVisualHead = (arrowVisualHead + 1) % ArrowVisualCapacity;
                 arrowVisualCount--;
             }
+            // Only the oldest tick can contain a mix of expired ordinary and still-live fire traces.
+            if (arrowVisualCount == 0 || (long)Tick-arrowVisuals[arrowVisualHead].Tick < ArrowVisualDurationTicks) return;
+            int keep = 0;
+            for (int i=0;i<arrowVisualCount;i++)
+            {
+                var shot = arrowVisuals[(arrowVisualHead+i)%ArrowVisualCapacity];
+                if ((long)Tick-shot.Tick >= ArrowPresentationTicks(shot.Kind)) continue;
+                arrowVisuals[(arrowVisualHead+keep++)%ArrowVisualCapacity] = shot;
+            }
+            arrowVisualCount = keep;
         }
 
         /// <summary>Resolve the projectile_class declared by the original unit class XML.</summary>
@@ -71,6 +108,14 @@ namespace Aoc.Simulation
             kind = attacker == ClassicUnitClass.ShipL ? ClassicArrowKind.FireArrow : ClassicArrowKind.Arrow;
             return attacker == ClassicUnitClass.GArcher || attacker == ClassicUnitClass.RArcher ||
                 attacker == ClassicUnitClass.TeutonArcher || attacker == ClassicUnitClass.ShipL;
+        }
+
+        /// <summary>Ranged inherits building_projectile_class=Fire_Arrow from the source class.</summary>
+        internal static bool TryBuildingArrowKind(ClassicUnitClass attacker, out ClassicArrowKind kind)
+        {
+            bool ranged = TryArrowKind(attacker,out kind);
+            if (ranged) kind = ClassicArrowKind.FireArrow;
+            return ranged;
         }
 
         /// <summary>Record a unit strike only if both participants are visible to the tactical viewer.</summary>
@@ -95,6 +140,63 @@ namespace Aoc.Simulation
             arrowVisuals[(arrowVisualHead + arrowVisualCount) % ArrowVisualCapacity] =
                 new ClassicArrowVisual(origin,target,Tick,kind);
             arrowVisualCount++;
+        }
+
+        public const int WorldEffectCapacity = 4096;
+        public const int WorldEffectRetentionTicks = 2 * TicksPerSecond;
+        private ClassicWorldEffect[] worldEffects;
+        private int worldEffectHead, worldEffectCount;
+        public int WorldEffectCount => worldEffectCount;
+        public long WorldEffectDropped { get; private set; }
+
+        /// <summary>Allocate feedback history only when requested by a presentation client.</summary>
+        public void SetWorldEffectPresentation(bool enabled)
+        {
+            if (enabled)
+            {
+                if (worldEffects == null) worldEffects = new ClassicWorldEffect[WorldEffectCapacity];
+                return;
+            }
+            worldEffects = null;
+            worldEffectHead = worldEffectCount = 0;
+            WorldEffectDropped = 0;
+        }
+
+        /// <summary>Read a chronological event without exposing the ring storage.</summary>
+        public ClassicWorldEffect WorldEffectAt(int index)
+        {
+            if ((uint)index >= (uint)worldEffectCount) throw new ArgumentOutOfRangeException(nameof(index));
+            return worldEffects[(worldEffectHead + index) % WorldEffectCapacity];
+        }
+
+        /// <summary>Record visible feedback only; a full ring discards its oldest cosmetic entry.</summary>
+        internal void RecordWorldEffect(Position position, ClassicWorldEffectKind kind)
+        {
+            if (worldEffects == null || Fog != null && Fog.At(0,position) != FogState.Visible) return;
+            if (worldEffectCount == WorldEffectCapacity)
+            {
+                worldEffectHead = (worldEffectHead + 1) % WorldEffectCapacity;
+                worldEffectCount--;
+                WorldEffectDropped++;
+            }
+            worldEffects[(worldEffectHead + worldEffectCount) % WorldEffectCapacity] = new ClassicWorldEffect(position,Tick,kind);
+            worldEffectCount++;
+        }
+
+        /// <summary>Exclude held and hidden units from unit-targeted feedback.</summary>
+        private void RecordWorldEffect(UnitState unit, ClassicWorldEffectKind kind)
+        {
+            if (worldEffects != null && unit.OnField && CanSeeUnit(0,unit)) RecordWorldEffect(unit.Position,kind);
+        }
+
+        /// <summary>Release expired events in chronological order without allocations.</summary>
+        private void PruneWorldEffects()
+        {
+            while (worldEffectCount > 0 && (long)Tick-worldEffects[worldEffectHead].Tick >= WorldEffectRetentionTicks)
+            {
+                worldEffectHead = (worldEffectHead + 1) % WorldEffectCapacity;
+                worldEffectCount--;
+            }
         }
 
         public const int TrainingRange = 2500; // Provisional distance for paired training.

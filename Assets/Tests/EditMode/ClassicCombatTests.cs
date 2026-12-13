@@ -191,6 +191,63 @@ namespace Aoc.Tests
             Assert.That(kind,Is.EqualTo(expectedKind));
         }
 
+        /// <summary>Source Ranged building projectiles inherit Fire_Arrow without altering unit-target shots.</summary>
+        [TestCase(ClassicUnitClass.GArcher,true)]
+        [TestCase(ClassicUnitClass.RArcher,true)]
+        [TestCase(ClassicUnitClass.TeutonArcher,true)]
+        [TestCase(ClassicUnitClass.ShipL,true)]
+        [TestCase(ClassicUnitClass.GSpearman,false)]
+        public void SourceBuildingProjectileClass(ClassicUnitClass unit,bool expected)
+        {
+            Assert.That(Match.TryBuildingArrowKind(unit,out var kind),Is.EqualTo(expected));
+            if (expected) Assert.That(kind,Is.EqualTo(ClassicArrowKind.FireArrow));
+        }
+
+        /// <summary>Cosmetic variant selection and source clip lengths do not depend on the simulation RNG.</summary>
+        [Test]
+        public void ArrowPresentationVariantAndDuration()
+        {
+            var variants = new System.Collections.Generic.HashSet<int>();
+            for (int tick=0;tick<100;tick++)
+            {
+                var shot = new ClassicArrowVisual(new Position(100,200),new Position(300,400),tick);
+                int variant = Match.ArrowPresentationVariant(shot);
+                variants.Add(variant);
+                Assert.That(Match.ArrowPresentationVariant(shot),Is.EqualTo(variant));
+                Assert.That(variant,Is.InRange(0,2));
+            }
+            Assert.That(variants.Count,Is.EqualTo(3));
+            var fire = new ClassicArrowVisual(new Position(0,0),new Position(100,100),0,ClassicArrowKind.FireArrow);
+            Assert.That(Match.ArrowPresentationVariant(fire),Is.EqualTo(3));
+            Assert.That(Match.ArrowPresentationTicks(fire.Kind),Is.EqualTo(11));
+            Assert.That(Match.ArrowPresentationTicks(ClassicArrowKind.Arrow),Is.EqualTo(10));
+        }
+
+        /// <summary>Bound presentation history under a dense burst, then expire it without gameplay effects.</summary>
+        [Test]
+        public void WorldEffectHistoryIsBoundedAndOptional()
+        {
+            using var match = Match.CreateBenchmark(2,classicRules:true);
+            var position = match.UnitAt(0).Position;
+            match.RecordWorldEffect(position,ClassicWorldEffectKind.Heal);
+            Assert.That(match.WorldEffectCount,Is.Zero);
+            match.SetWorldEffectPresentation(true);
+            for (int i=0;i<Match.WorldEffectCapacity+11;i++)
+                match.RecordWorldEffect(new Position(position.X+i,position.Z),ClassicWorldEffectKind.Heal);
+            Assert.That(match.WorldEffectCount,Is.EqualTo(Match.WorldEffectCapacity));
+            Assert.That(match.WorldEffectDropped,Is.EqualTo(11));
+            Assert.That(match.WorldEffectAt(0).Position.X,Is.EqualTo(position.X+11));
+            Assert.Throws<System.ArgumentOutOfRangeException>(()=>match.WorldEffectAt(-1));
+            match.SetWorldEffectPresentation(false);
+            Assert.That(match.WorldEffectCount,Is.Zero);
+            Assert.That(match.WorldEffectDropped,Is.Zero);
+            match.SetWorldEffectPresentation(true);
+            match.RecordWorldEffect(position,ClassicWorldEffectKind.Teach);
+            Assert.That(match.WorldEffectAt(0).Kind,Is.EqualTo(ClassicWorldEffectKind.Teach));
+            for (int i=0;i<Match.WorldEffectRetentionTicks;i++) match.Step();
+            Assert.That(match.WorldEffectCount,Is.Zero);
+        }
+
         /// <summary>Cosmetic arrow recording must never alter authoritative damage, movement or recovery.</summary>
         [Test]
         public void ArrowPresentationDoesNotChangeCombat()

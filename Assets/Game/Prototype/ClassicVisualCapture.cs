@@ -14,6 +14,8 @@ namespace Aoc.Prototype
             public bool fog, localHud, localArchitecture, localArchitectureShadows, localAnimatedWater, localMapObjects, localDirectionalWalls, localServiceLayers, localNativeDecor, nativeLightPreview;
             public int localUnits, spriteUnits, localUnitShadows, corpseSprites, spriteBatches, settlementSprites,
                 activeUnits, vegetationInstances, vegetationBatches, terrainChunks, arrowSprites, directionalWallSprites, serviceSprites, gateSprites, openGateSprites, nativeDecorSprites, missingNativeDecor;
+            public int worldEffectSprites, worldEffectEvents;
+            public long droppedWorldEffects;
             public float spriteScale, frameMilliseconds;
             public int unitAtlases, shadowAtlases, compactShadowAtlases, pendingAtlases, failedAtlases;
             public long unitAtlasBytes, shadowAtlasBytes, directionalWallBytes, droppedArrowVisuals, serviceAtlasBytes, nativeDecorAtlasBytes;

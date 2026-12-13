@@ -221,7 +221,9 @@ namespace Aoc.Simulation
                     if (Tick >= plan.NextTick)
                     {
                         int gain = (ClassicProgression.Level(learner.Experience) + 3) / 4;
+                        int previous = learner.Experience;
                         ClassicProgression.Grant(ref learner, Math.Min(gain, teacher.Experience - learner.Experience));
+                        if (learner.Experience > previous) RecordWorldEffect(learner,ClassicWorldEffectKind.Teach);
                         plan.NextTick = Tick + ClassicCombat.AnimationTicks(priest ? 630 : 1330);
                     }
                 }

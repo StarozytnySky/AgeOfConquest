@@ -1,0 +1,513 @@
+{
+  "schema": 1,
+  "version": "0.6.7.12",
+  "source": "Celtic Kings: Rage of War",
+  "effectClips": [
+    {
+      "id": "HealEffect",
+      "entity": "ENTITIES/VISUALS/HEAL/HEAL.ENT.XML",
+      "entitySha256": "451e54282fa6b4169402441865006739b33dddcb600695a8eb63d738348ad456",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES/VISUALS/HEAL/HEAL.RLE.MMP",
+          "sha256": "b40af0887909be5159f731ca2731003bb7609d98a46f7f7848ad1c8a83f92b92",
+          "frames": 9,
+          "width": 512,
+          "height": 64,
+          "declaredDuration": 1800,
+          "frameDuration": 1800,
+          "encoding": 5,
+          "drawMode": "normal",
+          "emptyBoundaries": 0
+        }
+      ]
+    },
+    {
+      "id": "TeachEffect",
+      "entity": "ENTITIES/VISUALS/TEACH/TEACH.ENT.XML",
+      "entitySha256": "0983d968be251a08476611218f0bfd711eeefa727774b66b12dc671337bf24ec",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES/VISUALS/TEACH/TEACH.RLE.MMP",
+          "sha256": "10650d738a1c47a8195ee86e2f9f1d790f51bb634538dfe3aad9b60a5e851a4e",
+          "frames": 10,
+          "width": 256,
+          "height": 256,
+          "declaredDuration": 2000,
+          "frameDuration": 2000,
+          "encoding": 5,
+          "drawMode": "normal",
+          "emptyBoundaries": 0
+        }
+      ]
+    },
+    {
+      "id": "SiegeExplosion",
+      "entity": "ENTITIES/VISUALS/GULE/GULE_EXPLOSION.ENT.XML",
+      "entitySha256": "905aae1e3247ef3314852b78959e6eac0154c82785fc7dcd8a1d4e0c42354538",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES/VISUALS/GULE/GULE_EXPLOSION.RLE.MMP",
+          "sha256": "02cdb6531f44bb46c71d7a4b17e87c71a741b002efae78e53fb1b62cc3956919",
+          "frames": 8,
+          "width": 256,
+          "height": 256,
+          "declaredDuration": 1400,
+          "frameDuration": 1600,
+          "encoding": 1,
+          "drawMode": "normal",
+          "emptyBoundaries": 0
+        }
+      ]
+    },
+    {
+      "id": "SiegeFire",
+      "entity": "ENTITIES/VISUALS/GULE/GULE_FIRE.ENT.XML",
+      "entitySha256": "1160a3acd6c0de5bfeb713c47c2214670711cd13e0a70fc775de0bad22d52ba3",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES/VISUALS/GULE/GULE_FIRE.RLE.MMP",
+          "sha256": "39e25037e33b9b349d495f348f6e54681bacf0bbd05c4d21540afb768b76df6e",
+          "frames": 16,
+          "width": 256,
+          "height": 64,
+          "declaredDuration": 3300,
+          "frameDuration": 3200,
+          "encoding": 5,
+          "drawMode": "normal",
+          "emptyBoundaries": 0
+        }
+      ]
+    },
+    {
+      "id": "SiegeSmoke",
+      "entity": "ENTITIES/VISUALS/GULE/GULE_SMOKE.ENT.XML",
+      "entitySha256": "e31a644865f14ed6c5bc8fe83c77d2a1a760ce242d197880be2fc563198a0904",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES/VISUALS/GULE/GULE_SMOKE.RLE.MMP",
+          "sha256": "22c1b12fc1843f0fc1e515c3970df3cf2c49ffed327312be9b6709be25f0734d",
+          "frames": 9,
+          "width": 256,
+          "height": 128,
+          "declaredDuration": 1600,
+          "frameDuration": 1800,
+          "encoding": 5,
+          "drawMode": "normal",
+          "emptyBoundaries": 0
+        }
+      ]
+    },
+    {
+      "id": "ChimneySmoke",
+      "entity": "ENTITIES/VISUALS/CHIMNEYSMOKE/CHIMNEYSMOKE.ENT.XML",
+      "entitySha256": "f1791e292eeb5669e15cbb03a6ef29cedb6282672bbec050cfffddf5b7c70483",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES/VISUALS/CHIMNEYSMOKE/CHIMNEYSMOKE.RLE.MMP",
+          "sha256": "47d7fc1fb2005fa97c55a3b60e9ff4a8b01f6864247052d554358259e75a0ded",
+          "frames": 10,
+          "width": 256,
+          "height": 512,
+          "declaredDuration": 3300,
+          "frameDuration": 3300,
+          "encoding": 5,
+          "drawMode": "normal",
+          "emptyBoundaries": 0
+        }
+      ]
+    },
+    {
+      "id": "Fire0",
+      "entity": "ENTITIES/VISUALS/FIRE/FIRE.ENT.XML",
+      "entitySha256": "20e5afd51b92cfe6086c0691d905769c6ca06378db32f1b9a676461020a90a9b",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES/VISUALS/FIRE/FIRE0.RLE.MMP",
+          "sha256": "ca50ff7b7bcb6d26941b644b112d8d7869a11a1613cdcd56483ca53147164cfc",
+          "frames": 8,
+          "width": 256,
+          "height": 64,
+          "declaredDuration": 1600,
+          "frameDuration": 1600,
+          "encoding": 5,
+          "drawMode": "normal",
+          "emptyBoundaries": 0
+        }
+      ]
+    },
+    {
+      "id": "Fire1",
+      "entity": "ENTITIES/VISUALS/FIRE/FIRE.ENT.XML",
+      "entitySha256": "20e5afd51b92cfe6086c0691d905769c6ca06378db32f1b9a676461020a90a9b",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES/VISUALS/FIRE/FIRE1.RLE.MMP",
+          "sha256": "55aa934204bea62adf6b71f53e47f5992d6fe52f13787b1acf77f083c8f1c842",
+          "frames": 8,
+          "width": 256,
+          "height": 128,
+          "declaredDuration": 1600,
+          "frameDuration": 1600,
+          "encoding": 5,
+          "drawMode": "normal",
+          "emptyBoundaries": 0
+        }
+      ]
+    },
+    {
+      "id": "Fire2",
+      "entity": "ENTITIES/VISUALS/FIRE/FIRE.ENT.XML",
+      "entitySha256": "20e5afd51b92cfe6086c0691d905769c6ca06378db32f1b9a676461020a90a9b",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES/VISUALS/FIRE/FIRE2.RLE.MMP",
+          "sha256": "f5a1d9d1dfa3b0914e07eaa504100492e7afe656e12276320981510ffe7912c2",
+          "frames": 8,
+          "width": 256,
+          "height": 256,
+          "declaredDuration": 1600,
+          "frameDuration": 1600,
+          "encoding": 5,
+          "drawMode": "normal",
+          "emptyBoundaries": 0
+        }
+      ]
+    },
+    {
+      "id": "WaterSteps",
+      "entity": "ENTITIES/VISUALS/WATERSTEPS/WATERSTEPS.ENT.XML",
+      "entitySha256": "bbd3441cb6002cbcc1f3bb2fe478d82749ddaaea4932bb36212d03ebb0a88d1a",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES/VISUALS/WATERSTEPS/WATERSTEPS.RLE.MMP",
+          "sha256": "a957cb6affa5da306f1705403c17f48dc5adfe7562fc6e482fbf66585c56c456",
+          "frames": 32,
+          "width": 256,
+          "height": 256,
+          "declaredDuration": 800,
+          "frameDuration": 800,
+          "encoding": 1,
+          "drawMode": "normal",
+          "emptyBoundaries": 0
+        }
+      ]
+    },
+    {
+      "id": "Damage1",
+      "entity": "ENTITIES/VISUALS/DAMAGE/DAMAGE1.ENT.XML",
+      "entitySha256": "9558de0d3350f2c2ed7b9c21534d045f50e99afb78834951008ee1dcddd5d961",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES/VISUALS/DAMAGE/DAMAGE1.RLE.MMP",
+          "sha256": "665118f0aaa9270ae21f2657ac3004d65edcd3ead2f15aa3520c025fcea7cf48",
+          "frames": 9,
+          "width": 256,
+          "height": 128,
+          "declaredDuration": 495,
+          "frameDuration": 495,
+          "encoding": 5,
+          "drawMode": "clouds",
+          "emptyBoundaries": 1
+        }
+      ]
+    },
+    {
+      "id": "Damage2",
+      "entity": "ENTITIES/VISUALS/DAMAGE/DAMAGE2.ENT.XML",
+      "entitySha256": "dc839eefd2155c4b7aeb95089d39506c5f219abaad5e8309ecae9bc45b764b4f",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES/VISUALS/DAMAGE/DAMAGE2.RLE.MMP",
+          "sha256": "bb5ce6bd36e57cc3c3a0a3deab160ebf904d5a2ad443070c1b413e1b041e98d4",
+          "frames": 19,
+          "width": 512,
+          "height": 512,
+          "declaredDuration": 1045,
+          "frameDuration": 1045,
+          "encoding": 5,
+          "drawMode": "clouds",
+          "emptyBoundaries": 2
+        }
+      ]
+    },
+    {
+      "id": "DeathMagic",
+      "entity": "ENTITIES/VISUALS/DEATH_MAGIC/DEATH_MAGIC.ENT.XML",
+      "entitySha256": "876a3e7cef9a81a209998e8063c7b6cef6776e9f46dab64e0cbe3cbdbc7340a0",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES/VISUALS/DEATH_MAGIC/DEATH_MAGIC.RLE.MMP",
+          "sha256": "8292fabb23e1add60edfbaacbd953380e2a1b3fca430da019d988288e892b067",
+          "frames": 15,
+          "width": 256,
+          "height": 128,
+          "declaredDuration": 1200,
+          "frameDuration": 1200,
+          "encoding": 5,
+          "drawMode": "clouds",
+          "emptyBoundaries": 0
+        }
+      ]
+    },
+    {
+      "id": "DeathMagic2",
+      "entity": "ENTITIES/VISUALS/DEATH_MAGIC/DEATH_MAGIC2.ENT.XML",
+      "entitySha256": "233f10c020fdafb11a42e2d04391f73a13c3c862a5df21f08b61b44dae7f48ff",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES/VISUALS/DEATH_MAGIC/DEATH_MAGIC.RLE.MMP",
+          "sha256": "8292fabb23e1add60edfbaacbd953380e2a1b3fca430da019d988288e892b067",
+          "frames": 15,
+          "width": 256,
+          "height": 128,
+          "declaredDuration": 1200,
+          "frameDuration": 1800,
+          "encoding": 5,
+          "drawMode": "clouds",
+          "emptyBoundaries": 0
+        }
+      ]
+    },
+    {
+      "id": "Lightning",
+      "entity": "ENTITIES/VISUALS/LIGHTNING/LIGHTNING.ENT.XML",
+      "entitySha256": "7d61c3646f2dedccccfe52c99c0a8eb2db046b9d3d49fb289bea163440fa3ede",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES/VISUALS/LIGHTNING/LIGHTNING.RLE.MMP",
+          "sha256": "02125619da22c6a26d3f87f3b0f555c9deaa7ac0af9835faab186111ea79a031",
+          "frames": 9,
+          "width": 256,
+          "height": 128,
+          "declaredDuration": 495,
+          "frameDuration": 495,
+          "encoding": 5,
+          "drawMode": "clouds",
+          "emptyBoundaries": 0
+        }
+      ]
+    },
+    {
+      "id": "Lightning2",
+      "entity": "ENTITIES/VISUALS/LIGHTNING2/LIGHTNING2.ENT.XML",
+      "entitySha256": "ff4ad9a46b07195843b0e237eca0c5931dc7978cbc784b5194a627de851d162a",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES/VISUALS/LIGHTNING2/LIGHTNING2.RLE.MMP",
+          "sha256": "acb46cd2e29304b8caa2211111cdad771f6d09b4a35a5382550d8e48d9c8b726",
+          "frames": 13,
+          "width": 256,
+          "height": 512,
+          "declaredDuration": 715,
+          "frameDuration": 715,
+          "encoding": 5,
+          "drawMode": "clouds",
+          "emptyBoundaries": 0
+        }
+      ]
+    },
+    {
+      "id": "Lightning3",
+      "entity": "ENTITIES/VISUALS/LIGHTNING3/LIGHTNING3.ENT.XML",
+      "entitySha256": "849d00925c2d51fd1caead1a34d2b33875d54308fa5db2aa6b4f2e460b8cc62c",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES/VISUALS/LIGHTNING3/LIGHTNING3.RLE.MMP",
+          "sha256": "b1f17ee5de4472a694edbfcb45c366dba1ae7ad52d07f2775e04423d4fed1455",
+          "frames": 20,
+          "width": 512,
+          "height": 1024,
+          "declaredDuration": 1100,
+          "frameDuration": 1100,
+          "encoding": 5,
+          "drawMode": "clouds",
+          "emptyBoundaries": 0
+        }
+      ]
+    },
+    {
+      "id": "Smoke1",
+      "entity": "ENTITIES/VISUALS/SMOKE/SMOKE.ENT.XML",
+      "entitySha256": "7c933f2addf387972632fd4447ab2d9a70a06d7f433dbb01e3abf9e04e32e9f9",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES/VISUALS/SMOKE/SMOKE1.RLE.MMP",
+          "sha256": "5eaed905627d5759cbb9f1b58ca6e871d88219f43f5228bcd2008aee8829e6bf",
+          "frames": 8,
+          "width": 256,
+          "height": 256,
+          "declaredDuration": 1328,
+          "frameDuration": 1328,
+          "encoding": 5,
+          "drawMode": "clouds",
+          "emptyBoundaries": 0
+        }
+      ]
+    },
+    {
+      "id": "Smoke2",
+      "entity": "ENTITIES/VISUALS/SMOKE/SMOKE.ENT.XML",
+      "entitySha256": "7c933f2addf387972632fd4447ab2d9a70a06d7f433dbb01e3abf9e04e32e9f9",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES/VISUALS/SMOKE/SMOKE2.RLE.MMP",
+          "sha256": "ab0f6b37b5f3a99cb4864cb8aa55345e38246d4d8e8eeaa98e0a3e20f09ca39f",
+          "frames": 8,
+          "width": 256,
+          "height": 512,
+          "declaredDuration": 1328,
+          "frameDuration": 1328,
+          "encoding": 5,
+          "drawMode": "clouds",
+          "emptyBoundaries": 0
+        }
+      ]
+    },
+    {
+      "id": "Smoke3",
+      "entity": "ENTITIES/VISUALS/SMOKE/SMOKE.ENT.XML",
+      "entitySha256": "7c933f2addf387972632fd4447ab2d9a70a06d7f433dbb01e3abf9e04e32e9f9",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES/VISUALS/SMOKE/SMOKE3.RLE.MMP",
+          "sha256": "41833c7f0ebcec0eb09db590fc6ca04572aed463cc975980050de7410c5b79fa",
+          "frames": 8,
+          "width": 512,
+          "height": 512,
+          "declaredDuration": 1328,
+          "frameDuration": 1328,
+          "encoding": 5,
+          "drawMode": "clouds",
+          "emptyBoundaries": 0
+        }
+      ]
+    },
+    {
+      "id": "Fog1",
+      "entity": "ENTITIES/VISUALS/FOGS/FOGS.ENT.XML",
+      "entitySha256": "43b454f8eb681ed1f4282a826ce3135bd0fef87e5f67710af5840e740da2982a",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES/VISUALS/FOGS/FOG1.RLE.MMP",
+          "sha256": "db5adb3e2a6962b9bf5d9730530d23a81aeae68a13ddd99efd42b45010d1534d",
+          "frames": 15,
+          "width": 1024,
+          "height": 1024,
+          "declaredDuration": 1500,
+          "frameDuration": 1500,
+          "encoding": 5,
+          "drawMode": "clouds",
+          "emptyBoundaries": 0
+        }
+      ]
+    },
+    {
+      "id": "Fog2",
+      "entity": "ENTITIES/VISUALS/FOGS/FOGS.ENT.XML",
+      "entitySha256": "43b454f8eb681ed1f4282a826ce3135bd0fef87e5f67710af5840e740da2982a",
+      "clips": [
+        {
+          "pose": "idle",
+          "source": "ENTITIES/VISUALS/FOGS/FOG2.RLE.MMP",
+          "sha256": "e5dcad67cbb3cfce9edc5b4efd3850e8b5c5eb83ae78201308ee7afa4b74bd25",
+          "frames": 15,
+          "width": 1024,
+          "height": 2048,
+          "declaredDuration": 1500,
+          "frameDuration": 1500,
+          "encoding": 5,
+          "drawMode": "clouds",
+          "emptyBoundaries": 0
+        }
+      ]
+    }
+  ],
+  "siegeShadow": {
+    "id": "SiegeStone",
+    "pose": "idle",
+    "frames": 6,
+    "source": "ENTITIES/VISUALS/GULE/GULE_SHADOW.RLE.MMP",
+    "sourceSha256": "ce20a0290dcf851bb9f1168116fc5f6997b9f1f442912d9d430512eaf7f47c2b"
+  },
+  "verified": {
+    "effectCrops": 272,
+    "kind5Crops": 232,
+    "siegeShadowCrops": 6,
+    "fullFidelity": {
+      "bodyAtlases": 62,
+      "bodyFrames": 6502,
+      "shadowAtlases": 49,
+      "shadowFrames": 7611,
+      "hudTextures": 111,
+      "bodyBytes": 290914304,
+      "shadowR8Bytes": 31342592,
+      "hudBytes": 1519728
+    },
+    "pythonCases": 190,
+    "pythonSuites": 21,
+    "nunitAuthored": 8,
+    "nunitExecuted": 0
+  },
+  "sourceEvidence": {
+    "rangedBuildingClass": "Fire_Arrow",
+    "sourceClass": "CLASSES/RANGED.SC.XML",
+    "arrowDeclaredMs": 495,
+    "fireArrowDeclaredMs": 528,
+    "authoredMapEffectClassInstances": 0,
+    "authoredMapsAudited": 22,
+    "scriptBindings": {
+      "Heal": [
+        "SUBAI/DRUID_HEAL.VS",
+        "SUBAI/BASEMAGE_STAND_POSITION.VS",
+        "ITEMSCRIPTS/HEALING HERBS.VS",
+        "ITEMSCRIPTS/HEALING WATER.VS"
+      ],
+      "Teach": [
+        "SUBAI/DRUID_LEARN.VS"
+      ],
+      "Damage1": [
+        "ITEMSCRIPTS/MUSHROOM.VS",
+        "ITEMSCRIPTS/CONCENTRATION STONE.VS"
+      ],
+      "Damage2": [
+        "ITEMSCRIPTS/HORN OF VICTORY.VS"
+      ],
+      "Lightning": [
+        "ITEMSCRIPTS/BOAR TOOTH.VS"
+      ],
+      "Lightning2": [
+        "ITEMSCRIPTS/FINGER OF DEATH.VS"
+      ]
+    }
+  },
+  "limitations": [
+    "The native engine type-5 compositing operator is not recovered; additive preview is provisional.",
+    "Source clip duration is not measured flight time. No authoritative hit timing, trajectory or balance changes.",
+    "Arrow variants use deterministic cosmetic hashing, not a confirmed native rule.",
+    "One-shot feedback anchors are event positions, not moving source attachment tracking.",
+    "Ambient triggers, placement feedback and missing ritual gameplay are not wired; gallery only.",
+    "Runtime Unity, shader, NUnit, visibility and large-battle performance not executed."
+  ]
+}

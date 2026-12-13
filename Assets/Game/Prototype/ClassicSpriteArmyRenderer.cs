@@ -49,6 +49,7 @@ namespace Aoc.Prototype
         }
         internal bool HasSiegeStoneArt { get; private set; }
         internal int VisibleArrowCount { get; private set; }
+        internal int VisibleWorldEffectCount { get; private set; }
 
         /// <summary>Only suppress the fallback hull once a real body has been submitted in this frame.</summary>
         internal bool HasShipBody(int id) => renderedShips.Contains(id);
@@ -225,11 +226,14 @@ namespace Aoc.Prototype
             spriteDepthScale = depthScale;
             VisibleCount = BatchCount = LocalVisibleCount = VisibleCorpseCount = LocalShadowCount = shadowCount = 0;
             renderedShips.Clear(); renderedCampTroops.Clear(); renderedWildlife.Clear(); HasSiegeStoneArt = false;
-            VisibleArrowCount = 0;
+            VisibleArrowCount = VisibleWorldEffectCount = 0;
             // Do not allocate presentation history in headless matches or if the optional art is absent.
             var arrow = !strategic && local?.HasArrowArt == true ? local.Get(LocalClassicUnitPack.Arrow1Index,0) : null;
             var fireArrow = !strategic && local?.HasFireArrowArt == true ? local.Get(LocalClassicUnitPack.FireArrowIndex,0) : null;
-            match.SetArrowPresentation(arrow != null || fireArrow != null);
+            var arrow2 = !strategic && local?.HasArrowArt == true ? local.Get(LocalClassicUnitPack.Arrow1Index+1,0) : null;
+            var arrow3 = !strategic && local?.HasArrowArt == true ? local.Get(LocalClassicUnitPack.Arrow1Index+2,0) : null;
+            match.SetArrowPresentation(arrow != null || arrow2 != null || arrow3 != null || fireArrow != null);
+            match.SetWorldEffectPresentation(!strategic && local?.HasWorldEffectArt == true);
             match.SetUnitCasualtyPresentation(local != null);
             if (strategic)
             {
@@ -303,7 +307,9 @@ namespace Aoc.Prototype
             DrawSupplementalWorld(match,camera,chunks,layeredServices);
             DrawCampTroops(match,camera,chunks);
             DrawCampCasualties(match,camera,chunks);
-            if (arrow != null || fireArrow != null) DrawArrows(match,camera,chunks,arrow,fireArrow);
+            if (arrow != null || arrow2 != null || arrow3 != null || fireArrow != null)
+                DrawArrows(match,camera,chunks,arrow,arrow2,arrow3,fireArrow);
+            DrawWorldEffects(match,camera,chunks);
 
             // Do not infer death for hidden units; only draw while the last location remains visible.
             for (int i = corpses.Count - 1; i >= 0; i--)
@@ -554,23 +560,43 @@ namespace Aoc.Prototype
             Mathf.RoundToInt(Mathf.Lerp(shot.Origin.Z,shot.Target.Z,Mathf.Clamp01(progress))));
 
         /// <summary>Draw the original directional arrow clip and ground shadow for visible committed attacks.</summary>
-        private void DrawArrows(Match match, Camera camera, ChunkTerrainRenderer chunks, LocalClassicUnitPack.Clip arrow, LocalClassicUnitPack.Clip fireArrow)
+        private void DrawArrows(Match match, Camera camera, ChunkTerrainRenderer chunks, LocalClassicUnitPack.Clip arrow, LocalClassicUnitPack.Clip arrow2, LocalClassicUnitPack.Clip arrow3, LocalClassicUnitPack.Clip fireArrow)
         {
             for (int i = 0; i < match.ArrowVisualCount; i++)
             {
                 var shot = match.ArrowVisualAt(i);
-                bool fire = shot.Kind == ClassicArrowKind.FireArrow;
-                var clip = fire ? fireArrow : arrow;
+                int variant = Match.ArrowPresentationVariant(shot);
+                var clip = variant == 3 ? fireArrow : variant == 2 ? arrow3 : variant == 1 ? arrow2 : arrow;
+                if (clip == null && variant != 3) { variant = 0; clip = arrow; }
                 if (clip == null) continue;
                 int elapsed = match.Tick - shot.Tick;
-                if (elapsed < 0 || elapsed >= Match.ArrowVisualDurationTicks) continue;
-                var point = ArrowGround(shot,elapsed/(float)(Match.ArrowVisualDurationTicks-1));
+                int duration = Match.ArrowPresentationTicks(shot.Kind);
+                if (elapsed < 0 || elapsed >= duration) continue;
+                var point = ArrowGround(shot,elapsed/(float)(duration-1));
                 if (!chunks.IsVisible(point) || match.Fog != null && match.Fog.At(0,point) != FogState.Visible) continue;
                 float heading = Heading(new Vector3(shot.Target.X-shot.Origin.X,0,shot.Target.Z-shot.Origin.Z));
                 int frame = clip.Sample(elapsed,heading,false);
                 var foot = SupplementalFoot(chunks,point,.08f);
-                DrawLocalFrame(clip,fire ? LocalClassicUnitPack.FireArrowIndex : LocalClassicUnitPack.Arrow1Index,0,frame,foot,new Vector4(1,1,1,0),camera,foot);
+                DrawLocalFrame(clip,LocalClassicUnitPack.Arrow1Index+variant,0,frame,foot,new Vector4(1,1,1,0),camera,foot);
                 VisibleArrowCount++;
+            }
+        }
+
+        /// <summary>Draw bounded one-shot feedback from actual action events using the local effect atlases.</summary>
+        private void DrawWorldEffects(Match match, Camera camera, ChunkTerrainRenderer chunks)
+        {
+            if (local?.HasWorldEffectArt != true) return;
+            for (int i=0;i<match.WorldEffectCount;i++)
+            {
+                var effect = match.WorldEffectAt(i);
+                if (!chunks.IsVisible(effect.Position) || match.Fog != null && match.Fog.At(0,effect.Position) != FogState.Visible) continue;
+                int index = LocalClassicUnitPack.EffectIndex(effect.Kind);
+                var clip = local.Get(index,0);
+                int elapsed = match.Tick-effect.Tick;
+                if (clip == null || elapsed < 0 || (long)elapsed*1000 >= (long)clip.Data.duration*Match.TicksPerSecond) continue;
+                int frame = clip.Sample(elapsed,180f,false);
+                DrawLocalFrame(clip,index,0,frame,SupplementalFoot(chunks,effect.Position,.10f),new Vector4(1,1,1,0),camera);
+                VisibleWorldEffectCount++;
             }
         }
 

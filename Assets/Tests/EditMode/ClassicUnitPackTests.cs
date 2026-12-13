@@ -62,6 +62,18 @@ namespace Aoc.Tests
             Assert.That(LocalClassicUnitPack.IsProjectile(LocalClassicUnitPack.TraderIndex),Is.False);
         }
 
+        /// <summary>All event kinds select matching one-shot atlas slots, with gallery-only IDs appended.</summary>
+        [Test]
+        public void WorldEffectMapping()
+        {
+            Assert.That(LocalClassicUnitPack.EffectIndex(ClassicWorldEffectKind.Heal),Is.EqualTo(73));
+            Assert.That(LocalClassicUnitPack.EffectIndex(ClassicWorldEffectKind.Lightning2),Is.EqualTo(79));
+            Assert.That(ClassicUnitComparison.GalleryClassIndex(25),Is.EqualTo(73));
+            Assert.That(ClassicUnitComparison.GalleryClassIndex(46),Is.EqualTo(94));
+            Assert.That(LocalClassicUnitPack.AvailablePose(94,2),Is.Zero);
+            Assert.That(LocalClassicUnitPack.FidelityIds.Length+LocalClassicUnitPack.FidelityStart,Is.EqualTo(LocalClassicUnitPack.ClassCount));
+        }
+
         /// <summary>Only projectile slots may accept a complete 32-direction source grid.</summary>
         [Test]
         public void ProjectileGridValidation()

@@ -1,3 +1,10 @@
+# 0.6.7.12 — Native Combat & World Effects (candidate)
+
+- Decode 22 native feedback/ambient clips with strict RGB555 type-5 and compact boundary handling; retain four declared-versus-frame duration mismatches, add matched Gule shadow.
+- Route bounded presentation feedback from existing heal, learn, siege impact and selected item actions. Honor inherited ranged building fire-arrow art, use deterministic cosmetic Arrow1/2/3 variants and distinct 10/11-tick traces. No authoritative damage or flight changes.
+- Extend comparison gallery, F8 capture and benchmark effect counters; independent effect atlas budget. Native compositing, trajectories, ambient triggers and full ritual parity remain open.
+- 190 Python tests in 21 suites passed; 272 effect crops and six siege shadow crops independently compared. Full local fidelity pack verification passed. Eight NUnit cases authored, not run; Unity/.NET unavailable. Next implementation: 0.6.7.13.
+
 # 0.6.7.11 — Unit Animations, Palettes & Shadows (candidate)
 
 - Preserve authored civilian identities and the source Teuton rider entity alias.

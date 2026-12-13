@@ -1,4 +1,8 @@
-# Age of Conquest — 0.6.7.11 Complete Classic Visuals (candidate)
+# Age of Conquest — 0.6.7.12 Complete Classic Visuals (candidate)
+
+## Native Combat & World Effects (0.6.7.12, candidate)
+
+Optional local fidelity art now includes 22 additional original effect clips and the matching Gule ground shadow. Seven one-shot feedback types connect to existing combat, item and magic actions through a bounded presentation history. Source ranged building attacks use Fire_Arrow; ordinary variant selection and the 10/11-tick cosmetic lifetimes are not measured native flight. Type-5 RGB555 samples are decoded, but additive blending is a provisional preview. Ambient clips are inspectable in the comparison gallery; native triggers remain open. Regenerate only the local fidelity pack, then verify it using `tools/verify-ck-fidelity-art.py`. See `docs/ck/CK-0.6.7.12_EFFECT_CHECKPOINT.md`. The next independent implementation batch is 0.6.7.13 (HUD/input).
 
 ## Unit Animations, Palettes & Shadows (0.6.7.11, candidate)
 

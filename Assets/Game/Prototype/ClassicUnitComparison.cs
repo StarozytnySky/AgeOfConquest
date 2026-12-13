@@ -13,12 +13,16 @@ namespace Aoc.Prototype
             "GSwordsman", "GArcher", "GAxeman", "GSpearman", "GHorseman", "GWFighter",
             "GVikingLord", "GDruid", "RHastatus", "RArcher", "RGladiator", "RPrinciple",
             "RScout", "RPraetorian", "RLiberatus", "RPriest", "HeroGaul", "HeroRoman",
-            "TeutonArcher", "TeutonMetal", "Trader (Mule)", "Arrow1", "Arrow2", "Arrow3", "FireArrow"
+            "TeutonArcher", "TeutonMetal", "Trader (Mule)", "Arrow1", "Arrow2", "Arrow3", "FireArrow",
+            "Heal effect", "Teach effect", "Siege explosion", "Damage1", "Damage2", "Lightning", "Lightning2",
+            "Siege fire", "Siege smoke", "Chimney smoke", "Fire0", "Fire1", "Fire2", "Water steps",
+            "Death magic", "Death magic2", "Lightning3", "Smoke1", "Smoke2", "Smoke3", "Fog1", "Fog2"
         };
 
         /// <summary>Map the final gallery entries to their appended local atlas slots.</summary>
         internal static int GalleryClassIndex(int choice) => choice < LocalClassicUnitPack.BaseClassCount
-            ? choice : LocalClassicUnitPack.TeutonArcherIndex + choice - LocalClassicUnitPack.BaseClassCount;
+            ? choice : choice < 25 ? LocalClassicUnitPack.TeutonArcherIndex + choice - LocalClassicUnitPack.BaseClassCount
+            : LocalClassicUnitPack.WorldEffectStart + choice - 25;
         private float startTime;
         private bool paused;
         private int tick;
@@ -48,14 +52,17 @@ namespace Aoc.Prototype
         private void OnGUI()
         {
             GUI.Label(new Rect(12, 8, Screen.width - 24, 22), "CK unit comparison | local source bodies | yellow crosses = XML origins");
-            int nextClass = GUI.SelectionGrid(new Rect(12, 34, Mathf.Max(1,Screen.width - 24), 90),
+            float gridHeight = ((classes.Length+8)/9)*26f;
+            float poseY = 38+gridHeight;
+            float bodyY = poseY+56;
+            int nextClass = GUI.SelectionGrid(new Rect(12,34,Mathf.Max(1,Screen.width-24),gridHeight),
                 selectedClass, classes, 9);
-            int nextPose = GUI.SelectionGrid(new Rect(12, 128, Mathf.Max(1,Screen.width - 260), 26),
+            int nextPose = GUI.SelectionGrid(new Rect(12, poseY, Mathf.Max(1,Screen.width - 260), 26),
                 selectedPose, LocalClassicUnitPack.Poses, 4);
             if (nextClass != selectedClass || nextPose != selectedPose)
             { selectedClass = nextClass; selectedPose = nextPose; Restart(); }
-            if (GUI.Button(new Rect(Screen.width - 232, 128, 100, 26), "Restart")) Restart();
-            if (GUI.Button(new Rect(Screen.width - 124, 128, 112, 26), paused ? "Resume" : "Pause"))
+            if (GUI.Button(new Rect(Screen.width - 232, poseY, 100, 26), "Restart")) Restart();
+            if (GUI.Button(new Rect(Screen.width - 124, poseY, 112, 26), paused ? "Resume" : "Pause"))
             {
                 paused = !paused;
                 if (!paused) startTime = Time.unscaledTime - tick / (float)Match.TicksPerSecond;
@@ -65,25 +72,25 @@ namespace Aoc.Prototype
             var clip = pack?.Get(classIndex, pose);
             if (clip == null)
             {
-                GUI.Label(new Rect(12, 164, Screen.width - 24, 50),
+                GUI.Label(new Rect(12, poseY+36, Screen.width - 24, 50),
                     "Export local units or fidelity with the corresponding tools/prepare-ck-*.py script. Missing clips are not embedded.");
                 return;
             }
             var d = clip.Data;
             var shadow = shadows?.Unit(classIndex,pose,clip);
-            int columns = LocalClassicUnitPack.IsProjectile(classIndex) ? 8 : 4;
+            int columns = d.directions == 1 ? 1 : LocalClassicUnitPack.IsProjectile(classIndex) ? 8 : 4;
             float cellWidth = Mathf.Max(1, (Screen.width - 24f) / columns);
             int rows = (d.directions + columns - 1) / columns;
-            float cellHeight = Mathf.Max(1, (Screen.height - 212f) / rows);
+            float cellHeight = Mathf.Max(1, (Screen.height - bodyY - 28f) / rows);
             float scale = Mathf.Min(cellWidth / 170f, Mathf.Max(1,cellHeight - 22f) / 170f);
-            GUI.Label(new Rect(12, 160, Screen.width - 24, 22),
+            GUI.Label(new Rect(12, poseY+32, Screen.width - 24, 22),
                 $"{d.directions} directions | {d.rows} image rows | {d.duration} ms | action {d.actionTime} ms");
             for (int direction = 0; direction < d.directions; direction++)
             {
                 float heading = direction * 360f / d.directions - 180f;
-                int index = LocalClassicUnitPack.FrameIndex(d,tick,heading,pose < 2 && !LocalClassicUnitPack.IsProjectile(classIndex));
+                int index = LocalClassicUnitPack.FrameIndex(d,tick,heading,pose < 2 && !LocalClassicUnitPack.IsProjectile(classIndex) && !LocalClassicUnitPack.IsWorldEffect(classIndex));
                 var entry = d.entries[index];
-                float left = 12 + direction % columns * cellWidth, top = 184 + direction / columns * cellHeight;
+                float left = 12 + direction % columns * cellWidth, top = bodyY + direction / columns * cellHeight;
                 float ox = left + cellWidth * .5f, oy = top + (cellHeight - 22f) * .75f;
                 GUI.Box(new Rect(left,top,cellWidth-2,cellHeight-2),GUIContent.none);
                 var rect = new Rect(ox+entry.left*scale,oy+entry.top*scale,entry.width*scale,entry.height*scale);
@@ -105,7 +112,7 @@ namespace Aoc.Prototype
                     $"Direction {direction} | row {index/d.directions}");
             }
             GUI.Label(new Rect(12,Screen.height-24,Screen.width-24,22),
-                (shadow != null ? "Original silhouette loaded" : "No local silhouette") + " | team remap in match only; final scale/order pending.");
+                (shadow != null ? "Original silhouette loaded" : "No local silhouette") + " | raw samples; effect blend and final scale/order pending.");
         }
 
         /// <summary>Release local atlases on leaving the gallery.</summary>

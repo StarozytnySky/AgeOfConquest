@@ -1,6 +1,8 @@
 """Regression tests for source projectile exports and offline dependency diagnostics."""
 import importlib.util
 import json
+import io
+import struct
 from pathlib import Path
 import subprocess
 import sys
@@ -42,6 +44,54 @@ class ProjectileTests(unittest.TestCase):
                  patch.object(fidelity.shadows, "unit_clip", return_value={"entries": [{}] * 511}):
                 with self.assertRaises(ValueError):
                     fidelity.export_projectiles(assets, None, Path(temp), dict(bodies=[], shadows=[]))
+
+    @staticmethod
+    def direct_effect(before=False, after=False, middle=False):
+        """One opaque RGB555 pixel and optional compact empty boundary records."""
+        raw = struct.pack("<H",2) + bytes((0,1)) + struct.pack("<H",0x7c00)
+        frame = (struct.pack("<4i",2,3,2,3) + b"RLE2" +
+                 struct.pack("<2IHI",1,1,3,len(raw)) + bytes(12) + b"pamm" + bytes(4))
+        empty = struct.pack("<4i",10,10,0,0)
+        records = [empty]*int(before) + [frame] + ([empty,frame] if middle else []) + [empty]*int(after)
+        return b"IMGRLE"+struct.pack("<5I",5,0,0,1,len(records))+b"".join(records)+bytes(4),raw
+
+    def test_type5_direct_color_samples(self):
+        payload,raw = self.direct_effect()
+        sprite,empty = fidelity.effect_sprite(payload,1,1)
+        self.assertEqual(empty,0)
+        self.assertEqual(sprite.decode(io.BytesIO(raw),0),bytes((255,0,0,255)))
+
+    def test_type5_compact_boundary_records(self):
+        for before,after in [(True,False),(False,True),(True,True)]:
+            payload,raw = self.direct_effect(before,after)
+            sprite,empty = fidelity.effect_sprite(payload,1,1)
+            self.assertEqual(empty,int(before)+int(after))
+            self.assertEqual(sprite.rows,1)
+            self.assertEqual(sprite.decode(io.BytesIO(raw),0),bytes((255,0,0,255)))
+
+    def test_type5_rejects_middle_empty_and_truncation(self):
+        payload,_ = self.direct_effect(middle=True)
+        with self.assertRaises(ValueError):
+            fidelity.effect_sprite(payload,2,1)
+        payload,_ = self.direct_effect()
+        with self.assertRaises(ValueError):
+            fidelity.effect_sprite(payload[:-1],1,1)
+        with self.assertRaises(ValueError):
+            fidelity.effect_sprite(payload,1,8)
+
+    def test_world_effect_keeps_frame_sum_and_declared_duration(self):
+        payload,raw = self.direct_effect(before=True)
+        xml = b"""<entity><images><image idx="1" file="heal" drawmode="normal" rows="1" columns="1"/></images><anims>
+            <anim name="Heal" frames="3" duration="150"><replace layer="1" image="1" offsetx="-3" offsety="-5"/>
+            <frame duration="0"/><frame duration="200"/><frame duration="0"/></anim></anims></entity>"""
+        pack = type("Pack", (), {"read":lambda self,key: xml if key.endswith(".XML") else payload})()
+        with tempfile.TemporaryDirectory() as temp, patch.object(fidelity,"WORLD_EFFECTS",(("HealEffect","HEAL","HEAL","heal"),)):
+            evidence = dict(bodies=[])
+            fidelity.export_world_effects(pack,io.BytesIO(raw),Path(temp),evidence)
+            clip = evidence["bodies"][0]["clips"][0]
+            self.assertEqual((clip["declaredDuration"],clip["frameDuration"],clip["emptyBoundaries"]),(150,200,1))
+            desc = json.loads((Path(temp)/"HealEffect"/"idle.json").read_text())
+            self.assertEqual((desc["duration"],desc["timelineRows"],desc["entries"][0]["left"],desc["entries"][0]["top"]),(200,[0],-1,-2))
 
     def test_missing_pillow_reports_install_command_without_traceback(self):
         result = subprocess.run([sys.executable, "-S", str(Path(__file__).with_name("verify-ck-fidelity-art.py")), "--help"],

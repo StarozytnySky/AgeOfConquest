@@ -180,7 +180,9 @@ namespace Aoc.Simulation
         {
             if (!unitSlots.TryGetValue(id, out int slot)) return;
             UnitState u = units[slot]; if (!u.Alive || amount <= 0) return;
+            int before = u.Health;
             u.Health = (int)Math.Min(GetUnitSpec(u).Health, (long)u.Health + amount); units[slot] = u;
+            if (u.Health > before) RecordWorldEffect(u,ClassicWorldEffectKind.Heal);
         }
         private void DamageItemTarget(int id, int amount)
         {
@@ -221,7 +223,8 @@ namespace Aoc.Simulation
                 case ClassicItem.PoisonMushroom:
                     if (owner.Health <= max * 9 / 10 || ClassicProgression.Level(owner.Experience) >= ClassicProgression.MaximumLevel) return 0;
                     ClassicProgression.Grant(ref owner, ClassicProgression.Threshold(ClassicProgression.Level(owner.Experience) + 1) - owner.Experience);
-                    owner.Health = Math.Min(GetUnitSpec(owner).Health, GetUnitSpec(owner).Health / 10 + 5); units[unitSlots[owner.Id]] = owner; return 1;
+                    owner.Health = Math.Min(GetUnitSpec(owner).Health, GetUnitSpec(owner).Health / 10 + 5); units[unitSlots[owner.Id]] = owner;
+                    RecordWorldEffect(owner,ClassicWorldEffectKind.Damage1); return 1;
                 case ClassicItem.HealingWater:
                 case ClassicItem.RyeSpikes:
                     CollectItemTargets(owner, false); itemTargets.Insert(0, owner.Id);
@@ -242,10 +245,23 @@ namespace Aoc.Simulation
                     foreach (int id in itemTargets) { if (healed >= 8) break; HealItemTarget(id, int.MaxValue); healed++; }
                     return 1;
                 case ClassicItem.HornOfVictory:
-                    CollectItemTargets(owner, true); RandomizeItemTargets(owner, item); for (int i = 0; i < Math.Min(12, itemTargets.Count); i++) DamageItemTarget(itemTargets[i], 60); return 1;
+                    CollectItemTargets(owner, true); RandomizeItemTargets(owner, item);
+                    for (int i = 0; i < Math.Min(12, itemTargets.Count); i++)
+                    {
+                        if (TryGetUnit(itemTargets[i],out UnitState victim)) RecordWorldEffect(victim,ClassicWorldEffectKind.Damage2);
+                        DamageItemTarget(itemTargets[i],60);
+                    }
+                    return 1;
                 case ClassicItem.FingerOfDeath:
                     CollectItemTargets(owner, true); RandomizeItemTargets(owner, item); int count = 0;
-                    foreach (int id in itemTargets) { if (units[unitSlots[id]].ClassId == ClassicUnitClass.Hero) continue; pendingFingerDeaths.Add((Tick + 5 * TicksPerSecond, id)); if (++count == 3) break; }
+                    foreach (int id in itemTargets)
+                    {
+                        UnitState victim = units[unitSlots[id]];
+                        if (victim.ClassId == ClassicUnitClass.Hero) continue;
+                        RecordWorldEffect(victim,ClassicWorldEffectKind.Lightning2);
+                        pendingFingerDeaths.Add((Tick + 5 * TicksPerSecond,id));
+                        if (++count == 3) break;
+                    }
                     return 1;
                 case ClassicItem.FurGloves:
                     CollectItemTargets(owner, false); RandomizeItemTargets(owner, item);
@@ -264,6 +280,7 @@ namespace Aoc.Simulation
                     int floor = target.ClassId == ClassicUnitClass.Hero ? GetUnitSpec(target).Health / (boar ? 2 : 5) : 0;
                     int transfer = Math.Min(target.Health - floor, boar ? owner.Health - max / 5 : max - owner.Health);
                     if (transfer <= 0) return 0;
+                    RecordWorldEffect(target,boar ? ClassicWorldEffectKind.Lightning : ClassicWorldEffectKind.Damage1);
                     DamageItemTarget(target.Id, transfer);
                     if (boar) DamageItemTarget(owner.Id, transfer); else HealItemTarget(owner.Id, transfer);
                     return 0;

@@ -615,6 +615,7 @@ namespace Aoc.Simulation
             if (Result != MatchResult.Running) return;
             Tick++;
             PruneArrowVisuals();
+            PruneWorldEffects();
             phase?.Invoke("start");
             ApplyOrders();
             RevokeInvalidDelegatedOrders();

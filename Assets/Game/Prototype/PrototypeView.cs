@@ -732,6 +732,9 @@ namespace Aoc.Prototype
         {
             p.localUnits = spriteRenderer?.LocalVisibleCount ?? 0; p.spriteUnits = RenderedSpriteCount;
             p.arrowSprites = spriteRenderer?.VisibleArrowCount ?? 0;
+            p.worldEffectSprites = spriteRenderer?.VisibleWorldEffectCount ?? 0;
+            p.worldEffectEvents = match?.WorldEffectCount ?? 0;
+            p.droppedWorldEffects = match?.WorldEffectDropped ?? 0;
             p.directionalWallSprites = classicSettlements?.VisibleDirectionalWallCount ?? 0;
             p.directionalWallBytes = classicSettlements?.DirectionalWallBytes ?? 0;
             p.serviceSprites = classicSettlements?.VisibleServiceCount ?? 0;

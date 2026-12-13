@@ -286,7 +286,7 @@ namespace Aoc.Simulation
                 var definition = ClassicUnitCatalog.Get(unit.ClassId);
                 if (unit.RitualHidden) { unit.RitualHidden = false; units[unitSlots[id]] = unit; }
                 if (arrowVisuals != null && CanSeeUnit(0,unit) && CanSeeStructure(0,plan.Target) &&
-                    TryArrowKind(unit.ClassId,out var arrowKind))
+                    TryBuildingArrowKind(unit.ClassId,out var arrowKind))
                     RecordArrowVisual(unit.Position,building.Position,arrowKind);
                 DamageStructure(plan.Target, Math.Max(1, definition.MaxAttack + unit.ItemAttack + unit.ItemMaxAttack));
                 plan.NextHit = Tick + ClassicCombat.AttackPeriodTicks; structureAttacks[id] = plan;

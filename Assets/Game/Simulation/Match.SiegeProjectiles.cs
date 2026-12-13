@@ -56,6 +56,7 @@ namespace Aoc.Simulation
             {
                 var shot = siegeProjectiles[i];
                 if (Tick < shot.ImpactTick) { siegeProjectiles[keep++] = shot; continue; }
+                RecordWorldEffect(shot.Impact,ClassicWorldEffectKind.SiegeExplosion);
                 if (useSpatialGrid)
                 {
                     grid.CollectWithin(units,shot.Impact,radius,siegeImpactSlots);
