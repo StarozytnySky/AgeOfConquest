@@ -183,6 +183,8 @@ namespace Aoc.Prototype
             selection.Count == 0 && selectedSettlement < 0 && !HasStructureSelection && !ShowsStonehenge && !HasPendingHudTarget;
         private ClassicBattleLayout BattleLayout => new ClassicBattleLayout(Screen.width, Screen.height, localHud != null, hudNation == "rome");
         private readonly HashSet<int> selectedIds = new HashSet<int>();
+        private GameObject presentationRoot;
+        private bool resourcesReleased;
         private Material player, opponent, neutral, selected, ground, stone;
         private Material[] factionMaterials;
         private ClassicMatchOptions matchOptions;
@@ -364,41 +366,44 @@ namespace Aoc.Prototype
         {
             if (frontendAttached) PreferenceRuntime.ApplyFrameLimit();
             else Application.targetFrameRate = stressUnits >= 2 ? -1 : 60;
-            try { match = CreateMatch(); CreateWorld(); }
-            catch (Exception ex) when (ex is MapGenerationException || nativePlan != null)
+            try
             {
-                InitializationError = ex.Message;
-                Debug.LogError(InitializationError);
-                enabled = false;
-                return;
-            }
-            CreateFogRenderer();
-            CreateTerritoryRenderer();
-            CreateArmyRenderer();
-            ApplyInitialWorldPreview();
-            strategicRenderer = new StrategicArmyRenderer(transform, player, opponent, selected, neutral, match.World, Terrain, factionMaterials);
-            battleHud = new RetainedBattleHud(transform);
-            if (frontendAttached ? preferences.localClassicTerrain : useLocalClassicTerrain)
-            {
-                localHud = LocalClassicHudPack.TryLoad();
-                if (localHud != null)
+                match = CreateMatch();
+                presentationRoot = new GameObject("Match presentation");
+                presentationRoot.transform.SetParent(transform, false);
+                CreateWorld();
+                CreateFogRenderer();
+                CreateTerritoryRenderer();
+                CreateArmyRenderer();
+                ApplyInitialWorldPreview();
+                strategicRenderer = new StrategicArmyRenderer(presentationRoot.transform, player, opponent, selected, neutral, match.World, Terrain, factionMaterials);
+                battleHud = new RetainedBattleHud(presentationRoot.transform);
+                if (frontendAttached ? preferences.localClassicTerrain : useLocalClassicTerrain)
                 {
-                    hudNation = LocalClassicHudPack.Nation(match.NationOf(0));
-                    hudMinimap = new ClassicHudMinimap(match.World, Terrain, match.NativePlan?.Assembly, match.Environment.Season);
+                    localHud = LocalClassicHudPack.TryLoad();
+                    if (localHud != null)
+                    {
+                        hudNation = LocalClassicHudPack.Nation(match.NationOf(0));
+                        hudMinimap = new ClassicHudMinimap(match.World, Terrain, match.NativePlan?.Assembly, match.Environment.Season);
+                    }
                 }
+                for (int i = 0; i < commandIcons.Length; i++)
+                    commandIcons[i] = Resources.Load<Texture2D>("AocBattleIcons/" + ((BattleCommand)i));
+                if (match.ClassicRules && !classicRenderBenchmark && stressUnits < 2 && !Application.isBatchMode)
+                {
+                    localAudio = LocalClassicAudioPack.TryLoad(view.gameObject);
+                    if (localAudio != null) audioWorldProjection = ToWorld;
+                }
+                RefreshViews();
+                if (localAudio != null) { match.SetUnitCasualtyPresentation(true); match.SetClassicAudioPresentation(true); }
+                IsReady = true;
+                if (classicRenderBenchmark) renderingBenchmark = new ClassicRenderBenchmark(stressUnits,useLocalClassicTerrain,optimizedBenchmarkAtlases);
+                if (fidelityFixture && freezeFidelityFixture) SetPaused(true);
             }
-            for (int i = 0; i < commandIcons.Length; i++)
-                commandIcons[i] = Resources.Load<Texture2D>("AocBattleIcons/" + ((BattleCommand)i));
-            if (match.ClassicRules && !classicRenderBenchmark && stressUnits < 2 && !Application.isBatchMode)
+            catch (Exception ex)
             {
-                localAudio = LocalClassicAudioPack.TryLoad(view.gameObject);
-                if (localAudio != null) audioWorldProjection = ToWorld;
+                FailInitialization(ex.Message);
             }
-            RefreshViews();
-            if (localAudio != null) { match.SetUnitCasualtyPresentation(true); match.SetClassicAudioPresentation(true); }
-            IsReady = true;
-            if (classicRenderBenchmark) renderingBenchmark = new ClassicRenderBenchmark(stressUnits,useLocalClassicTerrain,optimizedBenchmarkAtlases);
-            if (fidelityFixture && freezeFidelityFixture) SetPaused(true);
         }
 
         /// <summary>Create a fresh match with the selected backend and the scene's static map.</summary>
@@ -514,7 +519,7 @@ namespace Aoc.Prototype
         {
             GameObject shape = GameObject.CreatePrimitive(type);
             shape.name = name;
-            shape.transform.SetParent(parent == null ? transform : parent, false);
+            shape.transform.SetParent(parent == null ? presentationRoot.transform : parent, false);
             shape.transform.position = position;
             shape.transform.localScale = scale;
             Collider collider = shape.GetComponent<Collider>();
@@ -541,7 +546,7 @@ namespace Aoc.Prototype
             stone = MakeMaterial(new Color(0.48f, 0.47f, 0.42f), artCatalog == null ? null : artCatalog.buildingMaterial);
             chunkVisibility = new WorldChunkVisibility(match.World);
             if (match.Fog != null || match.Territories != null) overlayGeometry = new WorldOverlayGeometry(match.World, Terrain);
-            chunkRenderer = new ChunkTerrainRenderer(match.World, transform, ground, Terrain, Roads, match.Environment.Season, chunkVisibility, overlayGeometry,
+            chunkRenderer = new ChunkTerrainRenderer(match.World, presentationRoot.transform, ground, Terrain, Roads, match.Environment.Season, chunkVisibility, overlayGeometry,
                 artCatalog == null || artCatalog.groundMaterial == null,
                 frontendAttached ? preferences.localClassicTerrain : useLocalClassicTerrain);
             if (Vegetation != null && Vegetation.PlantCount > 0) vegetationRenderer = new ChunkVegetationRenderer(Vegetation, ground, Roads, match.Environment.Season, chunkVisibility, artCatalog, useClassicFoliage,
@@ -571,7 +576,7 @@ namespace Aoc.Prototype
             for (int i = 0; i < match.SettlementCount; i++)
             {
                 SettlementState state = match.SettlementAt(i);
-                var root = new GameObject("Settlement " + i); root.transform.SetParent(transform, false);
+                var root = new GameObject("Settlement " + i); root.transform.SetParent(presentationRoot.transform, false);
                 settlementRoots.Add(root);
                 if (state.Kind == SettlementKind.Shipyard) { settlementViews.Add(null); continue; }
                 Vector3 p = ToWorld(state.Position);
@@ -618,7 +623,7 @@ namespace Aoc.Prototype
                 }
             }
             GameObject cameraObject = new GameObject("RTS Camera");
-            cameraObject.transform.SetParent(transform, false);
+            cameraObject.transform.SetParent(presentationRoot.transform, false);
             view = cameraObject.AddComponent<Camera>();
             view.orthographic = true;
             view.nearClipPlane = 0.1f;
@@ -646,7 +651,7 @@ namespace Aoc.Prototype
             cameraRig.Apply(view);
             tacticalViewportWidth = view.pixelWidth; tacticalViewportHeight = view.pixelHeight;
             GameObject sun = new GameObject("Sun");
-            sun.transform.SetParent(transform, false);
+            sun.transform.SetParent(presentationRoot.transform, false);
             Light light = sun.AddComponent<Light>();
             light.type = LightType.Directional;
             light.intensity = 1.25f;
@@ -1994,7 +1999,7 @@ namespace Aoc.Prototype
                     if (obj == null)
                     {
                         obj = new GameObject("Unit visual");
-                        obj.transform.SetParent(transform, false);
+                        obj.transform.SetParent(presentationRoot.transform, false);
                         unitViews[i] = obj;
                         visualMeshIndices[i] = -1;
                         unitFilters[i] = obj.AddComponent<MeshFilter>();
@@ -2045,25 +2050,24 @@ namespace Aoc.Prototype
         internal void ResetMatch()
         {
             if (!IsReady || paused || frontendAttached || !isActiveAndEnabled || classicRenderBenchmark) return;
-            ResetConquestControls();
-            bool fogEdges = fogRenderer?.EdgePreview == true;
-            SetStrategicView(false);
-            localAudio?.Reset(match.Tick);
-            IsReady = false;
-            strategicTick = -1; strategicDirty = true;
-            foreach (GameObject obj in unitViews) Destroy(obj);
-            unitViews.Clear(); unitRenderers.Clear(); unitFilters.Clear(); visualMeshIndices.Clear(); selection.Clear(); selectedIds.Clear();
-            moveFeedbackStarted = float.NegativeInfinity;
-            controlGroups.Clear(); rosterPage = 0; tacticalPage = false; formationMenuHero = -1; pendingTactical = TacticalOrderMode.None; pendingWrath = false; pendingRitual = null; selectedSettlement = armedCommand = -1; minimapDrag = expandedMinimap = false; tooltipCommand = -1; captureRequested = false; pendingTransport = TransportAction.None;
-            armyRenderer?.Dispose(); armyRenderer = null;
-            spriteRenderer?.Dispose(); spriteRenderer = null;
-            if (dynamicObstacle != null) { Destroy(dynamicObstacle); dynamicObstacle = null; }
-            territoryRenderer?.Dispose(); territoryRenderer = null;
-            fogRenderer?.Dispose(); fogRenderer = null;
-            match.Dispose();
-            match = null;
             try
             {
+                ResetConquestControls();
+                bool fogEdges = fogRenderer?.EdgePreview == true;
+                SetStrategicView(false);
+                localAudio?.Reset(match.Tick);
+                IsReady = false;
+                strategicTick = -1; strategicDirty = true;
+                foreach (GameObject obj in unitViews) Destroy(obj);
+                unitViews.Clear(); unitRenderers.Clear(); unitFilters.Clear(); visualMeshIndices.Clear(); selection.Clear(); selectedIds.Clear();
+                moveFeedbackStarted = float.NegativeInfinity;
+                controlGroups.Clear(); rosterPage = 0; tacticalPage = false; formationMenuHero = -1; pendingTactical = TacticalOrderMode.None; pendingWrath = false; pendingRitual = null; selectedSettlement = armedCommand = -1; minimapDrag = expandedMinimap = false; tooltipCommand = -1; captureRequested = false; pendingTransport = TransportAction.None;
+                DisposeOwned(ref armyRenderer);
+                DisposeOwned(ref spriteRenderer);
+                if (dynamicObstacle != null) { Destroy(dynamicObstacle); dynamicObstacle = null; }
+                DisposeOwned(ref territoryRenderer);
+                DisposeOwned(ref fogRenderer);
+                DisposeOwned(ref match);
                 match = CreateMatch();
                 CreateFogRenderer();
                 if (fogEdges && fogRenderer != null && !fogRenderer.EdgePreview) fogRenderer.ToggleEdgePreview();
@@ -2073,8 +2077,7 @@ namespace Aoc.Prototype
                 if (localAudio != null) { match.SetUnitCasualtyPresentation(true); match.SetClassicAudioPresentation(true); }
                 if (localHud != null)
                 {
-                    hudMinimap?.Dispose();
-                    hudMinimap = null;
+                    DisposeOwned(ref hudMinimap);
                     hudMinimap = new ClassicHudMinimap(match.World, Terrain, match.NativePlan?.Assembly, match.Environment.Season);
                 }
                 cameraRig.Stop(); cameraRig.Center(InitialFocus()); cameraRig.Apply(view);
@@ -2085,9 +2088,7 @@ namespace Aoc.Prototype
             }
             catch (Exception ex)
             {
-                InitializationError = ex.Message;
-                Debug.LogError("Match restart failed: " + InitializationError);
-                enabled = false;
+                FailInitialization("Match restart failed: " + ex.Message);
             }
         }
 
@@ -2904,29 +2905,72 @@ namespace Aoc.Prototype
         /// <summary>Translate prototype HUD text using the cached local profile language.</summary>
         private string L(string text) => LocalText.Get(text, preferences.language == "pl");
 
-        private void OnDestroy()
+        /// <summary>Report a failed startup or rebuild and retire the partially created presentation.</summary>
+        private void FailInitialization(string message)
         {
+            InitializationError = message;
+            Debug.LogError(message);
             IsReady = false;
-            environmentPresentation?.Dispose();
-            vegetationRenderer?.Dispose();
-            territoryRenderer?.Dispose();
-            fogRenderer?.Dispose();
-            strategicRenderer?.Dispose();
-            chunkRenderer?.Dispose();
-            overlayGeometry?.Dispose();
-            armyRenderer?.Dispose();
-            spriteRenderer?.Dispose();
-            classicSettlements?.Dispose();
-            battleHud?.Dispose();
-            if (shipHull != null) Destroy(shipHull);
-            hudMinimap?.Dispose();
+            enabled = false;
+            ReleaseResources();
+        }
+
+        /// <summary>Detach an owned disposable before releasing it, so a failed disposal is not repeated.</summary>
+        private static void DisposeOwned<T>(ref T resource) where T : class, IDisposable
+        {
+            T owned = resource;
+            resource = null;
+            owned?.Dispose();
+        }
+
+        /// <summary>Continue terminal teardown even if another subsystem fails to release its resources.</summary>
+        private static void Release<T>(ref T resource) where T : class, IDisposable
+        {
+            try { DisposeOwned(ref resource); }
+            catch (Exception ex) { Debug.LogException(ex); }
+        }
+
+        /// <summary>Retire all match-owned assets without destroying borrowed catalog resources or the host.</summary>
+        private void ReleaseResources()
+        {
+            if (resourcesReleased) return;
+            resourcesReleased = true;
+            IsReady = false;
             ResetClassicCursor();
-            localAudio?.Dispose();
-            localHud?.Dispose();
-            match?.Dispose();
-            if (factionMaterials != null) for (int f = 2; f < factionMaterials.Length; f++) if (factionMaterials[f] != null) Destroy(factionMaterials[f]);
+            if (presentationRoot != null) presentationRoot.SetActive(false);
+            Release(ref localAudio);
+            Release(ref environmentPresentation);
+            Release(ref vegetationRenderer);
+            Release(ref territoryRenderer);
+            Release(ref fogRenderer);
+            Release(ref strategicRenderer);
+            Release(ref chunkRenderer);
+            Release(ref overlayGeometry);
+            Release(ref armyRenderer);
+            Release(ref spriteRenderer);
+            Release(ref classicSettlements);
+            Release(ref battleHud);
+            if (shipHull != null) Destroy(shipHull);
+            shipHull = null;
+            Release(ref hudMinimap);
+            Release(ref localHud);
+            Release(ref match);
+            if (factionMaterials != null)
+                for (int f = 2; f < factionMaterials.Length; f++)
+                    if (factionMaterials[f] != null) Destroy(factionMaterials[f]);
+            factionMaterials = null;
             foreach (Material material in new[] { player, opponent, neutral, selected, ground, stone })
                 if (material != null) Destroy(material);
+            player = opponent = neutral = selected = ground = stone = null;
+            if (presentationRoot != null) Destroy(presentationRoot);
+            presentationRoot = null;
+            view = null;
+            cameraRig = null;
+            unitViews.Clear(); unitRenderers.Clear(); unitFilters.Clear(); visualMeshIndices.Clear();
+            settlementRoots.Clear(); settlementViews.Clear();
         }
+
+        /// <summary>Handle both whole-scene unload and destruction of just this component.</summary>
+        private void OnDestroy() => ReleaseResources();
     }
 }

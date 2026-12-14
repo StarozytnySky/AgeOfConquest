@@ -24,17 +24,26 @@ namespace Aoc.Prototype
         public RetainedBattleHud(Transform parent)
         {
             panel = ScriptableObject.CreateInstance<PanelSettings>();
-            panel.themeStyleSheet = Resources.Load<ThemeStyleSheet>("AocBattleTheme");
-            panel.scaleMode = PanelScaleMode.ConstantPixelSize;
-            panel.scale = 1;
-            panel.sortingOrder = 50;
-            host = new GameObject("Battle HUD (UI Toolkit)");
-            host.SetActive(false); host.transform.SetParent(parent,false);
-            var document = host.AddComponent<UIDocument>();
-            document.panelSettings = panel;
-            host.SetActive(true);
-            root = document.rootVisualElement;
-            root.pickingMode = PickingMode.Ignore;
+            try
+            {
+                panel.themeStyleSheet = Resources.Load<ThemeStyleSheet>("AocBattleTheme");
+                panel.scaleMode = PanelScaleMode.ConstantPixelSize;
+                panel.scale = 1;
+                panel.sortingOrder = 50;
+                host = new GameObject("Battle HUD (UI Toolkit)");
+                host.SetActive(false); host.transform.SetParent(parent,false);
+                var document = host.AddComponent<UIDocument>();
+                document.panelSettings = panel;
+                host.SetActive(true);
+                root = document.rootVisualElement;
+                root.pickingMode = PickingMode.Ignore;
+            }
+            catch
+            {
+                if (host != null) UnityEngine.Object.Destroy(host);
+                UnityEngine.Object.Destroy(panel);
+                throw;
+            }
         }
 
         /// <summary>Start a new retained refresh without recreating controls.</summary>
@@ -236,8 +245,12 @@ namespace Aoc.Prototype
         /// <summary>Destroy only the runtime HUD resources.</summary>
         public void Dispose()
         {
-            UnityEngine.Object.Destroy(host);
-            UnityEngine.Object.Destroy(panel);
+            if (host != null)
+            {
+                host.SetActive(false);
+                UnityEngine.Object.Destroy(host);
+            }
+            if (panel != null) UnityEngine.Object.Destroy(panel);
         }
     }
 }

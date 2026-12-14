@@ -36,12 +36,20 @@ namespace Aoc.Prototype
             if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return;
             Shader shader = Resources.Load<Shader>("AocFogOverlay");
             if (shader == null || !shader.isSupported) throw new InvalidOperationException("Fog overlay shader is missing or unsupported.");
-            Mask = new Texture2D(fog.Columns, fog.Rows, TextureFormat.RGBA32, false, true)
-                { name = "Player fog", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
-            pixels = new Color32[fog.CellCount]; coverage = new bool[world.ChunkCount]; edgeCoverage = new bool[world.ChunkCount];
-            material = new Material(shader);
-            material.SetTexture("_FogMask", Mask); material.SetVector("_FogBounds", Bounds);
-            Refresh();
+            try
+            {
+                Mask = new Texture2D(fog.Columns, fog.Rows, TextureFormat.RGBA32, false, true)
+                    { name = "Player fog", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+                pixels = new Color32[fog.CellCount]; coverage = new bool[world.ChunkCount]; edgeCoverage = new bool[world.ChunkCount];
+                material = new Material(shader);
+                material.SetTexture("_FogMask", Mask); material.SetVector("_FogBounds", Bounds);
+                Refresh();
+            }
+            catch
+            {
+                Dispose();
+                throw;
+            }
         }
 
         /// <summary>Upload only changed visibility; skip fully visible chunks in subsequent submissions.</summary>

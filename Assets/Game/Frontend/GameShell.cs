@@ -29,6 +29,7 @@ namespace Aoc.Frontend
         private string notice = "";
         private bool quitting;
         private bool waitingForMatch;
+        private string matchLoadError;
         private ShellScreen settingsOrigin;
         private LocalProfiles profiles;
         public LocalProfiles Profiles => profiles;
@@ -327,17 +328,18 @@ namespace Aoc.Frontend
             if (!waitingForMatch || Screen != ShellScreen.Loading || scene.path != MatchScenePath || mode != LoadSceneMode.Additive || ownedMatch.IsValid()) return;
             waitingForMatch = false;
             ownedMatch = scene;
-            int count = 0;
-            foreach (GameObject root in scene.GetRootGameObjects())
-                foreach (PrototypeView candidate in root.GetComponentsInChildren<PrototypeView>(true))
-                {
-                    candidate.SetPaused(true);
-                    match = candidate;
-                    count++;
-                }
-            if (count != 1) match = null;
-            if (match != null)
+            try
             {
+                int count = 0;
+                foreach (GameObject root in scene.GetRootGameObjects())
+                    foreach (PrototypeView candidate in root.GetComponentsInChildren<PrototypeView>(true))
+                    {
+                        candidate.SetPaused(true);
+                        match = candidate;
+                        count++;
+                    }
+                if (count != 1 || match == null || !match.isActiveAndEnabled)
+                    throw new InvalidOperationException("The battlefield must contain exactly one active prototype.");
                 if (nativePlan!=null)
                 {
                     match.ConfigureNativePlan(nativePlan, nativeMapId);
@@ -355,8 +357,17 @@ namespace Aoc.Frontend
                 }
                 match.AttachFrontend(Pause);
                 match.ApplyPreferences(profiles.Active.preferences);
+                if (!SceneManager.SetActiveScene(scene))
+                    throw new InvalidOperationException("Unable to activate the battlefield scene.");
             }
-            SceneManager.SetActiveScene(scene);
+            catch (Exception exception)
+            {
+                matchLoadError = exception.Message;
+                foreach (GameObject root in scene.GetRootGameObjects())
+                    foreach (PrototypeView candidate in root.GetComponentsInChildren<PrototypeView>(true))
+                        candidate.enabled = false;
+                match = null;
+            }
         }
 
         /// <summary>Load gameplay asynchronously, report actual scene progress and verify successful initialization.</summary>
@@ -375,6 +386,7 @@ namespace Aoc.Frontend
                 int buildIndex = SceneUtility.GetBuildIndexByScenePath(MatchScenePath);
                 if (buildIndex < 0)
                     throw new InvalidOperationException("The battlefield is not registered in the build.");
+                matchLoadError = null;
                 waitingForMatch = true;
                 operation = SceneManager.LoadSceneAsync(buildIndex, LoadSceneMode.Additive);
             }
@@ -395,8 +407,12 @@ namespace Aoc.Frontend
             yield return null; // Start() has now had a chance to initialize the prototype.
             if (!ownedMatch.IsValid() || !ownedMatch.isLoaded || match == null || !match.IsReady)
             {
-                notice = match?.InitializationError ?? "The battlefield did not initialize. Check the Unity Console or player log.";
-                if (ownedMatch.IsValid() && ownedMatch.isLoaded) yield return UnloadMatch(false);
+                notice = matchLoadError ?? match?.InitializationError ?? "The battlefield did not initialize. Check the Unity Console or player log.";
+                if (ownedMatch.IsValid() && ownedMatch.isLoaded)
+                {
+                    Debug.LogWarning(notice);
+                    yield return UnloadMatch(false);
+                }
                 else Fail(notice);
                 yield break;
             }

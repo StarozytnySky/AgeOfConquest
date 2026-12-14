@@ -91,6 +91,50 @@ namespace Aoc.Tests
             LogAssert.NoUnexpectedReceived();
         }
 
+        /// <summary>Removing only the view releases its generated hierarchy and meshes, not unrelated host children.</summary>
+        [UnityTest]
+        public IEnumerator ComponentRemovalReleasesOwnedPresentation()
+        {
+            var expectedMap = ExpectPlayableMapDiagnostics();
+            var root = new GameObject("AOC component lifetime test");
+            var unrelated = new GameObject("Unrelated child");
+            unrelated.transform.SetParent(root.transform, false);
+            int previousFrameRate = Application.targetFrameRate;
+            try
+            {
+                var prototype = root.AddComponent<PrototypeView>();
+                prototype.ConfigureExperimental(false);
+                yield return null;
+                yield return null;
+                AssertGeneratedMap(prototype, expectedMap);
+                var presentation = root.transform.Find("Match presentation");
+                Assert.That(presentation, Is.Not.Null);
+                var camera = presentation.GetComponentInChildren<Camera>();
+                Assert.That(camera, Is.Not.Null);
+                var tile = presentation.GetComponentInChildren<MeshFilter>();
+                Mesh terrainMesh = null;
+                foreach (var filter in presentation.GetComponentsInChildren<MeshFilter>(true))
+                    if (filter.sharedMesh != null && filter.sharedMesh.name == "Pooled terrain mesh")
+                    { terrainMesh = filter.sharedMesh; tile = filter; break; }
+                Assert.That(terrainMesh, Is.Not.Null);
+                // Simulate child destruction preceding owner cleanup during scene unload.
+                Object.Destroy(tile.gameObject);
+                prototype.enabled = false;
+                yield return null;
+                Object.Destroy(prototype);
+                yield return null;
+                yield return null;
+                Assert.That(presentation == null, Is.True);
+                Assert.That(camera == null, Is.True);
+                Assert.That(terrainMesh == null, Is.True);
+                Assert.That(unrelated != null, Is.True);
+                Assert.That(root.GetComponentsInChildren<Camera>(true), Is.Empty);
+            }
+            finally { Object.Destroy(root); Application.targetFrameRate = previousFrameRate; }
+            yield return null;
+            LogAssert.NoUnexpectedReceived();
+        }
+
         /// <summary>The reference prototype initializes a camera and the two initial armies.</summary>
         [UnityTest]
         public IEnumerator ReferencePrototypeStartsAndDisposes()

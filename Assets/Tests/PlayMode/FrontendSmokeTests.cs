@@ -191,12 +191,17 @@ namespace Aoc.Tests
         {
             yield return StartBattle();
             PrototypeView first = shell.CurrentMatch;
+            Camera firstCamera = first.GetComponentInChildren<Camera>();
+            Assert.That(firstCamera, Is.Not.Null);
             shell.Pause();
             shell.AskRestart();
             shell.Confirm();
             shell.Confirm();
             yield return WaitForScreen(ShellScreen.Playing);
             Assert.That(first == null, Is.True);
+            Assert.That(firstCamera == null, Is.True);
+            Assert.That(shell.CurrentMatch.GetComponentsInChildren<Camera>(true).Length, Is.EqualTo(1));
+            Assert.That(SceneManager.GetActiveScene(), Is.EqualTo(shell.CurrentMatch.gameObject.scene));
             Assert.That(shell.CurrentMatch.IsReady, Is.True);
             Assert.That(shell.CurrentMatch.ActiveUnitCount, Is.EqualTo(18));
             Assert.That(Enumerable.Range(0, SceneManager.sceneCount).Count(i => SceneManager.GetSceneAt(i).path == GameShell.MatchScenePath), Is.EqualTo(1));

@@ -37,6 +37,9 @@ namespace Aoc.Prototype
         private readonly WorldChunkVisibility visibility;
         private readonly WorldOverlayGeometry overlays;
         private readonly GameObject[] tiles;
+        // Mesh lifetime is independent of the scene hierarchy's destruction order.
+        private readonly HashSet<Mesh> ownedMeshes = new HashSet<Mesh>();
+        private bool disposed;
         private readonly long[] lastUsed;
         private readonly int[] triangleCounts;
         private readonly ChunkBuildBudget budget = new ChunkBuildBudget(BuildsPerFrame);
@@ -144,6 +147,7 @@ namespace Aoc.Prototype
                     inactive--;
                 }
                 else tile = CreateTile();
+                tiles[i] = tile;
                 world.GetChunkBounds(i, out Position minimum, out Position maximum);
                 tile.name = "Terrain chunk " + i;
                 if (terrain == null)
@@ -159,7 +163,7 @@ namespace Aoc.Prototype
                     triangleCounts[i] = terrain.NativeAssembly != null ? BuildNativeMesh(tile.GetComponent<MeshFilter>().sharedMesh,i,minimum) : BuildMesh(tile.GetComponent<MeshFilter>().sharedMesh, minimum, maximum);
                 }
                 overlays?.Build(i);
-                tiles[i] = tile; lastUsed[i] = ++stamp; tile.SetActive(true);
+                lastUsed[i] = ++stamp; tile.SetActive(true);
                 ResidentVisibleCount++; VisibleTriangleCount += triangleCounts[i]; TotalBuilds++;
             }
             while (inactive > InactiveCacheLimit && evictionBudget.TryTake())
@@ -200,6 +204,7 @@ namespace Aoc.Prototype
             else
             {
                 var mesh = new Mesh { name = "Pooled terrain mesh" };
+                ownedMeshes.Add(mesh);
                 mesh.MarkDynamic();
                 tile.AddComponent<MeshFilter>().sharedMesh = mesh;
                 tile.AddComponent<MeshRenderer>().sharedMaterials = terrainMaterials;
@@ -350,7 +355,12 @@ namespace Aoc.Prototype
         {
             if (tile == null) return;
             tile.SetActive(false);
-            if (terrain != null) UnityEngine.Object.Destroy(tile.GetComponent<MeshFilter>().sharedMesh);
+            if (terrain != null)
+            {
+                var filter = tile.GetComponent<MeshFilter>();
+                if (filter != null && ownedMeshes.Remove(filter.sharedMesh))
+                    UnityEngine.Object.Destroy(filter.sharedMesh);
+            }
             UnityEngine.Object.Destroy(tile);
         }
 
@@ -381,7 +391,13 @@ namespace Aoc.Prototype
         /// <summary>Release all owned presentation tiles, both visible and pooled.</summary>
         public void Dispose()
         {
+            if (disposed) return;
+            disposed = true;
             foreach (GameObject tile in tiles) DestroyTile(tile);
+            // Children may already have been destroyed by Unity during scene unload.
+            foreach (Mesh mesh in ownedMeshes)
+                if (mesh != null) UnityEngine.Object.Destroy(mesh);
+            ownedMeshes.Clear();
             if (terrainMaterials != null)
                 for (int i = 1; i < terrainMaterials.Length; i++)
                     if (surfaceArt == null || i == 3 || i == 4) UnityEngine.Object.Destroy(terrainMaterials[i]);

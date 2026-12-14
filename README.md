@@ -1,5 +1,11 @@
-# Age of Conquest — 0.6.7.16.30 Classic Gameplay & Visual Acceptance (candidate)
+# Age of Conquest — 0.6.7.16.31 Classic Lifecycle & Runtime Consolidation (candidate)
 
+
+## Classic Lifecycle & Runtime Consolidation (0.6.7.16.31)
+
+V04 lifecycle source corrections: full prototype startup and standalone restart now share terminal cleanup on failure. Generated presentation objects live under an owned root, allowing component-only removal without touching unrelated children; terminal cleanup detaches each disposable before release and continues after subsystem disposal exceptions. Generated terrain meshes are tracked independently of GameObject destruction order, including failed builds and cache eviction; borrowed meshes are not destroyed. HUD and fog constructors release their allocated resources on initialization failure. The frontend rejects missing, duplicate or inactive prototypes, captures configuration/activation errors, disables invalid candidates and unloads the failed owned scene while retaining diagnostics. 337/337 Python tests passed across 39 suites; one new PlayMode test and one expanded frontend PlayMode test authored, not executed. No Unity/.NET compilation, actual scene lifecycle, shader or paired runtime acceptance and 20k benchmark available. No original media, gameplay constants or map admission changes; 148 partial core commands, zero missing, two Adventure deferred. No acceptance gate closed; Adventure deferred and Remastered HD blocked.
+
+Apply over 0.6.7.16.30. Preserve `LocalClassicArt` unchanged. Run `py -3 tools/run-classic-acceptance.py --tests-only` and the checkpoint verification cases before runtime acceptance.
 
 ## Classic Gameplay & Visual Acceptance (0.6.7.16.30)
 
