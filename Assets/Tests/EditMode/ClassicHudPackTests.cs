@@ -346,5 +346,29 @@ namespace Aoc.Tests
             Assert.That(preferences.width,Is.EqualTo(width));
             Assert.That(preferences.height,Is.EqualTo(height));
         }
+
+        [TestCase("")]
+        [TestCase(",\"hotspot\":[],\"font\":{}")]
+        public void OptionalManifestMetadataDoesNotRejectOrdinaryTextures(string optional)
+        {
+            string sha=new string('a',64);
+            string json="{\"schema\":1,\"entries\":["+
+                string.Join(",",System.Array.ConvertAll(new[]{"gaul-top","gaul-bottom","rome-top","rome-bottom"},
+                    id=>"{\"id\":\""+id+"\",\"width\":16,\"height\":16,\"sha256\":\""+sha+"\""+optional+"}"))+"]}";
+            var descriptor=LocalClassicHudPack.ParseDescriptor(json);
+            Assert.That(LocalClassicHudPack.ManifestError(descriptor),Is.Null);
+            descriptor.entries[2].sha256="invalid";
+            Assert.That(LocalClassicHudPack.ManifestError(descriptor),Does.Contain("rome-top"));
+        }
+
+        [TestCase(15,15,0)]
+        [TestCase(45,45,4)]
+        [TestCase(75,45,2)]
+        [TestCase(95,15,2)]
+        public void ComparisonGridIgnoresEmptyAndOutsideCells(float x,float y,int expected)
+        {
+            Assert.That(ClassicComparisonInput.GridHit(new Rect(0,0,90,60),new Vector2(x,y),5,3,2),Is.EqualTo(expected));
+        }
+
     }
 }

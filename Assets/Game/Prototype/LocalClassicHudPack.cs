@@ -166,32 +166,60 @@ namespace Aoc.Prototype
             Get(nation + "-cmd-" + key + "-" + state);
 
         /// <summary>Reject arbitrary paths, oversized allocations, duplicate IDs and malformed manifests.</summary>
-        internal static bool Valid(Descriptor descriptor, bool requireBaseSkin = true)
+        internal static bool Valid(Descriptor descriptor, bool requireBaseSkin = true) =>
+            ManifestError(descriptor, requireBaseSkin) == null;
+
+        /// <summary>Normalize serializer-created empty optional fields without accepting malformed populated metadata.</summary>
+        internal static Descriptor ParseDescriptor(string json)
         {
-            if (descriptor == null || descriptor.schema != 1 || descriptor.entries == null ||
-                descriptor.entries.Length < 4 || descriptor.entries.Length > 512) return false;
+            var descriptor = JsonUtility.FromJson<Descriptor>(json);
+            if (descriptor?.entries == null) return descriptor;
+            foreach (var e in descriptor.entries)
+            {
+                if (e == null) continue;
+                if (e.hotspot != null && e.hotspot.Length == 0) e.hotspot = null;
+                if (e.font != null && e.font.cellWidth == 0 && e.font.cellHeight == 0 &&
+                    e.font.columns == 0 && e.font.glyphCount == 0 &&
+                    (e.font.advances == null || e.font.advances.Length == 0) &&
+                    (e.font.mapping == null || e.font.mapping.Length == 0)) e.font = null;
+            }
+            return descriptor;
+        }
+
+        /// <summary>Return the first actionable validation failure while retaining all existing resource bounds.</summary>
+        internal static string ManifestError(Descriptor descriptor, bool requireBaseSkin = true)
+        {
+            if (descriptor == null) return "Missing descriptor.";
+            if (descriptor.schema != 1) return "Unsupported schema " + descriptor.schema + ".";
+            if (descriptor.entries == null || descriptor.entries.Length < 4 || descriptor.entries.Length > 512)
+                return "Entry count must be between 4 and 512.";
             var ids = new HashSet<string>(StringComparer.Ordinal);
             long pixels = 0, fontPixels = 0;
             foreach (var e in descriptor.entries)
             {
-                if (e == null || string.IsNullOrEmpty(e.id) || e.id.Length > 64 ||
-                    e.width < 1 || e.width > 1600 || e.height < 1 || e.height > (e.font == null ? 160 : 192) ||
-                    string.IsNullOrEmpty(e.sha256) || e.sha256.Length != 64 || !ids.Add(e.id)) return false;
+                if (e == null || string.IsNullOrEmpty(e.id) || e.id.Length > 64) return "Invalid entry identifier.";
                 foreach (char c in e.id)
-                    if (!(c >= 'a' && c <= 'z') && !(c >= '0' && c <= '9') && c != '-') return false;
-                foreach (char c in e.sha256)
-                    if (!(c >= 'a' && c <= 'f') && !(c >= '0' && c <= '9')) return false;
+                    if (!(c >= 'a' && c <= 'z') && !(c >= '0' && c <= '9') && c != '-') return "Unsafe entry identifier.";
+                if (!ids.Add(e.id)) return e.id + ": duplicate entry.";
                 bool font = e.id.StartsWith("font-",StringComparison.Ordinal);
                 bool cursor = e.id == "cursor-arow" || e.id == "cursor-sward";
-                if (font != (e.font != null) || (font && !e.font.Valid(e.width,e.height))) return false;
+                if (e.width < 1 || e.width > 1600 || e.height < 1 || e.height > (font ? 192 : 160))
+                    return e.id + ": invalid dimensions " + e.width + "x" + e.height + ".";
+                if (string.IsNullOrEmpty(e.sha256) || e.sha256.Length != 64) return e.id + ": invalid SHA-256 length.";
+                foreach (char c in e.sha256)
+                    if (!(c >= 'a' && c <= 'f') && !(c >= '0' && c <= '9')) return e.id + ": invalid SHA-256 encoding.";
+                if (font != (e.font != null) || (font && !e.font.Valid(e.width,e.height)))
+                    return e.id + ": invalid font metrics.";
                 if (e.hotspot != null && (!cursor || e.width != 32 || e.height != 32 || e.hotspot.Length != 2 ||
-                    e.hotspot[0] < 0 || e.hotspot[0] >= e.width || e.hotspot[1] < 0 || e.hotspot[1] >= e.height)) return false;
+                    e.hotspot[0] < 0 || e.hotspot[0] >= e.width || e.hotspot[1] < 0 || e.hotspot[1] >= e.height))
+                    return e.id + ": invalid cursor hotspot.";
                 if (font) fontPixels += (long)e.width*e.height;
                 else pixels += (long)e.width*e.height;
-                if (pixels > 2_000_000 || fontPixels > 1_000_000) return false;
+                if (pixels > 2_000_000 || fontPixels > 1_000_000) return e.id + ": pixel budget exceeded.";
             }
-            return !requireBaseSkin || (ids.Contains("gaul-top") && ids.Contains("gaul-bottom") &&
-                   ids.Contains("rome-top") && ids.Contains("rome-bottom"));
+            if (requireBaseSkin && !(ids.Contains("gaul-top") && ids.Contains("gaul-bottom") &&
+                ids.Contains("rome-top") && ids.Contains("rome-bottom"))) return "Missing required base skin textures.";
+            return null;
         }
 
         /// <summary>Load a bounded, hash-validated pack once per match; fail closed on invalid local data.</summary>
@@ -206,8 +234,9 @@ namespace Aoc.Prototype
             {
                 string folder = Path.Combine(localRoot, "hud");
                 byte[] json = LocalClassicTerrainPack.ReadBounded(Path.Combine(folder, "hud.json"), 262144);
-                var descriptor = JsonUtility.FromJson<Descriptor>(System.Text.Encoding.UTF8.GetString(json));
-                if (!Valid(descriptor)) throw new InvalidDataException("Invalid HUD manifest.");
+                var descriptor = ParseDescriptor(System.Text.Encoding.UTF8.GetString(json));
+                string error = ManifestError(descriptor);
+                if (error != null) throw new InvalidDataException("Invalid HUD manifest: " + error);
                 foreach (var e in descriptor.entries)
                 {
                     string path = Path.Combine(folder,e.id+".png");
@@ -226,7 +255,8 @@ namespace Aoc.Prototype
                 ex is UnityException || ex is System.Security.SecurityException)
             {
                 pack.Dispose();
-                Debug.LogWarning("Local classic HUD unavailable; using packaged interface. " + ex.Message);
+                Debug.LogWarning("Local classic HUD unavailable; using packaged interface. " + ex.Message +
+                    " Root: " + localRoot + ". Regenerate with manage-ck-local-art.py update --pack hud --force.");
                 return null;
             }
         }
@@ -260,9 +290,10 @@ namespace Aoc.Prototype
             var staged = new Dictionary<string,Texture2D>(StringComparer.Ordinal);
             try
             {
-                var descriptor = JsonUtility.FromJson<Descriptor>(System.Text.Encoding.UTF8.GetString(
+                var descriptor = ParseDescriptor(System.Text.Encoding.UTF8.GetString(
                     LocalClassicTerrainPack.ReadBounded(Path.Combine(folder,"hud.json"),131072)));
-                if (!Valid(descriptor,false)) throw new InvalidDataException("Invalid fidelity HUD manifest.");
+                string error = ManifestError(descriptor,false);
+                if (error != null) throw new InvalidDataException("Invalid fidelity HUD manifest: " + error);
                 foreach (var e in descriptor.entries)
                 {
                     if (textures.ContainsKey(e.id)) throw new InvalidDataException("Fidelity HUD must not replace base textures.");

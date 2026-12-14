@@ -414,10 +414,13 @@ namespace Aoc.Prototype
                     Terrain=ProceduralTerrain.FromNative(nativePlan.Assembly,sites);
                     navigation=authored.NativeNavigation; Vegetation=null; Roads=null;
                     var coverage = new System.Text.StringBuilder();
-                    foreach (var entry in authored.NativeUnboundClasses())
+                    foreach (var entry in authored.NativeMissingClasses())
                         coverage.Append(entry.Key).Append('=').Append(entry.Value).Append("; ");
-                    Debug.Log($"Authored simulation bindings: {authored.NativeBoundObjectCount} bound, " +
-                        $"{authored.NativeUnboundObjectCount} unbound (including static art). {coverage}");
+                    int staticOnly=authored.NativeStaticOnlyCount;
+                    int missing=authored.NativeUnboundObjectCount-staticOnly;
+                    Debug.Log($"Authored simulation bindings: {authored.NativeBoundObjectCount} simulated, " +
+                        $"{staticOnly} intentional static/visual-only, {missing} missing; {authored.NativeGuardCount} independent guard previews.");
+                    if (missing>0) Debug.LogWarning("Authored gameplay objects without a runtime binding: " + coverage);
                     return authored;
                 }
                 catch { authored.Dispose(); throw; }
@@ -433,7 +436,8 @@ namespace Aoc.Prototype
             {
                 if (!WorldMapGeneration.TryGenerate(world, terrainSeed, mapFamily, forestDensity, settlementDensity,
                     settlementTarget == 0 ? 0 : Mathf.Clamp(settlementTarget, WorldSettlements.MinimumCount, WorldSettlements.MaximumCount),
-                    WorldMapGeneration.DefaultAttempts, out GeneratedWorld generated, out var reports))
+                    WorldMapGeneration.DefaultAttempts, out GeneratedWorld generated, out var reports,
+                    preferBalanced: !fidelityFixture && !classicRenderBenchmark && !generatedStress))
                 {
                     foreach (var report in reports)
                         foreach (var issue in report.Issues)
@@ -443,11 +447,14 @@ namespace Aoc.Prototype
                 if (matchOptions != null && generated.Terrain.Settlements.Count < matchOptions.PlayerCount + (matchOptions.PlayerCount > 2 ? 3 : 0)) throw new MapGenerationException("Not enough valid starting and neutral sites. Select a larger or denser map.");
                 Terrain = generated.Terrain; Vegetation = generated.Vegetation; Roads = generated.Roads;
                 generatedNavigation = generated.Navigation; MapValidation = generated.Validation; MapGenerationAttempts = reports.Count;
-                if (MapGenerationAttempts > 1)
-                    Debug.LogWarning($"Map seed {terrainSeed} was rejected; using deterministic fallback seed {EffectiveMapSeed}.");
-                foreach (var report in reports)
-                    foreach (var issue in report.Issues)
-                        Debug.LogWarning($"Map seed {report.Seed}: {issue.Code}: {issue.Message}");
+                if (EffectiveMapSeed!=terrainSeed)
+                    Debug.Log($"Map seed {terrainSeed}: selected deterministic candidate {EffectiveMapSeed} after {reports.Count} attempts " +
+                        $"(balance warnings: {reports[0].BalanceWarningCount} -> {MapValidation.BalanceWarningCount}).");
+                foreach (var issue in MapValidation.Issues)
+                {
+                    if (issue.IsError) Debug.LogError($"Map seed {MapValidation.Seed}: {issue.Code}: {issue.Message}");
+                    else Debug.LogWarning($"Map seed {MapValidation.Seed}: {issue.Code}: {issue.Message}");
+                }
             }
             navigation = (generatedStress || useNavigation) ? (generatedNavigation ?? Roads?.CreateNavigation() ?? NavigationGrid.CreatePrototype(world)) : null;
             dynamicObstacleEnabled = false;
@@ -2460,7 +2467,7 @@ namespace Aoc.Prototype
             else if (match.SettlementCount > 0)
                 detail += $" | {L("Settlements")}: {match.SettlementCount}/{Terrain?.Settlements.RequestedCount ?? match.SettlementCount}" +
                     (Roads == null ? "" : $" | {L("Road links")}: {Roads.LinkCount}");
-            if (MapGenerationAttempts > 1) detail += $" | {L("Map seed")}: {terrainSeed} -> {EffectiveMapSeed}";
+            if (EffectiveMapSeed != terrainSeed) detail += $" | {L("Map seed")}: {terrainSeed} -> {EffectiveMapSeed}";
             if (PendingTerrainChunks > 0) detail += $" | {L("Loading terrain")}: {ResidentVisibleTerrainChunks}/{VisibleTerrainChunks}";
             if (spriteRenderer != null && spriteRenderer.PendingAtlases > 0) detail += $" | CK atlases: {spriteRenderer.PendingAtlases} pending";
             if (selectedHero >= 0)

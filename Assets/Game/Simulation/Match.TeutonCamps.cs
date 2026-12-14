@@ -196,7 +196,7 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Provisional retaliation through existing typed damage and cooldown; ordinary player attacks retain priority.</summary>
-        private int NeutralRetaliation(Position point,ClassicUnitClass kind,int owner,int health)
+        private int NeutralRetaliation(Position point,ClassicUnitClass kind,int owner,int health,int defenderLevel=1)
         {
             // No supported class currently has a land range beyond this bound.
             CollectNeutralNeighbors(point,500*ReferenceScale);
@@ -213,7 +213,7 @@ namespace Aoc.Simulation
                 if (unit.Position.DistanceSquared(point) > (long)range*range ||
                     unit.TacticalMode == TacticalOrderMode.StandGround && unit.TacticalDestination.DistanceSquared(point) > (long)Math.Max(range,GuardRadiusForWorld)*Math.Max(range,GuardRadiusForWorld)) continue;
                 var defender = new UnitState { ClassId = kind };
-                total += ClassicCombat.EquippedDamage(unit,defender,EffectiveLevel(unit),1,BloodlustActive);
+                total += ClassicCombat.EquippedDamage(unit,defender,EffectiveLevel(unit),defenderLevel,BloodlustActive);
                 if (arrowVisuals != null && CanSeeUnit(0,unit) && TryArrowKind(unit.ClassId,out var arrowKind))
                     RecordArrowVisual(unit.Position,point,arrowKind);
                 unit.Cooldown = ClassicCombat.PeriodFor(unit.ClassId);

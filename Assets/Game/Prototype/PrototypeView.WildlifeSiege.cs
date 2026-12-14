@@ -17,6 +17,13 @@ namespace Aoc.Prototype
                 else if (animal.ControlledUnit >= 0 && match.TryGetUnit(animal.ControlledUnit,out UnitState unit) && match.CanSeeUnit(0,unit))
                     DrawWildlifeLabel(unit.Position,unit.ClassId,unit.Health,selectedIds.Contains(unit.Id));
             }
+            for (int i=0;i<match.NativeGuardCount;i++)
+            {
+                var guard=match.NativeGuardAt(i);
+                if (guard.Alive && (spriteRenderer==null || !spriteRenderer.HasNativeGuardBody(guard.SourceId)) &&
+                    (match.Fog==null || match.Fog.At(0,guard.Position)==FogState.Visible))
+                    DrawWildlifeLabel(guard.Position,guard.ClassId,guard.Health,false);
+            }
             for (int camp = 0; camp < match.TeutonCampCount; camp++)
             {
                 var tent = match.TeutonCampAt(camp);

@@ -224,5 +224,30 @@ namespace Aoc.Tests
             Assert.Throws<ArgumentOutOfRangeException>(() => WorldMapGeneration.TryGenerate(WorldLayout.Prototype, 1729,
                 MapFamily.Continent, ForestDensity.Normal, SettlementDensity.Classic, 0, 0, out _, out _));
         }
+
+        [TestCase(false,2)]
+        [TestCase(true,1)]
+        public void BalancePreferenceUsesBestPlayableCandidate(bool perfect,int expected)
+        {
+            var world=WorldLayout.Prototype;
+            int builds=0;
+            bool success=WorldMapGeneration.TryGenerateCore(world,1729,MapFamily.Continent,3,
+                candidate=>new WorldRoads(new WorldVegetation(new ProceduralTerrain(world,candidate),ForestDensity.None)),
+                (roads,nav)=>
+                {
+                    var report=new MapValidationReport(world,roads.Terrain.Seed,MapFamily.Continent);
+                    int attempt=builds++;
+                    if (attempt==0) report.Add("neutral_count_balance","Synthetic warning.",false);
+                    if (attempt==0 || !perfect && attempt==1) report.Add("water_access_balance","Synthetic warning.",false);
+                    if (!perfect && attempt==2) report.Add("water_access_balance","Synthetic warning.",false);
+                    report.Add("settlement_shortfall","Unrelated warning.",false);
+                    return report;
+                },out var generated,out var reports,true);
+            Assert.That(success,Is.True);
+            Assert.That(generated.EffectiveSeed,Is.EqualTo(WorldMapGeneration.SeedForAttempt(1729,1)));
+            Assert.That(reports.Count,Is.EqualTo(expected+1));
+            Assert.That(generated.Validation.BalanceWarningCount,Is.EqualTo(perfect?0:1));
+        }
+
     }
 }

@@ -28,7 +28,7 @@ namespace Aoc.Simulation
         }
     }
 
-    /// <summary>Deterministic bounded generation policy. Valid maps are never rerolled for subjective quality warnings.</summary>
+    /// <summary>Deterministic bounded generation. Exact seeds remain the default; new matches may prefer fewer balance warnings.</summary>
     public static class WorldMapGeneration
     {
         public const int DefaultAttempts = 4;
@@ -45,7 +45,7 @@ namespace Aoc.Simulation
         /// Return every attempted report, including rejected seeds; configuration/programming errors propagate.</summary>
         public static bool TryGenerate(WorldLayout world, int seed, MapFamily family, ForestDensity forest,
             SettlementDensity density, int settlementCount, int maximumAttempts,
-            out GeneratedWorld result, out IReadOnlyList<MapValidationReport> reports)
+            out GeneratedWorld result, out IReadOnlyList<MapValidationReport> reports, bool preferBalanced = false)
         {
             if (world == null) throw new ArgumentNullException(nameof(world));
             if (maximumAttempts < 1 || maximumAttempts > MaximumAttempts) throw new ArgumentOutOfRangeException(nameof(maximumAttempts));
@@ -54,16 +54,20 @@ namespace Aoc.Simulation
             WorldSettlements.TargetCount(world, density, settlementCount);
             return TryGenerateCore(world, seed, family, maximumAttempts,
                 effective => new WorldRoads(new WorldVegetation(new ProceduralTerrain(world, effective, family, density, settlementCount), forest)),
-                WorldMapValidator.Validate, out result, out reports);
+                WorldMapValidator.Validate, out result, out reports, preferBalanced);
         }
 
         /// <summary>Execute the bounded retry policy; delegates permit deterministic fault injection in regression tests.</summary>
         internal static bool TryGenerateCore(WorldLayout world, int seed, MapFamily family, int maximumAttempts,
             Func<int, WorldRoads> build, Func<WorldRoads, NavigationGrid, MapValidationReport> validate,
-            out GeneratedWorld result, out IReadOnlyList<MapValidationReport> reports)
+            out GeneratedWorld result, out IReadOnlyList<MapValidationReport> reports, bool preferBalanced = false)
         {
             var attempts = new List<MapValidationReport>(maximumAttempts);
             reports = attempts.AsReadOnly(); result = null;
+            WorldRoads bestRoads=null;
+            NavigationGrid bestNavigation=null;
+            MapValidationReport bestReport=null;
+            int bestScore=int.MaxValue;
             for (int attempt = 0; attempt < maximumAttempts; attempt++)
             {
                 int effective = SeedForAttempt(seed, attempt);
@@ -74,8 +78,16 @@ namespace Aoc.Simulation
                     MapValidationReport report = validate(roads, navigation);
                     attempts.Add(report);
                     if (!report.IsPlayable) continue;
-                    result = new GeneratedWorld(roads, navigation, seed, report, attempts);
-                    return true;
+                    int score=report.BalanceWarningCount;
+                    if (!preferBalanced || score==0)
+                    {
+                        result = new GeneratedWorld(roads,navigation,seed,report,attempts);
+                        return true;
+                    }
+                    if (score<bestScore)
+                    {
+                        bestScore=score; bestRoads=roads; bestNavigation=navigation; bestReport=report;
+                    }
                 }
                 catch (MapGenerationException ex)
                 {
@@ -84,7 +96,9 @@ namespace Aoc.Simulation
                     attempts.Add(report);
                 }
             }
-            return false;
+            if (bestReport==null) return false;
+            result=new GeneratedWorld(bestRoads,bestNavigation,seed,bestReport,attempts);
+            return true;
         }
     }
 }

@@ -281,20 +281,13 @@ namespace Aoc.Tests
         {
             const int seed = 1729;
             bool success = WorldMapGeneration.TryGenerate(WorldLayout.FromScale(scale), seed, MapFamily.Continent,
-                forest, SettlementDensity.Normal, 0, WorldMapGeneration.DefaultAttempts, out var generated, out var reports);
+                forest, SettlementDensity.Normal, 0, WorldMapGeneration.DefaultAttempts, out var generated, out var reports, preferBalanced:true);
             Assert.That(success, Is.True, "Smoke-test map must be playable.");
             Assert.That(generated, Is.Not.Null);
             Assert.That(generated.Validation.ErrorCount, Is.Zero);
             Assert.That(reports.Count, Is.InRange(1, WorldMapGeneration.DefaultAttempts));
-            if (reports.Count > 1)
-                LogAssert.Expect(LogType.Warning, $"Map seed {seed} was rejected; using deterministic fallback seed {generated.EffectiveSeed}.");
-            for (int i = 0; i < reports.Count; i++)
-            {
-                var report = reports[i];
-                Assert.That(report.IsPlayable, Is.EqualTo(i == reports.Count - 1));
-                foreach (var issue in report.Issues)
-                    LogAssert.Expect(LogType.Warning, $"Map seed {report.Seed}: {issue.Code}: {issue.Message}");
-            }
+            foreach (var issue in generated.Validation.Issues)
+                LogAssert.Expect(LogType.Warning, $"Map seed {generated.EffectiveSeed}: {issue.Code}: {issue.Message}");
             return generated;
         }
 

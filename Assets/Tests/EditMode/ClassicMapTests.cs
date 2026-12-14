@@ -1429,5 +1429,64 @@ namespace Aoc.Tests
         /// <summary>Reject unknown serialized map family identifiers instead of silently generating another map.</summary>
         [Test]
         public void InvalidFamilyIsRejected() => Assert.Throws<ArgumentOutOfRangeException>(() => new ProceduralTerrain(WorldLayout.Prototype, 0, (MapFamily)99));
+
+        /// <summary>Independent source soldiers are bound without adding a playable faction or treating art as missing.</summary>
+        [Test]
+        public void AuthoredIndependentGuardAndStaticDiagnostics()
+        {
+            var files=LocalEliminationFiles();
+            var objects=System.Xml.Linq.XElement.Parse(System.Text.Encoding.UTF8.GetString(files["map.obj.xml"]));
+            objects.Add(System.Xml.Linq.XElement.Parse("<scriptobj class='GArcher' num='40' player='15' x='4008' y='4008' Level='16' inventorysize='0'/>"));
+            objects.Add(System.Xml.Linq.XElement.Parse("<scriptobj class='Boulder' num='41' x='4100' y='4100'/>"));
+            objects.Add(System.Xml.Linq.XElement.Parse("<scriptobj class='Fish' num='42' x='4200' y='4200'/>"));
+            objects.Add(System.Xml.Linq.XElement.Parse("<scriptobj class='UnknownSourceClass' num='43' x='4300' y='4300'/>"));
+            files["map.obj.xml"]=System.Text.Encoding.UTF8.GetBytes(objects.ToString());
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],7,2));
+            using var match=Match.CreateAuthored(new NativeMatchPlan(assembly,new ClassicMatchOptions(new[]{Civilization.Roman,Civilization.Gaul}),new[]{1,2}));
+            Assert.That(match.NativeGuardCount,Is.EqualTo(1));
+            Assert.That(match.UnitCount,Is.Zero);
+            Assert.That(match.NativeGuardAt(0).SourceOwner,Is.EqualTo(15));
+            Assert.That(match.NativeGuardAt(0).Experience,Is.EqualTo(ClassicProgression.Threshold(16)));
+            Assert.That(match.TryGetNativeBinding(40,out var guard),Is.True);
+            Assert.That(guard.Kind,Is.EqualTo(NativeBindingKind.NeutralGuard));
+            Assert.That(match.NativeStaticOnlyCount,Is.EqualTo(2));
+            Assert.That(match.NativeMissingClasses()["Unknown/UnknownSourceClass"],Is.EqualTo(1));
+        }
+
+        /// <summary>Nearby free cells allow a hut to produce items without removing its original footprint.</summary>
+        [Test]
+        public void NativeHutAccessBeyondOldRadius()
+        {
+            var files=LocalEliminationFiles();
+            var objects=System.Xml.Linq.XElement.Parse(System.Text.Encoding.UTF8.GetString(files["map.obj.xml"]));
+            objects.Add(System.Xml.Linq.XElement.Parse("<scriptobj class='Witch hut' num='40' player='15' x='4808' y='4808' inventorysize='0'/>"));
+            files["map.obj.xml"]=System.Text.Encoding.UTF8.GetBytes(objects.ToString());
+            for (int y=297;y<=303;y++) for (int x=297;x<=303;x++)
+                files["Terrain.pass.grid"][20+y*64+x/8] |= (byte)(1<<(x%8));
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],4,2));
+            using var match=Match.CreateAuthored(new NativeMatchPlan(assembly,new ClassicMatchOptions(new[]{Civilization.Roman,Civilization.Gaul}),new[]{1,2}));
+            Assert.That(match.NativeNavigation.IsWalkable(assembly.Project(4808,4808)),Is.False);
+            Assert.That(match.TryGetNativeBinding(40,out var hut),Is.True);
+            Assert.That(hut.Kind,Is.EqualTo(NativeBindingKind.WitchHut));
+        }
+
+
+        /// <summary>A terrestrial animal on a blocked projection boundary may use a nearby free cell.</summary>
+        [Test]
+        public void NativeDeerUsesAdjacentFreeCellWithoutClearingPassBits()
+        {
+            var files=LocalEliminationFiles();
+            var objects=System.Xml.Linq.XElement.Parse(System.Text.Encoding.UTF8.GetString(files["map.obj.xml"]));
+            objects.Add(System.Xml.Linq.XElement.Parse("<scriptobj class='Deer' num='40' player='15' x='4008' y='4000'/>"));
+            files["map.obj.xml"]=System.Text.Encoding.UTF8.GetBytes(objects.ToString());
+            files["Terrain.pass.grid"][20+249*64+250/8] |= (byte)(1<<(250%8));
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],4,2));
+            using var match=Match.CreateAuthored(new NativeMatchPlan(assembly,new ClassicMatchOptions(new[]{Civilization.Roman,Civilization.Gaul}),new[]{1,2}));
+            Assert.That(match.NativeNavigation.IsWalkable(assembly.Project(4008,4000)),Is.False);
+            Assert.That(match.TryGetNativeBinding(40,out var deer),Is.True);
+            Assert.That(deer.Kind,Is.EqualTo(NativeBindingKind.Wildlife));
+            Assert.That(match.NativeNavigation.IsWalkable(assembly.Project(4008,4000)),Is.False);
+        }
+
     }
 }

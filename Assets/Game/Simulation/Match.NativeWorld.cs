@@ -522,7 +522,7 @@ namespace Aoc.Simulation
     }
 
     /// <summary>Identity domains for source-to-runtime references.</summary>
-    public enum NativeBindingKind { Structure, Unit, Wildlife, Cave, Camp, Ruin, Stonehenge, ItemBag, WitchHut }
+    public enum NativeBindingKind { Structure, Unit, Wildlife, Cave, Camp, Ruin, Stonehenge, ItemBag, WitchHut, NeutralGuard }
 
     /// <summary>A stable source identity references one specific runtime subsystem.</summary>
     public readonly struct NativeObjectBinding
@@ -532,8 +532,72 @@ namespace Aoc.Simulation
         internal NativeObjectBinding(NativeBindingKind kind,int runtimeId) { Kind=kind; RuntimeId=runtimeId; }
     }
 
+    /// <summary>Independent authored military guard, outside playable faction and camp rosters.</summary>
+    public struct NativeGuardState
+    {
+        public int SourceId, SourceOwner, Health, Experience, LastStrikeTick, NextStrikeTick, DeathTick;
+        public ClassicUnitClass ClassId;
+        public Position Position, Facing;
+        public bool Alive => Health > 0;
+    }
+
     public sealed partial class Match
     {
+        private const int NativeGuardLimit = 2048;
+        private readonly List<NativeGuardState> nativeGuards = new List<NativeGuardState>();
+        public int NativeGuardCount => nativeGuards.Count;
+
+        /// <summary>Read a stable independent guard slot, including dead records.</summary>
+        public NativeGuardState NativeGuardAt(int index) => nativeGuards[index];
+
+        /// <summary>Recognize only explicit neutral military owners and empty inventories, without inventing a playable faction.</summary>
+        private void InitializeNativeGuard(NativePlacedObject obj)
+        {
+            if (obj.Source.Owner != 15 && obj.Source.Owner != 16 || obj.Source.SettlementId.HasValue ||
+                !obj.UnitClass.HasValue || obj.Source.HealthPercent == 0 || nativeGuards.Count >= NativeGuardLimit ||
+                obj.Source.Attributes.TryGetValue("inventorysize",out string items) && items != "0") return;
+            var cls = obj.UnitClass.Value;
+            if (!ClassicProgression.Eligible(cls) || !ClassicCombat.CanAttack(cls) || cls == ClassicUnitClass.Hero ||
+                !TryNativeUnitExperience(obj.Source,cls,out int experience) || !navigation.IsWalkable(obj.Position)) return;
+            int id = nativeGuards.Count;
+            nativeGuards.Add(new NativeGuardState {
+                SourceId=obj.Source.Id, SourceOwner=obj.Source.Owner.Value, ClassId=cls, Experience=experience,
+                Health=Math.Max(1,NativeHealth(ClassicProgression.MaximumHealth(cls,experience),obj.Source.HealthPercent)),
+                Position=obj.Position, Facing=new Position(obj.Source.DirectionX ?? 0,-(obj.Source.DirectionY ?? 0)),
+                LastStrikeTick=-1, DeathTick=-1
+            });
+            BindNative(obj,NativeBindingKind.NeutralGuard,id);
+        }
+
+        /// <summary>Provisional stationary defence: ordinary player combat has priority, no new faction, camp or respawn.</summary>
+        private void AdvanceNativeGuards()
+        {
+            for (int i=0;i<nativeGuards.Count;i++)
+            {
+                var guard=nativeGuards[i];
+                if (!guard.Alive) continue;
+                int level=ClassicProgression.Level(guard.Experience);
+                guard.Health=Math.Max(0,guard.Health-NeutralRetaliation(guard.Position,guard.ClassId,-1,guard.Health,level));
+                if (!guard.Alive) { guard.DeathTick=Tick; nativeGuards[i]=guard; continue; }
+                if (Tick>=guard.NextStrikeTick)
+                {
+                    int range=ClassicUnitCatalog.Spec(guard.ClassId,true).Range;
+                    int targetId=FindCampEnemy(guard.Position,range,-1,guard.Position);
+                    if (targetId>=0 && TryGetUnit(targetId,out UnitState target))
+                    {
+                        var attacker=new UnitState { ClassId=guard.ClassId, Experience=guard.Experience };
+                        guard.Facing=new Position(target.Position.X-guard.Position.X,target.Position.Z-guard.Position.Z);
+                        guard.LastStrikeTick=Tick; guard.NextStrikeTick=Tick+ClassicCombat.PeriodFor(guard.ClassId);
+                        if (arrowVisuals!=null && CanSeeUnit(0,target) &&
+                            (Fog==null || Fog.At(0,guard.Position)==FogState.Visible) && TryArrowKind(guard.ClassId,out var arrowKind))
+                            RecordArrowVisual(guard.Position,target.Position,arrowKind);
+                        DamageItemTarget(target.Id,ClassicCombat.EquippedDamage(attacker,target,level,EffectiveLevel(target),BloodlustActive));
+                    }
+                }
+                nativeGuards[i]=guard;
+            }
+        }
+
         private readonly Dictionary<int,int> nativeSites = new Dictionary<int,int>();
         private readonly List<int> nativeSiteSources = new List<int>();
         private readonly List<(int Population, int Gold, int Food)> nativeSiteCapacities =
@@ -565,6 +629,8 @@ namespace Aoc.Simulation
         private readonly Dictionary<int,int[]> nativeItemBags=new Dictionary<int,int[]>();
         // Source Witch hut class: respawn_time=300000, respawn_item=Rye spikes.
         public const int WitchHutRespawnTicks=300*TicksPerSecond;
+        // The source huts have blocked footprints; 80 source units reaches their measured free perimeter.
+        private static int NativeWitchHutAccessRadius => ClassicUnitCatalog.ReferenceDistance(80,true);
         private struct NativeWitchHut { public Position Center; public int ReadyTick, ItemId; }
         private readonly List<NativeWitchHut> nativeWitchHuts=new List<NativeWitchHut>();
         private readonly Dictionary<int,int> nativeWitchHutItems=new Dictionary<int,int>();
@@ -657,6 +723,37 @@ namespace Aoc.Simulation
                         result.TryGetValue(key,out int count);
                         result[key] = count+1;
                     }
+            return new System.Collections.ObjectModel.ReadOnlyDictionary<string,int>(result);
+        }
+
+        /// <summary>Static art and collision records are intentionally not simulation entities.</summary>
+        internal static bool IsNativeStaticOnly(NativePlacedObject obj) =>
+            obj.Role==NativeObjectRole.Decoration || obj.Role==NativeObjectRole.House ||
+            obj.Role==NativeObjectRole.Obstacle || obj.Role==NativeObjectRole.Area || obj.Role==NativeObjectRole.Landmark ||
+            obj.Role==NativeObjectRole.Wildlife && string.Equals(obj.Source.ClassName,"Fish",StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>Count intentionally renderer-only or static-mask-only unbound records.</summary>
+        public int NativeStaticOnlyCount
+        {
+            get
+            {
+                int count=0;
+                if (NativePlan!=null) foreach (var obj in NativePlan.Assembly.Objects)
+                    if (!nativeBindings.ContainsKey(obj.Source.Id) && IsNativeStaticOnly(obj)) count++;
+                return count;
+            }
+        }
+
+        /// <summary>List genuinely missing simulation bindings, keeping static-art coverage separate.</summary>
+        public IReadOnlyDictionary<string,int> NativeMissingClasses()
+        {
+            var result=new SortedDictionary<string,int>(StringComparer.Ordinal);
+            if (NativePlan!=null) foreach (var obj in NativePlan.Assembly.Objects)
+                if (!nativeBindings.ContainsKey(obj.Source.Id) && !IsNativeStaticOnly(obj))
+                {
+                    string key=obj.Role+"/"+obj.Source.ClassName;
+                    result.TryGetValue(key,out int count); result[key]=count+1;
+                }
             return new System.Collections.ObjectModel.ReadOnlyDictionary<string,int>(result);
         }
 
@@ -788,7 +885,8 @@ namespace Aoc.Simulation
                 switch (obj.Role)
                 {
                     case NativeObjectRole.Unit:
-                        if (owner<0 || !obj.UnitClass.HasValue || obj.Source.HealthPercent==0) break;
+                        if (owner<0) { InitializeNativeGuard(obj); break; }
+                        if (!obj.UnitClass.HasValue || obj.Source.HealthPercent==0) break;
                         var cls=obj.UnitClass.Value;
                         if (!TryNativeUnitExperience(obj.Source,cls,out int experience)) break;
                         bool waterUnit=IsWaterUnit(cls);
@@ -809,8 +907,13 @@ namespace Aoc.Simulation
                         break;
                     case NativeObjectRole.Wildlife:
                         if (!Enum.TryParse<ClassicUnitClass>(obj.Source.ClassName,true,out var animal) || !IsWildlife(animal) ||
-                            obj.Source.HealthPercent==0 || !IsFlyingAnimal(animal) && !navigation.IsWalkable(obj.Position)) break;
-                        int wildlifeId=AddNeutralAnimal(animal,obj.Position);
+                            obj.Source.HealthPercent==0) break;
+                        Position animalPoint=obj.Position;
+                        // The projection reverses source Y; an exact grid edge may belong to its blocked neighbour.
+                        // Permit only a single-cell correction; do not clear authored collision or relocate distant animals.
+                        if (!IsFlyingAnimal(animal) && !navigation.IsWalkable(animalPoint) &&
+                            !TryNativePlacement(animalPoint,animalPoint,navigation.CellSizeMillimeters,out animalPoint)) break;
+                        int wildlifeId=AddNeutralAnimal(animal,animalPoint);
                         if (wildlifeId>=0)
                         {
                             var state=wildlife[wildlifeId]; state.Health=Math.Max(1,NativeHealth(state.Health,obj.Source.HealthPercent));
@@ -872,7 +975,7 @@ namespace Aoc.Simulation
         private void InitializeNativeWitchHut(NativePlacedObject obj)
         {
             if (obj.Source.HealthPercent==0 || !obj.Source.Attributes.TryGetValue("inventorysize",out string size) || size!="0" ||
-                !TryNativePlacement(obj.Position,obj.Position,800,out _)) return;
+                !TryNativePlacement(obj.Position,obj.Position,NativeWitchHutAccessRadius,out _)) return;
             int id=nativeWitchHuts.Count;
             nativeWitchHuts.Add(new NativeWitchHut { Center=obj.Position,ReadyTick=WitchHutRespawnTicks,ItemId=-1 });
             BindNative(obj,NativeBindingKind.WitchHut,id);
@@ -885,7 +988,7 @@ namespace Aoc.Simulation
             {
                 var hut=nativeWitchHuts[i];
                 if (hut.ItemId>=0 || Tick<hut.ReadyTick) continue;
-                if (!TryNativePlacement(hut.Center,hut.Center,800,out var point))
+                if (!TryNativePlacement(hut.Center,hut.Center,NativeWitchHutAccessRadius,out var point))
                 { hut.ReadyTick=Tick+TicksPerSecond; nativeWitchHuts[i]=hut; continue; }
                 int item=PlaceItem(ClassicItem.RyeSpikes,point);
                 if (item<0) { hut.ReadyTick=Tick+TicksPerSecond; nativeWitchHuts[i]=hut; continue; }

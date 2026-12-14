@@ -29,13 +29,27 @@ namespace Aoc.Prototype
             }
         }
 
+        /// <summary>Handle the gallery tabs and page navigation through Input System.</summary>
+        private void Update()
+        {
+            if (!ClassicComparisonInput.TryClick(out var point)) return;
+            if (new Rect(12,34,128,24).Contains(point)) showFortifications=false;
+            else if (new Rect(144,34,160,24).Contains(point)) showFortifications=true;
+            else if (showFortifications && fortifications != null)
+            {
+                if (new Rect(308,34,30,24).Contains(point)) wallPage=(wallPage+3)%4;
+                else if (new Rect(342,34,30,24).Contains(point)) wallPage=(wallPage+1)%4;
+            }
+        }
+
         /// <summary>Draw all available samples with a shared scale and original projected origin marker.</summary>
         private void OnGUI()
         {
+            if (Event.current.type != EventType.Repaint) return;
             GUI.Label(new Rect(12, 8, Screen.width - 24, 24), "CK architecture | " + season +
                 " | original XML origins; provisional static layer ordering");
-            if (GUI.Button(new Rect(12, 34, 128, 24), "Architecture")) showFortifications = false;
-            if (GUI.Button(new Rect(144, 34, 160, 24), "Directional walls")) showFortifications = true;
+            GUI.Button(new Rect(12, 34, 128, 24), "Architecture");
+            GUI.Button(new Rect(144, 34, 160, 24), "Directional walls");
             var active = showFortifications ? fortifications : pack;
             if (active == null)
             {
@@ -48,8 +62,8 @@ namespace Aoc.Prototype
             int first = 0, count = active.EntryCount;
             if (showFortifications)
             {
-                if (GUI.Button(new Rect(308, 34, 30, 24), "<")) wallPage = (wallPage + 3) % 4;
-                if (GUI.Button(new Rect(342, 34, 30, 24), ">")) wallPage = (wallPage + 1) % 4;
+                GUI.Button(new Rect(308, 34, 30, 24), "<");
+                GUI.Button(new Rect(342, 34, 30, 24), ">");
                 GUI.Label(new Rect(378, 34, 160, 24), (wallPage + 1) + "/4");
                 first = wallPage * 8; count = 8;
             }

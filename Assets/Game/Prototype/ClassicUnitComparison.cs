@@ -60,6 +60,23 @@ namespace Aoc.Prototype
         private void Update()
         {
             if (!paused) tick = Mathf.Max(0, Mathf.FloorToInt((Time.unscaledTime - startTime) * Match.TicksPerSecond));
+            if (!ClassicComparisonInput.TryClick(out var point)) return;
+            float gridHeight = ((classes.Length+8)/9)*26f, poseY = 38+gridHeight;
+            int nextClass = ClassicComparisonInput.GridHit(new Rect(12,34,Mathf.Max(1,Screen.width-24),gridHeight),
+                point,classes.Length,9,selectedClass);
+            int nextPose = ClassicComparisonInput.GridHit(new Rect(12,poseY,Mathf.Max(1,Screen.width-260),26),
+                point,LocalClassicUnitPack.Poses.Length,4,selectedPose);
+            if (nextClass != selectedClass || nextPose != selectedPose)
+            {
+                if (nextClass != selectedClass && (nextClass >= HeroVariantChoice || selectedClass >= HeroVariantChoice)) ReloadPack();
+                selectedClass=nextClass; selectedPose=nextPose; Restart();
+            }
+            else if (new Rect(Screen.width-232,poseY,100,26).Contains(point)) Restart();
+            else if (new Rect(Screen.width-124,poseY,112,26).Contains(point))
+            {
+                paused=!paused;
+                if (!paused) startTime=Time.unscaledTime-tick/(float)Match.TicksPerSecond;
+            }
         }
 
         /// <summary>Reset the clock when selecting a different clip or replaying a one-shot animation.</summary>
@@ -71,27 +88,15 @@ namespace Aoc.Prototype
         /// <summary>Display the same class, frame durations and direction columns as the gameplay renderer.</summary>
         private void OnGUI()
         {
+            if (Event.current.type != EventType.Repaint) return;
             GUI.Label(new Rect(12, 8, Screen.width - 24, 22), "CK unit comparison | local source bodies | yellow crosses = XML origins");
             float gridHeight = ((classes.Length+8)/9)*26f;
             float poseY = 38+gridHeight;
             float bodyY = poseY+56;
-            int nextClass = GUI.SelectionGrid(new Rect(12,34,Mathf.Max(1,Screen.width-24),gridHeight),
-                selectedClass, classes, 9);
-            int nextPose = GUI.SelectionGrid(new Rect(12, poseY, Mathf.Max(1,Screen.width - 260), 26),
-                selectedPose, LocalClassicUnitPack.Poses, 4);
-            if (nextClass != selectedClass || nextPose != selectedPose)
-            {
-                if (nextClass != selectedClass &&
-                    (nextClass >= HeroVariantChoice || selectedClass >= HeroVariantChoice))
-                    ReloadPack();
-                selectedClass = nextClass; selectedPose = nextPose; Restart();
-            }
-            if (GUI.Button(new Rect(Screen.width - 232, poseY, 100, 26), "Restart")) Restart();
-            if (GUI.Button(new Rect(Screen.width - 124, poseY, 112, 26), paused ? "Resume" : "Pause"))
-            {
-                paused = !paused;
-                if (!paused) startTime = Time.unscaledTime - tick / (float)Match.TicksPerSecond;
-            }
+            GUI.SelectionGrid(new Rect(12,34,Mathf.Max(1,Screen.width-24),gridHeight),selectedClass,classes,9);
+            GUI.SelectionGrid(new Rect(12,poseY,Mathf.Max(1,Screen.width-260),26),selectedPose,LocalClassicUnitPack.Poses,4);
+            GUI.Button(new Rect(Screen.width-232,poseY,100,26),"Restart");
+            GUI.Button(new Rect(Screen.width-124,poseY,112,26),paused ? "Resume" : "Pause");
             int classIndex = GalleryClassIndex(selectedClass);
             int phaseTick = tick;
             bool mistSequence = selectedClass == MistSequenceChoice;

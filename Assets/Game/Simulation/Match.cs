@@ -647,6 +647,7 @@ namespace Aoc.Simulation
             ResolveCombat();
             if (ClassicRules && !benchmark && wildlife.Count != 0) AdvanceNeutralWildlife();
             if (ClassicRules && !benchmark && teutonCamps.Count != 0) AdvanceTeutonCamps();
+            if (ClassicRules && !benchmark && nativeGuards.Count != 0) AdvanceNativeGuards();
             if (ClassicRules && !benchmark) ResolveStructures();
             if (!benchmark) { if (ClassicRules) ResolveClassicCapture(); else CaptureSettlements(); }
             if (ClassicRules && !benchmark) { ResolveItemApproaches(); ResolveNativeWitchHuts(); ResolveReligiousOrders(); ResolveTownActions(); ResolveInfrastructure(); ResolveJupiterOrders(); ResolveRituals(); ResolveGlobalRitual(); ResolveLoans(); EvaluateClassicVictory(); }

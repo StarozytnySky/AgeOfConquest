@@ -1,4 +1,10 @@
-# Age of Conquest — 0.6.7.16.27 Classic Missing Mechanics & Audio (candidate)
+# Age of Conquest — 0.6.7.16.27.1 Unity Startup Hotfix (candidate)
+
+## Unity Startup Hotfix (0.6.7.16.27.1)
+
+Unity startup hotfix: select the new Input System only (existing package), move runtime IMGUI gallery click handling to Mouse.current, retain UI Toolkit battle input. Normalize empty optional JsonUtility HUD metadata and report the exact failing entry/field without relaxing resource budgets or hash checks. A fresh source HUD export (452 entries) passes offline dimension, SHA-256 and font checks; the user's actual manifest and Unity deserialization were not available. On X marks the spot, the 173 previously unbound records include 144 intentional static/visual-only objects, 26 owner-15 military guards, two Witch huts and one Deer. Add bounded independent guard previews with original position/class/owner and level-derived health, expand hut access to 1250 mm, and allow one-cell wildlife correction without clearing source pass bits. Predicted coverage 344 simulated, 144 static/visual-only, zero missing on this map; runtime verification remains open. Guard targeting/retaliation is provisional (stationary, no explicit attack order, no full native AI, no XP award or full attack timing). No new playable faction. New generated matches prefer fewer balance warnings among up to four deterministic candidates; exact-seed API and fidelity/stress modes retain original policy, and remaining real warnings remain visible. Seed 1729 may change; its final warning count is not verified. 336/336 Python tests (39 suites); 11 new NUnit cases authored, not run. Unity/.NET and 20k acceptance unavailable; no acceptance gate closed. This is a hotfix only; 0.6.7.16.28 remains pending.
+
+Restart Unity after importing this update. If HUD remains unavailable, run `py -3 tools/manage-ck-local-art.py update --source "$ck" --pack hud --force` and `py -3 tools/manage-ck-local-art.py verify --source "$ck" --pack hud --deep`, then inspect the specific loader diagnostic. No full art regeneration is required.
 
 ## Classic Missing Mechanics & Audio (0.6.7.16.27)
 

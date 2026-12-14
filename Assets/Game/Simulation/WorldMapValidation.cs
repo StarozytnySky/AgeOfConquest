@@ -55,6 +55,17 @@ namespace Aoc.Simulation
         public string Fingerprint { get; internal set; } = "";
         public int ErrorCount { get; private set; }
         public int WarningCount => issues.Count - ErrorCount;
+        /// <summary>Count objective starting-position balance diagnostics separately from other quality observations.</summary>
+        public int BalanceWarningCount
+        {
+            get
+            {
+                int count=0;
+                foreach (var issue in issues)
+                    if (!issue.IsError && issue.Code.EndsWith("_balance",StringComparison.Ordinal)) count++;
+                return count;
+            }
+        }
         public bool IsPlayable => ErrorCount == 0;
         public MapQuality Quality => !IsPlayable ? MapQuality.Rejected :
             WarningCount == 0 ? MapQuality.Playable : MapQuality.PlayableWithWarnings;

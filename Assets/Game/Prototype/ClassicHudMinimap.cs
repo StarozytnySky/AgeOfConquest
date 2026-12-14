@@ -148,6 +148,12 @@ namespace Aoc.Prototype
             for (int i = 0; i < match.SettlementCount; i++)
                 if (match.TryGetKnownSettlement(0,i,out SettlementState site,out bool current))
                     Plot(site.Position, current ? Owner(match,site.Owner) : new Color32(130,130,130,255), true);
+            for (int i=0;i<match.NativeGuardCount;i++)
+            {
+                var guard=match.NativeGuardAt(i);
+                if (guard.Alive && (match.Fog==null || match.Fog.At(0,guard.Position)==FogState.Visible))
+                    Plot(guard.Position,Owner(match,-1),false);
+            }
             // TTENT declares a color minimap marker. Keep it strictly fog-filtered; never expose hidden troops.
             for (int i=0;i<match.TeutonCampCount;i++)
             {

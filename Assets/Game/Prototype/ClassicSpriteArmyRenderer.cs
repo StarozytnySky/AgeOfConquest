@@ -29,10 +29,12 @@ namespace Aoc.Prototype
         private readonly HashSet<int> renderedShips = new HashSet<int>();
         private readonly HashSet<long> renderedCampTroops = new HashSet<long>();
         private readonly HashSet<int> renderedWildlife = new HashSet<int>();
+        private readonly HashSet<int> renderedNativeGuards = new HashSet<int>();
         private readonly HashSet<Position> renderedItemBags = new HashSet<Position>();
 
         /// <summary>Report an actually submitted neutral animal body, never an atlas request.</summary>
         internal bool HasWildlifeBody(int id) => renderedWildlife.Contains(id);
+        internal bool HasNativeGuardBody(int id) => renderedNativeGuards.Contains(id);
 
         /// <summary>Combine the camp and its local stable identity without overlapping other camps.</summary>
         internal static long CampTroopKey(int camp, int id) => ((long)camp << 32) | (uint)id;
@@ -295,7 +297,7 @@ namespace Aoc.Prototype
             }
             spriteDepthScale = depthScale;
             VisibleCount = BatchCount = LocalVisibleCount = VisibleCorpseCount = LocalShadowCount = shadowCount = 0;
-            renderedShips.Clear(); renderedCampTroops.Clear(); renderedWildlife.Clear(); HasSiegeStoneArt = false;
+            renderedShips.Clear(); renderedCampTroops.Clear(); renderedWildlife.Clear(); renderedNativeGuards.Clear(); HasSiegeStoneArt = false;
             VisibleArrowCount = VisibleWorldEffectCount = VisibleMistCount = VisibleDamagePreviewCount = VisibleSiegeLayerCount = VisibleWaterStepsCount = 0;
             // Do not allocate presentation history in headless matches or if the optional art is absent.
             var arrow = !strategic && local?.HasArrowArt == true ? local.Get(LocalClassicUnitPack.Arrow1Index,0) : null;
@@ -412,6 +414,7 @@ namespace Aoc.Prototype
 
             DrawSupplementalWorld(match,camera,chunks,layeredServices,combatEffectPreview && !reducedEffects);
             DrawCampTroops(match,camera,chunks);
+            DrawNativeGuards(match,camera,chunks);
             DrawCampCasualties(match,camera,chunks);
             if (arrow != null || arrow2 != null || arrow3 != null || fireArrow != null)
                 DrawArrows(match,camera,chunks,arrow,arrow2,arrow3,fireArrow);
@@ -633,6 +636,35 @@ namespace Aoc.Prototype
                 if (!match.CanSeeRuin(0,i) || !chunks.IsVisible(ruin.Position)) continue;
                 var clip = local.Get(ruinIndex,0);
                 if (clip != null) DrawLocal(clip,ruinIndex,0,0,180f,SupplementalFoot(chunks,ruin.Position,.08f),neutral,camera);
+            }
+        }
+
+        /// <summary>Draw independent neutral guards with existing class atlases and fog filtering.</summary>
+        private void DrawNativeGuards(Match match,Camera camera,ChunkTerrainRenderer chunks)
+        {
+            if (local==null) return;
+            Color tint=ClassicPlayerColors.At(match,-1);
+            var color=new Vector4(tint.r,tint.g,tint.b,0);
+            for (int i=0;i<match.NativeGuardCount;i++)
+            {
+                var guard=match.NativeGuardAt(i);
+                if (!chunks.IsVisible(guard.Position) || match.Fog!=null && match.Fog.At(0,guard.Position)!=FogState.Visible) continue;
+                int index=LocalClassicUnitPack.ClassIndex(guard.ClassId,0);
+                if (index<0) continue;
+                int pose=guard.Alive ? 0 : 3, elapsed=guard.Alive ? match.Tick : match.Tick-guard.DeathTick;
+                if (guard.Alive && guard.LastStrikeTick>=0)
+                {
+                    var attack=local.Get(index,2);
+                    if (attack!=null && LocalClassicUnitPack.EffectAlive(match.Tick-guard.LastStrikeTick,attack.Data.duration))
+                    { pose=2; elapsed=match.Tick-guard.LastStrikeTick; }
+                }
+                var clip=local.Get(index,pose);
+                if (clip==null && guard.Alive) { pose=0; elapsed=match.Tick; clip=local.Get(index,0); }
+                if (clip==null || !guard.Alive && !LocalClassicUnitPack.EffectAlive(elapsed,clip.Data.duration)) continue;
+                DrawLocal(clip,index,pose,elapsed,Heading(new Vector3(guard.Facing.X,0,guard.Facing.Z)),
+                    SupplementalFoot(chunks,guard.Position,.06f),color,camera);
+                if (guard.Alive) renderedNativeGuards.Add(guard.SourceId);
+                else VisibleCorpseCount++;
             }
         }
 
