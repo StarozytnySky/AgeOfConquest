@@ -1,4 +1,10 @@
-# Age of Conquest — 0.6.7.16.18 Classic Mechanics & Native Hero Interface (candidate)
+# Age of Conquest — 0.6.7.16.19 Native Combat, Movement & Visual Completion (candidate)
+
+## Native Combat, Movement & Visual Completion (0.6.7.16.19)
+
+Core Classic priority: A04/A05, U02/U04 and E01/E03 advance. Catapults now turn before the first shot of an order/automatic target, play the existing 504 ms body/shadow rotation in either direction, and commit the stone at the 300 ms action marker in the 2234 ms attack clip; shot action processing runs per tick. Explicit commands aim the first turn toward the selected point, while automatic fire uses the scattered point as in the source script. Shortest 45-degree world turn steps, ceil-to-tick timing, a full-clip minimum fire interval, cancellation of unlaunched stones and projected-column fallback are explicit implementation policies. Already launched stones retain their fixed impact. Building assaults now stop at effective range, use each class's attack period/action marker, face the structure, and do not simultaneously attack a unit; authored approach cells must be statically connected, with retry of dynamically blocked approaches. Native catapult crew orders reject disconnected approaches and require arrival in a reachable entry cell. 16/16 aligned rotation endpoints uniquely match the expected idle columns (similarity ranking, not pixel equality); 24 baseline class and 13 hero timing records, 3 catapult scripts and 3 clip timings checked. 304/304 Python tests in 34 suites; 23 additional NUnit cases authored, not executed. No Unity/.NET/shader compilation, live comparison or 20k benchmark. No art regeneration required; map admission unchanged (8 strict, 6 experimental, 8 blocked). Adventure deferred and Remastered HD blocked.
+
+No local art refresh needed with a current Fidelity pack. See `docs/ck/CK-0.6.7.16.19_NATIVE_COMBAT_CHECKPOINT.md` and `docs/ck/CK-0.6.7.16.19_NATIVE_COMBAT_EVIDENCE.json`.
 
 ## Classic Mechanics & Native Hero Interface (0.6.7.16.18)
 

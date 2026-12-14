@@ -13,7 +13,10 @@ namespace Aoc.Simulation
         public int Id, Site, Owner, Health, MaximumHealth;
         public ClassicStructureKind Kind;
         public Position Position, Aim;
-        public int LastShotTick;
+        public int LastShotTick, AttackStartTick, ShotActionTick;
+        public int CatapultFacing, TurnFrom, TurnSteps, TurnStartTick;
+        public bool CatapultRotated;
+        public Position ShotTarget;
         public int GateOverrideUntilTick;
         public bool GateOpen, Built;
         public ClassicGateMode GateMode;
@@ -29,7 +32,7 @@ namespace Aoc.Simulation
         private const int ReferenceScale = ClassicUnitCatalog.MillimetersPerReferenceUnit;
         private const int RepairInterval = 2 * TicksPerSecond;
         private const int StructureRepairGold = 500; // Provisional service price, not a verified general repair command.
-        private struct StructureAttack { public int Target, NextHit; public Position Approach; public bool CaptureAfter; }
+        private struct StructureAttack { public int Target, NextHit, StartTick, EndTick; public Position Approach; public bool CaptureAfter; }
         private readonly List<ClassicStructureState> structures = new List<ClassicStructureState>();
         private readonly List<int> structureFireTick = new List<int>();
         private readonly List<int> structureRepairTick = new List<int>();
@@ -216,15 +219,22 @@ namespace Aoc.Simulation
         private bool TryStructureApproach(Position origin, Position center,int range,out Position approach)
         {
             approach = center;
-            if (navigation == null || navigation.IsWalkable(center)) return true;
-            if (NativePlan != null) return TryNativePlacement(center,origin,Math.Min(4000,range),out approach);
+            if (origin.DistanceSquared(center) <= (long)range * range &&
+                (navigation == null || navigation.IsWalkable(origin))) { approach = origin; return true; }
+            if (navigation == null) return true;
+            if (NativePlan != null)
+            {
+                if (navigation.IsWalkable(center) && navigation.AreStaticallyConnected(origin,center)) return true;
+                return TryNativePlacement(center,origin,range,out approach,origin);
+            }
+            if (navigation.IsWalkable(center)) return true;
             int cx = World.XCell(center.X, NavigationGrid.CellSize), cz = World.ZCell(center.Z, NavigationGrid.CellSize);
             long best = long.MaxValue;
             for (int z = Math.Max(0, cz - 1); z <= Math.Min(navigation.DepthCells - 1, cz + 1); z++)
                 for (int x = Math.Max(0, cx - 1); x <= Math.Min(navigation.WidthCells - 1, cx + 1); x++)
                 {
                     Position candidate = navigation.GetCellCenter(x,z); long distance = candidate.DistanceSquared(origin);
-                    if (distance >= best || !navigation.IsWalkable(candidate)) continue;
+                    if (distance >= best || !navigation.IsWalkable(candidate) || candidate.DistanceSquared(center) > (long)range*range) continue;
                     best = distance; approach = candidate;
                 }
             return best != long.MaxValue;
@@ -294,15 +304,36 @@ namespace Aoc.Simulation
                 SetGeneratedStructureFootprint(id,false);
             if (building.Kind == ClassicStructureKind.Catapult)
             {
+                int direction = TryCatapultTurnPose(building,Tick,out int from,out _,out _) ? from : building.CatapultFacing;
                 RecordWorldEffect(building.Position,ClassicWorldEffectKind.CatapultDestroyed,StructureOwner(building),
-                    new Position(building.Aim.X-building.Position.X,building.Aim.Z-building.Position.Z));
+                    CatapultDirectionVector(direction));
                 ReleaseCatapult(id);
             }
         }
+        /// <summary>Stop on reaching effective range; do not walk into a building while attacking it.</summary>
+        private bool InStructureAttackRange(UnitState unit)
+        {
+            if (structureAttacks.Count == 0 || !structureAttacks.TryGetValue(unit.Id,out var plan)) return false;
+            int range = StructureAttackRange(unit);
+            return unit.Destination.Equals(plan.Approach) && CanAttackStructure(unit.Faction,plan.Target) &&
+                unit.Position.DistanceSquared(structures[plan.Target].Position) <= (long)range*range;
+        }
+
+        /// <summary>Read the authoritative attack clip clock for visible siege participants.</summary>
+        public bool TryGetStructureAttackVisual(int observer,int id,out int startTick,out Position target)
+        {
+            startTick = 0; target = default;
+            if (structureAttacks.Count == 0 || !structureAttacks.TryGetValue(id,out var plan) || plan.EndTick <= Tick ||
+                !TryGetUnit(id,out var unit) || !CanSeeUnit(observer,unit) ||
+                !CanSeeStructure(observer,plan.Target)) return false;
+            startTick = plan.StartTick; target = structures[plan.Target].Position; return true;
+        }
+
         private void ResolveStructures()
         {
             if (!StructuresEnabled) return;
             ResolveSiegeProjectiles();
+            ResolveCatapultShotActions();
             structureUpdates.Clear(); foreach (var pair in structureAttacks) structureUpdates.Add(pair.Key);
             foreach (int id in structureUpdates)
             {
@@ -318,15 +349,39 @@ namespace Aoc.Simulation
                 if (!CanAttackStructure(unit.Faction, plan.Target)) { structureAttacks.Remove(id); continue; }
                 var building = structures[plan.Target];
                 int range = StructureAttackRange(unit);
-                if (unit.Position.DistanceSquared(building.Position) > (long)range * range || Tick < plan.NextHit) continue;
+                if (unit.Position.DistanceSquared(building.Position) > (long)range * range)
+                {
+                    if (plan.EndTick > Tick) { plan.EndTick = plan.NextHit = 0; structureAttacks[id] = plan; }
+                    if (NativePlan != null && Tick % TicksPerSecond == 0 && !navigation.IsWalkable(plan.Approach) &&
+                        TryStructureApproach(unit.Position,building.Position,range,out var alternative))
+                    {
+                        plan.Approach = alternative; structureAttacks[id] = plan;
+                        unit.Destination = unit.TacticalDestination = alternative; units[unitSlots[id]] = unit;
+                        if (routeHints != null) routeHints[unitSlots[id]] = default;
+                    }
+                    continue;
+                }
+                if (plan.EndTick <= Tick)
+                {
+                    if (unit.Cooldown > 0) continue;
+                    plan.StartTick = Tick;
+                    plan.NextHit = Tick + ClassicCombat.ActionFor(unit.ClassId);
+                    plan.EndTick = Tick + ClassicCombat.PeriodFor(unit.ClassId);
+                    unit.RitualHidden = false; hiddenOwners.Remove(unit.Id);
+                    unit.TrainingPartnerId = -1;
+                    unit.Cooldown = ClassicCombat.PeriodFor(unit.ClassId);
+                    units[unitSlots[id]] = unit;
+                    structureAttacks[id] = plan;
+                    continue;
+                }
+                if (plan.NextHit == 0 || Tick < plan.NextHit) continue;
                 // Building defense is zero in the base definition; unit-versus-building rounding remains provisional.
                 var definition = ClassicUnitCatalog.Get(unit.ClassId);
-                if (unit.RitualHidden) { unit.RitualHidden = false; units[unitSlots[id]] = unit; }
                 if (arrowVisuals != null && CanSeeUnit(0,unit) && CanSeeStructure(0,plan.Target) &&
                     TryBuildingArrowKind(unit.ClassId,out var arrowKind))
                     RecordArrowVisual(unit.Position,building.Position,arrowKind);
                 DamageStructure(plan.Target, Math.Max(1, definition.MaxAttack + unit.ItemAttack + unit.ItemMaxAttack));
-                plan.NextHit = Tick + ClassicCombat.AttackPeriodTicks; structureAttacks[id] = plan;
+                plan.NextHit = 0; structureAttacks[id] = plan;
             }
             if (Tick % (TicksPerSecond / 2) != 0) return;
             ResolveCatapultEntries();

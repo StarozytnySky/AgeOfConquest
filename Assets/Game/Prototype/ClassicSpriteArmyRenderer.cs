@@ -145,10 +145,17 @@ namespace Aoc.Prototype
                     && target.Alive && match.CanSeeUnit(0,target))
                     delta = new Vector3(target.Position.X-unit.Position.X,0,target.Position.Z-unit.Position.Z);
             }
+            bool structureAttack = match.TryGetStructureAttackVisual(0,unit.Id,out int structureStart,out Position structureTarget);
+            if (structureAttack)
+            {
+                pose = ClassicSpritePose.Attack;
+                delta = new Vector3(structureTarget.X-unit.Position.X,0,structureTarget.Z-unit.Position.Z);
+            }
             bool newAttack = pose == ClassicSpritePose.Attack &&
                 (unit.ClassId == ClassicUnitClass.Legacy ? unit.Cooldown > h.Cooldown :
                     unit.AttackWindup > 0 && (h.Windup <= 0 || unit.AttackWindup > h.Windup));
-            if (!exists || pose != h.Pose || newAttack) h.StartTick = match.Tick;
+            if (structureAttack) h.StartTick = structureStart;
+            else if (!exists || pose != h.Pose || newAttack) h.StartTick = match.Tick;
             if (delta.sqrMagnitude > 0) h.Facing = delta;
             else if (!exists)
                 h.Facing = match.TryGetNativeInitialFacing(unit.Id,out var direction)
@@ -508,7 +515,8 @@ namespace Aoc.Prototype
                         var destruction = local.Get(LocalClassicUnitPack.CatapultDestroyIndex,0);
                         if (destruction != null) originalShadows?.Unit(LocalClassicUnitPack.CatapultDestroyIndex,0,destruction);
                     }
-                    float heading = Heading(new Vector3(structure.Aim.X-structure.Position.X,0,structure.Aim.Z-structure.Position.Z));
+                    Position facing = Match.CatapultDirectionVector(structure.CatapultFacing);
+                    float heading = Heading(new Vector3(facing.X,0,facing.Z));
                     if (!structure.Built)
                     {
                         var build = local.Get(index,1);
@@ -519,8 +527,26 @@ namespace Aoc.Prototype
                         }
                         continue;
                     }
-                    int elapsed = match.Tick-structure.LastShotTick;
-                    if (structure.LastShotTick > 0)
+                    if (Match.TryCatapultTurnPose(structure,match.Tick,out int from,out int to,out int turnElapsed))
+                    {
+                        Position fromVector = Match.CatapultDirectionVector(from), toVector = Match.CatapultDirectionVector(to);
+                        float fromHeading = Heading(new Vector3(fromVector.X,0,fromVector.Z));
+                        float toHeading = Heading(new Vector3(toVector.X,0,toVector.Z));
+                        int fromColumn = LocalClassicUnitPack.Direction(fromHeading,8), toColumn = LocalClassicUnitPack.Direction(toHeading,8);
+                        int delta = (toColumn-fromColumn+8)%8;
+                        var turn = local.Get(LocalClassicUnitPack.CatapultTurnIndex,0);
+                        if (turn != null && LocalClassicUnitPack.ValidCatapultTurnClip(turn.Data) && (delta == 1 || delta == 7))
+                        {
+                            // Source rotation columns end at the next idle column. Reverse playback starts there.
+                            bool reverse = delta == 7;
+                            int frame = LocalClassicUnitPack.CatapultTurnFrame(turn.Data,turnElapsed,reverse ? toHeading : fromHeading,reverse);
+                            DrawLocalFrame(turn,LocalClassicUnitPack.CatapultTurnIndex,0,frame,foot,color,camera);
+                            continue;
+                        }
+                        heading = turnElapsed * 2 < Match.CatapultTurnStepTicks ? fromHeading : toHeading;
+                    }
+                    int elapsed = match.Tick-structure.AttackStartTick;
+                    if (structure.AttackStartTick > 0 && elapsed >= 0)
                     {
                         var fire = local.Get(index,2);
                         if (fire != null && (long)elapsed*1000/Match.TicksPerSecond < fire.Data.duration)

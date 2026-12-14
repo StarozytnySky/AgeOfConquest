@@ -845,7 +845,7 @@ namespace Aoc.Simulation
                 if (unit.OnField)
                 {
                     UnitSpec spec = GetUnitSpec(unit);
-                    speed = unit.AttackWindup > 0 ? 0 : unit.SquadMoveSpeed > 0 ? Math.Min(spec.Speed, unit.SquadMoveSpeed) : spec.Speed;
+                    speed = unit.AttackWindup > 0 || InStructureAttackRange(unit) ? 0 : unit.SquadMoveSpeed > 0 ? Math.Min(spec.Speed, unit.SquadMoveSpeed) : spec.Speed;
                     if (unit.TargetId >= 0)
                     {
                         if (!TryGetUnit(unit.TargetId, out UnitState target) || !CanSeeUnit(unit.Faction, target) || !IsHostile(unit.Faction, target.Faction) ||
@@ -983,7 +983,7 @@ namespace Aoc.Simulation
         /// Target loss cancels the hit, while simultaneous damage is still applied after the scan.</summary>
         private void ResolveClassicAttack(int attackerSlot, ref UnitState unit)
         {
-            if (!ClassicCombat.CanAttack(unit.ClassId)) return;
+            if (!ClassicCombat.CanAttack(unit.ClassId) || structureAttacks.Count != 0 && structureAttacks.ContainsKey(unit.Id)) return;
             UnitSpec spec = GetUnitSpec(unit);
             // Move ignores hostiles until arrival; guards can strike while pursuing inside their anchor radius.
             bool guard = unit.TacticalMode == TacticalOrderMode.StandGround;

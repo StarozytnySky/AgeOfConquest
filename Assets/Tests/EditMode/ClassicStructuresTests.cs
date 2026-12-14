@@ -99,6 +99,134 @@ namespace Aoc.Tests
             Assert.That(effect.Tick,Is.EqualTo(match.Tick));
         }
 
+        /// <summary>Source animation duration and action marker share the 20 Hz simulation clock.</summary>
+        [TestCase(1,177)]
+        [TestCase(2,125)]
+        [TestCase(5,67)]
+        [TestCase(10,45)]
+        public void CatapultCadenceDoesNotOverlapAttack(int crew,int interval)
+        {
+            Assert.That(Match.CatapultAttackDurationTicks,Is.EqualTo(45));
+            Assert.That(Match.CatapultAttackActionTicks,Is.EqualTo(6));
+            Assert.That(Match.CatapultTurnStepTicks,Is.EqualTo(11));
+            Assert.That(Match.CatapultFireIntervalTicks(crew),Is.EqualTo(interval));
+        }
+
+        /// <summary>Every physical rotation heading round-trips through the deterministic world octant conversion.</summary>
+        [TestCase(0)]
+        [TestCase(1)]
+        [TestCase(2)]
+        [TestCase(3)]
+        [TestCase(4)]
+        [TestCase(5)]
+        [TestCase(6)]
+        [TestCase(7)]
+        public void CatapultHeadingRoundTrips(int direction)
+        {
+            var vector = Match.CatapultDirectionVector(direction);
+            var origin = new Position(321,-123);
+            var target = new Position(origin.X+vector.X*1000,origin.Z+vector.Z*1000);
+            Assert.That(Match.CatapultDirection(origin,target),Is.EqualTo(direction));
+        }
+
+        /// <summary>Shortest signed rotation handles wraparound and the deterministic half-turn tie.</summary>
+        [TestCase(7,0,1)]
+        [TestCase(0,7,-1)]
+        [TestCase(0,4,4)]
+        [TestCase(4,4,0)]
+        [TestCase(1,6,-3)]
+        public void CatapultUsesShortestTurn(int from,int to,int steps)
+        {
+            Assert.That(Match.CatapultSignedTurn(from,to),Is.EqualTo(steps));
+        }
+
+        /// <summary>Presentation samples each turn step on the same authoritative clock.</summary>
+        [TestCase(2,0)]
+        [TestCase(-2,0)]
+        public void CatapultTurnPoseTracksStep(int steps,int initial)
+        {
+            var state = new ClassicStructureState { TurnFrom = initial, TurnSteps = steps,
+                TurnStartTick = 10, CatapultFacing = (initial+steps+8)&7 };
+            int step = Match.CatapultTurnStepTicks, sign = System.Math.Sign(steps);
+            Assert.That(Match.TryCatapultTurnPose(state,9,out _,out _,out _),Is.False);
+            Assert.That(Match.TryCatapultTurnPose(state,10,out int from,out int to,out int elapsed),Is.True);
+            Assert.That(from,Is.EqualTo(initial)); Assert.That(to,Is.EqualTo((initial+sign+8)&7)); Assert.That(elapsed,Is.Zero);
+            Assert.That(Match.TryCatapultTurnPose(state,10+step,out from,out to,out elapsed),Is.True);
+            Assert.That(from,Is.EqualTo((initial+sign+8)&7)); Assert.That(to,Is.EqualTo(state.CatapultFacing)); Assert.That(elapsed,Is.Zero);
+            Assert.That(Match.TryCatapultTurnPose(state,10+2*step,out _,out _,out _),Is.False);
+        }
+
+        /// <summary>Committed shots launch once, at the clip action marker; stop before release cancels only the pending shot.</summary>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void CatapultProjectileWaitsForTurnAndAction(bool stop)
+        {
+            using var match = new Match(classicRules:true,matchOptions:new ClassicMatchOptions(
+                new[]{Civilization.Gaul,Civilization.Roman}));
+            match.Step();
+            var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            Position origin = match.UnitAt(0).Position;
+            int id = (int)typeof(Match).GetMethod("AddStructure",flags).Invoke(match,new object[]{
+                ClassicStructureKind.Catapult,-1,0,origin,Match.CatapultHealth,true});
+            var crew = (Dictionary<int,List<int>>)typeof(Match).GetField("catapultCrew",flags).GetValue(match);
+            crew.Add(id,new List<int>{match.UnitAt(0).Id});
+            Position target = match.World.Clamp(new Position(origin.X-9000,origin.Z));
+            typeof(Match).GetMethod("BeginCatapultShot",flags).Invoke(match,new object[]{
+                match.StructureAt(id),target,1,false});
+            var state = match.StructureAt(id);
+            Assert.That(state.ShotActionTick,Is.EqualTo(state.AttackStartTick+Match.CatapultAttackActionTicks));
+            Assert.That(state.AttackStartTick,Is.GreaterThan(match.Tick));
+            Assert.That(match.SiegeProjectileCount,Is.Zero);
+            if (stop) Assert.That(match.QueueCatapultStop(0,id),Is.True);
+            for (int tick=match.Tick;tick<state.ShotActionTick-1;tick++) match.Step();
+            Assert.That(match.Tick,Is.EqualTo(state.ShotActionTick-1));
+            Assert.That(match.SiegeProjectileCount,Is.Zero);
+            match.Step();
+            Assert.That(match.SiegeProjectileCount,Is.EqualTo(stop?0:1));
+            if (!stop)
+            {
+                Assert.That(match.SiegeProjectileAt(0).LaunchTick,Is.EqualTo(state.ShotActionTick));
+                Assert.That(match.SiegeProjectileAt(0).Impact,Is.EqualTo(state.ShotTarget));
+                Assert.That(match.StructureAt(id).LastShotTick,Is.EqualTo(state.ShotActionTick));
+                Assert.That(match.QueueCatapultStop(0,id),Is.True);
+                match.Step();
+                Assert.That(match.SiegeProjectileCount,Is.EqualTo(1));
+            }
+        }
+
+        /// <summary>A unit attacking an in-range building stays put and delivers damage at its class action marker.</summary>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void StructureStrikeUsesClassAnimationAndStopsMovement(bool cancel)
+        {
+            using var match = new Match(classicRules:true,matchOptions:new ClassicMatchOptions(
+                new[]{Civilization.Gaul,Civilization.Roman}));
+            UnitState archer = default;
+            for (int i=0;i<match.UnitCount;i++)
+            {
+                var unit = match.UnitAt(i);
+                if (unit.Faction==0 && unit.ClassId==ClassicUnitClass.GArcher) { archer = unit; break; }
+            }
+            Assert.That(archer.Alive,Is.True);
+            var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            var target = match.World.Clamp(new Position(archer.Position.X+2000,archer.Position.Z));
+            int id = (int)typeof(Match).GetMethod("AddStructure",flags).Invoke(match,new object[]{
+                ClassicStructureKind.Wall,-1,1,target,Match.BuildingHealth,true});
+            Assert.That(match.QueueStructureAttack(0,new[]{archer.Id},id),Is.True);
+            match.Step();
+            int start = match.Tick, action = ClassicCombat.ActionFor(archer.ClassId);
+            Assert.That(match.TryGetStructureAttackVisual(0,archer.Id,out int visualStart,out var visualTarget),Is.True);
+            Assert.That(visualStart,Is.EqualTo(start)); Assert.That(visualTarget,Is.EqualTo(target));
+            Assert.That(match.StructureAt(id).Health,Is.EqualTo(Match.BuildingHealth));
+            if (cancel) match.QueueMove(0,archer.Id,archer.Position);
+            for (int i=1;i<action;i++) match.Step();
+            Assert.That(match.StructureAt(id).Health,Is.EqualTo(Match.BuildingHealth));
+            Assert.That(match.TryGetUnit(archer.Id,out var current),Is.True);
+            Assert.That(current.Position,Is.EqualTo(archer.Position));
+            match.Step();
+            Assert.That(match.StructureAt(id).Health,Is.EqualTo(Match.BuildingHealth-(cancel?0:ClassicUnitCatalog.Get(archer.ClassId).MaxAttack)));
+        }
+
         [Test]
         public void TeutonCampUsesNativeRosterLimitsAndDoesNotDuplicateUnits()
         {

@@ -1,0 +1,575 @@
+{
+  "reference": "Celtic Kings: Rage of War",
+  "catapult_entity": "ENTITIES\\CATAPULT\\CATAPULT.ENT.XML",
+  "catapult_entity_sha256": "14c511559a7ec963ab7348e0463f17c774b1356435ad85d287c8277e95449d7b",
+  "clips": {
+    "attack": {
+      "duration_ms": 2234,
+      "action_ms": 300,
+      "frame_durations": [
+        0,
+        111,
+        111,
+        111,
+        111,
+        101,
+        101,
+        101,
+        101,
+        111,
+        121,
+        151,
+        171,
+        191,
+        191,
+        450
+      ]
+    },
+    "ToLeft": {
+      "duration_ms": 504,
+      "action_ms": 0,
+      "frame_durations": [
+        0,
+        72,
+        72,
+        72,
+        72,
+        72,
+        72,
+        72,
+        0
+      ]
+    },
+    "ToRight": {
+      "duration_ms": 504,
+      "action_ms": 0,
+      "frame_durations": [
+        0,
+        72,
+        72,
+        72,
+        72,
+        72,
+        72,
+        72,
+        0
+      ]
+    }
+  },
+  "scripts": {
+    "CATAPULT_ATTACK": {
+      "sha256": "dbca9bf5f2249e6b9e128639ea79485f1db5cbbc5b5ae306ed61a2dd90f3733e",
+      "order": "rotate_then_scatter"
+    },
+    "CATAPULT_ATTACK_GROUND": {
+      "sha256": "fed89d7d24cf96b765b81ed1cd68db09addf9dbe6a63ca392848717947768b68",
+      "order": "rotate_then_scatter"
+    },
+    "CATAPULT_AUTOFIRE": {
+      "sha256": "3211f6483676c29507d0c58d466258e1ba833b6eb9ca019d4f1074583712eef5",
+      "order": "scatter_then_rotate"
+    }
+  },
+  "crew_entry_sha256": "a77ed380cd65dee3e46adb11837b541bd58e024b44e4d3f2447366806f02a98a",
+  "crew_rates": {
+    "CatapultBaseFireRate": 40,
+    "CatapultAddFireRate": 28,
+    "CatapultMaxUnits": 10
+  },
+  "endpoints": {
+    "method": "sum absolute aligned RGBA differences, unique nearest idle column",
+    "source_entries": {
+      "ENTITIES\\CATAPULT\\CATAPULT_FIRE.RLE.MMP": "da164ebe42fdba3061628716d3490b7f05c64d92f100c9f466c0d41e24888939",
+      "ENTITIES\\CATAPULT\\CATAPULT_ROTATION.RLE.MMP": "89916e6999990047ee023f37f4be58e71060a149561c3c205f8a30fe6d9c4fc6"
+    },
+    "records": [
+      {
+        "row": 0,
+        "source_column": 0,
+        "column": 0,
+        "difference": 278353,
+        "runner_up": 2962982
+      },
+      {
+        "row": 0,
+        "source_column": 1,
+        "column": 1,
+        "difference": 306739,
+        "runner_up": 3653160
+      },
+      {
+        "row": 0,
+        "source_column": 2,
+        "column": 2,
+        "difference": 286667,
+        "runner_up": 3689712
+      },
+      {
+        "row": 0,
+        "source_column": 3,
+        "column": 3,
+        "difference": 271957,
+        "runner_up": 3477842
+      },
+      {
+        "row": 0,
+        "source_column": 4,
+        "column": 4,
+        "difference": 235423,
+        "runner_up": 2978860
+      },
+      {
+        "row": 0,
+        "source_column": 5,
+        "column": 5,
+        "difference": 258022,
+        "runner_up": 3486936
+      },
+      {
+        "row": 0,
+        "source_column": 6,
+        "column": 6,
+        "difference": 298375,
+        "runner_up": 3741104
+      },
+      {
+        "row": 0,
+        "source_column": 7,
+        "column": 7,
+        "difference": 296218,
+        "runner_up": 3679150
+      },
+      {
+        "row": 6,
+        "source_column": 0,
+        "column": 1,
+        "difference": 2495387,
+        "runner_up": 3625886
+      },
+      {
+        "row": 6,
+        "source_column": 1,
+        "column": 2,
+        "difference": 2539475,
+        "runner_up": 3768094
+      },
+      {
+        "row": 6,
+        "source_column": 2,
+        "column": 3,
+        "difference": 2198492,
+        "runner_up": 3643045
+      },
+      {
+        "row": 6,
+        "source_column": 3,
+        "column": 4,
+        "difference": 2122993,
+        "runner_up": 3127928
+      },
+      {
+        "row": 6,
+        "source_column": 4,
+        "column": 5,
+        "difference": 2214276,
+        "runner_up": 3258344
+      },
+      {
+        "row": 6,
+        "source_column": 5,
+        "column": 6,
+        "difference": 2572877,
+        "runner_up": 3725632
+      },
+      {
+        "row": 6,
+        "source_column": 6,
+        "column": 7,
+        "difference": 2492196,
+        "runner_up": 3877382
+      },
+      {
+        "row": 6,
+        "source_column": 7,
+        "column": 0,
+        "difference": 2588351,
+        "runner_up": 3127720
+      }
+    ]
+  },
+  "class_timing_records": [
+    {
+      "id": "GSwordsman",
+      "animation": "attack",
+      "class_entry": "CLASSES\\GSWORDSMAN.SC.XML",
+      "class_sha256": "b04d7721cdabffaca09c94dd737baff67fe1cbbe5f17d2328bf8847814263dfa",
+      "entity": "ENTITIES\\UNITS\\GSWORDSMAN\\GSWORDSMAN.ENT.XML",
+      "entity_sha256": "5fb8444e34d14abf424b710524123c1118a5fbe8835ec219080c32252904dc84",
+      "duration_ms": 1065,
+      "action_ms": 639,
+      "period_ticks": 22,
+      "action_ticks": 13
+    },
+    {
+      "id": "GArcher",
+      "animation": "attack",
+      "class_entry": "CLASSES\\GARCHER.SC.XML",
+      "class_sha256": "a64149135c9abd77fc40103102fb47524f933934cad65c1435ef73297e3e3e49",
+      "entity": "ENTITIES\\UNITS\\GARCHER\\GARCHER.ENT.XML",
+      "entity_sha256": "b824ab4cd2d298eab705bc63f802cd6cf58e8c663902fb8da8bbff9c14a49027",
+      "duration_ms": 994,
+      "action_ms": 781,
+      "period_ticks": 20,
+      "action_ticks": 16
+    },
+    {
+      "id": "GAxeman",
+      "animation": "attack",
+      "class_entry": "CLASSES\\GAXEMAN.SC.XML",
+      "class_sha256": "6e152bc4c74f0d1854bbdb84c39469d836ad10de17e3f87f0f435d4c27b78a61",
+      "entity": "ENTITIES\\UNITS\\GAXEMAN\\GAXEMAN.ENT.XML",
+      "entity_sha256": "d7ca7592d2000fd03cf352babdcb6210ef0460221e13cb0288ac1b3830cb312f",
+      "duration_ms": 1065,
+      "action_ms": 639,
+      "period_ticks": 22,
+      "action_ticks": 13
+    },
+    {
+      "id": "GSpearman",
+      "animation": "attack",
+      "class_entry": "CLASSES\\GSPEARMAN.SC.XML",
+      "class_sha256": "1fd19df9c2c8574ded36dc62ab03203609680a731ca576c78f205ddb718f3e85",
+      "entity": "ENTITIES\\UNITS\\GSPEARMAN\\GSPEARMAN.ENT.XML",
+      "entity_sha256": "12bb81135f5eff19ec3f8b9c53677d605d222c8b294809e2854173148f055315",
+      "duration_ms": 1065,
+      "action_ms": 497,
+      "period_ticks": 22,
+      "action_ticks": 10
+    },
+    {
+      "id": "GHorseman",
+      "animation": "attack",
+      "class_entry": "CLASSES\\GHORSEMAN.SC.XML",
+      "class_sha256": "cb8f17a975b5b32dbce67df924a325694c9c4e56c3a928d61b01ef5822f1c17f",
+      "entity": "ENTITIES\\UNITS\\GHORSEMAN\\GHORSEMAN.ENT.XML",
+      "entity_sha256": "737765e9239984cc63d0cba37c76d06efb1db2e96e483413e9779686cb49f906",
+      "duration_ms": 1065,
+      "action_ms": 568,
+      "period_ticks": 22,
+      "action_ticks": 12
+    },
+    {
+      "id": "GWFighter",
+      "animation": "attack",
+      "class_entry": "CLASSES\\GWFIGHTER.SC.XML",
+      "class_sha256": "16220e978d56ba2ed3ccf37f8ecc1ce8679625da4810a745431a2ba2dc41a891",
+      "entity": "ENTITIES\\UNITS\\GWFIGHTER\\GWFIGHTER.ENT.XML",
+      "entity_sha256": "f09b6452320d5a24872f380633b2ae718e96d2c390f6c2551ba2af994dc7fa44",
+      "duration_ms": 923,
+      "action_ms": 639,
+      "period_ticks": 19,
+      "action_ticks": 13
+    },
+    {
+      "id": "GVikingLord",
+      "animation": "attack",
+      "class_entry": "CLASSES\\GVIKINGLORD.SC.XML",
+      "class_sha256": "b39078339558aef5f589efbece87af5bbcaeeb2ac17f994a7d6986f08188cb82",
+      "entity": "ENTITIES\\UNITS\\VIKING\\VIKING.ENT.XML",
+      "entity_sha256": "3fc4d7ede47d5e85bb81fe8f43733574cb210f2f7a9165d76f61da5a5749790d",
+      "duration_ms": 1065,
+      "action_ms": 639,
+      "period_ticks": 22,
+      "action_ticks": 13
+    },
+    {
+      "id": "GDruid",
+      "animation": "heal",
+      "class_entry": "CLASSES\\GDRUID.SC.XML",
+      "class_sha256": "fe4737572752ad51a7b29f589b7cdbdff3518a8c01b90eaa08f7e40bf4dbdca2",
+      "entity": "ENTITIES\\UNITS\\GDRUID\\GDRUID.ENT.XML",
+      "entity_sha256": "1962c0b9a7dc044434f294111e4e64488a2e20201c35e930a44ea2fd78133e2c",
+      "duration_ms": 2184,
+      "action_ms": 728,
+      "period_ticks": 44,
+      "action_ticks": 15
+    },
+    {
+      "id": "GDruid",
+      "animation": "teach",
+      "class_entry": "CLASSES\\GDRUID.SC.XML",
+      "class_sha256": "fe4737572752ad51a7b29f589b7cdbdff3518a8c01b90eaa08f7e40bf4dbdca2",
+      "entity": "ENTITIES\\UNITS\\GDRUID\\GDRUID.ENT.XML",
+      "entity_sha256": "1962c0b9a7dc044434f294111e4e64488a2e20201c35e930a44ea2fd78133e2c",
+      "duration_ms": 1330,
+      "action_ms": 560,
+      "period_ticks": 27,
+      "action_ticks": 12
+    },
+    {
+      "id": "RHastatus",
+      "animation": "attack",
+      "class_entry": "CLASSES\\RSWORDSMAN.SC.XML",
+      "class_sha256": "f9c7b14fc286f97b9aa4c4ea5d44abb74dca0d154baa1bb06c6fbc0ba5cc7fdb",
+      "entity": "ENTITIES\\UNITS\\RSWORDSMAN\\RSWORDSMAN.ENT.XML",
+      "entity_sha256": "7957a7b75efcb42a7e42926972229009a678cf0c8ee8f810dc258a0ccb599651",
+      "duration_ms": 994,
+      "action_ms": 426,
+      "period_ticks": 20,
+      "action_ticks": 9
+    },
+    {
+      "id": "RArcher",
+      "animation": "attack",
+      "class_entry": "CLASSES\\RARCHER.SC.XML",
+      "class_sha256": "dc7f6c3e2de8a96e9063c3c047befe0712acc0ed9416ea46237fd754d405316e",
+      "entity": "ENTITIES\\UNITS\\RARCHER\\RARCHER.ENT.XML",
+      "entity_sha256": "0492200b785802aecfa4a307015e0924ee33d2c69745946276b7edae6133513d",
+      "duration_ms": 1065,
+      "action_ms": 781,
+      "period_ticks": 22,
+      "action_ticks": 16
+    },
+    {
+      "id": "RGladiator",
+      "animation": "attack",
+      "class_entry": "CLASSES\\RGLADIATOR.SC.XML",
+      "class_sha256": "fc52c1393cf721ce98902a37529677eca19529ffce8f5bb56f3396a11959b27a",
+      "entity": "ENTITIES\\UNITS\\RGLADIATOR\\RGLADIATOR.ENT.XML",
+      "entity_sha256": "5996e57ebcf317a24b8d26f42aa703d49ed21c4ec3e0bf2ad355c18b1efbaca9",
+      "duration_ms": 1065,
+      "action_ms": 426,
+      "period_ticks": 22,
+      "action_ticks": 9
+    },
+    {
+      "id": "RPrinciple",
+      "animation": "attack",
+      "class_entry": "CLASSES\\RSPEARMAN.SC.XML",
+      "class_sha256": "35da2965db96710db9dfa7255fc618f784212d78898fd04c6355f67ee47253b7",
+      "entity": "ENTITIES\\UNITS\\RSPEARMAN\\RSPEARMAN.ENT.XML",
+      "entity_sha256": "f1611058c593cd21efda72cc45294ced69aacdf4c5c7b32a31133b5a1a04be89",
+      "duration_ms": 840,
+      "action_ms": 240,
+      "period_ticks": 17,
+      "action_ticks": 5
+    },
+    {
+      "id": "RScout",
+      "animation": "attack",
+      "class_entry": "CLASSES\\RHORSEMAN.SC.XML",
+      "class_sha256": "fc1fe5372179384af8196e06cefca0e77531d4c71b253df0fbfb9c39d42226ce",
+      "entity": "ENTITIES\\UNITS\\RHORSEMAN\\RHORSEMAN.ENT.XML",
+      "entity_sha256": "d4ed109b9894b2f7eefced7c730606fa15bfe08e74c5f65f695db91f1144e23e",
+      "duration_ms": 710,
+      "action_ms": 284,
+      "period_ticks": 15,
+      "action_ticks": 6
+    },
+    {
+      "id": "RPraetorian",
+      "animation": "attack",
+      "class_entry": "CLASSES\\RPRETORIAN.SC.XML",
+      "class_sha256": "e221bb289f080d917d0d552f2c2475d3bbdedd50dddeb4f9ad8e8638d20851db",
+      "entity": "ENTITIES\\UNITS\\PRETORIAN\\PRETORIAN.ENT.XML",
+      "entity_sha256": "7f9432a1ddac165c2c14b51c680f3af0485e4caef062dda78ae2b1dad44abdf7",
+      "duration_ms": 1095,
+      "action_ms": 584,
+      "period_ticks": 22,
+      "action_ticks": 12
+    },
+    {
+      "id": "RLiberatus",
+      "animation": "attack",
+      "class_entry": "CLASSES\\RLIBERATUS.SC.XML",
+      "class_sha256": "4c1994545441b30357416e38e3d1bbe6cf46b250ff9b02adf85402a8aa61695e",
+      "entity": "ENTITIES\\UNITS\\GHERO5\\GHERO5.ENT.XML",
+      "entity_sha256": "d9e13b7689cb47999d403341fdd4d27a88edcb746fc72045ff812e4d81294ba2",
+      "duration_ms": 1065,
+      "action_ms": 639,
+      "period_ticks": 22,
+      "action_ticks": 13
+    },
+    {
+      "id": "RPriest",
+      "animation": "heal",
+      "class_entry": "CLASSES\\RPRIEST.SC.XML",
+      "class_sha256": "ad3ae2f818abe379d85ea78a71de4dab8c69e885978729d3abf3b3e9bc814909",
+      "entity": "ENTITIES\\UNITS\\RPRIEST\\RPRIEST.ENT.XML",
+      "entity_sha256": "f21d01228e8b8a0d86ab876001b7b58f069ebf90caf14a1092b30ff6196d59e4",
+      "duration_ms": 2184,
+      "action_ms": 728,
+      "period_ticks": 44,
+      "action_ticks": 15
+    },
+    {
+      "id": "RPriest",
+      "animation": "teach",
+      "class_entry": "CLASSES\\RPRIEST.SC.XML",
+      "class_sha256": "ad3ae2f818abe379d85ea78a71de4dab8c69e885978729d3abf3b3e9bc814909",
+      "entity": "ENTITIES\\UNITS\\RPRIEST\\RPRIEST.ENT.XML",
+      "entity_sha256": "f21d01228e8b8a0d86ab876001b7b58f069ebf90caf14a1092b30ff6196d59e4",
+      "duration_ms": 630,
+      "action_ms": 280,
+      "period_ticks": 13,
+      "action_ticks": 6
+    },
+    {
+      "id": "HeroGaul",
+      "animation": "attack",
+      "class_entry": "CLASSES\\GHERO01.SC.XML",
+      "class_sha256": "018eb4d5f400abbd7777e79d0cbd3e13e57dfb9807a3663d8e1cd5490b2ae4a7",
+      "entity": "ENTITIES\\UNITS\\GHERO01\\GHERO01.ENT.XML",
+      "entity_sha256": "775c5080fb0d446ef9baa5dd20984ae4c6d62aae4cd2b900d50db1906f9af02d",
+      "duration_ms": 892,
+      "action_ms": 375,
+      "period_ticks": 18,
+      "action_ticks": 8
+    },
+    {
+      "id": "HeroRoman",
+      "animation": "attack",
+      "class_entry": "CLASSES\\RHERO6.SC.XML",
+      "class_sha256": "c6fde21e0d9849156a050d9c7fa59fe780cbd445ec44083de9459f631baf93d6",
+      "entity": "ENTITIES\\UNITS\\RHERO6\\RHERO6.ENT.XML",
+      "entity_sha256": "36cf93e5643cc7a431f8c20553c60859824ffbc418fbb4ee325a09b406ea2ede",
+      "duration_ms": 892,
+      "action_ms": 375,
+      "period_ticks": 18,
+      "action_ticks": 8
+    },
+    {
+      "id": "TeutonWolf",
+      "animation": "attack",
+      "class_entry": "CLASSES\\TEUTONWOLF.SC.XML",
+      "class_sha256": "e0644af90a1cd16713461e517d1a36846650e6f2119b1ba2861b61562026c9a1",
+      "entity": "ENTITIES\\UNITS\\TEUTONMETAL\\TEUTONMETAL.ENT.XML",
+      "entity_sha256": "79b46b5ab605167b19549c22b43c25903470de7ef66a7bba6557aef9d9865f4f",
+      "duration_ms": 994,
+      "action_ms": 639,
+      "period_ticks": 20,
+      "action_ticks": 13
+    },
+    {
+      "id": "TeutonMetal",
+      "animation": "attack",
+      "class_entry": "CLASSES\\TEUTONMETAL.SC.XML",
+      "class_sha256": "c108cb864d758b4671ed137a16ea4dc7df78e33821bf4533e812d0b3137e5013",
+      "entity": "ENTITIES\\UNITS\\TEUTONMETAL\\TEUTONMETAL.ENT.XML",
+      "entity_sha256": "79b46b5ab605167b19549c22b43c25903470de7ef66a7bba6557aef9d9865f4f",
+      "duration_ms": 994,
+      "action_ms": 639,
+      "period_ticks": 20,
+      "action_ticks": 13
+    },
+    {
+      "id": "TeutonArcher",
+      "animation": "attack",
+      "class_entry": "CLASSES\\TEUTONARCHER.SC.XML",
+      "class_sha256": "ca4bca957a16fdb6562bc97f581ea9c96a1bf15c020506510b185a92372823ef",
+      "entity": "ENTITIES\\UNITS\\TEUTONARCHER\\TEUTONARCHER.ENT.XML",
+      "entity_sha256": "625b0e46956b688ffc9569af415460581dac469e0b1df7a5cb1a854576a9909c",
+      "duration_ms": 1065,
+      "action_ms": 568,
+      "period_ticks": 22,
+      "action_ticks": 12
+    },
+    {
+      "id": "Wolf",
+      "animation": "attack",
+      "class_entry": "CLASSES\\WOLFUNIT.SC.XML",
+      "class_sha256": "e030d60fc20bc97fd897195bc8605f76d54ea1601eb1882a305aff4fbd0db338",
+      "entity": "ENTITIES\\UNITS\\WOLF\\WOLF.ENT.XML",
+      "entity_sha256": "d32b5447c4ea9dfb723d12ad68f6c15fea31da8e9b6db5e72d17b7a94d40eea5",
+      "duration_ms": 675,
+      "action_ms": 639,
+      "period_ticks": 14,
+      "action_ticks": 13
+    }
+  ],
+  "hero_timing_records": [
+    {
+      "name": "GHERO01",
+      "entity": "ENTITIES\\UNITS\\GHERO01\\GHERO01.ENT.XML",
+      "duration_ms": 892,
+      "action_ms": 375
+    },
+    {
+      "name": "GHERO02",
+      "entity": "ENTITIES\\UNITS\\GHERO02\\GHERO02.ENT.XML",
+      "duration_ms": 892,
+      "action_ms": 375
+    },
+    {
+      "name": "GHERO03",
+      "entity": "ENTITIES\\UNITS\\GHERO03\\GHERO03.ENT.XML",
+      "duration_ms": 892,
+      "action_ms": 375
+    },
+    {
+      "name": "GHEROWOMAN",
+      "entity": "ENTITIES\\UNITS\\GHEROWOMAN\\GHEROWOMAN.ENT.XML",
+      "duration_ms": 892,
+      "action_ms": 375
+    },
+    {
+      "name": "NHERO01",
+      "entity": "ENTITIES\\UNITS\\NHERO01\\NHERO01.ENT.XML",
+      "duration_ms": 892,
+      "action_ms": 375
+    },
+    {
+      "name": "NHERO02",
+      "entity": "ENTITIES\\UNITS\\NHERO02\\NHERO02.ENT.XML",
+      "duration_ms": 892,
+      "action_ms": 375
+    },
+    {
+      "name": "RHERO6",
+      "entity": "ENTITIES\\UNITS\\RHERO6\\RHERO6.ENT.XML",
+      "duration_ms": 892,
+      "action_ms": 375
+    },
+    {
+      "name": "RHERO08",
+      "entity": "ENTITIES\\UNITS\\RHERO08\\RHERO08.ENT.XML",
+      "duration_ms": 892,
+      "action_ms": 375
+    },
+    {
+      "name": "RHERO09",
+      "entity": "ENTITIES\\UNITS\\RHERO09\\RHERO09.ENT.XML",
+      "duration_ms": 892,
+      "action_ms": 375
+    },
+    {
+      "name": "RHERO10",
+      "entity": "ENTITIES\\UNITS\\RHERO10\\RHERO10.ENT.XML",
+      "duration_ms": 892,
+      "action_ms": 375
+    },
+    {
+      "name": "RHERO11",
+      "entity": "ENTITIES\\UNITS\\RHERO11\\RHERO11.ENT.XML",
+      "duration_ms": 892,
+      "action_ms": 375
+    },
+    {
+      "name": "KELTILL",
+      "entity": "ENTITIES\\UNITS\\KELTILL\\KELTILL.ENT.XML",
+      "duration_ms": 892,
+      "action_ms": 375
+    },
+    {
+      "name": "LARAX",
+      "entity": "ENTITIES\\UNITS\\LARAX\\LARAX.ENT.XML",
+      "duration_ms": 892,
+      "action_ms": 375
+    }
+  ],
+  "limitations": [
+    "Shortest 45-degree world turns are an implementation policy, not recovered engine logic.",
+    "Aligned endpoint ranking is similarity evidence, not pixel identity or a live capture.",
+    "Native scatter distribution, launch trajectory, AttackWait semantics and GetEnterPoint remain unknown."
+  ]
+}

@@ -36,7 +36,7 @@ namespace Aoc.Prototype
         internal const int MistClipDurationMs = Match.MistAnimationMs;
         internal const int CatapultDestroyIndex = 108, CatapultTurnIndex = 109, Lightning3Index = WorldEffectStart + 16;
         internal const int HeroVariantStart = 110, HeroVariantEnd = 120;
-        internal const int CatapultTurnDurationMs = 504;
+        internal const int CatapultTurnDurationMs = Match.CatapultTurnDurationMs;
 
         /// <summary>Recognize the additional source hero models without changing the existing base IDs.</summary>
         internal static bool IsHeroVariant(int index) => index >= HeroVariantStart && index <= HeroVariantEnd;
