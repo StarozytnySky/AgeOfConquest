@@ -1,3 +1,9 @@
+# Age of Conquest — 0.6.7.16.43.1 Centered Classic Empty HUD (candidate)
+
+The nine native empty-selection commands are centered across the bottom bar, preserving their source icon dimensions, order, spacing and availability. Pointer routing uses the same centered rectangles; contextual commands, minimap and gameplay are unchanged. Apply over 0.6.7.16.43; preserve `LocalClassicArt`. See [docs/ck/CK-0.6.7.16.43.1_CENTERED_EMPTY_HUD_CHECKPOINT.md](docs/ck/CK-0.6.7.16.43.1_CENTERED_EMPTY_HUD_CHECKPOINT.md). Run `py -3 tools/run-classic-acceptance.py --tests-only` with Unity closed.
+
+## Previous candidate — 0.6.7.16.43
+
 # Age of Conquest — 0.6.7.16.43 Classic Frontend Consolidation (candidate)
 
 The illustrated main menu theme extends to single-player setup, map selection, settings, controls, credits, profiles, loading and pause. Native maps retain one Start action and reviewed admission rules. Match settings remain distinct from application preferences; no gameplay rules were changed. Apply over 0.6.7.16.42; preserve `LocalClassicArt`. Open `Age of Conquest > Open Main Menu`, then Play. Run `py -3 tools/run-classic-acceptance.py --tests-only` with Unity closed. See [docs/ck/CK-0.6.7.16.43_CLASSIC_FRONTEND_CHECKPOINT.md](docs/ck/CK-0.6.7.16.43_CLASSIC_FRONTEND_CHECKPOINT.md).

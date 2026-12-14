@@ -1,3 +1,8 @@
+# 0.6.7.16.43.1 — Centered Classic empty HUD (candidate)
+
+- H01/H02/H06 — Center the nine native empty-selection command icons as one group across the bottom strip. Preserve 51px reference dimensions, 20px gaps, command ordering and availability. Use the same rectangles for rendering, tooltips and input; leave contextual slots unchanged. Extend layout tests to verify centering, gaps and edge hits across both skins and multiple resolutions, including the supplied screenshot sizes.
+- See `docs/ck/CK-0.6.7.16.43.1_CENTERED_EMPTY_HUD_CHECKPOINT.md` for scope and verification.
+
 # 0.6.7.16.43 — Classic frontend consolidation (candidate)
 
 - H01/H02/H05/H06 — Shared illustrated Classic frontend for the offline screens, with responsive framed sections, ornamental action buttons and the existing menu soundtrack. Random-map setup groups world settings and participant rows; native-map setup shows declared source slots, map overview and a single start action, with technical layers in a collapsed foldout. Settings group graphics, sound, input and language, preserving draft/save/cancel behavior. Profiles show real recorded statistics for the highlighted identity and retain explicit active-profile mutations. Controls and credits are categorized; pause, confirmation and in-match settings retain the battlefield overlay. Added three 4:3 resolution presets (1024x768, 1280x960, 1600x1200). No new gameplay, save-game, multiplayer, Adventure or scenario admission semantics.

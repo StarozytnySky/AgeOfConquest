@@ -35,7 +35,10 @@ namespace Aoc.Tests
             Assert.That(safe.yMax * height, Is.LessThan(height - layout.Top.height));
         }
 
+        /// <summary>Preserve source dimensions while centering the whole empty-menu group at every aspect ratio.</summary>
         [TestCase(640, 480, false)]
+        [TestCase(1049, 590, false)]
+        [TestCase(1599, 1199, true)]
         [TestCase(1024, 768, false)]
         [TestCase(1024, 768, true)]
         [TestCase(1920, 1080, true)]
@@ -45,17 +48,31 @@ namespace Aoc.Tests
         public void NativeEmptyMenuUsesSourceGeometry(int width, int height, bool roman)
         {
             var layout = new ClassicBattleLayout(width, height, true, roman);
+            Rect first = layout.NativeEmptyCommandRect(0);
+            Rect last = layout.NativeEmptyCommandRect(ClassicBattleLayout.NativeEmptyCommandCount - 1);
+            Assert.That((first.xMin + last.xMax) * .5f, Is.EqualTo(width * .5f).Within(.001f));
+            Assert.That(first.xMin, Is.EqualTo(width - last.xMax).Within(.001f));
+            Assert.That(first.xMin, Is.GreaterThanOrEqualTo(0f));
+            Assert.That(layout.NativeEmptyCommandRect(4).center.x, Is.EqualTo(width * .5f).Within(.001f));
+            Assert.That(layout.HitNativeEmptyCommand(new Vector2(first.xMin * .5f, first.center.y)), Is.EqualTo(-1));
+            Assert.That(layout.HitNativeEmptyCommand(new Vector2((last.xMax + width) * .5f, last.center.y)), Is.EqualTo(-1));
             for (int i = 0; i < ClassicBattleLayout.NativeEmptyCommandCount; i++)
             {
                 Rect slot = layout.NativeEmptyCommandRect(i);
-                Assert.That(slot.x / layout.Scale, Is.EqualTo(i * 71).Within(.001f));
+                Assert.That((slot.x - first.x) / layout.Scale, Is.EqualTo(i * 71).Within(.001f));
                 Assert.That((slot.y - layout.Bottom.y) / layout.Scale, Is.EqualTo(1).Within(.001f));
                 Assert.That(slot.width / layout.Scale, Is.EqualTo(51).Within(.001f));
                 Assert.That(slot.height / layout.Scale, Is.EqualTo(51).Within(.001f));
                 Assert.That(slot.xMax, Is.LessThanOrEqualTo(width));
                 Assert.That(slot.yMax, Is.LessThanOrEqualTo(height));
                 Assert.That(layout.HitNativeEmptyCommand(slot.center), Is.EqualTo(i));
+                Assert.That(layout.HitNativeEmptyCommand(new Vector2(slot.xMin, slot.center.y)), Is.EqualTo(i));
+                Assert.That(layout.HitNativeEmptyCommand(new Vector2(slot.xMax, slot.center.y)), Is.EqualTo(-1));
                 Assert.That(layout.HitNativeEmptyCommand(new Vector2(slot.xMax + 10 * layout.Scale, slot.center.y)), Is.EqualTo(-1));
+                Assert.That(layout.HitNativeEmptyCommand(new Vector2(slot.center.x, layout.Top.center.y)), Is.EqualTo(-1));
+                // The contextual command strip is deliberately unchanged.
+                float contextualWidth = width / (float)ClassicBattleLayout.CommandCount;
+                Assert.That(layout.CommandRect(i).x, Is.EqualTo(i * contextualWidth + 2 * layout.Scale).Within(.001f));
             }
         }
 

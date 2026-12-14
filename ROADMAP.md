@@ -1,7 +1,9 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.16.43 (Classic frontend consolidation candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.7.16.43.1 (Centered Classic empty HUD candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
+
+**0.6.7.16.43.1 — Centered Classic Empty HUD:** H01/H02/H06 — Center the nine native no-selection icons as a single group, preserving source dimensions, spacing, order and command availability. The shared layout supplies draw, tooltip and hit geometry; contextual commands and the remaining HUD are unchanged. Extend existing EditMode geometry assertions and add both screenshot sizes. Runtime visual and input confirmation remains open. See `docs/ck/CK-0.6.7.16.43.1_CENTERED_EMPTY_HUD_CHECKPOINT.md`.
 
 **0.6.7.16.43 — Classic Frontend Consolidation:** H01/H02/H05/H06 — Shared illustrated Classic frontend for the offline screens, with responsive framed sections, ornamental action buttons and the existing menu soundtrack. Random-map setup groups world settings and participant rows; native-map setup shows declared source slots, map overview and a single start action, with technical layers in a collapsed foldout. Settings group graphics, sound, input and language, preserving draft/save/cancel behavior. Profiles show real recorded statistics for the highlighted identity and retain explicit active-profile mutations. Controls and credits are categorized; pause, confirmation and in-match settings retain the battlefield overlay. Added three 4:3 resolution presets (1024x768, 1280x960, 1600x1200). No new gameplay, save-game, multiplayer, Adventure or scenario admission semantics. Source implementation complete for this package; Unity layout, focus, audio continuity and 4:3 runtime validation remain open. See `docs/ck/CK-0.6.7.16.43_CLASSIC_FRONTEND_CHECKPOINT.md`.
 

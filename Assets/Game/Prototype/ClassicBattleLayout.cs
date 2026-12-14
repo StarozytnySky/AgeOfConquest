@@ -12,19 +12,28 @@ namespace Aoc.Prototype
         public const int CommandCount = 11;
         public const int NativeEmptyCommandCount = 9;
 
-        /// <summary>Original empty-menu rectangles from EMPTY_GAUL/ROME.INI: 51px buttons, 20px gaps.</summary>
+        private const float NativeEmptyButtonSize = 51f;
+        private const float NativeEmptyButtonPitch = 71f;
+
+        /// <summary>Center the source nine-button group, excluding any trailing gap.</summary>
+        private float NativeEmptyMenuLeft =>
+            (Width - ((NativeEmptyCommandCount - 1) * NativeEmptyButtonPitch + NativeEmptyButtonSize) * Scale) * .5f;
+
+        /// <summary>Preserve the source 51px buttons and 20px gaps, centered on the bottom strip.</summary>
         public Rect NativeEmptyCommandRect(int index)
         {
             if ((uint)index >= NativeEmptyCommandCount) throw new ArgumentOutOfRangeException(nameof(index));
-            return new Rect(index * 71 * Scale, Bottom.y + Scale, 51 * Scale, 51 * Scale);
+            return new Rect(NativeEmptyMenuLeft + index * NativeEmptyButtonPitch * Scale,
+                Bottom.y + Scale, NativeEmptyButtonSize * Scale, NativeEmptyButtonSize * Scale);
         }
 
-        /// <summary>Resolve the original empty-menu slot without treating the gaps as commands.</summary>
+        /// <summary>Resolve a centered empty-menu slot using the exact drawn rectangles, excluding gaps and margins.</summary>
         public int HitNativeEmptyCommand(Vector2 point)
         {
             if (!Bottom.Contains(point)) return -1;
-            int index = Mathf.FloorToInt(point.x / (71 * Scale));
-            return (uint)index < NativeEmptyCommandCount && NativeEmptyCommandRect(index).Contains(point) ? index : -1;
+            for (int i = 0; i < NativeEmptyCommandCount; i++)
+                if (NativeEmptyCommandRect(i).Contains(point)) return i;
+            return -1;
         }
         public readonly float Width, Height, Scale;
         public readonly bool OriginalSkin;
