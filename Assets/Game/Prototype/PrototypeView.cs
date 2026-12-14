@@ -911,7 +911,7 @@ namespace Aoc.Prototype
                 if (armedCommand >= 0 && (!CommandVisible(armedCommand) || !CommandEnabled(armedCommand))) armedCommand = -1;
                 if (armedCommand >= 0)
                 {
-                    if (BuildingCommandContext) pressedBuildingAction=(buildingCommands[armedCommand].action,buildingCommands[armedCommand].value);
+                    if (BuildingCommandContext) pressedBuildingAction=(buildingCommands[armedCommand].action,buildingCommands[armedCommand].value,buildingCommands[armedCommand].pending>0);
                     commandPress.Capture(CommandContext(), selection);
                 }
             }

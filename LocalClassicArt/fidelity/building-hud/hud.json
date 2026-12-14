@@ -1,0 +1,2462 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "gaul-cmd-building-research-0-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "952f868b5b3b39fc963a62f0f265c584fd4189a125098a35463dab2d9be71ec0",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\DRUID RELATIONS.BMP",
+      "sourceSha256": "b11c10430d62fc5f4e30504aca741acc6ff8e36e63d21dbd51f070fe6aeee4d3",
+      "state": 0
+    },
+    {
+      "id": "gaul-cmd-building-research-0-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "532c341d828d6591827558ef0326027bfe7b171b1119d5149974c90cd357896f",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\DRUID RELATIONS.BMP",
+      "sourceSha256": "b11c10430d62fc5f4e30504aca741acc6ff8e36e63d21dbd51f070fe6aeee4d3",
+      "state": 1
+    },
+    {
+      "id": "gaul-cmd-building-research-0-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "cf66305697f3786cc5826dcc1e7adce032c9355a0a05508d09ea786d3d6c5879",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\DRUID RELATIONS.BMP",
+      "sourceSha256": "b11c10430d62fc5f4e30504aca741acc6ff8e36e63d21dbd51f070fe6aeee4d3",
+      "state": 2
+    },
+    {
+      "id": "gaul-cmd-building-research-1-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "f41ece0d61d722cbfabef06449abe5bb9f76779a47f946a971635828f937506a",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\MASS HEALING.BMP",
+      "sourceSha256": "dac766393a2be28c37c8859e5a2814967e8a76731d9bfc172003228bb94f64e3",
+      "state": 0
+    },
+    {
+      "id": "gaul-cmd-building-research-1-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "f5dda22c2bd3cb6bbede28eca8697f451a304977461dab30a811895246daaa3d",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\MASS HEALING.BMP",
+      "sourceSha256": "dac766393a2be28c37c8859e5a2814967e8a76731d9bfc172003228bb94f64e3",
+      "state": 1
+    },
+    {
+      "id": "gaul-cmd-building-research-1-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "996c26e4befc1086af4e23e83caff0125da349b5abce8f06e394634ebec1ce82",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\MASS HEALING.BMP",
+      "sourceSha256": "dac766393a2be28c37c8859e5a2814967e8a76731d9bfc172003228bb94f64e3",
+      "state": 2
+    },
+    {
+      "id": "gaul-cmd-building-research-2-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "9313a8d374f22654d3c892159669eef2f7470b238c3f99a510dbb7ba2170592e",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\PRIEST ENLIGHTMENT.BMP",
+      "sourceSha256": "b1764487b393cecea7489a87c335fe253cba7515bd340c9b3ed5c08d0cf062ed",
+      "state": 0
+    },
+    {
+      "id": "gaul-cmd-building-research-2-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "53bc36c206810fbc0ebc4aa25e43bdd0bd764735627b5b5c3ed66c124f0a558e",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\PRIEST ENLIGHTMENT.BMP",
+      "sourceSha256": "b1764487b393cecea7489a87c335fe253cba7515bd340c9b3ed5c08d0cf062ed",
+      "state": 1
+    },
+    {
+      "id": "gaul-cmd-building-research-2-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "3cd2eda6fc4bd88102eb28a9db10c444de33922747fd383039a35f308f1d2504",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\PRIEST ENLIGHTMENT.BMP",
+      "sourceSha256": "b1764487b393cecea7489a87c335fe253cba7515bd340c9b3ed5c08d0cf062ed",
+      "state": 2
+    },
+    {
+      "id": "gaul-cmd-building-research-3-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "2617057ac299317fc6f9c5821b51f72a2b309104cf645f44be28d1f4f9c9909a",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\JUPITER.BMP",
+      "sourceSha256": "73ea6d724c4115f11aff1df1088935f1398f37c927f301db67896e2142407ee7",
+      "state": 0
+    },
+    {
+      "id": "gaul-cmd-building-research-3-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "0f4dd67818391224ee317cbb9e2e7d9a8a0210c3eb3ebbeb45297442637dba99",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\JUPITER.BMP",
+      "sourceSha256": "73ea6d724c4115f11aff1df1088935f1398f37c927f301db67896e2142407ee7",
+      "state": 1
+    },
+    {
+      "id": "gaul-cmd-building-research-3-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "834d9e22d857faaf504a5203ae8aa06b684398ec5eface71ce4219cf47167fb6",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\JUPITER.BMP",
+      "sourceSha256": "73ea6d724c4115f11aff1df1088935f1398f37c927f301db67896e2142407ee7",
+      "state": 2
+    },
+    {
+      "id": "gaul-cmd-building-research-4-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "3f0ab93a5d23174a535545aed62440582808fc09bcaac2d69a17516b05ff6b64",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\ARCHER.BMP",
+      "sourceSha256": "c6550a9136a0cf47042fedb3925d72597623ebcb53347fa5487eecda02c021cd",
+      "state": 0
+    },
+    {
+      "id": "gaul-cmd-building-research-4-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "a33898d2be176e4e9a6712e2ed59927afcab86b5d6a42d0a6a54761e1df289fd",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\ARCHER.BMP",
+      "sourceSha256": "c6550a9136a0cf47042fedb3925d72597623ebcb53347fa5487eecda02c021cd",
+      "state": 1
+    },
+    {
+      "id": "gaul-cmd-building-research-4-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "c4caca5c3474e68dd9d9b7357a3b004c747ca06498f6d2516d514a150bd249c9",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\ARCHER.BMP",
+      "sourceSha256": "c6550a9136a0cf47042fedb3925d72597623ebcb53347fa5487eecda02c021cd",
+      "state": 2
+    },
+    {
+      "id": "gaul-cmd-building-research-5-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "4430b5175c4be1ee9f291ceb0f07320f6e90024ae158fdf789605a42fe9f4860",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\GLAD.BMP",
+      "sourceSha256": "9e047d51c780c931ea4fca215d801366fadd9db85998ccef93e7086830e853ce",
+      "state": 0
+    },
+    {
+      "id": "gaul-cmd-building-research-5-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "e9690c1d8601422506c23cc4f61aa3b7ce60ca197ca8cada9b0b3ecc4573801c",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\GLAD.BMP",
+      "sourceSha256": "9e047d51c780c931ea4fca215d801366fadd9db85998ccef93e7086830e853ce",
+      "state": 1
+    },
+    {
+      "id": "gaul-cmd-building-research-5-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "382a76773fa8176f025b08a7cb596f08e3533c1eb4e8cb7920ba013db5d14b4c",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\GLAD.BMP",
+      "sourceSha256": "9e047d51c780c931ea4fca215d801366fadd9db85998ccef93e7086830e853ce",
+      "state": 2
+    },
+    {
+      "id": "gaul-cmd-building-research-6-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "b89289e54ab0ee9e1ba89f14f961b911c26accff25b6096a20fdbabfb4a847f7",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\PRINCIPLE.BMP",
+      "sourceSha256": "bd012606b470e351dd35fc31866ae7dbc384b53d6cf68567564068d0aa6ba92d",
+      "state": 0
+    },
+    {
+      "id": "gaul-cmd-building-research-6-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "1d7c52fc5aecf935c5a2e058b485f94741d731898f745b3dfb140c71c5ad6836",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\PRINCIPLE.BMP",
+      "sourceSha256": "bd012606b470e351dd35fc31866ae7dbc384b53d6cf68567564068d0aa6ba92d",
+      "state": 1
+    },
+    {
+      "id": "gaul-cmd-building-research-6-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "2b01cf6fcf8976f613519ed983920d962f318ac4da487a34b26b234a87bb908f",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\PRINCIPLE.BMP",
+      "sourceSha256": "bd012606b470e351dd35fc31866ae7dbc384b53d6cf68567564068d0aa6ba92d",
+      "state": 2
+    },
+    {
+      "id": "gaul-cmd-building-research-7-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "e0f36069beed37d2c0d3b9b33129c7ab7fc01df7f8722d79c716f787777ad612",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\HORSEMAN.BMP",
+      "sourceSha256": "088fd21f8d43c4efdcdda6e3f8938b6fb89219674cabe07e28a348c4fd47a4bc",
+      "state": 0
+    },
+    {
+      "id": "gaul-cmd-building-research-7-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "6c7c0ab2b384610eb60b701bcd769fd6ae623d286c161552e4243bde9dfae9a5",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\HORSEMAN.BMP",
+      "sourceSha256": "088fd21f8d43c4efdcdda6e3f8938b6fb89219674cabe07e28a348c4fd47a4bc",
+      "state": 1
+    },
+    {
+      "id": "gaul-cmd-building-research-7-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "0d64679dc209913edd490795d9d39faf8cafb19a61cf517736f36aeeeebfd9e7",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\HORSEMAN.BMP",
+      "sourceSha256": "088fd21f8d43c4efdcdda6e3f8938b6fb89219674cabe07e28a348c4fd47a4bc",
+      "state": 2
+    },
+    {
+      "id": "gaul-cmd-building-research-8-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "9b67034badc1361bf5a4eb0282ba133352f24cd18f347e896297012b34c17648",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\PRETORIAN.BMP",
+      "sourceSha256": "6b5f4b4e466681745c5ec187287759e64ba1210bf81dc7c7b480a8137965165c",
+      "state": 0
+    },
+    {
+      "id": "gaul-cmd-building-research-8-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "e0e228aed7c771ac38461dacaf0a9c372ca1b579812b871c3cc286cd7c9f21ef",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\PRETORIAN.BMP",
+      "sourceSha256": "6b5f4b4e466681745c5ec187287759e64ba1210bf81dc7c7b480a8137965165c",
+      "state": 1
+    },
+    {
+      "id": "gaul-cmd-building-research-8-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "b11e1a15fdc3e2108155de3503181824096f61b2da6eea92e244a4aca0435e48",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\PRETORIAN.BMP",
+      "sourceSha256": "6b5f4b4e466681745c5ec187287759e64ba1210bf81dc7c7b480a8137965165c",
+      "state": 2
+    },
+    {
+      "id": "gaul-cmd-building-research-9-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "b040cc7787289b293cb41fd6afe4f5dab283793bb24e9eca16e4776de4c9fb74",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\STEEL WEAPONS.BMP",
+      "sourceSha256": "5140665999ae82cfba07f4006ef99c5270f73f86b1a8170e8464a643b675c7fc",
+      "state": 0
+    },
+    {
+      "id": "gaul-cmd-building-research-9-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "3febd05fc34833cd6b1f4947440b8f7f32d9db49d101d6fe5bb389c6d4fca9fd",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\STEEL WEAPONS.BMP",
+      "sourceSha256": "5140665999ae82cfba07f4006ef99c5270f73f86b1a8170e8464a643b675c7fc",
+      "state": 1
+    },
+    {
+      "id": "gaul-cmd-building-research-9-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "f4340637dbb1f048b70b9e1bfc2dfcbd6080e55b27c5d1f32aa63195a4cbe906",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\STEEL WEAPONS.BMP",
+      "sourceSha256": "5140665999ae82cfba07f4006ef99c5270f73f86b1a8170e8464a643b675c7fc",
+      "state": 2
+    },
+    {
+      "id": "gaul-cmd-building-research-10-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "a9953b79f100b99bc8460520de500a1a650cf6f4a653942703723b23b81e4018",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\AXES.BMP",
+      "sourceSha256": "1900883d9c44f17daa0e1d77f8bebe408a4e4b77af68d89b725ed7006cb20225",
+      "state": 0
+    },
+    {
+      "id": "gaul-cmd-building-research-10-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "a838c8a7688e1c6eccaefe3bd012e3c072436b75d9505d9eb9bcc86251aac720",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\AXES.BMP",
+      "sourceSha256": "1900883d9c44f17daa0e1d77f8bebe408a4e4b77af68d89b725ed7006cb20225",
+      "state": 1
+    },
+    {
+      "id": "gaul-cmd-building-research-10-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "881f2d864dcdfd5f6a0cb6bdb9ec6f77fd4a9c27fd5b79dc3a1b2141a928e319",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\AXES.BMP",
+      "sourceSha256": "1900883d9c44f17daa0e1d77f8bebe408a4e4b77af68d89b725ed7006cb20225",
+      "state": 2
+    },
+    {
+      "id": "gaul-cmd-building-research-11-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "94570127e8fa13cc70c95bac3d4dd71b0f18da5e5ed3b212da6820d44324a672",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\SPEARS.BMP",
+      "sourceSha256": "cf1c81f065289660f75cd1a2f91473732b9a2ad509ce0e79e056f5e781ce3b05",
+      "state": 0
+    },
+    {
+      "id": "gaul-cmd-building-research-11-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "d0db01eed177b3efb63eebe7c854adc65cacd9801bab8816b0ee40ddb338db6f",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\SPEARS.BMP",
+      "sourceSha256": "cf1c81f065289660f75cd1a2f91473732b9a2ad509ce0e79e056f5e781ce3b05",
+      "state": 1
+    },
+    {
+      "id": "gaul-cmd-building-research-11-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "edd8b402ac7a985989a7300b74c004a7c890721a2120f1a76baa24b15ec6c523",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\SPEARS.BMP",
+      "sourceSha256": "cf1c81f065289660f75cd1a2f91473732b9a2ad509ce0e79e056f5e781ce3b05",
+      "state": 2
+    },
+    {
+      "id": "gaul-cmd-building-research-12-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "f11c0f3275fa123171a491431122dc8f1b5d09fce538d4c838924134c1d25499",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\HORSE SHOES.BMP",
+      "sourceSha256": "f75a0ecfd5c5e6a90b9417d9f4c0d3397c5a2d6a358d77c7ea016f13c87a3a21",
+      "state": 0
+    },
+    {
+      "id": "gaul-cmd-building-research-12-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "a969035bca6ca829676d7343865e74548ff42659510633070e217ecb650f4131",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\HORSE SHOES.BMP",
+      "sourceSha256": "f75a0ecfd5c5e6a90b9417d9f4c0d3397c5a2d6a358d77c7ea016f13c87a3a21",
+      "state": 1
+    },
+    {
+      "id": "gaul-cmd-building-research-12-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "0aa4394cc96ac6d6a92180cdc628b44c084e845ccaa3f8e1bba74ea024192ad1",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\HORSE SHOES.BMP",
+      "sourceSha256": "f75a0ecfd5c5e6a90b9417d9f4c0d3397c5a2d6a358d77c7ea016f13c87a3a21",
+      "state": 2
+    },
+    {
+      "id": "gaul-cmd-building-research-13-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "e74118547e04a2cdf8a47ca5c586ee3961af6bf0643703f4acab045c61395b59",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\WBREAST.BMP",
+      "sourceSha256": "9aba851422cb6423c6645844e9ff754270afb90522e76040bf4451bcbe4e19d1",
+      "state": 0
+    },
+    {
+      "id": "gaul-cmd-building-research-13-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "b09292c4abe45ea5a1eb54859f932ce9f85f44c200c899b656024b6022fbfe1a",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\WBREAST.BMP",
+      "sourceSha256": "9aba851422cb6423c6645844e9ff754270afb90522e76040bf4451bcbe4e19d1",
+      "state": 1
+    },
+    {
+      "id": "gaul-cmd-building-research-13-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "471d9d7dcd07eed26cd939a78ea575c28de95864d13d7b905bb6b65a988ac634",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\WBREAST.BMP",
+      "sourceSha256": "9aba851422cb6423c6645844e9ff754270afb90522e76040bf4451bcbe4e19d1",
+      "state": 2
+    },
+    {
+      "id": "gaul-cmd-building-research-14-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "c397d040648b3ba0ea0efe4c09177a4c1444a6fcba9353c7e691c8b69635aebe",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\BARRACK1.BMP",
+      "sourceSha256": "b9cd40bc6504e8a703d8c235e204b90c411f8fda084b26202494f91078a22dc0",
+      "state": 0
+    },
+    {
+      "id": "gaul-cmd-building-research-14-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "98a4b972ddbcd29c68c59787432c31635f36747446cd965f1e2b569f4db5840e",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\BARRACK1.BMP",
+      "sourceSha256": "b9cd40bc6504e8a703d8c235e204b90c411f8fda084b26202494f91078a22dc0",
+      "state": 1
+    },
+    {
+      "id": "gaul-cmd-building-research-14-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "b4e4511c818e2d04f1b7c9c893956b2c44daa6090daeba947b2b762b9453359d",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\BARRACK1.BMP",
+      "sourceSha256": "b9cd40bc6504e8a703d8c235e204b90c411f8fda084b26202494f91078a22dc0",
+      "state": 2
+    },
+    {
+      "id": "gaul-cmd-building-research-15-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "68c45f3fa702b1b4a7a5770a58624ee0666f6ad296126c27fdb32ff6eb0af56c",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\BARRACK2.BMP",
+      "sourceSha256": "4f592da9d00b076d595cbba0c87f2d97857d245227fb8eaeddd2a75a3117e1a4",
+      "state": 0
+    },
+    {
+      "id": "gaul-cmd-building-research-15-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "ec6cccbcfab7fcca9bd4ad2a1f621057ef89f6d09ff81ff0fcaf61b19951e5f2",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\BARRACK2.BMP",
+      "sourceSha256": "4f592da9d00b076d595cbba0c87f2d97857d245227fb8eaeddd2a75a3117e1a4",
+      "state": 1
+    },
+    {
+      "id": "gaul-cmd-building-research-15-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "5d186ff9a3e40a20b543beaf3eb6893a001269e135e8abbf7e8d0063c7a98b43",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\BARRACK2.BMP",
+      "sourceSha256": "4f592da9d00b076d595cbba0c87f2d97857d245227fb8eaeddd2a75a3117e1a4",
+      "state": 2
+    },
+    {
+      "id": "gaul-cmd-building-research-16-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "b806b5b9153fd0d7431ac019b74755749a26a9051ec300ba6649ae5d6d8def92",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\BARRACK3.BMP",
+      "sourceSha256": "2edbe51352cd0bbde52cdcaa7b5ec8a60a7f85e0eb5ca39bfda9d4ba3c8d0d71",
+      "state": 0
+    },
+    {
+      "id": "gaul-cmd-building-research-16-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "4888f48ea8a61598ad04952d47dce0842380db713c3292868591de7960388936",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\BARRACK3.BMP",
+      "sourceSha256": "2edbe51352cd0bbde52cdcaa7b5ec8a60a7f85e0eb5ca39bfda9d4ba3c8d0d71",
+      "state": 1
+    },
+    {
+      "id": "gaul-cmd-building-research-16-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "e940504850bff94d17024295072cb1cd3f74fd82bd4952b270c0bfbebab3568f",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\BARRACK3.BMP",
+      "sourceSha256": "2edbe51352cd0bbde52cdcaa7b5ec8a60a7f85e0eb5ca39bfda9d4ba3c8d0d71",
+      "state": 2
+    },
+    {
+      "id": "gaul-cmd-building-research-17-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "b806b5b9153fd0d7431ac019b74755749a26a9051ec300ba6649ae5d6d8def92",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\BARRACK3.BMP",
+      "sourceSha256": "2edbe51352cd0bbde52cdcaa7b5ec8a60a7f85e0eb5ca39bfda9d4ba3c8d0d71",
+      "state": 0
+    },
+    {
+      "id": "gaul-cmd-building-research-17-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "4888f48ea8a61598ad04952d47dce0842380db713c3292868591de7960388936",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\BARRACK3.BMP",
+      "sourceSha256": "2edbe51352cd0bbde52cdcaa7b5ec8a60a7f85e0eb5ca39bfda9d4ba3c8d0d71",
+      "state": 1
+    },
+    {
+      "id": "gaul-cmd-building-research-17-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "e940504850bff94d17024295072cb1cd3f74fd82bd4952b270c0bfbebab3568f",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\BARRACK3.BMP",
+      "sourceSha256": "2edbe51352cd0bbde52cdcaa7b5ec8a60a7f85e0eb5ca39bfda9d4ba3c8d0d71",
+      "state": 2
+    },
+    {
+      "id": "gaul-cmd-building-research-18-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "fc9cb6493e9f715d4f81b7e5757258b697f80d95626021b8cc5bfcefb24f7f48",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\FREE BEER.BMP",
+      "sourceSha256": "136b5d0d63f3494fb9cae57ca461cd5af68948a7a2ef1a869258c46e5f83ce98",
+      "state": 0
+    },
+    {
+      "id": "gaul-cmd-building-research-18-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "33f3d7c26879b23fc9d7e4140ffb831b5f92d11947e7564eca9e68046ec978b1",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\FREE BEER.BMP",
+      "sourceSha256": "136b5d0d63f3494fb9cae57ca461cd5af68948a7a2ef1a869258c46e5f83ce98",
+      "state": 1
+    },
+    {
+      "id": "gaul-cmd-building-research-18-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "66814e4237196fb008cf9fc87ffc759dcec2a6930920560dedded1a130191311",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\FREE BEER.BMP",
+      "sourceSha256": "136b5d0d63f3494fb9cae57ca461cd5af68948a7a2ef1a869258c46e5f83ce98",
+      "state": 2
+    },
+    {
+      "id": "gaul-cmd-building-research-19-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "58acd0c730367986f1fb1af7b2d0be19f7d4cedde55ba7463958f4bce7a3b36f",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\FREE WINE.BMP",
+      "sourceSha256": "bbc31f111aad6bd161e4e0a76adb723938bc835189df40ee4a14dc84ffef73d8",
+      "state": 0
+    },
+    {
+      "id": "gaul-cmd-building-research-19-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "5e4a5710029eb90412cd8f550535d2119f350ea95aa128aaba2a32689fa07969",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\FREE WINE.BMP",
+      "sourceSha256": "bbc31f111aad6bd161e4e0a76adb723938bc835189df40ee4a14dc84ffef73d8",
+      "state": 1
+    },
+    {
+      "id": "gaul-cmd-building-research-19-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "cb3c66ed09d5d84c7a43295bcd69acfdf4a3698ed3a08608f53a5b3e57faa40d",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\FREE WINE.BMP",
+      "sourceSha256": "bbc31f111aad6bd161e4e0a76adb723938bc835189df40ee4a14dc84ffef73d8",
+      "state": 2
+    },
+    {
+      "id": "gaul-cmd-building-research-20-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "ae1b7082402933b596e4d75036600f9dd52b3395826dfbf4c64cea00c5ccfa8e",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\IMPORT HORSES.BMP",
+      "sourceSha256": "116c75c225ed25c677aef4e46518aa6891c0e73383a2264846e09b83078dc35a",
+      "state": 0
+    },
+    {
+      "id": "gaul-cmd-building-research-20-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "1e51498de910921576c098c18ab8ac4b6aaf9a3fc5836bc79b5c6809c5c99071",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\IMPORT HORSES.BMP",
+      "sourceSha256": "116c75c225ed25c677aef4e46518aa6891c0e73383a2264846e09b83078dc35a",
+      "state": 1
+    },
+    {
+      "id": "gaul-cmd-building-research-20-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "7d5c1342c2e92d03243e0ffec121c424bb417dd2a56f1c25b3c6c4eebba795e9",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\IMPORT HORSES.BMP",
+      "sourceSha256": "116c75c225ed25c677aef4e46518aa6891c0e73383a2264846e09b83078dc35a",
+      "state": 2
+    },
+    {
+      "id": "gaul-cmd-building-research-21-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "390784acdaf7c9b85bdfa7836bb31620d2fffda8611937f7dd779c2d5f72e196",
+      "source": "INTERFACE\\CMDBAR\\ACTIONS\\BUY MAPS.BMP",
+      "sourceSha256": "e381f86f2271d5fee2ab392c3fd87523f19678bc827abb337aec3b2e9af5573b",
+      "state": 0
+    },
+    {
+      "id": "gaul-cmd-building-research-21-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "1664b5feeb447bb6be09fd10a553dbb4db65149662fd9ac74bf6013de4f47660",
+      "source": "INTERFACE\\CMDBAR\\ACTIONS\\BUY MAPS.BMP",
+      "sourceSha256": "e381f86f2271d5fee2ab392c3fd87523f19678bc827abb337aec3b2e9af5573b",
+      "state": 1
+    },
+    {
+      "id": "gaul-cmd-building-research-21-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "6e54cc7cc8526869e9faf752a8dcab28cb97754a8f09248aff5f5cc4a97b06bc",
+      "source": "INTERFACE\\CMDBAR\\ACTIONS\\BUY MAPS.BMP",
+      "sourceSha256": "e381f86f2271d5fee2ab392c3fd87523f19678bc827abb337aec3b2e9af5573b",
+      "state": 2
+    },
+    {
+      "id": "gaul-cmd-building-research-22-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "589f8d35de3bdbaf32b59d665c0b17c9a0ea226872daa66ddfe4993126ccb247",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\FOOD TAX.BMP",
+      "sourceSha256": "b21fa29928031193613e7ae890b41886fba65eb771ad1c7c543c4330a17d6de7",
+      "state": 0
+    },
+    {
+      "id": "gaul-cmd-building-research-22-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "70840ae7cf3008e659edfe2d0f62b0d2b3faa602cca5e59d67371d5a0723d027",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\FOOD TAX.BMP",
+      "sourceSha256": "b21fa29928031193613e7ae890b41886fba65eb771ad1c7c543c4330a17d6de7",
+      "state": 1
+    },
+    {
+      "id": "gaul-cmd-building-research-22-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "4236febf272d1d56b247e79ffa61dc65b2c1096620aed0d84cff2d306e858ec8",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\FOOD TAX.BMP",
+      "sourceSha256": "b21fa29928031193613e7ae890b41886fba65eb771ad1c7c543c4330a17d6de7",
+      "state": 2
+    },
+    {
+      "id": "gaul-cmd-building-research-23-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "e98512be4ecf3f09e2abb1bdd1d4b5041d7fc108f72528bb2db63f75b8b07e46",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\ROUTES.BMP",
+      "sourceSha256": "f44196e7a4201b1abbf8ac16e36cb4107db83444a8cc71ea7bf9df8343bbcde1",
+      "state": 0
+    },
+    {
+      "id": "gaul-cmd-building-research-23-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "861060aafe5177479a56ff8074fc7ed3228dc05c6c56fef9233b261223e76362",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\ROUTES.BMP",
+      "sourceSha256": "f44196e7a4201b1abbf8ac16e36cb4107db83444a8cc71ea7bf9df8343bbcde1",
+      "state": 1
+    },
+    {
+      "id": "gaul-cmd-building-research-23-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "a50e482dda12f9ce4f7e25739abde7f5f3a752a2d4ad8cada53c15b34bee48dd",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\ROUTES.BMP",
+      "sourceSha256": "f44196e7a4201b1abbf8ac16e36cb4107db83444a8cc71ea7bf9df8343bbcde1",
+      "state": 2
+    },
+    {
+      "id": "gaul-cmd-building-research-24-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "06a59504a407844d6ff86dabc338170895e41e2d9a6cdc30a1ade58ff6fd367d",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\HERB AMULETS OF LUCK.BMP",
+      "sourceSha256": "d3c1633a5cd8072a9d9524ebd8ab31ec2e9655d83a6d80879a96490d49803736",
+      "state": 0
+    },
+    {
+      "id": "gaul-cmd-building-research-24-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "01d32f62eff7c56ed4bc83f636412ecfec73205c098e00af648853538ee6b07c",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\HERB AMULETS OF LUCK.BMP",
+      "sourceSha256": "d3c1633a5cd8072a9d9524ebd8ab31ec2e9655d83a6d80879a96490d49803736",
+      "state": 1
+    },
+    {
+      "id": "gaul-cmd-building-research-24-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "d1a312975f48c1ba9b25ef94fea3f4a7edb15aa42ceccc6fe832a3ed69c8d640",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\HERB AMULETS OF LUCK.BMP",
+      "sourceSha256": "d3c1633a5cd8072a9d9524ebd8ab31ec2e9655d83a6d80879a96490d49803736",
+      "state": 2
+    },
+    {
+      "id": "gaul-cmd-building-research-25-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "e8eb9f9b077a2a1a024f630507f03f87df79757a7ba782e702fda2760adf46f2",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\BELT OF MIGHT.BMP",
+      "sourceSha256": "b7434d65c77491f1950cc8d6e2f8cac39c113ddf9ae9789e2827806aeb050adc",
+      "state": 0
+    },
+    {
+      "id": "gaul-cmd-building-research-25-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "f4e2f54ec6420e3f6818ecef375c6670474b2a8d3bafebc7d71776ef76464998",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\BELT OF MIGHT.BMP",
+      "sourceSha256": "b7434d65c77491f1950cc8d6e2f8cac39c113ddf9ae9789e2827806aeb050adc",
+      "state": 1
+    },
+    {
+      "id": "gaul-cmd-building-research-25-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "993cfecaf3f8c5e8b0d8bea0075e08603b664dcb1be9de35ba59f2747d947965",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\BELT OF MIGHT.BMP",
+      "sourceSha256": "b7434d65c77491f1950cc8d6e2f8cac39c113ddf9ae9789e2827806aeb050adc",
+      "state": 2
+    },
+    {
+      "id": "gaul-cmd-building-research-26-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "762f755e7e59d51cc3ea6e21c792a60ce643bb86a2e9033acbb6bf82b4536705",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\FIGHTS.BMP",
+      "sourceSha256": "f2730fa51b80df5d6b1b55dda04b177916f6dc7a815e6ba1e53f09048c6a7938",
+      "state": 0
+    },
+    {
+      "id": "gaul-cmd-building-research-26-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "ec18c985c6be7ace45b9a5ebb784311da75d9b109fd076e808d13083706a7873",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\FIGHTS.BMP",
+      "sourceSha256": "f2730fa51b80df5d6b1b55dda04b177916f6dc7a815e6ba1e53f09048c6a7938",
+      "state": 1
+    },
+    {
+      "id": "gaul-cmd-building-research-26-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "7447c03c9f985f17db5e9acfe1da5a65cff433f2f2bbd32a888e53cc53dc6167",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\FIGHTS.BMP",
+      "sourceSha256": "f2730fa51b80df5d6b1b55dda04b177916f6dc7a815e6ba1e53f09048c6a7938",
+      "state": 2
+    },
+    {
+      "id": "gaul-cmd-building-research-27-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "a8660b5136a5c4bba4a1a540c41af209fabeb7e161098d216215d68335340423",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\GLADIATOR SHOW.BMP",
+      "sourceSha256": "2800062c523a496d16ee992042dbf42dbe0382e79c1085cde51323ef675e4491",
+      "state": 0
+    },
+    {
+      "id": "gaul-cmd-building-research-27-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "430d151b1268bce3a162b2fef85db37ca3fc5aa2461b77c3d7c515bc61951da4",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\GLADIATOR SHOW.BMP",
+      "sourceSha256": "2800062c523a496d16ee992042dbf42dbe0382e79c1085cde51323ef675e4491",
+      "state": 1
+    },
+    {
+      "id": "gaul-cmd-building-research-27-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "ebf72d836fecdc1dc6bac16d9d2b065a7fe869ab7f7cab2d3b5160e4c9431a8b",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\GLADIATOR SHOW.BMP",
+      "sourceSha256": "2800062c523a496d16ee992042dbf42dbe0382e79c1085cde51323ef675e4491",
+      "state": 2
+    },
+    {
+      "id": "gaul-cmd-building-research-28-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "e1caacb9b5891c835ba790a3920199f9a8567e4066d87a30bbf419409f8db3b4",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\TRAINING.BMP",
+      "sourceSha256": "c2f78d54980d6a19e2059779c9e7adac55620591f5b903ed6186f8ed160cf5e1",
+      "state": 0
+    },
+    {
+      "id": "gaul-cmd-building-research-28-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "1e55ad063adaf4f9edeefef228d8307d9e16394fa332653af9ff9d91f8d43cb5",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\TRAINING.BMP",
+      "sourceSha256": "c2f78d54980d6a19e2059779c9e7adac55620591f5b903ed6186f8ed160cf5e1",
+      "state": 1
+    },
+    {
+      "id": "gaul-cmd-building-research-28-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "1384dadd7f2722945312ea199a159b88fb796298117fc0e9cdec250f576ef5b1",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\TRAINING.BMP",
+      "sourceSha256": "c2f78d54980d6a19e2059779c9e7adac55620591f5b903ed6186f8ed160cf5e1",
+      "state": 2
+    },
+    {
+      "id": "gaul-cmd-building-research-29-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "e1caacb9b5891c835ba790a3920199f9a8567e4066d87a30bbf419409f8db3b4",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\TRAINING.BMP",
+      "sourceSha256": "c2f78d54980d6a19e2059779c9e7adac55620591f5b903ed6186f8ed160cf5e1",
+      "state": 0
+    },
+    {
+      "id": "gaul-cmd-building-research-29-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "1e55ad063adaf4f9edeefef228d8307d9e16394fa332653af9ff9d91f8d43cb5",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\TRAINING.BMP",
+      "sourceSha256": "c2f78d54980d6a19e2059779c9e7adac55620591f5b903ed6186f8ed160cf5e1",
+      "state": 1
+    },
+    {
+      "id": "gaul-cmd-building-research-29-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "1384dadd7f2722945312ea199a159b88fb796298117fc0e9cdec250f576ef5b1",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\TRAINING.BMP",
+      "sourceSha256": "c2f78d54980d6a19e2059779c9e7adac55620591f5b903ed6186f8ed160cf5e1",
+      "state": 2
+    },
+    {
+      "id": "gaul-cmd-building-research-30-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "dcbf3f2245aba56c926ecc5fb6b9ca3aa168ee641149a856f4b7ebf84e12f76f",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\ADVANCED TRAINING.BMP",
+      "sourceSha256": "7e6419a655e0e431dc3632362c6a7fd16ac51237330cbfcba84f8f6f47c020a7",
+      "state": 0
+    },
+    {
+      "id": "gaul-cmd-building-research-30-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "47328d1b568f52c1d82ddd5ae4f2a740b1b0bc0c83c12cb7a6e6c2ac3d3aa6de",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\ADVANCED TRAINING.BMP",
+      "sourceSha256": "7e6419a655e0e431dc3632362c6a7fd16ac51237330cbfcba84f8f6f47c020a7",
+      "state": 1
+    },
+    {
+      "id": "gaul-cmd-building-research-30-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "94461e11f04e79d515b9f041ecb4b493c0a37fbe502bc45109238f62e1fad54e",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\ADVANCED TRAINING.BMP",
+      "sourceSha256": "7e6419a655e0e431dc3632362c6a7fd16ac51237330cbfcba84f8f6f47c020a7",
+      "state": 2
+    },
+    {
+      "id": "gaul-cmd-building-research-31-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "dcbf3f2245aba56c926ecc5fb6b9ca3aa168ee641149a856f4b7ebf84e12f76f",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\ADVANCED TRAINING.BMP",
+      "sourceSha256": "7e6419a655e0e431dc3632362c6a7fd16ac51237330cbfcba84f8f6f47c020a7",
+      "state": 0
+    },
+    {
+      "id": "gaul-cmd-building-research-31-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "47328d1b568f52c1d82ddd5ae4f2a740b1b0bc0c83c12cb7a6e6c2ac3d3aa6de",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\ADVANCED TRAINING.BMP",
+      "sourceSha256": "7e6419a655e0e431dc3632362c6a7fd16ac51237330cbfcba84f8f6f47c020a7",
+      "state": 1
+    },
+    {
+      "id": "gaul-cmd-building-research-31-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "94461e11f04e79d515b9f041ecb4b493c0a37fbe502bc45109238f62e1fad54e",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\ADVANCED TRAINING.BMP",
+      "sourceSha256": "7e6419a655e0e431dc3632362c6a7fd16ac51237330cbfcba84f8f6f47c020a7",
+      "state": 2
+    },
+    {
+      "id": "gaul-cmd-building-research-32-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "806f1d42f2eaaf7e01d62dd05616138770ae65b500f14ae1862610c16cd27028",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\MASER TRAINING.BMP",
+      "sourceSha256": "d31362604ff99a050632276bec96e2daabc149551f24dba93d4769a4f084382c",
+      "state": 0
+    },
+    {
+      "id": "gaul-cmd-building-research-32-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "3c724cbc1bac8c36ec1b1e91f08d63b3db0dffb60f95216ae8eed9ff0adfecb8",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\MASER TRAINING.BMP",
+      "sourceSha256": "d31362604ff99a050632276bec96e2daabc149551f24dba93d4769a4f084382c",
+      "state": 1
+    },
+    {
+      "id": "gaul-cmd-building-research-32-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "27056b8fafeff5cb77a62ef64b6e61b2e946d5005e94fb3ccdd63318a2494684",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\MASER TRAINING.BMP",
+      "sourceSha256": "d31362604ff99a050632276bec96e2daabc149551f24dba93d4769a4f084382c",
+      "state": 2
+    },
+    {
+      "id": "gaul-cmd-building-research-33-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "9267948dee720be35d63c8edb64a662d44f7ca93cb50daab0b335e17c8ff8e3a",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\SHRINE OF TOR.BMP",
+      "sourceSha256": "1281426bcf11a7c1b353153c0fc81634707673b93e658c0d94edfbbe9b6db8d1",
+      "state": 0
+    },
+    {
+      "id": "gaul-cmd-building-research-33-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "da079758d782aa66fabf3207a8e11c15a1239bcc0c4c3b78c108b03f6dcb4740",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\SHRINE OF TOR.BMP",
+      "sourceSha256": "1281426bcf11a7c1b353153c0fc81634707673b93e658c0d94edfbbe9b6db8d1",
+      "state": 1
+    },
+    {
+      "id": "gaul-cmd-building-research-33-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "f235965612066e02100e17e531cba4310da78b3d1b4ad8f55abfb069b876dae4",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\SHRINE OF TOR.BMP",
+      "sourceSha256": "1281426bcf11a7c1b353153c0fc81634707673b93e658c0d94edfbbe9b6db8d1",
+      "state": 2
+    },
+    {
+      "id": "gaul-cmd-building-research-34-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "948c792e8e73e58ccfc24f3fd205d5801ca213b990ba9e0a5dd5abf68d05193b",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\SUPER CHAMPIONS.BMP",
+      "sourceSha256": "b9cca2abb2a4baf9adc4a666cc32842d903a1d0a986112fdf111b783581f8ad7",
+      "state": 0
+    },
+    {
+      "id": "gaul-cmd-building-research-34-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "7efceffcbb8269b16830abc8d0f386e995ea36bb022820c560b4d0e34df0628a",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\SUPER CHAMPIONS.BMP",
+      "sourceSha256": "b9cca2abb2a4baf9adc4a666cc32842d903a1d0a986112fdf111b783581f8ad7",
+      "state": 1
+    },
+    {
+      "id": "gaul-cmd-building-research-34-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "3bab4c668dba30d4c01c2ced5003d205e397ccfdecea29d10b0adbf12bb0cf1d",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\SUPER CHAMPIONS.BMP",
+      "sourceSha256": "b9cca2abb2a4baf9adc4a666cc32842d903a1d0a986112fdf111b783581f8ad7",
+      "state": 2
+    },
+    {
+      "id": "gaul-cmd-building-research-35-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "7878e8fc9bececff5c38f56ef84da28c58762f0a0c22704919179fba5341cf37",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\MILITARY ACADEMY.BMP",
+      "sourceSha256": "4793afb6780ce92c946a0043e44dc3acda9d24b6653052fc29bfbba9c48d59d4",
+      "state": 0
+    },
+    {
+      "id": "gaul-cmd-building-research-35-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "d0d2fe3762c32af0cd173630c440d0dbf36d18a9c8d512bd56f3599ef25ec71b",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\MILITARY ACADEMY.BMP",
+      "sourceSha256": "4793afb6780ce92c946a0043e44dc3acda9d24b6653052fc29bfbba9c48d59d4",
+      "state": 1
+    },
+    {
+      "id": "gaul-cmd-building-research-35-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "6c8b793ed51ca35a05871c940cbcd4488cd143332966ac0a9c058b636a70f458",
+      "source": "INTERFACE\\CMDBAR\\UPGRADES\\MILITARY ACADEMY.BMP",
+      "sourceSha256": "4793afb6780ce92c946a0043e44dc3acda9d24b6653052fc29bfbba9c48d59d4",
+      "state": 2
+    },
+    {
+      "id": "gaul-cmd-building-research-36-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "6e6174e6dc44b8b217b1deb49bd06694704e68f89aebafd5008afebc1ac5553d",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\GHOST.BMP",
+      "sourceSha256": "5c6e57e1dd2a60b466da70ea6d488dd46cd767ddcf95ac1f4b1c225b878449d3",
+      "state": 0
+    },
+    {
+      "id": "gaul-cmd-building-research-36-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "ee82b53d8c445bed10b23f830efab0fca0064f5f9050b4969ee532c104e87e0c",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\GHOST.BMP",
+      "sourceSha256": "5c6e57e1dd2a60b466da70ea6d488dd46cd767ddcf95ac1f4b1c225b878449d3",
+      "state": 1
+    },
+    {
+      "id": "gaul-cmd-building-research-36-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "765bf6969a6418462e314e9399ef83bb7021665d61c35f5c64f4a5fb8284597d",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\GHOST.BMP",
+      "sourceSha256": "5c6e57e1dd2a60b466da70ea6d488dd46cd767ddcf95ac1f4b1c225b878449d3",
+      "state": 2
+    },
+    {
+      "id": "gaul-cmd-building-research-37-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "2a703758ec97b5367af1e08cc3028a8ff380f7d2fe7dfd16d334c2774d2ff0df",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\HIDE.BMP",
+      "sourceSha256": "b08b45a5f5f268e1b8170b6aaded69afce4ede2c7b04a0aff1a1d5c6acb4e543",
+      "state": 0
+    },
+    {
+      "id": "gaul-cmd-building-research-37-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "105cbebde51559e02ec3ddf1be2506f507dcdaba36597130615e26af0e311cf1",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\HIDE.BMP",
+      "sourceSha256": "b08b45a5f5f268e1b8170b6aaded69afce4ede2c7b04a0aff1a1d5c6acb4e543",
+      "state": 1
+    },
+    {
+      "id": "gaul-cmd-building-research-37-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "10a81f9fa1959c1e53562f60751959d7c8d41e82355daed933bec0e940f3bc99",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\HIDE.BMP",
+      "sourceSha256": "b08b45a5f5f268e1b8170b6aaded69afce4ede2c7b04a0aff1a1d5c6acb4e543",
+      "state": 2
+    },
+    {
+      "id": "gaul-cmd-building-research-38-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "0976f03fd1d1da7f0a5322ff2761c3bfe69051e5e2fba4de94c80e4616b97a65",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\MIST.BMP",
+      "sourceSha256": "dc8ce1a3897658c14ed5260886522c57e8ab4afb876c73bc38a803c114ec5147",
+      "state": 0
+    },
+    {
+      "id": "gaul-cmd-building-research-38-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "b2ae8d2250a386184c85dd18ce5535393b84fb439d77715d9f719b302fb6a458",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\MIST.BMP",
+      "sourceSha256": "dc8ce1a3897658c14ed5260886522c57e8ab4afb876c73bc38a803c114ec5147",
+      "state": 1
+    },
+    {
+      "id": "gaul-cmd-building-research-38-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "b4aaada3ed65b3b96a3e0b6e6a09fc0da8f4142ca5c7076aedecb66b8c837089",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\MIST.BMP",
+      "sourceSha256": "dc8ce1a3897658c14ed5260886522c57e8ab4afb876c73bc38a803c114ec5147",
+      "state": 2
+    },
+    {
+      "id": "gaul-cmd-building-research-39-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "ea66ab87c584fa6dfe354cbdcad95041379b8dfbc83ae9cc305bb8a8d19f732b",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\POSSESS.BMP",
+      "sourceSha256": "119550aa776a05dbe6c658ef1db176b6411d5c8a890643a953bb01d0082ec973",
+      "state": 0
+    },
+    {
+      "id": "gaul-cmd-building-research-39-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "5ff131e963a4166e7a9cde02d132ef930e72aa1884cbeed4577aea4b08fbe976",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\POSSESS.BMP",
+      "sourceSha256": "119550aa776a05dbe6c658ef1db176b6411d5c8a890643a953bb01d0082ec973",
+      "state": 1
+    },
+    {
+      "id": "gaul-cmd-building-research-39-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "e7c42a05e43749c1b538c93b8dedee682b29e5536ee2ed8c159cb36ee4eb33f2",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\POSSESS.BMP",
+      "sourceSha256": "119550aa776a05dbe6c658ef1db176b6411d5c8a890643a953bb01d0082ec973",
+      "state": 2
+    },
+    {
+      "id": "gaul-cmd-building-research-40-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "49bf499872d81ad508fa9c967637065f4848aa11c24c3b9675860e360f6a456c",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\BATTLE LIBRARY.BMP",
+      "sourceSha256": "742e916e7e144976d2e30989a08b1c7f571938cc16ccc23b7c2fd06598671237",
+      "state": 0
+    },
+    {
+      "id": "gaul-cmd-building-research-40-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "a764e814f0f92e5894479750c5595e352b9b1a68d071f19312610d8f9adca36c",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\BATTLE LIBRARY.BMP",
+      "sourceSha256": "742e916e7e144976d2e30989a08b1c7f571938cc16ccc23b7c2fd06598671237",
+      "state": 1
+    },
+    {
+      "id": "gaul-cmd-building-research-40-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "711067564e5b05b594df9ca7e3cf2fabc62a6e4212fa086649591aa84907b2d5",
+      "source": "INTERFACE\\CMDBAR\\RESEARCH\\BATTLE LIBRARY.BMP",
+      "sourceSha256": "742e916e7e144976d2e30989a08b1c7f571938cc16ccc23b7c2fd06598671237",
+      "state": 2
+    },
+    {
+      "id": "gaul-cmd-building-food-mule-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "591ba6f9a8a34e02fe8b56d17135f06dd94f78b5c222919bffe935cff0e9916c",
+      "source": "INTERFACE\\CMDBAR\\ACTIONS\\CREATE MULE FOOD.BMP",
+      "sourceSha256": "5ec0354b1bc3a52f602864ba288f1d08e131147ee887146b56a029bbd34cdf51",
+      "state": 0
+    },
+    {
+      "id": "gaul-cmd-building-food-mule-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "a792cb219d962fcd076e503bf3520aa40f99c715467beb49146c1d3da8a58171",
+      "source": "INTERFACE\\CMDBAR\\ACTIONS\\CREATE MULE FOOD.BMP",
+      "sourceSha256": "5ec0354b1bc3a52f602864ba288f1d08e131147ee887146b56a029bbd34cdf51",
+      "state": 1
+    },
+    {
+      "id": "gaul-cmd-building-food-mule-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "4006373a8ec7d5566760eada553d8ced668cb65292a0186900e1661c2a289afb",
+      "source": "INTERFACE\\CMDBAR\\ACTIONS\\CREATE MULE FOOD.BMP",
+      "sourceSha256": "5ec0354b1bc3a52f602864ba288f1d08e131147ee887146b56a029bbd34cdf51",
+      "state": 2
+    },
+    {
+      "id": "gaul-cmd-building-gold-mule-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "9a7a98fa42c0c833b5cd0965f0d3b33aea684d5c9520deecfb6751fbde801b98",
+      "source": "INTERFACE\\CMDBAR\\ACTIONS\\CREATE MULE GOLD.BMP",
+      "sourceSha256": "5ce08ff51b1974cef4c195124ab05c6d8120aeea8437704bc51b63b3a5bd3477",
+      "state": 0
+    },
+    {
+      "id": "gaul-cmd-building-gold-mule-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "fae59f1509b945174d6ffb6eadb1d44c85db23006624798637b59579d4785d2e",
+      "source": "INTERFACE\\CMDBAR\\ACTIONS\\CREATE MULE GOLD.BMP",
+      "sourceSha256": "5ce08ff51b1974cef4c195124ab05c6d8120aeea8437704bc51b63b3a5bd3477",
+      "state": 1
+    },
+    {
+      "id": "gaul-cmd-building-gold-mule-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "8865fada121f69f4779681971c870fe85ea88d592a2d700c7435f9a4841e3368",
+      "source": "INTERFACE\\CMDBAR\\ACTIONS\\CREATE MULE GOLD.BMP",
+      "sourceSha256": "5ce08ff51b1974cef4c195124ab05c6d8120aeea8437704bc51b63b3a5bd3477",
+      "state": 2
+    },
+    {
+      "id": "gaul-cmd-building-peasant-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "f9469d46359c8151251b0612fbe9f096275ec90d2c34d08a56c08b754450a7e8",
+      "source": "INTERFACE\\CMDBAR\\ACTIONS\\TRAIN PEASANT.BMP",
+      "sourceSha256": "51bfeb1070917a8e7a7e28c74e02a1684384a4fec8afa3fcdac6edffbd907503",
+      "state": 0
+    },
+    {
+      "id": "gaul-cmd-building-peasant-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "685d12cd14dec30bd651e5b59d0dd948a2209f38fcfae9995f16eeb38092644f",
+      "source": "INTERFACE\\CMDBAR\\ACTIONS\\TRAIN PEASANT.BMP",
+      "sourceSha256": "51bfeb1070917a8e7a7e28c74e02a1684384a4fec8afa3fcdac6edffbd907503",
+      "state": 1
+    },
+    {
+      "id": "gaul-cmd-building-peasant-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "563f0833880fca2e51ff1af2ebf9bd9ba650e827caacdb772da2635d53c68970",
+      "source": "INTERFACE\\CMDBAR\\ACTIONS\\TRAIN PEASANT.BMP",
+      "sourceSha256": "51bfeb1070917a8e7a7e28c74e02a1684384a4fec8afa3fcdac6edffbd907503",
+      "state": 2
+    },
+    {
+      "id": "gaul-cmd-building-gvikinglord-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "6d55da3e2ed1fe4181c05bbe8b08241a24c0e0fd8dc6e4be9d95c9314e9ea24b",
+      "source": "INTERFACE\\CMDBAR\\ACTIONS\\HIRE THORIC.BMP",
+      "sourceSha256": "b5156bf512bc2f259b76c888f3d0534ff10df6fead5583e1168cf48d4fb51492",
+      "state": 0
+    },
+    {
+      "id": "gaul-cmd-building-gvikinglord-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "bdc9f1da39600ed30f2ffc4e8767f3f3fbede29be809f0ecae9efc452a371c0c",
+      "source": "INTERFACE\\CMDBAR\\ACTIONS\\HIRE THORIC.BMP",
+      "sourceSha256": "b5156bf512bc2f259b76c888f3d0534ff10df6fead5583e1168cf48d4fb51492",
+      "state": 1
+    },
+    {
+      "id": "gaul-cmd-building-gvikinglord-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "c1e26f9065182b0cfcddbcee23b2cb9a9ba21ae2ee04a4d5c500f616bcd3204c",
+      "source": "INTERFACE\\CMDBAR\\ACTIONS\\HIRE THORIC.BMP",
+      "sourceSha256": "b5156bf512bc2f259b76c888f3d0534ff10df6fead5583e1168cf48d4fb51492",
+      "state": 2
+    },
+    {
+      "id": "rome-cmd-building-research-0-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "a913c692607ff0e1ef3f1d07692773614085e7a7174c9bf0c55160e3cd12ba55",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\DRUID RELATIONS.BMP",
+      "sourceSha256": "4ebee0b647f4c14122f44df62c85864e1fb60a69327d70bfc7e8e4024535c10f",
+      "state": 0
+    },
+    {
+      "id": "rome-cmd-building-research-0-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "0d513d408bf31e777782960512f6bc434dd9fb94f09db28df5ff7fffd6546068",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\DRUID RELATIONS.BMP",
+      "sourceSha256": "4ebee0b647f4c14122f44df62c85864e1fb60a69327d70bfc7e8e4024535c10f",
+      "state": 1
+    },
+    {
+      "id": "rome-cmd-building-research-0-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "5e80b06db8a9e9040111d8860554026b7b36e52c16d582a81839297402ee0b47",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\DRUID RELATIONS.BMP",
+      "sourceSha256": "4ebee0b647f4c14122f44df62c85864e1fb60a69327d70bfc7e8e4024535c10f",
+      "state": 2
+    },
+    {
+      "id": "rome-cmd-building-research-1-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "48dae01d97f47738c1133bfd1f058fc478048c89f8b12224b828d1a59a1b68b9",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\MASS HEALING.BMP",
+      "sourceSha256": "c3ff5a45769fd9d37ba8497fe20376e307d9d6c05b4aaebe187a45f42e67d94b",
+      "state": 0
+    },
+    {
+      "id": "rome-cmd-building-research-1-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "f7ded5d2bf5887b4d4481aab33af8f1787f835ace4919b80e3c3f304d3f4aa15",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\MASS HEALING.BMP",
+      "sourceSha256": "c3ff5a45769fd9d37ba8497fe20376e307d9d6c05b4aaebe187a45f42e67d94b",
+      "state": 1
+    },
+    {
+      "id": "rome-cmd-building-research-1-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "8c201f983ead9ee232dd764cd1dac0ea5f114d0f248a09dd8c14e8d4fb927d70",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\MASS HEALING.BMP",
+      "sourceSha256": "c3ff5a45769fd9d37ba8497fe20376e307d9d6c05b4aaebe187a45f42e67d94b",
+      "state": 2
+    },
+    {
+      "id": "rome-cmd-building-research-2-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "c4625127340f24c6f8b9c0b6be55291f65064cf466aa67407229cf8ae804ccb4",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\PRIEST ENLIGHTMENT.BMP",
+      "sourceSha256": "799c33ff71a7401590f77e52a258ca1ad058f1591b9e49bfb82231400427ae2b",
+      "state": 0
+    },
+    {
+      "id": "rome-cmd-building-research-2-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "275a2892c162df372c9c863f874a296be95b29213d36ee8349a60eb5f434b168",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\PRIEST ENLIGHTMENT.BMP",
+      "sourceSha256": "799c33ff71a7401590f77e52a258ca1ad058f1591b9e49bfb82231400427ae2b",
+      "state": 1
+    },
+    {
+      "id": "rome-cmd-building-research-2-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "5ca8e372a7a840cd655ea74d744f88a751bf93dea81672fc3e8a312a97efd4d4",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\PRIEST ENLIGHTMENT.BMP",
+      "sourceSha256": "799c33ff71a7401590f77e52a258ca1ad058f1591b9e49bfb82231400427ae2b",
+      "state": 2
+    },
+    {
+      "id": "rome-cmd-building-research-3-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "829a519441609d757ecdeb8858182a237ef90bbfbf0f1281bf2944c3179b8389",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\JUPITER.BMP",
+      "sourceSha256": "d394ea7f606f25892308787141b4c355a84eb8a01d68b47e6510ff43d10776f8",
+      "state": 0
+    },
+    {
+      "id": "rome-cmd-building-research-3-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "7bc3d504a5d19e45e7f15def4b81eee072f81014e74172af10b4ecce458f32c5",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\JUPITER.BMP",
+      "sourceSha256": "d394ea7f606f25892308787141b4c355a84eb8a01d68b47e6510ff43d10776f8",
+      "state": 1
+    },
+    {
+      "id": "rome-cmd-building-research-3-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "d4bb42965b29fec2b0c580418974351c9dbaa72772358789dbc6c2144b519c8c",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\JUPITER.BMP",
+      "sourceSha256": "d394ea7f606f25892308787141b4c355a84eb8a01d68b47e6510ff43d10776f8",
+      "state": 2
+    },
+    {
+      "id": "rome-cmd-building-research-4-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "01967222beb0ccff5f3491998e34222f662c83534e2c8b601e7c3adc0894beda",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\ARCHER.BMP",
+      "sourceSha256": "9fd203c7cdde98c668df55e56df860a9a23361be31a835ae5a7a821f50f854fa",
+      "state": 0
+    },
+    {
+      "id": "rome-cmd-building-research-4-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "6c81b40160a5ee97f5413840d30572c6bc60014b5bff83fca94932db7bd7db93",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\ARCHER.BMP",
+      "sourceSha256": "9fd203c7cdde98c668df55e56df860a9a23361be31a835ae5a7a821f50f854fa",
+      "state": 1
+    },
+    {
+      "id": "rome-cmd-building-research-4-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "1bd2ce538c4bf2271b8356632d7cdee9a9268d10501014821f101ffa0e253db3",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\ARCHER.BMP",
+      "sourceSha256": "9fd203c7cdde98c668df55e56df860a9a23361be31a835ae5a7a821f50f854fa",
+      "state": 2
+    },
+    {
+      "id": "rome-cmd-building-research-5-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "3ca5282783e0f918c65e308e161c451e36a04b19ea0d276648160ba07a22a16c",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\GLAD.BMP",
+      "sourceSha256": "04440e2b08b4602fd514323fd981bffa51c0178d511a7dbf2f1a7a47c1c1a07c",
+      "state": 0
+    },
+    {
+      "id": "rome-cmd-building-research-5-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "0f137e10060196901fb6fb018ee7df4c4e157bb8401dad459c3a730b3c66c9ae",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\GLAD.BMP",
+      "sourceSha256": "04440e2b08b4602fd514323fd981bffa51c0178d511a7dbf2f1a7a47c1c1a07c",
+      "state": 1
+    },
+    {
+      "id": "rome-cmd-building-research-5-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "a8a15a8325b0b91a4d515e95cdca42e1152d56f6b75df0915656a4f2b9f2b2ae",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\GLAD.BMP",
+      "sourceSha256": "04440e2b08b4602fd514323fd981bffa51c0178d511a7dbf2f1a7a47c1c1a07c",
+      "state": 2
+    },
+    {
+      "id": "rome-cmd-building-research-6-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "316d90afd6e7eaa928e0558afa8b322ec81f96f4281883f9b726b71e9814bc0e",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\PRINCIPLE.BMP",
+      "sourceSha256": "845d9c747f6ffad344f07f9fff579ebd5b58b3262c922c7035072afda133d8d7",
+      "state": 0
+    },
+    {
+      "id": "rome-cmd-building-research-6-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "9b2c63a19b2eedb18426ccec302b9f1e21764deb1c39ed20a4e0994e6fad041a",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\PRINCIPLE.BMP",
+      "sourceSha256": "845d9c747f6ffad344f07f9fff579ebd5b58b3262c922c7035072afda133d8d7",
+      "state": 1
+    },
+    {
+      "id": "rome-cmd-building-research-6-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "14c646d14fbf99c6b924da102d891380bc6fcf429a094f28b3489499fd80ba0d",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\PRINCIPLE.BMP",
+      "sourceSha256": "845d9c747f6ffad344f07f9fff579ebd5b58b3262c922c7035072afda133d8d7",
+      "state": 2
+    },
+    {
+      "id": "rome-cmd-building-research-7-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "c3bf0014fb309c0d71ecaa69c1c219133ac63cf9bd9ac208deecff529772be4b",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\HORSEMAN.BMP",
+      "sourceSha256": "e0070c2530ee65bb8a4cb350ad7800e4e00e2375d535258abdcd4c3422063c89",
+      "state": 0
+    },
+    {
+      "id": "rome-cmd-building-research-7-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "d408beb9bc74c0797ded4ef1c3cd18ddd49af9f573848a1cf76af260b1344de0",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\HORSEMAN.BMP",
+      "sourceSha256": "e0070c2530ee65bb8a4cb350ad7800e4e00e2375d535258abdcd4c3422063c89",
+      "state": 1
+    },
+    {
+      "id": "rome-cmd-building-research-7-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "5855b5ca17d3211b77dc3967bbeb3c701b303f263ca967aad052c927092a4529",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\HORSEMAN.BMP",
+      "sourceSha256": "e0070c2530ee65bb8a4cb350ad7800e4e00e2375d535258abdcd4c3422063c89",
+      "state": 2
+    },
+    {
+      "id": "rome-cmd-building-research-8-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "a5979cb22076576b24096fba66c092a4f3ddc376494d8d416808c115131173a1",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\PRETORIAN.BMP",
+      "sourceSha256": "004f0855c5a3bc077e3004518a50b329737c546a2f2d2cbb4b3c9b123936bc0b",
+      "state": 0
+    },
+    {
+      "id": "rome-cmd-building-research-8-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "bdd5ecf32479561ea1ee17edd17750d24071fe8cc57568dc624e4a66eb218a1d",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\PRETORIAN.BMP",
+      "sourceSha256": "004f0855c5a3bc077e3004518a50b329737c546a2f2d2cbb4b3c9b123936bc0b",
+      "state": 1
+    },
+    {
+      "id": "rome-cmd-building-research-8-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "a3e44eb156f6c51a4ca8ef3dcc5951917eeab327364fbc764f785ae3ee64d9b9",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\PRETORIAN.BMP",
+      "sourceSha256": "004f0855c5a3bc077e3004518a50b329737c546a2f2d2cbb4b3c9b123936bc0b",
+      "state": 2
+    },
+    {
+      "id": "rome-cmd-building-research-9-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "7f0a20bae4fd2e83c1a8054223f90ca0151bdc219e65a34afe173d5d6ccc57b3",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\STEEL WEAPONS.BMP",
+      "sourceSha256": "e3087ecbe1175500dc57156ca84a93f50893d786d8efa353900f7b1960e17e70",
+      "state": 0
+    },
+    {
+      "id": "rome-cmd-building-research-9-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "25fc78c7d1a41094fc46c1b3c3ee1d8ecd63718fe9cdc93b5cd5557724171cc1",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\STEEL WEAPONS.BMP",
+      "sourceSha256": "e3087ecbe1175500dc57156ca84a93f50893d786d8efa353900f7b1960e17e70",
+      "state": 1
+    },
+    {
+      "id": "rome-cmd-building-research-9-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "12bc56b3eea4f23958f9c3211995ef9bb4237f5dd5c1aeab8335e7ad2e597fe2",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\STEEL WEAPONS.BMP",
+      "sourceSha256": "e3087ecbe1175500dc57156ca84a93f50893d786d8efa353900f7b1960e17e70",
+      "state": 2
+    },
+    {
+      "id": "rome-cmd-building-research-10-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "8980cda4dce3277ea43850d074d1b3eac3fce2c18f4a2ce9d2dd0e86d256b968",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\AXES.BMP",
+      "sourceSha256": "8375d52cf3b12f63f3fe6f8b738b2f66bbc25457a829a35dfe7fe8599d8fc136",
+      "state": 0
+    },
+    {
+      "id": "rome-cmd-building-research-10-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "5a00174ceaabe599c050d9adb1a33d43b8ca18ccdd89bef4d62ac5f4b96ca85f",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\AXES.BMP",
+      "sourceSha256": "8375d52cf3b12f63f3fe6f8b738b2f66bbc25457a829a35dfe7fe8599d8fc136",
+      "state": 1
+    },
+    {
+      "id": "rome-cmd-building-research-10-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "b1e57bcb3e70df23c65583d24329ebe8ac290b05c997934acbe8af5be091928a",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\AXES.BMP",
+      "sourceSha256": "8375d52cf3b12f63f3fe6f8b738b2f66bbc25457a829a35dfe7fe8599d8fc136",
+      "state": 2
+    },
+    {
+      "id": "rome-cmd-building-research-11-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "252efb6e335160d66c04b7f6d695dc94fe118ab868887d2bf635b33bad0cf2b9",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\SPEARS.BMP",
+      "sourceSha256": "2b8536089143273d3123b8e5a7847bc4977e8774bba1b28bb21eaa8886bd3b55",
+      "state": 0
+    },
+    {
+      "id": "rome-cmd-building-research-11-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "cd79c5b36acdbbe491eba7e314d1bdcc24c5e7bae2378388bef643a984e1bcd3",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\SPEARS.BMP",
+      "sourceSha256": "2b8536089143273d3123b8e5a7847bc4977e8774bba1b28bb21eaa8886bd3b55",
+      "state": 1
+    },
+    {
+      "id": "rome-cmd-building-research-11-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "e6bd85023c4dfe6ab2e42d6ec79f459a01091feff5215ce11dc8b7e0e6a8a8ea",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\SPEARS.BMP",
+      "sourceSha256": "2b8536089143273d3123b8e5a7847bc4977e8774bba1b28bb21eaa8886bd3b55",
+      "state": 2
+    },
+    {
+      "id": "rome-cmd-building-research-12-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "c3bf0014fb309c0d71ecaa69c1c219133ac63cf9bd9ac208deecff529772be4b",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\HORSE SHOES.BMP",
+      "sourceSha256": "629e8ac71ca914df3d9e0836339c302b154254f07023aabea6d499133198c67b",
+      "state": 0
+    },
+    {
+      "id": "rome-cmd-building-research-12-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "6416d64ef85fdfce0a445ddead9cb826e386e9ffbdbe596b00560e65a5814b7d",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\HORSE SHOES.BMP",
+      "sourceSha256": "629e8ac71ca914df3d9e0836339c302b154254f07023aabea6d499133198c67b",
+      "state": 1
+    },
+    {
+      "id": "rome-cmd-building-research-12-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "5855b5ca17d3211b77dc3967bbeb3c701b303f263ca967aad052c927092a4529",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\HORSE SHOES.BMP",
+      "sourceSha256": "629e8ac71ca914df3d9e0836339c302b154254f07023aabea6d499133198c67b",
+      "state": 2
+    },
+    {
+      "id": "rome-cmd-building-research-13-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "c3e89b3d3a72781e9ab45a457137cdfbd1e0be0ea878dee5f69d00b684f789ba",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\WBREAST.BMP",
+      "sourceSha256": "fa8140aeae28687870e0370106f552f47f9f9d09d06ae8d53fb4528e5d836f0d",
+      "state": 0
+    },
+    {
+      "id": "rome-cmd-building-research-13-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "836c3ef85d0612382ec7425342b037a943119c263a957fe58a05abe617330e1d",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\WBREAST.BMP",
+      "sourceSha256": "fa8140aeae28687870e0370106f552f47f9f9d09d06ae8d53fb4528e5d836f0d",
+      "state": 1
+    },
+    {
+      "id": "rome-cmd-building-research-13-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "e5ecb2097b91ca0e1e98ce047eb909791f6ff6ada968f11aac9a564a517e70f1",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\WBREAST.BMP",
+      "sourceSha256": "fa8140aeae28687870e0370106f552f47f9f9d09d06ae8d53fb4528e5d836f0d",
+      "state": 2
+    },
+    {
+      "id": "rome-cmd-building-research-14-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "24b71b519759c3122d67539c93e7d6156983615aacc486b59cb1eeab74b565c4",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\BARRACK1.BMP",
+      "sourceSha256": "4a662e8fb083ee13d202aecc243ae3549481d7c331d25e4e9e04a2ff57155d13",
+      "state": 0
+    },
+    {
+      "id": "rome-cmd-building-research-14-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "73805c83c7fffbca85f27b8f87aec311c49128652ddd3ff1dd9cdcd9906a68a9",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\BARRACK1.BMP",
+      "sourceSha256": "4a662e8fb083ee13d202aecc243ae3549481d7c331d25e4e9e04a2ff57155d13",
+      "state": 1
+    },
+    {
+      "id": "rome-cmd-building-research-14-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "12edc39593ade1443a41e674f53a09fb18dd405d11d5c282580e20af1935d3df",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\BARRACK1.BMP",
+      "sourceSha256": "4a662e8fb083ee13d202aecc243ae3549481d7c331d25e4e9e04a2ff57155d13",
+      "state": 2
+    },
+    {
+      "id": "rome-cmd-building-research-15-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "2bc5844d672307bde0e268619f9dda8bdc5033433169034a802308ed242ad178",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\BARRACK2.BMP",
+      "sourceSha256": "d2f9cb90066096e2b5484cdc451a6039ceb07de7a9745b5820d288cee8bdd2c3",
+      "state": 0
+    },
+    {
+      "id": "rome-cmd-building-research-15-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "dc2ac367b7050bc3b8d7b3eb2e25ade6e65bfce359b0c3090a5924f0c274d492",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\BARRACK2.BMP",
+      "sourceSha256": "d2f9cb90066096e2b5484cdc451a6039ceb07de7a9745b5820d288cee8bdd2c3",
+      "state": 1
+    },
+    {
+      "id": "rome-cmd-building-research-15-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "a5e2429618059d6e85c2f74d6bfcfd416a887c245bc9ea88ce3e770f4298dbb7",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\BARRACK2.BMP",
+      "sourceSha256": "d2f9cb90066096e2b5484cdc451a6039ceb07de7a9745b5820d288cee8bdd2c3",
+      "state": 2
+    },
+    {
+      "id": "rome-cmd-building-research-16-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "3457adebbcfbb5a80bd11c4eaa3844a826184abb4eb8838392efe7d657d6074f",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\BARRACK3.BMP",
+      "sourceSha256": "0a8ae07ea9b95f5fcec3f39f92c77f9307b508c9f688dc482c3c3e1c3fe5b21d",
+      "state": 0
+    },
+    {
+      "id": "rome-cmd-building-research-16-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "622f8202b8952ccb147d4325681e37fafcc7815fd3827b78997808181a19c38f",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\BARRACK3.BMP",
+      "sourceSha256": "0a8ae07ea9b95f5fcec3f39f92c77f9307b508c9f688dc482c3c3e1c3fe5b21d",
+      "state": 1
+    },
+    {
+      "id": "rome-cmd-building-research-16-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "7da6299f4786c20fe367206cbc33dcd55fa316992b52f1bdd4c7dd180fdb4513",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\BARRACK3.BMP",
+      "sourceSha256": "0a8ae07ea9b95f5fcec3f39f92c77f9307b508c9f688dc482c3c3e1c3fe5b21d",
+      "state": 2
+    },
+    {
+      "id": "rome-cmd-building-research-17-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "3457adebbcfbb5a80bd11c4eaa3844a826184abb4eb8838392efe7d657d6074f",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\BARRACK3.BMP",
+      "sourceSha256": "0a8ae07ea9b95f5fcec3f39f92c77f9307b508c9f688dc482c3c3e1c3fe5b21d",
+      "state": 0
+    },
+    {
+      "id": "rome-cmd-building-research-17-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "622f8202b8952ccb147d4325681e37fafcc7815fd3827b78997808181a19c38f",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\BARRACK3.BMP",
+      "sourceSha256": "0a8ae07ea9b95f5fcec3f39f92c77f9307b508c9f688dc482c3c3e1c3fe5b21d",
+      "state": 1
+    },
+    {
+      "id": "rome-cmd-building-research-17-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "7da6299f4786c20fe367206cbc33dcd55fa316992b52f1bdd4c7dd180fdb4513",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\BARRACK3.BMP",
+      "sourceSha256": "0a8ae07ea9b95f5fcec3f39f92c77f9307b508c9f688dc482c3c3e1c3fe5b21d",
+      "state": 2
+    },
+    {
+      "id": "rome-cmd-building-research-18-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "5bfce5ab3fe5824be71220a1cab7d3d2cd89367dbc19e7379f6c0717dc3b4be8",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\FREE BEER.BMP",
+      "sourceSha256": "e0ed210120f23db50e3d7e506495d1e98d1d58612df202bb42ecf13042d7781a",
+      "state": 0
+    },
+    {
+      "id": "rome-cmd-building-research-18-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "e05a488eb57fb72327b483263929ac5cb000f970977552c1fa0dc17c6c1459a1",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\FREE BEER.BMP",
+      "sourceSha256": "e0ed210120f23db50e3d7e506495d1e98d1d58612df202bb42ecf13042d7781a",
+      "state": 1
+    },
+    {
+      "id": "rome-cmd-building-research-18-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "c7f67ad4231039a3a726aa126fd4fe41a68ec0d2288d1242e4515a066fca907a",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\FREE BEER.BMP",
+      "sourceSha256": "e0ed210120f23db50e3d7e506495d1e98d1d58612df202bb42ecf13042d7781a",
+      "state": 2
+    },
+    {
+      "id": "rome-cmd-building-research-19-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "fe322d1d666cbbf425c4b2dfc6324eef7a822a8cdef4558f15ba25a0668d129a",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\FREE WINE.BMP",
+      "sourceSha256": "16c19cf8d87d9e3267a4c6e5c139ab6bb58a4575cc5555c85e66fcdd5595aab6",
+      "state": 0
+    },
+    {
+      "id": "rome-cmd-building-research-19-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "81f9a1cf3ae7a5c06cdd287edd84c6d8634e6928c2d32849a5fe4addf3e6fab1",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\FREE WINE.BMP",
+      "sourceSha256": "16c19cf8d87d9e3267a4c6e5c139ab6bb58a4575cc5555c85e66fcdd5595aab6",
+      "state": 1
+    },
+    {
+      "id": "rome-cmd-building-research-19-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "9641f35cfd81a4629e28ebee391a0d781c0189ea3fd6e23de28097ef553914f5",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\FREE WINE.BMP",
+      "sourceSha256": "16c19cf8d87d9e3267a4c6e5c139ab6bb58a4575cc5555c85e66fcdd5595aab6",
+      "state": 2
+    },
+    {
+      "id": "rome-cmd-building-research-20-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "3587ba1c563e53b56b48fd666883d308d404c411f8c338e2a6b0998d548557cd",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\IMPORT HORSES.BMP",
+      "sourceSha256": "01e9a0329808de1603549db93b9f36e4e364b860eb6b03fc06ed2901873a2fd1",
+      "state": 0
+    },
+    {
+      "id": "rome-cmd-building-research-20-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "5d167311bee336323b347179eaf0e430341622ce1d046f949601d35b0d574ca9",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\IMPORT HORSES.BMP",
+      "sourceSha256": "01e9a0329808de1603549db93b9f36e4e364b860eb6b03fc06ed2901873a2fd1",
+      "state": 1
+    },
+    {
+      "id": "rome-cmd-building-research-20-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "3eab68f5ece903cc7e468a933fd75811211765e9dfead242d6185dccbe4c9310",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\IMPORT HORSES.BMP",
+      "sourceSha256": "01e9a0329808de1603549db93b9f36e4e364b860eb6b03fc06ed2901873a2fd1",
+      "state": 2
+    },
+    {
+      "id": "rome-cmd-building-research-21-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "809d458acc6e2ccc02b68915b5c913afc60d6b6b900c8528cde18bca35498f57",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\BUY MAPS.BMP",
+      "sourceSha256": "43beb58aa0f1e874141c8ee3b764fffb7b47be25cc47fb0149c3fe98d0b7590e",
+      "state": 0
+    },
+    {
+      "id": "rome-cmd-building-research-21-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "245237b349c7d62ed3579f1f52330468eafed65a6f47b716c52c2f32bd0d9ab6",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\BUY MAPS.BMP",
+      "sourceSha256": "43beb58aa0f1e874141c8ee3b764fffb7b47be25cc47fb0149c3fe98d0b7590e",
+      "state": 1
+    },
+    {
+      "id": "rome-cmd-building-research-21-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "5e229a687942002043d3a91002d86648ee4c80a240919d2fa841bdcfc42a9b8f",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\BUY MAPS.BMP",
+      "sourceSha256": "43beb58aa0f1e874141c8ee3b764fffb7b47be25cc47fb0149c3fe98d0b7590e",
+      "state": 2
+    },
+    {
+      "id": "rome-cmd-building-research-22-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "427eb8d21f0f9660a9d8f03231ca81fda5788dd92a26f27b4efa6115af7ffbff",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\FOOD TAX.BMP",
+      "sourceSha256": "2ba94ac0543d049bf3fea251d9be5476c6df1a617647a4ad3dfd6a809f429c32",
+      "state": 0
+    },
+    {
+      "id": "rome-cmd-building-research-22-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "ec4abf08162657248e27ca7a24fd2e6f841b8b8e9b9a79d2d35c96ef68b050f9",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\FOOD TAX.BMP",
+      "sourceSha256": "2ba94ac0543d049bf3fea251d9be5476c6df1a617647a4ad3dfd6a809f429c32",
+      "state": 1
+    },
+    {
+      "id": "rome-cmd-building-research-22-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "f9474807d03dc6c29e79e44eea8b1345a21887714265806be8706805e88edb01",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\FOOD TAX.BMP",
+      "sourceSha256": "2ba94ac0543d049bf3fea251d9be5476c6df1a617647a4ad3dfd6a809f429c32",
+      "state": 2
+    },
+    {
+      "id": "rome-cmd-building-research-23-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "14a36c33b596c8c0064950e618dfdf6b0d204689b37775833c954ae2a5df32f8",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\ROUTES.BMP",
+      "sourceSha256": "4f7987dffcb89dbfd686d926a3378565f3a3c27ea29444188a22783834358aeb",
+      "state": 0
+    },
+    {
+      "id": "rome-cmd-building-research-23-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "6850f2f473961ad41224d67630f923aaef9e9f10d5f2b41162a1741fe5c979ac",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\ROUTES.BMP",
+      "sourceSha256": "4f7987dffcb89dbfd686d926a3378565f3a3c27ea29444188a22783834358aeb",
+      "state": 1
+    },
+    {
+      "id": "rome-cmd-building-research-23-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "31ada948192ccc87bd11f06a29dadab8992a17c7aaeb5e0870e69a6fac28dd19",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\ROUTES.BMP",
+      "sourceSha256": "4f7987dffcb89dbfd686d926a3378565f3a3c27ea29444188a22783834358aeb",
+      "state": 2
+    },
+    {
+      "id": "rome-cmd-building-research-24-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "518a4214013ba4239504f62c661dde574e0d94f280d21fd0afa8e2f8392fb062",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\HERB AMULETS OF LUCK.BMP",
+      "sourceSha256": "9b6890ad2f4a4c6e5d5903118c1a8d4573f39368da79eec5dc0ff0f9d9d72afb",
+      "state": 0
+    },
+    {
+      "id": "rome-cmd-building-research-24-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "140a972cac043cbc796c9a5cab01c772df6cbc8e3c99a4923cdfa2e2cb4e13be",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\HERB AMULETS OF LUCK.BMP",
+      "sourceSha256": "9b6890ad2f4a4c6e5d5903118c1a8d4573f39368da79eec5dc0ff0f9d9d72afb",
+      "state": 1
+    },
+    {
+      "id": "rome-cmd-building-research-24-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "09b13230997443974780472986ac3deb8500e9577274b8fb78505124800e200a",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\HERB AMULETS OF LUCK.BMP",
+      "sourceSha256": "9b6890ad2f4a4c6e5d5903118c1a8d4573f39368da79eec5dc0ff0f9d9d72afb",
+      "state": 2
+    },
+    {
+      "id": "rome-cmd-building-research-25-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "48cc6992ad5b9bc60ba8ae9b38e755c85e96a1c905f141698f72ea6b2327222c",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\BELT OF MIGHT.BMP",
+      "sourceSha256": "8895650682b3ec3cd3baffb657eafec2a97fb3b6a0750579877086f5c1249393",
+      "state": 0
+    },
+    {
+      "id": "rome-cmd-building-research-25-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "b34dcdfa12169783c748e1ebefd342142a9a354cc7fd7f7bb5b49b54a49ebaec",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\BELT OF MIGHT.BMP",
+      "sourceSha256": "8895650682b3ec3cd3baffb657eafec2a97fb3b6a0750579877086f5c1249393",
+      "state": 1
+    },
+    {
+      "id": "rome-cmd-building-research-25-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "65e0926497e4caa3f08cad211e2c4283b2519459505e5ab8efcf6a92b84cb7fd",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\BELT OF MIGHT.BMP",
+      "sourceSha256": "8895650682b3ec3cd3baffb657eafec2a97fb3b6a0750579877086f5c1249393",
+      "state": 2
+    },
+    {
+      "id": "rome-cmd-building-research-26-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "19d7b0c724c790efc8fd3bf4a2f237e4871b047b32ab81f24860563801023f5e",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\FIGHTS.BMP",
+      "sourceSha256": "287f9dca99ee239a92eaef24685eacc3e8d98c4c8dbd25f4716d98f8c25d541f",
+      "state": 0
+    },
+    {
+      "id": "rome-cmd-building-research-26-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "b509b59d51cbfee1a35f4f386522966400cee6d0cd5a84feea1dcc30402ac834",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\FIGHTS.BMP",
+      "sourceSha256": "287f9dca99ee239a92eaef24685eacc3e8d98c4c8dbd25f4716d98f8c25d541f",
+      "state": 1
+    },
+    {
+      "id": "rome-cmd-building-research-26-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "b65897e4d19cd2a4b815cc0e56f477bc1d18a0275ece4125d370d5a7ca4e0066",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\FIGHTS.BMP",
+      "sourceSha256": "287f9dca99ee239a92eaef24685eacc3e8d98c4c8dbd25f4716d98f8c25d541f",
+      "state": 2
+    },
+    {
+      "id": "rome-cmd-building-research-27-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "8b849a65f73c90b3cab583bb64c02d5d1a18ba6f1d9b4d9bc24df06a2e3d9181",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\GLADIATOR SHOW.BMP",
+      "sourceSha256": "553cb5e23283c50cb51887e29c030c5c7c795ef9e1bbc0ceabc3d232f61d8600",
+      "state": 0
+    },
+    {
+      "id": "rome-cmd-building-research-27-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "52f77e93007187427dbf7abc4e60c45e61bdfaa37ec2f2860a3b472094d6828e",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\GLADIATOR SHOW.BMP",
+      "sourceSha256": "553cb5e23283c50cb51887e29c030c5c7c795ef9e1bbc0ceabc3d232f61d8600",
+      "state": 1
+    },
+    {
+      "id": "rome-cmd-building-research-27-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "80c7e6fbaea128dbf2f14799f2aabb2092e33e0d11515c2587413bb5f2c215f9",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\GLADIATOR SHOW.BMP",
+      "sourceSha256": "553cb5e23283c50cb51887e29c030c5c7c795ef9e1bbc0ceabc3d232f61d8600",
+      "state": 2
+    },
+    {
+      "id": "rome-cmd-building-research-28-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "c93c929a0fe5e21b51df1a82a4e7416677864a82f14503bd3e86186eb56ff068",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\TRAINING.BMP",
+      "sourceSha256": "e01c821fe9dc0d32981e90d90a4e3653dfb2432f04e874917c61c9c006dc7dbc",
+      "state": 0
+    },
+    {
+      "id": "rome-cmd-building-research-28-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "280800fadb6bbbbd51670b24c545f45239772bea00b08c159ecc33a31a8ba2cf",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\TRAINING.BMP",
+      "sourceSha256": "e01c821fe9dc0d32981e90d90a4e3653dfb2432f04e874917c61c9c006dc7dbc",
+      "state": 1
+    },
+    {
+      "id": "rome-cmd-building-research-28-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "e8e85a692ec3436f49174ec6a81b3c22bf5de7af7132be0711824c2c803a7d85",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\TRAINING.BMP",
+      "sourceSha256": "e01c821fe9dc0d32981e90d90a4e3653dfb2432f04e874917c61c9c006dc7dbc",
+      "state": 2
+    },
+    {
+      "id": "rome-cmd-building-research-29-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "c93c929a0fe5e21b51df1a82a4e7416677864a82f14503bd3e86186eb56ff068",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\TRAINING.BMP",
+      "sourceSha256": "e01c821fe9dc0d32981e90d90a4e3653dfb2432f04e874917c61c9c006dc7dbc",
+      "state": 0
+    },
+    {
+      "id": "rome-cmd-building-research-29-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "280800fadb6bbbbd51670b24c545f45239772bea00b08c159ecc33a31a8ba2cf",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\TRAINING.BMP",
+      "sourceSha256": "e01c821fe9dc0d32981e90d90a4e3653dfb2432f04e874917c61c9c006dc7dbc",
+      "state": 1
+    },
+    {
+      "id": "rome-cmd-building-research-29-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "e8e85a692ec3436f49174ec6a81b3c22bf5de7af7132be0711824c2c803a7d85",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\TRAINING.BMP",
+      "sourceSha256": "e01c821fe9dc0d32981e90d90a4e3653dfb2432f04e874917c61c9c006dc7dbc",
+      "state": 2
+    },
+    {
+      "id": "rome-cmd-building-research-30-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "6ddef8f190e8be4db134572ba656d3307f4f515ef5472fd8afedac0fbd7bd1ef",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\ADVANCED TRAINING.BMP",
+      "sourceSha256": "c7f7ea6a7d75ac95cb5e25461924e173dbe379d5e3cb1d1f94c9e0ccafc429fa",
+      "state": 0
+    },
+    {
+      "id": "rome-cmd-building-research-30-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "3cb4cc0ac403e6b5503c71fa2fefe7aa23fb8658f13cbfdf45de5c16d3cbd40f",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\ADVANCED TRAINING.BMP",
+      "sourceSha256": "c7f7ea6a7d75ac95cb5e25461924e173dbe379d5e3cb1d1f94c9e0ccafc429fa",
+      "state": 1
+    },
+    {
+      "id": "rome-cmd-building-research-30-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "ada589fbc1426ebe59483120c6133d563f2d8ab855e243935c901346621c251a",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\ADVANCED TRAINING.BMP",
+      "sourceSha256": "c7f7ea6a7d75ac95cb5e25461924e173dbe379d5e3cb1d1f94c9e0ccafc429fa",
+      "state": 2
+    },
+    {
+      "id": "rome-cmd-building-research-31-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "6ddef8f190e8be4db134572ba656d3307f4f515ef5472fd8afedac0fbd7bd1ef",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\ADVANCED TRAINING.BMP",
+      "sourceSha256": "c7f7ea6a7d75ac95cb5e25461924e173dbe379d5e3cb1d1f94c9e0ccafc429fa",
+      "state": 0
+    },
+    {
+      "id": "rome-cmd-building-research-31-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "3cb4cc0ac403e6b5503c71fa2fefe7aa23fb8658f13cbfdf45de5c16d3cbd40f",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\ADVANCED TRAINING.BMP",
+      "sourceSha256": "c7f7ea6a7d75ac95cb5e25461924e173dbe379d5e3cb1d1f94c9e0ccafc429fa",
+      "state": 1
+    },
+    {
+      "id": "rome-cmd-building-research-31-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "ada589fbc1426ebe59483120c6133d563f2d8ab855e243935c901346621c251a",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\ADVANCED TRAINING.BMP",
+      "sourceSha256": "c7f7ea6a7d75ac95cb5e25461924e173dbe379d5e3cb1d1f94c9e0ccafc429fa",
+      "state": 2
+    },
+    {
+      "id": "rome-cmd-building-research-32-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "a64d4c0e90ad8bba4aaf2d888779d6022a4c828d9184e9522e3a52d27d73961a",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\MASER TRAINING.BMP",
+      "sourceSha256": "bd23fffe8478b4587044f5ae02c1b2bbc154909223452af33a1a2a74ebddcc9a",
+      "state": 0
+    },
+    {
+      "id": "rome-cmd-building-research-32-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "9310bd050d7ef9402b06b59a45564078af7d285fd4d8b296860c72e7a0300553",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\MASER TRAINING.BMP",
+      "sourceSha256": "bd23fffe8478b4587044f5ae02c1b2bbc154909223452af33a1a2a74ebddcc9a",
+      "state": 1
+    },
+    {
+      "id": "rome-cmd-building-research-32-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "62594c2ba557b605c7200b928d224425d3b1b2f201227710a305d6e9a7b09414",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\MASER TRAINING.BMP",
+      "sourceSha256": "bd23fffe8478b4587044f5ae02c1b2bbc154909223452af33a1a2a74ebddcc9a",
+      "state": 2
+    },
+    {
+      "id": "rome-cmd-building-research-33-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "7d7e0d82835f67d420f795d9d563a0b1c52cd79633d94c7a24f74736aa8eb795",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\SHRINE OF TOR.BMP",
+      "sourceSha256": "9358435eb86f432ce09fbfa512672d7f6dc4e66bdc4a009840936185f97b2738",
+      "state": 0
+    },
+    {
+      "id": "rome-cmd-building-research-33-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "54a509285baab42d6af5d61883b5089fb3a95c8999974bcbf02b1113ca9c9ff8",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\SHRINE OF TOR.BMP",
+      "sourceSha256": "9358435eb86f432ce09fbfa512672d7f6dc4e66bdc4a009840936185f97b2738",
+      "state": 1
+    },
+    {
+      "id": "rome-cmd-building-research-33-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "97714bc75a9b058dae6f43889a92ec7363e96cc0dbd6671bab48d172874636f4",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\SHRINE OF TOR.BMP",
+      "sourceSha256": "9358435eb86f432ce09fbfa512672d7f6dc4e66bdc4a009840936185f97b2738",
+      "state": 2
+    },
+    {
+      "id": "rome-cmd-building-research-34-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "1e19378cc23dd58cc4db8399814ddff9ebdfd8dbee3fc42ffaa717f8ab44ae58",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\SUPER CHAMPIONS.BMP",
+      "sourceSha256": "c77300a86e4879317f926708d4c97b95985cb7944bf4c9ca6b1385ef290b0dd5",
+      "state": 0
+    },
+    {
+      "id": "rome-cmd-building-research-34-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "5e48772905c395867faac0bca688880ba14cfd7a3e8127723a66133dcd515c19",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\SUPER CHAMPIONS.BMP",
+      "sourceSha256": "c77300a86e4879317f926708d4c97b95985cb7944bf4c9ca6b1385ef290b0dd5",
+      "state": 1
+    },
+    {
+      "id": "rome-cmd-building-research-34-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "47e599cc8dd3be6d2aab2eade069ca220e413c0c7ba94740e99a5381de356078",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\SUPER CHAMPIONS.BMP",
+      "sourceSha256": "c77300a86e4879317f926708d4c97b95985cb7944bf4c9ca6b1385ef290b0dd5",
+      "state": 2
+    },
+    {
+      "id": "rome-cmd-building-research-35-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "8936ae9f8c922a1a4f004b20f64652130d862caeab9112f5f23d066d0ba1631a",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\MILITARY ACADEMY.BMP",
+      "sourceSha256": "f9a2c336a483cadd3d076d33771aefa6bc8a7702b68d346b34573a81652e0382",
+      "state": 0
+    },
+    {
+      "id": "rome-cmd-building-research-35-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "9303df690f85f6d466006aa0d3525d20f664c9e6db10fd2f4b448044e22f82d2",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\MILITARY ACADEMY.BMP",
+      "sourceSha256": "f9a2c336a483cadd3d076d33771aefa6bc8a7702b68d346b34573a81652e0382",
+      "state": 1
+    },
+    {
+      "id": "rome-cmd-building-research-35-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "425c1fb448731dd0d763e66bba887c518ad18bc4365f588c15dea9235cfe40e7",
+      "source": "INTERFACE\\CMDBARROME\\UPGRADES\\MILITARY ACADEMY.BMP",
+      "sourceSha256": "f9a2c336a483cadd3d076d33771aefa6bc8a7702b68d346b34573a81652e0382",
+      "state": 2
+    },
+    {
+      "id": "rome-cmd-building-research-36-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "dfe55c6b3efb26bef4b189a9ae772da3564596592db895be1c29e4df18457b3f",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\GHOST.BMP",
+      "sourceSha256": "8bdd5cec102d0380eea92182a365c4ab043ca71adbd222213e92c918af7460dc",
+      "state": 0
+    },
+    {
+      "id": "rome-cmd-building-research-36-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "2ae323981544546a56ce0737ce9ee120d4eb3deb93a663eb8dbfe7631cc76e99",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\GHOST.BMP",
+      "sourceSha256": "8bdd5cec102d0380eea92182a365c4ab043ca71adbd222213e92c918af7460dc",
+      "state": 1
+    },
+    {
+      "id": "rome-cmd-building-research-36-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "b765e9e61b693f0b2f1c811c3fa1dcc93b0613c537afa921552a13f0193650ed",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\GHOST.BMP",
+      "sourceSha256": "8bdd5cec102d0380eea92182a365c4ab043ca71adbd222213e92c918af7460dc",
+      "state": 2
+    },
+    {
+      "id": "rome-cmd-building-research-37-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "cac8d43071932f2d0f6993577cc0c48d84eb81b647b895d419d3e258a2f39f97",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\HIDE.BMP",
+      "sourceSha256": "f04a8cc749c9e943a0981e1d0b32b4881396af885b9590b025f8e9eee6d8ad25",
+      "state": 0
+    },
+    {
+      "id": "rome-cmd-building-research-37-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "a6f6c129d6d1229c55e85aaf1c0ac7facec9559b99c467712633445642d3cf67",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\HIDE.BMP",
+      "sourceSha256": "f04a8cc749c9e943a0981e1d0b32b4881396af885b9590b025f8e9eee6d8ad25",
+      "state": 1
+    },
+    {
+      "id": "rome-cmd-building-research-37-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "43d5f419da7790396b02c27921f718cd34b85c963b95607b05e6a3b68978a49b",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\HIDE.BMP",
+      "sourceSha256": "f04a8cc749c9e943a0981e1d0b32b4881396af885b9590b025f8e9eee6d8ad25",
+      "state": 2
+    },
+    {
+      "id": "rome-cmd-building-research-38-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "99df47f5b9bca71e38b630a8ce1d3d1ed51ff7eca01793b4be5bed539df852d7",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\MIST.BMP",
+      "sourceSha256": "b69351546e0cc59ed181a2250da1423ed197759dfd0a4adbfc151ce675c88367",
+      "state": 0
+    },
+    {
+      "id": "rome-cmd-building-research-38-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "4406dfabc24cccf2788295444937d2a55bfc991c254407a1ce372e320940e965",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\MIST.BMP",
+      "sourceSha256": "b69351546e0cc59ed181a2250da1423ed197759dfd0a4adbfc151ce675c88367",
+      "state": 1
+    },
+    {
+      "id": "rome-cmd-building-research-38-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "be815e16d3d076424e79177cc80600e55b61c1ae4c0ae268e4519993e038b5e1",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\MIST.BMP",
+      "sourceSha256": "b69351546e0cc59ed181a2250da1423ed197759dfd0a4adbfc151ce675c88367",
+      "state": 2
+    },
+    {
+      "id": "rome-cmd-building-research-39-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "fa470d18791aaa79d7f9def5e66af37e8ecead4dedccce0ca0e442b6bcf45e1a",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\POSSESS.BMP",
+      "sourceSha256": "0ef87996d7a36009dff6d87c6d0cbb0779a4e5e4ac3f178a83849f51c00f39dd",
+      "state": 0
+    },
+    {
+      "id": "rome-cmd-building-research-39-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "6f3717acf6a9c2017c4bfecd03631053831a7a3ea806b016ed62125b96119fbe",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\POSSESS.BMP",
+      "sourceSha256": "0ef87996d7a36009dff6d87c6d0cbb0779a4e5e4ac3f178a83849f51c00f39dd",
+      "state": 1
+    },
+    {
+      "id": "rome-cmd-building-research-39-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "1f4ec2f5b7c04ead4db1a8d8fe067a945e74ecfccff68d723e7c5be5af8d673b",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\POSSESS.BMP",
+      "sourceSha256": "0ef87996d7a36009dff6d87c6d0cbb0779a4e5e4ac3f178a83849f51c00f39dd",
+      "state": 2
+    },
+    {
+      "id": "rome-cmd-building-research-40-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "a4e554a4f8a39fe2d1013c820eab632715c83933686d83114e3ca6f3226f6582",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\BATTLE LIBRARY.BMP",
+      "sourceSha256": "df8796638fccb6f55689254d6590be4563ee0ef7e5fe7b7d1127efd46017fdd9",
+      "state": 0
+    },
+    {
+      "id": "rome-cmd-building-research-40-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "58e9ff47551a5fcf15d2ac60812f8ffa2cf7718a04cf57c7e4668b17a5722396",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\BATTLE LIBRARY.BMP",
+      "sourceSha256": "df8796638fccb6f55689254d6590be4563ee0ef7e5fe7b7d1127efd46017fdd9",
+      "state": 1
+    },
+    {
+      "id": "rome-cmd-building-research-40-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "e4d5c091f9884b05691b04f4e30e7358f3a09151bfcbeeeba0b8faacfc5a41d2",
+      "source": "INTERFACE\\CMDBARROME\\RESEARCH\\BATTLE LIBRARY.BMP",
+      "sourceSha256": "df8796638fccb6f55689254d6590be4563ee0ef7e5fe7b7d1127efd46017fdd9",
+      "state": 2
+    },
+    {
+      "id": "rome-cmd-building-food-mule-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "23ac758f8462411f8b39cc139bc1195f955c0570bd3651652ad652b9a5155b75",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\CREATE MULE FOOD.BMP",
+      "sourceSha256": "0f67841187e223d22f180fbb4fed101f7f32550f01ae4886909ab4ecda537f6b",
+      "state": 0
+    },
+    {
+      "id": "rome-cmd-building-food-mule-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "9ea9eccaae3969fa7365415938d41b515b7fa4beb24dbad9294ef54343607af6",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\CREATE MULE FOOD.BMP",
+      "sourceSha256": "0f67841187e223d22f180fbb4fed101f7f32550f01ae4886909ab4ecda537f6b",
+      "state": 1
+    },
+    {
+      "id": "rome-cmd-building-food-mule-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "5bff3768bcf969251542f85c0e5dc6871d510faed5c8a6102377271c272df0dd",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\CREATE MULE FOOD.BMP",
+      "sourceSha256": "0f67841187e223d22f180fbb4fed101f7f32550f01ae4886909ab4ecda537f6b",
+      "state": 2
+    },
+    {
+      "id": "rome-cmd-building-gold-mule-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "c88b6385e15e041de67194f4fa6020934aaba29fac805802dc9425548252ae3c",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\CREATE MULE GOLD.BMP",
+      "sourceSha256": "f311264ab9fc80d6d834a5bb7e3a8ec49e75f6f67a0623d454ab79143d4de4da",
+      "state": 0
+    },
+    {
+      "id": "rome-cmd-building-gold-mule-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "b0e678c04d30572658e1cfa85e93bc160c28e4950e391077d12774d1743a1225",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\CREATE MULE GOLD.BMP",
+      "sourceSha256": "f311264ab9fc80d6d834a5bb7e3a8ec49e75f6f67a0623d454ab79143d4de4da",
+      "state": 1
+    },
+    {
+      "id": "rome-cmd-building-gold-mule-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "f8998b4d9a6a1165aaa688bdab7a4f6d7c2d3ffff969dde4a1c2954335c93917",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\CREATE MULE GOLD.BMP",
+      "sourceSha256": "f311264ab9fc80d6d834a5bb7e3a8ec49e75f6f67a0623d454ab79143d4de4da",
+      "state": 2
+    },
+    {
+      "id": "rome-cmd-building-peasant-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "2490acb886e831c9cf3be3e627df8d6790db90d1cc49ec18598217552c235287",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\TRAIN PEASANT.BMP",
+      "sourceSha256": "2286c489e3fefe6f69a021856cdd2cee2fdfe84fdec8da6333f8cc0f0ff4dda6",
+      "state": 0
+    },
+    {
+      "id": "rome-cmd-building-peasant-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "ffb1259a8f9f4915bbabe7d93e34eadd9fd960f29d9c064aa0f1ef818058f111",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\TRAIN PEASANT.BMP",
+      "sourceSha256": "2286c489e3fefe6f69a021856cdd2cee2fdfe84fdec8da6333f8cc0f0ff4dda6",
+      "state": 1
+    },
+    {
+      "id": "rome-cmd-building-peasant-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "c22fdaa400a4b0cd0defb00a3287454b05537dae89680a94a6b0e690f25c7eaf",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\TRAIN PEASANT.BMP",
+      "sourceSha256": "2286c489e3fefe6f69a021856cdd2cee2fdfe84fdec8da6333f8cc0f0ff4dda6",
+      "state": 2
+    },
+    {
+      "id": "rome-cmd-building-rliberatus-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "f71c53e4ca5526e42a0f5484035efe7c36e5d8a6b484416767f0ae90ca778946",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\HIRE CHAMPS.BMP",
+      "sourceSha256": "33ffa98574c35cf71e31430023fd87a317a19be5df28cb1b39269dc9f37a0096",
+      "state": 0
+    },
+    {
+      "id": "rome-cmd-building-rliberatus-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "948b3899715a4e5c45309b1060062fc98d9ce371de4b37a069e107d4f279e305",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\HIRE CHAMPS.BMP",
+      "sourceSha256": "33ffa98574c35cf71e31430023fd87a317a19be5df28cb1b39269dc9f37a0096",
+      "state": 1
+    },
+    {
+      "id": "rome-cmd-building-rliberatus-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "c17943bc2fa1c578a90f9d741ef7338983701b4abc9bb69af36f72104bfc5230",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\HIRE CHAMPS.BMP",
+      "sourceSha256": "33ffa98574c35cf71e31430023fd87a317a19be5df28cb1b39269dc9f37a0096",
+      "state": 2
+    },
+    {
+      "id": "rome-cmd-building-scout-area-0",
+      "width": 51,
+      "height": 51,
+      "sha256": "f09b92ea7bde17ded9c528094f8bd94816a812873b350a2552d84a52e5191f16",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\SCOUTS.BMP",
+      "sourceSha256": "2d7d402c953448bbab3b0de11f87523dbac0eb1437213539d4cacb5a129fdd20",
+      "state": 0
+    },
+    {
+      "id": "rome-cmd-building-scout-area-1",
+      "width": 51,
+      "height": 51,
+      "sha256": "cca588faf1b0ef347e94909f1c1006671041ee5c1612488fe17f52fd8dc41376",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\SCOUTS.BMP",
+      "sourceSha256": "2d7d402c953448bbab3b0de11f87523dbac0eb1437213539d4cacb5a129fdd20",
+      "state": 1
+    },
+    {
+      "id": "rome-cmd-building-scout-area-2",
+      "width": 51,
+      "height": 51,
+      "sha256": "0472cc5ed285728a2c9a317d09e15cab635ae98771683fe7d70e1593a680cc5d",
+      "source": "INTERFACE\\CMDBARROME\\ACTIONS\\SCOUTS.BMP",
+      "sourceSha256": "2d7d402c953448bbab3b0de11f87523dbac0eb1437213539d4cacb5a129fdd20",
+      "state": 2
+    }
+  ]
+}

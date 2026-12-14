@@ -1,3 +1,10 @@
+# 0.6.7.16.43.3 — Classic production, exits and cancellation (candidate)
+
+- H01–H03 / A04 / 0.6.6 — Recruit at the actual service building rather than an offset around the settlement centre; preserve authored exit selection and the explicit barracks/temple holder fallback. Arena jobs with no authored exit can use a bounded provisional free-cell exit, without clearing collision bits.
+- Display command-specific countdown, queue size, ready state and progress directly on the selected building's icons.
+- Click a pending production icon to cancel; Shift-click adds barracks recruits where possible. Cancellation is an owned, deterministic order. Refund unproduced recruitment, unfinished research, timed tavern transactions and unfinished ship construction, subject to existing stock limits. Stop repair without undoing restored health or refunding the consumed service fee.
+- Existing native art and HUD packs unchanged. See `docs/ck/CK-0.6.7.16.43.3_CLASSIC_PRODUCTION_CHECKPOINT.md`. Unity/.NET execution and actual source refund/exit fidelity remain open.
+
 # 0.6.7.16.43.2 — Contextual Classic building HUD (candidate)
 
 - H01/H02/H03/H04/H06 — Empty Classic top strip; contextual centered building commands and compact selected-building statistics; native rendered body picking and highlight; no service switching from the town hall. Existing simulation validation remains authoritative. Optional original command-icon extraction is local only. Runtime and fidelity acceptance remain open.

@@ -48,8 +48,8 @@ namespace Aoc.Prototype
         private bool BuildingCommandContext => match != null && match.ClassicRules && selection.Count == 0 &&
             (HasStructureSelection || selectedSettlement >= 0);
         private enum BuildingAction { Recruit, Research, Town, Mule, Exit, Scout, Sales, Gate, Repair, Ship, Boat, Disband, Stop }
-        private readonly System.Collections.Generic.List<(BuildingAction action,int value,string title,string key,bool enabled)> buildingCommands =
-            new System.Collections.Generic.List<(BuildingAction,int,string,string,bool)>(16);
+        private readonly System.Collections.Generic.List<(BuildingAction action,int value,string title,string key,bool enabled,int pending,bool active,int remaining,int duration)> buildingCommands =
+            new System.Collections.Generic.List<(BuildingAction,int,string,string,bool,int,bool,int,int)>(16);
 
         /// <summary>Only the selected service owns its research and recruitment commands.</summary>
         internal static bool ServiceOwnsRecruitment(SettlementService service, ClassicUnitClass id) =>
@@ -135,8 +135,42 @@ namespace Aoc.Prototype
             if ((uint)center < (uint)match.StructureCount && match.StructureAt(center).Health < match.StructureAt(center).MaximumHealth)
                 Add(BuildingAction.Repair,0,"Repair","repair",match.CanRepairSettlement(0,site));
 
-            void Add(BuildingAction action,int value,string title,string key,bool enabled) =>
-                buildingCommands.Add((action,value,title,key,enabled));
+            void Add(BuildingAction action,int value,string title,string key,bool enabled)
+            {
+                int pending=0,remaining=0,duration=0;
+                bool active=false;
+                switch(action)
+                {
+                    case BuildingAction.Recruit:
+                        pending=match.RecruitmentClassPending(0,site,(ClassicUnitClass)value,out active,out remaining,out duration);
+                        break;
+                    case BuildingAction.Research:
+                        active=match.TryGetResearchProgress(0,site,value,out remaining,out duration);
+                        pending=active?1:0;
+                        break;
+                    case BuildingAction.Town:
+                        remaining=match.TownActionRemaining(0,site,(TownAction)value);
+                        active=remaining>0;
+                        pending=active?1:0;
+                        duration=((TownAction)value==TownAction.IncreasePopulation?10:300)*Match.TicksPerSecond;
+                        break;
+                    case BuildingAction.Ship:
+                        active=match.TryGetShipProduction(0,selectedStructure,out remaining);
+                        pending=active?1:0;
+                        duration=Match.ShipBuildSeconds*Match.TicksPerSecond;
+                        break;
+                    case BuildingAction.Repair:
+                        active=match.TryGetRepairProgress(0,HasStructureSelection?selectedStructure:match.SettlementCenterAt(site),out remaining,out duration);
+                        pending=active?1:0;
+                        break;
+                }
+                if (pending>0)
+                {
+                    string progress=active?(remaining==0?"Ready":$"{(remaining+Match.TicksPerSecond-1)/Match.TicksPerSecond}s"):"Queued";
+                    title=title.Split('|')[0]+$"| {progress} ({pending}) | Click to cancel"+(action==BuildingAction.Recruit?" | Shift: recruit more":"");
+                }
+                buildingCommands.Add((action,value,title,key,enabled||pending>0,pending,active,remaining,duration));
+            }
             void AddServiceRecruitment(SettlementService service,int target)
             {
                 if (service == SettlementService.Arena) AddRecruit(ClassicUnitClass.Hero,target);
@@ -175,9 +209,9 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Resolve clicks from the same centered rectangles used for drawing.</summary>
-        private (BuildingAction action,int value) pressedBuildingAction;
+        private (BuildingAction action,int value,bool pending) pressedBuildingAction;
         private bool PressedBuildingActionMatches(int index) => !BuildingCommandContext ||
-            (uint)index < (uint)buildingCommands.Count && pressedBuildingAction == (buildingCommands[index].action,buildingCommands[index].value);
+            (uint)index < (uint)buildingCommands.Count && pressedBuildingAction == (buildingCommands[index].action,buildingCommands[index].value,buildingCommands[index].pending>0);
 
         private int HitBuildingCommand(Vector2 point)
         {
@@ -214,12 +248,29 @@ namespace Aoc.Prototype
                             float side=rect.width*.76f;
                             battleHud.Icon(new Rect(rect.center.x-side*.5f,rect.center.y-side*.5f,side,side),portrait);
                             if (!action.enabled) battleHud.Label(rect,"×",18*layout.Scale,true);
+                            DrawProduction();
                             continue;
                         }
                     }
                     int suffix=name.IndexOf(" (",System.StringComparison.Ordinal);
                     if (suffix>=0) name=name.Substring(0,suffix);
                     battleHud.Label(rect,(action.enabled?"":"× ")+name,9*layout.Scale,true);
+                }
+                DrawProduction();
+
+                void DrawProduction()
+                {
+                    if (action.pending==0) return;
+                    float height=Mathf.Max(11*layout.Scale,rect.height*.25f);
+                    Rect footer=new Rect(rect.x,rect.yMax-height,rect.width,height);
+                    battleHud.Box(footer,"");
+                    string status=action.active
+                        ? (action.remaining==0?"Ready":$"{(action.remaining+Match.TicksPerSecond-1)/Match.TicksPerSecond}s")
+                        : "Q";
+                    battleHud.Label(footer,action.pending>1?$"{status} ×{action.pending}":status,Mathf.Max(7,9*layout.Scale),true);
+                    if (action.active)
+                        battleHud.HealthBar(new Rect(rect.x+1,footer.y-3*layout.Scale,Mathf.Max(1,rect.width-2),3*layout.Scale),
+                            1f-action.remaining/(float)Mathf.Max(1,action.duration));
                 }
             }
         }
@@ -234,6 +285,17 @@ namespace Aoc.Prototype
             var keys=Keyboard.current;
             bool shift=keys!=null && (keys.leftShiftKey.isPressed||keys.rightShiftKey.isPressed);
             int cargo=shift?Match.SmallCargoLoad:Match.LargeCargoLoad;
+            if (entry.pending>0 && !(entry.action==BuildingAction.Recruit && shift))
+            {
+                switch(entry.action)
+                {
+                    case BuildingAction.Recruit: match.QueueCancelRecruitment(0,site,(ClassicUnitClass)entry.value); return;
+                    case BuildingAction.Research: match.QueueCancelResearch(0,site,entry.value); return;
+                    case BuildingAction.Town: match.QueueCancelTownAction(0,site,(TownAction)entry.value); return;
+                    case BuildingAction.Ship: match.QueueCancelShip(0,selectedStructure); return;
+                    case BuildingAction.Repair: match.QueueCancelRepair(0,HasStructureSelection?selectedStructure:match.SettlementCenterAt(site)); return;
+                }
+            }
             switch(entry.action)
             {
                 case BuildingAction.Recruit: match.QueueRecruit(0,site,(ClassicUnitClass)entry.value,shift); break;

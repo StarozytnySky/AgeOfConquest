@@ -1130,10 +1130,28 @@ namespace Aoc.Simulation
         private bool TryRecruitmentExit(int site,SettlementService service,Position requested,out Position result)
         {
             var center=settlements[site].Position;
-            if (NativePlan==null || !NativePlan.ExperimentalAccessEnabled)
+            bool village=settlements[site].Kind==SettlementKind.Village;
+            if (village && (NativePlan==null || !NativePlan.ExperimentalAccessEnabled))
                 return TryLocalRecruitPlacement(center,requested,out result);
-            int structure=settlements[site].Kind==SettlementKind.Village ? SettlementCenterAt(site) : ServiceStructure(site,service);
-            return TryNativeBuildingAccess(structure,requested,out result);
+            int structure=village ? SettlementCenterAt(site) : ServiceStructure(site,service);
+            if ((uint)structure >= (uint)structures.Count)
+            {
+                result=default;
+                return NativePlan==null && TryLocalRecruitPlacement(center,requested,out result);
+            }
+            var building=structures[structure].Position;
+            if (NativePlan!=null && NativePlan.ExperimentalAccessEnabled)
+            {
+                if (TryNativeBuildingAccess(structure,requested,out result)) return true;
+                // The original barracks/temple script explicitly falls back to AddUnit.
+                // Only arena work needs the provisional physical exit when no candidate exists.
+                if (service!=SettlementService.Arena) return false;
+            }
+            // Keep the recruit at its own building, not at an offset around the town hall.
+            // A missing arena exit is provisional: use a bounded free cell near the service.
+            if (NativePlan!=null)
+                return TryNativePlacement(building,building,8000,out result);
+            return TryLocalRecruitPlacement(building,building,out result);
         }
 
         /// <summary>Preserve the exact authored point when walkable. At a projection boundary, reconcile

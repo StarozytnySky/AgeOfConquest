@@ -33,7 +33,7 @@ namespace Aoc.Simulation
         private const int CaptureRadius = 4500;
         private const int StockLimit = 1000000;
 
-        private enum OrderKind { Move, Attack, Recruit, Transport, Train, StopTraining, GroupMarch, HeroAttach, HeroDetach, HeroFormation, HeroMove, HeroAttack, Tactical, ItemPickup, ItemDrop, ItemTransfer, ItemUse, Capture, Diplomacy, Explore, Heal, EnterGarrison, ExitGarrison, VisitRuin, TownAction, Research, MassHeal, Jupiter, GateMode, StructureRepair, StructureAttack, BuildCatapult, DisbandCatapult, CatapultAttack, BuildShip, ShipMove, ShipAttack, BoardShip, UnloadShip, Ritual, JoinCatapult, CatapultGround, CatapultUnit, CatapultStop, AnimalFlight, CreateCargoBoat, CreateCargoMule, Tribute, DiplomaticPolicy, Learn, OutpostSales, ScoutArea, GlobalRitual, HelpSacrifice, CaveTravel, DiplomaticOffer }
+        private enum OrderKind { Move, Attack, Recruit, Transport, Train, StopTraining, GroupMarch, HeroAttach, HeroDetach, HeroFormation, HeroMove, HeroAttack, Tactical, ItemPickup, ItemDrop, ItemTransfer, ItemUse, Capture, Diplomacy, Explore, Heal, EnterGarrison, ExitGarrison, VisitRuin, TownAction, Research, MassHeal, Jupiter, GateMode, StructureRepair, StructureAttack, BuildCatapult, DisbandCatapult, CatapultAttack, BuildShip, ShipMove, ShipAttack, BoardShip, UnloadShip, Ritual, JoinCatapult, CatapultGround, CatapultUnit, CatapultStop, AnimalFlight, CreateCargoBoat, CreateCargoMule, Tribute, DiplomaticPolicy, Learn, OutpostSales, ScoutArea, GlobalRitual, HelpSacrifice, CaveTravel, DiplomaticOffer, CancelRecruit, CancelResearch, CancelTownAction, CancelShip, CancelRepair }
         private struct Order
         {
             public OrderKind Kind;
@@ -693,6 +693,9 @@ namespace Aoc.Simulation
         {
             foreach (Order order in orders)
             {
+                if (order.Kind == OrderKind.CancelRecruit || order.Kind == OrderKind.CancelResearch ||
+                    order.Kind == OrderKind.CancelTownAction || order.Kind == OrderKind.CancelShip || order.Kind == OrderKind.CancelRepair)
+                { ApplyProductionCancellation(order); continue; }
                 if (order.Kind == OrderKind.Recruit)
                 {
                     Recruit(order.Faction, order.SettlementId, order.UnitKind, order.ClassId);

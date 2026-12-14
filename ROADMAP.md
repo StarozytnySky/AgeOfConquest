@@ -1,7 +1,9 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.16.43.2 (Contextual Classic building HUD candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.7.16.43.3 (Classic production and cancellation candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
+
+**0.6.7.16.43.3 — Classic Production & Cancellation:** H01/H02/H03, A04, 0.6.6 — Actual service-building recruitment origin; bounded arena exit fallback when no authored candidate is available; preserve the source-backed direct holder fallback for genuinely unavailable barracks/temple exits. Command-specific countdown, queued count and progress; deterministic cancellation for recruitment, research, timed tavern actions, ship construction and repairs. Existing art unchanged; source refund proportions and exact original exit semantics require confirmation. Regression tests prepared; Unity/.NET and manual acceptance remain open. See `docs/ck/CK-0.6.7.16.43.3_CLASSIC_PRODUCTION_CHECKPOINT.md`.
 
 **0.6.7.16.43.2 — Contextual Classic Building HUD:** H01/H02/H03/H04/H06 — Empty Classic top strip; contextual centered building commands and compact selected-building statistics; native rendered body picking and highlight; no service switching from the town hall. Existing simulation validation remains authoritative. Optional original command-icon extraction is local only. Runtime and fidelity acceptance remain open. See `docs/ck/CK-0.6.7.16.43.2_CONTEXTUAL_BUILDING_HUD_CHECKPOINT.md`.
 

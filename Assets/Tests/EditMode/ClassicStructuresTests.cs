@@ -71,6 +71,30 @@ namespace Aoc.Tests
             Assert.That(nav.IsBlocked(0,0),Is.True);
         }
 
+        /// <summary>Stopping paid repair preserves restored health and prevents any further restoration.</summary>
+        [Test]
+        public void CancelStructureRepairStopsFutureRestoration()
+        {
+            using var match=new Match(classicRules:true,matchOptions:new ClassicMatchOptions(
+                new[]{Civilization.Gaul,Civilization.Roman}));
+            int id=match.ServiceStructure(match.HomeSettlement(0),SettlementService.Blacksmith);
+            typeof(Match).GetMethod("DamageStructure",BindingFlags.Instance|BindingFlags.NonPublic)
+                .Invoke(match,new object[]{id,1000});
+            Assert.That(match.QueueStructureRepair(0,id),Is.True);
+            match.Step();
+            Assert.That(match.TryGetRepairProgress(0,id,out int remaining,out int duration),Is.True);
+            Assert.That(remaining,Is.EqualTo(duration));
+            for (int i=0;i<2*Match.TicksPerSecond;i++) match.Step();
+            int health=match.StructureAt(id).Health;
+            Assert.That(health,Is.EqualTo(Match.BuildingHealth-750));
+            Assert.That(match.QueueCancelRepair(1,id),Is.False);
+            Assert.That(match.QueueCancelRepair(0,id),Is.True);
+            match.Step();
+            Assert.That(match.TryGetRepairProgress(0,id,out _,out _),Is.False);
+            for (int i=0;i<4*Match.TicksPerSecond;i++) match.Step();
+            Assert.That(match.StructureAt(id).Health,Is.EqualTo(health));
+        }
+
         /// <summary>Catapult removal emits exactly one optional cosmetic event and preserves authoritative health.</summary>
         [TestCase(false)]
         [TestCase(true)]

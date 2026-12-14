@@ -65,6 +65,115 @@ namespace Aoc.Simulation
             var d = ClassicResearch.At(index); var e = localEconomies[site]; e.Gold -= d.Gold; localEconomies[site] = e;
             researchJobs[site,(int)d.Service] = new ResearchJob { Owner = order.Faction, Index = index, Finish = Tick + d.Seconds * TicksPerSecond };
         }
+        /// <summary>Read progress for one specific owned research command, including paused work.</summary>
+        public bool TryGetResearchProgress(int faction, int site, int index, out int remaining, out int duration)
+        {
+            remaining = duration = 0;
+            if (!InfrastructureEnabled || !OwnsGarrison(faction,site) || (uint)index >= ClassicResearch.Count) return false;
+            var definition = ClassicResearch.At(index);
+            var job = researchJobs[site,(int)definition.Service];
+            if (job.Finish == 0 || job.Owner != faction || job.Index != index) return false;
+            duration = Math.Max(1,definition.Seconds*TicksPerSecond);
+            remaining = Math.Max(0,job.Finish-Tick);
+            return true;
+        }
+
+        /// <summary>Cancel the exact research job without applying any research effects.</summary>
+        public bool QueueCancelResearch(int faction,int site,int index)
+        {
+            if (Result != MatchResult.Running || !TryGetResearchProgress(faction,site,index,out _,out _)) return false;
+            orders.Add(new Order { Kind=OrderKind.CancelResearch,Faction=faction,SettlementId=site,TargetId=index });
+            return true;
+        }
+
+        /// <summary>Cancel a timed tavern action; instantaneous transactions are not reversible.</summary>
+        public bool QueueCancelTownAction(int faction,int site,TownAction action)
+        {
+            if (Result != MatchResult.Running || !OwnsGarrison(faction,site) ||
+                townPlans[site].Finish == 0 || townPlans[site].Owner != faction || townPlans[site].Action != action) return false;
+            orders.Add(new Order { Kind=OrderKind.CancelTownAction,Faction=faction,SettlementId=site,TargetId=(int)action });
+            return true;
+        }
+
+        /// <summary>Read owned ship construction even when it is ready but awaiting placement.</summary>
+        public bool TryGetShipProduction(int faction,int yard,out int remaining)
+        {
+            remaining=0;
+            if (!OwnsStructure(faction,yard) || !shipJobs.TryGetValue(yard,out var job) || job.Owner != faction) return false;
+            remaining=Math.Max(0,job.Finish-Tick);
+            return true;
+        }
+
+        /// <summary>Cancel an owned unfinished ship and release its reserved gold.</summary>
+        public bool QueueCancelShip(int faction,int yard)
+        {
+            if (Result != MatchResult.Running || !TryGetShipProduction(faction,yard,out _)) return false;
+            orders.Add(new Order { Kind=OrderKind.CancelShip,Faction=faction,TargetId=yard });
+            return true;
+        }
+
+        /// <summary>Read the current repair interval, including repairs of damaged gates and walls.</summary>
+        public bool TryGetRepairProgress(int faction,int id,out int remaining,out int duration)
+        {
+            remaining=duration=0;
+            if (!OwnsStructure(faction,id) || structureRepairTick[id]==0) return false;
+            duration=structures[id].Kind==ClassicStructureKind.SettlementCenter ? SettlementRepairTicks : RepairInterval;
+            remaining=Math.Max(0,structureRepairTick[id]-Tick);
+            return true;
+        }
+
+        /// <summary>Stop repair without rolling back health already restored or refunding a consumed service fee.</summary>
+        public bool QueueCancelRepair(int faction,int id)
+        {
+            if (Result != MatchResult.Running || !TryGetRepairProgress(faction,id,out _,out _)) return false;
+            orders.Add(new Order { Kind=OrderKind.CancelRepair,Faction=faction,TargetId=id });
+            return true;
+        }
+
+        /// <summary>Return reserved resources subject to the existing settlement stock limits.</summary>
+        private void RefundProduction(int site,int gold,int food,int population)
+        {
+            var e=localEconomies[site];
+            e.Gold+=Math.Min(gold,Math.Max(0,SettlementStockCapacity(site,true)-e.Gold));
+            e.Food+=Math.Min(food,Math.Max(0,SettlementStockCapacity(site,false)-e.Food));
+            e.Population+=Math.Min(population,Math.Max(0,ClassicEconomy.PopulationLimit-e.Population));
+            localEconomies[site]=e;
+        }
+
+        /// <summary>Apply cancellations at the deterministic order boundary, rechecking ownership and identity.</summary>
+        private void ApplyProductionCancellation(Order order)
+        {
+            int faction=order.Faction,site=order.SettlementId,id=order.TargetId;
+            switch(order.Kind)
+            {
+                case OrderKind.CancelRecruit:
+                    ApplyRecruitmentCancellation(faction,site,order.ClassId);
+                    break;
+                case OrderKind.CancelResearch:
+                    if (!TryGetResearchProgress(faction,site,id,out _,out _)) break;
+                    var definition=ClassicResearch.At(id);
+                    researchJobs[site,(int)definition.Service]=default;
+                    RefundProduction(site,definition.Gold,0,0);
+                    break;
+                case OrderKind.CancelTownAction:
+                    if (!OwnsGarrison(faction,site) || townPlans[site].Finish==0 ||
+                        townPlans[site].Owner!=faction || (int)townPlans[site].Action!=id) break;
+                    var action=townPlans[site].Action;
+                    townPlans[site]=default;
+                    RefundProduction(site,action==TownAction.InvestGold?4000:0,
+                        action==TownAction.IncreasePopulation?(NationOf(faction)==Civilization.Gaul?400:800):0,0);
+                    break;
+                case OrderKind.CancelShip:
+                    if (!TryGetShipProduction(faction,id,out _)) break;
+                    shipJobs.Remove(id);
+                    RefundProduction(structures[id].Site,ShipGold,0,0);
+                    break;
+                case OrderKind.CancelRepair:
+                    if (TryGetRepairProgress(faction,id,out _,out _)) structureRepairTick[id]=0;
+                    break;
+            }
+        }
+
         /// <summary>Apply completed effects only while the commissioning faction still owns the service.</summary>
         private void ResolveInfrastructure()
         {

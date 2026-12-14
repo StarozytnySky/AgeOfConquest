@@ -619,6 +619,31 @@ namespace Aoc.Tests
             Assert.That(arguments[3],Is.EqualTo(target));
         }
 
+        /// <summary>An arena with no declared exit must not leave a paid hero permanently ready on free terrain.</summary>
+        [Test]
+        public void AuthoredHeroUsesProvisionalArenaExit()
+        {
+            var files=LocalEliminationFiles();
+            var objects=System.Xml.Linq.XElement.Parse(System.Text.Encoding.UTF8.GetString(files["map.obj.xml"]));
+            objects.Element("settlement").Add(System.Xml.Linq.XElement.Parse("<scriptobj class='RArena' num='23' x='3600' y='3000'/>"));
+            files["map.obj.xml"]=System.Text.Encoding.UTF8.GetBytes(objects.ToString());
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],4,2));
+            var plan=new NativeMatchPlan(assembly,new ClassicMatchOptions(new[]{Civilization.Roman,Civilization.Gaul}),new[]{1,2})
+                .WithExperimentalAccessPoints(new Dictionary<int,int[]> {
+                    {20,new[]{3011,3011}},{21,Array.Empty<int>()},{22,Array.Empty<int>()},{23,Array.Empty<int>()}});
+            using var match=Match.CreateAuthored(plan);
+            Assert.That(match.GetRecruitmentStatus(0,0,ClassicUnitClass.Hero),Is.EqualTo(RecruitmentStatus.Available));
+            match.QueueRecruit(0,0,ClassicUnitClass.Hero);
+            for (int tick=0;tick<=10*Match.TicksPerSecond;tick++) match.Step();
+            Assert.That(match.RecruitmentPending(0,0,SettlementService.Arena),Is.Zero);
+            Assert.That(match.LivingCount(0),Is.EqualTo(1));
+            var hero=match.UnitAt(0);
+            Assert.That(hero.ClassId,Is.EqualTo(ClassicUnitClass.Hero));
+            Assert.That(hero.OnField,Is.True);
+            Assert.That(match.NativeNavigation.IsWalkable(hero.Position),Is.True);
+            Assert.That(hero.Position.DistanceSquared(assembly.Project(3600,3000)),Is.LessThanOrEqualTo(8000L*8000));
+        }
+
         /// <summary>Default local elimination declarations yield explicit source owner and start mappings.</summary>
         [Test]
         public void LocalEliminationReviewAcceptsExactMetadata()

@@ -1,3 +1,11 @@
+# Age of Conquest — 0.6.7.16.43.3 Classic production and cancellation (candidate)
+
+Recruit from the selected building, see production countdown and queue size on its command icon, and click the pending icon to cancel. Shift-click retains multiple barracks recruitment. Unfinished arena work with no authored exit uses a bounded provisional free cell rather than silently waiting forever where a local free cell exists.
+
+Apply over 0.6.7.16.43.2; preserve `LocalClassicArt`. Run `py -3 tools/run-classic-acceptance.py --tests-only` with Unity closed. See [docs/ck/CK-0.6.7.16.43.3_CLASSIC_PRODUCTION_CHECKPOINT.md](docs/ck/CK-0.6.7.16.43.3_CLASSIC_PRODUCTION_CHECKPOINT.md) for source evidence, refund policy and manual checks.
+
+## Previous candidate — 0.6.7.16.43.2
+
 # Age of Conquest — 0.6.7.16.43.2 Contextual Classic Building HUD (candidate)
 
 H01/H02/H03/H04/H06 — Empty Classic top strip; contextual centered building commands and compact selected-building statistics; native rendered body picking and highlight; no service switching from the town hall. Existing simulation validation remains authoritative. Optional original command-icon extraction is local only. Runtime and fidelity acceptance remain open.

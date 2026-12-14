@@ -127,6 +127,101 @@ namespace Aoc.Tests
                 new[] { "GVillager", "GWVillager" } : new[] { "RVillager", "RWVillager" }));
         }
 
+        [TestCase(ClassicUnitClass.Hero, SettlementService.Arena)]
+        [TestCase(ClassicUnitClass.GSwordsman, SettlementService.Barracks)]
+        public void RecruitStartsAtItsActualBuilding(ClassicUnitClass id, SettlementService service)
+        {
+            using var match = new Match(classicRules:true,matchOptions:new ClassicMatchOptions(new[] { Civilization.Gaul,Civilization.Roman }));
+            int site=match.HomeSettlement(0), lastId=-1;
+            for (int i=0;i<match.UnitCount;i++) lastId=System.Math.Max(lastId,match.UnitAt(i).Id);
+            int structure=match.ServiceStructure(site,service);
+            Assert.That(structure,Is.GreaterThanOrEqualTo(0));
+            Position origin=match.StructureAt(structure).Position;
+            Assert.That(origin.DistanceSquared(match.SettlementAt(site).Position),Is.GreaterThan((long)ClassicSupply.ArrivalRadius*ClassicSupply.ArrivalRadius));
+            match.QueueRecruit(0,site,id);
+            for (int i=0;i<=ClassicRecruitment.Spec(id).Seconds*Match.TicksPerSecond;i++) match.Step();
+            UnitState unit=default;
+            bool found=false;
+            for (int i=0;i<match.UnitCount;i++)
+            {
+                var candidate=match.UnitAt(i);
+                if (candidate.Id<=lastId || candidate.Faction!=0 || candidate.ClassId!=id) continue;
+                unit=candidate; found=true; break;
+            }
+            Assert.That(found,Is.True);
+            Assert.That(unit.OnField,Is.True);
+            Assert.That(unit.Position,Is.EqualTo(origin));
+            Assert.That(match.RecruitmentPending(0,site,service),Is.Zero);
+            match.Step();
+            Assert.That(match.TryGetUnit(unit.Id,out var moving),Is.True);
+            Assert.That(moving.OnField,Is.True);
+            Assert.That(moving.Destination,Is.EqualTo(match.SettlementAt(site).Position));
+        }
+
+        [Test]
+        public void CancelRecruitmentPreservesOtherJobsAndRefundsOnlyOnce()
+        {
+            using var match = new Match(classicRules:true,matchOptions:new ClassicMatchOptions(new[] { Civilization.Gaul,Civilization.Roman }));
+            int site=match.HomeSettlement(0);
+            var before=match.SettlementEconomyAt(site);
+            match.QueueRecruit(0,site,ClassicUnitClass.GSwordsman);
+            match.QueueRecruit(0,site,ClassicUnitClass.GArcher);
+            match.QueueRecruit(0,site,ClassicUnitClass.GSwordsman);
+            match.Step();
+            Assert.That(match.RecruitmentClassPending(0,site,ClassicUnitClass.GSwordsman,out bool active,out int remaining,out int duration),Is.EqualTo(2));
+            Assert.That(active,Is.True);
+            Assert.That(remaining,Is.EqualTo(duration));
+            Assert.That(match.QueueCancelRecruitment(1,site,ClassicUnitClass.GSwordsman),Is.False);
+            Assert.That(match.QueueCancelRecruitment(0,site,ClassicUnitClass.GSwordsman),Is.True);
+            match.Step();
+            Assert.That(match.RecruitmentClassPending(0,site,ClassicUnitClass.GSwordsman,out _,out _,out _),Is.EqualTo(1));
+            Assert.That(match.QueueCancelRecruitment(0,site,ClassicUnitClass.GSwordsman),Is.True);
+            Assert.That(match.QueueCancelRecruitment(0,site,ClassicUnitClass.GSwordsman),Is.True);
+            match.Step();
+            Assert.That(match.SettlementEconomyAt(site).Gold,Is.EqualTo(before.Gold-40));
+            Assert.That(match.SettlementEconomyAt(site).Population,Is.EqualTo(before.Population-1));
+            Assert.That(match.TryGetRecruitmentProgress(0,site,SettlementService.Barracks,out var head,out _,out _),Is.True);
+            Assert.That(head,Is.EqualTo(ClassicUnitClass.GArcher));
+        }
+
+        [Test]
+        public void CancelHeroTrainingReturnsReservation()
+        {
+            using var match = new Match(classicRules:true,matchOptions:new ClassicMatchOptions(new[] { Civilization.Gaul,Civilization.Roman }));
+            int site=match.HomeSettlement(0), count=match.LivingCount(0);
+            int gold=match.SettlementEconomyAt(site).Gold;
+            match.QueueRecruit(0,site,ClassicUnitClass.Hero);
+            match.Step();
+            Assert.That(match.QueueCancelRecruitment(0,site,ClassicUnitClass.Hero),Is.True);
+            match.Step();
+            Assert.That(match.SettlementEconomyAt(site).Gold,Is.EqualTo(gold));
+            Assert.That(match.RecruitmentPending(0,site,SettlementService.Arena),Is.Zero);
+            Assert.That(match.LivingCount(0),Is.EqualTo(count));
+        }
+
+        [Test]
+        public void BlacksmithProgressAndCancellationAreCommandSpecific()
+        {
+            using var match = new Match(classicRules:true,matchOptions:new ClassicMatchOptions(new[] { Civilization.Gaul,Civilization.Roman }));
+            int site=match.HomeSettlement(0), index=ClassicResearch.Find("Steel Weapons"), other=ClassicResearch.Find("Gaul Axeman");
+            int gold=match.SettlementEconomyAt(site).Gold;
+            Assert.That(match.QueueResearch(0,site,index),Is.True);
+            match.Step();
+            Assert.That(match.TryGetResearchProgress(0,site,index,out int remaining,out int duration),Is.True);
+            Assert.That(remaining,Is.EqualTo(30*Match.TicksPerSecond));
+            Assert.That(remaining,Is.EqualTo(duration));
+            Assert.That(match.TryGetResearchProgress(0,site,other,out _,out _),Is.False);
+            Assert.That(match.QueueCancelResearch(0,site,other),Is.False);
+            Assert.That(match.QueueCancelResearch(1,site,index),Is.False);
+            Assert.That(match.QueueCancelResearch(0,site,index),Is.True);
+            Assert.That(match.QueueCancelResearch(0,site,index),Is.True);
+            match.Step();
+            Assert.That(match.TryGetResearchProgress(0,site,index,out _,out _),Is.False);
+            Assert.That(match.SettlementEconomyAt(site).Gold,Is.EqualTo(gold));
+            Assert.That(match.HasResearch(0,site,"Steel Weapons"),Is.False);
+            Assert.That(match.GetResearchStatus(0,site,index),Is.EqualTo(ResearchStatus.Available));
+        }
+
         [Test]
         public void LoanRequiresLocalFreeBeer()
         {

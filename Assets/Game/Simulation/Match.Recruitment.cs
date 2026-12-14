@@ -45,7 +45,7 @@ namespace Aoc.Simulation
         public const int RecruitmentQueueLimit = 16;
         // VXCONST.INI TrainMultipleCount is specific to barracks Shift recruitment.
         public const int BarracksMultipleCount = 5;
-        private struct RecruitmentJob { public int Owner, Finish, Remaining, Level; public ClassicUnitClass Class; }
+        private struct RecruitmentJob { public int Owner, Finish, Remaining, Level, Duration; public ClassicUnitClass Class; }
         private Queue<RecruitmentJob>[,] recruitmentJobs;
         private int[] bestLiberatus, nextVikingLevel;
         private void InitializeRecruitment()
@@ -97,6 +97,56 @@ namespace Aoc.Simulation
             return false;
         }
 
+        /// <summary>Read class-specific queue count and the active job's remaining time.</summary>
+        public int RecruitmentClassPending(int faction,int site,ClassicUnitClass id,out bool active,out int remaining,out int duration)
+        {
+            active=false; remaining=duration=0;
+            if (!InfrastructureEnabled || id==ClassicUnitClass.Legacy || id==ClassicUnitClass.Wagon) return 0;
+            var spec=ClassicRecruitment.Spec(id);
+            if (RecruitmentPending(faction,site,spec.Service)==0) return 0;
+            int count=0,index=0;
+            foreach (var job in recruitmentJobs[site,(int)spec.Service])
+            {
+                if (job.Owner==faction && job.Class==id)
+                {
+                    count+=job.Remaining;
+                    if (index==0)
+                    {
+                        active=true;
+                        duration=job.Duration>0?job.Duration:RecruitmentDuration(site,spec);
+                        remaining=job.Finish==0?duration:Math.Max(0,job.Finish-Tick);
+                    }
+                }
+                index++;
+            }
+            return count;
+        }
+
+        /// <summary>Cancel the last matching job, preserving FIFO order for all other classes.</summary>
+        public bool QueueCancelRecruitment(int faction,int site,ClassicUnitClass id)
+        {
+            if (Result!=MatchResult.Running || RecruitmentClassPending(faction,site,id,out _,out _,out _)==0) return false;
+            orders.Add(new Order { Kind=OrderKind.CancelRecruit,Faction=faction,SettlementId=site,ClassId=id });
+            return true;
+        }
+
+        /// <summary>Refund only the unproduced part of the last matching paid job.</summary>
+        private void ApplyRecruitmentCancellation(int faction,int site,ClassicUnitClass id)
+        {
+            if (RecruitmentClassPending(faction,site,id,out _,out _,out _)==0) return;
+            var spec=ClassicRecruitment.Spec(id);
+            var queue=recruitmentJobs[site,(int)spec.Service];
+            int index=0,last=-1;
+            foreach (var job in queue) { if (job.Owner==faction && job.Class==id) last=index; index++; }
+            int size=queue.Count;
+            for (int i=0;i<size;i++)
+            {
+                var job=queue.Dequeue();
+                if (i!=last) { queue.Enqueue(job); continue; }
+                RefundProduction(site,spec.Gold*job.Remaining/spec.Count,0,spec.Population*job.Remaining/spec.Count);
+            }
+        }
+
         private int CountClassAndPending(int faction, ClassicUnitClass id)
         {
             int count = 0;
@@ -125,7 +175,9 @@ namespace Aoc.Simulation
             var spec = ClassicRecruitment.Spec(id); var e = localEconomies[site];
             e.Gold -= spec.Gold; e.Population -= spec.Population; localEconomies[site] = e;
             var queue = recruitmentJobs[site,(int)spec.Service] ?? (recruitmentJobs[site,(int)spec.Service] = new Queue<RecruitmentJob>());
-            queue.Enqueue(new RecruitmentJob { Owner = faction, Class = id, Remaining = spec.Count, Level = -1, Finish = queue.Count == 0 ? Tick + RecruitmentDuration(site, spec) : 0 });
+            int duration=RecruitmentDuration(site,spec);
+            queue.Enqueue(new RecruitmentJob { Owner = faction, Class = id, Remaining = spec.Count, Level = -1,
+                Duration=queue.Count==0?duration:0, Finish=queue.Count==0?Tick+duration:0 });
         }
         private int RecruitmentDuration(int site, ClassicRecruitmentSpec spec) => Math.Max(1, spec.Seconds * TicksPerSecond * (spec.Service == SettlementService.Barracks ? 100 - LocalResearch(site, "BarrackTrainTimeDecrease") : 100) / 100);
         private void CancelRecruitment(int site)
@@ -164,7 +216,7 @@ namespace Aoc.Simulation
                 var queue = recruitmentJobs[site,b]; if (queue == null || queue.Count == 0) continue;
                 var job = queue.Peek(); if (job.Class == ClassicUnitClass.Peasant ? !OwnsPeasantRecruitment(job.Owner, site) : !OwnsGarrison(job.Owner, site)) { queue.Clear(); continue; }
                 if (!RecruitmentServiceOperational(site,(SettlementService)b)) { if (job.Finish > 0) { job.Finish++; ReplaceRecruitmentHead(queue,job); } continue; }
-                if (job.Finish == 0) { job.Finish = Tick + RecruitmentDuration(site, ClassicRecruitment.Spec(job.Class)); ReplaceRecruitmentHead(queue, job); continue; }
+                if (job.Finish == 0) { job.Duration=RecruitmentDuration(site,ClassicRecruitment.Spec(job.Class)); job.Finish=Tick+job.Duration; ReplaceRecruitmentHead(queue,job); continue; }
                 if (Tick < job.Finish) continue;
                 var spec = ClassicRecruitment.Spec(job.Class); var center = settlements[site].Position;
                 int offset = nextUnitId % 9;
@@ -194,7 +246,7 @@ namespace Aoc.Simulation
                     if (supplied) QueueGarrisonEntry(job.Owner, new[] { id }, target);
                     job.Remaining--;
                     if (job.Remaining == 0) queue.Dequeue();
-                    else { job.Finish = Tick + ClassicCombat.AnimationTicks(supplied ? 250 : 150); ReplaceRecruitmentHead(queue, job); }
+                    else { job.Duration=ClassicCombat.AnimationTicks(supplied?250:150); job.Finish=Tick+job.Duration; ReplaceRecruitmentHead(queue,job); }
                     continue;
                 }
                 if (job.Level < 0) job.Level = RecruitmentLevel(site, job, spec);
@@ -204,7 +256,7 @@ namespace Aoc.Simulation
                 bool safe = true;
                 for (int i = 0; i < units.Count; i++) { var other = units[i]; if (other.OnField && IsHostile(job.Owner, other.Faction) && other.Position.DistanceSquared(center) <= 16000L * 16000 && CanSeeUnit(job.Owner, other)) { safe = false; break; } }
                 if (!held && safe && garrisons[site].Count < TownHallCapacity) QueueGarrisonEntry(job.Owner, new[] { id }, site);
-                job.Remaining--; if (job.Remaining == 0) queue.Dequeue(); else { job.Finish = Tick + TicksPerSecond; ReplaceRecruitmentHead(queue, job); }
+                job.Remaining--; if (job.Remaining == 0) queue.Dequeue(); else { job.Duration=TicksPerSecond; job.Finish=Tick+job.Duration; ReplaceRecruitmentHead(queue,job); }
             }
         }
         /// <summary>Retain the native recruiting building's culture when known, otherwise use the owner's civilization.</summary>
