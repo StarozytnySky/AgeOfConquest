@@ -374,7 +374,7 @@ namespace Aoc.Prototype
         /// <summary>Use the actual cropped body top when local architecture is active.</summary>
         internal Vector3 SiteLabel(int index, Vector3 center, SettlementKind kind, Camera camera) =>
             nativeVillageSlots != null && nativeVillageSlots[index] >= 0 ?
-                nativeBodies.At(nativeVillageSlots[index]).Label(center,camera,EffectivePixelsPerUnit) :
+                nativeBodies.At(nativeVillageSlots[index]).Label(center,camera,nativeBodies.PixelsPerUnit / VisualScale) :
             local == null ? LabelAnchor(center, kind, camera) :
                 local.At(LocalClassicArchitecturePack.SiteIndex(kind, nations[index])).Label(center + Vector3.up * bodyLift, camera, EffectivePixelsPerUnit);
 
@@ -483,7 +483,9 @@ namespace Aoc.Prototype
                 int baseIndex = s.Kind == ClassicStructureKind.Tower ? 6 : s.Kind == ClassicStructureKind.Wall ? 8 : s.Kind == ClassicStructureKind.Gate && !s.GateOpen ? 10 : -1;
                 if (baseIndex < 0 || s.Site < 0 || UsesDirectionalWalls &&
                     (s.Kind == ClassicStructureKind.Wall || s.Kind == ClassicStructureKind.Gate && (wallBodies.IsLayered || match.NativePlan != null))) continue;
-                int slot = baseIndex + nations[s.Site];
+                int nation = match.TryGetNativeStructureSource(i,out var source)
+                    ? LocalClassicArchitecturePack.NativeFortificationNation(source.Source.ClassName) : -1;
+                int slot = baseIndex + (nation >= 0 ? nation : nations[s.Site]);
                 Vector3 center = new Vector3(s.Position.X/1000f,chunks.GroundHeight(s.Position),s.Position.Z/1000f);
                 var entry = local.At(slot);
                 cards[count] = entry.Matrix(center+Vector3.up*bodyLift,camera,EffectivePixelsPerUnit);
@@ -597,7 +599,7 @@ namespace Aoc.Prototype
 
 
         /// <summary>Render the five source-backed services at their authoritative simulation positions.
-        /// Native template selection for the two alternate variants is intentionally not guessed.</summary>
+        /// Authored services use their exact source class; generated services use the settlement style.</summary>
         private void RenderServices(Match match, Camera camera, ChunkTerrainRenderer chunks, float depthScale)
         {
             if (!UsesServiceLayers || !match.StructuresEnabled) return;
@@ -606,12 +608,9 @@ namespace Aoc.Prototype
             {
                 var s = match.StructureAt(i);
                 if (!s.Alive || s.Site < 0 || !match.CanSeeStructure(0,i) || !chunks.IsVisible(s.Position)) continue;
-                int slot = LocalClassicArchitecturePack.ServiceSlot(s.Kind,nations[s.Site]);
-                if (match.TryGetNativeStructureSource(i,out var source))
-                {
-                    if (string.Equals(source.Source.ClassName,"GArena2",StringComparison.OrdinalIgnoreCase)) slot=10;
-                    else if (string.Equals(source.Source.ClassName,"RTavern2",StringComparison.OrdinalIgnoreCase)) slot=11;
-                }
+                int slot = match.TryGetNativeStructureSource(i,out var source)
+                    ? LocalClassicArchitecturePack.NativeServiceSlot(source.Source.ClassName)
+                    : LocalClassicArchitecturePack.ServiceSlot(s.Kind,nations[s.Site]);
                 if (slot < 0) continue;
                 int layers = LocalClassicArchitecturePack.ServiceLayerCount(slot);
                 if (count + layers > Capacity || shadows == Capacity)
@@ -684,7 +683,7 @@ namespace Aoc.Prototype
                 }
                 if (village)
                 {
-                    if (obj.Source.SettlementId.HasValue && match.TryGetNativeSettlement(obj.Source.SettlementId.Value,out int site))
+                    if (match.TryGetNativeSettlementCenter(obj.Source.Id,out int site))
                         nativeVillageSlots[site] = body;
                     continue;
                 }
@@ -782,13 +781,13 @@ namespace Aoc.Prototype
                 var pack = vegetation ? nativeVegetation : motion ? nativeMotion : nativeBodies;
                 var center=new Vector3(position.X/1000f,chunks.GroundHeight(position),position.Z/1000f);
                 var entry=pack.At(body);
-                cards[count]=entry.Matrix(center+Vector3.up*bodyLift,camera,EffectivePixelsPerUnit);
+                cards[count]=entry.Matrix(center+Vector3.up*bodyLift,camera,pack.PixelsPerUnit / VisualScale);
                 frames[count]=entry.Frame(pack.Width,pack.Height);
                 tints[count++]=tint;
                 if (shadow >= 0 && nativeShadowMaterial != null && camera.transform.forward.y < -.05f)
                 {
                     var se=nativeShadows.At(shadow);
-                    shadowCards[shadows]=se.GroundMatrix(center+Vector3.up*.025f,camera,EffectivePixelsPerUnit);
+                    shadowCards[shadows]=se.GroundMatrix(center+Vector3.up*.025f,camera,nativeShadows.PixelsPerUnit / VisualScale);
                     shadowFrames[shadows++]=se.Frame(nativeShadows.Width,nativeShadows.Height);
                 }
                 VisibleNativeDecorCount++;
@@ -838,8 +837,9 @@ namespace Aoc.Prototype
                         int slot = MotionFrame(nativeWreckStarts[item.Body]+layer*5,5,match.Tick,reducedMotion || fog != FogState.Visible);
                         var entry = nativeWreck.At(slot);
                         var center = new Vector3(item.Position.X/1000f,chunks.GroundHeight(item.Position),item.Position.Z/1000f);
-                        cards[count] = layer == 2 ? entry.GroundMatrix(center+Vector3.up*.025f,camera,EffectivePixelsPerUnit)
-                            : entry.Matrix(center+Vector3.up*bodyLift,camera,EffectivePixelsPerUnit);
+                        float pixelsPerUnit = nativeWreck.PixelsPerUnit / VisualScale;
+                        cards[count] = layer == 2 ? entry.GroundMatrix(center+Vector3.up*.025f,camera,pixelsPerUnit)
+                            : entry.Matrix(center+Vector3.up*bodyLift,camera,pixelsPerUnit);
                         frames[count] = entry.Frame(nativeWreck.Width,nativeWreck.Height);
                         tints[count++] = new Vector4(1,1,1,fog == FogState.Remembered && depthScale < 1f ? 1f : 0f);
                         if (layer == 0) { VisibleNativeDecorCount++; VisibleAnimatedWreckCount++; }
@@ -902,7 +902,7 @@ namespace Aoc.Prototype
                         Mathf.Atan2(Vector3.Dot(facing,camera.transform.right),Vector3.Dot(facing,camera.transform.up))*Mathf.Rad2Deg,8);
                     var entry = nativeFish.At(nativeFishFrames[FishAnimationIndex(match.Tick,direction,reducedMotion)]);
                     var center = new Vector3(item.Position.X/1000f,chunks.SurfaceHeight(item.Position),item.Position.Z/1000f);
-                    cards[count] = entry.Matrix(center,camera,EffectivePixelsPerUnit);
+                    cards[count] = entry.Matrix(center,camera,nativeFish.PixelsPerUnit / VisualScale);
                     frames[count] = entry.Frame(nativeFish.Width,nativeFish.Height);
                     tints[count++] = new Vector4(1,1,1,0);
                     VisibleAnimatedFishCount++;

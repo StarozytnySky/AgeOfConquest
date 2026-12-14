@@ -766,6 +766,20 @@ namespace Aoc.Simulation
         public bool TryGetNativeBinding(int sourceId,out NativeObjectBinding binding) => nativeBindings.TryGetValue(sourceId,out binding);
         /// <summary>Resolve an economic source settlement to its runtime ID.</summary>
         public bool TryGetNativeSettlement(int sourceId,out int site) => nativeSites.TryGetValue(sourceId,out site);
+        /// <summary>Resolve a source building only if it is the actual bound primary center of its settlement.</summary>
+        public bool TryGetNativeSettlementCenter(int sourceObjectId,out int site)
+        {
+            site=-1;
+            if (NativePlan==null || !NativePlan.Assembly.TryGetObject(sourceObjectId,out var obj) ||
+                !obj.Source.SettlementId.HasValue ||
+                NativePlan.Assembly.AnchorId(obj.Source.SettlementId.Value)!=sourceObjectId ||
+                !TryGetNativeSettlement(obj.Source.SettlementId.Value,out int candidate) ||
+                !TryGetNativeBinding(sourceObjectId,out var binding) || binding.Kind!=NativeBindingKind.Structure ||
+                binding.RuntimeId!=SettlementCenterAt(candidate)) return false;
+            site=candidate;
+            return true;
+        }
+
         /// <summary>Return the original settlement ID for an authored site.</summary>
         public int NativeSettlementSourceId(int site) => nativeSiteSources[site];
         /// <summary>Read the original authored class and position for a runtime structure.</summary>

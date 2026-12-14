@@ -281,6 +281,28 @@ namespace Aoc.Prototype
         internal static int ServiceSlot(ClassicStructureKind kind, int nation) =>
             (uint)kind < ClassicResearch.ServiceCount ? (int)kind + (nation == 1 ? 5 : 0) : -1;
 
+        /// <summary>Resolve the authored service class independently of the settlement's founding civilization.</summary>
+        internal static int NativeServiceSlot(string sourceClass) => (sourceClass ?? "").ToLowerInvariant() switch
+        {
+            "gbarracks" => 0, "gblacksmith" => 1, "gtavern" => 2, "garena1" => 3,
+            "gdruidhouse" => 4, "rbarracks" => 5, "rblacksmith" => 6, "rtavern" => 7,
+            "rarena" => 8, "rtemple" => 9, "garena2" => 10, "rtavern2" => 11,
+            _ => -1
+        };
+
+        /// <summary>Return the original fortification style even when the directional atlas is unavailable.</summary>
+        internal static int NativeFortificationNation(string sourceClass)
+        {
+            int slot=NativeWorldAssembly.NativeWallSlot(sourceClass);
+            if (slot>=0) return slot/16;
+            return (sourceClass ?? "").ToLowerInvariant() switch
+            {
+                "gtower01" or "gtower02" => 0,
+                "rtower01" or "rtower02" => 1,
+                _ => -1
+            };
+        }
+
         /// <summary>Count the independently exported body layers for each source variant.</summary>
         internal static int ServiceLayerCount(int slot) => slot switch
         {

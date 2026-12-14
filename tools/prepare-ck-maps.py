@@ -128,6 +128,52 @@ def grid_samples(raw, name, width, height):
             yield (payload[bit // 8] >> (bit % 8)) & mask
 
 
+def validate_object_index(root, width, height):
+    """Match the runtime's structural object-index checks before exporting a local pack."""
+    def integer(node, key):
+        value = node.get(key)
+        require(value is not None and re.fullmatch(r"[+-]?[0-9]+", value.strip()),
+                "Missing or invalid native attribute: " + key)
+        number = int(value)
+        require(-2147483648 <= number <= 2147483647, "Native integer out of range: " + key)
+        return number
+
+    def optional(node, keys):
+        for key in keys:
+            if key in node.attrib:
+                integer(node, key)
+
+    settlements = root.findall("settlement")
+    objects = root.findall(".//scriptobj")
+    require(len(settlements) <= 100000 and len(objects) <= 100000, "Native object index exceeds limit")
+    ids = set()
+    for node in settlements:
+        identity = integer(node, "id")
+        require(identity >= 0 and identity not in ids, "Invalid native settlement identity")
+        ids.add(identity)
+        optional(node, ("player", "population", "gold", "food", "maxpopulation", "maxgold", "maxfood"))
+
+    parents = {child: parent for parent in root.iter() for child in parent}
+    ids = set()
+    for node in objects:
+        identity, x, y = (integer(node, key) for key in ("num", "x", "y"))
+        name = node.get("class", "")
+        require(identity >= 0 and identity not in ids and bool(name.strip()) and
+                len(name.encode("utf-16-le")) // 2 <= 512 and 0 <= x <= width and 0 <= y <= height,
+                "Invalid native object record")
+        ids.add(identity)
+        optional(node, ("player", "dir.x", "dir.y", "healthperc", "destination_set"))
+        parent = parents.get(node)
+        seen_settlement = False
+        while parent is not None:
+            if parent.tag == "settlement":
+                require(not seen_settlement and parents.get(parent) is root,
+                        "Unsupported native settlement hierarchy")
+                seen_settlement = True
+            parent = parents.get(parent)
+    return len(objects), len(settlements)
+
+
 def read_map(path):
     require(path.stat().st_size <= MAX_FILE, "Map exceeds size limit")
     raw = path.read_bytes()
@@ -147,7 +193,9 @@ def read_map(path):
     width, height = int(size.get("x")), int(size.get("y"))
     require(0 < width <= 65536 and 0 < height <= 65536, "Unsupported map dimensions")
     objects = hp.entry(files, "map.obj.xml")
+    require(0 < len(objects) <= 16 * 1024 * 1024, "Invalid native object XML size")
     obj_node = xml(objects, "mapobject")
+    object_count, settlement_count = validate_object_index(obj_node, width, height)
     payloads = {"game.xml": game, "map.xml": map_xml, "map.obj.xml": objects}
     grids = []
     for name in GRID_LAYOUT:
@@ -170,11 +218,10 @@ def read_map(path):
     players.sort(key=lambda p: p["id"])
     slots = [p for p in players if p["id"] < 8 and p["control"] in ("Human", "Both")]
     # Preserve native objects and all attributes in XML rather than guessing class mappings.
-    settlements = obj_node.findall("settlement")
     meta = dict(id=digest(raw)[:24], file=path.name, sourceSha256=digest(raw),
                 name=props.get("name") or path.stem, description=props.get("description", "").replace("\\n", "\n"),
                 season=props.get("season", ""), mapId=map_id, width=width, height=height,
-                objectCount=len(obj_node.findall(".//scriptobj")), settlementCount=len(settlements),
+                objectCount=object_count, settlementCount=settlement_count,
                 humanSlots=len(slots), aiSlots=sum(p["control"] == "Both" for p in slots),
                 players=players, grids=grids, playable=False,
                 files=[dict(name=n, bytes=len(b), sha256=digest(b)) for n, b in sorted(payloads.items())])
@@ -269,9 +316,10 @@ def verify(pack):
             if f["name"] in GRID_LAYOUT:
                 grid_info.append(grid_header(b, f["name"], m["width"], m["height"]))
             elif f["name"] == "map.obj.xml":
+                require(0 < len(b) <= 16 * 1024 * 1024, "Invalid native object XML size")
                 obj = xml(b, "mapobject")
-                require(len(obj.findall(".//scriptobj")) == m["objectCount"] and
-                        len(obj.findall("settlement")) == m["settlementCount"], "Object counts mismatch")
+                require(validate_object_index(obj, m["width"], m["height"]) ==
+                        (m["objectCount"], m["settlementCount"]), "Object counts mismatch")
             elif f["name"] == "map.xml":
                 size = xml(b, "map").find("size")
                 require(size is not None and (int(size.get("x")), int(size.get("y"))) ==

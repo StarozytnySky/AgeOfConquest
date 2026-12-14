@@ -212,6 +212,38 @@ namespace Aoc.Tests
         public void ServiceSlots(ClassicStructureKind kind,int nation,int expected) =>
             Assert.That(LocalClassicArchitecturePack.ServiceSlot(kind,nation), Is.EqualTo(expected));
 
+        /// <summary>Authored service visuals use the source class, including cross-civilization settlements.</summary>
+        [TestCase("GBarracks",0)]
+        [TestCase("GBlacksmith",1)]
+        [TestCase("GTavern",2)]
+        [TestCase("GArena1",3)]
+        [TestCase("GDruidHouse",4)]
+        [TestCase("RBarracks",5)]
+        [TestCase("RBlacksmith",6)]
+        [TestCase("RTavern",7)]
+        [TestCase("RArena",8)]
+        [TestCase("RTemple",9)]
+        [TestCase("GArena2",10)]
+        [TestCase("RTavern2",11)]
+        [TestCase("RTownhall",-1)]
+        [TestCase(null,-1)]
+        public void NativeServiceSlots(string sourceClass,int expected) =>
+            Assert.That(LocalClassicArchitecturePack.NativeServiceSlot(sourceClass),Is.EqualTo(expected));
+
+        /// <summary>Fallback fortifications retain the source civilization without a directional atlas.</summary>
+        [TestCase("GWalls0",0)]
+        [TestCase("GGate7",0)]
+        [TestCase("GTower01",0)]
+        [TestCase("GTower02",0)]
+        [TestCase("RWalls2",1)]
+        [TestCase("RWallL07",1)]
+        [TestCase("RTower01",1)]
+        [TestCase("RTower02",1)]
+        [TestCase("RTownhall",-1)]
+        [TestCase(null,-1)]
+        public void NativeFortificationStyles(string sourceClass,int expected) =>
+            Assert.That(LocalClassicArchitecturePack.NativeFortificationNation(sourceClass),Is.EqualTo(expected));
+
         /// <summary>Independent layers cover both nations and two alternate native variants without overlap.</summary>
         [Test]
         public void ServiceLayersCoverAtlas()

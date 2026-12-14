@@ -215,6 +215,30 @@ namespace Aoc.Tests
         }
 
 
+        /// <summary>Only the bound authored primary building may supply the site's native visual identity.</summary>
+        [Test]
+        public void NativeSettlementVisualIdentityRequiresBoundPrimaryCenter()
+        {
+            var files = NativeAssemblyFiles();
+            files["map.obj.xml"] = System.Text.Encoding.UTF8.GetBytes(
+                "<mapobject><settlement id='8' player='1' classoffirstbuilding='RTownhall'>" +
+                "<scriptobj class='RTownhall' num='20' x='3000' y='3000'/>" +
+                "<scriptobj class='RVillage' num='21' x='3200' y='3200'/></settlement>" +
+                "<settlement id='10' player='2' classoffirstbuilding='GTownhall'>" +
+                "<scriptobj class='GTownhall' num='22' x='6000' y='6000'/></settlement></mapobject>");
+            var assembly = new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],3,2));
+            using var match = Match.CreateAuthored(new NativeMatchPlan(assembly,
+                new ClassicMatchOptions(new[]{Civilization.Roman,Civilization.Gaul}),new[]{1,2}));
+            Assert.That(match.TryGetNativeSettlementCenter(20,out int site),Is.True);
+            Assert.That(site,Is.EqualTo(0));
+            Assert.That(match.TryGetNativeBinding(21,out _),Is.True);
+            Assert.That(match.TryGetNativeSettlementCenter(21,out site),Is.False);
+            Assert.That(site,Is.EqualTo(-1));
+            Assert.That(match.TryGetNativeSettlementCenter(22,out site),Is.True);
+            Assert.That(site,Is.EqualTo(1));
+            Assert.That(match.TryGetNativeSettlementCenter(999,out site),Is.False);
+        }
+
         /// <summary>Source capacity is retained separately from inventory and the generated growth rule.</summary>
         [Test]
         public void AuthoredEconomyUsesSourceGrowthAndStockCaps()

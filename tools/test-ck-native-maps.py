@@ -153,6 +153,31 @@ class NativeMapTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             maps.xml(b'<!DOCTYPE game [<!ENTITY x "x">]><game>&x;</game>', "game")
 
+    def test_object_index_preserves_grouped_objects_and_inclusive_edges(self):
+        node = maps.xml(b"<mapobject><settlement id='8' player='16'><group>"
+                        b"<scriptobj num='7' class='RVillage' x='0' y='64'/>"
+                        b"</group></settlement><scriptobj num='8' class='Crow' x='64' y='0' dir.x='-1'/>"
+                        b"</mapobject>", "mapobject")
+        self.assertEqual(maps.validate_object_index(node, 64, 64), (2, 1))
+
+    def test_object_index_rejects_runtime_invalid_records(self):
+        records = (
+            "<scriptobj num='7' class='Crow' x='0' y='0'/><scriptobj num='7' class='Fish' x='0' y='0'/>",
+            "<scriptobj num='7' class='Crow' x='65' y='0'/>",
+            "<scriptobj num='7' class='Crow' x='0' y='-1'/>",
+            "<scriptobj num='7' class='Crow' x='0' y='0' healthperc='2147483648'/>",
+            "<scriptobj num='7' class='Crow' x='0' y='0' dir.x='1_0'/>",
+            "<scriptobj num='7' class=' ' x='0' y='0'/>",
+            "<scriptobj class='Crow' x='0' y='0'/>",
+            "<settlement id='8'/><settlement id='8'/>",
+            "<settlement id='8' gold='bad'/>",
+            "<group><settlement id='8'><scriptobj num='7' class='Crow' x='0' y='0'/></settlement></group>",
+        )
+        for record in records:
+            with self.subTest(record=record), self.assertRaises(ValueError):
+                node = maps.xml(("<mapobject>" + record + "</mapobject>").encode(), "mapobject")
+                maps.validate_object_index(node, 64, 64)
+
     def test_invalid_catalog_id_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
             pack = Path(temp)
