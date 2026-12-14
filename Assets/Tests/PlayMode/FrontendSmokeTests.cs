@@ -105,7 +105,28 @@ namespace Aoc.Tests
             yield return null;
             Assert.That(root.Q<VisualElement>("random-map-panel").resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
             Assert.That(root.Q<VisualElement>("custom-map-panel").resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
-            Assert.That(root.Q<VisualElement>("custom-map-panel").Query<Button>().ToList().Any(b => b.text.StartsWith("Start", StringComparison.Ordinal) && b.enabledInHierarchy), Is.False);
+            var custom = root.Q<VisualElement>("custom-map-panel");
+            var starts = custom.Query<Button>().ToList()
+                .Where(b => b.text.StartsWith("Start", StringComparison.Ordinal)).ToList();
+            Assert.That(starts.Count, Is.EqualTo(1), "Original maps must offer exactly one launch action, even when unavailable.");
+            Assert.That(starts[0], Is.SameAs(custom.Q<Button>("native-map-start")));
+            var mapPicker = custom.Q<DropdownField>("native-map-picker");
+            if (mapPicker == null)
+                Assert.That(starts[0].enabledInHierarchy, Is.False, "A missing catalog must not enable a match.");
+            else
+            {
+                var policies = custom.Q<Foldout>("native-advanced-policies");
+                Assert.That(policies, Is.Not.Null);
+                Assert.That(policies.value, Is.False);
+                Assert.That(starts[0].text, Does.StartWith("Start "));
+                Assert.That(mapPicker.value, Does.StartWith(starts[0].text.Substring(6) + " ["));
+                if (mapPicker.choices.Count > 1)
+                {
+                    mapPicker.index = (mapPicker.index + 1) % mapPicker.choices.Count;
+                    Assert.That(custom.Query<Button>().ToList().Count(b => b.text.StartsWith("Start", StringComparison.Ordinal)), Is.EqualTo(1));
+                    Assert.That(mapPicker.value, Does.StartWith(starts[0].text.Substring(6) + " ["));
+                }
+            }
             Assert.That(shell.Screen, Is.EqualTo(ShellScreen.Skirmish));
             Assert.That(shell.CurrentMatch, Is.Null);
             Assert.That(SceneManager.GetSceneByPath(GameShell.MatchScenePath).isLoaded, Is.False);

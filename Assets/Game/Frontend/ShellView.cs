@@ -278,13 +278,16 @@ namespace Aoc.Frontend
         private void ShowNativeMaps(VisualElement panel)
         {
             panel.Add(Text("Custom Map — native catalog", "subtitle"));
-            panel.Add(Text("Original map data is available for inspection. Reviewed maps offer limited development matches; optional gate, access and water packs extend the preview. Full native scenario admission is still disabled.", "muted"));
+            panel.Add(Text("Choose an original map and local player, then start the match. Available validated gate, building access and water/port packs are combined automatically. Scenario fidelity remains provisional.", "muted"));
             NativeMapCatalog.Catalog catalog;
             try { catalog = NativeMapCatalog.Load(); }
             catch (System.Exception ex)
             {
                 panel.Add(Text("No usable local map catalog: " + ex.Message, "notice"));
                 panel.Add(Text("Prepare it with tools/prepare-ck-maps.py; see the Classic map checkpoint.", "copy"));
+                var unavailableStart = new Button { name = "native-map-start", text = "Start" };
+                unavailableStart.SetEnabled(false);
+                panel.Add(unavailableStart);
                 return;
             }
             var names = new List<string>();
@@ -316,38 +319,24 @@ namespace Aoc.Frontend
             NativeScenarioMetadata scenario = null;
             NavigationGrid diagnosticNavigation = null;
             string loadedMapId = null;
-            NativeMatchPlan developmentPlan=null;
+            NativeMatchPlan launchPlan=null;
             var previewTeams=new Toggle("Experimental team grouping (0x15 pattern)") { value=lastPreviewTeams };
             var previewLayout=new Toggle("Experimental mixed homes / owner-independent landmarks") { value=lastPreviewLayout };
             var previewVictory=new Toggle("Experimental score / time victory rules") { value=lastPreviewVictory };
             var previewComputers=new Toggle("Experimental computer-only fortress owners") { value=lastPreviewComputers };
             var previewFog=new Toggle("Fog of war (preview option)") { name="native-preview-fog", value=lastPreviewFog };
             previewFog.RegisterValueChangedCallback(e=>lastPreviewFog=e.newValue);
-            var developmentStart=new Button(()=> { if (developmentPlan!=null) flow.StartNativeDevelopment(developmentPlan, loadedMapId, previewFog.value); })
-                { name="native-development-start",text="Start Riverside — development preview" };
-            developmentStart.SetEnabled(false);
-            NativeMatchPlan experimentalGatePlan=null;
-            var experimentalGateStart=new Button(()=> { if (experimentalGatePlan!=null) flow.StartNativeDevelopment(experimentalGatePlan, loadedMapId, previewFog.value); })
-                { name="native-gate-experiment-start",text="Start Riverside — experimental gate panels" };
-            experimentalGateStart.SetEnabled(false);
-            NativeMatchPlan experimentalAccessPlan=null;
-            var experimentalAccessStart=new Button(()=> { if (experimentalAccessPlan!=null) flow.StartNativeDevelopment(experimentalAccessPlan, loadedMapId, previewFog.value); })
-                { name="native-access-experiment-start",text="Start Riverside — experimental building access" };
-            experimentalAccessStart.SetEnabled(false);
-            NativeMatchPlan experimentalWaterPlan=null;
-            var experimentalWaterStart=new Button(()=> { if (experimentalWaterPlan!=null) flow.StartNativeDevelopment(experimentalWaterPlan, loadedMapId, previewFog.value); })
-                { name="native-water-experiment-start",text="Start — experimental water and ports" };
-            experimentalWaterStart.SetEnabled(false);
+            var start=new Button(()=> { if (launchPlan!=null) flow.StartNativeDevelopment(launchPlan, loadedMapId, previewFog.value); })
+                { name="native-map-start",text="Start" };
+            start.SetEnabled(false);
             void UpdateMap()
             {
-                developmentPlan=null; developmentStart.SetEnabled(false);
-                experimentalGatePlan=null; experimentalGateStart.SetEnabled(false);
-                experimentalAccessPlan=null; experimentalAccessStart.SetEnabled(false);
-                experimentalWaterPlan=null; experimentalWaterStart.SetEnabled(false);
+                launchPlan=null; start.SetEnabled(false);
                 localSlot.SetEnabled(false);
                 preview.image = null;
                 ReleaseNativeMapPreview();
                 var map = catalog.maps[picker.index];
+                start.text="Start " + map.name;
                 if (lastNativeMapId!=map.id) lastNativeSlot=0;
                 lastNativeMapId=map.id;
                 lastPreviewTeams=previewTeams.value; lastPreviewLayout=previewLayout.value;
@@ -355,7 +344,7 @@ namespace Aoc.Frontend
                 details.text = $"{map.width} × {map.height} native units | {map.humanSlots} human-capable slots | {map.aiSlots} human/AI slots\n" +
                     $"{map.objectCount} object records | {map.settlementCount} settlement elements | Season: {map.season}";
                 description.text = map.description;
-                warning.text = map.aiSlots == 0 ? "Original player slots are human-only." : "Native gameplay import is not enabled.";
+                warning.text = map.aiSlots == 0 ? "Original player slots are human-only." : "Checking scenario availability...";
                 try
                 {
                     if (loadedMapId != map.id || source == null)
@@ -422,16 +411,11 @@ namespace Aoc.Frontend
                     string admission=NativeMatchPlan.ReviewLocalEliminationPreview(assembly,scenario,out var reviewed,localSlot.index,previewTeams.value,previewLayout.value,previewVictory.value,previewComputers.value);
                     details.text += admission == null ? "\nLocal scenario metadata: candidate (not runtime acceptance)." :
                         "\nLocal scenario metadata blocker: " + admission;
-                    developmentPlan=NativeMapCatalog.ReviewedDevelopmentPlan(map,assembly,reviewed);
+                    var developmentPlan=NativeMapCatalog.ReviewedDevelopmentPlan(map,assembly,reviewed);
                     // Keep the slot selector independent of the selected slot's admission result.
-                    string previewName=map.name;
-                    developmentStart.text="Start " + previewName + " — development preview";
-                    experimentalGateStart.text="Start " + previewName + " — experimental gate panels";
-                    experimentalAccessStart.text="Start " + previewName + " — experimental building access";
-                    experimentalWaterStart.text="Start " + previewName + " — experimental water and ports";
                     if (developmentPlan!=null)
                     {
-                        warning.text="Experimental: provisional scale and land mask. Gate changes, naval movement, decorations, scenario scripts and starter-army rules remain incomplete. Local Classic terrain and architecture packs required.";
+                        warning.text="Classic development match: original scenario fidelity remains provisional. Local Classic terrain and architecture packs required.";
                         warning.text += $"\nLocal source player: {developmentPlan.SourceOwnerCodeAt(0)}. Other slots use provisional engine AI.";
                         if (developmentPlan.ComputerOnlyPreviewCount>0)
                             warning.text += $"\nExperimental computer-only participants: {developmentPlan.ComputerOnlyPreviewCount}. Original owners and fortress positions retained; engine AI and victory remain provisional.";
@@ -443,62 +427,65 @@ namespace Aoc.Frontend
                             warning.text += "\nExperimental mixed homes: selectable players keep the declared nation; computer-only owners use the fortress nation for recruitment. Native race semantics are unresolved.";
                         if (developmentPlan.HasUnmappedLandmarkPreview)
                             warning.text += "\nExperimental landmark: an empty Stonehenge of a non-playable Computer slot is represented as owner-independent; no other owner exception is allowed.";
-                        developmentStart.SetEnabled(true);
+                        // Compose optional packs in dependency order. A missing or rejected pack
+                        // must not erase a previously validated plan or bypass source admission.
+                        var combined=developmentPlan;
                         try
                         {
-                            experimentalGatePlan=NativeMapCatalog.LoadExperimentalGatePlan(map,developmentPlan);
-                            if (experimentalGatePlan!=null)
-                            {
-                                experimentalGateStart.SetEnabled(true);
-                                warning.text += "\nSeparate gate experiment: inferred dynamic panel geometry; original static bits are never removed.";
-                            }
-                            else warning.text += "\nOptional gate experiment requires local native-gate-candidates.json.";
+                            var gatePlan=NativeMapCatalog.LoadExperimentalGatePlan(map,combined);
+                            if (gatePlan!=null) combined=gatePlan;
+                            else warning.text += "\\nGate panels unavailable: local native-gate-candidates.json missing.";
                         }
-                        catch (System.Exception ex) { warning.text += "\nGate experiment unavailable: " + ex.Message; }
+                        catch (System.Exception ex) { warning.text += "\\nGate panels unavailable: " + ex.Message; }
                         try
                         {
-                            experimentalAccessPlan=NativeMapCatalog.LoadExperimentalAccessPlan(map,experimentalGatePlan ?? developmentPlan);
-                            if (experimentalAccessPlan!=null)
-                            {
-                                experimentalAccessStart.SetEnabled(true);
-                                warning.text += "\nBuilding access experiment: type-2 points; barracks may recruit directly into a holder when exits are unavailable; other actions defer.";
-                            }
-                            else warning.text += "\nOptional access experiment requires local native-access-candidates.json.";
+                            var accessPlan=NativeMapCatalog.LoadExperimentalAccessPlan(map,combined);
+                            if (accessPlan!=null) combined=accessPlan;
+                            else warning.text += "\\nBuilding access pack unavailable: local native-access-candidates.json missing.";
                         }
-                        catch (System.Exception ex) { warning.text += "\nAccess experiment unavailable: " + ex.Message; }
+                        catch (System.Exception ex) { warning.text += "\\nBuilding access pack unavailable: " + ex.Message; }
                         try
                         {
-                            experimentalWaterPlan=NativeMapCatalog.LoadExperimentalWaterPlan(map,experimentalAccessPlan ?? experimentalGatePlan ?? developmentPlan);
-                            if (experimentalWaterPlan!=null)
-                            {
-                                experimentalWaterStart.SetEnabled(true);
-                                warning.text += "\nWater experiment: candidate source mask and exact port pairs; cargo boats use candidate dock endpoints; native cargo fees and fish behavior remain unverified.";
-                            }
-                            else warning.text += "\nOptional water experiment requires local native-water-candidates.json.";
+                            var waterPlan=NativeMapCatalog.LoadExperimentalWaterPlan(map,combined);
+                            if (waterPlan!=null) combined=waterPlan;
+                            else warning.text += "\\nWater/ports pack unavailable: local native-water-candidates.json missing.";
                         }
-                        catch (System.Exception ex) { warning.text += "\nWater experiment unavailable: " + ex.Message; }
+                        catch (System.Exception ex) { warning.text += "\\nWater/ports pack unavailable: " + ex.Message; }
+                        warning.text += $"\\nActive features: gate panels {(combined.ExperimentalGatePanelsEnabled ? "on" : "off")}; " +
+                            $"building access {(combined.ExperimentalAccessEnabled ? "on" : "off")}; " +
+                            $"water/ports {(combined.ExperimentalWaterEnabled ? "on" : "off")}.";
+                        launchPlan=combined;
+                        start.SetEnabled(true);
+                    }
+                    else
+                    {
+                        warning.text="This scenario cannot start with the selected player and policies. " +
+                            (admission ?? "The scenario does not meet the supported development profile.");
                     }
                 }
-                catch (System.Exception ex) { warning.text += "\nPreview unavailable: " + ex.Message; }
+                catch (System.Exception ex)
+                {
+                    launchPlan=null;
+                    start.SetEnabled(false);
+                    warning.text += "\\nPreview unavailable: " + ex.Message;
+                }
             }
             panel.Add(picker);
             panel.Add(details);
             panel.Add(description);
             panel.Add(layerPicker);
             panel.Add(localSlot);
-            panel.Add(previewTeams);
-            panel.Add(previewLayout);
-            panel.Add(previewVictory);
-            panel.Add(previewComputers);
+            var advanced=new Foldout { name="native-advanced-policies",text="Advanced scenario policies",value=false };
+            advanced.Add(previewTeams);
+            advanced.Add(previewLayout);
+            advanced.Add(previewVictory);
+            advanced.Add(previewComputers);
+            panel.Add(advanced);
             panel.Add(previewFog);
             panel.Add(Text("Native XY samples — diagnostic, not engine projection. Terrain uses representative spring texture colors and gold crosses for declared player starts; pass bits are not interpreted as walkability. Topology uses exact source wall points: yellow gates, red unresolved joints, magenta unclassified objects. Land views compare a conservative coarse mask with sampled source-resolution bits, not dynamic native pathfinding. Fortification preview requires the local native-footprints.json pack: green = overlapping bits, orange = absent bits.", "muted"));
             panel.Add(preview);
             panel.Add(warning);
-            panel.Add(developmentStart);
-            panel.Add(experimentalGateStart);
-            panel.Add(experimentalAccessStart);
-            panel.Add(experimentalWaterStart);
-            Disabled(panel, "Start original map — pending world integration");
+            panel.Add(start);
             picker.RegisterValueChangedCallback(_ => UpdateMap());
             layerPicker.RegisterValueChangedCallback(_ => UpdateMap());
             localSlot.RegisterValueChangedCallback(_ => UpdateMap());
