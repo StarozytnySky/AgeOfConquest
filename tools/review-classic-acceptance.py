@@ -124,12 +124,7 @@ def unity_report(path, minimum):
     try:
         report = ET.parse(path).getroot()
         counts = {key: int(report.attrib[key]) for key in ("total", "passed", "failed", "skipped", "inconclusive")}
-        return (report.tag == "test-run" and report.attrib.get("result") == "Passed"
-                and all(value >= 0 for value in counts.values())
-                and counts["passed"] >= minimum and counts["failed"] == 0
-                and counts["total"] == sum(counts[key] for key in ("passed", "failed", "skipped", "inconclusive"))
-                and _runner.unity_case_counts_match(report, counts)
-                and not any(suite.find("failure") is not None for suite in report.iter("test-suite")))
+        return _runner.unity_report_passes(report, counts, minimum, path.stem)
     except (OSError, ValueError, KeyError, ET.ParseError):
         return False
 
@@ -194,9 +189,9 @@ def review_run(directory, version):
             failed.append("fresh build evidence")
     except (OSError, ValueError, TypeError):
         failed.append("missing build evidence")
-    for mode, minimum in _runner.UNITY_TEST_MODES:
-        if not unity_report(directory / "unity" / (mode + ".xml"), minimum):
-            failed.append(mode + " XML")
+    for diagnostic in _runner.unity_test_diagnostics(directory / "unity"):
+        if diagnostic["status"] != "passed":
+            failed.append(diagnostic["mode"] + " XML")
     return {"status": "failed" if failed else "passed", "failedChecks": failed,
             "profile": results.get(f"profile-20000-{ticks}", {}).get("status", "missing"),
             "soakMinutes": options.get("soak_minutes") if options.get("soak") else 0,

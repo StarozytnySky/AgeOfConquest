@@ -85,6 +85,49 @@ namespace Aoc.Tests
             }
         }
 
+        /// <summary>Exercise native PNG decoding with the real graphics device, not headless EditMode.</summary>
+        [Test]
+        public void AtlasMatchesUnityPngDecoderOnGraphicsDevice()
+        {
+            Assert.That(SystemInfo.graphicsDeviceType, Is.Not.EqualTo(GraphicsDeviceType.Null));
+            byte[] png = Convert.FromBase64String(TinyPng);
+            var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false, false);
+            try
+            {
+                Assert.That(ImageConversion.LoadImage(texture, png, false), Is.True);
+                Color32[] pixels = texture.GetPixels32();
+                byte[] raw = ClassicAtlasPixels.TryDecode(png, 2, 2, false);
+                Assert.That(raw, Is.Not.Null);
+                Assert.That(raw.Length, Is.EqualTo(pixels.Length * 4));
+                for (int i = 0; i < pixels.Length; i++)
+                {
+                    Assert.That(pixels[i].r, Is.EqualTo(raw[i * 4]));
+                    Assert.That(pixels[i].g, Is.EqualTo(raw[i * 4 + 1]));
+                    Assert.That(pixels[i].b, Is.EqualTo(raw[i * 4 + 2]));
+                    Assert.That(pixels[i].a, Is.EqualTo(raw[i * 4 + 3]));
+                }
+            }
+            finally { Object.Destroy(texture); }
+        }
+
+        /// <summary>Exercise real compact atlas upload and release CPU readability on a supported graphics device.</summary>
+        [Test]
+        public void AtlasR8UploadOnGraphicsDevice()
+        {
+            Assert.That(SystemInfo.graphicsDeviceType, Is.Not.EqualTo(GraphicsDeviceType.Null));
+            Assert.That(SystemInfo.SupportsTextureFormat(TextureFormat.R8), Is.True,
+                "The compact R8 atlas acceptance case requires an R8-capable graphics device.");
+            var pixels = new ClassicAtlasPixels(new byte[] { 128, 0, 254, 255 }, true, true);
+            var texture = pixels.Upload("Synthetic compact shadow", 2, 2);
+            try
+            {
+                Assert.That(texture.format, Is.EqualTo(TextureFormat.R8));
+                Assert.That(texture.isReadable, Is.False);
+                Assert.That(texture.filterMode, Is.EqualTo(FilterMode.Point));
+            }
+            finally { Object.Destroy(texture); }
+        }
+
         /// <summary>Dispose and reload a synthetic audio pack on a surviving host without leaking components.</summary>
         [UnityTest]
         public IEnumerator AudioPackCanBeDisposedTwiceAndReloaded()

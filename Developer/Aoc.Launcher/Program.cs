@@ -483,6 +483,7 @@ internal static class Program
         string results = Path.GetFullPath(resultsDirectory, root);
         Directory.CreateDirectory(results);
         bool success = true;
+        bool requireGraphicsAtlasCases = false;
         foreach (var (platform, minimum) in new[] { ("EditMode", 339), ("PlayMode", 26) })
         {
             string log = Path.Combine(results, platform + ".log");
@@ -498,16 +499,20 @@ internal static class Program
             {
                 int code = RunProcess(unity, root, arguments);
                 XElement? report = File.Exists(xml) ? XDocument.Load(xml).Root : null;
-                if (code != 0 || report?.Name.LocalName != "test-run" ||
-                    (string?)report.Attribute("result") != "Passed" ||
-                    !int.TryParse((string?)report.Attribute("passed"), out int passed) || passed < minimum ||
-                    (string?)report.Attribute("failed") != "0")
+                if (code != 0 || report is null || !UnityReportPasses(report, platform, minimum, out int passed, out int skipped))
                 {
                     Console.Error.WriteLine($"{platform} failed or incomplete (exit {code}). See {log} and {xml}.");
                     success = false;
                     continue;
                 }
-                Console.WriteLine($"{platform} passed: {passed}. Results: {xml}");
+                if (platform == "EditMode") requireGraphicsAtlasCases = skipped > 0;
+                if (platform == "PlayMode" && requireGraphicsAtlasCases && !HasGraphicsAtlasCases(report))
+                {
+                    Console.Error.WriteLine("PlayMode is missing the required graphics-enabled atlas tests.");
+                    success = false;
+                    continue;
+                }
+                Console.WriteLine($"{platform} passed: {passed}; expected skipped: {skipped}. Results: {xml}");
             }
             catch (Exception exception)
             {
@@ -516,6 +521,73 @@ internal static class Program
             }
         }
         return success ? 0 : 1;
+    }
+
+    /// <summary>Require real graphics equivalents whenever the headless atlas cases were skipped.</summary>
+    private static bool HasGraphicsAtlasCases(XElement report)
+    {
+        var passed = report.Descendants("test-case")
+            .Where(test => (string?)test.Attribute("result") == "Passed")
+            .Select(test => (string?)test.Attribute("fullname")).ToHashSet(StringComparer.Ordinal);
+        return passed.Contains("Aoc.Tests.LocalArtLifecycleTests.AtlasMatchesUnityPngDecoderOnGraphicsDevice") &&
+            passed.Contains("Aoc.Tests.LocalArtLifecycleTests.AtlasR8UploadOnGraphicsDevice");
+    }
+
+    /// <summary>Authorize only the two known headless atlas skips; the GPU equivalents run in PlayMode.</summary>
+    private static bool IsExpectedUnitySkip(XElement test, string platform)
+    {
+        if (platform != "EditMode" || (string?)test.Attribute("label") != "Ignored") return false;
+        string? reason = test.Element("reason")?.Element("message")?.Value.Trim();
+        return ((string?)test.Attribute("fullname"), reason) switch
+        {
+            ("Aoc.Tests.ClassicAtlasStreamingTests.MatchesUnityPngDecoder", "No graphics device.") => true,
+            ("Aoc.Tests.ClassicAtlasStreamingTests.R8Upload", "R8 unavailable.") => true,
+            _ => false
+        };
+    }
+
+    /// <summary>Validate the NUnit summary, individual case identities, outcomes and explicit skip policy.</summary>
+    private static bool UnityReportPasses(XElement report, string platform, int minimum, out int passed, out int skipped)
+    {
+        passed = skipped = 0;
+        if (report.Name.LocalName != "test-run") return false;
+        var counts = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (string key in new[] { "total", "passed", "failed", "skipped", "inconclusive" })
+        {
+            if (!int.TryParse((string?)report.Attribute(key), out int count) || count < 0) return false;
+            counts.Add(key, count);
+        }
+        passed = counts["passed"];
+        skipped = counts["skipped"];
+        if (passed < minimum || counts["failed"] != 0 || counts["inconclusive"] != 0 ||
+            counts["total"] != (long)passed + skipped) return false;
+
+        string? result = (string?)report.Attribute("result");
+        if (result != "Passed" && !(result == "Skipped:Ignored" && skipped > 0)) return false;
+        var identities = new HashSet<string>(StringComparer.Ordinal);
+        var skippedNames = new HashSet<string>(StringComparer.Ordinal);
+        int observedPassed = 0, observedSkipped = 0;
+        foreach (XElement test in report.Descendants("test-case"))
+        {
+            string? identity = (string?)test.Attribute("id");
+            if (string.IsNullOrEmpty(identity)) identity = (string?)test.Attribute("fullname");
+            if (string.IsNullOrEmpty(identity) || !identities.Add(identity) || test.Element("failure") is not null) return false;
+            switch ((string?)test.Attribute("result"))
+            {
+                case "Passed":
+                    observedPassed++;
+                    break;
+                case "Skipped" when IsExpectedUnitySkip(test, platform):
+                    if (!skippedNames.Add((string)test.Attribute("fullname")!)) return false;
+                    observedSkipped++;
+                    break;
+                default:
+                    return false;
+            }
+        }
+        return observedPassed == passed && observedSkipped == skipped &&
+            !report.Descendants("test-suite").Any(suite => suite.Element("failure") is not null ||
+                ((string?)suite.Attribute("result"))?.StartsWith("Failed", StringComparison.Ordinal) == true);
     }
 
     /// <summary>Exercise the same managed game simulation without Unity or rendering.</summary>

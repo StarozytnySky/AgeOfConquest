@@ -259,23 +259,26 @@ namespace Aoc.Tests
         public void AuthoredCaptureUsesFreeApproach()
         {
             var files=NativeAssemblyFiles();
-            int bit=(6000/16)*512+6000/16;
+            // Use the interior of a native cell: source Y is inverted in world Z.
+            // At a cell boundary the world grid selects the adjacent source row.
+            int bit=(6008/16)*512+6008/16;
             files["Terrain.pass.grid"][20+(bit>>3)]|=(byte)(1<<(bit&7));
             files["map.obj.xml"]=System.Text.Encoding.UTF8.GetBytes(
                 "<mapobject><settlement id='8' player='1' classoffirstbuilding='RTownhall'><scriptobj class='RTownhall' num='20' x='3000' y='3000'/></settlement>" +
-                "<settlement id='10' player='2' classoffirstbuilding='GTownhall'><scriptobj class='GTownhall' num='22' x='6000' y='6000'/></settlement>" +
-                "<scriptobj class='RHastatus' num='23' player='1' x='5600' y='6000'/></mapobject>");
+                "<settlement id='10' player='2' classoffirstbuilding='GTownhall'><scriptobj class='GTownhall' num='22' x='6008' y='6008'/></settlement>" +
+                "<scriptobj class='RHastatus' num='23' player='1' x='5608' y='6008'/></mapobject>");
             var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],3,2));
             using var match=Match.CreateAuthored(new NativeMatchPlan(assembly,new ClassicMatchOptions(new[]{Civilization.Roman,Civilization.Gaul}),new[]{1,2}));
             Assert.That(match.TryGetNativeBinding(23,out var soldier),Is.True);
-            Assert.That(match.NativeNavigation.IsWalkable(assembly.Project(6000,6000)),Is.False);
+            Assert.That(match.NativeNavigation.IsStaticBlocked(6008/16,511-6008/16),Is.True);
+            Assert.That(match.NativeNavigation.IsWalkable(assembly.Project(6008,6008)),Is.False);
             Assert.That(match.QueueCapture(0,new[]{soldier.RuntimeId},1),Is.True);
             match.Step();
             Assert.That(match.TryGetUnit(soldier.RuntimeId,out var unit),Is.True);
             Assert.That(match.CaptureTarget(0,soldier.RuntimeId),Is.EqualTo(1));
             Assert.That(match.NativeNavigation.IsWalkable(unit.Destination),Is.True);
-            Assert.That(unit.Destination.DistanceSquared(assembly.Project(6000,6000)),Is.LessThanOrEqualTo(3906L*3906));
-            Assert.That(match.NativeNavigation.IsWalkable(assembly.Project(6000,6000)),Is.False);
+            Assert.That(unit.Destination.DistanceSquared(assembly.Project(6008,6008)),Is.LessThanOrEqualTo(3906L*3906));
+            Assert.That(match.NativeNavigation.IsWalkable(assembly.Project(6008,6008)),Is.False);
         }
 
         /// <summary>A disconnected first unit must not reject an entire selection that contains a reachable soldier.</summary>

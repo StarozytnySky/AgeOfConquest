@@ -4,6 +4,7 @@ import json
 import os
 import shutil
 import platform
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -25,6 +26,51 @@ def matching_observable_state(first, second):
 UNITY_TEST_MODES = (("EditMode", 339), ("PlayMode", 26))
 
 
+# EditMode is deliberately run with -nographics. These exact conditional skips
+# are covered again by required graphics-enabled PlayMode regression tests.
+UNITY_HEADLESS_SKIPS = {
+    "Aoc.Tests.ClassicAtlasStreamingTests.MatchesUnityPngDecoder": "No graphics device.",
+    "Aoc.Tests.ClassicAtlasStreamingTests.R8Upload": "R8 unavailable.",
+}
+
+
+UNITY_GPU_CASES = {
+    "Aoc.Tests.LocalArtLifecycleTests.AtlasMatchesUnityPngDecoderOnGraphicsDevice",
+    "Aoc.Tests.LocalArtLifecycleTests.AtlasR8UploadOnGraphicsDevice",
+}
+
+
+def unity_skipped_cases(root, mode):
+    """Report each skip and authorize only the known headless atlas cases."""
+    rows = []
+    for case in root.iter("test-case"):
+        if case.get("result") != "Skipped":
+            continue
+        name = case.get("fullname") or case.get("name") or "(unnamed)"
+        reason = (case.findtext("reason/message") or "").strip()
+        rows.append({"name": name, "label": case.get("label"), "reason": reason,
+                     "expected": mode == "EditMode" and case.get("label") == "Ignored"
+                     and UNITY_HEADLESS_SKIPS.get(case.get("fullname")) == reason})
+    return rows
+
+
+def unity_report_passes(root, counts, minimum, mode):
+    """Require complete, consistent NUnit evidence with only documented skips."""
+    skips = unity_skipped_cases(root, mode)
+    result = root.get("result")
+    return (root.tag == "test-run" and all(counts[k] >= 0 for k in
+                ("total", "passed", "failed", "skipped", "inconclusive"))
+            and counts["passed"] >= minimum and counts["failed"] == counts["inconclusive"] == 0
+            and counts["total"] == sum(counts[k] for k in ("passed", "failed", "skipped", "inconclusive"))
+            and unity_case_counts_match(root, counts)
+            and len(skips) == counts["skipped"] and all(row["expected"] for row in skips)
+            and len({row["name"] for row in skips}) == len(skips)
+            and (result == "Passed" or (result == "Skipped:Ignored" and bool(skips)))
+            and not any(suite.find("failure") is not None or
+                        (suite.get("result") or "").startswith("Failed")
+                        for suite in root.iter("test-suite")))
+
+
 def unity_case_counts_match(root, counts):
     """Check individual NUnit cases against the summary; counts alone are not evidence."""
     observed = dict.fromkeys(("passed", "failed", "skipped", "inconclusive"), 0)
@@ -39,6 +85,34 @@ def unity_case_counts_match(root, counts):
         if case.find("failure") is not None:
             return False
     return all(observed[key] == counts[key] for key in observed)
+
+
+# Prefer concrete startup/compilation errors to a generic missing-XML symptom.
+UNITY_LOG_ERROR = re.compile(
+    r"error (?:CS\\d+|[A-Z]{2,}\\d+)|compilation failed|compiler errors|"
+    r"scripts have compiler errors|another Unity instance|multiple Unity instances|"
+    r"project is already open|failed to (?:start|initialize|resolve|load)|"
+    r"license.*(?:fail|error|invalid|not found)|"
+    r"Unity .* was not found|UNITY_EDITOR_PATH does not point|"
+    r"build failed|fatal error|aborting batchmode|batchmode.*failure|"
+    r"exception:|Age of Conquest:", re.IGNORECASE)
+
+
+def unity_log_evidence(path):
+    """Read a bounded excerpt of a fresh log, retaining real errors and a short tail."""
+    try:
+        with path.open("rb") as stream:
+            stream.seek(0, os.SEEK_END)
+            size = stream.tell()
+            limit = 512 * 1024
+            stream.seek(max(0, size - limit))
+            content = stream.read(limit).decode("utf-8", errors="replace")
+        lines = [line.strip() for line in content.splitlines() if line.strip()]
+        matches = list(dict.fromkeys(line[:1000] for line in lines if UNITY_LOG_ERROR.search(line)))
+        return {"file": path.name, "available": True, "truncated": size > limit,
+                "errors": matches[:12], "tail": [line[:1000] for line in lines[-12:]]}
+    except OSError:
+        return {"file": path.name, "available": False, "errors": [], "tail": []}
 
 
 def unity_test_diagnostics(directory):
@@ -73,14 +147,27 @@ def unity_test_diagnostics(directory):
                         "name": suite.get("fullname") or suite.get("name") or "(suite)",
                         "message": (failure.findtext("message") or "").strip(),
                         "stackTrace": (failure.findtext("stack-trace") or "").strip()})
-            if (row["result"] == "Passed" and row["passed"] >= minimum and row["failed"] == 0
-                    and not row["failures"] and unity_case_counts_match(root, row) and row["total"] == sum(row[key] for key in
-                        ("passed", "failed", "skipped", "inconclusive"))):
+            row["skippedCases"] = unity_skipped_cases(root, mode)
+            if mode == "PlayMode" and results[0].get("skipped"):
+                passed_gpu = {case.get("fullname") for case in root.iter("test-case")
+                              if case.get("result") == "Passed"}
+                row["missingGraphicsCases"] = sorted(UNITY_GPU_CASES - passed_gpu)
+            if unity_report_passes(root, row, minimum, mode) and not row.get("missingGraphicsCases"):
                 row["status"] = "passed"
             else:
-                row["reason"] = "NUnit result, count or completion criteria not satisfied"
+                unexpected = [case["name"] for case in row["skippedCases"] if not case["expected"]]
+                row["reason"] = ("Unexpected skipped tests: " + ", ".join(unexpected)
+                                 if unexpected else
+                                 "Missing graphics-enabled atlas tests: " + ", ".join(row["missingGraphicsCases"])
+                                 if row.get("missingGraphicsCases") else
+                                 "NUnit result, count or completion criteria not satisfied")
         except (OSError, ET.ParseError, ValueError, KeyError) as exc:
             row["reason"] = str(exc)
+        if row["status"] != "passed":
+            editor = unity_log_evidence(directory / row["log"])
+            row["editorLog"] = editor
+            if not editor["available"] or not editor["errors"]:
+                row["launcherLog"] = unity_log_evidence(directory.parent / "unity-tests.log")
         results.append(row)
     return results
 
@@ -94,12 +181,24 @@ def describe_unity_tests(results):
             detail = f"{mode}: {row['passed']} passed, {row.get('failed', '?')} failed"
         else:
             detail = f"{mode}: no usable NUnit XML"
+        if row.get("skipped"):
+            detail += f", {row['skipped']} skipped ({sum(case['expected'] for case in row.get('skippedCases', []))} expected)"
         if row["status"] != "passed":
             detail += f" ({row.get('reason', 'failed')})"
             if row["failures"]:
                 first = row["failures"][0]
                 message = " ".join(first["message"].split())[:240]
                 detail += f"; {first['name']}: {message}"
+            elif "editorLog" in row:
+                editor = row["editorLog"]
+                launcher = row.get("launcherLog", {})
+                evidence = editor["errors"] or launcher.get("errors", [])
+                if evidence:
+                    detail += "; " + evidence[0][:240]
+                elif not editor["available"]:
+                    detail += "; editor log absent; see unity-tests.log"
+                else:
+                    detail += "; see " + editor["file"] + " and unity-tests.log"
         details.append(detail)
     return " | ".join(details)
 

@@ -25,25 +25,41 @@ namespace Aoc.Tests
         public void IdlePreservesHeading() =>
             Assert.That(ClassicSpriteAnimation.Direction(Vector2.zero,7),Is.EqualTo(7));
 
-        /// <summary>All frame rectangles are inset into distinct atlas cells and never sample adjacent cells.</summary>
+        /// <summary>All 640 sampled frames match distinct top-down authoring cells with a half-texel inset.</summary>
         [Test]
         public void AtlasFramesAreDisjoint()
         {
             var cells = new System.Collections.Generic.HashSet<Vector2Int>();
-            for(int nation=0;nation<2;nation++)
-            for(int kind=0;kind<5;kind++)
-                for(int direction=0;direction<8;direction++)
-                    for(int pose=0;pose<8;pose++)
-                    {
-                        Vector4 uv=ClassicSpriteAnimation.Frame((UnitKind)kind,nation,direction,pose);
-                        float left=uv.x*ClassicSpriteAnimation.AtlasWidth;
-                        float bottom=uv.y*ClassicSpriteAnimation.AtlasHeight;
-                        int x=Mathf.FloorToInt(left/ClassicSpriteAnimation.Cell), y=Mathf.FloorToInt(bottom/ClassicSpriteAnimation.Cell);
-                        Assert.That(cells.Add(new Vector2Int(x,y)),Is.True);
-                        Assert.That(left+uv.z*ClassicSpriteAnimation.AtlasWidth,Is.LessThan((x+1)*ClassicSpriteAnimation.Cell));
-                        Assert.That(bottom+uv.w*ClassicSpriteAnimation.AtlasHeight,Is.LessThan((y+1)*ClassicSpriteAnimation.Cell));
-                    }
-            Assert.That(cells.Count,Is.EqualTo(640));
+            const float tolerance = .001f;
+            for (int nation = 0; nation < 2; nation++)
+            for (int kind = 0; kind < 5; kind++)
+            for (int direction = 0; direction < ClassicSpriteAnimation.Directions; direction++)
+            for (int pose = 0; pose < ClassicSpriteAnimation.PosesPerKind; pose++)
+            {
+                Vector4 uv = ClassicSpriteAnimation.Frame((UnitKind)kind, nation, direction, pose);
+                float left = uv.x * ClassicSpriteAnimation.AtlasWidth;
+                float right = (uv.x + uv.z) * ClassicSpriteAnimation.AtlasWidth;
+                // Texture UVs start at the bottom, but the authoring grid starts at the top.
+                float top = (1f - uv.y - uv.w) * ClassicSpriteAnimation.AtlasHeight;
+                float bottom = (1f - uv.y) * ClassicSpriteAnimation.AtlasHeight;
+                int x = Mathf.FloorToInt(left / ClassicSpriteAnimation.Cell);
+                int y = Mathf.FloorToInt(top / ClassicSpriteAnimation.Cell);
+                int expectedColumn = nation * ClassicSpriteAnimation.Directions + direction;
+                int expectedRow = kind * ClassicSpriteAnimation.PosesPerKind + pose;
+
+                Assert.That(x, Is.EqualTo(expectedColumn));
+                Assert.That(y, Is.EqualTo(expectedRow));
+                Assert.That(cells.Add(new Vector2Int(x, y)), Is.True);
+                Assert.That(left, Is.EqualTo(x * ClassicSpriteAnimation.Cell + .5f).Within(tolerance));
+                Assert.That(top, Is.EqualTo(y * ClassicSpriteAnimation.Cell + .5f).Within(tolerance));
+                Assert.That(right, Is.EqualTo((x + 1) * ClassicSpriteAnimation.Cell - .5f).Within(tolerance));
+                Assert.That(bottom, Is.EqualTo((y + 1) * ClassicSpriteAnimation.Cell - .5f).Within(tolerance));
+                Assert.That(left, Is.GreaterThanOrEqualTo(0f));
+                Assert.That(top, Is.GreaterThanOrEqualTo(0f));
+                Assert.That(right, Is.LessThanOrEqualTo(ClassicSpriteAnimation.AtlasWidth));
+                Assert.That(bottom, Is.LessThanOrEqualTo(ClassicSpriteAnimation.AtlasHeight));
+            }
+            Assert.That(cells.Count, Is.EqualTo(640));
         }
 
         /// <summary>Verify the sampled walk loop is bounded and tick based over a long match.</summary>

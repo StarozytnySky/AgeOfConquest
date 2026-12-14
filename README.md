@@ -1,4 +1,22 @@
-# Age of Conquest — 0.6.7.16.32 Classic Acceptance & Fidelity Closeout (candidate)
+# Age of Conquest — 0.6.7.16.32.3 Headless NUnit Acceptance Hotfix (candidate)
+
+## Headless NUnit Acceptance Hotfix (0.6.7.16.32.3)
+
+Windows acceptance run 20261214-210443-174547200 on 0.6.7.16.32.2: managed and player-launcher passed; EditMode 1291 passed, 0 failed, 2 skipped, root Skipped:Ignored; PlayMode 34 passed, 0 failed. The launcher intentionally uses -nographics in EditMode. Source identifies two conditional atlas skips (MatchesUnityPngDecoder and R8Upload); the supplied summary does not name the skipped cases, so the exact identities are still to be confirmed from fresh XML. Launcher, runner and final review now allow only these exact headless Ignored cases with matching reasons, require consistent totals and case identities, reject unexpected skips, inconclusive outcomes, and suite failures, and require both named graphics atlas counterparts to pass in PlayMode whenever headless skips occur. Two graphics-enabled PlayMode cases were added to test native PNG decoding and R8 upload/CPU readability; a missing GPU or unsupported R8 is explicitly a failure of these acceptance checks. No production rendering, art, gameplay or minimum count changes. Offline Python regression tests: 344/344 across 39 suites; actual Unity/.NET compilation and rerun are not available in the delivery environment. V01 is pending rerun; V02–V05 remain open; no HD work.
+
+Apply over 0.6.7.16.32.2. Close Unity and run `py -3 tools/run-classic-acceptance.py --tests-only`. Preserve LocalClassicArt. The diagnostic JSON names skipped cases and missing graphics equivalents.
+
+## Atlas Test Hotfix (0.6.7.16.32.2)
+
+The user-reported Windows V01 rerun on 0.6.7.16.32.1 passed managed and player-launcher tests, with Unity EditMode 1290/1291 and PlayMode 34/34. The only reported failure, AtlasFramesAreDisjoint, used a bottom-origin grid although generate-classic-units.py packs from the top of a 2048x4096 atlas with 96-pixel cells (4096 mod 96 = 64). The revised test converts UV bounds to top-origin pixel coordinates, checks the exact expected row and column, unique cells, half-texel inset on all four edges and atlas bounds for all 640 frames. Runtime UV generation, original/local art and gameplay are unchanged. Independent float32 geometry checks passed for all 640 frames against the existing atlas dimensions. The pasted diagnostics JSON references the older 204411 run, not the latest 205711 run. Unity/.NET are not installed in the delivery environment, so the corrected NUnit case must be rerun on Windows. V01 remains open; V02–V05 and the HD gate are unchanged.
+
+Apply over 0.6.7.16.32.1. Close Unity and run `py -3 tools/run-classic-acceptance.py --tests-only`. Use diagnostics from the newly printed results directory. Preserve LocalClassicArt.
+
+## V01 Acceptance Hotfix (0.6.7.16.32.1)
+
+V01 hotfix for the reported Windows acceptance run: managed tests 690/691 passed; player-launcher tests passed; both Unity XML reports absent. AuthoredCaptureUsesFreeApproach now uses the interior of the authored 16-unit pass cell, avoiding the inverted-Y boundary ambiguity, and explicitly asserts the static blocked cell; all original capture assertions remain. The acceptance runner includes bounded editor/launcher log excerpts in failed Unity diagnostics, including startup and compiler errors, without relaxing NUnit requirements. 342/342 offline Python tests across 39 suites passed. C# and Unity were not available locally; the actual Unity startup failure remains undiagnosed until the editor/launcher logs are supplied. No runtime gate closed, no changes to navigation or original art.
+
+Apply over 0.6.7.16.32. Close the Unity editor for this project and run `py -3 tools/run-classic-acceptance.py --tests-only`. If XML remains absent, inspect `unity-tests.log`, `unity/EditMode.log`, `unity/PlayMode.log` and `unity-test-diagnostics.json` in the printed result directory. For a custom editor installation set `UNITY_EDITOR_PATH` to the actual Unity.exe; the project requests 6000.7.0f1. Preserve LocalClassicArt.
 
 ## Classic Acceptance & Fidelity Closeout (0.6.7.16.32)
 

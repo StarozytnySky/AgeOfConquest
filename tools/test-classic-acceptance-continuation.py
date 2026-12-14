@@ -58,6 +58,62 @@ class ContinuationTests(unittest.TestCase):
             self.assertEqual(second["failures"][1]["message"], "Setup failed")
             self.assertIn("Fixture.Test", runner.describe_unity_tests([first, second]))
 
+    def test_headless_atlas_skips_are_explicit_and_reviewed_consistently(self):
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp)
+            cases = "".join(f'<test-case id="{i}" result="Passed"/>' for i in range(1291))
+            for i, (name, reason) in enumerate(runner.UNITY_HEADLESS_SKIPS.items()):
+                cases += (f'<test-case id="skip{i}" fullname="{name}" result="Skipped" label="Ignored">'
+                          f'<reason><message>{reason}</message></reason></test-case>')
+            xml = ('<test-run total="1293" passed="1291" failed="0" skipped="2" '
+                   'inconclusive="0" result="Skipped:Ignored">' + cases + '</test-run>')
+            path = directory / "EditMode.xml"
+            path.write_text(xml)
+            self.write_unity_fixture(directory, "PlayMode", passed=34)
+            self.assertEqual(runner.unity_test_diagnostics(directory)[1]["status"], "failed")
+            gpu_cases = "".join(f'<test-case id="{i}" result="Passed"/>' for i in range(34))
+            gpu_cases += "".join(f'<test-case id="gpu{i}" fullname="{name}" result="Passed"/>'
+                                 for i, name in enumerate(sorted(runner.UNITY_GPU_CASES)))
+            self.write_unity_fixture(directory, "PlayMode", passed=36, body=gpu_cases)
+            first, second = runner.unity_test_diagnostics(directory)
+            self.assertEqual([first["status"], second["status"]], ["passed", "passed"])
+            self.assertEqual(len(first["skippedCases"]), 2)
+            self.assertTrue(all(case["expected"] for case in first["skippedCases"]))
+            self.assertIn("2 skipped (2 expected)", runner.describe_unity_tests([first]))
+            self.assertTrue(review.unity_report(path, 339))
+
+            for modified in (
+                xml.replace("ClassicAtlasStreamingTests.R8Upload", "OtherTests.R8Upload"),
+                xml.replace("R8 unavailable.", "Unexpected reason."),
+                xml.replace('label="Ignored"', 'label="Explicit"'),
+                xml.replace('result="Skipped:Ignored"', 'result="Failed"'),
+                xml.replace('inconclusive="0"', 'inconclusive="1"'),
+                xml.replace('skipped="2"', 'skipped="1"'),
+                xml.replace('id="skip1"', 'id="skip0"'),
+                xml.replace('</test-run>', '<test-suite result="Failed"/></test-run>'),
+            ):
+                with self.subTest(modified=modified[-300:]):
+                    path.write_text(modified)
+                    self.assertEqual(runner.unity_test_diagnostics(directory)[0]["status"], "failed")
+                    self.assertFalse(review.unity_report(path, 339))
+            path.write_text(xml)
+            (directory / "PlayMode.xml").write_text(xml)
+            self.assertEqual(runner.unity_test_diagnostics(directory)[1]["status"], "failed")
+            self.assertFalse(review.unity_report(directory / "PlayMode.xml", 26))
+
+    def test_unity_passed_root_does_not_hide_unexpected_skips_or_inconclusive_cases(self):
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp)
+            cases = "".join(f'<test-case id="{i}" result="Passed"/>' for i in range(339))
+            path = directory / "EditMode.xml"
+            for outcome, skipped, inconclusive in (("Skipped", 1, 0), ("Inconclusive", 0, 1)):
+                path.write_text(
+                    f'<test-run total="340" passed="339" failed="0" skipped="{skipped}" '
+                    f'inconclusive="{inconclusive}" result="Passed">{cases}'
+                    f'<test-case id="extra" fullname="Unlisted.Test" result="{outcome}"/></test-run>')
+                self.assertEqual(runner.unity_test_diagnostics(directory)[0]["status"], "failed")
+                self.assertFalse(review.unity_report(path, 339))
+
     def test_unity_missing_malformed_and_insufficient_results_fail(self):
         with tempfile.TemporaryDirectory() as temp:
             directory = Path(temp)
@@ -68,6 +124,30 @@ class ContinuationTests(unittest.TestCase):
             self.write_unity_fixture(directory, "PlayMode", passed=26)
             first, second = runner.unity_test_diagnostics(directory)
             self.assertEqual([first["status"], second["status"]], ["failed", "passed"])
+
+    def test_unity_missing_xml_reports_editor_compiler_error(self):
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp) / "unity"
+            directory.mkdir()
+            (directory / "EditMode.log").write_text(
+                "Starting Unity\\nAssets/Game/Test.cs(1,2): error CS0103: Missing name\\nAborting batchmode\\n")
+            first, second = runner.unity_test_diagnostics(directory)
+            self.assertEqual(first["status"], "failed")
+            self.assertTrue(first["editorLog"]["available"])
+            self.assertIn("CS0103", runner.describe_unity_tests([first]))
+            self.assertFalse(second["editorLog"]["available"])
+
+    def test_unity_missing_editor_log_reports_launcher_failure(self):
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp) / "unity"
+            (directory.parent / "unity-tests.log").write_text(
+                "Age of Conquest: Unity 6000.7.0f1 was not found.\\n")
+            first, second = runner.unity_test_diagnostics(directory)
+            for row in (first, second):
+                self.assertEqual(row["status"], "failed")
+                self.assertFalse(row["editorLog"]["available"])
+                self.assertTrue(row["launcherLog"]["available"])
+                self.assertIn("was not found", runner.describe_unity_tests([row]))
 
     def test_tests_only_runs_three_jobs_and_never_qualifies_as_final(self):
         with tempfile.TemporaryDirectory() as temp:
