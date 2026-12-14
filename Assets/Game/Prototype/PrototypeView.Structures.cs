@@ -44,13 +44,226 @@ namespace Aoc.Prototype
             }
             if (keys.rKey.wasPressedThisFrame) match.QueueStructureRepair(0,selectedStructure);
         }
+
+        private bool BuildingCommandContext => match != null && match.ClassicRules && selection.Count == 0 &&
+            (HasStructureSelection || selectedSettlement >= 0);
+        private enum BuildingAction { Recruit, Research, Town, Mule, Exit, Scout, Sales, Gate, Repair, Ship, Boat, Disband, Stop }
+        private readonly System.Collections.Generic.List<(BuildingAction action,int value,string title,string key,bool enabled)> buildingCommands =
+            new System.Collections.Generic.List<(BuildingAction,int,string,string,bool)>(16);
+
+        /// <summary>Only the selected service owns its research and recruitment commands.</summary>
+        internal static bool ServiceOwnsRecruitment(SettlementService service, ClassicUnitClass id) =>
+            id != ClassicUnitClass.Wagon && ClassicRecruitment.Spec(id).Service == service;
+
+        /// <summary>Build a stable, contextual action list without allowing a switch to an unrelated service.</summary>
+        private void RefreshBuildingCommands()
+        {
+            buildingCommands.Clear();
+            if (!BuildingCommandContext || match.Result != MatchResult.Running) return;
+            int site = selectedSettlement;
+            var keys = Keyboard.current;
+            int cargo = keys != null && (keys.leftShiftKey.isPressed || keys.rightShiftKey.isPressed) ? Match.SmallCargoLoad : Match.LargeCargoLoad;
+            ClassicStructureState structure = default;
+            if (HasStructureSelection)
+            {
+                if (!OwnStructureSelection) return;
+                structure = match.StructureAt(selectedStructure);
+                site = structure.Site;
+                if (structure.Alive && (int)structure.Kind < ClassicResearch.ServiceCount)
+                {
+                    if (match.InfrastructureEnabled) AddService((SettlementService)structure.Kind,site);
+                    else AddServiceRecruitment((SettlementService)structure.Kind,site);
+                    if (structure.Kind == ClassicStructureKind.Tavern)
+                    {
+                        for (int i=0;i<TownActionCount;i++)
+                        {
+                            var action = TownActionAt(i);
+                            string key = action == TownAction.IncreasePopulation ? "add-population" : action == TownAction.BuyFood ? "buy-food" :
+                                action == TownAction.InvestGold ? "invest" : action == TownAction.TakeLoan ? "take-loan" : "repay-loan";
+                            Add(BuildingAction.Town,(int)action,action.ToString(),key,match.CanTownAction(0,site,action));
+                        }
+                        if (match.InfrastructureEnabled && match.NationOf(0) == Civilization.Roman)
+                            Add(BuildingAction.Scout,0,"Scout area (200 gold)","scout-area",match.CanScoutArea(0,site));
+                    }
+                }
+                else if (structure.Alive && structure.Kind == ClassicStructureKind.Gate)
+                {
+                    Add(BuildingAction.Gate,(int)ClassicGateMode.TemporaryOpen,"Open gate (10s)","open-gate",match.CanSetGateMode(0,structure.Id));
+                    Add(BuildingAction.Gate,(int)ClassicGateMode.TemporaryClosed,"Close gate (10s)","close-gate",match.CanSetGateMode(0,structure.Id));
+                    // Keep the non-native permanent policies available only in the developer HUD.
+                    if (renderDiagnostics)
+                    {
+                        Add(BuildingAction.Gate,(int)ClassicGateMode.Automatic,"Automatic gate",null,match.CanSetGateMode(0,structure.Id));
+                        Add(BuildingAction.Gate,(int)ClassicGateMode.Open,"Keep gate open","open-gate",match.CanSetGateMode(0,structure.Id));
+                        Add(BuildingAction.Gate,(int)ClassicGateMode.Closed,"Keep gate closed","close-gate",match.CanSetGateMode(0,structure.Id));
+                    }
+                }
+                else if (structure.Alive && structure.Kind == ClassicStructureKind.Shipyard)
+                {
+                    Add(BuildingAction.Ship,0,"Build ship (1000 gold)","build-ship",match.CanBuildShip(0,structure.Id));
+                    Add(BuildingAction.Boat,0,"Food boat (Shift: 250)","food-boat",match.CanCreateCargoBoat(0,structure.Id,false,cargo));
+                    Add(BuildingAction.Boat,1,"Gold boat (Shift: 250)","gold-boat",match.CanCreateCargoBoat(0,structure.Id,true,cargo));
+                }
+                else if (structure.Alive && structure.Kind == ClassicStructureKind.Catapult)
+                {
+                    Add(BuildingAction.Disband,0,"Disband catapult","desert-catapult",true);
+                    Add(BuildingAction.Stop,0,"Stop fire",null,true);
+                }
+                if (structure.Kind != ClassicStructureKind.Catapult && structure.Health < structure.MaximumHealth)
+                    Add(BuildingAction.Repair,0,"Repair","repair",match.CanRepairStructure(0,structure.Id));
+                return;
+            }
+            if (!match.TryGetKnownSettlement(0,site,out var owned,out bool current) || !current || owned.Owner != 0) return;
+            if (owned.Kind == SettlementKind.Village)
+            {
+                AddServiceRecruitment(SettlementService.Tavern,site);
+                Add(BuildingAction.Mule,0,"Food mule (Shift: 250)","food-mule",match.CanCreateCargoMule(0,site,false,cargo));
+                Add(BuildingAction.Mule,1,"Gold mule (Shift: 250)","gold-mule",match.CanCreateCargoMule(0,site,true,cargo));
+            }
+            else if (Match.IsTownHall(owned.Kind) || ClassicEconomy.IsOutpost(owned.Kind))
+            {
+                Add(BuildingAction.Mule,0,"Food mule (Shift: 250)","food-mule",match.CanCreateCargoMule(0,site,false,Match.LargeCargoLoad));
+                Add(BuildingAction.Mule,1,"Gold mule (Shift: 250)","gold-mule",match.CanCreateCargoMule(0,site,true,Match.LargeCargoLoad));
+
+            }
+            if ((Match.IsTownHall(owned.Kind) || ClassicEconomy.IsOutpost(owned.Kind)) && match.GarrisonCount(0,site)>0)
+                Add(BuildingAction.Exit,0,"Exit garrison",null,true);
+            if (owned.Kind == SettlementKind.GallicOutpost)
+                Add(BuildingAction.Sales,0,match.OutpostSellsFood(0,site)?"Stop selling food":"Sell food",
+                    match.OutpostSellsFood(0,site)?"stop-selling-food":"sell-food",true);
+            int center = match.SettlementCenterAt(site);
+            if ((uint)center < (uint)match.StructureCount && match.StructureAt(center).Health < match.StructureAt(center).MaximumHealth)
+                Add(BuildingAction.Repair,0,"Repair","repair",match.CanRepairSettlement(0,site));
+
+            void Add(BuildingAction action,int value,string title,string key,bool enabled) =>
+                buildingCommands.Add((action,value,title,key,enabled));
+            void AddServiceRecruitment(SettlementService service,int target)
+            {
+                if (service == SettlementService.Arena) AddRecruit(ClassicUnitClass.Hero,target);
+                for (int i=(int)ClassicUnitClass.GSwordsman;i<=(int)ClassicUnitClass.RPriest;i++)
+                {
+                    var id=(ClassicUnitClass)i;
+                    if (!ClassicUnitCatalog.CanRecruit(match.NationOf(0),id) || !ServiceOwnsRecruitment(service,id)) continue;
+                    AddRecruit(id,target);
+                }
+                if (service == SettlementService.Tavern) AddRecruit(ClassicUnitClass.Peasant,target);
+            }
+            void AddRecruit(ClassicUnitClass id,int target)
+            {
+                var status = match.GetRecruitmentStatus(0,target,id);
+                Add(BuildingAction.Recruit,(int)id,L(ClassicUnitCatalog.Get(id).Name) + $" ({match.RecruitmentPrice(id)} gold) | {status}",
+                    LocalClassicHudPack.ClassKey(id,match.NationOf(0)),status == RecruitmentStatus.Available);
+            }
+            void AddService(SettlementService service,int target)
+            {
+                if (service != SettlementService.Barracks) AddServiceRecruitment(service,target);
+                bool barracksUpgradeShown=false;
+                for (int i=0;i<ClassicResearch.Count;i++)
+                {
+                    var d=ClassicResearch.At(i);
+                    if (d.Service != service || d.Nation != Civilization.Common && d.Nation != match.NationOf(0)) continue;
+                    var status=match.GetResearchStatus(0,target,i);
+                    if (service == SettlementService.Barracks)
+                    {
+                        if (barracksUpgradeShown || status == ResearchStatus.Completed) continue;
+                        barracksUpgradeShown=true;
+                    }
+                    Add(BuildingAction.Research,i,$"{d.Name} ({d.Gold} gold, {d.Seconds}s) | {status}", "research-"+i,status==ResearchStatus.Available);
+                }
+                if (service == SettlementService.Barracks) AddServiceRecruitment(service,target);
+            }
+        }
+
+        /// <summary>Resolve clicks from the same centered rectangles used for drawing.</summary>
+        private (BuildingAction action,int value) pressedBuildingAction;
+        private bool PressedBuildingActionMatches(int index) => !BuildingCommandContext ||
+            (uint)index < (uint)buildingCommands.Count && pressedBuildingAction == (buildingCommands[index].action,buildingCommands[index].value);
+
+        private int HitBuildingCommand(Vector2 point)
+        {
+            RefreshBuildingCommands();
+            for(int i=0;i<buildingCommands.Count;i++)
+                if (BattleLayout.BuildingCommandRect(i,buildingCommands.Count).Contains(point)) return i;
+            return -1;
+        }
+
+        /// <summary>Display only the selected building's actions; full names and costs are in tooltips.</summary>
+        private void DrawBuildingCommands(ClassicBattleLayout layout,Vector2 pointer,out int hovered,out string title)
+        {
+            RefreshBuildingCommands();
+            hovered=-1; title=null;
+            for (int i=0;i<buildingCommands.Count;i++)
+            {
+                var action=buildingCommands[i];
+                Rect rect=layout.BuildingCommandRect(i,buildingCommands.Count);
+                bool hover=rect.Contains(pointer);
+                if (hover) { hovered=i; title=action.title; }
+                int state=action.enabled?(hover||armedCommand==i?1:0):2;
+                var icon=action.key==null?null:
+                    localHud?.Command(hudNation,"building-"+action.key,state) ?? localHud?.Command(hudNation,action.key,state);
+                if (icon != null) battleHud.Icon(rect,icon);
+                else
+                {
+                    battleHud.Box(rect,"",false,action.enabled && hover);
+                    string name=action.title.Split('|')[0];
+                    if (action.action == BuildingAction.Recruit)
+                    {
+                        var portrait=localHud?.Get("portrait-"+action.key);
+                        if (portrait != null)
+                        {
+                            float side=rect.width*.76f;
+                            battleHud.Icon(new Rect(rect.center.x-side*.5f,rect.center.y-side*.5f,side,side),portrait);
+                            if (!action.enabled) battleHud.Label(rect,"×",18*layout.Scale,true);
+                            continue;
+                        }
+                    }
+                    int suffix=name.IndexOf(" (",System.StringComparison.Ordinal);
+                    if (suffix>=0) name=name.Substring(0,suffix);
+                    battleHud.Label(rect,(action.enabled?"":"× ")+name,9*layout.Scale,true);
+                }
+            }
+        }
+
+        /// <summary>Dispatch the current building command, retaining simulation-side ownership and prerequisites.</summary>
+        private void ExecuteBuildingCommand(int index)
+        {
+            RefreshBuildingCommands();
+            if ((uint)index >= (uint)buildingCommands.Count || !buildingCommands[index].enabled) return;
+            var entry=buildingCommands[index];
+            int site=HasStructureSelection?match.StructureAt(selectedStructure).Site:selectedSettlement;
+            var keys=Keyboard.current;
+            bool shift=keys!=null && (keys.leftShiftKey.isPressed||keys.rightShiftKey.isPressed);
+            int cargo=shift?Match.SmallCargoLoad:Match.LargeCargoLoad;
+            switch(entry.action)
+            {
+                case BuildingAction.Recruit: match.QueueRecruit(0,site,(ClassicUnitClass)entry.value,shift); break;
+                case BuildingAction.Research: match.QueueResearch(0,site,entry.value); break;
+                case BuildingAction.Town: match.QueueTownAction(0,site,(TownAction)entry.value); break;
+                case BuildingAction.Mule: match.QueueCreateCargoMule(0,site,entry.value==1,cargo); break;
+                case BuildingAction.Exit: match.QueueGarrisonExit(0,site); break;
+                case BuildingAction.Scout: TryCancelHudTarget(); pendingScoutSite=site; break;
+                case BuildingAction.Sales: match.QueueOutpostSales(0,site,!match.OutpostSellsFood(0,site)); break;
+                case BuildingAction.Gate: match.QueueGateMode(0,selectedStructure,(ClassicGateMode)entry.value); break;
+                case BuildingAction.Repair:
+                    if (HasStructureSelection) match.QueueStructureRepair(0,selectedStructure);
+                    else match.QueueSettlementRepair(0,site);
+                    break;
+                case BuildingAction.Ship: match.QueueBuildShip(0,selectedStructure); break;
+                case BuildingAction.Boat: match.QueueCreateCargoBoat(0,selectedStructure,entry.value==1,cargo); break;
+                case BuildingAction.Disband: match.QueueCatapultDisband(0,selectedStructure); break;
+                case BuildingAction.Stop: match.QueueCatapultStop(0,selectedStructure); break;
+            }
+        }
+
         private int PickStructure(Vector2 screen)
         {
             if (!match.StructuresEnabled || IsStrategicView) return -1;
+            if (classicSettlements != null && classicSettlements.TryPickBuilding(match,view,screen,out int body,out _))
+                return body;
             Vector2 point = BattleLayout.PanelPoint(screen); int result = -1; float best = float.PositiveInfinity;
             for (int i = 0; i < match.StructureCount; i++)
             {
-                if (!match.CanSeeStructure(0,i)) continue;
+                if (!match.CanSeeStructure(0,i) || classicSettlements?.HasBuildingCard(i) == true) continue;
                 Rect rect = StructureRect(match.StructureAt(i));
                 if (rect.width <= 0 || !rect.Contains(point)) continue;
                 float distance = (rect.center-point).sqrMagnitude;
@@ -60,21 +273,27 @@ namespace Aoc.Prototype
         }
         private bool SelectStructureAt(Vector2 screen)
         {
-            int id = PickStructure(screen); if (id < 0) return false;
+            int id = PickStructure(screen);
+            if (id < 0)
+            {
+                if (classicSettlements != null && classicSettlements.TryPickBuilding(match,view,screen,out _,out int site) && site >= 0)
+                { selectedSettlement = site; return true; }
+                return false;
+            }
             selectedStructure = id;
             var structure = match.StructureAt(id);
             if (structure.Kind == ClassicStructureKind.SettlementCenter) { selectedSettlement = structure.Site; selectedStructure = -1; return true; }
             if (structure.Kind == ClassicStructureKind.Shipyard) selectedSettlement = structure.Site;
             if ((int)structure.Kind < ClassicResearch.ServiceCount && match.StructureOwner(id) == 0)
             {
-                selectedSettlement = structure.Site; researchService = (SettlementService)structure.Kind; researchOpen = true; researchPage = 0;
+                selectedSettlement = structure.Site; researchService = (SettlementService)structure.Kind; researchOpen = false; researchPage = 0;
             }
             return true;
         }
         /// <summary>Keep structure actions from falling through to world selection or movement.</summary>
         private bool BlocksStructureHud(Vector2 point)
         {
-            if (!HasStructureSelection) return false;
+            if (BuildingCommandContext || !HasStructureSelection) return false;
             if (StructurePanelRect(0).Contains(point)) return true;
             if (!OwnStructureSelection) return false;
             var structure = match.StructureAt(selectedStructure);
@@ -244,6 +463,7 @@ namespace Aoc.Prototype
             }
             if (!IsStrategicView) for (int i = 0; i < match.StructureCount; i++)
             {
+                if (!renderDiagnostics && classicSettlements?.HasBuildingCard(i) == true) continue;
                 if (!ShouldDrawStructureLabel(renderDiagnostics, HasStructureSelection && selectedStructure == i, hovered == i) ||
                     !match.CanSeeStructure(0,i)) continue;
                 var s = match.StructureAt(i); var rect = StructureRect(s);
@@ -252,7 +472,7 @@ namespace Aoc.Prototype
                 battleHud.Box(rect,"",false,selectedStructure == i && HasStructureSelection);
                 battleHud.Label(rect,label,10*scale,true);
             }
-            if (HasStructureSelection)
+            if (HasStructureSelection && !BuildingCommandContext)
             {
                 var s = match.StructureAt(selectedStructure);
                 string detail = $"{s.Kind} | {s.Health}/{s.MaximumHealth}";

@@ -35,6 +35,16 @@ namespace Aoc.Prototype
                 if (NativeEmptyCommandRect(i).Contains(point)) return i;
             return -1;
         }
+        /// <summary>Center any contextual icon group, retaining a gap and fitting narrow viewports.</summary>
+        internal Rect BuildingCommandRect(int index, int count)
+        {
+            if (index < 0 || index >= count) throw new ArgumentOutOfRangeException(nameof(index));
+            float size = Mathf.Min(51 * Scale, (Width - 8 * Scale) / count - 2 * Scale);
+            float pitch = size + 2 * Scale;
+            float left = (Width - (count * pitch - 2 * Scale)) * .5f;
+            return new Rect(left + index * pitch, Bottom.y + (Bottom.height - size) * .5f, size, size);
+        }
+
         public readonly float Width, Height, Scale;
         public readonly bool OriginalSkin;
         private readonly bool roman;

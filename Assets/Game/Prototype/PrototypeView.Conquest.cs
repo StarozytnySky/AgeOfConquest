@@ -185,6 +185,7 @@ namespace Aoc.Prototype
             if (diplomacyOpen && DiplomacyRect().Contains(point)) return true;
             if (BlocksStonehenge(point)) return true;
             if (BlocksInfrastructureHud(point) || BlocksStructureHud(point)) return true;
+            if (BuildingCommandContext) return false;
             if ((ShowsGarrison || ShowsOutpost) && GarrisonRect().Contains(point)) return true;
             if ((ShowsOutpost || ShowsScoutService) && StrategicServiceRect().Contains(point)) return true;
             if (ShowsGarrison) for (int i = 0; i < TownActionCount; i++) if (TownActionRect(i).Contains(point)) return true;
@@ -236,6 +237,7 @@ namespace Aoc.Prototype
                 }
                 return mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame;
             }
+            if (BuildingCommandContext) return false;
             if ((ShowsOutpost || ShowsScoutService) && StrategicServiceRect().Contains(point))
             {
                 if (mouse.leftButton.wasPressedThisFrame)
@@ -592,7 +594,7 @@ namespace Aoc.Prototype
                 string detail = item.Empty ? "" : item.Remaining > 0 ? $"{item.Remaining}" : ClassicItems.Get(item.Kind).Active ? "Use" : "Passive";
                 battleHud.Label(new Rect(rect.x+left, rect.y + 19 * s, rect.width-left-2*s, 16 * s), detail, 10 * s, true);
             }
-            if (ShowsGarrison)
+            if (!BuildingCommandContext && ShowsGarrison)
             {
                 Rect garrison = GarrisonRect(); battleHud.Box(garrison, $"Exit garrison: {match.GarrisonCount(0, selectedSettlement)}");
                 for (int i = 0; i < TownActionCount; i++)
@@ -609,12 +611,12 @@ namespace Aoc.Prototype
                         enabled:match.CanTownAction(0,selectedSettlement,action));
                 }
             }
-            if (ShowsLoadedMules) for (int i = 0; i < 2; i++)
+            if (!BuildingCommandContext && ShowsLoadedMules) for (int i = 0; i < 2; i++)
             {
                 bool enabled = match.CanCreateCargoMule(0,selectedSettlement,i == 1,Match.LargeCargoLoad);
                 DrawFidelityCommand(LoadedMuleRect(i),(enabled ? "" : "× ") + (i == 0 ? "Food mule" : "Gold mule") + " 1000 / Shift 250",i == 0 ? "food-mule" : "gold-mule",enabled:enabled);
             }
-            if (ShowsOutpost)
+            if (!BuildingCommandContext && ShowsOutpost)
             {
                 battleHud.Box(GarrisonRect(), $"Exit garrison: {match.GarrisonCount(0,selectedSettlement)}");
                 bool roman = match.SettlementAt(selectedSettlement).Kind == SettlementKind.RomanOutpost;
@@ -622,7 +624,7 @@ namespace Aoc.Prototype
                 DrawFidelityCommand(StrategicServiceRect(), roman ? "Interest: +8 / 2s at 2000 gold" : selling ? "Stop selling food" : "Sell food",
                     roman ? null : selling ? "stop-selling-food" : "sell-food");
             }
-            if (ShowsScoutService) DrawFidelityCommand(StrategicServiceRect(), "Scout area (200 gold)","scout-area",pendingScoutSite == selectedSettlement,match.CanScoutArea(0,selectedSettlement));
+            if (!BuildingCommandContext && ShowsScoutService) DrawFidelityCommand(StrategicServiceRect(), "Scout area (200 gold)","scout-area",pendingScoutSite == selectedSettlement,match.CanScoutArea(0,selectedSettlement));
             if (!IsStrategicView)
             {
                 for (int site=0;site<match.StonehengeCount;site++)

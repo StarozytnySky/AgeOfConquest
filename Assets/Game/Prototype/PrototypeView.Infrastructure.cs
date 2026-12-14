@@ -36,7 +36,7 @@ namespace Aoc.Prototype
             for(int i=0;i<ClassicResearch.Count;i++) { var d=ClassicResearch.At(i); if(d.Service==researchService && (d.Nation==Civilization.Common || d.Nation==match.NationOf(0))) count++; }
             return Mathf.Max(1,(count+ResearchPageSize-1)/ResearchPageSize);
         }
-        private bool ShowsResearch => ShowsGarrison && match.InfrastructureEnabled;
+        private bool ShowsResearch => !BuildingCommandContext && ShowsGarrison && match.InfrastructureEnabled;
         private bool HasSacrificeSelection(bool wrath)
         {
             if (!match.InfrastructureEnabled || !match.HasPlayerResearch(0,wrath?"Wrath of Jupiter":"Mass Heal")) return false;

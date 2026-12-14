@@ -1,3 +1,9 @@
+# 0.6.7.16.43.2 — Contextual Classic building HUD (candidate)
+
+- H01/H02/H03/H04/H06 — Empty Classic top strip; contextual centered building commands and compact selected-building statistics; native rendered body picking and highlight; no service switching from the town hall. Existing simulation validation remains authoritative. Optional original command-icon extraction is local only. Runtime and fidelity acceptance remain open.
+- Add local-only building command icon exporter for the original COMMANDS.XML and asset packs, plus geometry and service ownership regression cases.
+- See `docs/ck/CK-0.6.7.16.43.2_CONTEXTUAL_BUILDING_HUD_CHECKPOINT.md` for validation and limitations.
+
 # 0.6.7.16.43.1 — Centered Classic empty HUD (candidate)
 
 - H01/H02/H06 — Center the nine native empty-selection command icons as one group across the bottom strip. Preserve 51px reference dimensions, 20px gaps, command ordering and availability. Use the same rectangles for rendering, tooltips and input; leave contextual slots unchanged. Extend layout tests to verify centering, gaps and edge hits across both skins and multiple resolutions, including the supplied screenshot sizes.

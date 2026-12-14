@@ -1,7 +1,9 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.16.43.1 (Centered Classic empty HUD candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.7.16.43.2 (Contextual Classic building HUD candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
+
+**0.6.7.16.43.2 — Contextual Classic Building HUD:** H01/H02/H03/H04/H06 — Empty Classic top strip; contextual centered building commands and compact selected-building statistics; native rendered body picking and highlight; no service switching from the town hall. Existing simulation validation remains authoritative. Optional original command-icon extraction is local only. Runtime and fidelity acceptance remain open. See `docs/ck/CK-0.6.7.16.43.2_CONTEXTUAL_BUILDING_HUD_CHECKPOINT.md`.
 
 **0.6.7.16.43.1 — Centered Classic Empty HUD:** H01/H02/H06 — Center the nine native no-selection icons as a single group, preserving source dimensions, spacing, order and command availability. The shared layout supplies draw, tooltip and hit geometry; contextual commands and the remaining HUD are unchanged. Extend existing EditMode geometry assertions and add both screenshot sizes. Runtime visual and input confirmation remains open. See `docs/ck/CK-0.6.7.16.43.1_CENTERED_EMPTY_HUD_CHECKPOINT.md`.
 

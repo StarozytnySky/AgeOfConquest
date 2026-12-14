@@ -77,7 +77,9 @@ Shader "AgeOfConquest/ClassicSprite"
                 mask = max(mask,indexed);
                 c.rgb = lerp(c.rgb,input.tint.rgb * (.35 + .65*max(c.r,c.b)),mask);
                 // Remembered settlements remain dim even when ground fog can no longer cut their cards.
-                c.rgb = lerp(c.rgb,float3(.025,.035,.04),_RememberedShade * input.tint.a * (145.0/255.0));
+                c.rgb = lerp(c.rgb,float3(.025,.035,.04),_RememberedShade * saturate(input.tint.a) * (145.0/255.0));
+                // Architecture uses a negative tint alpha for a selected body, never its ground shadow.
+                c.rgb = lerp(c.rgb,float3(1,1,1),saturate(-input.tint.a)*.22);
                 return float4(c.rgb,_Opacity * lerp(1,c.a,_SourceAlpha));
             }
             ENDCG

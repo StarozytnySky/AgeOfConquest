@@ -407,12 +407,64 @@ namespace Aoc.Prototype
                 local.At(LocalClassicArchitecturePack.SiteIndex(kind, nations[index])).Label(center + Vector3.up * bodyLift, camera, EffectivePixelsPerUnit);
 
         /// <summary>Submit visible known settlements in one bounded batch; remembered ownership is respected.</summary>
-        internal void Render(Match match, Camera camera, ChunkTerrainRenderer chunks, bool strategic, float spriteDepthScale = 1f, bool reducedMotion = false)
+        private readonly List<(int structure, int site, Matrix4x4 matrix)> buildingPickCards =
+            new List<(int, int, Matrix4x4)>();
+
+        private readonly HashSet<int> pickableStructures = new HashSet<int>();
+        private readonly HashSet<int> pickableSites = new HashSet<int>();
+
+        /// <summary>Track actual submitted sprite bodies independently from label placement.</summary>
+        private void RegisterBuildingCard(int structure,int site,Matrix4x4 matrix)
+        {
+            buildingPickCards.Add((structure,site,matrix));
+            if (structure>=0) pickableStructures.Add(structure);
+            if (site>=0) pickableSites.Add(site);
+        }
+        internal bool HasBuildingCard(int structure) => pickableStructures.Contains(structure);
+        internal bool HasSiteCard(int site) => pickableSites.Contains(site);
+
+        /// <summary>Project the actual body quad, excluding separate shadows and ground layers.</summary>
+        internal static bool HitBuildingCard(Camera camera, Matrix4x4 matrix, Vector2 point, out float depth)
+        {
+            Vector3 a = camera.WorldToScreenPoint(matrix.MultiplyPoint3x4(new Vector3(-.5f,-.125f,0)));
+            Vector3 b = camera.WorldToScreenPoint(matrix.MultiplyPoint3x4(new Vector3(.5f,.875f,0)));
+            depth = a.z;
+            return depth > 0 && Rect.MinMaxRect(Mathf.Min(a.x,b.x),Mathf.Min(a.y,b.y),
+                Mathf.Max(a.x,b.x),Mathf.Max(a.y,b.y)).Contains(point);
+        }
+
+        /// <summary>Resolve overlapping submitted building cards by the nearest sprite depth.</summary>
+        internal bool TryPickBuilding(Match match, Camera camera, Vector2 point, out int structure, out int site)
+        {
+            structure = site = -1;
+            float best = float.PositiveInfinity;
+            foreach (var card in buildingPickCards)
+            {
+                bool visibleStructure = card.structure >= 0 && match.CanSeeStructure(0,card.structure);
+                bool knownSite = card.site >= 0 && match.TryGetKnownSettlement(0,card.site,out _,out _);
+                if (!visibleStructure && !knownSite) continue;
+                if (!HitBuildingCard(camera,card.matrix,point,out float depth) || depth >= best) continue;
+                best = depth; structure = visibleStructure ? card.structure : -1; site = knownSite ? card.site : -1;
+            }
+            return structure >= 0 || site >= 0;
+        }
+
+        private int highlightedStructure = -1, highlightedSite = -1;
+
+        /// <summary>Negative alpha marks the selected architecture body; positive alpha retains fog-memory shading.</summary>
+        private float BuildingTintAlpha(int structure,int site,bool remembered=false) =>
+            remembered ? 1f : (highlightedStructure >= 0 && structure == highlightedStructure ||
+                highlightedStructure < 0 && highlightedSite >= 0 && site == highlightedSite) ? -1f : 0f;
+
+        internal void Render(Match match, Camera camera, ChunkTerrainRenderer chunks, bool strategic, float spriteDepthScale = 1f, bool reducedMotion = false,
+            int selectedStructure = -1,int selectedSite = -1)
         {
             VisibleCount = VisibleDirectionalWallCount = VisibleServiceCount = VisibleGateCount = VisibleOpenGateCount = VisibleNativeDecorCount = VisibleAnimatedFishCount = VisibleAnimatedWreckCount = VisibleAnimatedVegetationCount = 0;
             int count=0, shadowCount=0;
             VisibleCenterLayerCount=0;
             visibleLayeredCenters.Clear();
+            buildingPickCards.Clear(); pickableStructures.Clear(); pickableSites.Clear();
+            highlightedStructure=selectedStructure; highlightedSite=selectedSite;
             if (strategic) return;
             for (int i = 0; i < match.SettlementCount; i++)
             {
@@ -446,9 +498,10 @@ namespace Aoc.Prototype
                 {
                     cards[count] = entry == null ? Matrix4x4.TRS(anchor, camera.transform.rotation, Vector3.one * size)
                         : entry.Matrix(anchor, camera, EffectivePixelsPerUnit);
+                    RegisterBuildingCard(match.SettlementCenterAt(i),i,cards[count]);
                     frames[count] = entry == null ? Frame(state.Kind, nations[i]) : entry.Frame(local.Width, local.Height);
                     Color tint = ClassicPlayerColors.At(match,state.Owner);
-                    tints[count++] = new Vector4(tint.r,tint.g,tint.b,!current && spriteDepthScale < 1f ? 1f : 0f);
+                    tints[count++] = new Vector4(tint.r,tint.g,tint.b,BuildingTintAlpha(match.SettlementCenterAt(i),i,!current && spriteDepthScale < 1f));
                 }
                 if (shadowAtlas != null && camera.transform.forward.y < -.05f)
                 {
@@ -495,8 +548,9 @@ namespace Aoc.Prototype
                         var e=centerLayers.At(start+j);
                         if ((e.layerZ==500)!=floor) continue;
                         cards[count]=e.Matrix(center+Vector3.up*bodyLift,camera,EffectivePixelsPerUnit,!floor);
+                        if (!floor) RegisterBuildingCard(match.SettlementCenterAt(i),i,cards[count]);
                         frames[count]=e.Frame(centerLayers.Width,centerLayers.Height);
-                        tints[count++]=new Vector4(tint.r,tint.g,tint.b,!current && depthScale<1f ? 1f : 0f);
+                        tints[count++]=new Vector4(tint.r,tint.g,tint.b,floor ? (!current && depthScale<1f ? 1f : 0f) : BuildingTintAlpha(match.SettlementCenterAt(i),i,!current && depthScale<1f));
                         VisibleCenterLayerCount++;
                         if (count==Capacity) { FlushLayerBatch(camera,depthScale,count,0,draw,null); count=0; }
                     }
@@ -523,9 +577,10 @@ namespace Aoc.Prototype
                 Vector3 center = new Vector3(s.Position.X/1000f,chunks.GroundHeight(s.Position),s.Position.Z/1000f);
                 var entry = local.At(slot);
                 cards[count] = entry.Matrix(center+Vector3.up*bodyLift,camera,EffectivePixelsPerUnit);
+                RegisterBuildingCard(i,-1,cards[count]);
                 frames[count] = entry.Frame(local.Width,local.Height);
                 Color tint = ClassicPlayerColors.At(match,match.StructureOwner(i));
-                tints[count++] = new Vector4(tint.r,tint.g,tint.b,0);
+                tints[count++] = new Vector4(tint.r,tint.g,tint.b,BuildingTintAlpha(i,-1));
                 if (shadowAtlas != null && camera.transform.forward.y < -.05f)
                 {
                     shadowCards[shadows] = LocalClassicShadowPack.GroundMatrix(shadowAtlas.Data.entries[slot],center+Vector3.up*.025f,camera,EffectivePixelsPerUnit);
@@ -599,8 +654,9 @@ namespace Aoc.Prototype
                     var entry = wallBodies.At(start+layer);
                     if (gate && !GateLayerVisible(s.GateOpen,entry.layerIndex)) continue;
                     cards[count] = entry.Matrix(center+Vector3.up*bodyLift,camera,EffectivePixelsPerUnit,wallBodies.IsLayered);
+                    RegisterBuildingCard(i,-1,cards[count]);
                     frames[count] = entry.Frame(wallBodies.Width,wallBodies.Height);
-                    tints[count++] = new Vector4(tint.r,tint.g,tint.b,0);
+                    tints[count++] = new Vector4(tint.r,tint.g,tint.b,BuildingTintAlpha(i,-1));
                 }
                 if (camera.transform.forward.y < -.05f)
                 {
@@ -659,8 +715,9 @@ namespace Aoc.Prototype
                 {
                     var entry = serviceBodies.At(start+layer);
                     cards[count] = entry.Matrix(center+Vector3.up*bodyLift,camera,EffectivePixelsPerUnit,true);
+                    RegisterBuildingCard(i,-1,cards[count]);
                     frames[count] = entry.Frame(serviceBodies.Width,serviceBodies.Height);
-                    tints[count++] = new Vector4(tint.r,tint.g,tint.b,0);
+                    tints[count++] = new Vector4(tint.r,tint.g,tint.b,BuildingTintAlpha(i,-1));
                 }
                 int shadow = LocalClassicArchitecturePack.ServiceShadowSlot(slot);
                 if (shadow >= 0 && camera.transform.forward.y < -.05f)
@@ -759,7 +816,7 @@ namespace Aoc.Prototype
                 var structure=match.StructureAt(i);
                 if (!structure.Alive || !chunks.IsVisible(structure.Position)) continue;
                 Color tint=ClassicPlayerColors.At(match,match.StructureOwner(i));
-                Add(structure.Position,slot,nativeShadows?.Find(nativeBodies.At(slot).id) ?? -1,new Vector4(tint.r,tint.g,tint.b,0));
+                Add(structure.Position,slot,nativeShadows?.Find(nativeBodies.At(slot).id) ?? -1,new Vector4(tint.r,tint.g,tint.b,0),structureId:i);
             }
             for (int i=0;i<nativeVillageSlots.Length;i++)
             {
@@ -768,7 +825,7 @@ namespace Aoc.Prototype
                     !chunks.IsVisible(state.Position)) continue;
                 Color tint=ClassicPlayerColors.At(match,state.Owner);
                 Add(state.Position,slot,nativeShadows?.Find(nativeBodies.At(slot).id) ?? -1,
-                    new Vector4(tint.r,tint.g,tint.b,!current && depthScale < 1f ? 1f : 0f));
+                    new Vector4(tint.r,tint.g,tint.b,!current && depthScale < 1f ? 1f : 0f),siteId:i);
             }
             FlushLayerBatch(camera,depthScale,count,shadows,nativeMaterial,nativeShadowMaterial);
             count=shadows=0;
@@ -810,12 +867,17 @@ namespace Aoc.Prototype
             RenderNativeWrecks(match,camera,chunks,depthScale,reducedMotion);
             RenderNativeFish(match,camera,chunks,depthScale,reducedMotion);
 
-            void Add(Position position,int body,int shadow,Vector4 tint,bool motion=false,bool vegetation=false)
+            void Add(Position position,int body,int shadow,Vector4 tint,bool motion=false,bool vegetation=false,int structureId=-1,int siteId=-1)
             {
                 var pack = vegetation ? nativeVegetation : motion ? nativeMotion : nativeBodies;
                 var center=new Vector3(position.X/1000f,chunks.GroundHeight(position),position.Z/1000f);
                 var entry=pack.At(body);
                 cards[count]=entry.Matrix(center+Vector3.up*bodyLift,camera,pack.PixelsPerUnit / VisualScale);
+                if (structureId >= 0 || siteId >= 0)
+                {
+                    RegisterBuildingCard(structureId,siteId,cards[count]);
+                    tint.w=BuildingTintAlpha(structureId,siteId,tint.w>0);
+                }
                 frames[count]=entry.Frame(pack.Width,pack.Height);
                 tints[count++]=tint;
                 if (shadow >= 0 && nativeShadowMaterial != null && camera.transform.forward.y < -.05f)

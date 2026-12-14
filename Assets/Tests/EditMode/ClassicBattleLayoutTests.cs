@@ -273,6 +273,56 @@ namespace Aoc.Tests
             Assert.That(ClassicBattleLayout.HolderPage(count,slots,requested),Is.EqualTo(page));
         }
 
+        [TestCase(1024,768,2)]
+        [TestCase(1920,1080,7)]
+        [TestCase(3440,1440,9)]
+        [TestCase(640,480,14)]
+        public void BuildingCommandsAreCenteredAndDisjoint(int width,int height,int count)
+        {
+            var layout = new ClassicBattleLayout(width,height,true,true);
+            Rect first=layout.BuildingCommandRect(0,count), last=layout.BuildingCommandRect(count-1,count);
+            Assert.That((first.xMin+last.xMax)*.5f,Is.EqualTo(width*.5f).Within(.01f));
+            Assert.That(first.xMin,Is.GreaterThanOrEqualTo(0));
+            Assert.That(last.xMax,Is.LessThanOrEqualTo(width));
+            for(int i=1;i<count;i++)
+                Assert.That(layout.BuildingCommandRect(i-1,count).xMax,Is.LessThan(layout.BuildingCommandRect(i,count).xMin));
+            Assert.That(first.yMin,Is.GreaterThanOrEqualTo(layout.Bottom.yMin));
+            Assert.That(last.yMax,Is.LessThanOrEqualTo(layout.Bottom.yMax));
+        }
+
+        [Test]
+        public void BuildingPickUsesWholeProjectedBodyRatherThanLabel()
+        {
+            var go=new GameObject("Building hit test camera");
+            var camera=go.AddComponent<Camera>();
+            var target=new RenderTexture(1024,768,0);
+            try
+            {
+                camera.targetTexture=target; camera.orthographic=true; camera.orthographicSize=8;
+                camera.transform.position=new Vector3(0,0,-10);
+                var matrix=Matrix4x4.TRS(Vector3.zero,Quaternion.identity,new Vector3(4,6,1));
+                Vector3 roof=camera.WorldToScreenPoint(matrix.MultiplyPoint3x4(new Vector3(.35f,.7f,0)));
+                Vector3 outside=camera.WorldToScreenPoint(matrix.MultiplyPoint3x4(new Vector3(.6f,.7f,0)));
+                Assert.That(ClassicSettlementRenderer.HitBuildingCard(camera,matrix,roof,out _),Is.True);
+                Assert.That(ClassicSettlementRenderer.HitBuildingCard(camera,matrix,outside,out _),Is.False);
+            }
+            finally
+            {
+                camera.targetTexture=null; Object.DestroyImmediate(go); Object.DestroyImmediate(target);
+            }
+        }
+
+        [TestCase(Aoc.Simulation.SettlementService.Barracks,Aoc.Simulation.ClassicUnitClass.RHastatus,true)]
+        [TestCase(Aoc.Simulation.SettlementService.Blacksmith,Aoc.Simulation.ClassicUnitClass.RHastatus,false)]
+        [TestCase(Aoc.Simulation.SettlementService.Religion,Aoc.Simulation.ClassicUnitClass.RPriest,true)]
+        [TestCase(Aoc.Simulation.SettlementService.Arena,Aoc.Simulation.ClassicUnitClass.Hero,true)]
+        [TestCase(Aoc.Simulation.SettlementService.Tavern,Aoc.Simulation.ClassicUnitClass.Peasant,true)]
+        [TestCase(Aoc.Simulation.SettlementService.Tavern,Aoc.Simulation.ClassicUnitClass.Wagon,false)]
+        public void RecruitmentBelongsToTheSourceService(Aoc.Simulation.SettlementService service,Aoc.Simulation.ClassicUnitClass unit,bool expected)
+        {
+            Assert.That(PrototypeView.ServiceOwnsRecruitment(service,unit),Is.EqualTo(expected));
+        }
+
         [Test]
         public void EveryCommandHasAnOriginalIcon()
         {

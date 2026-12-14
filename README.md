@@ -1,3 +1,11 @@
+# Age of Conquest — 0.6.7.16.43.2 Contextual Classic Building HUD (candidate)
+
+H01/H02/H03/H04/H06 — Empty Classic top strip; contextual centered building commands and compact selected-building statistics; native rendered body picking and highlight; no service switching from the town hall. Existing simulation validation remains authoritative. Optional original command-icon extraction is local only. Runtime and fidelity acceptance remain open.
+
+Apply over 0.6.7.16.43.1; preserve existing `LocalClassicArt`. To add the optional original building command icons, run `py -3 tools/prepare-ck-building-hud.py --source "D:\\Games\\Celtic Kings"` from the project root (use your actual original game directory). Run `py -3 tools/run-classic-acceptance.py --tests-only` with Unity closed. See [docs/ck/CK-0.6.7.16.43.2_CONTEXTUAL_BUILDING_HUD_CHECKPOINT.md](docs/ck/CK-0.6.7.16.43.2_CONTEXTUAL_BUILDING_HUD_CHECKPOINT.md).
+
+## Previous candidate — 0.6.7.16.43.1
+
 # Age of Conquest — 0.6.7.16.43.1 Centered Classic Empty HUD (candidate)
 
 The nine native empty-selection commands are centered across the bottom bar, preserving their source icon dimensions, order, spacing and availability. Pointer routing uses the same centered rectangles; contextual commands, minimap and gameplay are unchanged. Apply over 0.6.7.16.43; preserve `LocalClassicArt`. See [docs/ck/CK-0.6.7.16.43.1_CENTERED_EMPTY_HUD_CHECKPOINT.md](docs/ck/CK-0.6.7.16.43.1_CENTERED_EMPTY_HUD_CHECKPOINT.md). Run `py -3 tools/run-classic-acceptance.py --tests-only` with Unity closed.

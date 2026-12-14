@@ -247,7 +247,8 @@ namespace Aoc.Prototype
                     pack.textures.Add(e.id, texture);
                     pack.metadata.Add(e.id,e);
                 }
-                pack.TryLoadFidelityHud(localRoot);
+                pack.TryLoadFidelityHud(localRoot,"hud");
+                pack.TryLoadFidelityHud(localRoot,"building-hud");
                 return pack;
             }
             catch (Exception ex) when (ex is IOException || ex is InvalidDataException ||
@@ -283,9 +284,9 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Install the optional independently validated extension without replacing any base skin texture.</summary>
-        private void TryLoadFidelityHud(string localRoot)
+        private void TryLoadFidelityHud(string localRoot,string extension)
         {
-            string folder = Path.Combine(localRoot,"fidelity","hud");
+            string folder = Path.Combine(localRoot,"fidelity",extension);
             if (!File.Exists(Path.Combine(folder,"hud.json"))) return;
             var staged = new Dictionary<string,Texture2D>(StringComparer.Ordinal);
             try
@@ -309,7 +310,7 @@ namespace Aoc.Prototype
                 ex is System.Security.SecurityException)
             {
                 foreach (var texture in staged.Values) UnityEngine.Object.Destroy(texture);
-                Debug.LogWarning("Optional fidelity HUD unavailable; retaining base HUD. " + ex.Message);
+                Debug.LogWarning("Optional fidelity HUD " + extension + " unavailable; retaining existing HUD. " + ex.Message);
             }
         }
 
