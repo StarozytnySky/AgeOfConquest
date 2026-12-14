@@ -72,18 +72,18 @@ namespace Aoc.Simulation
                 bool boat = OwnsTransportSite(owner,destination) && NavalEnabled && shipyardDocks.TryGetValue(yard,out DockPair from) && shipyardDocks.TryGetValue(targetYard,out DockPair to) &&
                     structures[yard].Alive && structures[targetYard].Alive && WaterRegion(from.Water) == WaterRegion(to.Water);
                 var hint = new NavigationGrid.RouteHint();
-                if (!boat && (!TryLandCargoPoint(source,out var fromLand) || !TryLandCargoPoint(destination,out var toLand) ||
+                if (!boat && (!TryLandCargoPoint(source,out var fromLand) || !TryLandCargoPoint(destination,out var toLand,fromLand) ||
                     navigation!=null && !navigation.TryGetWaypointForTick(fromLand,toLand,source,ref hint,out _,out _))) continue;
                 int id = nextUnitId;
                 var creation = new Order { Faction = owner, SettlementId = source, TargetId = yard, ExpectedItem = outpost ? Math.Min(LargeCargoLoad,gold ? availableGold : availableFood) : LargeCargoLoad, Append = gold };
                 if (boat) ApplyCreateCargoBoat(creation); else if (outpost) CreateLoadedMule(creation); else ApplyCreateCargoMule(creation);
                 if (nextUnitId == id || !TryGetUnit(id,out UnitState carrier)) continue;
                 var unload = gold ? TransportAction.UnloadGold : TransportAction.UnloadFood;
-                if (!CanTransportAt(carrier,destination,unload)) continue;
+                if (!TryTransportDestination(carrier,destination,unload,out Position endpoint)) continue;
                 // Start unloading immediately, using the same physical transfer pipeline as manual orders.
                 int slot = unitSlots[id];
                 carrier.TransportAction = unload;
-                carrier.TransportSite = destination; carrier.TransportLoadLimit = LargeCargoLoad; carrier.Destination = CargoDestination(carrier,destination);
+                carrier.TransportSite = destination; carrier.TransportLoadLimit = LargeCargoLoad; carrier.Destination = endpoint;
                 carrier.TacticalMode = TacticalOrderMode.None; units[slot] = carrier;
                 int index = activeTransports.BinarySearch(id); if (index < 0) activeTransports.Insert(~index,id);
                 tributeCarriers[source] = id; automaticTributeCarriers.Add(id);

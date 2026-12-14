@@ -593,14 +593,16 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Queue one physical cargo operation at a walkable settlement; foreign land cargo can only be delivered under ceasefire.</summary>
-        public void QueueTransport(int faction, int unitId, int settlementId, TransportAction action, int loadLimit = LargeCargoLoad)
+        public bool QueueTransport(int faction, int unitId, int settlementId, TransportAction action, int loadLimit = LargeCargoLoad)
         {
             if (!ClassicRules || benchmark || Result != MatchResult.Running ||
-                (uint)action < (uint)TransportAction.LoadFood || (uint)action > (uint)TransportAction.UnloadGold ||
+                (uint)action < (uint)TransportAction.LoadFood || (uint)action > (uint)TransportAction.UnloadCargo ||
                 !OwnsLivingUnit(faction, unitId) || !TryGetUnit(unitId, out UnitState mule) ||
-                !CanTransportAt(mule, settlementId, action) || (loadLimit != SmallCargoLoad && loadLimit != LargeCargoLoad)) return;
+                !CanTransportAt(mule, settlementId, action) || (loadLimit != SmallCargoLoad && loadLimit != LargeCargoLoad) ||
+                action==TransportAction.UnloadCargo && mule.CargoGold==0 && mule.CargoFood==0) return false;
             orders.Add(new Order { Kind = OrderKind.Transport, Faction = faction, UnitId = unitId,
                 SettlementId = settlementId, TransportAction = action, ExpectedItem = loadLimit });
+            return true;
         }
 
         /// <summary>Check the destination against the current owner and navigation state.</summary>
@@ -720,14 +722,16 @@ namespace Aoc.Simulation
                 UnitState unit = units[slot];
                 if (order.Kind == OrderKind.Transport)
                 {
-                    if (!CanTransportAt(unit, order.SettlementId, order.TransportAction)) continue;
+                    if (!TryTransportDestination(unit, order.SettlementId, order.TransportAction,out Position cargoEndpoint) ||
+                        order.TransportAction==TransportAction.UnloadCargo && unit.CargoGold==0 && unit.CargoFood==0) continue;
                     CancelTactical(unit.Id); SuspendHeroFollow(unit.Id);
                     // Cancellation can update the stored unit (e.g. reveal a ritual participant).
                     unit = units[slot]; unit.TacticalMode = TacticalOrderMode.None;
                     unit.TrainingPartnerId = -1;
                     unit.SquadMoveSpeed = 0;
                     unit.TransportAction = order.TransportAction; unit.TransportSite = order.SettlementId; unit.TransportLoadLimit = order.ExpectedItem; unit.TransportOrigin = unit.Position;
-                    unit.Destination = CargoDestination(unit, order.SettlementId);
+                    unit.Destination = cargoEndpoint;
+                    if (routeHints!=null) routeHints[slot]=default;
                     unit.TargetId = -1; unit.AttackWindup = 0; unit.PendingAttackTarget = -1;
                     int index = activeTransports.BinarySearch(unit.Id);
                     if (index < 0) activeTransports.Insert(~index, unit.Id);
@@ -1065,11 +1069,10 @@ namespace Aoc.Simulation
                 { automaticTributeCarriers.Remove(id); activeTransports.RemoveAt(i); continue; }
                 UnitState mule = units[slot];
                 int siteId = mule.TransportSite;
-                bool owned = mule.OnField && CanTransportAt(mule, siteId, mule.TransportAction);
+                bool owned = TryTransportDestination(mule, siteId, mule.TransportAction,out Position arrival);
                 if (owned)
                 {
-                    Position arrival=CargoDestination(mule,siteId);
-                    if (mule.Position.DistanceSquared(arrival)>(long)ClassicSupply.ArrivalRadius*ClassicSupply.ArrivalRadius)
+                    if (!HasReachedCargoDestination(mule.Position,arrival,mule.ClassId==ClassicUnitClass.ShipS ? waterNavigation : navigation,NativePlan!=null))
                     {
                         if (!mule.Destination.Equals(arrival))
                         {
@@ -1080,11 +1083,13 @@ namespace Aoc.Simulation
                     }
                 }
                 int transferred = 0;
-                bool unloading = mule.TransportAction == TransportAction.UnloadFood || mule.TransportAction == TransportAction.UnloadGold;
+                bool unloading = ClassicSupply.IsUnload(mule.TransportAction);
                 if (owned)
                 {
                     SettlementEconomy site = localEconomies[siteId];
-                    transferred = ClassicSupply.Transfer(ref site, ref mule, mule.TransportAction, SettlementStockCapacity(siteId, mule.TransportAction == TransportAction.UnloadGold || mule.TransportAction == TransportAction.LoadGold),
+                    transferred = mule.TransportAction==TransportAction.UnloadCargo
+                        ? ClassicSupply.DeliverCargo(ref site,ref mule,SettlementStockCapacity(siteId,true),SettlementStockCapacity(siteId,false))
+                        : ClassicSupply.Transfer(ref site, ref mule, mule.TransportAction, SettlementStockCapacity(siteId, mule.TransportAction == TransportAction.UnloadGold || mule.TransportAction == TransportAction.LoadGold),
                         mule.TransportLoadLimit > 0 ? mule.TransportLoadLimit : LargeCargoLoad);
                     localEconomies[siteId] = site;
                 }

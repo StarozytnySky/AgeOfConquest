@@ -22,6 +22,7 @@ Common,Hero (base),Hero,CLASSES\HERO.SC.XML,800,1000,10,40,20,20,120,600,30,2,17
 Common,Battle ship,ShipL,CLASSES\SHIPL.SC.XML,1000,3000,50,100,10,15,240,600,130,5,500,pierce,,,20
 Common,Boat,ShipS,CLASSES\SHIPS.SC.XML,,400,0,0,0,5,100,400,90,2,17,none,,,20
 Common,Wagon (base),Wagon,CLASSES\WAGON.SC.XML,,200,0,0,0,0,50,400,15,2,17,none,,,20
+Common,Mule,Trader,CLASSES\TRADER.SC.XML,,400,0,0,0,0,80,400,40,2,17,none,,,20
 Common,Peasant (base),Peasant,CLASSES\PEASANT.SC.XML,,100,0,0,0,0,60,150,15,2,17,none,,,20
 Common,Catapult,Catapult,CLASSES\CATAPULT.SC.XML,,1000,60,60,0,0,10,850,50,301,800,siege,,,
 Common,Ghoul,GGhost,CLASSES\GGHOST.SC.XML,,600,1,1,4,4,60,400,15,2,250,none,,,0

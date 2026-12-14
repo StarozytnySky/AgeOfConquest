@@ -36,7 +36,7 @@ namespace Aoc.Simulation
     // Keep this engine-free assembly independent of Unity.Scripting; no play-mode reset is needed.
 #pragma warning disable UAL0010, UAL0013
     /// <summary>Typed snapshot of docs/ck/UNIT_REFERENCE.csv, with a provisional world-unit conversion.
-    /// Naval and neutral classes remain reference-only; Wagon is enabled by the provisional logistics rules.</summary>
+    /// The stable Wagon ID represents the concrete Trader (Mule) class; the base Wagon row is retained in the CSV.</summary>
     public static class ClassicUnitCatalog
     {
         public const int MillimetersPerReferenceUnit = 25;
@@ -65,7 +65,7 @@ namespace Aoc.Simulation
             new ClassicUnitDefinition(ClassicUnitClass.Hero, Civilization.Common, UnitKind.Hero, "Hero (base)", DamageType.Slash, 1000, 10, 40, 20, 20, 120, 600, 30, 2, 17, 800, 50, 20, ""),
             new ClassicUnitDefinition(ClassicUnitClass.ShipL, Civilization.Common, UnitKind.Archer, "Battle ship", DamageType.Pierce, 3000, 50, 100, 10, 15, 240, 600, 130, 5, 500, 1000, -1, 20, ""),
             new ClassicUnitDefinition(ClassicUnitClass.ShipS, Civilization.Common, UnitKind.Infantry, "Boat", DamageType.None, 400, 0, 0, 0, 5, 100, 400, 90, 2, 17, -1, -1, 20, ""),
-            new ClassicUnitDefinition(ClassicUnitClass.Wagon, Civilization.Common, UnitKind.Infantry, "Wagon (base)", DamageType.None, 200, 0, 0, 0, 0, 50, 400, 15, 2, 17, -1, -1, 20, ""),
+            new ClassicUnitDefinition(ClassicUnitClass.Wagon, Civilization.Common, UnitKind.Infantry, "Mule", DamageType.None, 400, 0, 0, 0, 0, 80, 400, 40, 2, 17, -1, -1, 20, ""),
             new ClassicUnitDefinition(ClassicUnitClass.Peasant, Civilization.Common, UnitKind.Infantry, "Peasant (base)", DamageType.None, 100, 0, 0, 0, 0, 60, 150, 15, 2, 17, -1, -1, 20, ""),
             new ClassicUnitDefinition(ClassicUnitClass.Catapult, Civilization.Common, UnitKind.Archer, "Catapult", DamageType.Siege, 1000, 60, 60, 0, 0, 10, 850, 50, 301, 800, -1, -1, -1, ""),
             new ClassicUnitDefinition(ClassicUnitClass.GGhost, Civilization.Common, UnitKind.Infantry, "Ghoul", DamageType.None, 600, 1, 1, 4, 4, 60, 400, 15, 2, 250, -1, -1, 0, ""),

@@ -1,4 +1,10 @@
-# Age of Conquest — 0.6.7.16.20 Native Economy, Recruitment, Squads & Inventory (candidate)
+# Age of Conquest — 0.6.7.16.21 Native Logistics, Settlement & Visual Completion (candidate)
+
+## Native Logistics, Settlement & Visual Completion (0.6.7.16.21)
+
+Core Classic priority: A04/A05, H01/H02/H05 advance. The stable Wagon class now uses concrete Trader statistics (400 HP, speed 80, radius 40), retaining the base class reference row and existing Trader art. Right-click a visible non-hostile central building with a cargo-only selection to deliver its actual balances; ordinary eligible units enter a valid holder by default, after capture/attack and explicit targeting have been resolved. Contextual deliveries preserve independent gold/food capacity limits and retire a carrier only after a nonzero transfer leaves both balances empty. Authored land cargo chooses a currently free statically connected access cell, and authored land/boat deliveries require the destination navigation cell rather than a coarse radius. Tribute preflight and AI food-source selection use connected approaches; AI can deliver either or both balances. Source audit verified 20 records, four load commands (250/1000), four holder capacities, the 100-resource tribute threshold and three supply scripts. 310/310 Python tests in 36 suites; five new NUnit cases authored and one existing native fixture strengthened, not executed. Exact native loading internals, single-resource carrier representation, ally holder access, selection radius, source dispatch concurrency, dynamic gate routes and original runtime behavior remain open. No Unity/.NET/shader compilation, visual capture or 20k benchmark. No art regeneration required; map admission unchanged (8 strict, 6 experimental, 8 blocked). Adventure deferred and Remastered HD blocked.
+
+No local art refresh needed with a current Fidelity pack. See `docs/ck/CK-0.6.7.16.21_NATIVE_LOGISTICS_CHECKPOINT.md` and `docs/ck/CK-0.6.7.16.21_NATIVE_LOGISTICS_EVIDENCE.json`.
 
 ## Native Economy, Recruitment, Squads & Inventory (0.6.7.16.20)
 

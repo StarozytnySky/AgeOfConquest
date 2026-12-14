@@ -319,8 +319,19 @@ namespace Aoc.Simulation
             foreach (int id in mules)
             {
                 if (!TryGetUnit(id, out UnitState mule) || mule.TransportAction != TransportAction.None || home < 0) continue;
-                if (mule.CargoFood > 0) QueueTransport(faction, id, home, TransportAction.UnloadFood);
-                else if (needsFood) QueueTransport(faction, id, foodSite, TransportAction.LoadFood);
+                if (mule.CargoFood > 0 || mule.CargoGold > 0)
+                { QueueTransport(faction,id,home,TransportAction.UnloadCargo); continue; }
+                if (!needsFood) continue;
+                // The richest village can be on a different island; choose the richest reachable owned source.
+                int reachable=-1, largest=39;
+                for (int site=0;site<settlements.Count;site++)
+                {
+                    if (settlements[site].Owner!=faction || settlements[site].Kind!=SettlementKind.Village ||
+                        localEconomies[site].Food<=largest || !TryTransportDestination(mule,site,TransportAction.LoadFood,out var sourcePoint) ||
+                        !TryLandCargoPoint(home,out _,sourcePoint)) continue;
+                    largest=localEconomies[site].Food; reachable=site;
+                }
+                if (reachable>=0) QueueTransport(faction,id,reachable,TransportAction.LoadFood);
             }
             if (profile.UseItems) PlanAiHealingItems(faction,army);
             PlanExtendedOpponent(faction,home,army);

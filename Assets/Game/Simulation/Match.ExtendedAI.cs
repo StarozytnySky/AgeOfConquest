@@ -155,8 +155,8 @@ namespace Aoc.Simulation
                 if (!TryGetUnit(id,out UnitState boat) || !boat.OnField || boat.Faction != faction || boat.ClassId != ClassicUnitClass.ShipS || !CanTransportAt(boat,home)) continue;
                 hasCarrier = true;
                 if (boat.TransportAction != TransportAction.None) continue;
-                if (boat.CargoFood > 0) { QueueTransport(faction,id,home,TransportAction.UnloadFood); continue; }
-                if (boat.CargoGold > 0) { QueueTransport(faction,id,home,TransportAction.UnloadGold); continue; }
+                if (boat.CargoFood > 0 || boat.CargoGold > 0)
+                { QueueTransport(faction,id,home,TransportAction.UnloadCargo); continue; }
                 bool needsFood = localEconomies[home].Food < 300;
                 int source = -1; int best = needsFood ? 600 : 3000;
                 for (int site = 0; site < settlements.Count; site++)

@@ -911,6 +911,11 @@ namespace Aoc.Tests
             Assert.That(mule.Position,Is.EqualTo(assembly.Project(3024,3000)));
             Assert.That(mule.CargoGold,Is.EqualTo(250));
             Assert.That(match.SettlementEconomyAt(site).Gold,Is.EqualTo(2250));
+            Assert.That(mule.Health,Is.EqualTo(400));
+            Assert.That(match.QueueTransport(0,mule.Id,site,TransportAction.UnloadCargo),Is.True);
+            match.Step();
+            Assert.That(match.SettlementEconomyAt(site).Gold,Is.EqualTo(2500));
+            Assert.That(match.WasCargoDelivered(mule.Id),Is.True);
         }
 
         /// <summary>Destroying a native gate removes only its experimental dynamic panel; static pass bits stay blocked.</summary>

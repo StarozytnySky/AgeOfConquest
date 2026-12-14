@@ -389,11 +389,34 @@ namespace Aoc.Prototype
                     }
                 }
                 int site = PickKnownSettlement(screen);
-                if (site >= 0)
+                int building = PickStructure(screen);
+                // Do not turn a click on an adjacent gate/tower into a central-building order.
+                int holderSite = site;
+                if (building >= 0)
                 {
-                    bool civilians = true;
-                    foreach (int id in selection) if (!match.TryGetUnit(id, out UnitState selected) || selected.ClassId != ClassicUnitClass.Peasant) { civilians = false; break; }
-                    if (civilians && match.QueueGarrisonEntry(0, selection, site)) return true;
+                    var structure = match.StructureAt(building);
+                    holderSite = structure.Kind == ClassicStructureKind.SettlementCenter || structure.Kind == ClassicStructureKind.Shipyard
+                        ? structure.Site : -1;
+                }
+                if (holderSite >= 0 && match.TryGetKnownSettlement(0,holderSite,out var holder,out bool current) &&
+                    current && holder.Owner >= 0 && !match.IsHostile(0,holder.Owner))
+                {
+                    bool carriers = true;
+                    foreach (int id in selection)
+                        if (!match.TryGetUnit(id,out var selected) ||
+                            (selected.ClassId != ClassicUnitClass.Wagon && selected.ClassId != ClassicUnitClass.ShipS))
+                        { carriers = false; break; }
+                    if (carriers)
+                    {
+                        bool issued = false;
+                        foreach (int id in selection) issued |= match.QueueTransport(0,id,holderSite,TransportAction.UnloadCargo);
+                        if (issued) return true;
+                    }
+                    else
+                    {
+                        ExpandOrderSelection();
+                        if (match.QueueGarrisonEntry(0,orderSelection,holderSite)) return true;
+                    }
                 }
                 if (site >= 0 && match.TryGetKnownSettlement(0, site, out SettlementState target, out _) &&
                     (target.Owner < 0 || match.IsHostile(0, target.Owner)))

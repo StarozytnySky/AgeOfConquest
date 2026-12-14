@@ -59,6 +59,67 @@ namespace Aoc.Tests
             Assert.That(site.Food, Is.EqualTo(500));
         }
 
+        /// <summary>The playable carrier is Trader, not its abstract Wagon parent.</summary>
+        [Test]
+        public void MuleUsesConcreteTraderProperties()
+        {
+            var definition=ClassicUnitCatalog.Get(ClassicUnitClass.Wagon);
+            Assert.That(definition.Health,Is.EqualTo(400));
+            Assert.That(definition.ReferenceSpeed,Is.EqualTo(80));
+            Assert.That(definition.Radius,Is.EqualTo(40));
+            Assert.That(ClassicProgression.MaximumHealth(ClassicUnitClass.Wagon,0),Is.EqualTo(400));
+            Assert.That(ClassicUnitCatalog.Spec(ClassicUnitClass.Wagon,true).Speed,Is.EqualTo(62));
+        }
+
+        /// <summary>Contextual delivery conserves both resource types and respects independent stock limits.</summary>
+        [TestCase(ClassicUnitClass.Wagon)]
+        [TestCase(ClassicUnitClass.ShipS)]
+        public void ContextualDeliveryRetainsOverflow(ClassicUnitClass cls)
+        {
+            var site=new SettlementEconomy { Gold=990, Food=80 };
+            var carrier=new UnitState { ClassId=cls,Health=400,CargoGold=40,CargoFood=50 };
+            Assert.That(ClassicSupply.DeliverCargo(ref site,ref carrier,1000,100),Is.EqualTo(30));
+            Assert.That(site.Gold,Is.EqualTo(1000));
+            Assert.That(site.Food,Is.EqualTo(100));
+            Assert.That(carrier.CargoGold,Is.EqualTo(30));
+            Assert.That(carrier.CargoFood,Is.EqualTo(30));
+        }
+
+        /// <summary>Authored delivery requires the access cell, not a coarse radius across a wall.</summary>
+        [Test]
+        public void AuthoredCargoArrivalRequiresAccessCell()
+        {
+            var world=WorldLayout.Prototype;
+            var grid=new NavigationGrid(new bool[world.Columns(250)*world.Rows(250)],world,cellSizeMillimeters:250);
+            var arrival=grid.GetCellCenter(20,20);
+            var adjacent=grid.GetCellCenter(21,20);
+            Assert.That(Match.HasReachedCargoDestination(adjacent,arrival,grid,true),Is.False);
+            Assert.That(Match.HasReachedCargoDestination(arrival,arrival,grid,true),Is.True);
+            Assert.That(Match.HasReachedCargoDestination(adjacent,arrival,grid,false),Is.True);
+        }
+
+        /// <summary>Default delivery rejects empty carriers, unloads both balances and retires only an empty carrier.</summary>
+        [Test]
+        public void ContextualDeliveryThroughCommandPipeline()
+        {
+            var store=new ManagedUnitStore();
+            using var match=new Match(unitStore:store,classicRules:true);
+            int id=RecruitMule(match);
+            Assert.That(match.QueueTransport(0,id,0,TransportAction.UnloadCargo),Is.False);
+            int slot=store.Count-1;
+            var mule=store[slot];
+            mule.Position=mule.Destination=match.SettlementAt(0).Position;
+            mule.CargoGold=20; mule.CargoFood=30; store[slot]=mule;
+            var before=match.SettlementEconomyAt(0);
+            Assert.That(match.QueueTransport(0,id,0,TransportAction.UnloadCargo),Is.True);
+            match.Step();
+            Assert.That(match.TryGetUnit(id,out _),Is.False);
+            Assert.That(match.WasCargoDelivered(id),Is.True);
+            var expected=ClassicEconomy.Advance(before,match.SettlementAt(0).Kind,match.Tick);
+            Assert.That(match.SettlementEconomyAt(0).Gold,Is.EqualTo(expected.Gold+20));
+            Assert.That(match.SettlementEconomyAt(0).Food,Is.EqualTo(expected.Food+30));
+        }
+
         /// <summary>Full inventories retain the untransferred cargo instead of deleting it.</summary>
         [Test]
         public void UnloadPreservesOverflowAndRejectsDeadMule()

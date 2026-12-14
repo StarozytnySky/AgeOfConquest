@@ -3,7 +3,7 @@ using System;
 namespace Aoc.Simulation
 {
     /// <summary>One-shot cargo commands; settlement ownership is checked again on arrival.</summary>
-    public enum TransportAction { None, LoadFood, UnloadFood, LoadGold, UnloadGold }
+    public enum TransportAction { None, LoadFood, UnloadFood, LoadGold, UnloadGold, UnloadCargo }
 
     /// <summary>Reference supply intervals and provisional transfer/healing parameters.</summary>
     public static class ClassicSupply
@@ -41,6 +41,14 @@ namespace Aoc.Simulation
             int floor = Math.Max(1, (maximumHealth * MinimumHealthPercent + 99) / 100);
             if (unit.Health > floor) unit.Health = Math.Max(floor, unit.Health - HungerDamage);
         }
+
+        /// <summary>Recognize resource-specific and contextual deliveries without changing existing enum values.</summary>
+        public static bool IsUnload(TransportAction action) => action == TransportAction.UnloadFood || action == TransportAction.UnloadGold || action == TransportAction.UnloadCargo;
+
+        /// <summary>Deliver both resource balances independently, retaining any overflow in legacy mixed carriers.</summary>
+        public static int DeliverCargo(ref SettlementEconomy site, ref UnitState carrier, int goldLimit, int foodLimit) =>
+            Transfer(ref site, ref carrier, TransportAction.UnloadGold, goldLimit) +
+            Transfer(ref site, ref carrier, TransportAction.UnloadFood, foodLimit);
 
         /// <summary>Transfer as much as possible between one local stock and a living mule, conserving resources.</summary>
         public static int Transfer(ref SettlementEconomy site, ref UnitState mule, TransportAction action, int stockLimit = ClassicEconomy.StockLimit, int loadLimit = CargoCapacity)

@@ -108,23 +108,26 @@ namespace Aoc.Simulation
                 TryLandCargoPoint(site,out _);
         }
 
-        /// <summary>Validate land carriers and boats using their route domains and the requested cargo direction.</summary>
-        private bool CanTransportAt(UnitState carrier, int site, TransportAction action = TransportAction.None)
+        /// <summary>Validate the route and resolve its endpoint in one pass; land access must be connected to the carrier.</summary>
+        private bool TryTransportDestination(UnitState carrier, int site, TransportAction action, out Position point)
         {
-            if (!ValidPlayer(carrier.Faction) || IsEliminated(carrier.Faction)) return false;
-            if (carrier.ClassId == ClassicUnitClass.Wagon && (action == TransportAction.UnloadFood || action == TransportAction.UnloadGold))
-                return CanDeliverLandCargo(carrier.Faction,site);
-            bool delivery = action == TransportAction.UnloadFood || action == TransportAction.UnloadGold;
-            if (carrier.ClassId == ClassicUnitClass.Wagon) return OwnsTransportSite(carrier.Faction,site);
-            if (carrier.ClassId != ClassicUnitClass.ShipS || !NavalEnabled || (uint)site >= settlements.Count) return false;
-            // The authored port center can be blocked on land. Ship cargo uses the verified water endpoint,
-            // never the settlement-center land test. Foreign withdrawal remains forbidden.
+            point=default;
+            if (!carrier.OnField || !ValidPlayer(carrier.Faction) || IsEliminated(carrier.Faction) || (uint)site >= settlements.Count) return false;
             int owner=settlements[site].Owner;
+            bool delivery=ClassicSupply.IsUnload(action);
             if (!ValidPlayer(owner) || IsEliminated(owner) || (delivery ? IsHostile(carrier.Faction,owner) : owner!=carrier.Faction)) return false;
-            if (!IsNavigableWater(carrier.Position) || !TryCargoDock(site,out var dock)) return false;
+            if (carrier.ClassId==ClassicUnitClass.Wagon)
+                return TryLandCargoPoint(site,out point,carrier.Position);
+            if (carrier.ClassId!=ClassicUnitClass.ShipS || !NavalEnabled || !IsNavigableWater(carrier.Position) || !TryCargoDock(site,out var dock)) return false;
             int region=WaterRegion(carrier.Position);
-            return region>0 && region==WaterRegion(dock.Water);
+            if (region<=0 || region!=WaterRegion(dock.Water)) return false;
+            point=dock.Water; return true;
         }
+
+        /// <summary>Validate existing callers without resolving an independent second destination.</summary>
+        private bool CanTransportAt(UnitState carrier,int site,TransportAction action=TransportAction.None) =>
+            TryTransportDestination(carrier,site,action,out _);
+
         /// <summary>Resolve a functioning port's validated water endpoint without requiring a walkable land center.</summary>
         private bool TryCargoDock(int site,out DockPair dock)
         {
@@ -134,28 +137,31 @@ namespace Aoc.Simulation
         }
         /// <summary>Resolve the same land arrival point for loading, delivery and carrier creation.
         /// Authored sites with an admitted access pack use only its live candidates or a validated dock.</summary>
-        private bool TryLandCargoPoint(int site,out Position point)
+        private bool TryLandCargoPoint(int site,out Position point,Position? origin=null)
         {
             point=default;
             if ((uint)site>=settlements.Count) return false;
             var center=settlements[site].Position;
             if (NativePlan!=null)
             {
-                if (settlements[site].Kind==SettlementKind.Shipyard && TryCargoDock(site,out var dock) && navigation.IsWalkable(dock.Land))
+                if (settlements[site].Kind==SettlementKind.Shipyard && TryCargoDock(site,out var dock) && navigation.IsWalkable(dock.Land) &&
+                    (!origin.HasValue || navigation.AreStaticallyConnected(origin.Value,dock.Land)))
                 { point=dock.Land; return true; }
                 if (NativePlan.ExperimentalAccessEnabled)
-                    return TryNativeBuildingAccess(SettlementCenterAt(site),center,out point);
+                    return TryNativeBuildingAccess(SettlementCenterAt(site),origin??center,out point,requireStaticConnection:origin.HasValue);
             }
             point=center;
-            return navigation==null || navigation.IsWalkable(point);
+            return navigation==null || navigation.IsWalkable(point) &&
+                (NativePlan==null || !origin.HasValue || navigation.AreStaticallyConnected(origin.Value,point));
         }
 
-        /// <summary>Read the arrival endpoint after the caller has revalidated the transport.</summary>
-        private Position CargoDestination(UnitState carrier,int site)
+        /// <summary>Require the actual access cell on authored maps, rather than a radius through a wall.</summary>
+        internal static bool HasReachedCargoDestination(Position position,Position destination,NavigationGrid grid,bool authored)
         {
-            if (carrier.ClassId==ClassicUnitClass.ShipS) return shipyardDocks[ShipyardAt(site)].Water;
-            if (TryLandCargoPoint(site,out var point)) return point;
-            throw new InvalidOperationException("Cargo destination is unavailable.");
+            if (authored && grid!=null)
+                return grid.World.XCell(position.X,grid.CellSizeMillimeters)==grid.World.XCell(destination.X,grid.CellSizeMillimeters) &&
+                    grid.World.ZCell(position.Z,grid.CellSizeMillimeters)==grid.World.ZCell(destination.Z,grid.CellSizeMillimeters);
+            return position.DistanceSquared(destination)<=(long)ClassicSupply.ArrivalRadius*ClassicSupply.ArrivalRadius;
         }
     }
 }

@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "trader": {
+    "maxhealth": 400,
+    "speed": 80,
+    "radius": 40,
+    "selection_radius": 45
+  },
+  "carrier_capacity": 1000,
+  "holder_limits": {
+    "BASETOWNHALL": 10000,
+    "BASEVILLAGE": 0,
+    "OUTPOST": 10000,
+    "BASESHIPYARD": 0
+  },
+  "load_amounts": {
+    "loadfoodbig": 1000,
+    "loadfoodsmall": 250,
+    "loadgoldbig": 1000,
+    "loadgoldsmall": 250
+  },
+  "tribute_threshold": 100,
+  "tribute_scripts": {
+    "VILLAGE": {
+      "gold_before_food": true,
+      "uses_water_region": false,
+      "checks_ceasefire": false
+    },
+    "SHIPYARD": {
+      "gold_before_food": true,
+      "uses_water_region": true,
+      "checks_ceasefire": false
+    },
+    "OUTPOST": {
+      "gold_before_food": true,
+      "uses_water_region": false,
+      "checks_ceasefire": true
+    }
+  },
+  "default_wagon_building": [
+    "unload"
+  ],
+  "default_unit_building": [
+    "capture",
+    "attack",
+    "enter",
+    "approach"
+  ],
+  "ship_inherits_wagon": true,
+  "source_sha256_by_record": {
+    "CLASSES\\TRADER.SC.XML": "b5c05e961ea80eb1fb74de1b184eac94592961346ee71842cbeb33c5a7258ea0",
+    "CLASSES\\WAGON.SC.XML": "0ddce628cbfde001ee38f1fdea9a832cbeedacc2ba6e40382e7d3feffd96f414",
+    "CLASSES\\UNIT.SC.XML": "b5cf266fe56bfee3c001a0b0522ceb8a3344251fe0d8677b5dfb31cb5b109dc1",
+    "CLASSES\\SHIPS.SC.XML": "b75bdc5d2dcff9da4209216d1ef7cd7366a68c2a10b9a91dcd7ac2d7ef7ab2ef",
+    "CLASSES\\BASETOWNHALL.SC.XML": "2c65ee84f0141c7834c56148ec5905b958da0fa6fe96f0c36ca1c615f898f134",
+    "CLASSES\\BASEVILLAGE.SC.XML": "082bd5faa936f66d492e5fd3d98d34af260dc7e01c9aeb5e921b7ce7a1fc4717",
+    "CLASSES\\OUTPOST.SC.XML": "e82e15975c70fd076e4c9849ab46ec15f7072b0970f768aea1a81f42dbd33f9f",
+    "CLASSES\\BASESHIPYARD.SC.XML": "d2236a84a34ee60582c16e40ddbee9116ef59d44400d531b58f52e1e6c2fafcf",
+    "COMMANDS.XML": "ed62dd6faea1d3d3a45297122a6d6992f936caf3828193f57d043412cc1eebbd",
+    "SUBAI\\WAGON_LOADFOODBIG.VS": "968e615fd8fcca5d7bed44786105ab610eb49f4670eea541adfbf6e06968e450",
+    "SUBAI\\WAGON_LOADFOODSMALL.VS": "993e2f2b5995a339f0f2644dd9b4bababb586ad1bca544dce362be71194d1be6",
+    "SUBAI\\WAGON_LOADGOLDBIG.VS": "1bbe08276617fa595daa69b1db3b06b846c0f81ffea16c155e20bb4fc93244e1",
+    "SUBAI\\WAGON_LOADGOLDSMALL.VS": "4735e6e980455b7681719dca2e21b1317682e6c7f7239dcd75310d629e31b7c8",
+    "VXCONST.INI": "d3510960500e1daa6434313a81b536af88b2181e429511780ca0b6f06b863830",
+    "SUBAI\\VILLAGE_IDLE.VS": "7de948430c9f2e3bfe194030ff486a02f96fb9d5ab2a6bdc1ab8952c4d857a9c",
+    "SUBAI\\SHIPYARD_IDLE.VS": "362d6bab25ddd08518667f315542303613515afe1434be9979e7f65d2d277daa",
+    "SUBAI\\OUTPOST_IDLE.VS": "d04bce27aad40f08af13f43016ba18aa5e1079c67fa45990cff08148a92f9567",
+    "SUBAI\\WAGON_UNLOAD.VS": "9dc36de842f729193992f6ff208294c93a1dab632df46176e4570c9e507872b4",
+    "SUBAI\\UNIT_ENTER.VS": "332ed8be33f8a502b14c13963db81d06d5ee145745aa29d09627084b8c20a248",
+    "SUBAI\\UNIT_ENTER_VERIFY.VS": "a4b8e932298ad1eca10eee034b55e02b748575fc5cb4e3c4422bdee66ed21899"
+  },
+  "limitations": [
+    "Source declarations only; no native engine or Unity execution.",
+    "Concrete Trader selection radius is recorded, not independently implemented.",
+    "Mixed legacy cargo and overflow are retained to conserve resources.",
+    "Allied holder admission and exact holder exit geometry remain unresolved.",
+    "Connected access cells are a conservative implementation, not native GotoEnter parity."
+  ]
+}
