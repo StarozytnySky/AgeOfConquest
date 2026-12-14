@@ -41,8 +41,8 @@ class PipelineTests(unittest.TestCase):
             manager.build(self.root, self.name, self.source, self.signature)
 
     def test_catalog_covers_runtime_packs(self):
-        self.assertEqual(len(manager.PACKS), 25)
-        self.assertEqual(sum(p.optional for p in manager.PACKS.values()), 4)
+        self.assertEqual(len(manager.PACKS), 26)
+        self.assertEqual(sum(p.optional for p in manager.PACKS.values()), 5)
         for pack in manager.PACKS.values():
             manager.exporter_signature(pack)
 

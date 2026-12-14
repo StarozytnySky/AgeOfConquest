@@ -1,4 +1,11 @@
-# Age of Conquest — 0.6.7.16.25 Classic Core Consolidation & Final Fidelity (candidate)
+# Age of Conquest — 0.6.7.16.26 Classic Final Audit & Native Audio (candidate)
+
+## Classic Final Audit & Native Audio (0.6.7.16.26)
+
+Classic final audit and first native audio integration: re-run the pinned 150-command ledger against original CK (146 partial core commands, two missing core rituals, two deferred Adventure commands). Export 211 exact PCM16 sample payloads, 44 weighted groups and 67 inherited class bindings for command, die and attack roles, with six unresolved source references (one incorrect XML path and five empty Larax paths). The optional managed audio pack has a strict independent verifier; all 211 decoded source payloads, sample geometries and hashes match. A match-owned audio consumer lazily loads content-addressed samples, validates SHA-256, bounds the cache to 64 clips/32 MiB of sample data and uses one voice and one effect source. Accepted local movement/attack/approach orders receive a single acknowledgement; committed unit attacks, building attack actions, catapult launches and observed unit deaths produce tactical viewport sounds. Attack events are optional and bounded to 512, drained once, never change the authoritative state, and are omitted for hidden actors; audio skips stress/benchmark/batch sessions. Missing/corrupt audio remains silent; existing master volume and mute apply. Ambient/music, selection/UI sounds, neutral combat, full native mixing/dispatch and actual audio playback are open. Starvation and Teuton Uprising remain disabled: the wait script uses 2000 ms starvation pulses and VXCONST duration 300 s, while the manual describes 5 s/120 s; the decrement is not disclosed. TeutonDisasterCount=20 is explicit, but native ownership, spawn locations and targeting remain unresolved. 333/333 Python tests in 39 suites; seven additional NUnit cases authored, not executed. Unity/.NET/shader compilation, playback, paired visual/gameplay acceptance and 20k benchmark remain unavailable. Map admission unchanged (8 strict, 6 experimental, 8 blocked); Adventure deferred, HD blocked; no acceptance gate closed.
+
+Generate the optional local audio pack with `py -3 tools/manage-ck-local-art.py update --source "$ck" --pack audio`. Editor uses `LocalClassicArt/audio`; a built player uses its existing persistent LocalClassicArt root. No original audio is distributed. See `docs/ck/CK-0.6.7.16.26_FINAL_AUDIT_CHECKPOINT.md`.
+
 
 ## Classic Core Consolidation & Final Fidelity (0.6.7.16.25)
 

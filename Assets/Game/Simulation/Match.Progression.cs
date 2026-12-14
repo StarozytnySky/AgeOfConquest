@@ -248,6 +248,7 @@ namespace Aoc.Simulation
             hit = ClassicSpecialities.StrikeDamage(attacker, target, hit, Tick);
             ClassicSpecialities.RecordStrike(ref attacker, target.Id, Tick);
             RecordArrowVisual(attacker, target);
+            RecordClassicAttackAudio(attacker);
             if ((flags & ClassicSpeciality.DefensiveStand) != 0 && FirstDefensiveStrike(attacker.Id, target.Id)) return;
             if (hit <= 0) return;
             if (classicHits.Count == 0) PrepareClassicHitBuffers();

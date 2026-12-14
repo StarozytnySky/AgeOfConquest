@@ -380,6 +380,7 @@ namespace Aoc.Simulation
                 if (arrowVisuals != null && CanSeeUnit(0,unit) && CanSeeStructure(0,plan.Target) &&
                     TryBuildingArrowKind(unit.ClassId,out var arrowKind))
                     RecordArrowVisual(unit.Position,building.Position,arrowKind);
+                RecordClassicAttackAudio(unit);
                 DamageStructure(plan.Target, Math.Max(1, definition.MaxAttack + unit.ItemAttack + unit.ItemMaxAttack));
                 plan.NextHit = 0; structureAttacks[id] = plan;
             }

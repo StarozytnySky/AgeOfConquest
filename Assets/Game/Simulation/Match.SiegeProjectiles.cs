@@ -153,6 +153,7 @@ namespace Aoc.Simulation
         private void LaunchCatapultShot(ClassicStructureState source,Position impact)
         {
             source.LastShotTick = Tick; structures[source.Id] = source;
+            RecordClassicCatapultAudio(source);
             int distance = Math.Abs(source.Position.X-impact.X) + Math.Abs(source.Position.Z-impact.Z);
             int flight = Math.Max(1,(distance + SiegeFlightSpeed - 1)/SiegeFlightSpeed);
             siegeProjectiles.Add(new SiegeProjectile(source.Owner,Tick,Tick+flight,source.Position,impact));

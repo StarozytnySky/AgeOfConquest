@@ -37,6 +37,8 @@ namespace Aoc.Prototype
         private bool moveFeedbackAccepted;
         private const float MoveFeedbackDuration = .7f;
         private LocalClassicHudPack localHud;
+        private LocalClassicAudioPack localAudio;
+        private Func<Position,Vector3> audioWorldProjection;
         private Texture2D activeClassicCursor;
         private ClassicHudMinimap hudMinimap;
         private bool minimapDrag, minimapDragExpanded, expandedMinimap;
@@ -252,7 +254,7 @@ namespace Aoc.Prototype
         public void SetPaused(bool value)
         {
             paused = value;
-            if (paused) { ResetClassicCursor(); TryCancelHudTarget(); formationMenuHero = -1; }
+            if (paused) { ResetClassicCursor(); TryCancelHudTarget(); formationMenuHero = -1; localAudio?.Reset(match?.Tick ?? -1); }
             dragging = minimapDrag = false;
             tooltipCommand = -1;
             armedCommand = -1;
@@ -387,7 +389,13 @@ namespace Aoc.Prototype
             }
             for (int i = 0; i < commandIcons.Length; i++)
                 commandIcons[i] = Resources.Load<Texture2D>("AocBattleIcons/" + ((BattleCommand)i));
+            if (match.ClassicRules && !classicRenderBenchmark && stressUnits < 2 && !Application.isBatchMode)
+            {
+                localAudio = LocalClassicAudioPack.TryLoad(view.gameObject);
+                if (localAudio != null) audioWorldProjection = ToWorld;
+            }
             RefreshViews();
+            if (localAudio != null) { match.SetUnitCasualtyPresentation(true); match.SetClassicAudioPresentation(true); }
             IsReady = true;
             if (classicRenderBenchmark) renderingBenchmark = new ClassicRenderBenchmark(stressUnits,useLocalClassicTerrain,optimizedBenchmarkAtlases);
             if (fidelityFixture && freezeFidelityFixture) SetPaused(true);
@@ -662,7 +670,9 @@ namespace Aoc.Prototype
                     accumulator -= step;
                 }
             }
+            localAudio?.ObserveCombat(match,view,IsStrategicView,audioWorldProjection);
             RefreshViews();
+            if (localAudio != null) { match.SetUnitCasualtyPresentation(true); match.SetClassicAudioPresentation(true); }
             if (!classicRenderBenchmark) RecordStressFrame();
         }
 
@@ -1609,7 +1619,7 @@ namespace Aoc.Prototype
                 int site = pendingScoutSite; pendingScoutSite = -1;
                 if (TryGroundOrderPoint(screen,out Position scoutPoint))
                 {
-                    RecordOrderFeedback(scoutPoint,match.QueueScoutArea(0,site,scoutPoint));
+                    RecordOrderFeedback(scoutPoint,match.QueueScoutArea(0,site,scoutPoint),false);
                 }
                 return;
             }
@@ -1805,11 +1815,12 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Retain the clicked world location and actual queue admission, without predicting success.</summary>
-        private void RecordOrderFeedback(Position position,bool accepted)
+        private void RecordOrderFeedback(Position position,bool accepted,bool unitCommand = true)
         {
             moveFeedbackPosition=position;
             moveFeedbackStarted=Time.unscaledTime;
             moveFeedbackAccepted=accepted;
+            if (accepted && unitCommand) localAudio?.Acknowledge(match,selection);
         }
 
         /// <summary>Project the short-lived order pulse from the clicked world location, even while the camera pans.</summary>
@@ -2021,6 +2032,8 @@ namespace Aoc.Prototype
             fogRenderer?.Dispose(); fogRenderer = null;
             match.Dispose();
             match = CreateMatch(); CreateFogRenderer(); CreateTerritoryRenderer(); CreateArmyRenderer(); accumulator = 0; dragging = false;
+            localAudio?.Reset(match.Tick);
+            if (localAudio != null) { match.SetUnitCasualtyPresentation(true); match.SetClassicAudioPresentation(true); }
             if (localHud != null)
             {
                 hudMinimap?.Dispose();
@@ -2860,6 +2873,7 @@ namespace Aoc.Prototype
             if (shipHull != null) Destroy(shipHull);
             hudMinimap?.Dispose();
             ResetClassicCursor();
+            localAudio?.Dispose();
             localHud?.Dispose();
             match?.Dispose();
             if (factionMaterials != null) for (int f = 2; f < factionMaterials.Length; f++) if (factionMaterials[f] != null) Destroy(factionMaterials[f]);

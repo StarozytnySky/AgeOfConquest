@@ -64,6 +64,7 @@ def catalog():
         "supplement": Pack("prepare-ck-extra-art.py", required=("supplement.json",), deps=EXTRA),
         "shadows": Pack("prepare-ck-shadows.py", required=("report.json",), deps=ARCH + UNITS),
         "hud": Pack("prepare-ck-hud.py", required=("hud.json",), deps=ART),
+        "audio": Pack("prepare-ck-audio.py", required=("audio.json",), deps=ART, verifier=("prepare-ck-audio.py", "--verify"), optional=True),
         "fidelity": Pack("prepare-ck-fidelity-art.py", required=("fidelity.json",), deps=EXTRA + ("prepare-ck-shadows.py", "prepare-ck-hud.py"), verifier=("verify-ck-fidelity-art.py", "--pack")),
         "maps": Pack("prepare-ck-maps.py", required=("catalog.json",), maps=True, verifier=("prepare-ck-maps.py", "--verify")),
         "native-footprints.json": Pack("inspect-ck-native-scenarios.py", deps=SCENARIOS, maps=True, file=True, output_flag="--footprint-pack", report_flag="--output", optional=True),
@@ -126,7 +127,7 @@ def inventory(path, spec):
             raise ValueError(f"Invalid manifest: {rel}")
         # Some manifests are evidence lists, while versioned runtime descriptors have explicit schemas.
         schemas = {"runtime.json": (1, 2), "pack.json": (1,), "catalog.json": (1,),
-                   "hud.json": (1,), "units.json": (1,), "fidelity.json": (1,),
+                   "audio.json": (1,), "hud.json": (1,), "units.json": (1,), "fidelity.json": (1,),
                    "supplement.json": (1,), "architecture.json": (2, 3), "foliage.json": (1,),
                    "body-layers.json": (4, 5), "shadows.json": (3, 6), "vegetation.json": (14,), "center-layers.json": (15,)}
         if rel in schemas and obj.get("schema") not in schemas[rel]:

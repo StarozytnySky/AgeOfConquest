@@ -1,0 +1,5640 @@
+{
+  "version": "0.6.7.16.26",
+  "baseline": "0.6.7.16.25",
+  "reference": "Celtic Kings: Rage of War",
+  "gameplayAudit": {
+    "reference": "Celtic Kings: Rage of War",
+    "command_sha256": "ed62dd6faea1d3d3a45297122a6d6992f936caf3828193f57d043412cc1eebbd",
+    "counts": {
+      "partial": 146,
+      "missing": 2,
+      "unresolved": 0,
+      "scenario": 2
+    },
+    "source_inventory": {
+      "commands": 150,
+      "class_xml": 286,
+      "subai_scripts": 277,
+      "victory_scripts": 4
+    },
+    "note": "Manual command-level classification, not a feature completion percentage or runtime verification. Script hashes attest identity, not analysis of every script.",
+    "commands": [
+      {
+        "index": 0,
+        "name": "wind_of_wisdom",
+        "objects": [
+          "Stonehenge"
+        ],
+        "status": "partial",
+        "area": "Stonehenge manual-backed rituals",
+        "representative_source": "Assets/Game/Simulation/Match.Stonehenge.cs",
+        "script_references": [
+          "SUBAI\\STONEHENGE_WIND_OF_WISDOM.VS",
+          "SUBAI\\STONEHENGE_WIND_OF_WISDOM_VERIFY.VS"
+        ]
+      },
+      {
+        "index": 1,
+        "name": "starvation",
+        "objects": [
+          "Stonehenge"
+        ],
+        "status": "missing",
+        "area": "Stonehenge global rituals",
+        "representative_source": null,
+        "script_references": [
+          "SUBAI\\STONEHENGE_STARVATION.VS",
+          "SUBAI\\STONEHENGE_STARVATION_VERIFY.VS"
+        ]
+      },
+      {
+        "index": 2,
+        "name": "golden_rain",
+        "objects": [
+          "Stonehenge"
+        ],
+        "status": "partial",
+        "area": "Stonehenge manual-backed rituals",
+        "representative_source": "Assets/Game/Simulation/Match.Stonehenge.cs",
+        "script_references": [
+          "SUBAI\\STONEHENGE_GOLDEN_RAIN.VS",
+          "SUBAI\\STONEHENGE_GOLDEN_RAIN_VERIFY.VS"
+        ]
+      },
+      {
+        "index": 3,
+        "name": "death_wish",
+        "objects": [
+          "Stonehenge"
+        ],
+        "status": "partial",
+        "area": "Stonehenge manual-backed rituals",
+        "representative_source": "Assets/Game/Simulation/Match.Stonehenge.cs",
+        "script_references": [
+          "SUBAI\\STONEHENGE_DEATH_WISH.VS",
+          "SUBAI\\STONEHENGE_DEATH_WISH_VERIFY.VS"
+        ]
+      },
+      {
+        "index": 4,
+        "name": "bloodlust",
+        "objects": [
+          "Stonehenge"
+        ],
+        "status": "partial",
+        "area": "Stonehenge Bloodlust",
+        "representative_source": "Assets/Game/Simulation/Match.Stonehenge.cs",
+        "script_references": [
+          "SUBAI\\STONEHENGE_BLOODLUST.VS",
+          "SUBAI\\STONEHENGE_BLOODLUST_VERIFY.VS"
+        ]
+      },
+      {
+        "index": 5,
+        "name": "teuton_disaster",
+        "objects": [
+          "Stonehenge"
+        ],
+        "status": "missing",
+        "area": "Stonehenge global rituals",
+        "representative_source": null,
+        "script_references": [
+          "SUBAI\\STONEHENGE_TEUTON_DISASTER.VS",
+          "SUBAI\\STONEHENGE_TEUTON_DISASTER_VERIFY.VS"
+        ]
+      },
+      {
+        "index": 6,
+        "name": "transport_request",
+        "objects": [
+          "Inn"
+        ],
+        "status": "scenario",
+        "area": "adventure party transport",
+        "representative_source": null,
+        "script_references": [
+          "SUBAI\\INN_TRANSPORT_REQUEST.VS"
+        ]
+      },
+      {
+        "index": 7,
+        "name": "stand_position",
+        "objects": [
+          "Unit",
+          "Hero"
+        ],
+        "status": "partial",
+        "area": "movement",
+        "representative_source": "Assets/Game/Simulation/Match.TacticalOrders.cs",
+        "script_references": []
+      },
+      {
+        "index": 8,
+        "name": "move",
+        "objects": [
+          "Unit",
+          "Deer",
+          "Wolf",
+          "Crow"
+        ],
+        "status": "partial",
+        "area": "movement",
+        "representative_source": "Assets/Game/Simulation/Match.TacticalOrders.cs",
+        "script_references": []
+      },
+      {
+        "index": 9,
+        "name": "transport",
+        "objects": [
+          "Unit"
+        ],
+        "status": "scenario",
+        "area": "adventure party transport",
+        "representative_source": null,
+        "script_references": [
+          "SUBAI\\HERO_TRANSPORT.VS",
+          "SUBAI\\INN_TRANSPORT_REQUEST.VS",
+          "SUBAI\\UNIT_TRANSPORT.VS",
+          "SUBAI\\UNIT_TRANSPORT_VERIFY.VS"
+        ]
+      },
+      {
+        "index": 10,
+        "name": "attack",
+        "objects": [
+          "Military",
+          "Wolf"
+        ],
+        "status": "partial",
+        "area": "combat",
+        "representative_source": "Assets/Game/Simulation/Match.cs",
+        "script_references": []
+      },
+      {
+        "index": 11,
+        "name": "attack_unit_type",
+        "objects": [
+          "Unit"
+        ],
+        "status": "partial",
+        "area": "typed attack and visible moving-unit approach",
+        "representative_source": "Assets/Game/Simulation/Match.TacticalOrders.cs",
+        "script_references": [
+          "SUBAI\\HERO_ATTACK_UNIT_TYPE.VS",
+          "SUBAI\\HERO_ENGAGE_UNIT_TYPE.VS",
+          "SUBAI\\UNIT_ATTACK_UNIT_TYPE.VS",
+          "SUBAI\\UNIT_ATTACK_VERIFY.VS",
+          "SUBAI\\UNIT_ENGAGE_UNIT_TYPE.VS"
+        ]
+      },
+      {
+        "index": 12,
+        "name": "approach",
+        "objects": [
+          "Obj"
+        ],
+        "status": "partial",
+        "area": "typed attack and visible moving-unit approach",
+        "representative_source": "Assets/Game/Simulation/Match.TacticalOrders.cs",
+        "script_references": [
+          "SUBAI\\HERO_APPROACH.VS",
+          "SUBAI\\UNIT_APPROACH.VS"
+        ]
+      },
+      {
+        "index": 13,
+        "name": "capture",
+        "objects": [
+          "Military",
+          "ShipL"
+        ],
+        "status": "partial",
+        "area": "capture",
+        "representative_source": "Assets/Game/Simulation/Match.Conquest.cs",
+        "script_references": []
+      },
+      {
+        "index": 14,
+        "name": "explore",
+        "objects": [
+          "Military"
+        ],
+        "status": "partial",
+        "area": "exploration",
+        "representative_source": "Assets/Game/Simulation/Match.Exploration.cs",
+        "script_references": []
+      },
+      {
+        "index": 15,
+        "name": "attach",
+        "objects": [],
+        "status": "partial",
+        "area": "hero squads",
+        "representative_source": "Assets/Game/Simulation/Match.HeroSquads.cs",
+        "script_references": []
+      },
+      {
+        "index": 16,
+        "name": "teleport",
+        "objects": [],
+        "status": "partial",
+        "area": "authored cave travel",
+        "representative_source": "Assets/Game/Simulation/Match.Caves.cs",
+        "script_references": [
+          "CLASSES\\TELEPORT.SC.XML",
+          "CLASSES\\TELEPORT_1.SC.XML",
+          "CLASSES\\TELEPORT_2.SC.XML",
+          "SUBAI\\HERO_TELEPORT.VS",
+          "SUBAI\\UNIT_TELEPORT.VS",
+          "VXCONST.INI"
+        ]
+      },
+      {
+        "index": 17,
+        "name": "enter",
+        "objects": [],
+        "status": "partial",
+        "area": "garrisons",
+        "representative_source": "Assets/Game/Simulation/Match.Garrisons.cs",
+        "script_references": []
+      },
+      {
+        "index": 18,
+        "name": "advance",
+        "objects": [
+          "Military",
+          "Wolf"
+        ],
+        "status": "partial",
+        "area": "movement",
+        "representative_source": "Assets/Game/Simulation/Match.TacticalOrders.cs",
+        "script_references": []
+      },
+      {
+        "index": 19,
+        "name": "train",
+        "objects": [
+          "Military",
+          "ShipL"
+        ],
+        "status": "partial",
+        "area": "training",
+        "representative_source": "Assets/Game/Simulation/Match.Progression.cs",
+        "script_references": [
+          "SUBAI\\UNIT_TRAIN_VERIFY.VS"
+        ]
+      },
+      {
+        "index": 20,
+        "name": "getitems",
+        "objects": [],
+        "status": "partial",
+        "area": "inventory",
+        "representative_source": "Assets/Game/Simulation/Match.Inventory.cs",
+        "script_references": []
+      },
+      {
+        "index": 21,
+        "name": "patrol",
+        "objects": [
+          "Military"
+        ],
+        "status": "partial",
+        "area": "movement",
+        "representative_source": "Assets/Game/Simulation/Match.TacticalOrders.cs",
+        "script_references": []
+      },
+      {
+        "index": 22,
+        "name": "build_catapult",
+        "objects": [
+          "Military",
+          "Hero",
+          "ShipL"
+        ],
+        "status": "partial",
+        "area": "siege",
+        "representative_source": "Assets/Game/Simulation/Match.Catapults.cs",
+        "script_references": [
+          "SUBAI\\BUILD_CATAPULT.VS",
+          "SUBAI\\BUILD_CATAPULT_VERIFY.VS"
+        ]
+      },
+      {
+        "index": 23,
+        "name": "stand_ground",
+        "objects": [
+          "Hero"
+        ],
+        "status": "partial",
+        "area": "movement",
+        "representative_source": "Assets/Game/Simulation/Match.TacticalOrders.cs",
+        "script_references": []
+      },
+      {
+        "index": 24,
+        "name": "boardshiphero",
+        "objects": [],
+        "status": "partial",
+        "area": "naval",
+        "representative_source": "Assets/Game/Simulation/Match.Naval.cs",
+        "script_references": []
+      },
+      {
+        "index": 25,
+        "name": "form-line",
+        "objects": [
+          "Hero"
+        ],
+        "status": "partial",
+        "area": "hero squads",
+        "representative_source": "Assets/Game/Simulation/Match.HeroSquads.cs",
+        "script_references": []
+      },
+      {
+        "index": 26,
+        "name": "form-block",
+        "objects": [
+          "Hero"
+        ],
+        "status": "partial",
+        "area": "hero squads",
+        "representative_source": "Assets/Game/Simulation/Match.HeroSquads.cs",
+        "script_references": []
+      },
+      {
+        "index": 27,
+        "name": "form-horse-wings",
+        "objects": [
+          "Hero"
+        ],
+        "status": "partial",
+        "area": "hero squads",
+        "representative_source": "Assets/Game/Simulation/Match.HeroSquads.cs",
+        "script_references": []
+      },
+      {
+        "index": 28,
+        "name": "leavearmy",
+        "objects": [
+          "Hero"
+        ],
+        "status": "partial",
+        "area": "hero squads",
+        "representative_source": "Assets/Game/Simulation/Match.HeroSquads.cs",
+        "script_references": []
+      },
+      {
+        "index": 29,
+        "name": "moveinfight",
+        "objects": [
+          "Hero"
+        ],
+        "status": "partial",
+        "area": "hero combat reposition",
+        "representative_source": "Assets/Game/Simulation/Match.TacticalOrders.cs",
+        "script_references": [
+          "SUBAI\\HERO_MOVEINFIGHT.VS",
+          "SUBAI\\HERO_MOVEINFIGHT_VERIFY.VS"
+        ]
+      },
+      {
+        "index": 30,
+        "name": "help-sacrifice",
+        "objects": [],
+        "status": "partial",
+        "area": "ritual joining (explicit native research gate)",
+        "representative_source": "Assets/Game/Simulation/Match.Rituals.cs",
+        "script_references": [
+          "SUBAI\\DRUID_HELP_SACRIFICE.VS",
+          "SUBAI\\DRUID_HELP_VERIFY.VS",
+          "SUBAI\\HELPSACRIFICE_ONADDREMOVE.VS",
+          "SUBAI\\VERIFY_ISRESEARCHED.VS"
+        ]
+      },
+      {
+        "index": 31,
+        "name": "learn",
+        "objects": [
+          "BaseMage"
+        ],
+        "status": "partial",
+        "area": "mage learning",
+        "representative_source": "Assets/Game/Simulation/Match.Religion.cs",
+        "script_references": []
+      },
+      {
+        "index": 32,
+        "name": "heal",
+        "objects": [
+          "BaseMage"
+        ],
+        "status": "partial",
+        "area": "religion",
+        "representative_source": "Assets/Game/Simulation/Match.Rituals.cs",
+        "script_references": []
+      },
+      {
+        "index": 33,
+        "name": "cloud_of_plague",
+        "objects": [
+          "RPriest",
+          "DLleldoryn"
+        ],
+        "status": "partial",
+        "area": "religion",
+        "representative_source": "Assets/Game/Simulation/Match.Rituals.cs",
+        "script_references": [
+          "SUBAI\\GROUP_MIST.VS",
+          "SUBAI\\VERIFY_ISRESEARCHED.VS"
+        ]
+      },
+      {
+        "index": 34,
+        "name": "ghoul_summoning",
+        "objects": [
+          "GDruid",
+          "DLleldoryn"
+        ],
+        "status": "partial",
+        "area": "religion",
+        "representative_source": "Assets/Game/Simulation/Match.Rituals.cs",
+        "script_references": [
+          "SUBAI\\GROUP_GHOST.VS",
+          "SUBAI\\VERIFY_ISRESEARCHED.VS"
+        ]
+      },
+      {
+        "index": 35,
+        "name": "beast_control",
+        "objects": [
+          "GDruid",
+          "DLleldoryn"
+        ],
+        "status": "partial",
+        "area": "religion",
+        "representative_source": "Assets/Game/Simulation/Match.Rituals.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_ISRESEARCHED.VS"
+        ]
+      },
+      {
+        "index": 36,
+        "name": "mass_heal",
+        "objects": [
+          "GDruid"
+        ],
+        "status": "partial",
+        "area": "religion",
+        "representative_source": "Assets/Game/Simulation/Match.Rituals.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_ISRESEARCHED.VS"
+        ]
+      },
+      {
+        "index": 37,
+        "name": "hide",
+        "objects": [
+          "GDruid",
+          "DLleldoryn"
+        ],
+        "status": "partial",
+        "area": "religion",
+        "representative_source": "Assets/Game/Simulation/Match.Rituals.cs",
+        "script_references": [
+          "SUBAI\\GROUP_HIDE.VS",
+          "SUBAI\\HELPSACRIFICE_ONADDREMOVE.VS",
+          "SUBAI\\VERIFY_ISRESEARCHED.VS"
+        ]
+      },
+      {
+        "index": 38,
+        "name": "wrath_of_jupiter",
+        "objects": [
+          "RPriest"
+        ],
+        "status": "partial",
+        "area": "religion",
+        "representative_source": "Assets/Game/Simulation/Match.Rituals.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_ISRESEARCHED.VS"
+        ]
+      },
+      {
+        "index": 39,
+        "name": "unload",
+        "objects": [
+          "Wagon"
+        ],
+        "status": "partial",
+        "area": "cargo",
+        "representative_source": "Assets/Game/Simulation/Match.cs",
+        "script_references": []
+      },
+      {
+        "index": 40,
+        "name": "loadgold1",
+        "objects": [
+          "Wagon"
+        ],
+        "status": "partial",
+        "area": "cargo",
+        "representative_source": "Assets/Game/Simulation/Match.cs",
+        "script_references": []
+      },
+      {
+        "index": 41,
+        "name": "loadgold2",
+        "objects": [
+          "Wagon"
+        ],
+        "status": "partial",
+        "area": "cargo",
+        "representative_source": "Assets/Game/Simulation/Match.cs",
+        "script_references": []
+      },
+      {
+        "index": 42,
+        "name": "loadfood1",
+        "objects": [
+          "Wagon"
+        ],
+        "status": "partial",
+        "area": "cargo",
+        "representative_source": "Assets/Game/Simulation/Match.cs",
+        "script_references": []
+      },
+      {
+        "index": 43,
+        "name": "loadfood2",
+        "objects": [
+          "Wagon"
+        ],
+        "status": "partial",
+        "area": "cargo",
+        "representative_source": "Assets/Game/Simulation/Match.cs",
+        "script_references": []
+      },
+      {
+        "index": 44,
+        "name": "follow",
+        "objects": [],
+        "status": "partial",
+        "area": "hero squads",
+        "representative_source": "Assets/Game/Simulation/Match.HeroSquads.cs",
+        "script_references": []
+      },
+      {
+        "index": 45,
+        "name": "boardship",
+        "objects": [
+          "Unit",
+          "Trader"
+        ],
+        "status": "partial",
+        "area": "naval",
+        "representative_source": "Assets/Game/Simulation/Match.Naval.cs",
+        "script_references": []
+      },
+      {
+        "index": 46,
+        "name": "catapult_attack",
+        "objects": [
+          "Catapult"
+        ],
+        "status": "partial",
+        "area": "siege",
+        "representative_source": "Assets/Game/Simulation/Match.Catapults.cs",
+        "script_references": []
+      },
+      {
+        "index": 47,
+        "name": "attack_ground",
+        "objects": [],
+        "status": "partial",
+        "area": "siege",
+        "representative_source": "Assets/Game/Simulation/Match.Catapults.cs",
+        "script_references": []
+      },
+      {
+        "index": 48,
+        "name": "autofire",
+        "objects": [
+          "Catapult"
+        ],
+        "status": "partial",
+        "area": "siege",
+        "representative_source": "Assets/Game/Simulation/Match.Catapults.cs",
+        "script_references": []
+      },
+      {
+        "index": 49,
+        "name": "stop",
+        "objects": [
+          "Catapult"
+        ],
+        "status": "partial",
+        "area": "siege",
+        "representative_source": "Assets/Game/Simulation/Match.Catapults.cs",
+        "script_references": []
+      },
+      {
+        "index": 50,
+        "name": "disband",
+        "objects": [
+          "Catapult"
+        ],
+        "status": "partial",
+        "area": "siege",
+        "representative_source": "Assets/Game/Simulation/Match.Catapults.cs",
+        "script_references": []
+      },
+      {
+        "index": 51,
+        "name": "repair village",
+        "objects": [
+          "BaseVillage"
+        ],
+        "status": "partial",
+        "area": "settlement repair",
+        "representative_source": "Assets/Game/Simulation/Match.Structures.cs",
+        "script_references": []
+      },
+      {
+        "index": 52,
+        "name": "tribute",
+        "objects": [
+          "BaseVillage",
+          "Outpost",
+          "BaseShipyard"
+        ],
+        "status": "partial",
+        "area": "tribute",
+        "representative_source": "Assets/Game/Simulation/Match.Tribute.cs",
+        "script_references": []
+      },
+      {
+        "index": 53,
+        "name": "tribute_default",
+        "objects": [
+          "BaseVillage",
+          "Outpost",
+          "BaseShipyard"
+        ],
+        "status": "partial",
+        "area": "tribute",
+        "representative_source": "Assets/Game/Simulation/Match.Tribute.cs",
+        "script_references": []
+      },
+      {
+        "index": 54,
+        "name": "stoptribute",
+        "objects": [
+          "BaseVillage",
+          "Outpost",
+          "BaseShipyard"
+        ],
+        "status": "partial",
+        "area": "tribute",
+        "representative_source": "Assets/Game/Simulation/Match.Tribute.cs",
+        "script_references": []
+      },
+      {
+        "index": 55,
+        "name": "buyfoodforgold",
+        "objects": [
+          "RTavern",
+          "RTavern2"
+        ],
+        "status": "partial",
+        "area": "town services",
+        "representative_source": "Assets/Game/Simulation/Match.TownActions.cs",
+        "script_references": []
+      },
+      {
+        "index": 56,
+        "name": "trainpeasantr",
+        "objects": [
+          "RVillage",
+          "RTavern",
+          "RTavern2"
+        ],
+        "status": "partial",
+        "area": "peasant recruitment",
+        "representative_source": "Assets/Game/Simulation/Match.Recruitment.cs",
+        "script_references": []
+      },
+      {
+        "index": 57,
+        "name": "trainpeasantg",
+        "objects": [
+          "Village",
+          "Tavern"
+        ],
+        "status": "partial",
+        "area": "peasant recruitment",
+        "representative_source": "Assets/Game/Simulation/Match.Recruitment.cs",
+        "script_references": []
+      },
+      {
+        "index": 58,
+        "name": "createfoodmule1",
+        "objects": [
+          "BaseVillage",
+          "BaseTownhall",
+          "Outpost",
+          "BaseShipyard"
+        ],
+        "status": "partial",
+        "area": "cargo",
+        "representative_source": "Assets/Game/Simulation/Match.cs",
+        "script_references": [
+          "SUBAI\\CREATE_FOOD_MULE_VERIFY.VS"
+        ]
+      },
+      {
+        "index": 59,
+        "name": "createfoodmule2",
+        "objects": [
+          "BaseVillage",
+          "BaseTownhall",
+          "Outpost",
+          "BaseShipyard"
+        ],
+        "status": "partial",
+        "area": "cargo",
+        "representative_source": "Assets/Game/Simulation/Match.cs",
+        "script_references": [
+          "SUBAI\\CREATE_FOOD_MULE_VERIFY.VS"
+        ]
+      },
+      {
+        "index": 60,
+        "name": "creategoldmule1",
+        "objects": [
+          "BaseVillage",
+          "BaseTownhall",
+          "Outpost",
+          "BaseShipyard"
+        ],
+        "status": "partial",
+        "area": "cargo",
+        "representative_source": "Assets/Game/Simulation/Match.cs",
+        "script_references": [
+          "SUBAI\\CREATE_GOLD_MULE_VERIFY.VS"
+        ]
+      },
+      {
+        "index": 61,
+        "name": "creategoldmule2",
+        "objects": [
+          "BaseVillage",
+          "BaseTownhall",
+          "Outpost",
+          "BaseShipyard"
+        ],
+        "status": "partial",
+        "area": "cargo",
+        "representative_source": "Assets/Game/Simulation/Match.cs",
+        "script_references": [
+          "SUBAI\\CREATE_GOLD_MULE_VERIFY.VS"
+        ]
+      },
+      {
+        "index": 62,
+        "name": "goutpost_sellfood",
+        "objects": [
+          "GOutpost"
+        ],
+        "status": "partial",
+        "area": "outpost services",
+        "representative_source": "Assets/Game/Simulation/Match.StrategicServices.cs",
+        "script_references": [
+          "SUBAI\\GROUP_GOUTPOST_SELL_FOOD_VERIFIY.VS"
+        ]
+      },
+      {
+        "index": 63,
+        "name": "goutpost_no_sellfood",
+        "objects": [
+          "GOutpost"
+        ],
+        "status": "partial",
+        "area": "outpost services",
+        "representative_source": "Assets/Game/Simulation/Match.StrategicServices.cs",
+        "script_references": [
+          "SUBAI\\GROUP_GOUTPOST_NO_SELL_FOOD_VERIFIY.VS"
+        ]
+      },
+      {
+        "index": 64,
+        "name": "repair druid house",
+        "objects": [
+          "DruidHouse"
+        ],
+        "status": "partial",
+        "area": "structures",
+        "representative_source": "Assets/Game/Simulation/Match.Structures.cs",
+        "script_references": []
+      },
+      {
+        "index": 65,
+        "name": "trainGDruid",
+        "objects": [
+          "DruidHouse"
+        ],
+        "status": "partial",
+        "area": "recruitment",
+        "representative_source": "Assets/Game/Simulation/Match.Recruitment.cs",
+        "script_references": []
+      },
+      {
+        "index": 66,
+        "name": "Ritual chamber",
+        "objects": [
+          "DruidHouse"
+        ],
+        "status": "partial",
+        "area": "research",
+        "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_RESEARCH.VS"
+        ]
+      },
+      {
+        "index": 67,
+        "name": "Ghoul Summoning",
+        "objects": [
+          "DruidHouse"
+        ],
+        "status": "partial",
+        "area": "research",
+        "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_RESEARCH.VS"
+        ]
+      },
+      {
+        "index": 68,
+        "name": "Mass Heal",
+        "objects": [
+          "DruidHouse"
+        ],
+        "status": "partial",
+        "area": "research",
+        "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_RESEARCH.VS"
+        ]
+      },
+      {
+        "index": 69,
+        "name": "Beast control",
+        "objects": [
+          "DruidHouse"
+        ],
+        "status": "partial",
+        "area": "research",
+        "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_RESEARCH.VS"
+        ]
+      },
+      {
+        "index": 70,
+        "name": "Invisibility",
+        "objects": [
+          "DruidHouse"
+        ],
+        "status": "partial",
+        "area": "research",
+        "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_RESEARCH.VS"
+        ]
+      },
+      {
+        "index": 71,
+        "name": "repair temple",
+        "objects": [
+          "RTemple"
+        ],
+        "status": "partial",
+        "area": "structures",
+        "representative_source": "Assets/Game/Simulation/Match.Structures.cs",
+        "script_references": []
+      },
+      {
+        "index": 72,
+        "name": "trainRPriest",
+        "objects": [
+          "RTemple"
+        ],
+        "status": "partial",
+        "area": "recruitment",
+        "representative_source": "Assets/Game/Simulation/Match.Recruitment.cs",
+        "script_references": []
+      },
+      {
+        "index": 73,
+        "name": "Altar of Jupiter",
+        "objects": [
+          "RTemple"
+        ],
+        "status": "partial",
+        "area": "research",
+        "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_RESEARCH.VS"
+        ]
+      },
+      {
+        "index": 74,
+        "name": "Cloud of Plague",
+        "objects": [
+          "RTemple"
+        ],
+        "status": "partial",
+        "area": "research",
+        "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_RESEARCH.VS"
+        ]
+      },
+      {
+        "index": 75,
+        "name": "Wrath of Jupiter",
+        "objects": [
+          "RTemple"
+        ],
+        "status": "partial",
+        "area": "research",
+        "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_RESEARCH.VS"
+        ]
+      },
+      {
+        "index": 76,
+        "name": "repair rblacksmith",
+        "objects": [
+          "RBlacksmith"
+        ],
+        "status": "partial",
+        "area": "structures",
+        "representative_source": "Assets/Game/Simulation/Match.Structures.cs",
+        "script_references": []
+      },
+      {
+        "index": 77,
+        "name": "Roman Archers",
+        "objects": [
+          "RBlacksmith"
+        ],
+        "status": "partial",
+        "area": "research",
+        "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_RESEARCH.VS"
+        ]
+      },
+      {
+        "index": 78,
+        "name": "Roman Gladiator",
+        "objects": [
+          "RBlacksmith"
+        ],
+        "status": "partial",
+        "area": "research",
+        "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_RESEARCH.VS"
+        ]
+      },
+      {
+        "index": 79,
+        "name": "Roman Principle",
+        "objects": [
+          "RBlacksmith"
+        ],
+        "status": "partial",
+        "area": "research",
+        "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_RESEARCH.VS"
+        ]
+      },
+      {
+        "index": 80,
+        "name": "Roman Horseman",
+        "objects": [
+          "RBlacksmith"
+        ],
+        "status": "partial",
+        "area": "research",
+        "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_RESEARCH.VS"
+        ]
+      },
+      {
+        "index": 81,
+        "name": "Roman Pretorian",
+        "objects": [
+          "RBlacksmith"
+        ],
+        "status": "partial",
+        "area": "research",
+        "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_RESEARCH.VS"
+        ]
+      },
+      {
+        "index": 82,
+        "name": "repair blacksmith",
+        "objects": [
+          "Blacksmith"
+        ],
+        "status": "partial",
+        "area": "structures",
+        "representative_source": "Assets/Game/Simulation/Match.Structures.cs",
+        "script_references": []
+      },
+      {
+        "index": 83,
+        "name": "Steel Weapons",
+        "objects": [
+          "Blacksmith"
+        ],
+        "status": "partial",
+        "area": "research",
+        "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_RESEARCH.VS"
+        ]
+      },
+      {
+        "index": 84,
+        "name": "Gaul Axeman",
+        "objects": [
+          "Blacksmith"
+        ],
+        "status": "partial",
+        "area": "research",
+        "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_RESEARCH.VS"
+        ]
+      },
+      {
+        "index": 85,
+        "name": "Gaul Spearman",
+        "objects": [
+          "Blacksmith"
+        ],
+        "status": "partial",
+        "area": "research",
+        "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_RESEARCH.VS"
+        ]
+      },
+      {
+        "index": 86,
+        "name": "Gaul Horseman",
+        "objects": [
+          "Blacksmith"
+        ],
+        "status": "partial",
+        "area": "research",
+        "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_RESEARCH.VS"
+        ]
+      },
+      {
+        "index": 87,
+        "name": "Gaul Woman Warrior",
+        "objects": [
+          "Blacksmith"
+        ],
+        "status": "partial",
+        "area": "research",
+        "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_RESEARCH.VS"
+        ]
+      },
+      {
+        "index": 88,
+        "name": "repair barracks",
+        "objects": [
+          "RBarracks",
+          "Barrack"
+        ],
+        "status": "partial",
+        "area": "structures",
+        "representative_source": "Assets/Game/Simulation/Match.Structures.cs",
+        "script_references": []
+      },
+      {
+        "index": 89,
+        "name": "Barrack Level 1",
+        "objects": [
+          "RBarracks",
+          "Barrack"
+        ],
+        "status": "partial",
+        "area": "research",
+        "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_RESEARCH.VS"
+        ]
+      },
+      {
+        "index": 90,
+        "name": "Barrack Level 2",
+        "objects": [
+          "RBarracks",
+          "Barrack"
+        ],
+        "status": "partial",
+        "area": "research",
+        "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_RESEARCH.VS"
+        ]
+      },
+      {
+        "index": 91,
+        "name": "GBarrack Level 3",
+        "objects": [
+          "Barrack"
+        ],
+        "status": "partial",
+        "area": "research",
+        "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_RESEARCH.VS"
+        ]
+      },
+      {
+        "index": 92,
+        "name": "RBarrack Level 3",
+        "objects": [
+          "RBarracks"
+        ],
+        "status": "partial",
+        "area": "research",
+        "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_RESEARCH.VS"
+        ]
+      },
+      {
+        "index": 93,
+        "name": "trainGSwordsman",
+        "objects": [
+          "Barrack"
+        ],
+        "status": "partial",
+        "area": "recruitment",
+        "representative_source": "Assets/Game/Simulation/Match.Recruitment.cs",
+        "script_references": []
+      },
+      {
+        "index": 94,
+        "name": "trainGArcher",
+        "objects": [
+          "Barrack"
+        ],
+        "status": "partial",
+        "area": "recruitment",
+        "representative_source": "Assets/Game/Simulation/Match.Recruitment.cs",
+        "script_references": []
+      },
+      {
+        "index": 95,
+        "name": "trainGAxeman",
+        "objects": [
+          "Barrack"
+        ],
+        "status": "partial",
+        "area": "recruitment",
+        "representative_source": "Assets/Game/Simulation/Match.Recruitment.cs",
+        "script_references": [
+          "SUBAI\\BARRACK_TRAIN_VERIFY.VS"
+        ]
+      },
+      {
+        "index": 96,
+        "name": "trainGSpearman",
+        "objects": [
+          "Barrack"
+        ],
+        "status": "partial",
+        "area": "recruitment",
+        "representative_source": "Assets/Game/Simulation/Match.Recruitment.cs",
+        "script_references": [
+          "SUBAI\\BARRACK_TRAIN_VERIFY.VS"
+        ]
+      },
+      {
+        "index": 97,
+        "name": "trainGHorseman",
+        "objects": [
+          "Barrack"
+        ],
+        "status": "partial",
+        "area": "recruitment",
+        "representative_source": "Assets/Game/Simulation/Match.Recruitment.cs",
+        "script_references": [
+          "SUBAI\\BARRACK_TRAIN_VERIFY.VS"
+        ]
+      },
+      {
+        "index": 98,
+        "name": "trainGWFighter",
+        "objects": [
+          "Barrack"
+        ],
+        "status": "partial",
+        "area": "recruitment",
+        "representative_source": "Assets/Game/Simulation/Match.Recruitment.cs",
+        "script_references": [
+          "SUBAI\\BARRACK_TRAIN_VERIFY.VS"
+        ]
+      },
+      {
+        "index": 99,
+        "name": "trainRSwordsman",
+        "objects": [
+          "RBarracks"
+        ],
+        "status": "partial",
+        "area": "recruitment",
+        "representative_source": "Assets/Game/Simulation/Match.Recruitment.cs",
+        "script_references": []
+      },
+      {
+        "index": 100,
+        "name": "trainRArcher",
+        "objects": [
+          "RBarracks"
+        ],
+        "status": "partial",
+        "area": "recruitment",
+        "representative_source": "Assets/Game/Simulation/Match.Recruitment.cs",
+        "script_references": [
+          "SUBAI\\BARRACK_TRAIN_VERIFY.VS"
+        ]
+      },
+      {
+        "index": 101,
+        "name": "trainRGladiator",
+        "objects": [
+          "RBarracks"
+        ],
+        "status": "partial",
+        "area": "recruitment",
+        "representative_source": "Assets/Game/Simulation/Match.Recruitment.cs",
+        "script_references": [
+          "SUBAI\\BARRACK_TRAIN_VERIFY.VS"
+        ]
+      },
+      {
+        "index": 102,
+        "name": "trainRSpearman",
+        "objects": [
+          "RBarracks"
+        ],
+        "status": "partial",
+        "area": "recruitment",
+        "representative_source": "Assets/Game/Simulation/Match.Recruitment.cs",
+        "script_references": [
+          "SUBAI\\BARRACK_TRAIN_VERIFY.VS"
+        ]
+      },
+      {
+        "index": 103,
+        "name": "trainRHorseman",
+        "objects": [
+          "RBarracks"
+        ],
+        "status": "partial",
+        "area": "recruitment",
+        "representative_source": "Assets/Game/Simulation/Match.Recruitment.cs",
+        "script_references": [
+          "SUBAI\\BARRACK_TRAIN_VERIFY.VS"
+        ]
+      },
+      {
+        "index": 104,
+        "name": "trainRPretorian",
+        "objects": [
+          "RBarracks"
+        ],
+        "status": "partial",
+        "area": "recruitment",
+        "representative_source": "Assets/Game/Simulation/Match.Recruitment.cs",
+        "script_references": [
+          "SUBAI\\BARRACK_TRAIN_VERIFY.VS"
+        ]
+      },
+      {
+        "index": 105,
+        "name": "repair townhall",
+        "objects": [
+          "BaseTownhall"
+        ],
+        "status": "partial",
+        "area": "settlement repair",
+        "representative_source": "Assets/Game/Simulation/Match.Structures.cs",
+        "script_references": []
+      },
+      {
+        "index": 106,
+        "name": "unitsout",
+        "objects": [],
+        "status": "partial",
+        "area": "garrisons",
+        "representative_source": "Assets/Game/Simulation/Match.Garrisons.cs",
+        "script_references": [
+          "SUBAI\\GROUP_UNITSOUT.VS"
+        ]
+      },
+      {
+        "index": 107,
+        "name": "GAddPop",
+        "objects": [
+          "GTavern"
+        ],
+        "status": "partial",
+        "area": "town services",
+        "representative_source": "Assets/Game/Simulation/Match.TownActions.cs",
+        "script_references": []
+      },
+      {
+        "index": 108,
+        "name": "RAddPop",
+        "objects": [
+          "RTavern",
+          "RTavern2"
+        ],
+        "status": "partial",
+        "area": "town services",
+        "representative_source": "Assets/Game/Simulation/Match.TownActions.cs",
+        "script_references": []
+      },
+      {
+        "index": 109,
+        "name": "Free Beer",
+        "objects": [
+          "Tavern"
+        ],
+        "status": "partial",
+        "area": "research",
+        "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_RESEARCH.VS"
+        ]
+      },
+      {
+        "index": 110,
+        "name": "Free Wine",
+        "objects": [
+          "RTavern",
+          "RTavern2"
+        ],
+        "status": "partial",
+        "area": "research",
+        "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_RESEARCH.VS"
+        ]
+      },
+      {
+        "index": 111,
+        "name": "Import horses",
+        "objects": [
+          "RTavern",
+          "RTavern2"
+        ],
+        "status": "partial",
+        "area": "research",
+        "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_RESEARCH.VS"
+        ]
+      },
+      {
+        "index": 112,
+        "name": "repair tavern",
+        "objects": [
+          "BaseTavern"
+        ],
+        "status": "partial",
+        "area": "structures",
+        "representative_source": "Assets/Game/Simulation/Match.Structures.cs",
+        "script_references": []
+      },
+      {
+        "index": 113,
+        "name": "Buy map",
+        "objects": [
+          "RTavern",
+          "RTavern2"
+        ],
+        "status": "partial",
+        "area": "research",
+        "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_RESEARCH.VS"
+        ]
+      },
+      {
+        "index": 114,
+        "name": "Scout Area",
+        "objects": [
+          "RTavern",
+          "RTavern2"
+        ],
+        "status": "partial",
+        "area": "temporary scouting service",
+        "representative_source": "Assets/Game/Simulation/Match.StrategicServices.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_ISRESEARCHED.VS"
+        ]
+      },
+      {
+        "index": 115,
+        "name": "investR",
+        "objects": [
+          "RTavern",
+          "RTavern2"
+        ],
+        "status": "partial",
+        "area": "town services",
+        "representative_source": "Assets/Game/Simulation/Match.TownActions.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_ISRESEARCHED.VS"
+        ]
+      },
+      {
+        "index": 116,
+        "name": "Food Tax",
+        "objects": [
+          "Tavern"
+        ],
+        "status": "partial",
+        "area": "research",
+        "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_RESEARCH.VS"
+        ]
+      },
+      {
+        "index": 117,
+        "name": "Nordic trade routes",
+        "objects": [
+          "Tavern"
+        ],
+        "status": "partial",
+        "area": "research",
+        "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_RESEARCH.VS"
+        ]
+      },
+      {
+        "index": 118,
+        "name": "Herb Amulets of Luck",
+        "objects": [
+          "Tavern"
+        ],
+        "status": "partial",
+        "area": "research",
+        "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_RESEARCH.VS"
+        ]
+      },
+      {
+        "index": 119,
+        "name": "Belts of Might",
+        "objects": [
+          "Tavern"
+        ],
+        "status": "partial",
+        "area": "research",
+        "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_RESEARCH.VS"
+        ]
+      },
+      {
+        "index": 120,
+        "name": "getloan",
+        "objects": [
+          "Tavern"
+        ],
+        "status": "partial",
+        "area": "town services",
+        "representative_source": "Assets/Game/Simulation/Match.TownActions.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_ISRESEARCHED.VS"
+        ]
+      },
+      {
+        "index": 121,
+        "name": "repayloan",
+        "objects": [
+          "BaseTavern"
+        ],
+        "status": "partial",
+        "area": "town services",
+        "representative_source": "Assets/Game/Simulation/Match.TownActions.cs",
+        "script_references": []
+      },
+      {
+        "index": 122,
+        "name": "repair arena",
+        "objects": [
+          "BaseArena"
+        ],
+        "status": "partial",
+        "area": "structures",
+        "representative_source": "Assets/Game/Simulation/Match.Structures.cs",
+        "script_references": []
+      },
+      {
+        "index": 123,
+        "name": "Fights",
+        "objects": [
+          "Arena 1",
+          "Arena 2"
+        ],
+        "status": "partial",
+        "area": "research",
+        "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_RESEARCH.VS"
+        ]
+      },
+      {
+        "index": 124,
+        "name": "Gladiator Shows",
+        "objects": [
+          "RArena"
+        ],
+        "status": "partial",
+        "area": "research",
+        "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_RESEARCH.VS"
+        ]
+      },
+      {
+        "index": 125,
+        "name": "Gaul Training 1",
+        "objects": [
+          "Arena 2",
+          "Arena 1"
+        ],
+        "status": "partial",
+        "area": "research",
+        "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_RESEARCH.VS"
+        ]
+      },
+      {
+        "index": 126,
+        "name": "Rome Training 1",
+        "objects": [
+          "RArena"
+        ],
+        "status": "partial",
+        "area": "research",
+        "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_RESEARCH.VS"
+        ]
+      },
+      {
+        "index": 127,
+        "name": "Gaul Training 2",
+        "objects": [
+          "Arena 1",
+          "Arena 2"
+        ],
+        "status": "partial",
+        "area": "research",
+        "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_RESEARCH.VS"
+        ]
+      },
+      {
+        "index": 128,
+        "name": "Rome Training 2",
+        "objects": [
+          "RArena"
+        ],
+        "status": "partial",
+        "area": "research",
+        "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_RESEARCH.VS"
+        ]
+      },
+      {
+        "index": 129,
+        "name": "Gaul Training 3",
+        "objects": [
+          "Arena 1",
+          "Arena 2"
+        ],
+        "status": "partial",
+        "area": "research",
+        "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_RESEARCH.VS"
+        ]
+      },
+      {
+        "index": 130,
+        "name": "hireheroR",
+        "objects": [
+          "RArena"
+        ],
+        "status": "partial",
+        "area": "recruitment",
+        "representative_source": "Assets/Game/Simulation/Match.Recruitment.cs",
+        "script_references": []
+      },
+      {
+        "index": 131,
+        "name": "hireheroG",
+        "objects": [
+          "Arena 1",
+          "Arena 2"
+        ],
+        "status": "partial",
+        "area": "recruitment",
+        "representative_source": "Assets/Game/Simulation/Match.Recruitment.cs",
+        "script_references": []
+      },
+      {
+        "index": 132,
+        "name": "Hire Viking Lord",
+        "objects": [
+          "Arena 1",
+          "Arena 2"
+        ],
+        "status": "partial",
+        "area": "recruitment",
+        "representative_source": "Assets/Game/Simulation/Match.Recruitment.cs",
+        "script_references": [
+          "SUBAI\\TRAINEX_ONADDREMOVE.VS",
+          "SUBAI\\VERIFY_TRAINEX.VS"
+        ]
+      },
+      {
+        "index": 133,
+        "name": "Shrine of Thor",
+        "objects": [
+          "Arena 1",
+          "Arena 2"
+        ],
+        "status": "partial",
+        "area": "research",
+        "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_RESEARCH.VS"
+        ]
+      },
+      {
+        "index": 134,
+        "name": "Hire Liberati",
+        "objects": [
+          "RArena"
+        ],
+        "status": "partial",
+        "area": "recruitment",
+        "representative_source": "Assets/Game/Simulation/Match.Recruitment.cs",
+        "script_references": [
+          "SUBAI\\TRAINEX_ONADDREMOVE.VS",
+          "SUBAI\\VERIFY_TRAINEX.VS"
+        ]
+      },
+      {
+        "index": 135,
+        "name": "Liberati guild",
+        "objects": [
+          "RArena"
+        ],
+        "status": "partial",
+        "area": "research",
+        "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_RESEARCH.VS"
+        ]
+      },
+      {
+        "index": 136,
+        "name": "Military Academy",
+        "objects": [
+          "RArena"
+        ],
+        "status": "partial",
+        "area": "research",
+        "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_RESEARCH.VS"
+        ]
+      },
+      {
+        "index": 137,
+        "name": "Battle tactics",
+        "objects": [
+          "Arena 1",
+          "Arena 2"
+        ],
+        "status": "partial",
+        "area": "research",
+        "representative_source": "Assets/Game/Simulation/ClassicResearch.cs",
+        "script_references": [
+          "SUBAI\\VERIFY_RESEARCH.VS"
+        ]
+      },
+      {
+        "index": 138,
+        "name": "opengate",
+        "objects": [
+          "Gate"
+        ],
+        "status": "partial",
+        "area": "structures",
+        "representative_source": "Assets/Game/Simulation/Match.Structures.cs",
+        "script_references": []
+      },
+      {
+        "index": 139,
+        "name": "closegate",
+        "objects": [
+          "Gate"
+        ],
+        "status": "partial",
+        "area": "structures",
+        "representative_source": "Assets/Game/Simulation/Match.Structures.cs",
+        "script_references": []
+      },
+      {
+        "index": 140,
+        "name": "repair gate",
+        "objects": [
+          "Gate"
+        ],
+        "status": "partial",
+        "area": "structures",
+        "representative_source": "Assets/Game/Simulation/Match.Structures.cs",
+        "script_references": []
+      },
+      {
+        "index": 141,
+        "name": "buildship",
+        "objects": [
+          "BaseShipyard"
+        ],
+        "status": "partial",
+        "area": "naval",
+        "representative_source": "Assets/Game/Simulation/Match.Naval.cs",
+        "script_references": []
+      },
+      {
+        "index": 142,
+        "name": "createfoodboat1",
+        "objects": [
+          "BaseShipyard"
+        ],
+        "status": "partial",
+        "area": "cargo",
+        "representative_source": "Assets/Game/Simulation/Match.cs",
+        "script_references": [
+          "SUBAI\\CREATE_FOOD_BOAT_VERIFY.VS"
+        ]
+      },
+      {
+        "index": 143,
+        "name": "createfoodboat2",
+        "objects": [
+          "BaseShipyard"
+        ],
+        "status": "partial",
+        "area": "cargo",
+        "representative_source": "Assets/Game/Simulation/Match.cs",
+        "script_references": [
+          "SUBAI\\CREATE_FOOD_BOAT_VERIFY.VS"
+        ]
+      },
+      {
+        "index": 144,
+        "name": "creategoldboat1",
+        "objects": [
+          "BaseShipyard"
+        ],
+        "status": "partial",
+        "area": "cargo",
+        "representative_source": "Assets/Game/Simulation/Match.cs",
+        "script_references": [
+          "SUBAI\\CREATE_GOLD_BOAT_VERIFY.VS"
+        ]
+      },
+      {
+        "index": 145,
+        "name": "creategoldboat2",
+        "objects": [
+          "BaseShipyard"
+        ],
+        "status": "partial",
+        "area": "cargo",
+        "representative_source": "Assets/Game/Simulation/Match.cs",
+        "script_references": [
+          "SUBAI\\CREATE_GOLD_BOAT_VERIFY.VS"
+        ]
+      },
+      {
+        "index": 146,
+        "name": "repair tower",
+        "objects": [
+          "Tower"
+        ],
+        "status": "partial",
+        "area": "structures",
+        "representative_source": "Assets/Game/Simulation/Match.Structures.cs",
+        "script_references": []
+      },
+      {
+        "index": 147,
+        "name": "boardunit",
+        "objects": [
+          "ShipL",
+          "Unit",
+          "GGhost",
+          "ShipS",
+          "Hero"
+        ],
+        "status": "partial",
+        "area": "naval",
+        "representative_source": "Assets/Game/Simulation/Match.Naval.cs",
+        "script_references": []
+      },
+      {
+        "index": 148,
+        "name": "unboardall",
+        "objects": [
+          "ShipL",
+          "Unit",
+          "GGhost",
+          "ShipS",
+          "Hero"
+        ],
+        "status": "partial",
+        "area": "naval",
+        "representative_source": "Assets/Game/Simulation/Match.Naval.cs",
+        "script_references": []
+      },
+      {
+        "index": 149,
+        "name": "hover",
+        "objects": [
+          "Eagle"
+        ],
+        "status": "partial",
+        "area": "flight",
+        "representative_source": "Assets/Game/Simulation/Match.Wildlife.cs",
+        "script_references": []
+      }
+    ],
+    "reference_hashes": {
+      "CLASSES\\TELEPORT.SC.XML": "cc748edd61595bc25ebbf9b8fe2d25ad807fef75adab08f373f428aedd211bc1",
+      "CLASSES\\TELEPORT_1.SC.XML": "7886f2f17e7084c998ce588bb107f7cd24765d32bfe85d9a806c2790eb4e61d1",
+      "CLASSES\\TELEPORT_2.SC.XML": "f3a81759cae7d150a5f0999c2ea0e12f5da3a8b14bdbf0b82d6ac6dccf945414",
+      "COMMANDS.XML": "ed62dd6faea1d3d3a45297122a6d6992f936caf3828193f57d043412cc1eebbd",
+      "FORMATIONS.XML": "b6cde608e6aadc78ebdc175cde26b29654ce39ad42a3d2ee53c4a45ba2c2d76f",
+      "GAMESCRIPTS\\1 ELIMINATION.VS": "1bc578c8eee284a5e3e7397a36529a89b02211f8dedf58720b9b6bd95d39e1a0",
+      "GAMESCRIPTS\\2 SCORE LIMIT.VS": "4928a2e2a13c72bfc0acbc1944f8a7eb1be1bc269d7b4fc6a85224a918b9ba21",
+      "GAMESCRIPTS\\3 TIME LIMIT (MILITARY RATING).VS": "086d7e1da6640cb93771fc957e9f366bd81a0e6581e5c8dfe49ced4fee61714a",
+      "GAMESCRIPTS\\4 TIME LIMIT (SCORE).VS": "f0b4a4b3b2170688c83d0c0bbf1cc62b84d22e90e1b251eb6faff6ed80d80ba0",
+      "ITEMS.XML": "f8170a195b89fbfc6e6d75a0cc5b7262d52c41487f87a5d46a8bec35ef0de72a",
+      "SUBAI\\BARRACK_TRAIN_VERIFY.VS": "8b3b7e2dd650929bce0cfc4e846244f4a4b52c2a27c54569f98ed8d09bc2edf0",
+      "SUBAI\\BUILD_CATAPULT.VS": "e8a89dde466a8d102c0f161a1f409b0ae93423c5022090f8e4ce66617de99400",
+      "SUBAI\\BUILD_CATAPULT_VERIFY.VS": "2e38d53395eddbfc6bfa758dbaa513ef19bb8b03f282843be18a5dbe7920a15d",
+      "SUBAI\\CREATE_FOOD_BOAT_VERIFY.VS": "700341bd8faeb13e8906b464dbce3923565da83ad9dff1fe48bcf4c164b8edbe",
+      "SUBAI\\CREATE_FOOD_MULE_VERIFY.VS": "700341bd8faeb13e8906b464dbce3923565da83ad9dff1fe48bcf4c164b8edbe",
+      "SUBAI\\CREATE_GOLD_BOAT_VERIFY.VS": "31b19c14fd481cd1ff1de191181ef00a0832c7c3167fceb205769f6aa1dbafd6",
+      "SUBAI\\CREATE_GOLD_MULE_VERIFY.VS": "31b19c14fd481cd1ff1de191181ef00a0832c7c3167fceb205769f6aa1dbafd6",
+      "SUBAI\\DRUID_HELP_SACRIFICE.VS": "6183c4ea57692d07bcf50bd2268b8d897af039bba3abce92b4d3f49f2f493f0d",
+      "SUBAI\\DRUID_HELP_VERIFY.VS": "9669a8f2760e4efb4615a1bc39645252ce7c2adbfd5122425c84c1229c378788",
+      "SUBAI\\GROUP_GHOST.VS": "542dee725a88db7b2d9eb08e14071f00f47ab05fa0bdd0da8d9825c72b9a127d",
+      "SUBAI\\GROUP_GOUTPOST_NO_SELL_FOOD_VERIFIY.VS": "db50431b9b8ed75f5c87e714d61562fae4c1be59bb273e73498b6116ec83e0ff",
+      "SUBAI\\GROUP_GOUTPOST_SELL_FOOD_VERIFIY.VS": "43f1546945b940fb53a46b1c52120c09b1b560eae9cecad294525d56171463f7",
+      "SUBAI\\GROUP_HIDE.VS": "46a43d3139a0f67de5dd28c0acbcec3f6cf3a41c972781dda8effccb743ba15f",
+      "SUBAI\\GROUP_MIST.VS": "ebd8701ca21edfe9cde29a4c1492c5a3de96c1b0171341b345aae42afdb9aede",
+      "SUBAI\\GROUP_UNITSOUT.VS": "9cdde9bf16688a71114d3253316dfa07b90020e5fa91562a84ca793a6cb947ac",
+      "SUBAI\\HELPSACRIFICE_ONADDREMOVE.VS": "5ac276340dee113fd384ae8da8952ecafbc5c2685cc79b5356b1148ce3119c1e",
+      "SUBAI\\HERO_APPROACH.VS": "3abaec634e83eec03fdc50b29fb8628fbb0332d7a3a13a2a6ca88323061cdf6c",
+      "SUBAI\\HERO_ATTACK_UNIT_TYPE.VS": "9e2173f86c692048c330024e056b4b65c6a13ad7a3ac069f115579645a44142e",
+      "SUBAI\\HERO_ENGAGE_UNIT_TYPE.VS": "0e9031ccd72282ca92a9a029bd524eb8755648d93f0b4b96f4d4e7d7ed4dcf05",
+      "SUBAI\\HERO_MOVEINFIGHT.VS": "e32340201b1acbc022bba38d94e6e26db580695176f4e1aeb002e6bf1e15e4aa",
+      "SUBAI\\HERO_MOVEINFIGHT_VERIFY.VS": "ca14f7128961d524ad904d65c2edf063bd508dc534c6fc6f6ab74ddc98f1f080",
+      "SUBAI\\HERO_TELEPORT.VS": "52b3a186350d361ec87ff64e5249fc841f2069471de761aa081f3b901fcb483b",
+      "SUBAI\\HERO_TRANSPORT.VS": "25f9d231004ff4627c7c3bab390898d8e51315aa3dcf69fb172f75a83edb819f",
+      "SUBAI\\INN_TRANSPORT_REQUEST.VS": "b601a5b55879e0ddfa712ec5436c9d3331480b280f4af9a6f8b9003a677efe5a",
+      "SUBAI\\STONEHENGE_BLOODLUST.VS": "bcfc20a8b8100eb3291b5848614fd16eecf7bf3c834286a146f2fd5db1883aea",
+      "SUBAI\\STONEHENGE_BLOODLUST_VERIFY.VS": "1343034de8da6e7f7bf635e1b50de1f8c76d5c32ce4cd2e5b3cfa120201bccc1",
+      "SUBAI\\STONEHENGE_DEATH_WISH.VS": "b3dd4596b85bc35679eb262e9e6ddf43a206a6fd8e5d5a0e7f7f3949345bee19",
+      "SUBAI\\STONEHENGE_DEATH_WISH_VERIFY.VS": "abdad11eab99c40f6dcd20b71777a3b3f9993f20a135dfb4d3e2c60b7d12ad55",
+      "SUBAI\\STONEHENGE_GOLDEN_RAIN.VS": "7d0f9973ad4d42ae3a17512e3183bff9e93f8e07e379fded7a667ab7b4870f6e",
+      "SUBAI\\STONEHENGE_GOLDEN_RAIN_VERIFY.VS": "a69a27278e912768a7f39e5b9a54bf6838107d27550ec266c3321f977781fa6c",
+      "SUBAI\\STONEHENGE_STARVATION.VS": "d036d938ee53dadaa0369823e3ea7d24baac5566a9a85d953650a53e8b42e16f",
+      "SUBAI\\STONEHENGE_STARVATION_VERIFY.VS": "9027dad92730a090cb18ef577932767320eb82c6ea7c98a02570fa6709fe9096",
+      "SUBAI\\STONEHENGE_TEUTON_DISASTER.VS": "6267d16c90ac38bc6bf907d979f29aee7257bdbf48176429a59647efa1723599",
+      "SUBAI\\STONEHENGE_TEUTON_DISASTER_VERIFY.VS": "007decd6d89f842a934d7ee76aaeb1db31f011306f9c77a3eb59905775294eb7",
+      "SUBAI\\STONEHENGE_WIND_OF_WISDOM.VS": "101a74c10b9e29437aad3f5e198ed849bcfdf23c3b3b3df52c32063799b0e91b",
+      "SUBAI\\STONEHENGE_WIND_OF_WISDOM_VERIFY.VS": "39b95f5bc1ff00a6f64fb35c8c4a7dd50744d5280130b934eac582d1ee277249",
+      "SUBAI\\TRAINEX_ONADDREMOVE.VS": "a4c7a205a9b367f38e0519bff5065aac1d6cb7eacdfae06465cdb24a0d2de94e",
+      "SUBAI\\UNIT_APPROACH.VS": "74324a9166efe905386bd950ae352ad316adb24fd2895f6cd216a0aeb5ec48ac",
+      "SUBAI\\UNIT_ATTACK_UNIT_TYPE.VS": "72c44032e31b78b06ee89c1b80dc17df25405195e980d7cbce660d73fcba3488",
+      "SUBAI\\UNIT_ATTACK_VERIFY.VS": "5c57931cabdb01215132ddc59ecd9754cf3d098ce19db2b528c3f3eb02bc8259",
+      "SUBAI\\UNIT_ENGAGE_UNIT_TYPE.VS": "496cc591562215badc2e336a83994684e16cebfa33ab081450e070291126bcb3",
+      "SUBAI\\UNIT_TELEPORT.VS": "55c91c7e730b55dbb530252285daf94dcbb5686c1a32b1ab71ff5edb2132527b",
+      "SUBAI\\UNIT_TRAIN_VERIFY.VS": "c1ce0bd818442d73cb8d87d1dd0c45c4bd32379777ec53bb3ad7c17ef859d234",
+      "SUBAI\\UNIT_TRANSPORT.VS": "af8a2757a09e7a27b73b913e966ea2d26ecb3f1b4a56ac692ab2f88fa8bd7d36",
+      "SUBAI\\UNIT_TRANSPORT_VERIFY.VS": "5b68fa094906e6586fa7d4438fa224d4fcba637d728e5adb5739f67b9c55c5b3",
+      "SUBAI\\VERIFY_ISRESEARCHED.VS": "c69bae7f1a800e468362eefbd3783403c16dc324e0db5c8bb29597d5cbcccdab",
+      "SUBAI\\VERIFY_RESEARCH.VS": "fecee8a20d0e3851781e269990abce35ef4ad2e9168a0210aa2b39cce192a3d2",
+      "SUBAI\\VERIFY_TRAINEX.VS": "68961740e14cd4514332b6a41c7771dde9b861bcec59d488c7997fd74348be74",
+      "VXCONST.INI": "d3510960500e1daa6434313a81b536af88b2181e429511780ca0b6f06b863830"
+    }
+  },
+  "ritualEvidence": {
+    "starvation": {
+      "requiredMages": 3,
+      "waitScriptPulseMs": 2000,
+      "constDurationSeconds": 300,
+      "manualPulseSeconds": 5,
+      "manualDurationSeconds": 120,
+      "amount": null,
+      "implemented": false
+    },
+    "teutonUprising": {
+      "requiredMages": 10,
+      "constDurationSeconds": 300,
+      "spawnCount": 20,
+      "implementation": false,
+      "nativeBehavior": "unknown"
+    }
+  },
+  "audio": {
+    "clips": 211,
+    "groups": 44,
+    "bindings": 67,
+    "unresolved": [
+      {
+        "reference": "assets/sounds/entities/VoiceGDruid.xml",
+        "reason": "Entry not found: ASSETS\\SOUNDS\\ENTITIES\\VOICEGDRUID.XML"
+      },
+      {
+        "reference": "data/sound entities/VoiceLarax.xml",
+        "source": "",
+        "reason": "empty path or invalid weight"
+      },
+      {
+        "reference": "data/sound entities/VoiceLarax.xml",
+        "source": "",
+        "reason": "empty path or invalid weight"
+      },
+      {
+        "reference": "data/sound entities/VoiceLarax.xml",
+        "source": "",
+        "reason": "empty path or invalid weight"
+      },
+      {
+        "reference": "data/sound entities/VoiceLarax.xml",
+        "source": "",
+        "reason": "empty path or invalid weight"
+      },
+      {
+        "reference": "data/sound entities/VoiceLarax.xml",
+        "source": "",
+        "reason": "empty path or invalid weight"
+      }
+    ],
+    "pcmBytes": 18688182,
+    "sampleGeometries": [
+      {
+        "channels": 1,
+        "rate": 22050,
+        "count": 65
+      },
+      {
+        "channels": 1,
+        "rate": 44100,
+        "count": 146
+      }
+    ],
+    "sourcePcmVerified": 211,
+    "manifest": {
+      "schema": 1,
+      "clips": [
+        {
+          "id": "b78b5e9248d96510710872ea86e12449",
+          "source": "SOUNDS\\VOICES\\RHERO\\DIVIDE AND RULE.WAV",
+          "sha256": "b78b5e9248d96510710872ea86e1244901c56937ea92437fdda4a5402518fdc7",
+          "wavSha256": "77e08f67901900e8bf51058421fbe4117bfcb6db2879813bdce86c8867dfe479",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 69632
+        },
+        {
+          "id": "972264beba3af903e6c9569815f187b3",
+          "source": "SOUNDS\\VOICES\\RHERO\\FOLLOW MY ORDERS.WAV",
+          "sha256": "972264beba3af903e6c9569815f187b3e72b675264e7c4cce2503529b65797f9",
+          "wavSha256": "6e494bf9dbac8b30c53d9d6979f10ae626173f61132dcf89217bd4c8189d3a55",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 69504
+        },
+        {
+          "id": "cf647a05712098c578815b391c961e08",
+          "source": "SOUNDS\\VOICES\\RHERO\\FOR THE GLORY OF ROME.WAV",
+          "sha256": "cf647a05712098c578815b391c961e080e4af60c1b789d1d3db2bc3bbfb54197",
+          "wavSha256": "d04718a3249cd0f0b1810c9509cd7d9f65c90182d6638ad577569b06bfe444b2",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 78976
+        },
+        {
+          "id": "aa7eccffddf2d440b831a55e135bb16f",
+          "source": "SOUNDS\\VOICES\\RHERO\\KNOWLEDGE IS POWER.WAV",
+          "sha256": "aa7eccffddf2d440b831a55e135bb16fe1ee6a6a368c61a8577b3008b419ca78",
+          "wavSha256": "bdeb91925eb0b98f9b4a9f204a5e21c070b986ff263d4a5f0bb65c61576925ba",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 68096
+        },
+        {
+          "id": "2d233d39fd6e7028478abbbd23ba3def",
+          "source": "SOUNDS\\VOICES\\RHERO\\TRAINED SOLDIERS ARE BETTER.WAV",
+          "sha256": "2d233d39fd6e7028478abbbd23ba3def13b826807285ceb7bf3066863dd6a487",
+          "wavSha256": "c11745cc18aaa54d7afcab1450f21acb8f983ec983d84c888ef9a7096e8179e1",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 79360
+        },
+        {
+          "id": "0ab2676b2c61a135fc7d3f19ed795c2d",
+          "source": "SOUNDS\\DEATH\\DIE 1.WAV",
+          "sha256": "0ab2676b2c61a135fc7d3f19ed795c2d549c5219f2a0df962dde3a18f2c43da0",
+          "wavSha256": "bb904b8c86644816c8bdd8f7dcf4f5c87f70291147be92221d2d3f08517a31fc",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 7383
+        },
+        {
+          "id": "0cbd127ce7730045f9d68ff37c74195c",
+          "source": "SOUNDS\\DEATH\\DIE 2.WAV",
+          "sha256": "0cbd127ce7730045f9d68ff37c74195c01876264f5b9e58f1e577dda5937584a",
+          "wavSha256": "d7e4ab450016243a441db3a9a5f02b7c866a4c868273ae1350aa97d2b668a8ce",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 9064
+        },
+        {
+          "id": "a5e96baef60503e06c90e4a2a4448231",
+          "source": "SOUNDS\\DEATH\\DIE 3.WAV",
+          "sha256": "a5e96baef60503e06c90e4a2a4448231708e616dfd2574de8dce4de533f87d01",
+          "wavSha256": "2c9ca91bbf784d56a056512665988ecc60841bd3f9c01bc3d5739a61d9f4a348",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 11782
+        },
+        {
+          "id": "b7ff964a009dd3b3451962e9bd5ad58d",
+          "source": "SOUNDS\\DEATH\\DIE 4.WAV",
+          "sha256": "b7ff964a009dd3b3451962e9bd5ad58dbe0cb77afb96b2afec87bddbb7615a83",
+          "wavSha256": "05467ff904bb1f52de0a4242b99a49ff4f4172b2054872df170c0a84878fcd6e",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 6417
+        },
+        {
+          "id": "6fe8a30b61da533f6bb2b239331326b1",
+          "source": "SOUNDS\\DEATH\\DIE 10.WAV",
+          "sha256": "6fe8a30b61da533f6bb2b239331326b180797d038885d9c27681f5fafc793a60",
+          "wavSha256": "e66edae09177f5fc16fe07deb2d60b1fb80fafab668a4dc600624705208f7c4e",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 8697
+        },
+        {
+          "id": "5ffdf4dfc95cb5f6b871d24eb13cebc5",
+          "source": "SOUNDS\\DEATH\\DIE 6.WAV",
+          "sha256": "5ffdf4dfc95cb5f6b871d24eb13cebc5133b191ddf6f4db8f3d0bef5b496e3a9",
+          "wavSha256": "c7684d82adc0dba0d6b3272d35038f6a50521f3f34c4ddbfb32a304aaa12578f",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 6876
+        },
+        {
+          "id": "4e0b3011523ad79b401aee67c93e4037",
+          "source": "SOUNDS\\DEATH\\DIE 7.WAV",
+          "sha256": "4e0b3011523ad79b401aee67c93e40378e52eb815583549ea4ca2c21799dcfe4",
+          "wavSha256": "e791a2f925c6acedf75a3f31fe7d45afd18f8e9473725618076f6e17784778fd",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 11000
+        },
+        {
+          "id": "64e87c1eb83bfe0f6d3b9381f81c8733",
+          "source": "SOUNDS\\DEATH\\DIE 8.WAV",
+          "sha256": "64e87c1eb83bfe0f6d3b9381f81c8733a1cc9109928f83ff70fbc35fb7e18f72",
+          "wavSha256": "96eae8a9dbc4c662844fc4cd68cb2c48d5a128690cac097f3e94e1eda7ae7fad",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 21440
+        },
+        {
+          "id": "1a84b2b3f8dedf184be690df56ab8d0f",
+          "source": "SOUNDS\\DEATH\\DIE 9.WAV",
+          "sha256": "1a84b2b3f8dedf184be690df56ab8d0f2540cfedd4459c2b23c60aaba87ebe9d",
+          "wavSha256": "fb48051d9ad0333d99f307d936d00672d62bc8f84e9a1daeb61afc5736f4fbb7",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 8431
+        },
+        {
+          "id": "6280e0915743dab09c2ce181b343d480",
+          "source": "SOUNDS\\DEATH\\H DIE 1.WAV",
+          "sha256": "6280e0915743dab09c2ce181b343d4805e9da8ab53c5973ad3cd4c6f5a72310c",
+          "wavSha256": "86feb8217c3d719cdae157f266944cf4564b8bb80d26a0a474e2f5bd8b773b5b",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 43445
+        },
+        {
+          "id": "9753efcbadbe4f5dc8d3982867631b42",
+          "source": "SOUNDS\\DEATH\\H DIE 2.WAV",
+          "sha256": "9753efcbadbe4f5dc8d3982867631b42d3e704dfaa7625ded3faba727ccbc4aa",
+          "wavSha256": "54241b49c45127e60cdbbd12aa3b4779efeeff48fecb024f2b5f9f4cc3358e6a",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 35420
+        },
+        {
+          "id": "ffd8ce4605d63d5d4962495a2dcc7a7f",
+          "source": "SOUNDS\\DEATH\\H DIE 3.WAV",
+          "sha256": "ffd8ce4605d63d5d4962495a2dcc7a7ff86ebb1e00fa54dc5cfb4c41b335b8c1",
+          "wavSha256": "2ebf9c7ffdc2958c75eaf616bc0a1363610bc128175d83dca7e0b728653f37b7",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 56832
+        },
+        {
+          "id": "65c1b7f49cba0d335f951f53dccddb00",
+          "source": "SOUNDS\\DEATH\\H DIE 4.WAV",
+          "sha256": "65c1b7f49cba0d335f951f53dccddb001f6eeb3ab999786cda7cae3dc51cbcc7",
+          "wavSha256": "40b6f87850ebfc0d5152f6c01e925166a6c37e7a74c0e997c9fb24cb252573a4",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 31957
+        },
+        {
+          "id": "667aa63cbe49f543a5966583f633a654",
+          "source": "SOUNDS\\DEATH\\H DIE 5.WAV",
+          "sha256": "667aa63cbe49f543a5966583f633a6544f9b9e4e19abd4b9754836b1e2c668c7",
+          "wavSha256": "833a64aceda8b9577f5ce84139e1cf453dd1898f0d6bcbdc2684563b4d61a54b",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 31285
+        },
+        {
+          "id": "b671bf9e798bb6e9b3ebc0b7724d9432",
+          "source": "SOUNDS\\DEATH\\H DIE 6.WAV",
+          "sha256": "b671bf9e798bb6e9b3ebc0b7724d943284988e406e7a6574dc56b735305c2c83",
+          "wavSha256": "4ffd96a2ba1e928fc98b3ef4ac0ca79be360acc392ff3ce2f6991971f3b32350",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 59054
+        },
+        {
+          "id": "48b6fcba62903ae333daf2e48332d2ca",
+          "source": "SOUNDS\\DEATH\\H DIE 7.WAV",
+          "sha256": "48b6fcba62903ae333daf2e48332d2ca3cdad0bfd6f2f42efebf2d0b3bcf8c4a",
+          "wavSha256": "be7cf1877be68bc6e3ce814f740b8f776dd611d484e61a0e5ee00536eec57369",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 35130
+        },
+        {
+          "id": "31cf2c924db259bc8e8ffe9184e63d1d",
+          "source": "SOUNDS\\DEATH\\H DIE 8.WAV",
+          "sha256": "31cf2c924db259bc8e8ffe9184e63d1d0b195ddb7b812459eb930d5597b254e9",
+          "wavSha256": "909766994a4c2294a8b2c776bf08e2741a43748d9d8adb102d5cd5657fb90e71",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 38656
+        },
+        {
+          "id": "36f6affac032896cf516a855d33dc7da",
+          "source": "SOUNDS\\DEATH\\H DIE 9.WAV",
+          "sha256": "36f6affac032896cf516a855d33dc7dac1f74f9fc11125df0a868cc7d141c07e",
+          "wavSha256": "bfea78667a4ae8eb29a36698934f23b85ce3d64f53fac7c8328b278e21bb510b",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 56832
+        },
+        {
+          "id": "3f9f547047a81fc62df93dfceb2b0160",
+          "source": "SOUNDS\\DEATH\\H DIE 10.WAV",
+          "sha256": "3f9f547047a81fc62df93dfceb2b016030a6e87436b432c00b9498f8c0e997c7",
+          "wavSha256": "e698b655c79a8ab67715f7e564e5a3fe1d8d7858010e8e82109f6e70d19acb24",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 35420
+        },
+        {
+          "id": "5c88e12cef1e72823fae2e5ad6a43532",
+          "source": "SOUNDS\\FIGHT\\SWORD 1.WAV",
+          "sha256": "5c88e12cef1e72823fae2e5ad6a43532c8a89ff91cfce148d7c75cc91eff0d4a",
+          "wavSha256": "34b9c9d6b71c4ab9727eac720ccc0674c4e139345231f1f75c2997f524a61900",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 23170
+        },
+        {
+          "id": "e0d88855d0bcfefb8804bcdb3fdc8e88",
+          "source": "SOUNDS\\FIGHT\\SWORD 2.WAV",
+          "sha256": "e0d88855d0bcfefb8804bcdb3fdc8e8884fe203726cbc6842618a7e6b1f082b3",
+          "wavSha256": "20f367a6cd06a984200b7f253c6fb44fef542ed9faad686a0d23795c4f173872",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 14112
+        },
+        {
+          "id": "62e7c64aab9de9154cef622e7aef2864",
+          "source": "SOUNDS\\FIGHT\\SWORD 3.WAV",
+          "sha256": "62e7c64aab9de9154cef622e7aef2864bc18cebd6a9c8336e3e92a68d98e56f6",
+          "wavSha256": "8d61f660b29f58f0748d55d9c9118cf35db490f1578a2e002852c64ff66ece77",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 18832
+        },
+        {
+          "id": "6bb7bd5fbcae97fb3171b0e967dac081",
+          "source": "SOUNDS\\FIGHT\\SWORD 4.WAV",
+          "sha256": "6bb7bd5fbcae97fb3171b0e967dac0813a5d9e9732cc229fcb4fa89dd15de854",
+          "wavSha256": "e9554bfca16dc1b157c5ed4a9e615f0a367b55f0ec0b0bf6598f567223446330",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 15232
+        },
+        {
+          "id": "11187657f84ee43ee81369f722b773db",
+          "source": "SOUNDS\\FIGHT\\SWORD 5.WAV",
+          "sha256": "11187657f84ee43ee81369f722b773dbf47cec6087bf98542b4a575c5d8eb3d0",
+          "wavSha256": "7cab564857fe7c11ce9e8aacb59823f423dacdc7deb8b32e51fae6651439886c",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 16644
+        },
+        {
+          "id": "666b6d67853d94fea2b95273a5e57a0c",
+          "source": "SOUNDS\\FIGHT\\SWORD 6.WAV",
+          "sha256": "666b6d67853d94fea2b95273a5e57a0c052d11460fbb2c29bd9fe16093b9fb91",
+          "wavSha256": "2f516f7754083775f4ab31fbac3fadb7729a6bbb71ddd317a8b72cc4cc8a2ea3",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 10945
+        },
+        {
+          "id": "94e3120c7abcd512416a47af0ade6565",
+          "source": "SOUNDS\\FIGHT\\SWORD 7.WAV",
+          "sha256": "94e3120c7abcd512416a47af0ade65658e4fccbb18486e6247d1e7f641fbd3e4",
+          "wavSha256": "334c2e702df526d2a493befdb38bed021106d77c6229027168bf15ec734a8773",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 14912
+        },
+        {
+          "id": "6ea196b47f4e357a28b092c74bcdb54f",
+          "source": "SOUNDS\\FIGHT\\SWORD 8.WAV",
+          "sha256": "6ea196b47f4e357a28b092c74bcdb54f90ba59f860d4f5fedbe6c6a64ed05444",
+          "wavSha256": "ab7df492b625a1e413abb69096e1aec90edf16d9c03545034f52559b120fba88",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 7796
+        },
+        {
+          "id": "d572e9b5febf5277d866e481c720e1e7",
+          "source": "SOUNDS\\FIGHT\\SWORD 9.WAV",
+          "sha256": "d572e9b5febf5277d866e481c720e1e70f08aa704457aa6b209487eedcbab169",
+          "wavSha256": "294ff6d79dc2d291de35ff5075d96d47f411347d64a31702a1d8cc0cad049ca1",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 9872
+        },
+        {
+          "id": "956a324b045f56d8779f0a1ef5b5bb6e",
+          "source": "SOUNDS\\FIGHT\\SWORD 10.WAV",
+          "sha256": "956a324b045f56d8779f0a1ef5b5bb6e6818ba7f2e6493977037dc0ce88d00db",
+          "wavSha256": "73bbd2d676c4ebfacb1c87a0b629650b7be933137f80ca414db4ae53610fab20",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 12384
+        },
+        {
+          "id": "e1e61c82ed085bfe38b365fabc7621a7",
+          "source": "SOUNDS\\FIGHT\\SWORD 11.WAV",
+          "sha256": "e1e61c82ed085bfe38b365fabc7621a7e30ec2e8d372bb662e681322affc9b13",
+          "wavSha256": "0e7419d87b7ee0dcc3701da53aaec88e3cf99d85db6329e74205d9667f836e56",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 12096
+        },
+        {
+          "id": "56827c34231247b993746e4fc134f48e",
+          "source": "SOUNDS\\FIGHT\\SWORD 12.WAV",
+          "sha256": "56827c34231247b993746e4fc134f48e5db6df89c2477a35924be89db202341d",
+          "wavSha256": "fa2806f124749708e1d2cc4dd67ea1b0a892bc0b629089ff2ed5c27e79c03a44",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 16960
+        },
+        {
+          "id": "d869a2c6ca85158bd06455982ff9d89f",
+          "source": "SOUNDS\\FIGHT\\SWORD 13.WAV",
+          "sha256": "d869a2c6ca85158bd06455982ff9d89f2e21ae967b655f7ba959f28bc56f9175",
+          "wavSha256": "acd88868c69a9238545b7d311bb1e1077ab2afcd139056b4df2a5bcb1702809b",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 22048
+        },
+        {
+          "id": "82151c7d88bf549a1d31b234cee71aad",
+          "source": "SOUNDS\\FIGHT\\SWORD 14.WAV",
+          "sha256": "82151c7d88bf549a1d31b234cee71aadbd3e20f6d9ad8e470feac5e2170ab03a",
+          "wavSha256": "02b502d6262bd59437107b024f7b4426144609b7c52fba49c3eefb1da72d76f0",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 14592
+        },
+        {
+          "id": "ffee7bb1a520b92d152203fd711785c8",
+          "source": "SOUNDS\\FIGHT\\SWORD 15.WAV",
+          "sha256": "ffee7bb1a520b92d152203fd711785c87027f21ba58ce2f4c4d70f89e1a5438a",
+          "wavSha256": "299c9657c4fd6a430f5626bd090d78888227227332b2c0010a788f9e904723da",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 11584
+        },
+        {
+          "id": "7d28fbd79878eed0658c2b4fef5d62c5",
+          "source": "SOUNDS\\FIGHT\\SWORD 16.WAV",
+          "sha256": "7d28fbd79878eed0658c2b4fef5d62c574ae87d1b1bb4af5c24dcef6d22d5bef",
+          "wavSha256": "6785d3768ec21f546858f6a64fd859f5a9881febc6fc7e64c12d5a303ca46e6e",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 12611
+        },
+        {
+          "id": "bdd6d709b9831996aa970ba230cfddc7",
+          "source": "SOUNDS\\FIGHT\\V SWORD 1.WAV",
+          "sha256": "bdd6d709b9831996aa970ba230cfddc70525f3a1839967cd238ce898a6fd886c",
+          "wavSha256": "7799b550e7c261cfad90285cfbfa82a6260835d2f57f705879f21b927b58e825",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 23170
+        },
+        {
+          "id": "a8936a4070b6fc8a9b54097f915bd51c",
+          "source": "SOUNDS\\FIGHT\\V SWORD 2.WAV",
+          "sha256": "a8936a4070b6fc8a9b54097f915bd51c73d2b070f5b82f51e68faa78520a11c1",
+          "wavSha256": "ef2ba2705c591496777a956e40217bff1155728be50ae7913a8fba461ae043f9",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 12384
+        },
+        {
+          "id": "670eed9c13de59ca51e66c3647bea76f",
+          "source": "SOUNDS\\FIGHT\\V SWORD 3.WAV",
+          "sha256": "670eed9c13de59ca51e66c3647bea76f907cfec85a2a301383bd54e314ebf763",
+          "wavSha256": "819e46ac70ca181f4469edad6f6ba0be1953fc70fe07a06b483db70aa2b10450",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 18832
+        },
+        {
+          "id": "4083a857a56f65caaa1c71f2f116a77b",
+          "source": "SOUNDS\\FIGHT\\V SWORD 4.WAV",
+          "sha256": "4083a857a56f65caaa1c71f2f116a77b93e557dfb5de3ab55659bfd14590a493",
+          "wavSha256": "28f594332563eb2ad3d17f123a3403ca7e3e2777ab074a3b646388664da97f08",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 15232
+        },
+        {
+          "id": "f6c12713c088e309415e13a0d7b7644e",
+          "source": "SOUNDS\\FIGHT\\V SWORD 5.WAV",
+          "sha256": "f6c12713c088e309415e13a0d7b7644ebad7b1d7992936717d400b02919fb166",
+          "wavSha256": "9650b3b0d396f1286c37ae31dffab0ff0e04394736c145a7aead879b2df54139",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 16960
+        },
+        {
+          "id": "ba329b3221f204a780f34f4313b86512",
+          "source": "SOUNDS\\FIGHT\\V SWORD 6.WAV",
+          "sha256": "ba329b3221f204a780f34f4313b86512cb995d3429f9cb52dcad52fc60536171",
+          "wavSha256": "57fc8367650e5c78e1cccafb36b3726b0880b04b0dbcc68dff1b12c48eb0efdc",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 11584
+        },
+        {
+          "id": "cc8785877485285cc5b67831bd35ecd0",
+          "source": "SOUNDS\\FIGHT\\V SWORD 7.WAV",
+          "sha256": "cc8785877485285cc5b67831bd35ecd0d491d2cc4bfec8f43dba1994539a8370",
+          "wavSha256": "3f222a3f9b7a869cae6086b41c36ff4f3044c3e0f0176ccb455e8d606b5aa1b8",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 7796
+        },
+        {
+          "id": "ab456eb1bc845cd1de441df387cbbe46",
+          "source": "SOUNDS\\FIGHT\\H SWORD 1.WAV",
+          "sha256": "ab456eb1bc845cd1de441df387cbbe4640216f4bf937f83443fab2f5f748714d",
+          "wavSha256": "4ef54d458592116e2cecc45ebb969ec0d9c24b4c1cf669217b09df8909c47c36",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 38272
+        },
+        {
+          "id": "5fac5b2e3eff962890408f5cd16f690a",
+          "source": "SOUNDS\\FIGHT\\H SWORD 2.WAV",
+          "sha256": "5fac5b2e3eff962890408f5cd16f690a60ea2a67c20b2bb6ebeea26700555261",
+          "wavSha256": "36cd9b5428d82757c494c5776923560f3b6723022b6b83a8f4239817fda2838c",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 17021
+        },
+        {
+          "id": "10665f7097d59bedda90451682296dca",
+          "source": "SOUNDS\\FIGHT\\H SWORD 3.WAV",
+          "sha256": "10665f7097d59bedda90451682296dcaa7efcb6b9092f4e50a2c701e4eb968c5",
+          "wavSha256": "12a741b7662a9dccc165fafb8f1e735d8faedde18a52ba4eaa82b3c09ff83a0c",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 21649
+        },
+        {
+          "id": "de228072f55ab7cfd54b702027f0fab4",
+          "source": "SOUNDS\\FIGHT\\H SWORD 4.WAV",
+          "sha256": "de228072f55ab7cfd54b702027f0fab41b6c76d5072013308d9aef6a1d639f0b",
+          "wavSha256": "de0fea569d75e3e1e28dadb4ac4645be25e1b23301a9c8e88e7320df26943ed9",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 16753
+        },
+        {
+          "id": "49ea0b7ebf0668aa3a3d7d246c41ddbd",
+          "source": "SOUNDS\\FIGHT\\H SWORD 5.WAV",
+          "sha256": "49ea0b7ebf0668aa3a3d7d246c41ddbd7d6870153d1782fa4d13dafd94016f53",
+          "wavSha256": "b64f6652fffd65caa906984c4851eb1627502f746f09f2d6917aebb22ed0344b",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 21054
+        },
+        {
+          "id": "309bf18efdb2a0c95610d51ebe27d6f3",
+          "source": "SOUNDS\\FIGHT\\H SWORD 6.WAV",
+          "sha256": "309bf18efdb2a0c95610d51ebe27d6f39baf8c9c4c202e0e42c80b05f0fa7974",
+          "wavSha256": "2ab43b43f87d5b1aa2d491aa3075d2d5559a68f1cfcebb5f758f666064f5de17",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 30064
+        },
+        {
+          "id": "74a3839594f252af95c7c228992cddef",
+          "source": "SOUNDS\\FIGHT\\H SWORD 7.WAV",
+          "sha256": "74a3839594f252af95c7c228992cddef947489bfd58f5caf47320ed8589e06f0",
+          "wavSha256": "d6c525d2a1b5bb14f1b68f4c3ed252e92dc6f5aee5a312a3110a715caf0a4431",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 22335
+        },
+        {
+          "id": "730de02a4a84eae6d78a02aa8f301a7c",
+          "source": "SOUNDS\\FIGHT\\H SWORD 8.WAV",
+          "sha256": "730de02a4a84eae6d78a02aa8f301a7c7f34ee562d94e0c0f35fcf344a9f118e",
+          "wavSha256": "7e9ff98bf91568beae11866ce7d157703e13370f54d1b0ec536038c74d74f0e9",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 7824
+        },
+        {
+          "id": "986a92c8988ca35d0d80b1828c2f5f80",
+          "source": "SOUNDS\\FIGHT\\H SWORD 9.WAV",
+          "sha256": "986a92c8988ca35d0d80b1828c2f5f805f83e9270048554e1cdb9701cd66f207",
+          "wavSha256": "3c760670b6494529868c511d2b49e0d0a879f2c7102cc08b30fd2aa88d89df71",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 13623
+        },
+        {
+          "id": "24678896e667ed3d4196f1947b518d8f",
+          "source": "SOUNDS\\FIGHT\\H SWORD 10.WAV",
+          "sha256": "24678896e667ed3d4196f1947b518d8fd990138afb4ba9b55f4a78ea83ba1547",
+          "wavSha256": "afb09308efb0d3b0a8a15fbb6f93a870621ea786251df530f5c0109f7e9d36ee",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 30139
+        },
+        {
+          "id": "e899521eaa8a778dccdc44774c26664f",
+          "source": "SOUNDS\\FIGHT\\H SWORD 11.WAV",
+          "sha256": "e899521eaa8a778dccdc44774c26664f9773c9b43c4dfc19e3fb22f9fe3a9919",
+          "wavSha256": "3b384b4b6626b284e26a31a8ebd19be8e108255a8ce18fb820634775addf14d0",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 21344
+        },
+        {
+          "id": "ce0f1a95cfedcd2d6ce6bbfb72ccd6a6",
+          "source": "SOUNDS\\FIGHT\\H SWORD 12.WAV",
+          "sha256": "ce0f1a95cfedcd2d6ce6bbfb72ccd6a63711b2470c6a2d2461c3d52d38bc621d",
+          "wavSha256": "34368c3dd23a8fedfccd3fa966a6df85a6d53830236a53658df3da1bb57a8182",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 11617
+        },
+        {
+          "id": "5ddc8d4c62e20b8a4c290c86374e90d4",
+          "source": "SOUNDS\\EFFECTS\\CATAPULT_DIE.WAV",
+          "sha256": "5ddc8d4c62e20b8a4c290c86374e90d421bd2931fa95669b4f472ffcd5524d52",
+          "wavSha256": "c9e021b2deee9dc8fc7ba47d3c2f7f97c162ee946a015bcdd71f2d31dac65ebd",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 59773
+        },
+        {
+          "id": "8929401dc3a2d6acd04d61bacfdf05b1",
+          "source": "SOUNDS\\EFFECTS\\CATAPULT_ATTACK.WAV",
+          "sha256": "8929401dc3a2d6acd04d61bacfdf05b1d5bddadfe1a214a72c1ea5ade564119f",
+          "wavSha256": "3f345588f4919033c55ea0fa35a463a27e731512eebbae593bcc2ce3d48e92aa",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 109870
+        },
+        {
+          "id": "710d2a0b81ac343cb38ad3989a1a7f55",
+          "source": "SOUNDS\\ANIMALS\\CROW\\CROW_COMMAND.WAV",
+          "sha256": "710d2a0b81ac343cb38ad3989a1a7f55dd0e28293a7a46b526d5737559322f73",
+          "wavSha256": "35204f0f1346ee966eed345a4f0117bf7ada0aa692a5e6792a25e6fbff5d6bfc",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 15936
+        },
+        {
+          "id": "ea65e5ee85e5201112aab17980e61972",
+          "source": "SOUNDS\\ANIMALS\\CROW\\CROW_DEATH.WAV",
+          "sha256": "ea65e5ee85e5201112aab17980e61972443fd39731e92d89e1eef84ce2030762",
+          "wavSha256": "7647c58e4b05aec6ad834d206f4a75f9e9de59a6fe6066f981ca77d8fc1ee290",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 29440
+        },
+        {
+          "id": "e13b449793fe99c89a186d14156e2c6d",
+          "source": "SOUNDS\\ANIMALS\\DEER_SELECT.WAV",
+          "sha256": "e13b449793fe99c89a186d14156e2c6dd8d27794a670dcaac0feda48405bad84",
+          "wavSha256": "465fe1833ee0138e0684e2adb78dc1e9f88be2d1dc5dc414db8e319d0c5b4231",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 28864
+        },
+        {
+          "id": "e089e7a783a821999e44c306042ea7b0",
+          "source": "SOUNDS\\VOICES\\GDRUID\\I KNOW THE TIME OF MY DEATH.WAV",
+          "sha256": "e089e7a783a821999e44c306042ea7b0c60b76bed4c9d69672868a1f86653806",
+          "wavSha256": "988baaa19e65149bc2ece356b352ec06f83d26848f9fddb7a1a09d4825aeca14",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 93440
+        },
+        {
+          "id": "8cf8f32d5169a899eace465c1d7e0f69",
+          "source": "SOUNDS\\VOICES\\GDRUID\\LEARN THE WAYS OF LIFE.WAV",
+          "sha256": "8cf8f32d5169a899eace465c1d7e0f6978e7cc72fc59d253f2d24defa575f52c",
+          "wavSha256": "d2c4065f1c3a6922f3b76fd51e06e4bdcf6f734dad8a6cad18309a3d2caeffb8",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 129280
+        },
+        {
+          "id": "a54732da898bcc2076c3822702548c3e",
+          "source": "SOUNDS\\VOICES\\GDRUID\\LET ME KNOW.WAV",
+          "sha256": "a54732da898bcc2076c3822702548c3ef2b096c88a078a207669321c740fa584",
+          "wavSha256": "f7e6f066a285f2027debcd3759eede0403e30250ced9f541009694513dd03006",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 46848
+        },
+        {
+          "id": "d0b7d0cd41ce85679ef8bef8403e1c9e",
+          "source": "SOUNDS\\VOICES\\GDRUID\\SERVE THE PEOPLE.WAV",
+          "sha256": "d0b7d0cd41ce85679ef8bef8403e1c9ef2bb08d0e211f933f2b5d18a04d83705",
+          "wavSha256": "e6c5df5e9a6dbc0db1c974ccf5714ed315b7b95180da2cbf407f2e45d226fdbb",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 79616
+        },
+        {
+          "id": "258dca1dc385106a5139ff4e5d66e7fa",
+          "source": "SOUNDS\\VOICES\\GDRUID\\UNDERSTAND NATURE.WAV",
+          "sha256": "258dca1dc385106a5139ff4e5d66e7fada7c69322af385cfad06019836a94aef",
+          "wavSha256": "1b62dee36427fd836757362944ff289750cb512e5d4792896fded75956e99210",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 81472
+        },
+        {
+          "id": "a086b381ddf6f823e32531662f7ffc0f",
+          "source": "SOUNDS\\ANIMALS\\EAGLE\\EAGLE_COMMAND.WAV",
+          "sha256": "a086b381ddf6f823e32531662f7ffc0fdbd9e3a60fd19cff4cffe3888698e940",
+          "wavSha256": "49ad3f2814dada373c2a8c4851037e16280cdc420ef483a42390ccf83341f72e",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 89342
+        },
+        {
+          "id": "bb2afd18f9528a7dad690e8acfc27e14",
+          "source": "SOUNDS\\ANIMALS\\EAGLE\\EAGLE_DEATH.WAV",
+          "sha256": "bb2afd18f9528a7dad690e8acfc27e1432470a56a5ae758ed0cbebae9cb86214",
+          "wavSha256": "211f538435b58e88697edf699ee142852e73d22bfe49c182486c5f8dc816b9e5",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 69632
+        },
+        {
+          "id": "a238f068ad4a6c410133250b862a86b5",
+          "source": "SOUNDS\\VOICES\\GARCHER\\I'M THE HUNTER THEY ARE THE PREY.WAV",
+          "sha256": "a238f068ad4a6c410133250b862a86b52fbd0ca2f10e7e5dd81ba7cd2ed7a879",
+          "wavSha256": "fda5aa8314af0194e67ef70342fd94641cd65b1fb221e7be5bc7fbe33fdaea75",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 99328
+        },
+        {
+          "id": "aab2cf8b068be7e79f8b8c454b4ee3d0",
+          "source": "SOUNDS\\VOICES\\GARCHER\\LET ME SHOW YOU MY AIM.WAV",
+          "sha256": "aab2cf8b068be7e79f8b8c454b4ee3d0816717753fa8f8a3b6bd220e86f8d659",
+          "wavSha256": "a3f4957340c7f949b46810de636cc349a70c87032d8412379d784346e8c9408c",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 65536
+        },
+        {
+          "id": "105cadc02e5cd1a90cd07bb837083107",
+          "source": "SOUNDS\\VOICES\\GARCHER\\MY QUIVER IS FULL.WAV",
+          "sha256": "105cadc02e5cd1a90cd07bb8370831072a541efbb17a4e82e6e68bdb9723a849",
+          "wavSha256": "ed31eb742c81de11b76374e6010b21e03a698f34af34127de2927f4d61ce0322",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 55424
+        },
+        {
+          "id": "762e2a7216e3eb01d209028436f7781c",
+          "source": "SOUNDS\\VOICES\\GARCHER\\PRACTICE IS OVER.WAV",
+          "sha256": "762e2a7216e3eb01d209028436f7781c6a9e2a7c4466cb69990622c0ca222a8a",
+          "wavSha256": "f8f081b56e3a8969f0415e5ac009fe64f0734463b1bc8a76b97ac297598bade3",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 51456
+        },
+        {
+          "id": "33a34612684a22ec74b20a2a218a2b2f",
+          "source": "SOUNDS\\VOICES\\GARCHER\\READY TO SHOOT.WAV",
+          "sha256": "33a34612684a22ec74b20a2a218a2b2f12affc7d7ee4bb0aac6b5be7a61cd8e0",
+          "wavSha256": "faae11eabf4dd2a81ebfaaa0249769a3cee29323d8832d855ce609903968dbd9",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 47867
+        },
+        {
+          "id": "4173666e88b1342edb66d39f1359a784",
+          "source": "SOUNDS\\FIGHT\\ARROW 1.WAV",
+          "sha256": "4173666e88b1342edb66d39f1359a7845a330630ca608d01e6664ad002f9551a",
+          "wavSha256": "90d71fa4427bbd121b582ae49a7d5c84df4ec7c24e1bab8d004328bf7f9b8e4b",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 4279
+        },
+        {
+          "id": "62ee7727cf317b8ab40ef2fce51c8a25",
+          "source": "SOUNDS\\FIGHT\\ARROW 2.WAV",
+          "sha256": "62ee7727cf317b8ab40ef2fce51c8a25b7e1aef0f2d8e7fa7e1d2d7bf46e962b",
+          "wavSha256": "d30832bcacc2283ab875d3e10effa3ec153fd55acd22f53a10011defe9d897b5",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 4381
+        },
+        {
+          "id": "9166cd490b93a0fe92a6bb1aa4cc423b",
+          "source": "SOUNDS\\FIGHT\\ARROW 3.WAV",
+          "sha256": "9166cd490b93a0fe92a6bb1aa4cc423be9ac256f6b70b4d75a50743205eefd0b",
+          "wavSha256": "b7260c52a44b58208d81486020f09c0668ca89ea9ce41bc46a332472031396c9",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 3804
+        },
+        {
+          "id": "fc5c8441027ff8b0405908aa379699c5",
+          "source": "SOUNDS\\FIGHT\\ARROW 4.WAV",
+          "sha256": "fc5c8441027ff8b0405908aa379699c53b4348136a7c6bc0017a2b95398453ff",
+          "wavSha256": "dbb2fa7dff6adc6485b6f2817cd8df39e80783812118ab0508f07916417cb12e",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 3031
+        },
+        {
+          "id": "957c484bf526e4c7e3ba0a7dc00378ea",
+          "source": "SOUNDS\\FIGHT\\ARROW 5.WAV",
+          "sha256": "957c484bf526e4c7e3ba0a7dc00378ea2a804fde3b21c67e6848ca9ef40b8158",
+          "wavSha256": "b80cdf591be9456c9b047905b95b9f161e6632b8a2afe6cbb8475c3fe0d783ac",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 2963
+        },
+        {
+          "id": "4554ae960bc4b6289bd483e24d5c9569",
+          "source": "SOUNDS\\FIGHT\\ARROW 6.WAV",
+          "sha256": "4554ae960bc4b6289bd483e24d5c95696bac95d122f0061c3e236e9ec30922dc",
+          "wavSha256": "390725e256077814525990298319efd014cf953c1a4c0c069cee18b4ab961353",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 3140
+        },
+        {
+          "id": "556de23bafff2bdb48bab49227f59c0f",
+          "source": "SOUNDS\\FIGHT\\ARROW 7.WAV",
+          "sha256": "556de23bafff2bdb48bab49227f59c0f96faaea5ef7072edba73ece8b1f03dd8",
+          "wavSha256": "a021b8ef16d08d308189b6d61633f1b9bba10be055ddc3af06d3ea38744d867f",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 3439
+        },
+        {
+          "id": "8c9c00ab2a16f652fdd109070fedd5a6",
+          "source": "SOUNDS\\FIGHT\\ARROW 8.WAV",
+          "sha256": "8c9c00ab2a16f652fdd109070fedd5a6bf2ec20799e1103f24e6fde4b9ebb9d6",
+          "wavSha256": "ebd290147c3c39df730d3e4a974b0a8c3fbdf29b5a113008e9439ede19b215e7",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 9933
+        },
+        {
+          "id": "ce4095464e62b062db4f5a98a61180ad",
+          "source": "SOUNDS\\FIGHT\\ARROW V1.WAV",
+          "sha256": "ce4095464e62b062db4f5a98a61180ade59bafa764a3fbed59184b43bec9298e",
+          "wavSha256": "cd622d78bb7b72c3461da2ba2fdf9b4c820f782dc44eeed9af041db1c154109e",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 5099
+        },
+        {
+          "id": "802f784ef8e157d36251fb408ed79009",
+          "source": "SOUNDS\\FIGHT\\ARROW V2.WAV",
+          "sha256": "802f784ef8e157d36251fb408ed790097968195e8157e3607770634e94aac893",
+          "wavSha256": "fbd57dd93604aa00db5219c80e1ac1bcefbcd26e948c207292e283b0ab0dd3dc",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 5776
+        },
+        {
+          "id": "fa779765b806fb442eca49d2f1d6632c",
+          "source": "SOUNDS\\FIGHT\\ARROW V3.WAV",
+          "sha256": "fa779765b806fb442eca49d2f1d6632c6490b1f5b095c37e495ad22ec8f8befc",
+          "wavSha256": "ab106a15458894c51b32e10853628d7e12d01341758f50e938652c49360c0757",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 7753
+        },
+        {
+          "id": "55b8d8897640a2c53ee88f75c6c4a369",
+          "source": "SOUNDS\\FIGHT\\ARROW V4.WAV",
+          "sha256": "55b8d8897640a2c53ee88f75c6c4a36999f8c52d742f12e62fd7197e8e9269ca",
+          "wavSha256": "ccc5ca2240e4625d7424384e722fa7652f919a508dc48d704c1711f55b924b44",
+          "channels": 1,
+          "rate": 22050,
+          "frames": 4562
+        },
+        {
+          "id": "5adf0aab20d7223fa37daa60cdf56d1c",
+          "source": "SOUNDS\\VOICES\\GAXEMAN\\I HUGER FOR BATTLE.WAV",
+          "sha256": "5adf0aab20d7223fa37daa60cdf56d1c5e47f28272f8c8735dfdc5735b45c1e4",
+          "wavSha256": "159f8440710d1aa911ac2dee832e0bd4b9a6c993dabaffc0a8b2eed68d82c0aa",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 48384
+        },
+        {
+          "id": "ea94760457b3de6b901de02d51f1c841",
+          "source": "SOUNDS\\VOICES\\GAXEMAN\\I'VE KILLED MANY.WAV",
+          "sha256": "ea94760457b3de6b901de02d51f1c84130dce466938be5b4d8a3a7cee0a17959",
+          "wavSha256": "81e23cf467142c4a0988e2e53d9088a4b21cf6d947cf6c53279714a01a64d75b",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 34816
+        },
+        {
+          "id": "c7eaa61dd105e69d934241cd388e6d6d",
+          "source": "SOUNDS\\VOICES\\GAXEMAN\\JUST SHARPENED MY AXE.WAV",
+          "sha256": "c7eaa61dd105e69d934241cd388e6d6d94bee7f08d1c2a6322f6b0d84b4a3266",
+          "wavSha256": "3563ca8aa8b1e9f091a3b7e7cacdce22ec589f723b7a52f2049c1a4d883bc8cb",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 51456
+        },
+        {
+          "id": "97ca5dbc4d7bb694b6ea2e3472a38b33",
+          "source": "SOUNDS\\VOICES\\GAXEMAN\\LET ME AT THEM.WAV",
+          "sha256": "97ca5dbc4d7bb694b6ea2e3472a38b331bd47afd26a9708ada6d7a0f4e1452f7",
+          "wavSha256": "9dc2e3cd9dd126e37e6c81dcf98f307ae0cb8e319cedf19fbfb8fc8ea3edc9fb",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 34624
+        },
+        {
+          "id": "f0aa6e4ca9a03cc4f06574dca426ab98",
+          "source": "SOUNDS\\VOICES\\GAXEMAN\\THE NEXT ONE IS MINE.WAV",
+          "sha256": "f0aa6e4ca9a03cc4f06574dca426ab98823e1ebed8d47e3ec72414d2e7552140",
+          "wavSha256": "9997406b708b4e259402dcfe5b8f4c8e47759c459fdf286a27a3930ec741be5d",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 45398
+        },
+        {
+          "id": "0f4fb708a94f92a1f2285622e2fa2ff5",
+          "source": "SOUNDS\\DEATH\\GHOST_DIE.WAV",
+          "sha256": "0f4fb708a94f92a1f2285622e2fa2ff56e4ea8cd00d986969437859427b21d9e",
+          "wavSha256": "434212087770ac010e203832de3ac8f9b6b162196a0b11c4afaf7ceb20f36f23",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 84494
+        },
+        {
+          "id": "e6ac20339e74f5f85222218e7868bfe2",
+          "source": "SOUNDS\\VOICES\\GHERO\\FOLLOW MY LEAD.WAV",
+          "sha256": "e6ac20339e74f5f85222218e7868bfe2b5a5b2ae6d8c35262ae9fc0f113411af",
+          "wavSha256": "6dc1152f0f7c231ffc4676637e702c87b74183d97f8e7e66d5c38c16ed665d66",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 66432
+        },
+        {
+          "id": "430ae666183423cdbcc500bf47d7be89",
+          "source": "SOUNDS\\VOICES\\GHERO\\I KNOW THESE LANDS.WAV",
+          "sha256": "430ae666183423cdbcc500bf47d7be89bccc3aeefd3a922084217e1b75d0bb24",
+          "wavSha256": "3f072090bdaf61b659c1b4ee3a883af708e04b721ca21f4e4fe53bf76012bba0",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 76672
+        },
+        {
+          "id": "d1b2019ba94f91a228786f74201785ac",
+          "source": "SOUNDS\\VOICES\\GHERO\\I LEAD ARMIES.WAV",
+          "sha256": "d1b2019ba94f91a228786f74201785ac988116bfed3b9915a9ecbaf5092daf47",
+          "wavSha256": "3a33a9fc5478599f50e0faaee360cbd397ca6c4dc754ac9bafe37de90f4abfc5",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 68608
+        },
+        {
+          "id": "d7480915f913e28a84dc792826d34c11",
+          "source": "SOUNDS\\VOICES\\GHERO\\I NEED MORE MEN.WAV",
+          "sha256": "d7480915f913e28a84dc792826d34c11da92cc847ab3f37cd25e2767c1d5864a",
+          "wavSha256": "d6ffa06288b9b84ad78dd8dc2735dd7b1e78718c954afd82c5ca82f3deee1d52",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 62080
+        },
+        {
+          "id": "6fa0bd8ce862ca84528ee2ba677d8667",
+          "source": "SOUNDS\\VOICES\\GHERO\\TRUE LEADERS ARE RARE.WAV",
+          "sha256": "6fa0bd8ce862ca84528ee2ba677d8667c94f2704e6936760e802cbecb332082c",
+          "wavSha256": "1585b5b0838982ed0643010c0945176e93a1544e0d28298311cac7ba2fd8685c",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 80640
+        },
+        {
+          "id": "65eced09e75f50e495aee77840f767eb",
+          "source": "SOUNDS\\VOICES\\GFEMALEHERO\\FOLLOW MY LEAD.WAV",
+          "sha256": "65eced09e75f50e495aee77840f767eb58eb25ead10daf6d4088b895878936cd",
+          "wavSha256": "d76c56c95d2b7b990838e1d59999331185a664a22388592b643d94dab238b10c",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 59776
+        },
+        {
+          "id": "541011006133a6bcb522600f488f7fee",
+          "source": "SOUNDS\\VOICES\\GFEMALEHERO\\I KNOW THESE LANDS.WAV",
+          "sha256": "541011006133a6bcb522600f488f7fee07e2dc7666d6564c785c367e935d1ce4",
+          "wavSha256": "7d5f565d26ecdfa7f843a89fef2969c43bfc05227d3624397ff64278f754bdcc",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 67200
+        },
+        {
+          "id": "2fc4a68d6fceffd16dfd7f77ace3539c",
+          "source": "SOUNDS\\VOICES\\GFEMALEHERO\\I LEAD ARMIES.WAV",
+          "sha256": "2fc4a68d6fceffd16dfd7f77ace3539cd54ba6362fb62e63ddd425b81d7899f2",
+          "wavSha256": "8e227c99b51ffa34a76573307373da4819f28ee513c4498e671a98dbd4de4a0d",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 67072
+        },
+        {
+          "id": "6fa097a29301609c2167d04f4ddf7de5",
+          "source": "SOUNDS\\VOICES\\GFEMALEHERO\\I NEED MORE MEN.WAV",
+          "sha256": "6fa097a29301609c2167d04f4ddf7de5fedc4111184a64dd9a0cea5628263133",
+          "wavSha256": "67c71c5eb1ed452dd3701340fb673a9e00efac7d030eabff595ca18b36ab76f3",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 64000
+        },
+        {
+          "id": "0c79a6053bdce1d4592afb2b8e0e600f",
+          "source": "SOUNDS\\VOICES\\GFEMALEHERO\\TRUE LEADERS ARE RARE.WAV",
+          "sha256": "0c79a6053bdce1d4592afb2b8e0e600f0792f05658ea42f2663621bb5f7d7e1f",
+          "wavSha256": "9c5cecec6c6dd61800e1f1c97169aacf808d8adc44aff858cc184390723a1af6",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 70528
+        },
+        {
+          "id": "f2cf4d772882b9b7e32209df883f490e",
+          "source": "SOUNDS\\VOICES\\GHORSEMAN\\DEATH OR GLORY.WAV",
+          "sha256": "f2cf4d772882b9b7e32209df883f490e01503a33ded5a1c1be03679de7aa2b9f",
+          "wavSha256": "eee3fe8266509a7ce6d4880be48c9995934610f28779418ae29ed5cee9cf728e",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 78592
+        },
+        {
+          "id": "48f12132eaceea1ae074ee8e575c711b",
+          "source": "SOUNDS\\VOICES\\GHORSEMAN\\I DON'T APPROVE.WAV",
+          "sha256": "48f12132eaceea1ae074ee8e575c711b6e1f85304532b776baf4764fe7c9d2ad",
+          "wavSha256": "9ee02563a6abf7ed08ed4937cacca346c0540c013447a36322c59526201fa7cb",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 50560
+        },
+        {
+          "id": "8c42dde412d955ee6264ef00924974a2",
+          "source": "SOUNDS\\VOICES\\GHORSEMAN\\IT IS MY HONOR.WAV",
+          "sha256": "8c42dde412d955ee6264ef00924974a29132fc2f81c3f93214b65815be7bc7b8",
+          "wavSha256": "27090d9ef850e6f04b0bbe824878a002bec18347d19014e509d96163a276d5f9",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 64256
+        },
+        {
+          "id": "f89deec6fdd9e3a871a3c73911bfff70",
+          "source": "SOUNDS\\VOICES\\GHORSEMAN\\I'VE DONE THIS BEFORE.WAV",
+          "sha256": "f89deec6fdd9e3a871a3c73911bfff70cee72631bee60fbec2c9d810c499b12b",
+          "wavSha256": "62d659c2e307ffa469048475185e1096eea201fdec03b0803cf7be765a1eb535",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 67712
+        },
+        {
+          "id": "eadc4ac38fc0eb4bf169600e3f8044dc",
+          "source": "SOUNDS\\VOICES\\GHORSEMAN\\YOU CAN TRUST ME.WAV",
+          "sha256": "eadc4ac38fc0eb4bf169600e3f8044dcdd8e00f51b7f813debd1f5ee90fe88ec",
+          "wavSha256": "f7da481520c85650c5975e5e0b14dbd6faff90e63536b907bd40dfeb42095fc4",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 56320
+        },
+        {
+          "id": "bfff063a6d4dedc730f855a92a1de43d",
+          "source": "SOUNDS\\VOICES\\GSPEARMAN\\A SPEAR WILL NEVER FAIL YOU.WAV",
+          "sha256": "bfff063a6d4dedc730f855a92a1de43dd4cfc63f89dbd2f46afa7944f95f5315",
+          "wavSha256": "3fb953f33ac1887e9b5681668a4ba3710e2307b769f322433ceda6ae58d1e565",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 65152
+        },
+        {
+          "id": "432fa3c84621c9b21b0c59b85fadaee7",
+          "source": "SOUNDS\\VOICES\\GSPEARMAN\\AGAIN.WAV",
+          "sha256": "432fa3c84621c9b21b0c59b85fadaee7d113cb7bc1e2ecda6149d2fa25213300",
+          "wavSha256": "3954a966cdf7e229a814969a969e2d75820f0d9a3844b18cf5eb095017abc7d4",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 25536
+        },
+        {
+          "id": "48e896e1627fe9ef63c383eee6945f9c",
+          "source": "SOUNDS\\VOICES\\GSPEARMAN\\AS YOU COMMAND.WAV",
+          "sha256": "48e896e1627fe9ef63c383eee6945f9ccdab1548da67be61e8f3517ea7eb70a7",
+          "wavSha256": "c36b01a2c38c146789d26dfdf7f2a6b47a8dc80142a718c864e2f732364e9fbc",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 46144
+        },
+        {
+          "id": "63321c3c1c3454856763bcacab39d544",
+          "source": "SOUNDS\\VOICES\\GSPEARMAN\\LET'S NOT HASTE.WAV",
+          "sha256": "63321c3c1c3454856763bcacab39d544a24af0ea8e4f5bf93c3667019b2d0c79",
+          "wavSha256": "2833097e55b930648b62b4b255ed5694710db0f4fca826af13c52dd1449d9a21",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 44224
+        },
+        {
+          "id": "2ead8d7d8656d4a091d9d68df2317a6d",
+          "source": "SOUNDS\\VOICES\\GSPEARMAN\\YOU BETTER BE RIGHT.WAV",
+          "sha256": "2ead8d7d8656d4a091d9d68df2317a6d1e9f98f78fd3d0f8c3f0f28719acf8ce",
+          "wavSha256": "8e742ccc8a3c05914d07e24e0367bbbb874ef068de3150102009a63244c98747",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 52352
+        },
+        {
+          "id": "10e685c98514010d05a47088f9f9ee0b",
+          "source": "SOUNDS\\PIKE\\PIKE1.WAV",
+          "sha256": "10e685c98514010d05a47088f9f9ee0b87c2d01364aa74ee38405c00f664d7f1",
+          "wavSha256": "b5eeb9c260bb03fa901237cd895ffb02513306a262988c2498bbf154da9b4733",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 31296
+        },
+        {
+          "id": "e27e354f3f1bec19d678e72a99dbb7fd",
+          "source": "SOUNDS\\PIKE\\PIKE2.WAV",
+          "sha256": "e27e354f3f1bec19d678e72a99dbb7fd567470505f2ceb44127d6ef6f94eab66",
+          "wavSha256": "73e4fe6610591b8cb05f06b2a722e6e59d63cda53dca72ee1521eaf9ec98ee9e",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 26112
+        },
+        {
+          "id": "2b16a653d5bdfe0a5255e6947ffa1156",
+          "source": "SOUNDS\\PIKE\\PIKE3.WAV",
+          "sha256": "2b16a653d5bdfe0a5255e6947ffa1156421f8bfa680fa20b25b0631b248c3f40",
+          "wavSha256": "4f7574528eb4fc7b82353d672439fb7d9848ad1defd6c777ac4e12e2636b559c",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 11808
+        },
+        {
+          "id": "9d9c5497b4e8b73d7cc6b818599f5a5c",
+          "source": "SOUNDS\\PIKE\\PIKE4.WAV",
+          "sha256": "9d9c5497b4e8b73d7cc6b818599f5a5ca46db8f0925888db6f1fdeaedaa042a9",
+          "wavSha256": "a3f9e02c3a93d37629d31da4845a8edff5f93f681fa4e53c356e5c4c5ec3ea33",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 16320
+        },
+        {
+          "id": "252b34022d7c3ee8b0ebfaefb05d1399",
+          "source": "SOUNDS\\PIKE\\PIKE5.WAV",
+          "sha256": "252b34022d7c3ee8b0ebfaefb05d1399cfc902c8063b0ebd1a2a4d97e0b09400",
+          "wavSha256": "db0e6ba582721104ab91d62b7c2c75a786cbaed3ba8c6eaeb954cac104ade6c4",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 17216
+        },
+        {
+          "id": "ee83057459ddf4dbcefd741fdf8f7cf3",
+          "source": "SOUNDS\\PIKE\\PIKE6.WAV",
+          "sha256": "ee83057459ddf4dbcefd741fdf8f7cf3bf7529427625a6f21422fd25c9ff9759",
+          "wavSha256": "30c7d45fb7aaad6a50e3fa1d39879c9f056361155ab7c527103fd35c6c9795ad",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 10624
+        },
+        {
+          "id": "c45f24394abe7cb390a374668b28ce0b",
+          "source": "SOUNDS\\PIKE\\PIKE7.WAV",
+          "sha256": "c45f24394abe7cb390a374668b28ce0b61dfbb410377271bd4b3d3309d64aa8a",
+          "wavSha256": "2c2d24d85e20827bea576c274b266952d93c8e31c4aee4604c987348b9d04876",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 8448
+        },
+        {
+          "id": "a0c3c433103cb156670f933df91f2209",
+          "source": "SOUNDS\\PIKE\\PIKE8.WAV",
+          "sha256": "a0c3c433103cb156670f933df91f22092e8397f43680c4ecbce0f8e2d9c0d452",
+          "wavSha256": "1726d4af66b3a07fd1692a80d6babb1c26fd8321a8f738166e1715429b6f99d4",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 17280
+        },
+        {
+          "id": "98beabb12284a08ea67561f6ee6892fb",
+          "source": "SOUNDS\\PIKE\\PIKE9.WAV",
+          "sha256": "98beabb12284a08ea67561f6ee6892fb31fad6c18327496264b6a912553b7b77",
+          "wavSha256": "40a6a08797f8ea452ea6cb287c8efa4083fe0be705872f590a1de94d6ed7bc37",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 8848
+        },
+        {
+          "id": "2d9682c9ef1129d54c946413ade418dc",
+          "source": "SOUNDS\\PIKE\\PIKE10.WAV",
+          "sha256": "2d9682c9ef1129d54c946413ade418dcda9eb0657dac75c567eb52dd29d10547",
+          "wavSha256": "5f517c8c3cdab66fa40fd2a728be94e9cfe8ca2f8a0a36bbd7ebdbbee62664a6",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 13632
+        },
+        {
+          "id": "d098de6f6b6de92ad5f88010fc8aa145",
+          "source": "SOUNDS\\VOICES\\GSWORDSMAN\\IF YOU SAY SO.WAV",
+          "sha256": "d098de6f6b6de92ad5f88010fc8aa14533f8dd5e1ab073ac69a053b0af7c5c47",
+          "wavSha256": "369f0d4cdb309f7a27575bf30c9a8d64a9ac937aafb54c44f57dd077ef99e25a",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 40768
+        },
+        {
+          "id": "496a89becbb57dec761cac2d140bfe0d",
+          "source": "SOUNDS\\VOICES\\GSWORDSMAN\\MY BLADE IS THURSTY.WAV",
+          "sha256": "496a89becbb57dec761cac2d140bfe0d9fb900aae28e28c3b14cf90b1174d9be",
+          "wavSha256": "9cbc5090bae92e1551d3ea5214641c2bea55e3da631b0fc187702fe76f9b2faf",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 74240
+        },
+        {
+          "id": "b01db3a517e790c16f03e966eab1bba3",
+          "source": "SOUNDS\\VOICES\\GSWORDSMAN\\READY TO FIGHT.WAV",
+          "sha256": "b01db3a517e790c16f03e966eab1bba3f48f5da38fe19da5220e4afb30507904",
+          "wavSha256": "8a7b75fe9177b6a097b80e00cd5520b90bb904c05f4e406ae7a4e105078ecdfa",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 51200
+        },
+        {
+          "id": "cf71fde36ec4f62e10c652680fa7fd81",
+          "source": "SOUNDS\\VOICES\\GSWORDSMAN\\SHARP SWORD, CLEAN SHIELD.WAV",
+          "sha256": "cf71fde36ec4f62e10c652680fa7fd8148e27579cbc9963f52c24e68a4f65f5a",
+          "wavSha256": "00eaa19e6908184a942674115661e8f4cf6a3be76e550e3d37902a95530580a6",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 106496
+        },
+        {
+          "id": "2a25e2be68c92678e150aa143aff5d3c",
+          "source": "SOUNDS\\VOICES\\GSWORDSMAN\\YOU COMMAND.WAV",
+          "sha256": "2a25e2be68c92678e150aa143aff5d3cc4cd05dbf743d3fd92e9d3dde1d2f1cd",
+          "wavSha256": "3a64a78c4b0977b9b6988e8485969f86223da94654edd7ca49e30b2a4ccee9df",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 46080
+        },
+        {
+          "id": "52fc14af3b2f1af673c9945a3e60a7d2",
+          "source": "SOUNDS\\VOICES\\GVIKINGLORD\\I HEAL IN BATTLE.WAV",
+          "sha256": "52fc14af3b2f1af673c9945a3e60a7d26152e2e6f3101236c72b9954051db027",
+          "wavSha256": "6a0d2abaefa711d46f9e53bcd27bf689786b26698e68fca8bf4e17125bf54783",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 105472
+        },
+        {
+          "id": "8e12f5772670ab8c6ff058316a49884e",
+          "source": "SOUNDS\\VOICES\\GVIKINGLORD\\IN THE NAME OF ODIN.WAV",
+          "sha256": "8e12f5772670ab8c6ff058316a49884e1531fb6955ddcd03fcc0649aae837662",
+          "wavSha256": "1dcfdb077c6cfd71fd1b27c5a5a05ce4b63816c0533882357c26342de3ffc6f3",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 88960
+        },
+        {
+          "id": "3036d601329e88be613c0a2c6720b31e",
+          "source": "SOUNDS\\VOICES\\GVIKINGLORD\\LORD OF THE VIKINGS.WAV",
+          "sha256": "3036d601329e88be613c0a2c6720b31edf51d0211e3d4eebc2c2c6f50f200ba7",
+          "wavSha256": "6a3867dfc50f6f953678b72967a523b47db47d9ac04e8d1c2d0c83d6b3f3c875",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 90368
+        },
+        {
+          "id": "4ee7f6b970ba43dd7bacd2d0e673612a",
+          "source": "SOUNDS\\VOICES\\GVIKINGLORD\\MY HOME IS VALHALLA.WAV",
+          "sha256": "4ee7f6b970ba43dd7bacd2d0e673612a9a6875760d6b0508b222a6051a5586ed",
+          "wavSha256": "ee35081e7ff77ccb64265fc53bddbcc53a06c9b261266c2e4c615eed4e1c57f7",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 100352
+        },
+        {
+          "id": "8ecf98f2939cbc194c918aa7fc53e701",
+          "source": "SOUNDS\\VOICES\\GVIKINGLORD\\TRUST MY HAMMER.WAV",
+          "sha256": "8ecf98f2939cbc194c918aa7fc53e701de8b28ee25a1720d95084da313e6f982",
+          "wavSha256": "8afd0a8771373f010f9695cf2f89109b806e601a9d779ac1e77624e760799ba7",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 78208
+        },
+        {
+          "id": "f2cda4d7579b48ffce189df2ea7c5e56",
+          "source": "SOUNDS\\HAMMER\\HAMMER1.WAV",
+          "sha256": "f2cda4d7579b48ffce189df2ea7c5e560a58b062bf1f7db99ebc3d6a8d92419d",
+          "wavSha256": "57f94ab787206b7f46672eb9d483121e5ad071dab8028a0c1d35af11d1e871ab",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 28800
+        },
+        {
+          "id": "ed0100cc136d2c0be46a31f5c7ed8403",
+          "source": "SOUNDS\\HAMMER\\HAMMER2.WAV",
+          "sha256": "ed0100cc136d2c0be46a31f5c7ed8403ca57a08f6945ba931b1f65c212ba524e",
+          "wavSha256": "4511da68f49624d7ebdec279932b1df45c5d28e143736c485b7541d917c3c1d4",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 27904
+        },
+        {
+          "id": "4c57fda9d35c9b35f7a6f8ad04c885e3",
+          "source": "SOUNDS\\HAMMER\\HAMMER3.WAV",
+          "sha256": "4c57fda9d35c9b35f7a6f8ad04c885e37f1a8d95dd5985f1a38e2558d10fb2b6",
+          "wavSha256": "54111a087474f8ae2c38d81fcac815e1ba66acb4ea2b329d3a95497bc0a1bcf3",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 15328
+        },
+        {
+          "id": "157f6be3848a597e85495b8da65d7e82",
+          "source": "SOUNDS\\HAMMER\\HAMMER4.WAV",
+          "sha256": "157f6be3848a597e85495b8da65d7e825cae949a8e88514a74edd042f6997b00",
+          "wavSha256": "aa0299844f57931ea022ef3c9cc195c6bd990d925e60ef2aa70bb645f0854268",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 9024
+        },
+        {
+          "id": "05da021fcbbc7feef7d621808d7183e6",
+          "source": "SOUNDS\\HAMMER\\HAMMER5.WAV",
+          "sha256": "05da021fcbbc7feef7d621808d7183e604600180fb3a2bd5488739c14b87916f",
+          "wavSha256": "d8a7fa3310521556620e61dc5a6fd32836e557e7ed63a628f225dabfaa146211",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 12064
+        },
+        {
+          "id": "c126928dde680d5a163d43b851d5809f",
+          "source": "SOUNDS\\VOICES\\GMALEVILLAGER\\AHA1.WAV",
+          "sha256": "c126928dde680d5a163d43b851d5809f3f06f23a586c50afe58e87f592580ec9",
+          "wavSha256": "cf10c6ee68c7a8db39b71e8d42be7b88ecc006275483d46ed7efb6ef427b7e5c",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 23168
+        },
+        {
+          "id": "ab0b4c5a64795a4f43ee334bb60b4bec",
+          "source": "SOUNDS\\VOICES\\GMALEVILLAGER\\AHA2.WAV",
+          "sha256": "ab0b4c5a64795a4f43ee334bb60b4bec87b0b08740ffc7d5f26c48633932e650",
+          "wavSha256": "caa5d549c691f271ee32bf73a14a65b1352d1e251fe45e1dd7ff669efd464c85",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 19744
+        },
+        {
+          "id": "53d0414239e4ad74ff86e1037bc11b4e",
+          "source": "SOUNDS\\VOICES\\GMALEVILLAGER\\OK.WAV",
+          "sha256": "53d0414239e4ad74ff86e1037bc11b4e2024e646080a62999c7c90ef411d0c46",
+          "wavSha256": "7d6bfb7d9bcc4113ce7719d4a0149a7e5041653ddf4af370fa05ff971fd8b51b",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 32128
+        },
+        {
+          "id": "63f6af07a20a3e4964e30818378ab6e6",
+          "source": "SOUNDS\\VOICES\\GWWARRIOR\\I CAN FACE DEATH.WAV",
+          "sha256": "63f6af07a20a3e4964e30818378ab6e6cde5167b5ba2ea988f4a16fe9fc9df69",
+          "wavSha256": "92430d6be7679b9d88968404955acbb16abdc3f7c948be1a201b1706b4d83938",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 47200
+        },
+        {
+          "id": "cfaeca302454de467f7ad362da607f2c",
+          "source": "SOUNDS\\VOICES\\GWWARRIOR\\I'M ONE WITH THE SWORD.WAV",
+          "sha256": "cfaeca302454de467f7ad362da607f2c74fb9cbb84553354c5942bdafb72e005",
+          "wavSha256": "4c04af7a3d641e7367ae7d479f9d832b1b4b7923abdb8421c63626f18d7c4ec5",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 64128
+        },
+        {
+          "id": "330393e59774ffca5f5b92193fff2ff3",
+          "source": "SOUNDS\\VOICES\\GWWARRIOR\\JUST WATCH ME DO IT.WAV",
+          "sha256": "330393e59774ffca5f5b92193fff2ff38250201fa95152b14d32563719b93a54",
+          "wavSha256": "ca3cf367aeb9b98cc09bb5ef4cf674f7df8853ec49625a5917be2211a5a97c67",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 65664
+        },
+        {
+          "id": "2dc4ddad379f6ceb96457200f692412a",
+          "source": "SOUNDS\\VOICES\\GWWARRIOR\\SKILL IS THE KEY.WAV",
+          "sha256": "2dc4ddad379f6ceb96457200f692412a551e0e94c9252a3682d35543b07acfaa",
+          "wavSha256": "dc61b8b11baca096ca8a37da05129254730a859b81bdade6cda3b052eb69e86f",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 52736
+        },
+        {
+          "id": "23688fe3d1cad4df8cd019c47369ac93",
+          "source": "SOUNDS\\VOICES\\GWWARRIOR\\USE MY DEATH BLOW.WAV",
+          "sha256": "23688fe3d1cad4df8cd019c47369ac93d95c245e404d777d3e58f5c0fcc15b7a",
+          "wavSha256": "752584c4ff58451aef532b72662646e04114a81c6bf66c8fb574a50ad6429fb0",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 52736
+        },
+        {
+          "id": "d21afedc5b819e8cbf8ade4cbb8b399a",
+          "source": "SOUNDS\\VOICES\\GFEMALEVILLAGER\\OK1.WAV",
+          "sha256": "d21afedc5b819e8cbf8ade4cbb8b399a5a32e6aabd48352c18444c310ba52306",
+          "wavSha256": "551cb616ddf46c28824e0b97b16a2860eac1e2def023cfacf748d389c8802a18",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 28928
+        },
+        {
+          "id": "bbee449dc1c1be99b8430bddf58be9c3",
+          "source": "SOUNDS\\VOICES\\GFEMALEVILLAGER\\OK2.WAV",
+          "sha256": "bbee449dc1c1be99b8430bddf58be9c3fb63bbd9bb51ede5dc06e4880684f21d",
+          "wavSha256": "bdb60743804ec2846847c16fd1a1c649a042057a54691d574578fb139acb0eee",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 36288
+        },
+        {
+          "id": "a2b664e8e8971973d0b9d40a66c58dc4",
+          "source": "SOUNDS\\VOICES\\GFEMALEVILLAGER\\UHUM.WAV",
+          "sha256": "a2b664e8e8971973d0b9d40a66c58dc4cfbcdf7426cd78851beef068026ccac9",
+          "wavSha256": "84f3dc3e4448c97cd3f5bafc56e37c0be4a0e716acd3bd1b7c47fae84f23607a",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 25425
+        },
+        {
+          "id": "d227283e610ec6b1f747e30879b0fe13",
+          "source": "SOUNDS\\VOICES\\RARCHER\\ARCHERS HERE.WAV",
+          "sha256": "d227283e610ec6b1f747e30879b0fe13c350bdb7cbd013cda0a6bf91ddf35df5",
+          "wavSha256": "a46eb12315b28996e01eaf42c2b208b4341e666dde419951c0e7080527e3f690",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 40192
+        },
+        {
+          "id": "60aef6e5b99d9bf401c69d7e64ccc48f",
+          "source": "SOUNDS\\VOICES\\RARCHER\\BOWS READY.WAV",
+          "sha256": "60aef6e5b99d9bf401c69d7e64ccc48f76f23bb8a99a08881a32f8a3ac5845a1",
+          "wavSha256": "2522f970a856d675b62aa18eb96b603a71f8400f018a32a75ba18ff914b886f4",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 39232
+        },
+        {
+          "id": "6ea5a27286153a33dcd7498ae66b3a27",
+          "source": "SOUNDS\\VOICES\\RARCHER\\I MISS MY HOME.WAV",
+          "sha256": "6ea5a27286153a33dcd7498ae66b3a277fce11e5a070651d90b75e24da47edad",
+          "wavSha256": "90cf9eca38f8c6410905624976f6ce0b265ba5a187631c10c50fb6088f51abf4",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 52864
+        },
+        {
+          "id": "e0eda1be10584b3389c0139e909a1b53",
+          "source": "SOUNDS\\VOICES\\RARCHER\\I'M TIRED OF THIS.WAV",
+          "sha256": "e0eda1be10584b3389c0139e909a1b5338766883d104534e1742f9c1d2c9dbb7",
+          "wavSha256": "7641b87f1d7446ddf3b060bceaea88783e7826188833dad87f468db3971896b7",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 68992
+        },
+        {
+          "id": "c0e3d6e177a067dc67c454b29c56ac38",
+          "source": "SOUNDS\\VOICES\\RARCHER\\WHAT ARE WE DOING.WAV",
+          "sha256": "c0e3d6e177a067dc67c454b29c56ac38e9cf9f43c2cf9d46efafe87cbb5f0f63",
+          "wavSha256": "0ff867aece4933d8e9cd34a517601857a63a003c00f6613a254721dd7db69387",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 51712
+        },
+        {
+          "id": "5b925f1a5d7a960bdca72ee66e43be10",
+          "source": "SOUNDS\\VOICES\\RGLADIATOR\\THERE'S NO WEAPON LIKE MINE.WAV",
+          "sha256": "5b925f1a5d7a960bdca72ee66e43be10661ebb7677d1eb190cee6b27d578a3d7",
+          "wavSha256": "be415ef1494710103c4755deac49fa96f4b70d31ce1d653b1a6731f6ca459f66",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 90368
+        },
+        {
+          "id": "a1016d1d4427b79969244adadd62a4e0",
+          "source": "SOUNDS\\VOICES\\RGLADIATOR\\WE FIGHT TO THE DEATH.WAV",
+          "sha256": "a1016d1d4427b79969244adadd62a4e0072eb27174b0adf0f56fcb733f8a1b06",
+          "wavSha256": "9563b925294e2bb1f5f2c1598da948f196312189f2c5e5aca7a566e8119d6d1b",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 73216
+        },
+        {
+          "id": "023ffc86167f60050df8cb4039ef36a3",
+          "source": "SOUNDS\\VOICES\\RGLADIATOR\\WE LIVE TO WIN.WAV",
+          "sha256": "023ffc86167f60050df8cb4039ef36a316510166cf3a2b994c2328b24a407442",
+          "wavSha256": "5ee98a5955bdde821bd7eff9cc753e31dd3aeeacc291c3d0cebc19fdcbfaa86d",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 52352
+        },
+        {
+          "id": "e324e8864a4332298011a8a62c2f891e",
+          "source": "SOUNDS\\VOICES\\RGLADIATOR\\WE MORTALS SALUTE YOU.WAV",
+          "sha256": "e324e8864a4332298011a8a62c2f891e4a7b4283482e19f4a16d940f3d561de7",
+          "wavSha256": "a15a99f02e462c135ec85f7338b94fe6e849a46c80e10d60b365f1a80a60f10b",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 96000
+        },
+        {
+          "id": "9bbf8466a8e16d1d80eea0d5a7440b5e",
+          "source": "SOUNDS\\VOICES\\RGLADIATOR\\WE WIN TO LIVE.WAV",
+          "sha256": "9bbf8466a8e16d1d80eea0d5a7440b5eddf039c12d5affb66e65d9213c313d06",
+          "wavSha256": "4ac6dbd6a84dd8ebc9a150886d1bbd310b41746680dd06a2bdf0b89b1f8405cb",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 57344
+        },
+        {
+          "id": "a4aa940fa5cf59477283c0054d77267e",
+          "source": "SOUNDS\\VOICES\\RHASTATUS\\FOLLOWING YOUR ORDERS.WAV",
+          "sha256": "a4aa940fa5cf59477283c0054d77267ea36cfd2fe7ae2eae5fe2f4206ed83542",
+          "wavSha256": "0bf7cfc56b5a78f842bfeb1995134281507a4ad7b5731cc56a663e8db27bce6e",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 57856
+        },
+        {
+          "id": "0891d3c805d44cf1d21981e78b5afd3d",
+          "source": "SOUNDS\\VOICES\\RHASTATUS\\LOOK OUT FOR DANGER.WAV",
+          "sha256": "0891d3c805d44cf1d21981e78b5afd3d2c1be5d7f8205cc78afcb06698238802",
+          "wavSha256": "198e96c6908b880dd085303132677140e1701e88eb4645bf020a84a2e74ebf76",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 59008
+        },
+        {
+          "id": "b77dcebe408cbf6c68e856c922d26f41",
+          "source": "SOUNDS\\VOICES\\RHASTATUS\\READY AS ALWAYS.WAV",
+          "sha256": "b77dcebe408cbf6c68e856c922d26f417cc395616fcde2afb8ea6ccc0b231977",
+          "wavSha256": "2c5cfbc4e8e5d646ff8548250e66788b1603640cd1bef4a056cc29a10005bd77",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 50048
+        },
+        {
+          "id": "cbfe86e7bebd031fd6a0878c7afbddcf",
+          "source": "SOUNDS\\VOICES\\RHASTATUS\\SHIELDS IN FRONT.WAV",
+          "sha256": "cbfe86e7bebd031fd6a0878c7afbddcf414357ae420057d7ee7df9495b958660",
+          "wavSha256": "6637c063a849ae186989548b3900e69949d5dad9c4618bad22119ffe2e9db0d2",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 64768
+        },
+        {
+          "id": "e4e5f229dbe12528ec283fb608978c81",
+          "source": "SOUNDS\\VOICES\\RHASTATUS\\SWORDS READY.WAV",
+          "sha256": "e4e5f229dbe12528ec283fb608978c81eb6f8f85580cbb4dadf94ef8fac20e7b",
+          "wavSha256": "e9c816615a6a1eeed23257b22a30c990b5ef8e97f88092cece210af3734dc714",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 43008
+        },
+        {
+          "id": "f8c308e543486f8de4b8889040ea8212",
+          "source": "SOUNDS\\VOICES\\RCHAMPION\\AN EYE FOR AN EYE.WAV",
+          "sha256": "f8c308e543486f8de4b8889040ea82120fae1c5c80aade1dd9cb5a08f5c2d419",
+          "wavSha256": "c4888a8c13c6d489262543f4750179c0df770cbc540f5288adc4e4589378f245",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 76288
+        },
+        {
+          "id": "4660721b72f358d81cea8aa7ed1848a0",
+          "source": "SOUNDS\\VOICES\\RCHAMPION\\DON'T ORDER ME.WAV",
+          "sha256": "4660721b72f358d81cea8aa7ed1848a0568be420635bcee22c244dcf34b19cf6",
+          "wavSha256": "362c54d924b846d8d2d2055e12d6bd8398dca405b7db43eb66cb85ecc17e8b37",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 56704
+        },
+        {
+          "id": "600c4d9f9b38dd230701b87ace64c504",
+          "source": "SOUNDS\\VOICES\\RCHAMPION\\FOR MARS.WAV",
+          "sha256": "600c4d9f9b38dd230701b87ace64c5045601fa4a4b54f86de88866a268729735",
+          "wavSha256": "06c22f109b869c231d9260ac4b76a523120f8ce40839dde94c9f0abc39cb59ea",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 60928
+        },
+        {
+          "id": "cf3d00083459cdacef6d4dc1aa475da9",
+          "source": "SOUNDS\\VOICES\\RCHAMPION\\I SMELL BLOOD.WAV",
+          "sha256": "cf3d00083459cdacef6d4dc1aa475da9a0ed53644a390e65bd26f59b39776518",
+          "wavSha256": "6f025c9725f1724520bcad667d8034d3af3aea818182efaa6989580cdc031f97",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 69248
+        },
+        {
+          "id": "7daccbc1a5cc4f9093cc4608c50b0f4a",
+          "source": "SOUNDS\\VOICES\\RCHAMPION\\I'M NO SLAVE.WAV",
+          "sha256": "7daccbc1a5cc4f9093cc4608c50b0f4a3d5b03e28b2d859c47e8909b6506f970",
+          "wavSha256": "acb0d2dc303bc765ba48936cb0ecee06a3377938875462c2f7ad4490f98c576e",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 58368
+        },
+        {
+          "id": "8e882dc8a77c895668d6d360d3edee68",
+          "source": "SOUNDS\\VOICES\\RPRAETORIAN\\ELITE GUARDS HERE.WAV",
+          "sha256": "8e882dc8a77c895668d6d360d3edee68af057876b91d7f9acda35a764e9961f5",
+          "wavSha256": "710fd0231756855bca9e732b957b08b9d16f142de11fed56eff429ed366db49c",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 51200
+        },
+        {
+          "id": "67b24b8251942354625b1490426ad377",
+          "source": "SOUNDS\\VOICES\\RPRAETORIAN\\I AM PRETORIAN.WAV",
+          "sha256": "67b24b8251942354625b1490426ad377df01c7883c04d6f43954660779fb5031",
+          "wavSha256": "41dcb92f9d560c6037c07eb06edfbc90ddee7c263891258885cbbc3cfd66c1cd",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 84736
+        },
+        {
+          "id": "77ea2e5a828ad88e104b3010134fa8a2",
+          "source": "SOUNDS\\VOICES\\RPRAETORIAN\\IT'S SAFE AROUND ME.WAV",
+          "sha256": "77ea2e5a828ad88e104b3010134fa8a2d1e16a3c8d2a037d7a5c900619b4fddc",
+          "wavSha256": "cc3cc5956fda8ccee07d3efb0723a1d43851f7cf161ec86bc09ae96a27290a41",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 68736
+        },
+        {
+          "id": "8fd812cc49bd0281f178d3923d304a89",
+          "source": "SOUNDS\\VOICES\\RPRAETORIAN\\REMEMBER YOU'RE MORTAL.WAV",
+          "sha256": "8fd812cc49bd0281f178d3923d304a89bdf9bfd5bc3ac406123593902488f487",
+          "wavSha256": "d4ac13cd25980bc289baf2d49e745cf42b3e41a3090ac7f9a43f9b4a98c26e16",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 86656
+        },
+        {
+          "id": "61fbce132da29f86fb01da81f50bf7ea",
+          "source": "SOUNDS\\VOICES\\RPRAETORIAN\\WE RULE THE WORLD.WAV",
+          "sha256": "61fbce132da29f86fb01da81f50bf7ea08e4b48e523529f08668dc43e56043a3",
+          "wavSha256": "8476b324e909b67b2001d72601bb4fc844d239539b52783eb8d7fa71effbe47d",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 55424
+        },
+        {
+          "id": "9bacbf24279a5ce2a19cc2e9ceeba925",
+          "source": "SOUNDS\\VOICES\\RPRIEST\\FEAR PLUTO.WAV",
+          "sha256": "9bacbf24279a5ce2a19cc2e9ceeba925e46f9c73a77085f4f144d234f5eaa715",
+          "wavSha256": "c526469290575d488f6d9d544df2f058e5b465204fc450c9cbefbab6fc6dabc7",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 68352
+        },
+        {
+          "id": "28743a2a416ecf95522d2a705bb5e0dc",
+          "source": "SOUNDS\\VOICES\\RPRIEST\\I'M TOO OLD FOR THIS.WAV",
+          "sha256": "28743a2a416ecf95522d2a705bb5e0dcb155dd68623113cd312176b8403f04dd",
+          "wavSha256": "6a578d7d40304402c12416b829a034cc26658c255f307bc70d14fc010587b8e8",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 72448
+        },
+        {
+          "id": "5772390911604d8c54e0e4e36a736af1",
+          "source": "SOUNDS\\VOICES\\RPRIEST\\STARTING THE RITUAL.WAV",
+          "sha256": "5772390911604d8c54e0e4e36a736af15a3ffcf615cf94fbfaf818cc09c2eaa3",
+          "wavSha256": "82ada193bf7491d231be28ce92bd6d84a1f4dbe09f110f70549682c567cf6cf3",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 77184
+        },
+        {
+          "id": "a7d323151f8d710a40ab937613e44e5b",
+          "source": "SOUNDS\\VOICES\\RPRIEST\\THE GODS BE WITH YOU.WAV",
+          "sha256": "a7d323151f8d710a40ab937613e44e5b65135b15e9b8ebdb93583c482c02e10a",
+          "wavSha256": "5824bd68056f26d9c0f1884677faf234923f8480ac755cf5823912ca8c2d9833",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 69120
+        },
+        {
+          "id": "e28a941c8e3c5b0b393596a53d8783dc",
+          "source": "SOUNDS\\VOICES\\RPRIEST\\WORSHIP JUPITER.WAV",
+          "sha256": "e28a941c8e3c5b0b393596a53d8783dc935a9036fc4591416c237383eea25ef4",
+          "wavSha256": "cd8e64c81e79f007a01b133228cccc38664d51f73527cea3b699b78491cf53cb",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 82176
+        },
+        {
+          "id": "f9c4e4bab7a027c4893b669f98b5112c",
+          "source": "SOUNDS\\VOICES\\RPRINCIPLE\\BE READY FOR ANYTHING.WAV",
+          "sha256": "f9c4e4bab7a027c4893b669f98b5112ccbd917f49b475a4359b7a1128813ad68",
+          "wavSha256": "044d326f33c4bb0cf8e034f0c29968b6a8d67ef3b3330e36a1e3fb3bff195fd8",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 72576
+        },
+        {
+          "id": "e25d2631afcb83a06bfb1ba55206ea78",
+          "source": "SOUNDS\\VOICES\\RPRINCIPLE\\MOVE QUIETLY.WAV",
+          "sha256": "e25d2631afcb83a06bfb1ba55206ea78deec836b686f9419e547a549edc0b3d9",
+          "wavSha256": "676d621c378e76c288a537fd69b6020eb8b8311178ab57201f89a3acf132d60f",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 56448
+        },
+        {
+          "id": "b11b046d184f100bf9f8a3524a08c2aa",
+          "source": "SOUNDS\\VOICES\\RPRINCIPLE\\WE FIGHT TO THE END.WAV",
+          "sha256": "b11b046d184f100bf9f8a3524a08c2aabd96b1796e5b535176835687a4c812c4",
+          "wavSha256": "9cbec19f22d06e8ec436fb42ce1430db7ff591e8697b1bcd62810cab3133b268",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 82560
+        },
+        {
+          "id": "badfa52460565ac3a8c8bb7027126669",
+          "source": "SOUNDS\\VOICES\\RPRINCIPLE\\WE'LL WIN AGAIN.WAV",
+          "sha256": "badfa52460565ac3a8c8bb702712666973039857c0e8dc0be17fafcff18b8ad7",
+          "wavSha256": "f80a759e34bb81d31e9a40437d69225d2dc864495a32eb049da5de7ef79d188a",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 40512
+        },
+        {
+          "id": "f41f04e6133b165e72d10639213d2f02",
+          "source": "SOUNDS\\VOICES\\RPRINCIPLE\\WE'VE WON MANY BATTLES.WAV",
+          "sha256": "f41f04e6133b165e72d10639213d2f02dbfad3839e24bc0a3c3318e79378c863",
+          "wavSha256": "56329fe68cdf761a61632541daa2b646374f92a1fb88539f590a731beceec726",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 77184
+        },
+        {
+          "id": "e7ed1081b977965918d362e38ea7f5b0",
+          "source": "SOUNDS\\VOICES\\RSCOUT\\LET'S RIDE.WAV",
+          "sha256": "e7ed1081b977965918d362e38ea7f5b07578a694b411596fc4f06134fcd3e035",
+          "wavSha256": "577bd62962c8e3bd7c643bb854fbd86045af6e74fe41254126bc08c7180952d1",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 29568
+        },
+        {
+          "id": "50472343bd07e6bfc816d21179e4fa4d",
+          "source": "SOUNDS\\VOICES\\RSCOUT\\RIDING ON HORSEBACK.WAV",
+          "sha256": "50472343bd07e6bfc816d21179e4fa4d5efce1248b8bd0f3618de464131697e5",
+          "wavSha256": "f0b4cbe29b30b98e2eeb7fc37310f760329b07accd4239554e1bfb903530d9e1",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 45440
+        },
+        {
+          "id": "971add58c510678fe019d2c1726d326d",
+          "source": "SOUNDS\\VOICES\\RSCOUT\\SCOUTING THE AREA.WAV",
+          "sha256": "971add58c510678fe019d2c1726d326d3e3534e66f7bdfe11487791fda6cfa5b",
+          "wavSha256": "1e3d4bc936b05d32054f0c1d2526f7587c900782f1a6abe6e14835af9c2e73ae",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 48896
+        },
+        {
+          "id": "2c655206d7c39d16c5ed1930850e0dd5",
+          "source": "SOUNDS\\VOICES\\RSCOUT\\SCOUTS HERE.WAV",
+          "sha256": "2c655206d7c39d16c5ed1930850e0dd542b56540900051a25dc916cdaece8636",
+          "wavSha256": "2e92368a741e5d4e07b9a7d8cc6231ab9f55685388600af93ac71374f24f0bf4",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 31168
+        },
+        {
+          "id": "6c26f9f334dc0bed286dc404e5e4121f",
+          "source": "SOUNDS\\VOICES\\RSCOUT\\SPEED IS OF ESSENCE.WAV",
+          "sha256": "6c26f9f334dc0bed286dc404e5e4121f5d88a444a8e0fe4e07981a0d5a754263",
+          "wavSha256": "b08b3c1148890dffd7093fdd3fbb2145783a038d5abb67472e7e30e0b64d7b71",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 60160
+        },
+        {
+          "id": "d4f3b934e733f845a9c8ca703e401e71",
+          "source": "SOUNDS\\VOICES\\RMALEVILLAGER\\AHA.WAV",
+          "sha256": "d4f3b934e733f845a9c8ca703e401e71e32f5309126f993be9bc11b27f9d4f8c",
+          "wavSha256": "bdc8196e4f84cb140330c71a7b3b5f0c52cdce6ba291f53238dbe17769b8e1b5",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 34240
+        },
+        {
+          "id": "de8d371dd2a7a9fad2402ee31194ced4",
+          "source": "SOUNDS\\VOICES\\RMALEVILLAGER\\UHUM.WAV",
+          "sha256": "de8d371dd2a7a9fad2402ee31194ced47a27ad1a19693c7f145c883c0e5b8a0c",
+          "wavSha256": "83ca65d47e9ccd3d1d551c880dba79d32ef9b131259a8d1c789cd409ab2e9b5d",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 25472
+        },
+        {
+          "id": "0209915acd038587f3102fc710fddc80",
+          "source": "SOUNDS\\VOICES\\RMALEVILLAGER\\YES.WAV",
+          "sha256": "0209915acd038587f3102fc710fddc80fb1cf47c0480b683ebd5f36c788b3da4",
+          "wavSha256": "ad489e321e1703d5cbdca1c12836260ae140dce357ea1f8c4cc56409e89f66d7",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 21568
+        },
+        {
+          "id": "0ad3ea3f9f9d04f7929388cc4d3566bf",
+          "source": "SOUNDS\\VOICES\\RFEMALEVILLAGER\\AHA.WAV",
+          "sha256": "0ad3ea3f9f9d04f7929388cc4d3566bf20851be452c8f6cbe1255c16245a6576",
+          "wavSha256": "31a7536f02f687a909500b3e61e0de8a62c4802f3f06a8937932380a55e3fd48",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 17824
+        },
+        {
+          "id": "912c9f4230bc1652e8165295fd416e1e",
+          "source": "SOUNDS\\VOICES\\RFEMALEVILLAGER\\YES1.WAV",
+          "sha256": "912c9f4230bc1652e8165295fd416e1e6cef0f1e8317d57265a07b03031ac3b2",
+          "wavSha256": "fed3d9c028e40df79617db2867f9757f0603848e02e62157fe41f054b06feb89",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 23872
+        },
+        {
+          "id": "fc855da0533956a2893664ff5a8da040",
+          "source": "SOUNDS\\VOICES\\RFEMALEVILLAGER\\YES2.WAV",
+          "sha256": "fc855da0533956a2893664ff5a8da040e171d4718f0c59f0c62ac7286e1c41a9",
+          "wavSha256": "9067f57315d3e8a3353c533cfafef78b177c79c68cf4e58cad3628160ab13d95",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 21888
+        },
+        {
+          "id": "f1e241e6978ca032362576159d20f138",
+          "source": "SOUNDS\\VOICES\\TEUTONARCHER\\FASTER, FASTER.WAV",
+          "sha256": "f1e241e6978ca032362576159d20f13856599cc3dc8a92a27b230d224a4f5140",
+          "wavSha256": "3b5df9300b27ed962c3e440d7b259d4624b41794115e3e885917f310c462371e",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 63104
+        },
+        {
+          "id": "f849ca83244bb13301d7162e2c6d586a",
+          "source": "SOUNDS\\VOICES\\TEUTONARCHER\\HORSEBACK SHOOTING IS MY SKILL.WAV",
+          "sha256": "f849ca83244bb13301d7162e2c6d586a7a5f58a8ef861fc13a4d6bec04536d08",
+          "wavSha256": "9330b361c7c2f2d40536d3866d76c9e89669b9fefc53d286bfec8e3f6ac704fb",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 90880
+        },
+        {
+          "id": "1e9cb94600977fd854bc11fe609dbfb6",
+          "source": "SOUNDS\\VOICES\\TEUTONARCHER\\I FIGHT BEST FROM AFAR.WAV",
+          "sha256": "1e9cb94600977fd854bc11fe609dbfb6587e3dd269872b34ad848b4481a97512",
+          "wavSha256": "e0991f28d279b9296c556615e480da0b5f2a175960ab840c3483407c939f1ef9",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 72320
+        },
+        {
+          "id": "a4fd55df2c97689486c57d94b6b03bcc",
+          "source": "SOUNDS\\VOICES\\TEUTONARCHER\\I HAVE NOTHING TO LOOSE.WAV",
+          "sha256": "a4fd55df2c97689486c57d94b6b03bccc681db8959c991cec9a36ba84e470c2a",
+          "wavSha256": "e1e3b5c0e0014d1952bc540d48dbbd808e29d0566cdc3b15cea8061f08dde1c0",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 67200
+        },
+        {
+          "id": "d967527dbb43a349d6bc167bd9647278",
+          "source": "SOUNDS\\VOICES\\TEUTONARCHER\\RAZE AND PLUNDER.WAV",
+          "sha256": "d967527dbb43a349d6bc167bd96472788190cfe37c05c20fba7114bdede45d23",
+          "wavSha256": "ee54d2f94796d5d15ffbf02193619ebad458ee310a09250eec803eedbb36afc7",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 54016
+        },
+        {
+          "id": "4f06fef40ef810444b4fb59f6cb4604e",
+          "source": "SOUNDS\\VOICES\\TEUTONHORSEMAN\\FAST LIKE THE WIND.WAV",
+          "sha256": "4f06fef40ef810444b4fb59f6cb4604eea61d559fe5251cc625e92750adb5319",
+          "wavSha256": "bf35d5d2da029946bbe2c3ea737e13b74d720b87a62c7493bc956b685a247029",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 55808
+        },
+        {
+          "id": "ae47c0a2eb120dad7df7c314d555ffee",
+          "source": "SOUNDS\\VOICES\\TEUTONHORSEMAN\\HIT AND RUN.WAV",
+          "sha256": "ae47c0a2eb120dad7df7c314d555ffee7b081e2bb86e02b5cdab31a17fd205cb",
+          "wavSha256": "cfe42fa915abf12d25c3e07a39b37a2ebc214c3e8f601d8c53704f772df37286",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 45632
+        },
+        {
+          "id": "bbd7eb3ab47e2e9ab3a22973698ee6ac",
+          "source": "SOUNDS\\VOICES\\TEUTONHORSEMAN\\I SMELL DANGER.WAV",
+          "sha256": "bbd7eb3ab47e2e9ab3a22973698ee6ac8872a9262c50e6ed8980e138606342ca",
+          "wavSha256": "d517bc0bd15d16a7b21b4cc4cb151c19ee746d6c1165d51bc6c0fd3a696c1783",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 78208
+        },
+        {
+          "id": "c61fb8882d65268b9a66389535a2b285",
+          "source": "SOUNDS\\VOICES\\TEUTONHORSEMAN\\SHOW NO MERCY.WAV",
+          "sha256": "c61fb8882d65268b9a66389535a2b285f59e01bfbdf72ffd121156f2b35466c0",
+          "wavSha256": "13b727d84f4640692a23ad11922190083faca552eddeeb051197affc857d5866",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 77824
+        },
+        {
+          "id": "fcd9924885b881f46682f2c3776cb939",
+          "source": "SOUNDS\\VOICES\\TEUTONHORSEMAN\\YAH, YAH, YAH.WAV",
+          "sha256": "fcd9924885b881f46682f2c3776cb93992a1ee7fa93f3cbc5f169b08b9cb0701",
+          "wavSha256": "430ed21798d73fe426d2c4b3915f5b8942b8ef052c87b1ab7b19b03ce1cb1265",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 79744
+        },
+        {
+          "id": "2828a6f837a04066ffd505dd1102e696",
+          "source": "SOUNDS\\ANIMALS\\WOLF\\WOLF_COMMAND.WAV",
+          "sha256": "2828a6f837a04066ffd505dd1102e6964b21a74718f3fd090e822c20aefc58e0",
+          "wavSha256": "11ca208c5153320d20672a925e422ff855191b2cb44c5839a095bf1f1f94ddaa",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 30897
+        },
+        {
+          "id": "c5fcfc1a266204749ed0e1b63097470b",
+          "source": "SOUNDS\\ANIMALS\\WOLF\\WOLF_DIE.WAV",
+          "sha256": "c5fcfc1a266204749ed0e1b63097470b909dfe2c5b549d002864ab9dc1ca2016",
+          "wavSha256": "b8b18932982bcfc2588ac98b5ce3d159c86f263c4c4905caec9ba26b0077bb33",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 89066
+        },
+        {
+          "id": "404547fd7d32241b5698e6255fa5d2cf",
+          "source": "SOUNDS\\ANIMALS\\WOLF\\WOLF_ATTACK1.WAV",
+          "sha256": "404547fd7d32241b5698e6255fa5d2cfe25997a7cd6270a9445efd42cdf5c91d",
+          "wavSha256": "95d2c2937867ca28fe41f168255583f0d986f469f87c3d98c90207b5bc0b9ebf",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 75288
+        },
+        {
+          "id": "ca5e0f3e5295dd5fa76d5c630191fc10",
+          "source": "SOUNDS\\ANIMALS\\WOLF\\WOLF_ATTACK2.WAV",
+          "sha256": "ca5e0f3e5295dd5fa76d5c630191fc102e5fecd7fcb92abd1e9cf5a9f82d4308",
+          "wavSha256": "ecffed46e051ec7ae192efafed4f9e6a7020da56214122756d241a3c8fb888b3",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 70923
+        },
+        {
+          "id": "99f108e9dc4bd3f3ed45dcad170c4f0f",
+          "source": "SOUNDS\\ANIMALS\\WOLF\\WOLF_ATTACK3.WAV",
+          "sha256": "99f108e9dc4bd3f3ed45dcad170c4f0f98661bb6734b5bd081d87d74fd2a79aa",
+          "wavSha256": "631bdf3a06e3d0069fcac37438e6533b81b1467693b4ddfc94d35d8dd072ed23",
+          "channels": 1,
+          "rate": 44100,
+          "frames": 67840
+        }
+      ],
+      "groups": [
+        {
+          "id": "assets\\sounds\\animals\\deer_select.wav",
+          "variants": [
+            {
+              "id": "e13b449793fe99c89a186d14156e2c6d",
+              "weight": 100
+            }
+          ]
+        },
+        {
+          "id": "assets\\sounds\\animals\\wolf\\wolf_command.wav",
+          "variants": [
+            {
+              "id": "2828a6f837a04066ffd505dd1102e696",
+              "weight": 100
+            }
+          ]
+        },
+        {
+          "id": "assets\\sounds\\animals\\wolf\\wolf_die.wav",
+          "variants": [
+            {
+              "id": "c5fcfc1a266204749ed0e1b63097470b",
+              "weight": 100
+            }
+          ]
+        },
+        {
+          "id": "assets\\sounds\\death\\ghost_die.wav",
+          "variants": [
+            {
+              "id": "0f4fb708a94f92a1f2285622e2fa2ff5",
+              "weight": 100
+            }
+          ]
+        },
+        {
+          "id": "assets\\sounds\\effects\\catapult_attack.wav",
+          "variants": [
+            {
+              "id": "8929401dc3a2d6acd04d61bacfdf05b1",
+              "weight": 100
+            }
+          ]
+        },
+        {
+          "id": "assets\\sounds\\effects\\catapult_die.wav",
+          "variants": [
+            {
+              "id": "5ddc8d4c62e20b8a4c290c86374e90d4",
+              "weight": 100
+            }
+          ]
+        },
+        {
+          "id": "data\\sound entities\\crow_command.xml",
+          "variants": [
+            {
+              "id": "710d2a0b81ac343cb38ad3989a1a7f55",
+              "weight": 100
+            }
+          ]
+        },
+        {
+          "id": "data\\sound entities\\crow_death.xml",
+          "variants": [
+            {
+              "id": "ea65e5ee85e5201112aab17980e61972",
+              "weight": 100
+            }
+          ]
+        },
+        {
+          "id": "data\\sound entities\\eagle_command.xml",
+          "variants": [
+            {
+              "id": "a086b381ddf6f823e32531662f7ffc0f",
+              "weight": 100
+            }
+          ]
+        },
+        {
+          "id": "data\\sound entities\\eagle_death.xml",
+          "variants": [
+            {
+              "id": "bb2afd18f9528a7dad690e8acfc27e14",
+              "weight": 100
+            }
+          ]
+        },
+        {
+          "id": "data\\sound entities\\voicegarcher.xml",
+          "variants": [
+            {
+              "id": "a238f068ad4a6c410133250b862a86b5",
+              "weight": 20
+            },
+            {
+              "id": "aab2cf8b068be7e79f8b8c454b4ee3d0",
+              "weight": 20
+            },
+            {
+              "id": "105cadc02e5cd1a90cd07bb837083107",
+              "weight": 20
+            },
+            {
+              "id": "762e2a7216e3eb01d209028436f7781c",
+              "weight": 20
+            },
+            {
+              "id": "33a34612684a22ec74b20a2a218a2b2f",
+              "weight": 20
+            }
+          ]
+        },
+        {
+          "id": "data\\sound entities\\voicegaxeman.xml",
+          "variants": [
+            {
+              "id": "5adf0aab20d7223fa37daa60cdf56d1c",
+              "weight": 20
+            },
+            {
+              "id": "ea94760457b3de6b901de02d51f1c841",
+              "weight": 20
+            },
+            {
+              "id": "c7eaa61dd105e69d934241cd388e6d6d",
+              "weight": 20
+            },
+            {
+              "id": "97ca5dbc4d7bb694b6ea2e3472a38b33",
+              "weight": 20
+            },
+            {
+              "id": "f0aa6e4ca9a03cc4f06574dca426ab98",
+              "weight": 20
+            }
+          ]
+        },
+        {
+          "id": "data\\sound entities\\voicegdruid.xml",
+          "variants": [
+            {
+              "id": "e089e7a783a821999e44c306042ea7b0",
+              "weight": 20
+            },
+            {
+              "id": "8cf8f32d5169a899eace465c1d7e0f69",
+              "weight": 20
+            },
+            {
+              "id": "a54732da898bcc2076c3822702548c3e",
+              "weight": 20
+            },
+            {
+              "id": "d0b7d0cd41ce85679ef8bef8403e1c9e",
+              "weight": 20
+            },
+            {
+              "id": "258dca1dc385106a5139ff4e5d66e7fa",
+              "weight": 20
+            }
+          ]
+        },
+        {
+          "id": "data\\sound entities\\voicegfemalehero.xml",
+          "variants": [
+            {
+              "id": "65eced09e75f50e495aee77840f767eb",
+              "weight": 20
+            },
+            {
+              "id": "541011006133a6bcb522600f488f7fee",
+              "weight": 20
+            },
+            {
+              "id": "2fc4a68d6fceffd16dfd7f77ace3539c",
+              "weight": 20
+            },
+            {
+              "id": "6fa097a29301609c2167d04f4ddf7de5",
+              "weight": 20
+            },
+            {
+              "id": "0c79a6053bdce1d4592afb2b8e0e600f",
+              "weight": 20
+            }
+          ]
+        },
+        {
+          "id": "data\\sound entities\\voicegfemalevillager.xml",
+          "variants": [
+            {
+              "id": "d21afedc5b819e8cbf8ade4cbb8b399a",
+              "weight": 33
+            },
+            {
+              "id": "bbee449dc1c1be99b8430bddf58be9c3",
+              "weight": 33
+            },
+            {
+              "id": "a2b664e8e8971973d0b9d40a66c58dc4",
+              "weight": 33
+            }
+          ]
+        },
+        {
+          "id": "data\\sound entities\\voiceghero.xml",
+          "variants": [
+            {
+              "id": "e6ac20339e74f5f85222218e7868bfe2",
+              "weight": 20
+            },
+            {
+              "id": "430ae666183423cdbcc500bf47d7be89",
+              "weight": 20
+            },
+            {
+              "id": "d1b2019ba94f91a228786f74201785ac",
+              "weight": 20
+            },
+            {
+              "id": "d7480915f913e28a84dc792826d34c11",
+              "weight": 20
+            },
+            {
+              "id": "6fa0bd8ce862ca84528ee2ba677d8667",
+              "weight": 20
+            }
+          ]
+        },
+        {
+          "id": "data\\sound entities\\voiceghorseman.xml",
+          "variants": [
+            {
+              "id": "f2cf4d772882b9b7e32209df883f490e",
+              "weight": 20
+            },
+            {
+              "id": "48f12132eaceea1ae074ee8e575c711b",
+              "weight": 20
+            },
+            {
+              "id": "8c42dde412d955ee6264ef00924974a2",
+              "weight": 20
+            },
+            {
+              "id": "f89deec6fdd9e3a871a3c73911bfff70",
+              "weight": 20
+            },
+            {
+              "id": "eadc4ac38fc0eb4bf169600e3f8044dc",
+              "weight": 20
+            }
+          ]
+        },
+        {
+          "id": "data\\sound entities\\voicegmalevillager.xml",
+          "variants": [
+            {
+              "id": "c126928dde680d5a163d43b851d5809f",
+              "weight": 33
+            },
+            {
+              "id": "ab0b4c5a64795a4f43ee334bb60b4bec",
+              "weight": 33
+            },
+            {
+              "id": "53d0414239e4ad74ff86e1037bc11b4e",
+              "weight": 33
+            }
+          ]
+        },
+        {
+          "id": "data\\sound entities\\voicegspearman.xml",
+          "variants": [
+            {
+              "id": "bfff063a6d4dedc730f855a92a1de43d",
+              "weight": 20
+            },
+            {
+              "id": "432fa3c84621c9b21b0c59b85fadaee7",
+              "weight": 20
+            },
+            {
+              "id": "48e896e1627fe9ef63c383eee6945f9c",
+              "weight": 20
+            },
+            {
+              "id": "63321c3c1c3454856763bcacab39d544",
+              "weight": 20
+            },
+            {
+              "id": "2ead8d7d8656d4a091d9d68df2317a6d",
+              "weight": 20
+            }
+          ]
+        },
+        {
+          "id": "data\\sound entities\\voicegswordsman.xml",
+          "variants": [
+            {
+              "id": "d098de6f6b6de92ad5f88010fc8aa145",
+              "weight": 20
+            },
+            {
+              "id": "496a89becbb57dec761cac2d140bfe0d",
+              "weight": 20
+            },
+            {
+              "id": "b01db3a517e790c16f03e966eab1bba3",
+              "weight": 20
+            },
+            {
+              "id": "cf71fde36ec4f62e10c652680fa7fd81",
+              "weight": 20
+            },
+            {
+              "id": "2a25e2be68c92678e150aa143aff5d3c",
+              "weight": 20
+            }
+          ]
+        },
+        {
+          "id": "data\\sound entities\\voicegvikinglord.xml",
+          "variants": [
+            {
+              "id": "52fc14af3b2f1af673c9945a3e60a7d2",
+              "weight": 20
+            },
+            {
+              "id": "8e12f5772670ab8c6ff058316a49884e",
+              "weight": 20
+            },
+            {
+              "id": "3036d601329e88be613c0a2c6720b31e",
+              "weight": 20
+            },
+            {
+              "id": "4ee7f6b970ba43dd7bacd2d0e673612a",
+              "weight": 20
+            },
+            {
+              "id": "8ecf98f2939cbc194c918aa7fc53e701",
+              "weight": 20
+            }
+          ]
+        },
+        {
+          "id": "data\\sound entities\\voicegwwarrior.xml",
+          "variants": [
+            {
+              "id": "63f6af07a20a3e4964e30818378ab6e6",
+              "weight": 20
+            },
+            {
+              "id": "cfaeca302454de467f7ad362da607f2c",
+              "weight": 20
+            },
+            {
+              "id": "330393e59774ffca5f5b92193fff2ff3",
+              "weight": 20
+            },
+            {
+              "id": "2dc4ddad379f6ceb96457200f692412a",
+              "weight": 20
+            },
+            {
+              "id": "23688fe3d1cad4df8cd019c47369ac93",
+              "weight": 20
+            }
+          ]
+        },
+        {
+          "id": "data\\sound entities\\voicelarax.xml",
+          "variants": [
+            {
+              "id": "e6ac20339e74f5f85222218e7868bfe2",
+              "weight": 1
+            },
+            {
+              "id": "430ae666183423cdbcc500bf47d7be89",
+              "weight": 1
+            },
+            {
+              "id": "d1b2019ba94f91a228786f74201785ac",
+              "weight": 1
+            },
+            {
+              "id": "d7480915f913e28a84dc792826d34c11",
+              "weight": 1
+            },
+            {
+              "id": "6fa0bd8ce862ca84528ee2ba677d8667",
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "id": "data\\sound entities\\voicerarcher.xml",
+          "variants": [
+            {
+              "id": "d227283e610ec6b1f747e30879b0fe13",
+              "weight": 20
+            },
+            {
+              "id": "60aef6e5b99d9bf401c69d7e64ccc48f",
+              "weight": 20
+            },
+            {
+              "id": "6ea5a27286153a33dcd7498ae66b3a27",
+              "weight": 20
+            },
+            {
+              "id": "e0eda1be10584b3389c0139e909a1b53",
+              "weight": 20
+            },
+            {
+              "id": "c0e3d6e177a067dc67c454b29c56ac38",
+              "weight": 20
+            }
+          ]
+        },
+        {
+          "id": "data\\sound entities\\voicerchampion.xml",
+          "variants": [
+            {
+              "id": "f8c308e543486f8de4b8889040ea8212",
+              "weight": 20
+            },
+            {
+              "id": "4660721b72f358d81cea8aa7ed1848a0",
+              "weight": 20
+            },
+            {
+              "id": "600c4d9f9b38dd230701b87ace64c504",
+              "weight": 20
+            },
+            {
+              "id": "cf3d00083459cdacef6d4dc1aa475da9",
+              "weight": 20
+            },
+            {
+              "id": "7daccbc1a5cc4f9093cc4608c50b0f4a",
+              "weight": 20
+            }
+          ]
+        },
+        {
+          "id": "data\\sound entities\\voicerfemalevillager.xml",
+          "variants": [
+            {
+              "id": "0ad3ea3f9f9d04f7929388cc4d3566bf",
+              "weight": 33
+            },
+            {
+              "id": "912c9f4230bc1652e8165295fd416e1e",
+              "weight": 33
+            },
+            {
+              "id": "fc855da0533956a2893664ff5a8da040",
+              "weight": 33
+            }
+          ]
+        },
+        {
+          "id": "data\\sound entities\\voicergladiator.xml",
+          "variants": [
+            {
+              "id": "5b925f1a5d7a960bdca72ee66e43be10",
+              "weight": 20
+            },
+            {
+              "id": "a1016d1d4427b79969244adadd62a4e0",
+              "weight": 20
+            },
+            {
+              "id": "023ffc86167f60050df8cb4039ef36a3",
+              "weight": 20
+            },
+            {
+              "id": "e324e8864a4332298011a8a62c2f891e",
+              "weight": 20
+            },
+            {
+              "id": "9bbf8466a8e16d1d80eea0d5a7440b5e",
+              "weight": 20
+            }
+          ]
+        },
+        {
+          "id": "data\\sound entities\\voicerhastatus.xml",
+          "variants": [
+            {
+              "id": "a4aa940fa5cf59477283c0054d77267e",
+              "weight": 20
+            },
+            {
+              "id": "0891d3c805d44cf1d21981e78b5afd3d",
+              "weight": 20
+            },
+            {
+              "id": "b77dcebe408cbf6c68e856c922d26f41",
+              "weight": 20
+            },
+            {
+              "id": "cbfe86e7bebd031fd6a0878c7afbddcf",
+              "weight": 20
+            },
+            {
+              "id": "e4e5f229dbe12528ec283fb608978c81",
+              "weight": 20
+            }
+          ]
+        },
+        {
+          "id": "data\\sound entities\\voicerhero.xml",
+          "variants": [
+            {
+              "id": "b78b5e9248d96510710872ea86e12449",
+              "weight": 20
+            },
+            {
+              "id": "972264beba3af903e6c9569815f187b3",
+              "weight": 20
+            },
+            {
+              "id": "cf647a05712098c578815b391c961e08",
+              "weight": 20
+            },
+            {
+              "id": "aa7eccffddf2d440b831a55e135bb16f",
+              "weight": 20
+            },
+            {
+              "id": "2d233d39fd6e7028478abbbd23ba3def",
+              "weight": 20
+            }
+          ]
+        },
+        {
+          "id": "data\\sound entities\\voicermalevillager.xml",
+          "variants": [
+            {
+              "id": "d4f3b934e733f845a9c8ca703e401e71",
+              "weight": 33
+            },
+            {
+              "id": "de8d371dd2a7a9fad2402ee31194ced4",
+              "weight": 33
+            },
+            {
+              "id": "0209915acd038587f3102fc710fddc80",
+              "weight": 33
+            }
+          ]
+        },
+        {
+          "id": "data\\sound entities\\voicerpraetorian.xml",
+          "variants": [
+            {
+              "id": "8e882dc8a77c895668d6d360d3edee68",
+              "weight": 20
+            },
+            {
+              "id": "67b24b8251942354625b1490426ad377",
+              "weight": 20
+            },
+            {
+              "id": "77ea2e5a828ad88e104b3010134fa8a2",
+              "weight": 20
+            },
+            {
+              "id": "8fd812cc49bd0281f178d3923d304a89",
+              "weight": 20
+            },
+            {
+              "id": "61fbce132da29f86fb01da81f50bf7ea",
+              "weight": 20
+            }
+          ]
+        },
+        {
+          "id": "data\\sound entities\\voicerpriest.xml",
+          "variants": [
+            {
+              "id": "9bacbf24279a5ce2a19cc2e9ceeba925",
+              "weight": 20
+            },
+            {
+              "id": "28743a2a416ecf95522d2a705bb5e0dc",
+              "weight": 20
+            },
+            {
+              "id": "5772390911604d8c54e0e4e36a736af1",
+              "weight": 20
+            },
+            {
+              "id": "a7d323151f8d710a40ab937613e44e5b",
+              "weight": 20
+            },
+            {
+              "id": "e28a941c8e3c5b0b393596a53d8783dc",
+              "weight": 20
+            }
+          ]
+        },
+        {
+          "id": "data\\sound entities\\voicerprinciple.xml",
+          "variants": [
+            {
+              "id": "f9c4e4bab7a027c4893b669f98b5112c",
+              "weight": 20
+            },
+            {
+              "id": "e25d2631afcb83a06bfb1ba55206ea78",
+              "weight": 20
+            },
+            {
+              "id": "b11b046d184f100bf9f8a3524a08c2aa",
+              "weight": 20
+            },
+            {
+              "id": "badfa52460565ac3a8c8bb7027126669",
+              "weight": 20
+            },
+            {
+              "id": "f41f04e6133b165e72d10639213d2f02",
+              "weight": 20
+            }
+          ]
+        },
+        {
+          "id": "data\\sound entities\\voicerscout.xml",
+          "variants": [
+            {
+              "id": "e7ed1081b977965918d362e38ea7f5b0",
+              "weight": 20
+            },
+            {
+              "id": "50472343bd07e6bfc816d21179e4fa4d",
+              "weight": 20
+            },
+            {
+              "id": "971add58c510678fe019d2c1726d326d",
+              "weight": 20
+            },
+            {
+              "id": "2c655206d7c39d16c5ed1930850e0dd5",
+              "weight": 20
+            },
+            {
+              "id": "6c26f9f334dc0bed286dc404e5e4121f",
+              "weight": 20
+            }
+          ]
+        },
+        {
+          "id": "data\\sound entities\\voiceteutonarcher.xml",
+          "variants": [
+            {
+              "id": "f1e241e6978ca032362576159d20f138",
+              "weight": 20
+            },
+            {
+              "id": "f849ca83244bb13301d7162e2c6d586a",
+              "weight": 20
+            },
+            {
+              "id": "1e9cb94600977fd854bc11fe609dbfb6",
+              "weight": 20
+            },
+            {
+              "id": "a4fd55df2c97689486c57d94b6b03bcc",
+              "weight": 20
+            },
+            {
+              "id": "d967527dbb43a349d6bc167bd9647278",
+              "weight": 20
+            }
+          ]
+        },
+        {
+          "id": "data\\sound entities\\voiceteutonhorseman.xml",
+          "variants": [
+            {
+              "id": "4f06fef40ef810444b4fb59f6cb4604e",
+              "weight": 20
+            },
+            {
+              "id": "ae47c0a2eb120dad7df7c314d555ffee",
+              "weight": 20
+            },
+            {
+              "id": "bbd7eb3ab47e2e9ab3a22973698ee6ac",
+              "weight": 20
+            },
+            {
+              "id": "c61fb8882d65268b9a66389535a2b285",
+              "weight": 20
+            },
+            {
+              "id": "fcd9924885b881f46682f2c3776cb939",
+              "weight": 20
+            }
+          ]
+        },
+        {
+          "id": "horseunitdeath",
+          "variants": [
+            {
+              "id": "0ab2676b2c61a135fc7d3f19ed795c2d",
+              "weight": 7
+            },
+            {
+              "id": "0cbd127ce7730045f9d68ff37c74195c",
+              "weight": 7
+            },
+            {
+              "id": "a5e96baef60503e06c90e4a2a4448231",
+              "weight": 7
+            },
+            {
+              "id": "b7ff964a009dd3b3451962e9bd5ad58d",
+              "weight": 7
+            },
+            {
+              "id": "6fe8a30b61da533f6bb2b239331326b1",
+              "weight": 7
+            },
+            {
+              "id": "5ffdf4dfc95cb5f6b871d24eb13cebc5",
+              "weight": 7
+            },
+            {
+              "id": "4e0b3011523ad79b401aee67c93e4037",
+              "weight": 7
+            },
+            {
+              "id": "64e87c1eb83bfe0f6d3b9381f81c8733",
+              "weight": 7
+            },
+            {
+              "id": "1a84b2b3f8dedf184be690df56ab8d0f",
+              "weight": 7
+            },
+            {
+              "id": "6fe8a30b61da533f6bb2b239331326b1",
+              "weight": 7
+            },
+            {
+              "id": "6280e0915743dab09c2ce181b343d480",
+              "weight": 7
+            },
+            {
+              "id": "9753efcbadbe4f5dc8d3982867631b42",
+              "weight": 7
+            },
+            {
+              "id": "ffd8ce4605d63d5d4962495a2dcc7a7f",
+              "weight": 7
+            },
+            {
+              "id": "65c1b7f49cba0d335f951f53dccddb00",
+              "weight": 7
+            },
+            {
+              "id": "667aa63cbe49f543a5966583f633a654",
+              "weight": 7
+            },
+            {
+              "id": "b671bf9e798bb6e9b3ebc0b7724d9432",
+              "weight": 7
+            },
+            {
+              "id": "48b6fcba62903ae333daf2e48332d2ca",
+              "weight": 7
+            },
+            {
+              "id": "31cf2c924db259bc8e8ffe9184e63d1d",
+              "weight": 7
+            },
+            {
+              "id": "36f6affac032896cf516a855d33dc7da",
+              "weight": 7
+            },
+            {
+              "id": "3f9f547047a81fc62df93dfceb2b0160",
+              "weight": 7
+            }
+          ]
+        },
+        {
+          "id": "horseunitswordfight",
+          "variants": [
+            {
+              "id": "5c88e12cef1e72823fae2e5ad6a43532",
+              "weight": 7
+            },
+            {
+              "id": "e0d88855d0bcfefb8804bcdb3fdc8e88",
+              "weight": 6
+            },
+            {
+              "id": "62e7c64aab9de9154cef622e7aef2864",
+              "weight": 7
+            },
+            {
+              "id": "6bb7bd5fbcae97fb3171b0e967dac081",
+              "weight": 6
+            },
+            {
+              "id": "11187657f84ee43ee81369f722b773db",
+              "weight": 7
+            },
+            {
+              "id": "666b6d67853d94fea2b95273a5e57a0c",
+              "weight": 6
+            },
+            {
+              "id": "94e3120c7abcd512416a47af0ade6565",
+              "weight": 7
+            },
+            {
+              "id": "6ea196b47f4e357a28b092c74bcdb54f",
+              "weight": 6
+            },
+            {
+              "id": "d572e9b5febf5277d866e481c720e1e7",
+              "weight": 6
+            },
+            {
+              "id": "956a324b045f56d8779f0a1ef5b5bb6e",
+              "weight": 6
+            },
+            {
+              "id": "e1e61c82ed085bfe38b365fabc7621a7",
+              "weight": 6
+            },
+            {
+              "id": "56827c34231247b993746e4fc134f48e",
+              "weight": 6
+            },
+            {
+              "id": "d869a2c6ca85158bd06455982ff9d89f",
+              "weight": 6
+            },
+            {
+              "id": "82151c7d88bf549a1d31b234cee71aad",
+              "weight": 6
+            },
+            {
+              "id": "ffee7bb1a520b92d152203fd711785c8",
+              "weight": 6
+            },
+            {
+              "id": "7d28fbd79878eed0658c2b4fef5d62c5",
+              "weight": 6
+            },
+            {
+              "id": "bdd6d709b9831996aa970ba230cfddc7",
+              "weight": 7
+            },
+            {
+              "id": "a8936a4070b6fc8a9b54097f915bd51c",
+              "weight": 6
+            },
+            {
+              "id": "670eed9c13de59ca51e66c3647bea76f",
+              "weight": 7
+            },
+            {
+              "id": "4083a857a56f65caaa1c71f2f116a77b",
+              "weight": 6
+            },
+            {
+              "id": "f6c12713c088e309415e13a0d7b7644e",
+              "weight": 7
+            },
+            {
+              "id": "ba329b3221f204a780f34f4313b86512",
+              "weight": 6
+            },
+            {
+              "id": "cc8785877485285cc5b67831bd35ecd0",
+              "weight": 7
+            },
+            {
+              "id": "ab456eb1bc845cd1de441df387cbbe46",
+              "weight": 7
+            },
+            {
+              "id": "5fac5b2e3eff962890408f5cd16f690a",
+              "weight": 6
+            },
+            {
+              "id": "10665f7097d59bedda90451682296dca",
+              "weight": 7
+            },
+            {
+              "id": "de228072f55ab7cfd54b702027f0fab4",
+              "weight": 6
+            },
+            {
+              "id": "49ea0b7ebf0668aa3a3d7d246c41ddbd",
+              "weight": 7
+            },
+            {
+              "id": "309bf18efdb2a0c95610d51ebe27d6f3",
+              "weight": 6
+            },
+            {
+              "id": "74a3839594f252af95c7c228992cddef",
+              "weight": 7
+            },
+            {
+              "id": "730de02a4a84eae6d78a02aa8f301a7c",
+              "weight": 6
+            },
+            {
+              "id": "986a92c8988ca35d0d80b1828c2f5f80",
+              "weight": 6
+            },
+            {
+              "id": "24678896e667ed3d4196f1947b518d8f",
+              "weight": 6
+            },
+            {
+              "id": "e899521eaa8a778dccdc44774c26664f",
+              "weight": 6
+            },
+            {
+              "id": "ce0f1a95cfedcd2d6ce6bbfb72ccd6a6",
+              "weight": 6
+            }
+          ]
+        },
+        {
+          "id": "unitarrowfight",
+          "variants": [
+            {
+              "id": "4173666e88b1342edb66d39f1359a784",
+              "weight": 7
+            },
+            {
+              "id": "62ee7727cf317b8ab40ef2fce51c8a25",
+              "weight": 6
+            },
+            {
+              "id": "9166cd490b93a0fe92a6bb1aa4cc423b",
+              "weight": 7
+            },
+            {
+              "id": "fc5c8441027ff8b0405908aa379699c5",
+              "weight": 6
+            },
+            {
+              "id": "957c484bf526e4c7e3ba0a7dc00378ea",
+              "weight": 7
+            },
+            {
+              "id": "4554ae960bc4b6289bd483e24d5c9569",
+              "weight": 6
+            },
+            {
+              "id": "556de23bafff2bdb48bab49227f59c0f",
+              "weight": 7
+            },
+            {
+              "id": "8c9c00ab2a16f652fdd109070fedd5a6",
+              "weight": 6
+            },
+            {
+              "id": "ce4095464e62b062db4f5a98a61180ad",
+              "weight": 7
+            },
+            {
+              "id": "802f784ef8e157d36251fb408ed79009",
+              "weight": 6
+            },
+            {
+              "id": "fa779765b806fb442eca49d2f1d6632c",
+              "weight": 6
+            },
+            {
+              "id": "55b8d8897640a2c53ee88f75c6c4a369",
+              "weight": 6
+            }
+          ]
+        },
+        {
+          "id": "unitdeath",
+          "variants": [
+            {
+              "id": "0ab2676b2c61a135fc7d3f19ed795c2d",
+              "weight": 7
+            },
+            {
+              "id": "0cbd127ce7730045f9d68ff37c74195c",
+              "weight": 7
+            },
+            {
+              "id": "a5e96baef60503e06c90e4a2a4448231",
+              "weight": 7
+            },
+            {
+              "id": "b7ff964a009dd3b3451962e9bd5ad58d",
+              "weight": 7
+            },
+            {
+              "id": "6fe8a30b61da533f6bb2b239331326b1",
+              "weight": 7
+            },
+            {
+              "id": "5ffdf4dfc95cb5f6b871d24eb13cebc5",
+              "weight": 7
+            },
+            {
+              "id": "4e0b3011523ad79b401aee67c93e4037",
+              "weight": 7
+            },
+            {
+              "id": "64e87c1eb83bfe0f6d3b9381f81c8733",
+              "weight": 7
+            },
+            {
+              "id": "1a84b2b3f8dedf184be690df56ab8d0f",
+              "weight": 7
+            },
+            {
+              "id": "6fe8a30b61da533f6bb2b239331326b1",
+              "weight": 7
+            }
+          ]
+        },
+        {
+          "id": "unithammerfight",
+          "variants": [
+            {
+              "id": "f2cda4d7579b48ffce189df2ea7c5e56",
+              "weight": 20
+            },
+            {
+              "id": "ed0100cc136d2c0be46a31f5c7ed8403",
+              "weight": 20
+            },
+            {
+              "id": "4c57fda9d35c9b35f7a6f8ad04c885e3",
+              "weight": 20
+            },
+            {
+              "id": "157f6be3848a597e85495b8da65d7e82",
+              "weight": 20
+            },
+            {
+              "id": "05da021fcbbc7feef7d621808d7183e6",
+              "weight": 20
+            }
+          ]
+        },
+        {
+          "id": "unitpikefight",
+          "variants": [
+            {
+              "id": "10e685c98514010d05a47088f9f9ee0b",
+              "weight": 10
+            },
+            {
+              "id": "e27e354f3f1bec19d678e72a99dbb7fd",
+              "weight": 10
+            },
+            {
+              "id": "2b16a653d5bdfe0a5255e6947ffa1156",
+              "weight": 10
+            },
+            {
+              "id": "9d9c5497b4e8b73d7cc6b818599f5a5c",
+              "weight": 10
+            },
+            {
+              "id": "252b34022d7c3ee8b0ebfaefb05d1399",
+              "weight": 10
+            },
+            {
+              "id": "ee83057459ddf4dbcefd741fdf8f7cf3",
+              "weight": 10
+            },
+            {
+              "id": "c45f24394abe7cb390a374668b28ce0b",
+              "weight": 10
+            },
+            {
+              "id": "a0c3c433103cb156670f933df91f2209",
+              "weight": 10
+            },
+            {
+              "id": "98beabb12284a08ea67561f6ee6892fb",
+              "weight": 10
+            },
+            {
+              "id": "2d9682c9ef1129d54c946413ade418dc",
+              "weight": 10
+            }
+          ]
+        },
+        {
+          "id": "unitswordfight",
+          "variants": [
+            {
+              "id": "5c88e12cef1e72823fae2e5ad6a43532",
+              "weight": 7
+            },
+            {
+              "id": "e0d88855d0bcfefb8804bcdb3fdc8e88",
+              "weight": 6
+            },
+            {
+              "id": "62e7c64aab9de9154cef622e7aef2864",
+              "weight": 7
+            },
+            {
+              "id": "6bb7bd5fbcae97fb3171b0e967dac081",
+              "weight": 6
+            },
+            {
+              "id": "11187657f84ee43ee81369f722b773db",
+              "weight": 7
+            },
+            {
+              "id": "666b6d67853d94fea2b95273a5e57a0c",
+              "weight": 6
+            },
+            {
+              "id": "94e3120c7abcd512416a47af0ade6565",
+              "weight": 7
+            },
+            {
+              "id": "6ea196b47f4e357a28b092c74bcdb54f",
+              "weight": 6
+            },
+            {
+              "id": "d572e9b5febf5277d866e481c720e1e7",
+              "weight": 6
+            },
+            {
+              "id": "956a324b045f56d8779f0a1ef5b5bb6e",
+              "weight": 6
+            },
+            {
+              "id": "e1e61c82ed085bfe38b365fabc7621a7",
+              "weight": 6
+            },
+            {
+              "id": "56827c34231247b993746e4fc134f48e",
+              "weight": 6
+            },
+            {
+              "id": "d869a2c6ca85158bd06455982ff9d89f",
+              "weight": 6
+            },
+            {
+              "id": "82151c7d88bf549a1d31b234cee71aad",
+              "weight": 6
+            },
+            {
+              "id": "ffee7bb1a520b92d152203fd711785c8",
+              "weight": 6
+            },
+            {
+              "id": "7d28fbd79878eed0658c2b4fef5d62c5",
+              "weight": 6
+            },
+            {
+              "id": "bdd6d709b9831996aa970ba230cfddc7",
+              "weight": 7
+            },
+            {
+              "id": "a8936a4070b6fc8a9b54097f915bd51c",
+              "weight": 6
+            },
+            {
+              "id": "670eed9c13de59ca51e66c3647bea76f",
+              "weight": 7
+            },
+            {
+              "id": "4083a857a56f65caaa1c71f2f116a77b",
+              "weight": 6
+            },
+            {
+              "id": "f6c12713c088e309415e13a0d7b7644e",
+              "weight": 7
+            },
+            {
+              "id": "ba329b3221f204a780f34f4313b86512",
+              "weight": 6
+            },
+            {
+              "id": "cc8785877485285cc5b67831bd35ecd0",
+              "weight": 7
+            }
+          ]
+        },
+        {
+          "id": "wolfattack",
+          "variants": [
+            {
+              "id": "404547fd7d32241b5698e6255fa5d2cf",
+              "weight": 33
+            },
+            {
+              "id": "ca5e0f3e5295dd5fa76d5c630191fc10",
+              "weight": 33
+            },
+            {
+              "id": "99f108e9dc4bd3f3ed45dcad170c4f0f",
+              "weight": 33
+            }
+          ]
+        }
+      ],
+      "bindings": [
+        {
+          "id": "caesar",
+          "command": "data\\sound entities\\voicerhero.xml",
+          "die": "horseunitdeath",
+          "attack": "horseunitswordfight"
+        },
+        {
+          "id": "catapult",
+          "die": "assets\\sounds\\effects\\catapult_die.wav",
+          "attack": "assets\\sounds\\effects\\catapult_attack.wav"
+        },
+        {
+          "id": "crow",
+          "command": "data\\sound entities\\crow_command.xml",
+          "die": "data\\sound entities\\crow_death.xml"
+        },
+        {
+          "id": "deer",
+          "command": "assets\\sounds\\animals\\deer_select.wav",
+          "die": "assets\\sounds\\animals\\deer_select.wav"
+        },
+        {
+          "id": "dlleldoryn",
+          "command": "data\\sound entities\\voicegdruid.xml"
+        },
+        {
+          "id": "eagle",
+          "command": "data\\sound entities\\eagle_command.xml",
+          "die": "data\\sound entities\\eagle_death.xml"
+        },
+        {
+          "id": "garcher",
+          "command": "data\\sound entities\\voicegarcher.xml",
+          "die": "unitdeath",
+          "attack": "unitarrowfight"
+        },
+        {
+          "id": "gaulhero",
+          "die": "horseunitdeath",
+          "attack": "horseunitswordfight"
+        },
+        {
+          "id": "gaxeman",
+          "command": "data\\sound entities\\voicegaxeman.xml",
+          "die": "unitdeath",
+          "attack": "unitswordfight"
+        },
+        {
+          "id": "gghost",
+          "die": "assets\\sounds\\death\\ghost_die.wav"
+        },
+        {
+          "id": "ghero01",
+          "command": "data\\sound entities\\voiceghero.xml",
+          "die": "horseunitdeath",
+          "attack": "horseunitswordfight"
+        },
+        {
+          "id": "ghero02",
+          "command": "data\\sound entities\\voiceghero.xml",
+          "die": "horseunitdeath",
+          "attack": "horseunitswordfight"
+        },
+        {
+          "id": "ghero03",
+          "command": "data\\sound entities\\voiceghero.xml",
+          "die": "horseunitdeath",
+          "attack": "horseunitswordfight"
+        },
+        {
+          "id": "ghero20",
+          "command": "data\\sound entities\\voiceghero.xml",
+          "die": "horseunitdeath",
+          "attack": "horseunitswordfight"
+        },
+        {
+          "id": "ghero21",
+          "command": "data\\sound entities\\voiceghero.xml",
+          "die": "horseunitdeath",
+          "attack": "horseunitswordfight"
+        },
+        {
+          "id": "ghero22",
+          "command": "data\\sound entities\\voiceghero.xml",
+          "die": "horseunitdeath",
+          "attack": "horseunitswordfight"
+        },
+        {
+          "id": "ghero23",
+          "command": "data\\sound entities\\voicegfemalehero.xml",
+          "die": "horseunitdeath",
+          "attack": "horseunitswordfight"
+        },
+        {
+          "id": "ghero24",
+          "command": "data\\sound entities\\voiceghero.xml",
+          "die": "horseunitdeath",
+          "attack": "horseunitswordfight"
+        },
+        {
+          "id": "gherowoman",
+          "command": "data\\sound entities\\voicegfemalehero.xml",
+          "die": "horseunitdeath",
+          "attack": "horseunitswordfight"
+        },
+        {
+          "id": "ghorseman",
+          "command": "data\\sound entities\\voiceghorseman.xml",
+          "die": "horseunitdeath",
+          "attack": "horseunitswordfight"
+        },
+        {
+          "id": "gspearman",
+          "command": "data\\sound entities\\voicegspearman.xml",
+          "die": "unitdeath",
+          "attack": "unitpikefight"
+        },
+        {
+          "id": "gswordsman",
+          "command": "data\\sound entities\\voicegswordsman.xml",
+          "die": "unitdeath",
+          "attack": "unitswordfight"
+        },
+        {
+          "id": "gvikinglord",
+          "command": "data\\sound entities\\voicegvikinglord.xml",
+          "die": "unitdeath",
+          "attack": "unithammerfight"
+        },
+        {
+          "id": "gvillager",
+          "command": "data\\sound entities\\voicegmalevillager.xml"
+        },
+        {
+          "id": "gvillagerambient",
+          "command": "data\\sound entities\\voicegmalevillager.xml"
+        },
+        {
+          "id": "gwfighter",
+          "command": "data\\sound entities\\voicegwwarrior.xml",
+          "die": "unitdeath",
+          "attack": "unitswordfight"
+        },
+        {
+          "id": "gwvillager",
+          "command": "data\\sound entities\\voicegfemalevillager.xml"
+        },
+        {
+          "id": "gwvillagerambient",
+          "command": "data\\sound entities\\voicegfemalevillager.xml"
+        },
+        {
+          "id": "hero",
+          "die": "unitdeath",
+          "attack": "unitswordfight"
+        },
+        {
+          "id": "herofootman",
+          "die": "unitdeath",
+          "attack": "unitswordfight"
+        },
+        {
+          "id": "heromounted",
+          "die": "horseunitdeath",
+          "attack": "horseunitswordfight"
+        },
+        {
+          "id": "horse",
+          "die": "horseunitdeath",
+          "attack": "horseunitswordfight"
+        },
+        {
+          "id": "keltill",
+          "command": "data\\sound entities\\voiceghero.xml",
+          "die": "horseunitdeath",
+          "attack": "horseunitswordfight"
+        },
+        {
+          "id": "larax",
+          "command": "data\\sound entities\\voicelarax.xml",
+          "die": "horseunitdeath",
+          "attack": "horseunitswordfight"
+        },
+        {
+          "id": "melee",
+          "die": "unitdeath",
+          "attack": "unitswordfight"
+        },
+        {
+          "id": "nhero01",
+          "command": "data\\sound entities\\voiceghero.xml",
+          "die": "horseunitdeath",
+          "attack": "horseunitswordfight"
+        },
+        {
+          "id": "nhero02",
+          "command": "data\\sound entities\\voiceghero.xml",
+          "die": "horseunitdeath",
+          "attack": "horseunitswordfight"
+        },
+        {
+          "id": "ranged",
+          "die": "unitdeath",
+          "attack": "unitarrowfight"
+        },
+        {
+          "id": "rarcher",
+          "command": "data\\sound entities\\voicerarcher.xml",
+          "die": "unitdeath",
+          "attack": "unitarrowfight"
+        },
+        {
+          "id": "rgladiator",
+          "command": "data\\sound entities\\voicergladiator.xml",
+          "die": "unitdeath",
+          "attack": "unitpikefight"
+        },
+        {
+          "id": "rhastatus",
+          "command": "data\\sound entities\\voicerhastatus.xml",
+          "die": "unitdeath",
+          "attack": "unitswordfight"
+        },
+        {
+          "id": "rhero08",
+          "command": "data\\sound entities\\voicerhero.xml",
+          "die": "horseunitdeath",
+          "attack": "horseunitswordfight"
+        },
+        {
+          "id": "rhero09",
+          "command": "data\\sound entities\\voicerhero.xml",
+          "die": "horseunitdeath",
+          "attack": "horseunitswordfight"
+        },
+        {
+          "id": "rhero10",
+          "command": "data\\sound entities\\voicerhero.xml",
+          "die": "horseunitdeath",
+          "attack": "horseunitswordfight"
+        },
+        {
+          "id": "rhero11",
+          "command": "data\\sound entities\\voicerhero.xml",
+          "die": "horseunitdeath",
+          "attack": "horseunitswordfight"
+        },
+        {
+          "id": "rhero20",
+          "command": "data\\sound entities\\voicerhero.xml",
+          "die": "horseunitdeath",
+          "attack": "horseunitswordfight"
+        },
+        {
+          "id": "rhero21",
+          "command": "data\\sound entities\\voicerhero.xml",
+          "die": "horseunitdeath",
+          "attack": "horseunitswordfight"
+        },
+        {
+          "id": "rhero22",
+          "command": "data\\sound entities\\voicerhero.xml",
+          "die": "horseunitdeath",
+          "attack": "horseunitswordfight"
+        },
+        {
+          "id": "rhero23",
+          "command": "data\\sound entities\\voicerhero.xml",
+          "die": "horseunitdeath",
+          "attack": "horseunitswordfight"
+        },
+        {
+          "id": "rhero24",
+          "command": "data\\sound entities\\voicerhero.xml",
+          "die": "horseunitdeath",
+          "attack": "horseunitswordfight"
+        },
+        {
+          "id": "rhero6",
+          "command": "data\\sound entities\\voicerhero.xml",
+          "die": "horseunitdeath",
+          "attack": "horseunitswordfight"
+        },
+        {
+          "id": "rliberatus",
+          "command": "data\\sound entities\\voicerchampion.xml",
+          "die": "unitdeath",
+          "attack": "unitswordfight"
+        },
+        {
+          "id": "romanhero",
+          "command": "data\\sound entities\\voicerhero.xml",
+          "die": "horseunitdeath",
+          "attack": "horseunitswordfight"
+        },
+        {
+          "id": "rpraetorian",
+          "command": "data\\sound entities\\voicerpraetorian.xml",
+          "die": "unitdeath",
+          "attack": "unitpikefight"
+        },
+        {
+          "id": "rpriest",
+          "command": "data\\sound entities\\voicerpriest.xml"
+        },
+        {
+          "id": "rprinciple",
+          "command": "data\\sound entities\\voicerprinciple.xml",
+          "die": "unitdeath",
+          "attack": "unitpikefight"
+        },
+        {
+          "id": "rscout",
+          "command": "data\\sound entities\\voicerscout.xml",
+          "die": "horseunitdeath",
+          "attack": "horseunitswordfight"
+        },
+        {
+          "id": "rvillager",
+          "command": "data\\sound entities\\voicermalevillager.xml"
+        },
+        {
+          "id": "rvillagerambient",
+          "command": "data\\sound entities\\voicermalevillager.xml"
+        },
+        {
+          "id": "rwvillager",
+          "command": "data\\sound entities\\voicerfemalevillager.xml"
+        },
+        {
+          "id": "rwvillagerambient",
+          "command": "data\\sound entities\\voicerfemalevillager.xml"
+        },
+        {
+          "id": "shipl",
+          "die": "unitdeath",
+          "attack": "unitarrowfight"
+        },
+        {
+          "id": "teutonarcher",
+          "command": "data\\sound entities\\voiceteutonarcher.xml",
+          "die": "unitdeath",
+          "attack": "unitarrowfight"
+        },
+        {
+          "id": "teutonmetal",
+          "command": "data\\sound entities\\voiceteutonhorseman.xml",
+          "die": "horseunitdeath",
+          "attack": "horseunitswordfight"
+        },
+        {
+          "id": "teutonwolf",
+          "command": "data\\sound entities\\voiceteutonhorseman.xml",
+          "die": "horseunitdeath",
+          "attack": "horseunitswordfight"
+        },
+        {
+          "id": "wolf",
+          "command": "assets\\sounds\\animals\\wolf\\wolf_command.wav",
+          "die": "assets\\sounds\\animals\\wolf\\wolf_die.wav",
+          "attack": "wolfattack"
+        },
+        {
+          "id": "wolfunit",
+          "command": "assets\\sounds\\animals\\wolf\\wolf_command.wav",
+          "die": "assets\\sounds\\animals\\wolf\\wolf_die.wav",
+          "attack": "wolfattack"
+        }
+      ],
+      "unresolved": [
+        {
+          "reference": "assets/sounds/entities/VoiceGDruid.xml",
+          "reason": "Entry not found: ASSETS\\SOUNDS\\ENTITIES\\VOICEGDRUID.XML"
+        },
+        {
+          "reference": "data/sound entities/VoiceLarax.xml",
+          "source": "",
+          "reason": "empty path or invalid weight"
+        },
+        {
+          "reference": "data/sound entities/VoiceLarax.xml",
+          "source": "",
+          "reason": "empty path or invalid weight"
+        },
+        {
+          "reference": "data/sound entities/VoiceLarax.xml",
+          "source": "",
+          "reason": "empty path or invalid weight"
+        },
+        {
+          "reference": "data/sound entities/VoiceLarax.xml",
+          "source": "",
+          "reason": "empty path or invalid weight"
+        },
+        {
+          "reference": "data/sound entities/VoiceLarax.xml",
+          "source": "",
+          "reason": "empty path or invalid weight"
+        }
+      ]
+    },
+    "managedPackVerification": {
+      "allCurrent": true,
+      "completeCatalog": false,
+      "deepPngVerification": false,
+      "offlineComplete": false,
+      "packs": [
+        {
+          "bytes": 18801490,
+          "decodedPng": 0,
+          "files": 212,
+          "independentVerifier": "passed",
+          "pack": "audio",
+          "reason": "Inventory and exporter match; source checked",
+          "receiptSha256": "d2164648ff07105855843f45cdce125c954abe04b2accd169b7ab31b5be16e35",
+          "sourceChecked": true,
+          "status": "current"
+        }
+      ],
+      "projectVersion": "0.6.7.16.25",
+      "runtimeVerified": false,
+      "schema": 1,
+      "sourceChecked": true,
+      "sourceSignatures": {
+        "audio": {
+          "assets.pak": {
+            "sha256": "b37056cbb45dad69bef5b7f670756131bc3d376cefbda5888b3982d064a5c810",
+            "size": 136583746
+          },
+          "data.pak": {
+            "sha256": "763580361887d7a330cf3f332e406303734412d85e23fca22365452246f3a7d4",
+            "size": 1177217
+          },
+          "rle.mmp": {
+            "sha256": "7eeff852fe44e9055ff965d8197ffbfc5bfcf0d7c1b1421030e3b4801aeb0fe3",
+            "size": 169864686
+          }
+        }
+      },
+      "totals": {
+        "bytes": 18801490,
+        "current": 1,
+        "decodedPng": 0,
+        "files": 212,
+        "packs": 1
+      },
+      "verifiedAtUtc": "2026-12-14T17:06:36.471599+00:00"
+    }
+  },
+  "tests": {
+    "pythonPassed": 333,
+    "pythonSuites": 39,
+    "newNUnitCases": 7,
+    "nunitExecuted": false,
+    "unityExecuted": false,
+    "dotnetExecuted": false,
+    "runtimeAcceptanceClosed": 0
+  },
+  "mapAdmission": {
+    "strict": 8,
+    "experimental": 6,
+    "blocked": 8
+  },
+  "noOriginalAudioDistributed": true
+}

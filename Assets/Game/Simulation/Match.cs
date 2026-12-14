@@ -935,7 +935,7 @@ namespace Aoc.Simulation
             if (disposed) return;
             disposed = true;
             try { movement.Dispose(); }
-            finally { followingHeroes.Clear(); followingMembers.Clear(); dirtyHeroFormations.Clear(); tacticalPlans.Clear(); tacticalOwners.Clear(); formationMarches.Clear(); marchOwners.Clear(); heroSquads.Clear(); firstStrikeHistory.Clear(); activeTraining.Clear(); unitSlots.Clear(); if (!ReferenceEquals(movement, units)) units.Dispose(); }
+            finally { classicAttackAudio = null; followingHeroes.Clear(); followingMembers.Clear(); dirtyHeroFormations.Clear(); tacticalPlans.Clear(); tacticalOwners.Clear(); formationMarches.Clear(); marchOwners.Clear(); heroSquads.Clear(); firstStrikeHistory.Clear(); activeTraining.Clear(); unitSlots.Clear(); if (!ReferenceEquals(movement, units)) units.Dispose(); }
         }
 
         /// <summary>Accumulate simultaneous damage and record casualties for post-capture retirement.</summary>
