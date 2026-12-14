@@ -190,6 +190,77 @@ namespace Aoc.Tests
             }
         }
 
+        /// <summary>Ordinary patrols depart from a free cell even when the authored tent center is blocked.</summary>
+        [Test]
+        public void NormalPatrolDeploysFromBlockedTent()
+        {
+            var flags=BindingFlags.Instance|BindingFlags.NonPublic;
+            var grid=new NavigationGrid(new bool[NavigationGrid.Columns*NavigationGrid.Rows]);
+            var store=new ManagedUnitStore();
+            var center=new Position(-27000,1000);
+            using var match=new Match(classicRules:true,navigation:grid,unitStore:store,useSpatialGrid:false,
+                matchOptions:new ClassicMatchOptions(new[]{Civilization.Gaul,Civilization.Roman}));
+            typeof(Match).GetMethod("AddTeutonCamp",flags).Invoke(match,new object[]{center});
+            for (int i=0;i<store.Count;i++)
+            {
+                var unit=store[i]; unit.Position=new Position(27000,1000);
+                if (i==0)
+                {
+                    unit.Position=new Position(-21000,1000);
+                    unit.ClassId=ClassicUnitClass.GArcher;
+                    unit.TacticalMode=TacticalOrderMode.Move;
+                }
+                store[i]=unit;
+            }
+            int x=match.World.XCell(center.X,grid.CellSizeMillimeters);
+            int z=match.World.ZCell(center.Z,grid.CellSizeMillimeters);
+            typeof(NavigationGrid).GetMethod("SetDynamicBlocked",flags).Invoke(grid,new object[]{x,z,true});
+            typeof(Match).GetProperty("Tick").GetSetMethod(true).Invoke(match,new object[]{Match.TicksPerSecond});
+            typeof(Match).GetMethod("AdvanceTeutonCamps",flags).Invoke(match,null);
+            Assert.That(grid.IsWalkable(center),Is.False);
+            Assert.That(match.TeutonCampAt(0).OutsideCount,Is.EqualTo(ClassicTeutonCamp.ActiveArmy));
+            int outside=0;
+            for (int i=0;i<match.TeutonTroopCount(0);i++)
+            {
+                var troop=match.TeutonTroopAt(0,i);
+                if (!troop.Outside) continue;
+                outside++;
+                Assert.That(grid.IsWalkable(troop.Position),Is.True);
+                Assert.That(troop.Uprising,Is.False);
+            }
+            Assert.That(outside,Is.EqualTo(ClassicTeutonCamp.ActiveArmy));
+        }
+
+        /// <summary>Independent combat cannot spend a player's attack through a closed collision cell.</summary>
+        [TestCase(true)]
+        [TestCase(false)]
+        public void NeutralRetaliationRespectsDynamicCollision(bool blocked)
+        {
+            var flags=BindingFlags.Instance|BindingFlags.NonPublic;
+            var grid=new NavigationGrid(new bool[NavigationGrid.Columns*NavigationGrid.Rows]);
+            var store=new ManagedUnitStore();
+            using var match=Match.CreateBenchmark(2,classicRules:true,navigation:grid,unitStore:store,useSpatialGrid:false);
+            var archer=store[0];
+            archer.ClassId=ClassicUnitClass.GArcher; archer.Kind=UnitKind.Archer;
+            archer.Position=new Position(-3000,1000); archer.Health=140;
+            archer.Cooldown=0; archer.AttackWindup=0; archer.TargetId=-1;
+            archer.TacticalMode=TacticalOrderMode.None;
+            store[0]=archer;
+            var other=store[1]; other.Position=new Position(27000,1000); store[1]=other;
+            var target=new Position(3000,1000);
+            if (blocked)
+                typeof(NavigationGrid).GetMethod("SetDynamicBlocked",flags).Invoke(grid,new object[]{
+                    match.World.XCell(1000,grid.CellSizeMillimeters),
+                    match.World.ZCell(1000,grid.CellSizeMillimeters),true});
+            match.SetClassicAudioPresentation(true);
+            int damage=(int)typeof(Match).GetMethod("NeutralRetaliation",flags).Invoke(match,
+                new object[]{target,ClassicUnitClass.TeutonMetal,-1,400,1});
+            Assert.That(damage>0,Is.EqualTo(!blocked));
+            Assert.That(store[0].Cooldown>0,Is.EqualTo(!blocked));
+            var audio=new List<ClassicAttackAudio>(); match.DrainClassicAttackAudio(audio);
+            Assert.That(audio.Count,Is.EqualTo(blocked?0:1));
+        }
+
         /// <summary>A disaster exits from a free cell without removing any collision bits from the tent.</summary>
         [Test]
         public void UprisingFindsWalkableExitFromBlockedTent()

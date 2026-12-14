@@ -8,8 +8,9 @@ namespace Aoc.Simulation
         public readonly UnitState Unit;
         public readonly string SourceClass, Group;
         public readonly int Tick;
-        internal ClassicAttackAudio(UnitState unit,string sourceClass,int tick,string group=null)
-        { Unit=unit; SourceClass=sourceClass; Tick=tick; Group=group; }
+        public readonly bool Death;
+        internal ClassicAttackAudio(UnitState unit,string sourceClass,int tick,string group=null,bool death=false)
+        { Unit=unit; SourceClass=sourceClass; Tick=tick; Group=group; Death=death; }
     }
 
     public sealed partial class Match
@@ -50,6 +51,15 @@ namespace Aoc.Simulation
             if (classicAttackAudio == null || classicAttackAudio.Count >= ClassicAttackAudioCapacity ||
                 (Fog != null && Fog.At(0,position) != FogState.Visible)) return;
             classicAttackAudio.Add(new ClassicAttackAudio(new UnitState { Position=position },null,Tick,group));
+        }
+
+        /// <summary>Independent combat uses class sound bindings without a synthetic player faction.</summary>
+        private void RecordNeutralAudio(ClassicUnitClass kind,Position position,string sourceClass=null,bool death=false)
+        {
+            if (classicAttackAudio == null || classicAttackAudio.Count >= ClassicAttackAudioCapacity ||
+                (Fog != null && Fog.At(0,position) != FogState.Visible)) return;
+            classicAttackAudio.Add(new ClassicAttackAudio(new UnitState { ClassId=kind, Position=position, Faction=-1 },
+                sourceClass ?? kind.ToString(),Tick,death:death));
         }
 
         /// <summary>Only observed attack actions enter the presentation queue; overload drops excess audio.</summary>

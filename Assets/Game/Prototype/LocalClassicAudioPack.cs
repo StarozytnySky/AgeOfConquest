@@ -375,7 +375,7 @@ namespace Aoc.Prototype
                     {
                         if (Play(attack.Group,effects)) { played = true; break; }
                     }
-                    else if (bindings.TryGetValue(ClassKey(match,attack.Unit,attack.SourceClass),out var binding) && Play(binding.attack,effects))
+                    else if (bindings.TryGetValue(ClassKey(match,attack.Unit,attack.SourceClass),out var binding) && Play(attack.Death ? binding.die : binding.attack,effects))
                     { played = true; break; }
                 }
             if (played) nextEffect = Time.unscaledTime+.2f;

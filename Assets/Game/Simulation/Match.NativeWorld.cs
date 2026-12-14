@@ -536,6 +536,7 @@ namespace Aoc.Simulation
     public struct NativeGuardState
     {
         public int SourceId, SourceOwner, Health, Experience, LastStrikeTick, NextStrikeTick, DeathTick;
+        internal string SourceClass;
         public ClassicUnitClass ClassId;
         public Position Position, Facing;
         public bool Alive => Health > 0;
@@ -562,6 +563,7 @@ namespace Aoc.Simulation
             int id = nativeGuards.Count;
             nativeGuards.Add(new NativeGuardState {
                 SourceId=obj.Source.Id, SourceOwner=obj.Source.Owner.Value, ClassId=cls, Experience=experience,
+                SourceClass=obj.Source.ClassName,
                 Health=Math.Max(1,NativeHealth(ClassicProgression.MaximumHealth(cls,experience),obj.Source.HealthPercent)),
                 Position=obj.Position, Facing=new Position(obj.Source.DirectionX ?? 0,-(obj.Source.DirectionY ?? 0)),
                 LastStrikeTick=-1, DeathTick=-1
@@ -578,19 +580,22 @@ namespace Aoc.Simulation
                 if (!guard.Alive) continue;
                 int level=ClassicProgression.Level(guard.Experience);
                 guard.Health=Math.Max(0,guard.Health-NeutralRetaliation(guard.Position,guard.ClassId,-1,guard.Health,level));
-                if (!guard.Alive) { guard.DeathTick=Tick; nativeGuards[i]=guard; continue; }
+                if (!guard.Alive)
+                {
+                    guard.DeathTick=Tick;
+                    RecordNeutralAudio(guard.ClassId,guard.Position,guard.SourceClass,death:true);
+                    nativeGuards[i]=guard; continue;
+                }
                 if (Tick>=guard.NextStrikeTick)
                 {
                     int range=ClassicUnitCatalog.Spec(guard.ClassId,true).Range;
-                    int targetId=FindCampEnemy(guard.Position,range,-1,guard.Position);
+                    int targetId=FindCampEnemy(guard.Position,range,-1,guard.Position,requireDirect:true);
                     if (targetId>=0 && TryGetUnit(targetId,out UnitState target))
                     {
                         var attacker=new UnitState { ClassId=guard.ClassId, Experience=guard.Experience };
                         guard.Facing=new Position(target.Position.X-guard.Position.X,target.Position.Z-guard.Position.Z);
                         guard.LastStrikeTick=Tick; guard.NextStrikeTick=Tick+ClassicCombat.PeriodFor(guard.ClassId);
-                        if (arrowVisuals!=null && CanSeeUnit(0,target) &&
-                            (Fog==null || Fog.At(0,guard.Position)==FogState.Visible) && TryArrowKind(guard.ClassId,out var arrowKind))
-                            RecordArrowVisual(guard.Position,target.Position,arrowKind);
+                        RecordNeutralStrike(guard.ClassId,guard.Position,target,guard.SourceClass);
                         DamageItemTarget(target.Id,ClassicCombat.EquippedDamage(attacker,target,level,EffectiveLevel(target),BloodlustActive));
                     }
                 }

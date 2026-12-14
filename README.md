@@ -1,4 +1,10 @@
-# Age of Conquest — 0.6.7.16.28 Classic Teuton Uprising (candidate)
+# Age of Conquest — 0.6.7.16.29 Classic Runtime & Fidelity Consolidation (candidate)
+
+## Classic Runtime & Fidelity Consolidation (0.6.7.16.29)
+
+Ordinary Teuton patrols share the existing free-exit and bounded navigation logic with disaster troops, departing and returning through a walkable point without clearing source collision bits. Sheltered troops return to the same roster. Independent attacks and player retaliation respect current land collision; stationary authored guards select a directly reachable target, and raiders prefer a directly reachable in-range enemy. Neutral projectiles are emitted only when both shooter and target are visible to the local observer. The existing bounded audio queue carries attack/death roles for Teuton patrols and raiders, authored guards (exact source class), and hunting wolves; player retaliation also records its committed attack. Optional local bindings, fog, viewport and existing playback limits remain in force. The acceptance reviewer rejects incomplete/inconsistent NUnit totals, failed cases and suite failures, and shares the runner's minimum counts. 337/337 Python tests across 39 suites passed in-process; four NUnit cases authored, not executed. Unity/.NET compilation, actual movement/combat/audio, paired runtime evidence and 20k full-render benchmarks remain unavailable. The collision/line-of-fire rule is a conservative candidate, not decoded native ranged behavior. Starvation and Teuton Uprising constants/semantics remain provisional; 148 partial core commands, zero missing, two Adventure deferred. No art pack changes, map admission unchanged, no acceptance gate closed; Adventure deferred and HD blocked.
+
+Apply over 0.6.7.16.28. Preserve `LocalClassicArt` unchanged. Run `py -3 tools/run-classic-acceptance.py --tests-only` and the paired comparison cases from the new checkpoint before accepting the changes.
 
 ## Classic Teuton Uprising (0.6.7.16.28)
 

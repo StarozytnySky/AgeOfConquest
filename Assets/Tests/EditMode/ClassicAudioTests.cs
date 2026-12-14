@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Reflection;
 using Aoc.Prototype;
 using Aoc.Simulation;
 using NUnit.Framework;
@@ -59,6 +60,37 @@ namespace Aoc.Tests
             d.bindings[0].command="voice";
             d.clips[0].id="../escape";
             Assert.That(LocalClassicAudioPack.Valid(d),Is.False);
+        }
+
+        /// <summary>Independent deaths and attacks retain the class identity without assigning a player slot.</summary>
+        [Test]
+        public void NeutralAudioCarriesRoleAndExpires()
+        {
+            using var match=Match.CreateBenchmark(2,classicRules:true);
+            var flags=BindingFlags.Instance|BindingFlags.NonPublic;
+            var record=typeof(Match).GetMethod("RecordNeutralAudio",flags);
+            var tick=typeof(Match).GetProperty("Tick").GetSetMethod(true);
+            var point=new Position(0,0);
+            var events=new List<ClassicAttackAudio>();
+            record.Invoke(match,new object[]{ClassicUnitClass.TeutonArcher,point,null,false});
+            match.DrainClassicAttackAudio(events);
+            Assert.That(events,Is.Empty);
+            match.SetClassicAudioPresentation(true);
+            record.Invoke(match,new object[]{ClassicUnitClass.TeutonArcher,point,null,false});
+            record.Invoke(match,new object[]{ClassicUnitClass.GArcher,point,"GArcher",true});
+            match.DrainClassicAttackAudio(events);
+            Assert.That(events.Count,Is.EqualTo(2));
+            Assert.That(events[0].Death,Is.False);
+            Assert.That(events[0].Unit.Faction,Is.EqualTo(-1));
+            Assert.That(events[0].SourceClass,Is.EqualTo("TeutonArcher"));
+            Assert.That(events[1].Death,Is.True);
+            Assert.That(events[1].SourceClass,Is.EqualTo("GArcher"));
+            match.DrainClassicAttackAudio(events);
+            Assert.That(events,Is.Empty);
+            record.Invoke(match,new object[]{ClassicUnitClass.TeutonArcher,point,null,false});
+            tick.Invoke(match,new object[]{Match.TicksPerSecond});
+            match.DrainClassicAttackAudio(events);
+            Assert.That(events,Is.Empty);
         }
 
         [Test]

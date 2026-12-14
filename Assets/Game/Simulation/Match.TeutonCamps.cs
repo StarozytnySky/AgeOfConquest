@@ -22,6 +22,7 @@ namespace Aoc.Simulation
         public bool Uprising;
         internal int RaidSite;
         internal Position RaidApproach, RaidHome;
+        internal Position PatrolExit;
         internal NavigationGrid.RouteHint RaidRoute;
         public bool Alive => Health > 0;
     }
@@ -93,6 +94,7 @@ namespace Aoc.Simulation
             if (teutonCasualties.Count == MaxTeutonCasualties)
                 teutonCasualties.RemoveAt(0);
             teutonCasualties.Add(new TeutonCasualty(camp,troop,owner,Tick));
+            RecordNeutralAudio(troop.ClassId,troop.Position,death:true);
         }
 
         /// <summary>Read a tent without exposing mutable simulation collections.</summary>
@@ -198,9 +200,7 @@ namespace Aoc.Simulation
                     if (troop.Uprising && troop.Alive) livingRaiders++;
                 // Authored tent artwork can occupy a blocked cell. Use a nearby free exit,
                 // never clear native passability bits or put a field raider into a blocked cell.
-                Position exit = camp.Position;
-                if (navigation != null && !navigation.IsWalkable(exit) &&
-                    !TryNativePlacement(camp.Position,camp.Position,ClassicCaptureRadius,out exit)) continue;
+                if (!TryCampExit(camp.Position,out Position exit)) continue;
                 for (int i = livingRaiders; i < ClassicGlobalRituals.TeutonDisasterCount; i++)
                 {
                     SpawnCampTroop(camp,index);
@@ -211,6 +211,14 @@ namespace Aoc.Simulation
                     camp.Troops[slot] = troop;
                 }
             }
+        }
+
+        /// <summary>Resolve a free departure/return point without changing the source collision mask.</summary>
+        private bool TryCampExit(Position center,out Position exit)
+        {
+            exit = center;
+            return navigation == null || navigation.IsWalkable(center) ||
+                TryNativePlacement(center,center,ClassicCaptureRadius,out exit);
         }
 
         /// <summary>Choose the closest reachable player-owned settlement, with stable site-index ties.</summary>
@@ -235,7 +243,7 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Move through the shared bounded navigation budget without altering source collision masks.</summary>
-        private void MoveUprisingTroop(ref TeutonTroopState troop,Position goal,int campIndex)
+        private void MoveCampTroop(ref TeutonTroopState troop,Position goal,int campIndex)
         {
             int speed = ClassicUnitCatalog.Spec(troop.ClassId,NativePlan != null).Speed;
             Position waypoint = goal;
@@ -267,12 +275,13 @@ namespace Aoc.Simulation
             if (troop.RaidSite < 0)
             {
                 // No reachable owned site: return and wait for a later target; do not generate replacements.
-                MoveUprisingTroop(ref troop,troop.RaidHome,campIndex);
+                MoveCampTroop(ref troop,troop.RaidHome,campIndex);
                 return;
             }
             var site = settlements[troop.RaidSite];
             var spec = ClassicUnitCatalog.Spec(troop.ClassId,NativePlan != null);
-            int enemy = FindCampEnemy(troop.Position,sight,-1,troop.Position);
+            int enemy = FindCampEnemy(troop.Position,spec.Range,-1,troop.Position,requireDirect:true);
+            if (enemy < 0) enemy = FindCampEnemy(troop.Position,sight,-1,troop.Position);
             if (enemy >= 0 && TryGetUnit(enemy,out var target) &&
                 troop.Position.DistanceSquared(target.Position) <= (long)spec.Range*spec.Range &&
                 (navigation == null || navigation.HasDirectRoute(troop.Position,target.Position)))
@@ -280,8 +289,7 @@ namespace Aoc.Simulation
                 if (Tick >= troop.NextStrikeTick)
                 {
                     var attacker = new UnitState { ClassId=troop.ClassId };
-                    if (arrowVisuals != null && CanSeeUnit(0,target) && TryArrowKind(troop.ClassId,out var arrowKind))
-                        RecordArrowVisual(troop.Position,target.Position,arrowKind);
+                    RecordNeutralStrike(troop.ClassId,troop.Position,target);
                     DamageItemTarget(target.Id,ClassicCombat.EquippedDamage(attacker,target,1,EffectiveLevel(target),BloodlustActive));
                     troop.NextStrikeTick = Tick+ClassicCombat.PeriodFor(troop.ClassId);
                     troop.LastStrikeTick = Tick;
@@ -294,7 +302,7 @@ namespace Aoc.Simulation
                 (navigation == null || navigation.IsWalkable(defender.Position) &&
                  navigation.AreStaticallyConnected(troop.Position,defender.Position)))
             {
-                MoveUprisingTroop(ref troop,defender.Position,campIndex);
+                MoveCampTroop(ref troop,defender.Position,campIndex);
                 return;
             }
             if (troop.Position.DistanceSquared(site.Position) <= (long)ClassicCaptureRadius*ClassicCaptureRadius &&
@@ -305,6 +313,7 @@ namespace Aoc.Simulation
                     if (Tick >= troop.NextStrikeTick)
                     {
                         DamageStructure(SettlementCenterAt(troop.RaidSite),Math.Max(1,ClassicUnitCatalog.Get(troop.ClassId).MaxAttack));
+                        RecordNeutralAudio(troop.ClassId,troop.Position);
                         troop.NextStrikeTick = Tick+ClassicCombat.PeriodFor(troop.ClassId);
                         troop.LastStrikeTick = Tick;
                         troop.Facing = new Position(site.Position.X-troop.Position.X,site.Position.Z-troop.Position.Z);
@@ -314,7 +323,7 @@ namespace Aoc.Simulation
                     uprisingPresence[troop.RaidSite]++;
                 return;
             }
-            MoveUprisingTroop(ref troop,troop.RaidApproach,campIndex);
+            MoveCampTroop(ref troop,troop.RaidApproach,campIndex);
         }
 
         /// <summary>Use the shared spatial index without inserting a negative faction into player arrays.</summary>
@@ -331,7 +340,7 @@ namespace Aoc.Simulation
             !IsWaterUnit(unit.ClassId) && !IsFlyingAnimal(unit.ClassId) && unit.ClassId != ClassicUnitClass.Legacy;
 
         /// <summary>Find the nearest legal hostile using stable identity ties; neutral tents oppose active players.</summary>
-        private int FindCampEnemy(Position point,int radius,int owner,Position campCenter)
+        private int FindCampEnemy(Position point,int radius,int owner,Position campCenter,bool requireDirect=false)
         {
             CollectNeutralNeighbors(point,radius);
             int target = -1; long best = long.MaxValue;
@@ -339,11 +348,25 @@ namespace Aoc.Simulation
             {
                 var unit = units[slot];
                 if (!NeutralLandTarget(unit) || IsEliminated(unit.Faction) || owner >= 0 && !IsHostile(owner,unit.Faction) ||
-                    unit.Position.DistanceSquared(campCenter) > (long)radius*radius) continue;
+                    unit.Position.DistanceSquared(campCenter) > (long)radius*radius ||
+                    requireDirect && !NeutralDirectRoute(point,unit.Position)) continue;
                 long distance = unit.Position.DistanceSquared(point);
                 if (distance < best || distance == best && unit.Id < target) { best = distance; target = unit.Id; }
             }
             return target;
+        }
+
+        /// <summary>Respect current land collision, including closed gates, for independent combat.</summary>
+        private bool NeutralDirectRoute(Position from,Position to) =>
+            navigation == null || navigation.HasDirectRoute(from,to);
+
+        /// <summary>Record visible neutral attacks without leaking a hidden shooter through projectiles.</summary>
+        private void RecordNeutralStrike(ClassicUnitClass kind,Position from,UnitState target,string sourceClass=null)
+        {
+            RecordNeutralAudio(kind,from,sourceClass);
+            if (arrowVisuals != null && CanSeeUnit(0,target) &&
+                (Fog == null || Fog.At(0,from) == FogState.Visible) && TryArrowKind(kind,out var arrowKind))
+                RecordArrowVisual(from,target.Position,arrowKind);
         }
 
         /// <summary>Provisional retaliation through existing typed damage and cooldown; ordinary player attacks retain priority.</summary>
@@ -361,12 +384,14 @@ namespace Aoc.Simulation
                     captureOrders.ContainsKey(unit.Id) || structureAttacks.ContainsKey(unit.Id) ||
                     (Fog != null && Fog.At(unit.Faction,point) != FogState.Visible)) continue;
                 int range = GetUnitSpec(unit).Range;
-                if (unit.Position.DistanceSquared(point) > (long)range*range ||
+                if (unit.Position.DistanceSquared(point) > (long)range*range || !NeutralDirectRoute(unit.Position,point) ||
                     unit.TacticalMode == TacticalOrderMode.StandGround && unit.TacticalDestination.DistanceSquared(point) > (long)Math.Max(range,GuardRadiusForWorld)*Math.Max(range,GuardRadiusForWorld)) continue;
                 var defender = new UnitState { ClassId = kind };
                 total += ClassicCombat.EquippedDamage(unit,defender,EffectiveLevel(unit),defenderLevel,BloodlustActive);
-                if (arrowVisuals != null && CanSeeUnit(0,unit) && TryArrowKind(unit.ClassId,out var arrowKind))
+                if (arrowVisuals != null && CanSeeUnit(0,unit) &&
+                    (Fog == null || Fog.At(0,point) == FogState.Visible) && TryArrowKind(unit.ClassId,out var arrowKind))
                     RecordArrowVisual(unit.Position,point,arrowKind);
+                RecordClassicAttackAudio(unit);
                 unit.Cooldown = ClassicCombat.PeriodFor(unit.ClassId);
                 units[slot] = unit;
                 if (total >= health) break;
@@ -398,12 +423,18 @@ namespace Aoc.Simulation
                     }
                     owner = camp.Roster.Owner;
                     camp.Roster.AdvanceSecond(() => SpawnCampTroop(camp,index));
-                    if (FindCampEnemy(camp.Position,sight,owner,camp.Position) >= 0)
+                    if (FindCampEnemy(camp.Position,sight,owner,camp.Position) >= 0 &&
+                        TryCampExit(camp.Position,out Position exit))
                     {
                         int id;
                         while ((id = camp.Roster.DeployNext()) >= 0)
                             for (int i = 0; i < camp.Troops.Count; i++) if (camp.Troops[i].Id == id)
-                            { var troop = camp.Troops[i]; troop.Outside = true; camp.Troops[i] = troop; break; }
+                            {
+                                var troop = camp.Troops[i];
+                                troop.Outside = true; troop.Position = troop.PatrolExit = exit;
+                                troop.RaidRoute = default;
+                                camp.Troops[i] = troop; break;
+                            }
                     }
                     if (Tick % (ClassicTeutonCamp.FeedingIntervalSeconds*TicksPerSecond) == 0)
                         for (int i = 0; i < camp.Troops.Count; i++) if (!camp.Troops[i].Outside)
@@ -428,17 +459,20 @@ namespace Aoc.Simulation
                         continue;
                     }
                     int enemy = troop.Position.DistanceSquared(camp.Position) <= (long)sight*sight ? FindCampEnemy(troop.Position,sight,owner,camp.Position) : -1;
-                    Position goal = camp.Position;
+                    if (navigation != null && !navigation.IsWalkable(troop.PatrolExit) &&
+                        TryCampExit(camp.Position,out Position replacement))
+                        troop.PatrolExit = replacement;
+                    Position goal = troop.PatrolExit;
                     if (enemy >= 0 && TryGetUnit(enemy,out UnitState target) && target.Position.DistanceSquared(camp.Position) <= (long)sight*sight)
                     {
                         var spec = ClassicUnitCatalog.Spec(troop.ClassId,NativePlan != null);
-                        if (troop.Position.DistanceSquared(target.Position) <= (long)spec.Range*spec.Range)
+                        if (troop.Position.DistanceSquared(target.Position) <= (long)spec.Range*spec.Range &&
+                            NeutralDirectRoute(troop.Position,target.Position))
                         {
                             if (Tick >= troop.NextStrikeTick)
                             {
                                 var attacker = new UnitState { ClassId = troop.ClassId };
-                                if (arrowVisuals != null && CanSeeUnit(0,target) && TryArrowKind(troop.ClassId,out var arrowKind))
-                                    RecordArrowVisual(troop.Position,target.Position,arrowKind);
+                                RecordNeutralStrike(troop.ClassId,troop.Position,target);
                                 DamageItemTarget(target.Id,ClassicCombat.EquippedDamage(attacker,target,1,EffectiveLevel(target),BloodlustActive));
                                 troop.NextStrikeTick = Tick+ClassicCombat.PeriodFor(troop.ClassId);
                                 troop.LastStrikeTick = Tick;
@@ -446,21 +480,16 @@ namespace Aoc.Simulation
                             }
                             camp.Troops[i] = troop; continue;
                         }
-                        goal = target.Position;
+                        if (navigation == null || navigation.IsWalkable(target.Position) &&
+                            navigation.AreStaticallyConnected(troop.Position,target.Position))
+                            goal = target.Position;
                     }
-                    Position next = MovementKernel.Advance(new MovementInput { From = troop.Position, To = goal, Speed = ClassicUnitCatalog.Spec(troop.ClassId,NativePlan != null).Speed });
-                    if (navigation == null || navigation.HasDirectRoute(troop.Position,next,8))
+                    MoveCampTroop(ref troop,goal,index);
+                    if (goal.Equals(troop.PatrolExit) && troop.Position.Equals(troop.PatrolExit))
                     {
-                        if (!next.Equals(troop.Position))
-                        {
-                            troop.Facing = new Position(next.X-troop.Position.X,next.Z-troop.Position.Z);
-                            if (troop.LastMoveTick < 0 || troop.LastMoveTick != Tick-1) troop.MoveStartTick = Tick;
-                            troop.LastMoveTick = Tick;
-                        }
-                        troop.Position = next;
+                        camp.Roster.Return(troop.Id); troop.Outside = false;
+                        troop.Position = camp.Position; troop.RaidRoute = default;
                     }
-                    if (goal.Equals(camp.Position) && troop.Position.Equals(camp.Position))
-                    { camp.Roster.Return(troop.Id); troop.Outside = false; }
                     camp.Troops[i] = troop;
                 }
             }

@@ -75,7 +75,11 @@ namespace Aoc.Simulation
             long distance = wolf.Position.DistanceSquared(point);
             if (distance > (long)sight*sight || !WildlifeRoute(wolf,point)) { EndWolfHunt(ref wolf); return; }
             wolf.Health = Math.Max(0,wolf.Health-NeutralRetaliation(wolf.Position,wolf.ClassId,-1,wolf.Health));
-            if (!wolf.Neutral) { EndWolfHunt(ref wolf); return; }
+            if (!wolf.Neutral)
+            {
+                RecordNeutralAudio(wolf.ClassId,wolf.Position,death:true);
+                EndWolfHunt(ref wolf); return;
+            }
             var spec = ClassicUnitCatalog.Spec(wolf.ClassId,NativePlan != null);
             wolf.SpeedPercent = 100;
             if (distance > (long)spec.Range*spec.Range) { wolf.Destination = point; return; }
@@ -83,6 +87,7 @@ namespace Aoc.Simulation
             if (Tick < wolf.NextHuntStrike) return;
             wolf.NextHuntStrike = Tick+ClassicCombat.PeriodFor(wolf.ClassId);
             wolf.Facing = new Position(point.X-wolf.Position.X,point.Z-wolf.Position.Z);
+            RecordNeutralAudio(wolf.ClassId,wolf.Position);
             if (wolf.HuntAnimal >= 0)
             {
                 var prey = wildlife[wolf.HuntAnimal];

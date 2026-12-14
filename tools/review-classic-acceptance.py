@@ -123,10 +123,14 @@ def unity_report(path, minimum):
     """Require a fresh runner XML with sufficient passing tests and zero failures."""
     try:
         report = ET.parse(path).getroot()
+        counts = {key: int(report.attrib[key]) for key in ("total", "passed", "failed", "skipped", "inconclusive")}
         return (report.tag == "test-run" and report.attrib.get("result") == "Passed"
-                and int(report.attrib.get("passed", "0")) >= minimum
-                and int(report.attrib.get("failed", "-1")) == 0)
-    except (OSError, ValueError, ET.ParseError):
+                and all(value >= 0 for value in counts.values())
+                and counts["passed"] >= minimum and counts["failed"] == 0
+                and counts["total"] == sum(counts[key] for key in ("passed", "failed", "skipped", "inconclusive"))
+                and not any(case.get("result") == "Failed" for case in report.iter("test-case"))
+                and not any(suite.find("failure") is not None for suite in report.iter("test-suite")))
+    except (OSError, ValueError, KeyError, ET.ParseError):
         return False
 
 
@@ -190,7 +194,7 @@ def review_run(directory, version):
             failed.append("fresh build evidence")
     except (OSError, ValueError, TypeError):
         failed.append("missing build evidence")
-    for mode, minimum in (("EditMode", 339), ("PlayMode", 26)):
+    for mode, minimum in _runner.UNITY_TEST_MODES:
         if not unity_report(directory / "unity" / (mode + ".xml"), minimum):
             failed.append(mode + " XML")
     return {"status": "failed" if failed else "passed", "failedChecks": failed,

@@ -133,11 +133,26 @@ class ReviewTests(unittest.TestCase):
     def test_unity_xml_requires_discovery_and_no_failures(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "results.xml"
-            path.write_text('<test-run result="Passed" passed="26" failed="0"/>')
+            path.write_text('<test-run result="Passed" total="26" passed="26" failed="0" skipped="0" inconclusive="0"/>')
             self.assertTrue(review.unity_report(path, 26))
             self.assertFalse(review.unity_report(path, 27))
-            path.write_text('<test-run result="Passed" passed="26" failed="1"/>')
+            path.write_text('<test-run result="Passed" total="27" passed="26" failed="1" skipped="0" inconclusive="0"/>')
             self.assertFalse(review.unity_report(path, 26))
+
+    def test_unity_review_rejects_incomplete_or_contradictory_evidence(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "results.xml"
+            good = '<test-run result="Passed" total="26" passed="26" failed="0" skipped="0" inconclusive="0">'
+            for xml in (
+                '<test-run result="Passed" passed="26" failed="0"/>',
+                good.replace('total="26"', 'total="27"') + '</test-run>',
+                good.replace('skipped="0"', 'skipped="-1"') + '</test-run>',
+                good + '<test-suite><failure><message>Teardown failed</message></failure></test-suite></test-run>',
+                good + '<test-case result="Failed"/></test-run>',
+            ):
+                with self.subTest(xml=xml):
+                    path.write_text(xml)
+                    self.assertFalse(review.unity_report(path, 26))
 
     def test_quick_run_never_closes_final(self):
         with tempfile.TemporaryDirectory() as temp:
