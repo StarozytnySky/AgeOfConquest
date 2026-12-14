@@ -1,0 +1,1050 @@
+{
+  "schema": 1,
+  "classes": {
+    "BASETOWNBUILDING": {
+      "source": "CLASSES\\BASETOWNBUILDING.SC.XML",
+      "sha256": "a2bbf9c22c640edf4b66efe2f0daba06cfbd3b8aa4097a18a6e31a1d8da52aad",
+      "id": "BaseTownBuilding",
+      "parent": "Building",
+      "values": {
+        "value0": {
+          "icon": "gameres/infobar/common/pop ico.bmp",
+          "script": "Settlement set; set = .AsBuilding.settlement; return set.population + ' / ' + set.max_population;",
+          "flags": "-1",
+          "help": "/contents/resources"
+        },
+        "value1": {
+          "icon": "gameres/infobar/common/gold ico.bmp",
+          "script": "Settlement set; set = .AsBuilding.settlement; if(set.loan > 0)return set.gold + '(' + Translate('Debt') + ':' + set.loan +')'; else return set.gold; return '';",
+          "flags": "5",
+          "help": "/contents/resources"
+        },
+        "value2": {
+          "icon": "gameres/infobar/common/food ico.bmp",
+          "script": "return .AsBuilding.settlement.food;",
+          "flags": "5",
+          "help": "/contents/resources"
+        },
+        "value3": {
+          "icon": "gameres/infobar/common/Loyality.bmp",
+          "script": "return .AsBuilding.settlement.loyalty;",
+          "flags": "-1",
+          "help": "/contents/capturing"
+        }
+      },
+      "interfaces": []
+    },
+    "BASETOWNHALL": {
+      "source": "CLASSES\\BASETOWNHALL.SC.XML",
+      "sha256": "2c65ee84f0141c7834c56148ec5905b958da0fa6fe96f0c36ca1c615f898f134",
+      "id": "BaseTownhall",
+      "parent": "BaseTownBuilding",
+      "values": {},
+      "interfaces": [
+        "holder"
+      ]
+    },
+    "BASEVILLAGE": {
+      "source": "CLASSES\\BASEVILLAGE.SC.XML",
+      "sha256": "082bd5faa936f66d492e5fd3d98d34af260dc7e01c9aeb5e921b7ce7a1fc4717",
+      "id": "BaseVillage",
+      "parent": "Building",
+      "values": {
+        "value0": {
+          "icon": "gameres/infobar/common/pop ico.bmp",
+          "script": "Settlement set; set = .AsBuilding.settlement; return set.population + ' / ' + set.max_population;",
+          "flags": "-1",
+          "help": "/contents/resources"
+        },
+        "value1": {
+          "icon": "gameres/infobar/common/gold ico.bmp",
+          "script": "return .AsBuilding.settlement.gold;",
+          "flags": "5",
+          "help": "/contents/resources"
+        },
+        "value2": {
+          "icon": "gameres/infobar/common/food ico.bmp",
+          "script": "return .AsBuilding.settlement.food;",
+          "flags": "5",
+          "help": "/contents/resources"
+        },
+        "value3": {
+          "icon": "gameres/infobar/common/Loyality.bmp",
+          "script": "return .AsBuilding.settlement.loyalty;",
+          "flags": "-1",
+          "help": "/contents/capturing"
+        }
+      },
+      "interfaces": [
+        "queue"
+      ]
+    },
+    "BASESHIPYARD": {
+      "source": "CLASSES\\BASESHIPYARD.SC.XML",
+      "sha256": "d2236a84a34ee60582c16e40ddbee9116ef59d44400d531b58f52e1e6c2fafcf",
+      "id": "BaseShipyard",
+      "parent": "Building",
+      "values": {
+        "value1": {
+          "icon": "gameres/infobar/common/gold ico.bmp",
+          "script": "return .AsBuilding.settlement.gold;",
+          "flags": "5",
+          "help": "/contents/resources"
+        },
+        "value2": {
+          "icon": "gameres/infobar/common/food ico.bmp",
+          "script": "return .AsBuilding.settlement.food;",
+          "flags": "5",
+          "help": "/contents/resources"
+        },
+        "value3": {
+          "icon": "gameres/infobar/common/Loyality.bmp",
+          "script": "return .AsBuilding.settlement.loyalty;",
+          "flags": "-1",
+          "help": "/contents/capturing"
+        }
+      },
+      "interfaces": [
+        "queue"
+      ]
+    },
+    "BASEBARRACKS": {
+      "source": "CLASSES\\BASEBARRACKS.SC.XML",
+      "sha256": "6ef0e4423f1f61c34ddb5ada0a0cb34d3cb6e8beebbc2bc3bad94e4b89766fda",
+      "id": "BaseBarracks",
+      "parent": "BaseTownBuilding",
+      "values": {},
+      "interfaces": [
+        "queue"
+      ]
+    },
+    "OUTPOST": {
+      "source": "CLASSES\\OUTPOST.SC.XML",
+      "sha256": "e82e15975c70fd076e4c9849ab46ec15f7072b0970f768aea1a81f42dbd33f9f",
+      "id": "Outpost",
+      "parent": "Building",
+      "values": {
+        "value1": {
+          "icon": "gameres/infobar/common/gold ico.bmp",
+          "script": "return .AsBuilding.settlement.gold;",
+          "flags": "5",
+          "help": "/contents/resources"
+        },
+        "value2": {
+          "icon": "gameres/infobar/common/food ico.bmp",
+          "script": "return .AsBuilding.settlement.food;",
+          "flags": "5",
+          "help": "/contents/resources"
+        },
+        "value3": {
+          "icon": "gameres/infobar/common/Loyality.bmp",
+          "script": "return .AsBuilding.settlement.loyalty;",
+          "flags": "-1",
+          "help": "/contents/capturing"
+        }
+      },
+      "interfaces": [
+        "holder"
+      ]
+    },
+    "WAGON": {
+      "source": "CLASSES\\WAGON.SC.XML",
+      "sha256": "0ddce628cbfde001ee38f1fdea9a832cbeedacc2ba6e40382e7d3feffd96f414",
+      "id": "Wagon",
+      "parent": "Peaceful",
+      "values": {
+        "value2": {
+          "icon": "gameres/infobar/common/gold ico.bmp",
+          "script": "return SelectionGold;",
+          "flags": "-1",
+          "help": "/contents/resources"
+        },
+        "value3": {
+          "icon": "gameres/infobar/common/food ico.bmp",
+          "script": "return SelectionFood;",
+          "flags": "-1",
+          "help": "/contents/resources"
+        }
+      },
+      "interfaces": []
+    },
+    "TRADER": {
+      "source": "CLASSES\\TRADER.SC.XML",
+      "sha256": "b5c05e961ea80eb1fb74de1b184eac94592961346ee71842cbeb33c5a7258ea0",
+      "id": "Trader",
+      "parent": "Wagon",
+      "values": {},
+      "interfaces": []
+    },
+    "SHIPS": {
+      "source": "CLASSES\\SHIPS.SC.XML",
+      "sha256": "b75bdc5d2dcff9da4209216d1ef7cd7366a68c2a10b9a91dcd7ac2d7ef7ab2ef",
+      "id": "ShipS",
+      "parent": "Wagon",
+      "values": {},
+      "interfaces": []
+    }
+  },
+  "layouts": {
+    "GAUL": {
+      "source": "INTERFACE\\INFOBAR\\INFOBAR_GAUL.INI",
+      "sha256": "0183d4844828bf7e388bb33a9891955e753f081743ce9369b79e1967db15e906",
+      "rows": [
+        [
+          353,
+          3,
+          20,
+          20
+        ],
+        [
+          353,
+          22,
+          20,
+          20
+        ],
+        [
+          353,
+          41,
+          20,
+          20
+        ],
+        [
+          353,
+          60,
+          20,
+          20
+        ]
+      ],
+      "portrait": [
+        0,
+        2,
+        104,
+        80
+      ],
+      "holder": [
+        504,
+        2,
+        1010,
+        78
+      ],
+      "sourceBackground": [
+        0,
+        0,
+        1600,
+        80
+      ],
+      "queueFrame": "%RaceArt%/FramewoNmb.bmp, 20, 20",
+      "holderFrame": "%RaceArt%/FramewNmb.bmp, 20, 20"
+    },
+    "ROME": {
+      "source": "INTERFACE\\INFOBAR\\INFOBAR_ROME.INI",
+      "sha256": "b72b775cf88d5b18309018fe0b91ccd5523175beadabb11d4d43b778466e3b12",
+      "rows": [
+        [
+          353,
+          3,
+          20,
+          20
+        ],
+        [
+          353,
+          22,
+          20,
+          20
+        ],
+        [
+          353,
+          41,
+          20,
+          20
+        ],
+        [
+          353,
+          60,
+          20,
+          20
+        ]
+      ],
+      "portrait": [
+        2,
+        2,
+        104,
+        80
+      ],
+      "holder": [
+        504,
+        2,
+        1010,
+        78
+      ],
+      "sourceBackground": [
+        0,
+        0,
+        1600,
+        80
+      ],
+      "queueFrame": "%RaceArt%/FramewoNmb.bmp, 20, 20",
+      "holderFrame": "%RaceArt%/FramewNmb.bmp, 20, 20"
+    }
+  },
+  "frames": [
+    {
+      "source": "INTERFACE\\INFOBAR\\GAUL\\FRAMEMAIN.BMP",
+      "width": 103,
+      "height": 76,
+      "sha256": "1818cd3b3001272f8db917e84599321592e3f5eedee240867b4aac4c70e1f69b",
+      "rgbaSha256": "1f28199f2b9633924ee053277fcf1308f3620adb25f5d69b3eb700809a42b863"
+    },
+    {
+      "source": "INTERFACE\\INFOBAR\\GAUL\\FRAMEWNMB.BMP",
+      "width": 69,
+      "height": 78,
+      "sha256": "60da6ef6d990fbd64fe15990e80ed917866e798542c486172ff7c1f178812f96",
+      "rgbaSha256": "5da7bd2d787abf75ff07ccee3af1255af6fd04120e17a4e4dd10fdda974fe34b"
+    },
+    {
+      "source": "INTERFACE\\INFOBAR\\GAUL\\BACKFRAME.BMP",
+      "width": 8,
+      "height": 80,
+      "sha256": "7f623a2ab23942db8586acb7c7667d202cd1d1ce7d077c23c64624150cbbe669",
+      "rgbaSha256": "bcb55c3e59dc6c333165059dedbf239eade93370e4778dbd3bf428fc7bf66fe1"
+    },
+    {
+      "source": "INTERFACE\\INFOBAR\\ROME\\FRAMEMAIN.BMP",
+      "width": 100,
+      "height": 76,
+      "sha256": "2c1f4bc41ce1b5f92c10696b4c7b4426c6df4da540efd2d449f7ef04ee856b21",
+      "rgbaSha256": "ab53e235ffeaf3461a7987c91b892f447d8501f5ee31e06aeb28390a91ddb8fc"
+    },
+    {
+      "source": "INTERFACE\\INFOBAR\\ROME\\FRAMEWNMB.BMP",
+      "width": 69,
+      "height": 78,
+      "sha256": "b524f66ffa4e554ac00a1dd265cc88bf2f3a67d63b6c7e035be027e044a38939",
+      "rgbaSha256": "5bdbde9867e43cfb958636ac5ba5c3385ed676a67c6c6137693d67c9274f64c5"
+    },
+    {
+      "source": "INTERFACE\\INFOBAR\\ROME\\BACKFRAME.BMP",
+      "width": 8,
+      "height": 80,
+      "sha256": "20db6b3b4690e84b252a679f733b7eb0bcd51357c2d0f1b68b73c8a147996fda",
+      "rgbaSha256": "dbd811474bceb70ec6430438a265b0c02cada39e9a1d868aa4dd2ec4f1f4f65b"
+    },
+    {
+      "source": "INTERFACE\\INFOBAR\\COMMON\\HEART_ICO.BMP",
+      "width": 18,
+      "height": 18,
+      "sha256": "46e19366148e80dfaed231cda5bf36a35f1af426cdba150cccf9cd53c8f48070",
+      "rgbaSha256": "24a450a2014c28c2009b8b79cbb583f0a79484f9cb14a4163704bcb7f91fb5c3"
+    }
+  ],
+  "minimap": {
+    "frame": [
+      0,
+      0,
+      273,
+      292
+    ],
+    "clientExpression": "#left(Back)+9#, #top(Back)+27#, #width(Back)-17#, #height(Back)-36#",
+    "sha256": "4a3a97edef9baf4a80463dceefe16178fea19a1873971d207afa039b4471845b",
+    "nativeMinimapDecoded": false,
+    "palettePolicy": "Mean decoded VQ terrain texels; not the source minimap BMP palette",
+    "palette": {
+      "SPRING": [
+        {
+          "layer": 0,
+          "minimap": "%Season%/ground1024.bmp",
+          "entry": "TERRAIN\\SPRING\\GROUND1024.VQ",
+          "width": 1024,
+          "height": 682,
+          "rgb": [
+            126,
+            105,
+            64
+          ],
+          "sha256": "8c6aabbe1d3237d19320cd57a5182214cb17f4aaf0bbd7b7389c7b97ba53eba2"
+        },
+        {
+          "layer": 1,
+          "minimap": "%Season%/ground256.bmp",
+          "entry": "TERRAIN\\SPRING\\GROUND256.VQ",
+          "width": 256,
+          "height": 200,
+          "rgb": [
+            125,
+            105,
+            65
+          ],
+          "sha256": "6aabe8ecac9bdbf75feb804aab748911ee541e7cbe2642e472e04278d1835570"
+        },
+        {
+          "layer": 2,
+          "minimap": "%Season%/ground1024.bmp",
+          "entry": "TERRAIN\\SPRING\\GROUND1024.VQ",
+          "width": 1024,
+          "height": 682,
+          "rgb": [
+            126,
+            105,
+            64
+          ],
+          "sha256": "8c6aabbe1d3237d19320cd57a5182214cb17f4aaf0bbd7b7389c7b97ba53eba2"
+        },
+        {
+          "layer": 3,
+          "minimap": "%Season%/grass1024.bmp",
+          "entry": "TERRAIN\\SPRING\\GRASS1024.VQ",
+          "width": 1024,
+          "height": 682,
+          "rgb": [
+            94,
+            96,
+            48
+          ],
+          "sha256": "f771839dc50fcba1631035ff96cf6b2e5bacaac5a213c3f66b7748b2c3773494"
+        },
+        {
+          "layer": 4,
+          "minimap": "%Season%/grass2.bmp",
+          "entry": "TERRAIN\\SPRING\\GRASS2.VQ",
+          "width": 1024,
+          "height": 682,
+          "rgb": [
+            85,
+            80,
+            42
+          ],
+          "sha256": "799b96c6f651b96ded54d36b3d317c263dfd81ef2bd53308c5d62a22fa654fa3"
+        },
+        {
+          "layer": 5,
+          "minimap": "%Season%/grass3.bmp",
+          "entry": "TERRAIN\\SPRING\\GRASS3.VQ",
+          "width": 512,
+          "height": 380,
+          "rgb": [
+            74,
+            87,
+            27
+          ],
+          "sha256": "929b42449a4c05f4906d1e74d46aecf22643ea5d6fdcd388e738fd44b7d2c31a"
+        },
+        {
+          "layer": 6,
+          "minimap": "%Season%/rocks1024.bmp",
+          "entry": "TERRAIN\\SPRING\\ROCKS1024.VQ",
+          "width": 1024,
+          "height": 1024,
+          "rgb": [
+            102,
+            98,
+            73
+          ],
+          "sha256": "2a5b238ff80c5a4e4cb1efc4dbf847b9201c22acf4166a175842acea53d8bdc0"
+        },
+        {
+          "layer": 7,
+          "minimap": "%Season%/roads.bmp",
+          "entry": "TERRAIN\\SPRING\\ROADS.VQ",
+          "width": 256,
+          "height": 200,
+          "rgb": [
+            133,
+            122,
+            79
+          ],
+          "sha256": "b985c3f4f090f87ce56dad58e4098e2013947648ea2f27ff74a898512f4b2d17"
+        },
+        {
+          "layer": 8,
+          "minimap": "%Season%/rocks256.bmp",
+          "entry": "TERRAIN\\SPRING\\ROCKS256.VQ",
+          "width": 256,
+          "height": 200,
+          "rgb": [
+            123,
+            115,
+            86
+          ],
+          "sha256": "a76eee4e540fea07062e0f43617804f0d1381baf13ecbaea5819676cf2fc312b"
+        },
+        {
+          "layer": 9,
+          "minimap": "%Season%/sands.bmp",
+          "entry": "TERRAIN\\SPRING\\SANDS.VQ",
+          "width": 512,
+          "height": 390,
+          "rgb": [
+            142,
+            121,
+            72
+          ],
+          "sha256": "6db144b53dea5b8028771b5b7ddbf199db4ebd9e8b53670e3625fa8fdfaa08ac"
+        },
+        {
+          "layer": 10,
+          "minimap": "waves.bmp",
+          "entry": "TERRAIN\\WAVES.VQ",
+          "width": 256,
+          "height": 199,
+          "rgb": [
+            173,
+            197,
+            205
+          ],
+          "sha256": "93bde8abd3f5949a1e880b9b921082fcbeb05d05bf236e1dbc331735cdfc472d"
+        },
+        {
+          "layer": 11,
+          "minimap": "rocks2.bmp",
+          "entry": "TERRAIN\\SPRING\\ROCKS2.VQ",
+          "width": 512,
+          "height": 380,
+          "rgb": [
+            127,
+            119,
+            84
+          ],
+          "sha256": "7fa26920b9bf9d385525fd42f6996e12ce03845788a319e5617137d22738dd64"
+        },
+        {
+          "layer": 12,
+          "minimap": "swater.bmp",
+          "entry": "TERRAIN\\SWATER.VQ",
+          "width": 512,
+          "height": 5120,
+          "rgb": [
+            82,
+            120,
+            96
+          ],
+          "sha256": "26e193453c734c04757836ddaced3ad2b83b316714d80d5d2001b2733014aadd"
+        },
+        {
+          "layer": 13,
+          "minimap": "dwater.bmp",
+          "entry": "TERRAIN\\DWATER.VQ",
+          "width": 512,
+          "height": 5120,
+          "rgb": [
+            14,
+            86,
+            77
+          ],
+          "sha256": "e984e9113187776477ee47671bab1c37b635c924c82c8d46f84905bc5d1323b4"
+        },
+        {
+          "layer": 14,
+          "minimap": "%Season%/rroads.bmp",
+          "entry": "TERRAIN\\SPRING\\RROADS.VQ",
+          "width": 512,
+          "height": 512,
+          "rgb": [
+            133,
+            129,
+            94
+          ],
+          "sha256": "285275438e48c3c337b9daf25c99231db21496f54913bb8bcf016ab189795594"
+        },
+        {
+          "layer": 15,
+          "minimap": "invalid.bmp",
+          "entry": "TERRAIN\\INVALID.VQ",
+          "width": 128,
+          "height": 96,
+          "rgb": [
+            255,
+            22,
+            255
+          ],
+          "sha256": "ae733dab0147213a047d0fb25249f1ea1e916f831dd2cdf2b69ded5990a8774c"
+        }
+      ],
+      "AUTUMN": [
+        {
+          "layer": 0,
+          "minimap": "%Season%/ground1024.bmp",
+          "entry": "TERRAIN\\AUTUMN\\GROUND1024.VQ",
+          "width": 1024,
+          "height": 682,
+          "rgb": [
+            126,
+            105,
+            64
+          ],
+          "sha256": "8c6aabbe1d3237d19320cd57a5182214cb17f4aaf0bbd7b7389c7b97ba53eba2"
+        },
+        {
+          "layer": 1,
+          "minimap": "%Season%/ground256.bmp",
+          "entry": "TERRAIN\\AUTUMN\\GROUND256.VQ",
+          "width": 256,
+          "height": 200,
+          "rgb": [
+            125,
+            105,
+            65
+          ],
+          "sha256": "6aabe8ecac9bdbf75feb804aab748911ee541e7cbe2642e472e04278d1835570"
+        },
+        {
+          "layer": 2,
+          "minimap": "%Season%/ground1024.bmp",
+          "entry": "TERRAIN\\AUTUMN\\GROUND1024.VQ",
+          "width": 1024,
+          "height": 682,
+          "rgb": [
+            126,
+            105,
+            64
+          ],
+          "sha256": "8c6aabbe1d3237d19320cd57a5182214cb17f4aaf0bbd7b7389c7b97ba53eba2"
+        },
+        {
+          "layer": 3,
+          "minimap": "%Season%/grass1024.bmp",
+          "entry": "TERRAIN\\AUTUMN\\GRASS1024.VQ",
+          "width": 1024,
+          "height": 682,
+          "rgb": [
+            108,
+            94,
+            37
+          ],
+          "sha256": "387c5beb3c925bcd3784e321c7e2ffec0e152e50202d630e29f994b34b961b4e"
+        },
+        {
+          "layer": 4,
+          "minimap": "%Season%/grass2.bmp",
+          "entry": "TERRAIN\\AUTUMN\\GRASS2.VQ",
+          "width": 1024,
+          "height": 682,
+          "rgb": [
+            87,
+            79,
+            38
+          ],
+          "sha256": "3aca498226c23d8fa4c75549db050988d8ae7f49c5659baa3d86995f1230ce90"
+        },
+        {
+          "layer": 5,
+          "minimap": "%Season%/grass3.bmp",
+          "entry": "TERRAIN\\AUTUMN\\GRASS3.VQ",
+          "width": 512,
+          "height": 380,
+          "rgb": [
+            102,
+            95,
+            35
+          ],
+          "sha256": "b8b88a988805cfb79879ab51c3f3cda4e28229b65f915a98b33b4956af46f63a"
+        },
+        {
+          "layer": 6,
+          "minimap": "%Season%/rocks1024.bmp",
+          "entry": "TERRAIN\\AUTUMN\\ROCKS1024.VQ",
+          "width": 1024,
+          "height": 1024,
+          "rgb": [
+            102,
+            98,
+            73
+          ],
+          "sha256": "2a5b238ff80c5a4e4cb1efc4dbf847b9201c22acf4166a175842acea53d8bdc0"
+        },
+        {
+          "layer": 7,
+          "minimap": "%Season%/roads.bmp",
+          "entry": "TERRAIN\\AUTUMN\\ROADS.VQ",
+          "width": 256,
+          "height": 200,
+          "rgb": [
+            133,
+            122,
+            79
+          ],
+          "sha256": "b985c3f4f090f87ce56dad58e4098e2013947648ea2f27ff74a898512f4b2d17"
+        },
+        {
+          "layer": 8,
+          "minimap": "%Season%/rocks256.bmp",
+          "entry": "TERRAIN\\AUTUMN\\ROCKS256.VQ",
+          "width": 256,
+          "height": 200,
+          "rgb": [
+            123,
+            115,
+            86
+          ],
+          "sha256": "a76eee4e540fea07062e0f43617804f0d1381baf13ecbaea5819676cf2fc312b"
+        },
+        {
+          "layer": 9,
+          "minimap": "%Season%/sands.bmp",
+          "entry": "TERRAIN\\AUTUMN\\SANDS.VQ",
+          "width": 512,
+          "height": 390,
+          "rgb": [
+            142,
+            121,
+            72
+          ],
+          "sha256": "6db144b53dea5b8028771b5b7ddbf199db4ebd9e8b53670e3625fa8fdfaa08ac"
+        },
+        {
+          "layer": 10,
+          "minimap": "waves.bmp",
+          "entry": "TERRAIN\\WAVES.VQ",
+          "width": 256,
+          "height": 199,
+          "rgb": [
+            173,
+            197,
+            205
+          ],
+          "sha256": "93bde8abd3f5949a1e880b9b921082fcbeb05d05bf236e1dbc331735cdfc472d"
+        },
+        {
+          "layer": 11,
+          "minimap": "rocks2.bmp",
+          "entry": "TERRAIN\\AUTUMN\\ROCKS2.VQ",
+          "width": 512,
+          "height": 380,
+          "rgb": [
+            127,
+            119,
+            84
+          ],
+          "sha256": "7fa26920b9bf9d385525fd42f6996e12ce03845788a319e5617137d22738dd64"
+        },
+        {
+          "layer": 12,
+          "minimap": "swater.bmp",
+          "entry": "TERRAIN\\SWATER.VQ",
+          "width": 512,
+          "height": 5120,
+          "rgb": [
+            82,
+            120,
+            96
+          ],
+          "sha256": "26e193453c734c04757836ddaced3ad2b83b316714d80d5d2001b2733014aadd"
+        },
+        {
+          "layer": 13,
+          "minimap": "dwater.bmp",
+          "entry": "TERRAIN\\DWATER.VQ",
+          "width": 512,
+          "height": 5120,
+          "rgb": [
+            14,
+            86,
+            77
+          ],
+          "sha256": "e984e9113187776477ee47671bab1c37b635c924c82c8d46f84905bc5d1323b4"
+        },
+        {
+          "layer": 14,
+          "minimap": "%Season%/rroads.bmp",
+          "entry": "TERRAIN\\AUTUMN\\RROADS.VQ",
+          "width": 512,
+          "height": 512,
+          "rgb": [
+            134,
+            126,
+            99
+          ],
+          "sha256": "d3fcbe028fb98b5a802d25df96b155f913264177d7415ec769f786c1a36238ef"
+        },
+        {
+          "layer": 15,
+          "minimap": "invalid.bmp",
+          "entry": "TERRAIN\\INVALID.VQ",
+          "width": 128,
+          "height": 96,
+          "rgb": [
+            255,
+            22,
+            255
+          ],
+          "sha256": "ae733dab0147213a047d0fb25249f1ea1e916f831dd2cdf2b69ded5990a8774c"
+        }
+      ],
+      "WINTER": [
+        {
+          "layer": 0,
+          "minimap": "%Season%/ground1024.bmp",
+          "entry": "TERRAIN\\WINTER\\GROUND1024.VQ",
+          "width": 1024,
+          "height": 682,
+          "rgb": [
+            148,
+            141,
+            121
+          ],
+          "sha256": "baf96a2caa552466b4427d931f634123419244df330a412491dea5522213dd71"
+        },
+        {
+          "layer": 1,
+          "minimap": "%Season%/ground256.bmp",
+          "entry": "TERRAIN\\WINTER\\GROUND256.VQ",
+          "width": 256,
+          "height": 200,
+          "rgb": [
+            113,
+            104,
+            77
+          ],
+          "sha256": "b565922035535ba12177a87d388769d8784ec3ec1c33bc07010cc1b7810aaa93"
+        },
+        {
+          "layer": 2,
+          "minimap": "%Season%/ground1024.bmp",
+          "entry": "TERRAIN\\WINTER\\GROUND1024.VQ",
+          "width": 1024,
+          "height": 682,
+          "rgb": [
+            148,
+            141,
+            121
+          ],
+          "sha256": "baf96a2caa552466b4427d931f634123419244df330a412491dea5522213dd71"
+        },
+        {
+          "layer": 3,
+          "minimap": "%Season%/grass1024.bmp",
+          "entry": "TERRAIN\\WINTER\\GRASS1024.VQ",
+          "width": 256,
+          "height": 200,
+          "rgb": [
+            120,
+            111,
+            85
+          ],
+          "sha256": "d2bc16e4aeaa963e4e89b3ed5d0590da11470743dc16cf487c11e7d71dfc6f2b"
+        },
+        {
+          "layer": 4,
+          "minimap": "%Season%/grass2.bmp",
+          "entry": "TERRAIN\\WINTER\\GRASS2.VQ",
+          "width": 512,
+          "height": 380,
+          "rgb": [
+            155,
+            152,
+            131
+          ],
+          "sha256": "9183286aad99600ae16471e8081d615ed4e7e1666514318cef48d4ae71bf9d51"
+        },
+        {
+          "layer": 5,
+          "minimap": "%Season%/grass3.bmp",
+          "entry": "TERRAIN\\WINTER\\GRASS3.VQ",
+          "width": 512,
+          "height": 380,
+          "rgb": [
+            141,
+            137,
+            116
+          ],
+          "sha256": "57b559433da24543a81b99d0e4fa7a177c13f7efc73142f0b2235bfb0a8cea65"
+        },
+        {
+          "layer": 6,
+          "minimap": "%Season%/rocks1024.bmp",
+          "entry": "TERRAIN\\WINTER\\ROCKS1024.VQ",
+          "width": 1024,
+          "height": 1024,
+          "rgb": [
+            124,
+            121,
+            103
+          ],
+          "sha256": "2a357beed6a73e9593dcc9775cb64ce4431f13dcaa168b9fef942bfb5416bb1a"
+        },
+        {
+          "layer": 7,
+          "minimap": "%Season%/roads.bmp",
+          "entry": "TERRAIN\\WINTER\\ROADS.VQ",
+          "width": 256,
+          "height": 200,
+          "rgb": [
+            136,
+            130,
+            105
+          ],
+          "sha256": "7d122c65fcd84da620d06eb043a3661c6428fc61c1b1d46ff90dd6c0a4371c7b"
+        },
+        {
+          "layer": 8,
+          "minimap": "%Season%/rocks256.bmp",
+          "entry": "TERRAIN\\WINTER\\ROCKS256.VQ",
+          "width": 256,
+          "height": 200,
+          "rgb": [
+            117,
+            109,
+            88
+          ],
+          "sha256": "b85292e681448402cab7c4034efcda44628e585f587cd6bf07fedf3cfa74d77a"
+        },
+        {
+          "layer": 9,
+          "minimap": "%Season%/sands.bmp",
+          "entry": "TERRAIN\\WINTER\\SANDS.VQ",
+          "width": 512,
+          "height": 390,
+          "rgb": [
+            111,
+            95,
+            61
+          ],
+          "sha256": "2dab8052d558e94ce060180ddb5d413007f76f894f6160f307b746b81d16afee"
+        },
+        {
+          "layer": 10,
+          "minimap": "waves.bmp",
+          "entry": "TERRAIN\\WAVES.VQ",
+          "width": 256,
+          "height": 199,
+          "rgb": [
+            173,
+            197,
+            205
+          ],
+          "sha256": "93bde8abd3f5949a1e880b9b921082fcbeb05d05bf236e1dbc331735cdfc472d"
+        },
+        {
+          "layer": 11,
+          "minimap": "rocks2.bmp",
+          "entry": "TERRAIN\\WINTER\\ROCKS2.VQ",
+          "width": 256,
+          "height": 200,
+          "rgb": [
+            118,
+            111,
+            91
+          ],
+          "sha256": "db8ee5032454348638a965a3a3527e971d25695b1978f9b759ccfd7e3933e486"
+        },
+        {
+          "layer": 12,
+          "minimap": "swater.bmp",
+          "entry": "TERRAIN\\SWATER.VQ",
+          "width": 512,
+          "height": 5120,
+          "rgb": [
+            82,
+            120,
+            96
+          ],
+          "sha256": "26e193453c734c04757836ddaced3ad2b83b316714d80d5d2001b2733014aadd"
+        },
+        {
+          "layer": 13,
+          "minimap": "dwater.bmp",
+          "entry": "TERRAIN\\DWATER.VQ",
+          "width": 512,
+          "height": 5120,
+          "rgb": [
+            14,
+            86,
+            77
+          ],
+          "sha256": "e984e9113187776477ee47671bab1c37b635c924c82c8d46f84905bc5d1323b4"
+        },
+        {
+          "layer": 14,
+          "minimap": "%Season%/rroads.bmp",
+          "entry": "TERRAIN\\WINTER\\RROADS.VQ",
+          "width": 512,
+          "height": 512,
+          "rgb": [
+            160,
+            155,
+            146
+          ],
+          "sha256": "f53d075722e232f9f39482f375c94c9e5430d334cbe32d5fc498d8bf445af16e"
+        },
+        {
+          "layer": 15,
+          "minimap": "invalid.bmp",
+          "entry": "TERRAIN\\INVALID.VQ",
+          "width": 128,
+          "height": 96,
+          "rgb": [
+            255,
+            22,
+            255
+          ],
+          "sha256": "ae733dab0147213a047d0fb25249f1ea1e916f831dd2cdf2b69ded5990a8774c"
+        }
+      ]
+    }
+  },
+  "verification": {
+    "newHudTextures": [
+      {
+        "id": "gaul-main-frame",
+        "width": 103,
+        "height": 76,
+        "rgbaSha256": "1f28199f2b9633924ee053277fcf1308f3620adb25f5d69b3eb700809a42b863",
+        "pngSha256": "7ebacc1567d0739209889bfa8ea00ef45e6c4de4c67faa576b59df481e18a128"
+      },
+      {
+        "id": "gaul-holder-frame",
+        "width": 69,
+        "height": 78,
+        "rgbaSha256": "5da7bd2d787abf75ff07ccee3af1255af6fd04120e17a4e4dd10fdda974fe34b",
+        "pngSha256": "717d3d70ddef94882a8a0ef2c5d15eb359a0d01aec0a82ccb742007bcc10d978"
+      },
+      {
+        "id": "gaul-right-frame",
+        "width": 8,
+        "height": 80,
+        "rgbaSha256": "bcb55c3e59dc6c333165059dedbf239eade93370e4778dbd3bf428fc7bf66fe1",
+        "pngSha256": "8d8612e557e2dd4d8a3dcea284604d2309ddf6c7967f7958ce52dba78150840f"
+      },
+      {
+        "id": "rome-main-frame",
+        "width": 100,
+        "height": 76,
+        "rgbaSha256": "ab53e235ffeaf3461a7987c91b892f447d8501f5ee31e06aeb28390a91ddb8fc",
+        "pngSha256": "f085dd8c61613db5e63b1506efd8b94a49c9e36ac06463dc7f45acc3263fe651"
+      },
+      {
+        "id": "rome-holder-frame",
+        "width": 69,
+        "height": 78,
+        "rgbaSha256": "5bdbde9867e43cfb958636ac5ba5c3385ed676a67c6c6137693d67c9274f64c5",
+        "pngSha256": "56c7e14f3742ec106567a6a88ed7e40d9478f22915fbea5f01eb5f45523ab6d8"
+      },
+      {
+        "id": "rome-right-frame",
+        "width": 8,
+        "height": 80,
+        "rgbaSha256": "dbd811474bceb70ec6430438a265b0c02cada39e9a1d868aa4dd2ec4f1f4f65b",
+        "pngSha256": "d47f5a938464e0bedba2e4922a0cbc642973385b9429bb9e1c8299a40111ef8a"
+      },
+      {
+        "id": "stat-health-source",
+        "width": 18,
+        "height": 18,
+        "rgbaSha256": "24a450a2014c28c2009b8b79cbb583f0a79484f9cb14a4163704bcb7f91fb5c3",
+        "pngSha256": "6466c4c80bc54e80ef99e194884b7ed4e2bee46d055034bd6aaf187c4b0cf879"
+      }
+    ],
+    "unchangedPreviousHudTextures": 445,
+    "totalHudTextures": 452,
+    "hudNonFontPixels": 1922755,
+    "paletteRuntimeMatches": 45,
+    "sourcePaletteRecords": 48,
+    "minimapPackHeader": "LZSS",
+    "pythonTests": 316,
+    "pythonSuites": 37,
+    "nunitCasesAuthored": 16,
+    "nunitExistingCasesStrengthened": 1,
+    "unityExecuted": false,
+    "dotnetExecuted": false
+  }
+}

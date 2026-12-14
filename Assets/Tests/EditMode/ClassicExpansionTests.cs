@@ -47,11 +47,18 @@ namespace Aoc.Tests
             Assert.That(match.TryGetUnit(hero.Id, out UnitState hidden), Is.True);
             Assert.That(hidden.OnField, Is.False);
             Assert.That(match.CanSeeUnit(0, hidden), Is.False);
+            Assert.That(match.TryGetGarrisonOccupant(0,site,0,out UnitState occupant),Is.True);
+            Assert.That(occupant.Id,Is.EqualTo(hero.Id));
+            Assert.That(occupant.OnField,Is.False);
+            Assert.That(match.TryGetGarrisonOccupant(1,site,0,out _),Is.False);
+            Assert.That(match.TryGetGarrisonOccupant(0,site,-1,out _),Is.False);
+            Assert.That(match.TryGetGarrisonOccupant(0,site,1,out _),Is.False);
             Assert.That(match.LivingCount(0), Is.EqualTo(count));
             Assert.That(match.QueueGarrisonExit(0, site), Is.True);
             match.Step();
             Assert.That(match.TryGetUnit(hero.Id, out UnitState released) && released.OnField, Is.True);
             Assert.That(match.GarrisonCount(0, site), Is.Zero);
+            Assert.That(match.TryGetGarrisonOccupant(0,site,0,out _),Is.False);
         }
 
         [Test]

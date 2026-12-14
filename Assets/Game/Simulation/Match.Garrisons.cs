@@ -21,6 +21,17 @@ namespace Aoc.Simulation
         private bool OwnsHolder(int faction, int site) => OwnsGarrison(faction, site) || ClassicRules && !benchmark && ValidPlayer(faction) && !IsEliminated(faction) &&
             (uint)site < (uint)settlements.Count && settlements[site].Owner == faction && ClassicEconomy.IsOutpost(settlements[site].Kind);
         public int GarrisonCount(int faction, int site) => OwnsHolder(faction, site) ? garrisons[site].Count : 0;
+        /// <summary>Read one owned holder occupant by its stable list order, without exposing foreign garrisons.</summary>
+        public bool TryGetGarrisonOccupant(int faction, int site, int index, out UnitState unit)
+        {
+            unit = default;
+            if (!OwnsHolder(faction, site) || (uint)index >= (uint)garrisons[site].Count ||
+                !TryGetUnit(garrisons[site][index], out UnitState candidate) ||
+                !candidate.Alive || candidate.OnField || candidate.Faction != faction) return false;
+            unit = candidate;
+            return true;
+        }
+
         /// <summary>Original peasants join civilian population when entering a non-hostile populated settlement.</summary>
         private bool CanSettlePeasant(int faction, int site) => ValidPlayer(faction) && !IsEliminated(faction) &&
             (uint)site < (uint)settlements.Count && ValidPlayer(settlements[site].Owner) &&

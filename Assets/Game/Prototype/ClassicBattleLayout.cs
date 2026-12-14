@@ -53,15 +53,59 @@ namespace Aoc.Prototype
         public Rect Info => new Rect(InfoLeft, 0, Mathf.Max(0, Minimap.xMin - InfoLeft - 6 * Scale), Top.height);
 
         /// <summary>Fit a rectangular map without stretching its world aspect ratio.</summary>
-        public Rect MinimapImage(float aspect)
+        public Rect MinimapImage(float aspect, bool expanded = false)
         {
-            Rect area = new Rect(Minimap.x + 3 * Scale, Minimap.y + 3 * Scale,
+            Rect area = expanded ? ExpandedMinimapArea : new Rect(Minimap.x + 3 * Scale, Minimap.y + 3 * Scale,
                 Minimap.width - 6 * Scale, Minimap.height - 6 * Scale);
             aspect = Mathf.Max(.001f, aspect);
             float width = Mathf.Min(area.width, area.height * aspect);
             float height = width / aspect;
             return new Rect(area.center.x - width * .5f, area.center.y - height * .5f, width, height);
         }
+        /// <summary>Source common minimap dialog dimensions, adapted to a fixed right-hand anchor.</summary>
+        public Rect ExpandedMinimap
+        {
+            get
+            {
+                float scale = Mathf.Min(Scale, Mathf.Max(.001f, (Height - Top.height - Bottom.height) / 300f));
+                return new Rect(Width - 277 * scale, Top.yMax + 4 * scale, 273 * scale, 292 * scale);
+            }
+        }
+
+        /// <summary>Original map client area: 9px inset, 27px title and 36px vertical total inset.</summary>
+        private Rect ExpandedMinimapArea
+        {
+            get
+            {
+                Rect frame = ExpandedMinimap;
+                float scale = frame.width / 273f;
+                return new Rect(frame.x + 9 * scale, frame.y + 27 * scale, 256 * scale, 256 * scale);
+            }
+        }
+
+        /// <summary>Close affordance within the expanded map title, disjoint from the map client.</summary>
+        public Rect ExpandedMinimapClose
+        {
+            get
+            {
+                Rect frame = ExpandedMinimap;
+                float scale = frame.width / 273f;
+                return new Rect(frame.xMax - 25 * scale, frame.y + 3 * scale, 22 * scale, 22 * scale);
+            }
+        }
+
+        /// <summary>Fit source 70px holder/queue cards without overlapping the embedded minimap.</summary>
+        public int NativeHolderSlots
+        {
+            get
+            {
+                float right = Minimap.xMin - 6 * Scale;
+                int slots = 0;
+                while (slots < 6 && NativeInventorySlot(slots).xMax <= right) slots++;
+                return slots;
+            }
+        }
+
         /// <summary>Source infobar name and health coordinates at the 1024-pixel reference width.</summary>
         public Rect SelectionName => new Rect(114 * Scale, 12 * Scale, 225 * Scale, 20 * Scale);
         public Rect SelectionHealth => new Rect(137 * Scale, 39 * Scale, 124 * Scale, 4 * Scale);

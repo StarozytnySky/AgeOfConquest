@@ -18,6 +18,7 @@ namespace Aoc.Prototype
         private VisualElement moveRing, moveDot, minimapFootprint;
         private readonly Vector2[] minimapPoints = new Vector2[8];
         private int minimapPointCount;
+        private Rect minimapFootprintRect;
 
         /// <summary>Create a dedicated runtime panel below the frontend pause/menu panel.</summary>
         public RetainedBattleHud(Transform parent)
@@ -80,6 +81,18 @@ namespace Aoc.Prototype
         /// <summary>Display a shared original command icon without creating a scene object.</summary>
         public void Icon(Rect rect, Texture2D texture, bool stretch = false) =>
             DrawImage(rect,texture,new Rect(0,0,1,1),stretch,Color.white);
+
+        /// <summary>Preserve the source pixel width on ordinary displays; extend by stretching only beyond
+        /// the authored strip width. The geometry is shared with the existing HUD hit targets.</summary>
+        public void NativeStrip(Rect rect, Texture2D texture, float scale)
+        {
+            if (texture == null) return;
+            DrawImage(rect,texture,NativeStripUv(rect.width,texture.width,scale),true,Color.white);
+        }
+
+        /// <summary>Keep the left-aligned authored strip instead of compressing 1600 pixels into 1024.</summary>
+        internal static Rect NativeStripUv(float width, int sourceWidth, float scale) =>
+            new Rect(0,0,Mathf.Clamp01(width/Mathf.Max(.001f,sourceWidth*scale)),1);
 
         /// <summary>Draw a source font title only if the entire ASCII text fits; otherwise retain Unicode fallback.</summary>
         internal bool BitmapLabel(Rect rect, string text, float fontSize, Texture2D texture, LocalClassicHudPack.FontMetrics metrics)
@@ -144,7 +157,8 @@ namespace Aoc.Prototype
                 minimapFootprint.generateVisualContent += DrawMinimapFootprint;
                 root.Add(minimapFootprint);
             }
-            bool changed = count != minimapPointCount;
+            bool changed = count != minimapPointCount || minimapFootprintRect != image;
+            minimapFootprintRect = image;
             for (int i = 0; i < count; i++)
             {
                 changed |= minimapPoints[i].x != points[i].x || minimapPoints[i].y != points[i].y;

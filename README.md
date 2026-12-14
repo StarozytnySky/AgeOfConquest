@@ -1,4 +1,10 @@
-# Age of Conquest — 0.6.7.16.21 Native Logistics, Settlement & Visual Completion (candidate)
+# Age of Conquest — 0.6.7.16.22 Native Visual & Interface Completion (candidate)
+
+## Native Visual & Interface Completion (0.6.7.16.22)
+
+Core Classic priority: H02/H04/H06 advance. Restore source settlement value0–3 rows (population, gold, food, loyalty), source Wagon value2/value3 cargo rows, and actual selected local inventories rather than unrelated home stocks. Render bounded read-only holder portraits and the selected service's queue head with count and remaining time; do not reveal foreign or remembered inventories. Owner-validated occupant accessor preserves simulation identity. Use source main portrait, holder and right-edge frames plus the health icon, retaining older-frame fallbacks; crop native 1600px strips at the reference pixel scale, stretching only beyond their source width. M opens a fixed right-hand minimap derived from the 273x292 source dialog and 256x256 client, with close button, camera dragging, input interception and shared fog-filtered map texture; embedded view remains available. Authored maps use a 256px maximum texture (generated maps 96px), a seasonal palette from decoded terrain VQ mean colors, and skip redundant refreshes while the tick/fog revision is unchanged (4Hz cap). Source minimap.pak has an unresolved LZSS container; palette and fixed positioning are explicit adaptations, not a decoded native minimap. Source audit verified nine class records, two infobar layouts, 48 seasonal terrain records (45 runtime colors; invalid terrain neutral), and seven new HUD textures; 445 previous textures byte-identical (452 total, within runtime limits). 316/316 Python tests in 37 suites; 16 additional NUnit cases authored and one existing garrison case strengthened, not executed. No Unity/.NET/shader compilation, visual capture or 20k benchmark. No vegetation, water animation, world fog blend or building sprite changes. Map admission unchanged (8 strict, 6 experimental, 8 blocked); Adventure deferred and Remastered HD blocked.
+
+Regenerate `hud` only with `py -3 tools/manage-ck-local-art.py update --source "$ck" --pack hud`. See `docs/ck/CK-0.6.7.16.22_NATIVE_INTERFACE_CHECKPOINT.md` and `docs/ck/CK-0.6.7.16.22_NATIVE_INTERFACE_EVIDENCE.json`.
 
 ## Native Logistics, Settlement & Visual Completion (0.6.7.16.21)
 

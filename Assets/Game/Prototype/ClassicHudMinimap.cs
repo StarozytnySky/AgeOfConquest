@@ -7,7 +7,7 @@ namespace Aoc.Prototype
     /// <summary>Small fog-filtered map with a fixed pixel budget and throttled refresh.</summary>
     internal sealed class ClassicHudMinimap : IDisposable
     {
-        private const int Size = 96;
+        private const int GeneratedSize = 96, NativeSize = 256;
         private readonly WorldLayout world;
         private readonly int width, height;
         private readonly Color32[] ground, pixels;
@@ -16,14 +16,17 @@ namespace Aoc.Prototype
         private readonly Vector2[] footprint = new Vector2[8], footprintScratch = new Vector2[8];
         internal float Aspect => (float)world.HalfWidth / world.HalfDepth;
         private float nextRefresh;
+        private int lastTick = -1, lastFogRevision = -1;
         internal Texture2D Texture { get; private set; }
 
         /// <summary>Cache only terrain colors and coordinates; no enemy information is stored.</summary>
-        internal ClassicHudMinimap(WorldLayout world, ProceduralTerrain terrain, NativeWorldAssembly native = null)
+        internal ClassicHudMinimap(WorldLayout world, ProceduralTerrain terrain, NativeWorldAssembly native = null, WorldSeason season = WorldSeason.Spring)
         {
             this.world = world;
-            width = Mathf.Max(1, Mathf.RoundToInt(Size * Mathf.Min(1f, (float)world.HalfWidth / world.HalfDepth)));
-            height = Mathf.Max(1, Mathf.RoundToInt(Size * Mathf.Min(1f, (float)world.HalfDepth / world.HalfWidth)));
+            int size = native == null ? GeneratedSize : NativeSize;
+            var grid = native?.Source.Grid(NativeGridLayer.Terrain);
+            width = Mathf.Max(1, Mathf.RoundToInt(size * Mathf.Min(1f, (float)world.HalfWidth / world.HalfDepth)));
+            height = Mathf.Max(1, Mathf.RoundToInt(size * Mathf.Min(1f, (float)world.HalfDepth / world.HalfWidth)));
             ground = new Color32[width * height];
             pixels = new Color32[ground.Length];
             samples = new Position[ground.Length];
@@ -34,12 +37,11 @@ namespace Aoc.Prototype
                 var pos = new Position((int)((2L*x+1)*world.HalfWidth/width-world.HalfWidth),
                     (int)((2L*z+1)*world.HalfDepth/height-world.HalfDepth));
                 samples[i] = pos;
-                if (native!=null)
+                if (grid != null)
                 {
-                    var grid=native.Source.Grid(NativeGridLayer.Terrain);
                     int sourceX=(int)((2L*x+1)*grid.Width/(2L*width));
                     int sourceY=grid.Height-1-(int)((2L*z+1)*grid.Height/(2L*height));
-                    ground[i]=NativeTerrainColor(grid.SampleAt(sourceX,sourceY));
+                    ground[i]=NativeTerrainColor(grid.SampleAt(sourceX,sourceY), season);
                     continue;
                 }
                 TerrainSurface surface = terrain == null ? TerrainSurface.Grass :
@@ -54,21 +56,82 @@ namespace Aoc.Prototype
             };
         }
 
-        /// <summary>Use the actual authored terrain IDs with an explicitly provisional display palette.</summary>
-        internal static Color32 NativeTerrainColor(int id) => id switch
+        /// <summary>Approximate the source minimap palette from the arithmetic mean of each decoded
+        /// seasonal terrain VQ. The separate compressed minimap BMP pack is not decoded.
+        /// Invalid terrain is deliberately rendered neutral rather than bright magenta.</summary>
+        internal static Color32 NativeTerrainColor(int id, WorldSeason season = WorldSeason.Spring)
         {
-            0 or 1 or 2 => new Color32(145,126,91,255),
-            3 => new Color32(75,101,48,255), 4 => new Color32(85,109,55,255), 5 => new Color32(61,88,43,255),
-            6 or 8 or 11 => new Color32(116,109,91,255),
-            7 or 14 => new Color32(169,147,107,255), 9 => new Color32(196,178,132,255),
-            10 or 12 => new Color32(79,135,150,255), 13 => new Color32(44,76,108,255),
-            _ => new Color32(40,40,40,255)
-        };
+            uint rgb = season switch
+            {
+                WorldSeason.Winter => id switch
+                {
+                    0 => 0x948D79u,
+                    1 => 0x71684Du,
+                    2 => 0x948D79u,
+                    3 => 0x786F55u,
+                    4 => 0x9B9883u,
+                    5 => 0x8D8974u,
+                    6 => 0x7C7967u,
+                    7 => 0x888269u,
+                    8 => 0x756D58u,
+                    9 => 0x6F5F3Du,
+                    10 => 0xADC5CDu,
+                    11 => 0x766F5Bu,
+                    12 => 0x527860u,
+                    13 => 0x0E564Du,
+                    14 => 0xA09B92u,
+                    _ => 0x282828u
+                },
+                WorldSeason.Autumn => id switch
+                {
+                    0 => 0x7E6940u,
+                    1 => 0x7D6941u,
+                    2 => 0x7E6940u,
+                    3 => 0x6C5E25u,
+                    4 => 0x574F26u,
+                    5 => 0x665F23u,
+                    6 => 0x666249u,
+                    7 => 0x857A4Fu,
+                    8 => 0x7B7356u,
+                    9 => 0x8E7948u,
+                    10 => 0xADC5CDu,
+                    11 => 0x7F7754u,
+                    12 => 0x527860u,
+                    13 => 0x0E564Du,
+                    14 => 0x867E63u,
+                    _ => 0x282828u
+                },
+                _ => id switch
+                {
+                    0 => 0x7E6940u,
+                    1 => 0x7D6941u,
+                    2 => 0x7E6940u,
+                    3 => 0x5E6030u,
+                    4 => 0x55502Au,
+                    5 => 0x4A571Bu,
+                    6 => 0x666249u,
+                    7 => 0x857A4Fu,
+                    8 => 0x7B7356u,
+                    9 => 0x8E7948u,
+                    10 => 0xADC5CDu,
+                    11 => 0x7F7754u,
+                    12 => 0x527860u,
+                    13 => 0x0E564Du,
+                    14 => 0x85815Eu,
+                    _ => 0x282828u
+                },
+            };
+            return new Color32((byte)(rgb >> 16), (byte)((rgb >> 8) & 255), (byte)(rgb & 255), 255);
+        }
 
         /// <summary>Render visible units and known settlements at most four times per second.</summary>
         internal void Refresh(Match match, float now)
         {
-            if (Texture == null || now < nextRefresh) return;
+            int fogRevision = match.Fog?.Revision(0) ?? -1;
+            if (Texture == null || now < nextRefresh ||
+                match.Tick == lastTick && fogRevision == lastFogRevision) return;
+            lastTick = match.Tick;
+            lastFogRevision = fogRevision;
             nextRefresh = now + .25f;
             for (int i = 0; i < pixels.Length; i++)
             {

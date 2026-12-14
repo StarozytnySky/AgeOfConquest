@@ -7,6 +7,65 @@ namespace Aoc.Tests
 {
     public sealed class ClassicHudPackTests
     {
+        /// <summary>The expanded source-sized map and all holder cards fit without touching command or inventory controls.</summary>
+        [TestCase(640,480)]
+        [TestCase(1024,768)]
+        [TestCase(1920,1080)]
+        [TestCase(3440,1440)]
+        [TestCase(3840,2160)]
+        public void ExpandedMinimapAndHolderCardsFit(int width,int height)
+        {
+            var layout = new ClassicBattleLayout(width,height,true);
+            Rect frame = layout.ExpandedMinimap;
+            Rect image = layout.MinimapImage(1f,true);
+            Assert.That(frame.xMin,Is.GreaterThanOrEqualTo(0));
+            Assert.That(frame.xMax,Is.LessThanOrEqualTo(width));
+            Assert.That(frame.yMin,Is.GreaterThanOrEqualTo(layout.Top.yMax));
+            Assert.That(frame.yMax,Is.LessThanOrEqualTo(layout.Bottom.yMin));
+            Assert.That(image.width/image.height,Is.EqualTo(1f).Within(.001f));
+            Assert.That(frame.Contains(image.center),Is.True);
+            Assert.That(image.Overlaps(layout.ExpandedMinimapClose),Is.False);
+            Assert.That(layout.NativeHolderSlots,Is.InRange(4,6));
+            for (int i=0;i<layout.NativeHolderSlots;i++)
+                Assert.That(layout.NativeInventorySlot(i).xMax,Is.LessThan(layout.Minimap.xMin));
+            Assert.That(ClassicBattleLayout.MinimapCoordinates(image,ClassicBattleLayout.MinimapPoint(image,new Vector2(.2f,.8f))).x,Is.EqualTo(.2f).Within(.001f));
+        }
+
+        /// <summary>Source dialog geometry remains distinct from the embedded minimap.</summary>
+        [Test]
+        public void ExpandedMinimapReferenceGeometry()
+        {
+            var layout = new ClassicBattleLayout(1024,768,true);
+            Assert.That(layout.ExpandedMinimap.size,Is.EqualTo(new Vector2(273,292)));
+            Assert.That(layout.MinimapImage(1,true).size,Is.EqualTo(new Vector2(256,256)));
+            Assert.That(layout.NativeHolderSlots,Is.EqualTo(5));
+        }
+
+        /// <summary>Authored terrain swatches use each season, with summer using the spring art pack.</summary>
+        [TestCase(WorldSeason.Spring,3,94,96,48)]
+        [TestCase(WorldSeason.Summer,3,94,96,48)]
+        [TestCase(WorldSeason.Autumn,3,108,94,37)]
+        [TestCase(WorldSeason.Winter,3,120,111,85)]
+        [TestCase(WorldSeason.Winter,13,14,86,77)]
+        [TestCase(WorldSeason.Spring,15,40,40,40)]
+        [TestCase(WorldSeason.Autumn,-1,40,40,40)]
+        public void NativeMinimapUsesSeasonalSourceSwatches(WorldSeason season,int id,int r,int g,int b)
+        {
+            Assert.That(ClassicHudMinimap.NativeTerrainColor(id,season),Is.EqualTo(new Color32((byte)r,(byte)g,(byte)b,255)));
+        }
+
+        /// <summary>HUD artwork is cropped at the authored pixel scale, not horizontally compressed.</summary>
+        [TestCase(1024f,1f,.64f)]
+        [TestCase(2048f,2f,.64f)]
+        [TestCase(1920f,1f,1f)]
+        public void SourceStripUsesBoundedUv(float width,float scale,float expected)
+        {
+            Rect uv = RetainedBattleHud.NativeStripUv(width,1600,scale);
+            Assert.That(uv.width,Is.EqualTo(expected).Within(.001f));
+            Assert.That(uv.height,Is.EqualTo(1f));
+            Assert.That(uv.x,Is.Zero);
+        }
+
         /// <summary>Distinct source class names retain their own names and the source portrait shared by their physical entity.</summary>
         [TestCase("GHero01","Mraxis","hero-ghero01")]
         [TestCase("RHero6","Marius","hero-rhero6")]

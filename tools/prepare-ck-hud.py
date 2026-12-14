@@ -169,6 +169,9 @@ def export(source, output):
             single(nation+"-health",f"INTERFACE\\INFOBAR\\{nation.upper()}\\HEALTH.BMP",(0,255,0))
             single(nation+"-bottom",f"INTERFACE\\{cmd}\\CMDBAR.BMP")
             single(nation+"-frame",f"INTERFACE\\INFOBAR\\{nation.upper()}\\FRAMEWONMB.BMP",(0,255,0))
+            single(nation+"-main-frame",f"INTERFACE\\INFOBAR\\{nation.upper()}\\FRAMEMAIN.BMP",(0,255,0))
+            single(nation+"-holder-frame",f"INTERFACE\\INFOBAR\\{nation.upper()}\\FRAMEWNMB.BMP",(0,255,0))
+            single(nation+"-right-frame",f"INTERFACE\\INFOBAR\\{nation.upper()}\\BACKFRAME.BMP",(0,255,0))
             single(nation+"-item-frame",f"INTERFACE\\INFOBAR\\{nation.upper()}\\H_ITEMS.BMP",(0,255,0))
             single(nation+"-item-glow",f"INTERFACE\\INFOBAR\\{nation.upper()}\\H_ITEMSGLOW.BMP",(0,255,0))
             strip(nation+"-map",f"INTERFACE\\{cmd}\\EMPTYMENU\\MINIMAP.BMP")
@@ -203,6 +206,7 @@ def export(source, output):
             write(id,path,w,h,px,hashlib.sha256(raw).hexdigest())
             entries[-1]["font"] = metrics
         single("health-gradient","INTERFACE\\INFOBAR\\HEALTH GRADIENT 2.BMP")
+        single("stat-health-source","INTERFACE\\INFOBAR\\COMMON\\HEART_ICO.BMP",(0,0,0))
         for id,filename in PORTRAITS.items():
             single("portrait-"+id,f"INTERFACE\\ICONS\\{filename}.BMP",(0,255,0))
         for id,filename in STATS.items():
