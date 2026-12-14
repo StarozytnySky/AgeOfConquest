@@ -95,6 +95,8 @@ namespace Aoc.Simulation
             source.ShotActionTick = source.AttackStartTick + CatapultAttackActionTicks;
             structures[source.Id] = source;
             pendingCatapultShots.Add(source.Id);
+            if (source.TurnSteps != 0 && CanSeeStructure(0,source.Id))
+                RecordClassicEffectAudio(source.Position,"catapultrotate");
             structureFireTick[source.Id] = source.AttackStartTick + CatapultFireIntervalTicks(crew);
         }
 

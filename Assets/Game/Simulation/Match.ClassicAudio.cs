@@ -6,10 +6,10 @@ namespace Aoc.Simulation
     public readonly struct ClassicAttackAudio
     {
         public readonly UnitState Unit;
-        public readonly string SourceClass;
+        public readonly string SourceClass, Group;
         public readonly int Tick;
-        internal ClassicAttackAudio(UnitState unit,string sourceClass,int tick)
-        { Unit=unit; SourceClass=sourceClass; Tick=tick; }
+        internal ClassicAttackAudio(UnitState unit,string sourceClass,int tick,string group=null)
+        { Unit=unit; SourceClass=sourceClass; Tick=tick; Group=group; }
     }
 
     public sealed partial class Match
@@ -42,6 +42,14 @@ namespace Aoc.Simulation
                 !CanSeeStructure(0,source.Id)) return;
             var presentation = new UnitState { ClassId=ClassicUnitClass.Catapult, Position=source.Position, Faction=source.Owner };
             classicAttackAudio.Add(new ClassicAttackAudio(presentation,"catapult",Tick));
+        }
+
+        /// <summary>Record a committed, visible non-combat event in the same bounded presentation queue.</summary>
+        private void RecordClassicEffectAudio(Position position,string group)
+        {
+            if (classicAttackAudio == null || classicAttackAudio.Count >= ClassicAttackAudioCapacity ||
+                (Fog != null && Fog.At(0,position) != FogState.Visible)) return;
+            classicAttackAudio.Add(new ClassicAttackAudio(new UnitState { Position=position },null,Tick,group));
         }
 
         /// <summary>Only observed attack actions enter the presentation queue; overload drops excess audio.</summary>

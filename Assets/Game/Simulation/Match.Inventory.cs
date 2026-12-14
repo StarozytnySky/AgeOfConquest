@@ -113,7 +113,10 @@ namespace Aoc.Simulation
                     RefreshItemBonuses(order.TargetId);
                 }
                 else groundItems.Add(new GroundItem { Item = item, Position = owner.Position });
-                Bag(hero)[slot] = default; RefreshItemBonuses(hero); return;
+                Bag(hero)[slot] = default; RefreshItemBonuses(hero);
+                if (CanSeeUnit(0,owner)) RecordClassicEffectAudio(owner.Position,
+                    order.Kind == OrderKind.ItemTransfer ? "itemputinholder" : "itemdrop");
+                return;
             }
             if (!spec.Active) return;
             if (item.Kind == ClassicItem.BoarTooth && TryGetUnit(order.TargetId, out UnitState victim) && victim.OnField &&
@@ -140,6 +143,7 @@ namespace Aoc.Simulation
                 if (hero.Position.DistanceSquared(ground.Position) > (long)ItemReach * ItemReach) continue;
                 Bag(pair.Key)[FreeItemSlot(pair.Key)] = ground.Item;
                 groundItems.RemoveAt(index); NotifyNativeWitchHutPickup(ground.Item.Id);
+                if (CanSeeUnit(0,hero)) RecordClassicEffectAudio(hero.Position,"itemgotfromholder");
                 // Stop at the interaction radius instead of continuing through the holder.
                 hero.Destination=hero.Position; hero.TacticalDestination=hero.Position; units[unitSlots[hero.Id]]=hero;
                 RefreshItemBonuses(pair.Key); finishedItemApproaches.Add(pair.Key);

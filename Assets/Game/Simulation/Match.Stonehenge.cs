@@ -10,10 +10,12 @@ namespace Aoc.Simulation
     {
         public const int WindManualLevelCap = 40, GoldenRainGold = 20, DeathWishDamage = 40;
         public const int PulseSeconds = 2;
+        // The script confirms cadence, not quantity. Use a provisional drain of 20 until native behavior is measured.
+        public const int ProvisionalStarvationFood = 20;
 
-        /// <summary>Only expose executable rituals; ambiguous food drain and Teuton tent behavior remain unavailable.</summary>
+        /// <summary>Expose executable ritual candidates; exact Starvation drain remains provisional and Teuton Uprising is unavailable.</summary>
         public static bool IsImplemented(GlobalRitual ritual) => ritual == GlobalRitual.WindOfWisdom || ritual == GlobalRitual.GoldenRain ||
-            ritual == GlobalRitual.DeathWish || ritual == GlobalRitual.Bloodlust;
+            ritual == GlobalRitual.DeathWish || ritual == GlobalRitual.Bloodlust || ritual == GlobalRitual.Starvation;
 
         /// <summary>Apply personal level gains per sacrificed mage, capped at the manual's level 40. Native limit semantics remain open.</summary>
         public static void ApplyWindOfWisdom(ref UnitState unit, int sacrifices)
@@ -32,6 +34,23 @@ namespace Aoc.Simulation
             if (kind == SettlementKind.Fortress || kind == SettlementKind.City)
                 stock.Gold = (int)Math.Max(stock.Gold, Math.Min(goldCapacity < 0 ? ClassicEconomy.Capacity(kind) : goldCapacity, (long)stock.Gold + GoldenRainGold));
             return stock;
+        }
+
+        /// <summary>Drain local food only, clamping at zero. The manual names settlement stocks and mule cargo.</summary>
+        public static int StarvationFood(int food) => food <= ProvisionalStarvationFood ? 0 : food-ProvisionalStarvationFood;
+
+        /// <summary>Reduce a settlement's food without affecting gold or population.</summary>
+        public static SettlementEconomy ApplyStarvation(SettlementEconomy stock)
+        {
+            stock.Food = StarvationFood(stock.Food);
+            return stock;
+        }
+
+        /// <summary>Reduce only living mule cargo; personal food, gold and ship cargo are unaffected.</summary>
+        public static void ApplyStarvation(ref UnitState unit)
+        {
+            if (unit.Alive && unit.ClassId == ClassicUnitClass.Wagon)
+                unit.CargoFood = StarvationFood(unit.CargoFood);
         }
 
         public static int RequiredMages(GlobalRitual ritual) => ritual switch
@@ -199,6 +218,18 @@ namespace Aoc.Simulation
                 for (int i = 0; i < settlements.Count; i++)
                     localEconomies[i] = ClassicGlobalRituals.ApplyGoldenRain(localEconomies[i],settlements[i].Kind,SettlementStockCapacity(i,true));
             }
+            else if (globalRitualKind == GlobalRitual.Starvation)
+            {
+                for (int i = 0; i < settlements.Count; i++)
+                    localEconomies[i] = ClassicGlobalRituals.ApplyStarvation(localEconomies[i]);
+                for (int i = 0; i < units.Count; i++)
+                {
+                    UnitState unit = units[i];
+                    if (!unit.Alive || unit.ClassId != ClassicUnitClass.Wagon) continue;
+                    ClassicGlobalRituals.ApplyStarvation(ref unit);
+                    units[i] = unit;
+                }
+            }
             else if (globalRitualKind == GlobalRitual.DeathWish)
             {
                 // Casualties are retired later in the authoritative tick, so dense slots stay stable.
@@ -222,7 +253,7 @@ namespace Aoc.Simulation
                 foreach (int id in sacrificed) DamageItemTarget(id,int.MaxValue);
                 return;
             }
-            if ((globalRitualKind == GlobalRitual.GoldenRain || globalRitualKind == GlobalRitual.DeathWish) && Tick >= globalRitualNextPulse)
+            if ((globalRitualKind == GlobalRitual.GoldenRain || globalRitualKind == GlobalRitual.DeathWish || globalRitualKind == GlobalRitual.Starvation) && Tick >= globalRitualNextPulse)
             {
                 PulseGlobalRitual();
                 globalRitualNextPulse = Tick + ClassicGlobalRituals.PulseSeconds * TicksPerSecond;

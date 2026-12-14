@@ -1,6 +1,7 @@
 """Regression tests for local CK audio export without game data."""
 import importlib.util
 import io
+import struct
 import hashlib
 import json
 import tempfile
@@ -67,6 +68,41 @@ class AudioExportTests(unittest.TestCase):
         self.assertEqual(audio.sound_entries(pack, "UnitDeath"), [("SOUNDS\\A.WAV", 7)])
         self.assertEqual(pack.key, "SOUND ENTITIES\\UNITDEATH.XML")
         self.assertEqual(audio.sound_entries(pack, "assets/sounds/b.wav"), [("SOUNDS\\B.WAV", 100)])
+
+    def test_ms_adpcm_fact_and_interleaving(self):
+        def chunk(name, body):
+            return name + struct.pack("<I", len(body)) + body + (b"\x00" if len(body) % 2 else b"")
+        # Stereo, one predictor per channel, 3 samples per block, two initial sample frames.
+        fmt = struct.pack("<HHIIHHHHHhh", 2, 2, 22050, 110250, 15, 4, 8, 3, 1, 256, 0)
+        block = bytes([0,0]) + struct.pack("<hhhhhh",16,16,100,200,50,150) + bytes([0x1f])
+        body = b"WAVE" + chunk(b"fmt ",fmt) + chunk(b"fact",struct.pack("<I",3)) + chunk(b"data",block)
+        raw = b"RIFF" + struct.pack("<I",len(body)) + body
+        pcm, channels, rate, frames = audio.decode_ms_adpcm(raw)
+        self.assertEqual((channels,rate,frames),(2,22050,3))
+        self.assertEqual(struct.unpack("<hhhhhh",pcm),(50,150,100,200,116,184))
+        with self.assertRaises(ValueError):
+            audio.decode_ms_adpcm(raw[:-2])
+
+    def test_verify_music_integrity_and_legacy_compatibility(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            pcm = b"\x00\x80"
+            sha = hashlib.sha256(pcm).hexdigest()
+            ident = sha[:32]
+            (root / (ident + ".pcm")).write_bytes(pcm)
+            track = b"OggS" + b"fixture"
+            digest = hashlib.sha256(track).hexdigest()
+            music = root / ("music-" + digest[:32] + ".ogg")
+            music.write_bytes(track)
+            manifest = dict(schema=1, clips=[dict(id=ident,sha256=sha,frames=1,channels=1,rate=22050)],
+                groups=[dict(id="voice",variants=[dict(id=ident,weight=1)])],
+                bindings=[dict(id="unit",command="voice")],
+                music=[dict(id=digest[:32],sha256=digest,bytes=len(track))])
+            (root / "audio.json").write_text(json.dumps(manifest))
+            self.assertEqual(audio.verify(root),1)
+            music.write_bytes(b"OggS" + b"changed")
+            with self.assertRaises(ValueError):
+                audio.verify(root)
 
     def test_verify_rejects_modified_pcm(self):
         with tempfile.TemporaryDirectory() as folder:

@@ -1,4 +1,10 @@
-# Age of Conquest — 0.6.7.16.26 Classic Final Audit & Native Audio (candidate)
+# Age of Conquest — 0.6.7.16.27 Classic Missing Mechanics & Audio (candidate)
+
+## Classic Missing Mechanics & Audio (0.6.7.16.27)
+
+Starvation is now an executable, explicitly provisional Stonehenge ritual: three mages, source-script two-second pulses and 300-second deadline, with a provisional flat 20-food drain from all settlement stocks and living mule cargo (not personal food, gold or ship cargo). The native decrement is not disclosed; the manual instead gives five-second pulses over 120 seconds. The 150-command ledger now has 147 partial core commands, one missing core command (Teuton Uprising), and two deferred Adventure commands. The audio pack adds 30 decoded samples (241 total, 63 groups, 67 inherited class bindings), including the exact PCM WAV ambience and source Microsoft ADPCM click decoded against FFmpeg, and ten byte-identical Ogg Vorbis music tracks. All 211 prior PCM payloads are unchanged. Playback candidates include seasonal land/sea ambience, bounded UI feedback, committed gate/item/catapult-rotation sounds and one locally verified streamed music track at a time; forest/plain primary WAV lists are identical, and source ambient weights sum to 70/80 so unassigned probability is treated as silence. Camera-center water classification, retry cadence, mixing and music order are implementation choices, not decoded native dispatch. The optional pack retains six unresolved source references, exports Fire for future use, and does not include absent secondary ambient Ogg files. No original media is redistributed. 336/336 Python tests in 39 suites; nine additional NUnit cases authored, not executed (one obsolete missing-ritual test case removed). Unity/.NET/shader compilation, playback, paired runtime acceptance and 20k benchmark remain unavailable. Map admission unchanged; Adventure deferred, HD blocked; no acceptance gate closed.
+
+Regenerate only `audio` with `py -3 tools/manage-ck-local-art.py update --source "$ck" --pack audio`. The optional `Music` directory must be at the original installation root for soundtrack export. See `docs/ck/CK-0.6.7.16.27_MISSING_MECHANICS_AUDIO_CHECKPOINT.md`.
 
 ## Classic Final Audit & Native Audio (0.6.7.16.26)
 

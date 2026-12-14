@@ -642,7 +642,8 @@ namespace Aoc.Prototype
                         bool active = match.ActiveGlobalRitual == ritual && match.ActiveGlobalRitualSite == selectedStonehenge;
                         bool enabled = supported && !match.GlobalRitualActive && count >= needed;
                         string name = ritual == GlobalRitual.WindOfWisdom ? "Wind of Wisdom" : ritual == GlobalRitual.GoldenRain ? "Golden Rain" :
-                            ritual == GlobalRitual.DeathWish ? "Death Wish" : ritual == GlobalRitual.TeutonUprising ? "Teuton Uprising" : ritual.ToString();
+                            ritual == GlobalRitual.DeathWish ? "Death Wish" : ritual == GlobalRitual.TeutonUprising ? "Teuton Uprising" :
+                            ritual == GlobalRitual.Starvation ? "Starvation (preview)" : ritual.ToString();
                         string label = active ? $"{name}: {(match.GlobalRitualRemaining+19)/20}s" :
                             !supported ? $"{name} — unavailable" : $"{(enabled ? "" : "× ")}{name} ({count}/{needed})";
                         string key = ritual == GlobalRitual.WindOfWisdom ? "wind-of-wisdom" :

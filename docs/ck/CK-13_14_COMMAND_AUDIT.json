@@ -2,8 +2,8 @@
   "reference": "Celtic Kings: Rage of War",
   "command_sha256": "ed62dd6faea1d3d3a45297122a6d6992f936caf3828193f57d043412cc1eebbd",
   "counts": {
-    "partial": 146,
-    "missing": 2,
+    "partial": 147,
+    "missing": 1,
     "unresolved": 0,
     "scenario": 2
   },
@@ -35,9 +35,9 @@
       "objects": [
         "Stonehenge"
       ],
-      "status": "missing",
-      "area": "Stonehenge global rituals",
-      "representative_source": null,
+      "status": "partial",
+      "area": "Stonehenge Starvation (provisional food drain)",
+      "representative_source": "Assets/Game/Simulation/Match.Stonehenge.cs",
       "script_references": [
         "SUBAI\\STONEHENGE_STARVATION.VS",
         "SUBAI\\STONEHENGE_STARVATION_VERIFY.VS"
@@ -92,7 +92,7 @@
         "Stonehenge"
       ],
       "status": "missing",
-      "area": "Stonehenge global rituals",
+      "area": "Stonehenge Teuton Uprising",
       "representative_source": null,
       "script_references": [
         "SUBAI\\STONEHENGE_TEUTON_DISASTER.VS",

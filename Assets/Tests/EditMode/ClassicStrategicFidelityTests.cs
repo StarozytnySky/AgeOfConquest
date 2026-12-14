@@ -68,7 +68,59 @@ namespace Aoc.Tests
             Assert.That(stock.Food, Is.EqualTo(50));
         }
 
-        [TestCase(GlobalRitual.Starvation)]
+        [TestCase(0,0)]
+        [TestCase(12,0)]
+        [TestCase(20,0)]
+        [TestCase(35,15)]
+        public void ProvisionalStarvationDrainsFoodWithoutTouchingOtherStocks(int food,int expected)
+        {
+            Assert.That(ClassicGlobalRituals.IsImplemented(GlobalRitual.Starvation),Is.True);
+            var stock = ClassicGlobalRituals.ApplyStarvation(new SettlementEconomy { Food=food, Gold=100, Population=50 });
+            Assert.That(stock.Food,Is.EqualTo(expected));
+            Assert.That(stock.Gold,Is.EqualTo(100));
+            Assert.That(stock.Population,Is.EqualTo(50));
+            var mule = new UnitState { Health=100, ClassId=ClassicUnitClass.Wagon, CargoFood=food, CargoGold=80, Food=10 };
+            ClassicGlobalRituals.ApplyStarvation(ref mule);
+            Assert.That(mule.CargoFood,Is.EqualTo(expected));
+            Assert.That(mule.CargoGold,Is.EqualTo(80));
+            Assert.That(mule.Food,Is.EqualTo(10));
+            mule.ClassId=ClassicUnitClass.ShipS;
+            mule.CargoFood=food;
+            ClassicGlobalRituals.ApplyStarvation(ref mule);
+            Assert.That(mule.CargoFood,Is.EqualTo(food));
+        }
+
+        [Test]
+        public void StarvationPulsesAllStocksAndStopsWhenCastersAreCancelled()
+        {
+            var store = new ManagedUnitStore();
+            using var match = new Match(classicRules:true,unitStore:store,
+                matchOptions:new ClassicMatchOptions(new[]{Civilization.Gaul,Civilization.Roman}));
+            var flags = BindingFlags.Instance|BindingFlags.NonPublic;
+            var stocks = (List<SettlementEconomy>)typeof(Match).GetField("localEconomies",flags).GetValue(match);
+            for (int i=0;i<stocks.Count;i++) stocks[i]=new SettlementEconomy { Food=100, Gold=100, Population=50 };
+            var mage=store[0]; mage.ClassId=ClassicUnitClass.GDruid; mage.Health=100; store[0]=mage;
+            var casters=(List<int>)typeof(Match).GetField("globalCasters",flags).GetValue(match);
+            casters.Add(mage.Id);
+            typeof(Match).GetField("globalRitualKind",flags).SetValue(match,GlobalRitual.Starvation);
+            typeof(Match).GetField("globalRitualOwner",flags).SetValue(match,mage.Faction);
+            typeof(Match).GetField("globalRitualEnd",flags).SetValue(match,300*Match.TicksPerSecond);
+            var resolve=typeof(Match).GetMethod("ResolveGlobalRitual",flags);
+            var tick=typeof(Match).GetProperty("Tick").GetSetMethod(true);
+            resolve.Invoke(match,null);
+            Assert.That(stocks.TrueForAll(stock=>stock.Food==80 && stock.Gold==100),Is.True);
+            tick.Invoke(match,new object[]{Match.TicksPerSecond});
+            resolve.Invoke(match,null);
+            Assert.That(stocks.TrueForAll(stock=>stock.Food==80),Is.True);
+            tick.Invoke(match,new object[]{2*Match.TicksPerSecond});
+            resolve.Invoke(match,null);
+            Assert.That(stocks.TrueForAll(stock=>stock.Food==60),Is.True);
+            casters.Clear();
+            tick.Invoke(match,new object[]{4*Match.TicksPerSecond});
+            resolve.Invoke(match,null);
+            Assert.That(stocks.TrueForAll(stock=>stock.Food==60),Is.True);
+        }
+
         [TestCase(GlobalRitual.TeutonUprising)]
         public void UnconfirmedNativeRitualsRemainUnavailable(GlobalRitual ritual)
         {

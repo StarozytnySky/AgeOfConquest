@@ -671,6 +671,8 @@ namespace Aoc.Prototype
                 }
             }
             localAudio?.ObserveCombat(match,view,IsStrategicView,audioWorldProjection);
+            localAudio?.ObserveAmbient(match,cameraRig.Focus,IsStrategicView);
+            localAudio?.ObserveMusic(match.Result == MatchResult.Running);
             RefreshViews();
             if (localAudio != null) { match.SetUnitCasualtyPresentation(true); match.SetClassicAudioPresentation(true); }
             if (!classicRenderBenchmark) RecordStressFrame();
@@ -878,7 +880,11 @@ namespace Aoc.Prototype
             bool overHud = inside && IsOverHud(point);
             if (!frontendAttached && keys != null && keys.escapeKey.wasPressedThisFrame && TryCancelHudTarget()) return;
             if (!dragging && HandleMinimapInput(mouse, point)) return;
-            if (inside && !dragging && HandleConquestHud(mouse, keys, point)) { cameraRig.Stop(); return; }
+            if (inside && !dragging && HandleConquestHud(mouse, keys, point))
+            {
+                if (mouse != null && (mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame)) localAudio?.Click();
+                cameraRig.Stop(); return;
+            }
             if (mouse == null) { dragging = minimapDrag = false; armedCommand = -1; }
             if (mouse != null && !dragging && mouse.leftButton.wasPressedThisFrame)
             {
@@ -894,7 +900,10 @@ namespace Aoc.Prototype
                     int command = armedCommand; armedCommand = -1;
                     if (inside && HitHudCommand(BattleLayout.PanelPoint(point)) == command && CommandVisible(command) && CommandEnabled(command) &&
                         commandPress.Matches(CommandContext(), selection))
+                    {
                         ExecuteHudCommand(command);
+                        localAudio?.Click();
+                    }
                 }
                 else if (!mouse.leftButton.isPressed) armedCommand = -1;
                 return;

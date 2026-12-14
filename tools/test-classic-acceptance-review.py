@@ -24,7 +24,7 @@ class ReviewTests(unittest.TestCase):
         progress = review.gameplay_progress(cases)
         self.assertEqual(progress["required"], 148)
         self.assertEqual(progress["deferred"], 2)
-        self.assertEqual(progress["implementation"], {"partial": 146, "missing": 2})
+        self.assertEqual(progress["implementation"], {"partial": 147, "missing": 1})
         self.assertEqual(len(progress["pending"]), 148)
         self.assertEqual({row["id"] for row in cases if row["scope"] == "adventure-deferred"},
                          {"CMD-006", "CMD-009"})
@@ -35,7 +35,7 @@ class ReviewTests(unittest.TestCase):
             row["status"] = "observed-match"
         cases[7]["status"] = "observed-difference"
         progress = review.gameplay_progress(cases)
-        self.assertEqual(set(progress["pending"]), {"CMD-001", "CMD-005", "CMD-007"})
+        self.assertEqual(set(progress["pending"]), {"CMD-005", "CMD-007"})
         self.assertEqual(progress["status"], "open")
 
     def test_import_difference_not_closed_and_scope_cannot_be_overwritten(self):

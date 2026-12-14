@@ -4,19 +4,21 @@ using System.IO;
 using System.Security.Cryptography;
 using Aoc.Simulation;
 using UnityEngine;
+using UnityEngine.Networking;
 
 namespace Aoc.Prototype
 {
     /// <summary>Local original sounds. No audio files are distributed with the project or used by simulation.</summary>
     internal sealed class LocalClassicAudioPack : IDisposable
     {
-        internal const int MaximumPcmBytes = 2 * 1024 * 1024;
+        internal const int MaximumPcmBytes = 8 * 1024 * 1024;
         private const int CacheBytes = 32 * 1024 * 1024, MaximumCachedClips = 64;
         [Serializable] internal sealed class Clip { public string id, sha256; public int frames, channels, rate; }
         [Serializable] internal sealed class Variant { public string id; public int weight; }
         [Serializable] internal sealed class Group { public string id; public Variant[] variants; }
         [Serializable] internal sealed class Binding { public string id, command, die, attack; }
-        [Serializable] internal sealed class Descriptor { public int schema; public Clip[] clips; public Group[] groups; public Binding[] bindings; }
+        [Serializable] internal sealed class MusicTrack { public string id, sha256; public int bytes; }
+        [Serializable] internal sealed class Descriptor { public int schema; public Clip[] clips; public Group[] groups; public Binding[] bindings; public MusicTrack[] music; }
         private sealed class Cached { public AudioClip clip; public int bytes; public long last; }
         private readonly Dictionary<string, Clip> clips = new Dictionary<string, Clip>(StringComparer.Ordinal);
         private readonly Dictionary<string, Group> groups = new Dictionary<string, Group>(StringComparer.Ordinal);
@@ -27,10 +29,18 @@ namespace Aoc.Prototype
         private readonly List<Match.UnitCasualtyVisual> deaths = new List<Match.UnitCasualtyVisual>();
         private readonly List<ClassicAttackAudio> attacks = new List<ClassicAttackAudio>(Match.ClassicAttackAudioCapacity);
         private readonly string folder;
-        private readonly AudioSource voice, effects;
+        private readonly AudioSource voice, effects, ambient, ui, music;
+        private readonly MusicTrack[] tracks;
+        private readonly HashSet<string> failedMusic = new HashSet<string>(StringComparer.Ordinal);
+        private UnityWebRequest musicRequest;
+        private AudioClip musicClip;
+        private MusicTrack pendingMusic;
+        private int musicIndex;
+        private float nextMusic;
         private int cachedBytes, lastDeathTick = -1;
         private long sequence;
-        private float nextVoice, nextEffect;
+        private float nextVoice, nextEffect, nextAmbient, nextUi;
+        private string ambientGroup;
 
         /// <summary>Admit only simple content-addressed paths, never arbitrary descriptor-supplied paths.</summary>
         internal static bool IsHex(string value, int length)
@@ -61,6 +71,15 @@ namespace Aoc.Prototype
             foreach (var b in d.bindings)
                 if (b == null || string.IsNullOrEmpty(b.id) || b.id.Length > 100 || !classIds.Add(b.id) ||
                     !Known(b.command,groupIds) || !Known(b.die,groupIds) || !Known(b.attack,groupIds)) return false;
+            var trackIds = new HashSet<string>(StringComparer.Ordinal);
+            if (d.music != null)
+            {
+                if (d.music.Length > 16) return false;
+                foreach (var track in d.music)
+                    if (track == null || !IsHex(track.id,32) || !IsHex(track.sha256,64) ||
+                        !track.sha256.StartsWith(track.id,StringComparison.Ordinal) || !trackIds.Add(track.id) ||
+                        track.bytes <= 0 || track.bytes > 16*1024*1024) return false;
+            }
             return true;
         }
 
@@ -95,6 +114,11 @@ namespace Aoc.Prototype
             foreach (var b in d.bindings) bindings.Add(b.id,b);
             voice = CreateSource(host,.8f);
             effects = CreateSource(host,.55f);
+            ambient = CreateSource(host,.18f);
+            ui = CreateSource(host,.55f);
+            music = CreateSource(host,.25f);
+            tracks = d.music ?? Array.Empty<MusicTrack>();
+            musicIndex = tracks.Length == 0 ? 0 : random.Next(tracks.Length);
         }
 
         private static AudioSource CreateSource(GameObject host, float volume)
@@ -153,7 +177,8 @@ namespace Aoc.Prototype
                 {
                     string oldest = null; long age = long.MaxValue;
                     foreach (var item in cache)
-                        if (item.Value.last < age && item.Value.clip != voice.clip && item.Value.clip != effects.clip)
+                        if (item.Value.last < age && item.Value.clip != voice.clip && item.Value.clip != effects.clip &&
+                            item.Value.clip != ambient.clip && item.Value.clip != ui.clip)
                         { oldest = item.Key; age = item.Value.last; }
                     if (oldest == null) return null;
                     var victim = cache[oldest]; cache.Remove(oldest); cachedBytes -= victim.bytes;
@@ -173,16 +198,62 @@ namespace Aoc.Prototype
             }
         }
 
-        private bool Play(string groupId, AudioSource source)
+        private bool Play(string groupId, AudioSource source, bool preserveProbabilityGap = false)
         {
             if (string.IsNullOrEmpty(groupId) || !groups.TryGetValue(groupId,out var g) || source.isPlaying ||
                 AudioListener.volume <= 0f) return false;
             int total = 0;
             foreach (var variant in g.variants) total += variant.weight;
-            var clip = Load(Choose(g.variants,random.Next(total)));
+            string id = Choose(g.variants,random.Next(preserveProbabilityGap ? Math.Max(100,total) : total));
+            if (id == null) return false;
+            var clip = Load(id);
             if (clip == null) return false;
             source.clip = clip; source.Play();
             return true;
+        }
+
+        /// <summary>Map the camera's terrain to the original seasonal ambient families.
+        /// Forest and plains share identical WAV lists in this source release.</summary>
+        internal static string AmbientGroup(WorldSeason season, bool water)
+        {
+            string suffix = season == WorldSeason.Winter ? "winter" : season == WorldSeason.Autumn ? "autumn" : "spring";
+            return (water ? "ambientsea" : "ambientplains") + suffix;
+        }
+
+        /// <summary>Refresh the ambient channel at bounded intervals; no hidden entity information is used.</summary>
+        internal void ObserveAmbient(Match match, Vector3 focus, bool strategic)
+        {
+            if (strategic || match.Result != MatchResult.Running || AudioListener.volume <= 0f)
+            {
+                if (ambient.isPlaying) ambient.Stop();
+                ambient.clip = null; ambientGroup = null; return;
+            }
+            if (Time.unscaledTime < nextAmbient) return;
+            var point = new Position(Mathf.RoundToInt(focus.x*1000),Mathf.RoundToInt(focus.z*1000));
+            if (!match.World.Contains(point) || match.Fog != null && match.Fog.At(0,point) == FogState.Unexplored)
+            {
+                ambient.Stop(); ambient.clip = null; ambientGroup = null;
+                nextAmbient = Time.unscaledTime+1f; return;
+            }
+            string group = AmbientGroup(match.Environment.Season,match.IsNavigableWater(point));
+            if (ambientGroup != group)
+            {
+                ambient.Stop(); ambient.clip = null; ambientGroup = group;
+            }
+            if (!ambient.isPlaying)
+            {
+                ambient.clip = null;
+                // The original groups total 70 or 80 percent; reserve the missing probability as silence.
+                nextAmbient = Time.unscaledTime+(Play(group,ambient,true) ? 1f : 3f);
+            }
+            else nextAmbient = Time.unscaledTime+1f;
+        }
+
+        /// <summary>Play one native UI click for a consumed HUD interaction, independently of combat voices.</summary>
+        internal void Click()
+        {
+            if (Time.unscaledTime < nextUi) return;
+            if (Play(@"assets\sounds\ui\click.wav",ui)) nextUi = Time.unscaledTime+.08f;
         }
 
         /// <summary>One acknowledgement per admitted local selection order, never one sound per soldier.</summary>
@@ -196,6 +267,88 @@ namespace Aoc.Prototype
                 if (bindings.TryGetValue(ClassKey(match,unit,sourceClass),out var binding) && Play(binding.command,voice))
                 { nextVoice = Time.unscaledTime+.25f; break; }
             }
+        }
+
+        /// <summary>Start one verified local Ogg track at a time; playback is independent of simulation and the PCM cache.</summary>
+        internal void ObserveMusic(bool running)
+        {
+            if (!running || AudioListener.volume <= 0f)
+            {
+                StopMusic();
+                return;
+            }
+            if (tracks.Length == 0 || failedMusic.Count == tracks.Length) return;
+            if (musicRequest != null)
+            {
+                if (!musicRequest.isDone) return;
+                try
+                {
+                    if (musicRequest.result != UnityWebRequest.Result.Success)
+                        throw new InvalidDataException("Local music decoder rejected the track.");
+                    musicClip = DownloadHandlerAudioClip.GetContent(musicRequest);
+                    if (musicClip == null || musicClip.samples <= 0)
+                        throw new InvalidDataException("Empty local music track.");
+                    music.clip = musicClip; music.Play();
+                }
+                catch (Exception ex) when (ex is InvalidDataException || ex is ArgumentException || ex is InvalidOperationException || ex is UnityException)
+                {
+                    failedMusic.Add(pendingMusic.id);
+                    ReleaseMusicClip();
+                    Debug.LogWarning("Classic music skipped: " + ex.Message);
+                }
+                finally
+                {
+                    musicRequest.Dispose(); musicRequest = null; pendingMusic = null;
+                    nextMusic = Time.unscaledTime+1f;
+                }
+                return;
+            }
+            if (music.isPlaying || Time.unscaledTime < nextMusic) return;
+            ReleaseMusicClip();
+            MusicTrack track = tracks[musicIndex];
+            musicIndex = (musicIndex+1)%tracks.Length;
+            nextMusic = Time.unscaledTime+1f;
+            if (failedMusic.Contains(track.id)) return;
+            try
+            {
+                string path = Path.Combine(folder,"music-"+track.id+".ogg");
+                using (var stream = File.OpenRead(path))
+                {
+                    if (stream.Length != track.bytes) throw new InvalidDataException("Local music size mismatch.");
+                    using var sha = SHA256.Create();
+                    string actual = BitConverter.ToString(sha.ComputeHash(stream)).Replace("-","").ToLowerInvariant();
+                    if (actual != track.sha256) throw new InvalidDataException("Local music hash mismatch.");
+                }
+                pendingMusic = track;
+                musicRequest = UnityWebRequestMultimedia.GetAudioClip(new Uri(Path.GetFullPath(path)).AbsoluteUri,AudioType.OGGVORBIS);
+                ((DownloadHandlerAudioClip)musicRequest.downloadHandler).streamAudio = true;
+                musicRequest.SendWebRequest();
+            }
+            catch (Exception ex) when (ex is IOException || ex is InvalidDataException || ex is UnauthorizedAccessException || ex is ArgumentException || ex is InvalidOperationException || ex is UnityException)
+            {
+                failedMusic.Add(track.id);
+                StopMusic();
+                Debug.LogWarning("Classic music skipped: " + ex.Message);
+            }
+        }
+
+        /// <summary>Detach and retire the single streamed track before replacing it.</summary>
+        private void ReleaseMusicClip()
+        {
+            if (music != null) { music.Stop(); music.clip = null; }
+            if (musicClip != null) UnityEngine.Object.Destroy(musicClip);
+            musicClip = null;
+        }
+
+        /// <summary>Cancel local decoding and release music on pause, mute or match reset.</summary>
+        private void StopMusic()
+        {
+            if (musicRequest != null)
+            {
+                musicRequest.Abort(); musicRequest.Dispose(); musicRequest = null;
+            }
+            pendingMusic = null;
+            ReleaseMusicClip();
         }
 
         /// <summary>Use observed field deaths and committed attacks once, only inside the tactical viewport.</summary>
@@ -218,7 +371,11 @@ namespace Aoc.Prototype
                 foreach (var attack in attacks)
                 {
                     if (attack.Tick <= previous || !InViewport(camera,world(attack.Unit.Position))) continue;
-                    if (bindings.TryGetValue(ClassKey(match,attack.Unit,attack.SourceClass),out var binding) && Play(binding.attack,effects))
+                    if (!string.IsNullOrEmpty(attack.Group))
+                    {
+                        if (Play(attack.Group,effects)) { played = true; break; }
+                    }
+                    else if (bindings.TryGetValue(ClassKey(match,attack.Unit,attack.SourceClass),out var binding) && Play(binding.attack,effects))
                     { played = true; break; }
                 }
             if (played) nextEffect = Time.unscaledTime+.2f;
@@ -236,7 +393,11 @@ namespace Aoc.Prototype
         {
             if (voice != null) { voice.Stop(); voice.clip = null; }
             if (effects != null) { effects.Stop(); effects.clip = null; }
-            nextVoice = nextEffect = 0; lastDeathTick = tick; deaths.Clear(); attacks.Clear();
+            if (ambient != null) { ambient.Stop(); ambient.clip = null; }
+            if (ui != null) { ui.Stop(); ui.clip = null; }
+            ambientGroup = null;
+            StopMusic(); nextMusic = 0;
+            nextVoice = nextEffect = nextAmbient = nextUi = 0; lastDeathTick = tick; deaths.Clear(); attacks.Clear();
         }
 
         public void Dispose()
@@ -245,6 +406,7 @@ namespace Aoc.Prototype
             foreach (var entry in cache.Values) UnityEngine.Object.Destroy(entry.clip);
             cache.Clear(); cachedBytes = 0;
             UnityEngine.Object.Destroy(voice); UnityEngine.Object.Destroy(effects);
+            UnityEngine.Object.Destroy(ambient); UnityEngine.Object.Destroy(ui); UnityEngine.Object.Destroy(music);
         }
     }
 }

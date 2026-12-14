@@ -11,6 +11,7 @@ import hashlib
 import importlib.metadata
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import stat
@@ -186,7 +187,16 @@ def source_signature(source, names):
                 maps["Scenarios/" + path.name] = digest(path)
         if not maps:
             raise ValueError("No BFHP scenarios found")
-    return {name: ({} if name == "maps" else art) | (maps if PACKS[name].maps else {}) for name in names}
+    music = {}
+    if "audio" in names:
+        folder = source / "Music"
+        safe_path(folder)
+        if folder.is_dir():
+            for path in sorted(folder.iterdir()):
+                if re.fullmatch(r"game[0-9]+\.ogg", path.name, re.I):
+                    music["Music/" + path.name] = digest(path)
+    return {name: ({} if name == "maps" else art) | (maps if PACKS[name].maps else {}) |
+            (music if name == "audio" else {}) for name in names}
 
 
 def receipt_path(root, name):

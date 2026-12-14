@@ -35,6 +35,15 @@ namespace Aoc.Tests
             Assert.That(LocalClassicAudioPack.Choose(variants,5),Is.Null);
         }
 
+        [TestCase(WorldSeason.Spring,false,"ambientplainsspring")]
+        [TestCase(WorldSeason.Summer,true,"ambientseaspring")]
+        [TestCase(WorldSeason.Autumn,true,"ambientseaautumn")]
+        [TestCase(WorldSeason.Winter,false,"ambientplainswinter")]
+        public void AmbientFamilyFollowsSeason(WorldSeason season,bool water,string expected)
+        {
+            Assert.That(LocalClassicAudioPack.AmbientGroup(season,water),Is.EqualTo(expected));
+        }
+
         [Test]
         public void DescriptorRejectsTraversalAndDanglingReferences()
         {

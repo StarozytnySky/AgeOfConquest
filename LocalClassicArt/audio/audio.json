@@ -1,5 +1,67 @@
 {
   "schema": 1,
+  "music": [
+    {
+      "id": "605d3eca5272ad9980d482def0915ecb",
+      "sha256": "605d3eca5272ad9980d482def0915ecbd28a96d33b8ac7886854a53be9a3eac8",
+      "bytes": 2590640,
+      "source": "game1.ogg"
+    },
+    {
+      "id": "83b1b563c9f083b01840fe2df3bc11e8",
+      "sha256": "83b1b563c9f083b01840fe2df3bc11e8526d72f0aa6a5169a75eb46267ad139f",
+      "bytes": 2558799,
+      "source": "game2.ogg"
+    },
+    {
+      "id": "5bf5ae82a2df000720a40fb9a811235a",
+      "sha256": "5bf5ae82a2df000720a40fb9a811235adfe03f1ace1051a6683d80cfed77e70e",
+      "bytes": 4110757,
+      "source": "Game4.ogg"
+    },
+    {
+      "id": "ab4d41c50df42e0aa2f1ebdfa62ca89d",
+      "sha256": "ab4d41c50df42e0aa2f1ebdfa62ca89d00fcb783242be1770ce0f27e04bfb0b2",
+      "bytes": 3930157,
+      "source": "game5.ogg"
+    },
+    {
+      "id": "830ad629eb5dbb65793956336f4132d7",
+      "sha256": "830ad629eb5dbb65793956336f4132d7146df6d53f9a08338730926f76167c4c",
+      "bytes": 3515147,
+      "source": "game6.ogg"
+    },
+    {
+      "id": "9a631de92db3eab80e812edb39608aec",
+      "sha256": "9a631de92db3eab80e812edb39608aec7851e9bb85470eb612885800eb7b927e",
+      "bytes": 3157058,
+      "source": "Game7.ogg"
+    },
+    {
+      "id": "60536776d646ef6741264070a9fc335d",
+      "sha256": "60536776d646ef6741264070a9fc335d995cb0eac6c624a8e7156d3478b999e9",
+      "bytes": 2693954,
+      "source": "game8.ogg"
+    },
+    {
+      "id": "d515abf592e46740ebab240532b43600",
+      "sha256": "d515abf592e46740ebab240532b43600655b866812a588adcc41ec62d5f2703c",
+      "bytes": 2309300,
+      "source": "game9.ogg"
+    },
+    {
+      "id": "205a7d4e391b25d2ebae3408a02ea4f2",
+      "sha256": "205a7d4e391b25d2ebae3408a02ea4f2e75257de93823ead285e9bc8fbf9bda8",
+      "bytes": 3582259,
+      "source": "game10.ogg"
+    },
+    {
+      "id": "8678a898d301f88b1c1c4ff4ed186aeb",
+      "sha256": "8678a898d301f88b1c1c4ff4ed186aeb49748539323f5f1fd33e1400ce61e6ef",
+      "bytes": 3223095,
+      "source": "Game11.ogg"
+    }
+  ],
   "clips": [
     {
       "id": "b78b5e9248d96510710872ea86e12449",
@@ -1899,9 +1961,592 @@
       "channels": 1,
       "rate": 44100,
       "frames": 67840
+    },
+    {
+      "id": "b38abb3c387bf991d37ca706397ad0f3",
+      "source": "SOUNDS\\AMBIENT\\BIRDS1.WAV",
+      "sha256": "b38abb3c387bf991d37ca706397ad0f3eed44130d9eb3a1142c2621365f17989",
+      "wavSha256": "d4802773f12d7a9066257d0279e6886a6a8fa03ff27ffca8b38c600c91ea6c64",
+      "channels": 2,
+      "rate": 44100,
+      "frames": 540689
+    },
+    {
+      "id": "61b07e7f5556d912197e6ab5c6103061",
+      "source": "SOUNDS\\AMBIENT\\BIRDS2.WAV",
+      "sha256": "61b07e7f5556d912197e6ab5c6103061c33b246eb82ff94654b8068627613651",
+      "wavSha256": "ebe3b3c844e076b4ecdca4a51cee38f7a82bd2dbea7b8ba77bca582f8602bad9",
+      "channels": 2,
+      "rate": 44100,
+      "frames": 876561
+    },
+    {
+      "id": "edd759ed61ca69978df8929f08a674d8",
+      "source": "SOUNDS\\AMBIENT\\BIRDS3.WAV",
+      "sha256": "edd759ed61ca69978df8929f08a674d8d7bc10cd6a15019f9fe79f5317f8a6c3",
+      "wavSha256": "af8cf7a40de1e81174b8824293fdcd05d7733b885ceb9ff59ffcd357d1ce8ebe",
+      "channels": 2,
+      "rate": 44100,
+      "frames": 524294
+    },
+    {
+      "id": "cad11316a1e9476f79c2e27443a233c2",
+      "source": "SOUNDS\\AMBIENT\\BIRDS4.WAV",
+      "sha256": "cad11316a1e9476f79c2e27443a233c230f348a2d48f92cd0540bf86cc7fd727",
+      "wavSha256": "adbea8a68e7dafa92f1a7bb1c8ce2e145103381028b0bb42de59aac91ac74b4a",
+      "channels": 2,
+      "rate": 44100,
+      "frames": 483306
+    },
+    {
+      "id": "97a9b0be9bb19e6b5077462497b06388",
+      "source": "SOUNDS\\AMBIENT\\BIRDS5.WAV",
+      "sha256": "97a9b0be9bb19e6b5077462497b06388c8015c1b85c015939aaf6ef601215cea",
+      "wavSha256": "413c131a067b47b2eeca9d55ef8903b7ef372e494c1ba03d1a104f7409827d7f",
+      "channels": 2,
+      "rate": 44100,
+      "frames": 737295
+    },
+    {
+      "id": "ac5bb7db187b177afed3c423bc022f76",
+      "source": "SOUNDS\\AMBIENT\\BIRDS6.WAV",
+      "sha256": "ac5bb7db187b177afed3c423bc022f764108ac4699ade2205370cf4b6ec5f0f3",
+      "wavSha256": "d4c030c1d57844a3482726a58c823e7975afe447de5cad6506e22fb6e60b0794",
+      "channels": 2,
+      "rate": 44100,
+      "frames": 671749
+    },
+    {
+      "id": "8be3047047b11e99afd7d7a6b9c6caf1",
+      "source": "SOUNDS\\AMBIENT\\BIRDS7.WAV",
+      "sha256": "8be3047047b11e99afd7d7a6b9c6caf1cc5a2f7996e36d3b06cbe0c7d126884c",
+      "wavSha256": "9a08463ff148e7bd3f5ee5419f21856cbbfe705836fb8b4330b354c84c4a6d4a",
+      "channels": 2,
+      "rate": 44100,
+      "frames": 933888
+    },
+    {
+      "id": "ca8bd110c5c10ecd42d69ffd7153433b",
+      "source": "SOUNDS\\AMBIENT\\BIRDS8.WAV",
+      "sha256": "ca8bd110c5c10ecd42d69ffd7153433b79676e4ff20818139a3dd94ccae5c098",
+      "wavSha256": "c07ae9f925989349d95668b8a8ba19d7314e674f22f4ecac6faad0983038555b",
+      "channels": 2,
+      "rate": 44100,
+      "frames": 444385
+    },
+    {
+      "id": "09965fb4e772d6d3fc3eaad2158d8ebc",
+      "source": "SOUNDS\\AMBIENT\\WIND1.WAV",
+      "sha256": "09965fb4e772d6d3fc3eaad2158d8ebc8f4280ffee3153d0135c58f86327e8b9",
+      "wavSha256": "cdf57f2373dfea5867701afc8d586975aba357e728319a1b9794828ad60e3264",
+      "channels": 2,
+      "rate": 44100,
+      "frames": 484337
+    },
+    {
+      "id": "911ba5f84a2a9e69f3c130ee4bafe340",
+      "source": "SOUNDS\\AMBIENT\\WIND2.WAV",
+      "sha256": "911ba5f84a2a9e69f3c130ee4bafe3405ba32a544dec125aea66e0a090627caa",
+      "wavSha256": "af8c7af7fb38ef1d1e198274f4870623788c05b954ddd45bb80524603906d938",
+      "channels": 2,
+      "rate": 44100,
+      "frames": 417807
+    },
+    {
+      "id": "07d4f1c8157d525dccf7e424a99e0390",
+      "source": "SOUNDS\\AMBIENT\\WIND3.WAV",
+      "sha256": "07d4f1c8157d525dccf7e424a99e03908524314233ecd38230fb871d4ca981ce",
+      "wavSha256": "bb3cde15f38512748b4b2740cc480a2d1f090295df7fdaa25b99cfd785395847",
+      "channels": 2,
+      "rate": 44100,
+      "frames": 694258
+    },
+    {
+      "id": "cb95fe762c72e625bddf6a4f2f104e98",
+      "source": "SOUNDS\\AMBIENT\\WIND4.WAV",
+      "sha256": "cb95fe762c72e625bddf6a4f2f104e9892f4b309aae85d4c49b2c83beb38a406",
+      "wavSha256": "de13eeda41512eac6003f1c7fe797f45676207f2a7365381801679fc1e319187",
+      "channels": 2,
+      "rate": 44100,
+      "frames": 1130524
+    },
+    {
+      "id": "6c26ab7b08a712ff365761e818180bcc",
+      "source": "SOUNDS\\AMBIENT\\WIND5.WAV",
+      "sha256": "6c26ab7b08a712ff365761e818180bcc49a272392d1306419029cf7c7394c951",
+      "wavSha256": "e2543a6aa0f27b1fa649c620bef755af42cfee0a6354ad8248546c29efacdb8d",
+      "channels": 2,
+      "rate": 44100,
+      "frames": 1015776
+    },
+    {
+      "id": "f33d945be6693d9d30572a70c19d8bfd",
+      "source": "SOUNDS\\AMBIENT\\WIND6.WAV",
+      "sha256": "f33d945be6693d9d30572a70c19d8bfd28e063aa1aa6c046c0712c5f3f0fe331",
+      "wavSha256": "1513290e895df83cfd33590e6c04a43800562c7093c6e4d79ad2dd2dc798045c",
+      "channels": 2,
+      "rate": 44100,
+      "frames": 1146917
+    },
+    {
+      "id": "809397378f891ee58391d5d8ce55b885",
+      "source": "SOUNDS\\AMBIENT\\WIND7.WAV",
+      "sha256": "809397378f891ee58391d5d8ce55b885a80faf9888a719b02d8e79113e743ec1",
+      "wavSha256": "70614b2abe1f4b96243a80cac18529407047e08917e7e47b34ac3617079ebda6",
+      "channels": 2,
+      "rate": 44100,
+      "frames": 1015855
+    },
+    {
+      "id": "39e50475823f153789267cb9312476b0",
+      "source": "SOUNDS\\AMBIENT\\WAVES1.WAV",
+      "sha256": "39e50475823f153789267cb9312476b052887bdcb4900d47313d970fdab515ea",
+      "wavSha256": "f8b46561dc8fe39b9fa2c9aac5c22c7f4eab37df797c3348ad2b6244a84cd4c0",
+      "channels": 2,
+      "rate": 44100,
+      "frames": 495605
+    },
+    {
+      "id": "a4ed557870ae07306e7dc20b23d2fffb",
+      "source": "SOUNDS\\AMBIENT\\WAVES2.WAV",
+      "sha256": "a4ed557870ae07306e7dc20b23d2fffb280a6a98f8ec7ec2b177a54b9d673fa1",
+      "wavSha256": "c61b870241a1d39e24c16b7d24a5adb2faf64e5bc9b9b167b4401348aceb91f9",
+      "channels": 2,
+      "rate": 44100,
+      "frames": 829430
+    },
+    {
+      "id": "a742ce80f457bf0c0bb6aaaf17b775f6",
+      "source": "SOUNDS\\AMBIENT\\WAVES3.WAV",
+      "sha256": "a742ce80f457bf0c0bb6aaaf17b775f65c4dc6e672a6c22997f3fd5b5651985f",
+      "wavSha256": "d4d1f562794ccd919d08fd8555f2bf8227a714d7268f2496e642b2ad3b06f662",
+      "channels": 2,
+      "rate": 44100,
+      "frames": 786483
+    },
+    {
+      "id": "ff83b9c9c32bd8d7dda6280e7a4b64e1",
+      "source": "SOUNDS\\AMBIENT\\WAVES4.WAV",
+      "sha256": "ff83b9c9c32bd8d7dda6280e7a4b64e1dbe22e7c6bb85bf351aa7d467ae3f047",
+      "wavSha256": "2ec77e88b50278b8ec33a20c487699f7cca9c04c2ea5ce4b1df3414cde349ebd",
+      "channels": 2,
+      "rate": 44100,
+      "frames": 651349
+    },
+    {
+      "id": "14711599d275e490c6031977ca827fb4",
+      "source": "SOUNDS\\AMBIENT\\WAVES5.WAV",
+      "sha256": "14711599d275e490c6031977ca827fb40a39bb1964b69429bb4be07327b439dc",
+      "wavSha256": "c158688ed9d76f0df1984b9334dd9df06d5e1f38bda881b433c2c9ea322e1589",
+      "channels": 2,
+      "rate": 44100,
+      "frames": 874486
+    },
+    {
+      "id": "6f0806b247398c1ed0b93c5b037b2ec4",
+      "source": "SOUNDS\\AMBIENT\\WAVES6.WAV",
+      "sha256": "6f0806b247398c1ed0b93c5b037b2ec46d68afc44a8a4fe61c0f9a72e263f9f9",
+      "wavSha256": "9773e17a792839f0d886e1b55d6fca0e08653279ec09df353d38fdc39afd15fa",
+      "channels": 2,
+      "rate": 44100,
+      "frames": 919566
+    },
+    {
+      "id": "c1c7ceb70bbd78860596c91463851820",
+      "source": "SOUNDS\\AMBIENT\\WAVES7.WAV",
+      "sha256": "c1c7ceb70bbd78860596c91463851820cb562d4df6c2876762fe7660ed8aeba5",
+      "wavSha256": "ba6109339a7f51e4c9c3166c2e0ce03a4de903c80d808d324c672617e395aa27",
+      "channels": 2,
+      "rate": 44100,
+      "frames": 868358
+    },
+    {
+      "id": "e86c1172e3e2c77044e4ef6717f8742a",
+      "source": "SOUNDS\\EFFECTS\\CATAPULT_ROTATE.WAV",
+      "sha256": "e86c1172e3e2c77044e4ef6717f8742a1eb23f7026f20627a85f5280766dccd2",
+      "wavSha256": "a174e0b05a1ef37ec4332876d927a85d10320a642ed5d61bc4a9d4242f831d64",
+      "channels": 1,
+      "rate": 44100,
+      "frames": 77344
+    },
+    {
+      "id": "66535103c612810fd121fdb3dc7c354b",
+      "source": "SOUNDS\\EFFECTS\\FIRE1.WAV",
+      "sha256": "66535103c612810fd121fdb3dc7c354b9ac87b195e19a37238b49d8634f788e6",
+      "wavSha256": "fd120ecb874977f8f4f302df35b89809bff8530af62793fb8f27965b3f5482a7",
+      "channels": 2,
+      "rate": 44100,
+      "frames": 680014
+    },
+    {
+      "id": "570948fd4376d6cfbe98ec8b896a0700",
+      "source": "SOUNDS\\EFFECTS\\FIRE2.WAV",
+      "sha256": "570948fd4376d6cfbe98ec8b896a0700c672d5d74b7209c02c935625162500d0",
+      "wavSha256": "821d86a0fb332f6a494ac3640316fe77728bb6de7b762db69e939cabc9c9c225",
+      "channels": 2,
+      "rate": 44100,
+      "frames": 565510
+    },
+    {
+      "id": "43dadcc7f98c3630664ed2dae7b4d9c6",
+      "source": "SOUNDS\\EFFECTS\\FIRE3.WAV",
+      "sha256": "43dadcc7f98c3630664ed2dae7b4d9c6a276c9bde44e4af3cdeeb079efa81739",
+      "wavSha256": "ca1090e73f0a3213594d0c9e857832aade82a481da1d595980e17843909687b3",
+      "channels": 2,
+      "rate": 44100,
+      "frames": 219367
+    },
+    {
+      "id": "3322014ebd2a625406e01ec44aabd6c5",
+      "source": "SOUNDS\\GATES\\GATE_CLOSE.WAV",
+      "sha256": "3322014ebd2a625406e01ec44aabd6c54c34ffa6a75dbd6855b6ba6a78c1ac10",
+      "wavSha256": "242735823aedfbc67f8164e2b94efa4a2d1f19ec69209b6485c0a8b68555466b",
+      "channels": 1,
+      "rate": 44100,
+      "frames": 123615
+    },
+    {
+      "id": "148049869c55388c1a0b579c57bfebf5",
+      "source": "SOUNDS\\GATES\\GATE_OPEN.WAV",
+      "sha256": "148049869c55388c1a0b579c57bfebf55031bb8250524e140b0c825e95058728",
+      "wavSha256": "5be639bf6f996d3223c3c911966712aa5aa3e9ddba640ad32f41e41ff4c48d47",
+      "channels": 1,
+      "rate": 44100,
+      "frames": 103699
+    },
+    {
+      "id": "b414d02f02cedec7241b0cb21e214878",
+      "source": "SOUNDS\\EFFECTS\\HOLDER USE.WAV",
+      "sha256": "b414d02f02cedec7241b0cb21e21487833261ef6d01020438b7cd096ca274ca0",
+      "wavSha256": "ad33ed269dd3ea262478312303c1dd99c6a3a16e1cb9ba8ec9ee405729f5a6db",
+      "channels": 1,
+      "rate": 44100,
+      "frames": 5584
+    },
+    {
+      "id": "1fd7e9ab4bfb7338ab7017f06805a473",
+      "source": "SOUNDS\\UI\\CLICK.WAV",
+      "sha256": "1fd7e9ab4bfb7338ab7017f06805a473b7f01d2ab4c3288d06d50d7f073bd845",
+      "wavSha256": "eff8f5a74d7499b0991ff42e7963927ad37a17d63ef13ee784b849cae2808ada",
+      "channels": 2,
+      "rate": 22050,
+      "frames": 679
     }
   ],
   "groups": [
+    {
+      "id": "ambientforestautumn",
+      "variants": [
+        {
+          "id": "b38abb3c387bf991d37ca706397ad0f3",
+          "weight": 10
+        },
+        {
+          "id": "61b07e7f5556d912197e6ab5c6103061",
+          "weight": 10
+        },
+        {
+          "id": "edd759ed61ca69978df8929f08a674d8",
+          "weight": 10
+        },
+        {
+          "id": "cad11316a1e9476f79c2e27443a233c2",
+          "weight": 10
+        },
+        {
+          "id": "97a9b0be9bb19e6b5077462497b06388",
+          "weight": 10
+        },
+        {
+          "id": "ac5bb7db187b177afed3c423bc022f76",
+          "weight": 10
+        },
+        {
+          "id": "8be3047047b11e99afd7d7a6b9c6caf1",
+          "weight": 10
+        },
+        {
+          "id": "ca8bd110c5c10ecd42d69ffd7153433b",
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "id": "ambientforestspring",
+      "variants": [
+        {
+          "id": "b38abb3c387bf991d37ca706397ad0f3",
+          "weight": 10
+        },
+        {
+          "id": "61b07e7f5556d912197e6ab5c6103061",
+          "weight": 10
+        },
+        {
+          "id": "edd759ed61ca69978df8929f08a674d8",
+          "weight": 10
+        },
+        {
+          "id": "cad11316a1e9476f79c2e27443a233c2",
+          "weight": 10
+        },
+        {
+          "id": "97a9b0be9bb19e6b5077462497b06388",
+          "weight": 10
+        },
+        {
+          "id": "ac5bb7db187b177afed3c423bc022f76",
+          "weight": 10
+        },
+        {
+          "id": "8be3047047b11e99afd7d7a6b9c6caf1",
+          "weight": 10
+        },
+        {
+          "id": "ca8bd110c5c10ecd42d69ffd7153433b",
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "id": "ambientforestwinter",
+      "variants": [
+        {
+          "id": "09965fb4e772d6d3fc3eaad2158d8ebc",
+          "weight": 10
+        },
+        {
+          "id": "911ba5f84a2a9e69f3c130ee4bafe340",
+          "weight": 10
+        },
+        {
+          "id": "07d4f1c8157d525dccf7e424a99e0390",
+          "weight": 10
+        },
+        {
+          "id": "cb95fe762c72e625bddf6a4f2f104e98",
+          "weight": 10
+        },
+        {
+          "id": "6c26ab7b08a712ff365761e818180bcc",
+          "weight": 10
+        },
+        {
+          "id": "f33d945be6693d9d30572a70c19d8bfd",
+          "weight": 10
+        },
+        {
+          "id": "809397378f891ee58391d5d8ce55b885",
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "id": "ambientplainsautumn",
+      "variants": [
+        {
+          "id": "b38abb3c387bf991d37ca706397ad0f3",
+          "weight": 10
+        },
+        {
+          "id": "61b07e7f5556d912197e6ab5c6103061",
+          "weight": 10
+        },
+        {
+          "id": "edd759ed61ca69978df8929f08a674d8",
+          "weight": 10
+        },
+        {
+          "id": "cad11316a1e9476f79c2e27443a233c2",
+          "weight": 10
+        },
+        {
+          "id": "97a9b0be9bb19e6b5077462497b06388",
+          "weight": 10
+        },
+        {
+          "id": "ac5bb7db187b177afed3c423bc022f76",
+          "weight": 10
+        },
+        {
+          "id": "8be3047047b11e99afd7d7a6b9c6caf1",
+          "weight": 10
+        },
+        {
+          "id": "ca8bd110c5c10ecd42d69ffd7153433b",
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "id": "ambientplainsspring",
+      "variants": [
+        {
+          "id": "b38abb3c387bf991d37ca706397ad0f3",
+          "weight": 10
+        },
+        {
+          "id": "61b07e7f5556d912197e6ab5c6103061",
+          "weight": 10
+        },
+        {
+          "id": "edd759ed61ca69978df8929f08a674d8",
+          "weight": 10
+        },
+        {
+          "id": "cad11316a1e9476f79c2e27443a233c2",
+          "weight": 10
+        },
+        {
+          "id": "97a9b0be9bb19e6b5077462497b06388",
+          "weight": 10
+        },
+        {
+          "id": "ac5bb7db187b177afed3c423bc022f76",
+          "weight": 10
+        },
+        {
+          "id": "8be3047047b11e99afd7d7a6b9c6caf1",
+          "weight": 10
+        },
+        {
+          "id": "ca8bd110c5c10ecd42d69ffd7153433b",
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "id": "ambientplainswinter",
+      "variants": [
+        {
+          "id": "09965fb4e772d6d3fc3eaad2158d8ebc",
+          "weight": 10
+        },
+        {
+          "id": "911ba5f84a2a9e69f3c130ee4bafe340",
+          "weight": 10
+        },
+        {
+          "id": "07d4f1c8157d525dccf7e424a99e0390",
+          "weight": 10
+        },
+        {
+          "id": "cb95fe762c72e625bddf6a4f2f104e98",
+          "weight": 10
+        },
+        {
+          "id": "6c26ab7b08a712ff365761e818180bcc",
+          "weight": 10
+        },
+        {
+          "id": "f33d945be6693d9d30572a70c19d8bfd",
+          "weight": 10
+        },
+        {
+          "id": "809397378f891ee58391d5d8ce55b885",
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "id": "ambientseaautumn",
+      "variants": [
+        {
+          "id": "39e50475823f153789267cb9312476b0",
+          "weight": 10
+        },
+        {
+          "id": "a4ed557870ae07306e7dc20b23d2fffb",
+          "weight": 10
+        },
+        {
+          "id": "a742ce80f457bf0c0bb6aaaf17b775f6",
+          "weight": 10
+        },
+        {
+          "id": "ff83b9c9c32bd8d7dda6280e7a4b64e1",
+          "weight": 10
+        },
+        {
+          "id": "14711599d275e490c6031977ca827fb4",
+          "weight": 10
+        },
+        {
+          "id": "6f0806b247398c1ed0b93c5b037b2ec4",
+          "weight": 10
+        },
+        {
+          "id": "c1c7ceb70bbd78860596c91463851820",
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "id": "ambientseaspring",
+      "variants": [
+        {
+          "id": "39e50475823f153789267cb9312476b0",
+          "weight": 10
+        },
+        {
+          "id": "a4ed557870ae07306e7dc20b23d2fffb",
+          "weight": 10
+        },
+        {
+          "id": "a742ce80f457bf0c0bb6aaaf17b775f6",
+          "weight": 10
+        },
+        {
+          "id": "ff83b9c9c32bd8d7dda6280e7a4b64e1",
+          "weight": 10
+        },
+        {
+          "id": "14711599d275e490c6031977ca827fb4",
+          "weight": 10
+        },
+        {
+          "id": "6f0806b247398c1ed0b93c5b037b2ec4",
+          "weight": 10
+        },
+        {
+          "id": "c1c7ceb70bbd78860596c91463851820",
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "id": "ambientseawinter",
+      "variants": [
+        {
+          "id": "39e50475823f153789267cb9312476b0",
+          "weight": 10
+        },
+        {
+          "id": "a4ed557870ae07306e7dc20b23d2fffb",
+          "weight": 10
+        },
+        {
+          "id": "a742ce80f457bf0c0bb6aaaf17b775f6",
+          "weight": 10
+        },
+        {
+          "id": "ff83b9c9c32bd8d7dda6280e7a4b64e1",
+          "weight": 10
+        },
+        {
+          "id": "14711599d275e490c6031977ca827fb4",
+          "weight": 10
+        },
+        {
+          "id": "6f0806b247398c1ed0b93c5b037b2ec4",
+          "weight": 10
+        },
+        {
+          "id": "c1c7ceb70bbd78860596c91463851820",
+          "weight": 10
+        }
+      ]
+    },
     {
       "id": "assets\\sounds\\animals\\deer_select.wav",
       "variants": [
@@ -1952,6 +2597,24 @@
       "variants": [
         {
           "id": "5ddc8d4c62e20b8a4c290c86374e90d4",
+          "weight": 100
+        }
+      ]
+    },
+    {
+      "id": "assets\\sounds\\ui\\click.wav",
+      "variants": [
+        {
+          "id": "1fd7e9ab4bfb7338ab7017f06805a473",
+          "weight": 100
+        }
+      ]
+    },
+    {
+      "id": "catapultrotate",
+      "variants": [
+        {
+          "id": "e86c1172e3e2c77044e4ef6717f8742a",
           "weight": 100
         }
       ]
@@ -2611,6 +3274,41 @@
       ]
     },
     {
+      "id": "fire",
+      "variants": [
+        {
+          "id": "66535103c612810fd121fdb3dc7c354b",
+          "weight": 40
+        },
+        {
+          "id": "570948fd4376d6cfbe98ec8b896a0700",
+          "weight": 40
+        },
+        {
+          "id": "43dadcc7f98c3630664ed2dae7b4d9c6",
+          "weight": 40
+        }
+      ]
+    },
+    {
+      "id": "ggateclose",
+      "variants": [
+        {
+          "id": "3322014ebd2a625406e01ec44aabd6c5",
+          "weight": 100
+        }
+      ]
+    },
+    {
+      "id": "ggateopen",
+      "variants": [
+        {
+          "id": "148049869c55388c1a0b579c57bfebf5",
+          "weight": 100
+        }
+      ]
+    },
+    {
       "id": "horseunitdeath",
       "variants": [
         {
@@ -2837,6 +3535,51 @@
         {
           "id": "ce0f1a95cfedcd2d6ce6bbfb72ccd6a6",
           "weight": 6
+        }
+      ]
+    },
+    {
+      "id": "itemdrop",
+      "variants": [
+        {
+          "id": "b414d02f02cedec7241b0cb21e214878",
+          "weight": 100
+        }
+      ]
+    },
+    {
+      "id": "itemgotfromholder",
+      "variants": [
+        {
+          "id": "b414d02f02cedec7241b0cb21e214878",
+          "weight": 100
+        }
+      ]
+    },
+    {
+      "id": "itemputinholder",
+      "variants": [
+        {
+          "id": "b414d02f02cedec7241b0cb21e214878",
+          "weight": 100
+        }
+      ]
+    },
+    {
+      "id": "rgateclose",
+      "variants": [
+        {
+          "id": "3322014ebd2a625406e01ec44aabd6c5",
+          "weight": 100
+        }
+      ]
+    },
+    {
+      "id": "rgateopen",
+      "variants": [
+        {
+          "id": "148049869c55388c1a0b579c57bfebf5",
+          "weight": 100
         }
       ]
     },

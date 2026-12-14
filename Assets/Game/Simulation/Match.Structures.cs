@@ -285,9 +285,17 @@ namespace Aoc.Simulation
         {
             var gate = structures[id];
             if (navigation == null || gate.GateOpen == open) return;
-            if (NativePlan != null) { TrySetNativeGatePanel(id,open); return; }
-            if (!SetGeneratedStructureFootprint(id,!open)) return;
-            gate.GateOpen = open; structures[id] = gate;
+            if (NativePlan != null)
+            {
+                if (!TrySetNativeGatePanel(id,open)) return;
+            }
+            else
+            {
+                if (!SetGeneratedStructureFootprint(id,!open)) return;
+                gate.GateOpen = open; structures[id] = gate;
+            }
+            // Both native gate families resolve to the same original WAVs.
+            if (gate.Alive && CanSeeStructure(0,id)) RecordClassicEffectAudio(gate.Position,open?"ggateopen":"ggateclose");
         }
         private void DamageStructure(int id, int amount)
         {

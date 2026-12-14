@@ -135,6 +135,18 @@ class PipelineTests(unittest.TestCase):
         f.write_bytes(b"changed")
         self.assertNotEqual(sig, manager.source_signature(self.source, ["maps"]))
 
+    def test_music_changes_only_audio_source_signature(self):
+        for name in ("assets.pak","data.pak","rle.mmp"):
+            (self.source / name).write_bytes(b"fixture")
+        before = manager.source_signature(self.source, ["audio","hud"])
+        folder = self.source / "Music"
+        folder.mkdir()
+        (folder / "Game4.ogg").write_bytes(b"OggSfixture")
+        after = manager.source_signature(self.source, ["audio","hud"])
+        self.assertEqual(before["hud"],after["hud"])
+        self.assertNotEqual(before["audio"],after["audio"])
+        self.assertIn("Music/Game4.ogg",after["audio"])
+
     def test_candidate_pack_schema_and_inventory(self):
         f = self.root / "native-gate-candidates.json"
         f.write_text('{"schema":1,"maps":[]}')
