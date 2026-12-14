@@ -665,6 +665,7 @@ namespace Aoc.Prototype
             if (IsStrategicView) UpdateStrategicFit();
             if (paused) return;
             if (Time.frameCount > suppressInputThroughFrame) ReadControls();
+            if (!IsReady || paused || !isActiveAndEnabled) return;
             UpdateClassicCursor();
             if (match.Result == MatchResult.Running)
             {
@@ -987,7 +988,7 @@ namespace Aoc.Prototype
                 {
                     bool control = keys.leftCtrlKey.isPressed || keys.rightCtrlKey.isPressed;
                     if (UsesClassicGameplay && !control) diplomacyOpen = !diplomacyOpen;
-                    else if (!frontendAttached) ResetMatch();
+                    else if (!frontendAttached) { ResetMatch(); return; }
                 }
                 if (UsesClassicGameplay && match.StructuresEnabled && keys.bKey.wasPressedThisFrame && selection.Count > 0) { bool arm = !pendingCatapult; TryCancelHudTarget(); pendingCatapult = arm; }
                 if (UsesClassicGameplay && keys.gKey.wasPressedThisFrame && selection.Count > 0) { bool arm = !pendingEnter; TryCancelHudTarget(); pendingEnter = arm; }
@@ -1467,8 +1468,17 @@ namespace Aoc.Prototype
             activeClassicCursor = null;
         }
 
-        /// <summary>Release the active pointer when the component is disabled.</summary>
-        private void OnDisable() => ResetClassicCursor();
+        /// <summary>Stop match-owned sound and discard transient input when the view is disabled.</summary>
+        private void OnDisable()
+        {
+            ResetClassicCursor();
+            localAudio?.Reset(match?.Tick ?? -1);
+            dragging = minimapDrag = false;
+            armedCommand = tooltipCommand = -1;
+            cameraRig?.Stop();
+            accumulator = 0;
+            suppressInputThroughFrame = Time.frameCount + 1;
+        }
 
         /// <summary>Cancel transient drag and camera motion when application focus is lost.</summary>
         private void OnApplicationFocus(bool focused)
@@ -2031,11 +2041,15 @@ namespace Aoc.Prototype
             }
         }
 
-        private void ResetMatch()
+        /// <summary>Restart the standalone match, retaining presentation preferences and static world assets.</summary>
+        internal void ResetMatch()
         {
+            if (!IsReady || paused || frontendAttached || !isActiveAndEnabled || classicRenderBenchmark) return;
             ResetConquestControls();
-            combatEffectPreview = environmentMotionPreview = false;
+            bool fogEdges = fogRenderer?.EdgePreview == true;
             SetStrategicView(false);
+            localAudio?.Reset(match.Tick);
+            IsReady = false;
             strategicTick = -1; strategicDirty = true;
             foreach (GameObject obj in unitViews) Destroy(obj);
             unitViews.Clear(); unitRenderers.Clear(); unitFilters.Clear(); visualMeshIndices.Clear(); selection.Clear(); selectedIds.Clear();
@@ -2047,16 +2061,34 @@ namespace Aoc.Prototype
             territoryRenderer?.Dispose(); territoryRenderer = null;
             fogRenderer?.Dispose(); fogRenderer = null;
             match.Dispose();
-            match = CreateMatch(); CreateFogRenderer(); CreateTerritoryRenderer(); CreateArmyRenderer(); accumulator = 0; dragging = false;
-            localAudio?.Reset(match.Tick);
-            if (localAudio != null) { match.SetUnitCasualtyPresentation(true); match.SetClassicAudioPresentation(true); }
-            if (localHud != null)
+            match = null;
+            try
             {
-                hudMinimap?.Dispose();
-                hudMinimap = new ClassicHudMinimap(match.World, Terrain, match.NativePlan?.Assembly, match.Environment.Season);
+                match = CreateMatch();
+                CreateFogRenderer();
+                if (fogEdges && fogRenderer != null && !fogRenderer.EdgePreview) fogRenderer.ToggleEdgePreview();
+                CreateTerritoryRenderer(); CreateArmyRenderer();
+                accumulator = 0; dragging = false;
+                localAudio?.Reset(match.Tick);
+                if (localAudio != null) { match.SetUnitCasualtyPresentation(true); match.SetClassicAudioPresentation(true); }
+                if (localHud != null)
+                {
+                    hudMinimap?.Dispose();
+                    hudMinimap = null;
+                    hudMinimap = new ClassicHudMinimap(match.World, Terrain, match.NativePlan?.Assembly, match.Environment.Season);
+                }
+                cameraRig.Stop(); cameraRig.Center(InitialFocus()); cameraRig.Apply(view);
+                suppressInputThroughFrame = Time.frameCount + 1;
+                frameCount = 0; warmupFrames = 0;
+                RefreshViews();
+                IsReady = true;
             }
-            cameraRig.Stop(); cameraRig.Center(HomeFocus());
-            frameCount = 0; warmupFrames = 0;
+            catch (Exception ex)
+            {
+                InitializationError = ex.Message;
+                Debug.LogError("Match restart failed: " + InitializationError);
+                enabled = false;
+            }
         }
 
         /// <summary>Use transport commands only when every living selected unit is an owned mule.</summary>

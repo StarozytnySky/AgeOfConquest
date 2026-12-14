@@ -472,6 +472,32 @@ namespace Aoc.Tests
             Assert.That(match.TryGetMistVisual(0,0,out _,out _),Is.False);
         }
 
+        /// <summary>A distant remaining priest cannot display an active cloud until reaching its ritual center.</summary>
+        [Test]
+        public void MistVisualRequiresAnArrivedLivingContributor()
+        {
+            var store = new ManagedUnitStore();
+            using var match = new Match(classicRules:true, unitStore:store,
+                matchOptions:new ClassicMatchOptions(new[]{Civilization.Gaul,Civilization.Roman}));
+            var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            var caster = store[1]; var helper = store[2];
+            Position center = caster.Position;
+            caster.ClassId = helper.ClassId = ClassicUnitClass.RPriest;
+            caster.Health = helper.Health = ClassicUnitCatalog.Get(caster.ClassId).Health;
+            caster.Destination = center;
+            helper.Position = helper.Destination = new Position(center.X + 12000,center.Z);
+            store[1] = caster; store[2] = helper;
+            GrantFixtureResearch(match,"Cloud of Plague");
+            Assert.That(match.QueueRitual(0,new[]{caster.Id,helper.Id},ClassicRitual.CloudOfPlague,center),Is.True);
+            typeof(Match).GetMethod("ApplyOrders",flags).Invoke(match,null);
+            typeof(Match).GetMethod("ResolveRituals",flags).Invoke(match,null);
+            Assert.That(match.TryGetMistVisual(0,0,out _,out _),Is.True);
+            typeof(Match).GetMethod("CancelRitual",flags).Invoke(match,new object[]{caster.Id});
+            Assert.That(match.TryGetMistVisual(0,0,out _,out _),Is.False);
+            helper = store[2]; helper.Position = center; store[2] = helper;
+            Assert.That(match.TryGetMistVisual(0,0,out _,out _),Is.True);
+        }
+
         /// <summary>Drive only the real ritual resolver to test the first and repeated Mist health toll boundaries.</summary>
         [Test]
         public void MistConsumesOnLoopBoundaries()

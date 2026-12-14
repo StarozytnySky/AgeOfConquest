@@ -30,6 +30,8 @@ namespace Aoc.Prototype
         private readonly List<ClassicAttackAudio> attacks = new List<ClassicAttackAudio>(Match.ClassicAttackAudioCapacity);
         private readonly string folder;
         private readonly AudioSource voice, effects, ambient, ui, music;
+        private AudioListener ownedListener;
+        private bool disposed;
         private readonly MusicTrack[] tracks;
         private readonly HashSet<string> failedMusic = new HashSet<string>(StringComparer.Ordinal);
         private UnityWebRequest musicRequest;
@@ -131,15 +133,20 @@ namespace Aoc.Prototype
         /// <summary>Missing or malformed optional packs leave the existing silent game fully usable.</summary>
         internal static LocalClassicAudioPack TryLoad(GameObject host)
         {
-            string folder = Path.Combine(LocalClassicTerrainPack.LocalRoot,"audio");
-            if (!File.Exists(Path.Combine(folder,"audio.json"))) return null;
+            return TryLoadFrom(Path.Combine(LocalClassicTerrainPack.LocalRoot,"audio"),host);
+        }
+
+        /// <summary>Load from an explicit audio directory without touching the installed local pack.</summary>
+        internal static LocalClassicAudioPack TryLoadFrom(string folder, GameObject host)
+        {
+            if (host == null || !File.Exists(Path.Combine(folder,"audio.json"))) return null;
             try
             {
                 var d = JsonUtility.FromJson<Descriptor>(System.Text.Encoding.UTF8.GetString(
                     LocalClassicTerrainPack.ReadBounded(Path.Combine(folder,"audio.json"),512*1024)));
                 if (!Valid(d)) throw new InvalidDataException("Invalid local audio descriptor.");
                 var result = new LocalClassicAudioPack(folder,d,host);
-                if (UnityEngine.Object.FindFirstObjectByType<AudioListener>() == null) host.AddComponent<AudioListener>();
+                if (UnityEngine.Object.FindFirstObjectByType<AudioListener>() == null) result.ownedListener = host.AddComponent<AudioListener>();
                 return result;
             }
             catch (Exception ex) when (ex is IOException || ex is InvalidDataException || ex is ArgumentException || ex is UnauthorizedAccessException || ex is UnityException)
@@ -198,14 +205,22 @@ namespace Aoc.Prototype
             }
         }
 
+        /// <summary>Detach a finished one-shot without interrupting any active channel.</summary>
+        private static void ReleaseIdleClip(AudioSource source)
+        {
+            if (source != null && !source.isPlaying) source.clip = null;
+        }
+
         private bool Play(string groupId, AudioSource source, bool preserveProbabilityGap = false)
         {
-            if (string.IsNullOrEmpty(groupId) || !groups.TryGetValue(groupId,out var g) || source.isPlaying ||
+            if (disposed || source == null || string.IsNullOrEmpty(groupId) || !groups.TryGetValue(groupId,out var g) || source.isPlaying ||
                 AudioListener.volume <= 0f) return false;
             int total = 0;
             foreach (var variant in g.variants) total += variant.weight;
             string id = Choose(g.variants,random.Next(preserveProbabilityGap ? Math.Max(100,total) : total));
             if (id == null) return false;
+            // Completed sources must not pin old clips in the bounded LRU cache.
+            ReleaseIdleClip(voice); ReleaseIdleClip(effects); ReleaseIdleClip(ambient); ReleaseIdleClip(ui);
             var clip = Load(id);
             if (clip == null) return false;
             source.clip = clip; source.Play();
@@ -223,6 +238,7 @@ namespace Aoc.Prototype
         /// <summary>Refresh the ambient channel at bounded intervals; no hidden entity information is used.</summary>
         internal void ObserveAmbient(Match match, Vector3 focus, bool strategic)
         {
+            if (disposed) return;
             if (strategic || match.Result != MatchResult.Running || AudioListener.volume <= 0f)
             {
                 if (ambient.isPlaying) ambient.Stop();
@@ -259,7 +275,7 @@ namespace Aoc.Prototype
         /// <summary>One acknowledgement per admitted local selection order, never one sound per soldier.</summary>
         internal void Acknowledge(Match match, IReadOnlyList<int> selection)
         {
-            if (Time.unscaledTime < nextVoice || voice.isPlaying || AudioListener.volume <= 0f) return;
+            if (disposed || Time.unscaledTime < nextVoice || voice.isPlaying || AudioListener.volume <= 0f) return;
             for (int i=0;i<Math.Min(selection.Count,64);i++)
             {
                 if (!match.TryGetUnit(selection[i],out var unit) || !match.CanControlUnit(0,unit) || !match.CanSeeUnit(0,unit)) continue;
@@ -272,6 +288,7 @@ namespace Aoc.Prototype
         /// <summary>Start one verified local Ogg track at a time; playback is independent of simulation and the PCM cache.</summary>
         internal void ObserveMusic(bool running)
         {
+            if (disposed) return;
             if (!running || AudioListener.volume <= 0f)
             {
                 StopMusic();
@@ -354,7 +371,7 @@ namespace Aoc.Prototype
         /// <summary>Use observed field deaths and committed attacks once, only inside the tactical viewport.</summary>
         internal void ObserveCombat(Match match, Camera camera, bool strategic, Func<Position,Vector3> world)
         {
-            if (match.Tick <= lastDeathTick) return;
+            if (disposed || match.Tick <= lastDeathTick) return;
             int previous = lastDeathTick; lastDeathTick = match.Tick;
             match.DrainClassicAttackAudio(attacks);
             if (strategic || effects.isPlaying || Time.unscaledTime < nextEffect || AudioListener.volume <= 0f)
@@ -391,6 +408,7 @@ namespace Aoc.Prototype
         /// <summary>Do not carry active clips or stale events across pause/reset.</summary>
         internal void Reset(int tick)
         {
+            if (disposed) return;
             if (voice != null) { voice.Stop(); voice.clip = null; }
             if (effects != null) { effects.Stop(); effects.clip = null; }
             if (ambient != null) { ambient.Stop(); ambient.clip = null; }
@@ -402,11 +420,19 @@ namespace Aoc.Prototype
 
         public void Dispose()
         {
+            if (disposed) return;
             Reset(-1);
+            disposed = true;
             foreach (var entry in cache.Values) UnityEngine.Object.Destroy(entry.clip);
             cache.Clear(); cachedBytes = 0;
             UnityEngine.Object.Destroy(voice); UnityEngine.Object.Destroy(effects);
             UnityEngine.Object.Destroy(ambient); UnityEngine.Object.Destroy(ui); UnityEngine.Object.Destroy(music);
+            if (ownedListener != null)
+            {
+                ownedListener.enabled = false;
+                UnityEngine.Object.Destroy(ownedListener);
+                ownedListener = null;
+            }
         }
     }
 }

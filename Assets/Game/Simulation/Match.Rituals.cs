@@ -68,6 +68,13 @@ namespace Aoc.Simulation
             RitualPlan plan = rituals[ritualIndex];
             if (!plan.Active || plan.Kind != ClassicRitual.CloudOfPlague || plan.Casters.Count == 0 ||
                 (Fog != null && Fog.At(observer,plan.Center) != FogState.Visible)) return false;
+            // A helper still walking to the center cannot sustain a visible cloud by itself.
+            bool arrived = false;
+            foreach (int id in plan.Casters)
+                if (TryGetUnit(id,out UnitState caster) && caster.OnField && caster.Destination.Equals(plan.Center) &&
+                    caster.Position.DistanceSquared(plan.Center) <= (long)RitualApproach*RitualApproach)
+                { arrived = true; break; }
+            if (!arrived) return false;
             center = plan.Center;
             elapsedTicks = Math.Max(0,Tick-plan.VisualStartTick);
             return true;

@@ -1,4 +1,11 @@
-# Age of Conquest — 0.6.7.16.29 Classic Runtime & Fidelity Consolidation (candidate)
+# Age of Conquest — 0.6.7.16.30 Classic Gameplay & Visual Acceptance (candidate)
+
+
+## Classic Gameplay & Visual Acceptance (0.6.7.16.30)
+
+V04 lifecycle source corrections: standalone restarts stop old audio, retire the old simulation, preserve fog-edge and world-effect previews, rebuild the match-bound renderers and minimap, restore the original initial camera focus and suppress the initiating pointer frame. A failed rebuild disables the prototype with a diagnostic instead of continuing on a disposed match. Disabling the view stops audio/music, clears transient pointer and camera input and resets the tick accumulator; Update rechecks readiness and pause after input dispatch. The audio pack owns only a listener it creates, detaches completed PCM references before LRU admission, and supports idempotent disposal and an isolated loader root. Mist presentation now requires at least one living field contributor at its center; no authoritative ritual cost, timing, damage, or native semantics changed. 337/337 Python tests passed across 39 suites; three NUnit cases authored (one EditMode, two PlayMode), not executed. Unity/.NET compilation, actual audio/graphics, frontend scene unload/reload and paired original runtime comparison remain unverified. No changes to original art, native map admission or gameplay constants. 148 partial core commands, zero missing, two Adventure deferred; no acceptance gate closed. Adventure deferred; Remastered HD blocked.
+
+Apply over 0.6.7.16.29. Preserve `LocalClassicArt` unchanged. Run `py -3 tools/run-classic-acceptance.py --tests-only` and the checkpoint verification cases before runtime acceptance.
 
 ## Classic Runtime & Fidelity Consolidation (0.6.7.16.29)
 

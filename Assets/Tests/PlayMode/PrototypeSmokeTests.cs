@@ -52,6 +52,45 @@ namespace Aoc.Tests
             yield return null;
         }
 
+        /// <summary>Restart twice, clearing the old simulation and preserving a usable strategic/tactical view.</summary>
+        [UnityTest]
+        public IEnumerator StandaloneRestartAndDisableRemainUsable()
+        {
+            var expectedMap = ExpectPlayableMapDiagnostics();
+            var root = new GameObject("AOC restart smoke test");
+            int previousFrameRate = Application.targetFrameRate;
+            try
+            {
+                var prototype = root.AddComponent<PrototypeView>();
+                prototype.ConfigureExperimental(false);
+                yield return null;
+                yield return null;
+                AssertGeneratedMap(prototype, expectedMap);
+                for (int attempt = 0; attempt < 2; attempt++)
+                {
+                    prototype.SetStrategicView(true);
+                    yield return new WaitForSecondsRealtime(.15f);
+                    Assert.That(prototype.SimulationTick, Is.GreaterThan(0));
+                    prototype.ResetMatch();
+                    Assert.That(prototype.IsReady, Is.True, prototype.InitializationError);
+                    Assert.That(prototype.SimulationTick, Is.Zero);
+                    Assert.That(prototype.IsStrategicView, Is.False);
+                    Assert.That(prototype.ActiveUnitCount, Is.EqualTo(18));
+                    yield return null;
+                }
+                prototype.enabled = false;
+                int tick = prototype.SimulationTick;
+                yield return new WaitForSecondsRealtime(.15f);
+                Assert.That(prototype.SimulationTick, Is.EqualTo(tick));
+                prototype.enabled = true;
+                yield return new WaitForSecondsRealtime(.15f);
+                Assert.That(prototype.SimulationTick, Is.GreaterThan(tick));
+            }
+            finally { Object.Destroy(root); Application.targetFrameRate = previousFrameRate; }
+            yield return null;
+            LogAssert.NoUnexpectedReceived();
+        }
+
         /// <summary>The reference prototype initializes a camera and the two initial armies.</summary>
         [UnityTest]
         public IEnumerator ReferencePrototypeStartsAndDisposes()

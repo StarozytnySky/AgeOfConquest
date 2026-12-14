@@ -85,6 +85,44 @@ namespace Aoc.Tests
             }
         }
 
+        /// <summary>Dispose and reload a synthetic audio pack on a surviving host without leaking components.</summary>
+        [UnityTest]
+        public IEnumerator AudioPackCanBeDisposedTwiceAndReloaded()
+        {
+            string root = NewRoot();
+            Directory.CreateDirectory(root);
+            var host = new GameObject("AOC audio lifecycle test");
+            LocalClassicAudioPack pack = null;
+            try
+            {
+                byte[] pcm = { 0, 0 };
+                string hash = Hash(pcm), id = hash.Substring(0, 32);
+                File.WriteAllBytes(Path.Combine(root, id + ".pcm"), pcm);
+                File.WriteAllText(Path.Combine(root, "audio.json"),
+                    $"{{\"schema\":1,\"clips\":[{{\"id\":\"{id}\",\"sha256\":\"{hash}\",\"frames\":1,\"channels\":1,\"rate\":22050}}],\"groups\":[],\"bindings\":[]}}");
+                for (int attempt = 0; attempt < 2; attempt++)
+                {
+                    pack = LocalClassicAudioPack.TryLoadFrom(root, host);
+                    Assert.That(pack, Is.Not.Null);
+                    Assert.That(host.GetComponents<AudioSource>().Length, Is.EqualTo(5));
+                    pack.Reset(0);
+                    pack.Dispose();
+                    pack.Dispose();
+                    yield return null;
+                    Assert.That(host.GetComponents<AudioSource>(), Is.Empty);
+                    Assert.That(host.GetComponents<AudioListener>(), Is.Empty);
+                    pack = null;
+                }
+            }
+            finally
+            {
+                pack?.Dispose();
+                Object.Destroy(host);
+                Directory.Delete(root, true);
+            }
+            yield return null;
+        }
+
         /// <summary>Load a synthetic legacy terrain pack, reject an invalid mask and retry without stale textures.</summary>
         [UnityTest]
         public IEnumerator TerrainLegacyFallbackAndRetry()
