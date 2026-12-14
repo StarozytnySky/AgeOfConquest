@@ -80,7 +80,7 @@ namespace Aoc.Prototype
         {
             public Position Position;
             public Vector3 Facing;
-            public int Tick, StartTick, Cooldown, Windup, ClassIndex, Faction, FallbackClass, LastWaterStepProbeTick;
+            public int Tick, StartTick, Cooldown, ClassIndex, Faction, FallbackClass, LastWaterStepProbeTick;
             public ClassicSpritePose Pose;
         }
 
@@ -191,21 +191,31 @@ namespace Aoc.Prototype
                 pose = ClassicSpritePose.Attack;
                 delta = new Vector3(structureTarget.X-unit.Position.X,0,structureTarget.Z-unit.Position.Z);
             }
-            bool newAttack = pose == ClassicSpritePose.Attack &&
-                (unit.ClassId == ClassicUnitClass.Legacy ? unit.Cooldown > h.Cooldown :
-                    unit.AttackWindup > 0 && (h.Windup <= 0 || unit.AttackWindup > h.Windup) ||
-                    unit.TrainingPartnerId >= 0 && unit.Cooldown > h.Cooldown);
+            bool newLegacyAttack = pose == ClassicSpritePose.Attack && unit.ClassId == ClassicUnitClass.Legacy &&
+                unit.Cooldown > h.Cooldown;
             if (structureAttack) h.StartTick = structureStart;
-            else if (!exists || pose != h.Pose || newAttack) h.StartTick = match.Tick;
+            else if (pose == ClassicSpritePose.Attack && unit.ClassId != ClassicUnitClass.Legacy)
+                h.StartTick = match.Tick - AttackElapsedTicks(unit);
+            else if (!exists || pose != h.Pose || newLegacyAttack) h.StartTick = match.Tick;
             if (delta.sqrMagnitude > 0) h.Facing = delta;
             else if (!exists)
                 h.Facing = match.TryGetNativeInitialFacing(unit.Id,out var direction)
                     ? new Vector3(direction.X,0,direction.Z) : Vector3.zero;
             h.Position = unit.Position; h.Tick = match.Tick; h.Pose = pose; h.Cooldown = unit.Cooldown;
-            h.Windup = unit.AttackWindup; h.ClassIndex = ResolveVisualClass(match,unit);
+            h.ClassIndex = ResolveVisualClass(match,unit);
             h.Faction = unit.Faction;
             history[unit.Id] = h;
             return h;
+        }
+
+        /// <summary>Recover the current attack animation phase from the simulation countdown,
+        /// including attacks whose first render frames were skipped. Structure orders use their own start tick.</summary>
+        internal static int AttackElapsedTicks(UnitState unit)
+        {
+            if (unit.AttackWindup > 0)
+                return Math.Max(0, ClassicCombat.ActionFor(unit.ClassId) - unit.AttackWindup);
+            int period = ClassicCombat.PeriodFor(unit.ClassId);
+            return period - Mathf.Clamp(unit.Cooldown,0,period);
         }
 
         /// <summary>Resolve the source identity once per observation, preserving authored civilian variants.</summary>
@@ -337,7 +347,6 @@ namespace Aoc.Prototype
                 UnitState unit=match.UnitAt(i);
                 if (!unit.Alive || !chunks.IsVisible(unit.Position) || !match.CanSeeUnit(0,unit)) continue;
                 bool ship = Match.IsWaterUnit(unit.ClassId), animal = Match.IsWildlife(unit.ClassId);
-                bool mule = unit.ClassId == ClassicUnitClass.Wagon;
                 if ((ship || animal) && local == null) continue;
                 History h=Observe(match,unit,waterPreview);
                 float size=unit.Kind==UnitKind.Cavalry ? 2.8f : unit.Kind==UnitKind.Hero ? 2.5f : 2.15f;
@@ -349,7 +358,7 @@ namespace Aoc.Prototype
                 int pose = LocalClassicUnitPack.AvailablePose(h.ClassIndex,(int)h.Pose);
                 if (ship || Match.IsFlyingAnimal(unit.ClassId)) foot.y = chunks.SurfaceHeight(unit.Position) + (Match.IsFlyingAnimal(unit.ClassId) ? 2f : .12f);
                 int renderClass = h.ClassIndex;
-                int elapsed = match.Tick-h.StartTick;
+                int elapsed = pose == 0 && h.Pose != ClassicSpritePose.Idle ? match.Tick : match.Tick-h.StartTick;
                 LocalClassicUnitPack.Clip clip = null;
                 if (local != null && (unit.ClassId == ClassicUnitClass.GDruid || unit.ClassId == ClassicUnitClass.RPriest) &&
                     match.TryGetMageVisualAction(0,unit.Id,out bool teaching,out int actionElapsed,out Position target))
@@ -357,6 +366,8 @@ namespace Aoc.Prototype
                     int actionClass = LocalClassicUnitPack.MageActionStart +
                         (unit.ClassId == ClassicUnitClass.RPriest ? 2 : 0) + (teaching ? 1 : 0);
                     clip = local.Get(actionClass,0);
+                    if (local.HasWorldEffectArt)
+                        local.Get(LocalClassicUnitPack.EffectIndex(teaching ? ClassicWorldEffectKind.Teach : ClassicWorldEffectKind.Heal),0);
                     if (clip != null)
                     {
                         renderClass = actionClass; pose = 0; elapsed = actionElapsed;
@@ -395,8 +406,20 @@ namespace Aoc.Prototype
                         match.NationOf(unit.Faction) == Civilization.Roman ? 1 : 0,unit.Id);
                     clip = local?.Get(renderClass,pose);
                 }
-                // Idle is a safe temporary body while the requested movement clip streams.
-                if (clip == null && (ship || animal || mule) && pose != 0) { pose = 0; clip = local?.Get(h.ClassIndex,pose); }
+                // Keep native identity while movement/attack art streams, instead of flashing a generic body.
+                if (clip == null && pose != 0)
+                {
+                    pose = 0;
+                    elapsed = match.Tick;
+                    renderClass = h.ClassIndex;
+                    clip = local?.Get(renderClass,pose);
+                    if (clip == null && LocalClassicUnitPack.IsHeroVariant(renderClass))
+                    {
+                        renderClass = LocalClassicUnitPack.ClassIndex(unit.ClassId,
+                            match.NationOf(unit.Faction) == Civilization.Roman ? 1 : 0,unit.Id);
+                        clip = local?.Get(renderClass,pose);
+                    }
+                }
                 if (clip == null && (ship || animal)) continue;
                 bool hasOriginalShadow = false;
                 if (clip != null)
@@ -476,7 +499,7 @@ namespace Aoc.Prototype
         private bool DrawLocal(LocalClassicUnitPack.Clip clip, int classIndex, int pose, int elapsed,
             float heading, Vector3 foot, Vector4 color, Camera camera, Vector3? shadowFoot = null)
         {
-            int index = clip.Sample(elapsed,heading,pose < 2);
+            int index = clip.Sample(elapsed,heading,LocalClassicUnitPack.LoopsWhileActive(classIndex,pose));
             if (classIndex == 23 || classIndex == 24)
             {
                 int reflectionIndex = classIndex == 23 ? LocalClassicUnitPack.ShipLReflectionIndex : LocalClassicUnitPack.ShipSReflectionIndex;
@@ -573,6 +596,14 @@ namespace Aoc.Prototype
                         var destruction = local.Get(LocalClassicUnitPack.CatapultDestroyIndex,0);
                         if (destruction != null) originalShadows?.Unit(LocalClassicUnitPack.CatapultDestroyIndex,0,destruction);
                     }
+                    if (structure.Built)
+                    {
+                        local.Get(index,0);
+                        var stoneArt = local.Get(LocalClassicUnitPack.SiegeStoneIndex,0);
+                        if (stoneArt != null) originalShadows?.Unit(LocalClassicUnitPack.SiegeStoneIndex,0,stoneArt);
+                        if (local.HasWorldEffectArt)
+                            local.Get(LocalClassicUnitPack.EffectIndex(ClassicWorldEffectKind.SiegeExplosion),0);
+                    }
                     Position facing = Match.CatapultDirectionVector(structure.CatapultFacing);
                     float heading = Heading(new Vector3(facing.X,0,facing.Z));
                     if (!structure.Built)
@@ -580,7 +611,7 @@ namespace Aoc.Prototype
                         var build = local.Get(index,1);
                         if (build != null)
                         {
-                            int row = Mathf.Clamp((structure.Health-1)*build.Data.rows / structure.MaximumHealth,0,build.Data.rows-1);
+                            int row = ConstructionRow(structure.Health,structure.MaximumHealth,build.Data.rows);
                             DrawLocalFrame(build,index,1,row*build.Data.directions,foot,color,camera);
                         }
                         continue;
@@ -938,6 +969,13 @@ namespace Aoc.Prototype
                 if (DrawEffectClip(LocalClassicUnitPack.SmokeStartIndex+i%3,phase,true,point,camera)) VisibleDamagePreviewCount++;
                 if (level == 2 && DrawEffectClip(LocalClassicUnitPack.FireStartIndex+i%3,phase,true,point,camera)) VisibleDamagePreviewCount++;
             }
+        }
+
+        /// <summary>Map positive construction health to a bounded physical frame without integer overflow.</summary>
+        internal static int ConstructionRow(int health, int maximumHealth, int rows)
+        {
+            if (maximumHealth <= 0 || rows <= 1 || health <= 1) return 0;
+            return (int)Math.Min(rows-1L, ((long)health-1)*rows/maximumHealth);
         }
 
         /// <summary>Share the existing provisional siege trajectory between original sprites and fallback markers.</summary>

@@ -355,6 +355,15 @@ namespace Aoc.Prototype
             classIndex == CatapultIndex && pose == 3 ? 0 : (IsProjectile(classIndex) || IsMageAction(classIndex) || IsWorldEffect(classIndex) || IsSpecialClip(classIndex) || classIndex == CatapultDestroyIndex || classIndex == CatapultTurnIndex || classIndex == ItemBagIndex || classIndex == StonehengeSecondIndex || classIndex == NativeRuinIndex) ? 0 :
             ((classIndex >= 19 && classIndex <= 24) || (classIndex >= FidelityStart && classIndex < StonehengeIndex) || classIndex == TraderIndex) && pose == 2 ? 0 : pose;
 
+        /// <summary>Use the same playback policy for active runtime clips and their comparison gallery.
+        /// Continuous mage actions and the three implemented ritual/taunt poses repeat while active;
+        /// unsupported bird transitions and one-shot effects must not silently loop.</summary>
+        internal static bool LoopsWhileActive(int classIndex, int pose) =>
+            pose < 2 && pose >= 0 && !IsProjectile(classIndex) && !IsWorldEffect(classIndex) &&
+            (!IsSpecialClip(classIndex) || classIndex <= VikingTauntIndex) &&
+            classIndex != ItemBagIndex && classIndex != FeedbackIndex &&
+            classIndex != CatapultDestroyIndex && classIndex != CatapultTurnIndex;
+
         /// <summary>Recognize only the four fixed source projectile assets.</summary>
         internal static bool IsProjectile(int classIndex) => classIndex >= Arrow1Index && classIndex <= FireArrowIndex;
 
@@ -381,6 +390,7 @@ namespace Aoc.Prototype
         {
             if (body == null || layer == null || body.rows != layer.rows || body.directions != layer.directions ||
                 body.duration != layer.duration || body.actionTime != layer.actionTime ||
+                body.pixelsPerWorldUnit != layer.pixelsPerWorldUnit ||
                 body.durations == null || layer.durations == null || body.timelineRows == null || layer.timelineRows == null ||
                 body.durations.Length != body.timelineRows.Length || layer.durations.Length != layer.timelineRows.Length ||
                 body.durations.Length != layer.durations.Length)

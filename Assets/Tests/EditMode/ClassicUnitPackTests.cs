@@ -333,6 +333,53 @@ namespace Aoc.Tests
             Assert.That(LocalClassicUnitPack.ValidWaterStepsClip(d),Is.False);
         }
 
+        /// <summary>Recover the attack phase even when the windup or first animation frames were not rendered.</summary>
+        [TestCase(13,22,0)]
+        [TestCase(7,16,6)]
+        [TestCase(1,10,12)]
+        [TestCase(0,9,13)]
+        [TestCase(0,5,17)]
+        [TestCase(0,22,0)]
+        [TestCase(0,0,22)]
+        [TestCase(15,24,0)]
+        public void AttackPhaseFromCountdown(int windup,int cooldown,int expected)
+        {
+            var unit = new UnitState { ClassId=ClassicUnitClass.GSwordsman, AttackWindup=windup, Cooldown=cooldown };
+            Assert.That(ClassicSpriteArmyRenderer.AttackElapsedTicks(unit),Is.EqualTo(expected));
+        }
+
+        /// <summary>Runtime and gallery share a repeat policy without looping one-shot source transitions.</summary>
+        [TestCase(0,0,true)]
+        [TestCase(0,1,true)]
+        [TestCase(0,2,false)]
+        [TestCase(0,3,false)]
+        [TestCase(69,0,true)]
+        [TestCase(72,0,true)]
+        [TestCase(97,0,true)]
+        [TestCase(98,0,true)]
+        [TestCase(99,0,true)]
+        [TestCase(100,0,false)]
+        [TestCase(106,0,false)]
+        [TestCase(65,0,false)]
+        [TestCase(73,0,false)]
+        [TestCase(58,0,false)]
+        [TestCase(107,0,false)]
+        [TestCase(108,0,false)]
+        [TestCase(109,0,false)]
+        public void ActiveClipPlayback(int classIndex,int pose,bool expected) =>
+            Assert.That(LocalClassicUnitPack.LoopsWhileActive(classIndex,pose),Is.EqualTo(expected));
+
+        /// <summary>Construction frame selection remains safe for boundary and extreme health values.</summary>
+        [TestCase(0,100,8,0)]
+        [TestCase(1,100,8,0)]
+        [TestCase(51,100,8,4)]
+        [TestCase(100,100,8,7)]
+        [TestCase(150,100,8,7)]
+        [TestCase(20,0,8,0)]
+        [TestCase(int.MaxValue,int.MaxValue,8,7)]
+        public void ConstructionFrames(int health,int maximum,int rows,int expected) =>
+            Assert.That(ClassicSpriteArmyRenderer.ConstructionRow(health,maximum,rows),Is.EqualTo(expected));
+
         /// <summary>Build a small synthetic atlas with two source rows and an unequal timeline.</summary>
         private static LocalClassicUnitPack.Descriptor Descriptor()
         {
@@ -371,6 +418,8 @@ namespace Aoc.Tests
             layer.timelineRows[1]=0;
             Assert.That(LocalClassicUnitPack.CompatibleTimeline(body,layer),Is.False);
             layer=Descriptor(); layer.durations[0]++; layer.durations[1]--;
+            Assert.That(LocalClassicUnitPack.CompatibleTimeline(body,layer),Is.False);
+            layer=Descriptor(); layer.pixelsPerWorldUnit=45;
             Assert.That(LocalClassicUnitPack.CompatibleTimeline(body,layer),Is.False);
         }
 

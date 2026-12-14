@@ -140,7 +140,7 @@ namespace Aoc.Prototype
             {
                 float heading = direction * 360f / d.directions - 180f;
                 int index = turn ? LocalClassicUnitPack.CatapultTurnFrame(d,phaseTick,heading,selectedClass == CatapultTurnRightChoice) :
-                    LocalClassicUnitPack.FrameIndex(d,phaseTick,heading,pose < 2 && !LocalClassicUnitPack.IsProjectile(classIndex) && !LocalClassicUnitPack.IsWorldEffect(classIndex) && !LocalClassicUnitPack.IsSpecialClip(classIndex) && classIndex != LocalClassicUnitPack.ItemBagIndex && classIndex != LocalClassicUnitPack.CatapultDestroyIndex);
+                    LocalClassicUnitPack.FrameIndex(d,phaseTick,heading,LocalClassicUnitPack.LoopsWhileActive(classIndex,pose));
                 var entry = d.entries[index];
                 float left = 12 + direction % columns * cellWidth, top = bodyY + direction / columns * cellHeight;
                 float ox = left + cellWidth * .5f, oy = top + (cellHeight - 22f) * .75f;
