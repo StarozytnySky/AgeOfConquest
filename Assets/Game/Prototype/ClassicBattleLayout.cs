@@ -94,6 +94,14 @@ namespace Aoc.Prototype
             }
         }
 
+        /// <summary>Project the authored selection radius into screen pixels with bounded usability margins.
+        /// This is a conservative circular hit proxy, not the original engine's sprite picking algorithm.</summary>
+        public static float NativeUnitHitRadius(int referenceRadius,float pixelsPerMeter,bool precise)
+        {
+            float radius = Aoc.Simulation.ClassicUnitCatalog.ReferenceDistance(referenceRadius,true) * .001f * pixelsPerMeter;
+            return Mathf.Clamp(radius,precise ? 6f : 10f,96f);
+        }
+
         /// <summary>Fit source 70px holder/queue cards without overlapping the embedded minimap.</summary>
         public int NativeHolderSlots
         {

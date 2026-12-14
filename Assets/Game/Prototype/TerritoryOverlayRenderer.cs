@@ -34,7 +34,7 @@ namespace Aoc.Prototype
             WorldChunkVisibility visibility, Color player, Color opponent, FogOverlayRenderer fog = null, Match match = null)
         {
             this.territories = territories; this.geometry = geometry; this.visibility = visibility; this.fog = fog; this.match = match;
-            colors = new Color[(match?.PlayerCount ?? 2) + 1]; colors[0] = new Color(.78f, .68f, .44f); colors[1] = match?.NativePlan == null ? player : ClassicPlayerColors.At(match,0); colors[2] = match?.NativePlan == null ? opponent : ClassicPlayerColors.At(match,1);
+            colors = new Color[(match?.PlayerCount ?? 2) + 1]; colors[0] = new Color(.78f, .68f, .44f); colors[1] = match?.NativePlan == null && match?.ClassicRules != true ? player : ClassicPlayerColors.At(match,0); colors[2] = match?.NativePlan == null && match?.ClassicRules != true ? opponent : ClassicPlayerColors.At(match,1);
             for (int i = 3; i < colors.Length; i++) colors[i] = ClassicPlayerColors.At(match,i - 1);
         }
 

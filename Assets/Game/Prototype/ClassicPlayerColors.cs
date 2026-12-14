@@ -10,9 +10,29 @@ namespace Aoc.Prototype
         internal static Color32 FromSourceColor(int value) => new Color32(
             (byte)(((value >> 10) & 31)*255/31), (byte)(((value >> 5) & 31)*255/31), (byte)((value & 31)*255/31),255);
 
-        /// <summary>Use authored slot colors when present, preserving the generated-world fallback.</summary>
+        /// <summary>Use authored slot colors first, then the original default Classic player palette.
+        /// Preserve the legacy non-Classic and neutral fallback.</summary>
         internal static Color At(Match match,int faction) => match?.NativePlan != null &&
-            match.NativePlan.TryGetSourceColor(faction,out int value) ? (Color)FromSourceColor(value) : At(faction);
+            match.NativePlan.TryGetSourceColor(faction,out int value) ? (Color)FromSourceColor(value) :
+            match?.ClassicRules == true && faction >= 0 && faction < 12 ? (Color)DefaultClassic(faction) : At(faction);
+
+        /// <summary>VXCONST.INI PlayerColors id1 through id12, in declared slot order.</summary>
+        internal static Color32 DefaultClassic(int faction) => faction switch
+        {
+            0 => new Color32(255,23,23,255),
+            1 => new Color32(255,255,0,255),
+            2 => new Color32(0,255,0,255),
+            3 => new Color32(0,232,232,255),
+            4 => new Color32(237,160,255,255),
+            5 => new Color32(182,230,134,255),
+            6 => new Color32(174,0,0,255),
+            7 => new Color32(249,155,32,255),
+            8 => new Color32(16,155,18,255),
+            9 => new Color32(0,0,248,255),
+            10 => new Color32(196,13,198,255),
+            11 => new Color32(159,154,0,255),
+            _ => (Color32)At(faction)
+        };
 
         internal static Color At(int faction)
         {

@@ -74,6 +74,30 @@ namespace Aoc.Tests
             Assert.That(match.TryGetRecruitmentProgress(1, site, SettlementService.Barracks, out _, out _, out _), Is.False);
         }
 
+        /// <summary>Inspect all owned jobs in order, preserving the active head and hiding foreign production.</summary>
+        [Test]
+        public void RecruitmentQueueReadIsFifoAndOwnerValidated()
+        {
+            using var match = new Match(classicRules: true, matchOptions: new ClassicMatchOptions(new[] { Civilization.Gaul, Civilization.Roman }));
+            int site = match.HomeSettlement(0);
+            match.QueueRecruit(0,site,ClassicUnitClass.GSwordsman);
+            match.QueueRecruit(0,site,ClassicUnitClass.GArcher);
+            match.Step();
+            Assert.That(match.TryGetRecruitmentJob(0,site,SettlementService.Barracks,0,out var first,out int firstTicks,out int firstCount,out bool active),Is.True);
+            Assert.That(first,Is.EqualTo(ClassicUnitClass.GSwordsman));
+            Assert.That(firstTicks,Is.EqualTo(6*Match.TicksPerSecond));
+            Assert.That(firstCount,Is.EqualTo(1));
+            Assert.That(active,Is.True);
+            Assert.That(match.TryGetRecruitmentJob(0,site,SettlementService.Barracks,1,out var second,out int secondTicks,out _,out active),Is.True);
+            Assert.That(second,Is.EqualTo(ClassicUnitClass.GArcher));
+            Assert.That(secondTicks,Is.EqualTo(10*Match.TicksPerSecond));
+            Assert.That(active,Is.False);
+            Assert.That(match.TryGetRecruitmentJob(1,site,SettlementService.Barracks,1,out _,out _,out _,out _),Is.False);
+            Assert.That(match.TryGetRecruitmentJob(0,site,SettlementService.Barracks,-1,out _,out _,out _,out _),Is.False);
+            Assert.That(match.TryGetRecruitmentJob(0,site,SettlementService.Barracks,2,out _,out _,out _,out _),Is.False);
+            Assert.That(match.TryGetRecruitmentJob(0,site,(SettlementService)999,0,out _,out _,out _,out _),Is.False);
+        }
+
         [TestCase(Civilization.Gaul)]
         [TestCase(Civilization.Roman)]
         public void CallPeasantsReservesFivePopulationWithoutGold(Civilization nation)

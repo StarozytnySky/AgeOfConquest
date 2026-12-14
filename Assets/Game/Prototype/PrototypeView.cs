@@ -373,6 +373,7 @@ namespace Aoc.Prototype
             CreateFogRenderer();
             CreateTerritoryRenderer();
             CreateArmyRenderer();
+            ApplyInitialWorldPreview();
             strategicRenderer = new StrategicArmyRenderer(transform, player, opponent, selected, neutral, match.World, Terrain, factionMaterials);
             battleHud = new RetainedBattleHud(transform);
             if (frontendAttached ? preferences.localClassicTerrain : useLocalClassicTerrain)
@@ -515,8 +516,8 @@ namespace Aoc.Prototype
                 foreach (string issue in artCatalog.Validate()) Debug.LogWarning("World art: " + issue);
             unitArt = new UnitArtLibrary(artCatalog);
             Material unitTemplate = artCatalog == null ? null : artCatalog.unitMaterial;
-            player = MakeMaterial(match.NativePlan == null ? playerColor : ClassicPlayerColors.At(match,0), unitTemplate);
-            opponent = MakeMaterial(match.NativePlan == null ? opponentColor : ClassicPlayerColors.At(match,1), unitTemplate);
+            player = MakeMaterial(match.NativePlan == null && !match.ClassicRules ? playerColor : ClassicPlayerColors.At(match,0), unitTemplate);
+            opponent = MakeMaterial(match.NativePlan == null && !match.ClassicRules ? opponentColor : ClassicPlayerColors.At(match,1), unitTemplate);
             neutral = MakeMaterial(new Color(0.69f, 0.61f, 0.42f), unitTemplate);
             factionMaterials = new Material[match.PlayerCount]; factionMaterials[0] = player; factionMaterials[1] = opponent;
             for (int f = 2; f < factionMaterials.Length; f++) factionMaterials[f] = MakeMaterial(ClassicPlayerColors.At(match,f), unitTemplate);
@@ -1375,6 +1376,22 @@ namespace Aoc.Prototype
             territoryRenderer.SetVisible(enabled);
         }
 
+        /// <summary>Opt in to the combined presentation candidate once, without changing simulation or benchmark defaults.</summary>
+        private void ApplyInitialWorldPreview()
+        {
+            if (!frontendAttached || !preferences.localWorldPreview || nativePlan == null || classicRenderBenchmark) return;
+            if (chunkRenderer != null)
+            {
+                if (!chunkRenderer.NativeLightPreview) chunkRenderer.ToggleNativeLightPreview();
+                if (!chunkRenderer.NativeShorePreview) chunkRenderer.ToggleNativeShorePreview();
+                if (!chunkRenderer.NativeSeamPreview) chunkRenderer.ToggleNativeSeamPreview();
+            }
+            if (fogRenderer != null && !fogRenderer.EdgePreview) fogRenderer.ToggleEdgePreview();
+            if (classicSettlements != null && !classicSettlements.CenterLayerPreview) classicSettlements.ToggleCenterLayerPreview();
+            combatEffectPreview = environmentMotionPreview = !preferences.reduceEnvironmentEffects;
+            classicSettlements?.SetVegetationPreview(environmentMotionPreview);
+        }
+
         /// <summary>Bind the mask to the current match; a failed visual setup cannot reveal enemy entities.</summary>
         private void CreateFogRenderer()
         {
@@ -1477,9 +1494,9 @@ namespace Aoc.Prototype
         {
             int bestId = -1;
             bool bestHero = false;
-            // Contextual right-clicks should not capture nearby empty ground at a fixed 28 pixels.
-            float radius = preciseOrder ? Mathf.Clamp(view.pixelHeight / (2f * view.orthographicSize) * .65f, 6f, 18f) : 28f;
-            float best = radius * radius;
+            float pixelsPerMeter = view.pixelHeight / (2f * view.orthographicSize);
+            float fallback = preciseOrder ? Mathf.Clamp(pixelsPerMeter * .65f, 6f, 18f) : 28f;
+            float best = float.PositiveInfinity;
             for (int i = 0; i < match.UnitCount; i++)
             {
                 UnitState unit = match.UnitAt(i);
@@ -1489,17 +1506,24 @@ namespace Aoc.Prototype
                 Vector3 screen = view.WorldToScreenPoint(ToWorld(unit.Position) + Vector3.up);
                 if (screen.z <= 0) continue;
                 float distance = (new Vector2(screen.x, screen.y) - point).sqrMagnitude;
-                if (distance < best || (bestId >= 0 && distance == best && hero && !bestHero))
+                float radius = UnitHitRadius(unit,pixelsPerMeter,preciseOrder,fallback);
+                if (distance < radius*radius && (distance < best || (bestId >= 0 && distance == best && hero && !bestHero)))
                 { best = distance; bestId = unit.Id; bestHero = hero; }
             }
             return bestId;
         }
 
+        /// <summary>Use source-class hit radii on authored maps, retaining the existing generated-world policy.</summary>
+        private float UnitHitRadius(UnitState unit,float pixelsPerMeter,bool precise,float fallback) =>
+            nativePlan != null && unit.ClassId != ClassicUnitClass.Legacy ?
+                ClassicBattleLayout.NativeUnitHitRadius(ClassicUnitCatalog.SelectionRadiusReference(unit.ClassId),pixelsPerMeter,precise) : fallback;
+
         /// <summary>Pick the closest visible non-hostile teacher for any selected mage.</summary>
         private int PickLearningTarget(Vector2 point)
         {
-            float radius = Mathf.Clamp(view.pixelHeight / (2f * view.orthographicSize) * .65f, 6f, 18f);
-            float best = radius * radius; int result = -1;
+            float pixelsPerMeter = view.pixelHeight / (2f * view.orthographicSize);
+            float fallback = Mathf.Clamp(pixelsPerMeter * .65f, 6f, 18f);
+            float best = float.PositiveInfinity; int result = -1;
             for (int i = 0; i < match.UnitCount; i++)
             {
                 UnitState unit = match.UnitAt(i);
@@ -1507,7 +1531,8 @@ namespace Aoc.Prototype
                 Vector3 screenPoint = view.WorldToScreenPoint(ToWorld(unit.Position) + Vector3.up);
                 if (screenPoint.z <= 0) continue;
                 float distance = (new Vector2(screenPoint.x, screenPoint.y) - point).sqrMagnitude;
-                if (distance >= best) continue;
+                float radius = UnitHitRadius(unit,pixelsPerMeter,true,fallback);
+                if (distance >= best || distance >= radius*radius) continue;
                 foreach (int id in selection)
                     if (match.CanLearnFrom(0, id, unit.Id)) { result = unit.Id; best = distance; break; }
             }
@@ -2233,9 +2258,8 @@ namespace Aoc.Prototype
             DrawNativeValue(layout.SelectionValueRow(1,true),"gold",stock.Gold.ToString() + (debt>0 ? $" ({L("Debt")}: {debt})" : ""));
             DrawNativeValue(layout.SelectionValueRow(2,true),"food",stock.Food.ToString());
             DrawNativeValue(layout.SelectionValueRow(3,true),"loyalty",$"{site.Loyalty}%");
-            int slot = 0;
             if (service >= 0)
-                DrawNativeRecruitCard(layout,siteId,(SettlementService)service,ref slot);
+                DrawNativeRecruitCards(layout,siteId,(SettlementService)service);
             else if (Match.IsTownHall(site.Kind) || ClassicEconomy.IsOutpost(site.Kind))
             {
                 int count = match.GarrisonCount(0,siteId);
@@ -2259,18 +2283,33 @@ namespace Aoc.Prototype
                 }
             }
             else if (site.Kind == SettlementKind.Village)
-                DrawNativeRecruitCard(layout,siteId,SettlementService.Tavern,ref slot);
+                DrawNativeRecruitCards(layout,siteId,SettlementService.Tavern);
             return true;
         }
 
-        /// <summary>Display the front job of the selected service, not an invented complete queue.</summary>
-        private void DrawNativeRecruitCard(ClassicBattleLayout layout,int site,SettlementService service,ref int slot)
+        /// <summary>Display the actual owned FIFO queue, with a separate overflow page and no cancellation gesture.</summary>
+        private void DrawNativeRecruitCards(ClassicBattleLayout layout,int site,SettlementService service)
         {
-            if (slot >= layout.NativeHolderSlots || !match.InfrastructureEnabled ||
-                !match.TryGetRecruitmentProgress(0,site,service,out ClassicUnitClass id,out int remaining,out int count)) return;
-            string portrait = localHud.UnitPortraitKey(id,match.NationOf(0),0,null);
-            DrawNativeHolderCard(layout,slot++,portrait,remaining == 0 ? $"x{count} Ready" :
-                $"x{count} {(remaining+Match.TicksPerSecond-1)/Match.TicksPerSecond}s",true);
+            if (!match.InfrastructureEnabled) return;
+            int jobs = match.RecruitmentPending(0,site,service);
+            int size = ClassicBattleLayout.HolderPageSize(jobs,layout.NativeHolderSlots);
+            int page = NativeRecruitPage(layout,site,service,jobs);
+            for (int i=0;i<size && page*size+i<jobs;i++)
+            {
+                if (!match.TryGetRecruitmentJob(0,site,service,page*size+i,out ClassicUnitClass id,
+                    out int remaining,out int count,out bool active)) continue;
+                string portrait = localHud.UnitPortraitKey(id,match.NationOf(0),0,null);
+                string status = !active ? $"#{page*size+i+1}" :
+                    remaining == 0 ? "Ready" : $"{(remaining+Match.TicksPerSecond-1)/Match.TicksPerSecond}s";
+                DrawNativeHolderCard(layout,i,portrait,$"x{count} {status}",true);
+            }
+            if (size > 0 && size < layout.NativeHolderSlots && jobs > size)
+            {
+                Rect rect = layout.NativeInventorySlot(size);
+                battleHud.Box(rect,"");
+                battleHud.Icon(rect,localHud.Get(hudNation+"-holder-frame") ?? localHud.Get(hudNation+"-frame"),true);
+                battleHud.Label(rect,$"< {page+1}/{(jobs+size-1)/size} >",12*layout.Scale,true);
+            }
         }
 
         /// <summary>Render a holder or queue card using the shared native hit geometry.</summary>

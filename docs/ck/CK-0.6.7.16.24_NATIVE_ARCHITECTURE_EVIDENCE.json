@@ -1,0 +1,566 @@
+{
+  "base": "0.6.7.16.23",
+  "version": "0.6.7.16.24",
+  "reference": "Celtic Kings: Rage of War",
+  "seasons": {
+    "AS": {
+      "atlas": [
+        2048,
+        2048
+      ],
+      "rgbaBytes": 16777216,
+      "sha256": "3d29d8d8030fa98c776cf8feeac557bce952914f87a03929a459bf77b3bef467",
+      "layers": [
+        {
+          "id": "gaul-city-layer-1",
+          "entity": "ENTITIES\\BUILDINGS\\TOWNHALL\\TOWNHALL_AS.ENT.XML",
+          "entitySha256": "c8a929c67909847c0b0781efa5e4be539da7806f5e82718e8653339fe49af191",
+          "source": "ENTITIES\\BUILDINGS\\TOWNHALL\\TOWNHALL_F4_AS.RLE.MMP",
+          "sourceSha256": "9bd215cd5278e216f6548d1d7408fe28dedd0b876259c5d25060d38a9344ff25",
+          "rgbaSha256": "b28b9e8fe2276a057b4ef182f097d32e13faa9b0db6903d861cf70f59d865555",
+          "origin": [
+            -173,
+            -245
+          ],
+          "sort": [
+            15,
+            137
+          ],
+          "z": 1000,
+          "extent": [
+            352,
+            321
+          ]
+        },
+        {
+          "id": "gaul-city-layer-2",
+          "entity": "ENTITIES\\BUILDINGS\\TOWNHALL\\TOWNHALL_AS.ENT.XML",
+          "entitySha256": "c8a929c67909847c0b0781efa5e4be539da7806f5e82718e8653339fe49af191",
+          "source": "ENTITIES\\BUILDINGS\\TOWNHALL\\TOWNHALL_F1_AS.RLE.MMP",
+          "sourceSha256": "0e386c43ddef9f69fa869f52c253842383c8f17e733d9a69341dba68a0a0b2ea",
+          "rgbaSha256": "3bf800d682cdda4d313443a5dab7d521fba056f3b6ed5e520f32e3fe315b8e94",
+          "origin": [
+            -144,
+            -77
+          ],
+          "sort": [
+            -115,
+            32
+          ],
+          "z": 1000,
+          "extent": [
+            81,
+            122
+          ]
+        },
+        {
+          "id": "gaul-city-layer-3",
+          "entity": "ENTITIES\\BUILDINGS\\TOWNHALL\\TOWNHALL_AS.ENT.XML",
+          "entitySha256": "c8a929c67909847c0b0781efa5e4be539da7806f5e82718e8653339fe49af191",
+          "source": "ENTITIES\\BUILDINGS\\TOWNHALL\\TOWNHALL_F2_AS.RLE.MMP",
+          "sourceSha256": "c78880533ea31a815d86288b22183f258ed6c471ee19d07664534fc1e0ffe798",
+          "rgbaSha256": "c3b64e38fb5cd3f06b8e5f70a3a74f3afcb4c02b8fcd9d3bc7a912129acbb43e",
+          "origin": [
+            -47,
+            1
+          ],
+          "sort": [
+            16,
+            81
+          ],
+          "z": 1000,
+          "extent": [
+            104,
+            113
+          ]
+        },
+        {
+          "id": "gaul-city-layer-4",
+          "entity": "ENTITIES\\BUILDINGS\\TOWNHALL\\TOWNHALL_AS.ENT.XML",
+          "entitySha256": "c8a929c67909847c0b0781efa5e4be539da7806f5e82718e8653339fe49af191",
+          "source": "ENTITIES\\BUILDINGS\\TOWNHALL\\TOWNHALL_F3_AS.RLE.MMP",
+          "sourceSha256": "50c927a651acca4a0a1ad53436da87b9153e4db5bcce4da8405a5352b0c66f2d",
+          "rgbaSha256": "abbffbfa915a1a5633ccbc0409be74742736cfa34fe704d4a94fcfbcf79315ae",
+          "origin": [
+            84,
+            -86
+          ],
+          "sort": [
+            127,
+            2
+          ],
+          "z": 1000,
+          "extent": [
+            67,
+            121
+          ]
+        },
+        {
+          "id": "gaul-city-layer-6",
+          "entity": "ENTITIES\\BUILDINGS\\TOWNHALL\\TOWNHALL_AS.ENT.XML",
+          "entitySha256": "c8a929c67909847c0b0781efa5e4be539da7806f5e82718e8653339fe49af191",
+          "source": "ENTITIES\\BUILDINGS\\TOWNHALL\\TOWNHALL_AS_P.RLE.MMP",
+          "sourceSha256": "a2299d132d45febefa22fc890da18c42b6c1f102e36223d9e2c97a1a7e88605b",
+          "rgbaSha256": "5f8e433a1e307a6a07d6dfd8b243d5bba5468df7dd86ea8b425ba6b5341595bd",
+          "origin": [
+            -155,
+            -102
+          ],
+          "sort": [
+            0,
+            0
+          ],
+          "z": 500,
+          "extent": [
+            316,
+            224
+          ]
+        },
+        {
+          "id": "roman-city-layer-1",
+          "entity": "ENTITIES\\BUILDINGS\\RTOWNHALL\\RTOWNHALL_AS.ENT.XML",
+          "entitySha256": "4b0403907ad5d33cb59ac660a50f4088ce7e89fb7afed200630549dd3a19949b",
+          "source": "ENTITIES\\BUILDINGS\\RTOWNHALL\\RTOWNHALL_AS.RLE.MMP",
+          "sourceSha256": "d94fc3d1a06cb415868d551a0f18b98b4494cb9c367b05804b8d3ce471fc6da3",
+          "rgbaSha256": "5260a50cd7c90b09564f537b915f7ba1f6382a8ef6c4507f3d5bdc703bedb10e",
+          "origin": [
+            -184,
+            -329
+          ],
+          "sort": [
+            1,
+            99
+          ],
+          "z": 1000,
+          "extent": [
+            369,
+            446
+          ]
+        },
+        {
+          "id": "roman-city-layer-3",
+          "entity": "ENTITIES\\BUILDINGS\\RTOWNHALL\\RTOWNHALL_AS.ENT.XML",
+          "entitySha256": "4b0403907ad5d33cb59ac660a50f4088ce7e89fb7afed200630549dd3a19949b",
+          "source": "ENTITIES\\BUILDINGS\\RTOWNHALL\\RTOWNHALL_POD_AS.RLE.MMP",
+          "sourceSha256": "4a7efc6910e61afea3f74868dbec7a5e90efd657c879b8cb1842b003fcf170fc",
+          "rgbaSha256": "7e4ffde2e23e4be60e3826a73160cd68a7bbe62ca06caadceb1fb4eecdeafc47",
+          "origin": [
+            -168,
+            -42
+          ],
+          "sort": [
+            -1,
+            6
+          ],
+          "z": 1000,
+          "extent": [
+            336,
+            140
+          ]
+        },
+        {
+          "id": "gaul-fortress-layer-1",
+          "entity": "ENTITIES\\BUILDINGS\\GOUTPOST\\GOUTPOST_AS.ENT.XML",
+          "entitySha256": "108bd5a7f2851a3f696adbd2b1997e36ecdda3673647c8ce374be0f7242a1a38",
+          "source": "ENTITIES\\BUILDINGS\\GOUTPOST\\GOUTPOST_AS.RLE.MMP",
+          "sourceSha256": "3ae8ae90bd2d168c8a397cf63e933907702142a57dc4130ab1ebf82585be7ea3",
+          "rgbaSha256": "3e66efb34899752a37f0dd4d15d344e4d3b24d38f6f5dc8b989601a5fc569780",
+          "origin": [
+            -315,
+            -325
+          ],
+          "sort": [
+            0,
+            34
+          ],
+          "z": 1000,
+          "extent": [
+            664,
+            584
+          ]
+        },
+        {
+          "id": "gaul-fortress-layer-3",
+          "entity": "ENTITIES\\BUILDINGS\\GOUTPOST\\GOUTPOST_AS.ENT.XML",
+          "entitySha256": "108bd5a7f2851a3f696adbd2b1997e36ecdda3673647c8ce374be0f7242a1a38",
+          "source": "ENTITIES\\BUILDINGS\\GOUTPOST\\GOUTPOST_DOOR_AS.RLE.MMP",
+          "sourceSha256": "06791c02f7a7409b6190497421e6cf24d8dc8e9ed6738ddeda3371b4f5809ac4",
+          "rgbaSha256": "3e9649feebe6a08c8891a954a6730706e6bc29cddbe34e3067e230d462f211e8",
+          "origin": [
+            22,
+            -30
+          ],
+          "sort": [
+            97,
+            183
+          ],
+          "z": 1000,
+          "extent": [
+            216,
+            222
+          ]
+        },
+        {
+          "id": "roman-fortress-layer-1",
+          "entity": "ENTITIES\\BUILDINGS\\ROUTPOST\\ROUTPOST_AS.ENT.XML",
+          "entitySha256": "110477403175a2ebe05d8f7b929e0eca40b9e95c0f50c5d8c733a6cdbcea3029",
+          "source": "ENTITIES\\BUILDINGS\\ROUTPOST\\ROUTPOST_AS.RLE.MMP",
+          "sourceSha256": "6e8290d61f85181c1bc27ecba15eb90a59d08f049e8a797ffaa9566e57072157",
+          "rgbaSha256": "bdecf42e8f2b6607d2b57a1a95320968e149e3b7cfef9994291d68e78c41766c",
+          "origin": [
+            -330,
+            -363
+          ],
+          "sort": [
+            0,
+            0
+          ],
+          "z": 1000,
+          "extent": [
+            669,
+            612
+          ]
+        },
+        {
+          "id": "roman-fortress-layer-3",
+          "entity": "ENTITIES\\BUILDINGS\\ROUTPOST\\ROUTPOST_AS.ENT.XML",
+          "entitySha256": "110477403175a2ebe05d8f7b929e0eca40b9e95c0f50c5d8c733a6cdbcea3029",
+          "source": "ENTITIES\\BUILDINGS\\ROUTPOST\\ROUTPOST_N_AS.RLE.MMP",
+          "sourceSha256": "24e277224504f70297f1e27e622301acd2e21c04edbfafce93b43d78fcd2dc32",
+          "rgbaSha256": "fb9761e8d7e2e884518886452183549aa30b9457f400a1bbcbebf119556b247c",
+          "origin": [
+            64,
+            -25
+          ],
+          "sort": [
+            149,
+            188
+          ],
+          "z": 1000,
+          "extent": [
+            206,
+            221
+          ]
+        }
+      ]
+    },
+    "W": {
+      "atlas": [
+        2048,
+        2048
+      ],
+      "rgbaBytes": 16777216,
+      "sha256": "34b09be0b4dc043522f2e3db3ece822be43b010bddaa049e6fc3e4611571ddd6",
+      "layers": [
+        {
+          "id": "gaul-city-layer-1",
+          "entity": "ENTITIES\\BUILDINGS\\TOWNHALL\\TOWNHALL_W.ENT.XML",
+          "entitySha256": "c651982530b7d360880e58be491299337dee2fbc2599d49934c14ef53c3b24ca",
+          "source": "ENTITIES\\BUILDINGS\\TOWNHALL\\TOWNHALL_F4_W.RLE.MMP",
+          "sourceSha256": "af2c402308bc46a864c58d571d983d369e90dfddced46ebf61b0fd986602ad31",
+          "rgbaSha256": "788782bc009d9fa5e8dde04f38657844791c2119c1d6d3595be809deda6b91ef",
+          "origin": [
+            -173,
+            -245
+          ],
+          "sort": [
+            15,
+            137
+          ],
+          "z": 1000,
+          "extent": [
+            352,
+            321
+          ]
+        },
+        {
+          "id": "gaul-city-layer-2",
+          "entity": "ENTITIES\\BUILDINGS\\TOWNHALL\\TOWNHALL_W.ENT.XML",
+          "entitySha256": "c651982530b7d360880e58be491299337dee2fbc2599d49934c14ef53c3b24ca",
+          "source": "ENTITIES\\BUILDINGS\\TOWNHALL\\TOWNHALL_F1_W.RLE.MMP",
+          "sourceSha256": "d591fe975b6786e436205a46d0b2e3676304d9b949d5e073ab722b97124e5c0a",
+          "rgbaSha256": "b1d21c6e04b02d2b334e697957ab55ce3a191ede525e96fbd3e2d4410c945f9b",
+          "origin": [
+            -144,
+            -77
+          ],
+          "sort": [
+            -115,
+            32
+          ],
+          "z": 1000,
+          "extent": [
+            81,
+            122
+          ]
+        },
+        {
+          "id": "gaul-city-layer-3",
+          "entity": "ENTITIES\\BUILDINGS\\TOWNHALL\\TOWNHALL_W.ENT.XML",
+          "entitySha256": "c651982530b7d360880e58be491299337dee2fbc2599d49934c14ef53c3b24ca",
+          "source": "ENTITIES\\BUILDINGS\\TOWNHALL\\TOWNHALL_F2_W.RLE.MMP",
+          "sourceSha256": "95ff97ff81265a0abfe075fea3986f6d04f261909161d61ab61f741ce6cf82ef",
+          "rgbaSha256": "c9f676117b3bf1d6d365b3e0427737441537e5ad83d3a787dc416e9fd99fbee2",
+          "origin": [
+            -47,
+            1
+          ],
+          "sort": [
+            16,
+            81
+          ],
+          "z": 1000,
+          "extent": [
+            104,
+            113
+          ]
+        },
+        {
+          "id": "gaul-city-layer-4",
+          "entity": "ENTITIES\\BUILDINGS\\TOWNHALL\\TOWNHALL_W.ENT.XML",
+          "entitySha256": "c651982530b7d360880e58be491299337dee2fbc2599d49934c14ef53c3b24ca",
+          "source": "ENTITIES\\BUILDINGS\\TOWNHALL\\TOWNHALL_F3_W.RLE.MMP",
+          "sourceSha256": "9406f3bac2695d10e914421eed01438fbb47df65014d26c4c26f8ec025c94c8f",
+          "rgbaSha256": "5985911680aa85296f301ce5822ee88f13d7a688e18d2b1d0cb3681ad6777e37",
+          "origin": [
+            84,
+            -86
+          ],
+          "sort": [
+            127,
+            2
+          ],
+          "z": 1000,
+          "extent": [
+            67,
+            121
+          ]
+        },
+        {
+          "id": "gaul-city-layer-6",
+          "entity": "ENTITIES\\BUILDINGS\\TOWNHALL\\TOWNHALL_W.ENT.XML",
+          "entitySha256": "c651982530b7d360880e58be491299337dee2fbc2599d49934c14ef53c3b24ca",
+          "source": "ENTITIES\\BUILDINGS\\TOWNHALL\\TOWNHALL_W_P.RLE.MMP",
+          "sourceSha256": "f18d9d3fc7bb6ae7a3dfc3a0215680a6fd19b0157a180f021a7a341bc3a30b66",
+          "rgbaSha256": "5ffaf2e1458f0fb4e221b2cd73d9d2e098d850bf1acb5fbc2d5413bd6aeeac77",
+          "origin": [
+            -155,
+            -102
+          ],
+          "sort": [
+            0,
+            0
+          ],
+          "z": 500,
+          "extent": [
+            316,
+            224
+          ]
+        },
+        {
+          "id": "roman-city-layer-1",
+          "entity": "ENTITIES\\BUILDINGS\\RTOWNHALL\\RTOWNHALL_W.ENT.XML",
+          "entitySha256": "f83603c46311d0d70231357633c364d7cc4f2fa117fcefa56b0313a9b3d4368e",
+          "source": "ENTITIES\\BUILDINGS\\RTOWNHALL\\RTOWNHALL_W.RLE.MMP",
+          "sourceSha256": "329a9d92585a017f3f8aab2a56c616b8b54dd528bca1ae04141d6b7450fee13c",
+          "rgbaSha256": "f444cd83189a1a4d5c2078bbff43d4c00c9d2df1629f64cfd3beb58ff39dcef7",
+          "origin": [
+            -184,
+            -329
+          ],
+          "sort": [
+            1,
+            99
+          ],
+          "z": 1000,
+          "extent": [
+            369,
+            446
+          ]
+        },
+        {
+          "id": "roman-city-layer-3",
+          "entity": "ENTITIES\\BUILDINGS\\RTOWNHALL\\RTOWNHALL_W.ENT.XML",
+          "entitySha256": "f83603c46311d0d70231357633c364d7cc4f2fa117fcefa56b0313a9b3d4368e",
+          "source": "ENTITIES\\BUILDINGS\\RTOWNHALL\\RTOWNHALL_POD_W.RLE.MMP",
+          "sourceSha256": "be94b8d38022a735c8164739e5999b67dc6f0063856491b20dd2c671975c62d4",
+          "rgbaSha256": "7a4155fc85dc8afb8c5f5600252aea41dd2851427ef1bf1c961a0b0b1cc487e4",
+          "origin": [
+            -168,
+            -42
+          ],
+          "sort": [
+            -1,
+            6
+          ],
+          "z": 1000,
+          "extent": [
+            336,
+            140
+          ]
+        },
+        {
+          "id": "gaul-fortress-layer-1",
+          "entity": "ENTITIES\\BUILDINGS\\GOUTPOST\\GOUTPOST_W.ENT.XML",
+          "entitySha256": "77a414b3803d9ac9217fd7d6a0c02bb318db55f2bb2d887ec730f2b9dfc6af08",
+          "source": "ENTITIES\\BUILDINGS\\GOUTPOST\\GOUTPOST_W.RLE.MMP",
+          "sourceSha256": "e768b30805bee4af517e9f2dcd3730f7993602596981bc586fb706d8ff948f86",
+          "rgbaSha256": "9c4b80168d010b1e98583cd935966b47af113c96a6636380b9f75e24af2a75ea",
+          "origin": [
+            -315,
+            -325
+          ],
+          "sort": [
+            0,
+            34
+          ],
+          "z": 1000,
+          "extent": [
+            664,
+            584
+          ]
+        },
+        {
+          "id": "gaul-fortress-layer-3",
+          "entity": "ENTITIES\\BUILDINGS\\GOUTPOST\\GOUTPOST_W.ENT.XML",
+          "entitySha256": "77a414b3803d9ac9217fd7d6a0c02bb318db55f2bb2d887ec730f2b9dfc6af08",
+          "source": "ENTITIES\\BUILDINGS\\GOUTPOST\\GOUTPOST_DOOR_W.RLE.MMP",
+          "sourceSha256": "74a89939523cf156d83916935c1e242d0c5dc6fec2bf9385bbb6962c0b9bfd65",
+          "rgbaSha256": "24cb25719645eca246befd103e8659d7647bfc1484d2dd471f09854d9454717b",
+          "origin": [
+            22,
+            -30
+          ],
+          "sort": [
+            97,
+            183
+          ],
+          "z": 1000,
+          "extent": [
+            216,
+            222
+          ]
+        },
+        {
+          "id": "roman-fortress-layer-1",
+          "entity": "ENTITIES\\BUILDINGS\\ROUTPOST\\ROUTPOST_W.ENT.XML",
+          "entitySha256": "c24e140f35780636c4b35eb472ffa7b13ca0973286198d4a41ab30603c9a210c",
+          "source": "ENTITIES\\BUILDINGS\\ROUTPOST\\ROUTPOST_W.RLE.MMP",
+          "sourceSha256": "430f0214118b791d6b2dd691946f64e944aa071ec91cf36f2dccdecbb2bb817d",
+          "rgbaSha256": "1b1dac41536631802dfa9a25d308b266a0d312668657a315a0a91457dd85f98d",
+          "origin": [
+            -330,
+            -363
+          ],
+          "sort": [
+            0,
+            0
+          ],
+          "z": 1000,
+          "extent": [
+            669,
+            612
+          ]
+        },
+        {
+          "id": "roman-fortress-layer-3",
+          "entity": "ENTITIES\\BUILDINGS\\ROUTPOST\\ROUTPOST_W.ENT.XML",
+          "entitySha256": "c24e140f35780636c4b35eb472ffa7b13ca0973286198d4a41ab30603c9a210c",
+          "source": "ENTITIES\\BUILDINGS\\ROUTPOST\\ROUTPOST_N_W.RLE.MMP",
+          "sourceSha256": "7b4e94c44536ae9b4a6491153d06aa3d21f031e17f9eb4bf734ebf6f256d1d59",
+          "rgbaSha256": "eb5ae153b3701ddac2f9e40a72c4781bc27cc65a9c71025e8ac6d28259670342",
+          "origin": [
+            64,
+            -25
+          ],
+          "sort": [
+            149,
+            188
+          ],
+          "z": 1000,
+          "extent": [
+            206,
+            221
+          ]
+        }
+      ]
+    }
+  },
+  "preservedFiles": [
+    "AS/architecture.json",
+    "AS/architecture.png",
+    "AS/layers.json",
+    "W/architecture.json",
+    "W/architecture.png",
+    "W/layers.json"
+  ],
+  "feedback": {
+    "source": "ENTITIES\\VISUALS\\FEEDBACK\\FEEDBACK.ENT.XML",
+    "sha256": "db4294c57523454b47e6092253565095ae88551c0f2ba49e0c117c36473a49b2",
+    "duration": 700,
+    "frameDurations": [
+      0,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      100,
+      0
+    ],
+    "rows": 7,
+    "z": 1000,
+    "drawMode": "index"
+  },
+  "holderLayouts": [
+    {
+      "path": "INTERFACE\\INFOBAR\\INFOBAR_GAUL.INI",
+      "sha256": "0183d4844828bf7e388bb33a9891955e753f081743ce9369b79e1967db15e906",
+      "holder": {
+        "type": "UIHolder",
+        "rect": "504, 2, 1010, 78",
+        "iconwidth": "70",
+        "iconheight": "78",
+        "miniconspace": "0",
+        "maxiconspace": "6",
+        "healthwidth": "59",
+        "healthbaryposition": "0",
+        "noselframeimage": "%RaceArt%/FramewNmb.bmp, 20, 20",
+        "selframeimage": "%RaceArt%/FramewNmbL.bmp, 20, 20"
+      }
+    },
+    {
+      "path": "INTERFACE\\INFOBAR\\INFOBAR_ROME.INI",
+      "sha256": "b72b775cf88d5b18309018fe0b91ccd5523175beadabb11d4d43b778466e3b12",
+      "holder": {
+        "type": "UIHolder",
+        "rect": "504, 2, 1010, 78",
+        "iconwidth": "70",
+        "iconheight": "78",
+        "miniconspace": "0",
+        "maxiconspace": "6",
+        "healthwidth": "59",
+        "healthbaryposition": "0",
+        "noselframeimage": "%RaceArt%/FramewNmb.bmp, 20, 20",
+        "selframeimage": "%RaceArt%/FramewNmbL.bmp, 20, 20"
+      }
+    }
+  ],
+  "verification": {
+    "pythonCases": 320,
+    "pythonSuites": 37,
+    "pythonPassed": 320,
+    "nunitAuthored": 10,
+    "nunitExecuted": 0,
+    "unityExecuted": false,
+    "shaderCompiled": false,
+    "benchmarkExecuted": false
+  },
+  "policies": [
+    "central preview default off",
+    "depth and blending provisional",
+    "click and page gestures project adaptations",
+    "no collision or map admission changes"
+  ]
+}

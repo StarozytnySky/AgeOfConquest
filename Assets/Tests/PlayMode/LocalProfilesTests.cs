@@ -42,6 +42,20 @@ namespace Aoc.Tests
             reloaded.DeleteActive(); Assert.That(reloaded.Active.id, Is.EqualTo(first));
         }
 
+        /// <summary>Consolidated graphics are opt-in, persisted per profile, and do not change another identity.</summary>
+        [Test]
+        public void WorldPreviewPreferenceRoundTrip()
+        {
+            var store = new LocalProfiles(path); string first = store.Active.id;
+            Assert.That(store.Active.preferences.localWorldPreview,Is.False);
+            var draft = store.Active.preferences; draft.localWorldPreview = true;
+            store.SavePreferences(draft);
+            store.Create("Second");
+            Assert.That(store.Active.preferences.localWorldPreview,Is.False);
+            store.Select(first);
+            Assert.That(new LocalProfiles(path).Active.preferences.localWorldPreview,Is.True);
+        }
+
         /// <summary>The default identity is stable across a session without edited settings.</summary>
         [Test]
         public void FirstRunPersistsIdentity()

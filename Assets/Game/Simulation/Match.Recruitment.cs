@@ -73,16 +73,28 @@ namespace Aoc.Simulation
         public int RecruitmentPrice(ClassicUnitClass id) => InfrastructureEnabled ? ClassicRecruitment.Spec(id).Gold : ClassicSupply.RecruitmentGold(id);
         public int RecruitmentPending(int faction, int site, SettlementService service) => InfrastructureEnabled && (OwnsGarrison(faction, site) || service == SettlementService.Tavern && OwnsPeasantRecruitment(faction, site)) && (uint)service < ClassicResearch.ServiceCount ? recruitmentJobs[site,(int)service]?.Count ?? 0 : 0;
         /// <summary>Read the head of an owned service queue without exposing other players' production.</summary>
-        public bool TryGetRecruitmentProgress(int faction, int site, SettlementService service, out ClassicUnitClass id, out int remainingTicks, out int remainingUnits)
+        public bool TryGetRecruitmentProgress(int faction, int site, SettlementService service, out ClassicUnitClass id, out int remainingTicks, out int remainingUnits) =>
+            TryGetRecruitmentJob(faction, site, service, 0, out id, out remainingTicks, out remainingUnits, out _);
+
+        /// <summary>Read an owned queued job in FIFO order without allocating or exposing a mutable queue.
+        /// Waiting jobs report their own training duration, not a predicted completion time.</summary>
+        public bool TryGetRecruitmentJob(int faction, int site, SettlementService service, int index,
+            out ClassicUnitClass id, out int remainingTicks, out int remainingUnits, out bool active)
         {
-            id = ClassicUnitClass.Legacy; remainingTicks = remainingUnits = 0;
-            if (RecruitmentPending(faction, site, service) == 0) return false;
-            RecruitmentJob job = recruitmentJobs[site,(int)service].Peek();
-            if (job.Owner != faction) return false;
-            id = job.Class;
-            remainingUnits = job.Remaining;
-            remainingTicks = job.Finish == 0 ? RecruitmentDuration(site, ClassicRecruitment.Spec(job.Class)) : Math.Max(0, job.Finish - Tick);
-            return true;
+            id = ClassicUnitClass.Legacy; remainingTicks = remainingUnits = 0; active = false;
+            if (index < 0 || index >= RecruitmentPending(faction, site, service)) return false;
+            int current = 0;
+            foreach (RecruitmentJob job in recruitmentJobs[site,(int)service])
+            {
+                if (current++ != index) continue;
+                if (job.Owner != faction) return false;
+                id = job.Class;
+                remainingUnits = job.Remaining;
+                active = index == 0;
+                remainingTicks = job.Finish == 0 ? RecruitmentDuration(site, ClassicRecruitment.Spec(job.Class)) : Math.Max(0, job.Finish - Tick);
+                return true;
+            }
+            return false;
         }
 
         private int CountClassAndPending(int faction, ClassicUnitClass id)

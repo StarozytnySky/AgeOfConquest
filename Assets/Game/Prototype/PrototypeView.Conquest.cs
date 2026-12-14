@@ -86,6 +86,53 @@ namespace Aoc.Prototype
         private TownAction TownActionAt(int index) => match.NationOf(0) == Civilization.Gaul && index > 0 ? (index == 1 ? TownAction.TakeLoan : TownAction.RepayLoan) : (index == 3 ? TownAction.RepayLoan : (TownAction)index);
         private bool ShowsGarrison => selectedSettlement >= 0 && match.SettlementAt(selectedSettlement).Owner == 0 && Match.IsTownHall(match.SettlementAt(selectedSettlement).Kind);
         private int holderPageSite = -1, holderPage;
+        private int recruitPageSite = -1, recruitPageService = -1, recruitPage;
+
+        /// <summary>Resolve the currently displayed, owned recruitment queue, including the village tavern.</summary>
+        private bool TryNativeRecruitQueue(out int site, out SettlementService service)
+        {
+            site = selectedSettlement; service = SettlementService.Tavern;
+            if (!BattleLayout.OriginalSkin || !match.InfrastructureEnabled || selection.Count != 0) return false;
+            if (HasStructureSelection)
+            {
+                var structure = match.StructureAt(selectedStructure);
+                if ((int)structure.Kind >= ClassicResearch.ServiceCount || match.StructureOwner(selectedStructure) != 0) return false;
+                site = structure.Site; service = (SettlementService)structure.Kind;
+            }
+            else if (!match.TryGetKnownSettlement(0,site,out var village,out _) || village.Kind != SettlementKind.Village) return false;
+            return match.TryGetKnownSettlement(0,site,out var owned,out bool current) && current && owned.Owner == 0;
+        }
+
+        /// <summary>Keep recruitment pagination independent of the garrison and selected service.</summary>
+        private int NativeRecruitPage(ClassicBattleLayout layout,int site,SettlementService service,int count)
+        {
+            if (recruitPageSite != site || recruitPageService != (int)service)
+            { recruitPageSite = site; recruitPageService = (int)service; recruitPage = 0; }
+            recruitPage = ClassicBattleLayout.HolderPage(count,layout.NativeHolderSlots,recruitPage);
+            return recruitPage;
+        }
+
+        /// <summary>Read-only job cards consume pointer presses; only the overflow card changes page.</summary>
+        private bool HandleNativeRecruitHud(Mouse mouse,Vector2 point)
+        {
+            if (!TryNativeRecruitQueue(out int site,out SettlementService service)) return false;
+            var layout = BattleLayout;
+            int count = match.RecruitmentPending(0,site,service);
+            int size = ClassicBattleLayout.HolderPageSize(count,layout.NativeHolderSlots);
+            if (count == 0 || size == 0) return false;
+            int page = NativeRecruitPage(layout,site,service,count);
+            bool left = mouse.leftButton.wasPressedThisFrame, right = mouse.rightButton.wasPressedThisFrame;
+            if (!left && !right) return false;
+            if (count > size && size < layout.NativeHolderSlots && layout.NativeInventorySlot(size).Contains(point))
+            {
+                int pages = (count+size-1)/size;
+                recruitPage = (page+(left?1:pages-1))%pages;
+                return true;
+            }
+            for (int i=0;i<size && page*size+i<count;i++)
+                if (layout.NativeInventorySlot(i).Contains(point)) return true;
+            return false;
+        }
         /// <summary>Read the current owned holder page; reset when its selected site changes.</summary>
         private int NativeHolderPage(ClassicBattleLayout layout,int count)
         {
@@ -157,6 +204,7 @@ namespace Aoc.Prototype
         {
             CloseGroundPicker();
             holderPageSite = -1; holderPage = 0;
+            recruitPageSite = recruitPageService = -1; recruitPage = 0;
             selectedStonehenge = -1; pendingScoutSite = -1; diplomacyOpen = pendingLearn = pendingCapture = pendingExplore = pendingEnter = researchOpen = pendingWrath = false; researchPage=0; diplomacyPlayer = 1; selectedStructure = -1; pendingCatapult = false; ClearItemTarget();
         }
         private bool HandleConquestHud(Mouse mouse, Keyboard keys, Vector2 screen)
@@ -177,7 +225,7 @@ namespace Aoc.Prototype
                 }
                 return mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame;
             }
-            if (HandleNativeHolderHud(mouse,point) || HandleStructureHud(mouse,point) || HandleInfrastructureHud(mouse, point)) return true;
+            if (HandleNativeRecruitHud(mouse,point) || HandleNativeHolderHud(mouse,point) || HandleStructureHud(mouse,point) || HandleInfrastructureHud(mouse, point)) return true;
             if (BlocksStonehenge(point))
             {
                 if (mouse.leftButton.wasPressedThisFrame)

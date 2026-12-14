@@ -27,6 +27,7 @@ namespace Aoc.Prototype
         public bool localCursorPreview; // Opt-in source cursors; IDC role mapping remains provisional.
         public bool localFontPreview; // Opt-in source AAF title font; exact APF binding is unresolved.
         public bool localCameraProfile; // Optional measured camera profile, next match.
+        public bool localWorldPreview; // Opt-in consolidated experimental world graphics, next match.
 
         /// <summary>Copy editable values without sharing a live profile object.</summary>
         public GamePreferences Copy() => (GamePreferences)MemberwiseClone();

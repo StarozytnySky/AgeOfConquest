@@ -18,6 +18,57 @@ namespace Aoc.Tests
             Assert.That(actual,Is.EqualTo(new Color32((byte)r,(byte)g,(byte)b,255)));
         }
 
+        /// <summary>Retain the exact source RGB values for default generated Classic player slots.</summary>
+        [TestCase(0,255,23,23)]
+        [TestCase(1,255,255,0)]
+        [TestCase(2,0,255,0)]
+        [TestCase(3,0,232,232)]
+        [TestCase(4,237,160,255)]
+        [TestCase(5,182,230,134)]
+        [TestCase(6,174,0,0)]
+        [TestCase(7,249,155,32)]
+        [TestCase(8,16,155,18)]
+        [TestCase(9,0,0,248)]
+        [TestCase(10,196,13,198)]
+        [TestCase(11,159,154,0)]
+        public void DefaultClassicPlayerColor(int slot,int r,int g,int b)
+        {
+            Assert.That(ClassicPlayerColors.DefaultClassic(slot),Is.EqualTo(new Color32((byte)r,(byte)g,(byte)b,255)));
+        }
+
+        /// <summary>Use the same original default color for the match-aware presentation path.</summary>
+        [Test]
+        public void GeneratedClassicPaletteUsesSourceDefaults()
+        {
+            using var match = new Match(classicRules: true);
+            Assert.That((Color32)ClassicPlayerColors.At(match,0),Is.EqualTo(ClassicPlayerColors.DefaultClassic(0)));
+            Assert.That((Color32)ClassicPlayerColors.At(match,1),Is.EqualTo(ClassicPlayerColors.DefaultClassic(1)));
+        }
+
+        /// <summary>Selection radii are not collision radii for transport, ships and cavalry.</summary>
+        [TestCase(ClassicUnitClass.GSwordsman,15)]
+        [TestCase(ClassicUnitClass.GHorseman,32)]
+        [TestCase(ClassicUnitClass.Hero,32)]
+        [TestCase(ClassicUnitClass.Wagon,45)]
+        [TestCase(ClassicUnitClass.ShipL,90)]
+        [TestCase(ClassicUnitClass.ShipS,80)]
+        [TestCase(ClassicUnitClass.Crow,20)]
+        public void NativeSelectionRadius(ClassicUnitClass id,int expected)
+        {
+            Assert.That(ClassicUnitCatalog.SelectionRadiusReference(id),Is.EqualTo(expected));
+        }
+
+        /// <summary>Authored hit radius scales with zoom, preserves small-unit usability and bounds huge hit regions.</summary>
+        [TestCase(15,1f,false,10f)]
+        [TestCase(15,1f,true,6f)]
+        [TestCase(90,100f,true,96f)]
+        [TestCase(32,44f,true,22f)]
+        public void NativeSelectionHitProxy(int referenceRadius,float pixelsPerMeter,bool precise,float expected)
+        {
+            Assert.That(ClassicBattleLayout.NativeUnitHitRadius(referenceRadius,pixelsPerMeter,precise),
+                Is.EqualTo(expected).Within(.01f));
+        }
+
         [TestCase(45f,45f,18f)]
         [TestCase(35f,-30f,12f)]
         [TestCase(70f,110f,30f)]

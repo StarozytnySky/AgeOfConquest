@@ -137,6 +137,18 @@ namespace Aoc.Simulation
             (string.Equals(sourceClass,"Keltill",StringComparison.OrdinalIgnoreCase) ||
              string.Equals(sourceClass,"Larax",StringComparison.OrdinalIgnoreCase)) ? 500 : Get(id).Sight;
 
+        /// <summary>Original inherited selection_radius, distinct from collision radius, in reference units.</summary>
+        public static int SelectionRadiusReference(ClassicUnitClass id) => id switch
+        {
+            ClassicUnitClass.GHorseman or ClassicUnitClass.RScout or ClassicUnitClass.TeutonWolf or
+            ClassicUnitClass.TeutonMetal or ClassicUnitClass.TeutonArcher or ClassicUnitClass.Hero => 32,
+            ClassicUnitClass.ShipL or ClassicUnitClass.Catapult => 90,
+            ClassicUnitClass.ShipS => 80,
+            ClassicUnitClass.Wagon => 45,
+            ClassicUnitClass.Wolf or ClassicUnitClass.Crow => 20,
+            _ => Get(id).Radius
+        };
+
         /// <summary>Convert observed sight radius to fog cells, rounding up; legacy sources keep their old radii.</summary>
         public static int SightCells(UnitState unit,bool authored=false,string sourceClass=null) => unit.ClassId == ClassicUnitClass.Legacy ?
             (unit.Kind == UnitKind.Hero ? 8 : unit.Kind == UnitKind.Cavalry ? 7 : 5) :

@@ -536,6 +536,7 @@ namespace Aoc.Frontend
             Flag(panel, "Bright environment lighting", draft.brightEnvironment, v => draft.brightEnvironment = v);
             Flag(panel, "Local original CK graphics and HUD (next match)", draft.localClassicTerrain, v => draft.localClassicTerrain = v);
             Flag(panel, "Local measured camera profile (next match)", draft.localCameraProfile, v => draft.localCameraProfile = v);
+            Flag(panel, "Experimental CK world graphics (next match)", draft.localWorldPreview, v => draft.localWorldPreview = v);
             panel.Add(Text("Audio", "settings-heading"));
             Range(panel, "Master volume", 0, 100, draft.masterVolume * 100, v => draft.masterVolume = v / 100, "%");
             Flag(panel, "Mute all audio", draft.muted, v => draft.muted = v);
