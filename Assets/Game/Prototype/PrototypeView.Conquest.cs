@@ -85,6 +85,47 @@ namespace Aoc.Prototype
         private int TownActionCount => match.InfrastructureEnabled ? 3 : (match.NationOf(0) == Civilization.Roman ? 3 : 1);
         private TownAction TownActionAt(int index) => match.NationOf(0) == Civilization.Gaul && index > 0 ? (index == 1 ? TownAction.TakeLoan : TownAction.RepayLoan) : (index == 3 ? TownAction.RepayLoan : (TownAction)index);
         private bool ShowsGarrison => selectedSettlement >= 0 && match.SettlementAt(selectedSettlement).Owner == 0 && Match.IsTownHall(match.SettlementAt(selectedSettlement).Kind);
+        private int holderPageSite = -1, holderPage;
+        /// <summary>Read the current owned holder page; reset when its selected site changes.</summary>
+        private int NativeHolderPage(ClassicBattleLayout layout,int count)
+        {
+            if (holderPageSite != selectedSettlement) { holderPageSite = selectedSettlement; holderPage = 0; }
+            holderPage = ClassicBattleLayout.HolderPage(count,layout.NativeHolderSlots,holderPage);
+            return holderPage;
+        }
+
+        /// <summary>Route only displayed native holder cards, using stable IDs rather than queued list indices.</summary>
+        private bool HandleNativeHolderHud(Mouse mouse,Vector2 point)
+        {
+            var layout = BattleLayout;
+            if (!layout.OriginalSkin || HasStructureSelection || !(ShowsGarrison || ShowsOutpost) ||
+                !match.TryGetKnownSettlement(0,selectedSettlement,out _,out bool current) || !current) return false;
+            int count = match.GarrisonCount(0,selectedSettlement);
+            int size = ClassicBattleLayout.HolderPageSize(count,layout.NativeHolderSlots);
+            if (size == 0 || count == 0) return false;
+            int page = NativeHolderPage(layout,count);
+            for (int i=0;i<layout.NativeHolderSlots;i++)
+            {
+                if (!layout.NativeInventorySlot(i).Contains(point)) continue;
+                bool left = mouse.leftButton.wasPressedThisFrame, right = mouse.rightButton.wasPressedThisFrame;
+                if (i == size && count > size)
+                {
+                    if (left || right)
+                    {
+                        int pages = (count+size-1)/size;
+                        holderPage = (page + (left ? 1 : pages-1)) % pages;
+                    }
+                    return left || right;
+                }
+                if (i < size && match.TryGetGarrisonOccupant(0,selectedSettlement,page*size+i,out UnitState unit))
+                {
+                    if (left) match.QueueGarrisonUnitExit(0,selectedSettlement,unit.Id);
+                    return left || right;
+                }
+                return false;
+            }
+            return false;
+        }
         private bool ShowsOutpost => selectedSettlement >= 0 && match.SettlementAt(selectedSettlement).Owner == 0 && ClassicEconomy.IsOutpost(match.SettlementAt(selectedSettlement).Kind);
         private bool ShowsScoutService => ShowsGarrison && match.InfrastructureEnabled && match.NationOf(0) == Civilization.Roman;
         private Rect StrategicServiceRect() => TownActionRect((ShowsGarrison ? TownActionCount : 0) + 2);
@@ -115,6 +156,7 @@ namespace Aoc.Prototype
         private void ResetConquestControls()
         {
             CloseGroundPicker();
+            holderPageSite = -1; holderPage = 0;
             selectedStonehenge = -1; pendingScoutSite = -1; diplomacyOpen = pendingLearn = pendingCapture = pendingExplore = pendingEnter = researchOpen = pendingWrath = false; researchPage=0; diplomacyPlayer = 1; selectedStructure = -1; pendingCatapult = false; ClearItemTarget();
         }
         private bool HandleConquestHud(Mouse mouse, Keyboard keys, Vector2 screen)
@@ -135,7 +177,7 @@ namespace Aoc.Prototype
                 }
                 return mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame;
             }
-            if (HandleStructureHud(mouse,point) || HandleInfrastructureHud(mouse, point)) return true;
+            if (HandleNativeHolderHud(mouse,point) || HandleStructureHud(mouse,point) || HandleInfrastructureHud(mouse, point)) return true;
             if (BlocksStonehenge(point))
             {
                 if (mouse.leftButton.wasPressedThisFrame)

@@ -202,6 +202,72 @@ namespace Aoc.Prototype
         internal Entry At(int index) => descriptor.entries[index];
 
 
+        /// <summary>Central styles retain the original independent source layer IDs and order.</summary>
+        internal static int CenterLayerCount(int slot) => slot == 0 ? 5 : slot > 0 && slot < 4 ? 2 : 0;
+        internal static int CenterLayerStart(int slot) => slot == 0 ? 0 : 5 + (slot-1)*2;
+
+        /// <summary>Validate the four source central-building groups before any texture upload.</summary>
+        internal static bool ValidCenterLayers(Descriptor value,string season)
+        {
+            if (value == null || value.schema != 15 || value.season != season || value.width != 2048 ||
+                (value.height != 512 && value.height != 1024 && value.height != 2048 && value.height != 4096) ||
+                !(value.pixelsPerWorldUnit >= 16 && value.pixelsPerWorldUnit <= 128) ||
+                string.IsNullOrEmpty(value.sha256) || value.sha256.Length != 64 ||
+                value.entries == null || value.entries.Length != 11) return false;
+            for (int slot=0;slot<4;slot++)
+            {
+                int start=CenterLayerStart(slot);
+                for (int layer=0;layer<CenterLayerCount(slot);layer++)
+                {
+                    int i=start+layer;
+                    Entry e=value.entries[i];
+                    int id=slot == 0 ? (layer == 4 ? 6 : layer+1) : layer == 0 ? 1 : 3;
+                    int z=slot == 0 && layer == 4 ? 500 : 1000;
+                    if (e == null || e.wallIndex != slot || e.layerIndex != id || e.layerZ != z ||
+                        e.id != EntryId(slot)+"-layer-"+id || e.width < 1 || e.height < 1 ||
+                        e.width > 1024 || e.height > 1024 || e.x < 2 || e.y < 2 ||
+                        e.x > value.width-e.width-2 || e.y > value.height-e.height-2 ||
+                        e.left < -1024 || e.left > 1024 || e.top < -1024 || e.top > 1024 ||
+                        e.sortX < -1024 || e.sortX > 1024 || e.sortY < -1024 || e.sortY > 1024) return false;
+                    for (int j=0;j<i;j++)
+                    {
+                        Entry other=value.entries[j];
+                        if (e.x < other.x+other.width+2 && e.x+e.width+2 > other.x &&
+                            e.y < other.y+other.height+2 && e.y+e.height+2 > other.y) return false;
+                    }
+                }
+            }
+            return true;
+        }
+
+        /// <summary>Load optional central layers only when requested, retaining the existing composite fallback.</summary>
+        internal static LocalClassicArchitecturePack TryLoadCenterLayers(WorldSeason season)
+        {
+            if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return null;
+            string key=Season(season);
+            string folder=Path.Combine(LocalClassicTerrainPack.LocalRoot,"architecture-"+key.ToLowerInvariant());
+            string manifest=Path.Combine(folder,"center-layers.json");
+            if (!File.Exists(manifest)) return null;
+            Texture2D texture=null;
+            try
+            {
+                var value=JsonUtility.FromJson<Descriptor>(System.Text.Encoding.UTF8.GetString(
+                    LocalClassicTerrainPack.ReadBounded(manifest,65536)));
+                if (!ValidCenterLayers(value,key)) throw new InvalidDataException("Invalid central architecture layers.");
+                texture=LocalClassicTerrainPack.LoadTexture(Path.Combine(folder,"center-layers.png"),
+                    value.sha256,value.width,value.height,false,false);
+                texture.wrapMode=TextureWrapMode.Clamp; texture.filterMode=FilterMode.Point;
+                return new LocalClassicArchitecturePack(value,texture);
+            }
+            catch (Exception ex) when (ex is IOException || ex is InvalidDataException || ex is UnauthorizedAccessException ||
+                ex is ArgumentException || ex is InvalidOperationException || ex is UnityException || ex is System.Security.SecurityException)
+            {
+                if (texture != null) UnityEngine.Object.Destroy(texture);
+                Debug.LogWarning("Local central layers unavailable; using composite. "+ex.Message);
+                return null;
+            }
+        }
+
         /// <summary>Stable service variant IDs, matching the source-derived optional layer atlas.</summary>
         internal static string ServiceEntryId(int slot) => slot switch
         {

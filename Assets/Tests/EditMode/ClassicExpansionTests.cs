@@ -61,6 +61,37 @@ namespace Aoc.Tests
             Assert.That(match.TryGetGarrisonOccupant(0,site,0,out _),Is.False);
         }
 
+        /// <summary>Release one requested occupant and never reinterpret a repeated order as the next card.</summary>
+        [Test]
+        public void GarrisonUnitExitUsesStableIdentity()
+        {
+            var store = new ManagedUnitStore();
+            using var match = new Match(classicRules:true,unitStore:store);
+            int site=match.HomeSettlement(0), living=match.LivingCount(0);
+            UnitState first=store[0], second=store[1];
+            Assert.That(first.Faction,Is.EqualTo(0));
+            Assert.That(second.Faction,Is.EqualTo(0));
+            first.Position=first.Destination=second.Position=second.Destination=match.SettlementAt(site).Position;
+            store[0]=first; store[1]=second;
+            Assert.That(match.QueueGarrisonEntry(0,new[] {first.Id,second.Id},site),Is.True);
+            match.Step();
+            Assert.That(match.GarrisonCount(0,site),Is.EqualTo(2));
+            Assert.That(match.QueueGarrisonUnitExit(1,site,first.Id),Is.False);
+            Assert.That(match.QueueGarrisonUnitExit(0,site,int.MaxValue),Is.False);
+            Assert.That(match.QueueGarrisonUnitExit(0,site,second.Id),Is.True);
+            Assert.That(match.QueueGarrisonUnitExit(0,site,second.Id),Is.True);
+            match.Step();
+            Assert.That(match.GarrisonCount(0,site),Is.EqualTo(1));
+            Assert.That(match.TryGetGarrisonOccupant(0,site,0,out UnitState remaining),Is.True);
+            Assert.That(remaining.Id,Is.EqualTo(first.Id));
+            Assert.That(match.TryGetUnit(second.Id,out UnitState released) && released.OnField,Is.True);
+            Assert.That(match.QueueGarrisonUnitExit(0,site,second.Id),Is.False);
+            Assert.That(match.LivingCount(0),Is.EqualTo(living));
+            Assert.That(match.QueueGarrisonExit(0,site),Is.True);
+            match.Step();
+            Assert.That(match.GarrisonCount(0,site),Is.Zero);
+        }
+
         [Test]
         public void RomanFoodPurchaseDebitsOnlyOwnedLocalStock()
         {

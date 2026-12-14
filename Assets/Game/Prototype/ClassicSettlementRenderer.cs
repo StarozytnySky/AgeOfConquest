@@ -20,6 +20,35 @@ namespace Aoc.Prototype
         private readonly Mesh card;
         private readonly Material material;
         private readonly LocalClassicArchitecturePack local;
+        private LocalClassicArchitecturePack centerLayers;
+        private Material centerBodyMaterial, centerFloorMaterial;
+        private readonly List<int> visibleLayeredCenters = new List<int>();
+        private readonly WorldSeason centerSeason;
+        private bool centerLayerLoadAttempted;
+        internal bool CenterLayerPreview { get; private set; }
+        internal int VisibleCenterLayerCount { get; private set; }
+        internal long CenterLayerBytes => centerLayers == null ? 0L : 4L*centerLayers.Width*centerLayers.Height;
+
+        /// <summary>Opt into independent central building layers without replacing the verified composite fallback.</summary>
+        internal void ToggleCenterLayerPreview()
+        {
+            if (local == null) return;
+            if (!centerLayerLoadAttempted)
+            {
+                centerLayerLoadAttempted=true;
+                centerLayers=LocalClassicArchitecturePack.TryLoadCenterLayers(centerSeason);
+                if (centerLayers != null && !Mathf.Approximately(centerLayers.PixelsPerUnit,local.PixelsPerUnit))
+                { centerLayers.Dispose(); centerLayers=null; }
+                if (centerLayers != null)
+                {
+                    centerBodyMaterial=new Material(material) { name="Native central building layers",mainTexture=centerLayers.Texture };
+                    centerFloorMaterial=new Material(centerBodyMaterial) { name="Native central floor layer",renderQueue=2435 };
+                    centerFloorMaterial.SetFloat("_ZWrite",0);
+                }
+            }
+            CenterLayerPreview=centerLayers != null && !CenterLayerPreview;
+        }
+
         private readonly LocalClassicArchitecturePack wallBodies, wallSilhouettes;
         private readonly Material wallMaterial, wallShadowMaterial;
         private readonly LocalClassicArchitecturePack serviceBodies, serviceShadows;
@@ -130,6 +159,7 @@ namespace Aoc.Prototype
                 texture.width != AtlasWidth || texture.height != AtlasHeight)
                 throw new InvalidOperationException("Classic settlement atlas or instancing unavailable.");
             bodyLift = match.NativePlan == null ? .08f : 0f;
+            centerSeason=match.Environment.Season;
             enabledSites = new bool[match.SettlementCount];
             nations = new int[match.SettlementCount];
             for (int i = 0; i < match.SettlementCount; i++)
@@ -352,7 +382,9 @@ namespace Aoc.Prototype
         internal void Render(Match match, Camera camera, ChunkTerrainRenderer chunks, bool strategic, float spriteDepthScale = 1f, bool reducedMotion = false)
         {
             VisibleCount = VisibleDirectionalWallCount = VisibleServiceCount = VisibleGateCount = VisibleOpenGateCount = VisibleNativeDecorCount = VisibleAnimatedFishCount = VisibleAnimatedWreckCount = VisibleAnimatedVegetationCount = 0;
-            int shadowCount = 0;
+            int count=0, shadowCount=0;
+            VisibleCenterLayerCount=0;
+            visibleLayeredCenters.Clear();
             if (strategic) return;
             for (int i = 0; i < match.SettlementCount; i++)
             {
@@ -372,12 +404,18 @@ namespace Aoc.Prototype
                 float xMargin = yMargin / Mathf.Max(.01f, camera.aspect);
                 if (viewport.z <= 0 || viewport.x < -xMargin || viewport.x > 1 + xMargin ||
                     viewport.y < -yMargin || viewport.y > 1 + yMargin) continue;
-                int index = VisibleCount++;
-                cards[index] = entry == null ? Matrix4x4.TRS(anchor, camera.transform.rotation, Vector3.one * size)
-                    : entry.Matrix(anchor, camera, EffectivePixelsPerUnit);
-                frames[index] = entry == null ? Frame(state.Kind, nations[i]) : entry.Frame(local.Width, local.Height);
-                Color tint = ClassicPlayerColors.At(match,state.Owner);
-                tints[index] = new Vector4(tint.r,tint.g,tint.b,!current && spriteDepthScale < 1f ? 1f : 0f);
+                VisibleCount++;
+                int style=LocalClassicArchitecturePack.SiteIndex(state.Kind,nations[i]);
+                if (CenterLayerPreview && entry != null && style < 4)
+                    visibleLayeredCenters.Add(i);
+                else
+                {
+                    cards[count] = entry == null ? Matrix4x4.TRS(anchor, camera.transform.rotation, Vector3.one * size)
+                        : entry.Matrix(anchor, camera, EffectivePixelsPerUnit);
+                    frames[count] = entry == null ? Frame(state.Kind, nations[i]) : entry.Frame(local.Width, local.Height);
+                    Color tint = ClassicPlayerColors.At(match,state.Owner);
+                    tints[count++] = new Vector4(tint.r,tint.g,tint.b,!current && spriteDepthScale < 1f ? 1f : 0f);
+                }
                 if (shadowAtlas != null && camera.transform.forward.y < -.05f)
                 {
                     int slot = LocalClassicArchitecturePack.SiteIndex(state.Kind,nations[i]);
@@ -385,29 +423,14 @@ namespace Aoc.Prototype
                         center + Vector3.up*.025f,camera,EffectivePixelsPerUnit);
                     shadowFrames[shadowCount++] = shadowAtlas.Frames[slot];
                 }
-                if (VisibleCount == Capacity) break;
+                if (count == Capacity || shadowCount == Capacity)
+                {
+                    FlushFortifications(camera,spriteDepthScale,count,shadowCount);
+                    count=shadowCount=0;
+                }
             }
-            if (VisibleCount == 0)
-            {
-                RenderFortifications(match,camera,chunks,spriteDepthScale);
-                RenderMapObjects(match,camera,chunks,spriteDepthScale);
-                RenderServices(match,camera,chunks,spriteDepthScale);
-                RenderNativeDecor(match,camera,chunks,spriteDepthScale,reducedMotion);
-                return;
-            }
-            if (shadowCount > 0)
-            {
-                block.Clear();
-                block.SetVectorArray("_Frame",shadowFrames);
-                Graphics.DrawMeshInstanced(card,0,shadowAtlas.Material,shadowCards,shadowCount,block,
-                    ShadowCastingMode.Off,false,0,camera,LightProbeUsage.Off);
-            }
-            block.Clear();
-            block.SetVectorArray("_Frame", frames);
-            block.SetVectorArray("_Tint", tints);
-            material.SetFloat("_SpriteDepthScale", spriteDepthScale);
-            Graphics.DrawMeshInstanced(card, 0, material, cards, VisibleCount, block, ShadowCastingMode.Off,
-                false, 0, camera, LightProbeUsage.Off);
+            FlushFortifications(camera,spriteDepthScale,count,shadowCount);
+            RenderCenterLayers(match,camera,chunks,spriteDepthScale);
             RenderFortifications(match,camera,chunks,spriteDepthScale);
             RenderMapObjects(match,camera,chunks,spriteDepthScale);
             RenderServices(match,camera,chunks,spriteDepthScale);
@@ -415,6 +438,39 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Render the already exported independent original fortification cards in bounded batches.</summary>
+        /// <summary>Draw the source floor before shadows, and opaque layers at their separate sort origins.
+        /// Queue ordering and depth offsets are comparison policies, not a decoded CK compositor.</summary>
+        private void RenderCenterLayers(Match match,Camera camera,ChunkTerrainRenderer chunks,float depthScale)
+        {
+            if (!CenterLayerPreview || visibleLayeredCenters.Count == 0) return;
+            for (int pass=0;pass<2;pass++)
+            {
+                bool floor=pass==0;
+                Material draw=floor ? centerFloorMaterial : centerBodyMaterial;
+                int count=0;
+                foreach (int i in visibleLayeredCenters)
+                {
+                    if (!match.TryGetKnownSettlement(0,i,out SettlementState state,out bool current)) continue;
+                    int style=LocalClassicArchitecturePack.SiteIndex(state.Kind,nations[i]);
+                    int start=LocalClassicArchitecturePack.CenterLayerStart(style);
+                    int layers=LocalClassicArchitecturePack.CenterLayerCount(style);
+                    Vector3 center=new Vector3(state.Position.X/1000f,chunks.GroundHeight(state.Position),state.Position.Z/1000f);
+                    Color tint=ClassicPlayerColors.At(match,state.Owner);
+                    for (int j=0;j<layers;j++)
+                    {
+                        var e=centerLayers.At(start+j);
+                        if ((e.layerZ==500)!=floor) continue;
+                        cards[count]=e.Matrix(center+Vector3.up*bodyLift,camera,EffectivePixelsPerUnit,!floor);
+                        frames[count]=e.Frame(centerLayers.Width,centerLayers.Height);
+                        tints[count++]=new Vector4(tint.r,tint.g,tint.b,!current && depthScale<1f ? 1f : 0f);
+                        VisibleCenterLayerCount++;
+                        if (count==Capacity) { FlushLayerBatch(camera,depthScale,count,0,draw,null); count=0; }
+                    }
+                }
+                FlushLayerBatch(camera,depthScale,count,0,draw,null);
+            }
+        }
+
         private void RenderFortifications(Match match, Camera camera, ChunkTerrainRenderer chunks, float depthScale)
         {
             if (local == null || !match.StructuresEnabled) return;
@@ -500,7 +556,8 @@ namespace Aoc.Prototype
                 int start = wallBodies.IsLayered ? LocalClassicArchitecturePack.WallLayerStart(slot) : slot;
                 int layers = wallBodies.IsLayered ? LocalClassicArchitecturePack.WallLayerCount(slot) : 1;
                 // A structure's layers fit in one batch; its union shadow is submitted only once.
-                if (count + layers > Capacity) { FlushDirectionalWalls(camera,depthScale,count,shadows); count = shadows = 0; }
+                if (count + layers > Capacity || shadows == Capacity)
+                { FlushDirectionalWalls(camera,depthScale,count,shadows); count = shadows = 0; }
                 for (int layer = 0; layer < layers; layer++)
                 {
                     var entry = wallBodies.At(start+layer);
@@ -557,7 +614,7 @@ namespace Aoc.Prototype
                 }
                 if (slot < 0) continue;
                 int layers = LocalClassicArchitecturePack.ServiceLayerCount(slot);
-                if (count + layers > Capacity)
+                if (count + layers > Capacity || shadows == Capacity)
                 {
                     FlushLayerBatch(camera,depthScale,count,shadows,serviceMaterial,serviceShadowMaterial);
                     count = shadows = 0;
@@ -923,6 +980,9 @@ namespace Aoc.Prototype
         {
             UnityEngine.Object.Destroy(card);
             UnityEngine.Object.Destroy(material);
+            if (centerBodyMaterial != null) UnityEngine.Object.Destroy(centerBodyMaterial);
+            if (centerFloorMaterial != null) UnityEngine.Object.Destroy(centerFloorMaterial);
+            centerLayers?.Dispose();
             if (wallMaterial != null) UnityEngine.Object.Destroy(wallMaterial);
             if (wallShadowMaterial != null) UnityEngine.Object.Destroy(wallShadowMaterial);
             wallBodies?.Dispose(); wallSilhouettes?.Dispose();

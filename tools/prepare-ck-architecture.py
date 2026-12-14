@@ -153,8 +153,8 @@ def build_atlas(items):
     return height, placements, bytes(rgba)
 
 
-def build_body_layers(sources, season):
-    """Preserve each wall's original body crop and sort origin in a separate optional atlas."""
+def build_body_layers(sources, season, schema=4):
+    """Preserve each original body crop and sort origin in a separate optional atlas."""
     items, entries = [], []
     for wall_index, (id, (_, _, layers)) in enumerate(sources):
         for layer in sorted((l for l in layers if l["mode"] != "shadow"), key=lambda l: l["index"]):
@@ -168,7 +168,7 @@ def build_body_layers(sources, season):
     for entry, (x, y) in zip(entries, positions):
         entry.update(x=x, y=y)
     image = ck.png_bytes(ATLAS_WIDTH, height, rgba)
-    return dict(schema=4, season=season, width=ATLAS_WIDTH, height=height,
+    return dict(schema=schema, season=season, width=ATLAS_WIDTH, height=height,
                 sha256=hashlib.sha256(image).hexdigest(),
                 pixelsPerWorldUnit=44.0, entries=entries), image
 
@@ -214,6 +214,11 @@ def export(source, output, season, fortifications=False):
     image = ck.png_bytes(ATLAS_WIDTH, height, rgba)
     descriptor = dict(schema=3 if fortifications else 2, season=season, width=ATLAS_WIDTH, height=height,
                       sha256=hashlib.sha256(image).hexdigest(), pixelsPerWorldUnit=44.0, entries=entries)
+    if not fortifications:
+        # The four central building styles have independent source sort points.
+        center_descriptor, center_image = build_body_layers(sources[:4], season, schema=15)
+        ck.require([sum(e["wallIndex"] == i for e in center_descriptor["entries"]) for i in range(4)]
+                   == [5, 2, 2, 2], "Unexpected central layer counts")
     if fortifications:
         layer_descriptor, layer_image = build_body_layers(sources, season)
         shadow_height, shadow_positions, shadow_rgba = build_atlas(shadow_bodies)
@@ -232,6 +237,9 @@ def export(source, output, season, fortifications=False):
         (staging/"architecture.png").write_bytes(image)
         (staging/"architecture.json").write_text(json.dumps(descriptor, indent=2), encoding="utf-8")
         (staging/"layers.json").write_text(json.dumps(provenance, indent=2), encoding="utf-8")
+        if not fortifications:
+            (staging/"center-layers.png").write_bytes(center_image)
+            (staging/"center-layers.json").write_text(json.dumps(center_descriptor, indent=2), encoding="utf-8")
         if fortifications:
             (staging/"body-layers.png").write_bytes(layer_image)
             (staging/"body-layers.json").write_text(json.dumps(layer_descriptor, indent=2), encoding="utf-8")

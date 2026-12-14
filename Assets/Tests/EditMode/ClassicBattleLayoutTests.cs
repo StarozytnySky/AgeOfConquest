@@ -205,6 +205,20 @@ namespace Aoc.Tests
             }
         }
 
+        /// <summary>Reserve navigation only on overflow and clamp pages after release or a resolution change.</summary>
+        [TestCase(0,4,8,4,0)]
+        [TestCase(4,4,8,4,0)]
+        [TestCase(5,4,8,3,1)]
+        [TestCase(10,4,8,3,3)]
+        [TestCase(10,6,8,5,1)]
+        [TestCase(10,4,-1,3,0)]
+        [TestCase(10,0,8,0,0)]
+        public void HolderPages(int count,int slots,int requested,int size,int page)
+        {
+            Assert.That(ClassicBattleLayout.HolderPageSize(count,slots),Is.EqualTo(size));
+            Assert.That(ClassicBattleLayout.HolderPage(count,slots,requested),Is.EqualTo(page));
+        }
+
         [Test]
         public void EveryCommandHasAnOriginalIcon()
         {

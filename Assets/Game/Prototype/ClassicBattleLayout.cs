@@ -106,6 +106,17 @@ namespace Aoc.Prototype
             }
         }
 
+        /// <summary>Reserve the final card for page navigation only when the roster overflows.</summary>
+        public static int HolderPageSize(int count,int slots) =>
+            slots <= 0 ? 0 : count > slots && slots > 1 ? slots-1 : slots;
+
+        /// <summary>Clamp a requested page against a changing live roster.</summary>
+        public static int HolderPage(int count,int slots,int requested)
+        {
+            int size = HolderPageSize(count,slots);
+            return size == 0 ? 0 : Mathf.Clamp(requested,0,Mathf.Max(0,(count-1)/size));
+        }
+
         /// <summary>Source infobar name and health coordinates at the 1024-pixel reference width.</summary>
         public Rect SelectionName => new Rect(114 * Scale, 12 * Scale, 225 * Scale, 20 * Scale);
         public Rect SelectionHealth => new Rect(137 * Scale, 39 * Scale, 124 * Scale, 4 * Scale);

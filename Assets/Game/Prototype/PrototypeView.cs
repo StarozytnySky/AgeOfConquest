@@ -807,6 +807,9 @@ namespace Aoc.Prototype
             p.mistSprites = spriteRenderer?.VisibleMistCount ?? 0;
             p.combatEffectPreview = combatEffectPreview;
             p.environmentMotionPreview = environmentMotionPreview;
+            p.centerLayerPreview = classicSettlements?.CenterLayerPreview ?? false;
+            p.centerLayerSprites = classicSettlements?.VisibleCenterLayerCount ?? 0;
+            p.centerLayerBytes = classicSettlements?.CenterLayerBytes ?? 0;
             p.fogEdgePreview = fogRenderer?.EdgePreview ?? false;
             p.localNativeVegetation = classicSettlements?.UsesNativeVegetation ?? false;
             p.animatedVegetationSprites = classicSettlements?.VisibleAnimatedVegetationCount ?? 0;
@@ -977,7 +980,11 @@ namespace Aoc.Prototype
                 if (UsesClassicGameplay && keys.eKey.wasPressedThisFrame && selection.Count > 0) { bool arm = !pendingExplore; TryCancelHudTarget(); pendingExplore = arm; }
                 if (keys.f6Key.wasPressedThisFrame && match.Fog == null) ToggleDynamicObstacle();
                 if (keys.f7Key.wasPressedThisFrame) renderDiagnostics = !renderDiagnostics;
-                if (keys.f9Key.wasPressedThisFrame) chunkRenderer?.ToggleNativeLightPreview();
+                if (keys.f9Key.wasPressedThisFrame)
+                {
+                    if (keys.leftCtrlKey.isPressed || keys.rightCtrlKey.isPressed) classicSettlements?.ToggleCenterLayerPreview();
+                    else chunkRenderer?.ToggleNativeLightPreview();
+                }
                 if (keys.f10Key.wasPressedThisFrame)
                 {
                     bool control = keys.leftCtrlKey.isPressed || keys.rightCtrlKey.isPressed;
@@ -1577,8 +1584,7 @@ namespace Aoc.Prototype
                 int site = pendingScoutSite; pendingScoutSite = -1;
                 if (TryGroundOrderPoint(screen,out Position scoutPoint))
                 {
-                    moveFeedbackAccepted = match.QueueScoutArea(0,site,scoutPoint);
-                    moveFeedbackPosition = scoutPoint; moveFeedbackStarted = Time.unscaledTime;
+                    RecordOrderFeedback(scoutPoint,match.QueueScoutArea(0,site,scoutPoint));
                 }
                 return;
             }
@@ -1671,8 +1677,9 @@ namespace Aoc.Prototype
                 {
                     ExpandOrderSelection();
                     int commander = SelectedHero();
-                    match.QueueApproachUnit(0, orderSelection, friendly, append,
+                    bool accepted = match.QueueApproachUnit(0, orderSelection, friendly, append,
                         commander >= 0 && IsExclusiveHeroSelection(commander) ? commander : -1);
+                    if (match.TryGetUnit(friendly,out UnitState target)) RecordOrderFeedback(target.Position,accepted);
                     return;
                 }
             }
@@ -1683,11 +1690,13 @@ namespace Aoc.Prototype
                 if (match.ClassicRules)
                 {
                     ExpandOrderSelection();
-                    if (typeOrApproach)
-                        match.QueueAttackUnitType(0, orderSelection, enemy, append, hero >= 0 && IsExclusiveHeroSelection(hero) ? hero : -1);
-                    else
-                        match.QueueTacticalAttack(0, orderSelection, enemy, append, hero >= 0 && IsExclusiveHeroSelection(hero) ? hero : -1);
-                    foreach (int id in orderSelection) if (match.TryGetUnit(id,out UnitState vessel) && vessel.ClassId == ClassicUnitClass.ShipL) match.QueueShipAttack(0,id,enemy);
+                    bool accepted = typeOrApproach
+                        ? match.QueueAttackUnitType(0, orderSelection, enemy, append, hero >= 0 && IsExclusiveHeroSelection(hero) ? hero : -1)
+                        : match.QueueTacticalAttack(0, orderSelection, enemy, append, hero >= 0 && IsExclusiveHeroSelection(hero) ? hero : -1);
+                    foreach (int id in orderSelection)
+                        if (match.TryGetUnit(id,out UnitState vessel) && vessel.ClassId == ClassicUnitClass.ShipL)
+                            accepted |= match.QueueShipAttack(0,id,enemy);
+                    if (selection.Count > 0 && match.TryGetUnit(enemy,out UnitState target)) RecordOrderFeedback(target.Position,accepted);
                 }
                 else if (hero >= 0 && IsExclusiveHeroSelection(hero)) match.QueueHeroAttack(0, hero, enemy);
                 else
@@ -1767,9 +1776,15 @@ namespace Aoc.Prototype
             }
             else if (hero >= 0 && IsExclusiveHeroSelection(hero)) queued = match.QueueHeroMove(0, hero, destination);
             else { ExpandOrderSelection(); queued = match.QueueFormationMove(0, orderSelection, destination); }
-            moveFeedbackPosition = destination;
-            moveFeedbackStarted = Time.unscaledTime;
-            moveFeedbackAccepted = queued;
+            RecordOrderFeedback(destination,queued);
+        }
+
+        /// <summary>Retain the clicked world location and actual queue admission, without predicting success.</summary>
+        private void RecordOrderFeedback(Position position,bool accepted)
+        {
+            moveFeedbackPosition=position;
+            moveFeedbackStarted=Time.unscaledTime;
+            moveFeedbackAccepted=accepted;
         }
 
         /// <summary>Project the short-lived order pulse from the clicked world location, even while the camera pans.</summary>
@@ -1788,6 +1803,7 @@ namespace Aoc.Prototype
             if (rect.Overlaps(BattleLayout.Top) || rect.Overlaps(BattleLayout.Bottom) ||
                 (renderDiagnostics && rect.Overlaps(BattleLayout.Diagnostics))) return;
             if (moveFeedbackAccepted && !IsStrategicView && spriteRenderer != null &&
+                (match.Fog == null || match.Fog.At(0,moveFeedbackPosition) == FogState.Visible) &&
                 spriteRenderer.DrawOrderFeedback(world,progress * MoveFeedbackDuration,view)) return;
             battleHud.MovePulse(rect, moveFeedbackAccepted, 1f - progress);
         }
@@ -2223,14 +2239,23 @@ namespace Aoc.Prototype
             else if (Match.IsTownHall(site.Kind) || ClassicEconomy.IsOutpost(site.Kind))
             {
                 int count = match.GarrisonCount(0,siteId);
-                for (int i=0;i<Math.Min(count,layout.NativeHolderSlots);i++)
+                int size = ClassicBattleLayout.HolderPageSize(count,layout.NativeHolderSlots);
+                int page = NativeHolderPage(layout,count);
+                for (int i=0;i<size && page*size+i<count;i++)
                 {
-                    if (!match.TryGetGarrisonOccupant(0,siteId,i,out UnitState unit)) continue;
+                    if (!match.TryGetGarrisonOccupant(0,siteId,page*size+i,out UnitState unit)) continue;
                     match.TryGetNativeUnitVisualClass(unit.Id,out string sourceClass);
                     string portrait = localHud.UnitPortraitKey(unit.ClassId,match.NationOf(unit.Faction),unit.Id,sourceClass);
-                    string label = i == layout.NativeHolderSlots-1 && count>layout.NativeHolderSlots ?
-                        $"+{count-i-1}" : $"{unit.Health}";
-                    DrawNativeHolderCard(layout,slot++,portrait,label,false);
+                    int maximum=match.GetUnitSpec(unit).Health;
+                    DrawNativeHolderCard(layout,i,portrait,$"{unit.Health}",false,
+                        maximum>0 ? Mathf.Clamp01((float)unit.Health/maximum) : 0f);
+                }
+                if (size > 0 && size < layout.NativeHolderSlots && count > size)
+                {
+                    Rect pageRect = layout.NativeInventorySlot(size);
+                    battleHud.Box(pageRect,"");
+                    battleHud.Icon(pageRect,localHud.Get(hudNation+"-holder-frame") ?? localHud.Get(hudNation+"-frame"),true);
+                    battleHud.Label(pageRect,$"< {page+1}/{(count+size-1)/size} >",12*layout.Scale,true);
                 }
             }
             else if (site.Kind == SettlementKind.Village)
@@ -2248,8 +2273,8 @@ namespace Aoc.Prototype
                 $"x{count} {(remaining+Match.TicksPerSecond-1)/Match.TicksPerSecond}s",true);
         }
 
-        /// <summary>Render bounded read-only holder cards; existing explicit commands still control exits.</summary>
-        private void DrawNativeHolderCard(ClassicBattleLayout layout,int index,string portrait,string label,bool queue)
+        /// <summary>Render a holder or queue card using the shared native hit geometry.</summary>
+        private void DrawNativeHolderCard(ClassicBattleLayout layout,int index,string portrait,string label,bool queue,float health=-1f)
         {
             Rect rect = layout.NativeInventorySlot(index);
             float scale = layout.Scale;
@@ -2257,6 +2282,8 @@ namespace Aoc.Prototype
             battleHud.Icon(rect,localHud.Get(hudNation+(queue ? "-frame" : "-holder-frame")) ?? localHud.Get(hudNation+"-frame"),true);
             battleHud.Icon(new Rect(rect.x+4*scale,rect.y+2*scale,rect.width-8*scale,54*scale),
                 localHud.Get("portrait-"+portrait));
+            if (health>=0f)
+                battleHud.HealthBar(new Rect(rect.center.x-29.5f*scale,rect.y+scale,59*scale,4*scale),health);
             battleHud.Label(new Rect(rect.x,rect.y+55*scale,rect.width,19*scale),label,11*scale,true);
         }
 

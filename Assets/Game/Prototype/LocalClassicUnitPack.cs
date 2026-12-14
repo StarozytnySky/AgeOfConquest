@@ -529,7 +529,19 @@ namespace Aoc.Prototype
                 {
                     material.renderQueue = 2445;
                     material.SetFloat("_Opacity",.5f); // Original reflection layer percent=50.
+                    material.SetFloat("_SourceAlpha",1);
                     material.SetFloat("_ZWrite",0);
+                    material.SetFloat("_SrcBlend",(float)BlendMode.SrcAlpha);
+                    material.SetFloat("_DstBlend",(float)BlendMode.OneMinusSrcAlpha);
+                }
+                if (classIndex == FeedbackIndex)
+                {
+                    // A local order marker is an overlay, never an opaque occluder.
+                    material.renderQueue = 3000;
+                    material.SetFloat("_ZWrite",0);
+                    material.SetFloat("_TeamRemap",0);
+                    material.SetFloat("_IndexedTeam",0);
+                    material.SetFloat("_SourceAlpha",1);
                     material.SetFloat("_SrcBlend",(float)BlendMode.SrcAlpha);
                     material.SetFloat("_DstBlend",(float)BlendMode.OneMinusSrcAlpha);
                 }

@@ -70,6 +70,39 @@ namespace Aoc.Tests
             Assert.That(LocalClassicArchitecturePack.Valid(value,"AS"), Is.False);
         }
 
+        /// <summary>Only the eleven exact central layer identities and source depth bands are admitted.</summary>
+        [TestCase("AS")]
+        [TestCase("W")]
+        public void CenterLayersValidateSourceGroups(string season)
+        {
+            var value=Descriptor();
+            value.schema=15; value.season=season;
+            value.entries=new LocalClassicArchitecturePack.Entry[11];
+            int next=0;
+            for (int slot=0;slot<4;slot++)
+            {
+                Assert.That(LocalClassicArchitecturePack.CenterLayerStart(slot),Is.EqualTo(next));
+                for (int layer=0;layer<LocalClassicArchitecturePack.CenterLayerCount(slot);layer++)
+                {
+                    int id=slot==0 ? (layer==4 ? 6 : layer+1) : layer==0 ? 1 : 3;
+                    value.entries[next]=new LocalClassicArchitecturePack.Entry
+                    {
+                        id=LocalClassicArchitecturePack.EntryId(slot)+"-layer-"+id,
+                        wallIndex=slot,layerIndex=id,layerZ=slot==0 && layer==4 ? 500 : 1000,
+                        x=2+next*40,y=2,width=32,height=48
+                    };
+                    next++;
+                }
+            }
+            Assert.That(next,Is.EqualTo(11));
+            Assert.That(LocalClassicArchitecturePack.ValidCenterLayers(value,season),Is.True);
+            value.entries[4].layerZ=1000;
+            Assert.That(LocalClassicArchitecturePack.ValidCenterLayers(value,season),Is.False);
+            value.entries[4].layerZ=500;
+            value.entries[5].x=value.entries[4].x;
+            Assert.That(LocalClassicArchitecturePack.ValidCenterLayers(value,season),Is.False);
+        }
+
         /// <summary>Directional packs are optional and cannot replace the gameplay architecture atlas.</summary>
         [Test]
         public void DirectionalPackChecks()

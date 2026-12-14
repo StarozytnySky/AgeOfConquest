@@ -68,7 +68,9 @@ Shader "AgeOfConquest/ClassicSprite"
                 }
                 float4 c = tex2D(_MainTex, input.uv);
                 if (_AtlasShadow > .5) return float4(0,0,0,lerp(c.a,c.r,_AtlasShadowR8));
-                clip(c.a - .45);
+                // Keep the existing opaque cutout for body atlases. Explicit alpha layers
+                // preserve faint pixels instead of dropping everything below 45 percent.
+                clip(c.a - lerp(.45,.5/255.0,saturate(_SourceAlpha)));
                 float mask = _TeamRemap * smoothstep(.08,.35,min(c.r,c.b)-c.g);
                 // Alpha 254 marks an explicitly exported reserved palette index, not translucency.
                 float indexed = _IndexedTeam * step(253.5/255.0,c.a) * step(c.a,254.5/255.0);

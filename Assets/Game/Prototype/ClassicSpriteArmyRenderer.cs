@@ -471,7 +471,7 @@ namespace Aoc.Prototype
                     if (reflectionCompatibility[slot] == 0)
                         reflectionCompatibility[slot] = LocalClassicUnitPack.CompatibleTimeline(clip.Data,reflection.Data) ? (byte)1 : (byte)2;
                     if (reflectionCompatibility[slot] == 1)
-                        DrawLocalFrame(reflection,reflectionIndex,pose,index,foot,color,camera);
+                        SubmitLocalBody(reflection,reflectionIndex,pose,index,foot,color,camera);
                 }
             }
             return DrawLocalFrame(clip,classIndex,pose,index,foot,color,camera,shadowFoot);
@@ -482,10 +482,7 @@ namespace Aoc.Prototype
             Vector3 foot, Vector4 color, Camera camera, Vector3? shadowFoot = null)
         {
             int slot = classIndex * 4 + pose;
-            BodyBatch batch = batches[slot];
-            if (batch == null) batches[slot] = batch = new BodyBatch(clip.Material);
-            AddBody(batch,clip.Data.entries[index].Matrix(foot,cameraRight,cameraUp,cameraForward,cameraRotation,clip.Data.pixelsPerWorldUnit / VisualScale),
-                clip.Frames[index],color,camera);
+            SubmitLocalBody(clip,classIndex,pose,index,foot,color,camera);
             if (cameraForward.y >= -.05f) return false;
             var atlas = originalShadows?.Unit(classIndex,pose,clip);
             if (atlas == null) return false;
@@ -495,6 +492,17 @@ namespace Aoc.Prototype
             AddBody(shadowBatch,LocalClassicShadowPack.GroundMatrix(atlas.Data.entries[index],
                 (shadowFoot ?? foot) - Vector3.up*.035f,shadowRight,shadowUp,atlas.Data.pixelsPerWorldUnit / VisualScale),atlas.Frames[index],Vector4.zero,camera);
             return true;
+        }
+
+        /// <summary>Submit a body-only layer; reflections and command feedback never acquire a second shadow.</summary>
+        private void SubmitLocalBody(LocalClassicUnitPack.Clip clip,int classIndex,int pose,int index,
+            Vector3 foot,Vector4 color,Camera camera)
+        {
+            int slot = classIndex * 4 + pose;
+            BodyBatch batch = batches[slot];
+            if (batch == null) batches[slot] = batch = new BodyBatch(clip.Material);
+            AddBody(batch,clip.Data.entries[index].Matrix(foot,cameraRight,cameraUp,cameraForward,cameraRotation,
+                clip.Data.pixelsPerWorldUnit / VisualScale),clip.Frames[index],color,camera);
         }
 
         /// <summary>Render bounded neutral wildlife, independently owned services, ruins and siege engines.</summary>
@@ -687,8 +695,11 @@ namespace Aoc.Prototype
             int index = LocalClassicUnitPack.FeedbackIndex;
             var clip = local.Get(index,0);
             if (clip == null) return false;
-            DrawLocal(clip,index,0,Mathf.FloorToInt(elapsedSeconds * Match.TicksPerSecond),
-                180f,point+Vector3.up*.08f,new Vector4(1,1,1,0),camera);
+            int elapsed = Mathf.FloorToInt(elapsedSeconds * Match.TicksPerSecond);
+            // Do not loop or hold the last frame for the remainder of the local feedback window.
+            if (!LocalClassicUnitPack.EffectAlive(elapsed,clip.Data.duration)) return true;
+            SubmitLocalBody(clip,index,0,clip.Sample(elapsed,180f,false),
+                point+Vector3.up*.08f,new Vector4(1,1,1,0),camera);
             FlushBody(batches[index*4],camera);
             return true;
         }

@@ -107,6 +107,16 @@ class ArchitectureTests(unittest.TestCase):
         self.assertEqual(descriptor["sha256"], arch.hashlib.sha256(png).hexdigest())
 
 
+    def test_center_layers_keep_source_depth_and_group(self):
+        floor = layer(6,-2,4,[10,20,30,255],z=500)
+        roof = layer(1,1,-5,[10,20,30,254],sort=137,mode="player_color")
+        source = [("gaul-city",("key","hash",[floor,roof]))]
+        desc,png = arch.build_body_layers(source,"AS",schema=15)
+        self.assertEqual(desc["schema"],15)
+        self.assertEqual([(e["id"],e["layerZ"],e["sortY"]) for e in desc["entries"]],
+                         [("gaul-city-layer-1",1000,137),("gaul-city-layer-6",500,0)])
+        self.assertEqual(desc["sha256"],arch.hashlib.sha256(png).hexdigest())
+
     def test_service_variant_source_ids_and_roman_tavern(self):
         self.assertEqual(len(services.SERVICES), 12)
         self.assertEqual(services.SERVICES[7], ("roman-tavern", "RTAVERN"))
