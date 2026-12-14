@@ -344,9 +344,7 @@ namespace Aoc.Simulation
         public void QueueTraining(int faction, IReadOnlyList<int> candidates)
         {
             if (!ClassicRules || Result != MatchResult.Running || candidates == null) return;
-            var ids = new SortedSet<int>();
-            foreach (int id in candidates)
-                if (OwnsLivingUnit(faction, id) && TryGetUnit(id, out UnitState unit) && CanTrain(unit)) ids.Add(id);
+            var ids = TrainingSelection(faction, candidates, true);
             int previous = -1;
             foreach (int id in ids)
             {
@@ -363,8 +361,27 @@ namespace Aoc.Simulation
         public void QueueStopTraining(int faction, IReadOnlyList<int> candidates)
         {
             if (!ClassicRules || Result != MatchResult.Running || candidates == null) return;
+            foreach (int id in TrainingSelection(faction, candidates, false))
+                orders.Add(new Order { Kind = OrderKind.StopTraining, Faction = faction, UnitId = id });
+        }
+
+        /// <summary>A hero training command includes its own army even when the commander has reached the training level cap.</summary>
+        private SortedSet<int> TrainingSelection(int faction, IReadOnlyList<int> candidates, bool requireTrainingEligibility)
+        {
+            var ids = new SortedSet<int>();
+            void Include(int id)
+            {
+                if (OwnsLivingUnit(faction, id) && (!requireTrainingEligibility || CanTrain(units[unitSlots[id]]))) ids.Add(id);
+            }
             foreach (int id in candidates)
-                if (OwnsLivingUnit(faction, id)) orders.Add(new Order { Kind = OrderKind.StopTraining, Faction = faction, UnitId = id });
+            {
+                Include(id);
+                if (HeroCapacity(faction, id) == 0) continue;
+                var squad = heroSquads.Find(id);
+                if (squad == null) continue;
+                foreach (int member in squad.Members) Include(member);
+            }
+            return ids;
         }
 
         /// <summary>Recheck reciprocal ownership and capability at the tick boundary; approach before training and preserve combat recovery.</summary>
@@ -377,7 +394,8 @@ namespace Aoc.Simulation
             if (order.UnitId == order.TargetId || !OwnsLivingUnit(order.Faction, order.TargetId)) return;
             int otherSlot = unitSlots[order.TargetId];
             UnitState other = units[otherSlot];
-            if (!CanTrain(unit) || !CanTrain(other)) return;
+            if (!CanTrain(unit) || !CanTrain(other) ||
+                navigation != null && !navigation.AreStaticallyConnected(unit.Position, other.Position)) return;
             bool approach = unit.Position.DistanceSquared(other.Position) > (long)TrainingRange * TrainingRange;
             Position rendezvous = new Position((int)(((long)unit.Position.X + other.Position.X) / 2), (int)(((long)unit.Position.Z + other.Position.Z) / 2));
             if (approach && navigation != null && !navigation.IsWalkable(rendezvous)) rendezvous = other.Position;

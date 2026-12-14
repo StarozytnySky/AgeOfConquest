@@ -48,6 +48,15 @@ namespace Aoc.Prototype
         private readonly HashSet<Position> drawnGroundLabels = new HashSet<Position>();
         public bool UsesClassicGameplay => match != null && match.ClassicRules && match.Result == MatchResult.Running;
 
+        /// <summary>Expose a single ordinary unit's inventory, or the existing commander inventory for a hero selection.</summary>
+        private int SelectedInventoryUnit()
+        {
+            if (!UsesClassicGameplay || selectedSettlement >= 0 || HasStructureSelection) return -1;
+            int hero = SelectedHero();
+            if (hero >= 0) return hero;
+            return selection.Count == 1 && match.CanUseInventory(0, selection[0]) ? selection[0] : -1;
+        }
+
         private Rect InventorySlot(int index)
         {
             ClassicBattleLayout layout = BattleLayout; float scale = layout.Scale;
@@ -92,7 +101,7 @@ namespace Aoc.Prototype
             if ((ShowsOutpost || ShowsScoutService) && StrategicServiceRect().Contains(point)) return true;
             if (ShowsGarrison) for (int i = 0; i < TownActionCount; i++) if (TownActionRect(i).Contains(point)) return true;
             if (ShowsLoadedMules) for (int i = 0; i < 2; i++) if (LoadedMuleRect(i).Contains(point)) return true;
-            if (SelectedHero() >= 0)
+            if (SelectedInventoryUnit() >= 0)
             {
                 if (BattleLayout.OriginalSkin && BattleLayout.HeroStatus.Contains(point)) return true;
                 for (int i = 0; i < ClassicItems.Slots; i++) if (InventorySlot(i).Contains(point)) return true;
@@ -167,7 +176,7 @@ namespace Aoc.Prototype
                 }
                 return mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame;
             }
-            int hero = SelectedHero(); if (hero < 0) return false;
+            int hero = SelectedInventoryUnit(); if (hero < 0) return false;
             if (BattleLayout.OriginalSkin && BattleLayout.HeroStatus.Contains(point))
                 return mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame;
             for (int i = 0; i < ClassicItems.Slots; i++)
@@ -201,7 +210,7 @@ namespace Aoc.Prototype
         private bool RefreshGroundPicker()
         {
             if (groundPickerHero < 0) return false;
-            if (IsStrategicView || SelectedHero() != groundPickerHero || !UsesClassicGameplay)
+            if (IsStrategicView || SelectedInventoryUnit() != groundPickerHero || !UsesClassicGameplay)
             { CloseGroundPicker(); return false; }
             CollectGroundItems(groundPickerPosition);
             if (groundPickerItems.Count == 0) { CloseGroundPicker(); return false; }
@@ -299,7 +308,7 @@ namespace Aoc.Prototype
                 CollectGroundItems(ground.Position);
                 if (groundPickerItems.Count > 1)
                 {
-                    groundPickerPosition=ground.Position; groundPickerHero=SelectedHero(); groundPickerPage=0;
+                    groundPickerPosition=ground.Position; groundPickerHero=SelectedInventoryUnit(); groundPickerPage=0;
                     return -2;
                 }
                 return ground.Item.Id;
@@ -316,7 +325,7 @@ namespace Aoc.Prototype
                 {
                     if (pendingItemTransfer)
                     {
-                        int recipient = PickUnit(screen, 0, heroOnly: true, preciseOrder: true);
+                        int recipient = PickUnit(screen, 0, preciseOrder: true);
                         if (recipient >= 0) match.QueueItemTransfer(0, pendingItemHero, pendingItemSlot, recipient);
                     }
                     else
@@ -359,9 +368,13 @@ namespace Aoc.Prototype
                 Vector2 point = BattleLayout.PanelPoint(screen);
                 for (int i = 0; i < match.RuinCount; i++)
                     if (match.CanSeeRuin(0, i) && RuinRect(match.RuinAt(i)).Contains(point)) { match.QueueRuinVisit(0, hero, i); return true; }
+            }
+            int carrier = SelectedInventoryUnit();
+            if (carrier >= 0 && !IsStrategicView)
+            {
                 int item = PickGroundItem(screen);
                 if (item == -2) return true;
-                if (item >= 0) { match.QueueItemPickup(0, hero, item); return true; }
+                if (item >= 0) { match.QueueItemPickup(0, carrier, item); return true; }
             }
             if (enemy < 0 && selection.Count > 0)
             {
@@ -439,7 +452,7 @@ namespace Aoc.Prototype
                     battleHud.Box(rect,""); battleHud.Label(rect,count==1 ? ClassicItems.Get(item.Item.Kind).Name : $"{count} items",10*s,true);
                 }
             }
-            int hero = SelectedHero();
+            int hero = SelectedInventoryUnit();
             if (hero >= 0) for (int i = 0; i < ClassicItems.Slots; i++)
             {
                 Rect rect = InventorySlot(i); ItemInstance item = match.InventoryAt(0, hero, i);

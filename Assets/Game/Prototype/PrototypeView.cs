@@ -1238,7 +1238,11 @@ namespace Aoc.Prototype
                     {
                         int index = rosterPage * 4 + (int)command;
                         if (index <= ClassicUnitCatalog.PlayableRosterSize)
-                            match.QueueRecruit(0, RecruitmentSite, RecruitmentClass(index));
+                        {
+                            var keyboard = Keyboard.current;
+                            bool multiple = keyboard != null && (keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed);
+                            match.QueueRecruit(0, RecruitmentSite, RecruitmentClass(index), multiple);
+                        }
                     }
                 }
                 return;
@@ -2045,7 +2049,13 @@ namespace Aoc.Prototype
             {
                 var structure = match.StructureAt(selectedStructure);
                 if (match.InfrastructureEnabled && (int)structure.Kind < ClassicResearch.ServiceCount)
-                    return $"{L("Queue")}: {match.RecruitmentPending(0,structure.Site,(SettlementService)structure.Kind)}/{Match.RecruitmentQueueLimit}";
+                {
+                    var service = (SettlementService)structure.Kind;
+                    string queue = $"{L("Queue")}: {match.RecruitmentPending(0,structure.Site,service)}/{Match.RecruitmentQueueLimit}";
+                    if (match.TryGetRecruitmentProgress(0,structure.Site,service,out var recruit,out int ticks,out int count))
+                        queue += $" | {L(ClassicUnitCatalog.Get(recruit).Name)} x{count}: {(ticks == 0 ? "Ready" : $"{(ticks+Match.TicksPerSecond-1)/Match.TicksPerSecond}s")}";
+                    return queue;
+                }
                 if (structure.Kind == ClassicStructureKind.Catapult)
                     return $"Crew: {match.CatapultCrewCount(selectedStructure)}/{Match.CatapultCapacity}";
                 if (structure.Kind == ClassicStructureKind.Shipyard)
@@ -2138,7 +2148,8 @@ namespace Aoc.Prototype
             Rect info = original ? layout.Info : new Rect(8 * scale, 0, layout.Width - 16 * scale, layout.Top.height);
             string summary = SelectionSummary(out string portrait, out float healthFraction, out string progression);
             int selectedHero = SelectedHero();
-            bool nativeHeroInventory = original && UsesClassicGameplay && selectedHero >= 0;
+            int inventoryUnit = SelectedInventoryUnit();
+            bool nativeUnitInventory = original && inventoryUnit >= 0;
             long armyHealth = 0, armyMaximum = 0;
             bool showArmy = original && selectedHero >= 0 && IsExclusiveHeroSelection(selectedHero) &&
                 match.TryGetHeroArmyHealth(0,selectedHero,out armyHealth,out armyMaximum);
@@ -2181,10 +2192,10 @@ namespace Aoc.Prototype
                 info = layout.SelectionDetails;
                 summary = separator >= 0 ? summary.Substring(separator + 3) : "";
             }
-            if (nativeHeroInventory && match.TryGetUnit(selectedHero,out UnitState heroUnit))
+            if (nativeUnitInventory && match.TryGetUnit(inventoryUnit,out UnitState heroUnit))
             {
-                DrawNativeCombatValues(layout,heroUnit,true);
-                if (!IsExclusiveHeroSelection(selectedHero)) summary = $"Commander #{selectedHero} | " + summary;
+                DrawNativeCombatValues(layout,heroUnit,selectedHero >= 0);
+                if (selectedHero >= 0 && !IsExclusiveHeroSelection(selectedHero)) summary = $"Commander #{selectedHero} | " + summary;
                 battleHud.Box(layout.HeroStatus, "");
                 battleHud.Label(new Rect(layout.HeroStatus.x+3*scale,layout.HeroStatus.y,layout.HeroStatus.width-6*scale,19*scale),summary,12*scale);
             }
@@ -2199,7 +2210,7 @@ namespace Aoc.Prototype
                 }
                 battleHud.Label(new Rect(info.x, 2 * scale, info.width, 20 * scale), summary, 15 * scale);
             }
-            if (original && !nativeHeroInventory)
+            if (original && !nativeUnitInventory)
                 DrawClassicEconomy(info,scale,22);
             else if (!original)
                 battleHud.Label(new Rect(info.x, 28 * scale, info.width, 21 * scale),
@@ -2246,8 +2257,8 @@ namespace Aoc.Prototype
                 detail += " | C: Call peasants";
             if (pendingExplore) detail = "Explore — right-click starting point";
             if (selection.Count == 1 && match.IsExploring(0, selection[0])) detail = "Exploring | " + detail;
-            if (pendingItemHero >= 0) detail = pendingItemTransfer ? "Transfer — right-click a friendly hero" : "Use item — right-click target";
-            if (nativeHeroInventory)
+            if (pendingItemHero >= 0) detail = pendingItemTransfer ? "Transfer — right-click an owned unit" : "Use item — right-click target";
+            if (nativeUnitInventory)
             {
                 // Full item names remain accessible without cramming text into 70px source cards.
                 if (Mouse.current != null)
@@ -2255,7 +2266,7 @@ namespace Aoc.Prototype
                     Vector2 pointer = layout.PanelPoint(Mouse.current.position.ReadValue());
                     for (int i=0;i<ClassicItems.Slots;i++) if (InventorySlot(i).Contains(pointer))
                     {
-                        ItemInstance item = match.InventoryAt(0,selectedHero,i);
+                        ItemInstance item = match.InventoryAt(0,inventoryUnit,i);
                         if (!item.Empty)
                         {
                             var spec = ClassicItems.Get(item.Kind);

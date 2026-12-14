@@ -8,6 +8,8 @@ namespace Aoc.Simulation
         public const int TownHallCapacity = 10000;
         private readonly SortedDictionary<int, int> entryOrders = new SortedDictionary<int, int>();
         private readonly List<int> entryUpdates = new List<int>();
+        // Consumed population arrivals are erased by the source script, not killed in combat.
+        private readonly HashSet<int> populationArrivals = new HashSet<int>();
         private List<int>[] garrisons;
         private void InitializeGarrisons()
         {
@@ -23,7 +25,7 @@ namespace Aoc.Simulation
         private bool CanSettlePeasant(int faction, int site) => ValidPlayer(faction) && !IsEliminated(faction) &&
             (uint)site < (uint)settlements.Count && ValidPlayer(settlements[site].Owner) &&
             !IsHostile(faction, settlements[site].Owner) && settlements[site].Kind != SettlementKind.Shipyard && !ClassicEconomy.IsOutpost(settlements[site].Kind) &&
-            localEconomies[site].Population < ClassicEconomy.PopulationLimit;
+            SettlementPopulationGrowthLimit(site) > 0 && localEconomies[site].Population < ClassicEconomy.PopulationLimit;
 
         /// <summary>Validate the destination according to whether the entrant is a civilian or soldier.</summary>
         private bool CanEnterSettlement(UnitState unit, int site) => unit.ClassId == ClassicUnitClass.Peasant ?
@@ -118,6 +120,7 @@ namespace Aoc.Simulation
                 if (u.ClassId == ClassicUnitClass.Peasant)
                 {
                     var economy = localEconomies[site]; economy.Population++; localEconomies[site] = economy;
+                    populationArrivals.Add(id);
                     DamageItemTarget(id, int.MaxValue);
                     continue;
                 }

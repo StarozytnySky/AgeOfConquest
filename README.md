@@ -1,4 +1,10 @@
-# Age of Conquest — 0.6.7.16.19 Native Combat, Movement & Visual Completion (candidate)
+# Age of Conquest — 0.6.7.16.20 Native Economy, Recruitment, Squads & Inventory (candidate)
+
+## Native Economy, Recruitment, Squads & Inventory (0.6.7.16.20)
+
+Core Classic priority: A05, U01/U02, H02/H03/H05 advance. Ordinary eligible units now use the same four visible inventory slots as heroes, with pickup, use, drop and owner-validated transfer; cursed/passive restrictions and connected approaches are enforced. Rye Spikes distributes to its holder, then military, then peaceful recipients in stable ID order. Shift recruitment queues five barracks recruits with per-order resource/population/queue validation and a queue-head progress display. Native village recruitment reuses four civilian art variants with deterministic selection, source group spacing and a village-center service anchor. Population arrivals are not deaths; zero-population holders reject population settlement pending their alternate source behavior. Retired units release live visual aliases while actual casualties retain their source model. Hero training expands to eligible roster members even when the commander is capped, and training sprites face their partner. Source audit: 20 recruitment commands, 18 managed classes, four visible ordinary inventory slots, four peasant variants and source constants verified. 308/308 Python tests in 35 suites; 14 additional NUnit cases authored and two existing cases strengthened, not executed. No Unity/.NET/shader compilation, live comparison or 20k benchmark. No art regeneration required; map admission unchanged (8 strict, 6 experimental, 8 blocked). Adventure deferred and Remastered HD blocked.
+
+No local art refresh needed with a current Fidelity pack. See `docs/ck/CK-0.6.7.16.20_NATIVE_ECONOMY_CHECKPOINT.md` and `docs/ck/CK-0.6.7.16.20_NATIVE_ECONOMY_EVIDENCE.json`.
 
 ## Native Combat, Movement & Visual Completion (0.6.7.16.19)
 

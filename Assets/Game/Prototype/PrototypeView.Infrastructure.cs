@@ -127,6 +127,8 @@ namespace Aoc.Prototype
                     int remaining=match.ResearchRemaining(0,selectedSettlement,researchService), queued=match.RecruitmentPending(0,selectedSettlement,researchService);
                     string title=$"{researchService} | queue {queued}";
                     if(remaining>0) title+=$" | research {(remaining+Match.TicksPerSecond-1)/Match.TicksPerSecond}s";
+                    else if(match.TryGetRecruitmentProgress(0,selectedSettlement,researchService,out var recruit,out int ticks,out int count))
+                        title+=$" | {L(ClassicUnitCatalog.Get(recruit).Name)} x{count} {(ticks == 0 ? "Ready" : $"{(ticks+Match.TicksPerSecond-1)/Match.TicksPerSecond}s")}";
                     battleHud.Box(ResearchServiceRect(),title+"  >");
                     for(int row=0;row<ResearchPageSize;row++)
                     {

@@ -20,6 +20,13 @@ namespace Aoc.Simulation
     public static class ClassicItems
     {
         public const int Slots = 4;
+
+        /// <summary>Supported humanoid Unit descendants. The transport, naval and wildlife interfaces remain separate.</summary>
+        public static bool CanCarry(ClassicUnitClass id) => ClassicProgression.Eligible(id) || id == ClassicUnitClass.Peasant;
+
+        /// <summary>Military inherits Melee or Ranged; the two mage classes inherit Peaceful in CK.</summary>
+        public static bool IsMilitaryFoodRecipient(ClassicUnitClass id) => ClassicProgression.Eligible(id) &&
+            id != ClassicUnitClass.GDruid && id != ClassicUnitClass.RPriest;
         private static readonly ClassicItemSpec[] Specs = {
             new ClassicItemSpec("Empty"),
             new ClassicItemSpec("Bear teeth amulet", maxAttack: 4),

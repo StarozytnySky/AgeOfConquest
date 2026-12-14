@@ -71,7 +71,9 @@ namespace Aoc.Simulation
         {
             public readonly UnitState Unit;
             public readonly int DeathTick;
-            internal UnitCasualtyVisual(UnitState unit, int tick) { Unit = unit; DeathTick = tick; }
+            public readonly string SourceClass;
+            internal UnitCasualtyVisual(UnitState unit, int tick, string sourceClass)
+            { Unit = unit; DeathTick = tick; SourceClass = sourceClass; }
         }
         private const int UnitCasualtyVisualLimit = 4096;
         // The longest supported hero death timeline is 14234 ms; keep up to 15 seconds of known deaths.
@@ -105,7 +107,7 @@ namespace Aoc.Simulation
         private void RecordUnitCasualtyVisual(UnitState unit)
         {
             if (unitCasualtyVisuals == null || unit.HolderSite != 0 || unit.VehicleHolder != 0 ||
-                (unit.Faction != 0 && unit.RitualHidden) || WasCargoDelivered(unit.Id) ||
+                (unit.Faction != 0 && unit.RitualHidden) || WasCargoDelivered(unit.Id) || populationArrivals.Contains(unit.Id) ||
                 (IsWildlife(unit.ClassId) && WasWildlifeReleased(unit.Id)) ||
                 (Fog != null && Fog.At(0,unit.Position) != FogState.Visible)) return;
             while (unitCasualtyVisuals.Count > 0 &&
@@ -116,7 +118,8 @@ namespace Aoc.Simulation
                 unitCasualtyVisuals.Dequeue();
                 UnitCasualtyVisualDropped++;
             }
-            unitCasualtyVisuals.Enqueue(new UnitCasualtyVisual(unit, Tick));
+            nativeUnitVisualClasses.TryGetValue(unit.Id, out string sourceClass);
+            unitCasualtyVisuals.Enqueue(new UnitCasualtyVisual(unit, Tick, sourceClass));
             lastUnitCasualtyVisualTick = Tick;
         }
 
@@ -578,12 +581,15 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Queue an exact class at a specific owned site; revalidate prerequisites at execution.</summary>
-        public void QueueRecruit(int faction, int settlementId, ClassicUnitClass id)
+        public void QueueRecruit(int faction, int settlementId, ClassicUnitClass id, bool multiple = false)
         {
             if (!ClassicRules || benchmark || Result != MatchResult.Running || (uint)faction >= PlayerCount ||
                 GetRecruitmentStatus(faction, settlementId, id) != RecruitmentStatus.Available) return;
-            orders.Add(new Order { Kind = OrderKind.Recruit, Faction = faction, SettlementId = settlementId,
-                UnitKind = ClassicUnitCatalog.Get(id).Archetype, ClassId = id });
+            int count = multiple && InfrastructureEnabled && ClassicRecruitment.Spec(id).Service == SettlementService.Barracks ? BarracksMultipleCount : 1;
+            // Each order independently revalidates resources, equipment and queue capacity at execution.
+            for (int i = 0; i < count; i++)
+                orders.Add(new Order { Kind = OrderKind.Recruit, Faction = faction, SettlementId = settlementId,
+                    UnitKind = ClassicUnitCatalog.Get(id).Archetype, ClassId = id });
         }
 
         /// <summary>Queue one physical cargo operation at a walkable settlement; foreign land cargo can only be delivered under ceasefire.</summary>
@@ -1178,6 +1184,8 @@ namespace Aoc.Simulation
                 UnitState unit = units[i];
                 if (unit.Alive) continue;
                 RecordUnitCasualtyVisual(unit);
+                populationArrivals.Remove(unit.Id);
+                nativeUnitVisualClasses.Remove(unit.Id);
                 int last = units.Count - 1;
                 CancelTactical(unit.Id); automaticTributeCarriers.Remove(unit.Id);
                 RetireHeroLinks(unit.Id); RetireVehicleMember(unit);

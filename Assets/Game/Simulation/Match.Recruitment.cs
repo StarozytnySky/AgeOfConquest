@@ -43,6 +43,8 @@ namespace Aoc.Simulation
     public sealed partial class Match
     {
         public const int RecruitmentQueueLimit = 16;
+        // VXCONST.INI TrainMultipleCount is specific to barracks Shift recruitment.
+        public const int BarracksMultipleCount = 5;
         private struct RecruitmentJob { public int Owner, Finish, Remaining, Level; public ClassicUnitClass Class; }
         private Queue<RecruitmentJob>[,] recruitmentJobs;
         private int[] bestLiberatus, nextVikingLevel;
@@ -58,7 +60,7 @@ namespace Aoc.Simulation
         /// <summary>Source village recruitment uses the village building, not a town tavern.</summary>
         private bool RecruitmentServiceOperational(int site,SettlementService service)
         {
-            if (NativePlan!=null && NativePlan.ExperimentalAccessEnabled && service==SettlementService.Tavern &&
+            if (NativePlan!=null && service==SettlementService.Tavern &&
                 settlements[site].Kind==SettlementKind.Village)
             {
                 int center=SettlementCenterAt(site);
@@ -70,6 +72,19 @@ namespace Aoc.Simulation
         private bool ServiceHasRecruitment(int site, SettlementService service) => recruitmentJobs[site,(int)service]?.Count > 0;
         public int RecruitmentPrice(ClassicUnitClass id) => InfrastructureEnabled ? ClassicRecruitment.Spec(id).Gold : ClassicSupply.RecruitmentGold(id);
         public int RecruitmentPending(int faction, int site, SettlementService service) => InfrastructureEnabled && (OwnsGarrison(faction, site) || service == SettlementService.Tavern && OwnsPeasantRecruitment(faction, site)) && (uint)service < ClassicResearch.ServiceCount ? recruitmentJobs[site,(int)service]?.Count ?? 0 : 0;
+        /// <summary>Read the head of an owned service queue without exposing other players' production.</summary>
+        public bool TryGetRecruitmentProgress(int faction, int site, SettlementService service, out ClassicUnitClass id, out int remainingTicks, out int remainingUnits)
+        {
+            id = ClassicUnitClass.Legacy; remainingTicks = remainingUnits = 0;
+            if (RecruitmentPending(faction, site, service) == 0) return false;
+            RecruitmentJob job = recruitmentJobs[site,(int)service].Peek();
+            if (job.Owner != faction) return false;
+            id = job.Class;
+            remainingUnits = job.Remaining;
+            remainingTicks = job.Finish == 0 ? RecruitmentDuration(site, ClassicRecruitment.Spec(job.Class)) : Math.Max(0, job.Finish - Tick);
+            return true;
+        }
+
         private int CountClassAndPending(int faction, ClassicUnitClass id)
         {
             int count = 0;
@@ -151,19 +166,23 @@ namespace Aoc.Simulation
                 else
                 {
                     // BARRACK_TRAIN.VS uses settlement.AddUnit when GetExitPoint fails.
-                    // The other source recruitment scripts do not establish this same fallback.
-                    if (NativePlan == null || !NativePlan.ExperimentalAccessEnabled || spec.Service != SettlementService.Barracks ||
+                    // RTemple and GDruidHouse inherit BaseBarracks and use the same source script.
+                    if (NativePlan == null || !NativePlan.ExperimentalAccessEnabled ||
+                        (spec.Service != SettlementService.Barracks && spec.Service != SettlementService.Religion) ||
                         !Spawn(job.Owner,kind,center,job.Class,holderSite:site)) continue;
                     held = true;
                 }
                 int id = nextUnitId - 1; int slot = unitSlots[id]; var unit = units[slot];
                 if (job.Class == ClassicUnitClass.Peasant)
                 {
+                    // CK randomly selects male/female village models; use stable IDs for deterministic variation.
+                    nativeUnitVisualClasses[id] = RecruitedPeasantVisualClass(site, job.Owner, id);
                     int target = TributeTarget(site);
-                    if (CanSettlePeasant(job.Owner, target)) QueueGarrisonEntry(job.Owner, new[] { id }, target);
+                    bool supplied = CanSettlePeasant(job.Owner, target);
+                    if (supplied) QueueGarrisonEntry(job.Owner, new[] { id }, target);
                     job.Remaining--;
                     if (job.Remaining == 0) queue.Dequeue();
-                    else { job.Finish = Tick + ClassicCombat.AnimationTicks(150); ReplaceRecruitmentHead(queue, job); }
+                    else { job.Finish = Tick + ClassicCombat.AnimationTicks(supplied ? 250 : 150); ReplaceRecruitmentHead(queue, job); }
                     continue;
                 }
                 if (job.Level < 0) job.Level = RecruitmentLevel(site, job, spec);
@@ -176,6 +195,22 @@ namespace Aoc.Simulation
                 job.Remaining--; if (job.Remaining == 0) queue.Dequeue(); else { job.Finish = Tick + TicksPerSecond; ReplaceRecruitmentHead(queue, job); }
             }
         }
+        /// <summary>Retain the native recruiting building's culture when known, otherwise use the owner's civilization.</summary>
+        private string RecruitedPeasantVisualClass(int site, int owner, int id)
+        {
+            bool gaul = NationOf(owner) == Civilization.Gaul;
+            int building = settlements[site].Kind == SettlementKind.Village ? SettlementCenterAt(site) : ServiceStructure(site, SettlementService.Tavern);
+            if (TryGetNativeStructureSource(building, out var source))
+            {
+                string name = source.Source.ClassName;
+                if (name.Equals("GVillage", StringComparison.OrdinalIgnoreCase) || name.Equals("Village", StringComparison.OrdinalIgnoreCase) ||
+                    name.Equals("GTavern", StringComparison.OrdinalIgnoreCase) || name.Equals("Tavern", StringComparison.OrdinalIgnoreCase)) gaul = true;
+                else if (name.Equals("RVillage", StringComparison.OrdinalIgnoreCase) || name.Equals("RTavern", StringComparison.OrdinalIgnoreCase) ||
+                    name.Equals("RTavern2", StringComparison.OrdinalIgnoreCase)) gaul = false;
+            }
+            return gaul ? ((id & 1) == 0 ? "GVillager" : "GWVillager") : ((id & 1) == 0 ? "RVillager" : "RWVillager");
+        }
+
         private static void ReplaceRecruitmentHead(Queue<RecruitmentJob> queue, RecruitmentJob job)
         {
             queue.Dequeue(); int n = queue.Count; queue.Enqueue(job); for (int i = 0; i < n; i++) queue.Enqueue(queue.Dequeue());

@@ -141,7 +141,9 @@ namespace Aoc.Prototype
             if (unit.ClassId == ClassicUnitClass.Legacy ? unit.Cooldown > 0 : unit.AttackWindup > 0 || (unit.Cooldown > 0 && delta.sqrMagnitude == 0))
             {
                 pose = ClassicSpritePose.Attack;
-                if (match.TryGetUnit(unit.AttackWindup > 0 ? unit.PendingAttackTarget : unit.TargetId, out UnitState target)
+                int targetId = unit.AttackWindup > 0 ? unit.PendingAttackTarget :
+                    unit.TrainingPartnerId >= 0 ? unit.TrainingPartnerId : unit.TargetId;
+                if (match.TryGetUnit(targetId, out UnitState target)
                     && target.Alive && match.CanSeeUnit(0,target))
                     delta = new Vector3(target.Position.X-unit.Position.X,0,target.Position.Z-unit.Position.Z);
             }
@@ -153,7 +155,8 @@ namespace Aoc.Prototype
             }
             bool newAttack = pose == ClassicSpritePose.Attack &&
                 (unit.ClassId == ClassicUnitClass.Legacy ? unit.Cooldown > h.Cooldown :
-                    unit.AttackWindup > 0 && (h.Windup <= 0 || unit.AttackWindup > h.Windup));
+                    unit.AttackWindup > 0 && (h.Windup <= 0 || unit.AttackWindup > h.Windup) ||
+                    unit.TrainingPartnerId >= 0 && unit.Cooldown > h.Cooldown);
             if (structureAttack) h.StartTick = structureStart;
             else if (!exists || pose != h.Pose || newAttack) h.StartTick = match.Tick;
             if (delta.sqrMagnitude > 0) h.Facing = delta;
@@ -229,7 +232,8 @@ namespace Aoc.Prototype
                             h.Facing = new Vector3(direction.X,0,direction.Z);
                     }
                     h.Position = unit.Position; h.Faction = unit.Faction;
-                    h.ClassIndex = ResolveVisualClass(match,unit);
+                    h.ClassIndex = LocalClassicUnitPack.AuthoredClassIndex(unit.ClassId,
+                        match.NationOf(unit.Faction) == Civilization.Roman ? 1 : 0,unit.Id,casualty.SourceClass);
                     h.FallbackClass = LocalClassicUnitPack.IsHeroVariant(h.ClassIndex)
                         ? LocalClassicUnitPack.ClassIndex(unit.ClassId,match.NationOf(unit.Faction) == Civilization.Roman ? 1 : 0,unit.Id)
                         : -1;

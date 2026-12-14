@@ -19,7 +19,12 @@ namespace Aoc.Simulation
 
         public int GroundItemCount => groundItems.Count;
         public GroundItem GroundItemAt(int index) => groundItems[index];
-        public ItemInstance InventoryAt(int faction, int hero, int slot) => (uint)slot < ClassicItems.Slots && HeroCapacity(faction, hero) > 0 && inventories.TryGetValue(hero, out var bag) ? bag[slot] : default;
+        /// <summary>Ordinary land units use the same bounded inventory as heroes; transport and wildlife retain their separate panels.</summary>
+        public bool CanUseInventory(int faction, int unitId) => ClassicRules && !benchmark && OwnsLivingUnit(faction, unitId) &&
+            ClassicItems.CanCarry(units[unitSlots[unitId]].ClassId);
+
+        /// <summary>Read a slot of a living owned field unit without allocating an empty inventory.</summary>
+        public ItemInstance InventoryAt(int faction, int hero, int slot) => (uint)slot < ClassicItems.Slots && CanUseInventory(faction, hero) && inventories.TryGetValue(hero, out var bag) ? bag[slot] : default;
         public bool CanSeeItem(int faction, GroundItem item) => (uint)faction < PlayerCount && (Fog == null || Fog.At(faction, item.Position) == FogState.Visible);
 
         /// <summary>Scenario-authoring entry point; no player order can manufacture an item.</summary>
@@ -44,9 +49,10 @@ namespace Aoc.Simulation
 
         public bool QueueItemPickup(int faction, int hero, int item)
         {
-            if (!ClassicRules || benchmark || Result != MatchResult.Running || HeroCapacity(faction, hero) == 0) return false;
+            if (!ClassicRules || benchmark || Result != MatchResult.Running || !CanUseInventory(faction, hero)) return false;
             int index = GroundIndex(item);
-            if (index < 0 || !CanSeeItem(faction, groundItems[index]) || FreeItemSlot(hero) < 0) return false;
+            if (index < 0 || !CanSeeItem(faction, groundItems[index]) || FreeItemSlot(hero) < 0 ||
+                !TryGetUnit(hero, out UnitState owner) || !CanApproachItem(owner.Position, groundItems[index].Position, ItemReach)) return false;
             orders.Add(new Order { Kind = OrderKind.ItemPickup, Faction = faction, UnitId = hero, TargetId = item }); return true;
         }
         public bool QueueItemDrop(int faction, int hero, int slot) => QueueItemSlot(OrderKind.ItemDrop, faction, hero, slot, -1);
@@ -57,6 +63,10 @@ namespace Aoc.Simulation
         {
             ItemInstance item = InventoryAt(faction, hero, slot);
             if (!ClassicRules || Result != MatchResult.Running || item.Empty) return false;
+            var spec = ClassicItems.Get(item.Kind);
+            if ((kind == OrderKind.ItemDrop || kind == OrderKind.ItemTransfer) && spec.Cursed ||
+                kind == OrderKind.ItemUse && !spec.Active) return false;
+            if (kind == OrderKind.ItemTransfer && (target == hero || !CanUseInventory(faction, target) || FreeItemSlot(target) < 0)) return false;
             orders.Add(new Order { Kind = kind, Faction = faction, UnitId = hero, SettlementId = slot, TargetId = target, ExpectedItem = item.Id }); return true;
         }
         private int GroundIndex(int item) { for (int i = 0; i < groundItems.Count; i++) if (groundItems[i].Item.Id == item) return i; return -1; }
@@ -73,12 +83,13 @@ namespace Aoc.Simulation
         }
         private void ApplyItemOrder(Order order)
         {
-            if (HeroCapacity(order.Faction, order.UnitId) == 0) return;
+            if (!CanUseInventory(order.Faction, order.UnitId)) return;
             int hero = order.UnitId;
             if (order.Kind == OrderKind.ItemPickup)
             {
                 int index = GroundIndex(order.TargetId);
-                if (index < 0 || FreeItemSlot(hero) < 0 || !CanSeeItem(order.Faction, groundItems[index])) return;
+                if (index < 0 || FreeItemSlot(hero) < 0 || !CanSeeItem(order.Faction, groundItems[index]) ||
+                    !TryGetUnit(hero, out UnitState picker) || !CanApproachItem(picker.Position, groundItems[index].Position, ItemReach)) return;
                 CancelTactical(hero); SuspendHeroFollow(hero);
                 ApplyMoveTo(hero, groundItems[index].Position, 0);
                 itemApproaches[hero] = order.TargetId;
@@ -94,9 +105,10 @@ namespace Aoc.Simulation
                 if (spec.Cursed) return;
                 if (order.Kind == OrderKind.ItemTransfer)
                 {
-                    if (order.TargetId == hero || HeroCapacity(order.Faction, order.TargetId) == 0 || FreeItemSlot(order.TargetId) < 0 ||
+                    if (order.TargetId == hero || !CanUseInventory(order.Faction, order.TargetId) || FreeItemSlot(order.TargetId) < 0 ||
                         !TryGetUnit(order.TargetId, out UnitState recipient)) return;
-                    if (owner.Position.DistanceSquared(recipient.Position) > (long)ItemReach * ItemReach) { ApproachItemTarget(order, recipient); return; }
+                    if (owner.Position.DistanceSquared(recipient.Position) > (long)ItemReach * ItemReach)
+                    { if (CanApproachItem(owner.Position, recipient.Position, ItemReach)) ApproachItemTarget(order, recipient); return; }
                     Bag(order.TargetId)[FreeItemSlot(order.TargetId)] = item;
                     RefreshItemBonuses(order.TargetId);
                 }
@@ -107,7 +119,7 @@ namespace Aoc.Simulation
             if (item.Kind == ClassicItem.BoarTooth && TryGetUnit(order.TargetId, out UnitState victim) && victim.OnField &&
                 IsHostile(owner.Faction, victim.Faction) && CanSeeUnit(owner.Faction, victim) &&
                 owner.Position.DistanceSquared(victim.Position) >= (long)BoarToothRadius * BoarToothRadius)
-            { ApproachItemTarget(order, victim); return; }
+            { if (CanApproachItem(owner.Position, victim.Position, BoarToothRadius - 1)) ApproachItemTarget(order, victim); return; }
             int spent = UseItem(owner, item, order.TargetId);
             if (spent <= 0 || spec.Uses == 0) return;
             item.Remaining = Math.Max(0, item.Remaining - spent);
@@ -120,7 +132,7 @@ namespace Aoc.Simulation
             foreach (var pair in itemApproaches)
             {
                 int index = GroundIndex(pair.Value);
-                if (!TryGetUnit(pair.Key, out UnitState hero) || !hero.OnField || HeroCapacity(hero.Faction,pair.Key)==0 ||
+                if (!TryGetUnit(pair.Key, out UnitState hero) || !hero.OnField || !CanUseInventory(hero.Faction,pair.Key) ||
                     index < 0 || FreeItemSlot(pair.Key) < 0 || !hero.Destination.Equals(groundItems[index].Position) ||
                     !CanSeeItem(hero.Faction,groundItems[index]))
                 { finishedItemApproaches.Add(pair.Key); continue; }
@@ -135,6 +147,11 @@ namespace Aoc.Simulation
             foreach (int id in finishedItemApproaches) itemApproaches.Remove(id);
             ResolveTargetedItemApproaches();
         }
+        /// <summary>Reject disconnected static land approaches, but permit interactions already within reach.</summary>
+        private bool CanApproachItem(Position from, Position to, int reach) =>
+            from.DistanceSquared(to) <= (long)reach * reach ||
+            navigation == null || navigation.IsWalkable(to) && navigation.AreStaticallyConnected(from, to);
+
         private void ApproachItemTarget(Order order, UnitState target)
         {
             CancelTactical(order.UnitId); SuspendHeroFollow(order.UnitId);
@@ -148,15 +165,17 @@ namespace Aoc.Simulation
             foreach (var pair in targetedItemApproaches)
             {
                 Order order = pair.Value;
-                if (!TryGetUnit(pair.Key, out UnitState hero) || !hero.OnField || InventoryAt(order.Faction, pair.Key, order.SettlementId).Id != order.ExpectedItem ||
+                if (!TryGetUnit(pair.Key, out UnitState hero) || !CanUseInventory(order.Faction, pair.Key) || InventoryAt(order.Faction, pair.Key, order.SettlementId).Id != order.ExpectedItem ||
                     !TryGetUnit(order.TargetId, out UnitState target) || !target.OnField ||
-                    (order.Kind == OrderKind.ItemTransfer ? target.Faction != hero.Faction || HeroCapacity(hero.Faction, target.Id) == 0 || FreeItemSlot(target.Id) < 0 :
+                    (order.Kind == OrderKind.ItemTransfer ? target.Faction != hero.Faction || !CanUseInventory(hero.Faction, target.Id) || FreeItemSlot(target.Id) < 0 :
                         !IsHostile(hero.Faction, target.Faction) || !CanSeeUnit(hero.Faction, target)))
                 { finishedItemApproaches.Add(pair.Key); if (hero.OnField) { hero.Destination = hero.Position; units[unitSlots[hero.Id]] = hero; } continue; }
                 long distance = hero.Position.DistanceSquared(target.Position);
                 bool reached = order.Kind == OrderKind.ItemTransfer ? distance <= (long)ItemReach * ItemReach : distance < (long)BoarToothRadius * BoarToothRadius;
                 if (reached) { finishedItemApproaches.Add(pair.Key); readyItemActions.Add(order); hero.Destination = hero.Position; }
-                else hero.Destination = target.Position;
+                else if (CanApproachItem(hero.Position, target.Position, order.Kind == OrderKind.ItemTransfer ? ItemReach : BoarToothRadius - 1))
+                    hero.Destination = target.Position;
+                else { finishedItemApproaches.Add(pair.Key); hero.Destination = hero.Position; }
                 units[unitSlots[hero.Id]] = hero;
             }
             foreach (int id in finishedItemApproaches) targetedItemApproaches.Remove(id);
@@ -210,6 +229,14 @@ namespace Aoc.Simulation
             }
             itemTargets.Sort();
         }
+        /// <summary>Rye spikes feed the owner, then Military, then Peaceful; retain stable ID order within each group.</summary>
+        private int CompareFoodRecipients(int left, int right)
+        {
+            bool a = ClassicItems.IsMilitaryFoodRecipient(units[unitSlots[left]].ClassId);
+            bool b = ClassicItems.IsMilitaryFoodRecipient(units[unitSlots[right]].ClassId);
+            return a == b ? left.CompareTo(right) : a ? -1 : 1;
+        }
+
         private void RandomizeItemTargets(UnitState owner, ItemInstance item)
         {
             // Stable deterministic random permutation; original random selection semantics, not its proprietary RNG.
@@ -228,13 +255,17 @@ namespace Aoc.Simulation
             {
                 case ClassicItem.HealingHerbs: HealItemTarget(owner.Id, max); return 1;
                 case ClassicItem.PoisonMushroom:
-                    if (owner.Health <= max * 9 / 10 || ClassicProgression.Level(owner.Experience) >= ClassicProgression.MaximumLevel) return 0;
+                    if (!ClassicProgression.Eligible(owner.ClassId) || owner.Health <= max * 9 / 10 ||
+                        ClassicProgression.Level(owner.Experience) >= ClassicProgression.MaximumLevel) return 0;
                     ClassicProgression.Grant(ref owner, ClassicProgression.Threshold(ClassicProgression.Level(owner.Experience) + 1) - owner.Experience);
                     owner.Health = Math.Min(GetUnitSpec(owner).Health, GetUnitSpec(owner).Health / 10 + 5); units[unitSlots[owner.Id]] = owner;
                     RecordWorldEffect(owner,ClassicWorldEffectKind.Damage1); return 1;
                 case ClassicItem.HealingWater:
                 case ClassicItem.RyeSpikes:
-                    CollectItemTargets(owner, false); itemTargets.Insert(0, owner.Id);
+                    CollectItemTargets(owner, false);
+                    if (item.Kind == ClassicItem.RyeSpikes)
+                        itemTargets.Sort(CompareFoodRecipients);
+                    itemTargets.Insert(0, owner.Id);
                     int remaining = item.Remaining;
                     foreach (int id in itemTargets)
                     {

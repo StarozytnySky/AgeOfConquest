@@ -1,0 +1,368 @@
+{
+  "schema": 1,
+  "source_sha256": "ed62dd6faea1d3d3a45297122a6d6992f936caf3828193f57d043412cc1eebbd",
+  "recruitment_command_count": 20,
+  "managed_class_count": 18,
+  "recruitment": [
+    {
+      "command": "trainpeasantr",
+      "source_class": "Peasant",
+      "managed_class": "Peasant",
+      "service": "Tavern",
+      "gold": 0,
+      "population": 5,
+      "duration_ms": 25000,
+      "count": 5,
+      "limit": 0,
+      "source_buildings": [
+        "RVillage",
+        "RTavern",
+        "RTavern2"
+      ],
+      "matches_managed": true
+    },
+    {
+      "command": "trainpeasantg",
+      "source_class": "Peasant",
+      "managed_class": "Peasant",
+      "service": "Tavern",
+      "gold": 0,
+      "population": 5,
+      "duration_ms": 25000,
+      "count": 5,
+      "limit": 0,
+      "source_buildings": [
+        "Village",
+        "Tavern"
+      ],
+      "matches_managed": true
+    },
+    {
+      "command": "trainGDruid",
+      "source_class": "GDruid",
+      "managed_class": "GDruid",
+      "service": "Religion",
+      "gold": 200,
+      "population": 0,
+      "duration_ms": 10000,
+      "count": 1,
+      "limit": 0,
+      "source_buildings": [
+        "DruidHouse"
+      ],
+      "matches_managed": true
+    },
+    {
+      "command": "trainRPriest",
+      "source_class": "RPriest",
+      "managed_class": "RPriest",
+      "service": "Religion",
+      "gold": 200,
+      "population": 0,
+      "duration_ms": 10000,
+      "count": 1,
+      "limit": 0,
+      "source_buildings": [
+        "RTemple"
+      ],
+      "matches_managed": true
+    },
+    {
+      "command": "trainGSwordsman",
+      "source_class": "GSwordsman",
+      "managed_class": "GSwordsman",
+      "service": "Barracks",
+      "gold": 60,
+      "population": 1,
+      "duration_ms": 6000,
+      "count": 1,
+      "limit": 0,
+      "source_buildings": [
+        "Barrack"
+      ],
+      "matches_managed": true
+    },
+    {
+      "command": "trainGArcher",
+      "source_class": "GArcher",
+      "managed_class": "GArcher",
+      "service": "Barracks",
+      "gold": 40,
+      "population": 1,
+      "duration_ms": 10000,
+      "count": 1,
+      "limit": 0,
+      "source_buildings": [
+        "Barrack"
+      ],
+      "matches_managed": true
+    },
+    {
+      "command": "trainGAxeman",
+      "source_class": "GAxeman",
+      "managed_class": "GAxeman",
+      "service": "Barracks",
+      "gold": 150,
+      "population": 1,
+      "duration_ms": 16000,
+      "count": 1,
+      "limit": 0,
+      "source_buildings": [
+        "Barrack"
+      ],
+      "matches_managed": true
+    },
+    {
+      "command": "trainGSpearman",
+      "source_class": "GSpearman",
+      "managed_class": "GSpearman",
+      "service": "Barracks",
+      "gold": 120,
+      "population": 1,
+      "duration_ms": 16000,
+      "count": 1,
+      "limit": 0,
+      "source_buildings": [
+        "Barrack"
+      ],
+      "matches_managed": true
+    },
+    {
+      "command": "trainGHorseman",
+      "source_class": "GHorseman",
+      "managed_class": "GHorseman",
+      "service": "Barracks",
+      "gold": 160,
+      "population": 1,
+      "duration_ms": 20000,
+      "count": 1,
+      "limit": 0,
+      "source_buildings": [
+        "Barrack"
+      ],
+      "matches_managed": true
+    },
+    {
+      "command": "trainGWFighter",
+      "source_class": "GWFighter",
+      "managed_class": "GWFighter",
+      "service": "Barracks",
+      "gold": 220,
+      "population": 1,
+      "duration_ms": 20000,
+      "count": 1,
+      "limit": 0,
+      "source_buildings": [
+        "Barrack"
+      ],
+      "matches_managed": true
+    },
+    {
+      "command": "trainRSwordsman",
+      "source_class": "RSwordsman",
+      "managed_class": "RHastatus",
+      "service": "Barracks",
+      "gold": 100,
+      "population": 1,
+      "duration_ms": 6000,
+      "count": 1,
+      "limit": 0,
+      "source_buildings": [
+        "RBarracks"
+      ],
+      "matches_managed": true
+    },
+    {
+      "command": "trainRArcher",
+      "source_class": "RArcher",
+      "managed_class": "RArcher",
+      "service": "Barracks",
+      "gold": 80,
+      "population": 1,
+      "duration_ms": 10000,
+      "count": 1,
+      "limit": 0,
+      "source_buildings": [
+        "RBarracks"
+      ],
+      "matches_managed": true
+    },
+    {
+      "command": "trainRGladiator",
+      "source_class": "RGladiator",
+      "managed_class": "RGladiator",
+      "service": "Barracks",
+      "gold": 180,
+      "population": 1,
+      "duration_ms": 14000,
+      "count": 1,
+      "limit": 0,
+      "source_buildings": [
+        "RBarracks"
+      ],
+      "matches_managed": true
+    },
+    {
+      "command": "trainRSpearman",
+      "source_class": "RSpearman",
+      "managed_class": "RPrinciple",
+      "service": "Barracks",
+      "gold": 200,
+      "population": 1,
+      "duration_ms": 16000,
+      "count": 1,
+      "limit": 0,
+      "source_buildings": [
+        "RBarracks"
+      ],
+      "matches_managed": true
+    },
+    {
+      "command": "trainRHorseman",
+      "source_class": "RHorseman",
+      "managed_class": "RScout",
+      "service": "Barracks",
+      "gold": 120,
+      "population": 1,
+      "duration_ms": 20000,
+      "count": 1,
+      "limit": 0,
+      "source_buildings": [
+        "RBarracks"
+      ],
+      "matches_managed": true
+    },
+    {
+      "command": "trainRPretorian",
+      "source_class": "RPretorian",
+      "managed_class": "RPraetorian",
+      "service": "Barracks",
+      "gold": 400,
+      "population": 1,
+      "duration_ms": 20000,
+      "count": 1,
+      "limit": 0,
+      "source_buildings": [
+        "RBarracks"
+      ],
+      "matches_managed": true
+    },
+    {
+      "command": "hireheroR",
+      "source_class": "RomanHero",
+      "managed_class": "Hero",
+      "service": "Arena",
+      "gold": 800,
+      "population": 0,
+      "duration_ms": 10000,
+      "count": 1,
+      "limit": 0,
+      "source_buildings": [
+        "RArena"
+      ],
+      "matches_managed": true
+    },
+    {
+      "command": "hireheroG",
+      "source_class": "GaulHero",
+      "managed_class": "Hero",
+      "service": "Arena",
+      "gold": 800,
+      "population": 0,
+      "duration_ms": 10000,
+      "count": 1,
+      "limit": 0,
+      "source_buildings": [
+        "Arena 1",
+        "Arena 2"
+      ],
+      "matches_managed": true
+    },
+    {
+      "command": "Hire Viking Lord",
+      "source_class": "GVikingLord",
+      "managed_class": "GVikingLord",
+      "service": "Arena",
+      "gold": 1000,
+      "population": 0,
+      "duration_ms": 20000,
+      "count": 1,
+      "limit": 4,
+      "source_buildings": [
+        "Arena 1",
+        "Arena 2"
+      ],
+      "matches_managed": true
+    },
+    {
+      "command": "Hire Liberati",
+      "source_class": "RLiberatus",
+      "managed_class": "RLiberatus",
+      "service": "Arena",
+      "gold": 2000,
+      "population": 0,
+      "duration_ms": 20000,
+      "count": 10,
+      "limit": 20,
+      "source_buildings": [
+        "RArena"
+      ],
+      "matches_managed": true
+    }
+  ],
+  "constants": {
+    "TrainMultipleCount": 5,
+    "PopGroup": 5,
+    "GiveDistance": 25,
+    "VillageTrainPeasantRadius": 300,
+    "MaxTrain1Level": 4,
+    "ProductionGoldBase": 24,
+    "ProductionFoodBase": 20,
+    "InvestmentGoldRevenue": 6000
+  },
+  "facts": {
+    "peasant_sleep_ms": [
+      250,
+      150
+    ],
+    "peasant_variants": [
+      "GVillager",
+      "GWVillager",
+      "RVillager",
+      "RWVillager"
+    ],
+    "rye_military_before_peaceful": true,
+    "ordinary_inventory": true,
+    "ordinary_visible_slots": 4
+  },
+  "source_sha256_by_record": {
+    "SUBAI\\BARRACK_TRAIN.VS": "0d0567c712ccf8309990375d0f8e3a07335ba2d71c155bd4b51a4d7968315128",
+    "SUBAI\\VILLAGE_TRAINPEASANT.VS": "0ce236e79ce40744169d45033d438511da7af41279dc36bace66f43d0b88802a",
+    "SUBAI\\PEASANT_ENTER.VS": "a92f85194a44b532888c07589391f7d3caa08f37ea906d9ec42e68f1bff85265",
+    "SUBAI\\UNIT_TRAIN.VS": "f1a34518d04c3fe4c6991cbdd8ef1cbec247f4098fe71e205e8801bb3248bce5",
+    "SUBAI\\UNIT_TRAIN_VERIFY.VS": "c1ce0bd818442d73cb8d87d1dd0c45c4bd32379777ec53bb3ad7c17ef859d234",
+    "SUBAI\\HERO_TRAIN.VS": "bc8ed09d6a531bd99fd96b7ddca2b7f03b00640edd8f1c9acaf4dcf7fcdf18e3",
+    "SUBAI\\UNIT_GIVEITEM.VS": "8b47ab76b0fa4deb8e8c3cedf021b74c4d29e6131c0f8dcb428764384ba7aca2",
+    "SUBAI\\UNIT_GETITEM.VS": "a997316cb5aeb084ac6a89acd271e6cb029e0e4d8d9ad9c427fd514e140105b1",
+    "SUBAI\\UNIT_DROPITEM.VS": "594de318fe5225bd4056be142e74478b0d0adb64ad01ea6fe44e73992f50de3a",
+    "SUBAI\\HERO_GIVEITEM.VS": "7acc8518cc29b93c28c7f29190bfb7b77069062b3435cf92d0e66a848ed6993c",
+    "ITEMSCRIPTS\\RYE SPIKES.VS": "01c07897484d7779eaea5c564dbca0393de7db4ac0543d95b58de875afe51013",
+    "SUBAI\\TAVERN_BUYFOOD.VS": "cdc015e2e4fbe06b645a6c2ccd75f484b1751cef1b393274126fb4389254d145",
+    "SUBAI\\TOWNHALL_ADDPOP.VS": "0cc9c8b024c953df3a29df5966ddafeccd1872fbc3c20f49315fe60b67a6a1f2",
+    "SUBAI\\TRAIN_EX.VS": "a3179f2673da21d8f079a8b93bb89a2548d52f3646b57d6562ae88a6b07949de",
+    "CLASSES\\UNIT.SC.XML": "b5cf266fe56bfee3c001a0b0522ceb8a3344251fe0d8677b5dfb31cb5b109dc1",
+    "CLASSES\\HERO.SC.XML": "b6a46d372cd63b0843a346cf1514fa5b9d6f29146b87536ccd3a726c6a91ffb2",
+    "CLASSES\\BASEMAGE.SC.XML": "2edb8e49bc4f4b962a51967ae4a2a0601d79ab1611d222fefd7c01eb403bf18e",
+    "CLASSES\\BASEBARRACKS.SC.XML": "6ef0e4423f1f61c34ddb5ada0a0cb34d3cb6e8beebbc2bc3bad94e4b89766fda",
+    "CLASSES\\RTEMPLE.SC.XML": "110f28a2be6a5d26ef0ee841941796fb1f13c38929e10143e58f5b6f5621a34e",
+    "INTERFACE\\INFOBAR\\UNITS\\INFOBAR_UNIT.INI": "b0fbffcac88f06a6ed122e8ff385e9473a2e305ba63aa907b81bee7afbe0cb65",
+    "INTERFACE\\INFOBAR\\UNITS\\INFOBAR_HERO.INI": "410fa7183b362244b7f3e131a29fbd09cac400ffd66f2c33f33bcc84eb38ce37",
+    "INTERFACE\\TEMPLATE.INI": "cab67039d1bc973e6b277cdf435b75888c346e28a9050b49d4f71ec6a077b4d4"
+  },
+  "limitations": [
+    "Source declarations and scripts only; no native engine or Unity execution.",
+    "Four visible ordinary slots do not prove the engine's full scrollable capacity.",
+    "Stable ID variant selection and deterministic ordering are implementation policies.",
+    "Exact advanceenter, return-to-formation item handoffs and holder capacity remain open."
+  ]
+}

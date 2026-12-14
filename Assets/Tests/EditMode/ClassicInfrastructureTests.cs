@@ -54,6 +54,26 @@ namespace Aoc.Tests
             Assert.That(match.RecruitmentPending(0, site, SettlementService.Barracks), Is.Zero);
         }
 
+        /// <summary>Shift submits five barracks orders; every order rechecks the local queue limit and payment.</summary>
+        [TestCase(1, 5)]
+        [TestCase(4, Match.RecruitmentQueueLimit)]
+        public void MultipleRecruitmentReservesOnlyAcceptedOrders(int clicks, int expected)
+        {
+            using var match = new Match(classicRules: true, matchOptions: new ClassicMatchOptions(new[] { Civilization.Gaul, Civilization.Roman }));
+            int site = match.HomeSettlement(0);
+            var before = match.SettlementEconomyAt(site);
+            for (int i = 0; i < clicks; i++) match.QueueRecruit(0, site, ClassicUnitClass.GSwordsman, multiple: true);
+            match.Step();
+            Assert.That(match.RecruitmentPending(0, site, SettlementService.Barracks), Is.EqualTo(expected));
+            Assert.That(match.SettlementEconomyAt(site).Gold, Is.EqualTo(before.Gold - 60 * expected));
+            Assert.That(match.SettlementEconomyAt(site).Population, Is.EqualTo(before.Population - expected));
+            Assert.That(match.TryGetRecruitmentProgress(0, site, SettlementService.Barracks, out var id, out int ticks, out int count), Is.True);
+            Assert.That(id, Is.EqualTo(ClassicUnitClass.GSwordsman));
+            Assert.That(ticks, Is.EqualTo(6 * Match.TicksPerSecond));
+            Assert.That(count, Is.EqualTo(1));
+            Assert.That(match.TryGetRecruitmentProgress(1, site, SettlementService.Barracks, out _, out _, out _), Is.False);
+        }
+
         [TestCase(Civilization.Gaul)]
         [TestCase(Civilization.Roman)]
         public void CallPeasantsReservesFivePopulationWithoutGold(Civilization nation)
@@ -70,9 +90,17 @@ namespace Aoc.Tests
             Assert.That(match.RecruitmentPending(0, site, SettlementService.Tavern), Is.EqualTo(1));
             for (int i = 0; i < 25 * Match.TicksPerSecond + 20; i++) match.Step();
             int peasants = 0;
+            var variants = new System.Collections.Generic.HashSet<string>();
             for (int i = 0; i < match.UnitCount; i++)
-                if (match.UnitAt(i).Faction == 0 && match.UnitAt(i).ClassId == ClassicUnitClass.Peasant) peasants++;
+                if (match.UnitAt(i).Faction == 0 && match.UnitAt(i).ClassId == ClassicUnitClass.Peasant)
+                {
+                    peasants++;
+                    Assert.That(match.TryGetNativeUnitVisualClass(match.UnitAt(i).Id, out string sourceClass), Is.True);
+                    variants.Add(sourceClass);
+                }
             Assert.That(peasants, Is.EqualTo(5));
+            Assert.That(variants, Is.EquivalentTo(nation == Civilization.Gaul ?
+                new[] { "GVillager", "GWVillager" } : new[] { "RVillager", "RWVillager" }));
         }
 
         [Test]

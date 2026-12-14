@@ -293,6 +293,28 @@ namespace Aoc.Tests
             Assert.That(store[1].TrainingPartnerId, Is.EqualTo(-1));
         }
 
+        /// <summary>A capped hero can still start and stop its army's training with a single order.</summary>
+        [Test]
+        public void HeroTrainingIncludesMembersAtCommanderCap()
+        {
+            var store = new ManagedUnitStore();
+            using var match = new Match(classicRules: true, unitStore: store);
+            var hero = store[0];
+            hero.Experience = ClassicProgression.Threshold(ClassicProgression.TrainingMaximumLevel);
+            store[0] = hero;
+            match.QueueHeroAttach(0, hero.Id, new[] { 1, 2 });
+            match.Step();
+            match.QueueTraining(0, new[] { hero.Id });
+            match.Step();
+            Assert.That(store[0].TrainingPartnerId, Is.EqualTo(-1));
+            Assert.That(store[1].TrainingPartnerId, Is.EqualTo(2));
+            Assert.That(store[2].TrainingPartnerId, Is.EqualTo(1));
+            match.QueueStopTraining(0, new[] { hero.Id });
+            match.Step();
+            Assert.That(store[1].TrainingPartnerId, Is.EqualTo(-1));
+            Assert.That(store[2].TrainingPartnerId, Is.EqualTo(-1));
+        }
+
         /// <summary>Build a pure reference state with an initially ready charge and no previous target.</summary>
         private static UnitState State(ClassicUnitClass id, int identity, int health) => new UnitState
         { Id = identity, ClassId = id, Health = health, LastStrikeTargetId = -1, LastStrikeTick = -ClassicSpecialities.ChargeTicks, TrainingPartnerId = -1 };

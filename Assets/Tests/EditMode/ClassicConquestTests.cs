@@ -34,6 +34,75 @@ namespace Aoc.Tests
             Assert.That(copies, Is.EqualTo(1));
         }
 
+        /// <summary>A soldier can carry equipment, transfer it to a hero and receive it back without duplication.</summary>
+        [Test]
+        public void OrdinaryUnitInventoryTransfersPreserveIdentityAndBonuses()
+        {
+            var store = new ManagedUnitStore();
+            using var match = new Match(classicRules: true, unitStore: store);
+            var hero = store[0];
+            var soldier = store[1];
+            soldier.Position = soldier.Destination = hero.Position;
+            store[1] = soldier;
+            int maximum = match.GetUnitSpec(soldier).Health;
+            int item = match.PlaceItem(ClassicItem.EagleFeather, soldier.Position);
+            Assert.That(match.CanUseInventory(0, soldier.Id), Is.True);
+            Assert.That(match.CanUseInventory(1, soldier.Id), Is.False);
+            Assert.That(match.QueueItemPickup(0, soldier.Id, item), Is.True);
+            match.Step();
+            Assert.That(match.InventoryAt(0, soldier.Id, 0).Id, Is.EqualTo(item));
+            Assert.That(match.GetUnitSpec(store[1]).Health, Is.EqualTo(maximum + 200));
+            Assert.That(match.QueueItemUse(0, soldier.Id, 0), Is.False);
+            Assert.That(match.QueueItemTransfer(0, soldier.Id, 0, soldier.Id), Is.False);
+            Assert.That(match.QueueItemTransfer(0, soldier.Id, 0, hero.Id), Is.True);
+            match.Step();
+            Assert.That(match.InventoryAt(0, soldier.Id, 0).Empty, Is.True);
+            Assert.That(match.InventoryAt(0, hero.Id, 0).Id, Is.EqualTo(item));
+            Assert.That(match.GetUnitSpec(store[1]).Health, Is.EqualTo(maximum));
+            Assert.That(match.QueueItemTransfer(0, hero.Id, 0, soldier.Id), Is.True);
+            match.Step();
+            Assert.That(match.InventoryAt(0, hero.Id, 0).Empty, Is.True);
+            Assert.That(match.InventoryAt(0, soldier.Id, 0).Id, Is.EqualTo(item));
+            Assert.That(match.QueueItemDrop(0, soldier.Id, 0), Is.True);
+            match.Step();
+            int copies = 0;
+            for (int i = 0; i < match.GroundItemCount; i++)
+                if (match.GroundItemAt(i).Item.Id == item) copies++;
+            Assert.That(copies, Is.EqualTo(1));
+        }
+
+        /// <summary>The source unit interface is not hero-exclusive, while unsupported transport and wildlife remain separate.</summary>
+        [TestCase(ClassicUnitClass.Hero, true, true)]
+        [TestCase(ClassicUnitClass.GSwordsman, true, true)]
+        [TestCase(ClassicUnitClass.RArcher, true, true)]
+        [TestCase(ClassicUnitClass.GDruid, true, false)]
+        [TestCase(ClassicUnitClass.RPriest, true, false)]
+        [TestCase(ClassicUnitClass.Peasant, true, false)]
+        [TestCase(ClassicUnitClass.Wagon, false, false)]
+        [TestCase(ClassicUnitClass.ShipL, false, false)]
+        [TestCase(ClassicUnitClass.Wolf, false, false)]
+        public void SupportedCarriersAndRyeSpikesPriority(ClassicUnitClass id, bool carrier, bool military)
+        {
+            Assert.That(ClassicItems.CanCarry(id), Is.EqualTo(carrier));
+            Assert.That(ClassicItems.IsMilitaryFoodRecipient(id), Is.EqualTo(military));
+        }
+
+        /// <summary>Active consumables can be used by an ordinary living soldier.</summary>
+        [Test]
+        public void SoldierUsesHealingHerbs()
+        {
+            var store = new ManagedUnitStore();
+            using var match = new Match(classicRules: true, unitStore: store);
+            var soldier = store[1]; soldier.Health = 50; store[1] = soldier;
+            int item = match.PlaceItem(ClassicItem.HealingHerbs, soldier.Position);
+            Assert.That(match.QueueItemPickup(0, soldier.Id, item), Is.True);
+            match.Step();
+            Assert.That(match.QueueItemUse(0, soldier.Id, 0), Is.True);
+            match.Step();
+            Assert.That(store[1].Health, Is.EqualTo(match.GetUnitSpec(store[1]).Health));
+            Assert.That(match.InventoryAt(0, soldier.Id, 0).Empty, Is.True);
+        }
+
         [Test]
         public void HerbsConsumeOneInstanceAndRestoreHealth()
         {
