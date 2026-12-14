@@ -79,12 +79,14 @@ namespace Aoc.Prototype
             if (IsStrategic || wheelSteps == 0f) return;
             float next = Mathf.Clamp(targetZoom * Mathf.Exp(-Mathf.Clamp(wheelSteps, -8f, 8f) * .14f * sensitivity),
                 minimumZoom, MaximumZoom);
+            // An explicit wheel order also establishes a new density at a tactical limit.
+            // Otherwise a subsequent resize can restore the old, unclamped density against the user's intent.
+            resizeReferenceZoom = 0d;
             if (next == targetZoom) return;
             // Preserve the currently visible anchor, not the old target pose. A new
             // pointer position supersedes pending pan/anchor easing, but retains wheel accumulation.
             targetFocus = ClampFocus(Focus + Offset(viewport, aspect, Zoom - next));
             targetZoom = next;
-            resizeReferenceZoom = 0d;
         }
 
         /// <summary>Calculate the ground offset of an orthographic viewport point for a given half-height.</summary>

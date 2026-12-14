@@ -2705,6 +2705,8 @@ namespace Aoc.Prototype
             for (int i = 0; i < match.SettlementCount; i++)
             {
                 if (!match.TryGetKnownSettlement(0, i, out SettlementState s, out bool current)) continue;
+                if (!IsStrategicView && classicSettlements?.Handles(i) == true &&
+                    (chunkRenderer == null || !chunkRenderer.IsVisible(s.Position))) continue;
                 Vector3 center = ToWorld(s.Position);
                 Vector3 anchor = !IsStrategicView && classicSettlements?.Handles(i) == true
                     ? classicSettlements.SiteLabel(i, center, s.Kind, view) : center + Vector3.up * 4;

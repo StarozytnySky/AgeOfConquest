@@ -401,6 +401,16 @@ namespace Aoc.Tests
             Assert.That(LocalClassicArchitecturePack.ValidNativeDecor(value,"winter",false,vegetation:true),Is.False);
         }
 
+        /// <summary>Changing an object's animation atlas must not change its exploration policy.</summary>
+        [TestCase(FogState.Unexplored,false,false)]
+        [TestCase(FogState.Unexplored,true,false)]
+        [TestCase(FogState.Remembered,false,true)]
+        [TestCase(FogState.Remembered,true,false)]
+        [TestCase(FogState.Visible,false,true)]
+        [TestCase(FogState.Visible,true,true)]
+        public void DecorationExplorationPolicy(FogState fog,bool visibleOnly,bool expected) =>
+            Assert.That(ClassicSettlementRenderer.DecorationVisible(fog,visibleOnly),Is.EqualTo(expected));
+
         /// <summary>Exercise the provisional ping-pong clock at 20Hz, including its idle padding.</summary>
         [TestCase(0,0)]
         [TestCase(7,1)]

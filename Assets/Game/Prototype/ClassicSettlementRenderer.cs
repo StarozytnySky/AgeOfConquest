@@ -374,7 +374,7 @@ namespace Aoc.Prototype
         /// <summary>Use the actual cropped body top when local architecture is active.</summary>
         internal Vector3 SiteLabel(int index, Vector3 center, SettlementKind kind, Camera camera) =>
             nativeVillageSlots != null && nativeVillageSlots[index] >= 0 ?
-                nativeBodies.At(nativeVillageSlots[index]).Label(center,camera,nativeBodies.PixelsPerUnit / VisualScale) :
+                nativeBodies.At(nativeVillageSlots[index]).Label(center + Vector3.up * bodyLift,camera,nativeBodies.PixelsPerUnit / VisualScale) :
             local == null ? LabelAnchor(center, kind, camera) :
                 local.At(LocalClassicArchitecturePack.SiteIndex(kind, nations[index])).Label(center + Vector3.up * bodyLift, camera, EffectivePixelsPerUnit);
 
@@ -388,7 +388,8 @@ namespace Aoc.Prototype
             if (strategic) return;
             for (int i = 0; i < match.SettlementCount; i++)
             {
-                if (!Handles(i) || nativeVillageSlots != null && nativeVillageSlots[i] >= 0 || !match.TryGetKnownSettlement(0, i, out SettlementState state, out bool current)) continue;
+                if (!Handles(i) || nativeVillageSlots != null && nativeVillageSlots[i] >= 0 || !match.TryGetKnownSettlement(0, i, out SettlementState state, out bool current) ||
+                    !chunks.IsVisible(state.Position)) continue;
                 float size = CardSize(state.Kind);
                 Vector3 center = new Vector3(state.Position.X / 1000f, chunks.GroundHeight(state.Position), state.Position.Z / 1000f);
                 Vector3 anchor = Anchor(center, state.Kind, camera);
@@ -714,7 +715,7 @@ namespace Aoc.Prototype
                 foreach (var item in nativeStatic[chunk])
                 {
                     FogState fog = match.Fog == null ? FogState.Visible : match.Fog.At(0,item.Position);
-                    if (fog == FogState.Unexplored || item.VisibleOnly && fog != FogState.Visible) continue;
+                    if (!DecorationVisible(fog,item.VisibleOnly)) continue;
                     Add(item.Position,item.Body,item.Shadow,new Vector4(1,1,1,fog == FogState.Remembered && depthScale < 1f ? 1f : 0f));
                 }
             }
@@ -746,7 +747,7 @@ namespace Aoc.Prototype
                     foreach (var item in nativeMotionStatic[chunk])
                     {
                         FogState fog = match.Fog == null ? FogState.Visible : match.Fog.At(0,item.Position);
-                        if (fog == FogState.Unexplored) continue;
+                        if (!DecorationVisible(fog,item.VisibleOnly)) continue;
                         int start = nativeMotionStarts[item.Body];
                         int frame = MotionFrame(start,nativeMotionRows[item.Body],match.Tick,reducedMotion || fog != FogState.Visible);
                         Add(item.Position,frame,item.Shadow,new Vector4(1,1,1,fog == FogState.Remembered && depthScale < 1f ? 1f : 0f),true);
@@ -764,7 +765,7 @@ namespace Aoc.Prototype
                     foreach (var item in nativeVegetationStatic[chunk])
                     {
                         FogState fog = match.Fog == null ? FogState.Visible : match.Fog.At(0,item.Position);
-                        if (fog == FogState.Unexplored) continue;
+                        if (!DecorationVisible(fog,item.VisibleOnly)) continue;
                         int slot = animate ? nativeVegetationStarts[item.Body] +
                             VegetationPreviewRow(match.Tick,item.Position,fog != FogState.Visible) : item.Body;
                         Add(item.Position,slot,item.Shadow,new Vector4(1,1,1,fog == FogState.Remembered && depthScale < 1f ? 1f : 0f),vegetation:animate);
@@ -798,6 +799,10 @@ namespace Aoc.Prototype
                 }
             }
         }
+
+        /// <summary>Retain the same exploration policy for static decorations and optional animation atlases.</summary>
+        internal static bool DecorationVisible(FogState fog,bool visibleOnly) =>
+            fog == FogState.Visible || fog == FogState.Remembered && !visibleOnly;
 
         /// <summary>Sample the unverified 3460ms preview with idle boundary rows and stable per-placement phase.</summary>
         internal static int VegetationPreviewRow(int tick,Position position,bool frozen)
@@ -833,7 +838,7 @@ namespace Aoc.Prototype
                     foreach (var item in nativeWreckStatic[chunk])
                     {
                         FogState fog = match.Fog == null ? FogState.Visible : match.Fog.At(0,item.Position);
-                        if (fog == FogState.Unexplored) continue;
+                        if (!DecorationVisible(fog,item.VisibleOnly)) continue;
                         int slot = MotionFrame(nativeWreckStarts[item.Body]+layer*5,5,match.Tick,reducedMotion || fog != FogState.Visible);
                         var entry = nativeWreck.At(slot);
                         var center = new Vector3(item.Position.X/1000f,chunks.GroundHeight(item.Position),item.Position.Z/1000f);

@@ -11,18 +11,12 @@ namespace Aoc.Prototype
         {
             result = default;
             if (Mathf.Abs(ray.direction.y) < .00001f) return false;
-            float limit = ProceduralTerrain.MaximumHeight / 1000f;
-            float a = (-limit - ray.origin.y) / ray.direction.y, b = (limit - ray.origin.y) / ray.direction.y;
-            float near = Mathf.Max(0, Mathf.Min(a, b)), far = Mathf.Max(a, b);
-            if (far < near) return false;
-            Vector3 p = ray.GetPoint(near), q = ray.GetPoint(far);
             WorldLayout world = terrain.World;
-            float width = world.HalfWidth / 1000f, depth = world.HalfDepth / 1000f;
-            if (Mathf.Max(p.x, q.x) < -width || Mathf.Min(p.x, q.x) > width || Mathf.Max(p.z, q.z) < -depth || Mathf.Min(p.z, q.z) > depth) return false;
+            if (!TryClipToWorld(world, ray, out Vector3 p, out Vector3 q)) return false;
             if (terrain.NativeAssembly != null) return TryPickNative(terrain.NativeAssembly,ray,p,q,out result);
-            int x0 = world.XCell(Mathf.FloorToInt(Mathf.Min(p.x, q.x) * 1000), ProceduralTerrain.Step);
+            int x0 = world.XCell(Mathf.FloorToInt(Mathf.Min(p.x, q.x) * 1000) - 1, ProceduralTerrain.Step);
             int x1 = world.XCell(Mathf.CeilToInt(Mathf.Max(p.x, q.x) * 1000), ProceduralTerrain.Step);
-            int z0 = world.ZCell(Mathf.FloorToInt(Mathf.Min(p.z, q.z) * 1000), ProceduralTerrain.Step);
+            int z0 = world.ZCell(Mathf.FloorToInt(Mathf.Min(p.z, q.z) * 1000) - 1, ProceduralTerrain.Step);
             int z1 = world.ZCell(Mathf.CeilToInt(Mathf.Max(p.z, q.z) * 1000), ProceduralTerrain.Step);
             float best = float.PositiveInfinity;
             for (int z = z0; z <= z1; z++)
@@ -44,13 +38,48 @@ namespace Aoc.Prototype
             return true;
         }
 
+        /// <summary>Clip the forward ray to the playable footprint and height slab before converting coordinates to grid indices.
+        /// Double precision prevents distant, nearly horizontal rays from overflowing integer cell coordinates.</summary>
+        internal static bool TryClipToWorld(WorldLayout world, Ray ray, out Vector3 start, out Vector3 end)
+        {
+            start = end = default;
+            double near = 0d, far = double.PositiveInfinity;
+            double width = world.HalfWidth / 1000d, depth = world.HalfDepth / 1000d;
+            double height = ProceduralTerrain.MaximumHeight / 1000d;
+            if (!ClipAxis(ray.origin.x, ray.direction.x, width, ref near, ref far) ||
+                !ClipAxis(ray.origin.y, ray.direction.y, height, ref near, ref far) ||
+                !ClipAxis(ray.origin.z, ray.direction.z, depth, ref near, ref far) ||
+                double.IsInfinity(far)) return false;
+            // Keep the clipped endpoints inside the footprint despite cancellation at distant origins.
+            start = Point(near);
+            end = Point(far);
+            return true;
+
+            Vector3 Point(double t) => new Vector3(
+                (float)System.Math.Max(-width, System.Math.Min(width, ray.origin.x + ray.direction.x * t)),
+                (float)System.Math.Max(-height, System.Math.Min(height, ray.origin.y + ray.direction.y * t)),
+                (float)System.Math.Max(-depth, System.Math.Min(depth, ray.origin.z + ray.direction.z * t)));
+        }
+
+        /// <summary>Intersect one closed slab, retaining boundary contacts and rejecting nonfinite input.</summary>
+        private static bool ClipAxis(double origin, double direction, double extent, ref double near, ref double far)
+        {
+            if (double.IsNaN(origin) || double.IsInfinity(origin) ||
+                double.IsNaN(direction) || double.IsInfinity(direction)) return false;
+            if (direction == 0d) return origin >= -extent && origin <= extent;
+            double a = (-extent - origin) / direction, b = (extent - origin) / direction;
+            near = System.Math.Max(near, System.Math.Min(a, b));
+            far = System.Math.Min(far, System.Math.Max(a, b));
+            return near <= far;
+        }
+
         /// <summary>Intersect the actual authored height triangles rather than the coarse presentation grid.</summary>
         private static bool TryPickNative(NativeWorldAssembly native,Ray ray,Vector3 p,Vector3 q,out Position result)
         {
             result=default;
             var world=native.World; int step=native.HeightStep;
-            int x0=world.XCell(Mathf.FloorToInt(Mathf.Min(p.x,q.x)*1000),step), x1=world.XCell(Mathf.CeilToInt(Mathf.Max(p.x,q.x)*1000),step);
-            int z0=world.ZCell(Mathf.FloorToInt(Mathf.Min(p.z,q.z)*1000),step), z1=world.ZCell(Mathf.CeilToInt(Mathf.Max(p.z,q.z)*1000),step);
+            int x0=world.XCell(Mathf.FloorToInt(Mathf.Min(p.x,q.x)*1000)-1,step), x1=world.XCell(Mathf.CeilToInt(Mathf.Max(p.x,q.x)*1000),step);
+            int z0=world.ZCell(Mathf.FloorToInt(Mathf.Min(p.z,q.z)*1000)-1,step), z1=world.ZCell(Mathf.CeilToInt(Mathf.Max(p.z,q.z)*1000),step);
             float best=float.PositiveInfinity;
             Vector3 VertexAt(int x,int z) => new Vector3((x*step-world.HalfWidth)/1000f,native.PreviewVertexHeight(x,z)/1000f,(z*step-world.HalfDepth)/1000f);
             for (int z=z0;z<=z1;z++) for (int x=x0;x<=x1;x++)

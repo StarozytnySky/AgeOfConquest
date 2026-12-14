@@ -259,6 +259,19 @@ namespace Aoc.Tests
             Assert.That(rig.Zoom, Is.EqualTo(selected * 2f).Within(.001f));
         }
 
+        /// <summary>A wheel order at a clamped limit replaces the old resize reference even without visible movement.</summary>
+        [TestCase(240,8f,16f)]
+        [TestCase(7680,-8f,5f)]
+        public void WheelAtResizeLimitEstablishesNewDensity(int height,float wheel,float expected)
+        {
+            var rig = new ClassicCameraRig(new Rect(-64,-64,128,128),Vector3.zero,
+                startZoom:6f,minimumZoom:ClassicCameraRig.AuthoredMinimumZoom);
+            rig.ResizeTactical(768,height);
+            rig.ZoomAt(wheel,Vector2.one*.5f,1f,1f);
+            rig.ResizeTactical(height,768);
+            Assert.That(rig.Zoom,Is.EqualTo(expected).Within(.001f));
+        }
+
         /// <summary>Clamp zoom to the tactical range even with repeated scroll events.</summary>
         [Test]
         public void ZoomLimits()
