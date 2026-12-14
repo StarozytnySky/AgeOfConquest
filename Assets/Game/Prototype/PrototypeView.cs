@@ -716,7 +716,7 @@ namespace Aoc.Prototype
             if (paused)
             {
                 if (PendingTerrainChunks > 0 || PendingTerrainEvictions > 0) RefreshViews();
-                else chunkRenderer.Refresh(view);
+                else RefreshTerrainChunks();
             }
             UpdateEnvironment();
             float spriteDepthScale = IsStrategicView ? 1f : ClassicSpriteDepth.Scale(view, match.World);
@@ -1376,7 +1376,7 @@ namespace Aoc.Prototype
             dragging = false;
             cameraRig.FitStrategic(view.aspect, StrategicViewport());
             cameraRig.Apply(view);
-            chunkRenderer.Refresh(view);
+            RefreshTerrainChunks();
             strategicDirty = true;
             RefreshStrategic();
         }
@@ -1960,9 +1960,17 @@ namespace Aoc.Prototype
             Debug.Log(FormattableString.Invariant($"AOC frame sample: generated world={renderStressWorld}; units={match.UnitCount}; alive={match.TotalLivingCount}; ECS storage={useEcsUnitStorage}; entities graphics={armyRenderer != null}; low LOD={armyRenderer?.LowDetailCount ?? 0}; mean={sum / frameCount:F3} ms; p95={frameSamples[284]:F3} ms; max={frameSamples[299]:F3} ms; resolution={Screen.width}x{Screen.height}; terrain={ResidentVisibleTerrainChunks}/{VisibleTerrainChunks}; terrain builds={TotalTerrainBuilds}; cache hits={TerrainCacheHits}; vegetation batches={VegetationBatches}; overlay meshes={ResidentOverlayMeshes}. Includes frame cap/VSync."));
         }
 
+        /// <summary>Refresh terrain residency with the current tactical architecture footprint.</summary>
+        private void RefreshTerrainChunks()
+        {
+            if (classicSettlements != null) classicSettlements.VisualScale = fidelitySpriteScale;
+            chunkVisibility.SetArchitectureOverhang(IsStrategicView ? 0f : (classicSettlements?.PresentationOverhang ?? 0f));
+            chunkRenderer.Refresh(view);
+        }
+
         private void RefreshViews()
         {
-            chunkRenderer.Refresh(view);
+            RefreshTerrainChunks();
             fogRenderer?.Refresh();
             if (TerritoryOverlayVisible) territoryRenderer.Refresh();
             if (IsStrategicView && !strategicDirty && strategicTick == match.Tick) return;

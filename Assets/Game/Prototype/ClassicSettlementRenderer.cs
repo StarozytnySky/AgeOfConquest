@@ -138,6 +138,7 @@ namespace Aoc.Prototype
             4L * (wallBodies.Width * wallBodies.Height + wallSilhouettes.Width * wallSilhouettes.Height) : 0L;
         private readonly LocalClassicShadowPack shadowPack;
         private readonly LocalClassicShadowPack.Atlas shadowAtlas;
+        private readonly float architectureShadowRadius;
         private readonly Matrix4x4[] shadowCards = new Matrix4x4[Capacity];
         private readonly Vector4[] shadowFrames = new Vector4[Capacity];
         public int VisibleCount { get; private set; }
@@ -148,6 +149,29 @@ namespace Aoc.Prototype
         internal int CompactShadowAtlases => shadowPack?.SingleChannelCount ?? 0;
         internal float VisualScale { get; set; } = 1f;
         private float EffectivePixelsPerUnit => local.PixelsPerUnit / VisualScale;
+
+        /// <summary>Bound projected architecture overhang from the loaded body and shadow crops,
+        /// including optional preview atlases. The packaged reference art retains its existing envelope.</summary>
+        internal float PresentationOverhang
+        {
+            get
+            {
+                if (local == null) return 0f;
+                float radius = Mathf.Max(local.MaximumCropRadius, architectureShadowRadius);
+                if (UsesDirectionalWalls)
+                    radius = Mathf.Max(radius, Mathf.Max(wallBodies.MaximumCropRadius, wallSilhouettes.MaximumCropRadius));
+                if (UsesServiceLayers)
+                    radius = Mathf.Max(radius, Mathf.Max(serviceBodies.MaximumCropRadius, serviceShadows.MaximumCropRadius));
+                radius = Mathf.Max(radius, nativeBodies?.MaximumCropRadius ?? 0f);
+                radius = Mathf.Max(radius, nativeShadows?.MaximumCropRadius ?? 0f);
+                radius = Mathf.Max(radius, nativeMotion?.MaximumCropRadius ?? 0f);
+                radius = Mathf.Max(radius, nativeWreck?.MaximumCropRadius ?? 0f);
+                radius = Mathf.Max(radius, nativeFish?.MaximumCropRadius ?? 0f);
+                if (CenterLayerPreview) radius = Mathf.Max(radius, centerLayers?.MaximumCropRadius ?? 0f);
+                if (VegetationPreview) radius = Mathf.Max(radius, nativeVegetation?.MaximumCropRadius ?? 0f);
+                return radius * VisualScale + Mathf.Abs(bodyLift) + .02f;
+            }
+        }
         private readonly float bodyLift;
 
         /// <summary>Load the original asset pack; failure allows the existing legacy buildings to remain visible.</summary>
@@ -180,6 +204,10 @@ namespace Aoc.Prototype
                     material.SetFloat("_IndexedTeam", 1);
                     shadowPack = new LocalClassicShadowPack(shader, compact: compactShadows);
                     shadowAtlas = shadowPack.Architecture(LocalClassicArchitecturePack.Season(match.Environment.Season),local.PixelsPerUnit);
+                    if (shadowAtlas != null)
+                        foreach (var shadow in shadowAtlas.Data.entries)
+                            architectureShadowRadius = Mathf.Max(architectureShadowRadius,
+                                LocalClassicArchitecturePack.CropRadius(shadow.left, shadow.top, shadow.width, shadow.height, local.PixelsPerUnit));
                     if (LocalClassicArchitecturePack.HasFortificationPack(match.Environment.Season))
                     {
                         if (LocalClassicArchitecturePack.HasWallLayers(match.Environment.Season))
@@ -400,14 +428,19 @@ namespace Aoc.Prototype
                     size = 2f * Mathf.Max(Mathf.Max(Mathf.Abs(entry.left), Mathf.Abs(entry.left + entry.width)),
                         Mathf.Max(Mathf.Abs(entry.top), Mathf.Abs(entry.top + entry.height))) / EffectivePixelsPerUnit;
                 }
+                int style=LocalClassicArchitecturePack.SiteIndex(state.Kind,nations[i]);
+                bool layered = CenterLayerPreview && entry != null && style < 4;
+                // Independent layers can extend farther than the composite fallback crop.
+                if (layered) size = Mathf.Max(size, 2f * centerLayers.MaximumCropRadius * VisualScale);
+                if (shadowAtlas != null && camera.transform.forward.y < -.05f)
+                    size = Mathf.Max(size, 2f * architectureShadowRadius * VisualScale + .1f);
                 Vector3 viewport = camera.WorldToViewportPoint(anchor);
                 float yMargin = size / (2f * camera.orthographicSize);
                 float xMargin = yMargin / Mathf.Max(.01f, camera.aspect);
                 if (viewport.z <= 0 || viewport.x < -xMargin || viewport.x > 1 + xMargin ||
                     viewport.y < -yMargin || viewport.y > 1 + yMargin) continue;
                 VisibleCount++;
-                int style=LocalClassicArchitecturePack.SiteIndex(state.Kind,nations[i]);
-                if (CenterLayerPreview && entry != null && style < 4)
+                if (layered)
                     visibleLayeredCenters.Add(i);
                 else
                 {

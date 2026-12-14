@@ -20,6 +20,16 @@ namespace Aoc.Tests
         public void SiteMapping(SettlementKind kind, int nation, int expected) =>
             Assert.That(LocalClassicArchitecturePack.SiteIndex(kind, nation), Is.EqualTo(expected));
 
+        /// <summary>Both positive and negative crop offsets contribute to conservative world-space reach.</summary>
+        [TestCase(-30,-40,60,80,10f,5f)]
+        [TestCase(30,40,30,40,20f,5f)]
+        [TestCase(-60,-80,10,10,25f,4f)]
+        public void CropRadiusIncludesOffset(int left, int top, int width, int height, float scale, float expected)
+        {
+            var entry = new LocalClassicArchitecturePack.Entry { left=left, top=top, width=width, height=height };
+            Assert.That(entry.CropRadius(scale), Is.EqualTo(expected).Within(.0001f));
+        }
+
         /// <summary>Build a valid synthetic descriptor with separated entries.</summary>
         private static LocalClassicArchitecturePack.Descriptor Descriptor()
         {

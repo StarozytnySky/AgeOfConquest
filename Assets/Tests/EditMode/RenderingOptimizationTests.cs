@@ -62,6 +62,56 @@ namespace Aoc.Tests
             finally { Object.DestroyImmediate(obj); }
         }
 
+        /// <summary>Large architecture keeps its off-screen anchor chunk eligible without delaying direct-view chunks.</summary>
+        [Test]
+        public void ArchitectureOverhangExpandsAndRestoresVisibility()
+        {
+            var world = WorldLayout.FromScale(8);
+            var view = new WorldChunkVisibility(world);
+            var obj = new GameObject("Architecture guard band test");
+            try
+            {
+                var camera = obj.AddComponent<Camera>();
+                camera.orthographic = true; camera.orthographicSize = 10f; camera.aspect = 1f;
+                camera.farClipPlane = 1000f;
+                obj.transform.SetPositionAndRotation(new Vector3(0, 100, 0), Quaternion.Euler(90, 0, 0));
+                int edge = world.ChunkAt(new Position(40000, 0));
+                view.Refresh(camera);
+                int initialCount = view.Count, revision = view.Revision;
+                var physicalBounds = view.BoundsAt(edge);
+                Assert.That(view.Contains(edge), Is.False);
+                var direct = new System.Collections.Generic.HashSet<int>();
+                for (int i = 0; i < initialCount; i++) direct.Add(view.At(i));
+
+                view.SetArchitectureOverhang(30f);
+                view.Refresh(camera);
+                Assert.That(view.Contains(edge), Is.True);
+                Assert.That(view.Count, Is.GreaterThan(initialCount));
+                Assert.That(view.Revision, Is.GreaterThan(revision));
+                Assert.That(view.BoundsAt(edge), Is.EqualTo(physicalBounds));
+                for (int i = 0; i < initialCount; i++)
+                    Assert.That(direct.Contains(view.At(i)), Is.True);
+
+                revision = view.Revision;
+                view.SetArchitectureOverhang(30f);
+                view.Refresh(camera);
+                Assert.That(view.Revision, Is.EqualTo(revision));
+                view.SetArchitectureOverhang(0f);
+                view.Refresh(camera);
+                Assert.That(view.Contains(edge), Is.False);
+                Assert.That(view.Count, Is.EqualTo(initialCount));
+            }
+            finally { Object.DestroyImmediate(obj); }
+        }
+
+        /// <summary>Reject invalid overhang values instead of corrupting the shared culling snapshot.</summary>
+        [TestCase(-1f)] [TestCase(float.NaN)] [TestCase(float.PositiveInfinity)]
+        public void InvalidArchitectureOverhangIsRejected(float radius)
+        {
+            var view = new WorldChunkVisibility(WorldLayout.Prototype);
+            Assert.Throws<System.ArgumentOutOfRangeException>(() => view.SetArchitectureOverhang(radius));
+        }
+
         /// <summary>The cosmetic arrow path clamps endpoints and does not change the stored target.</summary>
         [TestCase(-1f,0,0)]
         [TestCase(.5f,500,1000)]

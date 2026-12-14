@@ -29,6 +29,10 @@ namespace Aoc.Prototype
             public int x, y, width, height, left, top;
             public int wallIndex, layerIndex, sortX, sortY, layerZ;
 
+            /// <summary>Conservative distance from the XML origin to the farthest crop corner in world units.</summary>
+            internal float CropRadius(float pixelsPerUnit) =>
+                LocalClassicArchitecturePack.CropRadius(left, top, width, height, pixelsPerUnit);
+
             /// <summary>Convert top-down image coordinates to Unity UVs with half-texel inset.</summary>
             internal Vector4 Frame(int atlasWidth, int atlasHeight) =>
                 new Vector4((x + .5f) / atlasWidth, (atlasHeight - y - height + .5f) / atlasHeight,
@@ -72,6 +76,14 @@ namespace Aoc.Prototype
                 origin + camera.transform.up * (-top / pixelsPerUnit + .3f);
         }
 
+        /// <summary>Measure the farthest crop corner in the source image plane, including an off-center origin.</summary>
+        internal static float CropRadius(int left, int top, int width, int height, float pixelsPerUnit)
+        {
+            float x = Mathf.Max(Mathf.Abs(left), Mathf.Abs((float)left + width));
+            float y = Mathf.Max(Mathf.Abs(top), Mathf.Abs((float)top + height));
+            return Mathf.Sqrt(x * x + y * y) / pixelsPerUnit;
+        }
+
         /// <summary>Approximate a source sort point on the ground plane without moving the projected crop.</summary>
         internal static float SortDepthOffset(Camera camera, float pixelsPerUnit, int sortY) =>
             camera.orthographic && camera.transform.forward.y < -.05f
@@ -94,10 +106,17 @@ namespace Aoc.Prototype
         internal bool HasMapObjects => descriptor.schema == 2;
         internal bool IsLayered => descriptor.schema == 4;
         internal int EntryCount => descriptor.entries.Length;
+        internal float MaximumCropRadius { get; }
 
-        /// <summary>Take ownership of the validated texture.</summary>
+        /// <summary>Take ownership of the validated texture and cache the conservative body overhang once.</summary>
         private LocalClassicArchitecturePack(Descriptor descriptor, Texture2D texture)
-        { this.descriptor = descriptor; Texture = texture; }
+        {
+            this.descriptor = descriptor; Texture = texture;
+            float radius = 0f;
+            foreach (var entry in descriptor.entries)
+                radius = Mathf.Max(radius, entry.CropRadius(PixelsPerUnit));
+            MaximumCropRadius = radius;
+        }
 
         /// <summary>AS is the shared non-winter source art; W is the original winter variant.</summary>
         internal static string Season(WorldSeason season) => season == WorldSeason.Winter ? "W" : "AS";

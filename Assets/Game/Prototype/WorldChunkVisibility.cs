@@ -8,13 +8,14 @@ namespace Aoc.Prototype
     public sealed class WorldChunkVisibility
     {
         private readonly Bounds[] bounds;
-        private readonly bool[] visible;
+        private readonly bool[] visible, directlyVisible;
         private readonly int[] ordered;
         private readonly float[] distances;
         private readonly Plane[] planes = new Plane[6];
         private readonly DistanceOrder comparer;
         private Matrix4x4 lastMatrix;
         private bool hasMatrix;
+        private float architectureOverhang;
         public int Count { get; private set; }
         public int Revision { get; private set; }
         public int ChunkCount => bounds.Length;
@@ -23,8 +24,8 @@ namespace Aoc.Prototype
         public WorldChunkVisibility(WorldLayout world)
         {
             bounds = new Bounds[world.ChunkCount];
-            visible = new bool[bounds.Length]; ordered = new int[bounds.Length];
-            distances = new float[bounds.Length]; comparer = new DistanceOrder(distances);
+            visible = new bool[bounds.Length]; directlyVisible = new bool[bounds.Length]; ordered = new int[bounds.Length];
+            distances = new float[bounds.Length]; comparer = new DistanceOrder(distances, directlyVisible);
             for (int i = 0; i < bounds.Length; i++)
             {
                 world.GetChunkBounds(i, out Position min, out Position max);
@@ -33,7 +34,20 @@ namespace Aoc.Prototype
             }
         }
 
-        /// <summary>Refresh only on a changed culling matrix; order visible chunks nearest the screen center first.</summary>
+        /// <summary>Invalidate the snapshot when architecture can extend beyond the normal chunk envelope.
+        /// Do not alter the physical chunk bounds used by other presentation layers.</summary>
+        internal void SetArchitectureOverhang(float radius)
+        {
+            if (float.IsNaN(radius) || float.IsInfinity(radius) || radius < 0f)
+                throw new ArgumentOutOfRangeException(nameof(radius));
+            // The base bounds already include four world units horizontally.
+            float extra = Mathf.Max(0f, radius - 4f);
+            if (extra == architectureOverhang) return;
+            architectureOverhang = extra;
+            hasMatrix = false;
+        }
+
+        /// <summary>Refresh on changed culling matrix or overhang; prioritize normal visible chunks over the guard band.</summary>
         public void Refresh(Camera camera)
         {
             Matrix4x4 matrix = camera.cullingMatrix;
@@ -46,7 +60,14 @@ namespace Aoc.Prototype
                 ? ray.GetPoint(-ray.origin.y / ray.direction.y) : camera.transform.position;
             for (int i = 0; i < bounds.Length; i++)
             {
-                visible[i] = GeometryUtility.TestPlanesAABB(planes, bounds[i]);
+                directlyVisible[i] = GeometryUtility.TestPlanesAABB(planes, bounds[i]);
+                visible[i] = directlyVisible[i];
+                if (!visible[i] && architectureOverhang > 0f)
+                {
+                    Bounds expanded = bounds[i];
+                    expanded.Expand(2f * architectureOverhang);
+                    visible[i] = GeometryUtility.TestPlanesAABB(planes, expanded);
+                }
                 if (!visible[i]) continue;
                 ordered[Count++] = i;
                 Vector3 delta = bounds[i].center - center;
@@ -68,9 +89,12 @@ namespace Aoc.Prototype
         private sealed class DistanceOrder : System.Collections.Generic.IComparer<int>
         {
             private readonly float[] distances;
-            public DistanceOrder(float[] distances) => this.distances = distances;
+            private readonly bool[] directlyVisible;
+            public DistanceOrder(float[] distances, bool[] directlyVisible)
+            { this.distances = distances; this.directlyVisible = directlyVisible; }
             public int Compare(int a, int b)
             {
+                if (directlyVisible[a] != directlyVisible[b]) return directlyVisible[a] ? -1 : 1;
                 int order = distances[a].CompareTo(distances[b]);
                 return order != 0 ? order : a.CompareTo(b);
             }
