@@ -4,6 +4,7 @@ using Aoc.Simulation;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
 namespace Aoc.Tests
@@ -43,6 +44,68 @@ namespace Aoc.Tests
                 Object.Destroy(shared);
             }
             yield return null;
+        }
+
+        /// <summary>Additive setup cannot alter the menu lighting; activation applies the match lighting
+        /// even when the sampled time has not changed, and repeated disposal restores the captured state.</summary>
+        [UnityTest]
+        public IEnumerator EnvironmentLightingBelongsToActiveMatchScene()
+        {
+            Scene original = SceneManager.GetActiveScene();
+            var oldMode = RenderSettings.ambientMode;
+            var oldColor = RenderSettings.ambientLight;
+            var menuColor = new Color(.15f,.25f,.35f);
+            var matchColor = new Color(.22f,.33f,.44f);
+            Scene matchScene = SceneManager.CreateScene("Environment lighting lifecycle");
+            GameObject host = null;
+            EnvironmentPresentation environment = null;
+            AsyncOperation unload = null;
+            try
+            {
+                Assert.That(SceneManager.SetActiveScene(original),Is.True);
+                RenderSettings.ambientMode = AmbientMode.Flat;
+                RenderSettings.ambientLight = menuColor;
+                host = new GameObject("Environment scene host");
+                SceneManager.MoveGameObjectToScene(host,matchScene);
+                var camera = host.AddComponent<Camera>();
+                camera.enabled = false;
+                var lightObject = new GameObject("Environment test light");
+                SceneManager.MoveGameObjectToScene(lightObject,matchScene);
+                lightObject.transform.SetParent(host.transform,false);
+                var sun = lightObject.AddComponent<Light>();
+                var state = new EnvironmentState(WorldSeason.Spring,WorldWeather.Clear,720,1000,250);
+                environment = new EnvironmentPresentation(camera,sun,1);
+                environment.Apply(state,0,false,false,false);
+                Assert.That(RenderSettings.ambientMode,Is.EqualTo(AmbientMode.Flat));
+                Assert.That(Vector4.Distance(RenderSettings.ambientLight,menuColor),Is.LessThan(.0001f));
+                Assert.That(SceneManager.SetActiveScene(matchScene),Is.True);
+                RenderSettings.ambientMode = AmbientMode.Flat;
+                RenderSettings.ambientLight = matchColor;
+                environment.Apply(state,0,false,false,false);
+                Assert.That(Vector4.Distance(RenderSettings.ambientLight,new Color(.62f,.62f,.62f)),Is.LessThan(.0001f));
+                Assert.That(SceneManager.SetActiveScene(original),Is.True);
+                environment.Apply(state,0,false,false,false);
+                Assert.That(Vector4.Distance(RenderSettings.ambientLight,menuColor),Is.LessThan(.0001f));
+                Assert.That(SceneManager.SetActiveScene(matchScene),Is.True);
+                environment.Apply(state,0,false,false,false);
+                Assert.That(Vector4.Distance(RenderSettings.ambientLight,new Color(.62f,.62f,.62f)),Is.LessThan(.0001f));
+                environment.Dispose();
+                environment.Dispose();
+                Assert.That(RenderSettings.ambientMode,Is.EqualTo(AmbientMode.Flat));
+                Assert.That(Vector4.Distance(RenderSettings.ambientLight,matchColor),Is.LessThan(.0001f));
+                Assert.That(SceneManager.SetActiveScene(original),Is.True);
+                Assert.That(Vector4.Distance(RenderSettings.ambientLight,menuColor),Is.LessThan(.0001f));
+            }
+            finally
+            {
+                environment?.Dispose();
+                SceneManager.SetActiveScene(original);
+                RenderSettings.ambientMode = oldMode;
+                RenderSettings.ambientLight = oldColor;
+                if (host != null) Object.Destroy(host);
+                if (matchScene.isLoaded) unload = SceneManager.UnloadSceneAsync(matchScene);
+            }
+            if (unload != null) yield return unload;
         }
 
         /// <summary>Environment time freezes during pause; strategic and reduced-effects modes suppress precipitation.</summary>

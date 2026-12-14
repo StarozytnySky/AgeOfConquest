@@ -875,7 +875,7 @@ namespace Aoc.Prototype
             if (!Application.isFocused)
             {
                 dragging = minimapDrag = false;
-                armedCommand = -1;
+                armedCommand = tooltipCommand = -1;
                 TryCancelHudTarget(); formationMenuHero = -1;
                 cameraRig.Stop();
                 return;
@@ -899,7 +899,7 @@ namespace Aoc.Prototype
                 if (mouse != null && (mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame)) localAudio?.Click();
                 cameraRig.Stop(); return;
             }
-            if (mouse == null) { dragging = minimapDrag = false; armedCommand = -1; }
+            if (mouse == null) { dragging = minimapDrag = false; armedCommand = tooltipCommand = -1; }
             if (mouse != null && !dragging && mouse.leftButton.wasPressedThisFrame)
             {
                 armedCommand = inside ? HitHudCommand(BattleLayout.PanelPoint(point)) : -1;
@@ -1074,6 +1074,12 @@ namespace Aoc.Prototype
                 dragEnd = new Vector2(Mathf.Clamp(point.x, rect.xMin, rect.xMax), Mathf.Clamp(point.y, rect.yMin, rect.yMax));
                 if (mouse.leftButton.wasReleasedThisFrame)
                 {
+                    // A short world click must not become a pick beneath an opaque HUD or outside the viewport.
+                    if (!ClassicBattleLayout.AcceptSelectionRelease(dragStart, point, dragEnd, inside, overHud))
+                    {
+                        dragging = false;
+                        return;
+                    }
                     bool additive = keys != null && (keys.leftShiftKey.isPressed || keys.rightShiftKey.isPressed);
                     pendingTransport = TransportAction.None; pendingTactical = TacticalOrderMode.None; pendingWrath = false; pendingRitual = null;
                     TryCancelHudTarget(); formationMenuHero = -1;
@@ -1489,11 +1495,14 @@ namespace Aoc.Prototype
         /// <summary>Cancel transient drag and camera motion when application focus is lost.</summary>
         private void OnApplicationFocus(bool focused)
         {
+            dragging = minimapDrag = false;
+            armedCommand = tooltipCommand = -1;
+            cameraRig?.Stop();
+            suppressInputThroughFrame = Time.frameCount + 1;
             if (focused) return;
             ResetClassicCursor();
-            dragging = false;
-            armedCommand = -1;
-            cameraRig?.Stop();
+            TryCancelHudTarget();
+            formationMenuHero = -1;
         }
 
         /// <summary>Get the home settlement center, or the map center for isolated benchmarks.</summary>
@@ -1591,7 +1600,7 @@ namespace Aoc.Prototype
             strategicDirty = true;
             if (IsStrategicView)
             {
-                strategicRenderer.PickSelection(point, DragRect(dragStart, point), (dragStart - point).sqrMagnitude < 64, view, match);
+                strategicRenderer.PickSelection(point, DragRect(dragStart, point), ClassicBattleLayout.IsSelectionClick(dragStart, point), view, match);
                 for (int i = 0; i < match.UnitCount; i++)
                 {
                     UnitState unit = match.UnitAt(i);
@@ -1599,7 +1608,7 @@ namespace Aoc.Prototype
                         selection.Add(unit.Id);
                 }
             }
-            else if ((dragStart - point).sqrMagnitude < 64)
+            else if (ClassicBattleLayout.IsSelectionClick(dragStart, point))
             {
                 int id = PickUnit(point, -2);
                 if (id >= 0 && selectedIds.Add(id)) selection.Add(id);
@@ -1617,7 +1626,7 @@ namespace Aoc.Prototype
                         selection.Add(unit.Id);
                 }
             }
-            if (selection.Count == 0 && !additive && (dragStart - point).sqrMagnitude < 64)
+            if (selection.Count == 0 && !additive && ClassicBattleLayout.IsSelectionClick(dragStart, point))
                 { if (!SelectStructureAt(point)) selectedSettlement = PickKnownSettlement(point); }
             if (selection.Count > 0) selectedSettlement = -1;
             match.ExpandHeroSelection(0, selection, selectedIds);
@@ -2242,24 +2251,15 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Use Unit.SC.XML's four value rows and Hero.SC.XML's average-food override.
-        /// The average uses currently controlled selection members, not hidden or unrelated units.</summary>
+        /// The average uses the owned commander and currently controllable roster, not the current selection.</summary>
         private void DrawNativeCombatValues(ClassicBattleLayout layout, UnitState unit, bool hero)
         {
             int level = ClassicProgression.Level(unit.Experience), effective = match.EffectiveLevel(unit);
             var stats = ClassicCombat.EquippedStats(unit);
             var definition = ClassicUnitCatalog.Get(unit.ClassId);
             string food = $"{unit.Food}/{ClassicSupply.FoodCapacity(unit.ClassId)}";
-            if (hero)
-            {
-                long total = 0; int count = 0;
-                foreach (int id in selection)
-                {
-                    if (!match.TryGetUnit(id,out UnitState member) || !match.CanControlUnit(0,member) ||
-                        ClassicSupply.FoodCapacity(member.ClassId) == 0) continue;
-                    total += member.Food; count++;
-                }
-                if (count > 0) food = $"{(double)total/count:F1}/20 avg";
-            }
+            if (hero && match.TryGetHeroArmyFood(0,unit.Id,out long total,out long capacity,out int count))
+                food = $"{(double)total/count:F1}/{(double)capacity/count:0.#} avg";
             DrawNativeValue(layout.SelectionValueRow(0,true),"level",$"{L("Level")}: {level}" + (effective>level?$" (+{effective-level})":""));
             DrawNativeValue(layout.SelectionValueRow(1,true),definition.DamageType == DamageType.Pierce ? "piercing" : "attack",
                 $"{L("Attack")}: {stats.MinAttack}-{stats.MaxAttack}");

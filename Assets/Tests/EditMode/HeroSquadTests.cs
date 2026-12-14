@@ -62,6 +62,37 @@ namespace Aoc.Tests
             Assert.That(max,Is.EqualTo(match.GetUnitSpec(second).Health));
         }
 
+        /// <summary>Army food follows current roster membership, not selection or foreign units.</summary>
+        [Test]
+        public void ArmyFoodTracksCommanderAndOwnedRoster()
+        {
+            using var match = new Match(classicRules:true);
+            Assert.That(match.TryGetUnit(0,out var hero),Is.True);
+            Assert.That(match.TryGetHeroArmyFood(0,0,out long food,out long max,out int count),Is.True);
+            Assert.That(food,Is.EqualTo(hero.Food));
+            Assert.That(max,Is.EqualTo(ClassicSupply.FoodCapacity(hero.ClassId)));
+            Assert.That(count,Is.EqualTo(1));
+            match.QueueHeroAttach(0,0,new[] { 1,4,10 });
+            match.Step();
+            Assert.That(match.TryGetUnit(0,out hero),Is.True);
+            Assert.That(match.TryGetUnit(1,out var first),Is.True);
+            Assert.That(match.TryGetUnit(4,out var second),Is.True);
+            Assert.That(match.TryGetHeroArmyFood(0,0,out food,out max,out count),Is.True);
+            Assert.That(count,Is.EqualTo(3));
+            Assert.That(food,Is.EqualTo((long)hero.Food+first.Food+second.Food));
+            Assert.That(max,Is.EqualTo((long)ClassicSupply.FoodCapacity(hero.ClassId)+
+                ClassicSupply.FoodCapacity(first.ClassId)+ClassicSupply.FoodCapacity(second.ClassId)));
+            Assert.That(match.TryGetHeroArmyFood(1,0,out food,out max,out count),Is.False);
+            Assert.That(food,Is.Zero); Assert.That(max,Is.Zero); Assert.That(count,Is.Zero);
+            match.QueueHeroDetach(0,0,new[] { 1 });
+            match.Step();
+            Assert.That(match.TryGetUnit(0,out hero),Is.True);
+            Assert.That(match.TryGetUnit(4,out second),Is.True);
+            Assert.That(match.TryGetHeroArmyFood(0,0,out food,out max,out count),Is.True);
+            Assert.That(count,Is.EqualTo(2));
+            Assert.That(food,Is.EqualTo((long)hero.Food+second.Food));
+        }
+
         /// <summary>Right-clicking a friendly commander queues selected soldiers, without selecting the hero first.</summary>
         [Test]
         public void ContextualAttachAcceptsSoldiersOnly()

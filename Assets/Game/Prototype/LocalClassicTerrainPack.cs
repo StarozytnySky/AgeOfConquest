@@ -137,7 +137,12 @@ namespace Aoc.Prototype
         internal static int WaterFrameAt(float phase)
         {
             if (float.IsNaN(phase) || float.IsInfinity(phase) || phase <= 0f) return 0;
-            return Mathf.Min(WaterFrameCount - 1, Mathf.FloorToInt((phase % (WaterFrameCount / WaterFramesPerSecond)) * WaterFramesPerSecond));
+            // Scale before wrapping: at 20 Hz, subtracting whole two-second cycles first can
+            // round a frame boundary down (e.g. tick 52 / 20f -> 2.5999999f).
+            float frames = phase * WaterFramesPerSecond;
+            if (float.IsInfinity(frames))
+                frames = (phase % (WaterFrameCount / WaterFramesPerSecond)) * WaterFramesPerSecond;
+            return Mathf.FloorToInt(frames % WaterFrameCount);
         }
 
         /// <summary>Bind the current shallow and deep water frames without allocating textures or modifying geometry.</summary>

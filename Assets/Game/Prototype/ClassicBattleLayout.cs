@@ -157,6 +157,17 @@ namespace Aoc.Prototype
             return new Rect(slot.center.x - size / 2, slot.center.y - size / 2, size, size);
         }
 
+        /// <summary>Use the same existing eight-pixel threshold for tactical and strategic picking.</summary>
+        internal static bool IsSelectionClick(Vector2 start, Vector2 end) =>
+            (start - end).sqrMagnitude < 64f;
+
+        /// <summary>Reject clicks over HUD or outside the viewport; preserve deliberate marquee drags
+        /// whose endpoint is clamped to the playable area.</summary>
+        internal static bool AcceptSelectionRelease(Vector2 start, Vector2 rawEnd, Vector2 clampedEnd,
+            bool insideViewport, bool overHud) =>
+            !IsSelectionClick(start, clampedEnd) ||
+            (IsSelectionClick(start, rawEnd) && insideViewport && !overHud);
+
         /// <summary>Convert a minimap panel point into normalized map coordinates with north at the top.</summary>
         public static Vector2 MinimapCoordinates(Rect image, Vector2 point) =>
             new Vector2(Mathf.Clamp01((point.x - image.xMin) / Mathf.Max(.001f, image.width)),

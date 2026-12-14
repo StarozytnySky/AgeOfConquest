@@ -115,6 +115,43 @@ namespace Aoc.Tests
             finally { Object.DestroyImmediate(obj); }
         }
 
+        /// <summary>Keep short picks out of HUD and preserve intentional clamped marquee selection.</summary>
+        [TestCase(3, 3, true, false, true)]
+        [TestCase(3, 3, true, true, false)]
+        [TestCase(3, 3, false, false, false)]
+        [TestCase(100, 4, true, true, false)]
+        [TestCase(100, 40, false, false, true)]
+        [TestCase(8, 8, true, true, true)]
+        public void SelectionReleaseRespectsHudAndClamping(int rawX, int clampedX, bool inside, bool hud, bool accepted)
+        {
+            Assert.That(ClassicBattleLayout.AcceptSelectionRelease(Vector2.zero, new Vector2(rawX,0),
+                new Vector2(clampedX,0),inside,hud),Is.EqualTo(accepted));
+        }
+
+        /// <summary>Focus changes invalidate both minimap and world pointer gestures before input resumes.</summary>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void FocusChangeClearsPointerCapture(bool focused)
+        {
+            var obj = new GameObject("Focus capture test");
+            try
+            {
+                var view = obj.AddComponent<PrototypeView>();
+                const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+                var type = typeof(PrototypeView);
+                foreach (string field in new[] { "dragging", "minimapDrag" })
+                    type.GetField(field,flags).SetValue(view,true);
+                type.GetField("armedCommand",flags).SetValue(view,3);
+                type.GetField("tooltipCommand",flags).SetValue(view,3);
+                type.GetMethod("OnApplicationFocus",flags).Invoke(view,new object[] { focused });
+                foreach (string field in new[] { "dragging", "minimapDrag" })
+                    Assert.That(type.GetField(field,flags).GetValue(view),Is.False);
+                Assert.That(type.GetField("armedCommand",flags).GetValue(view),Is.EqualTo(-1));
+                Assert.That(type.GetField("tooltipCommand",flags).GetValue(view),Is.EqualTo(-1));
+            }
+            finally { Object.DestroyImmediate(obj); }
+        }
+
         [Test]
         public void ScreenPointUsesBottomLeftOrigin()
         {

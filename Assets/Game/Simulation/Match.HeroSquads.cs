@@ -32,6 +32,33 @@ namespace Aoc.Simulation
             return maximum > 0;
         }
 
+        /// <summary>Read food and capacity for the owned commander and currently controllable attached
+        /// members, independent of the UI selection. The presentation decides how to display the average.</summary>
+        public bool TryGetHeroArmyFood(int faction, int heroId, out long food, out long maximum, out int count)
+        {
+            food = maximum = 0; count = 0;
+            if (HeroCapacity(faction, heroId) == 0 || !TryGetUnit(heroId, out UnitState hero)) return false;
+            AddArmyFood(hero, ref food, ref maximum, ref count);
+            if (heroSquads.Find(heroId) is HeroSquadRoster.Squad squad)
+                foreach (int id in squad.Members)
+                {
+                    if (id == heroId || !TryGetUnit(id, out UnitState member) || member.Faction != faction ||
+                        !CanControlUnit(faction, member)) continue;
+                    AddArmyFood(member, ref food, ref maximum, ref count);
+                }
+            return count > 0;
+        }
+
+        /// <summary>Include only supply-using units and use the actual class-specific capacity.</summary>
+        private static void AddArmyFood(UnitState unit, ref long food, ref long maximum, ref int count)
+        {
+            int capacity = ClassicSupply.FoodCapacity(unit.ClassId);
+            if (capacity <= 0) return;
+            food += unit.Food;
+            maximum += capacity;
+            count++;
+        }
+
         /// <summary>Read the formation of an owned commander; unassigned heroes use Horse Wings.</summary>
         public HeroFormation GetHeroFormation(int faction, int heroId) => HeroCapacity(faction, heroId) > 0
             ? heroSquads.Find(heroId)?.Formation ?? HeroFormation.HorseWings : HeroFormation.HorseWings;

@@ -65,9 +65,28 @@ namespace Aoc.Tests
         [TestCase(1.95f, 9)]
         [TestCase(2f, 0)]
         [TestCase(2.5f, 2)]
+        [TestCase(2.6f, 3)]
+        [TestCase(2.8f, 4)]
+        [TestCase(3.6f, 8)]
+        [TestCase(3599.8f, 9)]
+        [TestCase(float.NaN, 0)]
+        [TestCase(float.PositiveInfinity, 0)]
         [TestCase(-1f, 0)]
         public void WaterAnimationFrame(float phase, int expected) =>
             Assert.That(LocalClassicTerrainPack.WaterFrameAt(phase), Is.EqualTo(expected));
+
+        /// <summary>Every sample of the bounded one-hour simulation presentation clock keeps the
+        /// provisional five-frame-per-second water cadence, including exact frame boundaries.</summary>
+        [Test]
+        public void WaterAnimationMatchesSimulationTickBoundaries()
+        {
+            for (int tick=0; tick<3600*Match.TicksPerSecond; tick++)
+            {
+                int expected = tick / (Match.TicksPerSecond/5) % 10;
+                int actual = LocalClassicTerrainPack.WaterFrameAt(tick/(float)Match.TicksPerSecond);
+                if (actual != expected) Assert.Fail($"Water tick {tick}: expected {expected}, got {actual}");
+            }
+        }
 
         /// <summary>Exact 200ms decor rows loop independently and freeze at their first frame.</summary>
         [TestCase(0,5,0,false,0)]

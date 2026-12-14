@@ -13,8 +13,9 @@ namespace Aoc.Prototype
         private readonly Camera camera;
         private readonly Light sun;
         private readonly Scene scene;
-        private readonly Color previousAmbient;
-        private readonly AmbientMode previousMode;
+        private Color previousAmbient;
+        private AmbientMode previousMode;
+        private bool ambientCaptured, ambientApplied, disposed;
         private readonly GameObject precipitation;
         private readonly Mesh mesh;
         private readonly Material material;
@@ -32,47 +33,58 @@ namespace Aoc.Prototype
         public EnvironmentPresentation(Camera camera, Light sun, int seed)
         {
             this.camera = camera; this.sun = sun; scene = camera.gameObject.scene;
-            previousAmbient = RenderSettings.ambientLight; previousMode = RenderSettings.ambientMode;
-            RenderSettings.ambientMode = AmbientMode.Flat;
+            // RenderSettings belongs to the active scene; additive loading may still have the menu active.
+            // Defer capture and modification until our scene is active.
             if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return;
             Shader shader = Resources.Load<Shader>("AocWeatherParticles");
             if (shader == null || !shader.isSupported) return;
-            precipitation = new GameObject("Environmental precipitation");
-            precipitation.transform.SetParent(camera.transform, false);
-            precipitation.transform.localPosition = Vector3.forward * (camera.nearClipPlane + 1f);
-            mesh = new Mesh { name = "Bounded precipitation" }; mesh.MarkDynamic();
-            var indices = new int[ParticleCount * 6];
-            var random = new System.Random(seed);
-            for (int i = 0; i < ParticleCount; i++)
+            try
             {
-                x[i] = (float)random.NextDouble(); y[i] = (float)random.NextDouble(); speed[i] = .65f + (float)random.NextDouble() * .7f;
-                int v = i * 4, t = i * 6;
-                indices[t] = v; indices[t+1] = v+1; indices[t+2] = v+2;
-                indices[t+3] = v; indices[t+4] = v+2; indices[t+5] = v+3;
+                precipitation = new GameObject("Environmental precipitation");
+                if (precipitation.scene != scene) SceneManager.MoveGameObjectToScene(precipitation,scene);
+                precipitation.transform.SetParent(camera.transform, false);
+                precipitation.transform.localPosition = Vector3.forward * (camera.nearClipPlane + 1f);
+                mesh = new Mesh { name = "Bounded precipitation" }; mesh.MarkDynamic();
+                var indices = new int[ParticleCount * 6];
+                var random = new System.Random(seed);
+                for (int i = 0; i < ParticleCount; i++)
+                {
+                    x[i] = (float)random.NextDouble(); y[i] = (float)random.NextDouble(); speed[i] = .65f + (float)random.NextDouble() * .7f;
+                    int v = i * 4, t = i * 6;
+                    indices[t] = v; indices[t+1] = v+1; indices[t+2] = v+2;
+                    indices[t+3] = v; indices[t+4] = v+2; indices[t+5] = v+3;
+                }
+                mesh.vertices = vertices; mesh.triangles = indices;
+                mesh.bounds = new Bounds(Vector3.zero, new Vector3(3,3,1));
+                precipitation.AddComponent<MeshFilter>().sharedMesh = mesh;
+                material = new Material(shader);
+                var renderer = precipitation.AddComponent<MeshRenderer>(); renderer.sharedMaterial = material;
+                renderer.shadowCastingMode = ShadowCastingMode.Off; renderer.receiveShadows = false;
+                precipitation.SetActive(false);
             }
-            mesh.vertices = vertices; mesh.triangles = indices;
-            mesh.bounds = new Bounds(Vector3.zero, new Vector3(3,3,1));
-            precipitation.AddComponent<MeshFilter>().sharedMesh = mesh;
-            material = new Material(shader);
-            var renderer = precipitation.AddComponent<MeshRenderer>(); renderer.sharedMaterial = material;
-            renderer.shadowCastingMode = ShadowCastingMode.Off; renderer.receiveShadows = false;
-            precipitation.SetActive(false);
+            catch
+            {
+                Dispose();
+                throw;
+            }
         }
 
         /// <summary>Apply lighting and optional precipitation; returns the brightness used by custom surface shaders.</summary>
         public float Apply(EnvironmentState state, float phase, bool reduced, bool strategic, bool bright)
         {
+            if (disposed) throw new ObjectDisposedException(nameof(EnvironmentPresentation));
             int daylight = bright ? Math.Max(750, state.DaylightPermille) : state.DaylightPermille;
             float cloud = state.Weather == WorldWeather.Clear ? 1f : state.Weather == WorldWeather.Overcast ? .88f : .79f;
             float level = daylight / 1000f * cloud;
-            if (lastLight != daylight || lastWeather != state.Weather)
+            bool lightingChanged = lastLight != daylight || lastWeather != state.Weather;
+            if (lightingChanged)
             {
                 lastLight = daylight; lastWeather = state.Weather;
                 sun.intensity = Mathf.Lerp(.40f, 1.25f, level);
                 sun.color = Color.Lerp(new Color(.65f,.75f,1f), Color.white, level);
-                RenderSettings.ambientLight = Color.Lerp(new Color(.30f,.35f,.48f), new Color(.62f,.62f,.62f), level);
                 camera.backgroundColor = Color.Lerp(new Color(.035f,.055f,.09f), new Color(.10f,.14f,.17f), level);
             }
+            ApplyAmbient(level, lightingChanged);
             if (precipitation == null) return Mathf.Lerp(.55f,1f,level);
             bool visible = !reduced && !strategic && (state.Weather == WorldWeather.Rain || state.Weather == WorldWeather.Snow);
             if (precipitation.activeSelf != visible) precipitation.SetActive(visible);
@@ -100,14 +112,42 @@ namespace Aoc.Prototype
             return Mathf.Lerp(.55f,1f,level);
         }
 
+        /// <summary>Only modify the active match scene; reapply after a scene activation even when time is unchanged.</summary>
+        private void ApplyAmbient(float level, bool lightingChanged)
+        {
+            if (SceneManager.GetActiveScene() != scene)
+            {
+                ambientApplied = false;
+                return;
+            }
+            if (!ambientCaptured)
+            {
+                previousAmbient = RenderSettings.ambientLight;
+                previousMode = RenderSettings.ambientMode;
+                ambientCaptured = true;
+            }
+            if (!ambientApplied || lightingChanged)
+            {
+                RenderSettings.ambientMode = AmbientMode.Flat;
+                RenderSettings.ambientLight = Color.Lerp(new Color(.30f,.35f,.48f), new Color(.62f,.62f,.62f), level);
+                ambientApplied = true;
+            }
+        }
+
         /// <summary>Release match-owned resources without modifying an unrelated active scene's lighting.</summary>
         public void Dispose()
         {
-            if (SceneManager.GetActiveScene() == scene)
+            if (disposed) return;
+            disposed = true;
+            if (ambientCaptured && SceneManager.GetActiveScene() == scene)
             {
                 RenderSettings.ambientMode = previousMode; RenderSettings.ambientLight = previousAmbient;
             }
-            if (precipitation != null) UnityEngine.Object.Destroy(precipitation);
+            if (precipitation != null)
+            {
+                precipitation.SetActive(false);
+                UnityEngine.Object.Destroy(precipitation);
+            }
             if (mesh != null) UnityEngine.Object.Destroy(mesh);
             if (material != null) UnityEngine.Object.Destroy(material);
         }

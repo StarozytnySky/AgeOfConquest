@@ -272,6 +272,22 @@ namespace Aoc.Tests
             Assert.That(Mathf.Abs(twiceArea)*.5f, Is.EqualTo(expectedArea).Within(.0001f));
         }
 
+        /// <summary>Only visible living troops outside a camp may be marked; uprisings stay neutral.</summary>
+        [TestCase(10,true,false,FogState.Visible,2,true,2)]
+        [TestCase(10,true,true,FogState.Visible,2,true,-1)]
+        [TestCase(10,true,false,FogState.Visible,-1,true,-1)]
+        [TestCase(10,true,false,FogState.Remembered,2,false,-1)]
+        [TestCase(10,true,true,FogState.Unexplored,2,false,-1)]
+        [TestCase(10,false,false,FogState.Visible,2,false,-1)]
+        [TestCase(0,true,false,FogState.Visible,2,false,-1)]
+        public void TeutonMinimapMarkersRespectVisibility(int health,bool outside,bool uprising,FogState fog,
+            int campOwner,bool visible,int expectedOwner)
+        {
+            var troop = new TeutonTroopState { Health=health,Outside=outside,Uprising=uprising };
+            Assert.That(ClassicHudMinimap.TryTeutonMarker(troop,campOwner,fog,out int owner),Is.EqualTo(visible));
+            Assert.That(owner,Is.EqualTo(expectedOwner));
+        }
+
         [TestCase("GVillager", "gvillager")]
         [TestCase("GWVillager", "gwvillager")]
         [TestCase("RVillager", "rvillager")]

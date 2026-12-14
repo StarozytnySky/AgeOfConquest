@@ -145,16 +145,30 @@ namespace Aoc.Prototype
                 UnitState unit = match.UnitAt(i);
                 if (match.CanSeeUnit(0,unit)) Plot(unit.Position, Owner(match,unit.Faction), false);
             }
-            for (int i = 0; i < match.SettlementCount; i++)
-                if (match.TryGetKnownSettlement(0,i,out SettlementState site,out bool current))
-                    Plot(site.Position, current ? Owner(match,site.Owner) : new Color32(130,130,130,255), true);
             for (int i=0;i<match.NativeGuardCount;i++)
             {
                 var guard=match.NativeGuardAt(i);
                 if (guard.Alive && (match.Fog==null || match.Fog.At(0,guard.Position)==FogState.Visible))
                     Plot(guard.Position,Owner(match,-1),false);
             }
-            // TTENT declares a color minimap marker. Keep it strictly fog-filtered; never expose hidden troops.
+            // Deployed troops can be visible even when their camp is outside the player's sight.
+            for (int i=0;i<match.TeutonCampCount;i++)
+            {
+                var camp = match.TeutonCampAt(i);
+                for (int j=0;j<match.TeutonTroopCount(i);j++)
+                {
+                    var troop = match.TeutonTroopAt(i,j);
+                    if (!troop.Alive || !troop.Outside) continue;
+                    var state = match.Fog == null ? FogState.Visible : match.Fog.At(0,troop.Position);
+                    if (TryTeutonMarker(troop, camp.Owner, state, out int owner))
+                        Plot(troop.Position,Owner(match,owner),false);
+                }
+            }
+            // Larger landmark markers take precedence over moving troops at the same pixel.
+            for (int i = 0; i < match.SettlementCount; i++)
+                if (match.TryGetKnownSettlement(0,i,out SettlementState site,out bool current))
+                    Plot(site.Position, current ? Owner(match,site.Owner) : new Color32(130,130,130,255), true);
+            // TTENT declares a color minimap marker. Keep it strictly fog-filtered.
             for (int i=0;i<match.TeutonCampCount;i++)
             {
                 var camp = match.TeutonCampAt(i);
@@ -168,6 +182,16 @@ namespace Aoc.Prototype
                 if (match.CanSeeRuin(0,i)) Plot(match.RuinAt(i).Position,new Color32(0,0,0,255),false);
             Texture.SetPixels32(pixels);
             Texture.Apply(false,false);
+        }
+
+        /// <summary>Match tactical Teuton presentation: only living deployed visible troops,
+        /// and neutral ownership for uprising troops regardless of their camp owner.</summary>
+        internal static bool TryTeutonMarker(TeutonTroopState troop, int campOwner, FogState state, out int owner)
+        {
+            owner = -1;
+            if (!troop.Alive || !troop.Outside || state != FogState.Visible) return false;
+            owner = troop.Uprising ? -1 : campOwner;
+            return true;
         }
 
         /// <summary>Resolve a panel click to a world position using the same north-up orientation as the texture.</summary>
