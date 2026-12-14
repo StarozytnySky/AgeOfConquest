@@ -1,3 +1,8 @@
+# 0.6.7.16.43 — Classic frontend consolidation (candidate)
+
+- H01/H02/H05/H06 — Shared illustrated Classic frontend for the offline screens, with responsive framed sections, ornamental action buttons and the existing menu soundtrack. Random-map setup groups world settings and participant rows; native-map setup shows declared source slots, map overview and a single start action, with technical layers in a collapsed foldout. Settings group graphics, sound, input and language, preserving draft/save/cancel behavior. Profiles show real recorded statistics for the highlighted identity and retain explicit active-profile mutations. Controls and credits are categorized; pause, confirmation and in-match settings retain the battlefield overlay. Added three 4:3 resolution presets (1024x768, 1280x960, 1600x1200). No new gameplay, save-game, multiplayer, Adventure or scenario admission semantics.
+- See `docs/ck/CK-0.6.7.16.43_CLASSIC_FRONTEND_CHECKPOINT.md` for verification and remaining limitations.
+
 # 0.6.7.16.42 — Cinematic main menu (candidate)
 
 - H01/H05/H06: replace the old landing screen with an illustrated full-screen Classic menu, separate logo and ornamental controls, real profile statistics, English/Polish labels, keyboard navigation, scrollable responsive layout and a reduced-motion option. Retained submenu and native map start logic are unchanged.

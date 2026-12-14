@@ -1,3 +1,9 @@
+# Age of Conquest — 0.6.7.16.43 Classic Frontend Consolidation (candidate)
+
+The illustrated main menu theme extends to single-player setup, map selection, settings, controls, credits, profiles, loading and pause. Native maps retain one Start action and reviewed admission rules. Match settings remain distinct from application preferences; no gameplay rules were changed. Apply over 0.6.7.16.42; preserve `LocalClassicArt`. Open `Age of Conquest > Open Main Menu`, then Play. Run `py -3 tools/run-classic-acceptance.py --tests-only` with Unity closed. See [docs/ck/CK-0.6.7.16.43_CLASSIC_FRONTEND_CHECKPOINT.md](docs/ck/CK-0.6.7.16.43_CLASSIC_FRONTEND_CHECKPOINT.md).
+
+## Previous candidate — 0.6.7.16.42
+
 # Age of Conquest — 0.6.7.16.42 Cinematic Main Menu (candidate)
 
 The Classic frontend now features an original illustrated landscape with drifting mist, subtle camera movement, flickering glow and motes, a separate title, real UI Toolkit buttons, a local profile panel and an original instrumental menu music loop. Settings support independent menu music and animation controls. Actual victories, defeats, draws, abandoned matches and simulation time are recorded from this release onward.

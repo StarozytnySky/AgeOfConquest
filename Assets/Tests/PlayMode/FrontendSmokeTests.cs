@@ -199,6 +199,32 @@ namespace Aoc.Tests
             shell.BackToMenu();
         }
 
+        /// <summary>All offline submenus retain the illustrated backdrop and their real content.</summary>
+        [UnityTest]
+        public IEnumerator ClassicSubmenusUseSharedTheme()
+        {
+            var root = shell.GetComponent<UIDocument>().rootVisualElement;
+            System.Action[] open = { shell.OpenSkirmish, shell.OpenSettings, shell.OpenControls,
+                shell.OpenCredits, shell.OpenProfiles };
+            System.Action[] close = { shell.BackToMenu, shell.CloseSettings, shell.BackToMenu,
+                shell.BackToMenu, shell.BackToMenu };
+            for (int i = 0; i < open.Length; i++)
+            {
+                open[i]();
+                yield return null;
+                Assert.That(root.Q<VisualElement>("cinematic-menu-backdrop"), Is.Not.Null);
+                var content = root.Q<VisualElement>("submenu-content");
+                Assert.That(content, Is.Not.Null);
+                Assert.That(content.Query<Button>().ToList().Any(b => b.enabledInHierarchy), Is.True);
+                if (shell.Screen == ShellScreen.Profiles)
+                    Assert.That(content.Q<ScrollView>("profile-list"), Is.Not.Null);
+                if (shell.Screen == ShellScreen.Settings)
+                    Assert.That(GamePreferences.SupportedResolution(1600, 1200), Is.True);
+                Assert.That(shell.CurrentMatch, Is.Null);
+                close[i]();
+            }
+        }
+
         /// <summary>Verify the frontend's explicit font and positive glyph metrics across screen rebuilds.</summary>
         [UnityTest]
         public IEnumerator MenuTypographySurvivesNavigation()
@@ -394,6 +420,8 @@ namespace Aoc.Tests
             var match = shell.CurrentMatch; int tick = match.SimulationTick;
             shell.OpenProfiles(); Assert.That(shell.Screen, Is.EqualTo(ShellScreen.Paused));
             shell.OpenSettings(); Assert.That(shell.Screen, Is.EqualTo(ShellScreen.Settings));
+            Assert.That(shell.GetComponent<UIDocument>().rootVisualElement.Q<VisualElement>("cinematic-menu-backdrop"), Is.Null,
+                "In-game settings must not replace the paused battlefield with menu art.");
             var draft = shell.Preferences; draft.panSpeed = 2; draft.frameLimit = 30;
             Assert.That(shell.SaveSettings(draft), Is.Null);
             Assert.That(shell.Screen, Is.EqualTo(ShellScreen.Paused));

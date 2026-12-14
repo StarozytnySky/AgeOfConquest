@@ -52,6 +52,7 @@ namespace Aoc.Prototype
 
         /// <summary>Restrict persisted resolutions to a bounded list of desktop presets.</summary>
         public static bool SupportedResolution(int w, int h) => (w == 0 && h == 0) ||
+            (w == 1024 && h == 768) || (w == 1280 && h == 960) || (w == 1600 && h == 1200) ||
             (w == 1280 && h == 720) || (w == 1600 && h == 900) || (w == 1920 && h == 1080) ||
             (w == 2560 && h == 1440) || (w == 3840 && h == 2160) ||
             (w == 2560 && h == 1080) || (w == 3440 && h == 1440);
