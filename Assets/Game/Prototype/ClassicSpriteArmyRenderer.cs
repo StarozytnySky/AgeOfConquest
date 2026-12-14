@@ -54,6 +54,18 @@ namespace Aoc.Prototype
         internal int VisibleMistCount { get; private set; }
         internal int VisibleDamagePreviewCount { get; private set; }
         internal int VisibleSiegeLayerCount { get; private set; }
+        internal int VisibleWaterStepsCount { get; private set; }
+        private const int WaterStepLifetime = 800 * Match.TicksPerSecond / 1000;
+        private const int WaterStepInterval = 400 * Match.TicksPerSecond / 1000;
+        private const int WaterStepCapacity = 512;
+        private readonly WaterStep[] waterSteps = new WaterStep[WaterStepCapacity];
+        private int waterStepCount;
+        private struct WaterStep
+        {
+            internal Position Position;
+            internal Vector3 Facing;
+            internal int Tick;
+        }
 
         /// <summary>Only suppress the fallback hull once a real body has been submitted in this frame.</summary>
         internal bool HasShipBody(int id) => renderedShips.Contains(id);
@@ -66,7 +78,7 @@ namespace Aoc.Prototype
         {
             public Position Position;
             public Vector3 Facing;
-            public int Tick, StartTick, Cooldown, Windup, ClassIndex, Faction, FallbackClass;
+            public int Tick, StartTick, Cooldown, Windup, ClassIndex, Faction, FallbackClass, LastWaterStepProbeTick;
             public ClassicSpritePose Pose;
         }
 
@@ -131,12 +143,26 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Observe stable identities on simulation ticks, resetting stale histories after leaving visibility.</summary>
-        private History Observe(Match match, UnitState unit)
+        private History Observe(Match match, UnitState unit, bool waterPreview)
         {
             bool exists = history.TryGetValue(unit.Id, out History h);
             if (exists && h.Tick == match.Tick) return h;
             exists = exists && match.Tick - h.Tick <= 5;
             Vector3 delta = exists ? new Vector3(unit.Position.X-h.Position.X,0,unit.Position.Z-h.Position.Z) : Vector3.zero;
+            if (!exists) h.LastWaterStepProbeTick = match.Tick - (unit.Id & 7);
+            // Presentation-only: never create ripples for hidden or newly observed units.
+            if (waterPreview && exists && delta.sqrMagnitude > 0 &&
+                WaterStepDue(match.Tick,h.LastWaterStepProbeTick) && match.NativePlan != null &&
+                !Match.IsWaterUnit(unit.ClassId) && !Match.IsFlyingAnimal(unit.ClassId) &&
+                unit.ClassId != ClassicUnitClass.Wagon)
+            {
+                // Throttle dry-ground probes as well as successful emissions.
+                h.LastWaterStepProbeTick = match.Tick;
+                if (waterStepCount < WaterStepCapacity &&
+                    TryWaterStepPoint(match.NativePlan.Assembly,unit.Position,out Position wetPoint) &&
+                    (match.Fog == null || match.Fog.At(0,wetPoint) == FogState.Visible))
+                    waterSteps[waterStepCount++] = new WaterStep { Position=wetPoint,Facing=delta,Tick=match.Tick };
+            }
             ClassicSpritePose pose = delta.sqrMagnitude > 0 ? ClassicSpritePose.Walk : ClassicSpritePose.Idle;
             if (unit.ClassId == ClassicUnitClass.Legacy ? unit.Cooldown > 0 : unit.AttackWindup > 0 || (unit.Cooldown > 0 && delta.sqrMagnitude == 0))
             {
@@ -252,7 +278,7 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Draw visible living units and recent local deaths; strategic presentation remains separate.</summary>
-        internal void Render(Match match, HashSet<int> selected, Camera camera, ChunkTerrainRenderer chunks, bool strategic, float depthScale = 1f, bool layeredServices = false, bool reducedEffects = false, bool combatEffectPreview = false)
+        internal void Render(Match match, HashSet<int> selected, Camera camera, ChunkTerrainRenderer chunks, bool strategic, float depthScale = 1f, bool layeredServices = false, bool reducedEffects = false, bool combatEffectPreview = false, bool environmentMotionPreview = false)
         {
             using var renderProfile = RenderMarker.Auto();
             // Publish at most one body and one shadow per frame, even when the game is paused.
@@ -270,7 +296,7 @@ namespace Aoc.Prototype
             spriteDepthScale = depthScale;
             VisibleCount = BatchCount = LocalVisibleCount = VisibleCorpseCount = LocalShadowCount = shadowCount = 0;
             renderedShips.Clear(); renderedCampTroops.Clear(); renderedWildlife.Clear(); HasSiegeStoneArt = false;
-            VisibleArrowCount = VisibleWorldEffectCount = VisibleMistCount = VisibleDamagePreviewCount = VisibleSiegeLayerCount = 0;
+            VisibleArrowCount = VisibleWorldEffectCount = VisibleMistCount = VisibleDamagePreviewCount = VisibleSiegeLayerCount = VisibleWaterStepsCount = 0;
             // Do not allocate presentation history in headless matches or if the optional art is absent.
             var arrow = !strategic && local?.HasArrowArt == true ? local.Get(LocalClassicUnitPack.Arrow1Index,0) : null;
             var fireArrow = !strategic && local?.HasFireArrowArt == true ? local.Get(LocalClassicUnitPack.FireArrowIndex,0) : null;
@@ -282,6 +308,9 @@ namespace Aoc.Prototype
                  local.IsPending(LocalClassicUnitPack.Arrow1Index+2,0) || local.IsPending(LocalClassicUnitPack.FireArrowIndex,0)));
             match.SetWorldEffectPresentation(!strategic && (local?.HasWorldEffectArt == true || combatEffectPreview && !reducedEffects && local?.HasCatapultDestroyArt == true));
             match.SetUnitCasualtyPresentation(local != null);
+            bool waterPreview = environmentMotionPreview && !reducedEffects && !strategic && local?.HasWorldEffectArt == true;
+            if (!waterPreview) waterStepCount = 0;
+            else PruneWaterSteps(match.Tick);
             if (strategic)
             {
                 history.Clear(); lastObservedTick = -1;
@@ -295,7 +324,7 @@ namespace Aoc.Prototype
                 bool ship = Match.IsWaterUnit(unit.ClassId), animal = Match.IsWildlife(unit.ClassId);
                 bool mule = unit.ClassId == ClassicUnitClass.Wagon;
                 if ((ship || animal) && local == null) continue;
-                History h=Observe(match,unit);
+                History h=Observe(match,unit,waterPreview);
                 float size=unit.Kind==UnitKind.Cavalry ? 2.8f : unit.Kind==UnitKind.Hero ? 2.5f : 2.15f;
                 Vector3 foot=new Vector3(unit.Position.X/1000f,chunks.GroundHeight(unit.Position)+.06f,unit.Position.Z/1000f);
                 float heading = Heading(h.Facing);
@@ -390,6 +419,7 @@ namespace Aoc.Prototype
             if (combatEffectPreview && !reducedEffects) DrawDamagePreview(match,camera,chunks);
             DrawMist(match,camera,chunks,reducedEffects);
             DrawGroundItemBags(match,camera,chunks);
+            if (waterPreview) DrawWaterSteps(match,camera,chunks);
 
             // Do not infer death for hidden units; only draw while the last location remains visible.
             for (int i = corpses.Count - 1; i >= 0; i--)
@@ -736,6 +766,54 @@ namespace Aoc.Prototype
                 int frame = clip.Sample(phaseTicks,180f,false);
                 DrawLocalFrame(clip,index,0,frame,SupplementalFoot(chunks,center,.10f),new Vector4(1,1,1,0),camera);
                 VisibleMistCount++;
+            }
+        }
+
+        /// <summary>Use shallow water at the foot or one 250mm native navigation cell away.
+        /// Native land routing excludes water; the neighbor rule is shoreline feedback, not a wading mechanic.</summary>
+        private static bool TryWaterStepPoint(NativeWorldAssembly assembly,Position origin,out Position point)
+        {
+            for (int i=0;i<5;i++)
+            {
+                Position candidate=new Position(origin.X+(i==1?250:i==2?-250:0),
+                    origin.Z+(i==3?250:i==4?-250:0));
+                if (!assembly.World.Contains(candidate) || assembly.Sample(NativeGridLayer.Terrain,candidate)!=12) continue;
+                point=candidate;
+                return true;
+            }
+            point=default;
+            return false;
+        }
+
+        /// <summary>Enforce a provisional 400ms emission interval without overflowing tick arithmetic.</summary>
+        internal static bool WaterStepDue(int tick,int previous) => (long)tick-previous >= WaterStepInterval;
+
+        /// <summary>Compact the fixed event array once per draw; no allocation or authoritative state changes.</summary>
+        private void PruneWaterSteps(int tick)
+        {
+            int kept=0;
+            for (int i=0;i<waterStepCount;i++)
+            {
+                WaterStep step=waterSteps[i];
+                if (step.Tick <= tick && (long)tick-step.Tick < WaterStepLifetime) waterSteps[kept++]=step;
+            }
+            waterStepCount=kept;
+        }
+
+        /// <summary>Draw only still-visible shallow-water footprints using the exact stored animation lifetime.</summary>
+        private void DrawWaterSteps(Match match,Camera camera,ChunkTerrainRenderer chunks)
+        {
+            if (waterStepCount == 0) return;
+            var clip=local.Get(LocalClassicUnitPack.WaterStepsIndex,0);
+            if (clip == null || !LocalClassicUnitPack.ValidWaterStepsClip(clip.Data)) return;
+            for (int i=0;i<waterStepCount;i++)
+            {
+                WaterStep step=waterSteps[i];
+                if (!chunks.IsVisible(step.Position) || match.Fog != null && match.Fog.At(0,step.Position) != FogState.Visible) continue;
+                DrawLocalFrame(clip,LocalClassicUnitPack.WaterStepsIndex,0,
+                    clip.Sample(match.Tick-step.Tick,Heading(step.Facing),false),
+                    SupplementalFoot(chunks,step.Position,.025f),new Vector4(1,1,1,0),camera);
+                VisibleWaterStepsCount++;
             }
         }
 

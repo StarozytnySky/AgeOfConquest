@@ -1,0 +1,334 @@
+{
+  "schema": 14,
+  "season": "winter",
+  "width": 2048,
+  "height": 512,
+  "sha256": "e6286e81a8740ffae4eb5348458c3660bac3a96ba45267875a9c2233b08a36cb",
+  "pixelsPerWorldUnit": 44.0,
+  "entries": [
+    {
+      "id": "crops1-vegetation-00",
+      "x": 606,
+      "y": 380,
+      "left": -31,
+      "top": -56,
+      "width": 59,
+      "height": 85
+    },
+    {
+      "id": "crops1-vegetation-01",
+      "x": 669,
+      "y": 380,
+      "left": -30,
+      "top": -56,
+      "width": 59,
+      "height": 85
+    },
+    {
+      "id": "crops1-vegetation-02",
+      "x": 350,
+      "y": 380,
+      "left": -31,
+      "top": -56,
+      "width": 60,
+      "height": 85
+    },
+    {
+      "id": "crops1-vegetation-03",
+      "x": 984,
+      "y": 380,
+      "left": -29,
+      "top": -56,
+      "width": 57,
+      "height": 85
+    },
+    {
+      "id": "crops1-vegetation-04",
+      "x": 414,
+      "y": 380,
+      "left": -31,
+      "top": -56,
+      "width": 60,
+      "height": 85
+    },
+    {
+      "id": "crops1-vegetation-05",
+      "x": 732,
+      "y": 380,
+      "left": -30,
+      "top": -56,
+      "width": 59,
+      "height": 85
+    },
+    {
+      "id": "crops2-vegetation-00",
+      "x": 120,
+      "y": 380,
+      "left": -54,
+      "top": -63,
+      "width": 111,
+      "height": 106
+    },
+    {
+      "id": "crops2-vegetation-01",
+      "x": 1628,
+      "y": 191,
+      "left": -57,
+      "top": -63,
+      "width": 114,
+      "height": 106
+    },
+    {
+      "id": "crops2-vegetation-02",
+      "x": 1160,
+      "y": 191,
+      "left": -57,
+      "top": -67,
+      "width": 113,
+      "height": 110
+    },
+    {
+      "id": "crops2-vegetation-03",
+      "x": 924,
+      "y": 191,
+      "left": -57,
+      "top": -67,
+      "width": 114,
+      "height": 110
+    },
+    {
+      "id": "crops2-vegetation-04",
+      "x": 1277,
+      "y": 191,
+      "left": -57,
+      "top": -67,
+      "width": 113,
+      "height": 110
+    },
+    {
+      "id": "crops2-vegetation-05",
+      "x": 1746,
+      "y": 191,
+      "left": -57,
+      "top": -63,
+      "width": 114,
+      "height": 106
+    },
+    {
+      "id": "cropsfield-vegetation-00",
+      "x": 2,
+      "y": 2,
+      "left": -114,
+      "top": -92,
+      "width": 227,
+      "height": 185
+    },
+    {
+      "id": "cropsfield-vegetation-01",
+      "x": 233,
+      "y": 2,
+      "left": -114,
+      "top": -92,
+      "width": 227,
+      "height": 185
+    },
+    {
+      "id": "cropsfield-vegetation-02",
+      "x": 464,
+      "y": 2,
+      "left": -114,
+      "top": -92,
+      "width": 227,
+      "height": 185
+    },
+    {
+      "id": "cropsfield-vegetation-03",
+      "x": 464,
+      "y": 191,
+      "left": -114,
+      "top": -92,
+      "width": 226,
+      "height": 185
+    },
+    {
+      "id": "cropsfield-vegetation-04",
+      "x": 695,
+      "y": 2,
+      "left": -114,
+      "top": -92,
+      "width": 227,
+      "height": 185
+    },
+    {
+      "id": "cropsfield-vegetation-05",
+      "x": 926,
+      "y": 2,
+      "left": -114,
+      "top": -92,
+      "width": 227,
+      "height": 185
+    },
+    {
+      "id": "decor-049-vegetation-00",
+      "x": 1157,
+      "y": 2,
+      "left": -114,
+      "top": -92,
+      "width": 227,
+      "height": 185
+    },
+    {
+      "id": "decor-049-vegetation-01",
+      "x": 1388,
+      "y": 2,
+      "left": -114,
+      "top": -92,
+      "width": 227,
+      "height": 185
+    },
+    {
+      "id": "decor-049-vegetation-02",
+      "x": 1619,
+      "y": 2,
+      "left": -114,
+      "top": -92,
+      "width": 227,
+      "height": 185
+    },
+    {
+      "id": "decor-049-vegetation-03",
+      "x": 694,
+      "y": 191,
+      "left": -114,
+      "top": -92,
+      "width": 226,
+      "height": 185
+    },
+    {
+      "id": "decor-049-vegetation-04",
+      "x": 2,
+      "y": 191,
+      "left": -114,
+      "top": -92,
+      "width": 227,
+      "height": 185
+    },
+    {
+      "id": "decor-049-vegetation-05",
+      "x": 233,
+      "y": 191,
+      "left": -114,
+      "top": -92,
+      "width": 227,
+      "height": 185
+    },
+    {
+      "id": "decor-052-vegetation-00",
+      "x": 795,
+      "y": 380,
+      "left": -31,
+      "top": -56,
+      "width": 59,
+      "height": 85
+    },
+    {
+      "id": "decor-052-vegetation-01",
+      "x": 858,
+      "y": 380,
+      "left": -30,
+      "top": -56,
+      "width": 59,
+      "height": 85
+    },
+    {
+      "id": "decor-052-vegetation-02",
+      "x": 478,
+      "y": 380,
+      "left": -31,
+      "top": -56,
+      "width": 60,
+      "height": 85
+    },
+    {
+      "id": "decor-052-vegetation-03",
+      "x": 1045,
+      "y": 380,
+      "left": -29,
+      "top": -56,
+      "width": 57,
+      "height": 85
+    },
+    {
+      "id": "decor-052-vegetation-04",
+      "x": 542,
+      "y": 380,
+      "left": -31,
+      "top": -56,
+      "width": 60,
+      "height": 85
+    },
+    {
+      "id": "decor-052-vegetation-05",
+      "x": 921,
+      "y": 380,
+      "left": -30,
+      "top": -56,
+      "width": 59,
+      "height": 85
+    },
+    {
+      "id": "decor-053-vegetation-00",
+      "x": 235,
+      "y": 380,
+      "left": -54,
+      "top": -63,
+      "width": 111,
+      "height": 106
+    },
+    {
+      "id": "decor-053-vegetation-01",
+      "x": 1864,
+      "y": 191,
+      "left": -57,
+      "top": -63,
+      "width": 114,
+      "height": 106
+    },
+    {
+      "id": "decor-053-vegetation-02",
+      "x": 1394,
+      "y": 191,
+      "left": -57,
+      "top": -67,
+      "width": 113,
+      "height": 110
+    },
+    {
+      "id": "decor-053-vegetation-03",
+      "x": 1042,
+      "y": 191,
+      "left": -57,
+      "top": -67,
+      "width": 114,
+      "height": 110
+    },
+    {
+      "id": "decor-053-vegetation-04",
+      "x": 1511,
+      "y": 191,
+      "left": -57,
+      "top": -67,
+      "width": 113,
+      "height": 110
+    },
+    {
+      "id": "decor-053-vegetation-05",
+      "x": 2,
+      "y": 380,
+      "left": -57,
+      "top": -63,
+      "width": 114,
+      "height": 106
+    }
+  ]
+}

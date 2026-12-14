@@ -100,6 +100,15 @@ namespace Aoc.Prototype
             return true;
         }
 
+        /// <summary>Require the audited 4x8 normal-mode Watersteps timeline.</summary>
+        internal static bool ValidWaterStepsClip(Descriptor data)
+        {
+            if (data == null || data.rows != 4 || data.directions != 8 || data.duration != 800 ||
+                data.durations == null || data.timelineRows == null || data.durations.Length != 4 || data.timelineRows.Length != 4) return false;
+            for (int i=0;i<4;i++) if (data.durations[i] != 200 || data.timelineRows[i] != i) return false;
+            return true;
+        }
+
         private const long WorldEffectBudget = 32L * 1024 * 1024;
 
         /// <summary>Recognize the appended one-shot world effect slots.</summary>

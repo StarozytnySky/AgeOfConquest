@@ -71,6 +71,92 @@ def make_atlas(items, season, schema):
                 entries=sorted(entries, key=lambda e: e["id"])), png
 
 
+def vegetation_timeline(root):
+    """Recognize the observed ambiguous tree/crop declaration without assigning playback rows."""
+    animations = root.findall("./anims/anim")
+    if len(animations) != 1:
+        return None
+    anim = animations[0]
+    replacements = anim.findall("replace")
+    if len(replacements) != 1:
+        return None
+    replace = replacements[0]
+    image = root.find(f"./images/image[@idx='{replace.get('image')}']")
+    if image is None or image.get("remaping") != "pingpong":
+        return None
+    layer = root.find(f"./layers/layer[@idx='{replace.get('layer')}']")
+    durations = [int(f.attrib["duration"]) for f in anim.findall("frame")]
+    ck.require(layer is not None and layer.get("image") == image.get("idx")
+               and image.get("drawmode") == "normal" and image.get("columns") == "1"
+               and image.get("rows") == "11" and anim.get("frames") == "13"
+               and len(durations) == 13 and all(0 < t <= 60000 for t in durations)
+               and anim.get("startstate") == anim.get("endstate"), "Unexpected vegetation declaration")
+    ck.require(all(replace.get(k) == layer.get(k) for k in ("offsetx", "offsety")),
+               "Vegetation replacement origin differs from idle origin")
+    return replace, image, durations, int(anim.attrib["duration"])
+
+
+def vegetation_rows(assets, stream, key):
+    """Compose the six stored source rows with unchanged static layers and preserve anchors."""
+    raw = assets.read(key)
+    root = ET.fromstring(raw)
+    timeline = vegetation_timeline(root)
+    if timeline is None:
+        return None
+    replace, image, durations, declared = timeline
+    _, digest, layers = arch.load_entity_key(assets, stream, key)
+    layer = next(l for l in layers if l["index"] == int(replace.attrib["layer"]))
+    ck.require(all(l["frameCount"] == 1 for l in layers if l is not layer),
+               "Multiple animated vegetation layers are not supported")
+    source = layer["entry"]
+    payload = assets.read(source)
+    sprite = ck.Sprite(payload)
+    ck.require(sprite.rows == 6 and sprite.columns == 1 and sprite.kind in (0, 1),
+               "Unexpected vegetation sprite grid")
+    crops = []
+    for row, frame in enumerate(sprite.frames):
+        updated = dict(layer, x=int(replace.attrib["offsetx"])+frame.x,
+                       y=int(replace.attrib["offsety"])+frame.y, width=frame.width,
+                       height=frame.height, pixels=sprite.decode(stream,row,player_color=False))
+        crops.append(arch.compose([updated if l is layer else l for l in layers]))
+    ck.require(crops[0] == arch.compose(layers), "Vegetation row zero differs from static body")
+    return dict(entity=key, entitySha256=digest, source=source,
+                sourceSha256=hashlib.sha256(payload).hexdigest(), remap=image.attrib["remaping"],
+                declaredDuration=declared, frameDurations=durations, durationSum=sum(durations),
+                logicalRows=int(image.attrib["rows"]), storedRows=sprite.rows,
+                candidatePingPongRows=list(range(sprite.rows))+list(range(sprite.rows-2,-1,-1)),
+                rows=[dict(row=i,left=c[0],top=c[1],width=c[2],height=c[3],
+                           rgbaSha256=hashlib.sha256(c[4]).hexdigest()) for i,c in enumerate(crops)],
+                playbackEstablished=False), crops
+
+
+# The stored frames are verified; the original playback semantics are not.
+VEGETATION_PREVIEW_DURATIONS = (140, 200, 300, 140, 400, 500, 200, 140, 200, 500, 300, 140, 300)
+
+
+def vegetation_frames(data, assets, stream, season):
+    """Export all seasonal aliases for optional in-game comparison, retaining independent shadows."""
+    crops, evidence, cached = {}, [], {}
+    for name, entity, _ in candidates(data, assets, season):
+        if not entity:
+            continue
+        key = ck.canonical(entity[7:])
+        if key not in cached:
+            cached[key] = vegetation_rows(assets, stream, key)
+        result = cached[key]
+        if result is None:
+            continue
+        record, rows = result
+        ck.require(tuple(record["frameDurations"]) == VEGETATION_PREVIEW_DURATIONS
+                   and record["declaredDuration"] == 6200, "Unexpected vegetation preview clock")
+        for i, crop in enumerate(rows):
+            crops[f"{name}-vegetation-{i:02d}"] = crop
+        evidence.append(dict(record, id=name))
+    ck.require(len(evidence) == {"spring": 18, "autumn": 19, "winter": 6}[season],
+               "Incomplete vegetation alias set")
+    return crops, evidence
+
+
 def fish_frames(assets, stream):
     """Decode all authored swimming crops, validating the observed timeline and opacity."""
     key = r"ENTITIES\UNITS\FISH\FISH.ENT.XML"
@@ -246,6 +332,8 @@ def export(source, output, season):
         swimming, fish_evidence = fish_frames(assets, stream)
         motions, motion_evidence = motion_frames(data, assets, stream, season)
         wrecks, wreck_evidence = wreck_frames(data, assets, stream, season)
+        vegetation, vegetation_evidence = vegetation_frames(data, assets, stream, season)
+    vegetation_atlas, vegetation_png = make_atlas(vegetation, season, 14)
     motion, motion_png = make_atlas(motions, season, 11)
     wreck, wreck_png = make_atlas(wrecks, season, 12)
     fish, fish_png = make_atlas(swimming, season, 9)
@@ -255,10 +343,10 @@ def export(source, output, season):
     with tempfile.TemporaryDirectory(prefix=".ck-native-decor-", dir=output.parent) as temp:
         stage = Path(temp)/"pack"
         stage.mkdir()
-        for name, descriptor, png in (("architecture",body,body_png),("shadows",shadow,shadow_png),("fish",fish,fish_png),("motion",motion,motion_png),("wreck",wreck,wreck_png)):
+        for name, descriptor, png in (("architecture",body,body_png),("shadows",shadow,shadow_png),("fish",fish,fish_png),("motion",motion,motion_png),("wreck",wreck,wreck_png),("vegetation",vegetation_atlas,vegetation_png)):
             (stage/(name+".json")).write_text(json.dumps(descriptor, indent=2), encoding="utf-8")
             (stage/(name+".png")).write_bytes(png)
-        (stage/"evidence.json").write_text(json.dumps(dict(season=season, exported=evidence, unsupported=failures, fishAnimation=fish_evidence, motionAnimations=motion_evidence, wreckAnimations=wreck_evidence), indent=2), encoding="utf-8")
+        (stage/"evidence.json").write_text(json.dumps(dict(season=season, exported=evidence, unsupported=failures, fishAnimation=fish_evidence, motionAnimations=motion_evidence, wreckAnimations=wreck_evidence, vegetationAnimations=vegetation_evidence), indent=2), encoding="utf-8")
         stage.rename(output)
     return len(bodies), len(shadows), len(failures)
 

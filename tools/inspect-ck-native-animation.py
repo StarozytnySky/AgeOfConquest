@@ -14,63 +14,8 @@ fidelity = importlib.import_module("prepare-ck-fidelity-art")
 ck = decor.ck
 
 
-def vegetation_timeline(root):
-    """Recognize the observed ambiguous tree/crop declaration without assigning playback rows."""
-    animations = root.findall("./anims/anim")
-    if len(animations) != 1:
-        return None
-    anim = animations[0]
-    replacements = anim.findall("replace")
-    if len(replacements) != 1:
-        return None
-    replace = replacements[0]
-    image = root.find(f"./images/image[@idx='{replace.get('image')}']")
-    if image is None or image.get("remaping") != "pingpong":
-        return None
-    layer = root.find(f"./layers/layer[@idx='{replace.get('layer')}']")
-    durations = [int(f.attrib["duration"]) for f in anim.findall("frame")]
-    ck.require(layer is not None and layer.get("image") == image.get("idx")
-               and image.get("drawmode") == "normal" and image.get("columns") == "1"
-               and image.get("rows") == "11" and anim.get("frames") == "13"
-               and len(durations) == 13 and all(0 < t <= 60000 for t in durations)
-               and anim.get("startstate") == anim.get("endstate"), "Unexpected vegetation declaration")
-    ck.require(all(replace.get(k) == layer.get(k) for k in ("offsetx", "offsety")),
-               "Vegetation replacement origin differs from idle origin")
-    return replace, image, durations, int(anim.attrib["duration"])
-
-
-def vegetation_rows(assets, stream, key):
-    """Compose the six stored source rows with unchanged static layers and preserve anchors."""
-    raw = assets.read(key)
-    root = ET.fromstring(raw)
-    timeline = vegetation_timeline(root)
-    if timeline is None:
-        return None
-    replace, image, durations, declared = timeline
-    _, digest, layers = decor.arch.load_entity_key(assets, stream, key)
-    layer = next(l for l in layers if l["index"] == int(replace.attrib["layer"]))
-    ck.require(all(l["frameCount"] == 1 for l in layers if l is not layer),
-               "Multiple animated vegetation layers are not supported")
-    source = layer["entry"]
-    payload = assets.read(source)
-    sprite = ck.Sprite(payload)
-    ck.require(sprite.rows == 6 and sprite.columns == 1 and sprite.kind in (0, 1),
-               "Unexpected vegetation sprite grid")
-    crops = []
-    for row, frame in enumerate(sprite.frames):
-        updated = dict(layer, x=int(replace.attrib["offsetx"])+frame.x,
-                       y=int(replace.attrib["offsety"])+frame.y, width=frame.width,
-                       height=frame.height, pixels=sprite.decode(stream,row,player_color=False))
-        crops.append(decor.arch.compose([updated if l is layer else l for l in layers]))
-    ck.require(crops[0] == decor.arch.compose(layers), "Vegetation row zero differs from static body")
-    return dict(entity=key, entitySha256=digest, source=source,
-                sourceSha256=hashlib.sha256(payload).hexdigest(), remap=image.attrib["remaping"],
-                declaredDuration=declared, frameDurations=durations, durationSum=sum(durations),
-                logicalRows=int(image.attrib["rows"]), storedRows=sprite.rows,
-                candidatePingPongRows=list(range(sprite.rows))+list(range(sprite.rows-2,-1,-1)),
-                rows=[dict(row=i,left=c[0],top=c[1],width=c[2],height=c[3],
-                           rgbaSha256=hashlib.sha256(c[4]).hexdigest()) for i,c in enumerate(crops)],
-                playbackEstablished=False), crops
+vegetation_timeline = decor.vegetation_timeline
+vegetation_rows = decor.vegetation_rows
 
 
 def exact_effect(assets, stream, key, alias, rows, directions, duration, mode):

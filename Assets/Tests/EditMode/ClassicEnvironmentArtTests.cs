@@ -83,5 +83,20 @@ namespace Aoc.Tests
             Assert.That(shader, Is.Not.Null);
             Assert.That(ShaderUtil.ShaderHasError(shader), Is.False);
         }
+        /// <summary>Fog edge preview expands only neighboring chunks and does not wrap across rows.</summary>
+        [Test]
+        public void FogEdgeCoverage()
+        {
+            var source=new bool[12]; var target=new bool[12];
+            source[3]=true;
+            FogOverlayRenderer.ExpandEdgeCoverage(source,target,4);
+            for (int i=0;i<target.Length;i++)
+                Assert.That(target[i],Is.EqualTo(i==2 || i==3 || i==6 || i==7),"chunk "+i);
+            Assert.That(source[2],Is.False);
+            source[3]=false;
+            FogOverlayRenderer.ExpandEdgeCoverage(source,target,4);
+            Assert.That(System.Array.Exists(target,x=>x),Is.False);
+        }
+
     }
 }

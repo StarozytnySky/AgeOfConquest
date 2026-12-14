@@ -316,6 +316,45 @@ namespace Aoc.Tests
                     Is.EqualTo(15+layer*5+expected));
         }
 
+        /// <summary>Validate a complete seasonal vegetation set and reject partial row groups.</summary>
+        [Test]
+        public void VegetationDescriptorValidation()
+        {
+            var value=Descriptor();
+            value.schema=14; value.season="winter"; value.height=512;
+            value.entries=new LocalClassicArchitecturePack.Entry[36];
+            for (int i=0;i<36;i++)
+                value.entries[i]=new LocalClassicArchitecturePack.Entry {
+                    id="decor-"+(i/6).ToString("D3",System.Globalization.CultureInfo.InvariantCulture)+
+                        "-vegetation-"+(i%6).ToString("D2",System.Globalization.CultureInfo.InvariantCulture),
+                    x=2+i%20*40,y=2+i/20*60,width=32,height=48
+                };
+            Assert.That(LocalClassicArchitecturePack.ValidNativeDecor(value,"winter",false,vegetation:true),Is.True);
+            Assert.That(LocalClassicArchitecturePack.ValidNativeDecor(value,"spring",false,vegetation:true),Is.False);
+            Assert.That(LocalClassicArchitecturePack.ValidNativeDecor(value,"winter",false,motion:true,vegetation:true),Is.False);
+            value.entries[3].id="decor-000-vegetation-04";
+            Assert.That(LocalClassicArchitecturePack.ValidNativeDecor(value,"winter",false,vegetation:true),Is.False);
+        }
+
+        /// <summary>Exercise the provisional ping-pong clock at 20Hz, including its idle padding.</summary>
+        [TestCase(0,0)]
+        [TestCase(7,1)]
+        [TestCase(13,2)]
+        [TestCase(16,3)]
+        [TestCase(24,4)]
+        [TestCase(34,5)]
+        [TestCase(38,4)]
+        [TestCase(41,3)]
+        [TestCase(45,2)]
+        [TestCase(55,1)]
+        [TestCase(61,0)]
+        [TestCase(70,0)]
+        public void VegetationPreviewClock(int tick,int row)
+        {
+            Assert.That(ClassicSettlementRenderer.VegetationPreviewRow(tick,new Position(0,0),false),Is.EqualTo(row));
+            Assert.That(ClassicSettlementRenderer.VegetationPreviewRow(tick,new Position(1,1),true),Is.Zero);
+        }
+
         /// <summary>Depth offsets do not move the image in the projected plane.</summary>
         [Test]
         public void LayerSortPreservesScreenCrop()

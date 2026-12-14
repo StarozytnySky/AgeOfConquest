@@ -52,7 +52,7 @@ def catalog():
     result = {}
     for season in ("spring", "autumn", "winter"):
         result["classic-local-" + season] = Pack("prepare-ck-terrain.py", ("export", "--season", season.upper()), ("pack.json", "runtime.json"), ART)
-        result["native-decor-" + season] = Pack("prepare-ck-native-decor.py", ("--season", season), ("evidence.json",), ARCH)
+        result["native-decor-" + season] = Pack("prepare-ck-native-decor.py", ("--season", season), ("evidence.json", "vegetation.json"), ARCH)
     for season in ("as", "w"):
         result["architecture-" + season] = Pack("prepare-ck-architecture.py", ("--season", season.upper()), ("architecture.json", "layers.json"), ART)
         result["fortifications-" + season] = Pack("prepare-ck-architecture.py", ("--season", season.upper(), "--fortifications"), ("architecture.json", "body-layers.json", "shadows.json"), ART)
@@ -128,7 +128,7 @@ def inventory(path, spec):
         schemas = {"runtime.json": (1, 2), "pack.json": (1,), "catalog.json": (1,),
                    "hud.json": (1,), "units.json": (1,), "fidelity.json": (1,),
                    "supplement.json": (1,), "architecture.json": (2, 3), "foliage.json": (1,),
-                   "body-layers.json": (4, 5), "shadows.json": (3, 6)}
+                   "body-layers.json": (4, 5), "shadows.json": (3, 6), "vegetation.json": (14,)}
         if rel in schemas and obj.get("schema") not in schemas[rel]:
             raise ValueError(f"Unsupported manifest schema: {rel}")
     result = {}

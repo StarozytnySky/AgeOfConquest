@@ -44,6 +44,22 @@ class NativeAnimationTests(unittest.TestCase):
         root.find("./images/image").set("remaping","none")
         self.assertIsNone(animation.vegetation_timeline(root))
 
+    def test_vegetation_preview_clock_keeps_explicit_source_conflict(self):
+        self.assertEqual(tuple(animation.vegetation_timeline(tree())[2]),
+                         animation.decor.VEGETATION_PREVIEW_DURATIONS)
+        self.assertEqual(sum(animation.decor.VEGETATION_PREVIEW_DURATIONS),3460)
+
+    def test_vegetation_alias_count_requires_complete_season(self):
+        from unittest.mock import patch
+        with patch.object(animation.decor,"candidates",return_value=[]):
+            with self.assertRaises(ValueError):
+                animation.decor.vegetation_frames(None,None,None,"spring")
+
+    def test_manager_requires_vegetation_manifest(self):
+        manager = importlib.import_module("manage-ck-local-art")
+        for season in animation.decor.SEASONS:
+            self.assertIn("vegetation.json",manager.PACKS["native-decor-"+season].required)
+
     def test_mist_intro_then_loop(self):
         script = """// .PlayAnim(2, .pos);
         .PlayAnim(1, .pos);

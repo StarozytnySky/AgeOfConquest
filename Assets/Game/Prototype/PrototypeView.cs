@@ -102,7 +102,7 @@ namespace Aoc.Prototype
         private WorldOverlayGeometry overlayGeometry;
         private TerritoryOverlayRenderer territoryRenderer;
         private bool tacticalTerritories, strategicTerritories = true;
-        private bool renderDiagnostics, combatEffectPreview;
+        private bool renderDiagnostics, combatEffectPreview, environmentMotionPreview;
         public bool TerritoryOverlayVisible => territoryRenderer != null && territoryRenderer.Visible;
         private int strategicTick = -1;
         private bool strategicDirty;
@@ -703,7 +703,7 @@ namespace Aoc.Prototype
             territoryRenderer?.Render(view);
             classicSettlements?.Render(match, view, chunkRenderer, IsStrategicView, spriteDepthScale, preferences.reduceEnvironmentEffects || stressUnits >= 2);
             long renderStart = System.Diagnostics.Stopwatch.GetTimestamp();
-            spriteRenderer?.Render(match, selectedIds, view, chunkRenderer, IsStrategicView, spriteDepthScale, classicSettlements?.UsesServiceLayers == true, preferences.reduceEnvironmentEffects || stressUnits >= 2, combatEffectPreview);
+            spriteRenderer?.Render(match, selectedIds, view, chunkRenderer, IsStrategicView, spriteDepthScale, classicSettlements?.UsesServiceLayers == true, preferences.reduceEnvironmentEffects || stressUnits >= 2, combatEffectPreview, environmentMotionPreview);
             DrawNavalVisuals();
             spriteCpuMilliseconds = (System.Diagnostics.Stopwatch.GetTimestamp()-renderStart)*1000.0/System.Diagnostics.Stopwatch.Frequency;
             RefreshHud();
@@ -806,6 +806,11 @@ namespace Aoc.Prototype
             p.worldEffectSprites = spriteRenderer?.VisibleWorldEffectCount ?? 0;
             p.mistSprites = spriteRenderer?.VisibleMistCount ?? 0;
             p.combatEffectPreview = combatEffectPreview;
+            p.environmentMotionPreview = environmentMotionPreview;
+            p.fogEdgePreview = fogRenderer?.EdgePreview ?? false;
+            p.localNativeVegetation = classicSettlements?.UsesNativeVegetation ?? false;
+            p.animatedVegetationSprites = classicSettlements?.VisibleAnimatedVegetationCount ?? 0;
+            p.waterStepSprites = spriteRenderer?.VisibleWaterStepsCount ?? 0;
             p.damagePreviewSprites = spriteRenderer?.VisibleDamagePreviewCount ?? 0;
             p.siegePreviewSprites = spriteRenderer?.VisibleSiegeLayerCount ?? 0;
             p.worldEffectEvents = match?.WorldEffectCount ?? 0;
@@ -983,10 +988,19 @@ namespace Aoc.Prototype
                     }
                     chunkRenderer?.ToggleNativeShorePreview();
                 }
-                if (keys.f11Key.wasPressedThisFrame) chunkRenderer?.ToggleNativeLightMap();
+                if (keys.f11Key.wasPressedThisFrame)
+                {
+                    if (keys.leftShiftKey.isPressed || keys.rightShiftKey.isPressed) fogRenderer?.ToggleEdgePreview();
+                    else chunkRenderer?.ToggleNativeLightMap();
+                }
                 if (keys.f12Key.wasPressedThisFrame)
                 {
                     if (keys.leftCtrlKey.isPressed || keys.rightCtrlKey.isPressed) combatEffectPreview = !combatEffectPreview;
+                    else if (keys.leftShiftKey.isPressed || keys.rightShiftKey.isPressed)
+                    {
+                        environmentMotionPreview = !environmentMotionPreview;
+                        classicSettlements?.SetVegetationPreview(environmentMotionPreview);
+                    }
                     else chunkRenderer?.ToggleNativeSeamPreview();
                 }
             }
@@ -1952,7 +1966,7 @@ namespace Aoc.Prototype
         private void ResetMatch()
         {
             ResetConquestControls();
-            combatEffectPreview = false;
+            combatEffectPreview = environmentMotionPreview = false;
             SetStrategicView(false);
             strategicTick = -1; strategicDirty = true;
             foreach (GameObject obj in unitViews) Destroy(obj);

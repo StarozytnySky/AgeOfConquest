@@ -25,11 +25,53 @@ namespace Aoc.Prototype
         private readonly LocalClassicArchitecturePack serviceBodies, serviceShadows;
         private readonly Material serviceMaterial, serviceShadowMaterial;
         private readonly LocalClassicArchitecturePack nativeBodies, nativeShadows, nativeFish, nativeMotion, nativeWreck;
+        private LocalClassicArchitecturePack nativeVegetation;
         private readonly Material nativeMaterial, nativeShadowMaterial, nativeFishMaterial, nativeMotionMaterial, nativeWreckBodyMaterial, nativeWreckReflectionMaterial, nativeWreckShadowMaterial;
+        private Material nativeVegetationMaterial;
         private readonly int[] nativeFishFrames;
         private readonly int[] nativeMotionStarts, nativeMotionRows;
         private readonly List<NativeDecorPlacement>[] nativeMotionStatic, nativeWreckStatic;
         private readonly int[] nativeWreckStarts;
+        private int[] nativeVegetationStarts;
+        private List<NativeDecorPlacement>[] nativeVegetationStatic;
+        private readonly WorldSeason nativeSeason;
+        private bool vegetationLoadAttempted;
+        internal bool VegetationPreview { get; private set; }
+        internal bool UsesNativeVegetation => nativeVegetation != null;
+        internal int VisibleAnimatedVegetationCount { get; private set; }
+
+        /// <summary>Load the optional comparison only on demand; older packs retain their original static sprites.</summary>
+        internal void SetVegetationPreview(bool enabled)
+        {
+            VegetationPreview = false;
+            if (!enabled || nativeStatic == null) return;
+            if (!vegetationLoadAttempted)
+            {
+                vegetationLoadAttempted = true;
+                nativeVegetation = LocalClassicArchitecturePack.TryLoadNativeDecor(nativeSeason,false,vegetation:true);
+                if (nativeVegetation == null) return;
+                nativeVegetationMaterial = new Material(nativeMaterial) { name = "Authored vegetation preview", mainTexture = nativeVegetation.Texture };
+                nativeVegetationStarts = new int[nativeBodies.EntryCount]; Array.Fill(nativeVegetationStarts,-1);
+                for (int i=0;i<nativeBodies.EntryCount;i++)
+                    nativeVegetationStarts[i] = nativeVegetation.Find(nativeBodies.At(i).id+"-vegetation-00");
+                nativeVegetationStatic = new List<NativeDecorPlacement>[nativeStatic.Length];
+                for (int chunk=0;chunk<nativeStatic.Length;chunk++)
+                {
+                    var items=nativeStatic[chunk];
+                    if (items == null) continue;
+                    int kept=0;
+                    for (int i=0;i<items.Count;i++)
+                    {
+                        var item=items[i];
+                        if (nativeVegetationStarts[item.Body]<0) { items[kept++]=item; continue; }
+                        if (nativeVegetationStatic[chunk]==null) nativeVegetationStatic[chunk]=new List<NativeDecorPlacement>();
+                        nativeVegetationStatic[chunk].Add(item);
+                    }
+                    if (kept<items.Count) items.RemoveRange(kept,items.Count-kept);
+                }
+            }
+            VegetationPreview = UsesNativeVegetation;
+        }
         internal int VisibleAnimatedFishCount { get; private set; }
         internal int VisibleAnimatedWreckCount { get; private set; }
         internal bool UsesNativeWrecks => nativeWreck != null;
@@ -43,7 +85,8 @@ namespace Aoc.Prototype
             (nativeBodies.Width * nativeBodies.Height + (nativeShadows == null ? 0 : nativeShadows.Width * nativeShadows.Height) +
                 (nativeFish == null ? 0 : nativeFish.Width * nativeFish.Height) +
                 (nativeMotion == null ? 0 : nativeMotion.Width * nativeMotion.Height) +
-                (nativeWreck == null ? 0 : nativeWreck.Width * nativeWreck.Height));
+                (nativeWreck == null ? 0 : nativeWreck.Width * nativeWreck.Height) +
+                (nativeVegetation == null ? 0 : nativeVegetation.Width * nativeVegetation.Height));
 
         private readonly struct NativeDecorPlacement
         {
@@ -228,6 +271,7 @@ namespace Aoc.Prototype
                                 }
                                 nativeWreckStatic = new List<NativeDecorPlacement>[match.NativePlan.Assembly.World.ChunkCount];
                             }
+                            nativeSeason = match.Environment.Season;
                             nativeVillageSlots = new int[match.SettlementCount]; Array.Fill(nativeVillageSlots,-1);
                             nativeTowerSlots = new int[match.StructureCount]; Array.Fill(nativeTowerSlots,-1);
                             if (nativeFishFrames != null) nativeFishStatic = new List<NativeDecorPlacement>[match.NativePlan.Assembly.World.ChunkCount];
@@ -251,10 +295,11 @@ namespace Aoc.Prototype
                 if (nativeShadowMaterial != null) UnityEngine.Object.Destroy(nativeShadowMaterial);
                 if (nativeFishMaterial != null) UnityEngine.Object.Destroy(nativeFishMaterial);
                 if (nativeMotionMaterial != null) UnityEngine.Object.Destroy(nativeMotionMaterial);
+                if (nativeVegetationMaterial != null) UnityEngine.Object.Destroy(nativeVegetationMaterial);
                 if (nativeWreckBodyMaterial != null) UnityEngine.Object.Destroy(nativeWreckBodyMaterial);
                 if (nativeWreckReflectionMaterial != null) UnityEngine.Object.Destroy(nativeWreckReflectionMaterial);
                 if (nativeWreckShadowMaterial != null) UnityEngine.Object.Destroy(nativeWreckShadowMaterial);
-                nativeBodies?.Dispose(); nativeShadows?.Dispose(); nativeFish?.Dispose(); nativeMotion?.Dispose(); nativeWreck?.Dispose();
+                nativeBodies?.Dispose(); nativeShadows?.Dispose(); nativeFish?.Dispose(); nativeMotion?.Dispose(); nativeWreck?.Dispose(); nativeVegetation?.Dispose();
                 shadowPack?.Dispose();
                 local?.Dispose();
                 throw;
@@ -306,7 +351,7 @@ namespace Aoc.Prototype
         /// <summary>Submit visible known settlements in one bounded batch; remembered ownership is respected.</summary>
         internal void Render(Match match, Camera camera, ChunkTerrainRenderer chunks, bool strategic, float spriteDepthScale = 1f, bool reducedMotion = false)
         {
-            VisibleCount = VisibleDirectionalWallCount = VisibleServiceCount = VisibleGateCount = VisibleOpenGateCount = VisibleNativeDecorCount = VisibleAnimatedFishCount = VisibleAnimatedWreckCount = 0;
+            VisibleCount = VisibleDirectionalWallCount = VisibleServiceCount = VisibleGateCount = VisibleOpenGateCount = VisibleNativeDecorCount = VisibleAnimatedFishCount = VisibleAnimatedWreckCount = VisibleAnimatedVegetationCount = 0;
             int shadowCount = 0;
             if (strategic) return;
             for (int i = 0; i < match.SettlementCount; i++)
@@ -653,12 +698,31 @@ namespace Aoc.Prototype
                 }
                 FlushLayerBatch(camera,depthScale,count,shadows,nativeMotionMaterial,nativeShadowMaterial);
             }
+            if (nativeVegetationStatic != null)
+            {
+                count=shadows=0;
+                bool animate = VegetationPreview && !reducedMotion;
+                for (int chunk=0;chunk<nativeVegetationStatic.Length;chunk++)
+                {
+                    if (nativeVegetationStatic[chunk] == null || !chunks.IsResidentVisible(chunk)) continue;
+                    foreach (var item in nativeVegetationStatic[chunk])
+                    {
+                        FogState fog = match.Fog == null ? FogState.Visible : match.Fog.At(0,item.Position);
+                        if (fog == FogState.Unexplored) continue;
+                        int slot = animate ? nativeVegetationStarts[item.Body] +
+                            VegetationPreviewRow(match.Tick,item.Position,fog != FogState.Visible) : item.Body;
+                        Add(item.Position,slot,item.Shadow,new Vector4(1,1,1,fog == FogState.Remembered && depthScale < 1f ? 1f : 0f),vegetation:animate);
+                        if (animate && fog == FogState.Visible) VisibleAnimatedVegetationCount++;
+                    }
+                }
+                FlushLayerBatch(camera,depthScale,count,shadows,animate ? nativeVegetationMaterial : nativeMaterial,nativeShadowMaterial);
+            }
             RenderNativeWrecks(match,camera,chunks,depthScale,reducedMotion);
             RenderNativeFish(match,camera,chunks,depthScale,reducedMotion);
 
-            void Add(Position position,int body,int shadow,Vector4 tint,bool motion=false)
+            void Add(Position position,int body,int shadow,Vector4 tint,bool motion=false,bool vegetation=false)
             {
-                var pack = motion ? nativeMotion : nativeBodies;
+                var pack = vegetation ? nativeVegetation : motion ? nativeMotion : nativeBodies;
                 var center=new Vector3(position.X/1000f,chunks.GroundHeight(position),position.Z/1000f);
                 var entry=pack.At(body);
                 cards[count]=entry.Matrix(center+Vector3.up*bodyLift,camera,EffectivePixelsPerUnit);
@@ -673,10 +737,29 @@ namespace Aoc.Prototype
                 VisibleNativeDecorCount++;
                 if (count == Capacity)
                 {
-                    FlushLayerBatch(camera,depthScale,count,shadows,motion ? nativeMotionMaterial : nativeMaterial,nativeShadowMaterial);
+                    FlushLayerBatch(camera,depthScale,count,shadows,vegetation ? nativeVegetationMaterial : motion ? nativeMotionMaterial : nativeMaterial,nativeShadowMaterial);
                     count=shadows=0;
                 }
             }
+        }
+
+        /// <summary>Sample the unverified 3460ms preview with idle boundary rows and stable per-placement phase.</summary>
+        internal static int VegetationPreviewRow(int tick,Position position,bool frozen)
+        {
+            if (frozen) return 0;
+            uint phase = unchecked((uint)position.X * 73856093u ^ (uint)position.Z * 19349663u);
+            int ms = (int)(((long)Math.Max(0,tick)*1000/Match.TicksPerSecond + phase % 3460u) % 3460);
+            if (ms < 340) return 0;
+            if (ms < 640) return 1;
+            if (ms < 780) return 2;
+            if (ms < 1180) return 3;
+            if (ms < 1680) return 4;
+            if (ms < 1880) return 5;
+            if (ms < 2020) return 4;
+            if (ms < 2220) return 3;
+            if (ms < 2720) return 2;
+            if (ms < 3020) return 1;
+            return 0;
         }
 
         /// <summary>Draw synchronized wreck layers with independent opacity and ground shadows.</summary>
@@ -850,10 +933,11 @@ namespace Aoc.Prototype
             if (nativeShadowMaterial != null) UnityEngine.Object.Destroy(nativeShadowMaterial);
             if (nativeFishMaterial != null) UnityEngine.Object.Destroy(nativeFishMaterial);
             if (nativeMotionMaterial != null) UnityEngine.Object.Destroy(nativeMotionMaterial);
+            if (nativeVegetationMaterial != null) UnityEngine.Object.Destroy(nativeVegetationMaterial);
             if (nativeWreckBodyMaterial != null) UnityEngine.Object.Destroy(nativeWreckBodyMaterial);
             if (nativeWreckReflectionMaterial != null) UnityEngine.Object.Destroy(nativeWreckReflectionMaterial);
             if (nativeWreckShadowMaterial != null) UnityEngine.Object.Destroy(nativeWreckShadowMaterial);
-            nativeBodies?.Dispose(); nativeShadows?.Dispose(); nativeFish?.Dispose(); nativeMotion?.Dispose(); nativeWreck?.Dispose();
+            nativeBodies?.Dispose(); nativeShadows?.Dispose(); nativeFish?.Dispose(); nativeMotion?.Dispose(); nativeWreck?.Dispose(); nativeVegetation?.Dispose();
             shadowPack?.Dispose();
             local?.Dispose();
         }

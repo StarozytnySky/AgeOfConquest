@@ -1717,5 +1717,1736 @@
         }
       ]
     }
+  ],
+  "vegetationAnimations": [
+    {
+      "entity": "DECORS\\CORNSMALL\\CORN_SMALL_S1.ENT.XML",
+      "entitySha256": "ca30cd3b9b68d8bab6e10bcef1d304f3d0415817f9638b8cb7e0998c51161a3a",
+      "source": "DECORS\\CORNSMALL\\CORN_SMALL_S1.RLE.MMP",
+      "sourceSha256": "ec936db1650a6383b260d06cc0fdb2b4e2fd112bd2871792bb20c95eb196c4df",
+      "remap": "pingpong",
+      "declaredDuration": 6200,
+      "frameDurations": [
+        140,
+        200,
+        300,
+        140,
+        400,
+        500,
+        200,
+        140,
+        200,
+        500,
+        300,
+        140,
+        300
+      ],
+      "durationSum": 3460,
+      "logicalRows": 11,
+      "storedRows": 6,
+      "candidatePingPongRows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "rows": [
+        {
+          "row": 0,
+          "left": -31,
+          "top": -56,
+          "width": 59,
+          "height": 85,
+          "rgbaSha256": "f35154d8f40812ca4346f22c3bc21b5522103173fc076cc9e61e365e6252238e"
+        },
+        {
+          "row": 1,
+          "left": -30,
+          "top": -56,
+          "width": 59,
+          "height": 85,
+          "rgbaSha256": "e581c48021f8d097c9c9705d8828efae18b3a8df0f96c7f702ed2141c8371ef7"
+        },
+        {
+          "row": 2,
+          "left": -31,
+          "top": -56,
+          "width": 60,
+          "height": 85,
+          "rgbaSha256": "e4c6959c450681cbe229f9c067fd68603fc2b027bc9851b9758d45aba46b5682"
+        },
+        {
+          "row": 3,
+          "left": -29,
+          "top": -56,
+          "width": 57,
+          "height": 85,
+          "rgbaSha256": "d91abb18d3da65e2e6536f684815a4734ff77d6e335f0277303eee9c5fdcda37"
+        },
+        {
+          "row": 4,
+          "left": -31,
+          "top": -56,
+          "width": 60,
+          "height": 85,
+          "rgbaSha256": "59899167de177c9cf5d51d00f4eae9d87a3b545c2cb7ad232afa4695ef44fc6f"
+        },
+        {
+          "row": 5,
+          "left": -30,
+          "top": -56,
+          "width": 59,
+          "height": 85,
+          "rgbaSha256": "2f9276a5f64378929b46e0675d2502e09f9caff76df36ecd47498f32c54171e9"
+        }
+      ],
+      "playbackEstablished": false,
+      "id": "crops1"
+    },
+    {
+      "entity": "DECORS\\CORNBIG\\CORN_BIG_S1.ENT.XML",
+      "entitySha256": "22dfced0bb574d7194c2ccb03bdf8b4d6e1011b203f0bab2b9382b9302226b0e",
+      "source": "DECORS\\CORNBIG\\CORN_BIG_S1.RLE.MMP",
+      "sourceSha256": "afa58e7c9bfe10ca806bff6c9bb60c695bc3523e062967ccc0e30e265aeed3c5",
+      "remap": "pingpong",
+      "declaredDuration": 6200,
+      "frameDurations": [
+        140,
+        200,
+        300,
+        140,
+        400,
+        500,
+        200,
+        140,
+        200,
+        500,
+        300,
+        140,
+        300
+      ],
+      "durationSum": 3460,
+      "logicalRows": 11,
+      "storedRows": 6,
+      "candidatePingPongRows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "rows": [
+        {
+          "row": 0,
+          "left": -54,
+          "top": -63,
+          "width": 111,
+          "height": 106,
+          "rgbaSha256": "12aabfb61b494d041e9ac5b54af966250a3da1ba0eac5eafa76af68f26c9fc85"
+        },
+        {
+          "row": 1,
+          "left": -57,
+          "top": -63,
+          "width": 114,
+          "height": 106,
+          "rgbaSha256": "fa009673cc2a23d8047fec4026bf84cc0a0a42aea957b1b80cb97b25c3641ed4"
+        },
+        {
+          "row": 2,
+          "left": -57,
+          "top": -67,
+          "width": 113,
+          "height": 110,
+          "rgbaSha256": "67a2b516ebdcd4aabcd707848cefb0c1c3dd1a743fea40b0a580af46c9495ee7"
+        },
+        {
+          "row": 3,
+          "left": -57,
+          "top": -67,
+          "width": 114,
+          "height": 110,
+          "rgbaSha256": "06cf502116c1604e6d7f7dde647e2c053b26ca7ec179a63fcc2e943e6db8ba14"
+        },
+        {
+          "row": 4,
+          "left": -57,
+          "top": -67,
+          "width": 113,
+          "height": 110,
+          "rgbaSha256": "b70b52cb250af3ba161496f2d3b5eb9dea936f7a39297260bcf1e663568d1143"
+        },
+        {
+          "row": 5,
+          "left": -57,
+          "top": -63,
+          "width": 114,
+          "height": 106,
+          "rgbaSha256": "14f72ee72deaab7701fc026ef73dc645399e6901aa85fba6ee238f2e42289532"
+        }
+      ],
+      "playbackEstablished": false,
+      "id": "crops2"
+    },
+    {
+      "entity": "DECORS\\NIVA1_A\\NIVA1_A.ENT.XML",
+      "entitySha256": "87fba36ee731244da686271dcfb21e48eb1fb001e0fb623c6b594c1f43943e03",
+      "source": "DECORS\\NIVA1_A\\NIVA1 A.RLE.MMP",
+      "sourceSha256": "b64a8c95a53e2c60c9d5df3c91ac57142167286d973b63f440568568d2ea3ea8",
+      "remap": "pingpong",
+      "declaredDuration": 6200,
+      "frameDurations": [
+        140,
+        200,
+        300,
+        140,
+        400,
+        500,
+        200,
+        140,
+        200,
+        500,
+        300,
+        140,
+        300
+      ],
+      "durationSum": 3460,
+      "logicalRows": 11,
+      "storedRows": 6,
+      "candidatePingPongRows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "rows": [
+        {
+          "row": 0,
+          "left": -114,
+          "top": -92,
+          "width": 227,
+          "height": 185,
+          "rgbaSha256": "ffb3b9c80a82ecf775359666110c1190a54d0187e11f19b51d314e97507921b1"
+        },
+        {
+          "row": 1,
+          "left": -114,
+          "top": -92,
+          "width": 227,
+          "height": 185,
+          "rgbaSha256": "15d6b6ebee25615f97991ea8f6248662784d2129929aa6a144cbcab57c2aa400"
+        },
+        {
+          "row": 2,
+          "left": -114,
+          "top": -92,
+          "width": 227,
+          "height": 185,
+          "rgbaSha256": "c29537945abd6f6635b166aced9f9073c7a39af20ae7b73af1743a4efb0ef0eb"
+        },
+        {
+          "row": 3,
+          "left": -114,
+          "top": -92,
+          "width": 226,
+          "height": 185,
+          "rgbaSha256": "635f3bf52891b9a01dc86093fa06d3e5f251d1ac6feeb246cf656453fc998a92"
+        },
+        {
+          "row": 4,
+          "left": -114,
+          "top": -92,
+          "width": 227,
+          "height": 185,
+          "rgbaSha256": "9fcd0cdf9ea96a04b163a7daaeac7fa893397c22b69ffe1604dcea2ad2131d77"
+        },
+        {
+          "row": 5,
+          "left": -114,
+          "top": -92,
+          "width": 227,
+          "height": 185,
+          "rgbaSha256": "4b03afece5608ce12f3ef37021e61a0588188528d2dfc0152e3dc1b87b8673b0"
+        }
+      ],
+      "playbackEstablished": false,
+      "id": "cropsfield"
+    },
+    {
+      "entity": "DECORS\\3LTREES\\TR4\\A\\TR4_A.ENT.XML",
+      "entitySha256": "49e6c5bb33678d8a8706f359547c1fb1b75a0befd31f06e6a3b3e1ddf2d48581",
+      "source": "DECORS\\3LTREES\\TR4\\A\\TR4_K_A.RLE.MMP",
+      "sourceSha256": "bfacf43e226befa9e8a2b06ae8972fa463b068a0e94e40b4d04b34cb740c8c1c",
+      "remap": "pingpong",
+      "declaredDuration": 6200,
+      "frameDurations": [
+        140,
+        200,
+        300,
+        140,
+        400,
+        500,
+        200,
+        140,
+        200,
+        500,
+        300,
+        140,
+        300
+      ],
+      "durationSum": 3460,
+      "logicalRows": 11,
+      "storedRows": 6,
+      "candidatePingPongRows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "rows": [
+        {
+          "row": 0,
+          "left": -118,
+          "top": -226,
+          "width": 247,
+          "height": 238,
+          "rgbaSha256": "546780e47addc3f97e19cbb668a57731a353a6aac16face61d6faaab6b605ee9"
+        },
+        {
+          "row": 1,
+          "left": -118,
+          "top": -226,
+          "width": 247,
+          "height": 238,
+          "rgbaSha256": "6f62ef9ac323ac9908af98c536f64d3a038144a93ab49fbc265dc1cf2099fa32"
+        },
+        {
+          "row": 2,
+          "left": -118,
+          "top": -226,
+          "width": 247,
+          "height": 238,
+          "rgbaSha256": "c88225f85d2122da38120ca3c4dc94da188da2ea67c7a092a16a0da9afbdcb6e"
+        },
+        {
+          "row": 3,
+          "left": -118,
+          "top": -226,
+          "width": 247,
+          "height": 238,
+          "rgbaSha256": "732c77f2134921c7cc1bc5f21f6220aec4ca71a1dcf88d4d8ef9ca5a0be9e675"
+        },
+        {
+          "row": 4,
+          "left": -118,
+          "top": -226,
+          "width": 247,
+          "height": 238,
+          "rgbaSha256": "06a411086fc71c63f24f2fc5bea0908bd91495c93f2e71468543e83d3945bbac"
+        },
+        {
+          "row": 5,
+          "left": -118,
+          "top": -226,
+          "width": 247,
+          "height": 238,
+          "rgbaSha256": "de1f57cf21386bb7e65f612d4a595c89e0fea7e1f8b5156ed296575c934739c7"
+        }
+      ],
+      "playbackEstablished": false,
+      "id": "decor-001"
+    },
+    {
+      "entity": "DECORS\\3LTREES\\TR1\\A\\TR1_A.ENT.XML",
+      "entitySha256": "40a9ad83302a9ed1006663f9de133b8c6f605be5272dfa606025cea388c83be8",
+      "source": "DECORS\\3LTREES\\TR1\\A\\TR1_K_A.RLE.MMP",
+      "sourceSha256": "e8aef1acd956897d0bed12d0e288fc2076ec303924fa467b5f044c7057a813cc",
+      "remap": "pingpong",
+      "declaredDuration": 6200,
+      "frameDurations": [
+        140,
+        200,
+        300,
+        140,
+        400,
+        500,
+        200,
+        140,
+        200,
+        500,
+        300,
+        140,
+        300
+      ],
+      "durationSum": 3460,
+      "logicalRows": 11,
+      "storedRows": 6,
+      "candidatePingPongRows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "rows": [
+        {
+          "row": 0,
+          "left": -114,
+          "top": -238,
+          "width": 256,
+          "height": 252,
+          "rgbaSha256": "2a7e7fa74a29fa4e31b9f7a6c3f979e78c53f2b159b8f249715c103999cb1cfe"
+        },
+        {
+          "row": 1,
+          "left": -115,
+          "top": -238,
+          "width": 257,
+          "height": 252,
+          "rgbaSha256": "db6bb5b554ce3ae0202b644ba4eca38193800f784b64e923c3a56b2c2b30a201"
+        },
+        {
+          "row": 2,
+          "left": -115,
+          "top": -238,
+          "width": 257,
+          "height": 252,
+          "rgbaSha256": "96b3f3b51f2e923d2ffa73a4849856db0a13634bba3b9f124516045beafb974a"
+        },
+        {
+          "row": 3,
+          "left": -115,
+          "top": -238,
+          "width": 257,
+          "height": 252,
+          "rgbaSha256": "c041dddac42b38a095e6ad3fb30a17e0d00f16901b35b34e75b008135d978ee2"
+        },
+        {
+          "row": 4,
+          "left": -115,
+          "top": -238,
+          "width": 257,
+          "height": 252,
+          "rgbaSha256": "79eaa2b9f5d0df5f28f932c1866269d1c62115de47c82355e68e6b561aaf5ba4"
+        },
+        {
+          "row": 5,
+          "left": -115,
+          "top": -238,
+          "width": 257,
+          "height": 252,
+          "rgbaSha256": "a5ac91425412316e18e89abd9cba037d7d34f957a5c54ce86950e0a1f3e763ad"
+        }
+      ],
+      "playbackEstablished": false,
+      "id": "decor-013"
+    },
+    {
+      "entity": "DECORS\\3LTREES\\TR2\\A\\TR2_A.ENT.XML",
+      "entitySha256": "70a63f4e98b9392a9db03221ed21167c0b341a39c47ec20cd7e9086fde2c3db9",
+      "source": "DECORS\\3LTREES\\TR2\\A\\TR2_K_A.RLE.MMP",
+      "sourceSha256": "3ab9f4e1601bd4c6039a0a8ca4aab3cc69059ebb3de46dbe4ed674e263ee6fb1",
+      "remap": "pingpong",
+      "declaredDuration": 6200,
+      "frameDurations": [
+        140,
+        200,
+        300,
+        140,
+        400,
+        500,
+        200,
+        140,
+        200,
+        500,
+        300,
+        140,
+        300
+      ],
+      "durationSum": 3460,
+      "logicalRows": 11,
+      "storedRows": 6,
+      "candidatePingPongRows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "rows": [
+        {
+          "row": 0,
+          "left": -86,
+          "top": -202,
+          "width": 158,
+          "height": 212,
+          "rgbaSha256": "037942d7f49624e40c2a05f9080f31441daaa1704c9f703bb6764847b0844d01"
+        },
+        {
+          "row": 1,
+          "left": -85,
+          "top": -202,
+          "width": 157,
+          "height": 212,
+          "rgbaSha256": "7ab8c1467496213cfa17eb04c73b7c1529d6e49b60b45f0084b571c1ebcad1c3"
+        },
+        {
+          "row": 2,
+          "left": -85,
+          "top": -202,
+          "width": 157,
+          "height": 212,
+          "rgbaSha256": "a5b47fc5f2746f5a178b96ee1436597c4350aad0dac80958873f8bd7b8871c44"
+        },
+        {
+          "row": 3,
+          "left": -85,
+          "top": -202,
+          "width": 157,
+          "height": 212,
+          "rgbaSha256": "7866bd68442b6e3e26d8688a1cb972137fcba764215d8e15120ee254740ba943"
+        },
+        {
+          "row": 4,
+          "left": -85,
+          "top": -202,
+          "width": 157,
+          "height": 212,
+          "rgbaSha256": "7340bcb016006a03f1ee5443f358aa72af72e674f4345b6635ad79d285aa18b3"
+        },
+        {
+          "row": 5,
+          "left": -85,
+          "top": -203,
+          "width": 158,
+          "height": 213,
+          "rgbaSha256": "8b4288990bf34f475c75adaba09e8f1732dd6741717c647fdbd4773e8b5bc769"
+        }
+      ],
+      "playbackEstablished": false,
+      "id": "decor-014"
+    },
+    {
+      "entity": "DECORS\\3LTREES\\TR3\\A\\TR3_A.ENT.XML",
+      "entitySha256": "ad8441d3b71951f4cc4797dd0f6b642740eebfd330f5acfd3aa7e9ac4feb8757",
+      "source": "DECORS\\3LTREES\\TR3\\A\\TR3_K_A.RLE.MMP",
+      "sourceSha256": "4ebfa69c1dfcb3f263670b5eb9d7678310e50e234e8b989eadf486794da0de36",
+      "remap": "pingpong",
+      "declaredDuration": 6200,
+      "frameDurations": [
+        140,
+        200,
+        300,
+        140,
+        400,
+        500,
+        200,
+        140,
+        200,
+        500,
+        300,
+        140,
+        300
+      ],
+      "durationSum": 3460,
+      "logicalRows": 11,
+      "storedRows": 6,
+      "candidatePingPongRows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "rows": [
+        {
+          "row": 0,
+          "left": -118,
+          "top": -222,
+          "width": 247,
+          "height": 238,
+          "rgbaSha256": "9080f574c1fff6fc75eb2381390a194e394f121e219863a26584e24b1d08cd60"
+        },
+        {
+          "row": 1,
+          "left": -118,
+          "top": -222,
+          "width": 247,
+          "height": 238,
+          "rgbaSha256": "80681389a75a76ba8efa914726775c84f30c08c908e2f65cf54f56be000c4504"
+        },
+        {
+          "row": 2,
+          "left": -118,
+          "top": -222,
+          "width": 247,
+          "height": 238,
+          "rgbaSha256": "d99b61763682eb3312ac00509c12abe7f447796b1ca11a38bb614cbbbf5f4cbc"
+        },
+        {
+          "row": 3,
+          "left": -118,
+          "top": -222,
+          "width": 247,
+          "height": 238,
+          "rgbaSha256": "bd49fe2a22bfdb1f37c7f168c91b8930e7f4f7b40b960a91ad6a011de53b2188"
+        },
+        {
+          "row": 4,
+          "left": -118,
+          "top": -222,
+          "width": 247,
+          "height": 238,
+          "rgbaSha256": "1953dc847f50efafad877ceda4e054e5a659f4ff573a66cc3ca08fd637a8367c"
+        },
+        {
+          "row": 5,
+          "left": -118,
+          "top": -222,
+          "width": 247,
+          "height": 238,
+          "rgbaSha256": "679ed432b2a823fc52dbaf350f941cf61cd27e00d2812a80c878eb151ad336ca"
+        }
+      ],
+      "playbackEstablished": false,
+      "id": "decor-015"
+    },
+    {
+      "entity": "DECORS\\3LTREES\\TR5\\A\\TR5_A.ENT.XML",
+      "entitySha256": "c67ca68576699d07b1ef12b71fb96466290ae38c5f96b06fc52106c332bd832f",
+      "source": "DECORS\\3LTREES\\TR5\\A\\TR5_K_A.RLE.MMP",
+      "sourceSha256": "c529b5cb3d37cd7ac14ec0dbc39b658cb2c95adf25ac93b914e66be1ac0e82ef",
+      "remap": "pingpong",
+      "declaredDuration": 6200,
+      "frameDurations": [
+        140,
+        200,
+        300,
+        140,
+        400,
+        500,
+        200,
+        140,
+        200,
+        500,
+        300,
+        140,
+        300
+      ],
+      "durationSum": 3460,
+      "logicalRows": 11,
+      "storedRows": 6,
+      "candidatePingPongRows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "rows": [
+        {
+          "row": 0,
+          "left": -114,
+          "top": -231,
+          "width": 247,
+          "height": 255,
+          "rgbaSha256": "cfb87a73078b7711dbde79430ef7ac64b82c45cda3f935a1ea34cc606b5db174"
+        },
+        {
+          "row": 1,
+          "left": -114,
+          "top": -231,
+          "width": 247,
+          "height": 255,
+          "rgbaSha256": "e189562268bfbb2b104306dc13adf9b05ba79fbd64690190afd3884e2914dd58"
+        },
+        {
+          "row": 2,
+          "left": -114,
+          "top": -231,
+          "width": 247,
+          "height": 255,
+          "rgbaSha256": "7c91200387ec6b650384db7c01323f472a624d4dea71a3c5161b777a0972c9c9"
+        },
+        {
+          "row": 3,
+          "left": -114,
+          "top": -231,
+          "width": 247,
+          "height": 255,
+          "rgbaSha256": "0075de15acb73d9c7f78205541e72830b19ae7b799d72ebc4599f70d12d021f8"
+        },
+        {
+          "row": 4,
+          "left": -114,
+          "top": -231,
+          "width": 247,
+          "height": 255,
+          "rgbaSha256": "22162c60a8fbac3e2ada037930a1c01598fe6e87e7e104e2e73980adbed86b25"
+        },
+        {
+          "row": 5,
+          "left": -114,
+          "top": -231,
+          "width": 247,
+          "height": 255,
+          "rgbaSha256": "9f2260386912b4fbd962ec03f6e6b7ba1a0f3eb03365b44f5995370523232a51"
+        }
+      ],
+      "playbackEstablished": false,
+      "id": "decor-016"
+    },
+    {
+      "entity": "DECORS\\3LTREES\\TR6\\A\\TR6_A.ENT.XML",
+      "entitySha256": "3f7625cfb41ea559375ae592a4ea023eb0bc8c3f7a6db524170c470701b4ac28",
+      "source": "DECORS\\3LTREES\\TR6\\A\\TR6_K_A.RLE.MMP",
+      "sourceSha256": "1234e3182935f58069fa75e796efa8693a56b0e57b3a124dd118022aa2f564d0",
+      "remap": "pingpong",
+      "declaredDuration": 6200,
+      "frameDurations": [
+        140,
+        200,
+        300,
+        140,
+        400,
+        500,
+        200,
+        140,
+        200,
+        500,
+        300,
+        140,
+        300
+      ],
+      "durationSum": 3460,
+      "logicalRows": 11,
+      "storedRows": 6,
+      "candidatePingPongRows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "rows": [
+        {
+          "row": 0,
+          "left": -48,
+          "top": -163,
+          "width": 107,
+          "height": 170,
+          "rgbaSha256": "ac178a0269c9b4bc56861ea6c98790dcc16308f5d0fcb86ce2cc32405266c00a"
+        },
+        {
+          "row": 1,
+          "left": -48,
+          "top": -163,
+          "width": 107,
+          "height": 170,
+          "rgbaSha256": "d893729edda6a1d8e3dbe93fe153e32129ef4a8790da0ba8e3b231084b9b5401"
+        },
+        {
+          "row": 2,
+          "left": -48,
+          "top": -163,
+          "width": 107,
+          "height": 170,
+          "rgbaSha256": "7a62bf5fa4ef9bcd12adf2983550fe315f7ebdc87eeb97b35c15aee8b9928d4b"
+        },
+        {
+          "row": 3,
+          "left": -48,
+          "top": -163,
+          "width": 107,
+          "height": 170,
+          "rgbaSha256": "359ee6f03df37a2adec5d986239cd8bdb29816a0eaedf7ee70b3bc32f8de450a"
+        },
+        {
+          "row": 4,
+          "left": -48,
+          "top": -163,
+          "width": 107,
+          "height": 170,
+          "rgbaSha256": "0e3cfaa804cff2557054db58bacff414131352658f12cf31b47f02f78742e6d3"
+        },
+        {
+          "row": 5,
+          "left": -48,
+          "top": -163,
+          "width": 107,
+          "height": 170,
+          "rgbaSha256": "bceef58434c1c0bf429bd289433045285f71135be2fb48c4befb9f2ce0f2e5fb"
+        }
+      ],
+      "playbackEstablished": false,
+      "id": "decor-017"
+    },
+    {
+      "entity": "DECORS\\3LTREES\\TR7\\A\\TR7_A.ENT.XML",
+      "entitySha256": "a9c2888a9800d8eba3d7cb2cab805e17e0c68733ddc3d6abce9e02d9b57f27d5",
+      "source": "DECORS\\3LTREES\\TR7\\A\\TR7_K_A.RLE.MMP",
+      "sourceSha256": "316ede713927a0d72d5a804921b2cc05594f789a4d0cf7a12a0a6f45c274c846",
+      "remap": "pingpong",
+      "declaredDuration": 6200,
+      "frameDurations": [
+        140,
+        200,
+        300,
+        140,
+        400,
+        500,
+        200,
+        140,
+        200,
+        500,
+        300,
+        140,
+        300
+      ],
+      "durationSum": 3460,
+      "logicalRows": 11,
+      "storedRows": 6,
+      "candidatePingPongRows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "rows": [
+        {
+          "row": 0,
+          "left": -90,
+          "top": -185,
+          "width": 176,
+          "height": 206,
+          "rgbaSha256": "aa96fac345b599bcf06777aee9b8f54cdd3c7a5c09aba5e623c9ce4642285b5a"
+        },
+        {
+          "row": 1,
+          "left": -90,
+          "top": -185,
+          "width": 176,
+          "height": 206,
+          "rgbaSha256": "c09ed94ae762c9ebe94640cba48b2aea441799ee6aae71a1d7019f983d45ef86"
+        },
+        {
+          "row": 2,
+          "left": -90,
+          "top": -185,
+          "width": 176,
+          "height": 206,
+          "rgbaSha256": "e6a78f033f0d143ee6eb3ff387daccab3fb9e6cc98a0e0961ea5f17bf1259eff"
+        },
+        {
+          "row": 3,
+          "left": -90,
+          "top": -185,
+          "width": 176,
+          "height": 206,
+          "rgbaSha256": "a747c76c9790fe2de52389532bf49d0ae5d6b442584ef9ad5d231669a002302b"
+        },
+        {
+          "row": 4,
+          "left": -90,
+          "top": -185,
+          "width": 176,
+          "height": 206,
+          "rgbaSha256": "589d8c3a145827835cb9718d2d80ce34516a5aa6d3517e7dbd2d0c6605f0e950"
+        },
+        {
+          "row": 5,
+          "left": -90,
+          "top": -185,
+          "width": 176,
+          "height": 206,
+          "rgbaSha256": "42775303cb2a5a60dc9499efbf4254ab8559d99590dfaabd3d325bba65569a0b"
+        }
+      ],
+      "playbackEstablished": false,
+      "id": "decor-018"
+    },
+    {
+      "entity": "DECORS\\SHU1\\SHU1_A.ENT.XML",
+      "entitySha256": "a3ccc310657181cc1602251173a2e943fb94e6bcdd9b01a233b2d307060f2d38",
+      "source": "DECORS\\SHU1\\SHU1_K_A.RLE.MMP",
+      "sourceSha256": "8a82cede737248c80b93bb46a6ed2c23e9d5f56841cff523c6ac00b24287bd46",
+      "remap": "pingpong",
+      "declaredDuration": 6200,
+      "frameDurations": [
+        140,
+        200,
+        300,
+        140,
+        400,
+        500,
+        200,
+        140,
+        200,
+        500,
+        300,
+        140,
+        300
+      ],
+      "durationSum": 3460,
+      "logicalRows": 11,
+      "storedRows": 6,
+      "candidatePingPongRows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "rows": [
+        {
+          "row": 0,
+          "left": -86,
+          "top": -111,
+          "width": 156,
+          "height": 155,
+          "rgbaSha256": "f5b370c146c0336347c0c92b39025f786d3ec9ef7e75e73db8d7a5db876f5abe"
+        },
+        {
+          "row": 1,
+          "left": -86,
+          "top": -111,
+          "width": 156,
+          "height": 155,
+          "rgbaSha256": "8d03eaec16da4785f1810d76b0e7875f21fafac259e6e9f5ab65fd1892780dc9"
+        },
+        {
+          "row": 2,
+          "left": -86,
+          "top": -111,
+          "width": 156,
+          "height": 143,
+          "rgbaSha256": "036a3e1d7032e02f84583bbb76e39aaf14a6b1bf496404573ae285cb84eb2b32"
+        },
+        {
+          "row": 3,
+          "left": -86,
+          "top": -111,
+          "width": 156,
+          "height": 155,
+          "rgbaSha256": "567cb588639653f93539ddf8e6bf3bb62f1972fd2b4d8cb41fd810e93888a0d8"
+        },
+        {
+          "row": 4,
+          "left": -86,
+          "top": -111,
+          "width": 156,
+          "height": 155,
+          "rgbaSha256": "4e3a8cc99bf4501997ff8fa6b747a2b78abf1d2bdef0dfdd42ae86a8df150ded"
+        },
+        {
+          "row": 5,
+          "left": -86,
+          "top": -111,
+          "width": 156,
+          "height": 155,
+          "rgbaSha256": "72a8a11535577292b7ff33b5f83fcebbca14e939773c1cc451b43b427e0ba98e"
+        }
+      ],
+      "playbackEstablished": false,
+      "id": "decor-027"
+    },
+    {
+      "entity": "DECORS\\SHU2\\SHU2_A.ENT.XML",
+      "entitySha256": "ad24025793bb93b1f3cf2d97b838d8ccedc2917e83f6c164cd431d5077818684",
+      "source": "DECORS\\SHU2\\SHU2_K_A.RLE.MMP",
+      "sourceSha256": "c48b8af9145999a25e3c7a89ab81b32ceaa629a73b6fba7a70c3f3c95b3d7276",
+      "remap": "pingpong",
+      "declaredDuration": 6200,
+      "frameDurations": [
+        140,
+        200,
+        300,
+        140,
+        400,
+        500,
+        200,
+        140,
+        200,
+        500,
+        300,
+        140,
+        300
+      ],
+      "durationSum": 3460,
+      "logicalRows": 11,
+      "storedRows": 6,
+      "candidatePingPongRows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "rows": [
+        {
+          "row": 0,
+          "left": -53,
+          "top": -135,
+          "width": 137,
+          "height": 149,
+          "rgbaSha256": "ef43ad8b828489fbf2e66506e24c882f73dac15429ee86443572903d7a79b1b6"
+        },
+        {
+          "row": 1,
+          "left": -54,
+          "top": -135,
+          "width": 139,
+          "height": 149,
+          "rgbaSha256": "9afb82aa62a38e1a1bd18d1298588b6e409062fb2ba4de28ad7e70095e1df8ca"
+        },
+        {
+          "row": 2,
+          "left": -54,
+          "top": -135,
+          "width": 138,
+          "height": 149,
+          "rgbaSha256": "6f5138bbc876c12ab87380174ea5fd5c4b23e9ceafef2aaad384142478208dcc"
+        },
+        {
+          "row": 3,
+          "left": -53,
+          "top": -135,
+          "width": 137,
+          "height": 149,
+          "rgbaSha256": "bd5c190b58e8765dd75bdf9e18eb75fb42df4b2188e4933333fc01786e10b823"
+        },
+        {
+          "row": 4,
+          "left": -53,
+          "top": -135,
+          "width": 137,
+          "height": 149,
+          "rgbaSha256": "1c4b2f11e22d920db09697fd535c87c493e48e9d8189834d2fe3e7f464f73cc8"
+        },
+        {
+          "row": 5,
+          "left": -53,
+          "top": -135,
+          "width": 137,
+          "height": 149,
+          "rgbaSha256": "7f827d5a2fcd722b698deeb1a2c01366dfbad0969022f98b3ded712bf797ef94"
+        }
+      ],
+      "playbackEstablished": false,
+      "id": "decor-028"
+    },
+    {
+      "entity": "DECORS\\SHU3\\SHU3_A.ENT.XML",
+      "entitySha256": "659ba800339d429c2c200ab54af0f3b741885375bbdb76918581cd7a7e99e310",
+      "source": "DECORS\\SHU3\\SHU3_K_A.RLE.MMP",
+      "sourceSha256": "d1b370ddb27f79d312f3bacc4652494bcc23f2622d7a688bde91bad673cf865c",
+      "remap": "pingpong",
+      "declaredDuration": 6200,
+      "frameDurations": [
+        140,
+        200,
+        300,
+        140,
+        400,
+        500,
+        200,
+        140,
+        200,
+        500,
+        300,
+        140,
+        300
+      ],
+      "durationSum": 3460,
+      "logicalRows": 11,
+      "storedRows": 6,
+      "candidatePingPongRows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "rows": [
+        {
+          "row": 0,
+          "left": -53,
+          "top": -141,
+          "width": 137,
+          "height": 165,
+          "rgbaSha256": "2ff33f9d117ef4b559fc32a7b55ff1f52a81890e7319ad5a024fd6b893e42dff"
+        },
+        {
+          "row": 1,
+          "left": -53,
+          "top": -141,
+          "width": 137,
+          "height": 165,
+          "rgbaSha256": "1a961137527962c8f3ad9bae12fbe9aac1e62fadbd8e370d44dae94e29c4078d"
+        },
+        {
+          "row": 2,
+          "left": -53,
+          "top": -141,
+          "width": 137,
+          "height": 165,
+          "rgbaSha256": "e4cfa42e38eac50eeb00e0db5344f4dc6f274ddeaca09b79459e7757b76e2d0a"
+        },
+        {
+          "row": 3,
+          "left": -53,
+          "top": -141,
+          "width": 137,
+          "height": 165,
+          "rgbaSha256": "ba5a3225a4d355943bb7b41048664c1f1900f0de26e7ef3a5278a1d37119da75"
+        },
+        {
+          "row": 4,
+          "left": -53,
+          "top": -141,
+          "width": 137,
+          "height": 165,
+          "rgbaSha256": "cc2b58e7b52ef4858e75cd8695b13d9dd556721b24d65f5b0577457e041d5bdc"
+        },
+        {
+          "row": 5,
+          "left": -53,
+          "top": -141,
+          "width": 137,
+          "height": 165,
+          "rgbaSha256": "e028c533c3617130cb0f9aba4f45748985d98cbe237150ce3309036a479f776b"
+        }
+      ],
+      "playbackEstablished": false,
+      "id": "decor-029"
+    },
+    {
+      "entity": "DECORS\\TR9\\A\\TR9_A.ENT.XML",
+      "entitySha256": "c406471ba50bca3d97a0ae6503db28aafee9759b8e91300ccfd0a6caf879f852",
+      "source": "DECORS\\TR9\\A\\TR9_A.RLE.MMP",
+      "sourceSha256": "37c702443c8fa7221ad6394ffe441db69ec978c209beaaa1d45fff2663ed9b4a",
+      "remap": "pingpong",
+      "declaredDuration": 6200,
+      "frameDurations": [
+        140,
+        200,
+        300,
+        140,
+        400,
+        500,
+        200,
+        140,
+        200,
+        500,
+        300,
+        140,
+        300
+      ],
+      "durationSum": 3460,
+      "logicalRows": 11,
+      "storedRows": 6,
+      "candidatePingPongRows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "rows": [
+        {
+          "row": 0,
+          "left": -83,
+          "top": -84,
+          "width": 176,
+          "height": 104,
+          "rgbaSha256": "5498fb0f7bfbf553ed8b10cf8ba1a3be9aab2fcd3a8e289b51ab66bad422e016"
+        },
+        {
+          "row": 1,
+          "left": -83,
+          "top": -84,
+          "width": 176,
+          "height": 104,
+          "rgbaSha256": "280892c728c90824a32fae8381c81a74d0b83345db09d4dd2a6109674f222aca"
+        },
+        {
+          "row": 2,
+          "left": -78,
+          "top": -84,
+          "width": 171,
+          "height": 104,
+          "rgbaSha256": "1d84e721b31fddb2f7c6602c6f6972b8ef4f9fb6b8babdccc210d9b2a4c898ad"
+        },
+        {
+          "row": 3,
+          "left": -78,
+          "top": -84,
+          "width": 171,
+          "height": 104,
+          "rgbaSha256": "27b94311a89ff45d12c04722cf94a2d4a622969b61c0aa11c695e12735e05fc3"
+        },
+        {
+          "row": 4,
+          "left": -78,
+          "top": -84,
+          "width": 171,
+          "height": 104,
+          "rgbaSha256": "656c4276236663a1a8d7ac1cd5e3546b13dd5ef9cde15b506017a59c05526c0e"
+        },
+        {
+          "row": 5,
+          "left": -83,
+          "top": -84,
+          "width": 176,
+          "height": 104,
+          "rgbaSha256": "0d3d8ae9779c409181f4188f830d7d7cce5f1d354583660c5e0dee44c0965d82"
+        }
+      ],
+      "playbackEstablished": false,
+      "id": "decor-021"
+    },
+    {
+      "entity": "DECORS\\TR91\\A\\TR91_A.ENT.XML",
+      "entitySha256": "3b17e43dd6d4533608659995294841a608389c244abf22b16245a03a070d14b3",
+      "source": "DECORS\\TR91\\A\\TR91_A.RLE.MMP",
+      "sourceSha256": "8a2b07e8053ed1cacaa1f46c14af038aed8b1e3c691196b6878a837e3185b891",
+      "remap": "pingpong",
+      "declaredDuration": 6200,
+      "frameDurations": [
+        140,
+        200,
+        300,
+        140,
+        400,
+        500,
+        200,
+        140,
+        200,
+        500,
+        300,
+        140,
+        300
+      ],
+      "durationSum": 3460,
+      "logicalRows": 11,
+      "storedRows": 6,
+      "candidatePingPongRows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "rows": [
+        {
+          "row": 0,
+          "left": -82,
+          "top": -50,
+          "width": 160,
+          "height": 97,
+          "rgbaSha256": "2ef1bffc96f82377dbb17d22ef7a18ef19885595df348d0e031cafe93288e194"
+        },
+        {
+          "row": 1,
+          "left": -81,
+          "top": -50,
+          "width": 158,
+          "height": 97,
+          "rgbaSha256": "71ed16e7a856982dbdb929c42f3f47c1a3177f20804d384c66dfb007b8232d93"
+        },
+        {
+          "row": 2,
+          "left": -81,
+          "top": -50,
+          "width": 158,
+          "height": 97,
+          "rgbaSha256": "c613a57065b92a311401967713216a83a7766b5b6428ed1e54420d3f28e739d0"
+        },
+        {
+          "row": 3,
+          "left": -81,
+          "top": -50,
+          "width": 158,
+          "height": 97,
+          "rgbaSha256": "425e74c32245c7ae44ce626184c8971a27e8712ac47fb748d615c60df41e521c"
+        },
+        {
+          "row": 4,
+          "left": -81,
+          "top": -50,
+          "width": 158,
+          "height": 97,
+          "rgbaSha256": "69b528e3dea1b03bbbedd34b30b5b94a9be14a8d1af849e59bdbdf436caa7a8a"
+        },
+        {
+          "row": 5,
+          "left": -81,
+          "top": -50,
+          "width": 158,
+          "height": 97,
+          "rgbaSha256": "47b5dc32d759e23d85ef6f25f32d2195b29089cc774a0f9e6e5417fcc3078d96"
+        }
+      ],
+      "playbackEstablished": false,
+      "id": "decor-022"
+    },
+    {
+      "entity": "DECORS\\TR92\\A\\TR92_A.ENT.XML",
+      "entitySha256": "3514408c8f653e42310df04f47c39ac46240dd3405403a4fc73c6999f448f287",
+      "source": "DECORS\\TR92\\A\\TR92_A.RLE.MMP",
+      "sourceSha256": "773eb5b5b813350ad602debc5ef1d83ff6cf21647ee67985be99a9b2817c9124",
+      "remap": "pingpong",
+      "declaredDuration": 6200,
+      "frameDurations": [
+        140,
+        200,
+        300,
+        140,
+        400,
+        500,
+        200,
+        140,
+        200,
+        500,
+        300,
+        140,
+        300
+      ],
+      "durationSum": 3460,
+      "logicalRows": 11,
+      "storedRows": 6,
+      "candidatePingPongRows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "rows": [
+        {
+          "row": 0,
+          "left": -77,
+          "top": -67,
+          "width": 163,
+          "height": 117,
+          "rgbaSha256": "95ae37ed91f52c29d1817930192b529d1e04a9562971767138150065b4874449"
+        },
+        {
+          "row": 1,
+          "left": -78,
+          "top": -67,
+          "width": 164,
+          "height": 117,
+          "rgbaSha256": "a2d4d19b980189f677f39bb6240d54329b6d9846a017f951b398f0c58f2f5faa"
+        },
+        {
+          "row": 2,
+          "left": -78,
+          "top": -67,
+          "width": 164,
+          "height": 117,
+          "rgbaSha256": "cf97d9624c4ce5152da3cbb1ec43614e5f35d115b55aef15db8bad4fffd3bb08"
+        },
+        {
+          "row": 3,
+          "left": -78,
+          "top": -67,
+          "width": 164,
+          "height": 117,
+          "rgbaSha256": "29eddd9d98f0fe194b734dd03135ae86e1790d1ae3639596c237e50328ad9fdc"
+        },
+        {
+          "row": 4,
+          "left": -78,
+          "top": -67,
+          "width": 164,
+          "height": 117,
+          "rgbaSha256": "960398eec402e48868a126dcb6e38b883fec9514361a7111cb09325aae857a92"
+        },
+        {
+          "row": 5,
+          "left": -78,
+          "top": -67,
+          "width": 164,
+          "height": 117,
+          "rgbaSha256": "53c4fbe9ed7ba394befc0c11242cbb3188472c9236d1e8d6db02b0d15f13d0bd"
+        }
+      ],
+      "playbackEstablished": false,
+      "id": "decor-023"
+    },
+    {
+      "entity": "DECORS\\NIVA1_A\\NIVA1_A.ENT.XML",
+      "entitySha256": "87fba36ee731244da686271dcfb21e48eb1fb001e0fb623c6b594c1f43943e03",
+      "source": "DECORS\\NIVA1_A\\NIVA1 A.RLE.MMP",
+      "sourceSha256": "b64a8c95a53e2c60c9d5df3c91ac57142167286d973b63f440568568d2ea3ea8",
+      "remap": "pingpong",
+      "declaredDuration": 6200,
+      "frameDurations": [
+        140,
+        200,
+        300,
+        140,
+        400,
+        500,
+        200,
+        140,
+        200,
+        500,
+        300,
+        140,
+        300
+      ],
+      "durationSum": 3460,
+      "logicalRows": 11,
+      "storedRows": 6,
+      "candidatePingPongRows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "rows": [
+        {
+          "row": 0,
+          "left": -114,
+          "top": -92,
+          "width": 227,
+          "height": 185,
+          "rgbaSha256": "ffb3b9c80a82ecf775359666110c1190a54d0187e11f19b51d314e97507921b1"
+        },
+        {
+          "row": 1,
+          "left": -114,
+          "top": -92,
+          "width": 227,
+          "height": 185,
+          "rgbaSha256": "15d6b6ebee25615f97991ea8f6248662784d2129929aa6a144cbcab57c2aa400"
+        },
+        {
+          "row": 2,
+          "left": -114,
+          "top": -92,
+          "width": 227,
+          "height": 185,
+          "rgbaSha256": "c29537945abd6f6635b166aced9f9073c7a39af20ae7b73af1743a4efb0ef0eb"
+        },
+        {
+          "row": 3,
+          "left": -114,
+          "top": -92,
+          "width": 226,
+          "height": 185,
+          "rgbaSha256": "635f3bf52891b9a01dc86093fa06d3e5f251d1ac6feeb246cf656453fc998a92"
+        },
+        {
+          "row": 4,
+          "left": -114,
+          "top": -92,
+          "width": 227,
+          "height": 185,
+          "rgbaSha256": "9fcd0cdf9ea96a04b163a7daaeac7fa893397c22b69ffe1604dcea2ad2131d77"
+        },
+        {
+          "row": 5,
+          "left": -114,
+          "top": -92,
+          "width": 227,
+          "height": 185,
+          "rgbaSha256": "4b03afece5608ce12f3ef37021e61a0588188528d2dfc0152e3dc1b87b8673b0"
+        }
+      ],
+      "playbackEstablished": false,
+      "id": "decor-049"
+    },
+    {
+      "entity": "DECORS\\CORNSMALL\\CORN_SMALL_S1.ENT.XML",
+      "entitySha256": "ca30cd3b9b68d8bab6e10bcef1d304f3d0415817f9638b8cb7e0998c51161a3a",
+      "source": "DECORS\\CORNSMALL\\CORN_SMALL_S1.RLE.MMP",
+      "sourceSha256": "ec936db1650a6383b260d06cc0fdb2b4e2fd112bd2871792bb20c95eb196c4df",
+      "remap": "pingpong",
+      "declaredDuration": 6200,
+      "frameDurations": [
+        140,
+        200,
+        300,
+        140,
+        400,
+        500,
+        200,
+        140,
+        200,
+        500,
+        300,
+        140,
+        300
+      ],
+      "durationSum": 3460,
+      "logicalRows": 11,
+      "storedRows": 6,
+      "candidatePingPongRows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "rows": [
+        {
+          "row": 0,
+          "left": -31,
+          "top": -56,
+          "width": 59,
+          "height": 85,
+          "rgbaSha256": "f35154d8f40812ca4346f22c3bc21b5522103173fc076cc9e61e365e6252238e"
+        },
+        {
+          "row": 1,
+          "left": -30,
+          "top": -56,
+          "width": 59,
+          "height": 85,
+          "rgbaSha256": "e581c48021f8d097c9c9705d8828efae18b3a8df0f96c7f702ed2141c8371ef7"
+        },
+        {
+          "row": 2,
+          "left": -31,
+          "top": -56,
+          "width": 60,
+          "height": 85,
+          "rgbaSha256": "e4c6959c450681cbe229f9c067fd68603fc2b027bc9851b9758d45aba46b5682"
+        },
+        {
+          "row": 3,
+          "left": -29,
+          "top": -56,
+          "width": 57,
+          "height": 85,
+          "rgbaSha256": "d91abb18d3da65e2e6536f684815a4734ff77d6e335f0277303eee9c5fdcda37"
+        },
+        {
+          "row": 4,
+          "left": -31,
+          "top": -56,
+          "width": 60,
+          "height": 85,
+          "rgbaSha256": "59899167de177c9cf5d51d00f4eae9d87a3b545c2cb7ad232afa4695ef44fc6f"
+        },
+        {
+          "row": 5,
+          "left": -30,
+          "top": -56,
+          "width": 59,
+          "height": 85,
+          "rgbaSha256": "2f9276a5f64378929b46e0675d2502e09f9caff76df36ecd47498f32c54171e9"
+        }
+      ],
+      "playbackEstablished": false,
+      "id": "decor-052"
+    },
+    {
+      "entity": "DECORS\\CORNBIG\\CORN_BIG_S1.ENT.XML",
+      "entitySha256": "22dfced0bb574d7194c2ccb03bdf8b4d6e1011b203f0bab2b9382b9302226b0e",
+      "source": "DECORS\\CORNBIG\\CORN_BIG_S1.RLE.MMP",
+      "sourceSha256": "afa58e7c9bfe10ca806bff6c9bb60c695bc3523e062967ccc0e30e265aeed3c5",
+      "remap": "pingpong",
+      "declaredDuration": 6200,
+      "frameDurations": [
+        140,
+        200,
+        300,
+        140,
+        400,
+        500,
+        200,
+        140,
+        200,
+        500,
+        300,
+        140,
+        300
+      ],
+      "durationSum": 3460,
+      "logicalRows": 11,
+      "storedRows": 6,
+      "candidatePingPongRows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "rows": [
+        {
+          "row": 0,
+          "left": -54,
+          "top": -63,
+          "width": 111,
+          "height": 106,
+          "rgbaSha256": "12aabfb61b494d041e9ac5b54af966250a3da1ba0eac5eafa76af68f26c9fc85"
+        },
+        {
+          "row": 1,
+          "left": -57,
+          "top": -63,
+          "width": 114,
+          "height": 106,
+          "rgbaSha256": "fa009673cc2a23d8047fec4026bf84cc0a0a42aea957b1b80cb97b25c3641ed4"
+        },
+        {
+          "row": 2,
+          "left": -57,
+          "top": -67,
+          "width": 113,
+          "height": 110,
+          "rgbaSha256": "67a2b516ebdcd4aabcd707848cefb0c1c3dd1a743fea40b0a580af46c9495ee7"
+        },
+        {
+          "row": 3,
+          "left": -57,
+          "top": -67,
+          "width": 114,
+          "height": 110,
+          "rgbaSha256": "06cf502116c1604e6d7f7dde647e2c053b26ca7ec179a63fcc2e943e6db8ba14"
+        },
+        {
+          "row": 4,
+          "left": -57,
+          "top": -67,
+          "width": 113,
+          "height": 110,
+          "rgbaSha256": "b70b52cb250af3ba161496f2d3b5eb9dea936f7a39297260bcf1e663568d1143"
+        },
+        {
+          "row": 5,
+          "left": -57,
+          "top": -63,
+          "width": 114,
+          "height": 106,
+          "rgbaSha256": "14f72ee72deaab7701fc026ef73dc645399e6901aa85fba6ee238f2e42289532"
+        }
+      ],
+      "playbackEstablished": false,
+      "id": "decor-053"
+    }
   ]
 }

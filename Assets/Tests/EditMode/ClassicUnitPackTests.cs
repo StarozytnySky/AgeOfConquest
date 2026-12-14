@@ -317,6 +317,22 @@ namespace Aoc.Tests
         public void CasualtyRetentionCoversHeroTimeline() =>
             Assert.That((long)Match.UnitCasualtyRetentionTicks*1000/Match.TicksPerSecond,Is.GreaterThanOrEqualTo(14234));
 
+        /// <summary>Check the native Watersteps timeline independently from the provisional emission interval.</summary>
+        [Test]
+        public void WaterStepsTimeline()
+        {
+            var d=Descriptor();
+            d.rows=4; d.directions=8; d.duration=800;
+            d.durations=new[] {200,200,200,200}; d.timelineRows=new[] {0,1,2,3};
+            Assert.That(LocalClassicUnitPack.ValidWaterStepsClip(d),Is.True);
+            Assert.That(LocalClassicUnitPack.EffectAlive(15,800),Is.True);
+            Assert.That(LocalClassicUnitPack.EffectAlive(16,800),Is.False);
+            Assert.That(ClassicSpriteArmyRenderer.WaterStepDue(7,0),Is.False);
+            Assert.That(ClassicSpriteArmyRenderer.WaterStepDue(8,0),Is.True);
+            d.timelineRows[2]=1;
+            Assert.That(LocalClassicUnitPack.ValidWaterStepsClip(d),Is.False);
+        }
+
         /// <summary>Build a small synthetic atlas with two source rows and an unequal timeline.</summary>
         private static LocalClassicUnitPack.Descriptor Descriptor()
         {
