@@ -52,8 +52,7 @@ namespace Aoc.Simulation
                 if (!OwnsLivingUnit(faction,id)) continue;
                 var unit=units[unitSlots[id]];
                 if (IsWaterUnit(unit.ClassId) || IsWildlife(unit.ClassId) || !CanEnterSettlement(unit,site)) continue;
-                if (NativePlan!=null && NativePlan.ExperimentalAccessEnabled &&
-                    !TryNativeBuildingAccess(SettlementCenterAt(site),unit.Position,out _,requireStaticConnection:true)) continue;
+                if (NativePlan!=null && !TryAuthoredGarrisonApproach(site,unit.Position,out _)) continue;
                 valid.Add(id);
             }
             if (valid.Count == 0) return false;
@@ -94,12 +93,24 @@ namespace Aoc.Simulation
             {
                 if (!OwnsLivingUnit(order.Faction, id) || IsWaterUnit(units[unitSlots[id]].ClassId) || IsWildlife(units[unitSlots[id]].ClassId) || !CanEnterSettlement(units[unitSlots[id]], order.SettlementId)) continue;
                 Position destination=center;
-                if (NativePlan!=null && NativePlan.ExperimentalAccessEnabled &&
-                    !TryNativeBuildingAccess(SettlementCenterAt(order.SettlementId),units[unitSlots[id]].Position,out destination,requireStaticConnection:true))
+                if (NativePlan!=null &&
+                    !TryAuthoredGarrisonApproach(order.SettlementId,units[unitSlots[id]].Position,out destination))
                     continue;
                 SetGarrisonApproach(id,order.SettlementId,destination);
             }
         }
+        /// <summary>Prefer verified candidate access points when enabled. Otherwise use a bounded
+        /// provisional approach for an authored holder, rather than issuing a move into its blocked center.</summary>
+        private bool TryAuthoredGarrisonApproach(int site,Position origin,out Position destination)
+        {
+            if (NativePlan.ExperimentalAccessEnabled)
+                return TryNativeBuildingAccess(SettlementCenterAt(site),origin,out destination,requireStaticConnection:true);
+            var center=settlements[site].Position;
+            destination=center;
+            if (navigation.IsWalkable(center) && navigation.AreStaticallyConnected(origin,center)) return true;
+            return TryNativePlacement(center,origin,ClassicCaptureRadius,out destination,origin);
+        }
+
         /// <summary>Set or replace a garrison approach without losing the explicit entry intent.</summary>
         private void SetGarrisonApproach(int id,int site,Position destination)
         {
@@ -120,19 +131,24 @@ namespace Aoc.Simulation
                 if (!TryGetUnit(id, out UnitState u) || !OwnsLivingUnit(u.Faction, id) || !CanEnterSettlement(u, site)) { entryOrders.Remove(id); continue; }
                 Position destination = center;
                 int arrivalRadius = ClassicSupply.ArrivalRadius;
-                if (NativePlan!=null && NativePlan.ExperimentalAccessEnabled)
+                if (NativePlan!=null)
                 {
                     destination=u.TacticalDestination;
                     if (!u.Destination.Equals(destination)) { entryOrders.Remove(id); continue; }
-                    int structure=SettlementCenterAt(site);
-                    if (!nativeStructureSources.TryGetValue(structure,out int sourceId) ||
-                        !NativePlan.TryGetExperimentalAccessPoints(sourceId,out var points) ||
-                        Array.IndexOf(points,destination)<0)
+                    if (NativePlan.ExperimentalAccessEnabled)
+                    {
+                        int structure=SettlementCenterAt(site);
+                        if (!nativeStructureSources.TryGetValue(structure,out int sourceId) ||
+                            !NativePlan.TryGetExperimentalAccessPoints(sourceId,out var points) ||
+                            Array.IndexOf(points,destination)<0)
+                        { entryOrders.Remove(id); continue; }
+                    }
+                    else if (destination.DistanceSquared(center)>(long)ClassicCaptureRadius*ClassicCaptureRadius)
                     { entryOrders.Remove(id); continue; }
                     if (!navigation.IsWalkable(destination))
                     {
                         if (Tick%LoyaltyInterval==0 &&
-                            TryNativeBuildingAccess(structure,u.Position,out var alternative,requireStaticConnection:true))
+                            TryAuthoredGarrisonApproach(site,u.Position,out var alternative))
                             SetGarrisonApproach(id,site,alternative);
                         continue;
                     }

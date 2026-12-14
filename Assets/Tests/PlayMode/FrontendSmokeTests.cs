@@ -116,6 +116,24 @@ namespace Aoc.Tests
             shell.BackToMenu();
         }
 
+        /// <summary>Preserve the chosen map source across menu navigation without starting a substitute match.</summary>
+        [UnityTest]
+        public IEnumerator NativeMapSourceSurvivesMenuNavigation()
+        {
+            shell.OpenSkirmish();
+            var root=shell.GetComponent<UIDocument>().rootVisualElement;
+            root.Q<DropdownField>("map-source").index=1;
+            shell.BackToMenu();
+            shell.OpenSkirmish();
+            yield return null;
+            Assert.That(root.Q<DropdownField>("map-source").index,Is.EqualTo(1));
+            Assert.That(root.Q<VisualElement>("custom-map-panel").resolvedStyle.display,Is.EqualTo(DisplayStyle.Flex));
+            Assert.That(root.Q<VisualElement>("random-map-panel").resolvedStyle.display,Is.EqualTo(DisplayStyle.None));
+            Assert.That(shell.CurrentMatch,Is.Null);
+            root.Q<DropdownField>("map-source").index=0;
+            shell.BackToMenu();
+        }
+
         /// <summary>Verify the frontend's explicit font and positive glyph metrics across screen rebuilds.</summary>
         [UnityTest]
         public IEnumerator MenuTypographySurvivesNavigation()

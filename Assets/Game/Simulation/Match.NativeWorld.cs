@@ -559,13 +559,14 @@ namespace Aoc.Simulation
                 obj.Source.Attributes.TryGetValue("inventorysize",out string items) && items != "0") return;
             var cls = obj.UnitClass.Value;
             if (!ClassicProgression.Eligible(cls) || !ClassicCombat.CanAttack(cls) || cls == ClassicUnitClass.Hero ||
-                !TryNativeUnitExperience(obj.Source,cls,out int experience) || !navigation.IsWalkable(obj.Position)) return;
+                !TryNativeUnitExperience(obj.Source,cls,out int experience) ||
+                !TryNativeSourcePlacement(obj,navigation,out Position placement)) return;
             int id = nativeGuards.Count;
             nativeGuards.Add(new NativeGuardState {
                 SourceId=obj.Source.Id, SourceOwner=obj.Source.Owner.Value, ClassId=cls, Experience=experience,
                 SourceClass=obj.Source.ClassName,
                 Health=Math.Max(1,NativeHealth(ClassicProgression.MaximumHealth(cls,experience),obj.Source.HealthPercent)),
-                Position=obj.Position, Facing=new Position(obj.Source.DirectionX ?? 0,-(obj.Source.DirectionY ?? 0)),
+                Position=placement, Facing=new Position(obj.Source.DirectionX ?? 0,-(obj.Source.DirectionY ?? 0)),
                 LastStrikeTick=-1, DeathTick=-1
             });
             BindNative(obj,NativeBindingKind.NeutralGuard,id);
@@ -696,6 +697,11 @@ namespace Aoc.Simulation
                 foreach (var animal in wildlife)
                     if (animal.Neutral && !IsFlyingAnimal(animal.ClassId) &&
                         NativeGateCellOccupied(cells,animal.Position)) return false;
+                foreach (var guard in nativeGuards)
+                    if (guard.Alive && NativeGateCellOccupied(cells,guard.Position)) return false;
+                foreach (var camp in teutonCamps)
+                    foreach (var troop in camp.Troops)
+                        if (troop.Alive && troop.Outside && NativeGateCellOccupied(cells,troop.Position)) return false;
             }
             navigation.ReplaceDynamicFootprint(id,open ? Array.Empty<int>() : cells);
             var gate = structures[id]; gate.GateOpen = open; structures[id] = gate;
@@ -909,9 +915,10 @@ namespace Aoc.Simulation
                         var cls=obj.UnitClass.Value;
                         if (!TryNativeUnitExperience(obj.Source,cls,out int experience)) break;
                         bool waterUnit=IsWaterUnit(cls);
-                        if (waterUnit ? !IsNavigableWater(obj.Position) : !IsFlyingAnimal(cls) && !navigation.IsWalkable(obj.Position)) break;
+                        Position placement=obj.Position;
+                        if (!IsFlyingAnimal(cls) && !TryNativeSourcePlacement(obj,waterUnit ? waterNavigation : navigation,out placement)) break;
                         int unitId=nextUnitId;
-                        if (Spawn(owner,ClassicUnitCatalog.Get(cls).Archetype,obj.Position,cls))
+                        if (Spawn(owner,ClassicUnitCatalog.Get(cls).Archetype,placement,cls))
                         {
                             int slot=unitSlots[unitId]; var unit=units[slot];
                             unit.Experience=experience;
@@ -931,7 +938,8 @@ namespace Aoc.Simulation
                         // The projection reverses source Y; an exact grid edge may belong to its blocked neighbour.
                         // Permit only a single-cell correction; do not clear authored collision or relocate distant animals.
                         if (!IsFlyingAnimal(animal) && !navigation.IsWalkable(animalPoint) &&
-                            !TryNativePlacement(animalPoint,animalPoint,navigation.CellSizeMillimeters,out animalPoint)) break;
+                            !TryNativeSourcePlacement(obj,navigation,out animalPoint) &&
+                            !TryNativePlacement(obj.Position,obj.Position,navigation.CellSizeMillimeters,out animalPoint)) break;
                         int wildlifeId=AddNeutralAnimal(animal,animalPoint);
                         if (wildlifeId>=0)
                         {
@@ -1125,7 +1133,27 @@ namespace Aoc.Simulation
             if (NativePlan==null || !NativePlan.ExperimentalAccessEnabled)
                 return TryLocalRecruitPlacement(center,requested,out result);
             int structure=settlements[site].Kind==SettlementKind.Village ? SettlementCenterAt(site) : ServiceStructure(site,service);
-            return TryNativeBuildingAccess(structure,settlements[site].Kind==SettlementKind.Village ? requested : center,out result);
+            return TryNativeBuildingAccess(structure,requested,out result);
+        }
+
+        /// <summary>Preserve the exact authored point when walkable. At a projection boundary, reconcile
+        /// only with its own source cell, never search across a blocked source cell or change terrain bits.</summary>
+        private bool TryNativeSourcePlacement(NativePlacedObject obj, NavigationGrid grid, out Position result)
+        {
+            result=obj.Position;
+            if (grid==null) return false;
+            if (grid.IsWalkable(result)) return true;
+            if (grid.CellSizeMillimeters!=250 || NativePlan==null) return false;
+            var source=NativePlan.Assembly.Source;
+            int x=obj.Source.X, y=obj.Source.Y;
+            if ((uint)x >= (uint)source.Width || (uint)y >= (uint)source.Height) return false;
+            int column=x/16, row=grid.DepthCells-1-y/16;
+            if (grid.IsBlocked(column,row)) return false;
+            var center=grid.GetCellCenter(column,row);
+            int half=grid.CellSizeMillimeters/2;
+            result=new Position(Math.Max(center.X-half,Math.Min(center.X+half-1,result.X)),
+                Math.Max(center.Z-half,Math.Min(center.Z+half-1,result.Z)));
+            return grid.IsWalkable(result);
         }
 
         /// <summary>Find a nearby free native cell using a bounded search rather than a global scan.</summary>

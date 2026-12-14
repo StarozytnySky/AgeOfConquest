@@ -264,6 +264,9 @@ namespace Aoc.Simulation
             }
             foreach (var animal in wildlife)
                 if (animal.Neutral && !IsFlyingAnimal(animal.ClassId) && navigation.Contains(x,z,animal.Position)) return false;
+            foreach (var camp in teutonCamps)
+                foreach (var troop in camp.Troops)
+                    if (troop.Alive && troop.Outside && navigation.Contains(x,z,troop.Position)) return false;
             return true;
         }
 

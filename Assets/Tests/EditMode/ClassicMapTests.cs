@@ -492,6 +492,133 @@ namespace Aoc.Tests
             return files;
         }
 
+
+        /// <summary>A projected edge may fall into a blocked neighboring row. Only the free source cell may repair it.</summary>
+        [TestCase(1,false)]
+        [TestCase(15,false)]
+        [TestCase(1,true)]
+        [TestCase(15,true)]
+        public void NativeUnitBoundaryReconcilesOnlyFreeSourceCell(int owner,bool sourceBlocked)
+        {
+            var files=LocalEliminationFiles();
+            const int x=4008,y=4000;
+            int adjacent=(y/16-1)*512+x/16;
+            int source=y/16*512+x/16;
+            files["Terrain.pass.grid"][20+(adjacent>>3)]|=(byte)(1<<(adjacent&7));
+            if (sourceBlocked) files["Terrain.pass.grid"][20+(source>>3)]|=(byte)(1<<(source&7));
+            var objects=System.Xml.Linq.XElement.Parse(System.Text.Encoding.UTF8.GetString(files["map.obj.xml"]));
+            objects.Add(System.Xml.Linq.XElement.Parse($"<scriptobj class='GArcher' num='40' player='{owner}' x='{x}' y='{y}' inventorysize='0'/>"));
+            files["map.obj.xml"]=System.Text.Encoding.UTF8.GetBytes(objects.ToString());
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],4,2));
+            using var match=Match.CreateAuthored(new NativeMatchPlan(assembly,new ClassicMatchOptions(new[]{Civilization.Roman,Civilization.Gaul}),new[]{1,2}));
+            Assert.That(match.NativeNavigation.IsWalkable(assembly.Project(x,y)),Is.False);
+            Assert.That(match.TryGetNativeBinding(40,out var binding),Is.EqualTo(!sourceBlocked));
+            if (sourceBlocked) return;
+            Position actual;
+            if (owner==15)
+            {
+                Assert.That(binding.Kind,Is.EqualTo(NativeBindingKind.NeutralGuard));
+                actual=match.NativeGuardAt(binding.RuntimeId).Position;
+            }
+            else
+            {
+                Assert.That(binding.Kind,Is.EqualTo(NativeBindingKind.Unit));
+                Assert.That(match.TryGetUnit(binding.RuntimeId,out var unit),Is.True);
+                actual=unit.Position;
+            }
+            Assert.That(actual,Is.EqualTo(new Position(assembly.Project(x,y).X,assembly.Project(x,y).Z-1)));
+            Assert.That(match.NativeNavigation.IsWalkable(actual),Is.True);
+            Assert.That(match.NativeNavigation.IsStaticBlocked(x/16,512-y/16),Is.True);
+        }
+
+        /// <summary>A stationary independent guard must prevent an experimental gate from closing over it.</summary>
+        [Test]
+        public void NativeGatePanelRespectsIndependentGuard()
+        {
+            var files=LocalEliminationFiles();
+            var objects=System.Xml.Linq.XElement.Parse(System.Text.Encoding.UTF8.GetString(files["map.obj.xml"]));
+            objects.Element("settlement").Add(System.Xml.Linq.XElement.Parse("<scriptobj class='RWallL02' num='30' x='1000' y='1000'/>"));
+            objects.Add(System.Xml.Linq.XElement.Parse("<scriptobj class='GArcher' num='40' player='15' x='1000' y='1000' inventorysize='0'/>"));
+            files["map.obj.xml"]=System.Text.Encoding.UTF8.GetBytes(objects.ToString());
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],5,2));
+            var plan=new NativeMatchPlan(assembly,new ClassicMatchOptions(new[]{Civilization.Roman,Civilization.Gaul}),new[]{1,2})
+                .WithExperimentalGatePanels(new Dictionary<int,int[]> { {30,new[]{449*512+62}} });
+            using var match=Match.CreateAuthored(plan);
+            Assert.That(match.NativeGuardCount,Is.EqualTo(1));
+            Assert.That(match.TryGetNativeBinding(30,out var gate),Is.True);
+            Assert.That(match.StructureAt(gate.RuntimeId).GateOpen,Is.True);
+            Assert.That(match.NativeNavigation.IsBlocked(62,449),Is.False);
+            var flags=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic;
+            Assert.That(typeof(Match).GetMethod("TrySetNativeGatePanel",flags).Invoke(match,new object[]{gate.RuntimeId,false}),Is.False);
+            Assert.That(match.NativeNavigation.IsWalkable(match.NativeGuardAt(0).Position),Is.True);
+        }
+
+        /// <summary>A baseline authored holder must accept a reachable approach without clearing the source center.</summary>
+        [Test]
+        public void AuthoredGarrisonUsesFreeApproachAndPreservesIdentity()
+        {
+            var files=LocalEliminationFiles();
+            const int x=3016,y=3016;
+            int bit=y/16*512+x/16;
+            files["Terrain.pass.grid"][20+(bit>>3)]|=(byte)(1<<(bit&7));
+            var objects=System.Xml.Linq.XElement.Parse(System.Text.Encoding.UTF8.GetString(files["map.obj.xml"]));
+            var hall=objects.Element("settlement").Element("scriptobj");
+            hall.SetAttributeValue("x",x); hall.SetAttributeValue("y",y);
+            objects.Add(System.Xml.Linq.XElement.Parse("<scriptobj class='RHastatus' num='40' player='1' x='2808' y='3016'/>"));
+            files["map.obj.xml"]=System.Text.Encoding.UTF8.GetBytes(objects.ToString());
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],4,2));
+            using var match=Match.CreateAuthored(new NativeMatchPlan(assembly,new ClassicMatchOptions(new[]{Civilization.Roman,Civilization.Gaul}),new[]{1,2}));
+            Assert.That(match.NativeNavigation.IsWalkable(assembly.Project(x,y)),Is.False);
+            Assert.That(match.TryGetNativeBinding(40,out var soldier),Is.True);
+            Assert.That(match.QueueGarrisonEntry(0,new[]{soldier.RuntimeId},0),Is.True);
+            for (int i=0;i<Match.TicksPerSecond*2 && match.GarrisonCount(0,0)==0;i++) match.Step();
+            Assert.That(match.GarrisonCount(0,0),Is.EqualTo(1));
+            Assert.That(match.TryGetUnit(soldier.RuntimeId,out var held),Is.True);
+            Assert.That(held.HolderSite,Is.EqualTo(1));
+            Assert.That(held.OnField,Is.False);
+            Assert.That(match.QueueGarrisonUnitExit(0,0,soldier.RuntimeId),Is.True);
+            match.Step();
+            Assert.That(match.GarrisonCount(0,0),Is.Zero);
+            Assert.That(match.TryGetUnit(soldier.RuntimeId,out var released),Is.True);
+            Assert.That(released.OnField,Is.True);
+            Assert.That(match.NativeNavigation.IsWalkable(released.Position),Is.True);
+            Assert.That(match.NativeNavigation.IsWalkable(assembly.Project(x,y)),Is.False);
+        }
+
+        /// <summary>The opt-in access policy must not silently fall back when a holder has no declared access.</summary>
+        [Test]
+        public void AuthoredGarrisonMissingExplicitAccessStillRejectsEntry()
+        {
+            var files=LocalEliminationFiles();
+            var objects=System.Xml.Linq.XElement.Parse(System.Text.Encoding.UTF8.GetString(files["map.obj.xml"]));
+            objects.Add(System.Xml.Linq.XElement.Parse("<scriptobj class='RHastatus' num='40' player='1' x='2808' y='3008'/>"));
+            files["map.obj.xml"]=System.Text.Encoding.UTF8.GetBytes(objects.ToString());
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],4,2));
+            var plan=new NativeMatchPlan(assembly,new ClassicMatchOptions(new[]{Civilization.Roman,Civilization.Gaul}),new[]{1,2})
+                .WithExperimentalAccessPoints(new Dictionary<int,int[]> {{20,Array.Empty<int>()},{21,Array.Empty<int>()},{22,Array.Empty<int>()}});
+            using var match=Match.CreateAuthored(plan);
+            Assert.That(match.TryGetNativeBinding(40,out var soldier),Is.True);
+            Assert.That(match.QueueGarrisonEntry(0,new[]{soldier.RuntimeId},0),Is.False);
+            Assert.That(match.GarrisonCount(0,0),Is.Zero);
+        }
+
+        /// <summary>Recruitment should choose the declared access point nearest the requested formation position.</summary>
+        [Test]
+        public void AuthoredRecruitmentPrefersRequestedExit()
+        {
+            var files=LocalEliminationFiles();
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],3,2));
+            var plan=new NativeMatchPlan(assembly,new ClassicMatchOptions(new[]{Civilization.Roman,Civilization.Gaul}),new[]{1,2})
+                .WithExperimentalAccessPoints(new Dictionary<int,int[]> {
+                    {20,Array.Empty<int>()},{21,new[]{3192,3008,3240,3008}},{22,Array.Empty<int>()}});
+            using var match=Match.CreateAuthored(plan);
+            var flags=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic;
+            var target=assembly.Project(3240,3008);
+            object[] arguments={0,SettlementService.Barracks,target,default(Position)};
+            Assert.That(typeof(Match).GetMethod("TryRecruitmentExit",flags).Invoke(match,arguments),Is.True);
+            Assert.That(arguments[3],Is.EqualTo(target));
+        }
+
         /// <summary>Default local elimination declarations yield explicit source owner and start mappings.</summary>
         [Test]
         public void LocalEliminationReviewAcceptsExactMetadata()

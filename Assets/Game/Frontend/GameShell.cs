@@ -38,6 +38,7 @@ namespace Aoc.Frontend
 
         private NativeMatchPlan nativePlan;
         private string nativeMapId;
+        private bool nativePreviewFog;
         public ShellScreen Screen { get; private set; } = ShellScreen.Boot;
         public PrototypeView CurrentMatch => match;
         public ClassicMatchOptions ScenarioPlayers { get; private set; } = new ClassicMatchOptions(new[] { Civilization.Gaul, Civilization.Roman }, generateTeutonCamps:true);
@@ -231,16 +232,17 @@ namespace Aoc.Frontend
             if (Screen != ShellScreen.Skirmish) return;
             nativePlan=null;
             nativeMapId=null;
+            nativePreviewFog=false;
             notice = "";
             ChangeScreen(ShellScreen.Loading, "Preparing battlefield...");
             StartCoroutine(LoadMatch());
         }
 
         /// <summary>Start an explicitly limited authored development preview.</summary>
-        internal void StartNativeDevelopment(NativeMatchPlan plan, string mapId)
+        internal void StartNativeDevelopment(NativeMatchPlan plan, string mapId, bool fogOfWar=false)
         {
             if (Screen!=ShellScreen.Skirmish || plan==null) return;
-            nativePlan=plan; nativeMapId=mapId; notice="";
+            nativePlan=plan; nativeMapId=mapId; nativePreviewFog=fogOfWar; notice="";
             ChangeScreen(ShellScreen.Loading,plan.ExperimentalGatePanelsEnabled ? "Loading authored gate experiment..." : "Loading authored map...");
             StartCoroutine(LoadMatch());
         }
@@ -343,7 +345,7 @@ namespace Aoc.Frontend
                 if (nativePlan!=null)
                 {
                     match.ConfigureNativePlan(nativePlan, nativeMapId);
-                    match.ConfigureFog(false);
+                    match.ConfigureFog(nativePreviewFog);
                     match.ConfigureEnvironment(WorldSeason.Spring,WeatherMode.Clear,false);
                 }
                 else

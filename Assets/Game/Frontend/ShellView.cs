@@ -18,6 +18,10 @@ namespace Aoc.Frontend
         private int lastPercent;
         private Button firstButton;
         private Texture2D nativeMapPreview;
+        private string lastNativeMapId;
+        private int lastNativeSlot;
+        private bool lastMapSourceNative;
+        private bool lastPreviewTeams, lastPreviewLayout, lastPreviewVictory, lastPreviewComputers, lastPreviewFog;
 
         /// <summary>Bind the retained panel and shared style sheet for all screens.</summary>
         public ShellView(VisualElement root, StyleSheet style, GameShell flow)
@@ -143,16 +147,19 @@ namespace Aoc.Frontend
         private void Skirmish(VisualElement body, string notice)
         {
             var panel = Panel(body, "Strategic game", "Select a battlefield");
-            var mode = new DropdownField("Map source", new List<string> { "Random Map", "Custom Map (original CK)" }, 0) { name = "map-source" };
+            var mode = new DropdownField("Map source", new List<string> { "Random Map", "Custom Map (original CK)" }, lastMapSourceNative ? 1 : 0) { name = "map-source" };
             panel.Add(mode);
             var customPanel = new VisualElement { name = "custom-map-panel" };
             var randomPanel = new VisualElement { name = "random-map-panel" };
             panel.Add(customPanel);
             panel.Add(randomPanel);
-            customPanel.style.display = DisplayStyle.None;
+            customPanel.style.display = lastMapSourceNative ? DisplayStyle.Flex : DisplayStyle.None;
+            randomPanel.style.display = lastMapSourceNative ? DisplayStyle.None : DisplayStyle.Flex;
+            if (lastMapSourceNative) ShowNativeMaps(customPanel);
             mode.RegisterValueChangedCallback(_ =>
             {
                 bool custom = mode.index == 1;
+                lastMapSourceNative = custom;
                 randomPanel.style.display = custom ? DisplayStyle.None : DisplayStyle.Flex;
                 customPanel.style.display = custom ? DisplayStyle.Flex : DisplayStyle.None;
                 ReleaseNativeMapPreview();
@@ -163,7 +170,7 @@ namespace Aoc.Frontend
             randomPanel.Add(Text("Borderlands / Development scenario", "subtitle"));
             randomPanel.Add(Text("2–8 local players · One human against AI", "copy"));
             randomPanel.Add(Text("Elimination: recover a town hall within three minutes of losing the last one.", "muted"));
-            if (!string.IsNullOrEmpty(notice)) randomPanel.Add(Text(notice, "notice"));
+            if (!string.IsNullOrEmpty(notice)) panel.Insert(1, Text(notice, "notice"));
             var seed = new IntegerField(L("Map seed")) { value = flow.ScenarioSeed };
             var scales = new System.Collections.Generic.List<string> { L("Small"), L("Medium"), L("Large"), L("Huge") };
             int selectedScale = flow.ScenarioScale == 8 ? 3 : flow.ScenarioScale == 4 ? 2 : flow.ScenarioScale == 2 ? 1 : 0;
@@ -271,7 +278,7 @@ namespace Aoc.Frontend
         private void ShowNativeMaps(VisualElement panel)
         {
             panel.Add(Text("Custom Map — native catalog", "subtitle"));
-            panel.Add(Text("Original map data is available for inspection. Riverside and Mountain Battlegrounds have limited engine previews; normal authored gameplay remains disabled.", "muted"));
+            panel.Add(Text("Original map data is available for inspection. Reviewed maps offer limited development matches; optional gate, access and water packs extend the preview. Full native scenario admission is still disabled.", "muted"));
             NativeMapCatalog.Catalog catalog;
             try { catalog = NativeMapCatalog.Load(); }
             catch (System.Exception ex)
@@ -282,7 +289,8 @@ namespace Aoc.Frontend
             }
             var names = new List<string>();
             foreach (var map in catalog.maps) names.Add(map.name + " [" + map.file + "]");
-            var picker = new DropdownField("Original map", names, 0) { name = "native-map-picker" };
+            int initialMap=System.Array.FindIndex(catalog.maps,m=>m.id==lastNativeMapId);
+            var picker = new DropdownField("Original map", names, System.Math.Max(0,initialMap)) { name = "native-map-picker" };
             var details = Text("", "copy");
             details.enableRichText = false;
             var description = Text("", "muted");
@@ -309,23 +317,25 @@ namespace Aoc.Frontend
             NavigationGrid diagnosticNavigation = null;
             string loadedMapId = null;
             NativeMatchPlan developmentPlan=null;
-            var previewTeams=new Toggle("Experimental team grouping (0x15 pattern)");
-            var previewLayout=new Toggle("Experimental mixed homes / owner-independent landmarks");
-            var previewVictory=new Toggle("Experimental score / time victory rules");
-            var previewComputers=new Toggle("Experimental computer-only fortress owners");
-            var developmentStart=new Button(()=> { if (developmentPlan!=null) flow.StartNativeDevelopment(developmentPlan, loadedMapId); })
+            var previewTeams=new Toggle("Experimental team grouping (0x15 pattern)") { value=lastPreviewTeams };
+            var previewLayout=new Toggle("Experimental mixed homes / owner-independent landmarks") { value=lastPreviewLayout };
+            var previewVictory=new Toggle("Experimental score / time victory rules") { value=lastPreviewVictory };
+            var previewComputers=new Toggle("Experimental computer-only fortress owners") { value=lastPreviewComputers };
+            var previewFog=new Toggle("Fog of war (preview option)") { name="native-preview-fog", value=lastPreviewFog };
+            previewFog.RegisterValueChangedCallback(e=>lastPreviewFog=e.newValue);
+            var developmentStart=new Button(()=> { if (developmentPlan!=null) flow.StartNativeDevelopment(developmentPlan, loadedMapId, previewFog.value); })
                 { name="native-development-start",text="Start Riverside — development preview" };
             developmentStart.SetEnabled(false);
             NativeMatchPlan experimentalGatePlan=null;
-            var experimentalGateStart=new Button(()=> { if (experimentalGatePlan!=null) flow.StartNativeDevelopment(experimentalGatePlan, loadedMapId); })
+            var experimentalGateStart=new Button(()=> { if (experimentalGatePlan!=null) flow.StartNativeDevelopment(experimentalGatePlan, loadedMapId, previewFog.value); })
                 { name="native-gate-experiment-start",text="Start Riverside — experimental gate panels" };
             experimentalGateStart.SetEnabled(false);
             NativeMatchPlan experimentalAccessPlan=null;
-            var experimentalAccessStart=new Button(()=> { if (experimentalAccessPlan!=null) flow.StartNativeDevelopment(experimentalAccessPlan, loadedMapId); })
+            var experimentalAccessStart=new Button(()=> { if (experimentalAccessPlan!=null) flow.StartNativeDevelopment(experimentalAccessPlan, loadedMapId, previewFog.value); })
                 { name="native-access-experiment-start",text="Start Riverside — experimental building access" };
             experimentalAccessStart.SetEnabled(false);
             NativeMatchPlan experimentalWaterPlan=null;
-            var experimentalWaterStart=new Button(()=> { if (experimentalWaterPlan!=null) flow.StartNativeDevelopment(experimentalWaterPlan, loadedMapId); })
+            var experimentalWaterStart=new Button(()=> { if (experimentalWaterPlan!=null) flow.StartNativeDevelopment(experimentalWaterPlan, loadedMapId, previewFog.value); })
                 { name="native-water-experiment-start",text="Start — experimental water and ports" };
             experimentalWaterStart.SetEnabled(false);
             void UpdateMap()
@@ -338,6 +348,10 @@ namespace Aoc.Frontend
                 preview.image = null;
                 ReleaseNativeMapPreview();
                 var map = catalog.maps[picker.index];
+                if (lastNativeMapId!=map.id) lastNativeSlot=0;
+                lastNativeMapId=map.id;
+                lastPreviewTeams=previewTeams.value; lastPreviewLayout=previewLayout.value;
+                lastPreviewVictory=previewVictory.value; lastPreviewComputers=previewComputers.value;
                 details.text = $"{map.width} × {map.height} native units | {map.humanSlots} human-capable slots | {map.aiSlots} human/AI slots\n" +
                     $"{map.objectCount} object records | {map.settlementCount} settlement elements | Season: {map.season}";
                 description.text = map.description;
@@ -358,8 +372,11 @@ namespace Aoc.Frontend
                             if (player.HumanCapable) choices.Add($"Player {player.Id+1} — {player.Race}");
                         if (choices.Count==0) choices.Add("No selectable player");
                         localSlot.choices=choices;
-                        localSlot.SetValueWithoutNotify(choices[0]);
+                        localSlot.SetValueWithoutNotify(choices[System.Math.Min(lastNativeSlot,choices.Count-1)]);
                     }
+                    lastNativeSlot=System.Math.Max(0,localSlot.index);
+                    // Changing slots must remain possible even when the current slot cannot start.
+                    localSlot.SetEnabled(map.humanSlots>1);
                     details.text += $"\nSource grids, scenario and player declarations: validated.\n" +
                         $"Wall joints: {assembly.ExactJointCount}/{assembly.WallJoints.Count} exact; unclassified objects: {assembly.UnknownObjectCount}.";
                     int economicSites=0, completeCapacities=0, blockedCenters=0;
@@ -376,27 +393,37 @@ namespace Aoc.Frontend
                     details.text += $"\nAuthored economy capacities: {completeCapacities}/{economicSites}; blocked center samples: {blockedCenters}.";
                     if (scenario.GameProperties.TryGetValue("victory_condition", out string victory))
                         details.text += "\nOriginal victory declaration: " + victory;
-                    if (layerPicker.index == 8 && diagnosticNavigation == null)
-                        diagnosticNavigation = assembly.CreateDiagnosticNavigation();
-                    string footprintSummary=null;
-                    nativeMapPreview = layerPicker.index == 10 ? NativeMapCatalog.LoadFortificationPreview(assembly,out footprintSummary)
-                        : layerPicker.index == 7 ? NativeMapCatalog.LoadAssemblyPreview(assembly)
-                        : layerPicker.index == 8 ? NativeMapCatalog.LoadAssemblyPreview(assembly, diagnosticNavigation)
-                        : layerPicker.index == 9 ? NativeMapCatalog.LoadAssemblyPreview(assembly, fineLand: true)
-                        : layerPicker.index == 1 ? NativeMapCatalog.LoadPreview(map)
-                        : NativeMapCatalog.LoadGridPreview(source, map, layerPicker.index switch
-                        {
-                            0 => NativeGridLayer.Terrain, 2 => NativeGridLayer.Height, 3 => NativeGridLayer.Light,
-                            4 => NativeGridLayer.Pass, 5 => NativeGridLayer.Transition, 6 => NativeGridLayer.Decoration,
-                            _ => throw new System.InvalidOperationException("Unknown preview layer.")
-                        });
-                    preview.image = nativeMapPreview;
-                    if (footprintSummary!=null) details.text += "\n" + footprintSummary;
+                    // An optional diagnostic visualization must not veto an independently validated match plan.
+                    try
+                    {
+                        if (layerPicker.index == 8 && diagnosticNavigation == null)
+                            diagnosticNavigation = assembly.CreateDiagnosticNavigation();
+                        string footprintSummary=null;
+                        nativeMapPreview = layerPicker.index == 10 ? NativeMapCatalog.LoadFortificationPreview(assembly,out footprintSummary)
+                            : layerPicker.index == 7 ? NativeMapCatalog.LoadAssemblyPreview(assembly)
+                            : layerPicker.index == 8 ? NativeMapCatalog.LoadAssemblyPreview(assembly, diagnosticNavigation)
+                            : layerPicker.index == 9 ? NativeMapCatalog.LoadAssemblyPreview(assembly, fineLand: true)
+                            : layerPicker.index == 1 ? NativeMapCatalog.LoadPreview(map)
+                            : NativeMapCatalog.LoadGridPreview(source, map, layerPicker.index switch
+                            {
+                                0 => NativeGridLayer.Terrain, 2 => NativeGridLayer.Height, 3 => NativeGridLayer.Light,
+                                4 => NativeGridLayer.Pass, 5 => NativeGridLayer.Transition, 6 => NativeGridLayer.Decoration,
+                                _ => throw new System.InvalidOperationException("Unknown preview layer.")
+                            });
+                        preview.image = nativeMapPreview;
+                        if (footprintSummary!=null) details.text += "\n" + footprintSummary;
+                    }
+                    catch (System.Exception ex)
+                    {
+                        ReleaseNativeMapPreview();
+                        preview.image=null;
+                        details.text += "\nDiagnostic image unavailable: " + ex.Message;
+                    }
                     string admission=NativeMatchPlan.ReviewLocalEliminationPreview(assembly,scenario,out var reviewed,localSlot.index,previewTeams.value,previewLayout.value,previewVictory.value,previewComputers.value);
                     details.text += admission == null ? "\nLocal scenario metadata: candidate (not runtime acceptance)." :
                         "\nLocal scenario metadata blocker: " + admission;
                     developmentPlan=NativeMapCatalog.ReviewedDevelopmentPlan(map,assembly,reviewed);
-                    localSlot.SetEnabled(developmentPlan!=null && localSlot.choices.Count>1);
+                    // Keep the slot selector independent of the selected slot's admission result.
                     string previewName=map.name;
                     developmentStart.text="Start " + previewName + " — development preview";
                     experimentalGateStart.text="Start " + previewName + " — experimental gate panels";
@@ -463,6 +490,7 @@ namespace Aoc.Frontend
             panel.Add(previewLayout);
             panel.Add(previewVictory);
             panel.Add(previewComputers);
+            panel.Add(previewFog);
             panel.Add(Text("Native XY samples — diagnostic, not engine projection. Terrain uses representative spring texture colors and gold crosses for declared player starts; pass bits are not interpreted as walkability. Topology uses exact source wall points: yellow gates, red unresolved joints, magenta unclassified objects. Land views compare a conservative coarse mask with sampled source-resolution bits, not dynamic native pathfinding. Fortification preview requires the local native-footprints.json pack: green = overlapping bits, orange = absent bits.", "muted"));
             panel.Add(preview);
             panel.Add(warning);
