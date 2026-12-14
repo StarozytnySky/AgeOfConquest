@@ -22,10 +22,10 @@ namespace Aoc.Simulation
         public SiegeProjectile SiegeProjectileAt(int index) => siegeProjectiles[index];
 
         /// <summary>Generate a deterministic point within the reference variation circle; native distribution is unknown.</summary>
-        public static Position CatapultScatter(WorldLayout world,Position target,int sourceId,int tick)
+        public static Position CatapultScatter(WorldLayout world,Position target,int sourceId,int tick,bool authored = false)
         {
             uint state = unchecked((uint)sourceId * 747796405u + (uint)tick * 2891336453u + 1u);
-            int radius = CatapultVariationRadius * ReferenceScale;
+            int radius = ClassicUnitCatalog.ReferenceDistance(CatapultVariationRadius,authored);
             for (int i = 0; i < 32; i++)
             {
                 state = unchecked(state * 1664525u + 1013904223u);
@@ -40,7 +40,7 @@ namespace Aoc.Simulation
         private void LaunchCatapultShot(ClassicStructureState source,Position target,int crew)
         {
             source.Aim = target; source.LastShotTick = Tick; structures[source.Id] = source;
-            Position impact = CatapultScatter(World,target,source.Id,Tick);
+            Position impact = CatapultScatter(World,target,source.Id,Tick,NativePlan!=null);
             int distance = Math.Abs(source.Position.X-impact.X) + Math.Abs(source.Position.Z-impact.Z);
             int flight = Math.Max(1,(distance + SiegeFlightSpeed - 1)/SiegeFlightSpeed);
             siegeProjectiles.Add(new SiegeProjectile(source.Owner,Tick,Tick+flight,source.Position,impact));
@@ -50,7 +50,7 @@ namespace Aoc.Simulation
         private void ResolveSiegeProjectiles()
         {
             int keep = 0;
-            int radius = CatapultSplashRadius * ReferenceScale;
+            int radius = ClassicUnitCatalog.ReferenceDistance(CatapultSplashRadius,NativePlan!=null);
             long radiusSquared = (long)radius*radius;
             for (int i = 0; i < siegeProjectiles.Count; i++)
             {

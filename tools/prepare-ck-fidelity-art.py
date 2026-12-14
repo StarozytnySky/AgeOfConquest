@@ -170,6 +170,31 @@ def static_layers(assets, stream, key):
     return raw, layers
 
 
+def hero_icon_source(entity, id):
+    """Validate a concrete class icon and resolve it to the original archive's interface namespace."""
+    icons = [node.attrib['icon'] for node in entity.findall('properties') if 'icon' in node.attrib]
+    prefix = 'gameres/icons/'
+    ck.require(entity.get('id', '').lower() == id.lower() and len(icons) == 1
+               and icons[0].lower().startswith(prefix), 'Invalid hero icon declaration')
+    filename = icons[0][len(prefix):]
+    ck.require(filename.lower().endswith('.bmp') and filename[:-4].isascii()
+               and filename[:-4].isalnum(), 'Invalid hero icon filename')
+    return 'INTERFACE\\ICONS\\' + filename.upper()
+
+
+def hero_portraits(assets, data):
+    """Resolve the icon directly from each concrete source hero class, never from its faction."""
+    for id in ('GHero01', 'RHero6') + HERO_VARIANTS:
+        key = 'CLASSES\\' + id.upper() + '.SC.XML'
+        raw = data.read(key)
+        entity = extra.ET.fromstring(raw)
+        source = hero_icon_source(entity, id)
+        image = assets.read(source)
+        width, height, pixels = hud.decode_bmp(image, (0,255,0))
+        ck.require((width,height) == (65,76), 'Unexpected hero portrait geometry')
+        yield 'portrait-hero-' + id.lower(), source, width, height, pixels, image
+
+
 def export_hud(assets, data, folder):
     """Export exact item icons and selected native command strips into a separate manifest."""
     folder.mkdir()
@@ -194,6 +219,8 @@ def export_hud(assets, data, folder):
         source='INTERFACE\\ICONS\\'+name+'.BMP'
         raw=assets.read(source); w,h,px=hud.decode_bmp(raw,(0,255,0))
         write('portrait-'+id,source,w,h,px,raw)
+    for args in hero_portraits(assets, data):
+        write(*args)
     commands={'learn':('ACTIONS','LEARN'),'explore':('ACTIONS','EXPLORE'),
         'bloodlust':('ACTIONS','BLOODLUST'),'scout-area':('ACTIONS','SCOUTS'),
         'build-catapult':('ACTIONS','BUILD CATAPULT'),'build-ship':('ACTIONS','SHIP'),

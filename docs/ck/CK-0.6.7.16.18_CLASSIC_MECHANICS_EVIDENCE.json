@@ -1,0 +1,355 @@
+{
+  "schema": 1,
+  "version": "0.6.7.16.18",
+  "base": "0.6.7.16.17",
+  "source": "Celtic Kings: Rage of War (local original archive only)",
+  "heroClasses": [
+    {
+      "id": "GHero01",
+      "name": "Mraxis",
+      "source": "INTERFACE\\ICONS\\GHERO1.BMP",
+      "classSource": "CLASSES\\GHERO01.SC.XML",
+      "classSha256": "018eb4d5f400abbd7777e79d0cbd3e13e57dfb9807a3663d8e1cd5490b2ae4a7",
+      "entity": "assets/entities/Units/GHero01/GHero01.ent.xml",
+      "exportedKey": "portrait-hero-ghero01",
+      "pngSha256": "de354f0b343f7b6cfb43e897068992778beff77866297400d98c2e5bc26e5f31",
+      "sourceSha256": "e560c3b5a4f60f0a4dd2e33fe09d4b200ea094db1008c2cbc93572c8eb47e100"
+    },
+    {
+      "id": "RHero6",
+      "name": "Marius",
+      "source": "INTERFACE\\ICONS\\RHERO7.BMP",
+      "classSource": "CLASSES\\RHERO6.SC.XML",
+      "classSha256": "c6fde21e0d9849156a050d9c7fa59fe780cbd445ec44083de9459f631baf93d6",
+      "entity": "assets/entities/Units/RHero6/RHero6.ent.xml",
+      "exportedKey": "portrait-hero-rhero6",
+      "pngSha256": "2abfb3be8f3541a1a44c52d6135a65c532e42799dd26a83a2519669c52a07af0",
+      "sourceSha256": "f92eb37a0eea46b9873289547d8730bc84e411435a02fecc8e990b9d310f6ac2"
+    },
+    {
+      "id": "GHero02",
+      "name": "Ogox",
+      "source": "INTERFACE\\ICONS\\GHERO2.BMP",
+      "classSource": "CLASSES\\GHERO02.SC.XML",
+      "classSha256": "ca1432c5c7b40bbeb03b1b5f258690401007bafe28b9b348276f804589d7f971",
+      "entity": "assets/entities/Units/GHero02/GHero02.ent.xml",
+      "exportedKey": "portrait-hero-ghero02",
+      "pngSha256": "802a1264cf474e1bcfdca531139439893c4cbda8d08f3126ad0c0a4ea93bda52",
+      "sourceSha256": "190a18c669b62e4004c910ee9854a86ca8d902389f439cab48660408f41578c1"
+    },
+    {
+      "id": "GHero03",
+      "name": "Dumnorix",
+      "source": "INTERFACE\\ICONS\\GHERO3.BMP",
+      "classSource": "CLASSES\\GHERO03.SC.XML",
+      "classSha256": "b97b18bc54a361b8e1e3918da1b26129132840ac2f2b23b1ad79b28223ae6e6a",
+      "entity": "assets/entities/Units/GHero03/GHero03.ent.xml",
+      "exportedKey": "portrait-hero-ghero03",
+      "pngSha256": "4b97865b3b41055d7e567ddbd44e76ebd05e384d9de6007c4eb5f464a0d9e8fa",
+      "sourceSha256": "0ff170b95e9c7e079513f853ff51fa63486a283202d915426d3173769e1ee729"
+    },
+    {
+      "id": "GHeroWoman",
+      "name": "Morgatha",
+      "source": "INTERFACE\\ICONS\\GHERO4.BMP",
+      "classSource": "CLASSES\\GHEROWOMAN.SC.XML",
+      "classSha256": "39f16d5657272d0d1281e715a4e27d160feb186f6675c2e650008fc565d7b47c",
+      "entity": "assets/entities/Units/GHeroWoman/GHeroWoman.ent.xml",
+      "exportedKey": "portrait-hero-gherowoman",
+      "pngSha256": "30d06826449dad4b3680675a3ef66e5480c0a72df15a4aa31957df084f4b9016",
+      "sourceSha256": "bf24fe0078ff1ae4352b0faf5680a0c814fe0713c02b384cb58c7b9956f38c84"
+    },
+    {
+      "id": "NHero01",
+      "name": "Brand",
+      "source": "INTERFACE\\ICONS\\NHERO01.BMP",
+      "classSource": "CLASSES\\NHERO01.SC.XML",
+      "classSha256": "6bd1c04adc83fdf6ada7cb86be6d5ff9eb308b03b6e6e7371225c131e9117d4e",
+      "entity": "assets/entities/Units/NHero01/NHero01.ent.xml",
+      "exportedKey": "portrait-hero-nhero01",
+      "pngSha256": "202b0a5efff9aa5552fc279688c7c1077cc4c7e9e11832752e50dc8623e85563",
+      "sourceSha256": "60470c9d362cf8c8607bc06dfc0b3df4edc3a9f3aac3768e3d3fc9ddd52abff2"
+    },
+    {
+      "id": "NHero02",
+      "name": "Heardred",
+      "source": "INTERFACE\\ICONS\\NHERO02.BMP",
+      "classSource": "CLASSES\\NHERO02.SC.XML",
+      "classSha256": "5e445347239fca235598d46248a72ad5fd98cea297aa969339a4d61adfa02ef0",
+      "entity": "assets/entities/Units/NHero02/NHero02.ent.xml",
+      "exportedKey": "portrait-hero-nhero02",
+      "pngSha256": "27faad5a1c4e74c0bd46468f125044d6f94392238135a5866aa1595fe8ddc0ff",
+      "sourceSha256": "4dfc386b361b64d0d802373dc6349032487a358ad5472b7bfe2a6e18c9a54752"
+    },
+    {
+      "id": "RHero08",
+      "name": "Tuvius",
+      "source": "INTERFACE\\ICONS\\RHERO8.BMP",
+      "classSource": "CLASSES\\RHERO08.SC.XML",
+      "classSha256": "f8ad78fd41b48f24a0535ccedd76287258f202003741b996e1c02a6441eb4785",
+      "entity": "assets/entities/Units/RHero08/RHero08.ent.xml",
+      "exportedKey": "portrait-hero-rhero08",
+      "pngSha256": "46275972d785421178c9d305509bcb2764b4196e8cd4dde1497502e26d10985e",
+      "sourceSha256": "d1a166dd9d13574bf45bb798e89fb7260658662bc203d9caab92fd18e66e769a"
+    },
+    {
+      "id": "RHero09",
+      "name": "Julius",
+      "source": "INTERFACE\\ICONS\\RHERO9.BMP",
+      "classSource": "CLASSES\\RHERO09.SC.XML",
+      "classSha256": "69d5ea440a55e613cc1263ade54a4a11f4d9c1a93c1d1b3d88f0172cea02c173",
+      "entity": "assets/entities/Units/RHero09/RHero09.ent.xml",
+      "exportedKey": "portrait-hero-rhero09",
+      "pngSha256": "bc75e5a4d42cf9798045e97d6008b07a28559925a51d8e9e3b7950073c72efd8",
+      "sourceSha256": "f7ef13605ae3927ac590dae0ea73574d9ed7a68109fb5509660b857b1b44a010"
+    },
+    {
+      "id": "RHero10",
+      "name": "Cornelius",
+      "source": "INTERFACE\\ICONS\\RHERO10.BMP",
+      "classSource": "CLASSES\\RHERO10.SC.XML",
+      "classSha256": "035d7971f22a348ac27c3e8ecf023f17c240a42887394115451a461f89ef92ab",
+      "entity": "assets/entities/Units/RHero10/RHero10.ent.xml",
+      "exportedKey": "portrait-hero-rhero10",
+      "pngSha256": "e1dc930f64fd206551221a4f688da349441e6ebd9940319619a44ac0eb33a58c",
+      "sourceSha256": "15ca9809670769619eb86ad2c57bc83a7960951f484ce745614d1288aa801c11"
+    },
+    {
+      "id": "RHero11",
+      "name": "Pavonius",
+      "source": "INTERFACE\\ICONS\\RHERO11.BMP",
+      "classSource": "CLASSES\\RHERO11.SC.XML",
+      "classSha256": "4328c011d1876b9ab0d2591ce3242ba76483ce7ced2a994029c0c4c470f74df0",
+      "entity": "assets/entities/Units/RHero11/RHero11.ent.xml",
+      "exportedKey": "portrait-hero-rhero11",
+      "pngSha256": "cf75fcb986049ce1c03f72dc13c407c5fca6ca02dc08c96c35ef21c28b697b03",
+      "sourceSha256": "143f953949a9432adaba848c4aabaeee760e71b3d4f84bea6614ad338922c5a4"
+    },
+    {
+      "id": "Keltill",
+      "name": "Keltill",
+      "source": "INTERFACE\\ICONS\\KELTIL.BMP",
+      "classSource": "CLASSES\\KELTILL.SC.XML",
+      "classSha256": "929d066655c71a5ada9e4908d99e32bfa2379551a637965b8b9b895e97e9e2e7",
+      "entity": "assets/entities/Units/Keltill/Keltill.ent.xml",
+      "exportedKey": "portrait-hero-keltill",
+      "pngSha256": "dd85fc7ef00b7b3a3a215a4c9c410cc3aa29ae730608c97d2fb4d515a6691cc3",
+      "sourceSha256": "5be4e9482188dbbf611d58981bba07b934c0e41f491f1faef40f290b66268930"
+    },
+    {
+      "id": "Larax",
+      "name": "Larax",
+      "source": "INTERFACE\\ICONS\\LARAX.BMP",
+      "classSource": "CLASSES\\LARAX.SC.XML",
+      "classSha256": "fe2c3d28d8908c3d4d2fbb501c51f1c28e5ecbd4cae5c84b56b19344daa0b274",
+      "entity": "assets/entities/Units/Larax/Larax.ent.xml",
+      "exportedKey": "portrait-hero-larax",
+      "pngSha256": "6a6d967fdbcaf63165f2d4420146235e00a4b62e23d18b8c471b711a60310b5f",
+      "sourceSha256": "a50fa938892168ad8fd5e5dfebaf60cdc69a7c73cca83ed0d4b6680403e557a6"
+    },
+    {
+      "id": "GHero20",
+      "name": "Ercenberht",
+      "source": "INTERFACE\\ICONS\\NHERO01.BMP",
+      "classSource": "CLASSES\\GHERO20.SC.XML",
+      "classSha256": "9f3f9994a425167aa1dfe871eff36d38ef858447260dfabdf5959d3bc97e8413",
+      "entity": "assets/entities/Units/NHero01/NHero01.ent.xml",
+      "exportedKey": "portrait-hero-nhero01",
+      "pngSha256": "202b0a5efff9aa5552fc279688c7c1077cc4c7e9e11832752e50dc8623e85563",
+      "sourceSha256": "60470c9d362cf8c8607bc06dfc0b3df4edc3a9f3aac3768e3d3fc9ddd52abff2"
+    },
+    {
+      "id": "GHero21",
+      "name": "Unferth",
+      "source": "INTERFACE\\ICONS\\GHERO2.BMP",
+      "classSource": "CLASSES\\GHERO21.SC.XML",
+      "classSha256": "f85be2a77f0cd70200dc2f350409b28f31b33a6ba6e9b991a352a1e9d3f7f25b",
+      "entity": "assets/entities/Units/GHero02/GHero02.ent.xml",
+      "exportedKey": "portrait-hero-ghero02",
+      "pngSha256": "802a1264cf474e1bcfdca531139439893c4cbda8d08f3126ad0c0a4ea93bda52",
+      "sourceSha256": "190a18c669b62e4004c910ee9854a86ca8d902389f439cab48660408f41578c1"
+    },
+    {
+      "id": "GHero22",
+      "name": "Beorht",
+      "source": "INTERFACE\\ICONS\\GHERO3.BMP",
+      "classSource": "CLASSES\\GHERO22.SC.XML",
+      "classSha256": "e813fa6ea8adb29990a75f01d81645f2205eb3c02adf50cc4be3518175e9a889",
+      "entity": "assets/entities/Units/GHero03/GHero03.ent.xml",
+      "exportedKey": "portrait-hero-ghero03",
+      "pngSha256": "4b97865b3b41055d7e567ddbd44e76ebd05e384d9de6007c4eb5f464a0d9e8fa",
+      "sourceSha256": "0ff170b95e9c7e079513f853ff51fa63486a283202d915426d3173769e1ee729"
+    },
+    {
+      "id": "GHero23",
+      "name": "Morrigu",
+      "source": "INTERFACE\\ICONS\\GHERO4.BMP",
+      "classSource": "CLASSES\\GHERO23.SC.XML",
+      "classSha256": "9b6b5cc844734168327344b41465d62dbeff4d558cc3a3118b9b28681c324d7b",
+      "entity": "assets/entities/Units/GHeroWoman/GHeroWoman.ent.xml",
+      "exportedKey": "portrait-hero-gherowoman",
+      "pngSha256": "30d06826449dad4b3680675a3ef66e5480c0a72df15a4aa31957df084f4b9016",
+      "sourceSha256": "bf24fe0078ff1ae4352b0faf5680a0c814fe0713c02b384cb58c7b9956f38c84"
+    },
+    {
+      "id": "GHero24",
+      "name": "Darhinnox",
+      "source": "INTERFACE\\ICONS\\GHERO1.BMP",
+      "classSource": "CLASSES\\GHERO24.SC.XML",
+      "classSha256": "dedb13eda3ba766fa23be2fb71ce7dee9e27eb8d28f513c0f28693b41b8ff393",
+      "entity": "assets/entities/Units/GHero01/GHero01.ent.xml",
+      "exportedKey": "portrait-hero-ghero01",
+      "pngSha256": "de354f0b343f7b6cfb43e897068992778beff77866297400d98c2e5bc26e5f31",
+      "sourceSha256": "e560c3b5a4f60f0a4dd2e33fe09d4b200ea094db1008c2cbc93572c8eb47e100"
+    },
+    {
+      "id": "RHero20",
+      "name": "Caius",
+      "source": "INTERFACE\\ICONS\\RHERO8.BMP",
+      "classSource": "CLASSES\\RHERO20.SC.XML",
+      "classSha256": "dd2b4761b98cbd5b7ecf077c78d53237b87087e7633476784b82096109d82bd0",
+      "entity": "assets/entities/Units/RHero08/RHero08.ent.xml",
+      "exportedKey": "portrait-hero-rhero08",
+      "pngSha256": "46275972d785421178c9d305509bcb2764b4196e8cd4dde1497502e26d10985e",
+      "sourceSha256": "d1a166dd9d13574bf45bb798e89fb7260658662bc203d9caab92fd18e66e769a"
+    },
+    {
+      "id": "RHero21",
+      "name": "Fabianus",
+      "source": "INTERFACE\\ICONS\\RHERO10.BMP",
+      "classSource": "CLASSES\\RHERO21.SC.XML",
+      "classSha256": "478017a10287665f6e66d49e9e5c05b5c3c62e800ccc078e0a7b915bf930b203",
+      "entity": "assets/entities/Units/RHero10/RHero10.ent.xml",
+      "exportedKey": "portrait-hero-rhero10",
+      "pngSha256": "e1dc930f64fd206551221a4f688da349441e6ebd9940319619a44ac0eb33a58c",
+      "sourceSha256": "15ca9809670769619eb86ad2c57bc83a7960951f484ce745614d1288aa801c11"
+    },
+    {
+      "id": "RHero22",
+      "name": "Nigellus",
+      "source": "INTERFACE\\ICONS\\RHERO9.BMP",
+      "classSource": "CLASSES\\RHERO22.SC.XML",
+      "classSha256": "4327f0b06bc38e3ebb4640dda2543be516c1d82e15956b83332671b56e35716d",
+      "entity": "assets/entities/Units/RHero09/RHero09.ent.xml",
+      "exportedKey": "portrait-hero-rhero09",
+      "pngSha256": "bc75e5a4d42cf9798045e97d6008b07a28559925a51d8e9e3b7950073c72efd8",
+      "sourceSha256": "f7ef13605ae3927ac590dae0ea73574d9ed7a68109fb5509660b857b1b44a010"
+    },
+    {
+      "id": "RHero23",
+      "name": "Rutilianus",
+      "source": "INTERFACE\\ICONS\\RHERO11.BMP",
+      "classSource": "CLASSES\\RHERO23.SC.XML",
+      "classSha256": "0a561f79ec4403bcf1f5e6ee200eb1abb60889fdedabe06bf7750f4aa096c95a",
+      "entity": "assets/entities/Units/RHero11/RHero11.ent.xml",
+      "exportedKey": "portrait-hero-rhero11",
+      "pngSha256": "cf75fcb986049ce1c03f72dc13c407c5fca6ca02dc08c96c35ef21c28b697b03",
+      "sourceSha256": "143f953949a9432adaba848c4aabaeee760e71b3d4f84bea6614ad338922c5a4"
+    },
+    {
+      "id": "RHero24",
+      "name": "Victor",
+      "source": "INTERFACE\\ICONS\\RHERO7.BMP",
+      "classSource": "CLASSES\\RHERO24.SC.XML",
+      "classSha256": "874fe3324b133aefe28db0031afebb40c8a43fac8c50073d0f1d9beb6b423167",
+      "entity": "assets/entities/Units/RHero6/RHero6.ent.xml",
+      "exportedKey": "portrait-hero-rhero6",
+      "pngSha256": "2abfb3be8f3541a1a44c52d6135a65c532e42799dd26a83a2519669c52a07af0",
+      "sourceSha256": "f92eb37a0eea46b9873289547d8730bc84e411435a02fecc8e990b9d310f6ac2"
+    }
+  ],
+  "hud": {
+    "previousTextures": 111,
+    "newTextures": 124,
+    "added": 13,
+    "unchangedAllPrevious": true,
+    "verifiedPortraits": 13
+  },
+  "scripts": [
+    {
+      "entry": "VXCONST.INI",
+      "sha256": "d3510960500e1daa6434313a81b536af88b2181e429511780ca0b6f06b863830"
+    },
+    {
+      "entry": "SUBAI\\MIST_IDLE.VS",
+      "sha256": "54f97c4044d87d5faec028aab22b15c0cea51ef36d6b1d9818e018c230a9287f"
+    },
+    {
+      "entry": "SUBAI\\HIDE_IDLE.VS",
+      "sha256": "03fc303c156f6b43584bd7133bea4b052c71238a33109c511fe8011e354dcca3"
+    },
+    {
+      "entry": "SUBAI\\HERO_MOVEINFIGHT_VERIFY.VS",
+      "sha256": "ca14f7128961d524ad904d65c2edf063bd508dc534c6fc6f6ab74ddc98f1f080"
+    },
+    {
+      "entry": "SUBAI\\UNIT_APPROACH.VS",
+      "sha256": "74324a9166efe905386bd950ae352ad316adb24fd2895f6cd216a0aeb5ec48ac"
+    },
+    {
+      "entry": "SUBAI\\UNIT_STAND_POSITION.VS",
+      "sha256": "51420b81c30c1fcf278957ffd409ef8aad8fca57ca276d4f93129a793b28e6ea"
+    },
+    {
+      "entry": "CLASSES\\CATAPULT.SC.XML",
+      "sha256": "c9b4f52acfce2cb1308d07774661416ed3c9467921eddf525cab4bd8c0077aca"
+    },
+    {
+      "entry": "CLASSES\\KELTILL.SC.XML",
+      "sha256": "929d066655c71a5ada9e4908d99e32bfa2379551a637965b8b9b895e97e9e2e7"
+    },
+    {
+      "entry": "CLASSES\\LARAX.SC.XML",
+      "sha256": "fe2c3d28d8908c3d4d2fbb501c51f1c28e5ecbd4cae5c84b56b19344daa0b274"
+    },
+    {
+      "entry": "CLASSES\\HERO.SC.XML",
+      "sha256": "b6a46d372cd63b0843a346cf1514fa5b9d6f29146b87536ccd3a726c6a91ffb2"
+    },
+    {
+      "entry": "CLASSES\\HIDE.SC.XML",
+      "sha256": "0e53c174861334e48eac206ddfadecdd82128089d0a5f9dccb132a05acd52785"
+    },
+    {
+      "entry": "CLASSES\\MIST.SC.XML",
+      "sha256": "2c20d708eb7a8b43ea6da0ebae8a129e2993864b1f9471390adbb75606c26ab9"
+    }
+  ],
+  "sourceDistances": {
+    "catapultScatter": 200,
+    "catapultSplash": 100,
+    "unitApproach": 20,
+    "meleeGuard": 120,
+    "hideSight": 400,
+    "hideRelease": 2000,
+    "ordinaryHeroSight": 600,
+    "keltillLaraxSight": 500
+  },
+  "reconstructedDistances": {
+    "ritualApproach": 350,
+    "mistRadius": 550,
+    "ghostRadius": 250,
+    "warning": "Original engine geometry not established; only world scale normalized."
+  },
+  "mist": {
+    "loopDurationMs": 1500,
+    "firstPulseMs": 3000,
+    "firstPulseAssumption": "Initial PlayAnim blocks; not independently verified.",
+    "damageTargetSelection": "unchanged provisional"
+  },
+  "verification": {
+    "pythonPassed": 300,
+    "pythonSuites": 33,
+    "additionalNUnitCases": 36,
+    "nunitExecuted": false,
+    "unityCompiled": false,
+    "fullFidelityExportReverified": false,
+    "hudOnlyExportVerified": true,
+    "realRuntimeAcceptance": 0
+  },
+  "mapAdmission": {
+    "strict": 8,
+    "experimental": 6,
+    "blocked": 8
+  }
+}

@@ -1,4 +1,11 @@
-# Age of Conquest — 0.6.7.16.17 Native Scenario, AI & Navigation Completion (candidate)
+# Age of Conquest — 0.6.7.16.18 Classic Mechanics & Native Hero Interface (candidate)
+
+## Classic Mechanics & Native Hero Interface (0.6.7.16.18)
+
+Core Classic priority: H02/U01 and E01/E04/A05 advance. Restore 13 individual source portraits (65x76) and 23 class display names, including ten aliases with shared art but distinct names; preserve generated hero names and older national portraits as fallback. Keltill and Larax use explicit 500-unit sight instead of the generic 600, consistently in authored fog, tactical search and hero combat reposition. Native world distances now share the 64-source-units-per-meter conversion for catapult scatter/splash, approach, melee guard and ritual radii; generated-world distances remain unchanged. Mist uses the declared 1500 ms loop cadence and a provisional 3000 ms first pulse after the one-shot intro; exact PlayAnim blocking and native damage selection remain unknown. Hide preserves a distant squad member while its own commander remains concealed in the same ritual and in range. 13/13 new HUD PNGs independently matched to source; all 111 existing Fidelity HUD PNGs are byte-identical. 300/300 Python tests in 33 suites; 36 additional NUnit cases authored, not executed. No Unity/.NET/shader compilation or runtime acceptance. Map admission unchanged: 8 strict, 6 experimental, 8 blocked. No Adventure or HD work.
+
+Refresh only the changed local Fidelity package with `py -3 tools/manage-ck-local-art.py update --source "$ck" --pack fidelity`.
+See `docs/ck/CK-0.6.7.16.18_CLASSIC_MECHANICS_CHECKPOINT.md` and `docs/ck/CK-0.6.7.16.18_CLASSIC_MECHANICS_EVIDENCE.json`.
 
 ## Native Scenario, AI & Navigation Completion (0.6.7.16.17)
 

@@ -8,8 +8,21 @@ namespace Aoc.Simulation
     public sealed partial class Match
     {
         public const int GhostToll = 5, GhostDamage = 10, HideToll = 5, MistToll = 20, MistDamage = 35;
-        private const int RitualApproach = 350 * ReferenceScale, HideRadius = 400 * ReferenceScale;
-        private const int HideReleaseRadius = 2000 * ReferenceScale, MistRadius = 550 * ReferenceScale;
+        public const int MistAnimationMs = 1500;
+        private int RitualApproach => ClassicUnitCatalog.ReferenceDistance(350,NativePlan!=null);
+        private int HideRadius => ClassicUnitCatalog.ReferenceDistance(400,NativePlan!=null);
+        private int HideReleaseRadius => ClassicUnitCatalog.ReferenceDistance(2000,NativePlan!=null);
+        // Native MistAction uses an engine method; retain the provisional 550 source-unit area.
+        private int MistRadius => ClassicUnitCatalog.ReferenceDistance(550,NativePlan!=null);
+
+        /// <summary>Source Mist consumes health for GetAnimTime(2); other rituals retain their current one-second cadence.</summary>
+        internal static int RitualPulseInterval(ClassicRitual kind) => kind == ClassicRitual.CloudOfPlague
+            ? MistAnimationMs * TicksPerSecond / 1000 : TicksPerSecond;
+
+        /// <summary>Include the one-shot Mist introduction before the first repeating phase completes.</summary>
+        internal static int RitualFirstPulseDelay(ClassicRitual kind) => RitualPulseInterval(kind) *
+            (kind == ClassicRitual.CloudOfPlague ? 2 : 1);
+
         private sealed class RitualPlan
         {
             public int Owner, Ghost = -1, NextPulse, VisualStartTick;
@@ -213,9 +226,13 @@ namespace Aoc.Simulation
                     u.RitualHidden = true; units[unitSlots[id]] = u; plan.Hidden.Add(id); hiddenOwners[id] = plan;
                 }
             }
-            plan.Active = true; plan.VisualStartTick = Tick; plan.NextPulse = Tick + TicksPerSecond; return true;
+            plan.Active = true; plan.VisualStartTick = Tick;
+            // Treat the initial one-shot as completing before the first loop's consumption.
+            // PlayAnim blocking behavior is not available in the original executable.
+            plan.NextPulse = Tick + RitualFirstPulseDelay(plan.Kind);
+            return true;
         }
-        /// <summary>Drain a shared health budget once per second; exact native sacrifice distribution and animation cadence remain provisional.</summary>
+        /// <summary>Drain a shared health budget on the ritual cadence; exact native sacrifice distribution remains provisional.</summary>
         private bool PayRitual(RitualPlan plan, int toll)
         {
             int available = 0;
@@ -232,6 +249,16 @@ namespace Aoc.Simulation
             }
             return false;
         }
+        /// <summary>Source Hide keeps out-of-range squad members hidden while their commander remains hidden in this ritual.</summary>
+        private bool RetainHiddenByCommander(RitualPlan plan,UnitState member)
+        {
+            int commander = heroSquads.Commander(member.Id);
+            return commander >= 0 && TryGetUnit(commander,out UnitState hero) && hero.OnField && hero.ClassId == ClassicUnitClass.Hero &&
+                hero.RitualHidden && hiddenOwners.TryGetValue(commander,out RitualPlan owner) && owner == plan &&
+                Relation(plan.Owner,hero.Faction) == DiplomaticRelation.Ally &&
+                hero.Position.DistanceSquared(plan.Center) <= (long)HideReleaseRadius*HideReleaseRadius;
+        }
+
         private void ResolveRituals()
         {
             for (int index = rituals.Count-1; index >= 0; index--)
@@ -257,7 +284,7 @@ namespace Aoc.Simulation
                     continue;
                 }
                 if (Tick < plan.NextPulse) continue;
-                plan.NextPulse += TicksPerSecond;
+                plan.NextPulse += RitualPulseInterval(plan.Kind);
                 int toll = plan.Kind == ClassicRitual.GhoulSummoning ? GhostToll : plan.Kind == ClassicRitual.Invisibility ? HideToll : plan.Kind == ClassicRitual.BeastControl ? BeastControlToll : MistToll;
                 if (plan.Kind == ClassicRitual.BeastControl)
                 {
@@ -273,7 +300,8 @@ namespace Aoc.Simulation
                     for (int i = plan.Hidden.Count-1; i >= 0; i--)
                     {
                         int id = plan.Hidden[i];
-                        if (!TryGetUnit(id,out UnitState u) || !u.OnField || !u.RitualHidden || !hiddenOwners.TryGetValue(id,out var hiddenOwner) || hiddenOwner != plan || Relation(plan.Owner,u.Faction) != DiplomaticRelation.Ally || u.Position.DistanceSquared(plan.Center) > (long)HideReleaseRadius*HideReleaseRadius)
+                        if (!TryGetUnit(id,out UnitState u) || !u.OnField || !u.RitualHidden || !hiddenOwners.TryGetValue(id,out var hiddenOwner) || hiddenOwner != plan || Relation(plan.Owner,u.Faction) != DiplomaticRelation.Ally ||
+                            (u.Position.DistanceSquared(plan.Center) > (long)HideReleaseRadius*HideReleaseRadius && !RetainHiddenByCommander(plan,u)))
                         { RevealRitualUnit(id,plan); plan.Hidden.RemoveAt(i); }
                     }
                     continue;
@@ -282,9 +310,9 @@ namespace Aoc.Simulation
                 if (plan.Kind == ClassicRitual.GhoulSummoning)
                 {
                     if (!TryGetUnit(plan.Ghost,out UnitState ghost) || !ghost.OnField) continue;
-                    center = ghost.Position; radius = 250 * ReferenceScale; damage = GhostDamage;
+                    center = ghost.Position; radius = ClassicUnitCatalog.ReferenceDistance(250,NativePlan!=null); damage = GhostDamage;
                 }
-                // Native MistAction/Ghost damage cadence is not exposed: one second is a documented provisional interval.
+                // Native damage target selection is not exposed; retain the existing target filter.
                 for (int i = 0; i < units.Count; i++)
                 {
                     var target = units[i];

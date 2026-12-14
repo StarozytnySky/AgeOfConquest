@@ -236,6 +236,69 @@ namespace Aoc.Tests
             Assert.That(match.TryGetMistVisual(0,0,out _,out _),Is.False);
         }
 
+        /// <summary>Drive only the real ritual resolver to test the first and repeated Mist health toll boundaries.</summary>
+        [Test]
+        public void MistConsumesOnLoopBoundaries()
+        {
+            var store = new ManagedUnitStore();
+            using var match = new Match(classicRules:true,unitStore:store,
+                matchOptions:new ClassicMatchOptions(new[]{Civilization.Gaul,Civilization.Roman}));
+            var flags = BindingFlags.Instance|BindingFlags.NonPublic;
+            var caster = store[1];
+            caster.ClassId = ClassicUnitClass.RPriest;
+            caster.Health = ClassicUnitCatalog.Get(caster.ClassId).Health;
+            caster.Position = caster.Destination = new Position(0,0);
+            store[1] = caster;
+            GrantFixtureResearch(match,"Cloud of Plague");
+            Assert.That(match.QueueRitual(0,new[]{caster.Id},ClassicRitual.CloudOfPlague,caster.Position),Is.True);
+            typeof(Match).GetMethod("ApplyOrders",flags).Invoke(match,null);
+            var resolve = typeof(Match).GetMethod("ResolveRituals",flags);
+            var tick = typeof(Match).GetProperty("Tick").GetSetMethod(true);
+            resolve.Invoke(match,null);
+            Assert.That(match.ActiveRitualCount,Is.EqualTo(1));
+            foreach (int time in new[]{30,59,60,89,90})
+            {
+                tick.Invoke(match,new object[]{time});
+                resolve.Invoke(match,null);
+                int pulses = time < 60 ? 0 : time < 90 ? 1 : 2;
+                Assert.That(store[1].Health,Is.EqualTo(caster.Health-pulses*Match.MistToll));
+            }
+        }
+
+        /// <summary>Source Hide keeps a distant squad member invisible until its own commander also leaves the ritual.</summary>
+        [Test]
+        public void HideRetainsDistantMemberWithConcealedCommander()
+        {
+            var store = new ManagedUnitStore();
+            using var match = new Match(world:WorldLayout.FromScale(2),classicRules:true,unitStore:store,
+                matchOptions:new ClassicMatchOptions(new[]{Civilization.Gaul,Civilization.Roman}));
+            var flags = BindingFlags.Instance|BindingFlags.NonPublic;
+            var hero = store[0]; var caster = store[1]; var member = store[2];
+            var center = new Position(0,0);
+            hero.Position = hero.Destination = center;
+            caster.ClassId = ClassicUnitClass.GDruid; caster.Health = ClassicUnitCatalog.Get(caster.ClassId).Health;
+            caster.Position = caster.Destination = center;
+            member.Position = member.Destination = center;
+            store[0]=hero; store[1]=caster; store[2]=member;
+            var roster = (HeroSquadRoster)typeof(Match).GetField("heroSquads",flags).GetValue(match);
+            Assert.That(roster.Attach(hero.Id,member.Id,50),Is.True);
+            GrantFixtureResearch(match,"Invisibility");
+            Assert.That(match.QueueRitual(0,new[]{caster.Id},ClassicRitual.Invisibility,center),Is.True);
+            typeof(Match).GetMethod("ApplyOrders",flags).Invoke(match,null);
+            var resolve = typeof(Match).GetMethod("ResolveRituals",flags);
+            var tick = typeof(Match).GetProperty("Tick").GetSetMethod(true);
+            resolve.Invoke(match,null);
+            Assert.That(store[0].RitualHidden,Is.True);
+            Assert.That(store[2].RitualHidden,Is.True);
+            member = store[2]; member.Position = member.Destination = new Position(51000,0); store[2]=member;
+            tick.Invoke(match,new object[]{20}); resolve.Invoke(match,null);
+            Assert.That(store[2].RitualHidden,Is.True);
+            hero = store[0]; hero.Position = hero.Destination = new Position(51000,0); store[0]=hero;
+            tick.Invoke(match,new object[]{40}); resolve.Invoke(match,null);
+            Assert.That(store[0].RitualHidden,Is.False);
+            Assert.That(store[2].RitualHidden,Is.False);
+        }
+
         [Test]
         public void TemporarySightIsPrivateAndLeavesExploration()
         {

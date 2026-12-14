@@ -131,10 +131,16 @@ namespace Aoc.Simulation
                 Math.Max(0, d.Gold), 0);
         }
 
+        /// <summary>Resolve explicit authored hero sight overrides from Keltill.SC.XML and Larax.SC.XML.</summary>
+        public static int SightReference(ClassicUnitClass id,string sourceClass = null) =>
+            id == ClassicUnitClass.Hero &&
+            (string.Equals(sourceClass,"Keltill",StringComparison.OrdinalIgnoreCase) ||
+             string.Equals(sourceClass,"Larax",StringComparison.OrdinalIgnoreCase)) ? 500 : Get(id).Sight;
+
         /// <summary>Convert observed sight radius to fog cells, rounding up; legacy sources keep their old radii.</summary>
-        public static int SightCells(UnitState unit,bool authored=false) => unit.ClassId == ClassicUnitClass.Legacy ?
+        public static int SightCells(UnitState unit,bool authored=false,string sourceClass=null) => unit.ClassId == ClassicUnitClass.Legacy ?
             (unit.Kind == UnitKind.Hero ? 8 : unit.Kind == UnitKind.Cavalry ? 7 : 5) :
-            (ReferenceDistance(Get(unit.ClassId).Sight,authored) + WorldFog.CellSize - 1) / WorldFog.CellSize;
+            (ReferenceDistance(SightReference(unit.ClassId,sourceClass),authored) + WorldFog.CellSize - 1) / WorldFog.CellSize;
     }
 
 #pragma warning restore UAL0010, UAL0013

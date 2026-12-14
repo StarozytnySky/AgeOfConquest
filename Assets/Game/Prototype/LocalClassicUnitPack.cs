@@ -33,7 +33,7 @@ namespace Aoc.Prototype
         internal static bool IsMageAction(int index) => index >= MageActionStart && index <= MageActionEnd;
         internal const int WorldEffectStart = 73, WorldEffectEnd = 94;
         internal const int WaterStepsIndex = WorldEffectStart + 13, FogIntroIndex = WorldEffectEnd - 1, FogLoopIndex = WorldEffectEnd;
-        internal const int MistClipDurationMs = 1500;
+        internal const int MistClipDurationMs = Match.MistAnimationMs;
         internal const int CatapultDestroyIndex = 108, CatapultTurnIndex = 109, Lightning3Index = WorldEffectStart + 16;
         internal const int HeroVariantStart = 110, HeroVariantEnd = 120;
         internal const int CatapultTurnDurationMs = 504;

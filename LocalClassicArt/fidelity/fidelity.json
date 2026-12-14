@@ -4559,6 +4559,110 @@
       "sourceSha256": "5cf25343ee94ed3af44d807b57c2906d5a9fa3d2696969ac3529ff2ea35ab9ba"
     },
     {
+      "id": "portrait-hero-ghero01",
+      "width": 65,
+      "height": 76,
+      "sha256": "2b6a295947c22d2578949fa4eef4c5b7a33adbfbdba47c1ac4b739b57d68fe4e",
+      "source": "INTERFACE\\ICONS\\GHERO1.BMP",
+      "sourceSha256": "e560c3b5a4f60f0a4dd2e33fe09d4b200ea094db1008c2cbc93572c8eb47e100"
+    },
+    {
+      "id": "portrait-hero-rhero6",
+      "width": 65,
+      "height": 76,
+      "sha256": "72dda6eef618a677ff02204a5320b419769e3b5b4123671d17b5516c179a9e56",
+      "source": "INTERFACE\\ICONS\\RHERO7.BMP",
+      "sourceSha256": "f92eb37a0eea46b9873289547d8730bc84e411435a02fecc8e990b9d310f6ac2"
+    },
+    {
+      "id": "portrait-hero-ghero02",
+      "width": 65,
+      "height": 76,
+      "sha256": "550106adab50c0dd84aa503f767fb53edab17ad5d69a8f54ee6042bbc92ccf4c",
+      "source": "INTERFACE\\ICONS\\GHERO2.BMP",
+      "sourceSha256": "190a18c669b62e4004c910ee9854a86ca8d902389f439cab48660408f41578c1"
+    },
+    {
+      "id": "portrait-hero-ghero03",
+      "width": 65,
+      "height": 76,
+      "sha256": "766a83ad0aa0f9cfc311a582d138e3364b5ad299b2bb973aff86bfc76911bef0",
+      "source": "INTERFACE\\ICONS\\GHERO3.BMP",
+      "sourceSha256": "0ff170b95e9c7e079513f853ff51fa63486a283202d915426d3173769e1ee729"
+    },
+    {
+      "id": "portrait-hero-gherowoman",
+      "width": 65,
+      "height": 76,
+      "sha256": "2733ad4444c60e383c8c944562bc5671a73bff120492fb30b15386c60dc52699",
+      "source": "INTERFACE\\ICONS\\GHERO4.BMP",
+      "sourceSha256": "bf24fe0078ff1ae4352b0faf5680a0c814fe0713c02b384cb58c7b9956f38c84"
+    },
+    {
+      "id": "portrait-hero-nhero01",
+      "width": 65,
+      "height": 76,
+      "sha256": "ad084de82fbe5dfcaf19b035e5ddf2d0fd21063dbb10877ff2e23b360cd9cd6e",
+      "source": "INTERFACE\\ICONS\\NHERO01.BMP",
+      "sourceSha256": "60470c9d362cf8c8607bc06dfc0b3df4edc3a9f3aac3768e3d3fc9ddd52abff2"
+    },
+    {
+      "id": "portrait-hero-nhero02",
+      "width": 65,
+      "height": 76,
+      "sha256": "c451a2de560d3e1b05c0ed3a851cfb602dd088e7b77334f73be4d533ca410d99",
+      "source": "INTERFACE\\ICONS\\NHERO02.BMP",
+      "sourceSha256": "4dfc386b361b64d0d802373dc6349032487a358ad5472b7bfe2a6e18c9a54752"
+    },
+    {
+      "id": "portrait-hero-rhero08",
+      "width": 65,
+      "height": 76,
+      "sha256": "62a79534671b73e689f7b473ea91fa4bbf11c7c60455aab9565c2f3ee74a3220",
+      "source": "INTERFACE\\ICONS\\RHERO8.BMP",
+      "sourceSha256": "d1a166dd9d13574bf45bb798e89fb7260658662bc203d9caab92fd18e66e769a"
+    },
+    {
+      "id": "portrait-hero-rhero09",
+      "width": 65,
+      "height": 76,
+      "sha256": "9b4407cef72af6029338d16f5bb1ef4e1b0fa88df2d12990baf8f06cc31ef624",
+      "source": "INTERFACE\\ICONS\\RHERO9.BMP",
+      "sourceSha256": "f7ef13605ae3927ac590dae0ea73574d9ed7a68109fb5509660b857b1b44a010"
+    },
+    {
+      "id": "portrait-hero-rhero10",
+      "width": 65,
+      "height": 76,
+      "sha256": "52966f38fa62059cd67321e3d1fd9b2892a2c8c4bce6082feec20363dc5b5135",
+      "source": "INTERFACE\\ICONS\\RHERO10.BMP",
+      "sourceSha256": "15ca9809670769619eb86ad2c57bc83a7960951f484ce745614d1288aa801c11"
+    },
+    {
+      "id": "portrait-hero-rhero11",
+      "width": 65,
+      "height": 76,
+      "sha256": "112d5f6aa5d52642d326ea3d1f544aa67811c03934737482e3263a41ac36d1ed",
+      "source": "INTERFACE\\ICONS\\RHERO11.BMP",
+      "sourceSha256": "143f953949a9432adaba848c4aabaeee760e71b3d4f84bea6614ad338922c5a4"
+    },
+    {
+      "id": "portrait-hero-keltill",
+      "width": 65,
+      "height": 76,
+      "sha256": "c3e9b937ca502427e41994af56129336d18a50938ec356d93f058ab3ca1a205f",
+      "source": "INTERFACE\\ICONS\\KELTIL.BMP",
+      "sourceSha256": "5be4e9482188dbbf611d58981bba07b934c0e41f491f1faef40f290b66268930"
+    },
+    {
+      "id": "portrait-hero-larax",
+      "width": 65,
+      "height": 76,
+      "sha256": "2a97b1e6a3c176b32b0534c4d09c041c250cef3a10b34f00ed8deab331841fcb",
+      "source": "INTERFACE\\ICONS\\LARAX.BMP",
+      "sourceSha256": "a50fa938892168ad8fd5e5dfebaf60cdc69a7c73cca83ed0d4b6680403e557a6"
+    },
+    {
       "id": "gaul-cmd-learn-0",
       "width": 51,
       "height": 51,

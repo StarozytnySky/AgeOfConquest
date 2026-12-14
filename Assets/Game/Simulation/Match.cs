@@ -365,7 +365,7 @@ namespace Aoc.Simulation
                 if (fogOfWar)
                 {
                     Fog = new WorldFog(World, settlements.Count, PlayerCount,authored:true);
-                    Fog.Refresh(units, settlements, structures, SharedSightMasks());
+                    Fog.Refresh(units, settlements, structures, SharedSightMasks(), authoredClasses:nativeUnitVisualClasses);
                 }
                 return;
             }
@@ -654,7 +654,7 @@ namespace Aoc.Simulation
             if (ClassicRules && !benchmark) { ResolveStrategicServices(); ResolveTribute(); }
             if (Result == MatchResult.Running) { AdvanceTacticalPlans(); AdvanceExplorers(); }
             phase?.Invoke("retirement-tactics");
-            if (Fog != null && Tick % WorldFog.RefreshPeriod == 0) Fog.Refresh(units, settlements, structures, SharedSightMasks(), scoutSight);
+            if (Fog != null && Tick % WorldFog.RefreshPeriod == 0) Fog.Refresh(units, settlements, structures, SharedSightMasks(), scoutSight, NativePlan!=null ? nativeUnitVisualClasses : null);
             phase?.Invoke("fog");
             if (benchmark) return;
             if (ClassicRules)
@@ -1021,7 +1021,7 @@ namespace Aoc.Simulation
             {
                 UnitState anchor = unit;
                 anchor.Position = unit.TacticalDestination;
-                candidate = FindEnemy(anchor, GuardRadius);
+                candidate = FindEnemy(anchor, GuardRadiusForWorld);
                 if (candidate >= 0 && unit.Position.DistanceSquared(units[candidate].Position) > (long)spec.Range * spec.Range)
                 {
                     unit.TargetId = units[candidate].Id;

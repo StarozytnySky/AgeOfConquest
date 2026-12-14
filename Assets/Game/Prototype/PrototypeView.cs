@@ -2511,15 +2511,20 @@ namespace Aoc.Prototype
             }
             if (count == 0) return L("No selection") + " | " + L("Ctrl+1–9: store group");
             match.TryGetNativeUnitVisualClass(portraitUnit.Id, out string sourceClass);
-            portrait = count > 1 ? "multi" : classId == ClassicUnitClass.Peasant ?
-                LocalClassicHudPack.CivilianKey(match.NationOf(portraitUnit.Faction),portraitUnit.Id,sourceClass) :
-                LocalClassicHudPack.ClassKey(classId,match.NationOf(portraitUnit.Faction));
+            portrait = count > 1 ? "multi" : localHud != null ?
+                localHud.UnitPortraitKey(classId,match.NationOf(portraitUnit.Faction),portraitUnit.Id,sourceClass) :
+                classId == ClassicUnitClass.Peasant ?
+                    LocalClassicHudPack.CivilianKey(match.NationOf(portraitUnit.Faction),portraitUnit.Id,sourceClass) :
+                    LocalClassicHudPack.ClassKey(classId,match.NationOf(portraitUnit.Faction));
             healthFraction = maximum > 0 ? Mathf.Clamp01((float)health / maximum) : 0;
             int selectedHero = SelectedHero();
             bool armySelection = selectedHero >= 0 && IsExclusiveHeroSelection(selectedHero);
             if (armySelection && match.TryGetUnit(selectedHero, out UnitState commander))
             {
-                portrait = LocalClassicHudPack.ClassKey(commander.ClassId, match.NationOf(commander.Faction));
+                match.TryGetNativeUnitVisualClass(commander.Id,out string commanderClass);
+                portrait = localHud != null ?
+                    localHud.UnitPortraitKey(commander.ClassId,match.NationOf(commander.Faction),commander.Id,commanderClass) :
+                    LocalClassicHudPack.ClassKey(commander.ClassId,match.NationOf(commander.Faction));
                 int heroHealth = match.GetUnitSpec(commander).Health;
                 healthFraction = heroHealth > 0 ? Mathf.Clamp01((float)commander.Health / heroHealth) : 0;
                 // The aggregate selection line remains distinct from the separate commander/army bars.
@@ -2545,12 +2550,15 @@ namespace Aoc.Prototype
             }
             if (armySelection && match.TryGetUnit(selectedHero,out UnitState selectedCommander))
             {
-                string result = L("Hero") + $" | {L("Health")}: {selectedCommander.Health}/{match.GetUnitSpec(selectedCommander).Health}";
+                match.TryGetNativeUnitVisualClass(selectedCommander.Id,out string commanderClass);
+                string result = (LocalClassicHudPack.HeroDisplayName(commanderClass) ?? L("Hero")) +
+                    $" | {L("Health")}: {selectedCommander.Health}/{match.GetUnitSpec(selectedCommander).Health}";
                 if (match.TryGetHeroArmyHealth(0,selectedHero,out long armyHealth,out long armyMaximum))
                     result += $" | {L("Army")}: {armyHealth}/{armyMaximum}";
                 return result + $" | XP: {selectedCommander.Experience} | {L("Level")}: {ClassicProgression.Level(selectedCommander.Experience)} | {L("Food")}: {selectedCommander.Food}/{ClassicSupply.FoodCapacity(selectedCommander.ClassId)}";
             }
-            return (count == 1 ? L(classId == ClassicUnitClass.Wagon ? "Mule" : classId == ClassicUnitClass.Legacy ? kind.ToString() : ClassicUnitCatalog.Get(classId).Name) : L("Selected") + ": " + count) +
+            string individualName = classId == ClassicUnitClass.Hero ? LocalClassicHudPack.HeroDisplayName(sourceClass) : null;
+            return (count == 1 ? individualName ?? L(classId == ClassicUnitClass.Wagon ? "Mule" : classId == ClassicUnitClass.Legacy ? kind.ToString() : ClassicUnitCatalog.Get(classId).Name) : L("Selected") + ": " + count) +
                 levelLabel + $" | {L("Health")}: {health}/{maximum}" +
                 (foodCapacity > 0 ? $" | {L("Food")}: {food}/{foodCapacity}" : "") +
                 (mules > 0 ? $" | {L("Cargo")}: {L("Food")} {cargoFood}, {L("Gold")} {cargoGold} / {(long)mules * ClassicSupply.CargoCapacity}" : "");

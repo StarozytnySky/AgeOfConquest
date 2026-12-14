@@ -7,6 +7,49 @@ namespace Aoc.Tests
 {
     public sealed class ClassicHudPackTests
     {
+        /// <summary>Distinct source class names retain their own names and the source portrait shared by their physical entity.</summary>
+        [TestCase("GHero01","Mraxis","hero-ghero01")]
+        [TestCase("RHero6","Marius","hero-rhero6")]
+        [TestCase("GHero02","Ogox","hero-ghero02")]
+        [TestCase("GHero03","Dumnorix","hero-ghero03")]
+        [TestCase("GHeroWoman","Morgatha","hero-gherowoman")]
+        [TestCase("NHero01","Brand","hero-nhero01")]
+        [TestCase("NHero02","Heardred","hero-nhero02")]
+        [TestCase("RHero08","Tuvius","hero-rhero08")]
+        [TestCase("RHero09","Julius","hero-rhero09")]
+        [TestCase("RHero10","Cornelius","hero-rhero10")]
+        [TestCase("RHero11","Pavonius","hero-rhero11")]
+        [TestCase("Keltill","Keltill","hero-keltill")]
+        [TestCase("Larax","Larax","hero-larax")]
+        [TestCase("GHero20","Ercenberht","hero-nhero01")]
+        [TestCase("GHero21","Unferth","hero-ghero02")]
+        [TestCase("GHero22","Beorht","hero-ghero03")]
+        [TestCase("GHero23","Morrigu","hero-gherowoman")]
+        [TestCase("GHero24","Darhinnox","hero-ghero01")]
+        [TestCase("RHero20","Caius","hero-rhero08")]
+        [TestCase("RHero21","Fabianus","hero-rhero10")]
+        [TestCase("RHero22","Nigellus","hero-rhero09")]
+        [TestCase("RHero23","Rutilianus","hero-rhero11")]
+        [TestCase("RHero24","Victor","hero-rhero6")]
+        public void NativeHeroIdentity(string source,string name,string portrait)
+        {
+            Assert.That(LocalClassicHudPack.HeroDisplayName(source),Is.EqualTo(name));
+            Assert.That(LocalClassicHudPack.HeroPortraitKey(Civilization.Gaul,1,source),Is.EqualTo(portrait));
+            Assert.That(LocalClassicHudPack.HeroPortraitKey(Civilization.Roman,2,source),Is.EqualTo(portrait));
+        }
+
+        /// <summary>Generated heroes keep generic names; old packs use the national portrait.</summary>
+        [Test]
+        public void NativeHeroPortraitFallback()
+        {
+            Assert.That(LocalClassicHudPack.HeroDisplayName(null),Is.Null);
+            Assert.That(LocalClassicHudPack.HeroDisplayName("unknown"),Is.Null);
+            Assert.That(LocalClassicHudPack.HeroPortraitKey(Civilization.Roman,0,null),Is.EqualTo("hero-rhero6"));
+            using var pack = new LocalClassicHudPack();
+            Assert.That(pack.UnitPortraitKey(ClassicUnitClass.Hero,Civilization.Roman,0,"RHero6"),Is.EqualTo("rome-hero"));
+            Assert.That(pack.UnitPortraitKey(ClassicUnitClass.Peasant,Civilization.Gaul,0,"GWVillager"),Is.EqualTo("gwvillager"));
+        }
+
         [TestCase(640,480)]
         [TestCase(1920,1080)]
         [TestCase(2560,1440)]

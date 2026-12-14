@@ -211,7 +211,7 @@ namespace Aoc.Simulation
                     (Fog != null && Fog.At(unit.Faction,point) != FogState.Visible)) continue;
                 int range = GetUnitSpec(unit).Range;
                 if (unit.Position.DistanceSquared(point) > (long)range*range ||
-                    unit.TacticalMode == TacticalOrderMode.StandGround && unit.TacticalDestination.DistanceSquared(point) > (long)Math.Max(range,GuardRadius)*Math.Max(range,GuardRadius)) continue;
+                    unit.TacticalMode == TacticalOrderMode.StandGround && unit.TacticalDestination.DistanceSquared(point) > (long)Math.Max(range,GuardRadiusForWorld)*Math.Max(range,GuardRadiusForWorld)) continue;
                 var defender = new UnitState { ClassId = kind };
                 total += ClassicCombat.EquippedDamage(unit,defender,EffectiveLevel(unit),1,BloodlustActive);
                 if (arrowVisuals != null && CanSeeUnit(0,unit) && TryArrowKind(unit.ClassId,out var arrowKind))

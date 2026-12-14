@@ -90,6 +90,74 @@ namespace Aoc.Prototype
         internal static string ClassKey(ClassicUnitClass id, Civilization nation) =>
             id == ClassicUnitClass.Hero ? Nation(nation) + "-hero" : id.ToString().ToLowerInvariant();
 
+        /// <summary>Match the displayed portrait to the exact authored hero model, including class aliases.</summary>
+        internal static string HeroPortraitKey(Civilization nation, int id, string sourceClass)
+        {
+            int index = LocalClassicUnitPack.AuthoredClassIndex(ClassicUnitClass.Hero,
+                nation == Civilization.Roman ? 1 : 0,id,sourceClass);
+            switch (index)
+            {
+                case 16: return "hero-ghero01";
+                case 17: return "hero-rhero6";
+                case 110: return "hero-ghero02";
+                case 111: return "hero-ghero03";
+                case 112: return "hero-gherowoman";
+                case 113: return "hero-nhero01";
+                case 114: return "hero-nhero02";
+                case 115: return "hero-rhero08";
+                case 116: return "hero-rhero09";
+                case 117: return "hero-rhero10";
+                case 118: return "hero-rhero11";
+                case 119: return "hero-keltill";
+                case 120: return "hero-larax";
+                default: return ClassKey(ClassicUnitClass.Hero,nation);
+            }
+        }
+
+        /// <summary>Resolve the original class display name; aliases may share art but never names.</summary>
+        internal static string HeroDisplayName(string sourceClass)
+        {
+            switch (sourceClass?.ToLowerInvariant())
+            {
+                case "ghero01": return "Mraxis";
+                case "rhero6": return "Marius";
+                case "ghero02": return "Ogox";
+                case "ghero03": return "Dumnorix";
+                case "gherowoman": return "Morgatha";
+                case "nhero01": return "Brand";
+                case "nhero02": return "Heardred";
+                case "rhero08": return "Tuvius";
+                case "rhero09": return "Julius";
+                case "rhero10": return "Cornelius";
+                case "rhero11": return "Pavonius";
+                case "keltill": return "Keltill";
+                case "larax": return "Larax";
+                case "ghero20": return "Ercenberht";
+                case "ghero21": return "Unferth";
+                case "ghero22": return "Beorht";
+                case "ghero23": return "Morrigu";
+                case "ghero24": return "Darhinnox";
+                case "rhero20": return "Caius";
+                case "rhero21": return "Fabianus";
+                case "rhero22": return "Nigellus";
+                case "rhero23": return "Rutilianus";
+                case "rhero24": return "Victor";
+                default: return null;
+            }
+        }
+
+        /// <summary>Prefer the individual hero portrait; retain the older faction skin as a fallback.</summary>
+        internal string UnitPortraitKey(ClassicUnitClass id,Civilization nation,int unitId,string sourceClass)
+        {
+            if (id == ClassicUnitClass.Peasant) return CivilianKey(nation,unitId,sourceClass);
+            if (id == ClassicUnitClass.Hero)
+            {
+                string key = HeroPortraitKey(nation,unitId,sourceClass);
+                if (Get("portrait-"+key) != null) return key;
+            }
+            return ClassKey(id,nation);
+        }
+
         /// <summary>Return a loaded texture or allow the caller to use independent fallback art.</summary>
         internal Texture2D Get(string id) => id != null && textures.TryGetValue(id, out var texture) ? texture : null;
 

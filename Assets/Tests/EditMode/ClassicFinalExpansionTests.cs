@@ -5,6 +5,49 @@ namespace Aoc.Tests
 {
     public sealed class ClassicFinalExpansionTests
     {
+        /// <summary>Authored scatter uses the same source-space scale as catapult range, without changing generated worlds.</summary>
+        [TestCase(false,5000)]
+        [TestCase(true,3125)]
+        public void CatapultScatterUsesWorldScale(bool authored,int expectedRadius)
+        {
+            var center = new Position(0,0);
+            Assert.That(ClassicUnitCatalog.ReferenceDistance(Match.CatapultVariationRadius,authored),Is.EqualTo(expectedRadius));
+            long largest = 0;
+            for (int tick=0;tick<256;tick++)
+            {
+                var point = Match.CatapultScatter(WorldLayout.Prototype,center,7,tick,authored);
+                long distance = point.DistanceSquared(center);
+                Assert.That(distance,Is.LessThanOrEqualTo((long)expectedRadius*expectedRadius));
+                Assert.That(point,Is.EqualTo(Match.CatapultScatter(WorldLayout.Prototype,center,7,tick,authored)));
+                largest = System.Math.Max(largest,distance);
+            }
+            Assert.That(largest,Is.GreaterThan((long)expectedRadius*expectedRadius/2));
+        }
+
+        /// <summary>Named hero sight overrides affect the fog radius without changing ordinary hero stats.</summary>
+        [TestCase("Keltill",500,4)]
+        [TestCase("larax",500,4)]
+        [TestCase("GHero01",600,5)]
+        [TestCase(null,600,5)]
+        public void NativeHeroSightReference(string source,int sight,int cells)
+        {
+            var hero = new UnitState { ClassId = ClassicUnitClass.Hero, Kind = UnitKind.Hero };
+            Assert.That(ClassicUnitCatalog.SightReference(hero.ClassId,source),Is.EqualTo(sight));
+            Assert.That(ClassicUnitCatalog.SightCells(hero,true,source),Is.EqualTo(cells));
+            Assert.That(ClassicUnitCatalog.SightCells(hero,false),Is.EqualTo(8));
+        }
+
+        /// <summary>Only Mist consumes once per loop animation, after the initial one-shot.</summary>
+        [TestCase(ClassicRitual.CloudOfPlague,30,60)]
+        [TestCase(ClassicRitual.GhoulSummoning,20,20)]
+        [TestCase(ClassicRitual.Invisibility,20,20)]
+        [TestCase(ClassicRitual.BeastControl,20,20)]
+        public void NativeRitualTiming(ClassicRitual kind,int interval,int first)
+        {
+            Assert.That(Match.RitualPulseInterval(kind),Is.EqualTo(interval));
+            Assert.That(Match.RitualFirstPulseDelay(kind),Is.EqualTo(first));
+        }
+
         [Test]
         public void SharedTacticalControlIsOptInAndDoesNotTransferOwnership()
         {

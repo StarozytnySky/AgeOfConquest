@@ -78,7 +78,7 @@ namespace Aoc.Simulation
             if (!ClassicRules || benchmark || Result != MatchResult.Running || !OwnsLivingUnit(faction, id) ||
                 !TryGetUnit(id, out UnitState hero) || hero.ClassId != ClassicUnitClass.Hero || hero.TacticalMode == TacticalOrderMode.StandGround ||
                 !World.Contains(destination) || navigation != null && !navigation.IsWalkable(destination)) return false;
-            int sight = ClassicUnitCatalog.Get(hero.ClassId).Sight * ReferenceScale;
+            int sight = UnitSightDistance(hero);
             int half = sight / 2;
             if (hero.Position.DistanceSquared(destination) >= (long)half * half) return false;
             for (int i = 0; i < units.Count; i++)
@@ -249,7 +249,7 @@ namespace Aoc.Simulation
         }
 
         // Original UNIT_APPROACH uses a 20-reference-unit stopping distance.
-        private const int ApproachStopRadius = 20 * ReferenceScale;
+        private int ApproachStopRadius => ClassicUnitCatalog.ReferenceDistance(20,NativePlan!=null);
         private const int ApproachRefreshTicks = 5;
 
         /// <summary>Read a target only while both its commander and the controlling player can see it.</summary>
@@ -432,11 +432,20 @@ namespace Aoc.Simulation
             }
         }
 
-        /// <summary>Convert the original class sight radius using the same scale as fog and weapon range.</summary>
-        private int TacticalSight(UnitState unit) => Math.Max(GetUnitSpec(unit).Range, ClassicUnitCatalog.Get(unit.ClassId).Sight * ClassicUnitCatalog.MillimetersPerReferenceUnit);
+        /// <summary>Use the same source identity and world scale as fog visibility, including named hero overrides.</summary>
+        private int UnitSightDistance(UnitState unit)
+        {
+            string sourceClass = null;
+            if (NativePlan!=null && unit.ClassId == ClassicUnitClass.Hero)
+                nativeUnitVisualClasses.TryGetValue(unit.Id,out sourceClass);
+            return ClassicUnitCatalog.ReferenceDistance(ClassicUnitCatalog.SightReference(unit.ClassId,sourceClass),NativePlan!=null);
+        }
+
+        private int TacticalSight(UnitState unit) => Math.Max(GetUnitSpec(unit).Range,UnitSightDistance(unit));
 
         // UNIT_STAND_POSITION.VS uses an anchor radius of 120 reference units for melee.
         public const int GuardRadius = 120 * ClassicUnitCatalog.MillimetersPerReferenceUnit;
+        private int GuardRadiusForWorld => ClassicUnitCatalog.ReferenceDistance(120,NativePlan!=null);
 
         /// <summary>Use the existing reference range classification, including mounted archers.</summary>
         private static bool IsRangedGuard(UnitState unit) => ClassicUnitCatalog.Get(unit.ClassId).Range >= 100;
@@ -444,7 +453,7 @@ namespace Aoc.Simulation
         /// <summary>Check the original guard anchor, not the current pursuit position.</summary>
         private bool InsideGuardArea(UnitState guard, UnitState target)
         {
-            int radius = IsRangedGuard(guard) ? GetUnitSpec(guard).Range : GuardRadius;
+            int radius = IsRangedGuard(guard) ? GetUnitSpec(guard).Range : GuardRadiusForWorld;
             return guard.TacticalDestination.DistanceSquared(target.Position) <= (long)radius * radius;
         }
 
