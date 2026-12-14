@@ -303,6 +303,70 @@ namespace Aoc.Tests
             Assert.That(visual.ArrowVisualCount, Is.Zero);
         }
 
+        /// <summary>Retain only previously seen deaths across fog loss and expire them at the original deadline.</summary>
+        [Test]
+        public void ObservedCasualtySurvivesFogLossWithoutRecordingUnseenDeaths()
+        {
+            using var match = new Match(classicRules:true,fogOfWar:true);
+            using var empty = new ManagedUnitStore();
+            var sites = new List<SettlementState>();
+            for (int i=0;i<match.SettlementCount;i++)
+            {
+                var site = match.SettlementAt(i); site.Owner = -1; sites.Add(site);
+            }
+            var point = new Position(0,0);
+            var sight = new[] { new ScoutSight { Owner=0,Center=point,EndTick=100 } };
+            var record = typeof(Match).GetMethod("RecordUnitCasualtyVisual",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic);
+            var tick = typeof(Match).GetProperty("Tick").GetSetMethod(true);
+            var events = new List<Match.UnitCasualtyVisual>();
+            var victim = new UnitState { Id=100000,Faction=1,ClassId=ClassicUnitClass.RGladiator,Position=point,Health=0 };
+            match.SetUnitCasualtyPresentation(true);
+            match.Fog.Refresh(empty,sites,temporarySight:sight);
+            Assert.That(match.Fog.At(0,point),Is.EqualTo(FogState.Visible));
+            record.Invoke(match,new object[]{victim});
+            var concealed = victim; concealed.Id += 2; concealed.RitualHidden = true;
+            record.Invoke(match,new object[]{concealed});
+            match.Fog.Refresh(empty,sites);
+            Assert.That(match.Fog.At(0,point),Is.EqualTo(FogState.Remembered));
+            var unseen = victim; unseen.Id++;
+            record.Invoke(match,new object[]{unseen});
+            match.CopyUnitCasualtyVisuals(-1,events);
+            Assert.That(events,Is.Empty);
+            match.CopyObservedUnitCasualtyVisuals(-1,events);
+            Assert.That(events.Count,Is.EqualTo(1));
+            Assert.That(events[0].Unit.Id,Is.EqualTo(victim.Id));
+            match.Fog.Refresh(empty,sites,temporarySight:sight);
+            match.CopyUnitCasualtyVisuals(-1,events);
+            Assert.That(events.Count,Is.EqualTo(1));
+            Assert.That(events[0].Unit.Id,Is.EqualTo(victim.Id));
+            match.CopyObservedUnitCasualtyVisuals(match.Tick,events);
+            Assert.That(events,Is.Empty);
+            tick.Invoke(match,new object[]{Match.UnitCasualtyRetentionTicks});
+            match.CopyObservedUnitCasualtyVisuals(-1,events);
+            Assert.That(events,Is.Empty);
+        }
+
+        /// <summary>Keep the newest bounded observations and report overflow without changing unit storage.</summary>
+        [Test]
+        public void ObservedCasualtyHistoryReportsOverflow()
+        {
+            using var match = Match.CreateBenchmark(2,classicRules:true);
+            match.SetUnitCasualtyPresentation(true);
+            var record = typeof(Match).GetMethod("RecordUnitCasualtyVisual",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic);
+            var events = new List<Match.UnitCasualtyVisual>();
+            for (int i=0;i<4100;i++)
+                record.Invoke(match,new object[]{new UnitState { Id=100000+i,Faction=1,Health=0,ClassId=ClassicUnitClass.RGladiator }});
+            match.CopyObservedUnitCasualtyVisuals(-1,events);
+            Assert.That(events.Count,Is.EqualTo(4096));
+            Assert.That(events[0].Unit.Id,Is.EqualTo(100004));
+            Assert.That(match.UnitCasualtyVisualDropped,Is.EqualTo(4));
+            Assert.That(match.UnitCount,Is.EqualTo(2));
+            match.SetUnitCasualtyPresentation(false);
+            match.CopyObservedUnitCasualtyVisuals(-1,events);
+            Assert.That(events,Is.Empty);
+            Assert.That(match.UnitCasualtyVisualDropped,Is.Zero);
+        }
+
         /// <summary>Actual combat retirement is observed once, independently of render cadence.</summary>
         [Test]
         public void FieldCasualtyPresentationUsesDeathTick()

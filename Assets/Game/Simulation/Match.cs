@@ -90,7 +90,16 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Copy recent observed casualties after the caller's last tick, excluding hidden locations.</summary>
-        public void CopyUnitCasualtyVisuals(int afterTick, List<UnitCasualtyVisual> destination)
+        public void CopyUnitCasualtyVisuals(int afterTick, List<UnitCasualtyVisual> destination) =>
+            CopyUnitCasualtyVisuals(afterTick,destination,true);
+
+        /// <summary>Copy deaths already observed by player zero at retirement, even if sight has since expired.
+        /// Presentation consumers must still check current fog before drawing; unseen deaths are never recorded.</summary>
+        public void CopyObservedUnitCasualtyVisuals(int afterTick, List<UnitCasualtyVisual> destination) =>
+            CopyUnitCasualtyVisuals(afterTick,destination,false);
+
+        /// <summary>Share the bounded history and expiry policy between current and remembered observations.</summary>
+        private void CopyUnitCasualtyVisuals(int afterTick, List<UnitCasualtyVisual> destination, bool requireCurrentSight)
         {
             destination.Clear();
             if (unitCasualtyVisuals == null) return;
@@ -99,7 +108,7 @@ namespace Aoc.Simulation
             if (afterTick >= lastUnitCasualtyVisualTick) return;
             foreach (var visual in unitCasualtyVisuals)
                 if (visual.DeathTick > afterTick && (long)Tick-visual.DeathTick < UnitCasualtyRetentionTicks &&
-                    (Fog == null || Fog.At(0,visual.Unit.Position) == FogState.Visible))
+                    (!requireCurrentSight || Fog == null || Fog.At(0,visual.Unit.Position) == FogState.Visible))
                     destination.Add(visual);
         }
 

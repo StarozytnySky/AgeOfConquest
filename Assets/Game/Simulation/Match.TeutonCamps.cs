@@ -76,6 +76,7 @@ namespace Aoc.Simulation
 
         /// <summary>Presentation only; casualties never occupy the active troop roster.</summary>
         public int TeutonCasualtyCount => teutonCasualties.Count;
+        public long TeutonCasualtyVisualDropped { get; private set; }
 
         /// <summary>Read a recorded death with its original owner, facing and tick.</summary>
         public TeutonCasualty TeutonCasualtyAt(int index) => teutonCasualties[index];
@@ -92,7 +93,10 @@ namespace Aoc.Simulation
         private void RecordTeutonCasualty(int camp, TeutonTroopState troop, int owner)
         {
             if (teutonCasualties.Count == MaxTeutonCasualties)
+            {
                 teutonCasualties.RemoveAt(0);
+                TeutonCasualtyVisualDropped++;
+            }
             teutonCasualties.Add(new TeutonCasualty(camp,troop,owner,Tick));
             RecordNeutralAudio(troop.ClassId,troop.Position,death:true);
         }

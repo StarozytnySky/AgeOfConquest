@@ -165,7 +165,7 @@ def review_render(path, version):
     data = load(path)
     if not isinstance(data, dict):
         raise ValueError("Expected benchmark metadata object")
-    if (data.get("schema") != 1 or data.get("gameVersion") != version or
+    if (data.get("schema") != 2 or data.get("gameVersion") != version or
             type(data.get("editor")) is not bool or data.get("cameraMode") != "tactical"):
         raise ValueError("Current tactical benchmark metadata required")
     count = data["requestedUnits"]
@@ -182,7 +182,8 @@ def review_render(path, version):
               "pending_atlases", "failed_atlases", "width", "height", "managed_bytes",
               "total_unity_allocated_bytes", "unit_atlas_bytes", "shadow_atlas_bytes",
               "directional_wall_atlas_bytes", "service_atlas_bytes", "dropped_arrow_visuals",
-              "dropped_world_effects", "world_effect_sprites", "world_effect_events")
+              "dropped_world_effects", "world_effect_sprites", "world_effect_events",
+              "corpse_sprites", "dropped_unit_casualties")
     integers = {key: [number(row, key, True) for row in rows] for key in fields}
     times = {key: [number(row, key) for row in rows] for key in
              ("frame_ms", "sprite_cpu_ms", "upload_cpu_ms", "device_cpu_ms", "device_gpu_ms")}
@@ -205,7 +206,7 @@ def review_render(path, version):
         issues.append("Local unit sprite count exceeds total submitted sprites")
     if len(set(zip(integers["width"], integers["height"]))) != 1:
         issues.append("Viewport changed during sampling")
-    for key in ("dropped_arrow_visuals", "dropped_world_effects"):
+    for key in ("dropped_arrow_visuals", "dropped_world_effects", "dropped_unit_casualties"):
         if max(integers[key]):
             issues.append(key + " is nonzero; explain overflow before acceptance")
     for key in ("device_cpu_ms", "device_gpu_ms"):

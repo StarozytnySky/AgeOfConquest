@@ -107,6 +107,7 @@ namespace Aoc.Prototype
         public int BatchCount { get; private set; }
         public int LocalVisibleCount { get; private set; }
         public int VisibleCorpseCount { get; private set; }
+        internal long DroppedCorpseAdmissions { get; private set; }
         public int LocalShadowCount { get; private set; }
         internal float VisualScale { get; set; } = 1f;
         internal long UnitAtlasBytes => local?.ResidentBytes ?? 0;
@@ -256,11 +257,10 @@ namespace Aoc.Prototype
             PruneCorpses(match);
             if (local != null)
             {
-                match.CopyUnitCasualtyVisuals(lastCasualtyTick,casualtyEvents);
+                match.CopyObservedUnitCasualtyVisuals(lastCasualtyTick,casualtyEvents);
                 lastCasualtyTick = match.Tick;
                 foreach (var casualty in casualtyEvents)
                 {
-                    if (corpses.Count >= MaxCorpses) break;
                     UnitState unit = casualty.Unit;
                     if (!history.TryGetValue(unit.Id,out History h) || casualty.DeathTick-h.Tick > 5)
                     {
@@ -274,9 +274,13 @@ namespace Aoc.Prototype
                     h.FallbackClass = LocalClassicUnitPack.IsHeroVariant(h.ClassIndex)
                         ? LocalClassicUnitPack.ClassIndex(unit.ClassId,match.NationOf(unit.Faction) == Civilization.Roman ? 1 : 0,unit.Id)
                         : -1;
-                    var clip = ResolveDeathClip(ref h);
-                    if (clip != null || local.IsPending(h.ClassIndex,3))
-                        corpses.Add(new Corpse { Last = h, StartTick = casualty.DeathTick, Clip = clip });
+                    bool visible = match.Fog == null || match.Fog.At(0,unit.Position) == FogState.Visible;
+                    // Retain already observed deaths while obscured, but do not load their art until visible again.
+                    var clip = visible ? ResolveDeathClip(ref h) : null;
+                    if (visible && clip == null && !local.IsPending(h.ClassIndex,3)) continue;
+                    if (clip != null && !LocalClassicUnitPack.EffectAlive(match.Tick-casualty.DeathTick,clip.Data.duration)) continue;
+                    if (corpses.Count >= MaxCorpses) { DroppedCorpseAdmissions++; continue; }
+                    corpses.Add(new Corpse { Last = h, StartTick = casualty.DeathTick, Clip = clip });
                 }
             }
             if (match.Tick-lastPruneTick < 60 && history.Count <= match.UnitCount) return;

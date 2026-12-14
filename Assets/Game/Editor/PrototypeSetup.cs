@@ -44,6 +44,7 @@ namespace Aoc.Editor
         /// <summary>Ensure the URP assets and initial scene exist without overwriting an existing scene.</summary>
         internal static void EnsureScene()
         {
+            PlayerSettings.bundleVersion = PlayerBuildManifest.ReadVersion();
             RenderPipelineSetup.Ensure();
             if (!File.Exists(ScenePath))
             {

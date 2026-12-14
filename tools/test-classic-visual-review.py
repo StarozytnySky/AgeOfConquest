@@ -46,6 +46,7 @@ class VisualReviewTests(unittest.TestCase):
                   "total_unity_allocated_bytes", "unit_atlas_bytes", "shadow_atlas_bytes",
                   "directional_wall_atlas_bytes", "service_atlas_bytes", "dropped_arrow_visuals",
                   "dropped_world_effects", "world_effect_sprites", "world_effect_events",
+                  "corpse_sprites", "dropped_unit_casualties",
                   "frame_ms", "sprite_cpu_ms", "upload_cpu_ms", "device_cpu_ms", "device_gpu_ms")
         csv_path = self.root / "bench.csv"
         with csv_path.open("w", newline="", encoding="utf-8") as stream:
@@ -56,7 +57,7 @@ class VisualReviewTests(unittest.TestCase):
                                  "submitted_sprites": 1234, "local_sprites": 1234,
                                  "width": 1920, "height": 1080, "frame_ms": 16.7,
                                  "device_cpu_ms": 12, "device_gpu_ms": 9, **overrides})
-        return self.json("bench.json", {"schema": 1, "gameVersion": VERSION,
+        return self.json("bench.json", {"schema": 2, "gameVersion": VERSION,
                          "cameraMode": "tactical", "editor": True, "requestedUnits": 20000,
                          "sampleCount": 300, "stableWarmupFrames": 30, "fog": True,
                          "infrastructure": True, "localArtRequested": True,
@@ -162,6 +163,21 @@ class VisualReviewTests(unittest.TestCase):
         self.assertEqual(result["status"], "observed-issues")
         self.assertIsNone(result["timings"]["device_gpu_ms"])
         self.assertEqual(len(result["issues"]), 3)
+
+    def test_benchmark_casualty_overflow_is_reported(self):
+        result = review.review_render(self.benchmark(corpse_sprites=7, dropped_unit_casualties=2), VERSION)
+        self.assertEqual(result["status"], "observed-issues")
+        self.assertEqual(result["maxima"]["corpse_sprites"], 7)
+        self.assertEqual(result["maxima"]["dropped_unit_casualties"], 2)
+        self.assertTrue(any("dropped_unit_casualties" in issue for issue in result["issues"]))
+
+    def test_benchmark_legacy_schema_rejected(self):
+        path = self.benchmark()
+        data = review.load(path)
+        data["schema"] = 1
+        self.json(path.name, data)
+        with self.assertRaisesRegex(ValueError, "Current tactical benchmark"):
+            review.review_render(path, VERSION)
 
     def test_benchmark_hash_and_version_rejected(self):
         path = self.benchmark()
