@@ -71,6 +71,21 @@ def pair_record(root, case, observation, version):
     if case.get("season") and (str(ref.get("season", "")).lower() != case["season"] or
             str((cand.get("presentation") or {}).get("season", "")).lower() != case["season"]):
         raise ValueError("Reference/candidate season mismatch")
+    scenario_profile = None
+    if case.get("mapId"):
+        count = cand.get("computerOnlyPreviewCount")
+        if type(count) is not int or not 0 <= count <= 8:
+            raise ValueError("Current F8 computer-only preview count is required")
+        expected = case.get("expectedComputerOnlyPreviewCount")
+        if expected is not None and count != expected:
+            raise ValueError("Computer-only preview participant count differs from the map admission profile")
+        flags = ("experimentalGatePanels", "experimentalBuildingAccess", "experimentalWaterPorts",
+                 "experimentalTeamGrouping", "experimentalMixedHomes", "experimentalUnmappedLandmark")
+        if any(type(cand.get(flag)) is not bool for flag in flags):
+            raise ValueError("Current F8 scenario preview flags are required")
+        scenario_profile = {"admissionProfile": case.get("admissionProfile"),
+                            "computerOnlyPreviewCount": count,
+                            "enabledPreviewFlags": [flag for flag in flags if cand[flag]]}
     # Existing geometry recorder validates original reference, candidate version and matched dimensions.
     geometry = _pair.record(*files, version, case["title"])
     if case["id"] == "CAM-TACTICAL" and "ground_horizontal_span_per_world_unit_fraction" not in geometry["measurements"]:
@@ -86,6 +101,7 @@ def pair_record(root, case, observation, version):
     pixels, _ = images.compare(first, second)
     return {"files": {key: file_record(root, paths[key]) for key in keys},
             "measurements": geometry["measurements"], "pixels": pixels,
+            "scenarioProfile": scenario_profile,
             "identicalImages": _review.sha256(files[1]) == _review.sha256(files[3])}
 
 
@@ -111,7 +127,8 @@ def review_observations(draft, root, version):
     for case in cases:
         row = lookup[case["id"]]
         result = {"id": case["id"], "gate": case["gate"], "title": case["title"],
-                  "status": row.get("status"), "blocker": case.get("blocker", "")}
+                  "status": row.get("status"), "blocker": case.get("blocker", ""),
+                  "admissionProfile": case.get("admissionProfile")}
         try:
             status = result["status"]
             if status not in ("not-run", "blocked", "observed-match", "observed-difference"):

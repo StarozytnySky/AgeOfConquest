@@ -32,7 +32,10 @@ class VisualReviewTests(unittest.TestCase):
         ref = {**geometry, "reference": review.REFERENCE, "nativeMapId": case.get("mapId"),
                "season": case.get("season", "spring")}
         cand = {**geometry, "version": VERSION, "schema": 4, "mapKind": "authored",
-                "nativeMapId": case.get("mapId"), "presentation": {"season": case.get("season", "spring").title()}}
+                "nativeMapId": case.get("mapId"), "presentation": {"season": case.get("season", "spring").title()},
+                "computerOnlyPreviewCount": case.get("expectedComputerOnlyPreviewCount") or 0,
+                **dict.fromkeys(("experimentalGatePanels", "experimentalBuildingAccess", "experimentalWaterPorts",
+                                 "experimentalTeamGrouping", "experimentalMixedHomes", "experimentalUnmappedLandmark"), False)}
         self.json("ref.json", ref)
         self.json("cand.json", cand)
         Image.new("RGB", (64, 48), "red").save(self.root / "ref.png")
@@ -68,7 +71,21 @@ class VisualReviewTests(unittest.TestCase):
         maps = [case for case in matrix if case.get("mapId")]
         self.assertEqual(len(maps), 22)
         self.assertEqual(len({case["mapId"] for case in maps}), 22)
-        self.assertEqual(sum(case["initialStatus"] == "blocked" for case in maps), 14)
+        self.assertEqual(sum(case["initialStatus"] == "blocked" for case in maps), 8)
+        self.assertEqual(sum(case["admissionProfile"] == "strict-candidate" for case in maps), 8)
+        self.assertEqual(sum(case["admissionProfile"] == "experimental-candidate" for case in maps), 6)
+        strict = review.load(review.ROOT / "native-admission-review.json")["maps"]
+        experimental = review.load(review.ROOT / "docs/ck/CK-0.6.7.16.17_NATIVE_SCENARIO_EVIDENCE.json")["maps"]
+        by_id = {row["sha256"][:24]: row for row in strict}
+        by_name = {row["name"]: row for row in experimental}
+        for case in maps:
+            source = by_id[case["mapId"]]
+            opt_in = by_name[source["name"]]
+            expected = ("strict-candidate" if source["compatible_metadata"] else
+                        "experimental-candidate" if opt_in["compatible"] else "blocked")
+            self.assertEqual(case["admissionProfile"], expected)
+            self.assertEqual(case["expectedComputerOnlyPreviewCount"],
+                             len(opt_in["computer_slots"]) if opt_in["compatible"] else None)
         results = review.review_observations(review.template(VERSION), self.root, VERSION)
         self.assertEqual(len(results), 45)
         self.assertTrue(all(row["status"] in ("not-run", "blocked") for row in results))
@@ -98,6 +115,25 @@ class VisualReviewTests(unittest.TestCase):
             self.json("cand.json", {**original, **changes})
             with self.assertRaises(ValueError):
                 review.pair_record(self.root, case, row, VERSION)
+
+    def test_experimental_capture_reports_actual_scenario_profile(self):
+        case = next(c for c in review.load(review.MATRIX)["cases"]
+                    if c.get("expectedComputerOnlyPreviewCount") == 1)
+        row = self.pair(case)
+        original = review.load(self.root / "cand.json")
+        self.json("cand.json", {**original, "experimentalTeamGrouping": True})
+        profile = review.pair_record(self.root, case, row, VERSION)["scenarioProfile"]
+        self.assertEqual(profile["computerOnlyPreviewCount"], 1)
+        self.assertEqual(profile["enabledPreviewFlags"], ["experimentalTeamGrouping"])
+        for change in ({"computerOnlyPreviewCount": 0}, {"computerOnlyPreviewCount": True},
+                       {"experimentalTeamGrouping": "true"}):
+            self.json("cand.json", {**original, **change})
+            with self.assertRaises(ValueError):
+                review.pair_record(self.root, case, row, VERSION)
+        del original["computerOnlyPreviewCount"]
+        self.json("cand.json", original)
+        with self.assertRaises(ValueError):
+            review.pair_record(self.root, case, row, VERSION)
 
     def test_truncated_png_rejected(self):
         case = review.load(review.MATRIX)["cases"][0]

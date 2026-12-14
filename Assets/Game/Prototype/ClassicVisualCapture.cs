@@ -43,7 +43,7 @@ namespace Aoc.Prototype
         {
             public int schema = 4, nativePlayerOwnerCode = -1;
             public string mapKind, nativeMapId, nativeVictoryRule;
-            public int nativeVictoryLimit;
+            public int nativeVictoryLimit, computerOnlyPreviewCount;
             public bool experimentalGatePanels, experimentalBuildingAccess, experimentalWaterPorts, experimentalTeamGrouping, experimentalMixedHomes, experimentalUnmappedLandmark;
             public string version, mapFingerprint, cameraMode, terrainArt, cardMeasurement = "nominal fallback geometry; not opaque sprite bounds";
             public Presentation presentation;
@@ -70,7 +70,7 @@ namespace Aoc.Prototype
             bool authored = false, string nativeMapId = null, bool experimentalGatePanels = false,
             bool experimentalBuildingAccess = false, bool experimentalWaterPorts = false, int nativePlayerOwnerCode = -1, bool experimentalTeamGrouping = false,
             bool experimentalMixedHomes = false, bool experimentalUnmappedLandmark = false,
-            string nativeVictoryRule = null, int nativeVictoryLimit = 0)
+            string nativeVictoryRule = null, int nativeVictoryLimit = 0, int computerOnlyPreviewCount = 0)
         {
             string folder = Path.Combine(Application.persistentDataPath, "VisualCaptures");
             Directory.CreateDirectory(folder);
@@ -89,6 +89,7 @@ namespace Aoc.Prototype
                 experimentalWaterPorts = authored && experimentalWaterPorts,
                 experimentalTeamGrouping = authored && experimentalTeamGrouping,
                 nativeVictoryRule = authored ? nativeVictoryRule : null, nativeVictoryLimit = authored ? nativeVictoryLimit : 0,
+                computerOnlyPreviewCount = authored ? computerOnlyPreviewCount : 0,
                 experimentalMixedHomes = authored && experimentalMixedHomes,
                 experimentalUnmappedLandmark = authored && experimentalUnmappedLandmark,
                 width = Screen.width, height = Screen.height, cameraPixelWidth = camera.pixelWidth, cameraPixelHeight = camera.pixelHeight,

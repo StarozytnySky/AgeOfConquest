@@ -12,7 +12,9 @@
       "cameraMode": "tactical",
       "season": "spring",
       "initialStatus": "blocked",
-      "blocker": "No admitted authored gameplay preview in the 0.6.7.15 baseline. Static map diagnostics do not establish gameplay."
+      "blocker": "owner:unmapped_object; owner:unmapped_settlement; player:AI; player:difficulty; player:relations",
+      "admissionProfile": "blocked",
+      "expectedComputerOnlyPreviewCount": null
     },
     {
       "id": "MAP-8a058bd40382d02e25a8c2fd",
@@ -22,8 +24,11 @@
       "mapId": "8a058bd40382d02e25a8c2fd",
       "cameraMode": "tactical",
       "season": "spring",
-      "initialStatus": "blocked",
-      "blocker": "No admitted authored gameplay preview in the 0.6.7.15 baseline. Static map diagnostics do not establish gameplay."
+      "initialStatus": "not-run",
+      "blocker": "",
+      "admissionProfile": "experimental-candidate",
+      "expectedComputerOnlyPreviewCount": 1,
+      "previewNote": "Requires applicable opt-in scenario policies. Visual observations do not establish native scenario behavior."
     },
     {
       "id": "MAP-2702de0331541304b97f3afb",
@@ -34,7 +39,9 @@
       "cameraMode": "tactical",
       "season": "spring",
       "initialStatus": "blocked",
-      "blocker": "No admitted authored gameplay preview in the 0.6.7.15 baseline. Static map diagnostics do not establish gameplay."
+      "blocker": "owner:unmapped_object",
+      "admissionProfile": "blocked",
+      "expectedComputerOnlyPreviewCount": null
     },
     {
       "id": "MAP-b6b168ec93aae13bdfbb2f7f",
@@ -45,7 +52,9 @@
       "cameraMode": "tactical",
       "season": "spring",
       "initialStatus": "blocked",
-      "blocker": "No admitted authored gameplay preview in the 0.6.7.15 baseline. Static map diagnostics do not establish gameplay."
+      "blocker": "owner:unmapped_object",
+      "admissionProfile": "blocked",
+      "expectedComputerOnlyPreviewCount": null
     },
     {
       "id": "MAP-e3b806622feca10a168d44b0",
@@ -56,7 +65,9 @@
       "cameraMode": "tactical",
       "season": "spring",
       "initialStatus": "not-run",
-      "blocker": ""
+      "blocker": "",
+      "admissionProfile": "strict-candidate",
+      "expectedComputerOnlyPreviewCount": 0
     },
     {
       "id": "MAP-aaa5e85797a70ab7c914f720",
@@ -67,7 +78,9 @@
       "cameraMode": "tactical",
       "season": "spring",
       "initialStatus": "blocked",
-      "blocker": "No admitted authored gameplay preview in the 0.6.7.15 baseline. Static map diagnostics do not establish gameplay."
+      "blocker": "owner:unmapped_object",
+      "admissionProfile": "blocked",
+      "expectedComputerOnlyPreviewCount": null
     },
     {
       "id": "MAP-b2567185e7b2c202e0efab36",
@@ -77,8 +90,11 @@
       "mapId": "b2567185e7b2c202e0efab36",
       "cameraMode": "tactical",
       "season": "spring",
-      "initialStatus": "blocked",
-      "blocker": "No admitted authored gameplay preview in the 0.6.7.15 baseline. Static map diagnostics do not establish gameplay."
+      "initialStatus": "not-run",
+      "blocker": "",
+      "admissionProfile": "experimental-candidate",
+      "expectedComputerOnlyPreviewCount": 0,
+      "previewNote": "Requires applicable opt-in scenario policies. Visual observations do not establish native scenario behavior."
     },
     {
       "id": "MAP-bf0b1c0722f94d74f91a6db4",
@@ -89,7 +105,9 @@
       "cameraMode": "tactical",
       "season": "spring",
       "initialStatus": "not-run",
-      "blocker": ""
+      "blocker": "",
+      "admissionProfile": "strict-candidate",
+      "expectedComputerOnlyPreviewCount": 0
     },
     {
       "id": "MAP-f36d96a98e0381b023f74012",
@@ -99,8 +117,11 @@
       "mapId": "f36d96a98e0381b023f74012",
       "cameraMode": "tactical",
       "season": "spring",
-      "initialStatus": "blocked",
-      "blocker": "No admitted authored gameplay preview in the 0.6.7.15 baseline. Static map diagnostics do not establish gameplay."
+      "initialStatus": "not-run",
+      "blocker": "",
+      "admissionProfile": "experimental-candidate",
+      "expectedComputerOnlyPreviewCount": 0,
+      "previewNote": "Requires applicable opt-in scenario policies. Visual observations do not establish native scenario behavior."
     },
     {
       "id": "MAP-b32f066335c474037b22b9d3",
@@ -111,7 +132,9 @@
       "cameraMode": "tactical",
       "season": "spring",
       "initialStatus": "not-run",
-      "blocker": ""
+      "blocker": "",
+      "admissionProfile": "strict-candidate",
+      "expectedComputerOnlyPreviewCount": 0
     },
     {
       "id": "MAP-ad41e71246a557a078973f04",
@@ -122,7 +145,9 @@
       "cameraMode": "tactical",
       "season": "spring",
       "initialStatus": "not-run",
-      "blocker": ""
+      "blocker": "",
+      "admissionProfile": "strict-candidate",
+      "expectedComputerOnlyPreviewCount": 0
     },
     {
       "id": "MAP-b0e6f13d4cc39d88ca982bd1",
@@ -132,8 +157,11 @@
       "mapId": "b0e6f13d4cc39d88ca982bd1",
       "cameraMode": "tactical",
       "season": "spring",
-      "initialStatus": "blocked",
-      "blocker": "No admitted authored gameplay preview in the 0.6.7.15 baseline. Static map diagnostics do not establish gameplay."
+      "initialStatus": "not-run",
+      "blocker": "",
+      "admissionProfile": "experimental-candidate",
+      "expectedComputerOnlyPreviewCount": 0,
+      "previewNote": "Requires applicable opt-in scenario policies. Visual observations do not establish native scenario behavior."
     },
     {
       "id": "MAP-ac8fb6c3010a7c69c4f270da",
@@ -144,7 +172,9 @@
       "cameraMode": "tactical",
       "season": "spring",
       "initialStatus": "blocked",
-      "blocker": "No admitted authored gameplay preview in the 0.6.7.15 baseline. Static map diagnostics do not establish gameplay."
+      "blocker": "home:missing_or_ambiguous; player:human_only",
+      "admissionProfile": "blocked",
+      "expectedComputerOnlyPreviewCount": null
     },
     {
       "id": "MAP-f3602237738d7f06d6950f79",
@@ -154,8 +184,11 @@
       "mapId": "f3602237738d7f06d6950f79",
       "cameraMode": "tactical",
       "season": "spring",
-      "initialStatus": "blocked",
-      "blocker": "No admitted authored gameplay preview in the 0.6.7.15 baseline. Static map diagnostics do not establish gameplay."
+      "initialStatus": "not-run",
+      "blocker": "",
+      "admissionProfile": "experimental-candidate",
+      "expectedComputerOnlyPreviewCount": 0,
+      "previewNote": "Requires applicable opt-in scenario policies. Visual observations do not establish native scenario behavior."
     },
     {
       "id": "MAP-2fbe83b894d000aced5e285b",
@@ -166,7 +199,9 @@
       "cameraMode": "tactical",
       "season": "spring",
       "initialStatus": "blocked",
-      "blocker": "No admitted authored gameplay preview in the 0.6.7.15 baseline. Static map diagnostics do not establish gameplay."
+      "blocker": "owner:unmapped_object",
+      "admissionProfile": "blocked",
+      "expectedComputerOnlyPreviewCount": null
     },
     {
       "id": "MAP-55cead8eb53473b0c44f5753",
@@ -177,7 +212,9 @@
       "cameraMode": "tactical",
       "season": "spring",
       "initialStatus": "blocked",
-      "blocker": "No admitted authored gameplay preview in the 0.6.7.15 baseline. Static map diagnostics do not establish gameplay."
+      "blocker": "game:start_map; home:missing_or_ambiguous; owner:unmapped_object; owner:unmapped_settlement; player:AI; player:difficulty; player:human_only",
+      "admissionProfile": "blocked",
+      "expectedComputerOnlyPreviewCount": null
     },
     {
       "id": "MAP-d1a32e1e2bcac84a4f89c100",
@@ -188,7 +225,9 @@
       "cameraMode": "tactical",
       "season": "spring",
       "initialStatus": "not-run",
-      "blocker": ""
+      "blocker": "",
+      "admissionProfile": "strict-candidate",
+      "expectedComputerOnlyPreviewCount": 0
     },
     {
       "id": "MAP-013f9ca73e442941a1ebb65c",
@@ -199,7 +238,9 @@
       "cameraMode": "tactical",
       "season": "spring",
       "initialStatus": "not-run",
-      "blocker": ""
+      "blocker": "",
+      "admissionProfile": "strict-candidate",
+      "expectedComputerOnlyPreviewCount": 0
     },
     {
       "id": "MAP-1b0aac4968d0296e1a67db28",
@@ -210,7 +251,9 @@
       "cameraMode": "tactical",
       "season": "spring",
       "initialStatus": "not-run",
-      "blocker": ""
+      "blocker": "",
+      "admissionProfile": "strict-candidate",
+      "expectedComputerOnlyPreviewCount": 0
     },
     {
       "id": "MAP-0ff2e5946b67529fe245bb19",
@@ -221,7 +264,9 @@
       "cameraMode": "tactical",
       "season": "spring",
       "initialStatus": "blocked",
-      "blocker": "No admitted authored gameplay preview in the 0.6.7.15 baseline. Static map diagnostics do not establish gameplay."
+      "blocker": "owner:unmapped_object; owner:unmapped_settlement; player:human_only",
+      "admissionProfile": "blocked",
+      "expectedComputerOnlyPreviewCount": null
     },
     {
       "id": "MAP-6d3faf99473ca11ea5f0519a",
@@ -231,8 +276,11 @@
       "mapId": "6d3faf99473ca11ea5f0519a",
       "cameraMode": "tactical",
       "season": "spring",
-      "initialStatus": "blocked",
-      "blocker": "No admitted authored gameplay preview in the 0.6.7.15 baseline. Static map diagnostics do not establish gameplay."
+      "initialStatus": "not-run",
+      "blocker": "",
+      "admissionProfile": "experimental-candidate",
+      "expectedComputerOnlyPreviewCount": 0,
+      "previewNote": "Requires applicable opt-in scenario policies. Visual observations do not establish native scenario behavior."
     },
     {
       "id": "MAP-1d7580f5a0ee7b748465b9a2",
@@ -243,7 +291,9 @@
       "cameraMode": "tactical",
       "season": "spring",
       "initialStatus": "not-run",
-      "blocker": ""
+      "blocker": "",
+      "admissionProfile": "strict-candidate",
+      "expectedComputerOnlyPreviewCount": 0
     },
     {
       "id": "CAM-TACTICAL",
@@ -426,5 +476,10 @@
       "kind": "runtime",
       "initialStatus": "not-run"
     }
-  ]
+  ],
+  "admissionReview": {
+    "strictSource": "native-admission-review.json",
+    "experimentalSource": "docs/ck/CK-0.6.7.16.17_NATIVE_SCENARIO_EVIDENCE.json",
+    "limit": "Metadata candidates only; actual plan admission, local assets, startup and parity are not verified."
+  }
 }
