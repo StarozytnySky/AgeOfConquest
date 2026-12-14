@@ -136,11 +136,13 @@ class ContinuationTests(unittest.TestCase):
     def test_missing_ritual_cannot_be_marked_matching(self):
         with tempfile.TemporaryDirectory() as temp:
             draft = self.template()
-            row = next(r for r in draft["commandCases"] if r["implementation"] == "missing")
-            row.update(status="observed-match", evidencePaths=["../outside"])
+            row = next(r for r in draft["commandCases"] if r["id"] == "CMD-005")
+            row.update(implementation="missing", status="observed-match", evidencePaths=["../outside"])
             path = Path(temp) / "review.json"
             path.write_text(json.dumps(draft))
-            verdict = review.import_manual_evidence(self.template(), path)
+            current = self.template()
+            next(r for r in current["commandCases"] if r["id"] == "CMD-005")["implementation"] = "missing"
+            verdict = review.import_manual_evidence(current, path)
             self.assertEqual(verdict["status"], "failed")
             self.assertTrue(any("implementation ledger" in error for error in verdict["errors"]))
             self.assertTrue(any("invalid evidence path" in error for error in verdict["errors"]))

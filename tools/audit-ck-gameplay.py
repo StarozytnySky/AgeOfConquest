@@ -39,7 +39,7 @@ GROUPS = (
     ('partial', 'recruitment', 'Match.Recruitment.cs', [65,72]+list(range(93,105))+[130,131,132,134]),
     ('partial', 'structures', 'Match.Structures.cs', [64,71,76,82,88,112,122,138,139,140,146]),
     ('partial', 'flight', 'Match.Wildlife.cs', [149]),
-    ('missing', 'Stonehenge Teuton Uprising', None, [5]),
+    ('partial', 'Stonehenge Teuton Uprising (provisional neutral raids)', 'Match.TeutonCamps.cs', [5]),
     ('partial', 'Stonehenge Starvation (provisional food drain)', 'Match.Stonehenge.cs', [1]),
     ('partial', 'Stonehenge manual-backed rituals', 'Match.Stonehenge.cs', [0,2,3]),
     ('partial', 'Stonehenge Bloodlust', 'Match.Stonehenge.cs', [4]),
@@ -101,6 +101,13 @@ def audit(source):
                 raise ValueError(f'Missing original method script: {key}')
             refs.append(key)
             scripts[key] = hashlib.sha256(pack.read(key)).hexdigest()
+        if index == 5:
+            for key in ('SUBAI\\STONEHENGE_WAIT_FOR_FINISH_SACRIFICE.VS',
+                        'SUBAI\\TTENT_BEHAVIOR.VS', 'VXCONST.INI'):
+                if key not in pack.entries:
+                    raise ValueError(f'Missing original uprising evidence: {key}')
+                refs.append(key)
+                scripts[key] = hashlib.sha256(pack.read(key)).hexdigest()
         if index in (6, 9):
             key = 'SUBAI\\INN_TRANSPORT_REQUEST.VS'
             refs.append(key)

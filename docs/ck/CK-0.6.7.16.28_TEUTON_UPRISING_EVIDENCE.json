@@ -1,0 +1,53 @@
+{
+  "version": "0.6.7.16.28",
+  "base": "0.6.7.16.27.1",
+  "reference": "Celtic Kings: Rage of War",
+  "source_sha256": {
+    "SUBAI\\STONEHENGE_TEUTON_DISASTER.VS": "6267d16c90ac38bc6bf907d979f29aee7257bdbf48176429a59647efa1723599",
+    "SUBAI\\STONEHENGE_TEUTON_DISASTER_VERIFY.VS": "007decd6d89f842a934d7ee76aaeb1db31f011306f9c77a3eb59905775294eb7",
+    "SUBAI\\STONEHENGE_WAIT_FOR_FINISH_SACRIFICE.VS": "0084d6a4313c115a94f29eb1f25e052dc99db3bfc92735651ecb8f084c43c164",
+    "SUBAI\\TTENT_BEHAVIOR.VS": "717f90f0fd3e4418a400c2503a16492d4801e5745cab54d47fcc7bfd6af6af16",
+    "VXCONST.INI": "d3510960500e1daa6434313a81b536af88b2181e429511780ca0b6f06b863830",
+    "COMMANDS.XML": "ed62dd6faea1d3d3a45297122a6d6992f936caf3828193f57d043412cc1eebbd"
+  },
+  "manual_sha256": "32e79b76e0797f30ffef907ca1535426a8e74b0fca395445b649de4c3abf8576",
+  "confirmed": {
+    "mages": 10,
+    "duration_seconds": 300,
+    "count_constant": 20,
+    "requires_tents": true,
+    "launch_at_deadline": true,
+    "cancel_when_no_casters": true,
+    "manual_describes_each_tent": true
+  },
+  "provisional": {
+    "count_scope": "per tent, cap living at 20, top up only",
+    "owner": "neutral independent of tent owner",
+    "target": "nearest statically reachable player-owned settlement",
+    "takeover": "shared loyalty, neutral ownership, no player presence",
+    "routing": "shared navigation budget, blocked center free exit, dynamic obstacles may prevent reaching target"
+  },
+  "command_counts": {
+    "partial": 148,
+    "missing": 0,
+    "unresolved": 0,
+    "scenario": 2
+  },
+  "tests": {
+    "python_suites": 39,
+    "python_passed": 336,
+    "nunit_authored": 6,
+    "nunit_removed": 1,
+    "nunit_executed": false
+  },
+  "acceptance": {
+    "runtime_visual_closed": 0,
+    "runtime_visual_total": 36,
+    "core_observed": 0,
+    "core_total": 148,
+    "unity": "not available",
+    "dotnet": "not available",
+    "benchmark_20000": "not run",
+    "local_classic_art": "not supplied or changed"
+  }
+}

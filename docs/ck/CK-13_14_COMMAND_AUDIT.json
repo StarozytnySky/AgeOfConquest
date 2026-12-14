@@ -2,8 +2,8 @@
   "reference": "Celtic Kings: Rage of War",
   "command_sha256": "ed62dd6faea1d3d3a45297122a6d6992f936caf3828193f57d043412cc1eebbd",
   "counts": {
-    "partial": 147,
-    "missing": 1,
+    "partial": 148,
+    "missing": 0,
     "unresolved": 0,
     "scenario": 2
   },
@@ -91,12 +91,15 @@
       "objects": [
         "Stonehenge"
       ],
-      "status": "missing",
-      "area": "Stonehenge Teuton Uprising",
-      "representative_source": null,
+      "status": "partial",
+      "area": "Stonehenge Teuton Uprising (provisional neutral raids)",
+      "representative_source": "Assets/Game/Simulation/Match.TeutonCamps.cs",
       "script_references": [
         "SUBAI\\STONEHENGE_TEUTON_DISASTER.VS",
-        "SUBAI\\STONEHENGE_TEUTON_DISASTER_VERIFY.VS"
+        "SUBAI\\STONEHENGE_TEUTON_DISASTER_VERIFY.VS",
+        "SUBAI\\STONEHENGE_WAIT_FOR_FINISH_SACRIFICE.VS",
+        "SUBAI\\TTENT_BEHAVIOR.VS",
+        "VXCONST.INI"
       ]
     },
     {
@@ -1959,9 +1962,11 @@
     "SUBAI\\STONEHENGE_STARVATION_VERIFY.VS": "9027dad92730a090cb18ef577932767320eb82c6ea7c98a02570fa6709fe9096",
     "SUBAI\\STONEHENGE_TEUTON_DISASTER.VS": "6267d16c90ac38bc6bf907d979f29aee7257bdbf48176429a59647efa1723599",
     "SUBAI\\STONEHENGE_TEUTON_DISASTER_VERIFY.VS": "007decd6d89f842a934d7ee76aaeb1db31f011306f9c77a3eb59905775294eb7",
+    "SUBAI\\STONEHENGE_WAIT_FOR_FINISH_SACRIFICE.VS": "0084d6a4313c115a94f29eb1f25e052dc99db3bfc92735651ecb8f084c43c164",
     "SUBAI\\STONEHENGE_WIND_OF_WISDOM.VS": "101a74c10b9e29437aad3f5e198ed849bcfdf23c3b3b3df52c32063799b0e91b",
     "SUBAI\\STONEHENGE_WIND_OF_WISDOM_VERIFY.VS": "39b95f5bc1ff00a6f64fb35c8c4a7dd50744d5280130b934eac582d1ee277249",
     "SUBAI\\TRAINEX_ONADDREMOVE.VS": "a4c7a205a9b367f38e0519bff5065aac1d6cb7eacdfae06465cdb24a0d2de94e",
+    "SUBAI\\TTENT_BEHAVIOR.VS": "717f90f0fd3e4418a400c2503a16492d4801e5745cab54d47fcc7bfd6af6af16",
     "SUBAI\\UNIT_APPROACH.VS": "74324a9166efe905386bd950ae352ad316adb24fd2895f6cd216a0aeb5ec48ac",
     "SUBAI\\UNIT_ATTACK_UNIT_TYPE.VS": "72c44032e31b78b06ee89c1b80dc17df25405195e980d7cbce660d73fcba3488",
     "SUBAI\\UNIT_ATTACK_VERIFY.VS": "5c57931cabdb01215132ddc59ecd9754cf3d098ce19db2b528c3f3eb02bc8259",

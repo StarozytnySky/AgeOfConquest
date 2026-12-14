@@ -1,4 +1,10 @@
-# Age of Conquest — 0.6.7.16.27.1 Unity Startup Hotfix (candidate)
+# Age of Conquest — 0.6.7.16.28 Classic Teuton Uprising (candidate)
+
+## Classic Teuton Uprising (0.6.7.16.28)
+
+Teuton Uprising is an executable, explicitly provisional Stonehenge ritual. Original source confirms ten mages, 300 seconds, a no-tents prerequisite, cancellation when all contributors are gone, and a single native TeutonDisaster call at the deadline before the surviving mages are sacrificed. The manual describes a horde from every tent; the source constant TeutonDisasterCount=20 does not reveal its scope. This candidate creates up to 20 living independent neutral raiders per tent (including captured tents), tops up rather than stacks repeated waves, and preserves normal patrol capacity and player population. Raids choose the nearest statically reachable player-owned settlement, use bounded navigation and free camp exits without changing collision bits, fight nearby defenders, weaken outposts and reduce uncontested settlement loyalty to neutral ownership. Sites with a simultaneous player capture or player field presence cannot be seized by raiders. Exact ownership, count distribution, combat, dynamic routing, targeting and native takeover semantics remain unverified. HUD and existing Teuton sprites use shared admission and neutral tint; no art regeneration required. The pinned 150-command ledger now records 148 partial core commands, zero missing and two deferred Adventure commands. 336/336 Python tests across 39 suites passed; six NUnit cases authored (one old missing-ritual case removed), not executed. Unity/.NET, paired runtime acceptance, audio playback and 20k benchmark remain unavailable; Starvation remains provisional, map admission unchanged, Adventure deferred and HD blocked. No acceptance gate closed.
+
+Use the source-only update over 0.6.7.16.27.1. Preserve `LocalClassicArt` unchanged. Run `py -3 tools/run-classic-acceptance.py --tests-only` and compare the original ritual, settlement raids, cancellation and source audio before accepting the release.
 
 ## Unity Startup Hotfix (0.6.7.16.27.1)
 

@@ -640,12 +640,14 @@ namespace Aoc.Prototype
                         int needed = ClassicGlobalRituals.RequiredMages(ritual);
                         bool supported = ClassicGlobalRituals.IsImplemented(ritual);
                         bool active = match.ActiveGlobalRitual == ritual && match.ActiveGlobalRitualSite == selectedStonehenge;
-                        bool enabled = supported && !match.GlobalRitualActive && count >= needed;
+                        bool enabled = match.CanStartGlobalRitual(0,ritual,selectedStonehenge);
                         string name = ritual == GlobalRitual.WindOfWisdom ? "Wind of Wisdom" : ritual == GlobalRitual.GoldenRain ? "Golden Rain" :
-                            ritual == GlobalRitual.DeathWish ? "Death Wish" : ritual == GlobalRitual.TeutonUprising ? "Teuton Uprising" :
+                            ritual == GlobalRitual.DeathWish ? "Death Wish" : ritual == GlobalRitual.TeutonUprising ? "Teuton Uprising (preview)" :
                             ritual == GlobalRitual.Starvation ? "Starvation (preview)" : ritual.ToString();
                         string label = active ? $"{name}: {(match.GlobalRitualRemaining+19)/20}s" :
-                            !supported ? $"{name} — unavailable" : $"{(enabled ? "" : "× ")}{name} ({count}/{needed})";
+                            !supported ? $"{name} — unavailable" :
+                            ritual == GlobalRitual.TeutonUprising && match.TeutonCampCount == 0 ? $"{name} — no Teuton tents" :
+                            $"{(enabled ? "" : "× ")}{name} ({count}/{needed})";
                         string key = ritual == GlobalRitual.WindOfWisdom ? "wind-of-wisdom" :
                             ritual == GlobalRitual.Starvation ? "starvation" :
                             ritual == GlobalRitual.GoldenRain ? "golden-rain" :

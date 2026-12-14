@@ -231,15 +231,20 @@ namespace Aoc.Simulation
                 }
                 if (attacker >= 0 && (presence & HostileMask(attacker)) != 0) contested = true;
                 bool valid = attacker >= 0 && CanCapture(attacker, i) && !OutpostNeedsWeakening(i) && !contested && (presence & (1 << attacker)) != 0;
+                int raiders = uprisingPresence == null ? 0 : uprisingPresence[i];
+                bool uprising = raiders > 0 && ValidPlayer(site.Owner) && !OutpostNeedsWeakening(i) && presence == 0;
+                if (raiders > 0 && attacker >= 0) { contested = true; valid = false; uprising = false; }
                 site.CaptureFaction = valid ? attacker : -1;
                 if (Tick % LoyaltyInterval == 0)
                 {
-                    site.Loyalty = valid ? Math.Max(0, site.Loyalty - Math.Min(LoyaltyChangeCap, attackers)) : Math.Min(MaximumLoyalty, site.Loyalty + LoyaltyChangeCap);
-                    if (valid && site.Loyalty == 0 && ReleaseGarrison(i))
-                    { CancelInfrastructureWork(i); ResetOutpostPolicy(i); site.Owner = attacker; site.Loyalty = MaximumLoyalty; site.CaptureFaction = -1; valid = false; }
+                    site.Loyalty = valid || uprising
+                        ? Math.Max(0,site.Loyalty-Math.Min(LoyaltyChangeCap,uprising ? raiders : attackers))
+                        : Math.Min(MaximumLoyalty,site.Loyalty+LoyaltyChangeCap);
+                    if ((valid || uprising) && site.Loyalty == 0 && ReleaseGarrison(i))
+                    { CancelInfrastructureWork(i); ResetOutpostPolicy(i); site.Owner = uprising ? -1 : attacker; site.Loyalty = MaximumLoyalty; site.CaptureFaction = -1; valid = uprising = false; }
                 }
-                site.CaptureTicks = valid ? (MaximumLoyalty - site.Loyalty) * LoyaltyInterval / LoyaltyChangeCap : 0;
-                settlements[i] = site; Territories.UpdateControl(i, site.Owner, contested || valid);
+                site.CaptureTicks = valid || uprising ? (MaximumLoyalty - site.Loyalty) * LoyaltyInterval / LoyaltyChangeCap : 0;
+                settlements[i] = site; Territories.UpdateControl(i, site.Owner, contested || valid || uprising || raiders > 0 && site.Owner >= 0);
             }
             if (VictoryRule == ClassicVictoryRule.HomeCapture) UpdateHomeVictory();
         }

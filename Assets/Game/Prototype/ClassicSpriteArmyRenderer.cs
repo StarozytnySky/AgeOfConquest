@@ -675,13 +675,13 @@ namespace Aoc.Prototype
             for (int camp = 0; camp < match.TeutonCampCount; camp++)
             {
                 var tent = match.TeutonCampAt(camp);
-                Color tint = ClassicPlayerColors.At(match,tent.Owner);
-                var color = new Vector4(tint.r,tint.g,tint.b,0);
                 for (int i = 0; i < match.TeutonTroopCount(camp); i++)
                 {
                     var troop = match.TeutonTroopAt(camp,i);
                     if (!troop.Alive || !troop.Outside || !chunks.IsVisible(troop.Position) ||
                         (match.Fog != null && match.Fog.At(0,troop.Position) != FogState.Visible)) continue;
+                    Color tint = ClassicPlayerColors.At(match,troop.Uprising ? -1 : tent.Owner);
+                    var color = new Vector4(tint.r,tint.g,tint.b,0);
                     int index = LocalClassicUnitPack.ClassIndex(troop.ClassId,0);
                     if (index < 0) continue;
                     var attack = troop.LastStrikeTick >= 0 && troop.LastMoveTick != match.Tick

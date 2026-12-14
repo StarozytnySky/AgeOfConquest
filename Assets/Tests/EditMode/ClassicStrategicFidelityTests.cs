@@ -121,12 +121,125 @@ namespace Aoc.Tests
             Assert.That(stocks.TrueForAll(stock=>stock.Food==60),Is.True);
         }
 
-        [TestCase(GlobalRitual.TeutonUprising)]
-        public void UnconfirmedNativeRitualsRemainUnavailable(GlobalRitual ritual)
+        /// <summary>Exercise the actual queue, deadline, cancellation and source no-tents prerequisite.</summary>
+        [TestCase(false,false)]
+        [TestCase(true,true)]
+        [TestCase(true,false)]
+        public void UprisingRequiresTentsAndCompletesOnlyWithSurvivingCasters(bool tents,bool cancel)
         {
-            Assert.That(ClassicGlobalRituals.IsImplemented(ritual), Is.False);
-            using var match = new Match(classicRules: true);
-            Assert.That(match.QueueGlobalRitual(0, ritual), Is.False);
+            var flags=BindingFlags.Instance|BindingFlags.NonPublic;
+            var options=new ClassicMatchOptions(new[]{Civilization.Gaul,Civilization.Roman},
+                teutonCamps:tents ? new[]{new Position(-27000,1000),new Position(27000,1000)} : null);
+            using var match=new Match(classicRules:true,matchOptions:options);
+            Assert.That(ClassicGlobalRituals.IsImplemented(GlobalRitual.TeutonUprising),Is.True);
+            Assert.That(match.HasStonehenge,Is.True);
+            var spawn=typeof(Match).GetMethod("Spawn",flags);
+            var mageIds=new List<int>();
+            for (int i=0;i<10;i++)
+            {
+                if (i==9) Assert.That(match.CanStartGlobalRitual(0,GlobalRitual.TeutonUprising,0),Is.False);
+                Assert.That((bool)spawn.Invoke(match,new object[]{0,UnitKind.Infantry,match.StonehengePosition,
+                    ClassicUnitClass.GDruid,-1}),Is.True);
+                mageIds.Add(match.UnitAt(match.UnitCount-1).Id);
+            }
+            Assert.That(match.CanStartGlobalRitual(0,GlobalRitual.TeutonUprising,0),Is.EqualTo(tents));
+            Assert.That(match.QueueGlobalRitual(0,GlobalRitual.TeutonUprising),Is.EqualTo(tents));
+            if (!tents) return;
+            typeof(Match).GetMethod("ApplyOrders",flags).Invoke(match,null);
+            Assert.That(match.ActiveGlobalRitual,Is.EqualTo(GlobalRitual.TeutonUprising));
+            var resolve=typeof(Match).GetMethod("ResolveGlobalRitual",flags);
+            var tick=typeof(Match).GetProperty("Tick").GetSetMethod(true);
+            int deadline=ClassicGlobalRituals.DurationSeconds(GlobalRitual.TeutonUprising)*Match.TicksPerSecond;
+            tick.Invoke(match,new object[]{deadline-1});
+            resolve.Invoke(match,null);
+            Assert.That(match.TeutonUprisingCount,Is.Zero);
+            if (cancel)
+            {
+                var cancelMage=typeof(Match).GetMethod("CancelGlobalRitual",flags);
+                foreach (int id in mageIds) cancelMage.Invoke(match,new object[]{id});
+            }
+            tick.Invoke(match,new object[]{deadline});
+            resolve.Invoke(match,null);
+            Assert.That(match.GlobalRitualActive,Is.False);
+            Assert.That(match.TeutonUprisingCount,Is.EqualTo(cancel ? 0 : 2*ClassicGlobalRituals.TeutonDisasterCount));
+            foreach (int id in mageIds)
+            {
+                Assert.That(match.TryGetUnit(id,out var mage),Is.True);
+                Assert.That(mage.Alive,Is.EqualTo(cancel));
+            }
+            if (!cancel)
+            {
+                for (int camp=0;camp<match.TeutonCampCount;camp++)
+                {
+                    Assert.That(match.TeutonCampAt(camp).Count,Is.EqualTo(18));
+                    Assert.That(match.TeutonCampAt(camp).OutsideCount,Is.Zero);
+                    int raiders=0;
+                    for (int i=0;i<match.TeutonTroopCount(camp);i++)
+                    {
+                        var troop=match.TeutonTroopAt(camp,i);
+                        if (!troop.Uprising) continue;
+                        raiders++;
+                        Assert.That(troop.Outside,Is.True);
+                        Assert.That(troop.Position,Is.EqualTo(match.TeutonCampAt(camp).Position));
+                    }
+                    Assert.That(raiders,Is.EqualTo(20));
+                }
+                // A second completion cannot duplicate an already full independent wave.
+                typeof(Match).GetMethod("LaunchTeutonUprising",flags).Invoke(match,null);
+                Assert.That(match.TeutonUprisingCount,Is.EqualTo(40));
+            }
+        }
+
+        /// <summary>A disaster exits from a free cell without removing any collision bits from the tent.</summary>
+        [Test]
+        public void UprisingFindsWalkableExitFromBlockedTent()
+        {
+            var flags=BindingFlags.Instance|BindingFlags.NonPublic;
+            var grid=new NavigationGrid(new bool[NavigationGrid.Columns*NavigationGrid.Rows]);
+            var camp=new Position(-27000,1000);
+            using var match=new Match(classicRules:true,navigation:grid,
+                matchOptions:new ClassicMatchOptions(new[]{Civilization.Gaul,Civilization.Roman}));
+            // Simulate an authored tent with an obstructed center, bypassing generated-map camp admission.
+            typeof(Match).GetMethod("AddTeutonCamp",flags).Invoke(match,new object[]{camp});
+            int x=match.World.XCell(camp.X,grid.CellSizeMillimeters);
+            int z=match.World.ZCell(camp.Z,grid.CellSizeMillimeters);
+            // The navigation fixture directly models the source obstacle, regardless of starting units.
+            typeof(NavigationGrid).GetMethod("SetDynamicBlocked",flags).Invoke(grid,new object[]{x,z,true});
+            typeof(Match).GetMethod("LaunchTeutonUprising",flags).Invoke(match,null);
+            Assert.That(match.TeutonUprisingCount,Is.EqualTo(20));
+            Assert.That(grid.IsWalkable(camp),Is.False);
+            for (int i=0;i<match.TeutonTroopCount(0);i++)
+            {
+                var troop=match.TeutonTroopAt(0,i);
+                if (troop.Uprising) Assert.That(grid.IsWalkable(troop.Position),Is.True);
+            }
+        }
+
+        /// <summary>Neutral raids use loyalty and cannot capture a defended settlement or gain a player slot.</summary>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void UprisingCaptureRespectsPlayerPresence(bool defended)
+        {
+            var flags=BindingFlags.Instance|BindingFlags.NonPublic;
+            var store=new ManagedUnitStore();
+            using var match=new Match(classicRules:true,unitStore:store,useSpatialGrid:false,
+                matchOptions:new ClassicMatchOptions(new[]{Civilization.Gaul,Civilization.Roman}));
+            int home=match.HomeSettlement(0);
+            var sites=(List<SettlementState>)typeof(Match).GetField("settlements",flags).GetValue(match);
+            var site=sites[home]; site.Loyalty=10; sites[home]=site;
+            for (int i=0;i<store.Count;i++)
+            {
+                var unit=store[i];
+                unit.Position=match.SettlementAt(match.HomeSettlement(1)).Position;
+                if (defended && i==0) unit.Position=site.Position;
+                store[i]=unit;
+            }
+            var presence=new int[sites.Count]; presence[home]=20;
+            typeof(Match).GetField("uprisingPresence",flags).SetValue(match,presence);
+            typeof(Match).GetProperty("Tick").GetSetMethod(true).Invoke(match,new object[]{Match.LoyaltyInterval});
+            typeof(Match).GetMethod("ResolveClassicCapture",flags).Invoke(match,null);
+            Assert.That(match.SettlementAt(home).Owner,Is.EqualTo(defended ? 0 : -1));
+            Assert.That(match.SettlementAt(home).Loyalty,Is.EqualTo(defended ? 20 : 100));
         }
 
         [Test]

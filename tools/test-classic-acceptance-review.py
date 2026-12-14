@@ -24,7 +24,7 @@ class ReviewTests(unittest.TestCase):
         progress = review.gameplay_progress(cases)
         self.assertEqual(progress["required"], 148)
         self.assertEqual(progress["deferred"], 2)
-        self.assertEqual(progress["implementation"], {"partial": 147, "missing": 1})
+        self.assertEqual(progress["implementation"], {"partial": 148})
         self.assertEqual(len(progress["pending"]), 148)
         self.assertEqual({row["id"] for row in cases if row["scope"] == "adventure-deferred"},
                          {"CMD-006", "CMD-009"})
@@ -34,6 +34,8 @@ class ReviewTests(unittest.TestCase):
         for row in cases:
             row["status"] = "observed-match"
         cases[7]["status"] = "observed-difference"
+        # Inject a synthetic missing implementation to exercise the conservative gate.
+        cases[5]["implementation"] = "missing"
         progress = review.gameplay_progress(cases)
         self.assertEqual(set(progress["pending"]), {"CMD-005", "CMD-007"})
         self.assertEqual(progress["status"], "open")

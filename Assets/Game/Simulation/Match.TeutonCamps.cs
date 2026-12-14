@@ -18,6 +18,11 @@ namespace Aoc.Simulation
         public Position Position, Facing;
         public int LastMoveTick, MoveStartTick, LastStrikeTick;
         public bool Outside;
+        // Independent disaster troops do not consume regular tent roster slots.
+        public bool Uprising;
+        internal int RaidSite;
+        internal Position RaidApproach, RaidHome;
+        internal NavigationGrid.RouteHint RaidRoute;
         public bool Alive => Health > 0;
     }
 
@@ -51,6 +56,20 @@ namespace Aoc.Simulation
         private readonly List<TeutonCampRuntime> teutonCamps = new List<TeutonCampRuntime>();
         private readonly List<int> neutralNearby = new List<int>();
         public int TeutonCampCount => teutonCamps.Count;
+        private int[] uprisingPresence;
+
+        /// <summary>Count living independent disaster troops for diagnostics, excluding ordinary patrols.</summary>
+        public int TeutonUprisingCount
+        {
+            get
+            {
+                int count = 0;
+                foreach (var camp in teutonCamps)
+                    foreach (var troop in camp.Troops)
+                        if (troop.Uprising && troop.Alive) count++;
+                return count;
+            }
+        }
         private const int MaxTeutonCasualties = 4096;
         private readonly List<TeutonCasualty> teutonCasualties = new List<TeutonCasualty>();
 
@@ -162,8 +181,140 @@ namespace Aoc.Simulation
             var kind = (random & 1) == 0 ? ClassicUnitClass.TeutonMetal : ClassicUnitClass.TeutonArcher;
             camp.Troops.Add(new TeutonTroopState { Id = id, ClassId = kind, Health = ClassicUnitCatalog.Get(kind).Health,
                 Position = camp.Position, Food = ClassicTeutonCamp.InsideFood,
-                LastMoveTick = -1, MoveStartTick = -1, LastStrikeTick = -1 });
+                LastMoveTick = -1, MoveStartTick = -1, LastStrikeTick = -1, RaidSite = -1 });
             return id;
+        }
+
+        /// <summary>Spawn an independent neutral horde at each existing tent, only at ritual completion.
+        /// The native count scope is unknown; cap living disaster troops per tent at the source count.
+        /// </summary>
+        private void LaunchTeutonUprising()
+        {
+            for (int index = 0; index < teutonCamps.Count; index++)
+            {
+                var camp = teutonCamps[index];
+                int livingRaiders = 0;
+                foreach (var troop in camp.Troops)
+                    if (troop.Uprising && troop.Alive) livingRaiders++;
+                // Authored tent artwork can occupy a blocked cell. Use a nearby free exit,
+                // never clear native passability bits or put a field raider into a blocked cell.
+                Position exit = camp.Position;
+                if (navigation != null && !navigation.IsWalkable(exit) &&
+                    !TryNativePlacement(camp.Position,camp.Position,ClassicCaptureRadius,out exit)) continue;
+                for (int i = livingRaiders; i < ClassicGlobalRituals.TeutonDisasterCount; i++)
+                {
+                    SpawnCampTroop(camp,index);
+                    int slot = camp.Troops.Count-1;
+                    var troop = camp.Troops[slot];
+                    troop.Outside = troop.Uprising = true;
+                    troop.Position = troop.RaidHome = exit;
+                    camp.Troops[slot] = troop;
+                }
+            }
+        }
+
+        /// <summary>Choose the closest reachable player-owned settlement, with stable site-index ties.</summary>
+        private void ChooseUprisingTarget(ref TeutonTroopState troop)
+        {
+            troop.RaidSite = -1; troop.RaidRoute = default;
+            long best = long.MaxValue;
+            for (int site = 0; site < settlements.Count; site++)
+            {
+                var settlement = settlements[site];
+                if (!ValidPlayer(settlement.Owner) || IsEliminated(settlement.Owner)) continue;
+                long distance = troop.Position.DistanceSquared(settlement.Position);
+                if (distance >= best || !TryCaptureApproach(troop.Position,settlement.Position,out var approach)) continue;
+                if (navigation != null && (!navigation.IsWalkable(approach) ||
+                    !navigation.AreStaticallyConnected(troop.Position,approach)))
+                {
+                    if (NativePlan != null || !TryNativePlacement(settlement.Position,troop.Position,
+                        ClassicCaptureRadius,out approach,troop.Position)) continue;
+                }
+                best = distance; troop.RaidSite = site; troop.RaidApproach = approach;
+            }
+        }
+
+        /// <summary>Move through the shared bounded navigation budget without altering source collision masks.</summary>
+        private void MoveUprisingTroop(ref TeutonTroopState troop,Position goal,int campIndex)
+        {
+            int speed = ClassicUnitCatalog.Spec(troop.ClassId,NativePlan != null).Speed;
+            Position waypoint = goal;
+            if (navigation != null)
+            {
+                if (!navigation.TryGetWaypointForTick(troop.Position,goal,
+                    unchecked(campIndex*65537+troop.Id),ref troop.RaidRoute,out waypoint,out _,true)) return;
+                speed = navigation.ScaleSpeed(troop.Position,speed);
+            }
+            Position next = MovementKernel.Advance(new MovementInput { From=troop.Position, To=waypoint, Speed=speed });
+            if (next.Equals(troop.Position) || navigation != null && !navigation.CanTraverse(troop.Position,next)) return;
+            troop.Facing = new Position(next.X-troop.Position.X,next.Z-troop.Position.Z);
+            if (troop.LastMoveTick != Tick-1 || troop.LastMoveTick < 0) troop.MoveStartTick = Tick;
+            troop.LastMoveTick = Tick; troop.Position = next;
+        }
+
+        /// <summary>Advance a neutral raider outside the normal patrol leash; attack defenders before claiming a site.</summary>
+        private void AdvanceUprisingTroop(ref TeutonTroopState troop,int campIndex,int sight)
+        {
+            if (troop.RaidSite < 0 || !ValidPlayer(settlements[troop.RaidSite].Owner) ||
+                IsEliminated(settlements[troop.RaidSite].Owner) ||
+                navigation != null && !navigation.IsWalkable(troop.RaidApproach))
+            {
+                // Spread potentially expensive target searches across the second.
+                troop.RaidSite = -1;
+                if (Tick % TicksPerSecond == troop.Id % TicksPerSecond)
+                    ChooseUprisingTarget(ref troop);
+            }
+            if (troop.RaidSite < 0)
+            {
+                // No reachable owned site: return and wait for a later target; do not generate replacements.
+                MoveUprisingTroop(ref troop,troop.RaidHome,campIndex);
+                return;
+            }
+            var site = settlements[troop.RaidSite];
+            var spec = ClassicUnitCatalog.Spec(troop.ClassId,NativePlan != null);
+            int enemy = FindCampEnemy(troop.Position,sight,-1,troop.Position);
+            if (enemy >= 0 && TryGetUnit(enemy,out var target) &&
+                troop.Position.DistanceSquared(target.Position) <= (long)spec.Range*spec.Range &&
+                (navigation == null || navigation.HasDirectRoute(troop.Position,target.Position)))
+            {
+                if (Tick >= troop.NextStrikeTick)
+                {
+                    var attacker = new UnitState { ClassId=troop.ClassId };
+                    if (arrowVisuals != null && CanSeeUnit(0,target) && TryArrowKind(troop.ClassId,out var arrowKind))
+                        RecordArrowVisual(troop.Position,target.Position,arrowKind);
+                    DamageItemTarget(target.Id,ClassicCombat.EquippedDamage(attacker,target,1,EffectiveLevel(target),BloodlustActive));
+                    troop.NextStrikeTick = Tick+ClassicCombat.PeriodFor(troop.ClassId);
+                    troop.LastStrikeTick = Tick;
+                    troop.Facing = new Position(target.Position.X-troop.Position.X,target.Position.Z-troop.Position.Z);
+                }
+                return;
+            }
+            if (enemy >= 0 && TryGetUnit(enemy,out var defender) &&
+                defender.Position.DistanceSquared(site.Position) <= (long)ClassicCaptureRadius*ClassicCaptureRadius &&
+                (navigation == null || navigation.IsWalkable(defender.Position) &&
+                 navigation.AreStaticallyConnected(troop.Position,defender.Position)))
+            {
+                MoveUprisingTroop(ref troop,defender.Position,campIndex);
+                return;
+            }
+            if (troop.Position.DistanceSquared(site.Position) <= (long)ClassicCaptureRadius*ClassicCaptureRadius &&
+                (navigation == null || navigation.HasDirectRoute(troop.Position,troop.RaidApproach)))
+            {
+                if (OutpostNeedsWeakening(troop.RaidSite))
+                {
+                    if (Tick >= troop.NextStrikeTick)
+                    {
+                        DamageStructure(SettlementCenterAt(troop.RaidSite),Math.Max(1,ClassicUnitCatalog.Get(troop.ClassId).MaxAttack));
+                        troop.NextStrikeTick = Tick+ClassicCombat.PeriodFor(troop.ClassId);
+                        troop.LastStrikeTick = Tick;
+                        troop.Facing = new Position(site.Position.X-troop.Position.X,site.Position.Z-troop.Position.Z);
+                    }
+                }
+                else
+                    uprisingPresence[troop.RaidSite]++;
+                return;
+            }
+            MoveUprisingTroop(ref troop,troop.RaidApproach,campIndex);
         }
 
         /// <summary>Use the shared spatial index without inserting a negative faction into player arrays.</summary>
@@ -227,6 +378,7 @@ namespace Aoc.Simulation
         private void AdvanceTeutonCamps()
         {
             PruneTeutonCasualties();
+            if (uprisingPresence != null) Array.Clear(uprisingPresence,0,uprisingPresence.Length);
             int sight = ClassicUnitCatalog.ReferenceDistance(ClassicTeutonCamp.Sight,NativePlan!=null);
             for (int index = 0; index < teutonCamps.Count; index++)
             {
@@ -235,7 +387,7 @@ namespace Aoc.Simulation
                 if (Tick % TicksPerSecond == 0)
                 {
                     for (int i = camp.Troops.Count-1; i >= 0; i--) if (!camp.Troops[i].Alive)
-                    { camp.Roster.Retire(camp.Troops[i].Id); camp.Troops.RemoveAt(i); }
+                    { if (!camp.Troops[i].Uprising) camp.Roster.Retire(camp.Troops[i].Id); camp.Troops.RemoveAt(i); }
                     int enemy = FindCampEnemy(camp.Position,sight,owner,camp.Position);
                     if (enemy >= 0 && TryGetUnit(enemy,out UnitState invader) && camp.Roster.Count == 0)
                     {
@@ -260,10 +412,18 @@ namespace Aoc.Simulation
                 for (int i = 0; i < camp.Troops.Count; i++)
                 {
                     var troop = camp.Troops[i]; if (!troop.Alive || !troop.Outside) continue;
-                    troop.Health = Math.Max(0,troop.Health-NeutralRetaliation(troop.Position,troop.ClassId,owner,troop.Health));
+                    int troopOwner = troop.Uprising ? -1 : owner;
+                    troop.Health = Math.Max(0,troop.Health-NeutralRetaliation(troop.Position,troop.ClassId,troopOwner,troop.Health));
                     if (!troop.Alive)
                     {
-                        RecordTeutonCasualty(index,troop,owner);
+                        RecordTeutonCasualty(index,troop,troopOwner);
+                        camp.Troops[i] = troop;
+                        continue;
+                    }
+                    if (troop.Uprising)
+                    {
+                        if (uprisingPresence == null) uprisingPresence = new int[settlements.Count];
+                        AdvanceUprisingTroop(ref troop,index,sight);
                         camp.Troops[i] = troop;
                         continue;
                     }

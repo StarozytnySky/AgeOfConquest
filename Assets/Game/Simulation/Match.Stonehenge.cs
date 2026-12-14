@@ -10,12 +10,14 @@ namespace Aoc.Simulation
     {
         public const int WindManualLevelCap = 40, GoldenRainGold = 20, DeathWishDamage = 40;
         public const int PulseSeconds = 2;
+        public const int TeutonDisasterCount = 20;
         // The script confirms cadence, not quantity. Use a provisional drain of 20 until native behavior is measured.
         public const int ProvisionalStarvationFood = 20;
 
-        /// <summary>Expose executable ritual candidates; exact Starvation drain remains provisional and Teuton Uprising is unavailable.</summary>
+        /// <summary>Expose executable ritual candidates; Starvation and Teuton Uprising remain provisional.</summary>
         public static bool IsImplemented(GlobalRitual ritual) => ritual == GlobalRitual.WindOfWisdom || ritual == GlobalRitual.GoldenRain ||
-            ritual == GlobalRitual.DeathWish || ritual == GlobalRitual.Bloodlust || ritual == GlobalRitual.Starvation;
+            ritual == GlobalRitual.DeathWish || ritual == GlobalRitual.Bloodlust || ritual == GlobalRitual.Starvation ||
+            ritual == GlobalRitual.TeutonUprising;
 
         /// <summary>Apply personal level gains per sacrificed mage, capped at the manual's level 40. Native limit semantics remain open.</summary>
         public static void ApplyWindOfWisdom(ref UnitState unit, int sacrifices)
@@ -70,7 +72,7 @@ namespace Aoc.Simulation
     public sealed partial class Match
     {
         private const int StonehengeSight = 900 * ReferenceScale;
-        private readonly List<int> globalCasters = new List<int>(8);
+        private readonly List<int> globalCasters = new List<int>(10);
         private int globalRitualEnd, globalRitualOwner = -1, globalRitualNextPulse;
         private GlobalRitual globalRitualKind;
         private readonly List<Position> stonehengeSites = new List<Position>();
@@ -150,10 +152,16 @@ namespace Aoc.Simulation
         /// <summary>Queue a ritual at an explicitly selected landmark; concurrent global effects remain disabled.</summary>
         public bool QueueGlobalRitual(int faction, GlobalRitual ritual,int site)
         {
-            if (!ClassicGlobalRituals.IsImplemented(ritual) || Result != MatchResult.Running || !CanSeeStonehenge(faction,site) || globalCasters.Count != 0 ||
-                StonehengeMageCount(faction,site) < ClassicGlobalRituals.RequiredMages(ritual)) return false;
+            if (!CanStartGlobalRitual(faction,ritual,site)) return false;
             orders.Add(new Order { Kind = OrderKind.GlobalRitual, Faction = faction, GlobalRitual = ritual, TargetId = site }); return true;
         }
+
+        /// <summary>Share the source no-tents prerequisite and mage checks between HUD and order admission.</summary>
+        public bool CanStartGlobalRitual(int faction, GlobalRitual ritual, int site) =>
+            ClassicGlobalRituals.IsImplemented(ritual) && Result == MatchResult.Running &&
+            CanSeeStonehenge(faction,site) && globalCasters.Count == 0 &&
+            (ritual != GlobalRitual.TeutonUprising || TeutonCampCount != 0) &&
+            StonehengeMageCount(faction,site) >= ClassicGlobalRituals.RequiredMages(ritual);
 
         /// <summary>Preserve the existing Bloodlust entry point.</summary>
         public bool QueueBloodlust(int faction) => QueueGlobalRitual(faction, GlobalRitual.Bloodlust);
@@ -163,7 +171,7 @@ namespace Aoc.Simulation
         {
             GlobalRitual ritual = order.GlobalRitual;
             int site = order.TargetId;
-            if (!ClassicGlobalRituals.IsImplemented(ritual) || !CanSeeStonehenge(order.Faction,site) || globalCasters.Count != 0) return;
+            if (!CanStartGlobalRitual(order.Faction,ritual,site)) return;
             int required = ClassicGlobalRituals.RequiredMages(ritual);
             var candidates = new List<int>();
             for (int i = 0; i < units.Count; i++) if (EligibleGlobalMage(order.Faction,units[i],site)) candidates.Add(units[i].Id);
@@ -249,6 +257,8 @@ namespace Aoc.Simulation
             if (globalCasters.Count == 0) { ResetGlobalRitual(); return; }
             if (Tick >= globalRitualEnd)
             {
+                // The source wait script invokes TeutonDisaster only on completion, before sacrificing surviving mages.
+                if (globalRitualKind == GlobalRitual.TeutonUprising) LaunchTeutonUprising();
                 int[] sacrificed = globalCasters.ToArray(); ResetGlobalRitual();
                 foreach (int id in sacrificed) DamageItemTarget(id,int.MaxValue);
                 return;
