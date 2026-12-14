@@ -70,6 +70,45 @@ namespace Aoc.Tests
             shell = null;
         }
 
+        /// <summary>Menu artwork and music must be actual imported resources, not flattened interactive mockups.</summary>
+        [UnityTest]
+        public IEnumerator CinematicMenuResourcesAndMusicLifecycle()
+        {
+            var root = shell.GetComponent<UIDocument>().rootVisualElement;
+            Assert.That(Resources.Load<Texture2D>("AocMenu/Landscape"), Is.Not.Null);
+            Assert.That(Resources.Load<Texture2D>("AocMenu/Title"), Is.Not.Null);
+            Assert.That(Resources.Load<Texture2D>("AocMenu/Button"), Is.Not.Null);
+            Assert.That(Resources.Load<Texture2D>("AocMenu/Mist"), Is.Not.Null);
+            Assert.That(Resources.Load<AudioClip>("AocMenu/MenuTheme"), Is.Not.Null);
+            Assert.That(shell.MenuMusicAvailable, Is.True);
+            var source = shell.GetComponentsInChildren<AudioSource>(true).Single(s => s.gameObject.name == "Main Menu Audio");
+            Assert.That(source.loop, Is.True);
+            Assert.That(source.clip.length, Is.InRange(47f, 49f));
+            Assert.That(source.gameObject.activeSelf, Is.True);
+            shell.ToggleMenuMusic();
+            Assert.That(shell.Profiles.Active.preferences.muteMenuMusic, Is.True);
+            Assert.That(source.isPlaying, Is.False);
+            Assert.That(root.Q<Button>("main-menu-music").text, Is.EqualTo("Menu music: off"));
+            shell.ToggleMenuMusic();
+            Assert.That(shell.Profiles.Active.preferences.muteMenuMusic, Is.False);
+            shell.OpenSkirmish();
+            Assert.That(source.gameObject.activeSelf, Is.True);
+            shell.StartSkirmish();
+            Assert.That(source.gameObject.activeSelf, Is.False);
+            yield return WaitForScreen(ShellScreen.Playing);
+            Assert.That(source.gameObject.activeSelf, Is.False);
+            yield return null;
+            shell.Pause();
+            shell.AskReturn();
+            shell.Confirm();
+            yield return WaitForScreen(ShellScreen.MainMenu);
+            Assert.That(source.gameObject.activeSelf, Is.True);
+            Assert.That(shell.Profiles.Active.statistics.abandoned, Is.EqualTo(1));
+            Assert.That(shell.Profiles.Active.statistics.Matches, Is.EqualTo(1));
+            Assert.That(root.Q<VisualElement>("main-menu-profile"), Is.Not.Null);
+            Assert.That(shell.GetComponentsInChildren<AudioSource>(true).Count(s => s.gameObject.name == "Main Menu Audio"), Is.EqualTo(1));
+        }
+
         /// <summary>The menu starts without a match, exposes real options, and can cancel exit.</summary>
         [UnityTest]
         public IEnumerator MenuBootAndNavigation()
@@ -77,9 +116,14 @@ namespace Aoc.Tests
             Assert.That(shell.CurrentMatch, Is.Null);
             Assert.That(SceneManager.GetSceneByPath(GameShell.MatchScenePath).isLoaded, Is.False);
             var root = shell.GetComponent<UIDocument>().rootVisualElement;
-            Assert.That(root.Query<Button>().ToList().Any(b => b.text == "Strategic game" && b.enabledInHierarchy), Is.True);
-            Assert.That(root.Query<Button>().ToList().Any(b => b.text.StartsWith("Adventure mode") && !b.enabledInHierarchy), Is.True);
-            Assert.That(root.Query<Button>().ToList().Any(b => b.text.ToLowerInvariant().Contains("multiplayer")), Is.False);
+            Assert.That(root.Q<VisualElement>("cinematic-menu-backdrop"), Is.Not.Null);
+            Assert.That(root.Q<VisualElement>("main-menu-profile"), Is.Not.Null);
+            Assert.That(root.Q<Button>("main-menu-play").text, Is.EqualTo("Single player"));
+            Assert.That(root.Q<Button>("main-menu-play").enabledInHierarchy, Is.True);
+            Assert.That(root.Q<Button>("main-menu-adventure").enabledInHierarchy, Is.False);
+            Assert.That(root.Q<Button>("main-menu-multiplayer").enabledInHierarchy, Is.False);
+            Assert.That(root.Q<Button>("main-menu-load").enabledInHierarchy, Is.False);
+            Assert.That(root.Q<Button>("main-menu-editor").enabledInHierarchy, Is.False);
             shell.OpenControls();
             Assert.That(shell.Screen, Is.EqualTo(ShellScreen.Controls));
             shell.BackToMenu();
@@ -328,7 +372,8 @@ namespace Aoc.Tests
             Assert.That(AudioListener.volume, Is.EqualTo(.35f).Within(.001f));
             Assert.That(Application.targetFrameRate, Is.EqualTo(30));
             var root = shell.GetComponent<UIDocument>().rootVisualElement;
-            Assert.That(root.Query<Button>().ToList().Any(b => b.text == "Gra strategiczna" && b.enabledInHierarchy), Is.True);
+            Assert.That(root.Q<Button>("main-menu-play").text, Is.EqualTo("Gra jednoosobowa"));
+            Assert.That(root.Q<Button>("main-menu-play").enabledInHierarchy, Is.True);
             shell.OpenSettings();
             var unsaved = shell.Preferences; unsaved.masterVolume = 0;
             shell.CloseSettings();

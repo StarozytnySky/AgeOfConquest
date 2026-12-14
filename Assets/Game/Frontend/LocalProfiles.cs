@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using Aoc.Prototype;
+using Aoc.Simulation;
 using UnityEngine;
 
 namespace Aoc.Frontend
@@ -12,6 +13,43 @@ namespace Aoc.Frontend
     {
         public string id, name;
         public GamePreferences preferences = new GamePreferences();
+        public LocalMatchStatistics statistics = new LocalMatchStatistics();
+    }
+
+    /// <summary>Recorded local matches only; no synthetic rating or imported legacy history.</summary>
+    [Serializable]
+    public sealed class LocalMatchStatistics
+    {
+        public int wins, defeats, draws, abandoned;
+        public long simulationTicks;
+        public long Matches => (long)wins + defeats + draws + abandoned;
+        public long Finished => (long)wins + defeats + draws;
+        public int WinPercent => Finished == 0 ? 0 : (int)(100L * wins / Finished);
+
+        /// <summary>Copy statistics independently from the live profile.</summary>
+        internal LocalMatchStatistics Copy() => (LocalMatchStatistics)MemberwiseClone();
+
+        /// <summary>Keep malformed old or edited profile counters non-negative.</summary>
+        internal void Normalize()
+        {
+            wins = Math.Max(0, wins); defeats = Math.Max(0, defeats);
+            draws = Math.Max(0, draws); abandoned = Math.Max(0, abandoned);
+            simulationTicks = Math.Max(0L, simulationTicks);
+        }
+
+        /// <summary>Record one actual terminal or explicitly abandoned match using saturating counters.</summary>
+        internal void Record(MatchResult result, int ticks)
+        {
+            if (ticks < 0 || !Enum.IsDefined(typeof(MatchResult), result)) throw new ArgumentOutOfRangeException();
+            switch (result)
+            {
+                case MatchResult.PlayerVictory: if (wins < int.MaxValue) wins++; break;
+                case MatchResult.PlayerDefeat: if (defeats < int.MaxValue) defeats++; break;
+                case MatchResult.Draw: if (draws < int.MaxValue) draws++; break;
+                case MatchResult.Running: if (abandoned < int.MaxValue) abandoned++; break;
+            }
+            simulationTicks += Math.Min((long)ticks, long.MaxValue - simulationTicks);
+        }
     }
 
     [Serializable]
@@ -34,7 +72,8 @@ namespace Aoc.Frontend
         public IReadOnlyList<LocalProfile> All => data.profiles.ConvertAll(Snapshot).AsReadOnly();
 
         /// <summary>Expose only a copy of each profile to presentation code.</summary>
-        private static LocalProfile Snapshot(LocalProfile p) => new LocalProfile { id = p.id, name = p.name, preferences = p.preferences.Copy() };
+        private static LocalProfile Snapshot(LocalProfile p) => new LocalProfile
+        { id = p.id, name = p.name, preferences = p.preferences.Copy(), statistics = (p.statistics ?? new LocalMatchStatistics()).Copy() };
 
         /// <summary>Load the primary file or recover a valid backup without overwriting an unsupported schema.</summary>
         public LocalProfiles(string file)
@@ -79,6 +118,14 @@ namespace Aoc.Frontend
         {
             var value = preferences.Copy(); value.Normalize(QualitySettings.names.Length);
             Find(copy, copy.activeId).preferences = value;
+        });
+
+        /// <summary>Persist one result against the identity that started the match.</summary>
+        public void RecordMatch(string id, MatchResult result, int ticks) => Commit(copy =>
+        {
+            var profile = Find(copy, id);
+            profile.statistics ??= new LocalMatchStatistics();
+            profile.statistics.Record(result, ticks);
         });
 
         /// <summary>Create a new local profile, selecting it only after successful persistence.</summary>
@@ -155,6 +202,8 @@ namespace Aoc.Frontend
                     profile.name = profile.name.Trim();
                     profile.preferences ??= new GamePreferences();
                     profile.preferences.Normalize(QualitySettings.names.Length);
+                    profile.statistics ??= new LocalMatchStatistics();
+                    profile.statistics.Normalize();
                 }
                 if (!ids.Contains(doc.activeId)) return null;
                 return doc;

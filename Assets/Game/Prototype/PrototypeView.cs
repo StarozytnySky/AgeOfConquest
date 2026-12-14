@@ -238,6 +238,8 @@ namespace Aoc.Prototype
         public bool IsReady { get; private set; }
         public bool IsPaused => paused;
         public int SimulationTick => match?.Tick ?? 0;
+        /// <summary>Expose the actual local outcome without exposing the authoritative match.</summary>
+        public MatchResult CurrentResult => match?.Result ?? MatchResult.Running;
         public bool IsAuthoredWorld => nativePlan != null;
 
         /// <summary>Enable the frontend-specific control hint without changing simulation ownership.</summary>

@@ -1,4 +1,10 @@
-# Age of Conquest — 0.6.7.16.41 Unified Native Map Start (candidate)
+# Age of Conquest — 0.6.7.16.42 Cinematic Main Menu (candidate)
+
+The Classic frontend now features an original illustrated landscape with drifting mist, subtle camera movement, flickering glow and motes, a separate title, real UI Toolkit buttons, a local profile panel and an original instrumental menu music loop. Settings support independent menu music and animation controls. Actual victories, defeats, draws, abandoned matches and simulation time are recorded from this release onward.
+
+Apply over 0.6.7.16.41. Preserve `LocalClassicArt`. Open `Age of Conquest > Open Main Menu`, then Play. Use **Single player / Gra jednoosobowa** to reach the existing strategic game and original CK map selection. Run `py -3 tools/run-classic-acceptance.py --tests-only` with Unity closed. See [docs/ck/CK-0.6.7.16.42_CINEMATIC_MAIN_MENU_CHECKPOINT.md](docs/ck/CK-0.6.7.16.42_CINEMATIC_MAIN_MENU_CHECKPOINT.md) for the test plan.
+
+## Previous candidate — 0.6.7.16.41
 
 A02/A05/H01: the authored-map menu exposes a single Start action. It composes the reviewed baseline with locally available, source-validated gate, access and water/port packs in that order. A missing or rejected optional pack leaves the last validated plan intact and is reported alongside the active feature status. No unreviewed scenario is admitted; blocked scenarios retain a disabled Start with an explanation. Explicit experimental scenario policies remain opt-in in a collapsed advanced section; local player selection and fog settings are retained. The load screen no longer labels the combined match a gate-only experiment. The existing frontend PlayMode test now checks a single Start action with or without a catalog, label changes when selecting a different map, and no match on browsing. LocalClassicArt and gameplay rules are unchanged; automatic use of the access pack retains its existing stricter access semantics.
 

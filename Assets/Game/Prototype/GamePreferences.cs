@@ -17,6 +17,9 @@ namespace Aoc.Prototype
         public bool vsync;
         public float masterVolume = 1f;
         public bool muted;
+        public bool muteMenuMusic; // False also preserves the default for older profiles.
+        public int menuMusicVolumePercent = 65; // Zero in legacy JSON means default, mute is independent.
+        public bool reduceMenuMotion;
         public float panSpeed = 1f, zoomSpeed = 1f;
         public bool edgePan;
         public int panKeys; // 0: both, 1: WASD, 2: arrows
@@ -41,6 +44,7 @@ namespace Aoc.Prototype
             if (quality < -1 || quality >= qualityCount) quality = -1;
             if (frameLimit != 30 && frameLimit != 60 && frameLimit != 120 && frameLimit != 144 && frameLimit != -1) frameLimit = 60;
             masterVolume = FiniteClamp(masterVolume, 0, 1, 1);
+            menuMusicVolumePercent = menuMusicVolumePercent == 0 ? 65 : Mathf.Clamp(menuMusicVolumePercent, 1, 100);
             panSpeed = FiniteClamp(panSpeed, .25f, 3f, 1);
             zoomSpeed = FiniteClamp(zoomSpeed, .25f, 3f, 1);
             if (panKeys < 0 || panKeys > 2) panKeys = 0;

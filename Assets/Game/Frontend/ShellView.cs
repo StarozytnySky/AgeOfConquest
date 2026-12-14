@@ -52,6 +52,14 @@ namespace Aoc.Frontend
             var shell = Element("shell");
             if (screen == ShellScreen.Paused || screen == ShellScreen.Confirm) shell.AddToClassList("shell-overlay");
             root.Add(shell);
+            if (screen == ShellScreen.MainMenu)
+            {
+                shell.AddToClassList("cinematic-shell");
+                shell.Add(new CinematicMenuBackdrop(!flow.Preferences.reduceMenuMotion));
+                MainMenu(shell, notice);
+                FinishScreen();
+                return;
+            }
             var header = Element("shell-header");
             header.Add(Text("AGE OF CONQUEST", "brand"));
             header.Add(Text("SINGLE PLAYER  /  OFFLINE", "eyebrow"));
@@ -64,7 +72,6 @@ namespace Aoc.Frontend
 
             switch (screen)
             {
-                case ShellScreen.MainMenu: MainMenu(body, notice); break;
                 case ShellScreen.Skirmish: Skirmish(body, notice); break;
                 case ShellScreen.Controls: Controls(body); break;
                 case ShellScreen.Credits: Credits(body); break;
@@ -83,6 +90,12 @@ namespace Aoc.Frontend
             footer.Add(Text("Development edition  /  Windows x64", "muted"));
             footer.Add(Text("v" + Application.version, "muted"));
             shell.Add(footer);
+            FinishScreen();
+        }
+
+        /// <summary>Apply retained typography and focus only once per screen rebuild.</summary>
+        private void FinishScreen()
+        {
             // The default theme can assign fonts directly to nested controls, so override
             // their text as well as the root. This runs only on a screen rebuild.
             root.Query<TextElement>().ForEach(ApplyMenuTypography);
@@ -113,34 +126,116 @@ namespace Aoc.Frontend
             if (message != null) loadingLabel.text = L(message);
         }
 
-        /// <summary>Build a classic-inspired landing page and show unavailable features honestly.</summary>
-        private void MainMenu(VisualElement body, string notice)
+        /// <summary>Build a full-screen classic-inspired menu with live controls and local profile data.</summary>
+        private void MainMenu(VisualElement shell, string notice)
         {
-            var layout = Element("menu-layout");
-            body.Add(layout);
-            var left = Element("menu-column");
+            var scroll = new ScrollView(ScrollViewMode.Vertical) { name = "cinematic-menu-scroll" };
+            scroll.AddToClassList("cinematic-scroll");
+            scroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+            shell.Add(scroll);
+            var layout = Element("cinematic-layout");
+            scroll.Add(layout);
+            var left = Element("cinematic-brand");
             layout.Add(left);
-            left.Add(Text("REAL-TIME STRATEGY  /  ROLE-PLAYING", "eyebrow"));
-            left.Add(Text("Age of\nConquest", "menu-title"));
-            left.Add(Text("Lead heroes. Command armies. Conquer settlements.", "subtitle"));
-            left.Add(Element("rule"));
-            Action(left, "Strategic game", flow.OpenSkirmish, true);
-            Disabled(left, "Adventure mode — planned");
-            Disabled(left, "Load game — planned");
-            Disabled(left, "Scenario editor — planned");
-            Action(left, "Settings", flow.OpenSettings);
-            Action(left, "Profiles", flow.OpenProfiles);
-            left.Add(Text(L("Active profile") + ": " + flow.Profiles.Active.name, "muted"));
-            Action(left, "Controls", flow.OpenControls);
-            Action(left, "Credits", flow.OpenCredits);
-            Action(left, "Exit game", flow.AskQuit);
-            if (!string.IsNullOrEmpty(notice)) left.Add(Text(notice, "notice"));
-            var right = Element("menu-art");
+            Texture2D title = Resources.Load<Texture2D>("AocMenu/Title");
+            if (title != null)
+            {
+                var image = new Image { image = title, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                image.AddToClassList("cinematic-logo");
+                left.Add(image);
+            }
+            else left.Add(Text("Age of Conquest", "menu-title"));
+            left.Add(Text("CLASSIC EDITION", "cinematic-edition"));
+            left.Add(Text("Lead heroes. Command armies. Conquer settlements.", "cinematic-tagline"));
+
+            var right = Element("cinematic-menu-column");
             layout.Add(right);
-            right.Add(new FortressBackdrop());
-            right.Add(Text("THE BORDERLANDS", "eyebrow"));
-            right.Add(Text("Take control of neutral villages and the rival fortress in the current development scenario.", "copy"));
-            right.Add(Text("Original prototype artwork. Seeded terrain and strategic camera are available.", "muted"));
+            var profile = Element("cinematic-profile");
+            profile.name = "main-menu-profile";
+            Texture2D profileFrame = Resources.Load<Texture2D>("AocMenu/ProfileFrame");
+            if (profileFrame != null) profile.style.backgroundImage = new StyleBackground(profileFrame);
+            right.Add(profile);
+            profile.Add(Text("Player profile", "cinematic-profile-heading"));
+            LocalProfile active = flow.Profiles.Active;
+            var profileName = Text(active.name, "cinematic-profile-name");
+            profileName.name = "main-menu-profile-name";
+            profileName.enableRichText = false;
+            profileName.text = active.name;
+            profile.Add(profileName);
+            LocalMatchStatistics stats = active.statistics;
+            var summary = Element("cinematic-stat-grid");
+            profile.Add(summary);
+            Stat(summary, "Recorded matches", stats.Matches.ToString());
+            Stat(summary, "Victories", stats.wins.ToString());
+            Stat(summary, "Defeats", stats.defeats.ToString());
+            Stat(summary, "Draws", stats.draws.ToString());
+            Stat(summary, "Abandoned", stats.abandoned.ToString());
+            Stat(summary, "Win rate", stats.Finished == 0 ? "—" : stats.WinPercent + "%");
+            long minutes = stats.simulationTicks / Match.TicksPerSecond / 60;
+            Stat(summary, "Play time", $"{minutes / 60}h {minutes % 60:00}m");
+            var manage = new Button(flow.OpenProfiles) { text = L("Profiles"), name = "main-menu-profiles" };
+            manage.AddToClassList("cinematic-profile-action");
+            profile.Add(manage);
+
+            var actions = Element("cinematic-actions");
+            right.Add(actions);
+            MenuAction(actions, "Single player", "main-menu-play", flow.OpenSkirmish, true);
+            MenuAction(actions, "Adventure mode — planned", "main-menu-adventure", null);
+            MenuAction(actions, "Multiplayer — planned", "main-menu-multiplayer", null);
+            MenuAction(actions, "Load game — planned", "main-menu-load", null);
+            MenuAction(actions, "Scenario editor — planned", "main-menu-editor", null);
+            MenuAction(actions, "Settings", "main-menu-settings", flow.OpenSettings);
+            MenuAction(actions, "Controls", "main-menu-controls", flow.OpenControls);
+            MenuAction(actions, "Credits", "main-menu-credits", flow.OpenCredits);
+            MenuAction(actions, "Exit game", "main-menu-quit", flow.AskQuit);
+            if (!string.IsNullOrEmpty(notice))
+            {
+                var message = Text(notice, "cinematic-notice");
+                message.enableRichText = false;
+                right.Add(message);
+            }
+
+            var music = new Button(flow.ToggleMenuMusic)
+            {
+                name = "main-menu-music",
+                text = L(!flow.MenuMusicAvailable ? "Menu music unavailable" :
+                    flow.Preferences.muteMenuMusic ? "Menu music: off" :
+                    flow.Preferences.muted ? "Menu music: master muted" : "Menu music: on")
+            };
+            music.AddToClassList("cinematic-music");
+            music.SetEnabled(flow.MenuMusicAvailable);
+            left.Add(music);
+            left.Add(Text("v" + Application.version, "cinematic-version"));
+
+            // Narrow 4:3 and small window layouts stack instead of hiding controls.
+            // Use the viewport width, not the content width, to avoid oscillation when a scrollbar appears.
+            scroll.RegisterCallback<GeometryChangedEvent>(e =>
+            {
+                bool narrow = e.newRect.width < 850f;
+                layout.EnableInClassList("cinematic-narrow", narrow);
+            });
+        }
+
+        /// <summary>Show one real profile statistic, using a distinct noninteractive label and value.</summary>
+        private static void Stat(VisualElement grid, string label, string value)
+        {
+            var cell = Element("cinematic-stat");
+            cell.Add(Text(label, "cinematic-stat-label"));
+            cell.Add(Text(value, "cinematic-stat-value"));
+            grid.Add(cell);
+        }
+
+        /// <summary>Build an actual retained button; planned features are visibly disabled.</summary>
+        private void MenuAction(VisualElement parent, string label, string id, System.Action callback, bool primary = false)
+        {
+            var button = new Button { text = L(label), name = id };
+            button.AddToClassList("cinematic-action");
+            if (primary) button.AddToClassList("cinematic-primary");
+            Texture2D texture = Resources.Load<Texture2D>(primary ? "AocMenu/ButtonPrimary" : "AocMenu/Button");
+            if (texture != null) button.style.backgroundImage = new StyleBackground(texture);
+            if (callback == null) button.SetEnabled(false);
+            else { button.clicked += callback; firstButton ??= button; }
+            parent.Add(button);
         }
 
         /// <summary>Expose the playable scenario and all supported map-generation families.</summary>
@@ -548,6 +643,7 @@ namespace Aoc.Frontend
             Flag(panel, "Vertical sync (overrides FPS cap on desktop)", draft.vsync, v => draft.vsync = v);
             panel.Add(Text("Display changes apply in the Windows player; explicit launcher overrides win at startup.", "muted"));
             Flag(panel, "Reduce environmental effects", draft.reduceEnvironmentEffects, v => draft.reduceEnvironmentEffects = v);
+            Flag(panel, "Animate menu background", !draft.reduceMenuMotion, v => draft.reduceMenuMotion = !v);
             Flag(panel, "Bright environment lighting", draft.brightEnvironment, v => draft.brightEnvironment = v);
             Flag(panel, "Local original CK graphics and HUD (next match)", draft.localClassicTerrain, v => draft.localClassicTerrain = v);
             Flag(panel, "Local measured camera profile (next match)", draft.localCameraProfile, v => draft.localCameraProfile = v);
@@ -555,7 +651,9 @@ namespace Aoc.Frontend
             panel.Add(Text("Audio", "settings-heading"));
             Range(panel, "Master volume", 0, 100, draft.masterVolume * 100, v => draft.masterVolume = v / 100, "%");
             Flag(panel, "Mute all audio", draft.muted, v => draft.muted = v);
-            panel.Add(Text("Music and effects channels will be added with game audio.", "muted"));
+            Flag(panel, "Menu music", !draft.muteMenuMusic, v => draft.muteMenuMusic = !v);
+            Range(panel, "Menu music volume", 1, 100, draft.menuMusicVolumePercent,
+                v => draft.menuMusicVolumePercent = Mathf.RoundToInt(v), "%");
             panel.Add(Text("Camera & input", "settings-heading"));
             Range(panel, "Camera pan speed", 25, 300, draft.panSpeed * 100, v => draft.panSpeed = v / 100, "%");
             Range(panel, "Mouse wheel speed", 25, 300, draft.zoomSpeed * 100, v => draft.zoomSpeed = v / 100, "%");

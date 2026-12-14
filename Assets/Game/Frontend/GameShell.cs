@@ -32,6 +32,14 @@ namespace Aoc.Frontend
         private string matchLoadError;
         private ShellScreen settingsOrigin;
         private LocalProfiles profiles;
+        private GameObject menuAudioObject;
+        private AudioSource menuMusic;
+        private AudioListener menuListener;
+        private bool menuAudioAttempted;
+        private float menuMusicTarget;
+        private string matchProfileId;
+        private bool matchRecorded;
+        public bool MenuMusicAvailable => menuMusic != null && menuMusic.clip != null;
         public LocalProfiles Profiles => profiles;
         public GamePreferences Preferences => profiles.Active.preferences;
         private enum PendingAction { None, Return, Restart, Quit }
@@ -85,13 +93,19 @@ namespace Aoc.Frontend
             GetComponent<UIDocument>() != null && GetComponent<UIDocument>().enabled && GetComponent<UIDocument>().panelSettings != null;
 
         /// <summary>Subscribe before the additive match can activate; pause it before its first Update.</summary>
-        private void OnEnable() => SceneManager.sceneLoaded += OnSceneLoaded;
+        private void OnEnable()
+        {
+            SceneManager.sceneLoaded += OnSceneLoaded;
+            if (profiles != null) RefreshMenuAudio();
+        }
 
         /// <summary>Release the scene event subscription when the frontend is removed.</summary>
         private void OnDisable()
         {
             SceneManager.sceneLoaded -= OnSceneLoaded;
             screens?.ReleaseNativeMapPreview();
+            StopMenuAudio();
+
         }
 
         /// <summary>Prepare the actual runtime panel and display the boot screen before entering the menu.</summary>
@@ -113,7 +127,12 @@ namespace Aoc.Frontend
         /// <summary>Handle Escape before the prototype accepts orders for this frame.</summary>
         private void Update()
         {
-            if (screens == null || Keyboard.current == null) return;
+            if (screens == null) return;
+            if (menuMusic != null && menuMusic.isActiveAndEnabled && menuMusic.isPlaying)
+                menuMusic.volume = Mathf.MoveTowards(menuMusic.volume, menuMusicTarget, Time.unscaledDeltaTime * .6f);
+            if (match != null && match.IsReady && match.CurrentResult != MatchResult.Running)
+                RecordMatchOnce(match.CurrentResult, match.SimulationTick);
+            if (Keyboard.current == null) return;
             if (Screen == ShellScreen.Playing && Keyboard.current.f5Key.wasPressedThisFrame &&
                 (match == null || !match.UsesClassicGameplay || Keyboard.current.leftCtrlKey.isPressed || Keyboard.current.rightCtrlKey.isPressed))
             {
@@ -133,6 +152,104 @@ namespace Aoc.Frontend
                 case ShellScreen.Controls:
                 case ShellScreen.Credits: BackToMenu(); break;
             }
+        }
+
+        /// <summary>Menu music belongs to the frontend only, never to an active or loading battlefield.</summary>
+        private bool MenuAudioAllowed => isActiveAndEnabled && !quitting && match == null &&
+            !ownedMatch.isLoaded && Screen != ShellScreen.Playing && Screen != ShellScreen.Paused &&
+            Screen != ShellScreen.Loading && Screen != ShellScreen.Error && Screen != ShellScreen.Boot &&
+            !(Screen == ShellScreen.Confirm && confirmOrigin == ShellScreen.Paused);
+
+        /// <summary>Build a single owned audio source and keep the listener inactive during match scene creation.</summary>
+        private void RefreshMenuAudio()
+        {
+            if (profiles == null || !MenuAudioAllowed) { StopMenuAudio(); return; }
+            if (!menuAudioAttempted)
+            {
+                menuAudioAttempted = true;
+                var clip = Resources.Load<AudioClip>("AocMenu/MenuTheme");
+                if (clip == null) return;
+                menuAudioObject = new GameObject("Main Menu Audio");
+                menuAudioObject.SetActive(false);
+                menuAudioObject.transform.SetParent(transform, false);
+                menuListener = menuAudioObject.AddComponent<AudioListener>();
+                menuListener.enabled = false;
+                menuMusic = menuAudioObject.AddComponent<AudioSource>();
+                menuMusic.playOnAwake = false;
+                menuMusic.loop = true;
+                menuMusic.spatialBlend = 0;
+                menuMusic.volume = 0;
+                menuMusic.clip = clip;
+            }
+            if (menuMusic == null) return;
+            if (!menuAudioObject.activeSelf)
+            {
+                // In developer/test scenes an existing listener may already own the output.
+                bool listenerPresent = false;
+                foreach (var listener in UnityEngine.Object.FindObjectsByType<AudioListener>(
+                    FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+                    if (listener != menuListener && listener.isActiveAndEnabled) { listenerPresent = true; break; }
+                menuListener.enabled = !listenerPresent;
+                menuAudioObject.SetActive(true);
+            }
+            GamePreferences settings = profiles.Active.preferences;
+            menuMusicTarget = .52f * Mathf.Clamp01(settings.menuMusicVolumePercent / 100f);
+            if (settings.muted || settings.muteMenuMusic)
+            {
+                menuMusic.Stop();
+                menuMusic.volume = 0;
+            }
+            else if (!menuMusic.isPlaying)
+            {
+                menuMusic.volume = 0;
+                menuMusic.Play();
+            }
+        }
+
+        /// <summary>Stop immediately and exclude the owned listener before a match creates its audio pack.</summary>
+        private void StopMenuAudio()
+        {
+            if (menuMusic != null) { menuMusic.Stop(); menuMusic.volume = 0; }
+            if (menuAudioObject != null) menuAudioObject.SetActive(false);
+        }
+
+        /// <summary>Persist the quick music control per profile without reopening an options draft.</summary>
+        public void ToggleMenuMusic()
+        {
+            if (Screen != ShellScreen.MainMenu || !MenuMusicAvailable) return;
+            try
+            {
+                GamePreferences draft = profiles.Active.preferences;
+                draft.muteMenuMusic = !draft.muteMenuMusic;
+                profiles.SavePreferences(draft);
+                PreferenceRuntime.Apply(profiles.Active.preferences, false, false);
+                notice = "";
+            }
+            catch (Exception ex) { notice = "Unable to save settings. " + ex.Message; Debug.LogWarning(notice); }
+            ChangeScreen(ShellScreen.MainMenu);
+        }
+
+        /// <summary>Commit each started match once; storage failures never stop gameplay.</summary>
+        private void RecordMatchOnce(MatchResult result, int ticks)
+        {
+            if (matchRecorded || string.IsNullOrEmpty(matchProfileId)) return;
+            matchRecorded = true;
+            try { profiles.RecordMatch(matchProfileId, result, ticks); }
+            catch (Exception ex) { Debug.LogWarning("Unable to record match statistics. " + ex.Message); }
+        }
+
+        /// <summary>Record an outstanding started match on an orderly application shutdown.</summary>
+        private void OnApplicationQuit()
+        {
+            if (match != null && match.IsReady) RecordMatchOnce(match.CurrentResult, match.SimulationTick);
+            StopMenuAudio();
+        }
+
+        /// <summary>Destroy owned runtime audio even if only this component is removed.</summary>
+        private void OnDestroy()
+        {
+            StopMenuAudio();
+            if (menuAudioObject != null) Destroy(menuAudioObject);
         }
 
         /// <summary>Open the available offline skirmish configuration.</summary>
@@ -289,6 +406,7 @@ namespace Aoc.Frontend
             pendingAction = PendingAction.None;
             if (action == PendingAction.Quit)
             {
+                if (match != null && match.IsReady) RecordMatchOnce(match.CurrentResult, match.SimulationTick);
                 quitting = true;
                 ChangeScreen(ShellScreen.Loading, "Exiting Age of Conquest...");
 #if UNITY_EDITOR
@@ -321,6 +439,7 @@ namespace Aoc.Frontend
         private void ChangeScreen(ShellScreen screen, string loadingMessage = "")
         {
             Screen = screen;
+            RefreshMenuAudio();
             screens?.Show(screen, notice, loadingMessage);
         }
 
@@ -419,6 +538,8 @@ namespace Aoc.Frontend
                 yield break;
             }
             menuCamera.enabled = false;
+            matchProfileId = profiles.Active.id;
+            matchRecorded = false;
             match.SetPaused(false);
             ChangeScreen(ShellScreen.Playing);
         }
@@ -428,6 +549,9 @@ namespace Aoc.Frontend
         {
             yield return null;
             if (match != null) match.SetPaused(true);
+            bool record = match != null && match.IsReady;
+            MatchResult result = record ? match.CurrentResult : MatchResult.Running;
+            int ticks = record ? match.SimulationTick : 0;
             menuCamera.enabled = true;
             SceneManager.SetActiveScene(gameObject.scene);
             AsyncOperation operation = null;
@@ -454,6 +578,8 @@ namespace Aoc.Frontend
                     yield return null;
                 }
             }
+            if (record) RecordMatchOnce(result, ticks);
+            matchProfileId = null;
             ownedMatch = default;
             match = null;
             PreferenceRuntime.ApplyFrameLimit();

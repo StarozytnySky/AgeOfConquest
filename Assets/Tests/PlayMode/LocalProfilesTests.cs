@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using Aoc.Frontend;
 using Aoc.Prototype;
+using Aoc.Simulation;
 using NUnit.Framework;
 
 namespace Aoc.Tests
@@ -54,6 +55,52 @@ namespace Aoc.Tests
             Assert.That(store.Active.preferences.localWorldPreview,Is.False);
             store.Select(first);
             Assert.That(new LocalProfiles(path).Active.preferences.localWorldPreview,Is.True);
+        }
+
+        /// <summary>Menu music, reduced motion and recorded match results are independent per profile.</summary>
+        [Test]
+        public void CinematicPreferencesAndStatisticsRoundTrip()
+        {
+            var store = new LocalProfiles(path);
+            string first = store.Active.id;
+            var draft = store.Active.preferences;
+            draft.muteMenuMusic = true;
+            draft.menuMusicVolumePercent = 38;
+            draft.reduceMenuMotion = true;
+            store.SavePreferences(draft);
+            store.RecordMatch(first, MatchResult.PlayerVictory, 1200);
+            store.RecordMatch(first, MatchResult.PlayerDefeat, 2400);
+            store.RecordMatch(first, MatchResult.Draw, 600);
+            store.RecordMatch(first, MatchResult.Running, 400);
+            store.Create("Second");
+            Assert.That(store.Active.statistics.Matches, Is.Zero);
+            Assert.That(store.Active.preferences.muteMenuMusic, Is.False);
+            store.Select(first);
+            var loaded = new LocalProfiles(path).Active;
+            Assert.That(loaded.preferences.menuMusicVolumePercent, Is.EqualTo(38));
+            Assert.That(loaded.preferences.muteMenuMusic, Is.True);
+            Assert.That(loaded.preferences.reduceMenuMotion, Is.True);
+            Assert.That(loaded.statistics.Matches, Is.EqualTo(4));
+            Assert.That(loaded.statistics.Finished, Is.EqualTo(3));
+            Assert.That(loaded.statistics.WinPercent, Is.EqualTo(33));
+            Assert.That(loaded.statistics.simulationTicks, Is.EqualTo(4600));
+            loaded.statistics.wins = 99;
+            Assert.That(store.Active.statistics.wins, Is.EqualTo(1));
+        }
+
+        /// <summary>Existing schema-one documents without new fields retain default menu audio and empty statistics.</summary>
+        [Test]
+        public void LegacyProfileRetainsMenuDefaults()
+        {
+            string id = Guid.NewGuid().ToString("N");
+            File.WriteAllText(path, "{\"schema\":1,\"activeId\":\"" + id +
+                "\",\"profiles\":[{\"id\":\"" + id + "\",\"name\":\"Legacy\",\"preferences\":{\"language\":\"en\"}}]}");
+            var loaded = new LocalProfiles(path).Active;
+            Assert.That(loaded.name, Is.EqualTo("Legacy"));
+            Assert.That(loaded.statistics.Matches, Is.Zero);
+            Assert.That(loaded.preferences.menuMusicVolumePercent, Is.EqualTo(65));
+            Assert.That(loaded.preferences.muteMenuMusic, Is.False);
+            Assert.That(loaded.preferences.reduceMenuMotion, Is.False);
         }
 
         /// <summary>The default identity is stable across a session without edited settings.</summary>

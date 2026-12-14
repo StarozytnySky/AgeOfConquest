@@ -1,3 +1,10 @@
+# 0.6.7.16.42 — Cinematic main menu (candidate)
+
+- H01/H05/H06: replace the old landing screen with an illustrated full-screen Classic menu, separate logo and ornamental controls, real profile statistics, English/Polish labels, keyboard navigation, scrollable responsive layout and a reduced-motion option. Retained submenu and native map start logic are unchanged.
+- 0.6.10 (audio): bundle an original 48-second synthesized instrumental menu loop with independent per-profile volume/mute, master mute support, a quick toggle and a frontend-owned audio source/listener that stops before additive gameplay loading. Menu music continues between offline submenus; the existing gameplay audio pipeline is unchanged.
+- Profiles: persist actual local match outcomes and simulated time using the existing atomic profile store. Existing schema-one profiles remain readable, starting with empty statistics. Unavailable multiplayer, Adventure, load and editor actions remain disabled; no rank/favorite/unit statistics or save-game support are fabricated.
+- See `docs/ck/CK-0.6.7.16.42_CINEMATIC_MAIN_MENU_CHECKPOINT.md` for verification and remaining limitations.
+
 # 0.6.7.16.41 — Unified native map start (candidate)
 
 - A02/A05/H01: the authored-map menu exposes a single Start action. It composes the reviewed baseline with locally available, source-validated gate, access and water/port packs in that order. A missing or rejected optional pack leaves the last validated plan intact and is reported alongside the active feature status. No unreviewed scenario is admitted; blocked scenarios retain a disabled Start with an explanation. Explicit experimental scenario policies remain opt-in in a collapsed advanced section; local player selection and fog settings are retained. The load screen no longer labels the combined match a gate-only experiment. The existing frontend PlayMode test now checks a single Start action with or without a catalog, label changes when selecting a different map, and no match on browsing. LocalClassicArt and gameplay rules are unchanged; automatic use of the access pack retains its existing stricter access semantics.
