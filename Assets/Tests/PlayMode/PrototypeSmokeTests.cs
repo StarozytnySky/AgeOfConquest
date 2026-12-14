@@ -11,6 +11,40 @@ namespace Aoc.Tests
     /// <summary>Start and destroy both presentation paths in a real Play Mode player loop.</summary>
     public sealed class PrototypeSmokeTests
     {
+        /// <summary>Repeated renderer disposal retires its owned mesh and object without touching shared materials.</summary>
+        [UnityTest]
+        public IEnumerator StrategicRendererDisposalPreservesBorrowedResources()
+        {
+            var shader = Resources.Load<Shader>("AocClassicSprite");
+            Assert.That(shader, Is.Not.Null);
+            var shared = new Material(shader);
+            var host = new GameObject("Strategic disposal host");
+            var unrelated = new GameObject("Unrelated object");
+            unrelated.transform.SetParent(host.transform, false);
+            StrategicArmyRenderer renderer = null;
+            try
+            {
+                renderer = new StrategicArmyRenderer(host.transform, shared, shared, shared, shared, WorldLayout.FromScale(1));
+                var owned = host.transform.Find("Strategic army markers").gameObject;
+                var mesh = owned.GetComponent<MeshFilter>().sharedMesh;
+                Assert.That(mesh != null, Is.True);
+                renderer.Dispose();
+                renderer.Dispose();
+                yield return null;
+                Assert.That(owned == null, Is.True);
+                Assert.That(mesh == null, Is.True);
+                Assert.That(shared != null, Is.True);
+                Assert.That(unrelated != null, Is.True);
+            }
+            finally
+            {
+                renderer?.Dispose();
+                Object.Destroy(host);
+                Object.Destroy(shared);
+            }
+            yield return null;
+        }
+
         /// <summary>Environment time freezes during pause; strategic and reduced-effects modes suppress precipitation.</summary>
         [UnityTest]
         public IEnumerator EnvironmentRespectsPauseAndEffectsSettings()

@@ -56,6 +56,8 @@ def pair_record(root, case, observation, version):
     files = [evidence_file(root, paths[key]) for key in keys]
     if len(set(f.resolve() for f in files)) != 4:
         raise ValueError("Original and candidate evidence files must be separate")
+    if _review.sha256(files[1]) == _review.sha256(files[3]):
+        raise ValueError("Original and candidate screenshots contain identical file bytes; provide independent captures")
     ref, cand = load(files[0]), load(files[2])
     if not isinstance(ref, dict) or not isinstance(cand, dict) or not isinstance(cand.get("presentation"), dict):
         raise ValueError("Expected original and F8 capture objects")
@@ -127,6 +129,8 @@ def review_observations(draft, root, version):
                     if evidence_file(root, clips["reference"]).resolve() == evidence_file(root, clips["candidate"]).resolve():
                         raise ValueError("Motion recordings must be separate")
                     result["recordings"] = {key: file_record(root, value) for key, value in clips.items()}
+                    if result["recordings"]["reference"]["sha256"] == result["recordings"]["candidate"]["sha256"]:
+                        raise ValueError("Original and candidate recordings contain identical file bytes")
                 files = row.get("files", [])
                 if not isinstance(files, list) or case["kind"] == "runtime" and not files:
                     raise ValueError("Runtime logs or supporting evidence required")
@@ -195,14 +199,21 @@ def review_render(path, version):
         issues.append("Required fog, infrastructure or local-art workload not enabled")
     if max(integers["submitted_sprites"]) == 0 or max(integers["local_sprites"]) == 0:
         issues.append("No actual local unit sprites submitted")
+    elif min(integers["submitted_sprites"]) == 0 or min(integers["local_sprites"]) == 0:
+        issues.append("Local unit sprite submission missing in some sampled frames")
+    if any(local > submitted for local, submitted in zip(integers["local_sprites"], integers["submitted_sprites"])):
+        issues.append("Local unit sprite count exceeds total submitted sprites")
     if len(set(zip(integers["width"], integers["height"]))) != 1:
         issues.append("Viewport changed during sampling")
     for key in ("dropped_arrow_visuals", "dropped_world_effects"):
         if max(integers[key]):
             issues.append(key + " is nonzero; explain overflow before acceptance")
     for key in ("device_cpu_ms", "device_gpu_ms"):
-        if not any(times[key]):
+        available = sum(value > 0 for value in times[key])
+        if available == 0:
             issues.append(key + " unavailable")
+        elif available != len(rows):
+            issues.append(f"{key} incomplete ({available}/{len(rows)} positive samples)")
     return {"status": "observed-issues" if issues else "measurements-recorded",
             "requestedUnits": count, "editor": data["editor"],
             "resolution": [integers["width"][0], integers["height"][0]],

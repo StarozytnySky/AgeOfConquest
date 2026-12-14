@@ -1,5 +1,10 @@
-# Age of Conquest — 0.6.7.16.31 Classic Lifecycle & Runtime Consolidation (candidate)
+# Age of Conquest — 0.6.7.16.32 Classic Acceptance & Fidelity Closeout (candidate)
 
+## Classic Acceptance & Fidelity Closeout (0.6.7.16.32)
+
+V01–V04 source/evidence hardening: the runner and final reviewer now cross-check individual NUnit case identities and result totals rather than trusting aggregate counts alone. Visual review rejects byte-identical copied screenshot or motion pairs; independent capture is still a manual responsibility. The full-render reviewer flags missing CPU/GPU timing samples, missing local sprite submissions in sampled frames, and impossible local/total sprite counts; these are conservative evidence-quality checks, not native performance thresholds. ClassicSpriteArmyRenderer, ChunkVegetationRenderer and StrategicArmyRenderer clean up acquired resources after constructor failure and guard repeated disposal; sprite cleanup uses finally to release remaining resources if a cache throws. One PlayMode regression for strategic renderer ownership/repeated disposal authored, not run. 340/340 offline Python tests across 39 suites passed. No Unity/.NET compilation, actual renderer failure injection, current paired runtime evidence or 20k full-render benchmark available. No authoritative gameplay, original art, map admission or gameplay constants changed. 148 partial core commands, zero missing, two Adventure deferred; no gate closed, HD blocked.
+
+Apply over 0.6.7.16.31. Preserve `LocalClassicArt`. Run `py -3 tools/run-classic-acceptance.py --tests-only` first, then collect current-version paired captures and full-render results. See the checkpoint for remaining gates.
 
 ## Classic Lifecycle & Runtime Consolidation (0.6.7.16.31)
 

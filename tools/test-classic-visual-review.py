@@ -126,6 +126,9 @@ class VisualReviewTests(unittest.TestCase):
             (self.root / name).write_bytes(b"synthetic content, not a decoded recording")
         row["recordings"] = {"reference": "original.mp4", "candidate": "candidate.mp4"}
         results = review.review_observations(draft, self.root, VERSION)
+        self.assertEqual(next(r for r in results if r["id"] == case["id"])["status"], "invalid")
+        (self.root / "candidate.mp4").write_bytes(b"distinct synthetic candidate")
+        results = review.review_observations(draft, self.root, VERSION)
         self.assertEqual(next(r for r in results if r["id"] == case["id"])["status"], "observed-match")
 
     def test_tactical_scale_requires_independent_distance(self):
@@ -168,6 +171,33 @@ class VisualReviewTests(unittest.TestCase):
             stream.write("extra")
         with self.assertRaises(ValueError):
             review.review_render(path, VERSION)
+
+    def test_identical_copied_screenshot_rejected(self):
+        case = review.load(review.MATRIX)["cases"][0]
+        row = self.pair(case)
+        (self.root / "cand.png").write_bytes((self.root / "ref.png").read_bytes())
+        with self.assertRaisesRegex(ValueError, "identical file bytes"):
+            review.pair_record(self.root, case, row, VERSION)
+
+    def test_benchmark_incomplete_samples_and_impossible_sprite_count(self):
+        path = self.benchmark(local_sprites=1235)
+        csv_path = path.with_suffix(".csv")
+        with csv_path.open(newline="") as stream:
+            reader = csv.DictReader(stream)
+            fields, rows = reader.fieldnames, list(reader)
+        rows[0]["device_gpu_ms"] = "0"
+        rows[1]["local_sprites"] = "0"
+        with csv_path.open("w", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=fields)
+            writer.writeheader()
+            writer.writerows(rows)
+        data = review.load(path)
+        data["csvSha256"] = review._review.sha256(csv_path)
+        self.json(path.name, data)
+        result = review.review_render(path, VERSION)
+        self.assertEqual(result["status"], "observed-issues")
+        self.assertEqual(len(result["issues"]), 3)
+        self.assertEqual(result["timings"]["device_gpu_ms"]["samples"], 299)
 
     def test_benchmark_nonfinite_time_rejected(self):
         with self.assertRaises(ValueError):

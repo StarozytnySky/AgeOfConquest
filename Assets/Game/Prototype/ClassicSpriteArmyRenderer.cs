@@ -130,18 +130,27 @@ namespace Aoc.Prototype
             if (!SystemInfo.supportsInstancing || shader == null || !shader.isSupported || texture == null ||
                 texture.width != ClassicSpriteAnimation.AtlasWidth || texture.height != ClassicSpriteAnimation.AtlasHeight)
                 throw new InvalidOperationException("Classic sprite shader, atlas or instancing unavailable.");
-            body = new Material(shader) { name = "Classic unit atlas", enableInstancing = true, mainTexture = texture };
-            fallback = new BodyBatch(body);
-            if (useLocal) { local = new LocalClassicUnitPack(shader, streaming: optimizedLoading); originalShadows = new LocalClassicShadowPack(shader, streaming: optimizedLoading, compact: optimizedLoading); }
-            shadow = new Material(shader) { name = "Classic ground shadow", enableInstancing = true, renderQueue = 2460 };
-            shadow.SetFloat("_Shadow", 1); shadow.SetFloat("_ZWrite", 0);
-            shadow.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
-            shadow.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
-            quad = new Mesh { name = "Classic sprite card" };
-            quad.vertices = new[] { new Vector3(-.5f,-.125f,0), new Vector3(.5f,-.125f,0),
-                new Vector3(.5f,.875f,0), new Vector3(-.5f,.875f,0) };
-            quad.uv = new[] { Vector2.zero, Vector2.right, Vector2.one, Vector2.up };
-            quad.triangles = new[] { 0,2,1,0,3,2 }; quad.RecalculateBounds();
+            try
+            {
+                body = new Material(shader) { name = "Classic unit atlas", enableInstancing = true, mainTexture = texture };
+                fallback = new BodyBatch(body);
+                if (useLocal) { local = new LocalClassicUnitPack(shader, streaming: optimizedLoading); originalShadows = new LocalClassicShadowPack(shader, streaming: optimizedLoading, compact: optimizedLoading); }
+                shadow = new Material(shader) { name = "Classic ground shadow", enableInstancing = true, renderQueue = 2460 };
+                shadow.SetFloat("_Shadow", 1); shadow.SetFloat("_ZWrite", 0);
+                shadow.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+                shadow.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+                quad = new Mesh { name = "Classic sprite card" };
+                quad.vertices = new[] { new Vector3(-.5f,-.125f,0), new Vector3(.5f,-.125f,0),
+                    new Vector3(.5f,.875f,0), new Vector3(-.5f,.875f,0) };
+                quad.uv = new[] { Vector2.zero, Vector2.right, Vector2.one, Vector2.up };
+                quad.triangles = new[] { 0,2,1,0,3,2 }; quad.RecalculateBounds();
+            }
+            catch
+            {
+                try { Dispose(); }
+                catch (Exception cleanupError) { Debug.LogWarning("Renderer initialization cleanup failed: " + cleanupError.Message); }
+                throw;
+            }
         }
 
         /// <summary>Observe stable identities on simulation ticks, resetting stale histories after leaving visibility.</summary>
@@ -979,13 +988,23 @@ namespace Aoc.Prototype
             BatchCount++; shadowCount = 0;
         }
 
+        private bool disposed;
+
         /// <summary>Release match-owned GPU objects and animation history.</summary>
         public void Dispose()
         {
-            originalShadows?.Dispose();
-            local?.Dispose();
-            UnityEngine.Object.Destroy(quad); UnityEngine.Object.Destroy(body); UnityEngine.Object.Destroy(shadow);
-            history.Clear(); corpses.Clear();
+            if (disposed) return;
+            disposed = true;
+            try { originalShadows?.Dispose(); }
+            finally
+            {
+                try { local?.Dispose(); }
+                finally
+                {
+                    UnityEngine.Object.Destroy(quad); UnityEngine.Object.Destroy(body); UnityEngine.Object.Destroy(shadow);
+                    history.Clear(); corpses.Clear();
+                }
+            }
         }
     }
 }

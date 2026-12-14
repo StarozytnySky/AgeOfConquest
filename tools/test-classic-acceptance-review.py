@@ -133,7 +133,9 @@ class ReviewTests(unittest.TestCase):
     def test_unity_xml_requires_discovery_and_no_failures(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "results.xml"
-            path.write_text('<test-run result="Passed" total="26" passed="26" failed="0" skipped="0" inconclusive="0"/>')
+            header = '<test-run result="Passed" total="26" passed="26" failed="0" skipped="0" inconclusive="0">'
+            cases = "".join(f'<test-case id="{i}" result="Passed"/>' for i in range(26))
+            path.write_text(header + cases + '</test-run>')
             self.assertTrue(review.unity_report(path, 26))
             self.assertFalse(review.unity_report(path, 27))
             path.write_text('<test-run result="Passed" total="27" passed="26" failed="1" skipped="0" inconclusive="0"/>')
@@ -153,6 +155,17 @@ class ReviewTests(unittest.TestCase):
                 with self.subTest(xml=xml):
                     path.write_text(xml)
                     self.assertFalse(review.unity_report(path, 26))
+
+    def test_unity_review_requires_unique_complete_case_details(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "results.xml"
+            header = '<test-run result="Passed" total="2" passed="2" failed="0" skipped="0" inconclusive="0">'
+            case = '<test-case id="1" result="Passed"/>'
+            for body in ("", case, case * 2, case + '<test-case id="2" result="Skipped"/>'):
+                path.write_text(header + body + '</test-run>')
+                self.assertFalse(review.unity_report(path, 2))
+            path.write_text(header + case + '<test-case id="2" result="Passed"/></test-run>')
+            self.assertTrue(review.unity_report(path, 2))
 
     def test_quick_run_never_closes_final(self):
         with tempfile.TemporaryDirectory() as temp:

@@ -61,97 +61,106 @@ namespace Aoc.Prototype
             strategicBatches = new Matrix4x4[maximumBatches][];
             strategicBounds = new Bounds[maximumBatches]; strategicSizes = new int[maximumBatches];
             if (!hasGraphics) return;
-            if (useClassicSprites && ClassicFoliageArt.TryLoad(art, out Shader classicShader, out Texture2D atlas))
+            try
             {
-                classicCard = ClassicFoliageArt.CreateCard();
-                classicMaterials = new Material[5];
-                localFoliage = useLocalArt ? LocalClassicFoliagePack.TryLoad(season) : null;
-                for (int i = 0; i < classicMaterials.Length; i++)
+                if (useClassicSprites && ClassicFoliageArt.TryLoad(art, out Shader classicShader, out Texture2D atlas))
                 {
-                    bool original = localFoliage != null && i < 4;
-                    classicMaterials[i] = ClassicFoliageArt.CreateMaterial(classicShader,original ? localFoliage : atlas,season,i,supported);
-                    if (original)
+                    classicCard = ClassicFoliageArt.CreateCard();
+                    classicMaterials = new Material[5];
+                    localFoliage = useLocalArt ? LocalClassicFoliagePack.TryLoad(season) : null;
+                    for (int i = 0; i < classicMaterials.Length; i++)
                     {
-                        classicMaterials[i].SetFloat("_LocalFoliage",1);
-                        classicMaterials[i].color = Color.white;
-                    }
-                }
-                classicShadow = ClassicFoliageArt.CreateMaterial(classicShader,atlas,season,0,supported,true);
-                if (UsesLocalFoliage) classicShadow.SetFloat("_LocalFoliage",1);
-            }
-            for (int i = 0; i < BatchKinds; i++)
-                materials[i] = EnvironmentPalette.CreateAnimated(template, EnvironmentPalette.PlantColor(season, i), i == Trunk || i == Patch ? 2 : 0, supported);
-            for (int i = 0; i < BatchKinds; i++) meshes[i] = VegetationArt.Create(i);
-            for (int i = 0; i < distantCrowns.Length; i++) distantCrowns[i] = VegetationArt.Create(i, true);
-            if (art != null)
-            {
-                for (int i = 0; i < BatchKinds; i++)
-                {
-                    Mesh replacement = WorldArtCatalog.At(art.plants, i, WorldArtCatalog.PlantEnvelope);
-                    if (replacement == null) continue;
-                    UnityEngine.Object.Destroy(meshes[i]);
-                    meshes[i] = replacement; borrowedMeshes[i] = true;
-                }
-                for (int i = 0; i < distantCrowns.Length; i++)
-                {
-                    Mesh replacement = WorldArtCatalog.At(art.distantCrowns, i, WorldArtCatalog.PlantEnvelope);
-                    if (replacement == null) continue;
-                    UnityEngine.Object.Destroy(distantCrowns[i]);
-                    distantCrowns[i] = replacement; borrowedCrowns[i] = true;
-                }
-            }
-            for (int i = 0; i < BatchKinds; i++)
-                VegetationArt.Configure(materials[i], !borrowedMeshes[i], i == Trunk);
-            for (int i = 0; i < distantMaterials.Length; i++)
-            {
-                if (borrowedMeshes[i] == borrowedCrowns[i]) distantMaterials[i] = materials[i];
-                else
-                {
-                    distantMaterials[i] = new Material(materials[i]) { enableInstancing = supported };
-                    VegetationArt.Configure(distantMaterials[i], !borrowedCrowns[i], false);
-                }
-            }
-            int patches = 0;
-            for (int i = 0; i < batches.Length; i++)
-            {
-                world.GetChunkBounds(i, out Position min, out Position max);
-                var lists = new List<Matrix4x4>[BatchKinds];
-                for (int k = 0; k < BatchKinds; k++) lists[k] = new List<Matrix4x4>();
-                var patchCounts = new int[16]; var patchPositions = new Position[16];
-                foreach (Plant plant in vegetation.PlantsInChunk(i))
-                {
-                    var p = plant.Position;
-                    if (!plant.IsTree && roads != null && roads.At(p) != RoadKind.None) continue;
-                    Vector3 origin = new Vector3(p.X/1000f, terrain.HeightAt(p)/1000f, p.Z/1000f);
-                    float h = plant.Height/1000f;
-                    Quaternion rotation = Quaternion.Euler(0, plant.Rotation, 0);
-                    if (plant.IsTree)
-                    {
-                        if (UsesClassicSprites)
-                            lists[(int)plant.Kind].Add(Matrix4x4.TRS(origin, Quaternion.identity, FoliageScale(plant.Kind,h)));
-                        else
+                        bool original = localFoliage != null && i < 4;
+                        classicMaterials[i] = ClassicFoliageArt.CreateMaterial(classicShader,original ? localFoliage : atlas,season,i,supported);
+                        if (original)
                         {
-                            lists[Trunk].Add(Matrix4x4.TRS(origin, rotation, new Vector3(h*.15f,h*.58f,h*.15f)));
-                            lists[(int)plant.Kind].Add(Matrix4x4.TRS(origin+Vector3.up*h*.36f, rotation, new Vector3(h*.62f,h*.64f,h*.62f)));
+                            classicMaterials[i].SetFloat("_LocalFoliage",1);
+                            classicMaterials[i].color = Color.white;
                         }
-                        int bucket = Math.Min(3,(p.Z-min.Z)/8000)*4 + Math.Min(3,(p.X-min.X)/8000);
-                        if (patchCounts[bucket]++ == 0) patchPositions[bucket] = p;
                     }
-                    else lists[(int)plant.Kind].Add(Matrix4x4.TRS(origin, rotation, UsesClassicSprites ? FoliageScale(plant.Kind,h) : new Vector3(h*1.1f,h,h*1.1f)));
+                    classicShadow = ClassicFoliageArt.CreateMaterial(classicShader,atlas,season,0,supported,true);
+                    if (UsesLocalFoliage) classicShadow.SetFloat("_LocalFoliage",1);
                 }
-                for (int k = 0; k < patchCounts.Length; k++)
+                for (int i = 0; i < BatchKinds; i++)
+                    materials[i] = EnvironmentPalette.CreateAnimated(template, EnvironmentPalette.PlantColor(season, i), i == Trunk || i == Patch ? 2 : 0, supported);
+                for (int i = 0; i < BatchKinds; i++) meshes[i] = VegetationArt.Create(i);
+                for (int i = 0; i < distantCrowns.Length; i++) distantCrowns[i] = VegetationArt.Create(i, true);
+                if (art != null)
                 {
-                    int count = patchCounts[k]; if (count == 0) continue;
-                    // Anchor the aggregated canopy at a real tree, never at an averaged water position.
-                    var p = patchPositions[k];
-                    float width = Mathf.Min(5f, 1.8f+count*.65f);
-                    lists[Patch].Add(Matrix4x4.TRS(new Vector3(p.X/1000f,terrain.HeightAt(p)/1000f,p.Z/1000f),Quaternion.identity,new Vector3(width,2.4f,width)));
-                    patches++;
+                    for (int i = 0; i < BatchKinds; i++)
+                    {
+                        Mesh replacement = WorldArtCatalog.At(art.plants, i, WorldArtCatalog.PlantEnvelope);
+                        if (replacement == null) continue;
+                        UnityEngine.Object.Destroy(meshes[i]);
+                        meshes[i] = replacement; borrowedMeshes[i] = true;
+                    }
+                    for (int i = 0; i < distantCrowns.Length; i++)
+                    {
+                        Mesh replacement = WorldArtCatalog.At(art.distantCrowns, i, WorldArtCatalog.PlantEnvelope);
+                        if (replacement == null) continue;
+                        UnityEngine.Object.Destroy(distantCrowns[i]);
+                        distantCrowns[i] = replacement; borrowedCrowns[i] = true;
+                    }
                 }
-                batches[i] = new Matrix4x4[BatchKinds][];
-                for (int k = 0; k < BatchKinds; k++) batches[i][k] = lists[k].ToArray();
+                for (int i = 0; i < BatchKinds; i++)
+                    VegetationArt.Configure(materials[i], !borrowedMeshes[i], i == Trunk);
+                for (int i = 0; i < distantMaterials.Length; i++)
+                {
+                    if (borrowedMeshes[i] == borrowedCrowns[i]) distantMaterials[i] = materials[i];
+                    else
+                    {
+                        distantMaterials[i] = new Material(materials[i]) { enableInstancing = supported };
+                        VegetationArt.Configure(distantMaterials[i], !borrowedCrowns[i], false);
+                    }
+                }
+                int patches = 0;
+                for (int i = 0; i < batches.Length; i++)
+                {
+                    world.GetChunkBounds(i, out Position min, out Position max);
+                    var lists = new List<Matrix4x4>[BatchKinds];
+                    for (int k = 0; k < BatchKinds; k++) lists[k] = new List<Matrix4x4>();
+                    var patchCounts = new int[16]; var patchPositions = new Position[16];
+                    foreach (Plant plant in vegetation.PlantsInChunk(i))
+                    {
+                        var p = plant.Position;
+                        if (!plant.IsTree && roads != null && roads.At(p) != RoadKind.None) continue;
+                        Vector3 origin = new Vector3(p.X/1000f, terrain.HeightAt(p)/1000f, p.Z/1000f);
+                        float h = plant.Height/1000f;
+                        Quaternion rotation = Quaternion.Euler(0, plant.Rotation, 0);
+                        if (plant.IsTree)
+                        {
+                            if (UsesClassicSprites)
+                                lists[(int)plant.Kind].Add(Matrix4x4.TRS(origin, Quaternion.identity, FoliageScale(plant.Kind,h)));
+                            else
+                            {
+                                lists[Trunk].Add(Matrix4x4.TRS(origin, rotation, new Vector3(h*.15f,h*.58f,h*.15f)));
+                                lists[(int)plant.Kind].Add(Matrix4x4.TRS(origin+Vector3.up*h*.36f, rotation, new Vector3(h*.62f,h*.64f,h*.62f)));
+                            }
+                            int bucket = Math.Min(3,(p.Z-min.Z)/8000)*4 + Math.Min(3,(p.X-min.X)/8000);
+                            if (patchCounts[bucket]++ == 0) patchPositions[bucket] = p;
+                        }
+                        else lists[(int)plant.Kind].Add(Matrix4x4.TRS(origin, rotation, UsesClassicSprites ? FoliageScale(plant.Kind,h) : new Vector3(h*1.1f,h,h*1.1f)));
+                    }
+                    for (int k = 0; k < patchCounts.Length; k++)
+                    {
+                        int count = patchCounts[k]; if (count == 0) continue;
+                        // Anchor the aggregated canopy at a real tree, never at an averaged water position.
+                        var p = patchPositions[k];
+                        float width = Mathf.Min(5f, 1.8f+count*.65f);
+                        lists[Patch].Add(Matrix4x4.TRS(new Vector3(p.X/1000f,terrain.HeightAt(p)/1000f,p.Z/1000f),Quaternion.identity,new Vector3(width,2.4f,width)));
+                        patches++;
+                    }
+                    batches[i] = new Matrix4x4[BatchKinds][];
+                    for (int k = 0; k < BatchKinds; k++) batches[i][k] = lists[k].ToArray();
+                }
+                StrategicPatchCount = patches;
             }
-            StrategicPatchCount = patches;
+            catch
+            {
+                try { Dispose(); }
+                catch (Exception cleanupError) { Debug.LogWarning("Renderer initialization cleanup failed: " + cleanupError.Message); }
+                throw;
+            }
         }
 
         /// <summary>Keep original cards square in source pixels; leave unsupported grass on the existing path.</summary>
@@ -305,9 +314,13 @@ namespace Aoc.Prototype
                 if (distantMaterials[i] != materials[i]) EnvironmentPalette.Animate(distantMaterials[i], phase, strength, light);
         }
 
+        private bool disposed;
+
         /// <summary>Destroy all renderer-owned resources when the match scene is unloaded.</summary>
         public void Dispose()
         {
+            if (disposed) return;
+            disposed = true;
             if (classicCard != null) UnityEngine.Object.Destroy(classicCard);
             if (localFoliage != null) UnityEngine.Object.Destroy(localFoliage);
             if (classicShadow != null) UnityEngine.Object.Destroy(classicShadow);

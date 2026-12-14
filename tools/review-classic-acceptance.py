@@ -128,7 +128,7 @@ def unity_report(path, minimum):
                 and all(value >= 0 for value in counts.values())
                 and counts["passed"] >= minimum and counts["failed"] == 0
                 and counts["total"] == sum(counts[key] for key in ("passed", "failed", "skipped", "inconclusive"))
-                and not any(case.get("result") == "Failed" for case in report.iter("test-case"))
+                and _runner.unity_case_counts_match(report, counts)
                 and not any(suite.find("failure") is not None for suite in report.iter("test-suite")))
     except (OSError, ValueError, KeyError, ET.ParseError):
         return False

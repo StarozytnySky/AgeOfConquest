@@ -37,6 +37,8 @@ class ContinuationTests(unittest.TestCase):
 
     def write_unity_fixture(self, directory, mode, passed=400, failed=0, result="Passed", body=""):
         directory.mkdir(parents=True, exist_ok=True)
+        if not body and not failed:
+            body = "".join(f'<test-case id="{i}" result="Passed"/>' for i in range(passed))
         (directory / (mode + ".xml")).write_text(
             f'<test-run total="{passed + failed}" passed="{passed}" failed="{failed}" '
             f'skipped="0" inconclusive="0" result="{result}">{body}</test-run>', encoding="utf-8")

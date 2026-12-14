@@ -25,6 +25,22 @@ def matching_observable_state(first, second):
 UNITY_TEST_MODES = (("EditMode", 339), ("PlayMode", 26))
 
 
+def unity_case_counts_match(root, counts):
+    """Check individual NUnit cases against the summary; counts alone are not evidence."""
+    observed = dict.fromkeys(("passed", "failed", "skipped", "inconclusive"), 0)
+    identities = set()
+    for case in root.iter("test-case"):
+        identity = case.get("id") or case.get("fullname")
+        result = (case.get("result") or "").lower()
+        if not identity or identity in identities or result not in observed:
+            return False
+        identities.add(identity)
+        observed[result] += 1
+        if case.find("failure") is not None:
+            return False
+    return all(observed[key] == counts[key] for key in observed)
+
+
 def unity_test_diagnostics(directory):
     """Summarize fresh NUnit results without treating absent or incomplete XML as success."""
     results = []
@@ -58,7 +74,7 @@ def unity_test_diagnostics(directory):
                         "message": (failure.findtext("message") or "").strip(),
                         "stackTrace": (failure.findtext("stack-trace") or "").strip()})
             if (row["result"] == "Passed" and row["passed"] >= minimum and row["failed"] == 0
-                    and not row["failures"] and row["total"] == sum(row[key] for key in
+                    and not row["failures"] and unity_case_counts_match(root, row) and row["total"] == sum(row[key] for key in
                         ("passed", "failed", "skipped", "inconclusive"))):
                 row["status"] = "passed"
             else:

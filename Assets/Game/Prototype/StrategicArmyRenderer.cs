@@ -31,18 +31,27 @@ namespace Aoc.Prototype
             int maximumQuads = Groups.Capacity * 2 + 16;
             vertices.Capacity = normals.Capacity = maximumQuads * 4;
             foreach (var list in triangles) list.Capacity = maximumQuads * 6;
-            root = new GameObject("Strategic army markers");
-            root.transform.SetParent(parent, false);
-            mesh = new Mesh { name = "Strategic marker batches", indexFormat = IndexFormat.UInt32 };
-            mesh.MarkDynamic();
-            root.AddComponent<MeshFilter>().sharedMesh = mesh;
-            var renderer = root.AddComponent<MeshRenderer>();
-            var materials = new Material[players + 2]; materials[0] = player; materials[1] = opponent; materials[2] = selected; materials[3] = neutral;
-            for (int i = 2; i < players; i++) materials[i + 2] = playerMaterials[i];
-            renderer.sharedMaterials = materials;
-            renderer.shadowCastingMode = ShadowCastingMode.Off;
-            renderer.receiveShadows = false;
-            root.SetActive(false);
+            try
+            {
+                root = new GameObject("Strategic army markers");
+                root.transform.SetParent(parent, false);
+                mesh = new Mesh { name = "Strategic marker batches", indexFormat = IndexFormat.UInt32 };
+                mesh.MarkDynamic();
+                root.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var renderer = root.AddComponent<MeshRenderer>();
+                var materials = new Material[players + 2]; materials[0] = player; materials[1] = opponent; materials[2] = selected; materials[3] = neutral;
+                for (int i = 2; i < players; i++) materials[i + 2] = playerMaterials[i];
+                renderer.sharedMaterials = materials;
+                renderer.shadowCastingMode = ShadowCastingMode.Off;
+                renderer.receiveShadows = false;
+                root.SetActive(false);
+            }
+            catch
+            {
+                try { Dispose(); }
+                catch (Exception cleanupError) { Debug.LogWarning("Renderer initialization cleanup failed: " + cleanupError.Message); }
+                throw;
+            }
         }
 
         /// <summary>Toggle the overview representation without touching the simulation.</summary>
@@ -155,9 +164,13 @@ namespace Aoc.Prototype
             return key >= 0 && picked[key];
         }
 
+        private bool disposed;
+
         /// <summary>Destroy owned mesh and presentation object; shared materials belong to the prototype.</summary>
         public void Dispose()
         {
+            if (disposed) return;
+            disposed = true;
             if (root != null) { root.SetActive(false); UnityEngine.Object.Destroy(root); }
             UnityEngine.Object.Destroy(mesh);
         }
