@@ -235,14 +235,17 @@ namespace Aoc.Simulation
                     break;
                 case OrderKind.HeroAttack:
                     if (!TryGetUnit(order.TargetId, out UnitState target) || !IsHostile(order.Faction, target.Faction) || !CanSeeUnit(order.Faction, target)) break;
-                    CancelTactical(heroId);
-                    ApplyHeroAttack(heroId, target);
+                    // Resolve the current roster at execution, including attachments earlier
+                    // in this tick. Both direct and contextual attacks share one tactical plan.
+                    var attackIds = new List<int> { heroId };
                     if (squad != null)
-                    {
-                        foreach (int member in squad.Members) { CancelTactical(member); ApplyHeroAttack(member, target); }
-                        MoveHeroSupport(heroId, squad, target.Position);
-                        ResumeHeroFollow(heroId, squad, true);
-                    }
+                        foreach (int member in squad.Members)
+                            if (OwnsLivingUnit(order.Faction, member)) attackIds.Add(member);
+                    attackIds.Sort();
+                    ApplyTacticalOrder(new Order { Kind = OrderKind.Tactical, Faction = order.Faction,
+                        Controller = order.Faction, UnitId = heroId, Members = attackIds.ToArray(),
+                        Tactical = new TacticalStep { Mode = TacticalOrderMode.AttackTarget,
+                            Target = target.Id, Destination = target.Position } });
                     break;
             }
         }
@@ -338,6 +341,123 @@ namespace Aoc.Simulation
             var positions = HeroFormationGeometry.Place(World, navigation, hero.Position, center, support, HeroFormation.HorseWings, NativePlan != null);
             for (int i = 0; i < support.Count; i++)
                 if (positions[i + 1].HasValue) ApplyMoveTo(support[i].Id, positions[i + 1].Value, 0);
+        }
+
+        /// <summary>Ranged descendants in the original land roster receive an explicit unit target.</summary>
+        internal static bool UsesExplicitHeroAttack(ClassicUnitClass id) =>
+            id == ClassicUnitClass.GArcher || id == ClassicUnitClass.RArcher || id == ClassicUnitClass.TeutonArcher;
+
+        /// <summary>Keep the reached formation position as a guard anchor, without changing membership.</summary>
+        private void SetHeroStanding(int id)
+        {
+            if (!unitSlots.TryGetValue(id, out int slot)) return;
+            UnitState unit = units[slot];
+            if (!unit.OnField || unit.TargetId >= 0 || unit.AttackWindup > 0) return;
+            unit.TacticalMode = TacticalOrderMode.StandGround;
+            unit.TacticalDestination = unit.Destination = unit.Position;
+            unit.SquadMoveSpeed = 0;
+            units[slot] = unit;
+        }
+
+        /// <summary>Number of uncached army-wide target searches in the last combat phase.</summary>
+        public int HeroSightScansLastTick { get; private set; }
+
+        /// <summary>Number of observer-level spatial queries in the last combat phase.</summary>
+        public int HeroSightObserversLastTick { get; private set; }
+
+        // Cache is rebuilt each combat phase; it is derived from the current spatial snapshot.
+        private readonly Dictionary<(int Hero, bool CombatOnly), int> heroSightTargets =
+            new Dictionary<(int Hero, bool CombatOnly), int>();
+
+        /// <summary>Identify a commander-controlled advance, never an ordinary selection or detached order.</summary>
+        private bool TryCoordinatedAdvance(UnitState unit, out int hero)
+        {
+            hero = -1;
+            if (unit.TacticalMode != TacticalOrderMode.AttackMove ||
+                !tacticalOwners.TryGetValue(unit.Id, out TacticalPlan plan) || !plan.HeroCoordinated ||
+                plan.Current.Mode != TacticalOrderMode.AttackMove || !OwnsTactical(plan, plan.Hero)) return false;
+            hero = plan.Hero;
+            return true;
+        }
+
+        private readonly Dictionary<(int Hero, int Target), bool> heroPursuitVisibility =
+            new Dictionary<(int Hero, int Target), bool>();
+
+        /// <summary>Keep autonomous pursuit within actual army sight, including with fog disabled.</summary>
+        private bool HeroPursuitInSight(int heroId, UnitState target)
+        {
+            var key = (heroId, target.Id);
+            if (heroPursuitVisibility.TryGetValue(key, out bool cached)) return cached;
+            bool visible = false;
+            if (TryGetUnit(heroId, out UnitState hero) && hero.OnField && CanSeeUnit(hero.Faction, target))
+            {
+                visible = WithinTacticalSight(hero, target);
+                var squad = heroSquads.Find(heroId);
+                if (!visible && squad != null)
+                    foreach (int id in squad.Members)
+                        if (followingMembers.Contains(id) && TryGetUnit(id, out UnitState member) &&
+                            member.OnField && member.Faction == hero.Faction && WithinTacticalSight(member, target))
+                        { visible = true; break; }
+            }
+            heroPursuitVisibility[key] = visible;
+            return visible;
+        }
+
+        /// <summary>Test one observer against its effective tactical sight radius.</summary>
+        private bool WithinTacticalSight(UnitState observer, UnitState target)
+        {
+            int sight = TacticalSight(observer);
+            return observer.Position.DistanceSquared(target.Position) <= (long)sight * sight;
+        }
+
+        /// <summary>Check autonomous pursuit separately from explicit attack orders.</summary>
+        private bool AutonomousPursuitInSight(UnitState unit, UnitState target)
+        {
+            if (TryCoordinatedAdvance(unit, out int hero)) return HeroPursuitInSight(hero, target);
+            if (unit.TacticalMode == TacticalOrderMode.Engage)
+            {
+                int commander = heroSquads.Commander(unit.Id);
+                if (commander >= 0) return HeroPursuitInSight(commander, target);
+            }
+            return WithinTacticalSight(unit, target);
+        }
+
+        /// <summary>Approximate BestTargetInSquadSight from the union of living field members' sight.
+        /// One search per commander and filter per combat tick; stable IDs break distance ties.</summary>
+        private int FindHeroSightTarget(int heroId, bool combatOnly)
+        {
+            var key = (heroId, combatOnly);
+            if (heroSightTargets.TryGetValue(key, out int cached)) return cached;
+            HeroSightScansLastTick++;
+            int bestSlot = -1;
+            long bestDistance = long.MaxValue;
+            if (TryGetUnit(heroId, out UnitState hero) && hero.OnField)
+            {
+                ConsiderHeroSight(hero, hero.Position, combatOnly, ref bestSlot, ref bestDistance);
+                var squad = heroSquads.Find(heroId);
+                if (squad != null)
+                    foreach (int id in squad.Members)
+                        if (followingMembers.Contains(id) && TryGetUnit(id, out UnitState member) &&
+                            member.OnField && member.Faction == hero.Faction)
+                            ConsiderHeroSight(member, hero.Position, combatOnly, ref bestSlot, ref bestDistance);
+            }
+            heroSightTargets[key] = bestSlot;
+            return bestSlot;
+        }
+
+        /// <summary>Consider a visible enemy observed by one army member.</summary>
+        private void ConsiderHeroSight(UnitState observer, Position anchor, bool combatOnly, ref int bestSlot, ref long bestDistance)
+        {
+            observer.TargetId = -1;
+            HeroSightObserversLastTick++;
+            int candidate = FindEnemy(observer, TacticalSight(observer), combatOnly);
+            if (candidate < 0) return;
+            UnitState target = units[candidate];
+            if (!CanSeeUnit(observer.Faction, target)) return;
+            long distance = anchor.DistanceSquared(target.Position);
+            if (distance < bestDistance || distance == bestDistance &&
+                (bestSlot < 0 || target.Id < units[bestSlot].Id))
+            { bestSlot = candidate; bestDistance = distance; }
         }
 
         /// <summary>Combatants attack normally; support has its own staging order.</summary>

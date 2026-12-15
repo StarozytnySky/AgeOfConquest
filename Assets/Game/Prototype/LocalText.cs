@@ -11,7 +11,7 @@ namespace Aoc.Prototype
     {
         private static readonly Dictionary<string, string> Polish = new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            ["Move"] = "Ruch", ["Attack"] = "Atak", ["Attack target"] = "Atak celu", ["Patrol"] = "Patrol", ["Stand ground"] = "Utrzymaj pozycję", ["Orders"] = "Rozkazy", ["Right-click destination (Shift queues)"] = "PPM na cel (Shift kolejkuje)",
+            ["Move"] = "Ruch", ["Attack"] = "Atak", ["Attack target"] = "Atak celu", ["Engage"] = "Podejmij walkę", ["Patrol"] = "Patrol", ["Stand ground"] = "Utrzymaj pozycję", ["Orders"] = "Rozkazy", ["Right-click destination (Shift queues)"] = "PPM na cel (Shift kolejkuje)",
             ["Squad"] = "Oddział", ["Commander"] = "Dowódca", ["Attach"] = "Przyłącz", ["Detach"] = "Odłącz",
             ["Formation"] = "Formacja", ["Select army"] = "Oddział", ["Horse Wings"] = "Skrzydła jazdy",
             ["Ranged Wings"] = "Skrzydła strzelców", ["Line"] = "Linia", ["Block"] = "Blok",

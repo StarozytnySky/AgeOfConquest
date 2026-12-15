@@ -218,6 +218,13 @@ namespace Aoc.Tests
             match.QueueHeroAttach(0, 0, new[] { 1, 2 });
             match.Step();
             UnitState target = store[9]; target.Health = 1; store[9] = target;
+            // Keep this a single-target recovery fixture: Engage may legitimately
+            // acquire a different visible enemy instead of reforming immediately.
+            for (int i = 10; i < store.Count; i++)
+            {
+                UnitState other = store[i];
+                if (other.Faction == 1) { other.RitualHidden = true; store[i] = other; }
+            }
             match.QueueTacticalAttack(0, new[] { 0, 1, 2 }, 9, hero: 0);
             movement.Enabled = true;
             for (int i = 0; i < 40 && match.TryGetUnit(9, out _); i++) match.Step();
@@ -227,6 +234,31 @@ namespace Aoc.Tests
             Assert.That(match.HeroCommander(0, 1), Is.EqualTo(0));
             Assert.That(match.UnitAt(1).TargetId, Is.EqualTo(-1));
             Assert.That(match.UnitAt(1).Destination, Is.Not.EqualTo(match.UnitAt(2).Destination));
+        }
+
+        /// <summary>Advance considers the native maxattack value, not just visual class or weapon implementation.</summary>
+        [TestCase(ClassicUnitClass.Peasant, false)]
+        [TestCase(ClassicUnitClass.Wagon, false)]
+        [TestCase(ClassicUnitClass.GSwordsman, true)]
+        [TestCase(ClassicUnitClass.GDruid, true)]
+        public void AdvanceUsesNativeAttackValue(ClassicUnitClass id, bool expected)
+        {
+            Assert.That(Match.HasNativeAttackValue(new UnitState { ClassId = id }), Is.EqualTo(expected));
+        }
+
+        /// <summary>Spatial acquisition ignores passive targets when requested by an advance.</summary>
+        [Test]
+        public void SpatialAdvanceFindsArmedEnemyBehindPassiveTarget()
+        {
+            using var store = new ManagedUnitStore();
+            // The grid works on authoritative field slots, not the presentation's archetype.
+            store.Add(new UnitState { Id = 0, Faction = 0, Health = 100, ClassId = ClassicUnitClass.Hero, Position = default });
+            store.Add(new UnitState { Id = 1, Faction = 1, Health = 100, ClassId = ClassicUnitClass.Peasant, Position = new Position(100, 0) });
+            store.Add(new UnitState { Id = 2, Faction = 1, Health = 100, ClassId = ClassicUnitClass.GSwordsman, Position = new Position(300, 0) });
+            var spatial = new SpatialGrid(3, WorldLayout.Prototype);
+            spatial.Rebuild(store);
+            Assert.That(spatial.FindEnemy(store, store[0], 1000), Is.EqualTo(1));
+            Assert.That(spatial.FindEnemy(store, store[0], 1000, combatOnly: true), Is.EqualTo(2));
         }
 
         /// <summary>A patrol visits its destination and returns to the original location repeatedly.</summary>

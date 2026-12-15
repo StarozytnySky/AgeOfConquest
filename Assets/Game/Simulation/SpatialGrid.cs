@@ -59,7 +59,7 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Find nearest hostile; ties preserve lowest stable ID regardless of cell traversal.</summary>
-        public int FindEnemy(IUnitStore units, UnitState source, int range, WorldFog fog = null, bool ceasefire = false, int hostileMask = -1, int minimumRange = 0)
+        public int FindEnemy(IUnitStore units, UnitState source, int range, WorldFog fog = null, bool ceasefire = false, int hostileMask = -1, int minimumRange = 0, bool combatOnly = false)
         {
             if (ceasefire) return -1;
             hostileMask &= ~(1 << source.Faction);
@@ -77,6 +77,7 @@ namespace Aoc.Simulation
                 {
                     UnitState target = units[i];
                     if (!target.OnField || target.RitualHidden || target.Faction == source.Faction || (hostileMask & (1 << target.Faction)) == 0 || (fog != null && !fog.CanSee(source.Faction, target))) continue;
+                    if (combatOnly && !Match.HasNativeAttackValue(target)) continue;
                     long distance = source.Position.DistanceSquared(target.Position);
                     if (distance >= (long)minimumRange * minimumRange && distance <= best && (result < 0 || distance < best || target.Id < units[result].Id))
                     {

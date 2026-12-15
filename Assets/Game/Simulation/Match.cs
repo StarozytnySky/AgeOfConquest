@@ -881,6 +881,7 @@ namespace Aoc.Simulation
             // All positions still come from the same snapshot, independent of traversal order.
             navigation?.BeginTick(); waterNavigation?.BeginTick();
             gateApproachUnits.Clear();
+            heroPursuitVisibility.Clear();
             int count = units.Count;
             int first = count == 0 ? 0 : routeCursor % count, firstDeferred = -1;
             for (int offset = 0; offset < count; offset++)
@@ -899,7 +900,8 @@ namespace Aoc.Simulation
                     {
                         if (!TryGetUnit(unit.TargetId, out UnitState target) || !CanSeeUnit(unit.Faction, target) || !IsHostile(unit.Faction, target.Faction) ||
                             unit.TacticalMode == TacticalOrderMode.StandGround && !InsideGuardArea(unit, target) ||
-                            (unit.TacticalMode == TacticalOrderMode.AttackMove || unit.TacticalMode == TacticalOrderMode.Patrol) && unit.Position.DistanceSquared(target.Position) > (long)TacticalSight(unit) * TacticalSight(unit))
+                            (unit.TacticalMode == TacticalOrderMode.AttackMove || unit.TacticalMode == TacticalOrderMode.Patrol ||
+                             unit.TacticalMode == TacticalOrderMode.Engage) && !AutonomousPursuitInSight(unit, target))
                         {
                             unit.TargetId = -1;
                             // Pursue only the last observed location, never a hidden or retired target.
@@ -993,7 +995,11 @@ namespace Aoc.Simulation
         private void ResolveCombat()
         {
             Array.Clear(damage, 0, units.Count);
-            if (ClassicRules) classicHits.Clear();
+            if (ClassicRules)
+            {
+                classicHits.Clear(); heroSightTargets.Clear();
+                HeroSightScansLastTick = HeroSightObserversLastTick = 0;
+            }
             for (int i = 0; i < units.Count; i++)
             {
                 UnitState unit = units[i];
@@ -1053,9 +1059,20 @@ namespace Aoc.Simulation
                 unit.AttackWindup = 0; unit.PendingAttackTarget = -1;
                 return;
             }
-            if ((unit.TacticalMode == TacticalOrderMode.AttackMove || unit.TacticalMode == TacticalOrderMode.Patrol) && unit.TargetId < 0)
+            if ((unit.TacticalMode == TacticalOrderMode.AttackMove || unit.TacticalMode == TacticalOrderMode.Patrol ||
+                unit.TacticalMode == TacticalOrderMode.Engage) && unit.TargetId < 0)
             {
-                int nearby = (Tick + unit.Id) % 5 == 0 ? FindEnemy(unit, TacticalSight(unit)) : unit.Cooldown == 0 ? FindEnemy(unit, spec.Range) : -1;
+                int nearby;
+                if (unit.TacticalMode == TacticalOrderMode.Engage)
+                {
+                    int commander = heroSquads.Commander(unit.Id);
+                    nearby = commander >= 0 ? FindHeroSightTarget(commander, false) : FindEnemy(unit, TacticalSight(unit));
+                }
+                else if (TryCoordinatedAdvance(unit, out int advanceHero))
+                    nearby = (Tick + (long)advanceHero) % 5 == 0 ? FindHeroSightTarget(advanceHero, true) :
+                        unit.Cooldown == 0 ? FindEnemy(unit, spec.Range, true) : -1;
+                else
+                    nearby = (Tick + unit.Id) % 5 == 0 ? FindEnemy(unit, TacticalSight(unit)) : unit.Cooldown == 0 ? FindEnemy(unit, spec.Range) : -1;
                 if (nearby >= 0) { unit.TargetId = units[nearby].Id; unit.Destination = units[nearby].Position; }
             }
             if (unit.AttackWindup > 0)
@@ -1092,7 +1109,8 @@ namespace Aoc.Simulation
                 }
             }
             if (unit.Cooldown != 0) return;
-            if (unit.TacticalMode == TacticalOrderMode.AttackTarget || unit.TacticalMode == TacticalOrderMode.AttackMove || unit.TacticalMode == TacticalOrderMode.Patrol || guard && unit.TargetId >= 0)
+            if (unit.TacticalMode == TacticalOrderMode.AttackTarget || unit.TacticalMode == TacticalOrderMode.AttackMove || unit.TacticalMode == TacticalOrderMode.Patrol ||
+                unit.TacticalMode == TacticalOrderMode.Engage || guard && unit.TargetId >= 0)
             {
                 if (!unitSlots.TryGetValue(unit.TargetId, out candidate) || !CanSeeUnit(unit.Faction, units[candidate]) || !IsHostile(unit.Faction, units[candidate].Faction) || unit.Position.DistanceSquared(units[candidate].Position) > (long)spec.Range * spec.Range) return;
             }
@@ -1262,21 +1280,26 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Find a target dense slot, breaking equal-distance ties by permanent ID.</summary>
-        private int FindEnemy(UnitState source, int range)
+        internal static bool HasNativeAttackValue(UnitState unit) => unit.ClassId == ClassicUnitClass.Legacy ?
+            Balance.Get(unit.Kind).Damage > 0 : ClassicUnitCatalog.Get(unit.ClassId).MaxAttack > 0;
+
+        private int FindEnemy(UnitState source, int range, bool combatOnly = false)
         {
             long best = (long)range * range;
             if (unitSlots.TryGetValue(source.TargetId, out int targetSlot))
             {
                 UnitState explicitTarget = units[targetSlot];
                 if (explicitTarget.Alive && IsHostile(source.Faction, explicitTarget.Faction) &&
-                    (!ClassicRules || CanSeeUnit(source.Faction, explicitTarget)) && source.Position.DistanceSquared(explicitTarget.Position) <= best) return targetSlot;
+                    (!ClassicRules || CanSeeUnit(source.Faction, explicitTarget)) && (!combatOnly || HasNativeAttackValue(explicitTarget)) &&
+                    source.Position.DistanceSquared(explicitTarget.Position) <= best) return targetSlot;
             }
-            if (useSpatialGrid) return grid.FindEnemy(units, source, range, ClassicRules ? Fog : null, hostileMask: HostileMask(source.Faction));
+            if (useSpatialGrid) return grid.FindEnemy(units, source, range, ClassicRules ? Fog : null, hostileMask: HostileMask(source.Faction), combatOnly: combatOnly);
             int result = -1;
             for (int i = 0; i < units.Count; i++)
             {
                 UnitState target = units[i];
-                if (!target.OnField || !IsHostile(source.Faction, target.Faction) || (ClassicRules && !CanSeeUnit(source.Faction, target))) continue;
+                if (!target.OnField || !IsHostile(source.Faction, target.Faction) || (ClassicRules && !CanSeeUnit(source.Faction, target)) ||
+                    combatOnly && !HasNativeAttackValue(target)) continue;
                 long distance = source.Position.DistanceSquared(target.Position);
                 if (distance <= best && (result < 0 || distance < best || target.Id < units[result].Id))
                 {

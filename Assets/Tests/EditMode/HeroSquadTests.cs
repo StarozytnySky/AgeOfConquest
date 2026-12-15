@@ -706,17 +706,100 @@ namespace Aoc.Tests
         [Test]
         public void AttackFansOutAndRejectsFriendlyTargets()
         {
-            using var match = new Match(classicRules: true);
+            var store = new ManagedUnitStore();
+            using var match = new Match(classicRules: true, unitStore: store);
+            var melee = store[1]; melee.ClassId = ClassicUnitClass.GSwordsman; store[1] = melee;
+            var archer = store[2]; archer.ClassId = ClassicUnitClass.GArcher; store[2] = archer;
             match.QueueHeroAttach(0, 0, new[] { 1, 2 });
             match.QueueHeroAttack(0, 0, 1);
             match.Step();
             Assert.That(match.UnitAt(0).TargetId, Is.EqualTo(-1));
+            var enemy = store[9];
+            enemy.Position = enemy.Destination = new Position(store[0].Position.X + 6000, store[0].Position.Z);
+            store[9] = enemy;
             match.QueueHeroAttack(0, 0, 9);
             match.Step();
             Assert.That(match.UnitAt(0).TargetId, Is.EqualTo(9));
-            Assert.That(match.UnitAt(1).TargetId, Is.EqualTo(9));
+            Assert.That(match.GetTacticalMode(0, 1), Is.EqualTo(TacticalOrderMode.Engage));
+            Assert.That(match.GetTacticalMode(0, 2), Is.EqualTo(TacticalOrderMode.AttackTarget));
             Assert.That(match.UnitAt(2).TargetId, Is.EqualTo(9));
             Assert.That(match.UnitAt(3).TargetId, Is.EqualTo(-1));
+        }
+
+        /// <summary>A distant visible target starts a formation approach before individual engagement.</summary>
+        [Test]
+        public void DistantHeroAttackMarchesBeforeFanOut()
+        {
+            using var match = new Match(classicRules: true);
+            match.QueueHeroAttach(0, 0, new[] { 1, 2 });
+            match.QueueHeroAttack(0, 0, 9);
+            match.Step();
+            Assert.That(match.GetTacticalMode(0, 0), Is.EqualTo(TacticalOrderMode.Move));
+            Assert.That(match.UnitAt(0).TargetId, Is.EqualTo(-1));
+            Assert.That(match.UnitAt(1).SquadMoveSpeed, Is.GreaterThan(0));
+            Assert.That(match.UnitAt(1).Destination, Is.Not.EqualTo(match.UnitAt(2).Destination));
+        }
+
+        /// <summary>A hidden target cannot keep driving the staged formation approach.</summary>
+        [Test]
+        public void HiddenTargetCancelsHeroAttackApproach()
+        {
+            var store = new ManagedUnitStore();
+            using var match = new Match(classicRules: true, unitStore: store);
+            match.QueueHeroAttach(0, 0, new[] { 1, 2 });
+            match.QueueHeroAttack(0, 0, 9);
+            match.Step();
+            var oldGoal = match.UnitAt(0).Destination;
+            UnitState target = store[9]; target.RitualHidden = true; store[9] = target;
+            match.Step();
+            Assert.That(match.UnitAt(0).TargetId, Is.EqualTo(-1));
+            Assert.That(match.UnitAt(0).Destination, Is.Not.EqualTo(oldGoal));
+            Assert.That(match.UnitAt(1).TargetId, Is.EqualTo(-1));
+        }
+
+        /// <summary>Native ranged ancestry is separate from the renderer's Archer or Cavalry archetype.</summary>
+        [TestCase(ClassicUnitClass.GArcher, true)]
+        [TestCase(ClassicUnitClass.RArcher, true)]
+        [TestCase(ClassicUnitClass.TeutonArcher, true)]
+        [TestCase(ClassicUnitClass.GDruid, false)]
+        [TestCase(ClassicUnitClass.RPriest, false)]
+        [TestCase(ClassicUnitClass.GHorseman, false)]
+        [TestCase(ClassicUnitClass.RScout, false)]
+        public void HeroAttackUsesNativeRangedAncestry(ClassicUnitClass id, bool expected)
+        {
+            Assert.That(Match.UsesExplicitHeroAttack(id), Is.EqualTo(expected));
+        }
+
+        /// <summary>An ordinary selection does not receive hero-specific engagement commands.</summary>
+        [Test]
+        public void OrdinaryAttackKeepsExplicitTarget()
+        {
+            using var match = new Match(classicRules: true);
+            Assert.That(match.QueueTacticalAttack(0, new[] { 1, 2 }, 9), Is.True);
+            match.Step();
+            Assert.That(match.GetTacticalMode(0, 1), Is.EqualTo(TacticalOrderMode.AttackTarget));
+            Assert.That(match.GetTacticalMode(0, 2), Is.EqualTo(TacticalOrderMode.AttackTarget));
+            Assert.That(match.UnitAt(1).TargetId, Is.EqualTo(9));
+            Assert.That(match.UnitAt(2).TargetId, Is.EqualTo(9));
+        }
+
+        /// <summary>A late follower must not reset the existing commander's destination.</summary>
+        [Test]
+        public void LateAttachmentPreservesActiveMarch()
+        {
+            using var match = new Match(classicRules: true);
+            match.QueueHeroAttach(0, 0, new[] { 1 });
+            var goal = new Position(-12000, 6000);
+            Assert.That(match.QueueHeroMove(0, 0, goal), Is.True);
+            match.Step();
+            Position commanderGoal = match.UnitAt(0).Destination;
+            Position existingSlot = match.UnitAt(1).Destination;
+            match.QueueHeroAttach(0, 0, new[] { 2 });
+            for (int i = 0; i < 10; i++) match.Step();
+            Assert.That(match.HeroCommander(0, 2), Is.EqualTo(0));
+            Assert.That(match.UnitAt(0).Destination, Is.EqualTo(commanderGoal));
+            Assert.That(match.UnitAt(1).Destination, Is.EqualTo(existingSlot));
+            Assert.That(match.UnitAt(2).Destination, Is.Not.EqualTo(match.UnitAt(0).Position));
         }
 
         /// <summary>Two full armies can be filled from real spawned classes without global faction limits.</summary>

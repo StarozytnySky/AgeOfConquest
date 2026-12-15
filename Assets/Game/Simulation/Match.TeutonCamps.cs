@@ -385,6 +385,7 @@ namespace Aoc.Simulation
                 if (!NeutralLandTarget(unit) || owner >= 0 && !IsHostile(unit.Faction,owner) || unit.Cooldown != 0 || unit.AttackWindup != 0 ||
                     unit.TargetId >= 0 || IsEliminated(unit.Faction) || !ClassicCombat.CanAttack(unit.ClassId) || IsChannelingRitual(unit.Id) ||
                     unit.TacticalMode == TacticalOrderMode.Move || unit.TacticalMode == TacticalOrderMode.AttackTarget ||
+                    unit.TacticalMode == TacticalOrderMode.Engage ||
                     captureOrders.ContainsKey(unit.Id) || structureAttacks.ContainsKey(unit.Id) ||
                     (Fog != null && Fog.At(unit.Faction,point) != FogState.Visible)) continue;
                 int range = GetUnitSpec(unit).Range;

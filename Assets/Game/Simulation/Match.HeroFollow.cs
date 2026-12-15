@@ -30,6 +30,51 @@ namespace Aoc.Simulation
             if (reform) dirtyHeroFormations.Add(hero); else dirtyHeroFormations.Remove(hero);
         }
 
+        /// <summary>Require a full set of slots anchored at the current commander.</summary>
+        private static bool CompleteIdleSlots(Position?[] slots, Position anchor)
+        {
+            if (slots.Length == 0 || !slots[0].HasValue || !slots[0].Value.Equals(anchor)) return false;
+            foreach (Position? slot in slots) if (!slot.HasValue) return false;
+            return true;
+        }
+
+        /// <summary>Refresh a late follower's trailing point without restarting the army's movement plan.</summary>
+        private void UpdateLateFollower(UnitState hero, UnitState member)
+        {
+            Position heading = HeroFormationGeometry.Heading(hero.Position, hero.Destination);
+            int gap = HeroFormationGeometry.FormationRadius(hero, NativePlan != null) +
+                HeroFormationGeometry.FormationRadius(member, NativePlan != null);
+            Position trailing = World.Clamp(new Position(
+                hero.Position.X - (int)((long)heading.X * gap / HeroFormationGeometry.HeadingScale),
+                hero.Position.Z - (int)((long)heading.Z * gap / HeroFormationGeometry.HeadingScale)));
+            if (navigation != null && !navigation.IsWalkable(trailing)) trailing = hero.Position;
+            if (navigation != null && !navigation.IsWalkable(trailing)) return;
+            int refresh = Math.Max(1, gap / 3);
+            // Do not repeatedly reset an unchanged route or an already satisfied approach.
+            if (member.Destination.DistanceSquared(trailing) <= (long)refresh * refresh) return;
+            ApplyMoveTo(member.Id, trailing, 0);
+            SetDirectHeroMarchMode(member.Id);
+        }
+
+        /// <summary>Direct hero marches and idle reassembly install standing orders only at reached slots.</summary>
+        private void FinishDirectHeroMarch(UnitState hero, HeroSquadRoster.Squad squad)
+        {
+            if (tacticalOwners.ContainsKey(hero.Id) || !hero.OnField || hero.TargetId >= 0 ||
+                hero.AttackWindup > 0 || !hero.Position.Equals(hero.Destination)) return;
+            bool complete = true, hasFollower = false;
+            foreach (int id in squad.Members)
+            {
+                if (!followingMembers.Contains(id) || !TryGetUnit(id, out UnitState member) || !member.OnField ||
+                    tacticalOwners.ContainsKey(id)) continue;
+                hasFollower = true;
+                if (member.TacticalMode == TacticalOrderMode.Move && member.Position.Equals(member.Destination))
+                    SetHeroStanding(id);
+                else if (member.TargetId >= 0 || member.AttackWindup > 0 || !member.Position.Equals(member.Destination))
+                    complete = false;
+            }
+            if (hasFollower && complete && hero.TacticalMode == TacticalOrderMode.Move) SetHeroStanding(hero.Id);
+        }
+
         /// <summary>Reassemble dirty idle squads; newly attached soldiers approach a marching commander without overriding his active formation.</summary>
         private void UpdateHeroFollow()
         {
@@ -41,30 +86,35 @@ namespace Aoc.Simulation
                 if (!TryGetUnit(heroId, out UnitState hero) || !hero.Alive || squad == null || squad.Members.Count == 0)
                 { retiredFollowHeroes.Add(heroId); continue; }
                 if (tacticalOwners.TryGetValue(heroId, out TacticalPlan heroPlan) && heroPlan.Current.HeroCombatReposition) continue;
-                if (!dirtyHeroFormations.Contains(heroId)) continue;
                 if (hero.TrainingPartnerId >= 0) continue;
-                bool busy = hero.TargetId >= 0 || hero.AttackWindup > 0 || !hero.Position.Equals(hero.Destination) || tacticalOwners.ContainsKey(heroId);
+                if (!dirtyHeroFormations.Contains(heroId))
+                {
+                    FinishDirectHeroMarch(hero, squad);
+                    continue;
+                }
+                bool marching = hero.TargetId < 0 && hero.AttackWindup == 0 && !hero.Position.Equals(hero.Destination);
+                bool busy = hero.TargetId >= 0 || hero.AttackWindup > 0 || marching || tacticalOwners.ContainsKey(heroId);
                 followScratch.Clear();
                 foreach (int id in squad.Members)
                 {
-                    if (!followingMembers.Contains(id) || !TryGetUnit(id, out UnitState member) || !member.Alive) continue;
+                    if (!followingMembers.Contains(id) || !TryGetUnit(id, out UnitState member) || !member.OnField) continue;
                     if (member.TargetId >= 0 || member.AttackWindup > 0 || member.TrainingPartnerId >= 0 || tacticalOwners.ContainsKey(id))
                     { busy = true; continue; }
                     followScratch.Add(member);
-                    // Ordinary march owners already have proper relative slots. A newly attached
-                    // follower without such a slot approaches the current (not hidden) hero position.
-                    if (busy && hero.TargetId < 0 && member.SquadMoveSpeed == 0 && member.Position.DistanceSquared(hero.Position) > 4500L * 4500 &&
-                        (navigation == null || navigation.IsWalkable(hero.Position))) ApplyMoveTo(id, hero.Position, 0);
+                    // Members already assigned a march slot keep it. A late attachment
+                    // follows a trailing point instead of repeatedly targeting the commander's body.
+                    if (marching && member.SquadMoveSpeed == 0) UpdateLateFollower(hero, member);
                 }
                 if (busy || followScratch.Count == 0) continue;
                 if (squad.Formation == HeroFormation.Block)
                     followScratch.Sort((a, b) => { int role = ClassicCombat.CanAttack(a.ClassId).CompareTo(ClassicCombat.CanAttack(b.ClassId)); return role != 0 ? role : a.Id.CompareTo(b.Id); });
                 Position?[] slots = HeroFormationGeometry.Place(World, navigation, hero.Position, hero.Position, followScratch, squad.Formation, NativePlan != null);
-                // The idle commander never moves to an alternate formation anchor.
-                if (!slots[0].HasValue || !slots[0].Value.Equals(hero.Position)) continue;
-                bool complete = true;
-                foreach (Position? slot in slots) if (!slot.HasValue) { complete = false; break; }
-                if (!complete) continue;
+                // Try physical-radius spacing when full formation spacing is unavailable.
+                // Neither variant may move the idle commander to an alternate anchor.
+                if (!CompleteIdleSlots(slots, hero.Position))
+                    slots = HeroFormationGeometry.Place(World, navigation, hero.Position, hero.Position,
+                        followScratch, squad.Formation, NativePlan != null, compact: true);
+                if (!CompleteIdleSlots(slots, hero.Position)) continue;
                 // Reassembly after combat uses the same role-compatible slot assignment
                 // as a new march, rather than sending soldiers across each other's paths.
                 var origins = new Position[followScratch.Count];
@@ -78,7 +128,11 @@ namespace Aoc.Simulation
                     roles[i] = HeroFormationGeometry.SlotRole(member, squad.Formation, NativePlan != null);
                 }
                 FormationSlots.ReduceCrossings(origins, destinations, roles);
-                for (int i = 0; i < followScratch.Count; i++) ApplyMoveTo(followScratch[i].Id, destinations[i], 0);
+                for (int i = 0; i < followScratch.Count; i++)
+                {
+                    ApplyMoveTo(followScratch[i].Id, destinations[i], 0);
+                    SetDirectHeroMarchMode(followScratch[i].Id);
+                }
                 dirtyHeroFormations.Remove(heroId);
             }
             foreach (int id in retiredFollowHeroes) { followingHeroes.Remove(id); dirtyHeroFormations.Remove(id); }

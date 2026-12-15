@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Aoc.Simulation
 {
     /// <summary>Reference command families; None preserves autonomous idle behaviour.</summary>
-    public enum TacticalOrderMode { None, Move, AttackMove, Patrol, StandGround, AttackTarget }
+    public enum TacticalOrderMode { None, Move, AttackMove, Patrol, StandGround, AttackTarget, Engage }
 
     public sealed partial class Match
     {
@@ -16,7 +16,8 @@ namespace Aoc.Simulation
             public readonly Queue<TacticalStep> Pending = new Queue<TacticalStep>();
             public TacticalStep Current;
             public Position PatrolOrigin;
-            public bool Reforming, WasEngaged;
+            public bool Reforming, WasEngaged, HeroCoordinated, HeroAttackApproach;
+            public Position HeroApproachTarget;
             public int HoldUntil;
         }
         private struct TacticalStep
@@ -268,8 +269,9 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Start a finite or persistent step with current validated group membership and geometry.</summary>
-        private bool StartTacticalStep(TacticalPlan plan, TacticalStep step)
+        private bool StartTacticalStep(TacticalPlan plan, TacticalStep step, bool skipHeroApproach = false)
         {
+            bool heroAttackApproach = false;
             if (step.ApproachTarget)
             {
                 if (!TryGetApproachTarget(plan, step.Target, out UnitState approached)) return false;
@@ -291,14 +293,33 @@ namespace Aoc.Simulation
                 bool attackers = false;
                 foreach (int id in plan.Ids) if (TryGetUnit(id, out UnitState unit) && ClassicCombat.CanAttack(unit.ClassId)) { attackers = true; break; }
                 if (!attackers) return false;
-                foreach (int id in plan.Ids)
+                bool armyAttack = CompleteHeroRoster(plan) && !step.FilterClass;
+                if (armyAttack && !skipHeroApproach && plan.Ids.Count > 1 &&
+                    TryGetUnit(plan.Hero, out UnitState commander))
                 {
-                    UnitState unit = units[unitSlots[id]];
-                    if (ClassicCombat.CanAttack(unit.ClassId)) ApplyHeroAttack(id, target);
-                    else ApplyMoveTo(id, unit.Position, 0);
+                    // CK checks native PathTo against sight, then marches until two
+                    // thirds of sight. Direct distance is a conservative proxy here.
+                    int sight = UnitSightDistance(commander);
+                    if (commander.Position.DistanceSquared(target.Position) > (long)sight * sight)
+                    {
+                        Position approach = MovementKernel.Advance(new MovementInput
+                            { From = target.Position, To = commander.Position, Speed = Math.Max(1, sight * 2 / 3) });
+                        heroAttackApproach = ApplyHeroMove(plan.Faction, plan.Hero, approach, heroSquads.Find(plan.Hero));
+                    }
                 }
-                if (CompleteHeroRoster(plan) && heroSquads.Find(plan.Hero) is HeroSquadRoster.Squad squad)
-                { MoveHeroSupport(plan.Hero, squad, target.Position); ResumeHeroFollow(plan.Hero, squad, true); }
+                if (!heroAttackApproach)
+                {
+                    foreach (int id in plan.Ids)
+                    {
+                        UnitState unit = units[unitSlots[id]];
+                        if (!ClassicCombat.CanAttack(unit.ClassId) ||
+                            armyAttack && id != plan.Hero && !UsesExplicitHeroAttack(unit.ClassId))
+                            ApplyMoveTo(id, unit.Position, 0);
+                        else ApplyHeroAttack(id, target);
+                    }
+                    if (CompleteHeroRoster(plan) && heroSquads.Find(plan.Hero) is HeroSquadRoster.Squad squad)
+                    { MoveHeroSupport(plan.Hero, squad, target.Position); ResumeHeroFollow(plan.Hero, squad, true); }
+                }
             }
             else
             {
@@ -317,11 +338,20 @@ namespace Aoc.Simulation
                 }
             }
             bool completeRoster = CompleteHeroRoster(plan);
+            plan.HeroCoordinated = completeRoster;
+            plan.HeroAttackApproach = heroAttackApproach;
+            if (heroAttackApproach) plan.HeroApproachTarget = step.Destination;
             foreach (int id in plan.Ids)
             {
                 if (!completeRoster) SuspendHeroFollow(id);
                 int slot = unitSlots[id]; UnitState unit = units[slot];
-                unit.TacticalMode = step.Mode;
+                unit.TacticalMode = heroAttackApproach ? TacticalOrderMode.Move : step.Mode;
+                // HERO_ATTACK: the commander and Ranged descendants attack the explicit
+                // unit; other combatants engage targets in squad sight. Typed attack keeps
+                // its separate, explicit class-filtered semantics.
+                if (!heroAttackApproach && step.Mode == TacticalOrderMode.AttackTarget && completeRoster && !step.FilterClass && id != plan.Hero)
+                    unit.TacticalMode = !ClassicCombat.CanAttack(unit.ClassId) ? TacticalOrderMode.Move :
+                        UsesExplicitHeroAttack(unit.ClassId) ? TacticalOrderMode.AttackTarget : TacticalOrderMode.Engage;
                 unit.TacticalDestination = unit.Destination;
                 units[slot] = unit;
             }
@@ -354,6 +384,37 @@ namespace Aoc.Simulation
                     if (OwnsTactical(plan, plan.Ids[member])) plan.Ids[keep++] = plan.Ids[member];
                 if (keep < plan.Ids.Count) plan.Ids.RemoveRange(keep, plan.Ids.Count - keep);
                 if (plan.Ids.Count == 0) { tacticalPlans.RemoveAt(index); continue; }
+                if (plan.HeroAttackApproach)
+                {
+                    bool targetValid = TryGetUnit(plan.Current.Target, out UnitState approachedEnemy) &&
+                        IsHostile(plan.Faction, approachedEnemy.Faction) && CanSeeUnit(plan.Faction, approachedEnemy);
+                    if (targetValid)
+                    {
+                        bool ownsCommander = OwnsTactical(plan, plan.Hero) && TryGetUnit(plan.Hero, out _);
+                        bool launch = !ownsCommander;
+                        if (ownsCommander && TryGetUnit(plan.Hero, out UnitState marchingHero))
+                        {
+                            int sight = UnitSightDistance(marchingHero);
+                            int close = Math.Max(1, sight * 2 / 3);
+                            launch = marchingHero.Position.DistanceSquared(approachedEnemy.Position) <= (long)close * close;
+                            bool atAnchor = marchingHero.Position.Equals(marchingHero.Destination);
+                            int refresh = Math.Max(1, sight / 3);
+                            bool moved = approachedEnemy.Position.DistanceSquared(plan.HeroApproachTarget) >= (long)refresh * refresh;
+                            if (!launch && moved && (atAnchor || Tick % 5 == 0))
+                            {
+                                if (StartTacticalStep(plan, plan.Current)) { index++; continue; }
+                                launch = true;
+                            }
+                            else launch |= atAnchor;
+                        }
+                        if (!launch) { index++; continue; }
+                        if (StartTacticalStep(plan, plan.Current, skipHeroApproach: true)) { index++; continue; }
+                    }
+                    // No hidden/dead/friendly target tracking. Stop only participants
+                    // still owned by this plan and allow queued orders or idle reassembly.
+                    StopApproach(plan);
+                    plan.HeroAttackApproach = false;
+                }
                 bool done = true, engaged = false;
                 foreach (int id in plan.Ids)
                 {
@@ -431,7 +492,13 @@ namespace Aoc.Simulation
                     started = StartTacticalStep(plan, next);
                 }
                 if (started) { index++; continue; }
-                foreach (int id in plan.Ids) CancelTactical(id);
+                bool stand = plan.Current.Mode == TacticalOrderMode.Move && plan.HeroCoordinated &&
+                    !plan.Current.ApproachTarget && !plan.Current.HeroCombatReposition && CompleteHeroRoster(plan);
+                foreach (int id in plan.Ids)
+                {
+                    CancelTactical(id);
+                    if (stand) SetHeroStanding(id);
+                }
                 tacticalPlans.RemoveAt(index);
             }
         }
@@ -465,7 +532,7 @@ namespace Aoc.Simulation
         private void EndTacticalPursuit(ref UnitState unit)
         {
             if (unit.TacticalMode == TacticalOrderMode.AttackMove || unit.TacticalMode == TacticalOrderMode.Patrol || unit.TacticalMode == TacticalOrderMode.StandGround) unit.Destination = unit.TacticalDestination;
-            else if (unit.TacticalMode == TacticalOrderMode.AttackTarget) unit.Destination = unit.Position;
+            else if (unit.TacticalMode == TacticalOrderMode.AttackTarget || unit.TacticalMode == TacticalOrderMode.Engage) unit.Destination = unit.Position;
         }
     }
 }
