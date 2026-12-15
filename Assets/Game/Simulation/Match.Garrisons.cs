@@ -167,7 +167,7 @@ namespace Aoc.Simulation
                 }
                 else if (!u.Destination.Equals(center)) { entryOrders.Remove(id); continue; }
                 if (u.Position.DistanceSquared(destination) > (long)arrivalRadius * arrivalRadius) continue;
-                bool attaching = pendingHeroAttachments.TryGetValue(id, out int attachHero);
+                bool attaching = pendingHeroAttachments.TryGetValue(id, out PendingHeroAttachment attachment);
                 CancelTactical(id);
                 if (u.ClassId == ClassicUnitClass.Peasant)
                 {
@@ -187,7 +187,7 @@ namespace Aoc.Simulation
                 u.TargetId = u.PendingAttackTarget = u.TrainingPartnerId = -1; u.AttackWindup = u.SquadMoveSpeed = 0;
                 u.TransportAction = TransportAction.None; u.TransportSite = -1;
                 units[unitSlots[id]] = u; garrisons[site].Add(id);
-                if (attaching) pendingHeroAttachments[id] = attachHero;
+                if (attaching) pendingHeroAttachments[id] = attachment;
             }
         }
         /// <summary>Release occupants after an explicit exit or before ownership changes; no units are duplicated.</summary>

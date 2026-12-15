@@ -41,6 +41,26 @@ namespace Aoc.Tests
             Assert.That(retained, Is.EqualTo(waypoint));
         }
 
+        /// <summary>A short straight-line distance does not prove a short path around an obstacle.</summary>
+        [Test]
+        public void ShortRouteProbeAccountsForDetourAndBudget()
+        {
+            var grid = new NavigationGrid(new bool[NavigationGrid.Columns * NavigationGrid.Rows]);
+            Position from = grid.GetCellCenter(8, 10), target = grid.GetCellCenter(12, 10);
+            grid.SetDynamicBlocked(10, 10, true);
+            int budget = 100;
+            Assert.That(grid.HasRouteWithinDistance(from, target, 10000, ref budget), Is.False);
+            budget = 100;
+            Assert.That(grid.HasRouteWithinDistance(from, target, 12000, ref budget), Is.True);
+            Assert.That(budget, Is.LessThan(100));
+            budget = 1;
+            Assert.That(grid.HasRouteWithinDistance(from, target, 12000, ref budget), Is.False);
+            Assert.That(budget, Is.Zero);
+            grid.SetDynamicBlocked(10, 10, false);
+            Assert.That(grid.HasRouteWithinDistance(from, target, 8000, ref budget), Is.True);
+            Assert.That(budget, Is.Zero);
+        }
+
         /// <summary>Static regions reject isolated terrain and do not become stale when dynamic obstacles change.</summary>
         [Test]
         public void StaticConnectivitySurvivesDynamicChanges()

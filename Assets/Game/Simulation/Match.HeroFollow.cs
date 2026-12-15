@@ -13,13 +13,22 @@ namespace Aoc.Simulation
         private readonly List<UnitState> followScratch = new List<UnitState>(50);
 
         // Stable soldier order resolves competing arrivals deterministically.
-        private readonly SortedDictionary<int, int> pendingHeroAttachments = new SortedDictionary<int, int>();
+        private readonly struct PendingHeroAttachment
+        {
+            public readonly int Commander, PreviousFollower;
+            public PendingHeroAttachment(int commander, int previousFollower)
+            { Commander = commander; PreviousFollower = previousFollower; }
+        }
+
+        private readonly SortedDictionary<int, PendingHeroAttachment> pendingHeroAttachments =
+            new SortedDictionary<int, PendingHeroAttachment>();
         private readonly List<int> attachmentUpdates = new List<int>();
 
         /// <summary>Return the pending commander without treating an approaching soldier as a member.</summary>
         public int PendingHeroCommander(int faction, int memberId) =>
             TryGetUnit(memberId, out UnitState member) && EligibleAttachment(faction, member) &&
-            pendingHeroAttachments.TryGetValue(memberId, out int hero) && AttachCapacity(faction, hero) > 0 ? hero : -1;
+            pendingHeroAttachments.TryGetValue(memberId, out PendingHeroAttachment request) &&
+            AttachCapacity(faction, request.Commander) > 0 ? request.Commander : -1;
 
         /// <summary>Native UNIT_ATTACH uses strict distance less than 1500 reference units or a shared holder.</summary>
         private bool AttachmentReached(UnitState member, UnitState hero)
@@ -27,10 +36,12 @@ namespace Aoc.Simulation
             if (member.HolderSite > 0 && member.HolderSite == hero.HolderSite) return true;
             if (!member.OnField || !hero.OnField) return false;
             int radius = ClassicUnitCatalog.ReferenceDistance(1500, NativePlan != null);
-            // Reject distinct static navigation regions; conditional gate passage
-            // and exact native high-resolution distance semantics remain provisional.
-            return member.Position.DistanceSquared(hero.Position) < (long)radius * radius &&
-                (navigation == null || navigation.AreStaticallyConnected(member.Position, hero.Position));
+            // Distance alone must not admit a soldier across a closed gate. A direct
+            // clear segment avoids building a physical component map in open terrain.
+            if (member.Position.DistanceSquared(hero.Position) >= (long)radius * radius) return false;
+            if (navigation == null || navigation.HasDirectRoute(member.Position, hero.Position)) return true;
+            int region = navigation.PhysicalRegion(member.Position);
+            return region >= 0 && region == navigation.PhysicalRegion(hero.Position);
         }
 
         private void BeginPendingAttachment(int faction, int heroId, int memberId, int capacity)
@@ -46,52 +57,65 @@ namespace Aoc.Simulation
                 }
                 return;
             }
+            bool replacing = pendingHeroAttachments.TryGetValue(memberId, out PendingHeroAttachment previous);
             if ((heroSquads.Find(heroId)?.Members.Count ?? 0) >= capacity ||
-                pendingHeroAttachments.TryGetValue(memberId, out int pending) && pending == heroId) return;
+                replacing && previous.Commander == heroId) return;
+            int oldFollower = replacing ? previous.PreviousFollower :
+                followingMembers.Contains(memberId) ? heroSquads.Commander(memberId) : -1;
+            var request = new PendingHeroAttachment(heroId, oldFollower);
             CancelTactical(memberId);
             SuspendHeroFollow(memberId);
             if (member.OnField) ApplyMoveTo(memberId, member.Position, 0);
-            pendingHeroAttachments[memberId] = heroId;
-            ProcessAttachment(memberId, heroId, false, true);
+            pendingHeroAttachments[memberId] = request;
+            ProcessAttachment(memberId, request, false, true);
         }
 
         /// <summary>Cancel an incoming attachment and stop only its own approach.</summary>
         private void StopPendingAttachment(int memberId)
         {
-            if (!pendingHeroAttachments.Remove(memberId)) return;
+            if (!pendingHeroAttachments.TryGetValue(memberId, out PendingHeroAttachment request)) return;
+            pendingHeroAttachments.Remove(memberId);
             if (!TryGetUnit(memberId, out UnitState member) || !member.OnField) return;
             CancelTactical(memberId);
             ApplyMoveTo(memberId, member.Position, 0);
             SetDirectHeroMarchMode(memberId);
+            // A failed/cancelled transfer is not an explicit new order for the soldier.
+            // Restore only the old follow state that this request suspended.
+            if (request.PreviousFollower >= 0 && heroSquads.Commander(memberId) == request.PreviousFollower &&
+                OwnsLivingUnit(member.Faction, request.PreviousFollower))
+                BeginHeroFollow(request.PreviousFollower, memberId);
         }
 
         private void CancelHeroAttachments(int hero, int member)
         {
             if (member >= 0)
             {
-                if (pendingHeroAttachments.TryGetValue(member, out int target) && target == hero)
+                if (pendingHeroAttachments.TryGetValue(member, out PendingHeroAttachment target) && target.Commander == hero)
                     StopPendingAttachment(member);
                 return;
             }
             attachmentUpdates.Clear();
             foreach (var pair in pendingHeroAttachments)
-                if (pair.Value == hero) attachmentUpdates.Add(pair.Key);
+                if (pair.Value.Commander == hero) attachmentUpdates.Add(pair.Key);
             foreach (int id in attachmentUpdates) StopPendingAttachment(id);
         }
 
         /// <summary>Resolve pending arrivals independently of formation membership.</summary>
         private void UpdatePendingAttachments(bool afterMovement = false)
         {
-            if (pendingHeroAttachments.Count == 0) return;
+            // Admission is always checked after movement/holder transitions. Only the
+            // five-tick refresh needs the additional pre-movement traversal.
+            if (pendingHeroAttachments.Count == 0 || !afterMovement && Tick % 5 != 0) return;
             attachmentUpdates.Clear();
             foreach (var pair in pendingHeroAttachments) attachmentUpdates.Add(pair.Key);
             foreach (int id in attachmentUpdates)
-                if (pendingHeroAttachments.TryGetValue(id, out int hero))
-                    ProcessAttachment(id, hero, afterMovement, false);
+                if (pendingHeroAttachments.TryGetValue(id, out PendingHeroAttachment request))
+                    ProcessAttachment(id, request, afterMovement, false);
         }
 
-        private void ProcessAttachment(int memberId, int heroId, bool afterMovement, bool initial)
+        private void ProcessAttachment(int memberId, PendingHeroAttachment request, bool afterMovement, bool initial)
         {
+            int heroId = request.Commander;
             if (!TryGetUnit(memberId, out UnitState member) || !EligibleAttachment(member.Faction, member) ||
                 !TryGetUnit(heroId, out UnitState hero))
             { StopPendingAttachment(memberId); return; }
@@ -133,7 +157,7 @@ namespace Aoc.Simulation
                 Position destination = settlements[site].Position;
                 if (NativePlan != null && !TryAuthoredGarrisonApproach(site, member.Position, out destination)) return;
                 SetGarrisonApproach(memberId, site, destination);
-                pendingHeroAttachments[memberId] = heroId;
+                pendingHeroAttachments[memberId] = request;
                 return;
             }
             Position approach = hero.Position;
@@ -143,7 +167,7 @@ namespace Aoc.Simulation
             CancelTactical(memberId);
             ApplyMoveTo(memberId, approach, 0);
             SetDirectHeroMarchMode(memberId);
-            pendingHeroAttachments[memberId] = heroId;
+            pendingHeroAttachments[memberId] = request;
         }
 
         /// <summary>Track a newly attached soldier and request formation assembly near its commander.</summary>

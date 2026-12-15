@@ -1,3 +1,11 @@
+# Age of Conquest — 0.6.7.16.51 Classic movement rework VIII (candidate)
+
+Bounded hero attack route proof and target-side staging, consistent army sight ranking, physical attachment admission, transfer cancellation restoration and cross-tick conditional gate graph reuse. Original terrain masks and local art are unchanged. Exact native PathTo, Protect/teleport, collision throughput and paired runtime acceptance remain open.
+
+Apply over 0.6.7.16.50; preserve `LocalClassicArt`. With Unity closed run `py -3 tools/run-classic-acceptance.py --tests-only`, then perform focused playtests in [the checkpoint](docs/ck/CK-0.6.7.16.51_MOVEMENT_REWORK_CHECKPOINT.md). Unity/.NET and large-world benchmarks have not been executed in this delivery.
+
+## Previous candidate — 0.6.7.16.50
+
 # Age of Conquest — 0.6.7.16.50 Classic movement rework VII (candidate)
 
 Source-inspired staged hero attack approach, ranged/engage command separation, squad-sight acquisition and armed advance filtering, arrival guard anchors, compact idle reassembly and trailing late followers. Exact native path length, attachment admission, retreat/sneak, and movement parity remain open. No art re-export.

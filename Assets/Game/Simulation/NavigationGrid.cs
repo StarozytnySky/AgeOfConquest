@@ -30,6 +30,8 @@ namespace Aoc.Simulation
         private int[] footprintCounts;
         private readonly Dictionary<int, int[]> dynamicFootprints = new Dictionary<int, int[]>();
         public int Revision { get; private set; }
+        // Gate planning depends on ownership as well as effective occupancy.
+        internal int ConditionalGateRevision { get; private set; }
         private readonly int[][] fields;
         private readonly int[] goals;
         private readonly int[] slots;
@@ -187,6 +189,9 @@ namespace Aoc.Simulation
             ValidateCell(x, z);
             int cell = z * WidthCells + x;
             if (staticBlocked[cell]) return;
+            bool previous = legacyDynamic != null ? legacyDynamic[cell] : blocked[cell];
+            if (previous == value) return;
+            ConditionalGateRevision++;
             if (legacyDynamic != null) legacyDynamic[cell] = value;
             bool effective = value || (footprintCounts != null && footprintCounts[cell] != 0);
             if (UpdateBlockedCell(cell, effective)) InvalidateRoutes();
@@ -215,6 +220,7 @@ namespace Aoc.Simulation
                 for (int i = 0; i < next.Length; i++) if (previous[i] != next[i]) { same = false; break; }
                 if (same) return;
             }
+            ConditionalGateRevision++;
             if (footprintCounts == null)
             {
                 footprintCounts = new int[CellCount];
@@ -341,6 +347,56 @@ namespace Aoc.Simulation
                 if (blocked[z * WidthCells + x]) return false;
             }
             return true;
+        }
+
+        private const int ShortRouteNodeLimit = 2048;
+        private HashSet<int> shortRouteVisited;
+
+        /// <summary>Prove a route within a geometric distance using a clear segment or a bounded
+        /// cardinal-cell path. False also covers budget exhaustion; this is not native PathTo.
+        /// The query does not create reverse fields or change route hints.</summary>
+        internal bool HasRouteWithinDistance(Position from, Position to, int maximumDistance, ref int remainingNodes)
+        {
+            if (maximumDistance < 0 || from.DistanceSquared(to) > (long)maximumDistance * maximumDistance) return false;
+            int start = CellOf(from), goal = CellOf(to);
+            if (start < 0 || goal < 0 || blocked[start] || blocked[goal]) return false;
+            if (HasDirectRoute(from, to)) return true;
+            if (remainingNodes <= 0) return false;
+            Position first = GetCellCenter(start % WidthCells, start / WidthCells);
+            Position last = GetCellCenter(goal % WidthCells, goal / WidthCells);
+            long available = maximumDistance -
+                MovementKernel.LengthCeiling((long)first.X - from.X, (long)first.Z - from.Z) -
+                MovementKernel.LengthCeiling((long)last.X - to.X, (long)last.Z - to.Z);
+            if (available < 0) return false;
+            int maximumSteps = (int)(available / CellSizeMillimeters);
+            int gx = goal % WidthCells, gz = goal / WidthCells;
+            int LowerBound(int cell) => Math.Abs(cell % WidthCells - gx) + Math.Abs(cell / WidthCells - gz);
+            if (LowerBound(start) > maximumSteps) return false;
+            if (shortRouteVisited == null) shortRouteVisited = new HashSet<int>();
+            shortRouteVisited.Clear();
+            shortRouteVisited.Add(start);
+            int head = 0, tail = 1, nodes = Math.Min(ShortRouteNodeLimit, remainingNodes);
+            queue[0] = start;
+            for (int depth = 0; head < tail && depth <= maximumSteps; depth++)
+            {
+                int end = tail;
+                while (head < end)
+                {
+                    if (nodes-- <= 0) return false;
+                    remainingNodes--;
+                    int cell = queue[head++];
+                    if (cell == goal) return true;
+                    if (depth == maximumSteps) continue;
+                    for (int direction = 0; direction < 4; direction++)
+                    {
+                        int next = CardinalNeighbor(cell, direction);
+                        if (next < 0 || blocked[next] || depth + 1 + LowerBound(next) > maximumSteps ||
+                            !shortRouteVisited.Add(next)) continue;
+                        queue[tail++] = next;
+                    }
+                }
+            }
+            return false;
         }
 
         /// <summary>Test static four-neighbour connectivity. Dynamic panels are deliberately ignored;

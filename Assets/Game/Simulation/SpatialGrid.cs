@@ -58,13 +58,15 @@ namespace Aoc.Simulation
             }
         }
 
-        /// <summary>Find nearest hostile; ties preserve lowest stable ID regardless of cell traversal.</summary>
-        public int FindEnemy(IUnitStore units, UnitState source, int range, WorldFog fog = null, bool ceasefire = false, int hostileMask = -1, int minimumRange = 0, bool combatOnly = false)
+        /// <summary>Find a hostile in the observer's range, optionally ranking by a common army anchor.
+        /// Ties preserve lowest stable ID regardless of cell traversal.</summary>
+        public int FindEnemy(IUnitStore units, UnitState source, int range, WorldFog fog = null, bool ceasefire = false, int hostileMask = -1, int minimumRange = 0, bool combatOnly = false, Position? rankFrom = null)
         {
             if (ceasefire) return -1;
             hostileMask &= ~(1 << source.Faction);
             if (hostileMask == 0) return -1;
-            long best = (long)range * range;
+            long radius = (long)range * range, best = rankFrom.HasValue ? long.MaxValue : radius;
+            long minimum = (long)minimumRange * minimumRange;
             int result = -1;
             Bounds(source.Position, range, out int x0, out int z0, out int x1, out int z1);
             for (int z = z0; z <= z1; z++)
@@ -79,9 +81,11 @@ namespace Aoc.Simulation
                     if (!target.OnField || target.RitualHidden || target.Faction == source.Faction || (hostileMask & (1 << target.Faction)) == 0 || (fog != null && !fog.CanSee(source.Faction, target))) continue;
                     if (combatOnly && !Match.HasNativeAttackValue(target)) continue;
                     long distance = source.Position.DistanceSquared(target.Position);
-                    if (distance >= (long)minimumRange * minimumRange && distance <= best && (result < 0 || distance < best || target.Id < units[result].Id))
+                    if (distance < minimum || distance > radius) continue;
+                    long score = rankFrom.HasValue ? rankFrom.Value.DistanceSquared(target.Position) : distance;
+                    if (score <= best && (result < 0 || score < best || target.Id < units[result].Id))
                     {
-                        best = distance;
+                        best = score;
                         result = i;
                     }
                 }

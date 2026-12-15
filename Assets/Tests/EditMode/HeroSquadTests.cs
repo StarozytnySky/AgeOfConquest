@@ -740,6 +740,32 @@ namespace Aoc.Tests
             Assert.That(match.UnitAt(1).Destination, Is.Not.EqualTo(match.UnitAt(2).Destination));
         }
 
+        /// <summary>A nearby enemy behind a long terrain detour starts a coordinated march, not immediate fan-out.</summary>
+        [Test]
+        public void NearbyObstructedHeroAttackUsesFormationApproach()
+        {
+            var mask = new bool[NavigationGrid.Columns * NavigationGrid.Rows];
+            int x = NavigationGrid.Columns / 2, z = NavigationGrid.Rows / 2;
+            for (int row = 1; row < NavigationGrid.Rows; row++) mask[row * NavigationGrid.Columns + x] = true;
+            var navigation = new NavigationGrid(mask);
+            var store = new ManagedUnitStore();
+            using var match = new Match(classicRules: true, navigation: navigation, unitStore: store);
+            UnitState hero = store[0], soldier = store[1], enemy = store[9];
+            hero.Position = hero.Destination = navigation.GetCellCenter(x - 1, z);
+            soldier.Position = soldier.Destination = navigation.GetCellCenter(x - 2, z);
+            enemy.Position = enemy.Destination = navigation.GetCellCenter(x + 1, z);
+            store[0] = hero; store[1] = soldier; store[9] = enemy;
+            Assert.That(navigation.AreStaticallyConnected(hero.Position, enemy.Position), Is.True);
+            Assert.That(navigation.HasDirectRoute(hero.Position, enemy.Position), Is.False);
+            match.QueueHeroAttach(0, 0, new[] { 1 });
+            match.QueueHeroAttack(0, 0, 9);
+            match.Step();
+            Assert.That(match.HeroCommander(0, 1), Is.EqualTo(0));
+            Assert.That(match.GetTacticalMode(0, 0), Is.EqualTo(TacticalOrderMode.Move));
+            Assert.That(store[0].TargetId, Is.EqualTo(-1));
+            Assert.That(store[1].SquadMoveSpeed, Is.GreaterThan(0));
+        }
+
         /// <summary>A hidden target cannot keep driving the staged formation approach.</summary>
         [Test]
         public void HiddenTargetCancelsHeroAttackApproach()
@@ -842,6 +868,81 @@ namespace Aoc.Tests
             match.Step();
             Assert.That(match.PendingHeroCommander(0, 1), Is.EqualTo(-1));
             Assert.That(match.HeroCommander(0, 1), Is.EqualTo(0));
+        }
+
+        /// <summary>Static connectivity through a closed dynamic passage is not immediate admission.</summary>
+        [Test]
+        public void AttachmentWaitsForPhysicalPassage()
+        {
+            var store = new ManagedUnitStore();
+            var navigation = new NavigationGrid(new bool[NavigationGrid.Columns * NavigationGrid.Rows]);
+            using var match = new Match(unitStore: store, navigation: navigation, classicRules: true);
+            int x = NavigationGrid.Columns / 2, z = NavigationGrid.Rows / 2 + 5;
+            for (int row = 0; row < NavigationGrid.Rows; row++) navigation.SetDynamicBlocked(x, row, true);
+            UnitState hero = store[0], soldier = store[1];
+            hero.Position = hero.Destination = navigation.GetCellCenter(x + 1, z);
+            soldier.Position = soldier.Destination = navigation.GetCellCenter(x - 1, z);
+            store[0] = hero; store[1] = soldier;
+            Assert.That(navigation.AreStaticallyConnected(soldier.Position, hero.Position), Is.True);
+            Assert.That(navigation.PhysicalRegion(soldier.Position), Is.Not.EqualTo(navigation.PhysicalRegion(hero.Position)));
+            match.QueueHeroAttach(0, 0, new[] { 1 });
+            match.Step();
+            Assert.That(match.HeroCommander(0, 1), Is.EqualTo(-1));
+            Assert.That(match.PendingHeroCommander(0, 1), Is.EqualTo(0));
+            navigation.SetDynamicBlocked(x, z, false);
+            match.Step();
+            Assert.That(match.HeroCommander(0, 1), Is.EqualTo(0));
+            Assert.That(match.PendingHeroCommander(0, 1), Is.EqualTo(-1));
+        }
+
+        /// <summary>Cancelling a distant transfer restores the previous active follower, not the new roster.</summary>
+        [Test]
+        public void CancelledTransferRestoresPreviousFollower()
+        {
+            var store = new ManagedUnitStore();
+            using var match = new Match(unitStore: store, world: WorldLayout.FromScale(2), classicRules: true);
+            match.QueueRecruit(0, ClassicUnitClass.Hero);
+            match.Step();
+            int otherSlot = store.Count - 1;
+            UnitState other = store[otherSlot];
+            Assert.That(other.ClassId, Is.EqualTo(ClassicUnitClass.Hero));
+            match.QueueHeroAttach(0, 0, new[] { 1 });
+            match.Step();
+            Assert.That(match.HeroCommander(0, 1), Is.EqualTo(0));
+            other.Position = other.Destination = new Position(match.World.HalfWidth - 1000, match.World.HalfDepth - 1000);
+            store[otherSlot] = other;
+            match.QueueHeroAttach(0, other.Id, new[] { 1 });
+            match.Step();
+            Assert.That(match.PendingHeroCommander(0, 1), Is.EqualTo(other.Id));
+            Assert.That(match.HeroCommander(0, 1), Is.EqualTo(0));
+            match.QueueHeroDetach(0, other.Id, new[] { 1 });
+            match.Step();
+            Assert.That(match.PendingHeroCommander(0, 1), Is.EqualTo(-1));
+            Assert.That(match.HeroCommander(0, 1), Is.EqualTo(0));
+            UnitState soldier = store[1];
+            // Isolate reassembly from the cancelled approach and the previous slot.
+            soldier.Position = soldier.Destination = new Position(store[0].Position.X, store[0].Position.Z + 8000);
+            store[1] = soldier;
+            for (int i = 0; i < 10; i++) match.Step();
+            Assert.That(store[1].Destination.DistanceSquared(store[0].Position),
+                Is.LessThan(soldier.Position.DistanceSquared(store[0].Position)));
+        }
+
+        /// <summary>Army sight ranks all visible candidates by the commander, not just the observer's nearest enemy.</summary>
+        [Test]
+        public void ArmySightUsesSharedRankingAnchor()
+        {
+            using var store = new ManagedUnitStore();
+            store.Add(new UnitState { Id = 0, Faction = 0, Health = 100, Position = new Position(10000, 0) });
+            store.Add(new UnitState { Id = 1, Faction = 1, Health = 100, Position = new Position(9000, 0) });
+            store.Add(new UnitState { Id = 2, Faction = 1, Health = 100, Position = new Position(6000, 0) });
+            store.Add(new UnitState { Id = 3, Faction = 1, Health = 100, Position = new Position(5500, 0), RitualHidden = true });
+            store.Add(new UnitState { Id = 4, Faction = 1, Health = 100, Position = new Position(0, 0) });
+            store.Add(new UnitState { Id = 5, Faction = 1, Health = 100, Position = new Position(6000, 0) });
+            var grid = new SpatialGrid(store.Count, WorldLayout.Prototype);
+            grid.Rebuild(store);
+            Assert.That(grid.FindEnemy(store, store[0], 5000, hostileMask: 2), Is.EqualTo(1));
+            Assert.That(grid.FindEnemy(store, store[0], 5000, hostileMask: 2, rankFrom: new Position(0, 0)), Is.EqualTo(2));
         }
 
         /// <summary>Attach inside the same owned holder without spawning either occupant.</summary>

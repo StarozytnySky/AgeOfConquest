@@ -94,9 +94,17 @@ namespace Aoc.Simulation
             }
         }
 
-        private readonly Dictionary<int, AutomaticGateGraph> automaticGateGraphs = new Dictionary<int, AutomaticGateGraph>();
+        private sealed class GateGraphCache
+        {
+            public int CheckedTick = -1, Revision = -1, OwnershipRevision = -1;
+            public readonly List<int> Eligible = new List<int>();
+            public readonly List<int> Scratch = new List<int>();
+            public AutomaticGateGraph Graph;
+        }
+
+        private readonly Dictionary<int, GateGraphCache> automaticGateGraphs = new Dictionary<int, GateGraphCache>();
         private readonly HashSet<int> gateApproachUnits = new HashSet<int>();
-        private int gateRoutingTick = -1, gateRoutingRevision = -1;
+        internal int AutomaticGateGraphBuildCount { get; private set; }
 
         /// <summary>Use the same activation radius as the existing automatic gate policy.</summary>
         private int AutomaticGateRange(int id) => HasNativeGatePanel(id)
@@ -109,30 +117,47 @@ namespace Aoc.Simulation
         {
             approach = default;
             if (navigation == null || !ValidPlayer(faction) || IsEliminated(faction) || structures.Count == 0) return false;
-            if (gateRoutingTick != Tick || gateRoutingRevision != navigation.Revision)
-            {
-                automaticGateGraphs.Clear();
-                gateRoutingTick = Tick; gateRoutingRevision = navigation.Revision;
-            }
             int source = navigation.PhysicalRegion(from), target = navigation.PhysicalRegion(goal);
             if (source < 0 || target < 0 || source == target) return false;
-            if (!automaticGateGraphs.TryGetValue(faction, out AutomaticGateGraph graph))
+            return GetAutomaticGateGraph(faction).TryApproach(source, target, from, out approach);
+        }
+
+        /// <summary>Reuse reverse gate fields across ticks while the exact eligible gate list,
+        /// physical topology and exclusive panel ownership remain unchanged.</summary>
+        private AutomaticGateGraph GetAutomaticGateGraph(int faction)
+        {
+            if (!automaticGateGraphs.TryGetValue(faction, out GateGraphCache cache))
+                automaticGateGraphs.Add(faction, cache = new GateGraphCache());
+            bool topologyChanged = cache.Revision != navigation.Revision ||
+                cache.OwnershipRevision != navigation.ConditionalGateRevision;
+            if (cache.CheckedTick == Tick && !topologyChanged && cache.Graph != null) return cache.Graph;
+            cache.CheckedTick = Tick;
+            cache.Scratch.Clear();
+            for (int id = 0; id < structures.Count; id++)
             {
-                graph = new AutomaticGateGraph();
-                for (int id = 0; id < structures.Count; id++)
-                {
-                    ClassicStructureState gate = structures[id];
-                    if (gate.Kind != ClassicStructureKind.Gate || !gate.Alive || gate.GateOpen ||
-                        (NativePlan != null && !HasNativeGatePanel(id)) ||
-                        EffectiveGateMode(gate.GateMode, gate.GateOverrideUntilTick, Tick) != ClassicGateMode.Automatic) continue;
-                    int owner = StructureOwner(gate);
-                    if (!ValidPlayer(owner) || IsEliminated(owner) || (GateFriendlyMask(owner) & (1 << faction)) == 0) continue;
-                    foreach (Position[] passage in navigation.ConditionalGateApproaches(id, gate.Position, AutomaticGateRange(id)))
-                        graph.AddPassage(navigation, passage);
-                }
-                automaticGateGraphs.Add(faction, graph);
+                ClassicStructureState gate = structures[id];
+                if (gate.Kind != ClassicStructureKind.Gate || !gate.Alive || gate.GateOpen ||
+                    (NativePlan != null && !HasNativeGatePanel(id)) ||
+                    EffectiveGateMode(gate.GateMode, gate.GateOverrideUntilTick, Tick) != ClassicGateMode.Automatic) continue;
+                int owner = StructureOwner(gate);
+                if (!ValidPlayer(owner) || IsEliminated(owner) || (GateFriendlyMask(owner) & (1 << faction)) == 0) continue;
+                cache.Scratch.Add(id);
             }
-            return graph.TryApproach(source, target, from, out approach);
+            bool same = cache.Eligible.Count == cache.Scratch.Count;
+            for (int i = 0; same && i < cache.Eligible.Count; i++)
+                same = cache.Eligible[i] == cache.Scratch[i];
+            if (!topologyChanged && same && cache.Graph != null) return cache.Graph;
+            cache.Revision = navigation.Revision;
+            cache.OwnershipRevision = navigation.ConditionalGateRevision;
+            cache.Eligible.Clear();
+            cache.Eligible.AddRange(cache.Scratch);
+            var graph = new AutomaticGateGraph();
+            foreach (int id in cache.Eligible)
+                foreach (Position[] passage in navigation.ConditionalGateApproaches(id, structures[id].Position, AutomaticGateRange(id)))
+                    graph.AddPassage(navigation, passage);
+            cache.Graph = graph;
+            AutomaticGateGraphBuildCount++;
+            return graph;
         }
     }
 }

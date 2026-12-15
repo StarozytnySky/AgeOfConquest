@@ -51,11 +51,47 @@ namespace Aoc.Tests
             Assert.That(approaches.Count, Is.EqualTo(1));
             CollectionAssert.AreEquivalent(new[] { left, right }, approaches[0]);
             Assert.That(nav.IsWalkable(gate), Is.False);
+            int physicalRevision = nav.Revision, ownershipRevision = nav.ConditionalGateRevision;
             nav.ReplaceDynamicFootprint(2, new[] { z * width + x });
+            Assert.That(nav.Revision, Is.EqualTo(physicalRevision));
+            Assert.That(nav.ConditionalGateRevision, Is.GreaterThan(ownershipRevision));
             Assert.That(nav.ConditionalGateApproaches(1, gate, NavigationGrid.CellSize * 2), Is.Empty);
             nav.ReplaceDynamicFootprint(2, System.Array.Empty<int>());
+            ownershipRevision = nav.ConditionalGateRevision;
+            nav.SetDynamicBlocked(x, z, true);
+            Assert.That(nav.Revision, Is.EqualTo(physicalRevision));
+            Assert.That(nav.ConditionalGateRevision, Is.GreaterThan(ownershipRevision));
+            Assert.That(nav.ConditionalGateApproaches(1, gate, NavigationGrid.CellSize * 2), Is.Empty);
+            nav.SetDynamicBlocked(x, z, false);
             nav.ReplaceDynamicFootprint(1, System.Array.Empty<int>());
             Assert.That(nav.PhysicalRegion(left), Is.EqualTo(nav.PhysicalRegion(right)));
+        }
+
+        /// <summary>Unchanged gates reuse route fields across ticks, but overlap invalidates conditional passages.</summary>
+        [Test]
+        public void AutomaticGateGraphSurvivesOnlyUnchangedTopology()
+        {
+            int x = NavigationGrid.Columns / 2, z = 0;
+            var mask = new bool[NavigationGrid.Columns * NavigationGrid.Rows];
+            for (int row = 1; row < NavigationGrid.Rows; row++) mask[row * NavigationGrid.Columns + x] = true;
+            var navigation = new NavigationGrid(mask);
+            using var match = new Match(classicRules: true, navigation: navigation);
+            var add = typeof(Match).GetMethod("AddStructure", BindingFlags.Instance | BindingFlags.NonPublic);
+            int gate = (int)add.Invoke(match, new object[] { ClassicStructureKind.Gate, match.HomeSettlement(0),
+                0, navigation.GetCellCenter(x, z), Match.BuildingHealth, true });
+            Assert.That(match.SetGeneratedStructureFootprint(gate, true), Is.True);
+            Position left = navigation.GetCellCenter(x - 1, z), right = navigation.GetCellCenter(x + 1, z);
+            Assert.That(match.TryAutomaticGateApproach(0, left, right, out _), Is.True);
+            int builds = match.AutomaticGateGraphBuildCount;
+            match.Step();
+            Assert.That(match.TryAutomaticGateApproach(0, left, right, out _), Is.True);
+            Assert.That(match.AutomaticGateGraphBuildCount, Is.EqualTo(builds));
+            navigation.ReplaceDynamicFootprint(123456, new[] { x });
+            Assert.That(match.TryAutomaticGateApproach(0, left, right, out _), Is.False);
+            Assert.That(match.AutomaticGateGraphBuildCount, Is.EqualTo(builds + 1));
+            navigation.ReplaceDynamicFootprint(123456, System.Array.Empty<int>());
+            Assert.That(match.TryAutomaticGateApproach(0, left, right, out _), Is.True);
+            Assert.That(match.AutomaticGateGraphBuildCount, Is.EqualTo(builds + 2));
         }
 
         /// <summary>Only temporary policies return to automatic at their source-derived deadline.</summary>

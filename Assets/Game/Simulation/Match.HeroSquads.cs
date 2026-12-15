@@ -460,9 +460,12 @@ namespace Aoc.Simulation
         /// <summary>Consider a visible enemy observed by one army member.</summary>
         private void ConsiderHeroSight(UnitState observer, Position anchor, bool combatOnly, ref int bestSlot, ref long bestDistance)
         {
-            observer.TargetId = -1;
             HeroSightObserversLastTick++;
-            int candidate = FindEnemy(observer, TacticalSight(observer), combatOnly);
+            int sight = TacticalSight(observer);
+            int candidate = useSpatialGrid
+                ? grid.FindEnemy(units, observer, sight, Fog, hostileMask: HostileMask(observer.Faction),
+                    combatOnly: combatOnly, rankFrom: anchor)
+                : FindHeroSightTargetWithoutGrid(observer, anchor, sight, combatOnly);
             if (candidate < 0) return;
             UnitState target = units[candidate];
             if (!CanSeeUnit(observer.Faction, target)) return;
@@ -470,6 +473,24 @@ namespace Aoc.Simulation
             if (distance < bestDistance || distance == bestDistance &&
                 (bestSlot < 0 || target.Id < units[bestSlot].Id))
             { bestSlot = candidate; bestDistance = distance; }
+        }
+
+        /// <summary>Use identical sight filtering and anchor ranking in the managed reference scan.</summary>
+        private int FindHeroSightTargetWithoutGrid(UnitState observer, Position anchor, int sight, bool combatOnly)
+        {
+            long radius = (long)sight * sight, best = long.MaxValue;
+            int result = -1;
+            for (int i = 0; i < units.Count; i++)
+            {
+                UnitState target = units[i];
+                if (!IsHostile(observer.Faction, target.Faction) || !CanSeeUnit(observer.Faction, target) ||
+                    combatOnly && !HasNativeAttackValue(target) ||
+                    observer.Position.DistanceSquared(target.Position) > radius) continue;
+                long score = anchor.DistanceSquared(target.Position);
+                if (score < best || score == best && (result < 0 || target.Id < units[result].Id))
+                { best = score; result = i; }
+            }
+            return result;
         }
 
         /// <summary>Combatants attack normally; support has its own staging order.</summary>

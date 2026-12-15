@@ -309,6 +309,32 @@ namespace Aoc.Simulation
                     ApplyMoveTo(id, member.Position, 0);
         }
 
+        private int heroRouteProbeTick = -1, heroRouteProbeNodes;
+        private const int HeroRouteProbeNodesPerTick = 8192;
+
+        /// <summary>Approximate the source PathTo/sight threshold without unbounded path fields.</summary>
+        private bool HeroAttackPathWithinSight(UnitState commander, UnitState target, int sight)
+        {
+            if (navigation == null) return commander.Position.DistanceSquared(target.Position) <= (long)sight * sight;
+            if (heroRouteProbeTick != Tick)
+            { heroRouteProbeTick = Tick; heroRouteProbeNodes = HeroRouteProbeNodesPerTick; }
+            return navigation.HasRouteWithinDistance(commander.Position, target.Position, sight, ref heroRouteProbeNodes);
+        }
+
+        /// <summary>Prefer the original offset staging point when it is on the target's side
+        /// of an obstacle; a walkable target is a fallback for an obstructed land approach.</summary>
+        private bool TryHeroAttackStagingPoint(UnitState commander, UnitState target, int sight, out Position approach)
+        {
+            approach = MovementKernel.Advance(new MovementInput
+                { From = target.Position, To = commander.Position, Speed = Math.Max(1, sight * 2 / 3) });
+            if (navigation == null) return true;
+            bool targetWalkable = navigation.IsWalkable(target.Position);
+            if (navigation.IsWalkable(approach) && (!targetWalkable || navigation.HasDirectRoute(approach, target.Position))) return true;
+            if (!targetWalkable || !navigation.AreStaticallyConnected(commander.Position, target.Position)) return false;
+            approach = target.Position;
+            return true;
+        }
+
         /// <summary>Start a finite or persistent step with current validated group membership and geometry.</summary>
         private bool StartTacticalStep(TacticalPlan plan, TacticalStep step, bool skipHeroApproach = false)
         {
@@ -346,14 +372,11 @@ namespace Aoc.Simulation
                     TryGetUnit(plan.Hero, out UnitState commander))
                 {
                     // CK checks native PathTo against sight, then marches until two
-                    // thirds of sight. Direct distance is a conservative proxy here.
+                    // thirds of sight. Use bounded physical evidence rather than distance alone.
                     int sight = UnitSightDistance(commander);
-                    if (commander.Position.DistanceSquared(target.Position) > (long)sight * sight)
-                    {
-                        Position approach = MovementKernel.Advance(new MovementInput
-                            { From = target.Position, To = commander.Position, Speed = Math.Max(1, sight * 2 / 3) });
+                    if (!HeroAttackPathWithinSight(commander, target, sight) &&
+                        TryHeroAttackStagingPoint(commander, target, sight, out Position approach))
                         heroAttackApproach = ApplyHeroMove(plan.Faction, plan.Hero, approach, heroSquads.Find(plan.Hero));
-                    }
                 }
                 if (!heroAttackApproach)
                 {
@@ -605,7 +628,8 @@ namespace Aoc.Simulation
                         {
                             int sight = UnitSightDistance(marchingHero);
                             int close = Math.Max(1, sight * 2 / 3);
-                            launch = marchingHero.Position.DistanceSquared(approachedEnemy.Position) <= (long)close * close;
+                            launch = marchingHero.Position.DistanceSquared(approachedEnemy.Position) <= (long)close * close &&
+                                (navigation == null || navigation.HasDirectRoute(marchingHero.Position, approachedEnemy.Position));
                             bool atAnchor = marchingHero.Position.Equals(marchingHero.Destination);
                             int refresh = Math.Max(1, sight / 3);
                             bool moved = approachedEnemy.Position.DistanceSquared(plan.HeroApproachTarget) >= (long)refresh * refresh;
