@@ -154,6 +154,91 @@ namespace Aoc.Tests
             Assert.That(proposed[0].DistanceSquared(origin), Is.LessThanOrEqualTo(300L * 300));
         }
 
+        /// <summary>Aligned moving traffic prefers forward spacing to unnecessary lateral weaving.</summary>
+        [Test]
+        public void ClassicTrafficFollowsColumnWithoutWeaving()
+        {
+            using var store = new ManagedUnitStore();
+            var from = new Position(0, 0);
+            var blocker = new Position(1020, 0);
+            var goal = new Position(4000, 0);
+            var blockerGoal = new Position(5000, 0);
+            store.Add(new UnitState { Id = 0, ClassId = ClassicUnitClass.GSwordsman, Health = 100,
+                Position = from, Destination = goal, TargetId = -1 });
+            store.Add(new UnitState { Id = 1, ClassId = ClassicUnitClass.GSwordsman, Health = 100,
+                Position = blocker, Destination = blockerGoal, TargetId = -1 });
+            var input = new[] { new MovementInput { From = from, To = goal, Speed = 300 },
+                new MovementInput { From = blocker, To = blockerGoal, Speed = 100 } };
+            var proposed = new[] { MovementKernel.Advance(input[0]), MovementKernel.Advance(input[1]) };
+            new LocalAvoidance(2, WorldLayout.Prototype).ResolveClassic(store, input, proposed, null, 0);
+            Assert.That(proposed[0], Is.EqualTo(new Position(150, 0)));
+        }
+
+        /// <summary>In a narrow corridor a follower shortens its step before overlapping moving traffic.</summary>
+        [Test]
+        public void ClassicTrafficShortensStepInCorridor()
+        {
+            Position result = CorridorTrafficStep(650, 1, 0, true);
+            Assert.That(result, Is.EqualTo(new Position(150, 125)));
+        }
+
+        /// <summary>Yield on a known traffic conflict but retain a periodic soft release.</summary>
+        [TestCase(1, 0, 0)]
+        [TestCase(0, 0, 300)]
+        public void ClassicTrafficYieldIsBounded(int id, int tick, int expectedX)
+        {
+            Assert.That(CorridorTrafficStep(500, id, tick, true), Is.EqualTo(new Position(expectedX, 125)));
+        }
+
+        /// <summary>Stationary occupants cannot permanently block a corridor under the soft policy.</summary>
+        [Test]
+        public void ClassicTrafficStationaryOccupantKeepsSoftRelease()
+        {
+            Assert.That(CorridorTrafficStep(500, 1, 0, false), Is.EqualTo(new Position(300, 125)));
+        }
+
+        /// <summary>Every stable identity has exactly one release tick in four consecutive ticks.</summary>
+        [Test]
+        public void ClassicTrafficReleaseIsFairAcrossStableIds()
+        {
+            for (int id = 0; id < 128; id++)
+            {
+                int releases = 0;
+                for (int tick = 3; tick < 7; tick++)
+                    if (!LocalAvoidance.ShouldYield(id, tick)) releases++;
+                Assert.That(releases, Is.EqualTo(1));
+            }
+        }
+
+        /// <summary>Build a one-cell wide authored corridor with a known moving or stationary blocker.</summary>
+        private static Position CorridorTrafficStep(int gap, int id, int tick, bool moving)
+        {
+            var world = WorldLayout.Prototype;
+            const int size = 250;
+            int columns = world.Columns(size), rows = world.Rows(size);
+            var mask = new bool[columns * rows];
+            for (int z = 0; z < rows; z++)
+                for (int x = 0; x < columns; x++)
+                    mask[z * columns + x] = z != world.ZCell(125, size);
+            var grid = new NavigationGrid(mask, world, cellSizeMillimeters: size);
+            using var store = new ManagedUnitStore();
+            var from = new Position(0, 125);
+            var blocker = new Position(gap, 125);
+            var goal = new Position(4000, 125);
+            var blockerGoal = moving ? new Position(5000, 125) : blocker;
+            store.Add(new UnitState { Id = id, ClassId = ClassicUnitClass.GSwordsman, Health = 100,
+                Position = from, Destination = goal, TargetId = -1 });
+            store.Add(new UnitState { Id = id + 2, ClassId = ClassicUnitClass.GSwordsman, Health = 100,
+                Position = blocker, Destination = blockerGoal, TargetId = -1 });
+            var inputs = new[] { new MovementInput { From = from, To = goal, Speed = 300 },
+                new MovementInput { From = blocker, To = blockerGoal, Speed = moving ? 100 : 0 } };
+            var proposed = new[] { MovementKernel.Advance(inputs[0]), MovementKernel.Advance(inputs[1]) };
+            new LocalAvoidance(2, world).ResolveClassic(store, inputs, proposed, grid, tick, true);
+            Assert.That(grid.CanTraverse(from, proposed[0]), Is.True);
+            Assert.That(proposed[0].DistanceSquared(from), Is.LessThanOrEqualTo(300L * 300));
+            return proposed[0];
+        }
+
         /// <summary>Land collision uses the source unit radius and ignores held and flying entities.</summary>
         [Test]
         public void ClassicTrafficUsesClassRadii()

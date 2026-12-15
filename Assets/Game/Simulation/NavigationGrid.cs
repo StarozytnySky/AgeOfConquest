@@ -517,16 +517,23 @@ namespace Aoc.Simulation
                 return true;
             }
             bool matchingHint = hint.Valid && hint.Start == start && hint.Goal == goal && hint.Revision == Revision;
-            if (preferDirect && hint.Valid && hint.Smoothed && hint.Goal == goal && hint.Revision == Revision &&
+            if (preferDirect && travelCosts == null && hint.Valid && !hint.Direct && hint.Goal == goal && hint.Revision == Revision &&
                 hint.ExactGoal.Equals(destination))
             {
                 Position retained = GetCellCenter(hint.Next % WidthCells, hint.Next / WidthCells);
                 if (!from.Equals(retained) && HasDirectRoute(from, retained))
-                { waypoint = retained; return true; }
+                {
+                    // Local steering may have changed the approach cell. Keep the existing
+                    // step-safety fallback active even for a formerly adjacent waypoint.
+                    hint.Start = start; hint.Smoothed = true;
+                    waypoint = retained; return true;
+                }
                 hint.Valid = false; matchingHint = false;
             }
-            if (matchingHint && hint.Direct && preferDirect && hint.ExactGoal.Equals(destination))
+            if (preferDirect && hint.Valid && hint.Direct && hint.Goal == goal && hint.Revision == Revision &&
+                hint.ExactGoal.Equals(destination) && (matchingHint || HasDirectRoute(from, destination)))
             {
+                hint.Start = start;
                 waypoint = destination;
                 return true;
             }
@@ -545,7 +552,7 @@ namespace Aoc.Simulation
             int next = -1;
             if (hierarchy != null)
             {
-                if (!hierarchy.TryNext(start, goal, laneKey, ref coarseBudget, ref localBudget, out next, out deferred)) return false;
+                if (!hierarchy.TryNext(start, goal, laneKey, ref coarseBudget, ref localBudget, out next, out deferred, preferDirect)) return false;
             }
             else
             {
@@ -575,7 +582,7 @@ namespace Aoc.Simulation
                     if (hierarchy != null)
                     {
                         if (!hierarchy.TryNext(next, goal, laneKey, ref coarseBudget, ref localBudget,
-                            out candidate, out _)) break;
+                            out candidate, out _, preferDirect)) break;
                     }
                     else
                     {

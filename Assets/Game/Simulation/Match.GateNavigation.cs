@@ -7,7 +7,7 @@ namespace Aoc.Simulation
     {
         // This is a route-planning overlay, not a second collision grid. Actual gate state is
         // still decided by ResolveStructures, using the existing ownership and occupancy rules.
-        private sealed class AutomaticGateGraph
+        internal sealed class AutomaticGateGraph
         {
             private readonly Dictionary<int, List<Connection>> edges = new Dictionary<int, List<Connection>>();
             private readonly Dictionary<int, Dictionary<int, Position[]>> fields = new Dictionary<int, Dictionary<int, Position[]>>();
@@ -54,19 +54,32 @@ namespace Aoc.Simulation
                 if (!fields.TryGetValue(target, out Dictionary<int, Position[]> field))
                 {
                     if (fields.Count >= FieldCapacity) fields.Remove(fieldOrder.Dequeue());
-                    field = new Dictionary<int, Position[]> { { target, Array.Empty<Position>() } };
+                    var distances = new Dictionary<int, int> { { target, 0 } };
+                    var alternatives = new Dictionary<int, List<Position>>();
                     var pending = new Queue<int>();
                     pending.Enqueue(target);
                     while (pending.Count != 0)
                     {
                         int current = pending.Dequeue();
+                        int distance = distances[current] + 1;
                         foreach (Connection connection in edges[current])
                         {
-                            if (field.ContainsKey(connection.Other)) continue;
-                            field.Add(connection.Other, connection.OtherApproaches);
-                            pending.Enqueue(connection.Other);
+                            if (!distances.TryGetValue(connection.Other, out int known))
+                            {
+                                distances.Add(connection.Other, distance);
+                                alternatives.Add(connection.Other, new List<Position>());
+                                pending.Enqueue(connection.Other);
+                                known = distance;
+                            }
+                            if (known != distance) continue;
+                            // Retain every first-gate alternative on a shortest gate-count
+                            // route, including parallel gates between the same two regions.
+                            alternatives[connection.Other].AddRange(connection.OtherApproaches);
                         }
                     }
+                    field = new Dictionary<int, Position[]> { { target, Array.Empty<Position>() } };
+                    foreach (var alternative in alternatives)
+                        field.Add(alternative.Key, alternative.Value.ToArray());
                     fields.Add(target, field); fieldOrder.Enqueue(target);
                 }
                 if (!field.TryGetValue(source, out Position[] choices) || choices.Length == 0) return false;

@@ -93,6 +93,58 @@ namespace Aoc.Tests
             Assert.That(match.UnitAt(1).Position, Is.EqualTo(goal));
         }
 
+        /// <summary>Goal-aligned portal selection keeps stable lanes close to the destination.
+        /// Starting from a different cell in the same region cannot change the exit.</summary>
+        [TestCase(0)]
+        [TestCase(1)]
+        [TestCase(19)]
+        public void ClassicPortalLaneStaysNearGoal(int laneKey)
+        {
+            const int width = 32, height = 32;
+            var routes = new HierarchicalRoutes(width, height, new bool[width * height]);
+            int goal = 14 * width + 30;
+            int firstExit = ExitFrom(1 * width + 2);
+            int secondExit = ExitFrom(10 * width + 11);
+            Assert.That(firstExit, Is.EqualTo(secondExit));
+            Assert.That(firstExit / width, Is.InRange(12, 15));
+            Assert.That(firstExit % width, Is.EqualTo(16));
+
+            int ExitFrom(int start)
+            {
+                int coarse = 100, local = 100;
+                for (int step = 0; step < 100; step++)
+                {
+                    Assert.That(routes.TryNext(start, goal, laneKey, ref coarse, ref local,
+                        out int next, out bool deferred, true), Is.True);
+                    Assert.That(deferred, Is.False);
+                    if (next % width >= 16) return next;
+                    start = next;
+                }
+                Assert.Fail("Route never crossed the chosen portal.");
+                return -1;
+            }
+        }
+
+        /// <summary>An exact intermediate waypoint must be released after it is reached.</summary>
+        [Test]
+        public void ClassicRouteAdvancesAfterRetainedWaypoint()
+        {
+            var mask = new bool[NavigationGrid.Columns * NavigationGrid.Rows];
+            for (int z = 5; z < 22; z++) mask[z * NavigationGrid.Columns + 20] = true;
+            var grid = new NavigationGrid(mask);
+            var hint = new NavigationGrid.RouteHint();
+            Position current = grid.GetCellCenter(18, 12), goal = grid.GetCellCenter(22, 12);
+            for (int step = 0; step < 100 && !current.Equals(goal); step++)
+            {
+                grid.BeginTick();
+                Assert.That(grid.TryGetWaypointForTick(current, goal, 2, ref hint, out Position next, out _, true), Is.True);
+                Assert.That(next, Is.Not.EqualTo(current));
+                Assert.That(grid.HasDirectRoute(current, next), Is.True);
+                current = next;
+            }
+            Assert.That(current, Is.EqualTo(goal));
+        }
+
         /// <summary>Exact segment checks reject blocked corners and refresh after topology changes.</summary>
         [Test]
         public void DirectRouteRespectsCornerAndRevision()

@@ -7,6 +7,30 @@ namespace Aoc.Tests
 {
     public sealed class ClassicStructuresTests
     {
+        /// <summary>Parallel friendly gate approaches must not all route through the first gate in source order.</summary>
+        [Test]
+        public void ConditionalGateGraphUsesNearestParallelApproach()
+        {
+            var mask = new bool[NavigationGrid.Columns * NavigationGrid.Rows];
+            for (int z = 0; z < NavigationGrid.Rows; z++) mask[z * NavigationGrid.Columns + 24] = true;
+            var grid = new NavigationGrid(mask);
+            var firstLeft = grid.GetCellCenter(23, 5);
+            var firstRight = grid.GetCellCenter(25, 5);
+            var secondLeft = grid.GetCellCenter(23, 25);
+            var secondRight = grid.GetCellCenter(25, 25);
+            var graph = new Match.AutomaticGateGraph();
+            graph.AddPassage(grid, new[] { firstLeft, firstRight });
+            graph.AddPassage(grid, new[] { secondLeft, secondRight });
+            int left = grid.PhysicalRegion(firstLeft), right = grid.PhysicalRegion(firstRight);
+            Assert.That(left, Is.Not.EqualTo(right));
+            Assert.That(graph.TryApproach(left, right, grid.GetCellCenter(20, 25), out Position approach), Is.True);
+            Assert.That(approach, Is.EqualTo(secondLeft));
+            Assert.That(graph.TryApproach(left, right, grid.GetCellCenter(20, 5), out approach), Is.True);
+            Assert.That(approach, Is.EqualTo(firstLeft));
+            Assert.That(graph.TryApproach(right, left, grid.GetCellCenter(28, 25), out approach), Is.True);
+            Assert.That(approach, Is.EqualTo(secondRight));
+        }
+
         /// <summary>Planning identifies both sides of a removable gate without making the closed panel walkable.</summary>
         [TestCase(1)]
         [TestCase(2)]

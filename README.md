@@ -1,3 +1,11 @@
+# Age of Conquest — 0.6.7.16.47 Classic movement rework IV (candidate)
+
+Goal-aligned regional routing, parallel gate alternatives, stable intermediate waypoints, forward spacing in columns, bounded soft yielding and role-compatible reassembly. This continues the existing deterministic 20 Hz simulation and does not change original map masks or art.
+
+Apply over 0.6.7.16.46; preserve `LocalClassicArt`. With Unity closed run `py -3 tools/run-classic-acceptance.py --tests-only`, then perform the focused original-versus-candidate playtests in [the checkpoint](docs/ck/CK-0.6.7.16.47_MOVEMENT_REWORK_CHECKPOINT.md). Native movement parity remains open.
+
+## Previous candidate — 0.6.7.16.46
+
 # Age of Conquest — 0.6.7.16.46 Classic movement rework III (candidate)
 
 Live route-oriented hero formation rotation, compatible slot assignment, connected-region destination placement, gentle local avoidance and walking-facing stabilization. The candidate preserves the previous Euclidean movement kernel, fixed simulation clock, original map masks and automatic gate rules. No original media re-export.

@@ -15,6 +15,7 @@ namespace Aoc.Simulation
         private int[] next, previous, cells;
         private Position[] positions;
         private int[] radii;
+        private int maximumActiveRadius;
 
         /// <summary>Reserve bounded scratch buffers once for the owning match.</summary>
         public LocalAvoidance(int capacity, WorldLayout world)
@@ -85,9 +86,11 @@ namespace Aoc.Simulation
             int count = units.Count;
             Begin(count);
             if (count == 0) return;
+            maximumActiveRadius = 0;
             for (int i = 0; i < count; i++)
             {
                 radii[i] = ClassicRadius(units[i], authored);
+                maximumActiveRadius = Math.Max(maximumActiveRadius, radii[i]);
                 if (radii[i] != 0) Insert(i, units[i].Position);
             }
             int start = (int)((uint)tick % (uint)count);
@@ -100,14 +103,20 @@ namespace Aoc.Simulation
                 if (desired.Equals(from)) continue;
                 Remove(i);
                 Position accepted = desired;
-                // Do not change combat approaches, exact final steps or alignment into a reached slot.
-                if (unit.TargetId < 0 && unit.AttackWindup == 0 && !desired.Equals(goal) &&
-                    !HasClassicSpace(i, from, desired, unit.Destination))
+                // An intermediate waypoint is not an intentional occupied destination.
+                // Keep combat and exact final steps unchanged.
+                if (unit.TargetId < 0 && unit.AttackWindup == 0 && !desired.Equals(unit.Destination) &&
+                    !HasClassicSpace(i, from, desired, unit.Destination, out int blocker) && blocker >= 0)
                 {
-                    // Prefer a small deflection before a full diagonal. Both rotations stay
-                    // inside the movement budget. Keep a consistent passing-side preference
-                    // relative to the direction of travel, including opposing columns.
                     long dx = (long)desired.X - from.X, dz = (long)desired.Z - from.Z;
+                    MovementInput other = inputs[blocker];
+                    bool movingTraffic = other.Speed > 0 && !other.From.Equals(other.To);
+                    bool following = movingTraffic && AlignedTraffic(dx, dz, other);
+                    // In a column, regulate distance first instead of zigzagging around
+                    // the unit in front. For opposing traffic, prefer gentle lateral steering.
+                    if (following && TryShorterStep(i, from, desired, goal, unit.Destination, navigation, out Position shortStep))
+                        accepted = shortStep;
+
                     for (int side = 1; side >= -1 && accepted.Equals(desired); side -= 2)
                     for (int angle = 0; angle < 2; angle++)
                     {
@@ -115,21 +124,62 @@ namespace Aoc.Simulation
                         int sine = angle == 0 ? 98 : 181;
                         var candidate = new Position(from.X + (int)((dx * cosine - side * dz * sine) / 256),
                             from.Z + (int)((dz * cosine + side * dx * sine) / 256));
-                        if (candidate.Equals(from) || candidate.Equals(desired) ||
-                            candidate.DistanceSquared(goal) >= from.DistanceSquared(goal) ||
-                            !world.Clamp(candidate).Equals(candidate) ||
-                            navigation != null && !navigation.CanTraverse(from, candidate) ||
-                            !HasClassicSpace(i, from, candidate, unit.Destination)) continue;
+                        if (candidate.Equals(desired) ||
+                            !IsTrafficStep(i, from, candidate, goal, unit.Destination, navigation)) continue;
                         accepted = candidate;
                         break;
                     }
-                    // If neither side is clear, keep the original terrain-safe proposal. This is
-                    // intentional soft avoidance, not a reconstruction of CK's native collision solver.
+                    if (accepted.Equals(desired) && !following &&
+                        TryShorterStep(i, from, desired, goal, unit.Destination, navigation, out Position reduced))
+                        accepted = reduced;
+
+                    // Yield briefly only to traffic with its own movement intent. Every
+                    // fourth tick per stable ID allows soft passage, so this policy cannot
+                    // impose a permanent hard block. Stationary occupants and saturated
+                    // neighbor queries keep the legacy soft fallback.
+                    if (accepted.Equals(desired) && movingTraffic && ShouldYield(unit.Id, tick))
+                        accepted = from;
                 }
                 proposed[i] = accepted;
                 Insert(i, accepted);
             }
         }
+
+        /// <summary>Identify roughly aligned movement intents using integer dot and cross products.</summary>
+        private static bool AlignedTraffic(long dx, long dz, MovementInput other)
+        {
+            long x = (long)other.To.X - other.From.X, z = (long)other.To.Z - other.From.Z;
+            long dot = dx * x + dz * z;
+            return dot > 0 && Math.Abs(dx * z - dz * x) <= dot;
+        }
+
+        /// <summary>Try half and quarter forward steps without creating a new movement budget.</summary>
+        private bool TryShorterStep(int id, Position from, Position desired, Position goal, Position destination,
+            NavigationGrid navigation, out Position accepted)
+        {
+            long dx = (long)desired.X - from.X, dz = (long)desired.Z - from.Z;
+            for (int divisor = 2; divisor <= 4; divisor *= 2)
+            {
+                var candidate = new Position(from.X + (int)(dx / divisor), from.Z + (int)(dz / divisor));
+                if (!IsTrafficStep(id, from, candidate, goal, destination, navigation)) continue;
+                accepted = candidate;
+                return true;
+            }
+            accepted = from;
+            return false;
+        }
+
+        /// <summary>Check progress, physical terrain and local spacing for a bounded alternative step.</summary>
+        private bool IsTrafficStep(int id, Position from, Position candidate, Position goal, Position destination,
+            NavigationGrid navigation) =>
+            !candidate.Equals(from) && candidate.DistanceSquared(goal) < from.DistanceSquared(goal) &&
+            world.Clamp(candidate).Equals(candidate) &&
+            (navigation == null || navigation.CanTraverse(from, candidate)) &&
+            HasClassicSpace(id, from, candidate, destination, out _);
+
+        /// <summary>Stagger soft traffic release ticks by stable unit ID without persistent state.</summary>
+        internal static bool ShouldYield(int id, int tick) =>
+            (unchecked((uint)id + (uint)tick) & 3u) != 0u;
 
         /// <summary>Return the converted reference radius for active land traffic only.</summary>
         internal static int ClassicRadius(UnitState unit, bool authored = false)
@@ -143,9 +193,10 @@ namespace Aoc.Simulation
 
         /// <summary>Test nearby agents, permitting separation and intentional occupied destinations.
         /// Bound dense-cell work to avoid quadratic processing of stacked units.</summary>
-        private bool HasClassicSpace(int id, Position from, Position candidate, Position goal)
+        private bool HasClassicSpace(int id, Position from, Position candidate, Position goal, out int blocker)
         {
-            int range = radii[id] + MaxClassicRadius;
+            blocker = -1;
+            int range = radii[id] + maximumActiveRadius;
             int left = X(candidate.X - range), right = X(candidate.X + range);
             int bottom = Z(candidate.Z - range), top = Z(candidate.Z + range);
             int inspected = 0;
@@ -157,7 +208,8 @@ namespace Aoc.Simulation
                 long radius = radii[id] + radii[j], limit = radius * radius;
                 long distance = candidate.DistanceSquared(positions[j]);
                 if (distance < limit && distance <= from.DistanceSquared(positions[j]) &&
-                    goal.DistanceSquared(positions[j]) >= limit) return false;
+                    goal.DistanceSquared(positions[j]) >= limit)
+                { blocker = j; return false; }
             }
             return true;
         }

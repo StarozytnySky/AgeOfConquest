@@ -125,7 +125,7 @@ namespace Aoc.Simulation
 
         /// <summary>Resolve an adjacent cell, with cache misses charged to deterministic per-tick work budgets.
         /// False means disconnected or temporarily deferred when a budget is exhausted.</summary>
-        public bool TryNext(int start, int goal, int laneKey, ref int coarseBudget, ref int localBudget, out int next, out bool deferred)
+        public bool TryNext(int start, int goal, int laneKey, ref int coarseBudget, ref int localBudget, out int next, out bool deferred, bool preferGoalAligned = false)
         {
             Prepare();
             next = -1; deferred = false;
@@ -141,23 +141,34 @@ namespace Aoc.Simulation
                     distances = BuildCoarse(target);
                 }
                 if (distances[source] < 1) return false;
-                // Choose a descending region, then a stable lane within its boundary.
-                // The choice is independent of the current cell, preventing portal oscillation.
-                int nextRegion = -1, lanes = 0;
-                foreach (Portal portal in edges[source])
+                // Classic uses a goal-aligned band of descending portals instead of the
+                // first region in scan order. Keep the selection independent of the current
+                // cell: changing a lane during approach would cause oscillation.
+                if (preferGoalAligned && travelCosts == null)
                 {
-                    if (distances[portal.ToRegion] < 0 || distances[portal.ToRegion] + CoarseEdgeCost(source, portal.ToRegion) != distances[source]) continue;
-                    if (nextRegion < 0) nextRegion = portal.ToRegion;
-                    if (portal.ToRegion == nextRegion) lanes++;
-                }
-                if (lanes == 0) return false;
-                int lane = (int)(unchecked((uint)laneKey + (uint)goal) % (uint)lanes);
-                foreach (Portal portal in edges[source])
-                {
-                    if (portal.ToRegion != nextRegion) continue;
-                    if (lane-- != 0) continue;
+                    if (!TryGoalAlignedPortal(source, goal, laneKey, distances, out Portal portal)) return false;
                     if (start == portal.FromCell) { next = portal.ToCell; return true; }
-                    exit = portal.FromCell; break;
+                    exit = portal.FromCell;
+                }
+                else
+                {
+                    // Preserve legacy and weighted routing, including its original tie breaking.
+                    int nextRegion = -1, lanes = 0;
+                    foreach (Portal portal in edges[source])
+                    {
+                        if (distances[portal.ToRegion] < 0 || distances[portal.ToRegion] + CoarseEdgeCost(source, portal.ToRegion) != distances[source]) continue;
+                        if (nextRegion < 0) nextRegion = portal.ToRegion;
+                        if (portal.ToRegion == nextRegion) lanes++;
+                    }
+                    if (lanes == 0) return false;
+                    int lane = (int)(unchecked((uint)laneKey + (uint)goal) % (uint)lanes);
+                    foreach (Portal portal in edges[source])
+                    {
+                        if (portal.ToRegion != nextRegion) continue;
+                        if (lane-- != 0) continue;
+                        if (start == portal.FromCell) { next = portal.ToCell; return true; }
+                        exit = portal.FromCell; break;
+                    }
                 }
             }
             if (!local.TryGetValue(exit, out int[] field))
@@ -177,6 +188,40 @@ namespace Aoc.Simulation
             }
             return false;
         }
+
+        /// <summary>Choose a stable lane near the geometric goal among all descending portals.
+        /// The band spreads nearby destinations without selecting a distant portal arbitrarily.
+        /// This is a candidate regional policy, not the original SPF algorithm.</summary>
+        private bool TryGoalAlignedPortal(int source, int goal, int laneKey, int[] distances, out Portal selected)
+        {
+            selected = default;
+            int best = int.MaxValue;
+            foreach (Portal portal in edges[source])
+            {
+                if (distances[portal.ToRegion] != distances[source] - 1) continue;
+                best = Math.Min(best, PortalGoalDistance(portal, goal));
+            }
+            if (best == int.MaxValue) return false;
+            const int laneBand = 2;
+            int count = 0;
+            foreach (Portal portal in edges[source])
+                if (distances[portal.ToRegion] == distances[source] - 1 &&
+                    PortalGoalDistance(portal, goal) <= best + laneBand) count++;
+            int lane = (int)(unchecked((uint)laneKey + (uint)goal) % (uint)count);
+            foreach (Portal portal in edges[source])
+            {
+                if (distances[portal.ToRegion] != distances[source] - 1 ||
+                    PortalGoalDistance(portal, goal) > best + laneBand) continue;
+                if (lane-- != 0) continue;
+                selected = portal;
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>Measure a portal's remaining grid distance to the destination cell.</summary>
+        private int PortalGoalDistance(Portal portal, int goal) =>
+            Math.Abs(portal.ToCell % width - goal % width) + Math.Abs(portal.ToCell / width - goal / width);
 
         /// <summary>Build a reverse portal-region field shared across all destinations within one region.</summary>
         private int[] BuildCoarse(int goal)

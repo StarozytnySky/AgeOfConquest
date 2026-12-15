@@ -65,7 +65,21 @@ namespace Aoc.Simulation
                 bool complete = true;
                 foreach (Position? slot in slots) if (!slot.HasValue) { complete = false; break; }
                 if (!complete) continue;
-                for (int i = 0; i < followScratch.Count; i++) ApplyMoveTo(followScratch[i].Id, slots[i + 1].Value, 0);
+                // Reassembly after combat uses the same role-compatible slot assignment
+                // as a new march, rather than sending soldiers across each other's paths.
+                var origins = new Position[followScratch.Count];
+                var destinations = new Position[followScratch.Count];
+                var roles = new int[followScratch.Count];
+                for (int i = 0; i < followScratch.Count; i++)
+                {
+                    UnitState member = followScratch[i];
+                    origins[i] = member.Position;
+                    destinations[i] = slots[i + 1].Value;
+                    roles[i] = HeroFormationGeometry.Role(member, squad.Formation) * 2 +
+                        (member.ClassId != ClassicUnitClass.Legacy && ClassicCombat.CanAttack(member.ClassId) ? 1 : 0);
+                }
+                FormationSlots.ReduceCrossings(origins, destinations, roles);
+                for (int i = 0; i < followScratch.Count; i++) ApplyMoveTo(followScratch[i].Id, destinations[i], 0);
                 dirtyHeroFormations.Remove(heroId);
             }
             foreach (int id in retiredFollowHeroes) { followingHeroes.Remove(id); dirtyHeroFormations.Remove(id); }
