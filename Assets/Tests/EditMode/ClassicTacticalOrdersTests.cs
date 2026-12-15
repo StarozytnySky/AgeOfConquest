@@ -25,6 +25,25 @@ namespace Aoc.Tests
             Assert.That(match.GetTacticalMode(0, 1), Is.EqualTo(TacticalOrderMode.None));
         }
 
+        /// <summary>Ordinary patrol and attack-move selections do not install a hero march-speed barrier.</summary>
+        [TestCase(TacticalOrderMode.Move)]
+        [TestCase(TacticalOrderMode.Patrol)]
+        [TestCase(TacticalOrderMode.AttackMove)]
+        public void TacticalSelectionStartsWithoutFormationAssembly(TacticalOrderMode mode)
+        {
+            using var match = new Match(classicRules: true);
+            int[] ids = { 1, 2, 3 };
+            var starts = new Position[ids.Length];
+            for (int i = 0; i < ids.Length; i++) starts[i] = match.UnitAt(ids[i]).Position;
+            Assert.That(match.QueueTacticalGround(0, ids, mode, new Position(-12000, 6000)), Is.True);
+            match.Step();
+            for (int i = 0; i < ids.Length; i++)
+            {
+                Assert.That(match.UnitAt(ids[i]).Position, Is.Not.EqualTo(starts[i]));
+                Assert.That(match.UnitAt(ids[i]).SquadMoveSpeed, Is.Zero);
+            }
+        }
+
         /// <summary>A new ordinary order replaces a plan, without executing the old queued destination later.</summary>
         [Test]
         public void IndependentOrderCancelsQueue()

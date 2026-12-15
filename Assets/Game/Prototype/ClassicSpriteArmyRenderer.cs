@@ -78,7 +78,8 @@ namespace Aoc.Prototype
 
         private struct History
         {
-            public Position Position;
+            public Position Position, PreviousPosition;
+            public bool Interpolatable;
             public Vector3 Facing;
             public int Tick, StartTick, Cooldown, ClassIndex, Faction, FallbackClass, LastWaterStepProbeTick;
             public ClassicSpritePose Pose;
@@ -160,6 +161,13 @@ namespace Aoc.Prototype
             bool exists = history.TryGetValue(unit.Id, out History h);
             if (exists && h.Tick == match.Tick) return h;
             exists = exists && match.Tick - h.Tick <= 5;
+            h.PreviousPosition = exists ? h.Position : unit.Position;
+            h.Interpolatable = false;
+            if (exists && match.Tick - h.Tick == 1 && !unit.Position.Equals(h.PreviousPosition))
+            {
+                long maxStep = (long)match.GetUnitSpec(unit).Speed * 2;
+                h.Interpolatable = unit.Position.DistanceSquared(h.PreviousPosition) <= maxStep * maxStep;
+            }
             Vector3 delta = exists ? new Vector3(unit.Position.X-h.Position.X,0,unit.Position.Z-h.Position.Z) : Vector3.zero;
             if (!exists) h.LastWaterStepProbeTick = match.Tick - (unit.Id & 7);
             // Presentation-only: never create ripples for hidden or newly observed units.
@@ -224,6 +232,14 @@ namespace Aoc.Prototype
             match.TryGetNativeUnitVisualClass(unit.Id,out string sourceClass);
             return LocalClassicUnitPack.AuthoredClassIndex(unit.ClassId,
                 match.NationOf(unit.Faction) == Civilization.Roman ? 1 : 0,unit.Id,sourceClass);
+        }
+
+        /// <summary>Interpolate consecutive observed positions without extrapolating or mutating the match.</summary>
+        internal static Position InterpolatePosition(Position previous, Position current, float alpha)
+        {
+            alpha = Mathf.Clamp01(alpha);
+            return new Position(Mathf.RoundToInt(Mathf.Lerp(previous.X, current.X, alpha)),
+                Mathf.RoundToInt(Mathf.Lerp(previous.Z, current.Z, alpha)));
         }
 
         /// <summary>Project cached world movement into the current camera plane, preserving all twelve directions.</summary>
@@ -303,7 +319,7 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Draw visible living units and recent local deaths; strategic presentation remains separate.</summary>
-        internal void Render(Match match, HashSet<int> selected, Camera camera, ChunkTerrainRenderer chunks, bool strategic, float depthScale = 1f, bool layeredServices = false, bool reducedEffects = false, bool combatEffectPreview = false, bool environmentMotionPreview = false)
+        internal void Render(Match match, HashSet<int> selected, Camera camera, ChunkTerrainRenderer chunks, bool strategic, float depthScale = 1f, bool layeredServices = false, bool reducedEffects = false, bool combatEffectPreview = false, bool environmentMotionPreview = false, float movementAlpha = 1f)
         {
             using var renderProfile = RenderMarker.Auto();
             // Publish at most one body and one shadow per frame, even when the game is paused.
@@ -350,7 +366,11 @@ namespace Aoc.Prototype
                 if ((ship || animal) && local == null) continue;
                 History h=Observe(match,unit,waterPreview);
                 float size=unit.Kind==UnitKind.Cavalry ? 2.8f : unit.Kind==UnitKind.Hero ? 2.5f : 2.15f;
-                Vector3 foot=new Vector3(unit.Position.X/1000f,chunks.GroundHeight(unit.Position)+.06f,unit.Position.Z/1000f);
+                Position visualPosition = !ship && !animal && h.Interpolatable
+                    ? InterpolatePosition(h.PreviousPosition, unit.Position, movementAlpha) : unit.Position;
+                if (match.Fog != null && !visualPosition.Equals(unit.Position) && match.Fog.At(0,visualPosition) != FogState.Visible)
+                    visualPosition = unit.Position;
+                Vector3 foot=new Vector3(visualPosition.X/1000f,chunks.GroundHeight(visualPosition)+.06f,visualPosition.Z/1000f);
                 float heading = Heading(h.Facing);
                 Color tint=ClassicPlayerColors.At(match,unit.Faction);
                 bool isSelected = selected.Contains(unit.Id);

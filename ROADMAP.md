@@ -1,19 +1,21 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.16.44 (Classic movement rework I candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.7.16.45 (Classic movement rework II candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
-**0.6.7.16.44 — Classic Movement Rework I (priority before further HUD work):** Native script/configuration audit and 22-map pass-grid review. Candidate changes to conditional gate routing, land shallows, ordinary group orders and bounded waypoint smoothing. No claim of original engine implementation parity. See `docs/ck/CK-0.6.7.16.44_MOVEMENT_REWORK_CHECKPOINT.md`.
+**0.6.7.16.45 — Classic Movement Rework II (priority before further HUD work):** Candidate Euclidean movement, independent tactical selections, moving hero formations, per-class soft land steering and consecutive-tick visual interpolation. Native class scales retained; no claim of engine identity. See `docs/ck/CK-0.6.7.16.45_MOVEMENT_REWORK_CHECKPOINT.md`.
+
+**0.6.7.16.44 — Classic Movement Rework I:** Native script/configuration audit and 22-map pass-grid review. Candidate changes to conditional gate routing, land shallows, ordinary group orders and bounded waypoint smoothing. No claim of original engine implementation parity. See `docs/ck/CK-0.6.7.16.44_MOVEMENT_REWORK_CHECKPOINT.md`.
 
 | Movement closeout | State | Remaining acceptance |
 |---|---|---|
 | M01 Automatic gates | Candidate implemented | One-click passage, multiple gates, hostile presence, manual closure, occupied exits |
-| M02 Route steering | Partial | Bounded clear waypoint smoothing implemented; direction-independent speed, turn timing and path selection need native measurement |
+| M02 Route steering | Candidate partial | Euclidean kernel and bounded smoothing implemented; original absolute speeds, native turning and SPF route selection require runtime comparison |
 | M03 Terrain traversal | Candidate land mask | Original shallow/deep crossing tests; naval shallows, slopes and speed rules open |
-| M04 Ordinary selection | Candidate implemented | All units start independently; new orders, slot allocation, attack-move and mixed selections |
-| M05 Hero formations | Open | Native FormSetupAndMoveTo / FormKeepMoving behaviour, offsets, arrival and assembly |
-| M06 Local collision | Open | Unit radii, congestion, opposing flows, narrow passages, yielding |
-| M07 Movement fidelity | Open | Original-versus-candidate recordings, managed and Unity tests |
+| M04 Ordinary selection | Candidate implemented | Ordinary movement and tactical patrol/attack-move start independently; live redirection, slot allocation and mixed selections remain open |
+| M05 Hero formations | Candidate partial | Moving-slot catch-up and fixed-point diagonal headings implemented; native offsets, role spacing, dynamic orientation, arrival, narrow gates and combat reformation remain open |
+| M06 Local collision | Candidate partial | Bounded soft steering with reference class radii and terrain checks; original collision/yielding semantics, congestion, opposing flows and hard-overlap behaviour remain open |
+| M07 Movement fidelity | Candidate partial | Consecutive-tick land sprite interpolation; original-versus-candidate recordings, animation facing/turning, Managed/Burst/ECS and Unity tests remain open |
 | M08 Scale | Open | 5k/10k/20k full-world gameplay and rendering benchmarks; determinism and allocation review |
 
 The full in-game HUD overhaul is postponed until movement behaviour is playable. Existing Classic release and Remastered HD gates remain unchanged.

@@ -20,6 +20,16 @@ namespace Aoc.Tests
         public void DirectionMatchesScreenAxes(float x,float y,int expected) =>
             Assert.That(ClassicSpriteAnimation.Direction(new Vector2(x,y),0),Is.EqualTo(expected));
 
+        /// <summary>Presentation only interpolates between the two known tick positions.</summary>
+        [TestCase(-1f, 100, 200)]
+        [TestCase(0f, 100, 200)]
+        [TestCase(.5f, 200, 150)]
+        [TestCase(1f, 300, 100)]
+        [TestCase(2f, 300, 100)]
+        public void MovementInterpolationIsClamped(float alpha, int x, int z) =>
+            Assert.That(ClassicSpriteArmyRenderer.InterpolatePosition(new Position(100, 200),
+                new Position(300, 100), alpha), Is.EqualTo(new Position(x, z)));
+
         /// <summary>Stationary units preserve their previous heading.</summary>
         [Test]
         public void IdlePreservesHeading() =>

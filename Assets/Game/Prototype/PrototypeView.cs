@@ -47,7 +47,7 @@ namespace Aoc.Prototype
         private string tooltipTitle;
         private string hudNation;
         public int RenderedSpriteCount => spriteRenderer?.VisibleCount ?? 0;
-        [SerializeField] private bool useLocalAvoidance = false; // Legacy prototype/benchmark only; classic rules ignore this.
+        [SerializeField] private bool useLocalAvoidance = false; // Legacy prototype/benchmark switch; Classic world traffic uses soft steering.
         [SerializeField, Range(0, Match.MaximumBenchmarkUnits)] private int stressUnits;
         [SerializeField] private bool renderStressWorld;
         [SerializeField] private bool classicRenderBenchmark;
@@ -735,7 +735,8 @@ namespace Aoc.Prototype
             classicSettlements?.Render(match, view, chunkRenderer, IsStrategicView, spriteDepthScale, preferences.reduceEnvironmentEffects || stressUnits >= 2,
                 HasStructureSelection ? selectedStructure : -1, selection.Count==0 && !HasStructureSelection ? selectedSettlement : -1);
             long renderStart = System.Diagnostics.Stopwatch.GetTimestamp();
-            spriteRenderer?.Render(match, selectedIds, view, chunkRenderer, IsStrategicView, spriteDepthScale, classicSettlements?.UsesServiceLayers == true, preferences.reduceEnvironmentEffects || stressUnits >= 2, combatEffectPreview, environmentMotionPreview);
+            float movementAlpha = paused || match.Result != MatchResult.Running ? 1f : Mathf.Clamp01(accumulator * Match.TicksPerSecond);
+            spriteRenderer?.Render(match, selectedIds, view, chunkRenderer, IsStrategicView, spriteDepthScale, classicSettlements?.UsesServiceLayers == true, preferences.reduceEnvironmentEffects || stressUnits >= 2, combatEffectPreview, environmentMotionPreview, movementAlpha);
             DrawNavalVisuals();
             spriteCpuMilliseconds = (System.Diagnostics.Stopwatch.GetTimestamp()-renderStart)*1000.0/System.Diagnostics.Stopwatch.Frequency;
             RefreshHud();

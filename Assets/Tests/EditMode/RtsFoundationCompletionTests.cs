@@ -107,6 +107,47 @@ namespace Aoc.Tests
             }
         }
 
+        /// <summary>Classic traffic can sidestep using class radii without spending extra movement or changing the order.</summary>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ClassicTrafficSteersOrKeepsIntentionalContact(bool occupiedGoal)
+        {
+            using var store = new ManagedUnitStore();
+            var from = new Position(0, 0);
+            var blocker = new Position(1000, 0);
+            var goal = occupiedGoal ? blocker : new Position(4000, 0);
+            store.Add(new UnitState { Id = 0, ClassId = ClassicUnitClass.GSwordsman, Health = 100,
+                Position = from, Destination = goal, TargetId = -1 });
+            store.Add(new UnitState { Id = 1, ClassId = ClassicUnitClass.GSwordsman, Health = 100,
+                Position = blocker, Destination = blocker, TargetId = -1 });
+            var inputs = new[] { new MovementInput { From = from, To = goal, Speed = 300 },
+                new MovementInput { From = blocker, To = blocker, Speed = 0 } };
+            var proposed = new[] { MovementKernel.Advance(inputs[0]), blocker };
+            var resolver = new LocalAvoidance(2, WorldLayout.Prototype);
+            resolver.ResolveClassic(store, inputs, proposed, null, 0);
+            Assert.That(proposed[0].DistanceSquared(from), Is.LessThanOrEqualTo(300L * 300));
+            Assert.That(proposed[0].X, Is.GreaterThan(0));
+            Assert.That(proposed[1], Is.EqualTo(blocker));
+            Assert.That(store[0].Destination, Is.EqualTo(goal));
+            if (occupiedGoal) Assert.That(proposed[0], Is.EqualTo(new Position(300, 0)));
+            else Assert.That(proposed[0].Z, Is.Not.Zero);
+        }
+
+        /// <summary>Land collision uses the source unit radius and ignores held and flying entities.</summary>
+        [Test]
+        public void ClassicTrafficUsesClassRadii()
+        {
+            var unit = new UnitState { ClassId = ClassicUnitClass.GSwordsman, Health = 100 };
+            Assert.That(LocalAvoidance.ClassicRadius(unit), Is.EqualTo(15 * ClassicUnitCatalog.MillimetersPerReferenceUnit));
+            Assert.That(LocalAvoidance.ClassicRadius(unit, true), Is.EqualTo(234));
+            unit.ClassId = ClassicUnitClass.Hero;
+            Assert.That(LocalAvoidance.ClassicRadius(unit), Is.EqualTo(30 * ClassicUnitCatalog.MillimetersPerReferenceUnit));
+            unit.HolderSite = 1;
+            Assert.That(LocalAvoidance.ClassicRadius(unit), Is.Zero);
+            unit.HolderSite = 0; unit.ClassId = ClassicUnitClass.Eagle;
+            Assert.That(LocalAvoidance.ClassicRadius(unit), Is.Zero);
+        }
+
         /// <summary>Local avoidance is repeatable and prevents new overlaps in a separated stress scenario.</summary>
         [Test]
         public void LocalAvoidancePreventsNewOverlaps()

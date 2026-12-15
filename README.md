@@ -1,3 +1,11 @@
+# Age of Conquest — 0.6.7.16.45 Classic movement rework II (candidate)
+
+Direction-independent integer movement, moving hero formations, independent tactical selection orders, soft local land avoidance, and interpolated Classic land-unit sprite positions. No asset re-export. This release intentionally keeps the previous conditional gates, shallow-water masks, class speed calibration and native scenario admission.
+
+Apply over 0.6.7.16.44; preserve `LocalClassicArt`. With Unity closed, run `py -3 tools/run-classic-acceptance.py --tests-only`, then perform the focused original-versus-candidate movement playtests in [docs/ck/CK-0.6.7.16.45_MOVEMENT_REWORK_CHECKPOINT.md](docs/ck/CK-0.6.7.16.45_MOVEMENT_REWORK_CHECKPOINT.md). This is a candidate, not an accepted reproduction of the original engine.
+
+## Previous candidate — 0.6.7.16.44
+
 # Age of Conquest — 0.6.7.16.44 Classic movement rework I (candidate)
 
 Ordinary selected units now move without a hero-style assembly barrier. Land routing can plan approaches to friendly automatic gates without changing physical collision, and skips a bounded number of grid turns when the segment remains clear. Classic land masks distinguish shallow water from deep water. Hero formation, direction-dependent speed, and local collision fidelity remain open.

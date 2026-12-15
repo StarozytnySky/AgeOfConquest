@@ -175,7 +175,7 @@ namespace Aoc.Tests
             Assert.That(match.UnitAt(2).Position, Is.EqualTo(destination));
         }
 
-        /// <summary>Two opposing movement directions do not cause friendly units to wait or sidestep.</summary>
+        /// <summary>Soft avoidance must not permanently block two soldiers exchanging destinations.</summary>
         [Test]
         public void ClassicSoldiersCanCrossInOppositeDirections()
         {
@@ -352,36 +352,63 @@ namespace Aoc.Tests
             Assert.That(match.HeroCommander(0, 4), Is.EqualTo(0));
         }
 
-        /// <summary>Verify the relative slots during actual displacement, not just at arrival.</summary>
+        /// <summary>March immediately and converge on the final formation without waiting for exact assembly.</summary>
         [Test]
-        public void HeroFormationMaintainsOffsetsDuringMarch()
+        public void HeroFormationMovesWhileMembersCatchUp()
         {
             using var match = new Match(classicRules: true);
             int[] ids = { 0, 1, 2, 3 };
             match.QueueHeroAttach(0, 0, new[] { 1, 2, 3 });
             match.QueueHeroFormation(0, 0, HeroFormation.Line);
-            match.QueueHeroMove(0, 0, new Position(-12000, 6000));
-            Position previous = match.UnitAt(ids[0]).Position;
-            int coherentSteps = 0;
-            for (int tick = 0; tick < 160; tick++)
+            var start = match.UnitAt(0).Position;
+            var goal = new Position(-12000, 6000);
+            match.QueueHeroMove(0, 0, goal);
+            match.Step();
+            Assert.That(match.UnitAt(0).Position, Is.Not.EqualTo(start));
+            Assert.That(match.UnitAt(0).Position.DistanceSquared(goal), Is.LessThan(start.DistanceSquared(goal)));
+            for (int tick = 0; tick < 800; tick++)
             {
-                match.Step();
-                Assert.That(match.TryGetUnit(ids[0], out UnitState leader), Is.True);
-                if (!leader.Position.Equals(previous) && !leader.Position.Equals(leader.Destination))
+                bool arrived = true;
+                foreach (int id in ids)
                 {
-                    bool aligned = true;
-                    for (int i = 1; i < ids.Length; i++)
-                    {
-                        Assert.That(match.TryGetUnit(ids[i], out UnitState member), Is.True);
-                        aligned &= member.Position.X - leader.Position.X == member.Destination.X - leader.Destination.X &&
-                            member.Position.Z - leader.Position.Z == member.Destination.Z - leader.Destination.Z;
-                    }
-                    if (aligned) coherentSteps++;
-                    else Assert.Fail("Formation moved before its members assembled on open ground.");
+                    Assert.That(match.TryGetUnit(id, out UnitState unit), Is.True);
+                    arrived &= unit.Position.Equals(unit.Destination);
                 }
-                previous = leader.Position;
+                if (arrived) break;
+                match.Step();
             }
-            Assert.That(coherentSteps, Is.GreaterThan(10));
+            var destinations = new HashSet<Position>();
+            foreach (int id in ids)
+            {
+                Assert.That(match.TryGetUnit(id, out UnitState unit), Is.True);
+                Assert.That(unit.Position, Is.EqualTo(unit.Destination));
+                Assert.That(destinations.Add(unit.Position), Is.True);
+            }
+            Assert.That(match.UnitAt(0).Position, Is.EqualTo(goal));
+        }
+
+        /// <summary>The front line follows the actual diagonal heading, not a snapped cardinal axis.</summary>
+        [TestCase(10000, 10000)]
+        [TestCase(-10000, 10000)]
+        [TestCase(10000, -10000)]
+        [TestCase(-10000, -10000)]
+        public void LineFacesDiagonalOrders(int x, int z)
+        {
+            var members = new List<UnitState>();
+            for (int i = 0; i < 6; i++)
+                members.Add(new UnitState { Id = i + 1, ClassId = ClassicUnitClass.GSwordsman, Kind = UnitKind.Infantry });
+            var center = new Position(x, z);
+            var slots = HeroFormationGeometry.Place(WorldLayout.Prototype, null, new Position(0, 0), center, members, HeroFormation.Line);
+            Assert.That(slots[0], Is.EqualTo(center));
+            for (int i = 1; i < slots.Length; i++)
+            {
+                Assert.That(slots[i].HasValue, Is.True);
+                var p = slots[i].Value;
+                long forward = (long)(p.X - center.X) * x + (long)(p.Z - center.Z) * z;
+                Assert.That(forward, Is.GreaterThan(0));
+                for (int j = 0; j < i; j++)
+                    Assert.That(p.DistanceSquared(slots[j].Value), Is.GreaterThanOrEqualTo(1400L * 1400));
+            }
         }
 
         /// <summary>Ordinary selections move independently instead of waiting for an assembled hero-style march.</summary>

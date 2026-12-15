@@ -312,7 +312,7 @@ namespace Aoc.Simulation
                     var slots = plan.Ids.Count == 1 ? new List<Position> { step.Destination } : FormationSlots.Find(World, navigation, step.Destination, plan.Ids.Count, true);
                     if (slots.Count != plan.Ids.Count) return false;
                     for (int i = 0; i < slots.Count; i++) ApplyMoveTo(plan.Ids[i], slots[i], 0);
-                    if (slots.Count > 1 && slots.Count <= 128) ApplyGroupMarch(plan.Faction, plan.Ids.ToArray());
+                    // Ordinary tactical selections retain individual movement and speed.
                 }
             }
             bool completeRoster = CompleteHeroRoster(plan);

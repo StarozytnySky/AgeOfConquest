@@ -94,10 +94,17 @@ namespace Aoc.Simulation
         {
             var result = new Position?[members.Count + 1];
             var used = new HashSet<Position>();
-            int dx = center.X - from.X, dz = center.Z - from.Z;
-            // Cardinal orientation avoids floating-point rounding in authoritative simulation.
-            int fx = Math.Abs((long)dx) > Math.Abs((long)dz) ? Math.Sign(dx) : 0;
-            int fz = fx == 0 ? (dz < 0 ? -1 : 1) : 0;
+            long dx = (long)center.X - from.X, dz = (long)center.Z - from.Z;
+            // A fixed-point direction keeps diagonal orders aligned with their actual heading.
+            const int directionScale = 16384;
+            // Keep fractional precision even for a very short diagonal order.
+            if (Math.Abs(dx) <= int.MaxValue / 1024 && Math.Abs(dz) <= int.MaxValue / 1024)
+            { dx *= 1024; dz *= 1024; }
+            long length = MovementKernel.LengthCeiling(dx, dz);
+            int fx = length == 0 ? 0 : (int)(dx * directionScale / length);
+            int fz = length == 0 ? directionScale : (int)(dz * directionScale / length);
+            // A small rounding margin prevents rotated adjacent slots from falling below Spacing.
+            int rotationScale = fx != 0 && fz != 0 ? directionScale - 48 : directionScale;
             center = world.Clamp(center);
             List<Position> fallback = null;
             Position fallbackCenter = center;
@@ -139,7 +146,8 @@ namespace Aoc.Simulation
                         core++;
                         break;
                 }
-                result[i + 1] = Reserve(new Position(center.X + x * fz + z * fx, center.Z - x * fx + z * fz));
+                result[i + 1] = Reserve(new Position(center.X + (x * fz + z * fx) / rotationScale,
+                    center.Z + (-x * fx + z * fz) / rotationScale));
             }
             return result;
 

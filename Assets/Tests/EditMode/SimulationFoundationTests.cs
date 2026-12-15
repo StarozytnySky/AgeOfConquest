@@ -9,8 +9,9 @@ namespace Aoc.Tests
     public sealed class SimulationFoundationTests
     {
         [TestCase(0, 0, 100, 0, 40, 40, 0)]
-        [TestCase(0, 0, -100, 100, 40, -20, 20)]
+        [TestCase(0, 0, -100, 100, 40, -28, 28)]
         [TestCase(0, 0, 3, 4, 7, 3, 4)]
+        [TestCase(0, 0, 3, 4, 5, 3, 4)]
         [TestCase(9, -9, 100, 100, 0, 9, -9)]
         public void MovementKernelUsesIntegerRules(int x, int z, int tx, int tz, int speed, int expectedX, int expectedZ)
         {
@@ -20,6 +21,31 @@ namespace Aoc.Tests
             });
             Assert.That(result.X, Is.EqualTo(expectedX));
             Assert.That(result.Z, Is.EqualTo(expectedZ));
+        }
+
+        /// <summary>Movement never spends more than its integer Euclidean budget and does not slow diagonals materially.</summary>
+        [TestCase(10000, 10000)]
+        [TestCase(-10000, 10000)]
+        [TestCase(10000, -7000)]
+        [TestCase(-3000, -10000)]
+        public void DirectionIndependentMovementBudget(int x, int z)
+        {
+            var from = new Position(0, 0);
+            const int speed = 100;
+            var next = MovementKernel.Advance(new MovementInput { From = from, To = new Position(x, z), Speed = speed });
+            Assert.That(next.DistanceSquared(from), Is.InRange(98L * 98, 100L * 100));
+        }
+
+        /// <summary>Extreme public coordinates remain monotonic and avoid overflow when both axes are wide.</summary>
+        [Test]
+        public void WideDiagonalMovementRemainsBounded()
+        {
+            var from = new Position(int.MinValue, int.MinValue);
+            var next = MovementKernel.Advance(new MovementInput
+                { From = from, To = new Position(int.MaxValue, int.MaxValue), Speed = int.MaxValue });
+            Assert.That(next.X, Is.GreaterThan(from.X));
+            Assert.That(next.X, Is.EqualTo(next.Z));
+            Assert.That(next.DistanceSquared(from), Is.LessThanOrEqualTo((long)int.MaxValue * int.MaxValue));
         }
 
         [TestCase(100)]

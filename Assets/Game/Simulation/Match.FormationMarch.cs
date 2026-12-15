@@ -77,9 +77,9 @@ namespace Aoc.Simulation
             return navigation == null || navigation.HasDirectRoute(from, to, 16);
         }
 
-        /// <summary>Adjust the existing movement snapshot before the managed/Burst/ECS kernel runs.
-        /// On clear ground assemble around the leader, then translate every slot by the same step.
-        /// In a bottleneck or combat, retain ordinary safe routes and reform when space allows.</summary>
+        /// <summary>Keep a moving formation without making the commander wait for exact slot assembly.
+        /// Followers steer independently where the local formation slot is obstructed.
+        /// A modest march-speed reserve allows slower members to catch up on clear ground.</summary>
         private void CoordinateFormationMarches()
         {
             if (formationMarches.Count == 0) return;
@@ -89,49 +89,47 @@ namespace Aoc.Simulation
                 FormationMarch march = pair.Value;
                 if (!TryMarchUnit(march, pair.Key, out int leaderSlot, out UnitState leader))
                 { finishedMarches.Add(pair.Key); continue; }
+
                 int count = 1;
-                bool assembling = false, canCoordinate = leader.AttackWindup == 0 && !gateApproachUnits.Contains(leader.Id);
                 bool arrived = leader.Position.Equals(leader.Destination);
+                bool moving = leader.AttackWindup == 0 && !gateApproachUnits.Contains(leader.Id) &&
+                    movementInput[leaderSlot].Speed > 0;
+                bool needsCatchup = false;
                 Position next = MovementKernel.Advance(movementInput[leaderSlot]);
+                moving &= !next.Equals(leader.Position);
+
                 for (int i = 1; i < march.Ids.Length; i++)
                 {
                     if (!TryMarchUnit(march, march.Ids[i], out _, out UnitState member)) continue;
                     count++;
-                    arrived &= member.Position.Equals(member.Destination);
-                    if (!canCoordinate) continue;
-                    if (member.AttackWindup > 0 || gateApproachUnits.Contains(member.Id)) { canCoordinate = false; continue; }
-                    Position currentSlot = MarchSlot(leader, member, leader.Position);
-                    if (!member.Position.Equals(currentSlot))
-                    {
-                        assembling = true;
-                        if (!CanAssembleAt(member.Position, currentSlot)) canCoordinate = false;
-                        if (canCoordinate && navigation != null)
-                        {
-                            int assemblySpeed = navigation.ScaleSpeed(member.Position, GetUnitSpec(member).Speed);
-                            Position step = MovementKernel.Advance(new MovementInput { From = member.Position, To = currentSlot, Speed = assemblySpeed });
-                            if (!navigation.CanTraverse(member.Position, step)) canCoordinate = false;
-                        }
-                    }
-                    // A safe translation is required even if the group is currently assembling.
-                    // This avoids waiting forever at a narrow passage where the next slot is blocked.
-                    Position nextSlot = MarchSlot(leader, member, next);
-                    if (!World.Clamp(nextSlot).Equals(nextSlot) ||
-                        navigation != null && (!navigation.IsWalkable(currentSlot) || !navigation.CanTraverse(currentSlot, nextSlot)))
-                        canCoordinate = false;
+                    if (!moving || member.AttackWindup > 0 || InStructureAttackRange(member) || gateApproachUnits.Contains(member.Id)) continue;
+                    Position slot = MarchSlot(leader, member, next);
+                    // Do not slow the commander for members separated by walls or distant routes.
+                    if (member.Position.DistanceSquared(slot) > 700L * 700 && CanAssembleAt(member.Position, slot))
+                        needsCatchup = true;
                 }
                 if (count < 2 || arrived) { finishedMarches.Add(pair.Key); continue; }
-                if (!canCoordinate) continue;
-                if (assembling)
-                    movementInput[leaderSlot] = new MovementInput { From = leader.Position, To = leader.Position, Speed = 0 };
+                if (!moving) continue;
+
+                if (needsCatchup)
+                {
+                    MovementInput input = movementInput[leaderSlot];
+                    input.Speed = Math.Max(1, input.Speed * 3 / 4);
+                    movementInput[leaderSlot] = input;
+                    next = MovementKernel.Advance(input);
+                }
+
                 for (int i = 1; i < march.Ids.Length; i++)
                 {
-                    if (!TryMarchUnit(march, march.Ids[i], out int slot, out UnitState member)) continue;
-                    Position destination = MarchSlot(leader, member, assembling ? leader.Position : next);
-                    int speed = assembling ? GetUnitSpec(member).Speed : movementInput[leaderSlot].Speed;
-                    if (assembling && navigation != null)
-                    {
-                        speed = navigation.ScaleSpeed(member.Position, speed);
-                    }
+                    if (!TryMarchUnit(march, march.Ids[i], out int slot, out UnitState member) ||
+                        member.AttackWindup > 0 || InStructureAttackRange(member) || gateApproachUnits.Contains(member.Id)) continue;
+                    Position destination = MarchSlot(leader, member, next);
+                    if (!CanAssembleAt(member.Position, destination)) continue;
+                    int speed = GetUnitSpec(member).Speed;
+                    if (navigation != null) speed = navigation.ScaleSpeed(member.Position, speed);
+                    Position step = MovementKernel.Advance(new MovementInput
+                        { From = member.Position, To = destination, Speed = speed });
+                    if (navigation != null && !navigation.CanTraverse(member.Position, step)) continue;
                     movementInput[slot] = new MovementInput { From = member.Position, To = destination, Speed = speed };
                 }
             }

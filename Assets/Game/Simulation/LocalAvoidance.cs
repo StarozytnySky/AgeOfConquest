@@ -14,6 +14,7 @@ namespace Aoc.Simulation
         private int epoch;
         private int[] next, previous, cells;
         private Position[] positions;
+        private int[] radii;
 
         /// <summary>Reserve bounded scratch buffers once for the owning match.</summary>
         public LocalAvoidance(int capacity, WorldLayout world)
@@ -21,21 +22,14 @@ namespace Aoc.Simulation
             this.world = world; Columns = world.Columns(Cell); Rows = world.Rows(Cell);
             heads = new int[Columns * Rows]; stamps = new int[heads.Length];
             next = new int[capacity]; previous = new int[capacity]; cells = new int[capacity];
-            positions = new Position[capacity];
+            positions = new Position[capacity]; radii = new int[capacity];
         }
 
         /// <summary>Resolve proposed positions against other agents with tick-rotated priority.</summary>
         public void Resolve(IUnitStore units, Position[] proposed, NavigationGrid navigation, int tick)
         {
-            if (epoch == int.MaxValue) { Array.Clear(stamps, 0, stamps.Length); epoch = 0; }
-            epoch++;
             int count = units.Count;
-            if (next.Length < count)
-            {
-                int capacity = Math.Max(count, next.Length * 2);
-                Array.Resize(ref next, capacity); Array.Resize(ref previous, capacity);
-                Array.Resize(ref cells, capacity); Array.Resize(ref positions, capacity);
-            }
+            Begin(count);
             if (count == 0) return;
             for (int i = 0; i < count; i++)
             {
@@ -66,6 +60,100 @@ namespace Aoc.Simulation
                 proposed[i] = accepted;
                 Insert(i, accepted);
             }
+        }
+
+        /// <summary>Reset the reusable spatial index and grow buffers only when necessary.</summary>
+        private void Begin(int count)
+        {
+            if (epoch == int.MaxValue) { Array.Clear(stamps, 0, stamps.Length); epoch = 0; }
+            epoch++;
+            if (next.Length >= count) return;
+            int capacity = Math.Max(count, next.Length * 2);
+            Array.Resize(ref next, capacity); Array.Resize(ref previous, capacity);
+            Array.Resize(ref cells, capacity); Array.Resize(ref positions, capacity);
+            Array.Resize(ref radii, capacity);
+        }
+
+        // Land classes in the typed CK reference use radii up to 50 source units.
+        private const int MaxClassicRadius = 50 * ClassicUnitCatalog.MillimetersPerReferenceUnit;
+
+        /// <summary>Resolve ordinary Classic land traffic with bounded, soft steering.
+        /// No soldier becomes a hard navigation obstacle; a congested passage may still be crossed.</summary>
+        public void ResolveClassic(IUnitStore units, MovementInput[] inputs, Position[] proposed,
+            NavigationGrid navigation, int tick, bool authored = false)
+        {
+            int count = units.Count;
+            Begin(count);
+            if (count == 0) return;
+            for (int i = 0; i < count; i++)
+            {
+                radii[i] = ClassicRadius(units[i], authored);
+                if (radii[i] != 0) Insert(i, units[i].Position);
+            }
+            int start = (int)((uint)tick % (uint)count);
+            for (int offset = 0; offset < count; offset++)
+            {
+                int i = (start + offset) % count;
+                if (radii[i] == 0) continue;
+                UnitState unit = units[i];
+                Position from = unit.Position, desired = proposed[i], goal = inputs[i].To;
+                if (desired.Equals(from)) continue;
+                Remove(i);
+                Position accepted = desired;
+                // Do not change combat approaches, exact final steps or alignment into a reached slot.
+                if (unit.TargetId < 0 && unit.AttackWindup == 0 && !desired.Equals(goal) &&
+                    !HasClassicSpace(i, from, desired, unit.Destination))
+                {
+                    // Forward diagonals retain the same movement budget and deterministic passing side.
+                    long dx = (long)desired.X - from.X, dz = (long)desired.Z - from.Z;
+                    for (int side = 1; side >= -1; side -= 2)
+                    {
+                        var candidate = new Position(from.X + (int)((dx - side * dz) * 181 / 256),
+                            from.Z + (int)((dz + side * dx) * 181 / 256));
+                        if (candidate.Equals(from) || candidate.DistanceSquared(goal) >= from.DistanceSquared(goal) ||
+                            !world.Clamp(candidate).Equals(candidate) ||
+                            navigation != null && !navigation.CanTraverse(from, candidate) ||
+                            !HasClassicSpace(i, from, candidate, unit.Destination)) continue;
+                        accepted = candidate;
+                        break;
+                    }
+                    // If neither side is clear, keep the original terrain-safe proposal. This is
+                    // intentional soft avoidance, not a reconstruction of CK's native collision solver.
+                }
+                proposed[i] = accepted;
+                Insert(i, accepted);
+            }
+        }
+
+        /// <summary>Return the converted reference radius for active land traffic only.</summary>
+        internal static int ClassicRadius(UnitState unit, bool authored = false)
+        {
+            if (!unit.OnField || unit.ClassId == ClassicUnitClass.ShipL || unit.ClassId == ClassicUnitClass.ShipS ||
+                unit.ClassId == ClassicUnitClass.Eagle || unit.ClassId == ClassicUnitClass.Crow) return 0;
+            if (unit.ClassId == ClassicUnitClass.Legacy) return 350;
+            return Math.Min(MaxClassicRadius, Math.Max(1,
+                ClassicUnitCatalog.ReferenceDistance(ClassicUnitCatalog.Get(unit.ClassId).Radius, authored)));
+        }
+
+        /// <summary>Test nearby agents, permitting separation and intentional occupied destinations.
+        /// Bound dense-cell work to avoid quadratic processing of stacked units.</summary>
+        private bool HasClassicSpace(int id, Position from, Position candidate, Position goal)
+        {
+            int range = radii[id] + MaxClassicRadius;
+            int left = X(candidate.X - range), right = X(candidate.X + range);
+            int bottom = Z(candidate.Z - range), top = Z(candidate.Z + range);
+            int inspected = 0;
+            for (int z = bottom; z <= top; z++)
+            for (int x = left; x <= right; x++)
+            for (int j = Head(z * Columns + x); j >= 0; j = next[j])
+            {
+                if (++inspected > 32) return false;
+                long radius = radii[id] + radii[j], limit = radius * radius;
+                long distance = candidate.DistanceSquared(positions[j]);
+                if (distance < limit && distance <= from.DistanceSquared(positions[j]) &&
+                    goal.DistanceSquared(positions[j]) >= limit) return false;
+            }
+            return true;
         }
 
         /// <summary>Reject new collisions and allow already overlapping agents only to separate.</summary>

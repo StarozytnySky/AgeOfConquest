@@ -336,9 +336,10 @@ namespace Aoc.Simulation
             int capacity = benchmark ? stressUnits : initialUnitCapacity;
             units = unitStore ?? new ManagedUnitStore();
             if (units.Count != 0) throw new ArgumentException("Unit storage must be empty.", nameof(unitStore));
-            // Classic soldiers are not navigation obstacles, regardless of old serialized settings.
-            // Keep the legacy resolver available for explicit prototype/benchmark comparisons.
-            avoidance = localAvoidance && !ClassicRules ? new LocalAvoidance(capacity, World) : null;
+            // Classic traffic uses soft steering in actual worlds and explicit isolated tests.
+            // The legacy hard separation resolver remains limited to non-Classic matches.
+            bool enableAvoidance = ClassicRules ? !benchmark && (nativePlan != null || terrain != null || localAvoidance) : localAvoidance;
+            avoidance = enableAvoidance ? new LocalAvoidance(capacity, World) : null;
             damage = new int[capacity];
             if (navigation != null) routeHints = new NavigationGrid.RouteHint[capacity];
             movementInput = new MovementInput[capacity];
@@ -926,7 +927,8 @@ namespace Aoc.Simulation
             routeCursor = firstDeferred >= 0 ? firstDeferred : count == 0 ? 0 : (first + 1) % count;
             CoordinateFormationMarches();
             movement.Execute(movementInput, movementOutput, units.Count);
-            avoidance?.Resolve(units, movementOutput, navigation, Tick);
+            if (ClassicRules) avoidance?.ResolveClassic(units, movementInput, movementOutput, navigation, Tick, NativePlan != null);
+            else avoidance?.Resolve(units, movementOutput, navigation, Tick);
 
             // Phase 2 publishes all positions together. No backend can modify the authoritative list.
             for (int i = 0; i < units.Count; i++)
