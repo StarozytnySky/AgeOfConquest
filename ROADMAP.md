@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.16.58 (Classic HUD rework candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.7.16.59 (Classic graphics, animation, effects and terrain candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Fixed remaining Classic plan (approved by owner, 2026-12-15)
@@ -16,12 +16,14 @@ Scope is frozen; combine related packages but do not add new planned scope or tr
 | 0.6.7.16.56 | Combat and unit behavior | Source candidate; paired combat, exact engine rules and C# acceptance open |
 | 0.6.7.16.57 | Economy, settlements, production and AI | Source candidate; native economy, logistics, AI and C# acceptance open |
 | 0.6.7.16.58 | In-game HUD overhaul | Source candidate; exact command matrix, fonts/cursors and Unity visual/input acceptance open |
-| 0.6.7.16.59 | Classic graphics, animation, effects and terrain | Waiting |
+| 0.6.7.16.59 | Classic graphics, animation, effects and terrain | Source candidate; paired visual, native playback/blend and Unity acceptance open |
 | 0.6.7.16.60 | Original map and scenario fidelity | Waiting |
 | 0.6.7.16.61 | Final performance and stability audit | Waiting |
 | 0.6.7.16.62 | Final Classic Acceptance | Waiting |
 
 0.7.0 Classic Complete follows only after positive acceptance of the agreed Classic core. Remastered HD remains blocked; Adventure remains deferred until the end. No additional scope is scheduled.
+
+**0.6.7.16.59 — Classic Graphics, Animation, Effects & Terrain:** Re-audited original terrain and animation (22 maps, 56 masks, 43 seasonal aliases, 168 vegetation rows, 62 effect crops). Bound observed movement to the existing presentation-only speed allowance; reset discontinuities, prevent water-step emissions from stale samples, interpolate resident visible field units including ship/flying bodies and aligned shadows. Shared elapsed-interval projectile interpolation for native sprites and siege fallback. Generated water coverage normalization and explicit large-lattice boundary clamp; no native transition equation, original media, LocalClassicArt or simulation changes. Twenty NUnit cases authored, not executed; 351/351 Python tooling tests passed in 39 suites (two added). See `docs/ck/CK-0.6.7.16.59_CLASSIC_GRAPHICS_CHECKPOINT.md`. Fixed plan unchanged; visual acceptance remains open.
 
 **0.6.7.16.58 — Classic HUD Rework:** Centered source-size selected-unit command groups with shared semantic hit geometry, compact native selection data, context-safe targeting/cancellation, localized hints and wrapped fallback buttons. No new gameplay commands, no source media or LocalClassicArt changes. See `docs/ck/CK-0.6.7.16.58_CLASSIC_HUD_REWORK_CHECKPOINT.md`. 349/349 Python tooling tests passed; twelve NUnit cases authored, not executed; native ordering and full visual acceptance remain open. Fixed plan unchanged.
 

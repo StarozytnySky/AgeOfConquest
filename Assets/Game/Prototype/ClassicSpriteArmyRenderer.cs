@@ -160,18 +160,18 @@ namespace Aoc.Prototype
         {
             bool exists = history.TryGetValue(unit.Id, out History h);
             if (exists && h.Tick == match.Tick) return h;
-            exists = exists && match.Tick - h.Tick <= 5;
+            long gap = (long)match.Tick - h.Tick;
+            exists = exists && gap > 0 && gap <= 5;
+            bool travelled = exists && ObservedTravel(h.Position, unit.Position, match.GetUnitSpec(unit).Speed, gap);
+            // A teleport or a holder transition is not evidence of walking. Reset the sampled
+            // timeline and position together; never interpolate across an unobserved discontinuity.
+            if (exists && !unit.Position.Equals(h.Position) && !travelled) exists = false;
             h.PreviousPosition = exists ? h.Position : unit.Position;
-            h.Interpolatable = false;
-            if (exists && match.Tick - h.Tick == 1 && !unit.Position.Equals(h.PreviousPosition))
-            {
-                long maxStep = (long)match.GetUnitSpec(unit).Speed * 2;
-                h.Interpolatable = unit.Position.DistanceSquared(h.PreviousPosition) <= maxStep * maxStep;
-            }
-            Vector3 delta = exists ? new Vector3(unit.Position.X-h.Position.X,0,unit.Position.Z-h.Position.Z) : Vector3.zero;
+            h.Interpolatable = travelled && gap == 1;
+            Vector3 delta = travelled ? new Vector3(unit.Position.X-h.Position.X,0,unit.Position.Z-h.Position.Z) : Vector3.zero;
             if (!exists) h.LastWaterStepProbeTick = match.Tick - (unit.Id & 7);
             // Presentation-only: never create ripples for hidden or newly observed units.
-            if (waterPreview && exists && delta.sqrMagnitude > 0 &&
+            if (waterPreview && h.Interpolatable &&
                 WaterStepDue(match.Tick,h.LastWaterStepProbeTick) && match.NativePlan != null &&
                 !Match.IsWaterUnit(unit.ClassId) && !Match.IsFlyingAnimal(unit.ClassId) &&
                 unit.ClassId != ClassicUnitClass.Wagon)
@@ -218,6 +218,16 @@ namespace Aoc.Prototype
             return h;
         }
 
+        /// <summary>Recognize bounded displacement between observations, not a teleport or a stale visibility gap.
+        /// The two-times-spec allowance is a presentation guard, not a gameplay speed limit.</summary>
+        internal static bool ObservedTravel(Position previous, Position current, int speed, long gap)
+        {
+            if (gap <= 0 || gap > 5 || speed <= 0 || previous.Equals(current)) return false;
+            double dx = (double)current.X - previous.X, dz = (double)current.Z - previous.Z;
+            double bound = 2.0 * speed * gap;
+            return dx * dx + dz * dz <= bound * bound;
+        }
+
         /// <summary>Filter small walking-direction fluctuations without delaying deliberate reversals.
         /// This is presentation only; attack facing remains immediate.</summary>
         internal static Vector3 StabilizeWalkFacing(Vector3 previous, Vector3 movement)
@@ -250,7 +260,7 @@ namespace Aoc.Prototype
         /// <summary>Interpolate consecutive observed positions without extrapolating or mutating the match.</summary>
         internal static Position InterpolatePosition(Position previous, Position current, float alpha)
         {
-            alpha = Mathf.Clamp01(alpha);
+            alpha = float.IsNaN(alpha) ? 1f : Mathf.Clamp01(alpha);
             return new Position(Mathf.RoundToInt(Mathf.Lerp(previous.X, current.X, alpha)),
                 Mathf.RoundToInt(Mathf.Lerp(previous.Z, current.Z, alpha)));
         }
@@ -379,9 +389,10 @@ namespace Aoc.Prototype
                 if ((ship || animal) && local == null) continue;
                 History h=Observe(match,unit,waterPreview);
                 float size=unit.Kind==UnitKind.Cavalry ? 2.8f : unit.Kind==UnitKind.Hero ? 2.5f : 2.15f;
-                Position visualPosition = !ship && !animal && h.Interpolatable
+                Position visualPosition = h.Interpolatable
                     ? InterpolatePosition(h.PreviousPosition, unit.Position, movementAlpha) : unit.Position;
-                if (match.Fog != null && !visualPosition.Equals(unit.Position) && match.Fog.At(0,visualPosition) != FogState.Visible)
+                if (!visualPosition.Equals(unit.Position) &&
+                    (!chunks.IsVisible(visualPosition) || match.Fog != null && match.Fog.At(0,visualPosition) != FogState.Visible))
                     visualPosition = unit.Position;
                 Vector3 foot=new Vector3(visualPosition.X/1000f,chunks.GroundHeight(visualPosition)+.06f,visualPosition.Z/1000f);
                 float heading = Heading(h.Facing);
@@ -389,7 +400,7 @@ namespace Aoc.Prototype
                 bool isSelected = selected.Contains(unit.Id);
                 var color = new Vector4(tint.r,tint.g,tint.b,isSelected?1:0);
                 int pose = LocalClassicUnitPack.AvailablePose(h.ClassIndex,(int)h.Pose);
-                if (ship || Match.IsFlyingAnimal(unit.ClassId)) foot.y = chunks.SurfaceHeight(unit.Position) + (Match.IsFlyingAnimal(unit.ClassId) ? 2f : .12f);
+                if (ship || Match.IsFlyingAnimal(unit.ClassId)) foot.y = chunks.SurfaceHeight(visualPosition) + (Match.IsFlyingAnimal(unit.ClassId) ? 2f : .12f);
                 int renderClass = h.ClassIndex;
                 int elapsed = pose == 0 && h.Pose != ClassicSpritePose.Idle ? match.Tick : match.Tick-h.StartTick;
                 LocalClassicUnitPack.Clip clip = null;
@@ -458,7 +469,7 @@ namespace Aoc.Prototype
                 if (clip != null)
                 {
                     hasOriginalShadow = DrawLocal(clip,renderClass,pose,elapsed,heading,foot,color,camera,
-                        Match.IsFlyingAnimal(unit.ClassId) ? SupplementalFoot(chunks,unit.Position,.06f) : (Vector3?)null);
+                        Match.IsFlyingAnimal(unit.ClassId) ? SupplementalFoot(chunks,visualPosition,.06f) : (Vector3?)null);
                     LocalVisibleCount++;
                     if (ship) renderedShips.Add(unit.Id);
                 }
@@ -471,7 +482,7 @@ namespace Aoc.Prototype
                 }
                 if (ship ? isSelected : !hasOriginalShadow || isSelected)
                 {
-                    Vector3 shadowOrigin = Match.IsFlyingAnimal(unit.ClassId) ? SupplementalFoot(chunks,unit.Position,.06f) : foot;
+                    Vector3 shadowOrigin = Match.IsFlyingAnimal(unit.ClassId) ? SupplementalFoot(chunks,visualPosition,.06f) : foot;
                     shadows[shadowCount]=Matrix4x4.TRS(shadowOrigin + Vector3.up*.015f - Vector3.forward*(size*.48f*.375f),
                         Quaternion.Euler(90,0,0),new Vector3(size*.67f,size*.48f,1));
                     shadowTints[shadowCount] = new Vector4(hasOriginalShadow || ship ? 0 : 1,0,0,color.w);
@@ -481,12 +492,12 @@ namespace Aoc.Prototype
                 VisibleCount++;
             }
 
-            DrawSupplementalWorld(match,camera,chunks,layeredServices,combatEffectPreview && !reducedEffects);
+            DrawSupplementalWorld(match,camera,chunks,layeredServices,combatEffectPreview && !reducedEffects,movementAlpha);
             DrawCampTroops(match,camera,chunks);
             DrawNativeGuards(match,camera,chunks);
             DrawCampCasualties(match,camera,chunks);
             if (arrow != null || arrow2 != null || arrow3 != null || fireArrow != null)
-                DrawArrows(match,camera,chunks,arrow,arrow2,arrow3,fireArrow);
+                DrawArrows(match,camera,chunks,arrow,arrow2,arrow3,fireArrow,movementAlpha);
             DrawWorldEffects(match,camera,chunks,combatEffectPreview && !reducedEffects);
             if (combatEffectPreview && !reducedEffects) DrawDamagePreview(match,camera,chunks);
             DrawMist(match,camera,chunks,reducedEffects);
@@ -578,7 +589,7 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Render bounded neutral wildlife, independently owned services, ruins and siege engines.</summary>
-        private void DrawSupplementalWorld(Match match, Camera camera, ChunkTerrainRenderer chunks, bool layeredServices, bool combatEffectPreview)
+        private void DrawSupplementalWorld(Match match, Camera camera, ChunkTerrainRenderer chunks, bool layeredServices, bool combatEffectPreview, float movementAlpha)
         {
             if (local == null || (!local.HasSupplement && !local.HasFidelity)) return;
             var neutral = new Vector4(1,1,1,0);
@@ -698,7 +709,7 @@ namespace Aoc.Prototype
                 if (stone != null) for (int i = 0; i < match.SiegeProjectileCount; i++)
                 {
                     var shot = match.SiegeProjectileAt(i);
-                    float progress = SiegeProgress(shot,match.Tick);
+                    float progress = SiegeProgress(shot,match.Tick,movementAlpha);
                     var ground = SiegeGround(shot,progress);
                     if (!chunks.IsVisible(ground) || match.Fog != null && match.Fog.At(0,ground) != FogState.Visible) continue;
                     Vector3 point = SupplementalFoot(chunks,ground,SiegeLift(progress));
@@ -832,7 +843,7 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Draw the original directional arrow clip and ground shadow for visible committed attacks.</summary>
-        private void DrawArrows(Match match, Camera camera, ChunkTerrainRenderer chunks, LocalClassicUnitPack.Clip arrow, LocalClassicUnitPack.Clip arrow2, LocalClassicUnitPack.Clip arrow3, LocalClassicUnitPack.Clip fireArrow)
+        private void DrawArrows(Match match, Camera camera, ChunkTerrainRenderer chunks, LocalClassicUnitPack.Clip arrow, LocalClassicUnitPack.Clip arrow2, LocalClassicUnitPack.Clip arrow3, LocalClassicUnitPack.Clip fireArrow, float movementAlpha)
         {
             for (int i = 0; i < match.ArrowVisualCount; i++)
             {
@@ -844,7 +855,7 @@ namespace Aoc.Prototype
                 int elapsed = match.Tick - shot.Tick;
                 int duration = Match.ArrowPresentationTicks(shot.Kind);
                 if (elapsed < 0 || elapsed >= duration) continue;
-                var point = ArrowGround(shot,elapsed/(float)(duration-1));
+                var point = ArrowGround(shot,ProjectileProgress(elapsed,duration-1,movementAlpha));
                 if (!chunks.IsVisible(point) || match.Fog != null && match.Fog.At(0,point) != FogState.Visible) continue;
                 float heading = Heading(new Vector3(shot.Target.X-shot.Origin.X,0,shot.Target.Z-shot.Origin.Z));
                 int frame = clip.Sample(elapsed,heading,false);
@@ -890,7 +901,7 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Use shallow water at the foot or one 250mm native navigation cell away.
-        /// Native land routing excludes water; the neighbor rule is shoreline feedback, not a wading mechanic.</summary>
+        /// The neighbor rule is visual shoreline feedback, not a navigation or wading rule.</summary>
         private static bool TryWaterStepPoint(NativeWorldAssembly assembly,Position origin,out Position point)
         {
             for (int i=0;i<5;i++)
@@ -930,8 +941,10 @@ namespace Aoc.Prototype
             {
                 WaterStep step=waterSteps[i];
                 if (!chunks.IsVisible(step.Position) || match.Fog != null && match.Fog.At(0,step.Position) != FogState.Visible) continue;
+                int elapsed = match.Tick-step.Tick;
+                if (!LocalClassicUnitPack.EffectAlive(elapsed,clip.Data.duration)) continue;
                 DrawLocalFrame(clip,LocalClassicUnitPack.WaterStepsIndex,0,
-                    clip.Sample(match.Tick-step.Tick,Heading(step.Facing),false),
+                    clip.Sample(elapsed,Heading(step.Facing),false),
                     SupplementalFoot(chunks,step.Position,.025f),new Vector4(1,1,1,0),camera);
                 VisibleWaterStepsCount++;
             }
@@ -972,8 +985,9 @@ namespace Aoc.Prototype
         /// <summary>Submit a source effect only while its validated timeline is active.</summary>
         private bool DrawEffectClip(int index,int elapsed,bool loop,Vector3 point,Camera camera)
         {
+            if (elapsed < 0) return false;
             var clip = local.Get(index,0);
-            if (clip == null || elapsed < 0 || (!loop && !LocalClassicUnitPack.EffectAlive(elapsed,clip.Data.duration))) return false;
+            if (clip == null || (!loop && !LocalClassicUnitPack.EffectAlive(elapsed,clip.Data.duration))) return false;
             DrawLocalFrame(clip,index,0,clip.Sample(elapsed,180f,loop),point,new Vector4(1,1,1,0),camera);
             return true;
         }
@@ -1011,9 +1025,19 @@ namespace Aoc.Prototype
             return (int)Math.Min(rows-1L, ((long)health-1)*rows/maximumHealth);
         }
 
+        /// <summary>Interpolate only the already elapsed interval. Keep launch and terminal samples exact.</summary>
+        internal static float ProjectileProgress(long elapsed, long duration, float alpha)
+        {
+            if (elapsed <= 0) return 0f;
+            duration = Math.Max(1L,duration);
+            if (elapsed >= duration) return 1f;
+            alpha = float.IsNaN(alpha) ? 1f : Mathf.Clamp01(alpha);
+            return (float)((elapsed - 1 + (double)alpha) / duration);
+        }
+
         /// <summary>Share the existing provisional siege trajectory between original sprites and fallback markers.</summary>
-        internal static float SiegeProgress(SiegeProjectile shot, int tick) =>
-            Mathf.Clamp01((tick-shot.LaunchTick)/(float)Mathf.Max(1,shot.ImpactTick-shot.LaunchTick));
+        internal static float SiegeProgress(SiegeProjectile shot, int tick, float alpha = 1f) =>
+            ProjectileProgress((long)tick-shot.LaunchTick,(long)shot.ImpactTick-shot.LaunchTick,alpha);
 
         /// <summary>Interpolate the horizontal footprint, independently of the visual height.</summary>
         internal static Position SiegeGround(SiegeProjectile shot,float progress) => new Position(

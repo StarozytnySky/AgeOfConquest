@@ -30,6 +30,43 @@ namespace Aoc.Tests
             Assert.That(ClassicSpriteArmyRenderer.InterpolatePosition(new Position(100, 200),
                 new Position(300, 100), alpha), Is.EqualTo(new Position(x, z)));
 
+        /// <summary>Only plausible displacement within the observation window can animate as travel.</summary>
+        [TestCase(0,0,100,0,100,1,true)]
+        [TestCase(0,0,200,0,100,1,true)]
+        [TestCase(0,0,201,0,100,1,false)]
+        [TestCase(0,0,180,180,100,1,false)]
+        [TestCase(0,0,600,0,100,3,true)]
+        [TestCase(0,0,601,0,100,3,false)]
+        [TestCase(0,0,100,0,100,6,false)]
+        [TestCase(0,0,100,0,100,-1,false)]
+        [TestCase(0,0,100,0,0,1,false)]
+        [TestCase(0,0,0,0,100,1,false)]
+        public void ObservedTravelRejectsDiscontinuities(int x0,int z0,int x1,int z1,int speed,int gap,bool expected) =>
+            Assert.That(ClassicSpriteArmyRenderer.ObservedTravel(new Position(x0,z0),new Position(x1,z1),speed,gap),
+                Is.EqualTo(expected));
+
+        /// <summary>Projectile interpolation stays within known ticks and preserves exact launch and terminal positions.</summary>
+        [TestCase(-1,10,.5f,0f)]
+        [TestCase(0,10,1f,0f)]
+        [TestCase(1,10,0f,0f)]
+        [TestCase(1,10,.5f,.05f)]
+        [TestCase(5,10,.5f,.45f)]
+        [TestCase(5,10,1f,.5f)]
+        [TestCase(10,10,0f,1f)]
+        [TestCase(11,10,.5f,1f)]
+        [TestCase(1,0,0f,1f)]
+        public void ProjectileProgressUsesElapsedInterval(int elapsed,int duration,float alpha,float expected) =>
+            Assert.That(ClassicSpriteArmyRenderer.ProjectileProgress(elapsed,duration,alpha),Is.EqualTo(expected).Within(.00001f));
+
+        /// <summary>Invalid interpolation alpha fails to the current observed position rather than a bogus coordinate.</summary>
+        [Test]
+        public void NonFiniteMovementAlphaUsesCurrentPosition()
+        {
+            var current = new Position(300,100);
+            Assert.That(ClassicSpriteArmyRenderer.InterpolatePosition(new Position(100,200),current,float.NaN),Is.EqualTo(current));
+            Assert.That(ClassicSpriteArmyRenderer.ProjectileProgress(5,10,float.NaN),Is.EqualTo(.5f));
+        }
+
         /// <summary>Small walking corrections are smoothed, but a reversal is displayed immediately.</summary>
         [Test]
         public void WalkingFacingFiltersSmallCorrections()

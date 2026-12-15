@@ -1,3 +1,11 @@
+# Age of Conquest — 0.6.7.16.59 (Classic graphics, animation, effects and terrain candidate)
+
+Presentation-only continuity guards, field-unit and projectile interpolation, matched body/shadow positions, bounded water-step emission and generated water blend/border fixes. Original source terrain and animation audited again; no source media, LocalClassicArt, passability, simulation balance or HUD changes.
+
+Apply over 0.6.7.16.58. Preserve `LocalClassicArt`. With Unity closed run `py -3 tools/run-classic-acceptance.py --tests-only`, compare the cases in the [checkpoint](docs/ck/CK-0.6.7.16.59_CLASSIC_GRAPHICS_CHECKPOINT.md) and run `--final` before release acceptance. Tooling tests are not Unity shader compilation, C# execution or native parity evidence.
+
+## Previous candidate — 0.6.7.16.58
+
 # Age of Conquest — 0.6.7.16.58 (Classic HUD rework candidate)
 
 Centered source-size selected-unit command groups with shared semantic hit geometry, compact native selection data, context-safe targeting/cancellation, localized hints and wrapped fallback buttons. No new gameplay commands, no source media or LocalClassicArt changes. Fixed Classic scope unchanged.

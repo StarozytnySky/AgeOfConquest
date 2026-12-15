@@ -365,6 +365,10 @@ namespace Aoc.Prototype
             season = value; weather = mode; dayNightCycle = cycle;
         }
 
+        /// <summary>Use the same bounded interpolation clock for world sprites and fallback overlays.</summary>
+        private float MovementPresentationAlpha => paused || match == null || match.Result != MatchResult.Running
+            ? 1f : Mathf.Clamp01(accumulator * Match.TicksPerSecond);
+
         private void Start()
         {
             if (frontendAttached) PreferenceRuntime.ApplyFrameLimit();
@@ -735,7 +739,7 @@ namespace Aoc.Prototype
             classicSettlements?.Render(match, view, chunkRenderer, IsStrategicView, spriteDepthScale, preferences.reduceEnvironmentEffects || stressUnits >= 2,
                 HasStructureSelection ? selectedStructure : -1, selection.Count==0 && !HasStructureSelection ? selectedSettlement : -1);
             long renderStart = System.Diagnostics.Stopwatch.GetTimestamp();
-            float movementAlpha = paused || match.Result != MatchResult.Running ? 1f : Mathf.Clamp01(accumulator * Match.TicksPerSecond);
+            float movementAlpha = MovementPresentationAlpha;
             spriteRenderer?.Render(match, selectedIds, view, chunkRenderer, IsStrategicView, spriteDepthScale, classicSettlements?.UsesServiceLayers == true, preferences.reduceEnvironmentEffects || stressUnits >= 2, combatEffectPreview, environmentMotionPreview, movementAlpha);
             DrawNavalVisuals();
             spriteCpuMilliseconds = (System.Diagnostics.Stopwatch.GetTimestamp()-renderStart)*1000.0/System.Diagnostics.Stopwatch.Frequency;

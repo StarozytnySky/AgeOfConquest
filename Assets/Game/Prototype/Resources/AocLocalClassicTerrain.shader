@@ -142,6 +142,13 @@ Shader "AgeOfConquest/LocalClassicTerrain"
                 }
             }
 
+            // Convert an absolute corner mask into the fraction of its parent coverage.
+            // Prevent the parent lerp from attenuating the same coverage a second time.
+            half ConditionalCoverage(half part, half parent)
+            {
+                return parent > .0001 ? saturate(part / parent) : 0;
+            }
+
             // A presentation-only approximation: use the original masks, sand, waves and water layers.
             // Water geometry stays on existing wet cells; no transparency or simulation changes.
             half3 ReadWater(int4 c, int family, float2 local, float2 world, float2 dx, float2 dy)
@@ -153,11 +160,11 @@ Shader "AgeOfConquest/LocalClassicTerrain"
                 int4 wet = int4(c.x >= 12 ? 12 : 9, c.y >= 12 ? 12 : 9,
                                 c.z >= 12 ? 12 : 9, c.w >= 12 ? 12 : 9);
                 half waterCoverage = Coverage(wet,12,family,local);
-                half deepCoverage = Coverage(c,13,family,local);
+                half deepCoverage = ConditionalCoverage(Coverage(c,13,family,local),waterCoverage);
                 half3 water = lerp(ReadLayer(12,world,dx,dy),ReadLayer(13,world,dx,dy),deepCoverage);
                 half3 shore = ReadLayer(9,world,dx,dy);
                 if (any(c == 11))
-                    shore = lerp(shore,ReadLayer(11,world,dx,dy),Coverage(c,11,family,local));
+                    shore = lerp(shore,ReadLayer(11,world,dx,dy),ConditionalCoverage(Coverage(c,11,family,local),1-waterCoverage));
                 half3 color = lerp(shore,water,waterCoverage);
                 // Layer 10 is the native shallow-water transition texture. Native blend/phase is unknown.
                 half waveBand = 4 * waterCoverage * (1-waterCoverage) * (1-deepCoverage);
@@ -177,16 +184,19 @@ Shader "AgeOfConquest/LocalClassicTerrain"
                 }
                 if (_WaterMode > .5 && _WaterTransitionsEnabled < .5)
                     return half4(ReadLayer(_WaterMode > 1.5 ? 13 : 12, i.world, dx, dy) * _EnvironmentLight, 1);
-                float2 grid = clamp((i.world-_Grid.xy)*_Grid.z, 0, _GridSize.xy-.0001);
-                float2 uv = (floor(grid)+.5)*_GridSize.zw;
+                // Clamp the index explicitly instead of subtracting an epsilon that can round
+                // back to the full extent on a large lattice. Retain the last patch's outer edge.
+                float2 grid = clamp((i.world-_Grid.xy)*_Grid.z, 0, _GridSize.xy);
+                float2 cell = min(floor(grid), _GridSize.xy-1);
+                float2 local = saturate(grid-cell);
+                float2 uv = (cell+.5)*_GridSize.zw;
                 int4 c = (int4)round(SAMPLE_TEXTURE2D_LOD(_Corners,sampler_Corners,uv,0)*255);
                 int family = c.x / 16; c.x = c.x - family * 16;
                 if (_WaterMode > .5)
-                    return half4(ReadWater(c,family,frac(grid),i.world,dx,dy) * _EnvironmentLight,1);
+                    return half4(ReadWater(c,family,local,i.world,dx,dy) * _EnvironmentLight,1);
                 int a = c.x, b = c.y, d = c.z, e = c.w;
                 SortPair(a,b); SortPair(d,e); SortPair(a,d); SortPair(b,e); SortPair(b,d);
                 half3 color = ReadLayer(a, i.world, dx, dy);
-                float2 local = frac(grid);
                 if (_NativeSeamPreview > .5 && a != e)
                 {
                     float3 weighted = 0; float weight = 0;

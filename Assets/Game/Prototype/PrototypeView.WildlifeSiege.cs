@@ -39,7 +39,7 @@ namespace Aoc.Prototype
             if (spriteRenderer == null || !spriteRenderer.HasSiegeStoneArt) for (int i = 0; i < match.SiegeProjectileCount; i++)
             {
                 var shot = match.SiegeProjectileAt(i);
-                float t = ClassicSpriteArmyRenderer.SiegeProgress(shot,match.Tick);
+                float t = ClassicSpriteArmyRenderer.SiegeProgress(shot,match.Tick,MovementPresentationAlpha);
                 Position ground = ClassicSpriteArmyRenderer.SiegeGround(shot,t);
                 if (chunkRenderer != null && !chunkRenderer.IsVisible(ground)) continue;
                 if (match.Fog != null && match.Fog.At(0,ground) != FogState.Visible) continue;
