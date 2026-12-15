@@ -104,13 +104,19 @@ namespace Aoc.Simulation
                 if (unit.TargetId < 0 && unit.AttackWindup == 0 && !desired.Equals(goal) &&
                     !HasClassicSpace(i, from, desired, unit.Destination))
                 {
-                    // Forward diagonals retain the same movement budget and deterministic passing side.
+                    // Prefer a small deflection before a full diagonal. Both rotations stay
+                    // inside the movement budget. Keep a consistent passing-side preference
+                    // relative to the direction of travel, including opposing columns.
                     long dx = (long)desired.X - from.X, dz = (long)desired.Z - from.Z;
-                    for (int side = 1; side >= -1; side -= 2)
+                    for (int side = 1; side >= -1 && accepted.Equals(desired); side -= 2)
+                    for (int angle = 0; angle < 2; angle++)
                     {
-                        var candidate = new Position(from.X + (int)((dx - side * dz) * 181 / 256),
-                            from.Z + (int)((dz + side * dx) * 181 / 256));
-                        if (candidate.Equals(from) || candidate.DistanceSquared(goal) >= from.DistanceSquared(goal) ||
+                        int cosine = angle == 0 ? 236 : 181;
+                        int sine = angle == 0 ? 98 : 181;
+                        var candidate = new Position(from.X + (int)((dx * cosine - side * dz * sine) / 256),
+                            from.Z + (int)((dz * cosine + side * dx * sine) / 256));
+                        if (candidate.Equals(from) || candidate.Equals(desired) ||
+                            candidate.DistanceSquared(goal) >= from.DistanceSquared(goal) ||
                             !world.Clamp(candidate).Equals(candidate) ||
                             navigation != null && !navigation.CanTraverse(from, candidate) ||
                             !HasClassicSpace(i, from, candidate, unit.Destination)) continue;

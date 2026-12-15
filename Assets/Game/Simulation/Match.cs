@@ -541,12 +541,26 @@ namespace Aoc.Simulation
                 QueueMove(faction, valid[0], center);
                 return true;
             }
-            List<Position> slots = FormationSlots.Find(World, navigation, center, valid.Count, ClassicRules && !benchmark);
-            if (slots.Count == 0) return false;
+            List<Position> slots = FormationSlots.Find(World, navigation, center, valid.Count, ClassicRules && !benchmark, ClassicRules && !benchmark);
+            if (slots.Count == 0 || ClassicRules && !benchmark && slots.Count != valid.Count) return false;
+            if (ClassicRules && !benchmark) ReduceSelectionCrossings(valid, slots);
             for (int i = 0; i < slots.Count; i++) QueueMove(faction, valid[i], slots[i]);
             // Ordinary selections are independent move commands, not a hero's attached army.
             // In particular, do not stop the first soldier while the other units assemble.
             return true;
+        }
+
+        /// <summary>Improve selection destinations without changing ownership or reserved positions.</summary>
+        private void ReduceSelectionCrossings(IReadOnlyList<int> ids, IList<Position> slots)
+        {
+            if (ids.Count != slots.Count || ids.Count < 2) return;
+            var origins = new Position[ids.Count];
+            for (int i = 0; i < ids.Count; i++)
+            {
+                if (!TryGetUnit(ids[i], out UnitState unit)) return;
+                origins[i] = unit.Position;
+            }
+            FormationSlots.ReduceCrossings(origins, slots);
         }
 
         /// <summary>Queue distributed opposing formation goals in an isolated benchmark match.</summary>

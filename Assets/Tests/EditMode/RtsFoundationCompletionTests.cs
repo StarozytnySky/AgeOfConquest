@@ -133,6 +133,27 @@ namespace Aoc.Tests
             else Assert.That(proposed[0].Z, Is.Not.Zero);
         }
 
+        /// <summary>Prefer a gentle steering correction when it is sufficient to avoid a new overlap.</summary>
+        [Test]
+        public void ClassicTrafficPrefersSmallDeflection()
+        {
+            using var store = new ManagedUnitStore();
+            var origin = new Position(0, 0);
+            var blocker = new Position(1020, 0);
+            var goal = new Position(4000, 0);
+            store.Add(new UnitState { Id = 0, ClassId = ClassicUnitClass.GSwordsman, Health = 100,
+                Position = origin, Destination = goal, TargetId = -1 });
+            store.Add(new UnitState { Id = 1, ClassId = ClassicUnitClass.GSwordsman, Health = 100,
+                Position = blocker, Destination = blocker, TargetId = -1 });
+            var input = new[] { new MovementInput { From = origin, To = goal, Speed = 300 },
+                new MovementInput { From = blocker, To = blocker, Speed = 0 } };
+            var proposed = new[] { MovementKernel.Advance(input[0]), blocker };
+            new LocalAvoidance(2, WorldLayout.Prototype).ResolveClassic(store, input, proposed, null, 0);
+            Assert.That(proposed[0], Is.EqualTo(new Position(276, 114)));
+            Assert.That(proposed[0].DistanceSquared(blocker), Is.GreaterThanOrEqualTo(750L * 750));
+            Assert.That(proposed[0].DistanceSquared(origin), Is.LessThanOrEqualTo(300L * 300));
+        }
+
         /// <summary>Land collision uses the source unit radius and ignores held and flying entities.</summary>
         [Test]
         public void ClassicTrafficUsesClassRadii()

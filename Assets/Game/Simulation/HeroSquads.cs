@@ -87,6 +87,45 @@ namespace Aoc.Simulation
             return formation == HeroFormation.Block ? 2 : 0;
         }
 
+        internal const int HeadingScale = 16384;
+
+        /// <summary>Return a fixed-point unit heading, retaining precision for short steps.</summary>
+        internal static Position Heading(Position from, Position to)
+        {
+            long x = (long)to.X - from.X, z = (long)to.Z - from.Z;
+            if (Math.Abs(x) <= int.MaxValue / 1024 && Math.Abs(z) <= int.MaxValue / 1024)
+            { x *= 1024; z *= 1024; }
+            long length = MovementKernel.LengthCeiling(x, z);
+            return length == 0 ? new Position(0, HeadingScale) :
+                new Position((int)(x * HeadingScale / length), (int)(z * HeadingScale / length));
+        }
+
+        /// <summary>Rotate toward the actual route direction by at most about 11.25 degrees per tick.
+        /// This candidate angular rate is not a measured native engine constant.</summary>
+        internal static Position TurnHeading(Position current, Position desired)
+        {
+            const int cosine = 16069, sine = 3196;
+            long dot = (long)current.X * desired.X + (long)current.Z * desired.Z;
+            if (dot >= (long)HeadingScale * cosine) return desired;
+            long cross = (long)current.Z * desired.X - (long)current.X * desired.Z;
+            int side = cross >= 0 ? 1 : -1;
+            var rotated = new Position(
+                (int)(((long)current.X * cosine + (long)current.Z * side * sine) / HeadingScale),
+                (int)(((long)current.Z * cosine - (long)current.X * side * sine) / HeadingScale));
+            return Heading(default, rotated);
+        }
+
+        /// <summary>Rotate the final world-space slot offset from its order heading into its live march heading.</summary>
+        internal static Position RotateOffset(Position offset, Position reference, Position heading)
+        {
+            if (reference.Equals(heading)) return offset;
+            long dot = (long)reference.X * heading.X + (long)reference.Z * heading.Z;
+            long cross = (long)reference.Z * heading.X - (long)reference.X * heading.Z;
+            long denominator = (long)HeadingScale * HeadingScale;
+            return new Position((int)((offset.X * dot + offset.Z * cross) / denominator),
+                (int)((offset.Z * dot - offset.X * cross) / denominator));
+        }
+
         /// <summary>Choose unique walkable slots for hero and members, facing the order destination.
         /// The returned positions correspond to the input order; blocked slots use a local lattice fallback.</summary>
         public static Position?[] Place(WorldLayout world, NavigationGrid navigation, Position from, Position center,
@@ -94,23 +133,19 @@ namespace Aoc.Simulation
         {
             var result = new Position?[members.Count + 1];
             var used = new HashSet<Position>();
-            long dx = (long)center.X - from.X, dz = (long)center.Z - from.Z;
-            // A fixed-point direction keeps diagonal orders aligned with their actual heading.
-            const int directionScale = 16384;
-            // Keep fractional precision even for a very short diagonal order.
-            if (Math.Abs(dx) <= int.MaxValue / 1024 && Math.Abs(dz) <= int.MaxValue / 1024)
-            { dx *= 1024; dz *= 1024; }
-            long length = MovementKernel.LengthCeiling(dx, dz);
-            int fx = length == 0 ? 0 : (int)(dx * directionScale / length);
-            int fz = length == 0 ? directionScale : (int)(dz * directionScale / length);
+            const int directionScale = HeadingScale;
+            Position heading = Heading(from, center);
+            int fx = heading.X, fz = heading.Z;
             // A small rounding margin prevents rotated adjacent slots from falling below Spacing.
             int rotationScale = fx != 0 && fz != 0 ? directionScale - 48 : directionScale;
             center = world.Clamp(center);
             List<Position> fallback = null;
             Position fallbackCenter = center;
+            int anchorRegion = -1;
             result[0] = Reserve(center);
             if (!result[0].HasValue) return result;
             center = result[0].Value;
+            if (navigation != null) anchorRegion = navigation.PhysicalRegion(center);
             int front = 0, wings = 0, core = 0;
             for (int i = 0; i < members.Count; i++)
             {
@@ -169,7 +204,7 @@ namespace Aoc.Simulation
                 for (int i = 0; i < fallback.Count; i++)
                 {
                     var candidate = fallback[i];
-                    if (!Separated(candidate)) continue;
+                    if (!InAnchorRegion(candidate) || !Separated(candidate)) continue;
                     long d = requested.DistanceSquared(candidate);
                     if (d < distance) { distance = d; best = i; }
                 }
@@ -180,7 +215,12 @@ namespace Aoc.Simulation
             bool Clear(Position p) => Math.Abs((long)p.X) <= world.HalfWidth - Radius && Math.Abs((long)p.Z) <= world.HalfDepth - Radius &&
                 (navigation == null || navigation.HasClearance(p, Radius));
 
-            bool Fits(Position p) => Clear(p) && Separated(p);
+            // The final army must not be split by an impassable wall or closed gate.
+            // A conditional gate may still be used to reach this shared final region.
+            bool InAnchorRegion(Position p) => navigation == null || anchorRegion < 0 ||
+                navigation.PhysicalRegion(p) == anchorRegion;
+
+            bool Fits(Position p) => Clear(p) && InAnchorRegion(p) && Separated(p);
 
             bool Separated(Position p)
             {

@@ -309,8 +309,9 @@ namespace Aoc.Simulation
                 }
                 else
                 {
-                    var slots = plan.Ids.Count == 1 ? new List<Position> { step.Destination } : FormationSlots.Find(World, navigation, step.Destination, plan.Ids.Count, true);
+                    var slots = plan.Ids.Count == 1 ? new List<Position> { step.Destination } : FormationSlots.Find(World, navigation, step.Destination, plan.Ids.Count, true, true);
                     if (slots.Count != plan.Ids.Count) return false;
+                    ReduceSelectionCrossings(plan.Ids, slots);
                     for (int i = 0; i < slots.Count; i++) ApplyMoveTo(plan.Ids[i], slots[i], 0);
                     // Ordinary tactical selections retain individual movement and speed.
                 }

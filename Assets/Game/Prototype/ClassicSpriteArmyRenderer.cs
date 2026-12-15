@@ -205,7 +205,9 @@ namespace Aoc.Prototype
             else if (pose == ClassicSpritePose.Attack && unit.ClassId != ClassicUnitClass.Legacy)
                 h.StartTick = match.Tick - AttackElapsedTicks(unit);
             else if (!exists || pose != h.Pose || newLegacyAttack) h.StartTick = match.Tick;
-            if (delta.sqrMagnitude > 0) h.Facing = delta;
+            if (delta.sqrMagnitude > 0)
+                h.Facing = exists && pose == ClassicSpritePose.Walk && h.Pose == ClassicSpritePose.Walk
+                    ? StabilizeWalkFacing(h.Facing, delta) : delta;
             else if (!exists)
                 h.Facing = match.TryGetNativeInitialFacing(unit.Id,out var direction)
                     ? new Vector3(direction.X,0,direction.Z) : Vector3.zero;
@@ -214,6 +216,17 @@ namespace Aoc.Prototype
             h.Faction = unit.Faction;
             history[unit.Id] = h;
             return h;
+        }
+
+        /// <summary>Filter small walking-direction fluctuations without delaying deliberate reversals.
+        /// This is presentation only; attack facing remains immediate.</summary>
+        internal static Vector3 StabilizeWalkFacing(Vector3 previous, Vector3 movement)
+        {
+            if (previous.sqrMagnitude == 0 || movement.sqrMagnitude == 0) return movement;
+            Vector3 from = previous.normalized, to = movement.normalized;
+            // Do not smooth large turns, including a deliberate reversal.
+            if (Vector3.Dot(from, to) <= .5f) return movement;
+            return (from * .5f + to * .5f).normalized;
         }
 
         /// <summary>Recover the current attack animation phase from the simulation countdown,

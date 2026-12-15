@@ -1,7 +1,9 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.16.45 (Classic movement rework II candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.7.16.46 (Classic movement rework III candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
+
+**0.6.7.16.46 — Classic Movement Rework III:** Connected target-region reservation, deterministic slot reassignment, gradual route-heading rotation, independent fallback near obstructed formation slots, gentler steering and walking-facing stabilization. Candidate implementation only; exact original motion and congestion still require runtime evidence. See `docs/ck/CK-0.6.7.16.46_MOVEMENT_REWORK_CHECKPOINT.md`.
 
 **0.6.7.16.45 — Classic Movement Rework II (priority before further HUD work):** Candidate Euclidean movement, independent tactical selections, moving hero formations, per-class soft land steering and consecutive-tick visual interpolation. Native class scales retained; no claim of engine identity. See `docs/ck/CK-0.6.7.16.45_MOVEMENT_REWORK_CHECKPOINT.md`.
 
@@ -9,13 +11,13 @@ Status: implemented means source exists; verified means actually executed in a s
 
 | Movement closeout | State | Remaining acceptance |
 |---|---|---|
-| M01 Automatic gates | Candidate implemented | One-click passage, multiple gates, hostile presence, manual closure, occupied exits |
-| M02 Route steering | Candidate partial | Euclidean kernel and bounded smoothing implemented; original absolute speeds, native turning and SPF route selection require runtime comparison |
+| M01 Automatic gates | Candidate implemented | One-click passage, multiple gates, hostile presence, manual closure, occupied exits; group routing through narrow gates requires playtests |
+| M02 Route steering | Candidate partial | Euclidean kernel, bounded smoothing and live formation headings; original absolute speeds, individual turning and SPF route selection require runtime comparison |
 | M03 Terrain traversal | Candidate land mask | Original shallow/deep crossing tests; naval shallows, slopes and speed rules open |
-| M04 Ordinary selection | Candidate implemented | Ordinary movement and tactical patrol/attack-move start independently; live redirection, slot allocation and mixed selections remain open |
-| M05 Hero formations | Candidate partial | Moving-slot catch-up and fixed-point diagonal headings implemented; native offsets, role spacing, dynamic orientation, arrival, narrow gates and combat reformation remain open |
-| M06 Local collision | Candidate partial | Bounded soft steering with reference class radii and terrain checks; original collision/yielding semantics, congestion, opposing flows and hard-overlap behaviour remain open |
-| M07 Movement fidelity | Candidate partial | Consecutive-tick land sprite interpolation; original-versus-candidate recordings, animation facing/turning, Managed/Burst/ECS and Unity tests remain open |
+| M04 Ordinary selection | Candidate advanced | Independent orders, connected target-region slots and cost-improving reassignment implemented; live redirection, capacity in small regions and mixed selections require runtime validation |
+| M05 Hero formations | Candidate advanced | Moving-slot catch-up, gradual waypoint-oriented rotation, compatible role reassignment and safe independent fallback implemented; original offsets/radii, narrow-gate throughput, arrival and combat reformation remain open |
+| M06 Local collision | Candidate partial | Bounded soft steering with reference class radii, gentle/diagonal alternatives and terrain checks; native yielding, actual opposing-column throughput, congestion and hard-overlap behaviour remain open |
+| M07 Movement fidelity | Candidate partial | Consecutive-tick interpolation and walking-facing stabilization; native turn timing, paired observations, Managed/Burst/ECS and Unity tests remain open |
 | M08 Scale | Open | 5k/10k/20k full-world gameplay and rendering benchmarks; determinism and allocation review |
 
 The full in-game HUD overhaul is postponed until movement behaviour is playable. Existing Classic release and Remastered HD gates remain unchanged.

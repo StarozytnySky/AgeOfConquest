@@ -411,6 +411,97 @@ namespace Aoc.Tests
             }
         }
 
+        /// <summary>Live heading rotates the local slot without modifying its final destination.</summary>
+        [Test]
+        public void MarchSlotsRotateWithRouteHeading()
+        {
+            Position north = HeroFormationGeometry.Heading(default, new Position(0, 1000));
+            Position east = HeroFormationGeometry.Heading(default, new Position(1000, 0));
+            var first = HeroFormationGeometry.TurnHeading(north, east);
+            Assert.That(first.X, Is.GreaterThan(0));
+            Assert.That(first.Z, Is.GreaterThan(first.X));
+            for (int i = 0; i < 16; i++) first = HeroFormationGeometry.TurnHeading(first, east);
+            Assert.That(first, Is.EqualTo(east));
+            Assert.That(HeroFormationGeometry.RotateOffset(new Position(1400, 2800), north, east),
+                Is.EqualTo(new Position(2800, -1400)));
+        }
+
+        /// <summary>Even a reversal has a stable turn direction and converges instead of stalling.</summary>
+        [Test]
+        public void MarchHeadingConvergesOnReversal()
+        {
+            Position heading = new Position(0, HeroFormationGeometry.HeadingScale);
+            Position reverse = new Position(0, -HeroFormationGeometry.HeadingScale);
+            var first = HeroFormationGeometry.TurnHeading(heading, reverse);
+            Assert.That(first.X, Is.GreaterThan(0));
+            for (int i = 0; i < 24; i++) first = HeroFormationGeometry.TurnHeading(first, reverse);
+            Assert.That(first, Is.EqualTo(reverse));
+        }
+
+        /// <summary>Swapping compatible slots reduces crossing paths and preserves the reserved slot set.</summary>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void SlotAssignmentRespectsRoles(bool differentRoles)
+        {
+            var origins = new[] { new Position(-4000, 0), new Position(4000, 0) };
+            var slots = new[] { new Position(4000, 5000), new Position(-4000, 5000) };
+            var original = (Position[])slots.Clone();
+            FormationSlots.ReduceCrossings(origins, slots, differentRoles ? new[] { 0, 1 } : new[] { 0, 0 });
+            Assert.That(slots[0], Is.EqualTo(original[differentRoles ? 0 : 1]));
+            Assert.That(slots[1], Is.EqualTo(original[differentRoles ? 1 : 0]));
+        }
+
+        /// <summary>Large ordinary selections improve rank assignment without changing slot identities.</summary>
+        [Test]
+        public void LargeSelectionAssignmentReducesCrossingCost()
+        {
+            const int count = 100;
+            var origins = new Position[count];
+            var slots = new Position[count];
+            for (int i = 0; i < count; i++)
+            {
+                origins[i] = new Position(i * 500, -4000);
+                slots[i] = new Position((count - 1 - i) * 500, 4000);
+            }
+            FormationSlots.ReduceCrossings(origins, slots);
+            for (int i = 0; i < count; i++)
+                Assert.That(slots[i], Is.EqualTo(new Position(origins[i].X, 4000)));
+        }
+
+        /// <summary>Ordinary selections do not reserve the far side of a disconnected wall either.</summary>
+        [Test]
+        public void OrdinaryFormationSlotsRemainInTargetRegion()
+        {
+            var mask = new bool[NavigationGrid.Columns * NavigationGrid.Rows];
+            for (int z = 0; z < NavigationGrid.Rows; z++) mask[z * NavigationGrid.Columns + NavigationGrid.Columns / 2] = true;
+            var navigation = new NavigationGrid(mask);
+            var center = new Position(-1000, 0);
+            var slots = FormationSlots.Find(WorldLayout.Prototype, navigation, center, 24, true, true);
+            Assert.That(slots.Count, Is.EqualTo(24));
+            foreach (Position slot in slots)
+                Assert.That(navigation.PhysicalRegion(slot), Is.EqualTo(navigation.PhysicalRegion(center)));
+        }
+
+        /// <summary>Final formation slots remain on the commander's side of a disconnected wall.</summary>
+        [Test]
+        public void HeroFormationDoesNotReserveSlotsAcrossWall()
+        {
+            var mask = new bool[NavigationGrid.Columns * NavigationGrid.Rows];
+            for (int z = 0; z < NavigationGrid.Rows; z++) mask[z * NavigationGrid.Columns + NavigationGrid.Columns / 2] = true;
+            var navigation = new NavigationGrid(mask);
+            var members = new List<UnitState>();
+            for (int i = 0; i < 18; i++) members.Add(new UnitState
+                { Id = i + 1, ClassId = ClassicUnitClass.GSwordsman, Kind = UnitKind.Infantry });
+            var center = new Position(-1000, 0);
+            var slots = HeroFormationGeometry.Place(WorldLayout.Prototype, navigation,
+                new Position(-10000, 0), center, members, HeroFormation.Line);
+            foreach (Position? slot in slots)
+            {
+                Assert.That(slot.HasValue, Is.True);
+                Assert.That(navigation.PhysicalRegion(slot.Value), Is.EqualTo(navigation.PhysicalRegion(center)));
+            }
+        }
+
         /// <summary>Ordinary selections move independently instead of waiting for an assembled hero-style march.</summary>
         [Test]
         public void OrdinarySelectionStartsMovingWithoutAssembly()

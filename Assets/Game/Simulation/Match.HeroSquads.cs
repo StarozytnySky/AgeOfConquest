@@ -278,13 +278,24 @@ namespace Aoc.Simulation
             var positions = HeroFormationGeometry.Place(World, navigation, hero.Position, center, members, squad.Formation);
             // Reject incomplete placements rather than splitting the formation silently.
             foreach (Position? position in positions) if (!position.HasValue) return false;
+            var origins = new Position[members.Count];
+            var destinations = new Position[members.Count];
+            var roles = new int[members.Count];
+            for (int i = 0; i < members.Count; i++)
+            {
+                origins[i] = members[i].Position;
+                destinations[i] = positions[i + 1].Value;
+                roles[i] = HeroFormationGeometry.Role(members[i], squad.Formation) * 2 +
+                    (members[i].ClassId != ClassicUnitClass.Legacy && ClassicCombat.CanAttack(members[i].ClassId) ? 1 : 0);
+            }
+            FormationSlots.ReduceCrossings(origins, destinations, roles);
             ApplyMoveTo(heroId, positions[0].Value, speed);
             var ids = new int[members.Count + 1];
             ids[0] = heroId;
             for (int i = 0; i < members.Count; i++)
             {
                 ids[i + 1] = members[i].Id;
-                ApplyMoveTo(members[i].Id, positions[i + 1].Value, speed);
+                ApplyMoveTo(members[i].Id, destinations[i], speed);
             }
             RegisterFormationMarch(ids);
             ResumeHeroFollow(heroId, squad, false);

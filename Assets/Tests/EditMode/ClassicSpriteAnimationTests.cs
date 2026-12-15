@@ -30,6 +30,19 @@ namespace Aoc.Tests
             Assert.That(ClassicSpriteArmyRenderer.InterpolatePosition(new Position(100, 200),
                 new Position(300, 100), alpha), Is.EqualTo(new Position(x, z)));
 
+        /// <summary>Small walking corrections are smoothed, but a reversal is displayed immediately.</summary>
+        [Test]
+        public void WalkingFacingFiltersSmallCorrections()
+        {
+            var previous = Vector3.forward;
+            var movement = new Vector3(.3f, 0, 1f);
+            var result = ClassicSpriteArmyRenderer.StabilizeWalkFacing(previous, movement);
+            Assert.That(result.x, Is.GreaterThan(0));
+            Assert.That(result.x, Is.LessThan(movement.normalized.x));
+            Assert.That(ClassicSpriteArmyRenderer.StabilizeWalkFacing(previous, -previous), Is.EqualTo(-previous));
+            Assert.That(ClassicSpriteArmyRenderer.StabilizeWalkFacing(Vector3.zero, movement), Is.EqualTo(movement));
+        }
+
         /// <summary>Stationary units preserve their previous heading.</summary>
         [Test]
         public void IdlePreservesHeading() =>

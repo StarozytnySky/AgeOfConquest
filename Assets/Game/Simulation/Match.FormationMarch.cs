@@ -9,8 +9,10 @@ namespace Aoc.Simulation
         private sealed class FormationMarch
         {
             public readonly int[] Ids;
+            public readonly Position ReferenceHeading;
+            public Position Heading;
             /// <summary>Keep the order-time roster in stable identity order, with the leader first.</summary>
-            public FormationMarch(int[] ids) { Ids = ids; }
+            public FormationMarch(int[] ids, Position heading) { Ids = ids; ReferenceHeading = Heading = heading; }
         }
 
         private readonly Dictionary<int, FormationMarch> formationMarches = new Dictionary<int, FormationMarch>();
@@ -48,7 +50,10 @@ namespace Aoc.Simulation
                         if (Array.IndexOf(ids, id) < 0) ClearSquadSpeed(id);
                     }
             }
-            var march = new FormationMarch(ids);
+            if (!TryGetUnit(leader, out UnitState commander)) return;
+            var march = new FormationMarch(ids, HeroFormationGeometry.Heading(commander.Position, commander.Destination));
+            // A redirected army keeps turning from its existing heading, not from a snapped new one.
+            if (previous != null) march.Heading = previous.Heading;
             formationMarches[leader] = march;
             foreach (int id in ids) marchOwners[id] = march;
         }
@@ -64,9 +69,13 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Translate a member's final offset to the current or next leader position.</summary>
-        private static Position MarchSlot(UnitState leader, UnitState member, Position anchor) =>
-            new Position(anchor.X + member.Destination.X - leader.Destination.X,
-                anchor.Z + member.Destination.Z - leader.Destination.Z);
+        private static Position MarchSlot(FormationMarch march, UnitState leader, UnitState member, Position anchor)
+        {
+            var offset = new Position(member.Destination.X - leader.Destination.X,
+                member.Destination.Z - leader.Destination.Z);
+            offset = HeroFormationGeometry.RotateOffset(offset, march.ReferenceHeading, march.Heading);
+            return new Position(anchor.X + offset.X, anchor.Z + offset.Z);
+        }
 
         /// <summary>Keep formation assembly local, and never steer through impassable terrain.</summary>
         private bool CanAssembleAt(Position from, Position to)
@@ -74,7 +83,8 @@ namespace Aoc.Simulation
             if (!World.Clamp(to).Equals(to)) return false;
             const int maximumDistance = 24000;
             if (Math.Abs((long)from.X - to.X) + Math.Abs((long)from.Z - to.Z) > maximumDistance) return false;
-            return navigation == null || navigation.HasDirectRoute(from, to, 16);
+            return navigation == null || navigation.HasDirectRoute(from, to,
+                Math.Max(16, maximumDistance / navigation.CellSizeMillimeters + 2));
         }
 
         /// <summary>Keep a moving formation without making the commander wait for exact slot assembly.
@@ -97,15 +107,18 @@ namespace Aoc.Simulation
                 bool needsCatchup = false;
                 Position next = MovementKernel.Advance(movementInput[leaderSlot]);
                 moving &= !next.Equals(leader.Position);
+                if (moving)
+                    march.Heading = HeroFormationGeometry.TurnHeading(march.Heading,
+                        HeroFormationGeometry.Heading(leader.Position, movementInput[leaderSlot].To));
 
                 for (int i = 1; i < march.Ids.Length; i++)
                 {
                     if (!TryMarchUnit(march, march.Ids[i], out _, out UnitState member)) continue;
                     count++;
                     if (!moving || member.AttackWindup > 0 || InStructureAttackRange(member) || gateApproachUnits.Contains(member.Id)) continue;
-                    Position slot = MarchSlot(leader, member, next);
+                    Position slot = MarchSlot(march, leader, member, next);
                     // Do not slow the commander for members separated by walls or distant routes.
-                    if (member.Position.DistanceSquared(slot) > 700L * 700 && CanAssembleAt(member.Position, slot))
+                    if (member.Position.DistanceSquared(slot) > 700L * 700 && CanAssembleAt(next, slot) && CanAssembleAt(member.Position, slot))
                         needsCatchup = true;
                 }
                 if (count < 2 || arrived) { finishedMarches.Add(pair.Key); continue; }
@@ -123,8 +136,10 @@ namespace Aoc.Simulation
                 {
                     if (!TryMarchUnit(march, march.Ids[i], out int slot, out UnitState member) ||
                         member.AttackWindup > 0 || InStructureAttackRange(member) || gateApproachUnits.Contains(member.Id)) continue;
-                    Position destination = MarchSlot(leader, member, next);
-                    if (!CanAssembleAt(member.Position, destination)) continue;
+                    Position destination = MarchSlot(march, leader, member, next);
+                    // Do not pull followers to a lateral slot across a wall from the commander.
+                    // Their normal routes remain active through narrow portals.
+                    if (!CanAssembleAt(next, destination) || !CanAssembleAt(member.Position, destination)) continue;
                     int speed = GetUnitSpec(member).Speed;
                     if (navigation != null) speed = navigation.ScaleSpeed(member.Position, speed);
                     Position step = MovementKernel.Advance(new MovementInput
