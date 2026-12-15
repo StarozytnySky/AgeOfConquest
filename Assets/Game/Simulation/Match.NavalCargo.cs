@@ -153,7 +153,15 @@ namespace Aoc.Simulation
                     (!origin.HasValue || navigation.AreStaticallyConnected(origin.Value,dock.Land)))
                 { point=dock.Land; return true; }
                 if (NativePlan.ExperimentalAccessEnabled)
-                    return TryNativeBuildingAccess(SettlementCenterAt(site),origin??center,out point,requireStaticConnection:origin.HasValue);
+                {
+                    if (TryNativeBuildingAccess(SettlementCenterAt(site),origin??center,out point,requireStaticConnection:origin.HasValue))
+                        return true;
+                    // Some village/outpost centers lack an exported entry point. Keep the
+                    // provisional endpoint local and in the origin's static region when known.
+                    int building = SettlementCenterAt(site);
+                    if ((uint)building >= (uint)structures.Count || !structures[building].Alive || HasNativeAccessCandidates(building)) return false;
+                    return TryNativePlacement(center,center,8000,out point,origin);
+                }
             }
             point=center;
             return navigation==null || navigation.IsWalkable(point) &&

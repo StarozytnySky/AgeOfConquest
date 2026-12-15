@@ -47,7 +47,7 @@ namespace Aoc.Prototype
 
         private bool BuildingCommandContext => match != null && match.ClassicRules && selection.Count == 0 &&
             (HasStructureSelection || selectedSettlement >= 0);
-        private enum BuildingAction { Recruit, Research, Town, Mule, Exit, Scout, Sales, Gate, Repair, Ship, Boat, Disband, Stop, CancelTarget }
+        private enum BuildingAction { Recruit, Research, Town, Mule, Exit, Scout, Sales, Gate, Repair, Ship, Boat, Disband, Stop, StopSupply, CancelTarget }
         private readonly System.Collections.Generic.List<(BuildingAction action,int value,string title,string key,bool enabled,int pending,bool active,int remaining,int duration)> buildingCommands =
             new System.Collections.Generic.List<(BuildingAction,int,string,string,bool,int,bool,int,int)>(16);
 
@@ -133,6 +133,8 @@ namespace Aoc.Prototype
             }
             if ((Match.IsTownHall(owned.Kind) || ClassicEconomy.IsOutpost(owned.Kind)) && match.GarrisonCount(0,site)>0)
                 Add(BuildingAction.Exit,0,"Exit garrison",null,true);
+            if ((owned.Kind==SettlementKind.Village || ClassicEconomy.IsOutpost(owned.Kind)) && match.TributeTarget(site)>=0)
+                Add(BuildingAction.StopSupply,0,L("Stop supply"),"stop-tribute",true);
             if (owned.Kind == SettlementKind.GallicOutpost)
                 Add(BuildingAction.Sales,0,match.OutpostSellsFood(0,site)?"Stop selling food":"Sell food",
                     match.OutpostSellsFood(0,site)?"stop-selling-food":"sell-food",true);
@@ -268,7 +270,7 @@ namespace Aoc.Prototype
 
                 void DrawProduction()
                 {
-                    if (action.pending==0) return;
+                    if (action.pending==0 || action.action==BuildingAction.Recruit && layout.OriginalSkin) return;
                     float height=Mathf.Max(11*layout.Scale,rect.height*.25f);
                     Rect footer=new Rect(rect.x,rect.yMax-height,rect.width,height);
                     battleHud.Box(footer,"");
@@ -323,6 +325,7 @@ namespace Aoc.Prototype
                 case BuildingAction.Boat: match.QueueCreateCargoBoat(0,selectedStructure,entry.value==1,cargo); break;
                 case BuildingAction.Disband: match.QueueCatapultDisband(0,selectedStructure); break;
                 case BuildingAction.Stop: match.QueueCatapultStop(0,selectedStructure); break;
+                case BuildingAction.StopSupply: match.QueueTribute(0,site,-1); break;
             }
         }
 
@@ -440,7 +443,7 @@ namespace Aoc.Prototype
         private bool TryGroundOrderPoint(Vector2 screen,out Position position)
         {
             Ray ray = view.ScreenPointToRay(screen);
-            if (Terrain != null) return TerrainProjection.TryPick(Terrain,ray,out position);
+            if (Terrain != null && !(IsStrategicView && match.ClassicRules)) return TerrainProjection.TryPick(Terrain,ray,out position);
             position = default;
             if (!new Plane(Vector3.up,Vector3.zero).Raycast(ray,out float distance)) return false;
             Vector3 world = ray.GetPoint(distance);

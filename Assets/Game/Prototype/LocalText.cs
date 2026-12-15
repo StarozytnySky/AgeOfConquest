@@ -11,6 +11,11 @@ namespace Aoc.Prototype
     {
         private static readonly Dictionary<string, string> Polish = new Dictionary<string, string>(StringComparer.Ordinal)
         {
+            ["Show enemy health bars with `"] = "Pokazuj paski zdrowia wrogów po włączeniu `",
+            ["Recruitment progress bars"] = "Paski postępu rekrutacji",
+            ["Stop supply"] = "Zatrzymaj dostawy",
+            ["Teuton camp"] = "Obóz Teutonów",
+            ["Supply"] = "Zaopatrzenie",
             ["Cancel command"] = "Anuluj rozkaz",
             ["Transfer — right-click an owned unit"] = "Przekaż — PPM na własnej jednostce",
             ["Use item — right-click target"] = "Użyj przedmiotu — PPM na celu",

@@ -24,6 +24,8 @@ PORTRAITS = {
     "wagon":"WAGON", "multi":"MULTI", "gaul-city":"GTOWNHALL", "rome-city":"RTOWNHALL",
     "gaul-fortress":"GTOWNHALL", "rome-fortress":"RTOWNHALL",
     "gaul-village":"GHOUSE", "rome-village":"RHOUSE",
+    "gallicoutpost":"GOUTPOST", "romanoutpost":"ROUTPOST", "teuton-camp":"TTENT",
+    "gaul-shipyard":"GSHIPYARD", "rome-shipyard":"RSHIPYARD",
     "teutonarcher":"TEUTONARCHER", "teutonmetal":"TEUTONMETAL", "teutonwolf":"TEUTONWOLF",
     "gaul-barracks":"GBARRACKS", "rome-barracks":"RBARRACKS",
     "gaul-blacksmith":"GBLACKSMITH", "rome-blacksmith":"RBLACKSMITH",
@@ -186,7 +188,7 @@ def export(source, output):
                     strip(nation+"-cmd-"+id,path)
                 else:
                     missing.append(dict(id=nation+"-cmd-"+id,source=path))
-            for id,(directory,filename) in {**HERO_COMMANDS, "stop-selling-food": ("STATES", "STOP SELLING FOOD")}.items():
+            for id,(directory,filename) in {**HERO_COMMANDS, "stop-selling-food": ("STATES", "STOP SELLING FOOD"), "stop-tribute": ("STATES", "STOP TRIBUTE")}.items():
                 path=f"INTERFACE\\{cmd}\\{directory}\\{filename}.BMP"
                 if path in pack.entries:
                     strip(nation+"-cmd-"+id,path)

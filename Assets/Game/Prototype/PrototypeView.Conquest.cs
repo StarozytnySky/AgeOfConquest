@@ -196,7 +196,6 @@ namespace Aoc.Prototype
                     ? holderEntryFlashSite : -1;
             }
         }
-        private int recruitPageSite = -1, recruitPageService = -1, recruitPage;
 
         /// <summary>Resolve the currently displayed, owned recruitment queue, including the village tavern.</summary>
         private bool TryNativeRecruitQueue(out int site, out SettlementService service)
@@ -213,39 +212,16 @@ namespace Aoc.Prototype
             return match.TryGetKnownSettlement(0,site,out var owned,out bool current) && current && owned.Owner == 0;
         }
 
-        /// <summary>Keep recruitment pagination independent of the garrison and selected service.</summary>
-        private int NativeRecruitPage(ClassicBattleLayout layout,int site,SettlementService service,int count)
-        {
-            if (recruitPageSite != site || recruitPageService != (int)service)
-            { recruitPageSite = site; recruitPageService = (int)service; recruitPage = 0; }
-            recruitPage = ClassicBattleLayout.HolderPage(count,layout.NativeHolderSlots,recruitPage);
-            return recruitPage;
-        }
-
-        /// <summary>Job cards cancel the exact queued job on left click; overflow changes page.</summary>
+        /// <summary>Cancel the exact displayed job; a queue is never paged.</summary>
         private bool HandleNativeRecruitHud(Mouse mouse,Vector2 point)
         {
             if (!TryNativeRecruitQueue(out int site,out SettlementService service)) return false;
-            var layout = BattleLayout;
-            int count = match.RecruitmentPending(0,site,service);
-            int size = ClassicBattleLayout.HolderPageSize(count,layout.NativeHolderSlots);
-            if (count == 0 || size == 0) return false;
-            int page = NativeRecruitPage(layout,site,service,count);
             bool left = mouse.leftButton.wasPressedThisFrame, right = mouse.rightButton.wasPressedThisFrame;
             if (!left && !right) return false;
-            if (count > size && size < layout.NativeHolderSlots && layout.NativeInventorySlot(size).Contains(point))
-            {
-                int pages = (count+size-1)/size;
-                recruitPage = (page+(left?1:pages-1))%pages;
-                return true;
-            }
-            for (int i=0;i<size && page*size+i<count;i++)
-                if (layout.NativeInventorySlot(i).Contains(point))
-                {
-                    if (left) match.QueueCancelRecruitmentJob(0,site,service,page*size+i);
-                    return true;
-                }
-            return false;
+            int index = BattleLayout.HitNativeRecruitment(point,match.RecruitmentPending(0,site,service));
+            if (index < 0) return false;
+            if (left) match.QueueCancelRecruitmentJob(0,site,service,index);
+            return true;
         }
         /// <summary>Read the current owned holder page; reset when its selected site changes.</summary>
         private int NativeHolderPage(ClassicBattleLayout layout,int count)
@@ -345,8 +321,7 @@ namespace Aoc.Prototype
         {
             CloseGroundPicker();
             ClearHolderSelection(); holderPageSite = -1; holderEntryFlashSite = -1; holderEntryFlashStarted = -100f;
-            recruitPageSite = recruitPageService = -1; recruitPage = 0;
-            selectedStonehenge = -1; pendingScoutSite = -1; diplomacyOpen = pendingLearn = pendingCapture = pendingExplore = pendingEnter = researchOpen = pendingWrath = false; researchPage=0; diplomacyPlayer = 1; selectedStructure = -1; pendingCatapult = false; ClearItemTarget();
+            selectedStonehenge = selectedTeutonCamp = -1; pendingScoutSite = -1; diplomacyOpen = pendingLearn = pendingCapture = pendingExplore = pendingEnter = researchOpen = pendingWrath = false; researchPage=0; diplomacyPlayer = 1; selectedStructure = -1; pendingCatapult = false; ClearItemTarget();
         }
         private bool HandleConquestHud(Mouse mouse, Keyboard keys, Vector2 screen)
         {

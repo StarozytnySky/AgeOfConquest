@@ -22,6 +22,10 @@ namespace Aoc.Prototype
         private readonly Rect bounds;
         private readonly float distance;
         private readonly float verticalMargin;
+        private readonly bool flatStrategic;
+        private static Quaternion MapOrientation => Quaternion.Euler(90f, 0f, 0f);
+        public Vector3 TacticalFocus => IsStrategic ? tacticalFocus : Focus;
+        public float TacticalZoom => IsStrategic ? tacticalZoom : Zoom;
         private Vector3 targetFocus;
         private float targetZoom;
         private Vector3 tacticalFocus;
@@ -33,9 +37,10 @@ namespace Aoc.Prototype
         public float Zoom { get; private set; }
 
         /// <summary>Initialize the rig with world-space X/Z bounds and a starting point.</summary>
-        public ClassicCameraRig(Rect worldBounds, Vector3 start, float verticalMargin = 0f, float pitch = Pitch, float yaw = Yaw, float startZoom = DefaultZoom, float minimumZoom = MinimumZoom)
+        public ClassicCameraRig(Rect worldBounds, Vector3 start, float verticalMargin = 0f, float pitch = Pitch, float yaw = Yaw, float startZoom = DefaultZoom, float minimumZoom = MinimumZoom, bool flatStrategic = false)
         {
             bounds = worldBounds;
+            this.flatStrategic = flatStrategic;
             this.minimumZoom = Mathf.Clamp(minimumZoom, AuthoredMinimumZoom, MaximumZoom);
             orientation = Quaternion.Euler(Mathf.Clamp(pitch, 20f, 80f), yaw, 0f);
             right = orientation * Vector3.right;
@@ -127,11 +132,25 @@ namespace Aoc.Prototype
             if (!IsStrategic) return;
             aspect = Mathf.Max(.01f, aspect);
             Vector3 center = new Vector3(bounds.center.x, 0f, bounds.center.y);
+            if (flatStrategic)
+            {
+                Zoom = targetZoom = Mathf.Max(bounds.width / (2f * aspect * Mathf.Max(.01f,safeViewport.width)),
+                    bounds.height / (2f * Mathf.Max(.01f,safeViewport.height)));
+                Focus = targetFocus = center - new Vector3((safeViewport.center.x*2f-1f)*Zoom*aspect,0,
+                    (safeViewport.center.y*2f-1f)*Zoom);
+                return;
+            }
             float horizontal = (Mathf.Abs(right.x) * bounds.width + Mathf.Abs(right.z) * bounds.height) * .5f;
             float vertical = (Mathf.Abs(groundUp.x) * bounds.width + Mathf.Abs(groundUp.z) * bounds.height) * .5f / groundUpScale;
             Zoom = targetZoom = Mathf.Max((horizontal + 5f) / (aspect * Mathf.Max(.01f, safeViewport.width)),
                 (vertical + 5f + verticalMargin) / Mathf.Max(.01f, safeViewport.height));
             Focus = targetFocus = center - Offset(safeViewport.center, aspect, Zoom);
+        }
+
+        /// <summary>Choose the saved tactical destination without moving the overview or changing its zoom.</summary>
+        public void SetStrategicReturnFocus(Vector3 point)
+        {
+            if (IsStrategic) tacticalFocus = ClampFocus(point);
         }
 
         /// <summary>Restore the exact tactical view; no strategic pose leaks into tactical zoom limits.</summary>
@@ -189,7 +208,9 @@ namespace Aoc.Prototype
             camera.orthographicSize = Zoom;
             camera.nearClipPlane = .1f;
             camera.farClipPlane = distance * 3f;
-            camera.transform.SetPositionAndRotation(Focus - forward * distance, orientation);
+            if (IsStrategic && flatStrategic)
+                camera.transform.SetPositionAndRotation(Focus + Vector3.up * distance, MapOrientation);
+            else camera.transform.SetPositionAndRotation(Focus - forward * distance, orientation);
         }
 
         /// <summary>Get a proportional screen-edge pan vector in viewport coordinates.</summary>

@@ -1189,6 +1189,11 @@ namespace Aoc.Simulation
             return best!=long.MaxValue;
         }
 
+        /// <summary>Whether a building has nonempty source-derived entry candidates, even when presently blocked.</summary>
+        private bool HasNativeAccessCandidates(int structure) =>
+            NativePlan != null && nativeStructureSources.TryGetValue(structure,out int sourceId) &&
+            NativePlan.TryGetExperimentalAccessPoints(sourceId,out var points) && points.Length > 0;
+
         /// <summary>Use the actual authored recruitment building rather than an arbitrary offset around its settlement.</summary>
         private bool TryRecruitmentExit(int site,SettlementService service,Position requested,out Position result)
         {
@@ -1206,8 +1211,16 @@ namespace Aoc.Simulation
             if (NativePlan!=null && NativePlan.ExperimentalAccessEnabled)
             {
                 if (TryNativeBuildingAccess(structure,requested,out result)) return true;
-                // The original barracks/temple script explicitly falls back to AddUnit.
-                // Only arena work needs the provisional physical exit when no candidate exists.
+                // Prefer a physical exit near the recruiting building when the source access
+                // inventory is incomplete. Do not invent a passage across disconnected terrain.
+                if (service == SettlementService.Barracks || service == SettlementService.Religion)
+                {
+                    if (!HasNativeAccessCandidates(structure) && TryNativeBuildingAccess(SettlementCenterAt(site),building,out Position hallAccess) &&
+                        TryNativePlacement(building,building,8000,out result,hallAccess))
+                        return true;
+                    // The original BARRACK_TRAIN script falls back to AddUnit only when no exit exists.
+                    return false;
+                }
                 if (service!=SettlementService.Arena) return false;
             }
             // Keep the recruit at its own building, not at an offset around the town hall.

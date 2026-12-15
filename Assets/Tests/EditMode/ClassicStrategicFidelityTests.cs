@@ -607,6 +607,9 @@ namespace Aoc.Tests
             Assert.That(carriers,Is.EqualTo(1));
             typeof(Match).GetMethod("ResolveTribute",flags).Invoke(match,null);
             Assert.That(stocks[village].Food,Is.EqualTo(200));
+            Assert.That(match.QueueTribute(0,village,-1),Is.True);
+            match.Step();
+            Assert.That(match.TributeTarget(village),Is.EqualTo(-1));
         }
     }
 }

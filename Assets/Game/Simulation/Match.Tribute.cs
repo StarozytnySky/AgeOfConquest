@@ -21,8 +21,10 @@ namespace Aoc.Simulation
         /// <summary>Validate both current owners and the available route domain. A negative destination stops future dispatch.</summary>
         private bool CanSetTribute(int faction,int source,int destination)
         {
-            if (!ClassicRules || benchmark || !ValidPlayer(faction) || IsEliminated(faction) || !OwnsTransportSite(faction,source)) return false;
-            return destination == -1 || source != destination && (OwnsTransportSite(faction,destination) ||
+            if (!ClassicRules || benchmark || !ValidPlayer(faction) || IsEliminated(faction) ||
+                (uint)source >= (uint)settlements.Count || settlements[source].Owner != faction) return false;
+            if (destination == -1) return true;
+            return source != destination && OwnsTransportSite(faction,source) && (OwnsTransportSite(faction,destination) ||
                 ClassicEconomy.IsOutpost(settlements[source].Kind) && CanDeliverLandCargo(faction,destination));
         }
 
@@ -51,7 +53,13 @@ namespace Aoc.Simulation
                 if (Tick % (outpost ? ClassicOutposts.RefreshTicks : TributeInterval) != 0) continue;
                 int destination = tributeTargets[source], owner = tributeOwners[source];
                 if (destination < 0) continue;
-                if (!CanSetTribute(owner,source,destination)) { tributeTargets[source] = tributeOwners[source] = -1; continue; }
+                if (!ValidPlayer(owner) || IsEliminated(owner) || settlements[source].Owner != owner ||
+                    (uint)destination >= (uint)settlements.Count ||
+                    (settlements[destination].Owner != owner &&
+                     (!outpost || !ValidPlayer(settlements[destination].Owner) ||
+                      IsEliminated(settlements[destination].Owner) || IsHostile(owner,settlements[destination].Owner))))
+                { tributeTargets[source] = tributeOwners[source] = -1; continue; }
+                if (!CanSetTribute(owner,source,destination)) continue;
                 int previous = tributeCarriers[source];
                 if (automaticTributeCarriers.Contains(previous) && TryGetUnit(previous,out UnitState existing) && existing.OnField &&
                     existing.Faction == owner && existing.TransportAction != TransportAction.None) continue;

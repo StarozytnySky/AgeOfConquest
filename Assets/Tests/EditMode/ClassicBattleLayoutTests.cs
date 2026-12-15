@@ -442,6 +442,25 @@ namespace Aoc.Tests
             Assert.That(PrototypeView.ServiceOwnsRecruitment(service,unit),Is.EqualTo(expected));
         }
 
+        /// <summary>All paid orders fit on one strip and remain individually clickable.</summary>
+        [TestCase(640,480)]
+        [TestCase(1049,590)]
+        [TestCase(1920,1080)]
+        public void CompressedRecruitmentQueueHasNoPages(int width,int height)
+        {
+            var layout = new ClassicBattleLayout(width,height,true);
+            for (int count=1;count<=16;count++)
+            for (int i=0;i<count;i++)
+            {
+                Rect rect=layout.NativeRecruitmentSlot(i,count);
+                Assert.That(rect.width,Is.GreaterThan(0));
+                Assert.That(rect.xMax,Is.LessThanOrEqualTo(width));
+                Assert.That(layout.HitNativeRecruitment(rect.center,count),Is.EqualTo(i));
+                Assert.That(layout.HitNativeRecruitment(new Vector2(rect.xMax,rect.center.y),count),Is.EqualTo(-1));
+                if (i>0) Assert.That(rect.xMin,Is.GreaterThan(layout.NativeRecruitmentSlot(i-1,count).xMax));
+            }
+        }
+
         [Test]
         public void EveryCommandHasAnOriginalIcon()
         {

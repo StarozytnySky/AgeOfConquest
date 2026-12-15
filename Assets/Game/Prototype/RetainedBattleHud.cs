@@ -19,6 +19,10 @@ namespace Aoc.Prototype
         private readonly Vector2[] minimapPoints = new Vector2[8];
         private int minimapPointCount;
         private Rect minimapFootprintRect;
+        private VisualElement worldOverlay;
+        private Rect worldOverlayRect;
+        private readonly List<(Vector2 a,Vector2 b,Vector2 c,Vector2 d,Color32 color)> worldQuads =
+            new List<(Vector2,Vector2,Vector2,Vector2,Color32)>();
 
         /// <summary>Create a dedicated runtime panel below the frontend pause/menu panel.</summary>
         public RetainedBattleHud(Transform parent)
@@ -51,6 +55,8 @@ namespace Aoc.Prototype
         {
             root.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
             labelIndex = boxIndex = iconIndex = 0;
+            worldQuads.Clear();
+            if (worldOverlay != null) worldOverlay.style.display = DisplayStyle.None;
             if (moveRing != null) moveRing.style.display = DisplayStyle.None;
             if (moveDot != null) moveDot.style.display = DisplayStyle.None;
             if (minimapFootprint != null) minimapFootprint.style.display = DisplayStyle.None;
@@ -91,6 +97,14 @@ namespace Aoc.Prototype
         /// <summary>Display a shared original command icon without creating a scene object.</summary>
         public void Icon(Rect rect, Texture2D texture, bool stretch = false) =>
             DrawImage(rect,texture,new Rect(0,0,1,1),stretch,Color.white);
+
+        /// <summary>Fit an atlas crop without distorting its aspect ratio or sampling adjacent entries.</summary>
+        public void AtlasIcon(Rect area,Texture2D texture,Rect uv,float aspect)
+        {
+            if (texture==null || aspect<=0) return;
+            float width=Mathf.Min(area.width,area.height*aspect),height=width/aspect;
+            DrawImage(new Rect(area.center.x-width*.5f,area.center.y-height*.5f,width,height),texture,uv,true,Color.white);
+        }
 
         /// <summary>Preserve the source pixel width on ordinary displays; extend by stretching only beyond
         /// the authored strip width. The geometry is shared with the existing HUD hit targets.</summary>
@@ -149,11 +163,85 @@ namespace Aoc.Prototype
             }
             var box = boxes[boxIndex++];
             Place(box,rect);
+            box.style.borderTopLeftRadius = box.style.borderTopRightRadius =
+                box.style.borderBottomLeftRadius = box.style.borderBottomRightRadius = 0;
             box.style.backgroundColor = outline ? new Color(.3f,.85f,.25f,.08f) : active ? new Color(.32f,.25f,.12f,.97f) : new Color(.075f,.09f,.065f,.94f);
             Color edge = outline ? new Color(.45f,1,.35f,.85f) : new Color(.55f,.49f,.31f,.8f);
             box.style.borderTopColor = box.style.borderBottomColor = box.style.borderLeftColor = box.style.borderRightColor = edge;
             box.BringToFront();
             if (!string.IsNullOrEmpty(text)) Label(new Rect(rect.x+5,rect.y+2,Mathf.Max(0,rect.width-10),Mathf.Min(24,rect.height)),text);
+        }
+
+        /// <summary>Draw a distinct compact settlement marker without using the tactical hit proxy.</summary>
+        public void StrategicMarker(Rect rect, Color color, Texture2D portrait, bool selected)
+        {
+            Box(rect,"");
+            var box = boxes[boxIndex-1];
+            box.style.backgroundColor = new Color(.08f,.1f,.07f,.8f);
+            box.style.borderTopColor = box.style.borderBottomColor =
+                box.style.borderLeftColor = box.style.borderRightColor = selected ? Color.white : color;
+            box.style.borderTopLeftRadius = box.style.borderTopRightRadius =
+                box.style.borderBottomLeftRadius = box.style.borderBottomRightRadius = rect.width*.5f;
+            if (portrait != null)
+                Icon(new Rect(rect.x+2,rect.y+2,Mathf.Max(1,rect.width-4),Mathf.Max(1,rect.height-4)),portrait);
+        }
+
+        /// <summary>Submit a colored world rectangle into one batched, clipped overlay.</summary>
+        public void WorldRect(Rect rect,Color color)
+        {
+            if (rect.width <= 0 || rect.height <= 0) return;
+            worldQuads.Add((new Vector2(rect.xMin,rect.yMin),new Vector2(rect.xMax,rect.yMin),
+                new Vector2(rect.xMax,rect.yMax),new Vector2(rect.xMin,rect.yMax),color));
+        }
+
+        /// <summary>Submit a screen-space segment, avoiding a retained UI object for each route or health bar.</summary>
+        public void WorldLine(Vector2 a,Vector2 b,float width,Color color)
+        {
+            Vector2 direction = b-a;
+            if (direction.sqrMagnitude < .01f || width <= 0) return;
+            Vector2 normal = new Vector2(-direction.y,direction.x).normalized*(width*.5f);
+            worldQuads.Add((a-normal,b-normal,b+normal,a+normal,color));
+        }
+
+        /// <summary>Render the submitted geometry behind HUD labels and clip it to the playable area.</summary>
+        public void FlushWorldOverlay(Rect area)
+        {
+            if (worldQuads.Count == 0) return;
+            if (worldOverlay == null)
+            {
+                worldOverlay = new VisualElement { pickingMode = PickingMode.Ignore };
+                worldOverlay.style.overflow = Overflow.Hidden;
+                worldOverlay.generateVisualContent += DrawWorldOverlay;
+                root.Add(worldOverlay);
+            }
+            worldOverlayRect = area;
+            Place(worldOverlay,area);
+            worldOverlay.SendToBack();
+            worldOverlay.MarkDirtyRepaint();
+        }
+
+        /// <summary>Split the geometry into 16-bit-safe batches and keep all per-frame storage reusable.</summary>
+        private void DrawWorldOverlay(MeshGenerationContext context)
+        {
+            const int batchSize = 4096;
+            for (int first = 0; first < worldQuads.Count; first += batchSize)
+            {
+                int count = Mathf.Min(batchSize,worldQuads.Count-first);
+                var mesh = context.Allocate(count*4,count*6);
+                for (int i=0;i<count;i++)
+                {
+                    var q = worldQuads[first+i];
+                    Write(q.a,q.color); Write(q.b,q.color); Write(q.c,q.color); Write(q.d,q.color);
+                    ushort v=(ushort)(i*4);
+                    mesh.SetNextIndex(v); mesh.SetNextIndex((ushort)(v+1)); mesh.SetNextIndex((ushort)(v+2));
+                    mesh.SetNextIndex(v); mesh.SetNextIndex((ushort)(v+2)); mesh.SetNextIndex((ushort)(v+3));
+                }
+                void Write(Vector2 point,Color32 color)
+                {
+                    point -= worldOverlayRect.position;
+                    mesh.SetNextVertex(new Vertex { position = new Vector3(point.x,point.y,Vertex.nearZ), tint = color });
+                }
+            }
         }
 
         /// <summary>Draw the true clipped camera polygon over the minimap without intercepting input.</summary>

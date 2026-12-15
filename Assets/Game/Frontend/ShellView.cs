@@ -755,6 +755,8 @@ namespace Aoc.Frontend
             Flag(graphics, "Reduce environmental effects", draft.reduceEnvironmentEffects, v => draft.reduceEnvironmentEffects = v);
             Flag(graphics, "Animate menu background", !draft.reduceMenuMotion, v => draft.reduceMenuMotion = !v);
             Flag(graphics, "Bright environment lighting", draft.brightEnvironment, v => draft.brightEnvironment = v);
+            Flag(graphics, "Show enemy health bars with `", !draft.hideEnemyHealthBars, v => draft.hideEnemyHealthBars = !v);
+            Flag(graphics, "Recruitment progress bars", draft.recruitmentProgressBars, v => draft.recruitmentProgressBars = v);
             var advancedGraphics = new Foldout { text = L("Advanced graphics"), value = false }; graphics.Add(advancedGraphics);
             Flag(advancedGraphics, "Local original CK graphics and HUD (next match)", draft.localClassicTerrain, v => draft.localClassicTerrain = v);
             Flag(advancedGraphics, "Local measured camera profile (next match)", draft.localCameraProfile, v => draft.localCameraProfile = v);

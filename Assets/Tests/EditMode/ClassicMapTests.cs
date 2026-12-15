@@ -1354,6 +1354,25 @@ namespace Aoc.Tests
             Assert.That(plan,Is.Null);
         }
 
+        /// <summary>An empty barracks access inventory can use a nearby connected free cell before falling back to the holder.</summary>
+        [Test]
+        public void AuthoredBarracksUsesConnectedProvisionalExit()
+        {
+            var files=LocalEliminationFiles();
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],3,2));
+            var plan=new NativeMatchPlan(assembly,new ClassicMatchOptions(new[]{Civilization.Roman,Civilization.Gaul}),new[]{1,2})
+                .WithExperimentalAccessPoints(new Dictionary<int,int[]> {{20,new[]{3011,3011}},{21,Array.Empty<int>()},{22,Array.Empty<int>()}});
+            using var match=Match.CreateAuthored(plan);
+            var requested=assembly.Project(3200,3000);
+            object[] args={0,SettlementService.Barracks,requested,default(Position)};
+            var flags=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic;
+            Assert.That((bool)typeof(Match).GetMethod("TryRecruitmentExit",flags).Invoke(match,args),Is.True);
+            var exit=(Position)args[3];
+            Assert.That(match.NativeNavigation.IsWalkable(exit),Is.True);
+            Assert.That(match.NativeNavigation.AreStaticallyConnected(exit,assembly.Project(3011,3011)),Is.True);
+            Assert.That(exit.DistanceSquared(requested),Is.LessThanOrEqualTo(8000L*8000));
+        }
+
         /// <summary>Blocked barracks access creates a held recruit exactly once, without an illegal field spawn.</summary>
         [Test]
         public void AuthoredBarracksFallbackCreatesHeldRecruit()
@@ -1362,8 +1381,11 @@ namespace Aoc.Tests
             var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],3,2));
             var baseline=new NativeMatchPlan(assembly,new ClassicMatchOptions(new[]{Civilization.Roman,Civilization.Gaul}),new[]{1,2});
             var plan=baseline.WithExperimentalAccessPoints(new Dictionary<int,int[]> {
-                {20,new[]{3011,3011}},{21,Array.Empty<int>()},{22,Array.Empty<int>()} });
+                {20,new[]{3011,3011}},{21,new[]{3192,3008}},{22,Array.Empty<int>()} });
             using var match=Match.CreateAuthored(plan);
+            var exit=assembly.Project(3192,3008);
+            var nav=match.NativeNavigation;
+            nav.SetDynamicBlocked(nav.World.XCell(exit.X,nav.CellSizeMillimeters),nav.World.ZCell(exit.Z,nav.CellSizeMillimeters),true);
             Assert.That(match.GetRecruitmentStatus(0,0,ClassicUnitClass.RHastatus),Is.EqualTo(RecruitmentStatus.Available));
             match.QueueRecruit(0,0,ClassicUnitClass.RHastatus);
             for (int tick=0;tick<7*Match.TicksPerSecond;tick++) match.Step();

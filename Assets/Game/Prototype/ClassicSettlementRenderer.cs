@@ -499,6 +499,42 @@ namespace Aoc.Prototype
             return structure >= 0 || site >= 0;
         }
 
+        /// <summary>Reuse the locally imported miniature building art for strategic markers and missing HUD portraits.</summary>
+        internal bool TryStrategicSiteArt(int site,SettlementKind kind,out Texture2D texture,out Rect uv,out float aspect)
+        {
+            texture=null; uv=default; aspect=1f;
+            if ((uint)site >= (uint)nations.Length) return false;
+            if (kind == SettlementKind.Shipyard) return false;
+            if (nativeVillageSlots!=null && nativeVillageSlots[site]>=0)
+                return TryAtlasCrop(nativeBodies,nativeVillageSlots[site],out texture,out uv,out aspect);
+            return TryAtlasCrop(local,LocalClassicArchitecturePack.SiteIndex(kind,nations[site]),out texture,out uv,out aspect);
+        }
+
+        internal bool TryCampArt(out Texture2D texture,out Rect uv,out float aspect) =>
+            TryAtlasCrop(local,LocalClassicArchitecturePack.TeutonCampIndex,out texture,out uv,out aspect);
+
+        private static bool TryAtlasCrop(LocalClassicArchitecturePack pack,int index,out Texture2D texture,out Rect uv,out float aspect)
+        {
+            texture=null; uv=default; aspect=1f;
+            if (pack==null || index<0 || index>=pack.EntryCount) return false;
+            var entry=pack.At(index);
+            var frame=entry.Frame(pack.Width,pack.Height);
+            texture=pack.Texture;
+            uv=new Rect(frame.x,frame.y,frame.z,frame.w);
+            aspect=entry.width/(float)Mathf.Max(1,entry.height);
+            return texture!=null;
+        }
+
+        /// <summary>Apply the same alpha-mask test as the native visible camp body.</summary>
+        internal bool HitTeutonCamp(Camera camera,ChunkTerrainRenderer chunks,Position position,Vector2 point)
+        {
+            if (!UsesLocalMapObjects || chunks==null || !chunks.IsVisible(position)) return false;
+            var entry=local.At(LocalClassicArchitecturePack.TeutonCampIndex);
+            Vector3 center=new Vector3(position.X/1000f,chunks.GroundHeight(position),position.Z/1000f);
+            return HitBuildingCard(camera,entry.Matrix(center+Vector3.up*bodyLift,camera,EffectivePixelsPerUnit),
+                point,local.HitMask,entry.Frame(local.Width,local.Height),out _);
+        }
+
         private int highlightedStructure = -1, highlightedSite = -1, flashingSite = -1, flashingStructure = -1;
 
         /// <summary>Negative alpha marks the selected architecture body; positive alpha retains fog-memory shading.</summary>

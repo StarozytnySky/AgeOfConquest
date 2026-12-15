@@ -81,8 +81,13 @@ namespace Aoc.Simulation
         /// Waiting jobs report their own training duration, not a predicted completion time.</summary>
         public bool TryGetRecruitmentJob(int faction, int site, SettlementService service, int index,
             out ClassicUnitClass id, out int remainingTicks, out int remainingUnits, out bool active)
+            => TryGetRecruitmentJob(faction,site,service,index,out id,out remainingTicks,out remainingUnits,out active,out _);
+
+        /// <summary>Read the exact duration of a paid job for presentation, including multi-unit follow-up cycles.</summary>
+        public bool TryGetRecruitmentJob(int faction, int site, SettlementService service, int index,
+            out ClassicUnitClass id, out int remainingTicks, out int remainingUnits, out bool active, out int duration)
         {
-            id = ClassicUnitClass.Legacy; remainingTicks = remainingUnits = 0; active = false;
+            id = ClassicUnitClass.Legacy; remainingTicks = remainingUnits = duration = 0; active = false;
             if (index < 0 || index >= RecruitmentPending(faction, site, service)) return false;
             int current = 0;
             foreach (RecruitmentJob job in recruitmentJobs[site,(int)service])
@@ -92,7 +97,8 @@ namespace Aoc.Simulation
                 id = job.Class;
                 remainingUnits = job.Remaining;
                 active = index == 0;
-                remainingTicks = job.Finish == 0 ? RecruitmentDuration(site, ClassicRecruitment.Spec(job.Class)) : Math.Max(0, job.Finish - Tick);
+                duration = job.Duration > 0 ? job.Duration : RecruitmentDuration(site, ClassicRecruitment.Spec(job.Class));
+                remainingTicks = job.Finish == 0 ? duration : Math.Max(0, job.Finish - Tick);
                 return true;
             }
             return false;

@@ -175,6 +175,26 @@ namespace Aoc.Prototype
         /// Reserve the embedded minimap as a deliberate adaptation rather than overlaying either control.</summary>
         public Rect NativeInventorySlot(int index) => new Rect((504 + 76 * index) * Scale, 2 * Scale, 70 * Scale, 76 * Scale);
 
+        /// <summary>Fit all queued jobs in the same strip; reduce widths before reducing card height.</summary>
+        internal Rect NativeRecruitmentSlot(int index, int count)
+        {
+            if (index < 0 || index >= count) throw new ArgumentOutOfRangeException(nameof(index));
+            float left = 504 * Scale;
+            // Village and service contexts do not show the compact minimap.
+            float available = Mathf.Max(1f, Width - left - 8 * Scale);
+            float gap = Mathf.Min(6 * Scale, available / (count * 8f));
+            float width = Mathf.Min(70 * Scale, (available - (count - 1) * gap) / count);
+            return new Rect(left + index * (width + gap), 2 * Scale, width, 76 * Scale);
+        }
+
+        /// <summary>Resolve queue clicks using the exact same compressed card geometry.</summary>
+        internal int HitNativeRecruitment(Vector2 point, int count)
+        {
+            for (int i = 0; i < count; i++)
+                if (ContainsCommand(NativeRecruitmentSlot(i, count), point)) return i;
+            return -1;
+        }
+
         /// <summary>Reserve the former inventory strip for full contextual text and targeting feedback.</summary>
         public Rect HeroStatus => new Rect(6 * Scale, Top.yMax + 3 * Scale,
             Width - 12 * Scale, 38 * Scale);

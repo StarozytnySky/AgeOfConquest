@@ -103,7 +103,8 @@ namespace Aoc.Prototype
         private WorldChunkVisibility chunkVisibility;
         private WorldOverlayGeometry overlayGeometry;
         private TerritoryOverlayRenderer territoryRenderer;
-        private bool tacticalTerritories, strategicTerritories = true;
+        private bool tacticalTerritories, strategicTerritories;
+        private bool showWorldHealthBars, showSupplyRoutes = true;
         private bool renderDiagnostics, combatEffectPreview, environmentMotionPreview;
         public bool TerritoryOverlayVisible => territoryRenderer != null && territoryRenderer.Visible;
         private int strategicTick = -1;
@@ -181,9 +182,9 @@ namespace Aoc.Prototype
         private bool captureRequested;
         private float fidelitySpriteScale = 1f;
         // Source empty menu is distinct from the contextual command bar. Keep legacy fallback intact.
-        private bool HideCompactMinimap => match.ClassicRules && selection.Count == 0;
+        private bool HideCompactMinimap => IsStrategicView || match.ClassicRules && selection.Count == 0;
         private bool NativeEmptyMenu => localHud != null && match.ClassicRules && match.Result == MatchResult.Running &&
-            selection.Count == 0 && selectedSettlement < 0 && !HasStructureSelection && !ShowsStonehenge && !HasPendingHudTarget;
+            selection.Count == 0 && selectedSettlement < 0 && !HasStructureSelection && !ShowsStonehenge && !ShowsTeutonCamp && !HasPendingHudTarget;
         private ClassicBattleLayout BattleLayout => new ClassicBattleLayout(Screen.width, Screen.height, localHud != null, hudNation == "rome");
         private readonly HashSet<int> selectedIds = new HashSet<int>();
         private GameObject presentationRoot;
@@ -658,9 +659,10 @@ namespace Aoc.Prototype
                 zoom = ClassicCameraRig.MeasuredZoom(profile.zoom, profile.referenceHeight, view.pixelHeight, authored);
                 fidelitySpriteScale = profile.SpriteScale;
             }
+            strategicTerritories = !match.ClassicRules;
             cameraRig = new ClassicCameraRig(new Rect(-halfWidth, -halfDepth, halfWidth * 2f, halfDepth * 2f),
                 InitialFocus(), Terrain == null ? 0f : 12f, pitch, yaw, zoom,
-                authored ? ClassicCameraRig.AuthoredMinimumZoom : ClassicCameraRig.MinimumZoom);
+                authored ? ClassicCameraRig.AuthoredMinimumZoom : ClassicCameraRig.MinimumZoom, flatStrategic: match.ClassicRules);
             cameraRig.Apply(view);
             tacticalViewportWidth = view.pixelWidth; tacticalViewportHeight = view.pixelHeight;
             GameObject sun = new GameObject("Sun");
@@ -786,7 +788,7 @@ namespace Aoc.Prototype
             float halfWidth = match.World.HalfWidth / 1000f, halfDepth = match.World.HalfDepth / 1000f;
             cameraRig = new ClassicCameraRig(new Rect(-halfWidth,-halfDepth,halfWidth*2f,halfDepth*2f),
                 cameraRig.Focus, Terrain == null ? 0f : 12f, pose.Pitch, pose.Yaw, pose.Zoom,
-                nativePlan != null ? ClassicCameraRig.AuthoredMinimumZoom : ClassicCameraRig.MinimumZoom);
+                nativePlan != null ? ClassicCameraRig.AuthoredMinimumZoom : ClassicCameraRig.MinimumZoom, flatStrategic: match.ClassicRules);
             preserveTacticalDensity = true;
             tacticalViewportWidth = view.pixelWidth; tacticalViewportHeight = view.pixelHeight;
             fidelitySpriteScale = pose.SpriteScale;
@@ -898,6 +900,14 @@ namespace Aoc.Prototype
             }
             Keyboard keys = Keyboard.current;
             Mouse mouse = Mouse.current;
+            if (keys != null && keys.backquoteKey.wasPressedThisFrame) showWorldHealthBars = !showWorldHealthBars;
+            if (keys != null && (keys.leftAltKey.wasPressedThisFrame || keys.rightAltKey.wasPressedThisFrame))
+                showSupplyRoutes = !showSupplyRoutes;
+            if (keys != null && keys.spaceKey.wasPressedThisFrame && armedCommand < 0 && !minimapDrag && !dragging)
+            {
+                SetStrategicView(!IsStrategicView);
+                return;
+            }
             Vector2 point = mouse != null ? mouse.position.ReadValue() : Vector2.zero;
             bool inside = mouse != null && view.pixelRect.Contains(point);
             if (!dragging && !minimapDrag && armedCommand < 0 && hudMinimap?.Texture != null &&
@@ -956,11 +966,6 @@ namespace Aoc.Prototype
                     - ((wasd && keys.aKey.isPressed) || (arrows && keys.leftArrowKey.isPressed) ? 1 : 0);
                 direction.y = ((wasd && keys.wKey.isPressed) || (arrows && keys.upArrowKey.isPressed) ? 1 : 0)
                     - ((wasd && keys.sKey.isPressed) || (arrows && keys.downArrowKey.isPressed) ? 1 : 0);
-                if (!dragging && keys.spaceKey.wasPressedThisFrame)
-                {
-                    SetStrategicView(!IsStrategicView);
-                    return; // A view change cannot also issue a pointer order.
-                }
                 if (!dragging && keys.homeKey.wasPressedThisFrame)
                 {
                     SetStrategicView(false);
@@ -1422,7 +1427,13 @@ namespace Aoc.Prototype
             BlocksConquestHud(BattleLayout.PanelPoint(point));
 
         /// <summary>Reserve both information and command bars for strategic fit.</summary>
-        private Rect StrategicViewport() => BattleLayout.StrategicViewport();
+        private Rect StrategicViewport()
+        {
+            var layout = BattleLayout;
+            return match.ClassicRules
+                ? Rect.MinMaxRect(0,layout.Bottom.height/layout.Height,1,1-layout.Top.height/layout.Height)
+                : layout.StrategicViewport();
+        }
 
         /// <summary>Cancel pointer capture and preserve calibrated tactical density when the render viewport changes.</summary>
         private void UpdateTacticalViewport()
@@ -1459,6 +1470,7 @@ namespace Aoc.Prototype
             cameraRig.Stop();
             if (enabled)
             {
+                expandedMinimap = false; minimapDrag = false;
                 cameraRig.EnterStrategic(view.aspect, StrategicViewport());
                 strategicWidth = view.pixelWidth; strategicHeight = view.pixelHeight;
                 foreach (GameObject obj in unitViews) if (obj != null) obj.SetActive(false);
@@ -1663,6 +1675,7 @@ namespace Aoc.Prototype
         private void SelectAt(Vector2 point, bool additive)
         {
             ClearHolderSelection();
+            selectedTeutonCamp = -1;
             selectedStonehenge = -1; pendingScoutSite = -1; ClearItemTarget(); pendingLearn = pendingEnter = pendingCapture = pendingExplore = pendingCatapult = false; pendingRitual = null;
             selectedStructure = -1; researchOpen = false;
             if (!additive) { selection.Clear(); selectedSettlement = -1; }
@@ -1671,6 +1684,18 @@ namespace Aoc.Prototype
             strategicDirty = true;
             if (IsStrategicView)
             {
+                if (match.ClassicRules && ClassicBattleLayout.IsSelectionClick(dragStart,point))
+                {
+                    if (TryGroundOrderPoint(point,out Position returnPoint))
+                        cameraRig.SetStrategicReturnFocus(ToWorld(returnPoint));
+                    int site = PickKnownSettlement(point,true);
+                    if (site >= 0 && !additive)
+                    {
+                        selectedSettlement = site; selection.Clear(); selectedIds.Clear();
+                        return;
+                    }
+                    if (!additive && TryPickTeutonCamp(point)) return;
+                }
                 strategicRenderer.PickSelection(point, DragRect(dragStart, point), ClassicBattleLayout.IsSelectionClick(dragStart, point), view, match);
                 for (int i = 0; i < match.UnitCount; i++)
                 {
@@ -1698,7 +1723,13 @@ namespace Aoc.Prototype
                 }
             }
             if (selection.Count == 0 && !additive && ClassicBattleLayout.IsSelectionClick(dragStart, point))
-                { if (!SelectStructureAt(point)) selectedSettlement = PickKnownSettlement(point,true); }
+                {
+                    if (!SelectStructureAt(point))
+                    {
+                        selectedSettlement = PickKnownSettlement(point,true);
+                        if (selectedSettlement < 0) TryPickTeutonCamp(point);
+                    }
+                }
             if (selection.Count > 0) selectedSettlement = -1;
             match.ExpandHeroSelection(0, selection, selectedIds);
         }
@@ -1716,7 +1747,8 @@ namespace Aoc.Prototype
                 Vector3 center = ToWorld(site.Position);
                 Vector3 screen = view.WorldToScreenPoint(center);
                 if (screen.z <= 0) continue;
-                float radius = IsStrategicView ? 14f : Mathf.Max(18f, ClassicSettlementRenderer.CardSize(site.Kind) *
+                float radius = IsStrategicView && match.ClassicRules ? StrategicMarkerRadius(site.Kind) :
+                    IsStrategicView ? 14f : Mathf.Max(18f, ClassicSettlementRenderer.CardSize(site.Kind) *
                     view.pixelHeight / (4f * view.orthographicSize));
                 float squared = (point - new Vector2(screen.x, screen.y)).sqrMagnitude;
                 if (squared <= radius * radius && squared < distance) { best = i; distance = squared; }
@@ -1778,7 +1810,11 @@ namespace Aoc.Prototype
                 int targetStructure = PickStructure(screen);
                 if (targetStructure >= 0 && match.StructureAt(targetStructure).Kind == ClassicStructureKind.Shipyard) destinationSite = match.StructureAt(targetStructure).Site;
                 if (destinationSite >= 0 && match.TryGetKnownSettlement(0,destinationSite,out SettlementState tributeSite,out bool visible) && visible && tributeSite.Owner >= 0 && !match.IsHostile(0,tributeSite.Owner) &&
-                    match.QueueTribute(0,selectedSettlement,destinationSite == selectedSettlement ? -1 : destinationSite)) return;
+                    match.QueueTribute(0,selectedSettlement,destinationSite == selectedSettlement ? -1 : destinationSite))
+                {
+                    RecordGarrisonEntryFeedback(destinationSite);
+                    return;
+                }
             }
             if (HandleStructureOrder(screen,contextualAttach)) return;
             int enemy, friendlyHero = -1;
@@ -1858,18 +1894,8 @@ namespace Aoc.Prototype
                 }
                 return;
             }
-            Ray ray = view.ScreenPointToRay(screen);
-            if (Terrain != null)
-            {
-                if (TerrainProjection.TryPick(Terrain, ray, out Position hit))
-                    IssueMove(hit, mode, append, contextualAttach);
-                return;
-            }
-            Plane plane = new Plane(Vector3.up, Vector3.zero);
-            if (!plane.Raycast(ray, out float distance)) return;
-            Vector3 p = ray.GetPoint(distance);
-            var destination = new Position(Mathf.RoundToInt(p.x * 1000), Mathf.RoundToInt(p.z * 1000));
-            if (match.World.Clamp(destination).Equals(destination)) IssueMove(destination, mode, append, contextualAttach);
+            if (TryGroundOrderPoint(screen,out Position destination))
+                IssueMove(destination,mode,append,contextualAttach);
         }
 
         /// <summary>Resolve exactly one selected owned commander for contextual commands.</summary>
@@ -2137,7 +2163,8 @@ namespace Aoc.Prototype
             for (int i = 0; i < match.SettlementCount; i++)
             {
                 bool known = match.TryGetKnownSettlement(0, i, out SettlementState state, out _);
-                if (settlementRoots[i].activeSelf != known) settlementRoots[i].SetActive(known);
+                bool visible = known && !(IsStrategicView && match.ClassicRules);
+                if (settlementRoots[i].activeSelf != visible) settlementRoots[i].SetActive(visible);
                 if (known && settlementViews[i] != null) settlementViews[i].sharedMaterial = OwnerMaterial(state.Owner);
             }
         }
@@ -2403,9 +2430,24 @@ namespace Aoc.Prototype
                 DrawNativeValue(layout.SelectionValueRow(0,true),"population",
                     $"{stock.Population}/{match.SettlementPopulationGrowthLimit(siteId)}");
             int debt = match.InfrastructureEnabled ? match.LoanOutstanding(0,siteId) : 0;
-            DrawNativeValue(layout.SelectionValueRow(1,true),"gold",stock.Gold.ToString() + (debt>0 ? $" ({L("Debt")}: {debt})" : ""));
-            DrawNativeValue(layout.SelectionValueRow(2,true),"food",stock.Food.ToString());
-            DrawNativeValue(layout.SelectionValueRow(3,true),"loyalty",$"{site.Loyalty}%");
+            if (ClassicEconomy.IsOutpost(site.Kind))
+            {
+                DrawNativeValue(layout.SelectionValueRow(1,true),"gold",stock.Gold.ToString());
+                DrawNativeValue(layout.SelectionValueRow(2,true),"food",stock.Food.ToString());
+            }
+            else
+            {
+                DrawNativeValue(layout.SelectionValueRow(1,true),"gold",stock.Gold.ToString() + (debt>0 ? $" ({L("Debt")}: {debt})" : ""));
+                DrawNativeValue(layout.SelectionValueRow(2,true),"food",stock.Food.ToString());
+                if (site.Kind==SettlementKind.Village)
+                {
+                    float rate=stock.Food>=ClassicEconomy.Capacity(site.Kind)?0f:
+                        (float)((double)stock.Population*ClassicEconomy.FoodPerHundred*Match.TicksPerSecond/
+                            (100d*ClassicEconomy.ProductionTicks));
+                    DrawNativeValue(layout.SelectionValueRow(3,true),"food",$"+{rate:0.#}/s");
+                }
+                else DrawNativeValue(layout.SelectionValueRow(3,true),"loyalty",$"{site.Loyalty}%");
+            }
             if (service >= 0)
                 DrawNativeRecruitCards(layout,siteId,(SettlementService)service);
             else if (service == -1 && (Match.IsTownHall(site.Kind) || ClassicEconomy.IsOutpost(site.Kind)))
@@ -2436,28 +2478,31 @@ namespace Aoc.Prototype
             return true;
         }
 
-        /// <summary>Display the actual owned FIFO queue, with a separate overflow page and cancellable job cards.</summary>
+        /// <summary>Display all paid jobs at once; the active job shows time or its actual progress.</summary>
         private void DrawNativeRecruitCards(ClassicBattleLayout layout,int site,SettlementService service)
         {
             if (!match.InfrastructureEnabled) return;
             int jobs = match.RecruitmentPending(0,site,service);
-            int size = ClassicBattleLayout.HolderPageSize(jobs,layout.NativeHolderSlots);
-            int page = NativeRecruitPage(layout,site,service,jobs);
-            for (int i=0;i<size && page*size+i<jobs;i++)
+            for (int i=0;i<jobs;i++)
             {
-                if (!match.TryGetRecruitmentJob(0,site,service,page*size+i,out ClassicUnitClass id,
-                    out int remaining,out int count,out bool active)) continue;
+                if (!match.TryGetRecruitmentJob(0,site,service,i,out ClassicUnitClass id,
+                    out int remaining,out int count,out bool active,out int duration)) continue;
+                Rect rect = layout.NativeRecruitmentSlot(i,jobs);
                 string portrait = localHud.UnitPortraitKey(id,match.NationOf(0),0,null);
-                string status = !active ? $"#{page*size+i+1}" :
-                    remaining == 0 ? "Ready" : $"{(remaining+Match.TicksPerSecond-1)/Match.TicksPerSecond}s";
-                DrawNativeHolderCard(layout,i,portrait,$"x{count} {status}",true);
-            }
-            if (size > 0 && size < layout.NativeHolderSlots && jobs > size)
-            {
-                Rect rect = layout.NativeInventorySlot(size);
+                float inset = Mathf.Min(3*layout.Scale,rect.width*.12f);
                 battleHud.Box(rect,"");
-                battleHud.Icon(rect,localHud.Get(hudNation+"-holder-frame") ?? localHud.Get(hudNation+"-frame"),true);
-                battleHud.Label(rect,$"< {page+1}/{(jobs+size-1)/size} >",12*layout.Scale,true);
+                battleHud.Icon(rect,localHud.Get(hudNation+"-frame"),true);
+                battleHud.Icon(new Rect(rect.x+inset,rect.y+2*layout.Scale,Mathf.Max(1,rect.width-2*inset),52*layout.Scale),
+                    localHud.Get("portrait-"+portrait));
+                Rect footer = new Rect(rect.x+inset,rect.y+55*layout.Scale,Mathf.Max(1,rect.width-2*inset),18*layout.Scale);
+                if (preferences.recruitmentProgressBars)
+                    battleHud.HealthBar(new Rect(footer.x,footer.center.y-3*layout.Scale,footer.width,6*layout.Scale),
+                        active ? 1f-remaining/(float)Mathf.Max(1,duration) : 0f);
+                else
+                    battleHud.Label(footer,remaining == 0 ? L("Ready") : $"{(remaining+Match.TicksPerSecond-1)/Match.TicksPerSecond}s",
+                        Mathf.Min(11*layout.Scale,Mathf.Max(5,footer.width/3)),true);
+                if (count > 1)
+                    battleHud.Label(new Rect(rect.x,rect.y,rect.width,14*layout.Scale),count.ToString(),9*layout.Scale,true);
             }
         }
 
@@ -2504,7 +2549,7 @@ namespace Aoc.Prototype
             battleHud.Box(layout.Top, "");
             battleHud.Box(layout.Bottom, "");
             bool original = localHud != null;
-            bool hasSelection = selection.Count > 0 || selectedSettlement >= 0 || HasStructureSelection || ShowsStonehenge;
+            bool hasSelection = selection.Count > 0 || selectedSettlement >= 0 || HasStructureSelection || ShowsStonehenge || ShowsTeutonCamp;
             if (original)
             {
                 battleHud.NativeStrip(layout.Top, (hasSelection ? localHud.Get(hudNation + "-selected-top") : null) ??
@@ -2525,7 +2570,14 @@ namespace Aoc.Prototype
             {
                 battleHud.Icon(layout.Portrait, localHud.Get(hudNation + "-main-frame") ?? localHud.Get(hudNation + "-frame"), true);
                 Rect inner = layout.PortraitImage;
-                battleHud.Icon(inner, localHud.Get("portrait-" + portrait));
+                var portraitTexture=localHud.Get("portrait-" + portrait);
+                if (portraitTexture!=null) battleHud.Icon(inner,portraitTexture);
+                else if (ShowsTeutonCamp && classicSettlements!=null && classicSettlements.TryCampArt(out var campArt,out Rect campUv,out float campAspect))
+                    battleHud.AtlasIcon(inner,campArt,campUv,campAspect);
+                else if (selectedSettlement>=0 && !HasStructureSelection && classicSettlements!=null &&
+                    match.TryGetKnownSettlement(0,selectedSettlement,out var portraitSite,out _) &&
+                    classicSettlements.TryStrategicSiteArt(selectedSettlement,portraitSite.Kind,out var siteArt,out Rect siteUv,out float siteAspect))
+                    battleHud.AtlasIcon(inner,siteArt,siteUv,siteAspect);
                 if (healthFraction >= 0)
                 {
                     DrawClassicHealth(layout.SelectionHealthFrame,layout.SelectionHealth,healthFraction);
@@ -2565,7 +2617,7 @@ namespace Aoc.Prototype
                     summary = separator >= 0 ? summary.Substring(separator + 3) : "";
                 }
                 bool nativeContextValues = original && !nativeUnitInventory &&
-                    (DrawNativeSettlementPanel(layout) || DrawNativeCargoPanel(layout));
+                    (DrawNativeSettlementPanel(layout) || DrawNativeCargoPanel(layout) || DrawNativeTeutonPanel(layout));
                 if (nativeUnitInventory && match.TryGetUnit(inventoryUnit,out UnitState heroUnit))
                 {
                     DrawNativeCombatValues(layout,heroUnit,selectedHero >= 0);
@@ -2839,6 +2891,8 @@ namespace Aoc.Prototype
                 if (!IsStrategicView && !renderDiagnostics && selectedSettlement != i &&
                     (Mouse.current == null || (Mouse.current.position.ReadValue() - new Vector2(p.x,p.y)).sqrMagnitude > 24f*24f)) continue;
                 // On crowded strategic maps retain all markers, but show neutral labels only on hover.
+                if (IsStrategicView && match.ClassicRules && selectedSettlement != i &&
+                    (Mouse.current == null || (Mouse.current.position.ReadValue() - new Vector2(p.x,p.y)).sqrMagnitude > 24f*24f)) continue;
                 if (IsStrategicView && match.SettlementCount > 20 && s.HomeFaction < 0 && s.CaptureTicks == 0 &&
                     (Mouse.current == null || (Mouse.current.position.ReadValue() - new Vector2(p.x, p.y)).sqrMagnitude > 24f * 24f)) continue;
                 string owner = ClassicPlayerColors.Name(s.Owner);
@@ -2849,6 +2903,7 @@ namespace Aoc.Prototype
                 battleHud.Label(labelRect,
                     (s.Kind == SettlementKind.Shipyard ? "Shipyard" : s.Kind == SettlementKind.GallicOutpost ? "Wooden outpost" : s.Kind == SettlementKind.RomanOutpost ? "Stone outpost" : s.Kind == SettlementKind.City ? L("City") : s.Fortress ? L("Fort") : L("Village")) + " / " + owner + capture + (current ? "" : " | " + L("Last seen")));
             }
+            DrawClassicWorldOverlay(layout);
             DrawConquestHud();
             DrawGroundPicker();
             DrawCommandTooltip(layout, hoveredCommand, hoveredTitle, nativeMask);
@@ -2865,10 +2920,24 @@ namespace Aoc.Prototype
             battleHud.End();
         }
 
+        /// <summary>Resolve the source building portrait without relying on the current controller's nation.</summary>
+        private string SettlementPortraitKey(SettlementState site)
+        {
+            string nation=site.HomeFaction>=0 && match.NationOf(site.HomeFaction)==Civilization.Roman?"rome":"gaul";
+            return site.Kind==SettlementKind.GallicOutpost?"gallicoutpost":
+                site.Kind==SettlementKind.RomanOutpost?"romanoutpost":
+                nation+(site.Kind==SettlementKind.Shipyard?"-shipyard":site.Kind==SettlementKind.City?"-city":site.Fortress?"-fortress":"-village");
+        }
+
         /// <summary>Read only living selected units or the fog-filtered site snapshot.</summary>
         private string SelectionSummary(out string portrait, out float healthFraction, out string progression)
         {
             portrait = ""; healthFraction = -1; progression = "";
+            if (ShowsTeutonCamp)
+            {
+                portrait = "teuton-camp";
+                return L("Teuton camp") + " | " + ClassicPlayerColors.Name(match.TeutonCampAt(selectedTeutonCamp).Owner);
+            }
             if (stonehengeSelected && ShowsStonehenge)
             {
                 portrait = "stonehenge";
@@ -2896,10 +2965,7 @@ namespace Aoc.Prototype
             }
             if (selectedSettlement >= 0 && match.TryGetKnownSettlement(0, selectedSettlement, out SettlementState site, out bool current))
             {
-                string nation = site.HomeFaction >= 0 && match.NationOf(site.HomeFaction) == Civilization.Roman ? "rome" : "gaul";
-                portrait = site.Kind == SettlementKind.GallicOutpost ? "gallicoutpost" :
-                    site.Kind == SettlementKind.RomanOutpost ? "romanoutpost" :
-                    nation + (site.Kind == SettlementKind.Shipyard ? "-shipyard" : site.Kind == SettlementKind.City ? "-city" : site.Fortress ? "-fortress" : "-village");
+                portrait = SettlementPortraitKey(site);
                 // Never read live building health from a remembered settlement snapshot.
                 int center = match.SettlementCenterAt(selectedSettlement);
                 if (current && (uint)center < (uint)match.StructureCount && match.CanSeeStructure(0,center))

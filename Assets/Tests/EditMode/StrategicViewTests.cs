@@ -52,6 +52,33 @@ namespace Aoc.Tests
             Assert.That(rig.Zoom, Is.EqualTo(zoom));
         }
 
+        /// <summary>Flat overview uses the full safe viewport and returns to a newly chosen tactical point.</summary>
+        [TestCase(4f/3f)]
+        [TestCase(16f/9f)]
+        public void FlatOverviewFitsAndChangesReturnFocus(float aspect)
+        {
+            var bounds = Rect.MinMaxRect(-40,-30,60,25);
+            var safe = Rect.MinMaxRect(0,.08f,1,.92f);
+            var rig = new ClassicCameraRig(bounds,Vector3.zero,flatStrategic:true);
+            float tacticalZoom=rig.Zoom;
+            rig.EnterStrategic(aspect,safe);
+            var overview=rig.Focus;
+            float zoom=rig.Zoom;
+            foreach (float x in new[]{bounds.xMin,bounds.xMax})
+            foreach (float z in new[]{bounds.yMin,bounds.yMax})
+            {
+                Assert.That(.5f+(x-overview.x)/(2*zoom*aspect),Is.InRange(safe.xMin-.0001f,safe.xMax+.0001f));
+                Assert.That(.5f+(z-overview.z)/(2*zoom),Is.InRange(safe.yMin-.0001f,safe.yMax+.0001f));
+            }
+            var destination=new Vector3(15,0,-12);
+            rig.SetStrategicReturnFocus(destination);
+            Assert.That(rig.Focus,Is.EqualTo(overview));
+            Assert.That(rig.TacticalFocus,Is.EqualTo(destination));
+            rig.ExitStrategic();
+            Assert.That(rig.Focus,Is.EqualTo(destination));
+            Assert.That(rig.Zoom,Is.EqualTo(tacticalZoom));
+        }
+
         /// <summary>Count both factions, living and selected units; preserve the lowest stable ID.</summary>
         [Test]
         public void GroupsByFactionAndCell()
