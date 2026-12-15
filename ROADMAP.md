@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.16.61.5 (Classic Townhall holder hotfix; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.7.16.61.6 (Classic Townhall picking and recruitment hotfix; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Fixed remaining Classic plan (approved by owner, 2026-12-15)
@@ -15,13 +15,15 @@ Scope is frozen; combine related packages but do not add new planned scope or tr
 | 0.6.7.16.55 | Movement tests, determinism and 20,000-unit performance | Tests and benchmark workloads authored; C# and performance acceptance open |
 | 0.6.7.16.56 | Combat and unit behavior | Source candidate; paired combat, exact engine rules and C# acceptance open |
 | 0.6.7.16.57 | Economy, settlements, production and AI | Source candidate; native economy, logistics, AI and C# acceptance open |
-| 0.6.7.16.58 | In-game HUD overhaul | Townhall class stacks, hero roster cards and select-then-exit candidate in .61.5; owner playtest, exact command matrix, fonts/cursors and remaining native UI acceptance open |
+| 0.6.7.16.58 | In-game HUD overhaul | Townhall class stacks and roster exit in .61.5; alpha-aware building picking, exact queue-card cancellation and shared-holder assignment in .61.6; owner playtest, exact command matrix, fonts/cursors and remaining native UI acceptance open |
 | 0.6.7.16.59 | Classic graphics, animation, effects and terrain | Source candidate; paired visual, native playback/blend and Unity acceptance open |
 | 0.6.7.16.60 | Original map and scenario fidelity | Source candidate; unsupported owners/scripts and runtime acceptance open |
 | 0.6.7.16.61 | Final performance and stability audit | Owner .61.3: all 13 workloads completed 1200 ticks within P99 budget; fixed population sustained; evidence rejected for allocation mismatch; .61.4 fixes sampling, rerun open |
-| 0.6.7.16.62 | Final Classic Acceptance | Owner .61.3: managed, launcher, Unity 1597+42 passed (2 expected skips), Windows build passed; benchmark evidence rejected; .61.4 allocation fix retained; .61.5 Townhall behavior candidate; current-version tests, benchmark and manual parity/rendering gates open |
+| 0.6.7.16.62 | Final Classic Acceptance | Owner .61.3: managed, launcher, Unity 1597+42 passed (2 expected skips), Windows build passed; benchmark evidence rejected; .61.4 allocation fix retained; .61.5–.61.6 Townhall and production interaction candidates; current-version tests, benchmark and manual parity/rendering gates open |
 
 0.7.0 Classic Complete follows only after positive acceptance of the agreed Classic core. Remastered HD remains blocked; Adventure remains deferred until the end. No additional scope is scheduled.
+
+**0.6.7.16.61.6 — Classic Townhall Picking & Recruitment Hotfix (within .57/.58/.62):** Use actual body-atlas alpha hit masks including layered centers and exclude atlas-rendered settlements from the radius fallback in tactical mode. In the native HUD, recruitment commands always enqueue when eligible; individual queue cards cancel their exact paid job using a stable token; independent services, existing prerequisites, refund arithmetic and caps retained. Right-click a held hero card with a selected stack to attach eligible occupants in stable ID order up to capacity, with shared-holder revalidation at order execution. 356/356 Python tooling tests passed in 39 suites; four NUnit cases authored, not executed. See `docs/ck/CK-0.6.7.16.61.6_TOWNHALL_RECRUITMENT_HOTFIX.md`. No new roadmap package; runtime and original UI engine parity remain open.
 
 **0.6.7.16.61.5 — Classic Townhall Holder Hotfix (within .58/.62):** Owner reports movement now reasonably good in playtests. Original holder and entry definitions re-read; class stacks, distinct hero cards with blank empty-roster count, expanded grouped army, stable selection and explicit ground exit with preflight, confirmed field selection, accepted-entry flash. No original media, gameplay balance or acceptance-threshold changes. Two NUnit cases authored, not executed; 356/356 Python tooling tests passed in 39 suites. Native UI engine details and owner playtest open. See `docs/ck/CK-0.6.7.16.61.5_TOWNHALL_HOLDER_HOTFIX.md`. No new roadmap package.
 

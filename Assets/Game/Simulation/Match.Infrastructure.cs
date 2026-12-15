@@ -147,7 +147,7 @@ namespace Aoc.Simulation
             switch(order.Kind)
             {
                 case OrderKind.CancelRecruit:
-                    ApplyRecruitmentCancellation(faction,site,order.ClassId);
+                    ApplyRecruitmentCancellation(faction,site,order.ClassId,order.TargetId);
                     break;
                 case OrderKind.CancelResearch:
                     if (!TryGetResearchProgress(faction,site,id,out _,out _)) break;

@@ -192,9 +192,9 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Validate the exported PNG hash and header before allocating a Unity texture.</summary>
-        internal static Texture2D LoadTexture(string path, string digest, int width, int height, bool linear, bool mipmaps)
+        internal static Texture2D LoadTexture(string path, string digest, int width, int height, bool linear, bool mipmaps, bool readable = false)
         {
-            return UploadPng(ReadVerifiedPng(path,digest,width,height),Path.GetFileNameWithoutExtension(path),width,height,linear,mipmaps);
+            return UploadPng(ReadVerifiedPng(path,digest,width,height),Path.GetFileNameWithoutExtension(path),width,height,linear,mipmaps,readable);
         }
 
         /// <summary>Read and verify a local PNG without using Unity graphics APIs; safe for CPU workers.</summary>
@@ -213,14 +213,14 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Decode a verified PNG on the main thread, retaining the existing Unity compatibility path.</summary>
-        internal static Texture2D UploadPng(byte[] data, string name, int width, int height, bool linear, bool mipmaps)
+        internal static Texture2D UploadPng(byte[] data, string name, int width, int height, bool linear, bool mipmaps, bool readable = false)
         {
             if (width > SystemInfo.maxTextureSize || height > SystemInfo.maxTextureSize)
                 throw new InvalidDataException("Local texture exceeds device texture size.");
             var texture = new Texture2D(2, 2, TextureFormat.RGBA32, mipmaps, linear);
             try
             {
-                if (!ImageConversion.LoadImage(texture, data, true) || texture.width != width || texture.height != height)
+                if (!ImageConversion.LoadImage(texture, data, !readable) || texture.width != width || texture.height != height)
                     throw new InvalidDataException("PNG decoding failed.");
                 texture.name = name;
                 texture.wrapMode = linear ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;

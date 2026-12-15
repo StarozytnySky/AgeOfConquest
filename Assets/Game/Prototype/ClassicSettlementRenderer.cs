@@ -7,6 +7,49 @@ using UnityEngine.Rendering;
 
 namespace Aoc.Prototype
 {
+    /// <summary>Compact CPU copy of the opaque texels used by the classic body shader.</summary>
+    internal sealed class ClassicBuildingHitMask
+    {
+        private readonly int width, height;
+        private readonly System.Collections.BitArray opaque;
+        private readonly byte[] alpha;
+
+        internal ClassicBuildingHitMask(int width,int height,Color32[] pixels,bool bilinear=false)
+        {
+            this.width=width; this.height=height;
+            if (pixels.Length!=checked(width*height)) throw new ArgumentException("Invalid body mask dimensions.");
+            if (bilinear)
+            {
+                alpha=new byte[pixels.Length];
+                for (int i=0;i<pixels.Length;i++) alpha[i]=pixels[i].a;
+            }
+            else
+            {
+                opaque=new System.Collections.BitArray(pixels.Length);
+                for (int i=0;i<pixels.Length;i++) opaque[i]=pixels[i].a>=115;
+            }
+        }
+
+        /// <summary>Sample the same half-texel inset frame and filtering as the body atlas.</summary>
+        internal bool Contains(Vector4 frame,Vector2 uv)
+        {
+            float px=(frame.x+uv.x*frame.z)*width, py=(frame.y+uv.y*frame.w)*height;
+            if (alpha!=null)
+            {
+                float ax=px-.5f, ay=py-.5f;
+                int x0=Mathf.FloorToInt(ax), y0=Mathf.FloorToInt(ay);
+                float a=Mathf.Lerp(AlphaAt(x0,y0),AlphaAt(x0+1,y0),ax-x0);
+                float b=Mathf.Lerp(AlphaAt(x0,y0+1),AlphaAt(x0+1,y0+1),ax-x0);
+                return Mathf.Lerp(a,b,ay-y0)>=.45f*255f;
+            }
+            int x=Mathf.Clamp(Mathf.FloorToInt(px),0,width-1);
+            int y=Mathf.Clamp(Mathf.FloorToInt(py),0,height-1);
+            return opaque[y*width+x];
+        }
+
+        private byte AlphaAt(int x,int y) => alpha[Mathf.Clamp(y,0,height-1)*width+Mathf.Clamp(x,0,width-1)];
+    }
+
     /// <summary>Independent baked settlement clusters, retaining their founding style through ownership changes.</summary>
     public sealed class ClassicSettlementRenderer : IDisposable
     {
@@ -20,6 +63,7 @@ namespace Aoc.Prototype
         private readonly Mesh card;
         private readonly Material material;
         private readonly LocalClassicArchitecturePack local;
+        private readonly ClassicBuildingHitMask packagedHitMask;
         private LocalClassicArchitecturePack centerLayers;
         private Material centerBodyMaterial, centerFloorMaterial;
         private readonly List<int> visibleLayeredCenters = new List<int>();
@@ -194,6 +238,8 @@ namespace Aoc.Prototype
                     : state.HomeFaction >= 0 ? (match.NationOf(state.HomeFaction) == Civilization.Roman ? 1 : 0) : FoundingNation(state.Id, -1);
             }
             local = useLocal ? LocalClassicArchitecturePack.TryLoad(match.Environment.Season) : null;
+            if (local == null && texture.isReadable)
+                packagedHitMask = new ClassicBuildingHitMask(texture.width,texture.height,texture.GetPixels32(),texture.filterMode!=FilterMode.Point);
             try
             {
                 material = new Material(shader) { name = "Classic settlement atlas",
@@ -407,16 +453,16 @@ namespace Aoc.Prototype
                 local.At(LocalClassicArchitecturePack.SiteIndex(kind, nations[index])).Label(center + Vector3.up * bodyLift, camera, EffectivePixelsPerUnit);
 
         /// <summary>Submit visible known settlements in one bounded batch; remembered ownership is respected.</summary>
-        private readonly List<(int structure, int site, Matrix4x4 matrix)> buildingPickCards =
-            new List<(int, int, Matrix4x4)>();
+        private readonly List<(int structure, int site, Matrix4x4 matrix, ClassicBuildingHitMask mask, Vector4 frame)> buildingPickCards =
+            new List<(int, int, Matrix4x4, ClassicBuildingHitMask, Vector4)>();
 
         private readonly HashSet<int> pickableStructures = new HashSet<int>();
         private readonly HashSet<int> pickableSites = new HashSet<int>();
 
         /// <summary>Track actual submitted sprite bodies independently from label placement.</summary>
-        private void RegisterBuildingCard(int structure,int site,Matrix4x4 matrix)
+        private void RegisterBuildingCard(int structure,int site,Matrix4x4 matrix,ClassicBuildingHitMask mask,Vector4 frame)
         {
-            buildingPickCards.Add((structure,site,matrix));
+            buildingPickCards.Add((structure,site,matrix,mask,frame));
             if (structure>=0) pickableStructures.Add(structure);
             if (site>=0) pickableSites.Add(site);
         }
@@ -424,13 +470,17 @@ namespace Aoc.Prototype
         internal bool HasSiteCard(int site) => pickableSites.Contains(site);
 
         /// <summary>Project the actual body quad, excluding separate shadows and ground layers.</summary>
-        internal static bool HitBuildingCard(Camera camera, Matrix4x4 matrix, Vector2 point, out float depth)
+        internal static bool HitBuildingCard(Camera camera, Matrix4x4 matrix, Vector2 point, out float depth) =>
+            HitBuildingCard(camera,matrix,point,null,default,out depth);
+
+        internal static bool HitBuildingCard(Camera camera, Matrix4x4 matrix, Vector2 point, ClassicBuildingHitMask mask,Vector4 frame,out float depth)
         {
             Vector3 a = camera.WorldToScreenPoint(matrix.MultiplyPoint3x4(new Vector3(-.5f,-.125f,0)));
             Vector3 b = camera.WorldToScreenPoint(matrix.MultiplyPoint3x4(new Vector3(.5f,.875f,0)));
             depth = a.z;
-            return depth > 0 && Rect.MinMaxRect(Mathf.Min(a.x,b.x),Mathf.Min(a.y,b.y),
-                Mathf.Max(a.x,b.x),Mathf.Max(a.y,b.y)).Contains(point);
+            var rect=Rect.MinMaxRect(Mathf.Min(a.x,b.x),Mathf.Min(a.y,b.y),Mathf.Max(a.x,b.x),Mathf.Max(a.y,b.y));
+            if (depth<=0 || !rect.Contains(point)) return false;
+            return mask==null || mask.Contains(frame,new Vector2((point.x-rect.xMin)/rect.width,(point.y-rect.yMin)/rect.height));
         }
 
         /// <summary>Resolve overlapping submitted building cards by the nearest sprite depth.</summary>
@@ -443,7 +493,7 @@ namespace Aoc.Prototype
                 bool visibleStructure = card.structure >= 0 && match.CanSeeStructure(0,card.structure);
                 bool knownSite = card.site >= 0 && match.TryGetKnownSettlement(0,card.site,out _,out _);
                 if (!visibleStructure && !knownSite) continue;
-                if (!HitBuildingCard(camera,card.matrix,point,out float depth) || depth >= best) continue;
+                if (!HitBuildingCard(camera,card.matrix,point,card.mask,card.frame,out float depth) || depth >= best) continue;
                 best = depth; structure = visibleStructure ? card.structure : -1; site = knownSite ? card.site : -1;
             }
             return structure >= 0 || site >= 0;
@@ -502,8 +552,8 @@ namespace Aoc.Prototype
                 {
                     cards[count] = entry == null ? Matrix4x4.TRS(anchor, camera.transform.rotation, Vector3.one * size)
                         : entry.Matrix(anchor, camera, EffectivePixelsPerUnit);
-                    RegisterBuildingCard(match.SettlementCenterAt(i),i,cards[count]);
                     frames[count] = entry == null ? Frame(state.Kind, nations[i]) : entry.Frame(local.Width, local.Height);
+                    RegisterBuildingCard(match.SettlementCenterAt(i),i,cards[count],local?.HitMask ?? packagedHitMask,frames[count]);
                     Color tint = ClassicPlayerColors.At(match,state.Owner);
                     tints[count++] = new Vector4(tint.r,tint.g,tint.b,BuildingTintAlpha(match.SettlementCenterAt(i),i,!current && spriteDepthScale < 1f));
                 }
@@ -552,8 +602,8 @@ namespace Aoc.Prototype
                         var e=centerLayers.At(start+j);
                         if ((e.layerZ==500)!=floor) continue;
                         cards[count]=e.Matrix(center+Vector3.up*bodyLift,camera,EffectivePixelsPerUnit,!floor);
-                        if (!floor) RegisterBuildingCard(match.SettlementCenterAt(i),i,cards[count]);
                         frames[count]=e.Frame(centerLayers.Width,centerLayers.Height);
+                        if (!floor) RegisterBuildingCard(match.SettlementCenterAt(i),i,cards[count],centerLayers.HitMask,frames[count]);
                         tints[count++]=new Vector4(tint.r,tint.g,tint.b,floor ? (!current && depthScale<1f ? 1f : 0f) : BuildingTintAlpha(match.SettlementCenterAt(i),i,!current && depthScale<1f));
                         VisibleCenterLayerCount++;
                         if (count==Capacity) { FlushLayerBatch(camera,depthScale,count,0,draw,null); count=0; }
@@ -581,8 +631,8 @@ namespace Aoc.Prototype
                 Vector3 center = new Vector3(s.Position.X/1000f,chunks.GroundHeight(s.Position),s.Position.Z/1000f);
                 var entry = local.At(slot);
                 cards[count] = entry.Matrix(center+Vector3.up*bodyLift,camera,EffectivePixelsPerUnit);
-                RegisterBuildingCard(i,-1,cards[count]);
                 frames[count] = entry.Frame(local.Width,local.Height);
+                RegisterBuildingCard(i,-1,cards[count],local.HitMask,frames[count]);
                 Color tint = ClassicPlayerColors.At(match,match.StructureOwner(i));
                 tints[count++] = new Vector4(tint.r,tint.g,tint.b,BuildingTintAlpha(i,-1));
                 if (shadowAtlas != null && camera.transform.forward.y < -.05f)
@@ -658,8 +708,8 @@ namespace Aoc.Prototype
                     var entry = wallBodies.At(start+layer);
                     if (gate && !GateLayerVisible(s.GateOpen,entry.layerIndex)) continue;
                     cards[count] = entry.Matrix(center+Vector3.up*bodyLift,camera,EffectivePixelsPerUnit,wallBodies.IsLayered);
-                    RegisterBuildingCard(i,-1,cards[count]);
                     frames[count] = entry.Frame(wallBodies.Width,wallBodies.Height);
+                    RegisterBuildingCard(i,-1,cards[count],wallBodies.HitMask,frames[count]);
                     tints[count++] = new Vector4(tint.r,tint.g,tint.b,BuildingTintAlpha(i,-1));
                 }
                 if (camera.transform.forward.y < -.05f)
@@ -719,8 +769,8 @@ namespace Aoc.Prototype
                 {
                     var entry = serviceBodies.At(start+layer);
                     cards[count] = entry.Matrix(center+Vector3.up*bodyLift,camera,EffectivePixelsPerUnit,true);
-                    RegisterBuildingCard(i,-1,cards[count]);
                     frames[count] = entry.Frame(serviceBodies.Width,serviceBodies.Height);
+                    RegisterBuildingCard(i,-1,cards[count],serviceBodies.HitMask,frames[count]);
                     tints[count++] = new Vector4(tint.r,tint.g,tint.b,BuildingTintAlpha(i,-1));
                 }
                 int shadow = LocalClassicArchitecturePack.ServiceShadowSlot(slot);
@@ -877,12 +927,12 @@ namespace Aoc.Prototype
                 var center=new Vector3(position.X/1000f,chunks.GroundHeight(position),position.Z/1000f);
                 var entry=pack.At(body);
                 cards[count]=entry.Matrix(center+Vector3.up*bodyLift,camera,pack.PixelsPerUnit / VisualScale);
+                frames[count]=entry.Frame(pack.Width,pack.Height);
                 if (structureId >= 0 || siteId >= 0)
                 {
-                    RegisterBuildingCard(structureId,siteId,cards[count]);
+                    RegisterBuildingCard(structureId,siteId,cards[count],pack.HitMask,frames[count]);
                     tint.w=BuildingTintAlpha(structureId,siteId,tint.w>0);
                 }
-                frames[count]=entry.Frame(pack.Width,pack.Height);
                 tints[count++]=tint;
                 if (shadow >= 0 && nativeShadowMaterial != null && camera.transform.forward.y < -.05f)
                 {

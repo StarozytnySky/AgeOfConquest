@@ -1712,7 +1712,7 @@ namespace Aoc.Prototype
             for (int i = 0; i < match.SettlementCount; i++)
             {
                 if (!match.TryGetKnownSettlement(0, i, out SettlementState site, out _)) continue;
-                if (selectionOnly && !IsStrategicView && classicSettlements?.HasSiteCard(i) == true) continue;
+                if (!IsStrategicView && (classicSettlements?.HasSiteCard(i) == true || classicSettlements?.Handles(i) == true)) continue;
                 Vector3 center = ToWorld(site.Position);
                 Vector3 screen = view.WorldToScreenPoint(center);
                 if (screen.z <= 0) continue;
@@ -2436,7 +2436,7 @@ namespace Aoc.Prototype
             return true;
         }
 
-        /// <summary>Display the actual owned FIFO queue, with a separate overflow page and no cancellation gesture.</summary>
+        /// <summary>Display the actual owned FIFO queue, with a separate overflow page and cancellable job cards.</summary>
         private void DrawNativeRecruitCards(ClassicBattleLayout layout,int site,SettlementService service)
         {
             if (!match.InfrastructureEnabled) return;

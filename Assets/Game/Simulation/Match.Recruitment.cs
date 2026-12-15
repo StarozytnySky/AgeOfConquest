@@ -45,8 +45,9 @@ namespace Aoc.Simulation
         public const int RecruitmentQueueLimit = 16;
         // VXCONST.INI TrainMultipleCount is specific to barracks Shift recruitment.
         public const int BarracksMultipleCount = 5;
-        private struct RecruitmentJob { public int Owner, Finish, Remaining, Level, Duration; public ClassicUnitClass Class; }
+        private struct RecruitmentJob { public int Owner, Finish, Remaining, Level, Duration, Token; public ClassicUnitClass Class; }
         private Queue<RecruitmentJob>[,] recruitmentJobs;
+        private int nextRecruitmentToken = 1;
         private int[] bestLiberatus, nextVikingLevel;
         private void InitializeRecruitment()
         {
@@ -130,14 +131,29 @@ namespace Aoc.Simulation
             return true;
         }
 
-        /// <summary>Refund only the unproduced part of the last matching paid job.</summary>
-        private void ApplyRecruitmentCancellation(int faction,int site,ClassicUnitClass id)
+        /// <summary>Cancel the exact displayed job, not another job of the same class if the queue changes.</summary>
+        public bool QueueCancelRecruitmentJob(int faction,int site,SettlementService service,int index)
+        {
+            if (Result!=MatchResult.Running || index<0 || index>=RecruitmentPending(faction,site,service)) return false;
+            int current=0;
+            foreach (var job in recruitmentJobs[site,(int)service])
+            {
+                if (current++!=index) continue;
+                if (job.Owner!=faction) return false;
+                orders.Add(new Order { Kind=OrderKind.CancelRecruit,Faction=faction,SettlementId=site,ClassId=job.Class,TargetId=job.Token });
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>Refund only the unproduced part of the selected paid job.</summary>
+        private void ApplyRecruitmentCancellation(int faction,int site,ClassicUnitClass id,int token=0)
         {
             if (RecruitmentClassPending(faction,site,id,out _,out _,out _)==0) return;
             var spec=ClassicRecruitment.Spec(id);
             var queue=recruitmentJobs[site,(int)spec.Service];
             int index=0,last=-1;
-            foreach (var job in queue) { if (job.Owner==faction && job.Class==id) last=index; index++; }
+            foreach (var job in queue) { if (job.Owner==faction && job.Class==id && (token==0 || job.Token==token)) last=index; index++; }
             int size=queue.Count;
             for (int i=0;i<size;i++)
             {
@@ -176,7 +192,7 @@ namespace Aoc.Simulation
             e.Gold -= spec.Gold; e.Population -= spec.Population; localEconomies[site] = e;
             var queue = recruitmentJobs[site,(int)spec.Service] ?? (recruitmentJobs[site,(int)spec.Service] = new Queue<RecruitmentJob>());
             int duration=RecruitmentDuration(site,spec);
-            queue.Enqueue(new RecruitmentJob { Owner = faction, Class = id, Remaining = spec.Count, Level = -1,
+            queue.Enqueue(new RecruitmentJob { Owner = faction, Class = id, Remaining = spec.Count, Level = -1, Token = nextRecruitmentToken++,
                 Duration=queue.Count==0?duration:0, Finish=queue.Count==0?Tick+duration:0 });
         }
         private int RecruitmentDuration(int site, ClassicRecruitmentSpec spec) => Math.Max(1, spec.Seconds * TicksPerSecond * (spec.Service == SettlementService.Barracks ? 100 - LocalResearch(site, "BarrackTrainTimeDecrease") : 100) / 100);

@@ -12,7 +12,7 @@ TextureImporter:
     fadeOut: 0
     borderMipMap: 0
     mipMapsPreserveCoverage: 0
-  isReadable: 0
+  isReadable: 1
   streamingMipmaps: 0
   textureFormat: 1
   maxTextureSize: 4096

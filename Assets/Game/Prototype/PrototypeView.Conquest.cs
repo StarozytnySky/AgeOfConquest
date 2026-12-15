@@ -222,7 +222,7 @@ namespace Aoc.Prototype
             return recruitPage;
         }
 
-        /// <summary>Read-only job cards consume pointer presses; only the overflow card changes page.</summary>
+        /// <summary>Job cards cancel the exact queued job on left click; overflow changes page.</summary>
         private bool HandleNativeRecruitHud(Mouse mouse,Vector2 point)
         {
             if (!TryNativeRecruitQueue(out int site,out SettlementService service)) return false;
@@ -240,7 +240,11 @@ namespace Aoc.Prototype
                 return true;
             }
             for (int i=0;i<size && page*size+i<count;i++)
-                if (layout.NativeInventorySlot(i).Contains(point)) return true;
+                if (layout.NativeInventorySlot(i).Contains(point))
+                {
+                    if (left) match.QueueCancelRecruitmentJob(0,site,service,page*size+i);
+                    return true;
+                }
             return false;
         }
         /// <summary>Read the current owned holder page; reset when its selected site changes.</summary>
@@ -280,9 +284,15 @@ namespace Aoc.Prototype
                 }
                 int index = page*size+i;
                 if (i >= size || index >= count) return false;
+                var card = holderCards[index];
+                if (right && card.IsHero && holderExitTick<0 && holderFocusHero<0 &&
+                    holderSelectionSite==selectedSettlement && holderSelection.Count>0)
+                {
+                    if (match.QueueGarrisonHeroAttach(0,selectedSettlement,card.Representative,holderSelection)) ClearHolderSelection();
+                    return true;
+                }
                 if (left && holderExitTick < 0)
                 {
-                    var card = holderCards[index];
                     if (holderFocusHero >= 0)
                     {
                         if (card.IsHero) ClearHolderSelection();

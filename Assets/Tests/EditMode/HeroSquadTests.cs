@@ -962,6 +962,43 @@ namespace Aoc.Tests
             Assert.That(soldier.OnField, Is.False);
         }
 
+        /// <summary>Holder-only assignment accepts eligible selected occupants and cannot pull field units inside.</summary>
+        [Test]
+        public void GarrisonHeroAttachKeepsBothOccupantsInside()
+        {
+            using var match=new Match(classicRules:true);
+            Assert.That(match.QueueGarrisonHeroAttach(0,0,0,new[]{1}),Is.False);
+            Assert.That(match.QueueGarrisonEntry(0,new[]{0,1},0),Is.True);
+            for (int tick=0;tick<300 && match.GarrisonCount(0,0)<2;tick++) match.Step();
+            Assert.That(match.GarrisonCount(0,0),Is.EqualTo(2));
+            Assert.That(match.QueueGarrisonHeroAttach(1,0,0,new[]{1}),Is.False);
+            Assert.That(match.QueueGarrisonHeroAttach(0,0,0,new[]{2,1,1}),Is.True);
+            match.Step();
+            Assert.That(match.HeroMemberCount(0,0),Is.EqualTo(1));
+            Assert.That(match.HeroCommander(0,1),Is.EqualTo(0));
+            Assert.That(match.HeroCommander(0,2),Is.EqualTo(-1));
+            Assert.That(match.GarrisonCount(0,0),Is.EqualTo(2));
+            Assert.That(match.TryGetUnit(1,out var soldier),Is.True);
+            Assert.That(soldier.OnField,Is.False);
+            Assert.That(match.QueueGarrisonHeroAttach(0,0,0,new[]{1}),Is.False);
+        }
+
+        /// <summary>Recheck the shared holder after a previously queued exit, rather than issuing a field attachment.</summary>
+        [Test]
+        public void GarrisonHeroAttachRejectsOccupantsReleasedBeforeExecution()
+        {
+            using var match=new Match(classicRules:true);
+            Assert.That(match.QueueGarrisonEntry(0,new[]{0,1},0),Is.True);
+            for (int tick=0;tick<300 && match.GarrisonCount(0,0)<2;tick++) match.Step();
+            Assert.That(match.GarrisonCount(0,0),Is.EqualTo(2));
+            Assert.That(match.QueueGarrisonExit(0,0),Is.True);
+            Assert.That(match.QueueGarrisonHeroAttach(0,0,0,new[]{1}),Is.True);
+            match.Step();
+            Assert.That(match.GarrisonCount(0,0),Is.Zero);
+            Assert.That(match.HeroCommander(0,1),Is.EqualTo(-1));
+            Assert.That(match.PendingHeroCommander(0,1),Is.EqualTo(-1));
+        }
+
         /// <summary>A commander enters with his army and both retain membership on release.</summary>
         [Test]
         public void HeroGarrisonRoundTripPreservesArmy()

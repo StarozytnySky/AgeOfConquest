@@ -184,6 +184,35 @@ namespace Aoc.Tests
             Assert.That(head,Is.EqualTo(ClassicUnitClass.GArcher));
         }
 
+        /// <summary>Clicking the first displayed job cancels that job only, even when the class is queued again.</summary>
+        [Test]
+        public void CancelExactRecruitmentCardKeepsLaterSameClassAndOtherService()
+        {
+            using var match=new Match(classicRules:true,matchOptions:new ClassicMatchOptions(new[]{Civilization.Gaul,Civilization.Roman}));
+            int site=match.HomeSettlement(0);
+            var before=match.SettlementEconomyAt(site);
+            match.QueueRecruit(0,site,ClassicUnitClass.GSwordsman);
+            match.Step();
+            match.QueueRecruit(0,site,ClassicUnitClass.GArcher);
+            match.QueueRecruit(0,site,ClassicUnitClass.GSwordsman);
+            match.QueueRecruit(0,site,ClassicUnitClass.Hero);
+            match.Step();
+            Assert.That(match.RecruitmentPending(0,site,SettlementService.Barracks),Is.EqualTo(3));
+            Assert.That(match.RecruitmentPending(0,site,SettlementService.Arena),Is.EqualTo(1));
+            Assert.That(match.QueueCancelRecruitmentJob(1,site,SettlementService.Barracks,0),Is.False);
+            Assert.That(match.QueueCancelRecruitmentJob(0,site,SettlementService.Barracks,0),Is.True);
+            Assert.That(match.QueueCancelRecruitmentJob(0,site,SettlementService.Barracks,0),Is.True);
+            match.Step();
+            Assert.That(match.RecruitmentPending(0,site,SettlementService.Barracks),Is.EqualTo(2));
+            Assert.That(match.TryGetRecruitmentProgress(0,site,SettlementService.Barracks,out var head,out _,out _),Is.True);
+            Assert.That(head,Is.EqualTo(ClassicUnitClass.GArcher));
+            Assert.That(match.TryGetRecruitmentJob(0,site,SettlementService.Barracks,1,out var tail,out _,out _,out _),Is.True);
+            Assert.That(tail,Is.EqualTo(ClassicUnitClass.GSwordsman));
+            Assert.That(match.RecruitmentPending(0,site,SettlementService.Arena),Is.EqualTo(1));
+            Assert.That(match.SettlementEconomyAt(site).Gold,Is.EqualTo(before.Gold-900));
+            Assert.That(match.SettlementEconomyAt(site).Population,Is.EqualTo(before.Population-2));
+        }
+
         [Test]
         public void CancelHeroTrainingReturnsReservation()
         {

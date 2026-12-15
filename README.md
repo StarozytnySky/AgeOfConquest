@@ -1,4 +1,8 @@
-# Age of Conquest — 0.6.7.16.61.5 (Classic Townhall holder hotfix)
+# Age of Conquest — 0.6.7.16.61.6 (Classic Townhall picking and recruitment hotfix)
+
+Alpha-aware building selection, separate recruitment and queue-card cancellation, and same-holder hero assignment. Apply over 0.6.7.16.61.5; preserve `LocalClassicArt`. With Unity closed rerun `py -3 tools/run-classic-acceptance.py --tests-only`, then verify the [Townhall checkpoint](docs/ck/CK-0.6.7.16.61.6_TOWNHALL_RECRUITMENT_HOTFIX.md) in-game. 356/356 Python tooling tests passed; four NUnit cases authored, not executed. Final acceptance and benchmark rerun remain open.
+
+## Previous candidate — 0.6.7.16.61.5
 
 Same-class garrison stacks, separate hero cards with member counts, expanded hero roster, select then RMB-to-exit, and accepted Townhall entry feedback. Preserve original media and `LocalClassicArt`. Apply over 0.6.7.16.61.4. With Unity closed rerun `py -3 tools/run-classic-acceptance.py --tests-only`, then `--final`; verify the [Townhall checkpoint](docs/ck/CK-0.6.7.16.61.5_TOWNHALL_HOLDER_HOTFIX.md). 356/356 Python tooling tests passed; no new C#/Unity execution. Final acceptance remains open.
 

@@ -172,9 +172,9 @@ namespace Aoc.Prototype
                 if (pending>0)
                 {
                     string progress=active?(remaining==0?"Ready":$"{(remaining+Match.TicksPerSecond-1)/Match.TicksPerSecond}s"):"Queued";
-                    title=title.Split('|')[0]+$"| {progress} ({pending}) | Click to cancel"+(action==BuildingAction.Recruit?" | Shift: recruit more":"");
+                    title=title.Split('|')[0]+$"| {progress} ({pending})"+(action==BuildingAction.Recruit && BattleLayout.OriginalSkin ? " | Click to recruit | Cancel in queue above" : " | Click to cancel")+(action==BuildingAction.Recruit?" | Shift: recruit multiple":"");
                 }
-                buildingCommands.Add((action,value,title,key,enabled||pending>0,pending,active,remaining,duration));
+                buildingCommands.Add((action,value,title,key,enabled||pending>0 && (action!=BuildingAction.Recruit || !BattleLayout.OriginalSkin),pending,active,remaining,duration));
             }
             void AddServiceRecruitment(SettlementService service,int target)
             {
@@ -216,7 +216,10 @@ namespace Aoc.Prototype
         /// <summary>Resolve clicks from the same centered rectangles used for drawing.</summary>
         private (BuildingAction action,int value,bool pending) pressedBuildingAction;
         private bool PressedBuildingActionMatches(int index) => !BuildingCommandContext ||
-            (uint)index < (uint)buildingCommands.Count && pressedBuildingAction == (buildingCommands[index].action,buildingCommands[index].value,buildingCommands[index].pending>0);
+            (uint)index < (uint)buildingCommands.Count && pressedBuildingAction.action==buildingCommands[index].action &&
+            pressedBuildingAction.value==buildingCommands[index].value &&
+            (buildingCommands[index].action==BuildingAction.Recruit && BattleLayout.OriginalSkin ||
+             pressedBuildingAction.pending==(buildingCommands[index].pending>0));
 
         private int HitBuildingCommand(Vector2 point)
         {
@@ -291,7 +294,7 @@ namespace Aoc.Prototype
             var keys=Keyboard.current;
             bool shift=keys!=null && (keys.leftShiftKey.isPressed||keys.rightShiftKey.isPressed);
             int cargo=shift?Match.SmallCargoLoad:Match.LargeCargoLoad;
-            if (entry.pending>0 && !(entry.action==BuildingAction.Recruit && shift))
+            if (entry.pending>0 && !(entry.action==BuildingAction.Recruit && (shift || BattleLayout.OriginalSkin)))
             {
                 switch(entry.action)
                 {

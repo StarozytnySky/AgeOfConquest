@@ -173,6 +173,27 @@ namespace Aoc.Simulation
             foreach (int id in ids) orders.Add(new Order { Kind = OrderKind.HeroAttach, Faction = faction, UnitId = heroId, TargetId = id });
         }
 
+        /// <summary>Queue a shared-holder attachment without ever releasing a unit to the field.</summary>
+        public bool QueueGarrisonHeroAttach(int faction,int site,int heroId,IReadOnlyList<int> candidates)
+        {
+            if (candidates==null) throw new ArgumentNullException(nameof(candidates));
+            if (Result!=MatchResult.Running || !OwnsHolder(faction,site) ||
+                AttachCapacity(faction,heroId)==0 || !TryGetUnit(heroId,out UnitState hero) ||
+                hero.HolderSite!=site+1) return false;
+            int available=AttachCapacity(faction,heroId)-HeroMemberCount(faction,heroId);
+            if (available<=0) return false;
+            var ids=new SortedSet<int>();
+            foreach (int id in candidates)
+                if (TryGetUnit(id,out UnitState unit) && unit.HolderSite==site+1 &&
+                    EligibleAttachment(faction,unit) && heroSquads.Commander(id)!=heroId) ids.Add(id);
+            foreach (int id in ids)
+            {
+                orders.Add(new Order { Kind=OrderKind.HeroAttach,Faction=faction,UnitId=heroId,TargetId=id,SettlementId=site+1 });
+                if (--available==0) break;
+            }
+            return ids.Count>0;
+        }
+
         /// <summary>Queue removal of selected members or, with no explicit members, disband the army.</summary>
         public void QueueHeroDetach(int faction, int heroId, IReadOnlyList<int> candidates = null)
         {
@@ -225,6 +246,9 @@ namespace Aoc.Simulation
             switch (order.Kind)
             {
                 case OrderKind.HeroAttach:
+                    if (order.SettlementId>0 && (!OwnsHolder(order.Faction,order.SettlementId-1) ||
+                        !TryGetUnit(heroId,out UnitState heldHero) || heldHero.HolderSite!=order.SettlementId ||
+                        !TryGetUnit(order.TargetId,out UnitState heldMember) || heldMember.HolderSite!=order.SettlementId)) break;
                     BeginPendingAttachment(order.Faction, heroId, order.TargetId, capacity);
                     break;
                 case OrderKind.HeroDetach:

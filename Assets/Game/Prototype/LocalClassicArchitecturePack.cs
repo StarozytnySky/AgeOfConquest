@@ -106,12 +106,18 @@ namespace Aoc.Prototype
         internal bool HasMapObjects => descriptor.schema == 2;
         internal bool IsLayered => descriptor.schema == 4;
         internal int EntryCount => descriptor.entries.Length;
+        internal ClassicBuildingHitMask HitMask { get; }
         internal float MaximumCropRadius { get; }
 
         /// <summary>Take ownership of the validated texture and cache the conservative body overhang once.</summary>
         private LocalClassicArchitecturePack(Descriptor descriptor, Texture2D texture)
         {
             this.descriptor = descriptor; Texture = texture;
+            if (texture.isReadable)
+            {
+                HitMask = new ClassicBuildingHitMask(texture.width,texture.height,texture.GetPixels32());
+                texture.Apply(false,true);
+            }
             float radius = 0f;
             foreach (var entry in descriptor.entries)
                 radius = Mathf.Max(radius, entry.CropRadius(PixelsPerUnit));
@@ -151,7 +157,7 @@ namespace Aoc.Prototype
                 var value = JsonUtility.FromJson<Descriptor>(System.Text.Encoding.UTF8.GetString(json));
                 if (!Valid(value, key, fortifications, layered)) throw new InvalidDataException("Invalid architecture descriptor.");
                 texture = LocalClassicTerrainPack.LoadTexture(Path.Combine(folder, stem + ".png"),
-                    value.sha256, value.width, value.height, false, false);
+                    value.sha256, value.width, value.height, false, false, readable: !silhouettes);
                 texture.wrapMode = TextureWrapMode.Clamp;
                 texture.filterMode = FilterMode.Point;
                 return new LocalClassicArchitecturePack(value, texture);
@@ -274,7 +280,7 @@ namespace Aoc.Prototype
                     LocalClassicTerrainPack.ReadBounded(manifest,65536)));
                 if (!ValidCenterLayers(value,key)) throw new InvalidDataException("Invalid central architecture layers.");
                 texture=LocalClassicTerrainPack.LoadTexture(Path.Combine(folder,"center-layers.png"),
-                    value.sha256,value.width,value.height,false,false);
+                    value.sha256,value.width,value.height,false,false,readable:true);
                 texture.wrapMode=TextureWrapMode.Clamp; texture.filterMode=FilterMode.Point;
                 return new LocalClassicArchitecturePack(value,texture);
             }
@@ -362,7 +368,7 @@ namespace Aoc.Prototype
                 var value = JsonUtility.FromJson<Descriptor>(System.Text.Encoding.UTF8.GetString(json));
                 if (!ValidServices(value,key,shadows)) throw new InvalidDataException("Invalid service architecture descriptor.");
                 texture = LocalClassicTerrainPack.LoadTexture(Path.Combine(folder, stem + ".png"),
-                    value.sha256, value.width, value.height, false, false);
+                    value.sha256, value.width, value.height, false, false, readable: !shadows);
                 texture.wrapMode = TextureWrapMode.Clamp;
                 texture.filterMode = FilterMode.Point;
                 return new LocalClassicArchitecturePack(value, texture);
@@ -447,7 +453,7 @@ namespace Aoc.Prototype
                     LocalClassicTerrainPack.ReadBounded(jsonPath,131072)));
                 if (!ValidNativeDecor(value,key,shadows,fish,motion,wreck,vegetation)) throw new InvalidDataException("Invalid authored decoration descriptor.");
                 texture = LocalClassicTerrainPack.LoadTexture(Path.Combine(folder, stem + ".png"),
-                    value.sha256,value.width,value.height,false,false);
+                    value.sha256,value.width,value.height,false,false,readable:!shadows && !fish && !motion && !wreck && !vegetation);
                 texture.wrapMode = TextureWrapMode.Clamp; texture.filterMode = FilterMode.Point;
                 return new LocalClassicArchitecturePack(value,texture);
             }

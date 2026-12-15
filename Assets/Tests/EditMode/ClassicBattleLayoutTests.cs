@@ -398,6 +398,39 @@ namespace Aoc.Tests
             }
         }
 
+        /// <summary>Transparent sprite corners and holes are not selectable; opaque pixels remain clickable.</summary>
+        [Test]
+        public void BuildingHitMaskRejectsTransparentTexels()
+        {
+            var pixels=new Color32[4];
+            pixels[1]=new Color32(255,255,255,114);
+            pixels[2]=new Color32(255,255,255,115);
+            pixels[3]=new Color32(255,255,255,254);
+            var mask=new ClassicBuildingHitMask(2,2,pixels);
+            var frame=new Vector4(.25f,.25f,.5f,.5f);
+            Assert.That(mask.Contains(frame,new Vector2(.1f,.1f)),Is.False);
+            Assert.That(mask.Contains(frame,new Vector2(.9f,.1f)),Is.False);
+            Assert.That(mask.Contains(frame,new Vector2(.1f,.9f)),Is.True);
+            Assert.That(mask.Contains(frame,new Vector2(.9f,.9f)),Is.True);
+            var go=new GameObject("Masked building camera");
+            var camera=go.AddComponent<Camera>();
+            var target=new RenderTexture(1024,768,0);
+            try
+            {
+                camera.targetTexture=target; camera.orthographic=true; camera.orthographicSize=8;
+                camera.transform.position=new Vector3(0,0,-10);
+                var matrix=Matrix4x4.TRS(Vector3.zero,Quaternion.identity,new Vector3(4,6,1));
+                Vector3 transparent=camera.WorldToScreenPoint(matrix.MultiplyPoint3x4(new Vector3(-.25f,0f,0)));
+                Vector3 opaque=camera.WorldToScreenPoint(matrix.MultiplyPoint3x4(new Vector3(-.25f,.65f,0)));
+                Assert.That(ClassicSettlementRenderer.HitBuildingCard(camera,matrix,transparent,mask,frame,out _),Is.False);
+                Assert.That(ClassicSettlementRenderer.HitBuildingCard(camera,matrix,opaque,mask,frame,out _),Is.True);
+            }
+            finally
+            {
+                camera.targetTexture=null; Object.DestroyImmediate(go); Object.DestroyImmediate(target);
+            }
+        }
+
         [TestCase(Aoc.Simulation.SettlementService.Barracks,Aoc.Simulation.ClassicUnitClass.RHastatus,true)]
         [TestCase(Aoc.Simulation.SettlementService.Blacksmith,Aoc.Simulation.ClassicUnitClass.RHastatus,false)]
         [TestCase(Aoc.Simulation.SettlementService.Religion,Aoc.Simulation.ClassicUnitClass.RPriest,true)]
