@@ -1,7 +1,9 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.16.47 (Classic movement rework IV candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.7.16.48 (Classic movement rework V candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
+
+**0.6.7.16.48 — Classic Movement Rework V (Formation Physics & Navigation Fidelity):** Inherited class-specific formation radii, separate physical clearance, compact target reservations, whole-step soft collision detection and commander-centered tactical reassembly. Original water evidence refreshed without speculative speed changes. No native parity or runtime acceptance claimed. See `docs/ck/CK-0.6.7.16.48_MOVEMENT_REWORK_CHECKPOINT.md`.
 
 **0.6.7.16.47 — Classic Movement Rework IV (Traffic & Pathfinding):** Goal-aligned descending portal lanes, retained safe waypoints, parallel conditional gate alternatives, forward spacing for aligned traffic, bounded soft yielding and role-compatible post-combat reassembly. Candidate only; no native SPF or collision parity claimed. See `docs/ck/CK-0.6.7.16.47_MOVEMENT_REWORK_CHECKPOINT.md`.
 
@@ -15,10 +17,10 @@ Status: implemented means source exists; verified means actually executed in a s
 |---|---|---|
 | M01 Automatic gates | Candidate implemented | Parallel shortest-gate-count approaches retained; one-click passage, multiple gates, hostile presence, manual closure, occupied exits and throughput require playtests |
 | M02 Route steering | Candidate partial | Euclidean kernel, bounded smoothing, retained safe waypoints and goal-aligned descending hierarchy portals; original absolute speeds, individual turning and native SPF require runtime comparison |
-| M03 Terrain traversal | Candidate land mask | Original shallow/deep crossing tests; naval shallows, slopes and speed rules open |
-| M04 Ordinary selection | Candidate advanced | Independent orders, connected target-region slots and cost-improving reassignment implemented; live redirection, capacity in small regions and mixed selections require runtime validation |
-| M05 Hero formations | Candidate advanced | Moving-slot catch-up, gradual waypoint-oriented rotation, compatible role reassignment and safe independent fallback implemented; role-compatible idle/post-combat reassignment added; original offsets/radii, narrow-gate throughput, arrival and full combat reformation remain open |
-| M06 Local collision | Candidate partial | Bounded soft steering with reference class radii, forward step reduction for aligned traffic, lateral alternatives and deterministic periodic soft release; actual opposing-column throughput, native yielding, congestion and overlap semantics remain open |
+| M03 Terrain traversal | Candidate land mask | Original shallow/deep definitions freshly verified; crossing tests, naval shallows, slopes and speed rules open |
+| M04 Ordinary selection | Candidate advanced | Independent orders, connected slots, cost-improving reassignment, compact physical-radius fallback and shared safe rally points implemented; live redirection, dense target overlap and mixed-size placement require runtime validation |
+| M05 Hero formations | Candidate advanced | Moving-slot catch-up, gradual waypoint-oriented rotation, compatible role reassignment and safe independent fallback implemented; class radii verified and applied with separate physical clearance, compact march fallback, and commander-centered post-combat reassembly with queued-order priority; native radius/offset interpretation, narrow-gate throughput, arrival and full combat behavior remain open |
+| M06 Local collision | Candidate partial | Bounded soft steering with reference class radii, forward step reduction for aligned traffic, lateral alternatives and deterministic periodic soft release; whole-step disk checks and nearest known blocker added; actual opposing-column throughput, native yielding, congestion and overlap semantics remain open |
 | M07 Movement fidelity | Candidate partial | Consecutive-tick interpolation and walking-facing stabilization; native turn timing, paired observations, Managed/Burst/ECS and Unity tests remain open |
 | M08 Scale | Open | 5k/10k/20k full-world gameplay and rendering benchmarks; determinism and allocation review |
 

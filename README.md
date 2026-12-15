@@ -1,3 +1,11 @@
+# Age of Conquest — 0.6.7.16.48 Classic movement rework V (candidate)
+
+Class-specific hero formation radii and physical clearance, compact destinations in constrained regions, swept soft traffic checks, commander-centered post-combat reassembly and priority for queued orders. Original water data reviewed without inventing a speed multiplier. No art re-export.
+
+Apply over 0.6.7.16.47; preserve `LocalClassicArt`. With Unity closed run `py -3 tools/run-classic-acceptance.py --tests-only`, then perform focused playtests in [the checkpoint](docs/ck/CK-0.6.7.16.48_MOVEMENT_REWORK_CHECKPOINT.md). Native movement parity and large-world performance remain open.
+
+## Previous candidate — 0.6.7.16.47
+
 # Age of Conquest — 0.6.7.16.47 Classic movement rework IV (candidate)
 
 Goal-aligned regional routing, parallel gate alternatives, stable intermediate waypoints, forward spacing in columns, bounded soft yielding and role-compatible reassembly. This continues the existing deterministic 20 Hz simulation and does not change original map masks or art.

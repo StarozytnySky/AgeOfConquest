@@ -407,7 +407,10 @@ namespace Aoc.Tests
                 long forward = (long)(p.X - center.X) * x + (long)(p.Z - center.Z) * z;
                 Assert.That(forward, Is.GreaterThan(0));
                 for (int j = 0; j < i; j++)
-                    Assert.That(p.DistanceSquared(slots[j].Value), Is.GreaterThanOrEqualTo(1400L * 1400));
+                {
+                    long distance = 650 + (j == 0 ? 1125 : 650);
+                    Assert.That(p.DistanceSquared(slots[j].Value), Is.GreaterThanOrEqualTo(distance * distance));
+                }
             }
         }
 
@@ -590,8 +593,112 @@ namespace Aoc.Tests
             for (int i = 0; i < slots.Length; i++)
             {
                 Assert.That(slots[i].HasValue, Is.True);
-                Assert.That(nav.HasClearance(slots[i].Value, 350), Is.True);
-                for (int j = 0; j < i; j++) Assert.That(slots[i].Value.DistanceSquared(slots[j].Value), Is.GreaterThanOrEqualTo(1400L * 1400));
+                Assert.That(nav.HasClearance(slots[i].Value, i == 0 ? 750 : 375), Is.True);
+                for (int j = 0; j < i; j++)
+                {
+                    long distance = 650 + (j == 0 ? 1125 : 650);
+                    Assert.That(slots[i].Value.DistanceSquared(slots[j].Value), Is.GreaterThanOrEqualTo(distance * distance));
+                }
+            }
+        }
+
+        /// <summary>Formation radii follow inherited class properties and the active world scale.</summary>
+        [TestCase(ClassicUnitClass.GSwordsman, 26)]
+        [TestCase(ClassicUnitClass.GDruid, 26)]
+        [TestCase(ClassicUnitClass.GHorseman, 35)]
+        [TestCase(ClassicUnitClass.TeutonArcher, 35)]
+        [TestCase(ClassicUnitClass.Hero, 45)]
+        public void ReferenceFormationRadiusMatchesClass(ClassicUnitClass id, int expected)
+        {
+            var unit = new UnitState { ClassId = id };
+            Assert.That(ClassicUnitCatalog.FormationRadiusReference(id), Is.EqualTo(expected));
+            Assert.That(HeroFormationGeometry.FormationRadius(unit, false), Is.EqualTo(expected * 25));
+            Assert.That(HeroFormationGeometry.FormationRadius(unit, true),
+                Is.EqualTo((expected * 125 + 4) / 8));
+        }
+
+        /// <summary>Every mixed-class pair keeps its own minimum separation, even after diagonal rotation.</summary>
+        [TestCase(false, HeroFormation.Line)]
+        [TestCase(true, HeroFormation.Line)]
+        [TestCase(false, HeroFormation.HorseWings)]
+        [TestCase(true, HeroFormation.RangedWings)]
+        [TestCase(true, HeroFormation.Block)]
+        public void MixedFormationRespectsPairRadii(bool authored, HeroFormation formation)
+        {
+            var members = new List<UnitState>();
+            for (int i = 0; i < 24; i++)
+            {
+                ClassicUnitClass id = i % 4 == 0 ? ClassicUnitClass.GHorseman :
+                    i % 4 == 1 ? ClassicUnitClass.GArcher :
+                    i % 4 == 2 ? ClassicUnitClass.GDruid : ClassicUnitClass.GSwordsman;
+                members.Add(new UnitState { Id = i + 1, ClassId = id, Kind = ClassicUnitCatalog.Get(id).Archetype });
+            }
+            var center = new Position(10000, 10000);
+            var slots = HeroFormationGeometry.Place(WorldLayout.Prototype, null, default, center, members, formation, authored);
+            var radii = new int[slots.Length];
+            radii[0] = ClassicUnitCatalog.ReferenceDistance(45, authored);
+            for (int i = 1; i < radii.Length; i++) radii[i] = HeroFormationGeometry.FormationRadius(members[i - 1], authored);
+            for (int i = 0; i < slots.Length; i++)
+            {
+                Assert.That(slots[i].HasValue, Is.True);
+                for (int j = 0; j < i; j++)
+                {
+                    long distance = radii[i] + radii[j];
+                    Assert.That(slots[i].Value.DistanceSquared(slots[j].Value), Is.GreaterThanOrEqualTo(distance * distance));
+                }
+            }
+        }
+
+        /// <summary>Mixed physical radii never exchange unequal-clearance slots during crossing reduction.</summary>
+        [Test]
+        public void MixedSizeSlotsHaveDifferentAssignmentRoles()
+        {
+            var foot = new UnitState { ClassId = ClassicUnitClass.GSwordsman, Kind = UnitKind.Infantry };
+            var horse = new UnitState { ClassId = ClassicUnitClass.GHorseman, Kind = UnitKind.Cavalry };
+            Assert.That(HeroFormationGeometry.Role(foot, HeroFormation.Line), Is.EqualTo(HeroFormationGeometry.Role(horse, HeroFormation.Line)));
+            Assert.That(HeroFormationGeometry.SlotRole(foot, HeroFormation.Line, true),
+                Is.Not.EqualTo(HeroFormationGeometry.SlotRole(horse, HeroFormation.Line, true)));
+        }
+
+        /// <summary>Try compact unique slots first and keep all selected units when a region has finite capacity.</summary>
+        [TestCase(4)]
+        [TestCase(20)]
+        public void DenseRallyDoesNotDropSelectedUnits(int count)
+        {
+            var world = WorldLayout.Prototype;
+            var mask = new bool[NavigationGrid.Columns * NavigationGrid.Rows];
+            Array.Fill(mask, true);
+            int x = NavigationGrid.Columns / 2, z = NavigationGrid.Rows / 2;
+            mask[z * NavigationGrid.Columns + x] = false;
+            var nav = new NavigationGrid(mask);
+            var center = nav.GetCellCenter(x, z);
+            var slots = FormationSlots.FindClassicRally(world, nav, center, count, 300);
+            Assert.That(slots.Count, Is.EqualTo(count));
+            Assert.That(new HashSet<Position>(slots).Count, Is.GreaterThan(1));
+            if (count == 4) Assert.That(new HashSet<Position>(slots).Count, Is.EqualTo(count));
+            else Assert.That(new HashSet<Position>(slots).Count, Is.LessThan(count));
+            foreach (Position slot in slots)
+            {
+                Assert.That(nav.HasClearance(slot, 300), Is.True);
+                Assert.That(nav.PhysicalRegion(slot), Is.EqualTo(nav.PhysicalRegion(center)));
+            }
+        }
+
+        /// <summary>Compact hero placement preserves physical separation rather than sharing a formation slot.</summary>
+        [Test]
+        public void CompactHeroPlacementRetainsPhysicalSpacing()
+        {
+            var members = new List<UnitState>();
+            for (int i = 0; i < 8; i++) members.Add(new UnitState { Id = i + 1, Kind = UnitKind.Infantry, ClassId = ClassicUnitClass.GSwordsman });
+            var slots = HeroFormationGeometry.Place(WorldLayout.Prototype, null, default, new Position(0, 10000), members, HeroFormation.Line, compact: true);
+            for (int i = 0; i < slots.Length; i++)
+            {
+                Assert.That(slots[i].HasValue, Is.True);
+                for (int j = 0; j < i; j++)
+                {
+                    long distance = 375 + (j == 0 ? 750 : 375);
+                    Assert.That(slots[i].Value.DistanceSquared(slots[j].Value), Is.GreaterThanOrEqualTo(distance * distance));
+                }
             }
         }
 

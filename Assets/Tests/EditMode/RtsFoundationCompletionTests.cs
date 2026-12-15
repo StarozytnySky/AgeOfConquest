@@ -239,6 +239,18 @@ namespace Aoc.Tests
             return proposed[0];
         }
 
+        /// <summary>Detect an intermediate crossing even if both endpoints are clear; allow outward escape.</summary>
+        [TestCase(-1100, 1100, 0, true)]
+        [TestCase(-1100, 1100, 800, false)]
+        [TestCase(-300, -1000, 0, false)]
+        [TestCase(-300, 1000, 0, true)]
+        [TestCase(-1100, -900, 0, false)]
+        public void SweptTrafficChecksWholeStep(int from, int to, int obstacleZ, bool expected)
+        {
+            Assert.That(LocalAvoidance.SweptConflict(new Position(from, 0), new Position(to, 0),
+                new Position(0, obstacleZ), 750), Is.EqualTo(expected));
+        }
+
         /// <summary>Land collision uses the source unit radius and ignores held and flying entities.</summary>
         [Test]
         public void ClassicTrafficUsesClassRadii()

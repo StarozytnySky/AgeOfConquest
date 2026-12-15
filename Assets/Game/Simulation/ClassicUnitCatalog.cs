@@ -137,6 +137,21 @@ namespace Aoc.Simulation
             (string.Equals(sourceClass,"Keltill",StringComparison.OrdinalIgnoreCase) ||
              string.Equals(sourceClass,"Larax",StringComparison.OrdinalIgnoreCase)) ? 500 : Get(id).Sight;
 
+        /// <summary>Inherited formation radius for land soldiers eligible for hero armies.
+        /// Physical radius and formation radius are separate source properties.</summary>
+        public static int FormationRadiusReference(ClassicUnitClass id) => id switch
+        {
+            ClassicUnitClass.Hero => 45,
+            ClassicUnitClass.GHorseman or ClassicUnitClass.RScout or ClassicUnitClass.TeutonWolf or
+            ClassicUnitClass.TeutonMetal or ClassicUnitClass.TeutonArcher => 35,
+            ClassicUnitClass.GSwordsman or ClassicUnitClass.GArcher or ClassicUnitClass.GAxeman or
+            ClassicUnitClass.GSpearman or ClassicUnitClass.GWFighter or ClassicUnitClass.GVikingLord or
+            ClassicUnitClass.GDruid or ClassicUnitClass.RHastatus or ClassicUnitClass.RArcher or
+            ClassicUnitClass.RGladiator or ClassicUnitClass.RPrinciple or ClassicUnitClass.RPraetorian or
+            ClassicUnitClass.RLiberatus or ClassicUnitClass.RPriest or ClassicUnitClass.Peasant => 26,
+            _ => throw new ArgumentOutOfRangeException(nameof(id))
+        };
+
         /// <summary>Original inherited selection_radius, distinct from collision radius, in reference units.</summary>
         public static int SelectionRadiusReference(ClassicUnitClass id) => id switch
         {

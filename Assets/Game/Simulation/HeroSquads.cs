@@ -73,8 +73,23 @@ namespace Aoc.Simulation
     /// <summary>Reference-inspired, integer formation placement; exact CK spacing is uncalibrated.</summary>
     internal static class HeroFormationGeometry
     {
-        internal const int Spacing = 1400;
-        private const int Radius = 350;
+        private const int LegacyRadius = 700;
+        private const int LegacyClearance = 350;
+
+        /// <summary>Convert the inherited formation radius using the current world's scale.</summary>
+        internal static int FormationRadius(UnitState unit, bool authored) =>
+            unit.ClassId == ClassicUnitClass.Legacy ? LegacyRadius :
+                ClassicUnitCatalog.ReferenceDistance(ClassicUnitCatalog.FormationRadiusReference(unit.ClassId), authored);
+
+        /// <summary>Use the actual physical radius for terrain clearance, not the larger formation radius.</summary>
+        private static int Clearance(UnitState unit, bool authored) =>
+            unit.ClassId == ClassicUnitClass.Legacy ? LegacyClearance :
+                ClassicUnitCatalog.ReferenceDistance(ClassicUnitCatalog.Get(unit.ClassId).Radius, authored);
+
+        /// <summary>Only exchange slots with compatible roles and identical spacing and clearance requirements.</summary>
+        internal static int SlotRole(UnitState unit, HeroFormation formation, bool authored) =>
+            ((Role(unit, formation) * 2 + (unit.ClassId != ClassicUnitClass.Legacy && ClassicCombat.CanAttack(unit.ClassId) ? 1 : 0)) * 2048 +
+                FormationRadius(unit, authored)) * 2048 + Clearance(unit, authored);
 
         /// <summary>Classify support and wing units before generic front-line roles.</summary>
         internal static int Role(UnitState unit, HeroFormation formation)
@@ -129,20 +144,33 @@ namespace Aoc.Simulation
         /// <summary>Choose unique walkable slots for hero and members, facing the order destination.
         /// The returned positions correspond to the input order; blocked slots use a local lattice fallback.</summary>
         public static Position?[] Place(WorldLayout world, NavigationGrid navigation, Position from, Position center,
-            IReadOnlyList<UnitState> members, HeroFormation formation)
+            IReadOnlyList<UnitState> members, HeroFormation formation, bool authored = false, bool compact = false)
         {
             var result = new Position?[members.Count + 1];
-            var used = new HashSet<Position>();
+            var used = new List<(Position Point, int Radius)>(members.Count + 1);
+            // The source exposes radii but not its native slot solver. Use the sum of
+            // radii as a candidate minimum center distance and keep role-based rows.
+            var commander = new UnitState { ClassId = ClassicUnitClass.Hero, Kind = UnitKind.Hero };
+            int heroRadius = compact ? Clearance(commander, authored) : FormationRadius(commander, authored);
+            var roleRadii = new int[3];
+            int fallbackSpacing = LegacyRadius * 2;
+            foreach (UnitState member in members)
+            {
+                int radius = compact ? Clearance(member, authored) : FormationRadius(member, authored);
+                int role = Role(member, formation);
+                roleRadii[role] = Math.Max(roleRadii[role], radius);
+                fallbackSpacing = Math.Min(fallbackSpacing, radius * 2);
+            }
             const int directionScale = HeadingScale;
             Position heading = Heading(from, center);
             int fx = heading.X, fz = heading.Z;
-            // A small rounding margin prevents rotated adjacent slots from falling below Spacing.
+            // A small rounding margin protects minimum pairwise formation separation.
             int rotationScale = fx != 0 && fz != 0 ? directionScale - 48 : directionScale;
             center = world.Clamp(center);
             List<Position> fallback = null;
             Position fallbackCenter = center;
-            int anchorRegion = -1;
-            result[0] = Reserve(center);
+            int anchorRegion = navigation == null ? -1 : navigation.PhysicalRegion(center);
+            result[0] = Reserve(center, heroRadius, Clearance(commander, authored));
             if (!result[0].HasValue) return result;
             center = result[0].Value;
             if (navigation != null) anchorRegion = navigation.PhysicalRegion(center);
@@ -150,18 +178,23 @@ namespace Aoc.Simulation
             for (int i = 0; i < members.Count; i++)
             {
                 int x, z;
-                switch (Role(members[i], formation))
+                int role = Role(members[i], formation);
+                int radius = compact ? Clearance(members[i], authored) : FormationRadius(members[i], authored);
+                int rowRadius = roleRadii[role];
+                int spacing = rowRadius * 2 + 4; // fixed-point rotation rounding margin
+                int anchorGap = heroRadius + rowRadius + 4;
+                switch (role)
                 {
                     case 0:
                         int width = Math.Max(formation == HeroFormation.Line ? 6 : 3, (members.Count + 4) / 5);
-                        x = (front % width * 2 - width + 1) * Spacing / 2;
+                        x = (front % width * 2 - width + 1) * spacing / 2;
                         // Extra rows extend forward, never cross the hero or rear support.
-                        z = (front / width + 1) * Spacing;
+                        z = anchorGap + front / width * spacing;
                         front++;
                         break;
                     case 1:
-                        x = (wings % 2 == 0 ? -1 : 1) * (3 + wings / 6) * Spacing;
-                        z = (1 - wings / 2 % 3) * Spacing;
+                        x = (wings % 2 == 0 ? -1 : 1) * (3 + wings / 6) * spacing;
+                        z = (1 - wings / 2 % 3) * spacing;
                         wings++;
                         break;
                     default:
@@ -175,20 +208,21 @@ namespace Aoc.Simulation
                             else if (index < side * 2) { x = ring; z = -ring + index - side; }
                             else if (index < side * 3) { x = ring - (index - side * 2); z = ring; }
                             else { x = -ring; z = ring - (index - side * 3); }
-                            x *= Spacing; z *= Spacing;
+                            int pitch = Math.Max(spacing, anchorGap);
+                            x *= pitch; z *= pitch;
                         }
-                        else { x = (core % 3 - 1) * Spacing; z = -(core / 3 + 1) * Spacing; }
+                        else { x = (core % 3 - 1) * spacing; z = -anchorGap - core / 3 * spacing; }
                         core++;
                         break;
                 }
-                result[i + 1] = Reserve(new Position(center.X + (x * fz + z * fx) / rotationScale,
-                    center.Z + (-x * fx + z * fz) / rotationScale));
+                result[i + 1] = Reserve(new Position(center.X + (int)(((long)x * fz + (long)z * fx) / rotationScale),
+                    center.Z + (int)((-(long)x * fx + (long)z * fz) / rotationScale)), radius, Clearance(members[i], authored));
             }
             return result;
 
-            Position? Reserve(Position requested)
+            Position? Reserve(Position requested, int radius, int clearance)
             {
-                if (Fits(requested)) { used.Add(requested); return requested; }
+                if (Fits(requested, radius, clearance)) { used.Add((requested, radius)); return requested; }
                 // Do not scan the whole map for an obstructed squad destination.
                 if (fallback == null)
                 {
@@ -196,37 +230,42 @@ namespace Aoc.Simulation
                     for (int z = -12; z <= 12; z++)
                         for (int x = -12; x <= 12; x++)
                         {
-                            var candidate = new Position(fallbackCenter.X + x * Spacing, fallbackCenter.Z + z * Spacing);
-                            if (Clear(candidate)) fallback.Add(candidate);
+                            var candidate = new Position(fallbackCenter.X + x * fallbackSpacing, fallbackCenter.Z + z * fallbackSpacing);
+                            // Clearance varies by member; cache coordinates, not clearance results.
+                            if (world.Contains(candidate)) fallback.Add(candidate);
                         }
                 }
                 int best = -1; long distance = long.MaxValue;
                 for (int i = 0; i < fallback.Count; i++)
                 {
                     var candidate = fallback[i];
-                    if (!InAnchorRegion(candidate) || !Separated(candidate)) continue;
+                    if (!Fits(candidate, radius, clearance)) continue;
                     long d = requested.DistanceSquared(candidate);
                     if (d < distance) { distance = d; best = i; }
                 }
                 if (best < 0) return null;
-                used.Add(fallback[best]); return fallback[best];
+                used.Add((fallback[best], radius)); return fallback[best];
             }
 
-            bool Clear(Position p) => Math.Abs((long)p.X) <= world.HalfWidth - Radius && Math.Abs((long)p.Z) <= world.HalfDepth - Radius &&
-                (navigation == null || navigation.HasClearance(p, Radius));
+            bool Clear(Position p, int clearance) => Math.Abs((long)p.X) <= world.HalfWidth - clearance &&
+                Math.Abs((long)p.Z) <= world.HalfDepth - clearance &&
+                (navigation == null || navigation.HasClearance(p, clearance));
 
             // The final army must not be split by an impassable wall or closed gate.
             // A conditional gate may still be used to reach this shared final region.
             bool InAnchorRegion(Position p) => navigation == null || anchorRegion < 0 ||
                 navigation.PhysicalRegion(p) == anchorRegion;
 
-            bool Fits(Position p) => Clear(p) && InAnchorRegion(p) && Separated(p);
+            bool Fits(Position p, int radius, int clearance) => Clear(p, clearance) && InAnchorRegion(p) && Separated(p, radius);
 
-            bool Separated(Position p)
+            bool Separated(Position p, int radius)
             {
                 // Bounded by the source hero capacity (50), not total army size.
-                foreach (Position occupied in used)
-                    if (p.DistanceSquared(occupied) < (long)Spacing * Spacing) return false;
+                foreach (var occupied in used)
+                {
+                    long distance = radius + occupied.Radius;
+                    if (p.DistanceSquared(occupied.Point) < distance * distance) return false;
+                }
                 return true;
             }
         }

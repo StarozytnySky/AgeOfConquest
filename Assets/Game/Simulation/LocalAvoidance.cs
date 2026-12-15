@@ -191,27 +191,51 @@ namespace Aoc.Simulation
                 ClassicUnitCatalog.ReferenceDistance(ClassicUnitCatalog.Get(unit.ClassId).Radius, authored)));
         }
 
-        /// <summary>Test nearby agents, permitting separation and intentional occupied destinations.
-        /// Bound dense-cell work to avoid quadratic processing of stacked units.</summary>
+        /// <summary>Find the closest known obstruction along the whole proposed step.
+        /// Inspect at most 32 entries; a saturated query without a known blocker stays soft.</summary>
         private bool HasClassicSpace(int id, Position from, Position candidate, Position goal, out int blocker)
         {
             blocker = -1;
             int range = radii[id] + maximumActiveRadius;
-            int left = X(candidate.X - range), right = X(candidate.X + range);
-            int bottom = Z(candidate.Z - range), top = Z(candidate.Z + range);
+            int left = X(Math.Min(from.X, candidate.X) - range), right = X(Math.Max(from.X, candidate.X) + range);
+            int bottom = Z(Math.Min(from.Z, candidate.Z) - range), top = Z(Math.Max(from.Z, candidate.Z) + range);
             int inspected = 0;
+            long nearest = long.MaxValue;
             for (int z = bottom; z <= top; z++)
             for (int x = left; x <= right; x++)
             for (int j = Head(z * Columns + x); j >= 0; j = next[j])
             {
                 if (++inspected > 32) return false;
-                long radius = radii[id] + radii[j], limit = radius * radius;
-                long distance = candidate.DistanceSquared(positions[j]);
-                if (distance < limit && distance <= from.DistanceSquared(positions[j]) &&
-                    goal.DistanceSquared(positions[j]) >= limit)
-                { blocker = j; return false; }
+                int radius = radii[id] + radii[j];
+                long limit = (long)radius * radius;
+                // The original candidate policy allows intentional occupied destinations.
+                if (goal.DistanceSquared(positions[j]) < limit ||
+                    !SweptConflict(from, candidate, positions[j], radius)) continue;
+                long distance = from.DistanceSquared(positions[j]);
+                if (distance < nearest)
+                { nearest = distance; blocker = j; }
             }
-            return true;
+            return blocker < 0;
+        }
+
+        /// <summary>Detect a crossing of a neighboring physical disk between two movement samples.
+        /// An already overlapping unit may move outward, but not through the other unit.</summary>
+        internal static bool SweptConflict(Position from, Position to, Position obstacle, int radius)
+        {
+            long limit = (long)radius * radius;
+            long initial = from.DistanceSquared(obstacle);
+            long dx = (long)to.X - from.X, dz = (long)to.Z - from.Z;
+            long ox = (long)obstacle.X - from.X, oz = (long)obstacle.Z - from.Z;
+            long projection = dx * ox + dz * oz;
+            if (initial < limit && projection <= 0) return false;
+            if (to.DistanceSquared(obstacle) < limit) return true;
+            if (projection <= 0) return false;
+            long lengthSquared = dx * dx + dz * dz;
+            if (projection >= lengthSquared) return false;
+            // The inspected neighbors and actual per-tick steps are bounded in world space.
+            // Compare against a conservatively rounded length without squaring a cross product.
+            long cross = Math.Abs(dx * oz - dz * ox);
+            return cross < radius * MovementKernel.LengthCeiling(dx, dz);
         }
 
         /// <summary>Reject new collisions and allow already overlapping agents only to separate.</summary>

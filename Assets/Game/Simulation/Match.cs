@@ -541,13 +541,26 @@ namespace Aoc.Simulation
                 QueueMove(faction, valid[0], center);
                 return true;
             }
-            List<Position> slots = FormationSlots.Find(World, navigation, center, valid.Count, ClassicRules && !benchmark, ClassicRules && !benchmark);
+            List<Position> slots = ClassicRules && !benchmark ? FindClassicSelectionSlots(valid, center) :
+                FormationSlots.Find(World, navigation, center, valid.Count);
             if (slots.Count == 0 || ClassicRules && !benchmark && slots.Count != valid.Count) return false;
             if (ClassicRules && !benchmark) ReduceSelectionCrossings(valid, slots);
             for (int i = 0; i < slots.Count; i++) QueueMove(faction, valid[i], slots[i]);
             // Ordinary selections are independent move commands, not a hero's attached army.
             // In particular, do not stop the first soldier while the other units assemble.
             return true;
+        }
+
+        /// <summary>Try conventional spacing, then a compact physical-radius lattice in the same region.
+        /// If a genuinely tiny region cannot fit all soldiers, share safe rally positions rather than
+        /// silently dropping members or cancelling the whole order. This last resort allows overlap.</summary>
+        private List<Position> FindClassicSelectionSlots(IReadOnlyList<int> ids, Position center)
+        {
+            int radius = 1;
+            foreach (int id in ids)
+                if (TryGetUnit(id, out UnitState unit))
+                    radius = Math.Max(radius, LocalAvoidance.ClassicRadius(unit, NativePlan != null));
+            return FormationSlots.FindClassicRally(World, navigation, center, ids.Count, radius);
         }
 
         /// <summary>Improve selection destinations without changing ownership or reserved positions.</summary>

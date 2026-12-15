@@ -81,28 +81,51 @@ namespace Aoc.Simulation
             return secondary != 0 ? secondary : ai.CompareTo(bi);
         }
 
+        /// <summary>Reserve distinct safe positions first, compress spacing only if necessary,
+        /// and share the resulting rally points only if the physical region has insufficient capacity.</summary>
+        internal static List<Position> FindClassicRally(WorldLayout world, NavigationGrid navigation, Position center,
+            int count, int physicalRadius)
+        {
+            int radius = Math.Max(200, physicalRadius);
+            int compactSpacing = radius * 2;
+            int normalSpacing = Math.Max(Spacing, compactSpacing);
+            var slots = Find(world, navigation, center, count, true, true, normalSpacing, radius);
+            if (slots.Count < count && compactSpacing < normalSpacing)
+            {
+                var compact = Find(world, navigation, center, count, true, true, compactSpacing, radius);
+                if (compact.Count > slots.Count) slots = compact;
+            }
+            int distinct = slots.Count;
+            if (distinct == 0) return slots;
+            for (int i = distinct; i < count; i++) slots.Add(slots[i % distinct]);
+            return slots;
+        }
+
         /// <summary>Find up to count distinct slots nearest the requested center in square-ring order.
         /// Every candidate is inspected at most once; no pairwise reservation scans are needed.</summary>
-        public static List<Position> Find(WorldLayout world, NavigationGrid navigation, Position center, int count, bool anchorAtClick = false, bool keepRegion = false)
+        public static List<Position> Find(WorldLayout world, NavigationGrid navigation, Position center, int count, bool anchorAtClick = false, bool keepRegion = false,
+            int spacing = Spacing, int radius = Radius)
         {
+            if (spacing <= 0 || radius < 0 || spacing < radius * 2) throw new ArgumentOutOfRangeException(nameof(spacing));
             var result = new List<Position>(count);
             center = world.Clamp(center);
             int region = keepRegion && navigation != null ? navigation.PhysicalRegion(center) : -1;
             if (keepRegion && navigation != null && region < 0) return result;
-            int columns = (world.HalfWidth * 2 - Radius * 2) / Spacing + 1;
-            int rows = (world.HalfDepth * 2 - Radius * 2) / Spacing + 1;
-            int originX = -world.HalfWidth + Radius, originZ = -world.HalfDepth + Radius;
+            if (world.HalfWidth < radius || world.HalfDepth < radius) return result;
+            int columns = (world.HalfWidth * 2 - radius * 2) / spacing + 1;
+            int rows = (world.HalfDepth * 2 - radius * 2) / spacing + 1;
+            int originX = -world.HalfWidth + radius, originZ = -world.HalfDepth + radius;
             if (anchorAtClick)
             {
                 // Shift the lattice to the exact click whenever its clearance footprint fits the world.
-                int x = Math.Max(originX, Math.Min(world.HalfWidth - Radius, center.X));
-                int z = Math.Max(originZ, Math.Min(world.HalfDepth - Radius, center.Z));
-                originX += (x - originX) % Spacing; originZ += (z - originZ) % Spacing;
-                columns = (world.HalfWidth - Radius - originX) / Spacing + 1;
-                rows = (world.HalfDepth - Radius - originZ) / Spacing + 1;
+                int x = Math.Max(originX, Math.Min(world.HalfWidth - radius, center.X));
+                int z = Math.Max(originZ, Math.Min(world.HalfDepth - radius, center.Z));
+                originX += (x - originX) % spacing; originZ += (z - originZ) % spacing;
+                columns = (world.HalfWidth - radius - originX) / spacing + 1;
+                rows = (world.HalfDepth - radius - originZ) / spacing + 1;
             }
-            int cx = Math.Max(0, Math.Min(columns - 1, (center.X - originX + Spacing / 2) / Spacing));
-            int cz = Math.Max(0, Math.Min(rows - 1, (center.Z - originZ + Spacing / 2) / Spacing));
+            int cx = Math.Max(0, Math.Min(columns - 1, (center.X - originX + spacing / 2) / spacing));
+            int cz = Math.Max(0, Math.Min(rows - 1, (center.Z - originZ + spacing / 2) / spacing));
             int maxRing = Math.Max(Math.Max(cx, columns - 1 - cx), Math.Max(cz, rows - 1 - cz));
             for (int ring = 0; ring <= maxRing && result.Count < count; ring++)
             {
@@ -124,9 +147,9 @@ namespace Aoc.Simulation
             void Add(int x, int z)
             {
                 if (x < 0 || x >= columns || z < 0 || z >= rows) return;
-                var slot = new Position(originX + x * Spacing, originZ + z * Spacing);
-                if (navigation == null || (navigation.HasClearance(slot, Radius) &&
-                    (!keepRegion || navigation.PhysicalRegion(slot) == region))) result.Add(slot);
+                var slot = new Position(originX + x * spacing, originZ + z * spacing);
+                if (navigation == null || ((!keepRegion || navigation.PhysicalRegion(slot) == region) &&
+                    navigation.HasClearance(slot, radius))) result.Add(slot);
             }
         }
     }

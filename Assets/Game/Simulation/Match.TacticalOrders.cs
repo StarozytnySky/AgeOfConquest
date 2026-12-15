@@ -309,7 +309,7 @@ namespace Aoc.Simulation
                 }
                 else
                 {
-                    var slots = plan.Ids.Count == 1 ? new List<Position> { step.Destination } : FormationSlots.Find(World, navigation, step.Destination, plan.Ids.Count, true, true);
+                    var slots = plan.Ids.Count == 1 ? new List<Position> { step.Destination } : FindClassicSelectionSlots(plan.Ids, step.Destination);
                     if (slots.Count != plan.Ids.Count) return false;
                     ReduceSelectionCrossings(plan.Ids, slots);
                     for (int i = 0; i < slots.Count; i++) ApplyMoveTo(plan.Ids[i], slots[i], 0);
@@ -415,10 +415,13 @@ namespace Aoc.Simulation
                     next.Target = replacement.Id; next.Destination = replacement.Position;
                     if (StartTacticalStep(plan, next)) { index++; continue; }
                 }
-                if (plan.Current.Mode == TacticalOrderMode.AttackTarget && CompleteHeroRoster(plan) && plan.Ids.Count > 1 && !plan.Reforming)
+                if (plan.Current.Mode == TacticalOrderMode.AttackTarget && CompleteHeroRoster(plan) && plan.Ids.Count > 1 &&
+                    !plan.Reforming && plan.Pending.Count == 0 && TryGetUnit(plan.Hero, out UnitState commander))
                 {
                     plan.Reforming = true;
-                    if (StartTacticalStep(plan, new TacticalStep { Mode = TacticalOrderMode.Move, Destination = TacticalCenter(plan), Target = -1 })) { index++; continue; }
+                    // Reassemble around the commander rather than marching him toward the
+                    // average position of scattered soldiers. A queued order takes precedence.
+                    if (StartTacticalStep(plan, new TacticalStep { Mode = TacticalOrderMode.Move, Destination = commander.Position, Target = -1 })) { index++; continue; }
                 }
                 bool started = false;
                 while (plan.Pending.Count > 0 && !started)

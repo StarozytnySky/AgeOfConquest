@@ -275,8 +275,12 @@ namespace Aoc.Simulation
                     int role = ClassicCombat.CanAttack(a.ClassId).CompareTo(ClassicCombat.CanAttack(b.ClassId));
                     return role != 0 ? role : a.Id.CompareTo(b.Id);
                 });
-            var positions = HeroFormationGeometry.Place(World, navigation, hero.Position, center, members, squad.Formation);
-            // Reject incomplete placements rather than splitting the formation silently.
+            var positions = HeroFormationGeometry.Place(World, navigation, hero.Position, center, members, squad.Formation, NativePlan != null);
+            // In a restricted destination region, try a compact physical-radius formation.
+            // Never reserve a slot across a wall, or silently leave some members behind.
+            if (Array.Exists(positions, position => !position.HasValue))
+                positions = HeroFormationGeometry.Place(World, navigation, hero.Position, center, members,
+                    squad.Formation, NativePlan != null, compact: true);
             foreach (Position? position in positions) if (!position.HasValue) return false;
             var origins = new Position[members.Count];
             var destinations = new Position[members.Count];
@@ -285,8 +289,7 @@ namespace Aoc.Simulation
             {
                 origins[i] = members[i].Position;
                 destinations[i] = positions[i + 1].Value;
-                roles[i] = HeroFormationGeometry.Role(members[i], squad.Formation) * 2 +
-                    (members[i].ClassId != ClassicUnitClass.Legacy && ClassicCombat.CanAttack(members[i].ClassId) ? 1 : 0);
+                roles[i] = HeroFormationGeometry.SlotRole(members[i], squad.Formation, NativePlan != null);
             }
             FormationSlots.ReduceCrossings(origins, destinations, roles);
             ApplyMoveTo(heroId, positions[0].Value, speed);
@@ -332,7 +335,7 @@ namespace Aoc.Simulation
             if (distance <= stagingDistance) return;
             var center = World.Clamp(new Position(target.X + (int)(dx * stagingDistance / distance),
                 target.Z + (int)(dz * stagingDistance / distance)));
-            var positions = HeroFormationGeometry.Place(World, navigation, hero.Position, center, support, HeroFormation.HorseWings);
+            var positions = HeroFormationGeometry.Place(World, navigation, hero.Position, center, support, HeroFormation.HorseWings, NativePlan != null);
             for (int i = 0; i < support.Count; i++)
                 if (positions[i + 1].HasValue) ApplyMoveTo(support[i].Id, positions[i + 1].Value, 0);
         }

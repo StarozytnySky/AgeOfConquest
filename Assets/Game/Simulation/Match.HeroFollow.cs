@@ -59,7 +59,7 @@ namespace Aoc.Simulation
                 if (busy || followScratch.Count == 0) continue;
                 if (squad.Formation == HeroFormation.Block)
                     followScratch.Sort((a, b) => { int role = ClassicCombat.CanAttack(a.ClassId).CompareTo(ClassicCombat.CanAttack(b.ClassId)); return role != 0 ? role : a.Id.CompareTo(b.Id); });
-                Position?[] slots = HeroFormationGeometry.Place(World, navigation, hero.Position, hero.Position, followScratch, squad.Formation);
+                Position?[] slots = HeroFormationGeometry.Place(World, navigation, hero.Position, hero.Position, followScratch, squad.Formation, NativePlan != null);
                 // The idle commander never moves to an alternate formation anchor.
                 if (!slots[0].HasValue || !slots[0].Value.Equals(hero.Position)) continue;
                 bool complete = true;
@@ -75,8 +75,7 @@ namespace Aoc.Simulation
                     UnitState member = followScratch[i];
                     origins[i] = member.Position;
                     destinations[i] = slots[i + 1].Value;
-                    roles[i] = HeroFormationGeometry.Role(member, squad.Formation) * 2 +
-                        (member.ClassId != ClassicUnitClass.Legacy && ClassicCombat.CanAttack(member.ClassId) ? 1 : 0);
+                    roles[i] = HeroFormationGeometry.SlotRole(member, squad.Formation, NativePlan != null);
                 }
                 FormationSlots.ReduceCrossings(origins, destinations, roles);
                 for (int i = 0; i < followScratch.Count; i++) ApplyMoveTo(followScratch[i].Id, destinations[i], 0);
