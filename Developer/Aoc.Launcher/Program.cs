@@ -84,10 +84,18 @@ internal static class Program
         }
         using var match = Match.CreateWorldStress(count, terrain, navigation, classicRoster: true, matchOptions: options);
         setup.Stop();
-        int Population()
+        int Population(int[]? byFaction = null)
         {
+            if (byFaction != null) Array.Clear(byFaction);
             int active = 0;
-            for (int i = 0; i < match.UnitCount; i++) if (match.UnitAt(i).OnField) active++;
+            for (int i = 0; i < match.UnitCount; i++)
+            {
+                var unit = match.UnitAt(i);
+                if (!unit.OnField) continue;
+                active++;
+                if (byFaction != null && (uint)unit.Faction < (uint)byFaction.Length)
+                    byFaction[unit.Faction]++;
+            }
             return active;
         }
         int initial = Population();
@@ -151,19 +159,13 @@ internal static class Program
             if (workload == "economy" && samples % 20 == 0)
                 for (int f = 0; f < players; f++) { match.QueueRecruit(f, UnitKind.Infantry); recruitRequests++; }
             match.Step(observer);
-            int active = Population();
+            int active = Population(fixedPopulation ? activeByFaction : null);
             rawMinimum = Math.Min(rawMinimum, active);
             populationDecrease += Math.Max(0, previousActive - active);
             populationIncrease += Math.Max(0, active - previousActive);
             if (fixedPopulation && match.Result == MatchResult.Running)
             {
                 long refillStart = Stopwatch.GetTimestamp();
-                Array.Clear(activeByFaction);
-                for (int i = 0; i < match.UnitCount; i++)
-                {
-                    var unit = match.UnitAt(i);
-                    if (unit.OnField && unit.Faction >= 0 && unit.Faction < templates.Length) activeByFaction[unit.Faction]++;
-                }
                 for (int faction = 0; faction < templates.Length; faction++)
                 {
                     int deficit = templates[faction].Count - activeByFaction[faction];
@@ -209,6 +211,8 @@ internal static class Program
         bool passed = completed && initial >= count && tickBudget && (!fixedPopulation || sustained);
         WriteValidationJson(path, new
         {
+            SchemaVersion = 2,
+            GameVersion = File.ReadAllText(Path.Combine(FindProjectRoot(), "VERSION")).Trim(),
             Mode = mode, WarmupTicks = warmupTicks, Passed = passed, Completed = completed,
             RawMinimumActive = rawMinimum, Replacements = replacements, ReplacementFailures = replacementFailures,
             RefillMs = refillMs, OverBudgetTicks = overBudget, PhaseTotalsMs = phaseTotals,

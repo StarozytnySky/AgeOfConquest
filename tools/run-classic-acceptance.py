@@ -20,7 +20,123 @@ def matching_observable_state(first, second):
             and first.get("Completed") is True and second.get("Completed") is True
             and isinstance(digest, str) and len(digest) == 64
             and all(c in "0123456789abcdef" for c in digest)
-            and second.get("ObservableStateSha256") == digest)
+            and second.get("ObservableStateSha256") == digest
+            and all(first.get(key) == second.get(key) for key in ("SchemaVersion", "GameVersion", "WarmupTicks")))
+
+
+def benchmark_report_errors(data, count, ticks, mode, players, workload, version=None, warmup=None):
+    """Validate benchmark identity and numeric evidence; never trust Passed alone.
+
+    A version argument selects the current release schema. The basic contract remains
+    available for historical evidence helpers, but cannot certify a current final run.
+    """
+    import math
+    errors = []
+
+    def integer(key, minimum=0):
+        value = data.get(key)
+        if type(value) is not int or value < minimum:
+            errors.append(key)
+            return None
+        return value
+
+    def finite(key, minimum=0):
+        value = data.get(key)
+        if type(value) not in (int, float) or value < minimum or value > sys.float_info.max or not math.isfinite(value):
+            errors.append(key)
+            return None
+        return value
+
+    if not isinstance(data, dict):
+        return ["report is not an object"]
+    for key, expected in (("Mode", mode), ("Players", players), ("Workload", workload),
+                          ("RequestedUnits", count), ("RequestedTicks", ticks), ("ExecutedTicks", ticks)):
+        value = data.get(key)
+        if type(value) is not type(expected) or value != expected:
+            errors.append(key)
+    for key in ("Passed", "Completed", "InfrastructureEnabled", "FogEnabled", "TickBudget"):
+        if data.get(key) is not True:
+            errors.append(key)
+    initial = integer("InitialActive", count)
+    p99 = finite("P99Ms")
+    if p99 is not None and p99 > 50:
+        errors.append("P99Ms exceeds 50 ms")
+    if mode == "fixed":
+        if data.get("SustainedPopulation") is not True:
+            errors.append("SustainedPopulation")
+        integer("MinimumActive", count)
+        if integer("ReplacementFailures") != 0:
+            errors.append("ReplacementFailures")
+    if version is not None:
+        if type(data.get("SchemaVersion")) is not int or data["SchemaVersion"] != 2:
+            errors.append("SchemaVersion")
+        if data.get("GameVersion") != version:
+            errors.append("GameVersion")
+        if integer("Seed") != 1729:
+            errors.append("Seed")
+        if integer("WarmupTicks") != warmup:
+            errors.append("WarmupTicks")
+        if data.get("RenderingMeasured") is not False or data.get("MultiplayerMeasured") is not False:
+            errors.append("measurement scope")
+        for key in ("AllocatedBytes", "ManagedMemoryStart", "ManagedMemoryEnd",
+                    "Gen0", "Gen1", "Gen2", "MoveRequests", "RecruitRequests",
+                    "Replacements", "ReplacementFailures"):
+            integer(key)
+        if workload in ("distributed", "orders", "battle") and data.get("MoveRequests", 0) == 0:
+            errors.append("no movement requested")
+        if workload == "economy" and data.get("RecruitRequests", 0) == 0:
+            errors.append("no recruitment requested")
+        minimum = integer("MinimumActive")
+        peak = integer("PeakActive")
+        final = integer("FinalActive")
+        raw = integer("RawMinimumActive")
+        over = integer("OverBudgetTicks")
+        if over is not None and over > ticks:
+            errors.append("OverBudgetTicks exceeds executed ticks")
+        if None not in (minimum, peak, initial, final, raw) and not (
+                raw <= minimum <= min(initial, final) <= max(initial, final) <= peak):
+            errors.append("inconsistent population")
+        mean, p95, maximum = (finite(key) for key in ("MeanMs", "P95Ms", "MaxMs"))
+        if None not in (mean, p95, p99, maximum) and not (
+                p95 <= p99 <= maximum and mean <= maximum):
+            errors.append("inconsistent timings")
+        for key in ("WallMs", "RefillMs", "SetupMs"):
+            finite(key)
+        simulated = finite("SimulatedSeconds")
+        if simulated is not None and not math.isclose(simulated, ticks / 20, rel_tol=1e-9, abs_tol=1e-9):
+            errors.append("SimulatedSeconds")
+        digest = data.get("ObservableStateSha256")
+        if not isinstance(digest, str) or re.fullmatch(r"[0-9a-f]{64}", digest) is None:
+            errors.append("ObservableStateSha256")
+        samples = data.get("MemorySamples")
+        expected_ticks = sorted({1, ticks, *range(200, ticks + 1, 200)})
+        if not isinstance(samples, list) or len(samples) != len(expected_ticks):
+            errors.append("MemorySamples coverage")
+        else:
+            previous_allocated = -1
+            for sample, tick in zip(samples, expected_ticks):
+                if not isinstance(sample, dict) or type(sample.get("Tick")) is not int or sample["Tick"] != tick:
+                    errors.append("MemorySamples tick")
+                    break
+                values = [sample.get(key) for key in ("Active", "ManagedBytes", "AllocatedBytes")]
+                if any(type(value) is not int or value < 0 for value in values):
+                    errors.append("MemorySamples values")
+                    break
+                if values[2] < previous_allocated:
+                    errors.append("MemorySamples allocations decreased")
+                    break
+                if minimum is not None and peak is not None and not minimum <= values[0] <= peak:
+                    errors.append("MemorySamples population outside reported range")
+                    break
+                if tick == ticks and final is not None and values[0] != final:
+                    errors.append("MemorySamples final population mismatch")
+                    break
+                allocated = data.get("AllocatedBytes")
+                if type(allocated) is int and values[2] > allocated:
+                    errors.append("MemorySamples allocations exceed reported total")
+                    break
+                previous_allocated = values[2]
+    return errors
 
 
 UNITY_TEST_MODES = (("EditMode", 339), ("PlayMode", 26))
@@ -271,7 +387,9 @@ def main():
                 "buildDirectory": build_output.relative_to(root).as_posix() if args.final else None}
 
     def save():
-        (output / "summary.json").write_text(json.dumps({**metadata, "jobs": results, "finalClassicAcceptance": "open"}, indent=2), encoding="utf-8")
+        temporary = output / "summary.json.tmp"
+        temporary.write_text(json.dumps({**metadata, "jobs": results, "finalClassicAcceptance": "open"}, indent=2), encoding="utf-8")
+        temporary.replace(output / "summary.json")
 
     save()
     for name, command, required, report in jobs:
@@ -296,10 +414,13 @@ def main():
                               f"initial={data['InitialActive']}, min={data['MinimumActive']}, "
                               f"P99={data['P99Ms']:.2f}ms, over-budget={data['OverBudgetTicks']}, "
                               f"population={data['SustainedPopulation']}, tick-budget={data['TickBudget']}")
-                    if (data["Passed"] is not True or data.get("InfrastructureEnabled") is not True
-                            or data.get("FogEnabled") is not True):
+                    benchmark_args = command[command.index("benchmark-classic") + 1:]
+                    errors = benchmark_report_errors(data, int(benchmark_args[0]), int(benchmark_args[1]),
+                        benchmark_args[3], int(benchmark_args[5]), benchmark_args[6],
+                        metadata["version"], int(benchmark_args[4]))
+                    if errors:
                         status = "failed"
-                        detail += ", workload settings or benchmark failed"
+                        detail += ", invalid benchmark evidence: " + "; ".join(errors)
                     if name.startswith("repeat-"):
                         original = json.loads((output / f"gameplay-20000-{ticks}.json").read_text(encoding="utf-8"))
                         same = matching_observable_state(original, data)

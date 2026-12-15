@@ -129,17 +129,9 @@ def unity_report(path, minimum):
         return False
 
 
-def benchmark_passes(data, count, ticks, mode, players, workload):
-    """Recheck workload identity and mandatory benchmark measurements."""
-    return (data.get("Passed") is True and data.get("Completed") is True
-            and data.get("Mode") == mode and data.get("Players") == players
-            and data.get("Workload") == workload and data.get("RequestedUnits") == count
-            and data.get("RequestedTicks") == ticks and data.get("ExecutedTicks") == ticks
-            and data.get("InfrastructureEnabled") is True and data.get("FogEnabled") is True
-            and data.get("InitialActive", -1) >= count and data.get("TickBudget") is True
-            and 0 <= data.get("P99Ms", float("inf")) <= 50
-            and (mode != "fixed" or (data.get("SustainedPopulation") is True
-                and data.get("MinimumActive", -1) >= count and data.get("ReplacementFailures") == 0)))
+def benchmark_passes(data, count, ticks, mode, players, workload, version=None, warmup=None):
+    """Recheck the same report contract used by the runner."""
+    return not _runner.benchmark_report_errors(data, count, ticks, mode, players, workload, version, warmup)
 
 
 def review_run(directory, version):
@@ -148,8 +140,11 @@ def review_run(directory, version):
     options = summary.get("options", {})
     ticks = options.get("ticks", 0)
     if (summary.get("version") != version or options.get("final") is not True
-            or options.get("quick") or options.get("tests_only") or not isinstance(ticks, int) or ticks < 1200):
+            or options.get("quick") or options.get("tests_only") or type(ticks) is not int or not 1200 <= ticks <= 1000000):
         return {"status": "open", "reason": "A current-version standard --final run is required"}
+    warmup = options.get("warmup")
+    if type(warmup) is not int or not 0 <= warmup <= 1000:
+        return {"status": "failed", "reason": "Missing or invalid warmup identity"}
     rows = summary.get("jobs", [])
     results = {row["name"]: row for row in rows}
     jobs = {"managed-tests", "player-launcher-tests", "unity-tests", "windows-build"}
@@ -163,18 +158,25 @@ def review_run(directory, version):
     for workload in ("battle", "orders", "economy"):
         fixtures[f"{workload}-20000-{ticks}"] = (20000, ticks, "gameplay", 2, workload)
     if options.get("soak"):
-        duration = options.get("soak_minutes", 0) * 60 * 20
+        minutes = options.get("soak_minutes")
+        if type(minutes) is not int or minutes not in (5, 15, 30, 180):
+            return {"status": "failed", "reason": "Invalid soak duration"}
+        duration = minutes * 60 * 20
         fixtures[f"soak-20000-{duration}"] = (20000, duration, "gameplay", 2, "distributed")
     jobs.update(fixtures)
     failed = sorted(name for name in jobs if results.get(name, {}).get("status") != "passed"
-                    or results.get(name, {}).get("exitCode") != 0)
+                    or type(results.get(name, {}).get("exitCode")) is not int
+                    or results[name]["exitCode"] != 0 or results[name].get("required") is not True)
     if len(results) != len(rows):
         failed.append("duplicate job names")
-    if set(summary.get("plannedJobs", [])) - set(results):
-        failed.append("unfinished planned jobs")
+    planned = summary.get("plannedJobs")
+    if not isinstance(planned, list) or any(not isinstance(name, str) or not name for name in planned):
+        failed.append("invalid planned jobs")
+    elif len(set(planned)) != len(planned) or not jobs.issubset(planned) or set(planned) != set(results):
+        failed.append("incomplete or inconsistent planned jobs")
     for name, params in fixtures.items():
         try:
-            if not benchmark_passes(load(directory / (name + ".json")), *params):
+            if not benchmark_passes(load(directory / (name + ".json")), *params, version=version, warmup=warmup):
                 failed.append(name + " measurement")
         except (OSError, ValueError, KeyError, TypeError):
             failed.append(name + " missing or invalid measurement")

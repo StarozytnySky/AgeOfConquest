@@ -130,6 +130,61 @@ class ReviewTests(unittest.TestCase):
             data["InfrastructureEnabled"] = False
             self.assertFalse(review.benchmark_passes(data, 20000, 1200, "fixed", players, "distributed"))
 
+    @staticmethod
+    def current_report():
+        ticks = 1200
+        return {"SchemaVersion": 2, "GameVersion": "0.6.7.16.61",
+                "Seed": 1729, "WarmupTicks": 40, "Mode": "fixed", "Players": 2,
+                "Workload": "distributed", "RequestedUnits": 20000, "RequestedTicks": ticks,
+                "ExecutedTicks": ticks, "InitialActive": 20000, "MinimumActive": 20000,
+                "RawMinimumActive": 19995, "PeakActive": 20000, "FinalActive": 20000,
+                "Passed": True, "Completed": True, "TickBudget": True,
+                "InfrastructureEnabled": True, "FogEnabled": True, "SustainedPopulation": True,
+                "RenderingMeasured": False, "MultiplayerMeasured": False,
+                "P95Ms": 15, "P99Ms": 25, "MaxMs": 60, "MeanMs": 12,
+                "WallMs": 14400, "RefillMs": 30, "SetupMs": 100,
+                "AllocatedBytes": 1000, "ManagedMemoryStart": 100, "ManagedMemoryEnd": 110,
+                "Gen0": 0, "Gen1": 0, "Gen2": 0, "MoveRequests": 20000, "RecruitRequests": 0,
+                "Replacements": 5, "ReplacementFailures": 0, "OverBudgetTicks": 1,
+                "SimulatedSeconds": 60, "ObservableStateSha256": "a" * 64,
+                "MemorySamples": [{"Tick": tick, "Active": 20000, "ManagedBytes": 100,
+                                   "AllocatedBytes": tick // 2}
+                                  for tick in (1, 200, 400, 600, 800, 1000, 1200)]}
+
+    def test_current_benchmark_requires_complete_consistent_evidence(self):
+        def passes(data):
+            return review.benchmark_passes(data, 20000, 1200, "fixed", 2, "distributed",
+                                           version="0.6.7.16.61", warmup=40)
+        good = self.current_report()
+        self.assertTrue(passes(good))
+        for key, value in (("GameVersion", "0.6.7.16.60"), ("SchemaVersion", 1),
+                           ("WarmupTicks", 39), ("Seed", 1), ("P99Ms", float("nan")),
+                           ("P99Ms", float("inf")), ("P99Ms", True), ("P99Ms", 51),
+                           ("P95Ms", 30), ("MaxMs", 20), ("PeakActive", 19999),
+                           ("InitialActive", True), ("RawMinimumActive", 20001),
+                           ("OverBudgetTicks", 1201), ("MoveRequests", 0), ("AllocatedBytes", -1),
+                           ("SimulatedSeconds", 59), ("ObservableStateSha256", "bad"),
+                           ("RenderingMeasured", True), ("MemorySamples", [])):
+            with self.subTest(key=key, value=value):
+                self.assertFalse(passes({**good, key: value}))
+        for key in ("GameVersion", "MemorySamples", "AllocatedBytes", "WarmupTicks"):
+            incomplete = dict(good)
+            del incomplete[key]
+            self.assertFalse(passes(incomplete))
+
+    def test_memory_samples_require_tick_identity_and_monotonic_allocations(self):
+        good = self.current_report()
+        for key, value in (("Tick", 201), ("AllocatedBytes", -1), ("Active", True),
+                           ("ManagedBytes", "100"), ("Active", 20001), ("AllocatedBytes", 1001)):
+            with self.subTest(key=key):
+                data = self.current_report()
+                data["MemorySamples"][1][key] = value
+                self.assertFalse(review.benchmark_passes(data, 20000, 1200, "fixed", 2, "distributed",
+                                 version=good["GameVersion"], warmup=40))
+        good["MemorySamples"][2]["AllocatedBytes"] = 0
+        self.assertFalse(review.benchmark_passes(good, 20000, 1200, "fixed", 2, "distributed",
+                         version=good["GameVersion"], warmup=40))
+
     def test_unity_xml_requires_discovery_and_no_failures(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "results.xml"
@@ -178,6 +233,24 @@ class ReviewTests(unittest.TestCase):
             directory = Path(temp)
             (directory / "summary.json").write_text(json.dumps({"version": "0.6.5", "options": {"final": True, "ticks": 1200}, "jobs": []}))
             self.assertEqual(review.review_run(directory, "0.6.5")["status"], "failed")
+
+    def test_final_job_metadata_and_soak_cannot_be_forged(self):
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp)
+            summary = {"version": "0.6.7.16.61",
+                       "options": {"final": True, "ticks": 1200, "warmup": 40},
+                       "plannedJobs": ["managed-tests", "managed-tests"],
+                       "jobs": [{"name": "managed-tests", "status": "passed",
+                                 "exitCode": False, "required": False}]}
+            path = directory / "summary.json"
+            path.write_text(json.dumps(summary))
+            result = review.review_run(directory, summary["version"])
+            self.assertEqual(result["status"], "failed")
+            self.assertIn("managed-tests", result["failedChecks"])
+            self.assertIn("incomplete or inconsistent planned jobs", result["failedChecks"])
+            summary["options"].update(soak=True, soak_minutes=-1)
+            path.write_text(json.dumps(summary))
+            self.assertEqual(review.review_run(directory, summary["version"])["reason"], "Invalid soak duration")
 
     def test_manifest_verifies_content_and_extras(self):
         with tempfile.TemporaryDirectory() as temp:

@@ -154,10 +154,16 @@ namespace Aoc.Simulation
         {
             if ((uint)faction >= Factions || !World.Contains(position)) return;
             int i = World.ZCell(position.Z, CellSize) * Columns + World.XCell(position.X, CellSize);
-            if (sightMasks == null) { if (sources[faction][i] < radius) sources[faction][i] = (byte)radius; return; }
-            int mask = sightMasks[faction];
-            for (int viewer = 0; viewer < Factions; viewer++)
-                if ((mask & (1 << viewer)) != 0 && sources[viewer][i] < radius) sources[viewer][i] = (byte)radius;
+            int mask = sightMasks == null ? 1 << faction : sightMasks[faction];
+            // Most sources have no shared vision. Avoid a faction-wide loop for every unit.
+            if (mask == (1 << faction))
+            {
+                if (sources[faction][i] < radius) sources[faction][i] = (byte)radius;
+                return;
+            }
+            // Only inspect bits up to the last granted viewer; never extend vision transitively.
+            for (int viewer = 0; viewer < Factions && mask != 0; viewer++, mask >>= 1)
+                if ((mask & 1) != 0 && sources[viewer][i] < radius) sources[viewer][i] = (byte)radius;
         }
 
         /// <summary>Skip rasterization if no source cell or maximum radius has changed.</summary>

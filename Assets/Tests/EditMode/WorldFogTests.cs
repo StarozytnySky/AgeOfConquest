@@ -54,6 +54,51 @@ namespace Aoc.Tests
             Assert.That(fog.Revision(0), Is.GreaterThan(revision));
         }
 
+        /// <summary>Explicit own-only masks must match default visibility, even with eight factions.</summary>
+        [TestCase(2)] [TestCase(8)]
+        public void OwnOnlyMaskMatchesDefault(int factions)
+        {
+            var world = WorldLayout.Prototype;
+            var expected = new WorldFog(world, 0, factions);
+            var actual = new WorldFog(world, 0, factions);
+            using var units = new ManagedUnitStore();
+            var masks = new int[factions];
+            for (int faction = 0; faction < factions; faction++)
+            {
+                masks[faction] = 1 << faction;
+                units.Add(Source(faction, faction, new Position(-40000 + faction * 10000, 0)));
+            }
+            expected.Refresh(units, Array.Empty<SettlementState>());
+            actual.Refresh(units, Array.Empty<SettlementState>(), sharedSight: masks);
+            for (int faction = 0; faction < factions; faction++)
+            {
+                Assert.That(actual.VisibleCells(faction), Is.EqualTo(expected.VisibleCells(faction)));
+                for (int z = 0; z < actual.Rows; z++) for (int x = 0; x < actual.Columns; x++)
+                    if (actual.At(faction, x, z) != expected.At(faction, x, z))
+                        Assert.Fail($"Mask mismatch at {faction}/{x}/{z}");
+            }
+        }
+
+        /// <summary>Direct grants may include high faction bits but cannot become transitive.</summary>
+        [Test]
+        public void SparseSharedMaskDoesNotLeakVision()
+        {
+            var fog = new WorldFog(WorldLayout.Prototype, 0, 8);
+            using var units = new ManagedUnitStore();
+            var left = new Position(-40000, 0);
+            var right = new Position(40000, 0);
+            units.Add(Source(0, 0, left));
+            units.Add(Source(1, 7, right));
+            var masks = new[] { (1 << 0) | (1 << 7), 2, 4, 8, 16, 32, 64, (1 << 7) | (1 << 6) };
+            fog.Refresh(units, Array.Empty<SettlementState>(), sharedSight: masks);
+            Assert.That(fog.At(7, left), Is.EqualTo(FogState.Visible));
+            Assert.That(fog.At(6, left), Is.EqualTo(FogState.Unexplored));
+            Assert.That(fog.At(6, right), Is.EqualTo(FogState.Visible));
+            masks[0] = 1;
+            fog.Refresh(units, Array.Empty<SettlementState>(), sharedSight: masks);
+            Assert.That(fog.At(7, left), Is.EqualTo(FogState.Remembered));
+        }
+
         /// <summary>Compare the optimized span fill with a brute-force cell-radius oracle at map borders and overlaps.</summary>
         [TestCase(1)] [TestCase(8)]
         public void RasterMatchesCircleOracle(int scale)

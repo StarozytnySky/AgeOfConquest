@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.16.60 (Original maps and scenarios candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.7.16.61 (Final performance and stability candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Fixed remaining Classic plan (approved by owner, 2026-12-15)
@@ -18,10 +18,12 @@ Scope is frozen; combine related packages but do not add new planned scope or tr
 | 0.6.7.16.58 | In-game HUD overhaul | Source candidate; exact command matrix, fonts/cursors and Unity visual/input acceptance open |
 | 0.6.7.16.59 | Classic graphics, animation, effects and terrain | Source candidate; paired visual, native playback/blend and Unity acceptance open |
 | 0.6.7.16.60 | Original map and scenario fidelity | Source candidate; unsupported owners/scripts and runtime acceptance open |
-| 0.6.7.16.61 | Final performance and stability audit | Waiting |
-| 0.6.7.16.62 | Final Classic Acceptance | Waiting |
+| 0.6.7.16.61 | Final performance and stability audit | Offline audit and source changes; 354/354 tooling tests; actual profiling and runtime open |
+| 0.6.7.16.62 | Final Classic Acceptance | Final procedure attempted on .61; 16 required jobs blocked, manual and runtime acceptance open |
 
 0.7.0 Classic Complete follows only after positive acceptance of the agreed Classic core. Remastered HD remains blocked; Adventure remains deferred until the end. No additional scope is scheduled.
+
+**0.6.7.16.61 — Final Performance & Stability Audit:** Owner-only fog fast path and sparse direct-share masks; merged managed benchmark population scans; versioned evidence, shared strict report validation and atomic summary writes; strict planned-job checks. 354/354 Python tests in 39 suites; 8,960 independent mask cases; three NUnit cases authored, not run. Actual `--final` attempted: sixteen required and one optional job blocked by unavailable .NET execution; no measured performance, C# or Unity acceptance. 0.6.7.16.62 remains open; 0.7.0 not released. See `docs/ck/CK-0.6.7.16.61_FINAL_PERFORMANCE_CHECKPOINT.md`.
 
 **0.6.7.16.60 — Original Maps & Scenarios:** A01/A05: all 22 source BFHP hashes match the existing admission inventory; fresh export and validation of 550 payloads, 132 grids, 13,667 objects and 1,164 settlements. Reject scenario/assembly envelope mismatch, align economic settlement admission with actual runtime classes, show source fog flags separately. Atomic initial ordinary owned-unit inventory with item-adjusted health; prefilled source decorative holders and mapped ordinary bags through existing ground-item interface. Eight NUnit cases authored, not executed; 351/351 Python tooling tests passed in 39 suites. Native disabled owner/AI/exploration/score/holder semantics and runtime verification remain open; no new map admissions or source-media changes. See `docs/ck/CK-0.6.7.16.60_ORIGINAL_MAPS_SCENARIOS_CHECKPOINT.md`. Next fixed package 0.6.7.16.61.
 

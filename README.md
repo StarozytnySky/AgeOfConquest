@@ -1,3 +1,11 @@
+# Age of Conquest — 0.6.7.16.61 (final performance and stability candidate)
+
+Owner-only fog optimization, merged benchmark population scans and strict versioned acceptance evidence. 354 tooling tests passed; the actual final run was blocked by unavailable .NET execution. No measured runtime acceptance or 0.7.0 release.
+
+Apply over 0.6.7.16.60. Preserve `LocalClassicArt`. With Unity closed run `py -3 tools/run-classic-acceptance.py --tests-only` then `--final`. See the [checkpoint](docs/ck/CK-0.6.7.16.61_FINAL_PERFORMANCE_CHECKPOINT.md) for remaining performance and paired acceptance requirements.
+
+## Previous candidate — 0.6.7.16.60
+
 # Age of Conquest — 0.6.7.16.60 (original maps and scenarios candidate)
 
 Re-exported and verified all 22 original strategic map catalogs. Source dimension admission guards, atomic authored unit inventories and prefilled item-holder imports, diagnostics for missing inventory and source exploration flags. No new map admission, source media or LocalClassicArt changes.
