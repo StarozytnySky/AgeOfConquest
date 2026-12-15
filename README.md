@@ -1,3 +1,11 @@
+# Age of Conquest — 0.6.7.16.60 (original maps and scenarios candidate)
+
+Re-exported and verified all 22 original strategic map catalogs. Source dimension admission guards, atomic authored unit inventories and prefilled item-holder imports, diagnostics for missing inventory and source exploration flags. No new map admission, source media or LocalClassicArt changes.
+
+Apply over 0.6.7.16.59. Preserve `LocalClassicArt`. With Unity closed run `py -3 tools/run-classic-acceptance.py --tests-only`, compare the cases in the [checkpoint](docs/ck/CK-0.6.7.16.60_ORIGINAL_MAPS_SCENARIOS_CHECKPOINT.md), then run `--final` before release acceptance. Tooling tests are not C# or native parity evidence.
+
+## Previous candidate — 0.6.7.16.59
+
 # Age of Conquest — 0.6.7.16.59 (Classic graphics, animation, effects and terrain candidate)
 
 Presentation-only continuity guards, field-unit and projectile interpolation, matched body/shadow positions, bounded water-step emission and generated water blend/border fixes. Original source terrain and animation audited again; no source media, LocalClassicArt, passability, simulation balance or HUD changes.

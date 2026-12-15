@@ -874,6 +874,84 @@ namespace Aoc.Tests
             Assert.That(binding.Kind,Is.EqualTo(NativeBindingKind.ItemBag));
         }
 
+        /// <summary>Owned field inventories retain source order, duplicate instances and equipment-adjusted health.</summary>
+        [TestCase("Eagle feather",true)]
+        [TestCase("Unknown item",false)]
+        public void NativeUnitInventoryImportIsAtomic(string second,bool supported)
+        {
+            var files=LocalEliminationFiles();
+            var objects=System.Xml.Linq.XElement.Parse(System.Text.Encoding.UTF8.GetString(files["map.obj.xml"]));
+            objects.Add(System.Xml.Linq.XElement.Parse($"<scriptobj class='RHero08' num='40' player='1' x='4008' y='4008' healthperc='50' inventorysize='2' slot0='Eagle feather' slot1='{second}'/>"));
+            files["map.obj.xml"]=System.Text.Encoding.UTF8.GetBytes(objects.ToString());
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],4,2));
+            using var match=Match.CreateAuthored(new NativeMatchPlan(assembly,new ClassicMatchOptions(new[]{Civilization.Roman,Civilization.Gaul}),new[]{1,2}));
+            Assert.That(match.TryGetNativeBinding(40,out var binding),Is.True);
+            Assert.That(match.TryGetUnit(binding.RuntimeId,out var unit),Is.True);
+            var first=match.InventoryAt(0,binding.RuntimeId,0);
+            var next=match.InventoryAt(0,binding.RuntimeId,1);
+            Assert.That(first.Empty,Is.EqualTo(!supported));
+            Assert.That(next.Empty,Is.EqualTo(!supported));
+            Assert.That(match.NativeInitialInventoryFailureCount,Is.EqualTo(supported?0:1));
+            if (supported)
+            {
+                Assert.That(first.Kind,Is.EqualTo(ClassicItem.EagleFeather));
+                Assert.That(next.Kind,Is.EqualTo(first.Kind));
+                Assert.That(next.Id,Is.Not.EqualTo(first.Id));
+                Assert.That(unit.ItemHealth,Is.EqualTo(400));
+            }
+            Assert.That(unit.Health,Is.EqualTo(ClassicProgression.MaximumHealth(unit)/2));
+        }
+
+        /// <summary>Original prefilled decorative holders keep their art and one accessible, nonduplicated inventory.</summary>
+        [TestCase("ScullTree",1,true)]
+        [TestCase("OakStump",15,true)]
+        [TestCase("Boulder",1,true)]
+        [TestCase("DefItemHolder",1,false)]
+        public void NativePrefilledHoldersImportItems(string cls,int owner,bool persistent)
+        {
+            var files=LocalEliminationFiles();
+            var objects=System.Xml.Linq.XElement.Parse(System.Text.Encoding.UTF8.GetString(files["map.obj.xml"]));
+            objects.Add(System.Xml.Linq.XElement.Parse($"<scriptobj class='{cls}' num='40' player='{owner}' x='4008' y='4008' inventorysize='2' slot0='Healing water' slot1='Eagle feather'/>"));
+            files["map.obj.xml"]=System.Text.Encoding.UTF8.GetBytes(objects.ToString());
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],4,2));
+            using var match=Match.CreateAuthored(new NativeMatchPlan(assembly,new ClassicMatchOptions(new[]{Civilization.Roman,Civilization.Gaul}),new[]{1,2}));
+            Assert.That(match.CopyNativeItemIds(40).Length,Is.EqualTo(2));
+            Assert.That(match.GroundItemCount,Is.EqualTo(2));
+            Assert.That(match.TryGetNativeBinding(40,out var binding),Is.True);
+            Assert.That(binding.Kind,Is.EqualTo(NativeBindingKind.ItemBag));
+            Assert.That(match.GroundItemAt(0).InNativeChest,Is.EqualTo(persistent));
+            Assert.That(match.GroundItemAt(0).Item.Kind,Is.EqualTo(ClassicItem.HealingWater));
+            Assert.That(match.GroundItemAt(0).Item.Remaining,Is.EqualTo(ClassicItems.Get(ClassicItem.HealingWater).Uses));
+            Assert.That(match.GroundItemAt(1).Item.Kind,Is.EqualTo(ClassicItem.EagleFeather));
+            Assert.That(match.GroundItemAt(0).Position,Is.EqualTo(assembly.Project(4008,4008)));
+        }
+
+        /// <summary>Reject a scenario document from another map envelope before admitting a preview.</summary>
+        [Test]
+        public void NativeScenarioReviewRejectsMismatchedDimensions()
+        {
+            var files=LocalEliminationFiles();
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],3,2));
+            files["map.xml"]=System.Text.Encoding.UTF8.GetBytes("<map><size x='16384' y='16384'/></map>");
+            var metadata=NativeScenarioMetadata.Load(16384,16384,n=>files[n]);
+            Assert.That(NativeMatchPlan.ReviewLocalEliminationPreview(assembly,metadata,out var plan),Is.Not.Null);
+            Assert.That(plan,Is.Null);
+        }
+
+        /// <summary>A prefilled decorative holder with unknown contents must remain a missing gameplay binding.</summary>
+        [Test]
+        public void UnsupportedDecorativeInventoryIsNotStaticOnly()
+        {
+            var files=LocalEliminationFiles();
+            var objects=System.Xml.Linq.XElement.Parse(System.Text.Encoding.UTF8.GetString(files["map.obj.xml"]));
+            objects.Add(System.Xml.Linq.XElement.Parse("<scriptobj class='ScullTree' num='40' player='1' x='4008' y='4008' inventorysize='2' slot0='Healing water' slot1='Unknown item'/>"));
+            files["map.obj.xml"]=System.Text.Encoding.UTF8.GetBytes(objects.ToString());
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],4,2));
+            using var match=Match.CreateAuthored(new NativeMatchPlan(assembly,new ClassicMatchOptions(new[]{Civilization.Roman,Civilization.Gaul}),new[]{1,2}));
+            Assert.That(match.CopyNativeItemIds(40),Is.Empty);
+            Assert.That(match.NativeMissingClasses()["Decoration/ScullTree"],Is.EqualTo(1));
+        }
+
         /// <summary>Keep independent native Stonehenge identities and select mages only around the requested site.</summary>
         [Test]
         public void AuthoredStonehengeRetainsAllLivingSites()

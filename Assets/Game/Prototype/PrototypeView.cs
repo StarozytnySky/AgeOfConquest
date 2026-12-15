@@ -433,6 +433,8 @@ namespace Aoc.Prototype
                     Debug.Log($"Authored simulation bindings: {authored.NativeBoundObjectCount} simulated, " +
                         $"{staticOnly} intentional static/visual-only, {missing} missing; {authored.NativeGuardCount} independent guard previews.");
                     if (missing>0) Debug.LogWarning("Authored gameplay objects without a runtime binding: " + coverage);
+                    if (authored.NativeInitialInventoryFailureCount>0)
+                        Debug.LogWarning($"Authored units with unsupported initial inventory: {authored.NativeInitialInventoryFailureCount}.");
                     return authored;
                 }
                 catch { authored.Dispose(); throw; }

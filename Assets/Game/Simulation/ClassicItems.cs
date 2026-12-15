@@ -78,7 +78,7 @@ namespace Aoc.Simulation
     {
         public ItemInstance Item;
         public Position Position;
-        // Presentation provenance only: the source chest has its own persistent body.
+        // Presentation provenance only: a source chest or decorative holder has its own persistent body.
         public bool InNativeChest;
     }
 }

@@ -552,6 +552,9 @@ namespace Aoc.Frontend
                     details.text += $"\nAuthored economy capacities: {completeCapacities}/{economicSites}; blocked center samples: {blockedCenters}.";
                     if (scenario.GameProperties.TryGetValue("victory_condition", out string victory))
                         details.text += "\nOriginal victory declaration: " + victory;
+                    if (scenario.ExplorationProperties.TryGetValue("NoFog",out string noFog) &&
+                        scenario.ExplorationProperties.TryGetValue("NoExplore",out string noExplore))
+                        details.text += $"\nOriginal exploration flags: NoFog={noFog}; NoExplore={noExplore}. Preview fog is a separate override.";
                     // An optional diagnostic visualization must not veto an independently validated match plan.
                     try
                     {

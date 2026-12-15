@@ -30,15 +30,18 @@ namespace Aoc.Simulation
     /// <summary>Verified scenario declarations; player IDs and native object owner codes remain separate domains.</summary>
     public sealed class NativeScenarioMetadata
     {
+        public int Width { get; }
+        public int Height { get; }
         public IReadOnlyList<NativePlayerDeclaration> Players { get; }
         public IReadOnlyDictionary<string, string> GameProperties { get; }
         public IReadOnlyDictionary<string, string> MapProperties { get; }
         public IReadOnlyDictionary<string, string> ExplorationProperties { get; }
 
-        private NativeScenarioMetadata(List<NativePlayerDeclaration> players,
+        private NativeScenarioMetadata(int width,int height,List<NativePlayerDeclaration> players,
             IReadOnlyDictionary<string, string> game, IReadOnlyDictionary<string, string> map,
             IReadOnlyDictionary<string, string> exploration)
         {
+            Width=width; Height=height;
             Players = players.AsReadOnly(); GameProperties = game; MapProperties = map; ExplorationProperties = exploration;
         }
 
@@ -46,6 +49,7 @@ namespace Aoc.Simulation
         public static NativeScenarioMetadata Load(int width, int height, Func<string, byte[]> read)
         {
             if (read == null) throw new ArgumentNullException(nameof(read));
+            if (width<=0 || height<=0) throw new ArgumentOutOfRangeException(nameof(width));
             XElement game = ReadXml(read("game.xml"), "game").Element("properties");
             if (game == null || (string)game.Attribute("adventure") != "0")
                 throw new InvalidDataException("Expected a strategic scenario.");
@@ -68,7 +72,7 @@ namespace Aoc.Simulation
                     (string)player.Attribute("race") ?? "", control,
                     x, y, Attributes(player)));
             }
-            return new NativeScenarioMetadata(players, Attributes(game), Attributes(map), Attributes(map.Element("expl")));
+            return new NativeScenarioMetadata(width,height,players, Attributes(game), Attributes(map), Attributes(map.Element("expl")));
         }
 
         /// <summary>Read a bounded XML document without entity resolution.</summary>

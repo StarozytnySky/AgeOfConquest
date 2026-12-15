@@ -204,6 +204,7 @@ namespace Aoc.Simulation
         {
             if (assembly == null || scenario == null) throw new ArgumentNullException();
             if (assembly.Source.Width != 8192 || assembly.Source.Height != 8192 ||
+                scenario.Width!=assembly.Source.Width || scenario.Height!=assembly.Source.Height ||
                 !PropertyEquals(scenario.GameProperties, "victory_condition", "1 Elimination") ||
                 !PropertyEquals(scenario.GameProperties, "victory_threshold", "0") ||
                 !PropertyEquals(scenario.GameProperties, "season", "spring") ||
@@ -215,6 +216,8 @@ namespace Aoc.Simulation
             foreach (var player in scenario.Players) if (player.HumanCapable) selectable++;
             var roman = scenario.Players[0]; var gaul = scenario.Players[1];
             if (selectable != 2 || !roman.AiCapable || !gaul.AiCapable ||
+                (uint)roman.X>=assembly.Source.Width || (uint)roman.Y>=assembly.Source.Height ||
+                (uint)gaul.X>=assembly.Source.Width || (uint)gaul.Y>=assembly.Source.Height ||
                 roman.Race != "Roman" || gaul.Race != "Gaul" ||
                 !PropertyEquals(roman.Attributes, "allied", "0") || !PropertyEquals(gaul.Attributes, "allied", "0") ||
                 !PropertyEquals(roman.Attributes, "bonus", "-1") || !PropertyEquals(gaul.Attributes, "bonus", "-1") ||
@@ -233,6 +236,8 @@ namespace Aoc.Simulation
         {
             plan = null;
             if (assembly == null || scenario == null) return "Missing verified source.";
+            if (assembly.Source.Width!=scenario.Width || assembly.Source.Height!=scenario.Height)
+                return "Scenario and authored world dimensions do not match.";
             if (!TryPreviewVictory(scenario.GameProperties,experimentalVictory,out var victoryRule,out int victoryLimit) ||
                 !PropertyEquals(scenario.GameProperties,"season","spring") ||
                 !PropertyEquals(scenario.GameProperties,"start_map","1") ||
@@ -318,17 +323,14 @@ namespace Aoc.Simulation
                     landmarkIds.Add(landmark);
                 }
                 // A missing economic anchor would fail Match construction. Reject it before enabling Start.
-                if (IsNativeHall(site.PrimaryClass) ||
-                    string.Equals(site.PrimaryClass,"GVillage",StringComparison.OrdinalIgnoreCase) ||
-                    string.Equals(site.PrimaryClass,"RVillage",StringComparison.OrdinalIgnoreCase) ||
-                    string.Equals(site.PrimaryClass,"GOutpost",StringComparison.OrdinalIgnoreCase) ||
-                    string.Equals(site.PrimaryClass,"ROutpost",StringComparison.OrdinalIgnoreCase) ||
-                    site.PrimaryClass.StartsWith("GShipyard",StringComparison.OrdinalIgnoreCase) ||
-                    site.PrimaryClass.StartsWith("RShipyard",StringComparison.OrdinalIgnoreCase))
+                if (Match.TryNativeSettlementKind(site.PrimaryClass,out _))
                 {
                     if (!assembly.AnchorId(site.Id).HasValue) return "Missing or ambiguous economic anchor.";
                     if (!Match.ValidNativeEconomy(site)) return "Invalid native settlement inventory or capacity.";
                 }
+                else if (site.PrimaryClass.StartsWith("GShipyard",StringComparison.OrdinalIgnoreCase) ||
+                    site.PrimaryClass.StartsWith("RShipyard",StringComparison.OrdinalIgnoreCase))
+                    return "Unsupported native shipyard class.";
             }
             foreach (var obj in assembly.Objects)
             {
@@ -718,6 +720,8 @@ namespace Aoc.Simulation
         }
         public NativeMatchPlan NativePlan { get; private set; }
         public NavigationGrid NativeNavigation => NativePlan == null ? null : navigation;
+        /// <summary>Initial owned-unit inventories that could not be decoded; never count a partial import as complete.</summary>
+        public int NativeInitialInventoryFailureCount { get; private set; }
         public int NativeBoundObjectCount => nativeBindings.Count;
         public int NativeUnboundObjectCount => NativePlan == null ? 0 : NativePlan.Assembly.Objects.Count-nativeBindings.Count;
 
@@ -739,7 +743,10 @@ namespace Aoc.Simulation
 
         /// <summary>Static art and collision records are intentionally not simulation entities.</summary>
         internal static bool IsNativeStaticOnly(NativePlacedObject obj) =>
-            obj.Role==NativeObjectRole.Decoration || obj.Role==NativeObjectRole.House ||
+            obj.Role==NativeObjectRole.Decoration &&
+                (!IsNativeDecorativeHolder(obj.Source.ClassName) ||
+                 !obj.Source.Attributes.TryGetValue("inventorysize",out string raw) || raw=="0") ||
+            obj.Role==NativeObjectRole.House ||
             obj.Role==NativeObjectRole.Obstacle || obj.Role==NativeObjectRole.Area || obj.Role==NativeObjectRole.Landmark ||
             obj.Role==NativeObjectRole.Wildlife && string.Equals(obj.Source.ClassName,"Fish",StringComparison.OrdinalIgnoreCase);
 
@@ -807,7 +814,7 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Recognize economic settlements, not generic object containers.</summary>
-        private static bool TryNativeSettlementKind(string cls,out SettlementKind kind)
+        internal static bool TryNativeSettlementKind(string cls,out SettlementKind kind)
         {
             switch ((cls??"").ToLowerInvariant())
             {
@@ -922,6 +929,21 @@ namespace Aoc.Simulation
                         {
                             int slot=unitSlots[unitId]; var unit=units[slot];
                             unit.Experience=experience;
+                            units[slot]=unit;
+                            // Apply complete source equipment before evaluating percentage health.
+                            // Unsupported inventories do not fabricate replacement items.
+                            if (obj.Source.Attributes.TryGetValue("inventorysize",out string inventorySize) && inventorySize!="0")
+                            {
+                                if (ClassicItems.CanCarry(cls) && TryDecodeNativeInventory(obj.Source,ClassicItems.Slots,out var equipped))
+                                {
+                                    var bag=Bag(unitId);
+                                    for (int i=0;i<equipped.Length;i++)
+                                        bag[i]=NewNativeItem(equipped[i]);
+                                    RefreshItemBonuses(unitId);
+                                }
+                                else NativeInitialInventoryFailureCount++;
+                            }
+                            unit=units[slot];
                             unit.Health=Math.Max(1,NativeHealth(ClassicProgression.MaximumHealth(unit),obj.Source.HealthPercent));
                             units[slot]=unit;
                             BindNative(obj,NativeBindingKind.Unit,unitId);
@@ -967,11 +989,20 @@ namespace Aoc.Simulation
                         if (obj.Source.HealthPercent!=0) sourceCaves.Add(obj);
                         break;
                     case NativeObjectRole.ItemHolder:
-                        if (owner<0 && !obj.Source.SettlementId.HasValue)
+                        if (!obj.Source.SettlementId.HasValue)
                         {
-                            if (string.Equals(obj.Source.ClassName,"Witch hut",StringComparison.OrdinalIgnoreCase)) InitializeNativeWitchHut(obj);
+                            if (string.Equals(obj.Source.ClassName,"Witch hut",StringComparison.OrdinalIgnoreCase))
+                            {
+                                if (owner<0) InitializeNativeWitchHut(obj);
+                            }
                             else InitializeNativeItemBag(obj);
                         }
+                        break;
+                    case NativeObjectRole.Decoration:
+                        // Several original map props are CVXItemHolder descendants.
+                        // Keep their static art classification and bind authored inventory separately.
+                        if (!obj.Source.SettlementId.HasValue && IsNativeDecorativeHolder(obj.Source.ClassName))
+                            InitializeNativeItemBag(obj);
                         break;
                 }
             }
@@ -1033,23 +1064,55 @@ namespace Aoc.Simulation
             nativeWitchHuts[index]=hut;
         }
 
-        /// <summary>Import complete ordinary neutral bags and nonempty chests; unsupported inventories are left unbound.</summary>
+        /// <summary>Recognize the original CVXItemHolder classes audited for prefilled map props.</summary>
+        private static bool IsNativeDecorativeHolder(string cls)
+        {
+            switch ((cls??"").ToLowerInvariant())
+            {
+                case "oakstump": case "sculltree": case "deadtree":
+                case "fountain": case "boulder": case "treetrunk": return true;
+                default: return false;
+            }
+        }
+
+        /// <summary>Decode an ordinary inventory atomically; preserve order and duplicate items without inferring unknown entries.</summary>
+        private static bool TryDecodeNativeInventory(NativeSourceObject source,int capacity,out ClassicItem[] kinds)
+        {
+            kinds=Array.Empty<ClassicItem>();
+            if (!source.Attributes.TryGetValue("inventorysize",out string raw)) return true;
+            if (!int.TryParse(raw,System.Globalization.NumberStyles.None,System.Globalization.CultureInfo.InvariantCulture,out int count) ||
+                count<0 || count>capacity) return false;
+            if (count==0) return true;
+            var decoded=new ClassicItem[count];
+            for (int i=0;i<count;i++)
+                if (!source.Attributes.TryGetValue("slot"+i,out string name) ||
+                    !ClassicItems.TryFromSourceName(name,out decoded[i])) return false;
+            kinds=decoded; return true;
+        }
+
+        /// <summary>Create one stable instance using the current source-backed default charges.</summary>
+        private ItemInstance NewNativeItem(ClassicItem kind) =>
+            new ItemInstance { Id=nextItemId++, Kind=kind, Remaining=ClassicItems.Get(kind).Uses };
+
+        /// <summary>Import complete initial ordinary source-holder inventories using a bounded accessible point.</summary>
         private void InitializeNativeItemBag(NativePlacedObject obj)
         {
             bool chest=string.Equals(obj.Source.ClassName,"Chest",StringComparison.OrdinalIgnoreCase);
-            if ((!chest && !string.Equals(obj.Source.ClassName,"DefItemHolder",StringComparison.OrdinalIgnoreCase)) ||
+            bool decorative=IsNativeDecorativeHolder(obj.Source.ClassName);
+            if ((!chest && !decorative && !string.Equals(obj.Source.ClassName,"DefItemHolder",StringComparison.OrdinalIgnoreCase)) ||
                 obj.Source.HealthPercent==0 ||
-                !obj.Source.Attributes.TryGetValue("inventorysize",out string size) ||
-                !int.TryParse(size,System.Globalization.NumberStyles.None,System.Globalization.CultureInfo.InvariantCulture,out int count) ||
-                count<1 || count>16) return; // ItemHolder source inventory_size; independent of the hero's four slots.
+                !TryDecodeNativeInventory(obj.Source,16,out var kinds) || kinds.Length==0) return;
             Position point=obj.Position;
-            if (!navigation.IsWalkable(point) && (!chest || !TryNativePlacement(point,point,450,out point))) return;
-            var kinds=new ClassicItem[count];
-            for (int i=0;i<count;i++)
-                if (!obj.Source.Attributes.TryGetValue("slot"+i,out string name) ||
-                    !ClassicItems.TryFromSourceName(name,out kinds[i])) return;
-            var ids=new int[count];
-            for (int i=0;i<count;i++) ids[i]=PlaceItem(kinds[i],point,inNativeChest:chest);
+            // Keep the source prop at its exact coordinates; the existing ground-item interface
+            // needs one free interaction point. Holder radius + GiveDistance is only a local candidate.
+            int reach=chest?450:decorative?ClassicUnitCatalog.ReferenceDistance(
+                string.Equals(obj.Source.ClassName,"OakStump",StringComparison.OrdinalIgnoreCase)?95:
+                string.Equals(obj.Source.ClassName,"fountain",StringComparison.OrdinalIgnoreCase)?79:
+                string.Equals(obj.Source.ClassName,"Boulder",StringComparison.OrdinalIgnoreCase)?60:
+                string.Equals(obj.Source.ClassName,"ScullTree",StringComparison.OrdinalIgnoreCase)?53:55,true):0;
+            if (!navigation.IsWalkable(point) && (reach==0 || !TryNativePlacement(point,point,reach,out point))) return;
+            var ids=new int[kinds.Length];
+            for (int i=0;i<ids.Length;i++) ids[i]=PlaceItem(kinds[i],point,inNativeChest:chest||decorative);
             nativeItemBags.Add(obj.Source.Id,ids);
             BindNative(obj,NativeBindingKind.ItemBag,ids[0]);
         }
