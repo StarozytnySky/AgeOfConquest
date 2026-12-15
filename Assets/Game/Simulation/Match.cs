@@ -1404,7 +1404,10 @@ namespace Aoc.Simulation
                 for (int faction = 1; faction < PlayerCount; faction++)
                 {
                     var profile = ClassicAiProfile.For(aiDifficulties[faction]);
-                    if (!IsEliminated(faction) && Tick % profile.PlannerIntervalTicks == 0) PlanClassicOpponent(faction);
+                    if (IsEliminated(faction)) continue;
+                    if (InfrastructureEnabled && Tick % (profile.EconomyMilliseconds * TicksPerSecond / 1000) == 0)
+                        PlanAiSettlementEconomy(faction);
+                    if (Tick % profile.PlannerIntervalTicks == 0) PlanClassicOpponent(faction);
                 }
                 return;
             }

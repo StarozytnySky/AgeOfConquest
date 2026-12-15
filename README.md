@@ -1,3 +1,11 @@
+# Age of Conquest — 0.6.7.16.57 (Classic economy, settlements, production and AI candidate)
+
+Independent AI economy cadence, village food logistics, local production selection and all-owned-stronghold defence, holder capacity pause and validated tribute dispatch. Fixed Classic scope unchanged. No source media, LocalClassicArt, terrain masks or HUD changes.
+
+Apply over 0.6.7.16.56. Preserve `LocalClassicArt`. With Unity closed run `py -3 tools/run-classic-acceptance.py --tests-only`, then perform focused comparison cases in the [checkpoint](docs/ck/CK-0.6.7.16.57_ECONOMY_SETTLEMENTS_PRODUCTION_AI_CHECKPOINT.md). Run `--final` before release acceptance. Tooling tests are not C# or native parity evidence.
+
+## Previous candidate — 0.6.7.16.56
+
 # Age of Conquest — 0.6.7.16.56 (Classic combat and unit behavior candidate)
 
 Source-backed combat lifecycle, melee assault interruption and resume, concealed guards, passive unit approaches, practice interruption, and hostile damage provenance. Fixed Classic scope unchanged. No source media, LocalClassicArt, terrain masks, economy rules or HUD changes.

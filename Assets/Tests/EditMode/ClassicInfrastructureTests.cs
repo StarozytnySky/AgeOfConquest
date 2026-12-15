@@ -250,5 +250,82 @@ namespace Aoc.Tests
             match.Step();
             Assert.That(match.SupplyMask(0), Is.EqualTo(1));
         }
+
+        /// <summary>AI selects a valid idle local producer, rather than repeatedly filling a busy service.</summary>
+        [Test]
+        public void AiRecruitmentUsesIdleOwnedStronghold()
+        {
+            using var match = new Match(classicRules:true,matchOptions:new ClassicMatchOptions(new[]{Civilization.Gaul,Civilization.Roman}));
+            int home = match.HomeSettlement(0);
+            Assert.That(match.FindAiRecruitmentSite(0, ClassicUnitClass.GSwordsman), Is.EqualTo(home));
+            Assert.That(match.FindAiRecruitmentSite(0, ClassicUnitClass.RHastatus), Is.EqualTo(-1));
+            Assert.That(match.QueueRecruit(0,home,ClassicUnitClass.GSwordsman), Is.True);
+            match.Step();
+            Assert.That(match.FindAiRecruitmentSite(0, ClassicUnitClass.GSwordsman), Is.EqualTo(-1));
+            Assert.That(match.FindAiRecruitmentSite(0, ClassicUnitClass.Hero), Is.EqualTo(home));
+        }
+
+        /// <summary>Paid hero training pauses while the town holder has no free space.</summary>
+        [Test]
+        public void HeroRecruitmentWaitsForHolderCapacity()
+        {
+            using var match = new Match(classicRules:true,matchOptions:new ClassicMatchOptions(new[]{Civilization.Gaul,Civilization.Roman}));
+            const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            int home = match.HomeSettlement(0);
+            Assert.That(match.QueueRecruit(0,home,ClassicUnitClass.Hero), Is.True);
+            match.Step();
+            Assert.That(match.TryGetRecruitmentProgress(0,home,SettlementService.Arena,out _,out int remaining,out _), Is.True);
+            var holders = (System.Collections.Generic.List<int>[])typeof(Match).GetField("garrisons",flags).GetValue(match);
+            // Isolate capacity from the cost of spawning 10,000 actual troops; run only recruitment.
+            var occupants = holders[home];
+            for (int i=0;i<Match.TownHallCapacity;i++) occupants.Add(-1);
+            typeof(Match).GetProperty("Tick").GetSetMethod(true).Invoke(match,new object[]{match.Tick+1});
+            typeof(Match).GetMethod("ResolveRecruitment",flags).Invoke(match,null);
+            Assert.That(match.TryGetRecruitmentProgress(0,home,SettlementService.Arena,out _,out int paused,out _), Is.True);
+            Assert.That(paused, Is.EqualTo(remaining));
+            occupants.Clear();
+            typeof(Match).GetProperty("Tick").GetSetMethod(true).Invoke(match,new object[]{match.Tick+1});
+            typeof(Match).GetMethod("ResolveRecruitment",flags).Invoke(match,null);
+            Assert.That(match.TryGetRecruitmentProgress(0,home,SettlementService.Arena,out _,out int resumed,out _), Is.True);
+            Assert.That(resumed, Is.EqualTo(remaining-1));
+        }
+
+        /// <summary>Source Normal/Hard donation reserves 250 food; Easy does not donate.</summary>
+        [TestCase(ClassicAiDifficulty.Easy, 1050, false)]
+        [TestCase(ClassicAiDifficulty.Normal, 1049, false)]
+        [TestCase(ClassicAiDifficulty.Normal, 1050, true)]
+        [TestCase(ClassicAiDifficulty.Hard, 1050, true)]
+        public void AiPopulationDonationRespectsProfile(ClassicAiDifficulty difficulty,int food,bool expected)
+        {
+            using var match = new Match(classicRules:true,matchOptions:new ClassicMatchOptions(new[]{Civilization.Gaul,Civilization.Roman},
+                difficulties:new[]{ClassicAiDifficulty.Normal,difficulty}));
+            const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            int home=match.HomeSettlement(1);
+            var stocks=(System.Collections.Generic.List<SettlementEconomy>)typeof(Match).GetField("localEconomies",flags).GetValue(match);
+            var stock=stocks[home]; stock.Food=food; stocks[home]=stock;
+            typeof(Match).GetMethod("PlanAiSettlementEconomy",flags).Invoke(match,new object[]{1});
+            match.Step();
+            Assert.That(match.TownActionRemaining(1,home,TownAction.IncreasePopulation)>0,Is.EqualTo(expected));
+            Assert.That(stocks[home].Food,Is.EqualTo(food-(expected?800:0)));
+        }
+
+        /// <summary>Only the hard Roman profile buys food under the source minimum stock thresholds.</summary>
+        [TestCase(ClassicAiDifficulty.Normal,3000,99,false)]
+        [TestCase(ClassicAiDifficulty.Hard,2999,99,false)]
+        [TestCase(ClassicAiDifficulty.Hard,3000,100,false)]
+        [TestCase(ClassicAiDifficulty.Hard,3000,99,true)]
+        public void AiBuysFoodOnlyWhenEligible(ClassicAiDifficulty difficulty,int gold,int food,bool expected)
+        {
+            using var match = new Match(classicRules:true,matchOptions:new ClassicMatchOptions(new[]{Civilization.Gaul,Civilization.Roman},
+                difficulties:new[]{ClassicAiDifficulty.Normal,difficulty}));
+            const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            int home=match.HomeSettlement(1);
+            var stocks=(System.Collections.Generic.List<SettlementEconomy>)typeof(Match).GetField("localEconomies",flags).GetValue(match);
+            var stock=stocks[home]; stock.Gold=gold; stock.Food=food; stocks[home]=stock;
+            typeof(Match).GetMethod("PlanAiSettlementEconomy",flags).Invoke(match,new object[]{1});
+            match.Step();
+            Assert.That(stocks[home].Gold,Is.EqualTo(gold-(expected?500:0)));
+            Assert.That(stocks[home].Food,Is.EqualTo(food+(expected?500:0)));
+        }
     }
 }

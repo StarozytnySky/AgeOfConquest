@@ -4,6 +4,74 @@ namespace Aoc.Simulation
 {
     public sealed partial class Match
     {
+        /// <summary>Select an available idle producer, preferring greater local gold and stable site order.</summary>
+        internal int FindAiRecruitmentSite(int faction, ClassicUnitClass wanted)
+        {
+            int best = -1;
+            for (int site = 0; site < settlements.Count; site++)
+            {
+                if (!OwnsGarrison(faction, site) || GetRecruitmentStatus(faction, site, wanted) != RecruitmentStatus.Available) continue;
+                if (wanted != ClassicUnitClass.Wagon && RecruitmentPending(faction, site, ClassicRecruitment.Spec(wanted).Service) != 0) continue;
+                if (best < 0 || localEconomies[site].Gold > localEconomies[best].Gold) best = site;
+            }
+            return best;
+        }
+
+        /// <summary>Choose a reachable owned stronghold for a village supply route, without reading enemy stock.</summary>
+        internal int FindAiVillageSupplyTarget(int faction, int source)
+        {
+            if (!OwnsTransportSite(faction, source) || settlements[source].Kind != SettlementKind.Village ||
+                !TryCargoMulePlacement(source, out Position origin)) return -1;
+            int best = -1;
+            long distance = long.MaxValue;
+            for (int site = 0; site < settlements.Count; site++)
+            {
+                if (!OwnsGarrison(faction, site) || !TryLandCargoPoint(site, out Position endpoint, origin)) continue;
+                if (navigation != null)
+                {
+                    var hint = new NavigationGrid.RouteHint();
+                    if (!navigation.TryGetWaypointForTick(origin, endpoint, source, ref hint, out _, out _)) continue;
+                }
+                long candidate = origin.DistanceSquared(endpoint);
+                if (candidate < distance) { distance = candidate; best = site; }
+            }
+            return best;
+        }
+
+        /// <summary>Run local economic orders at the source profile's economy cadence.
+        /// BestToSupply and early village draining are not recovered; use reachable nearest strongholds and full villages only.</summary>
+        private void PlanAiSettlementEconomy(int faction)
+        {
+            var difficulty = aiDifficulties[faction];
+            for (int site = 0; site < settlements.Count; site++)
+            {
+                if (settlements[site].Owner != faction) continue;
+                var stock = localEconomies[site];
+                if (settlements[site].Kind == SettlementKind.Village)
+                {
+                    int target = FindAiVillageSupplyTarget(faction, site);
+                    if (TributeTarget(site) != target && !QueueTribute(faction, site, target)) continue;
+                    // ES_VILLAGE sends groups only while its building is idle and the destination is valid.
+                    int limit = SettlementPopulationGrowthLimit(site);
+                    if (target >= 0 && limit > 0 && stock.Population >= limit &&
+                        localEconomies[target].Population < SettlementPopulationGrowthLimit(target) &&
+                        RecruitmentPending(faction, site, SettlementService.Tavern) == 0)
+                        QueueRecruit(faction, site, ClassicUnitClass.Peasant);
+                    continue;
+                }
+                if (!OwnsGarrison(faction, site)) continue;
+                int populationLimit = SettlementPopulationGrowthLimit(site);
+                int donation = NationOf(faction) == Civilization.Gaul ? 400 : 800;
+                // AI.INI disables donation on Easy and reserves 250 food on Normal/Hard.
+                if (difficulty != ClassicAiDifficulty.Easy && stock.Population < populationLimit &&
+                    stock.Food >= donation + 250 && QueueTownAction(faction, site, TownAction.IncreasePopulation)) continue;
+                // The Hard profile declares BuyFood=3000. Use a deterministic low-food branch.
+                if (difficulty == ClassicAiDifficulty.Hard && NationOf(faction) == Civilization.Roman &&
+                    stock.Gold >= 3000 && stock.Food < 100 && stock.Food < SettlementStockCapacity(site, false))
+                    QueueTownAction(faction, site, TownAction.BuyFood);
+            }
+        }
+
         /// <summary>Small deterministic extension to the existing five-second AI planner. All offensive targets must be visible.</summary>
         private void PlanExtendedOpponent(int faction, int home, List<int> army)
         {

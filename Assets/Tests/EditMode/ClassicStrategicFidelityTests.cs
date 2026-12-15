@@ -573,5 +573,40 @@ namespace Aoc.Tests
             fog.Refresh(units, Array.Empty<SettlementState>());
             Assert.That(fog.At(0,point), Is.EqualTo(FogState.Remembered));
         }
+
+        /// <summary>Village routes target owned strongholds and send food without spending gold.</summary>
+        [Test]
+        public void VillageTributeDispatchesFoodOnly()
+        {
+            using var match=new Match(classicRules:true,matchOptions:new ClassicMatchOptions(new[]{Civilization.Gaul,Civilization.Roman}));
+            const BindingFlags flags=BindingFlags.Instance|BindingFlags.NonPublic;
+            var sites=(List<SettlementState>)typeof(Match).GetField("settlements",flags).GetValue(match);
+            var stocks=(List<SettlementEconomy>)typeof(Match).GetField("localEconomies",flags).GetValue(match);
+            int village=sites.FindIndex(site=>site.Kind==SettlementKind.Village);
+            Assert.That(village,Is.GreaterThanOrEqualTo(0));
+            var owned=sites[village]; owned.Owner=0; sites[village]=owned;
+            int home=match.HomeSettlement(0);
+            stocks[village]=new SettlementEconomy {Gold=1200,Food=1200,Population=50};
+            Assert.That(match.FindAiVillageSupplyTarget(0,village),Is.EqualTo(home));
+            Assert.That(match.FindAiVillageSupplyTarget(1,village),Is.EqualTo(-1));
+            Assert.That(match.QueueTribute(0,village,home),Is.True);
+            match.Step();
+            typeof(Match).GetProperty("Tick").GetSetMethod(true).Invoke(match,new object[]{Match.TributeInterval});
+            typeof(Match).GetMethod("ResolveTribute",flags).Invoke(match,null);
+            Assert.That(stocks[village].Gold,Is.EqualTo(1200));
+            Assert.That(stocks[village].Food,Is.EqualTo(200));
+            int carriers=0;
+            for (int i=0;i<match.UnitCount;i++)
+            {
+                var unit=match.UnitAt(i);
+                if (unit.ClassId!=ClassicUnitClass.Wagon || unit.Faction!=0 || unit.TransportAction!=TransportAction.UnloadFood) continue;
+                Assert.That(unit.CargoFood,Is.EqualTo(1000));
+                Assert.That(unit.TransportSite,Is.EqualTo(home));
+                carriers++;
+            }
+            Assert.That(carriers,Is.EqualTo(1));
+            typeof(Match).GetMethod("ResolveTribute",flags).Invoke(match,null);
+            Assert.That(stocks[village].Food,Is.EqualTo(200));
+        }
     }
 }

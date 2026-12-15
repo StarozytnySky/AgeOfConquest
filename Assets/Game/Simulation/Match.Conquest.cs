@@ -291,8 +291,14 @@ namespace Aoc.Simulation
             ref int aiScout = ref aiScouts[faction];
             ref int aiDefenseTarget = ref aiDefenseTargets[faction];
             int home = -1;
+            var ownedStrongholds = new List<int>();
             for (int i = 0; i < settlements.Count; i++)
-                if (settlements[i].Owner == faction && settlements[i].Kind == SettlementKind.Fortress) { home = i; break; }
+                if (settlements[i].Owner == faction && IsTownHall(settlements[i].Kind))
+                {
+                    ownedStrongholds.Add(i);
+                    if (home < 0 || settlements[home].Kind != SettlementKind.Fortress &&
+                        settlements[i].Kind == SettlementKind.Fortress) home = i;
+                }
             var army = new List<int>(64); var mules = new List<int>(4); int hero = -1;
             if (!TryGetUnit(aiScout, out UnitState scout) || !scout.Alive) aiScout = -1;
             int scoutCandidate = -1;
@@ -312,14 +318,22 @@ namespace Aoc.Simulation
                 if (settlements[i].Owner == faction && settlements[i].Kind == SettlementKind.Village && localEconomies[i].Food >= 40 &&
                     (foodSite < 0 || localEconomies[i].Food > localEconomies[foodSite].Food)) foodSite = i;
             bool needsFood = home >= 0 && localEconomies[home].Food < 100 && foodSite >= 0;
-            if (home >= 0 && InfrastructureEnabled && GarrisonCount(faction, home) > 0) QueueGarrisonExit(faction, home);
+            if (InfrastructureEnabled)
+                for (int site = 0; site < settlements.Count; site++)
+                    if (OwnsGarrison(faction, site) && GarrisonCount(faction, site) > 0) QueueGarrisonExit(faction, site);
             if (home >= 0 && AiMayRecruitMilitary(faction,profile))
             {
                 ClassicUnitClass recruit = hero < 0 && (!InfrastructureEnabled || CountClassAndPending(faction, ClassicUnitClass.Hero) == 0) ? ClassicUnitClass.Hero : needsFood && mules.Count == 0 ? ClassicUnitClass.Wagon :
                     ClassicUnitCatalog.DefaultClass(NationOf(faction), (UnitKind)((Tick / 100) % 4));
                 if (profile.UpgradeBarracks) PlanInfrastructure(faction, home, recruit);
-                if (InfrastructureEnabled && GetRecruitmentStatus(faction, home, recruit) == RecruitmentStatus.MissingEquipment) recruit = ClassicUnitCatalog.DefaultClass(NationOf(faction), UnitKind.Infantry);
-                QueueRecruit(faction, home, recruit);
+                if (InfrastructureEnabled)
+                {
+                    if (GetRecruitmentStatus(faction, home, recruit) == RecruitmentStatus.MissingEquipment)
+                        recruit = ClassicUnitCatalog.DefaultClass(NationOf(faction), UnitKind.Infantry);
+                    int producer = FindAiRecruitmentSite(faction, recruit);
+                    if (producer >= 0) QueueRecruit(faction, producer, recruit);
+                }
+                else QueueRecruit(faction, home, recruit);
             }
             foreach (int id in mules)
             {
@@ -352,13 +366,17 @@ namespace Aoc.Simulation
                 foreach (int id in army) if (heroSquads.Commander(id) < 0) unassigned.Add(id);
                 TryQueueHeroAttachFromSelection(faction, hero, unassigned);
             }
-            // Defend an owned fortress against visible nearby hostiles before expanding.
+            // Defend any owned stronghold against a visible field threat before expanding.
             int threat = -1; long threatDistance = 16000L * 16000;
             if (home >= 0) for (int i = 0; i < units.Count; i++)
             {
-                UnitState u = units[i]; if (!u.Alive || !IsHostile(faction, u.Faction) || !CanSeeUnit(faction, u)) continue;
-                long distance = u.Position.DistanceSquared(settlements[home].Position);
-                if (distance < threatDistance || distance == threatDistance && (threat < 0 || u.Id < threat)) { threat = u.Id; threatDistance = distance; }
+                UnitState u = units[i]; if (!u.OnField || !IsHostile(faction, u.Faction) || !CanSeeUnit(faction, u)) continue;
+                foreach (int site in ownedStrongholds)
+                {
+                    long distance = u.Position.DistanceSquared(settlements[site].Position);
+                    if (distance < threatDistance || distance == threatDistance && (threat < 0 || u.Id < threat))
+                    { threat = u.Id; threatDistance = distance; }
+                }
             }
             if (threat >= 0)
             {

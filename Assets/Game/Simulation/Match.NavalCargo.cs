@@ -73,11 +73,8 @@ namespace Aoc.Simulation
         {
             int site = order.SettlementId;
             if (!OwnsTransportSite(order.Faction,site) || order.ExpectedItem <= 0 || order.ExpectedItem > LargeCargoLoad) return;
-            var center = settlements[site].Position;
-            var requested = World.Clamp(new Position(center.X + 4000,center.Z + 4000));
-            Position placement;
-            if (NativePlan!=null ? !TryLandCargoPoint(site,out placement) : !TryLocalRecruitPlacement(center,requested,out placement)) return;
-            if (!Spawn(order.Faction,UnitKind.Infantry,placement,ClassicUnitClass.Wagon)) return;
+            if (!TryCargoMulePlacement(site, out Position placement) ||
+                !Spawn(order.Faction,UnitKind.Infantry,placement,ClassicUnitClass.Wagon)) return;
             var stock = localEconomies[site];
             int amount = Math.Min(order.ExpectedItem,order.Append ? stock.Gold : stock.Food);
             int slot = unitSlots[nextUnitId-1];
@@ -85,6 +82,14 @@ namespace Aoc.Simulation
             if (order.Append) { stock.Gold -= amount; mule.CargoGold = amount; }
             else { stock.Food -= amount; mule.CargoFood = amount; }
             localEconomies[site] = stock; units[slot] = mule;
+        }
+
+        /// <summary>Resolve the actual land carrier spawn point before automatic dispatch debits local stock.</summary>
+        private bool TryCargoMulePlacement(int site, out Position placement)
+        {
+            var center = settlements[site].Position;
+            var requested = World.Clamp(new Position(center.X + 4000, center.Z + 4000));
+            return NativePlan != null ? TryLandCargoPoint(site, out placement) : TryLocalRecruitPlacement(center, requested, out placement);
         }
 
         /// <summary>Optional scenario support for an already existing original ShipS cargo class.</summary>

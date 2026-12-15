@@ -40,7 +40,7 @@ namespace Aoc.Simulation
             tributeTargets[source] = order.TargetId; tributeOwners[source] = order.TargetId < 0 ? -1 : order.Faction;
         }
 
-        /// <summary>Native scripts check supply every three seconds, gold before food, with a large transport.
+        /// <summary>Native village tribute is food-only; outpost dispatch prefers gold.
         /// This implementation bounds active automatic dispatches to one per source and never transfers resources without a carrier.</summary>
         private void ResolveTribute()
         {
@@ -66,20 +66,31 @@ namespace Aoc.Simulation
                     if (garrisons[source].Count > 0) availableFood = Math.Max(0, availableFood - 100);
                     if (OutpostSellsFood(owner,source)) availableFood = 0;
                 }
-                bool gold = availableGold > MinimumCargoCreationStock && target.Gold < goldCap;
+                bool gold = settlements[source].Kind != SettlementKind.Village &&
+                    availableGold > MinimumCargoCreationStock && target.Gold < goldCap;
                 if (!gold && (availableFood <= MinimumCargoCreationStock || target.Food >= foodCap)) continue;
                 int yard = ShipyardAt(source), targetYard = ShipyardAt(destination);
                 bool boat = OwnsTransportSite(owner,destination) && NavalEnabled && shipyardDocks.TryGetValue(yard,out DockPair from) && shipyardDocks.TryGetValue(targetYard,out DockPair to) &&
                     structures[yard].Alive && structures[targetYard].Alive && WaterRegion(from.Water) == WaterRegion(to.Water);
-                var hint = new NavigationGrid.RouteHint();
-                if (!boat && (!TryLandCargoPoint(source,out var fromLand) || !TryLandCargoPoint(destination,out var toLand,fromLand) ||
-                    navigation!=null && !navigation.TryGetWaypointForTick(fromLand,toLand,source,ref hint,out _,out _))) continue;
+                // Resolve the actual spawn point and destination before committing a paid carrier.
+                Position endpoint;
+                if (boat)
+                {
+                    if (!TryCargoDock(source, out var departure) || !TryCargoDock(destination, out var arrival) ||
+                        WaterRegion(departure.Water) <= 0 || WaterRegion(departure.Water) != WaterRegion(arrival.Water)) continue;
+                    endpoint = arrival.Water;
+                }
+                else
+                {
+                    var hint = new NavigationGrid.RouteHint();
+                    if (!TryCargoMulePlacement(source, out var fromLand) || !TryLandCargoPoint(destination, out endpoint, fromLand) ||
+                        navigation != null && !navigation.TryGetWaypointForTick(fromLand, endpoint, source, ref hint, out _, out _)) continue;
+                }
                 int id = nextUnitId;
                 var creation = new Order { Faction = owner, SettlementId = source, TargetId = yard, ExpectedItem = outpost ? Math.Min(LargeCargoLoad,gold ? availableGold : availableFood) : LargeCargoLoad, Append = gold };
                 if (boat) ApplyCreateCargoBoat(creation); else if (outpost) CreateLoadedMule(creation); else ApplyCreateCargoMule(creation);
                 if (nextUnitId == id || !TryGetUnit(id,out UnitState carrier)) continue;
                 var unload = gold ? TransportAction.UnloadGold : TransportAction.UnloadFood;
-                if (!TryTransportDestination(carrier,destination,unload,out Position endpoint)) continue;
                 // Start unloading immediately, using the same physical transfer pipeline as manual orders.
                 int slot = unitSlots[id];
                 carrier.TransportAction = unload;

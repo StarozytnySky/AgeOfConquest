@@ -215,7 +215,10 @@ namespace Aoc.Simulation
             {
                 var queue = recruitmentJobs[site,b]; if (queue == null || queue.Count == 0) continue;
                 var job = queue.Peek(); if (job.Class == ClassicUnitClass.Peasant ? !OwnsPeasantRecruitment(job.Owner, site) : !OwnsGarrison(job.Owner, site)) { queue.Clear(); continue; }
-                if (!RecruitmentServiceOperational(site,(SettlementService)b)) { if (job.Finish > 0) { job.Finish++; ReplaceRecruitmentHead(queue,job); } continue; }
+                // ARENA_HIREHERO waits for space both before and after its progress.
+                bool fullHeroHolder = job.Class == ClassicUnitClass.Hero && garrisons[site].Count >= TownHallCapacity;
+                if (!RecruitmentServiceOperational(site,(SettlementService)b) || fullHeroHolder)
+                { if (job.Finish > 0) { job.Finish++; ReplaceRecruitmentHead(queue,job); } continue; }
                 if (job.Finish == 0) { job.Duration=RecruitmentDuration(site,ClassicRecruitment.Spec(job.Class)); job.Finish=Tick+job.Duration; ReplaceRecruitmentHead(queue,job); continue; }
                 if (Tick < job.Finish) continue;
                 var spec = ClassicRecruitment.Spec(job.Class); var center = settlements[site].Position;
@@ -282,7 +285,6 @@ namespace Aoc.Simulation
         private void PlanInfrastructure(int faction, int site, ClassicUnitClass wanted)
         {
             if (!InfrastructureEnabled || !OwnsGarrison(faction, site)) return;
-            if (GarrisonCount(faction, site) > 0) QueueGarrisonExit(faction, site);
             var spec = ClassicRecruitment.Spec(wanted);
             if (!string.IsNullOrEmpty(spec.Prerequisite) && LocalResearch(site, spec.Prerequisite) == 0)
                 for (int i = 0; i < ClassicResearch.Count; i++) foreach (var op in ClassicResearch.At(i).Operations)
