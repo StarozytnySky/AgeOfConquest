@@ -273,6 +273,90 @@ namespace Aoc.Tests
             Assert.That(ClassicBattleLayout.HolderPage(count,slots,requested),Is.EqualTo(page));
         }
 
+        /// <summary>Hidden commands never reserve space or receive a hit; visible semantic IDs stay stable.</summary>
+        [TestCase(640, 480, 0x4AF)]
+        [TestCase(1024, 768, 0x7FF)]
+        [TestCase(1600, 1200, 0x040)]
+        [TestCase(1920, 1080, 0x0FF)]
+        [TestCase(3440, 1440, 0x4F0)]
+        public void NativeContextCommandsCenterAndHitVisibleIds(int width, int height, int mask)
+        {
+            var layout = new ClassicBattleLayout(width, height, true);
+            Rect first = default, previous = default;
+            bool seen = false;
+            for (int i = 0; i < ClassicBattleLayout.CommandCount; i++)
+            {
+                Rect slot = layout.NativeContextCommandRect(i, mask);
+                if ((mask & (1 << i)) == 0)
+                {
+                    Assert.That(slot, Is.EqualTo(default(Rect)));
+                    continue;
+                }
+                Assert.That(slot.width / layout.Scale, Is.EqualTo(51).Within(.001f));
+                Assert.That(slot.height / layout.Scale, Is.EqualTo(51).Within(.001f));
+                Assert.That(layout.HitNativeContextCommand(slot.center, mask), Is.EqualTo(i));
+                Assert.That(layout.HitNativeContextCommand(new Vector2(slot.center.x, layout.Top.center.y), mask), Is.EqualTo(-1));
+                if (!seen) first = slot;
+                else
+                {
+                    Assert.That(slot.xMin, Is.GreaterThan(previous.xMax));
+                    Assert.That(layout.HitNativeContextCommand(new Vector2((previous.xMax + slot.xMin) * .5f, slot.center.y), mask), Is.EqualTo(-1));
+                }
+                seen = true;
+                previous = slot;
+            }
+            Assert.That((first.xMin + previous.xMax) * .5f, Is.EqualTo(width * .5f).Within(.01f));
+            Assert.That(first.xMin, Is.GreaterThanOrEqualTo(0));
+            Assert.That(previous.xMax, Is.LessThanOrEqualTo(width));
+            Assert.That(layout.HitNativeContextCommand(layout.Bottom.center, 0), Is.EqualTo(-1));
+        }
+
+        /// <summary>Feedback does not cover the map client or the developer panel, at either aspect.</summary>
+        [TestCase(640, 480, false, false)]
+        [TestCase(1024, 768, true, false)]
+        [TestCase(1920, 1080, false, true)]
+        [TestCase(3440, 1440, true, true)]
+        public void NativeStatusReservesFloatingPanels(int width, int height, bool map, bool diagnostics)
+        {
+            var layout = new ClassicBattleLayout(width, height, true);
+            Rect status = layout.ContextStatus(map, diagnostics);
+            Assert.That(status.width, Is.GreaterThan(0));
+            Assert.That(status.height, Is.EqualTo(layout.HeroStatus.height).Within(.001f));
+            Assert.That(status.xMin, Is.EqualTo(layout.HeroStatus.xMin).Within(.001f));
+            if (map) Assert.That(status.Overlaps(layout.ExpandedMinimap), Is.False);
+            if (diagnostics) Assert.That(status.Overlaps(layout.Diagnostics), Is.False);
+            if (!map && !diagnostics) Assert.That(status, Is.EqualTo(layout.HeroStatus));
+        }
+
+        /// <summary>Developer-only buttons are hidden in normal Classic play without hiding gameplay commands.</summary>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void NativeDeveloperCommandsRequireDiagnostics(bool diagnostics)
+        {
+            for (int i = 0; i < ClassicBattleLayout.CommandCount; i++)
+                Assert.That(PrototypeView.NativeUtilityVisible(i, diagnostics), Is.EqualTo(diagnostics ||
+                    i != (int)BattleCommand.Diagnostics && i != (int)BattleCommand.Capture));
+        }
+
+        /// <summary>Local target hints reflect the actual right-click intent and disappear after cancellation.</summary>
+        [Test]
+        public void NativeTargetHintClearsWithLocalCancellation()
+        {
+            var go = new GameObject("Target hint test");
+            try
+            {
+                var view = go.AddComponent<PrototypeView>();
+                const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+                var type = typeof(PrototypeView);
+                type.GetField("pendingCatapult", flags).SetValue(view, true);
+                var hint = type.GetMethod("PendingTargetHint", flags);
+                Assert.That(hint.Invoke(view, null), Is.Not.Null);
+                Assert.That(view.TryCancelHudTarget(), Is.True);
+                Assert.That(hint.Invoke(view, null), Is.Null);
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
         [TestCase(1024,768,2)]
         [TestCase(1920,1080,7)]
         [TestCase(3440,1440,9)]

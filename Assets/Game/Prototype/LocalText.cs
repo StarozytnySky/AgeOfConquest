@@ -11,6 +11,18 @@ namespace Aoc.Prototype
     {
         private static readonly Dictionary<string, string> Polish = new Dictionary<string, string>(StringComparer.Ordinal)
         {
+            ["Cancel command"] = "Anuluj rozkaz",
+            ["Transfer — right-click an owned unit"] = "Przekaż — PPM na własnej jednostce",
+            ["Use item — right-click target"] = "Użyj przedmiotu — PPM na celu",
+            ["Scout area — right-click the terrain"] = "Zwiad — PPM na terenie",
+            ["Learn — right-click a more experienced friendly unit"] = "Nauka — PPM na bardziej doświadczonej sojuszniczej jednostce",
+            ["Enter — right-click an owned settlement"] = "Wejdź — PPM na własnej osadzie",
+            ["Capture — right-click a settlement"] = "Przejmij — PPM na osadzie",
+            ["Explore — right-click starting point"] = "Eksploruj — PPM na punkcie startowym",
+            ["Build catapult — right-click the terrain"] = "Zbuduj katapultę — PPM na terenie",
+            ["Wrath — right-click an enemy"] = "Gniew — PPM na przeciwniku",
+            ["Ritual — right-click the terrain"] = "Rytuał — PPM na terenie",
+            ["Right-click own or non-hostile settlement"] = "PPM na własnej lub niewrogiej osadzie",
             ["Move"] = "Ruch", ["Attack"] = "Atak", ["Attack target"] = "Atak celu", ["Engage"] = "Podejmij walkę", ["Patrol"] = "Patrol", ["Stand ground"] = "Utrzymaj pozycję", ["Orders"] = "Rozkazy", ["Right-click destination (Shift queues)"] = "PPM na cel (Shift kolejkuje)",
             ["Squad"] = "Oddział", ["Commander"] = "Dowódca", ["Attach"] = "Przyłącz", ["Detach"] = "Odłącz",
             ["Formation"] = "Formacja", ["Select army"] = "Oddział", ["Horse Wings"] = "Skrzydła jazdy",

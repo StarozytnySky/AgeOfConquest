@@ -47,7 +47,7 @@ namespace Aoc.Prototype
 
         private bool BuildingCommandContext => match != null && match.ClassicRules && selection.Count == 0 &&
             (HasStructureSelection || selectedSettlement >= 0);
-        private enum BuildingAction { Recruit, Research, Town, Mule, Exit, Scout, Sales, Gate, Repair, Ship, Boat, Disband, Stop }
+        private enum BuildingAction { Recruit, Research, Town, Mule, Exit, Scout, Sales, Gate, Repair, Ship, Boat, Disband, Stop, CancelTarget }
         private readonly System.Collections.Generic.List<(BuildingAction action,int value,string title,string key,bool enabled,int pending,bool active,int remaining,int duration)> buildingCommands =
             new System.Collections.Generic.List<(BuildingAction,int,string,string,bool,int,bool,int,int)>(16);
 
@@ -60,6 +60,11 @@ namespace Aoc.Prototype
         {
             buildingCommands.Clear();
             if (!BuildingCommandContext || match.Result != MatchResult.Running) return;
+            if (HasPendingHudTarget)
+            {
+                buildingCommands.Add((BuildingAction.CancelTarget, 0, L("Cancel command"), "cancel", true, 0, false, 0, 0));
+                return;
+            }
             int site = selectedSettlement;
             var keys = Keyboard.current;
             int cargo = keys != null && (keys.leftShiftKey.isPressed || keys.rightShiftKey.isPressed) ? Match.SmallCargoLoad : Match.LargeCargoLoad;
@@ -254,7 +259,7 @@ namespace Aoc.Prototype
                     }
                     int suffix=name.IndexOf(" (",System.StringComparison.Ordinal);
                     if (suffix>=0) name=name.Substring(0,suffix);
-                    battleHud.Label(rect,(action.enabled?"":"× ")+name,9*layout.Scale,true);
+                    battleHud.Label(rect,(action.enabled?"":"× ")+name,9*layout.Scale,true,true);
                 }
                 DrawProduction();
 
@@ -281,6 +286,7 @@ namespace Aoc.Prototype
             RefreshBuildingCommands();
             if ((uint)index >= (uint)buildingCommands.Count || !buildingCommands[index].enabled) return;
             var entry=buildingCommands[index];
+            if (entry.action == BuildingAction.CancelTarget) { TryCancelHudTarget(); return; }
             int site=HasStructureSelection?match.StructureAt(selectedStructure).Site:selectedSettlement;
             var keys=Keyboard.current;
             bool shift=keys!=null && (keys.leftShiftKey.isPressed||keys.rightShiftKey.isPressed);

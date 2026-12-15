@@ -1,3 +1,11 @@
+# Age of Conquest — 0.6.7.16.58 (Classic HUD rework candidate)
+
+Centered source-size selected-unit command groups with shared semantic hit geometry, compact native selection data, context-safe targeting/cancellation, localized hints and wrapped fallback buttons. No new gameplay commands, no source media or LocalClassicArt changes. Fixed Classic scope unchanged.
+
+Apply over 0.6.7.16.57. Preserve `LocalClassicArt`. With Unity closed run `py -3 tools/run-classic-acceptance.py --tests-only`, then perform focused HUD comparison cases in the [checkpoint](docs/ck/CK-0.6.7.16.58_CLASSIC_HUD_REWORK_CHECKPOINT.md). Run `--final` before release acceptance. Tooling tests are not C# or native parity evidence.
+
+## Previous candidate — 0.6.7.16.57
+
 # Age of Conquest — 0.6.7.16.57 (Classic economy, settlements, production and AI candidate)
 
 Independent AI economy cadence, village food logistics, local production selection and all-owned-stronghold defence, holder capacity pause and validated tribute dispatch. Fixed Classic scope unchanged. No source media, LocalClassicArt, terrain masks or HUD changes.

@@ -242,6 +242,42 @@ namespace Aoc.Prototype
                 Mathf.Max(0, slot - 4 * Scale), Bottom.height - 2 * verticalInset);
         }
 
+        /// <summary>Arrange visible semantic commands in a centered source-size group, without reserving
+        /// positions for hidden prototype actions. The selected-context ordering is a project adaptation.</summary>
+        internal Rect NativeContextCommandRect(int index, int visibleMask)
+        {
+            if ((uint)index >= CommandCount || (visibleMask & (1 << index)) == 0) return default;
+            int rank = 0, count = 0;
+            for (int i = 0; i < CommandCount; i++)
+            {
+                if ((visibleMask & (1 << i)) == 0) continue;
+                if (i < index) rank++;
+                count++;
+            }
+            float size = NativeEmptyButtonSize * Scale;
+            float gap = Mathf.Min(12 * Scale, Mathf.Max(0, (Width - count * size - 8 * Scale) / Mathf.Max(1, count - 1)));
+            float left = (Width - count * size - (count - 1) * gap) * .5f;
+            return new Rect(left + rank * (size + gap), Bottom.center.y - size * .5f, size, size);
+        }
+
+        /// <summary>Resolve the visible semantic index using the same rectangles as the renderer.</summary>
+        internal int HitNativeContextCommand(Vector2 point, int visibleMask)
+        {
+            if (!Bottom.Contains(point)) return -1;
+            for (int i = 0; i < CommandCount; i++)
+                if ((visibleMask & (1 << i)) != 0 && NativeContextCommandRect(i, visibleMask).Contains(point)) return i;
+            return -1;
+        }
+
+        /// <summary>Keep contextual feedback clear of the expanded minimap and optional diagnostics.</summary>
+        internal Rect ContextStatus(bool expanded, bool diagnostics)
+        {
+            Rect status = HeroStatus;
+            if (expanded) status.xMax = Mathf.Min(status.xMax, ExpandedMinimap.xMin - 4 * Scale);
+            if (diagnostics) status.xMax = Mathf.Min(status.xMax, Diagnostics.xMin - 4 * Scale);
+            return status;
+        }
+
         /// <summary>Identify a command only within its actual drawn rectangle.</summary>
         public int HitCommand(Vector2 point)
         {

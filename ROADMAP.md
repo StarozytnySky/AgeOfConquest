@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.16.57 (Classic economy, settlements, production and AI candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.7.16.58 (Classic HUD rework candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Fixed remaining Classic plan (approved by owner, 2026-12-15)
@@ -15,13 +15,15 @@ Scope is frozen; combine related packages but do not add new planned scope or tr
 | 0.6.7.16.55 | Movement tests, determinism and 20,000-unit performance | Tests and benchmark workloads authored; C# and performance acceptance open |
 | 0.6.7.16.56 | Combat and unit behavior | Source candidate; paired combat, exact engine rules and C# acceptance open |
 | 0.6.7.16.57 | Economy, settlements, production and AI | Source candidate; native economy, logistics, AI and C# acceptance open |
-| 0.6.7.16.58 | In-game HUD overhaul | Waiting |
+| 0.6.7.16.58 | In-game HUD overhaul | Source candidate; exact command matrix, fonts/cursors and Unity visual/input acceptance open |
 | 0.6.7.16.59 | Classic graphics, animation, effects and terrain | Waiting |
 | 0.6.7.16.60 | Original map and scenario fidelity | Waiting |
 | 0.6.7.16.61 | Final performance and stability audit | Waiting |
 | 0.6.7.16.62 | Final Classic Acceptance | Waiting |
 
 0.7.0 Classic Complete follows only after positive acceptance of the agreed Classic core. Remastered HD remains blocked; Adventure remains deferred until the end. No additional scope is scheduled.
+
+**0.6.7.16.58 — Classic HUD Rework:** Centered source-size selected-unit command groups with shared semantic hit geometry, compact native selection data, context-safe targeting/cancellation, localized hints and wrapped fallback buttons. No new gameplay commands, no source media or LocalClassicArt changes. See `docs/ck/CK-0.6.7.16.58_CLASSIC_HUD_REWORK_CHECKPOINT.md`. 349/349 Python tooling tests passed; twelve NUnit cases authored, not executed; native ordering and full visual acceptance remain open. Fixed plan unchanged.
 
 **0.6.7.16.57 — Economy, Settlements, Production & AI:** Independent difficulty-profile economic cadence; reachable village food supply and conservative full-village drain; source reserve and purchase thresholds; idle local recruitment selection, all-owned-stronghold release and field defence; hero recruitment capacity pause and preflight physical tribute dispatch. Eleven NUnit cases authored, 349/349 Python tooling tests passed in 39 suites, no C# execution. Native economic and AI exactness and runtime acceptance remain open. See `docs/ck/CK-0.6.7.16.57_ECONOMY_SETTLEMENTS_PRODUCTION_AI_CHECKPOINT.md`.
 

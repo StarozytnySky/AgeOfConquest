@@ -192,7 +192,7 @@ namespace Aoc.Prototype
             if (ShowsLoadedMules) for (int i = 0; i < 2; i++) if (LoadedMuleRect(i).Contains(point)) return true;
             if (SelectedInventoryUnit() >= 0)
             {
-                if (BattleLayout.OriginalSkin && BattleLayout.HeroStatus.Contains(point)) return true;
+                if (BattleLayout.OriginalSkin && NativeStatusRect(BattleLayout).Contains(point)) return true;
                 for (int i = 0; i < ClassicItems.Slots; i++) if (InventorySlot(i).Contains(point)) return true;
             }
             return false;
@@ -269,7 +269,7 @@ namespace Aoc.Prototype
                 return mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame;
             }
             int hero = SelectedInventoryUnit(); if (hero < 0) return false;
-            if (BattleLayout.OriginalSkin && BattleLayout.HeroStatus.Contains(point))
+            if (BattleLayout.OriginalSkin && NativeStatusRect(BattleLayout).Contains(point))
                 return mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame;
             for (int i = 0; i < ClassicItems.Slots; i++)
             {

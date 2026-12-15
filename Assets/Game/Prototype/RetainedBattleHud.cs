@@ -66,7 +66,7 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Reuse a label with stable, bounded glyph size and no event interception.</summary>
-        public void Label(Rect rect, string text, float fontSize = 13, bool centered = false)
+        public void Label(Rect rect, string text, float fontSize = 13, bool centered = false, bool wrap = false)
         {
             if (labelIndex == labels.Count)
             {
@@ -82,6 +82,7 @@ namespace Aoc.Prototype
             Label label = labels[labelIndex++];
             Place(label,rect);
             label.style.fontSize = fontSize;
+            label.style.whiteSpace = wrap ? WhiteSpace.Normal : WhiteSpace.NoWrap;
             label.style.unityTextAlign = centered ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft;
             if (label.text != text) label.text = text;
             label.BringToFront();
