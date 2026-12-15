@@ -1136,6 +1136,16 @@ namespace Aoc.Tests
                 new Position(1024, 0), 700), Is.EqualTo(expected));
         }
 
+        /// <summary>Only nominal front ranks behind the commander trigger the stronger pacing correction.</summary>
+        [TestCase(-500,1000,true)]
+        [TestCase(500,1000,false)]
+        [TestCase(-500,-1000,false)]
+        public void FrontRankPacingRespectsMarchDirection(int memberX,int slotX,bool expected)
+        {
+            Assert.That(Match.FrontRankBehindCommander(new Position(memberX,0),default,
+                new Position(slotX,0),default,new Position(16384,0)),Is.EqualTo(expected));
+        }
+
         /// <summary>Legacy and isolated benchmarks do not allocate or execute squad gameplay.</summary>
         [Test]
         public void LegacyAndBenchmarkRemainIndependent()

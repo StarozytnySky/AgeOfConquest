@@ -73,11 +73,11 @@ namespace Aoc.Prototype
                 var group = Groups.At(i);
                 if (group.Count == 0) continue;
                 float size = Radius(group, camera);
-                Vector3 center = Center(group, camera);
+                Vector3 center = MarkerCenter(group, camera);
                 if (group.Selected > 0) Quad(center + camera.transform.forward * .04f, size * 1.25f, camera, 2);
                 Quad(center, size, camera, group.Faction < 2 ? group.Faction : group.Faction + 2);
             }
-            for (int i = 0; i < match.SettlementCount; i++)
+            for (int i = 0; !match.ClassicRules && i < match.SettlementCount; i++)
             {
                 if (!match.TryGetKnownSettlement(0, i, out SettlementState settlement, out _)) continue;
                 Vector3 center = new Vector3(settlement.Position.X / 1000f, 7f + heightOffset, settlement.Position.Z / 1000f);
@@ -93,7 +93,7 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Return the marker center, separated slightly by faction in screen space.</summary>
-        private Vector3 Center(StrategicGroups.Group group, Camera camera) => group.Center + Vector3.up * heightOffset +
+        internal Vector3 MarkerCenter(StrategicGroups.Group group, Camera camera) => group.Center + Vector3.up * heightOffset +
             camera.transform.right * (group.Faction == 0 ? -1f : 1f) * Radius(group, camera) * .6f;
 
         /// <summary>Keep markers legible at distant zoom without per-unit geometry.</summary>
@@ -129,7 +129,7 @@ namespace Aoc.Prototype
             {
                 var group = Groups.At(i);
                 if (group.Count == 0 || (faction == -2 ? match == null || group.Faction != 0 && !match.CanShareTacticalControl(0,group.Faction) : faction < 0 ? match == null || !match.IsHostile(0, group.Faction) : group.Faction != faction)) continue;
-                Vector3 screen = camera.WorldToScreenPoint(Center(group, camera));
+                Vector3 screen = camera.WorldToScreenPoint(MarkerCenter(group, camera));
                 if (screen.z <= 0) continue;
                 float distance = (point - new Vector2(screen.x, screen.y)).sqrMagnitude;
                 float radius = Mathf.Max(10f, Radius(group, camera) * camera.pixelHeight / (2f * camera.orthographicSize) * 1.3f);
@@ -152,7 +152,7 @@ namespace Aoc.Prototype
             {
                 var group = Groups.At(i);
                 if (group.Count == 0 || group.Faction != 0 && (match == null || !match.CanShareTacticalControl(0,group.Faction))) continue;
-                Vector3 screen = camera.WorldToScreenPoint(Center(group, camera));
+                Vector3 screen = camera.WorldToScreenPoint(MarkerCenter(group, camera));
                 picked[i] = screen.z > 0 && rect.Contains(new Vector2(screen.x, screen.y));
             }
         }

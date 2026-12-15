@@ -545,8 +545,9 @@ namespace Aoc.Simulation
         private int EngageCommander(UnitState unit)
         {
             if (protectionOrders.TryGetValue(unit.Id, out ProtectionOrder protection)) return protection.Commander;
-            if (unit.ClassId == ClassicUnitClass.Hero &&
-                tacticalOwners.TryGetValue(unit.Id, out TacticalPlan plan) && plan.Current.HeroSneak && plan.SneakEngaging) return unit.Id;
+            if (unit.ClassId==ClassicUnitClass.Hero &&
+                (!tacticalOwners.TryGetValue(unit.Id,out TacticalPlan plan) ||
+                 plan.Current.HeroSneak && plan.SneakEngaging)) return unit.Id;
             return heroSquads.Commander(unit.Id);
         }
 

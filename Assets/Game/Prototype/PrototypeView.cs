@@ -756,7 +756,7 @@ namespace Aoc.Prototype
                 fogRenderer?.Mask, fogRenderer == null ? Vector4.zero : fogRenderer.Bounds);
             territoryRenderer?.Render(view);
             classicSettlements?.Render(match, view, chunkRenderer, IsStrategicView, spriteDepthScale, preferences.reduceEnvironmentEffects || stressUnits >= 2,
-                HasStructureSelection ? selectedStructure : -1, selection.Count==0 && !HasStructureSelection ? selectedSettlement : -1, FlashingHolderSite);
+                HasStructureSelection ? selectedStructure : -1, selection.Count==0 && !HasStructureSelection ? selectedSettlement : -1, FlashingHolderSite, HoveredTacticalCave());
             long renderStart = System.Diagnostics.Stopwatch.GetTimestamp();
             float movementAlpha = MovementPresentationAlpha;
             spriteRenderer?.Render(match, selectedIds, view, chunkRenderer, IsStrategicView, spriteDepthScale, classicSettlements?.UsesServiceLayers == true, preferences.reduceEnvironmentEffects || stressUnits >= 2, combatEffectPreview, environmentMotionPreview, movementAlpha);
@@ -1146,6 +1146,13 @@ namespace Aoc.Prototype
                     if (!dragPreviewActive && !ClassicBattleLayout.AcceptSelectionRelease(dragStart, point, dragEnd, inside, overHud))
                     {
                         dragging = false;
+                        return;
+                    }
+                    if (IsStrategicView && match.ClassicRules && !dragPreviewActive &&
+                        ClassicBattleLayout.IsSelectionClick(dragStart,dragEnd))
+                    {
+                        dragging = false;
+                        NavigateFromStrategicMap(dragEnd);
                         return;
                     }
                     pendingTransport = TransportAction.None; pendingTactical = TacticalOrderMode.None; pendingWrath = false; pendingRitual = null;
@@ -1827,6 +1834,19 @@ namespace Aoc.Prototype
             tacticalPage=SelectedHero()<0;
         }
 
+        /// <summary>Navigate immediately from the map without replacing the active unit or building selection.</summary>
+        private void NavigateFromStrategicMap(Vector2 point)
+        {
+            if (!TryGroundOrderPoint(point,out Position destination)) return;
+            if (selection.Count == 0 && selectedSettlement < 0 && !HasStructureSelection && !ShowsTeutonCamp)
+            {
+                int site = PickKnownSettlement(point,true);
+                if (site >= 0) selectedSettlement = site;
+            }
+            cameraRig.SetStrategicReturnFocus(ToWorld(destination));
+            SetStrategicView(false);
+        }
+
         private void SelectAt(Vector2 point, bool additive, bool forceRectangle = false)
         {
             bool click = !forceRectangle && ClassicBattleLayout.IsSelectionClick(dragStart,point);
@@ -1841,18 +1861,6 @@ namespace Aoc.Prototype
             strategicDirty = true;
             if (IsStrategicView)
             {
-                if (match.ClassicRules && click)
-                {
-                    if (TryGroundOrderPoint(point,out Position returnPoint))
-                        cameraRig.SetStrategicReturnFocus(ToWorld(returnPoint));
-                    int site = PickKnownSettlement(point,true);
-                    if (site >= 0 && !additive)
-                    {
-                        selectedSettlement = site; selection.Clear(); selectedIds.Clear();
-                        return;
-                    }
-                    if (!additive && TryPickTeutonCamp(point)) return;
-                }
                 strategicRenderer.PickSelection(point, DragRect(dragStart, point), click, view, match);
                 for (int i = 0; i < match.UnitCount; i++)
                 {
@@ -1976,6 +1984,17 @@ namespace Aoc.Prototype
                 }
             }
             if (pendingCatapult && HandleStructureOrder(screen,contextualAttach)) return;
+            if (IsStrategicView && contextualAttach && selection.Count>0 && !HasPendingHudTarget)
+            {
+                int site=PickKnownSettlement(screen);
+                if (site>=0 && match.TryGetKnownSettlement(0,site,out var known,out _) &&
+                    (known.Owner<0 || match.IsHostile(0,known.Owner)))
+                {
+                    ExpandOrderSelection();
+                    if (match.QueueCapture(0,orderSelection,site)) RecordGarrisonEntryFeedback(site);
+                    return;
+                }
+            }
             int enemy, friendlyHero = -1;
             if (IsStrategicView)
             {

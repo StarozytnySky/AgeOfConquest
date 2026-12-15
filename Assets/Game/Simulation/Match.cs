@@ -1069,6 +1069,32 @@ namespace Aoc.Simulation
             if (!ClassicCombat.CanAttack(unit.ClassId) || HasExclusiveStructureAttack(unit.Id)) return;
             if (IsLifecycleCombatSuppressed(unit.Id)) { unit.AttackWindup = 0; unit.PendingAttackTarget = -1; return; }
             UnitSpec spec = GetUnitSpec(unit);
+            // HERO_IDLE searches armed targets in army sight. Explicit orders and
+            // concealed commanders remain authoritative; stagger the periodic search.
+            if (!benchmark && unit.ClassId==ClassicUnitClass.Hero && unit.TargetId<0 && unit.AttackWindup==0 &&
+                !unit.RitualHidden && unit.TrainingPartnerId<0 && !tacticalOwners.ContainsKey(unit.Id) &&
+                !captureOrders.ContainsKey(unit.Id) && !entryOrders.ContainsKey(unit.Id) && !caveTravelOwners.ContainsKey(unit.Id) &&
+                !IsChannelingRitual(unit.Id) && !learnOrders.ContainsKey(unit.Id) && !ruinOrders.ContainsKey(unit.Id) &&
+                unit.TacticalMode==TacticalOrderMode.None && unit.Position.Equals(unit.Destination))
+            {
+                int defensiveTarget=-1;
+                if (RecentlyAttacked(unit.Id,5*TicksPerSecond,out int attacker,out _) && TryGetUnit(attacker,out var aggressor) &&
+                    IsHostile(unit.Faction,aggressor.Faction) && CanSeeUnit(unit.Faction,aggressor) &&
+                    HeroPursuitInSight(unit.Id,aggressor))
+                    defensiveTarget=attacker;
+                else if (NativePlan!=null && (Tick+(long)unit.Id)%5==0)
+                {
+                    int candidateSlot=FindHeroSightTarget(unit.Id,true);
+                    if (candidateSlot>=0) defensiveTarget=units[candidateSlot].Id;
+                }
+                if (defensiveTarget>=0 && TryGetUnit(defensiveTarget,out UnitState defense))
+                {
+                    unit.TacticalMode=TacticalOrderMode.Engage;
+                    unit.TargetId=defense.Id;
+                    unit.Destination=defense.Position;
+                    unit.SquadMoveSpeed=0;
+                }
+            }
             // Move ignores hostiles until arrival; guards can strike while pursuing inside their anchor radius.
             bool guard = unit.TacticalMode == TacticalOrderMode.StandGround;
             // UNIT_STAND_POSITION waits while concealed rather than revealing itself.
@@ -1110,6 +1136,13 @@ namespace Aoc.Simulation
                 else
                     nearby = (Tick + unit.Id) % 5 == 0 ? FindEnemy(unit, TacticalSight(unit)) : unit.Cooldown == 0 ? FindEnemy(unit, spec.Range) : -1;
                 if (nearby >= 0) { unit.TargetId = units[nearby].Id; unit.Destination = units[nearby].Position; }
+                else if (unit.ClassId==ClassicUnitClass.Hero && unit.TacticalMode==TacticalOrderMode.Engage &&
+                    !tacticalOwners.ContainsKey(unit.Id) && unit.AttackWindup==0)
+                {
+                    unit.TacticalMode=TacticalOrderMode.None;
+                    unit.Destination=unit.TacticalDestination=unit.Position;
+                    if (followingHeroes.Contains(unit.Id)) dirtyHeroFormations.Add(unit.Id);
+                }
             }
             if (unit.AttackWindup > 0)
             {

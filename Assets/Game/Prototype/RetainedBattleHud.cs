@@ -173,11 +173,11 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Draw a distinct compact settlement marker without using the tactical hit proxy.</summary>
-        public void StrategicMarker(Rect rect, Color color, Texture2D portrait, bool selected)
+        public void StrategicMarker(Rect rect, Color color, Texture2D portrait, bool selected, bool transparent = false)
         {
             Box(rect,"");
             var box = boxes[boxIndex-1];
-            box.style.backgroundColor = new Color(.08f,.1f,.07f,.8f);
+            box.style.backgroundColor = transparent ? Color.clear : new Color(.08f,.1f,.07f,.8f);
             box.style.borderTopColor = box.style.borderBottomColor =
                 box.style.borderLeftColor = box.style.borderRightColor = selected ? Color.white : color;
             box.style.borderTopLeftRadius = box.style.borderTopRightRadius =

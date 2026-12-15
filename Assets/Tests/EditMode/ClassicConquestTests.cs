@@ -235,6 +235,31 @@ namespace Aoc.Tests
             Assert.That(match.SettlementAt(2).Loyalty,Is.EqualTo(100));
         }
 
+        /// <summary>A civilian on foot can claim an unowned food village by presence, not a capture command.</summary>
+        [TestCase(true)]
+        [TestCase(false)]
+        public void UnclaimedVillageAcceptsWalkingPeasant(bool spatial)
+        {
+            var store=new ManagedUnitStore();
+            using var match=new Match(unitStore:store,classicRules:true,useSpatialGrid:spatial);
+            var unit=store[1];
+            unit.ClassId=ClassicUnitClass.Peasant;
+            unit.Position=unit.Destination=match.SettlementAt(2).Position;
+            store[1]=unit;
+            Assert.That(match.SettlementAt(2).Owner,Is.EqualTo(-1));
+            match.Step();
+            Assert.That(match.SettlementAt(2).Owner,Is.EqualTo(0));
+            Assert.That(match.CaptureTarget(0,unit.Id),Is.EqualTo(-1));
+        }
+
+        /// <summary>Only the neutral authored proximity claim has the wider footprint allowance.</summary>
+        [TestCase(false,4500)]
+        [TestCase(true,8000)]
+        public void NeutralEconomicProximityRadius(bool authored,int expected)
+        {
+            Assert.That(Match.NeutralEconomicCaptureRadius(4500,authored),Is.EqualTo(expected));
+        }
+
         /// <summary>Two competing field factions cannot receive the same neutral village by iteration order.</summary>
         [Test]
         public void ContestedUnclaimedVillageRemainsNeutral()

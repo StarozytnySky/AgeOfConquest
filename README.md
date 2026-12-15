@@ -1,3 +1,9 @@
+# Age of Conquest — 0.6.7.16.61.10 (Classic strategic map, capture and formation candidate)
+
+Apply over 0.6.7.16.61.9; preserve `LocalClassicArt`. Strategic short-click navigation preserves unit selection and immediately returns to the tactical view, cave connections and hunger indicators are shown on the overview, and native settlement art is rendered there. Neutral economic sites have an expanded authored proximity capture check, hostile capture has accepted-order feedback, and idle heroes and AI have revised threat response and formation pacing. No new art export is required if the preceding fidelity pack is current. LocalArtFix remains integrated. With Unity closed rerun `py -3 tools/run-classic-acceptance.py --tests-only` and then `--final`. See [checkpoint](docs/ck/CK-0.6.7.16.61.10_STRATEGIC_CAPTURE_FORMATION_CHECKPOINT.md). Runtime, native visual parity and benchmark acceptance remain open.
+
+## Previous candidate — 0.6.7.16.61.9
+
 # Age of Conquest — 0.6.7.16.61.9 (Classic capture, selection and hero HUD candidate)
 
 Apply over 0.6.7.16.61.8 with LocalArtFix; preserve `LocalClassicArt`. Unclaimed village/outpost capture, live drag selection and grouped hero HUD, sprite-card picking, target feedback, direct hero commands, wheel hero cycling / Shift+wheel zoom and 0.5x–10x playback. Refresh the integrated `fidelity` pack for the two new native button roles: `py -3 tools/manage-ck-local-art.py update --source "$ck" --pack fidelity --force`. The earlier LocalArtFix is retained. With Unity closed rerun `py -3 tools/run-classic-acceptance.py --tests-only` and then `--final`. See [checkpoint](docs/ck/CK-0.6.7.16.61.9_CAPTURE_SELECTION_HERO_HUD_CHECKPOINT.md). Native runtime and visual parity remain open.

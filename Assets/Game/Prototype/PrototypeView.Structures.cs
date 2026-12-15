@@ -472,7 +472,7 @@ namespace Aoc.Prototype
             { ExpandOrderSelection(); if (match.QueueCatapultCrew(0,orderSelection,target)) return true; }
             if (target >= 0 && selection.Count > 0 && match.StructureAt(target).Kind == ClassicStructureKind.Shipyard &&
                 (match.StructureOwner(target) < 0 || match.IsHostile(0,match.StructureOwner(target))))
-            { ExpandOrderSelection(); if (match.QueueCapture(0,orderSelection,match.StructureAt(target).Site)) return true; }
+            { ExpandOrderSelection(); int site=match.StructureAt(target).Site; if (match.QueueCapture(0,orderSelection,site)) { RecordGarrisonEntryFeedback(site); return true; } }
             if (target >= 0 && selection.Count > 0 &&
                 (match.StructureAt(target).Kind == ClassicStructureKind.SettlementCenter ||
                  match.StructureAt(target).Site >= 0 && ClassicEconomy.IsOutpost(match.SettlementAt(match.StructureAt(target).Site).Kind)))
@@ -486,7 +486,7 @@ namespace Aoc.Prototype
                     bool attack = Keyboard.current != null && (Keyboard.current.leftAltKey.isPressed || Keyboard.current.rightAltKey.isPressed);
                     if (attack && match.QueueStructureAttack(0,orderSelection,target)) return true;
                     bool accepted = match.QueueCapture(0,orderSelection,center.Site);
-                    RecordOrderFeedback(center.Position,accepted);
+                    if (accepted) RecordGarrisonEntryFeedback(center.Site); else RecordOrderFeedback(center.Position,false);
                     // A rejected capture must not silently turn into a destructive attack.
                     return true;
                 }

@@ -27,6 +27,14 @@ namespace Aoc.Simulation
         private int CaptureRadiusAt(int site) => NativePlan != null &&
             ClassicEconomy.IsOutpost(settlements[site].Kind) ? Math.Max(ClassicCaptureRadius, 8000) : ClassicCaptureRadius;
 
+        /// <summary>Neutral economic buildings can be claimed from their walkable surroundings,
+        /// not only from the potentially blocked center of the original sprite.</summary>
+        internal static int NeutralEconomicCaptureRadius(int ordinaryRadius,bool authored) =>
+            authored ? Math.Max(ordinaryRadius,8000) : ordinaryRadius;
+
+        private static bool IsNeutralEconomicSite(SettlementState site) =>
+            site.Owner<0 && (site.Kind==SettlementKind.Village || ClassicEconomy.IsOutpost(site.Kind));
+
         /// <summary>Choose a free authored approach without removing any source collision bits.</summary>
         private bool TryCaptureApproach(Position origin, int site, out Position approach, bool useOutpostPerimeter = true)
         {
@@ -230,11 +238,13 @@ namespace Aoc.Simulation
             for (int i = 0; i < settlements.Count; i++)
             {
                 SettlementState site = settlements[i];
-                int radius = CaptureRadiusAt(i);
-                int presence = useSpatialGrid ? grid.Presence(units, site.Position, radius) : LocalCapturePresence(site.Position, radius);
+                bool neutralEconomic=IsNeutralEconomicSite(site);
+                int radius = neutralEconomic ? NeutralEconomicCaptureRadius(CaptureRadiusAt(i),NativePlan!=null) : CaptureRadiusAt(i);
+                int presence = useSpatialGrid ? grid.Presence(units, site.Position, radius, includePeasants:neutralEconomic) :
+                    LocalCapturePresence(site.Position, radius,includePeasants:neutralEconomic);
                 // Unclaimed economic settlements do not need a loyalty siege. Resolve only
                 // unambiguous presence, with the same eligible field classes for either player or AI.
-                if (site.Owner < 0 && (site.Kind == SettlementKind.Village || ClassicEconomy.IsOutpost(site.Kind)) &&
+                if (neutralEconomic &&
                     presence != 0 && (presence & (presence - 1)) == 0 &&
                     (uprisingPresence == null || uprisingPresence[i] == 0))
                 {
@@ -277,12 +287,12 @@ namespace Aoc.Simulation
             }
             if (VictoryRule == ClassicVictoryRule.HomeCapture) UpdateHomeVictory();
         }
-        private int LocalCapturePresence(Position position, int radius)
+        private int LocalCapturePresence(Position position, int radius,bool includePeasants=false)
         {
             int presence = 0;
             for (int i = 0; i < units.Count; i++)
             {
-                UnitState u = units[i]; if (u.OnField && !IsWaterUnit(u.ClassId) && !IsWildlife(u.ClassId) && u.ClassId != ClassicUnitClass.Wagon && u.ClassId != ClassicUnitClass.Peasant && u.Position.DistanceSquared(position) <= (long)radius * radius) presence |= 1 << u.Faction;
+                UnitState u = units[i]; if (u.OnField && !IsWaterUnit(u.ClassId) && !IsWildlife(u.ClassId) && u.ClassId != ClassicUnitClass.Wagon && (includePeasants || u.ClassId != ClassicUnitClass.Peasant) && u.Position.DistanceSquared(position) <= (long)radius * radius) presence |= 1 << u.Faction;
 
             }
             return presence;
@@ -395,11 +405,20 @@ namespace Aoc.Simulation
                 foreach (int id in army) if (heroSquads.Commander(id) < 0) unassigned.Add(id);
                 TryQueueHeroAttachFromSelection(faction, hero, unassigned);
             }
-            // Defend any owned stronghold against a visible field threat before expanding.
+            // Defend any owned stronghold or nearby field army before resuming expansion.
             int threat = -1; long threatDistance = 16000L * 16000;
-            if (home >= 0) for (int i = 0; i < units.Count; i++)
+            Position fieldOrigin=hero>=0 && TryGetUnit(hero,out var fieldHero) ? fieldHero.Position : units[unitSlots[army[0]]].Position;
+            const int FieldDefenseRadius=12000;
+            for (int i = 0; i < units.Count; i++)
             {
                 UnitState u = units[i]; if (!u.OnField || !IsHostile(faction, u.Faction) || !CanSeeUnit(faction, u)) continue;
+                if (HasNativeAttackValue(u))
+                {
+                    long distance=u.Position.DistanceSquared(fieldOrigin);
+                    if (distance<=(long)FieldDefenseRadius*FieldDefenseRadius &&
+                        (distance<threatDistance || distance==threatDistance && (threat<0 || u.Id<threat)))
+                    { threat=u.Id; threatDistance=distance; }
+                }
                 foreach (int site in ownedStrongholds)
                 {
                     long distance = u.Position.DistanceSquared(settlements[site].Position);
@@ -410,7 +429,9 @@ namespace Aoc.Simulation
             if (threat >= 0)
             {
                 var defenders = new List<int>();
-                foreach (int id in army) if (aiDefenseTarget != threat || GetTacticalMode(faction, id) == TacticalOrderMode.None) defenders.Add(id);
+                foreach (int id in army)
+                    if (aiDefenseTarget!=threat || GetTacticalMode(faction,id)==TacticalOrderMode.None ||
+                        CaptureTarget(faction,id)>=0) defenders.Add(id);
                 if (defenders.Count > 0) QueueTacticalAttack(faction, defenders, threat, hero: defenders.Contains(hero) ? hero : -1);
                 aiDefenseTarget = threat; return;
             }

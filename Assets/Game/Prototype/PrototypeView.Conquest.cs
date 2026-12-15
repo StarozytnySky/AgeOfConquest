@@ -577,16 +577,15 @@ namespace Aoc.Prototype
             if (pendingCapture)
             {
                 pendingCapture = false; int site = PickKnownSettlement(screen);
-                if (site >= 0) { ExpandOrderSelection(); match.QueueCapture(0, orderSelection, site); }
+                if (site >= 0) { ExpandOrderSelection(); if (match.QueueCapture(0, orderSelection, site)) RecordGarrisonEntryFeedback(site); }
                 return true;
             }
             if (!contextual || pendingExplore) return false;
             if (!IsStrategicView && selection.Count > 0)
             {
-                Vector2 cavePoint = BattleLayout.PanelPoint(screen);
-                for (int i = 0; i < match.CaveCount; i++)
-                    if (match.CanSeeCave(0, i) && GroundItemRect(new GroundItem { Position = match.CaveAt(i).Position }).Contains(cavePoint))
-                    { ExpandOrderSelection(); match.QueueCaveTravel(0, orderSelection, i); return true; }
+                int cave = PickTacticalCave(screen);
+                if (cave >= 0)
+                { ExpandOrderSelection(); match.QueueCaveTravel(0, orderSelection, cave); return true; }
                 if (enemy < 0 && match.HasPlayerResearch(0, "Help Sacrifice"))
                 {
                     int caster = PickUnit(screen, 0, preciseOrder: true);
@@ -651,7 +650,7 @@ namespace Aoc.Prototype
                 }
                 if (site >= 0 && match.TryGetKnownSettlement(0, site, out SettlementState target, out _) &&
                     (target.Owner < 0 || match.IsHostile(0, target.Owner)))
-                { ExpandOrderSelection(); RecordOrderFeedback(target.Position,match.QueueCapture(0, orderSelection, site)); return true; }
+                { ExpandOrderSelection(); if (match.QueueCapture(0, orderSelection, site)) RecordGarrisonEntryFeedback(site); return true; }
             }
             return false;
         }
@@ -669,17 +668,38 @@ namespace Aoc.Prototype
                 title,11*BattleLayout.Scale,true);
         }
 
+        /// <summary>Use native cave pixels when present, with a small fallback only for missing artwork.</summary>
+        private int PickTacticalCave(Vector2 screen)
+        {
+            if (IsStrategicView || IsOverHud(screen)) return -1;
+            for (int i=0;i<match.CaveCount;i++)
+            {
+                if (!match.CanSeeCave(0,i)) continue;
+                var cave=match.CaveAt(i);
+                bool hit=classicSettlements?.UsesLocalMapObjects == true
+                    ? classicSettlements.HitCave(view,chunkRenderer,cave,screen)
+                    : GroundItemRect(new GroundItem { Position=cave.Position }).Contains(BattleLayout.PanelPoint(screen));
+                if (hit) return i;
+            }
+            return -1;
+        }
+
+        private int HoveredTacticalCave() => Mouse.current == null || match == null || dragging
+            ? -1 : PickTacticalCave(Mouse.current.position.ReadValue());
+
         private void DrawConquestHud()
         {
             if (!UsesClassicGameplay) return;
             float s = BattleLayout.Scale;
-            if (!IsStrategicView) for (int i = 0; i < match.CaveCount; i++)
-            {
-                if (!match.CanSeeCave(0, i)) continue;
-                Rect rect = GroundItemRect(new GroundItem { Position = match.CaveAt(i).Position });
-                if (rect.width <= 0 || IsOverHud(new Vector2(rect.center.x, Screen.height - rect.center.y))) continue;
-                battleHud.Box(rect, "Cave");
-            }
+            // Native cave art needs no permanent text label. Missing art retains a compact visual marker.
+            if (!IsStrategicView && classicSettlements?.UsesLocalMapObjects != true)
+                for (int i=0;i<match.CaveCount;i++)
+                {
+                    if (!match.CanSeeCave(0,i)) continue;
+                    Rect rect=GroundItemRect(new GroundItem { Position=match.CaveAt(i).Position });
+                    if (rect.width<=0 || IsOverHud(new Vector2(rect.center.x,Screen.height-rect.center.y))) continue;
+                    battleHud.StrategicMarker(new Rect(rect.center.x-5*s,rect.center.y-5*s,10*s,10*s),Color.gray,null,HoveredTacticalCave()==i);
+                }
             if (!IsStrategicView) for (int i = 0; i < match.RuinCount; i++)
             {
                 if (!match.CanSeeRuin(0, i)) continue;

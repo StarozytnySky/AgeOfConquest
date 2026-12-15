@@ -281,6 +281,23 @@ namespace Aoc.Tests
             Assert.That(match.GetTacticalMode(0, 1), Is.EqualTo(TacticalOrderMode.Patrol));
         }
 
+        /// <summary>An idle hero reacts to a visible attacker beyond immediate melee range.</summary>
+        [Test]
+        public void IdleHeroRespondsToRecordedThreat()
+        {
+            var store=new ManagedUnitStore();
+            using var match=new Match(classicRules:true,unitStore:store);
+            UnitState hero=store[0], enemy=store[9];
+            hero.Position=hero.Destination=new Position(0,0);
+            enemy.Position=enemy.Destination=new Position(3000,0);
+            store[0]=hero; store[9]=enemy;
+            typeof(Match).GetMethod("RecordHeroThreat",System.Reflection.BindingFlags.Instance |
+                System.Reflection.BindingFlags.NonPublic).Invoke(match,new object[]{hero,enemy.Id});
+            match.Step();
+            Assert.That(match.UnitAt(0).TargetId,Is.EqualTo(enemy.Id));
+            Assert.That(match.GetTacticalMode(0,hero.Id),Is.EqualTo(TacticalOrderMode.Engage));
+        }
+
         /// <summary>Move ignores an adjacent enemy while attack-move acquires it; stand-ground never pursues beyond its anchor radius.</summary>
         [TestCase(TacticalOrderMode.Move, 500, false)]
         [TestCase(TacticalOrderMode.AttackMove, 4000, true)]

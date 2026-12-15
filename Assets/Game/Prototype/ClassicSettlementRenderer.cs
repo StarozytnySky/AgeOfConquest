@@ -513,6 +513,21 @@ namespace Aoc.Prototype
         internal bool TryCampArt(out Texture2D texture,out Rect uv,out float aspect) =>
             TryAtlasCrop(local,LocalClassicArchitecturePack.TeutonCampIndex,out texture,out uv,out aspect);
 
+        internal bool TryCaveArt(ClassicCaveFacing facing,out Texture2D texture,out Rect uv,out float aspect) =>
+            TryAtlasCrop(local,facing == ClassicCaveFacing.SouthWest ? LocalClassicArchitecturePack.CaveSouthWestIndex :
+                LocalClassicArchitecturePack.CaveSouthEastIndex,out texture,out uv,out aspect);
+
+        /// <summary>Test the visible native cave body using its exact alpha mask.</summary>
+        internal bool HitCave(Camera camera,ChunkTerrainRenderer chunks,ClassicCaveDefinition cave,Vector2 point)
+        {
+            if (!UsesLocalMapObjects || chunks == null || !chunks.IsVisible(cave.Position)) return false;
+            var entry=local.At(cave.Facing == ClassicCaveFacing.SouthWest ? LocalClassicArchitecturePack.CaveSouthWestIndex :
+                LocalClassicArchitecturePack.CaveSouthEastIndex);
+            Vector3 center=new Vector3(cave.Position.X/1000f,chunks.GroundHeight(cave.Position),cave.Position.Z/1000f);
+            return HitBuildingCard(camera,entry.Matrix(center+Vector3.up*bodyLift,camera,EffectivePixelsPerUnit),
+                point,local.HitMask,entry.Frame(local.Width,local.Height),out _);
+        }
+
         private static bool TryAtlasCrop(LocalClassicArchitecturePack pack,int index,out Texture2D texture,out Rect uv,out float aspect)
         {
             texture=null; uv=default; aspect=1f;
@@ -544,7 +559,7 @@ namespace Aoc.Prototype
                 highlightedStructure < 0 && highlightedSite >= 0 && site == highlightedSite) ? -1f : 0f;
 
         internal void Render(Match match, Camera camera, ChunkTerrainRenderer chunks, bool strategic, float spriteDepthScale = 1f, bool reducedMotion = false,
-            int selectedStructure = -1,int selectedSite = -1,int flashSite = -1)
+            int selectedStructure = -1,int selectedSite = -1,int flashSite = -1,int hoverCave = -1)
         {
             VisibleCount = VisibleDirectionalWallCount = VisibleServiceCount = VisibleGateCount = VisibleOpenGateCount = VisibleNativeDecorCount = VisibleAnimatedFishCount = VisibleAnimatedWreckCount = VisibleAnimatedVegetationCount = 0;
             int count=0, shadowCount=0;
@@ -553,9 +568,9 @@ namespace Aoc.Prototype
             buildingPickCards.Clear(); pickableStructures.Clear(); pickableSites.Clear();
             highlightedStructure=selectedStructure; highlightedSite=selectedSite;
             flashingSite = -1; flashingStructure = -1;
+            if (strategic && !match.ClassicRules) return;
             if (flashSite >= 0 && match.TryGetKnownSettlement(0,flashSite,out _,out bool visible) && visible)
             { flashingSite = flashSite; flashingStructure = match.SettlementCenterAt(flashSite); }
-            if (strategic) return;
             for (int i = 0; i < match.SettlementCount; i++)
             {
                 if (!Handles(i) || nativeVillageSlots != null && nativeVillageSlots[i] >= 0 || !match.TryGetKnownSettlement(0, i, out SettlementState state, out bool current) ||
@@ -609,9 +624,9 @@ namespace Aoc.Prototype
             FlushFortifications(camera,spriteDepthScale,count,shadowCount);
             RenderCenterLayers(match,camera,chunks,spriteDepthScale);
             RenderFortifications(match,camera,chunks,spriteDepthScale);
-            RenderMapObjects(match,camera,chunks,spriteDepthScale);
+            RenderMapObjects(match,camera,chunks,spriteDepthScale,hoverCave);
             RenderServices(match,camera,chunks,spriteDepthScale);
-            RenderNativeDecor(match,camera,chunks,spriteDepthScale,reducedMotion);
+            RenderNativeDecor(match,camera,chunks,spriteDepthScale,reducedMotion || strategic);
         }
 
         /// <summary>Render the already exported independent original fortification cards in bounded batches.</summary>
@@ -1126,7 +1141,7 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Render visible original cave entrances and Teuton camps in the same bounded sprite batches.</summary>
-        private void RenderMapObjects(Match match, Camera camera, ChunkTerrainRenderer chunks, float depthScale)
+        private void RenderMapObjects(Match match, Camera camera, ChunkTerrainRenderer chunks, float depthScale,int hoverCave)
         {
             if (!UsesLocalMapObjects) return;
             int count = 0, shadows = 0;
@@ -1142,20 +1157,20 @@ namespace Aoc.Prototype
                 var cave = match.CaveAt(i);
                 int slot = cave.Facing == ClassicCaveFacing.SouthWest ? LocalClassicArchitecturePack.CaveSouthWestIndex :
                     LocalClassicArchitecturePack.CaveSouthEastIndex;
-                AddMapObject(cave.Position, slot, camera, chunks, depthScale, ref count, ref shadows);
+                AddMapObject(cave.Position, slot, camera, chunks, depthScale, ref count, ref shadows,i == hoverCave);
             }
             FlushFortifications(camera,depthScale,count,shadows);
         }
 
         /// <summary>Keep object placement anchored at the simulation position and respect chunk residency.</summary>
-        private void AddMapObject(Position position, int slot, Camera camera, ChunkTerrainRenderer chunks, float depthScale, ref int count, ref int shadows)
+        private void AddMapObject(Position position, int slot, Camera camera, ChunkTerrainRenderer chunks, float depthScale, ref int count, ref int shadows,bool highlighted = false)
         {
             if (!chunks.IsVisible(position)) return;
             var center = new Vector3(position.X / 1000f, chunks.GroundHeight(position), position.Z / 1000f);
             var entry = local.At(slot);
             cards[count] = entry.Matrix(center + Vector3.up * bodyLift, camera, EffectivePixelsPerUnit);
             frames[count] = entry.Frame(local.Width, local.Height);
-            tints[count++] = new Vector4(1,1,1,0);
+            tints[count++] = new Vector4(1,1,1,highlighted ? -1f : 0f);
             if (shadowAtlas != null && slot < shadowAtlas.Data.entries.Length && camera.transform.forward.y < -.05f)
             {
                 shadowCards[shadows] = LocalClassicShadowPack.GroundMatrix(shadowAtlas.Data.entries[slot],

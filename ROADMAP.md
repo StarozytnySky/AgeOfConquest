@@ -1,7 +1,11 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.16.61.9 (Classic neutral capture, live selection and hero HUD candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.7.16.61.10 (Classic strategic map, capture and formation candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
+
+## 0.6.7.16.61.10 — Strategic map, capture and formation acceptance fixes
+
+Strategic short-click camera navigation no longer clears the selected army and exits the overview immediately; native architecture and walls render on the overview, with cave endpoints, linked-exit hover and own hungry-army markers. Neutral economic capture includes eligible peasants and a candidate wider authored proximity radius; owner indicators update, and accepted explicit capture requests flash the target. Idle hero threat response, local AI defence and front-rank formation pacing are revised. Nine NUnit cases authored, 358/358 Python tooling tests passed; C# compilation, playtests, map rendering cost, native formation fidelity and final benchmarks remain open. No new roadmap package, no new artwork required; LocalArtFix retained. See `docs/ck/CK-0.6.7.16.61.10_STRATEGIC_CAPTURE_FORMATION_CHECKPOINT.md`.
 
 ## Local art manager maintenance (.61.8 tooling-only fix)
 

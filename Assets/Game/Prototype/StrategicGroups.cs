@@ -18,7 +18,7 @@ namespace Aoc.Prototype
 
         public struct Group
         {
-            public int Count, Selected, Representative;
+            public int Count, Selected, Representative, Hungry;
             public long SumX, SumZ;
             public int Faction;
             public Vector3 Center => Count == 0 ? Vector3.zero : new Vector3((float)(SumX / (double)Count / 1000), 5f, (float)(SumZ / (double)Count / 1000));
@@ -69,6 +69,7 @@ namespace Aoc.Prototype
             group.Count++;
             LivingCount++;
             if (selected) group.Selected++;
+            if (ClassicSupply.FoodCapacity(unit.ClassId)>0 && unit.Food<ClassicSupply.MealFood) group.Hungry++;
             group.SumX += unit.Position.X;
             group.SumZ += unit.Position.Z;
         }

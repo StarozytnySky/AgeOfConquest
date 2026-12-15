@@ -99,6 +99,14 @@ namespace Aoc.Simulation
                 dx * heading.X + dz * heading.Z > 0;
         }
 
+        /// <summary>Check whether a nominal front rank is lagging behind the commander along the march axis.</summary>
+        internal static bool FrontRankBehindCommander(Position member,Position leader,Position slot,Position next,Position heading)
+        {
+            long slotForward=((long)slot.X-next.X)*heading.X+((long)slot.Z-next.Z)*heading.Z;
+            long memberForward=((long)member.X-leader.X)*heading.X+((long)member.Z-leader.Z)*heading.Z;
+            return slotForward>0 && memberForward<0;
+        }
+
         /// <summary>Keep a moving formation without making the commander wait for exact slot assembly.
         /// Followers steer independently where the local formation slot is obstructed.
         /// A modest march-speed reserve allows slower members to catch up on clear ground.</summary>
@@ -116,7 +124,7 @@ namespace Aoc.Simulation
                 bool arrived = leader.Position.Equals(leader.Destination);
                 bool moving = leader.AttackWindup == 0 && !gateApproachUnits.Contains(leader.Id) &&
                     movementInput[leaderSlot].Speed > 0;
-                bool needsCatchup = false;
+                bool needsCatchup = false, frontBehind=false, allArrived=arrived;
                 Position next = MovementKernel.Advance(movementInput[leaderSlot]);
                 moving &= !next.Equals(leader.Position);
                 if (moving)
@@ -127,22 +135,28 @@ namespace Aoc.Simulation
                 {
                     if (!TryMarchUnit(march, march.Ids[i], out _, out UnitState member)) continue;
                     count++;
+                    allArrived &= member.Position.Equals(member.Destination);
                     if (!moving || member.AttackWindup > 0 || InStructureAttackRange(member) || gateApproachUnits.Contains(member.Id)) continue;
                     Position slot = MarchSlot(march, leader, member, next);
                     // Do not slow the commander for members separated by walls or distant routes.
                     int separation = HeroFormationGeometry.FormationRadius(leader, NativePlan != null) +
                         HeroFormationGeometry.FormationRadius(member, NativePlan != null);
-                    if (!needsCatchup && NeedsLocalCatchup(member.Position, slot, march.Heading, separation) &&
-                        CanAssembleAt(next, slot) && CanAssembleAt(member.Position, slot))
-                        needsCatchup = true;
+                    if (NeedsLocalCatchup(member.Position,slot,march.Heading,separation) &&
+                        CanAssembleAt(next,slot) && CanAssembleAt(member.Position,slot))
+                    {
+                        needsCatchup=true;
+                        // Front ranks should be ahead of the leader, not merely behind a distant slot.
+                        // A bounded slowdown, rather than a hard wait, lets the rank recover without gridlock.
+                        if (FrontRankBehindCommander(member.Position,leader.Position,slot,next,march.Heading)) frontBehind=true;
+                    }
                 }
-                if (count < 2 || arrived) { finishedMarches.Add(pair.Key); continue; }
+                if (count<2 || allArrived) { finishedMarches.Add(pair.Key); continue; }
                 if (!moving) continue;
 
                 if (needsCatchup)
                 {
                     MovementInput input = movementInput[leaderSlot];
-                    input.Speed = Math.Max(1, input.Speed * 3 / 4);
+                    input.Speed = Math.Max(1,frontBehind ? input.Speed/2 : input.Speed*3/4);
                     movementInput[leaderSlot] = input;
                     next = MovementKernel.Advance(input);
                 }

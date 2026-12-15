@@ -1,5 +1,6 @@
 using Aoc.Simulation;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace Aoc.Prototype
 {
@@ -70,12 +71,76 @@ namespace Aoc.Prototype
             float radius=StrategicMarkerRadius(state.Kind);
             Rect rect=new Rect(point.x-radius,point.y-radius,radius*2,radius*2);
             Color owner=current && state.Owner>=0 ? ClassicPlayerColors.At(match,state.Owner) : Color.black;
-            battleHud.StrategicMarker(rect,owner,null,selectedSettlement==site);
+            bool detailed=classicSettlements!=null && classicSettlements.HasSiteCard(site);
+            battleHud.StrategicMarker(rect,owner,null,selectedSettlement==site || FlashingHolderSite==site,detailed);
+            if (detailed) return;
             if (classicSettlements!=null && classicSettlements.TryStrategicSiteArt(site,state.Kind,out Texture2D texture,out Rect uv,out float aspect))
                 battleHud.AtlasIcon(new Rect(rect.x+2,rect.y+2,Mathf.Max(1,rect.width-4),Mathf.Max(1,rect.height-4)),texture,uv,aspect);
             else
                 battleHud.Icon(new Rect(rect.x+2,rect.y+2,Mathf.Max(1,rect.width-4),Mathf.Max(1,rect.height-4)),
                     localHud?.Get("portrait-"+SettlementPortraitKey(state)));
+        }
+
+        /// <summary>Draw all authored cave endpoints on the overview and emphasize the directed linked exit on hover.</summary>
+        private void DrawStrategicCaves(ClassicBattleLayout layout,Rect area)
+        {
+            float radius=9f*layout.Scale;
+            Vector2 mouse=Mouse.current!=null ? layout.PanelPoint(Mouse.current.position.ReadValue()) : new Vector2(-1,-1);
+            int hovered=-1;
+            float best=radius*radius;
+            for (int i=0;i<match.CaveCount;i++)
+            {
+                Vector3 p=view.WorldToScreenPoint(ToWorld(match.CaveAt(i).Position));
+                Vector2 center=layout.PanelPoint(new Vector2(p.x,p.y));
+                float distance=(mouse-center).sqrMagnitude;
+                if (p.z>0 && area.Contains(center) && distance<=best)
+                { best=distance; hovered=i; }
+            }
+            int linked=hovered>=0 ? match.CaveAt(hovered).Destination : -1;
+            if (linked>=0 && linked<match.CaveCount && linked!=hovered)
+            {
+                Vector3 a=view.WorldToScreenPoint(ToWorld(match.CaveAt(hovered).Position));
+                Vector3 b=view.WorldToScreenPoint(ToWorld(match.CaveAt(linked).Position));
+                Vector2 from=layout.PanelPoint(new Vector2(a.x,a.y)), to=layout.PanelPoint(new Vector2(b.x,b.y));
+                battleHud.WorldLine(from,to,Mathf.Max(2,2*layout.Scale),Color.black);
+                battleHud.WorldLine(from,to,Mathf.Max(1,layout.Scale),Color.cyan);
+                Vector2 direction=(to-from).normalized, normal=new Vector2(-direction.y,direction.x);
+                Vector2 tip=to-direction*radius;
+                battleHud.WorldLine(tip-direction*radius+normal*radius*.5f,tip,2*layout.Scale,Color.cyan);
+                battleHud.WorldLine(tip-direction*radius-normal*radius*.5f,tip,2*layout.Scale,Color.cyan);
+            }
+            for (int i=0;i<match.CaveCount;i++)
+            {
+                var cave=match.CaveAt(i);
+                Vector3 p=view.WorldToScreenPoint(ToWorld(cave.Position));
+                Vector2 center=layout.PanelPoint(new Vector2(p.x,p.y));
+                if (p.z<=0 || !area.Contains(center)) continue;
+                float size=radius*(i==hovered || i==linked ? 1.4f : 1f);
+                Rect rect=new Rect(center.x-size,center.y-size,2*size,2*size);
+                battleHud.StrategicMarker(rect,i==linked?Color.cyan:i==hovered?Color.white:Color.gray,null,i==hovered);
+                if (classicSettlements!=null && classicSettlements.TryCaveArt(cave.Facing,out var texture,out Rect uv,out float aspect))
+                    battleHud.AtlasIcon(new Rect(rect.x+2,rect.y+2,Mathf.Max(1,rect.width-4),Mathf.Max(1,rect.height-4)),texture,uv,aspect);
+            }
+        }
+
+        /// <summary>Draw one hunger warning per visible owned strategic unit bucket, not one retained object per soldier.</summary>
+        private void DrawStrategicHunger(ClassicBattleLayout layout,Rect area)
+        {
+            var groups=strategicRenderer.Groups;
+            for (int key=0;key<groups.Capacity;key++)
+            {
+                var group=groups.At(key);
+                if (group.Count==0 || group.Hungry==0 || group.Faction!=0) continue;
+                Vector3 p=view.WorldToScreenPoint(strategicRenderer.MarkerCenter(group,view));
+                Vector2 center=layout.PanelPoint(new Vector2(p.x,p.y));
+                if (p.z<=0 || !area.Contains(center)) continue;
+                float size=14f*layout.Scale;
+                Rect rect=new Rect(center.x-size*.5f,center.y-size-7*layout.Scale,size,size);
+                battleHud.StrategicMarker(rect,new Color(1f,.72f,.22f),null,false);
+                var food=localHud?.Get("stat-food");
+                if (food!=null) battleHud.Icon(new Rect(rect.x+2,rect.y+2,size-4,size-4),food);
+                else battleHud.Label(rect,"!",11*layout.Scale,true);
+            }
         }
 
         /// <summary>Show visible field HP, map navigation footprint, and owned supply routes using one clipped overlay.</summary>
@@ -122,6 +187,8 @@ namespace Aoc.Prototype
                     if (classicSettlements!=null && classicSettlements.TryCampArt(out var tex,out Rect uv,out float aspect))
                         battleHud.AtlasIcon(new Rect(rect.x+2,rect.y+2,Mathf.Max(1,rect.width-4),Mathf.Max(1,rect.height-4)),tex,uv,aspect);
                 }
+                DrawStrategicCaves(layout,area);
+                DrawStrategicHunger(layout,area);
                 // Project the saved tactical viewport, not the current overview camera's footprint.
                 Rect tactical=Rect.MinMaxRect(0,layout.Bottom.height/layout.Height,1,1-layout.Top.height/layout.Height);
                 Vector2 first=default, previous=default;
@@ -166,6 +233,20 @@ namespace Aoc.Prototype
                     }
                 }
             }
+            if (!IsStrategicView && match.ClassicRules)
+                for (int site=0;site<match.SettlementCount;site++)
+                {
+                    if (!match.TryGetKnownSettlement(0,site,out var owned,out bool current) || !current || owned.Owner<0 ||
+                        owned.Kind!=SettlementKind.Village && !ClassicEconomy.IsOutpost(owned.Kind) ||
+                        chunkRenderer!=null && !chunkRenderer.IsVisible(owned.Position)) continue;
+                    Vector3 p=view.WorldToScreenPoint(ToWorld(owned.Position));
+                    Vector2 center=layout.PanelPoint(new Vector2(p.x,p.y));
+                    if (p.z<=0 || !area.Contains(center) || IsOverHud(new Vector2(p.x,p.y))) continue;
+                    float size=6*layout.Scale;
+                    Rect flag=new Rect(center.x-size*.5f,center.y+4*layout.Scale,size,size);
+                    battleHud.WorldRect(Rect.MinMaxRect(flag.xMin-1,flag.yMin-1,flag.xMax+1,flag.yMax+1),Color.black);
+                    battleHud.WorldRect(flag,ClassicPlayerColors.At(match,owned.Owner));
+                }
             battleHud.FlushWorldOverlay(area);
 
             void DrawHealth(Vector3 origin,int health,int maximum,bool hostile,bool hero,int unitId=-1)

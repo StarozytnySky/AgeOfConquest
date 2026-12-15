@@ -102,6 +102,23 @@ namespace Aoc.Tests
             Assert.That(groups.At(key).Count, Is.Zero);
         }
 
+        /// <summary>Only living food-consuming troops without rations create a strategic hunger warning.</summary>
+        [Test]
+        public void HungerIsAggregatedWithoutCountingTransport()
+        {
+            var groups=new StrategicGroups(-48000,-32000,48000,32000);
+            var unit=new UnitState { Health=100,Id=1,ClassId=ClassicUnitClass.GSwordsman,Food=0 };
+            int key=groups.Key(unit);
+            groups.Add(unit,false);
+            unit.Id=2; unit.Food=1; groups.Add(unit,false);
+            unit.Id=3; unit.ClassId=ClassicUnitClass.Wagon; unit.Food=0; groups.Add(unit,false);
+            unit.Id=4; unit.ClassId=ClassicUnitClass.GSwordsman; unit.Health=0; groups.Add(unit,false);
+            Assert.That(groups.At(key).Count,Is.EqualTo(3));
+            Assert.That(groups.At(key).Hungry,Is.EqualTo(1));
+            groups.Clear();
+            Assert.That(groups.At(key).Hungry,Is.Zero);
+        }
+
         /// <summary>Large synthetic armies remain bounded by cell count, not the number of units.</summary>
         [TestCase(20000)]
         [TestCase(50000)]
