@@ -162,7 +162,9 @@ namespace Aoc.Prototype
         /// <summary>Cancel local targeting only; never clear simulation orders already queued.</summary>
         public bool TryCancelHudTarget()
         {
-            if (!HasPendingHudTarget) return false;
+            bool holderSelected = holderSelectionSite >= 0;
+            if (holderSelected) ClearHolderSelection();
+            if (!HasPendingHudTarget) return holderSelected;
             pendingLearn = pendingEnter = pendingCapture = pendingExplore = pendingCatapult = pendingWrath = false;
             pendingRitual = null; pendingScoutSite = -1;
             pendingTactical = TacticalOrderMode.None; pendingTransport = TransportAction.None;
@@ -739,7 +741,7 @@ namespace Aoc.Prototype
                 fogRenderer?.Mask, fogRenderer == null ? Vector4.zero : fogRenderer.Bounds);
             territoryRenderer?.Render(view);
             classicSettlements?.Render(match, view, chunkRenderer, IsStrategicView, spriteDepthScale, preferences.reduceEnvironmentEffects || stressUnits >= 2,
-                HasStructureSelection ? selectedStructure : -1, selection.Count==0 && !HasStructureSelection ? selectedSettlement : -1);
+                HasStructureSelection ? selectedStructure : -1, selection.Count==0 && !HasStructureSelection ? selectedSettlement : -1, FlashingHolderSite);
             long renderStart = System.Diagnostics.Stopwatch.GetTimestamp();
             float movementAlpha = MovementPresentationAlpha;
             spriteRenderer?.Render(match, selectedIds, view, chunkRenderer, IsStrategicView, spriteDepthScale, classicSettlements?.UsesServiceLayers == true, preferences.reduceEnvironmentEffects || stressUnits >= 2, combatEffectPreview, environmentMotionPreview, movementAlpha);
@@ -1660,6 +1662,7 @@ namespace Aoc.Prototype
 
         private void SelectAt(Vector2 point, bool additive)
         {
+            ClearHolderSelection();
             selectedStonehenge = -1; pendingScoutSite = -1; ClearItemTarget(); pendingLearn = pendingEnter = pendingCapture = pendingExplore = pendingCatapult = false; pendingRitual = null;
             selectedStructure = -1; researchOpen = false;
             if (!additive) { selection.Clear(); selectedSettlement = -1; }
@@ -1726,6 +1729,7 @@ namespace Aoc.Prototype
 
         private void IssueOrder(Vector2 screen)
         {
+            if (HandleSelectedHolderExit(screen)) return;
             if (pendingScoutSite >= 0)
             {
                 int site = pendingScoutSite; pendingScoutSite = -1;
@@ -2046,6 +2050,7 @@ namespace Aoc.Prototype
             RefreshTerrainChunks();
             fogRenderer?.Refresh();
             if (TerritoryOverlayVisible) territoryRenderer.Refresh();
+            ResolveHolderExitSelection();
             if (IsStrategicView && !strategicDirty && strategicTick == match.Tick) return;
             selection.RemoveAll(id => !match.TryGetUnit(id, out UnitState unit) || !match.CanControlUnit(0,unit));
             selectedIds.Clear();
@@ -2405,17 +2410,18 @@ namespace Aoc.Prototype
                 DrawNativeRecruitCards(layout,siteId,(SettlementService)service);
             else if (service == -1 && (Match.IsTownHall(site.Kind) || ClassicEconomy.IsOutpost(site.Kind)))
             {
-                int count = match.GarrisonCount(0,siteId);
+                RefreshHolderCards(siteId);
+                int count = holderCards.Count;
                 int size = ClassicBattleLayout.HolderPageSize(count,layout.NativeHolderSlots);
                 int page = NativeHolderPage(layout,count);
                 for (int i=0;i<size && page*size+i<count;i++)
                 {
-                    if (!match.TryGetGarrisonOccupant(0,siteId,page*size+i,out UnitState unit)) continue;
+                    var card = holderCards[page*size+i];
+                    if (!match.TryGetUnit(card.Representative,out UnitState unit)) continue;
                     match.TryGetNativeUnitVisualClass(unit.Id,out string sourceClass);
                     string portrait = localHud.UnitPortraitKey(unit.ClassId,match.NationOf(unit.Faction),unit.Id,sourceClass);
-                    int maximum=match.GetUnitSpec(unit).Health;
-                    DrawNativeHolderCard(layout,i,portrait,$"{unit.Health}",false,
-                        maximum>0 ? Mathf.Clamp01((float)unit.Health/maximum) : 0f);
+                    string label = card.IsHero && card.Count == 0 ? "" : card.Count.ToString();
+                    DrawNativeHolderCard(layout,i,portrait,label,false,selected:HolderCardSelected(card));
                 }
                 if (size > 0 && size < layout.NativeHolderSlots && count > size)
                 {
@@ -2456,7 +2462,7 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Render a holder or queue card using the shared native hit geometry.</summary>
-        private void DrawNativeHolderCard(ClassicBattleLayout layout,int index,string portrait,string label,bool queue,float health=-1f)
+        private void DrawNativeHolderCard(ClassicBattleLayout layout,int index,string portrait,string label,bool queue,float health=-1f,bool selected=false)
         {
             Rect rect = layout.NativeInventorySlot(index);
             float scale = layout.Scale;
@@ -2466,6 +2472,7 @@ namespace Aoc.Prototype
                 localHud.Get("portrait-"+portrait));
             if (health>=0f)
                 battleHud.HealthBar(new Rect(rect.center.x-29.5f*scale,rect.y+scale,59*scale,4*scale),health);
+            if (selected) battleHud.Box(rect,"",outline:true);
             battleHud.Label(new Rect(rect.x,rect.y+55*scale,rect.width,19*scale),label,11*scale,true);
         }
 

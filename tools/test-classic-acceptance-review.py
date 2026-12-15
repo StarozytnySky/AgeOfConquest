@@ -185,6 +185,35 @@ class ReviewTests(unittest.TestCase):
         self.assertFalse(review.benchmark_passes(good, 20000, 1200, "fixed", 2, "distributed",
                          version=good["GameVersion"], warmup=40))
 
+    def test_launcher_uses_precise_allocation_counter_at_all_three_boundaries(self):
+        # Source contract: never mix approximate intermediate samples with precise totals.
+        import re
+        source = (review.ROOT / "Developer/Aoc.Launcher/Program.cs").read_text(encoding="utf-8")
+        benchmark = source.split("private static int BenchmarkClassic(", 1)[1].split(
+            "private static string ObservableStateHash(", 1)[0]
+        self.assertEqual(re.findall(r"GC\.GetTotalAllocatedBytes\(([^)]*)\)", benchmark),
+                         ["true", "true", "true"])
+        self.assertLess(benchmark.index("timer.Stop();"), benchmark.index("memorySamples.Add("))
+
+    def test_current_gameplay_population_loss_is_not_fixed_population_failure(self):
+        data = self.current_report()
+        data.update(Mode="gameplay", MinimumActive=19603, RawMinimumActive=19603,
+                    FinalActive=19603, SustainedPopulation=False, Replacements=0)
+        data["MemorySamples"][-1]["Active"] = 19603
+        def passes(mode):
+            return review.benchmark_passes(data, 20000, 1200, mode, 2, "distributed",
+                                           version=data["GameVersion"], warmup=40)
+        self.assertTrue(passes("gameplay"))
+        # Natural losses do not waive memory, tick budget, or completion validation.
+        data["MemorySamples"][-1]["AllocatedBytes"] = data["AllocatedBytes"] + 1
+        self.assertFalse(passes("gameplay"))
+        data["MemorySamples"][-1]["AllocatedBytes"] = 600
+        data["P99Ms"] = 51
+        self.assertFalse(passes("gameplay"))
+        data["P99Ms"] = 25
+        data["Mode"] = "fixed"
+        self.assertFalse(passes("fixed"))
+
     def test_unity_xml_requires_discovery_and_no_failures(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "results.xml"

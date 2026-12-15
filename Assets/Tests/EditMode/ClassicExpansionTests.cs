@@ -92,6 +92,99 @@ namespace Aoc.Tests
             Assert.That(match.GarrisonCount(0,site),Is.Zero);
         }
 
+        /// <summary>Ordinary occupants of the same class share one card and each hero keeps a unique card.</summary>
+        [Test]
+        public void GarrisonCardsGroupOrdinaryUnitsButNotHeroes()
+        {
+            var store = new ManagedUnitStore();
+            using var match = new Match(classicRules:true,unitStore:store);
+            int site = match.HomeSettlement(0);
+            match.QueueRecruit(0, ClassicUnitClass.Hero);
+            match.Step();
+            int secondHero = store[store.Count-1].Id;
+            Assert.That(store[store.Count-1].ClassId,Is.EqualTo(ClassicUnitClass.Hero));
+            Assert.That(store[1].ClassId,Is.EqualTo(store[5].ClassId));
+            Position center = match.SettlementAt(site).Position;
+            int[] ids = { 0,1,5,secondHero };
+            foreach (int id in ids)
+            {
+                var unit = store[id]; unit.Position = unit.Destination = center; store[id] = unit;
+            }
+            Assert.That(match.QueueGarrisonEntry(0,ids,site),Is.True);
+            match.Step();
+            Assert.That(match.GarrisonCount(0,site),Is.EqualTo(4));
+            var cards = new List<Match.GarrisonCard>();
+            match.CopyGarrisonCards(0,site,-1,cards);
+            Assert.That(cards.Count,Is.EqualTo(3));
+            Assert.That(cards.FindAll(card => card.IsHero).Count,Is.EqualTo(2));
+            Assert.That(cards.FindAll(card => card.IsHero && card.Count == 0).Count,Is.EqualTo(2));
+            var soldiers = cards.Find(card => !card.IsHero);
+            Assert.That(soldiers.Count,Is.EqualTo(2));
+            var selected = new List<int>();
+            match.CopyGarrisonCardSelection(0,site,soldiers,selected);
+            Assert.That(selected,Is.EquivalentTo(new[] {1,5}));
+            Assert.That(match.GarrisonCount(0,site),Is.EqualTo(4), "Selecting a card must not release units.");
+            Position target = match.World.Clamp(new Position(center.X+10000,center.Z));
+            Assert.That(match.QueueGarrisonSelectionExit(1,site,selected,target),Is.False);
+            Assert.That(match.QueueGarrisonSelectionExit(0,site,selected,new Position(int.MaxValue,int.MaxValue)),Is.False);
+            Assert.That(match.QueueGarrisonSelectionExit(0,site,selected,target),Is.True);
+            match.Step();
+            Assert.That(match.GarrisonCount(0,site),Is.EqualTo(2));
+            Assert.That(match.TryGetUnit(1,out var first) && first.OnField,Is.True);
+            Assert.That(match.TryGetUnit(5,out var second) && second.OnField,Is.True);
+            Assert.That(first.TacticalMode,Is.EqualTo(TacticalOrderMode.Move));
+            Assert.That(second.TacticalMode,Is.EqualTo(TacticalOrderMode.Move));
+            Assert.That(first.Destination,Is.Not.EqualTo(center));
+            Assert.That(second.Destination,Is.Not.EqualTo(center));
+            Assert.That(match.QueueGarrisonSelectionExit(0,site,selected,target),Is.False);
+            match.CopyGarrisonCards(1,site,-1,cards);
+            Assert.That(cards.Count,Is.Zero);
+        }
+
+        /// <summary>A held army occupies one hero card; the expanded roster displays each class
+        /// and exiting that card preserves the commander and leaves unrelated troops inside.</summary>
+        [Test]
+        public void GarrisonHeroCardExpandsAndReleasesOnlyItsArmy()
+        {
+            var store = new ManagedUnitStore();
+            using var match = new Match(classicRules:true,unitStore:store);
+            int site = match.HomeSettlement(0);
+            Position center = match.SettlementAt(site).Position;
+            foreach (int id in new[] {0,1,2,5})
+            {
+                var unit = store[id]; unit.Position = unit.Destination = center; store[id] = unit;
+            }
+            Assert.That(match.QueueGarrisonEntry(0,new[] {0,1,2,5},site),Is.True);
+            match.Step();
+            Assert.That(match.GarrisonCount(0,site),Is.EqualTo(4));
+            match.QueueHeroAttach(0,0,new[] {1,5});
+            match.Step();
+            Assert.That(match.HeroMemberCount(0,0),Is.EqualTo(2));
+            var cards = new List<Match.GarrisonCard>();
+            match.CopyGarrisonCards(0,site,-1,cards);
+            Assert.That(cards.Count,Is.EqualTo(2));
+            var hero = cards.Find(card => card.IsHero);
+            Assert.That(hero.Count,Is.EqualTo(2));
+            var selected = new List<int>();
+            match.CopyGarrisonCardSelection(0,site,hero,selected);
+            Assert.That(selected,Is.EquivalentTo(new[] {0,1,5}));
+            match.CopyGarrisonCards(0,site,0,cards);
+            Assert.That(cards.Count,Is.EqualTo(2));
+            Assert.That(cards[0].Representative,Is.EqualTo(0));
+            Assert.That(cards[1].Count,Is.EqualTo(2));
+            Assert.That(match.GarrisonCount(0,site),Is.EqualTo(4));
+            Position target = match.World.Clamp(new Position(center.X+10000,center.Z));
+            Assert.That(match.QueueGarrisonSelectionExit(0,site,selected,target),Is.True);
+            match.Step();
+            Assert.That(match.GarrisonCount(0,site),Is.EqualTo(1));
+            Assert.That(match.TryGetGarrisonOccupant(0,site,0,out var remaining),Is.True);
+            Assert.That(remaining.Id,Is.EqualTo(2));
+            Assert.That(match.HeroCommander(0,1),Is.EqualTo(0));
+            Assert.That(match.HeroCommander(0,5),Is.EqualTo(0));
+            foreach (int id in selected)
+                Assert.That(match.TryGetUnit(id,out var unit) && unit.OnField,Is.True);
+        }
+
         [Test]
         public void RomanFoodPurchaseDebitsOnlyOwnedLocalStock()
         {

@@ -104,8 +104,13 @@ namespace Aoc.Tests
             UnitState unit = match.UnitAt(0);
             match.QueueMove(0, unit.Id, new Position(unit.Position.X + 6000, unit.Position.Z)); match.Step();
             Assert.That(match.TryGetUnit(unit.Id, out UnitState moved), Is.True);
-            Assert.That(Math.Abs(moved.Position.X - unit.Position.X) + Math.Abs(moved.Position.Z - unit.Position.Z),
-                Is.InRange(Balance.Get(unit.Kind).Speed * 130 / 100 - 1, Balance.Get(unit.Kind).Speed * 130 / 100));
+            // Weighted navigation can choose a diagonal waypoint even for an axis-aligned click.
+            // The movement kernel limits Euclidean distance, not Manhattan distance.
+            int referenceSpeed = match.GetUnitSpec(unit).Speed;
+            int expected = referenceSpeed * 130 / 100;
+            long actualSquared = moved.Position.DistanceSquared(unit.Position);
+            Assert.That(actualSquared, Is.InRange((long)(expected - 2) * (expected - 2), (long)expected * expected));
+            Assert.That(actualSquared, Is.GreaterThan((long)referenceSpeed * referenceSpeed));
         }
 
         /// <summary>On both grid sizes, reference speed and an explicit all-100 profile follow the same direct corridor.</summary>

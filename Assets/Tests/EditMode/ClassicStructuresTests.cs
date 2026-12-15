@@ -171,9 +171,17 @@ namespace Aoc.Tests
             match.Step();
             Assert.That(match.TryGetRepairProgress(0,id,out int remaining,out int duration),Is.True);
             Assert.That(remaining,Is.EqualTo(duration));
-            for (int i=0;i<2*Match.TicksPerSecond;i++) match.Step();
+            // The structure service resolves at half-second boundaries, not on every tick.
+            int deadline = match.Tick + remaining;
+            int poll = Match.TicksPerSecond / 2;
+            int restorationTick = ((deadline + poll - 1) / poll) * poll;
+            while (match.Tick < restorationTick - 1) match.Step();
+            Assert.That(match.StructureAt(id).Health,Is.EqualTo(Match.BuildingHealth-1000));
+            match.Step();
             int health=match.StructureAt(id).Health;
             Assert.That(health,Is.EqualTo(Match.BuildingHealth-750));
+            Assert.That(match.TryGetRepairProgress(0,id,out int nextRemaining,out int nextDuration),Is.True);
+            Assert.That(nextRemaining,Is.EqualTo(nextDuration));
             Assert.That(match.QueueCancelRepair(1,id),Is.False);
             Assert.That(match.QueueCancelRepair(0,id),Is.True);
             match.Step();

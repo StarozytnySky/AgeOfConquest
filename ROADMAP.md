@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.16.61 (Final performance and stability candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.7.16.61.5 (Classic Townhall holder hotfix; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Fixed remaining Classic plan (approved by owner, 2026-12-15)
@@ -15,13 +15,23 @@ Scope is frozen; combine related packages but do not add new planned scope or tr
 | 0.6.7.16.55 | Movement tests, determinism and 20,000-unit performance | Tests and benchmark workloads authored; C# and performance acceptance open |
 | 0.6.7.16.56 | Combat and unit behavior | Source candidate; paired combat, exact engine rules and C# acceptance open |
 | 0.6.7.16.57 | Economy, settlements, production and AI | Source candidate; native economy, logistics, AI and C# acceptance open |
-| 0.6.7.16.58 | In-game HUD overhaul | Source candidate; exact command matrix, fonts/cursors and Unity visual/input acceptance open |
+| 0.6.7.16.58 | In-game HUD overhaul | Townhall class stacks, hero roster cards and select-then-exit candidate in .61.5; owner playtest, exact command matrix, fonts/cursors and remaining native UI acceptance open |
 | 0.6.7.16.59 | Classic graphics, animation, effects and terrain | Source candidate; paired visual, native playback/blend and Unity acceptance open |
 | 0.6.7.16.60 | Original map and scenario fidelity | Source candidate; unsupported owners/scripts and runtime acceptance open |
-| 0.6.7.16.61 | Final performance and stability audit | Offline audit and source changes; 354/354 tooling tests; actual profiling and runtime open |
-| 0.6.7.16.62 | Final Classic Acceptance | Final procedure attempted on .61; 16 required jobs blocked, manual and runtime acceptance open |
+| 0.6.7.16.61 | Final performance and stability audit | Owner .61.3: all 13 workloads completed 1200 ticks within P99 budget; fixed population sustained; evidence rejected for allocation mismatch; .61.4 fixes sampling, rerun open |
+| 0.6.7.16.62 | Final Classic Acceptance | Owner .61.3: managed, launcher, Unity 1597+42 passed (2 expected skips), Windows build passed; benchmark evidence rejected; .61.4 allocation fix retained; .61.5 Townhall behavior candidate; current-version tests, benchmark and manual parity/rendering gates open |
 
 0.7.0 Classic Complete follows only after positive acceptance of the agreed Classic core. Remastered HD remains blocked; Adventure remains deferred until the end. No additional scope is scheduled.
+
+**0.6.7.16.61.5 — Classic Townhall Holder Hotfix (within .58/.62):** Owner reports movement now reasonably good in playtests. Original holder and entry definitions re-read; class stacks, distinct hero cards with blank empty-roster count, expanded grouped army, stable selection and explicit ground exit with preflight, confirmed field selection, accepted-entry flash. No original media, gameplay balance or acceptance-threshold changes. Two NUnit cases authored, not executed; 356/356 Python tooling tests passed in 39 suites. Native UI engine details and owner playtest open. See `docs/ck/CK-0.6.7.16.61.5_TOWNHALL_HOLDER_HOTFIX.md`. No new roadmap package.
+
+**0.6.7.16.61.4 — Acceptance Allocation Counter Hotfix (within .61–.62):** Owner .61.3 final run 20261215-190725-153628000: managed, launcher, Unity and fresh Windows build passed; all thirteen workloads completed 1200 ticks with P99 9.26–25.99 ms, fixed populations sustained, observable repeat matched, all benchmark evidence rejected for intermediate allocation estimate exceeding precise total. Consistent precise allocation sampling outside timed ticks; population diagnostic distinguishes fixed requirement from natural gameplay observation; no relaxed checks. 356/356 Python tooling tests passed in 39 suites. No .NET/Unity execution here; rerun with current version required. See `docs/ck/CK-0.6.7.16.61.4_ACCEPTANCE_ALLOCATION_HOTFIX.md`. Manual acceptance and 0.7.0 gate remain open.
+
+**0.6.7.16.61.3 — Acceptance Smoke Test Restoration (within .61–.62):** Owner .61.2 run: managed and launcher passed; Unity blocked by CS1513 in truncated PlayMode test. Restore eleven methods and closing scopes byte-for-byte from .61.1, preserving .61.2 lighting fix. All 13 UnityTest methods present, seven changed C# files lexically balanced, 53/53 targeted Python tooling tests passed; no C# or Unity rerun. See `docs/ck/CK-0.6.7.16.61.3_ACCEPTANCE_SMOKE_RESTORE.md`. Fixed plan unchanged.
+
+**0.6.7.16.61.2 — Acceptance Runtime Regression Hotfix (within .61–.62):** Owner Windows run 20261215-185129-885588000: Unity compilation succeeded; EditMode 1590 passed, 7 failed, 2 expected skips; PlayMode 40 passed, 2 failed; launcher passed; managed failed (full log absent). Explicit rounded half-open HUD hit bounds; repair polling, stable-ID corridor, Euclidean speed, optional warning and isolated additive scene test corrections. 58/58 targeted Python tooling checks, 486 independent float32 boundary samples; no actual C# rerun here. See `docs/ck/CK-0.6.7.16.61.2_ACCEPTANCE_RUNTIME_HOTFIX.md`. Existing acceptance and scope unchanged; 0.7.0 remains blocked.
+
+**0.6.7.16.61.1 — Acceptance Compile Hotfix (within .61–.62):** Owner Windows run 20261215-183741-138532800: managed failed (log not supplied), player launcher passed, Unity EditMode/PlayMode compilation blocked by five CS1503 diagnostics. Correct two void recruitment assertions and integer roster containment assertion without weakening test checks. 35/35 targeted Python acceptance tooling checks passed; no actual C# compilation or Unity execution here. Rerun required. See `docs/ck/CK-0.6.7.16.61.1_ACCEPTANCE_COMPILE_HOTFIX.md`. No new roadmap scope.
 
 **0.6.7.16.61 — Final Performance & Stability Audit:** Owner-only fog fast path and sparse direct-share masks; merged managed benchmark population scans; versioned evidence, shared strict report validation and atomic summary writes; strict planned-job checks. 354/354 Python tests in 39 suites; 8,960 independent mask cases; three NUnit cases authored, not run. Actual `--final` attempted: sixteen required and one optional job blocked by unavailable .NET execution; no measured performance, C# or Unity acceptance. 0.6.7.16.62 remains open; 0.7.0 not released. See `docs/ck/CK-0.6.7.16.61_FINAL_PERFORMANCE_CHECKPOINT.md`.
 

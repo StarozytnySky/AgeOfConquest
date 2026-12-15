@@ -413,7 +413,8 @@ def main():
                     detail = (f"ticks={data['ExecutedTicks']}/{data['RequestedTicks']}, "
                               f"initial={data['InitialActive']}, min={data['MinimumActive']}, "
                               f"P99={data['P99Ms']:.2f}ms, over-budget={data['OverBudgetTicks']}, "
-                              f"population={data['SustainedPopulation']}, tick-budget={data['TickBudget']}")
+                              f"population={'required' if data['Mode'] == 'fixed' else 'observed'}:"
+                              f"{data['SustainedPopulation']}, tick-budget={data['TickBudget']}")
                     benchmark_args = command[command.index("benchmark-classic") + 1:]
                     errors = benchmark_report_errors(data, int(benchmark_args[0]), int(benchmark_args[1]),
                         benchmark_args[3], int(benchmark_args[5]), benchmark_args[6],

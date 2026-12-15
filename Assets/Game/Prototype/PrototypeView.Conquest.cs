@@ -86,6 +86,116 @@ namespace Aoc.Prototype
         private TownAction TownActionAt(int index) => match.NationOf(0) == Civilization.Gaul && index > 0 ? (index == 1 ? TownAction.TakeLoan : TownAction.RepayLoan) : (index == 3 ? TownAction.RepayLoan : (TownAction)index);
         private bool ShowsGarrison => selectedSettlement >= 0 && match.SettlementAt(selectedSettlement).Owner == 0 && Match.IsTownHall(match.SettlementAt(selectedSettlement).Kind);
         private int holderPageSite = -1, holderPage;
+        private int holderFocusHero = -1, holderCardTick = -1, holderSelectionSite = -1;
+        private int holderExitTick = -1, holderEntryFlashSite = -1;
+        private float holderEntryFlashStarted = -100f;
+        private Position holderExitDestination;
+        private readonly List<Match.GarrisonCard> holderCards = new List<Match.GarrisonCard>();
+        private readonly List<int> holderSelection = new List<int>();
+        private ClassicUnitClass holderSelectedClass;
+        private int holderSelectedRepresentative = -1;
+
+        /// <summary>Clear local holder selection without changing simulation orders.</summary>
+        private void ClearHolderSelection()
+        {
+            holderSelection.Clear(); holderSelectionSite = holderFocusHero = holderSelectedRepresentative = -1;
+            holderExitTick = -1; holderCardTick = -1; holderPage = 0;
+        }
+
+        /// <summary>Use the same cached card list for presentation, pagination and pointer input.</summary>
+        private void RefreshHolderCards(int site)
+        {
+            if (holderSelectionSite >= 0 && holderSelectionSite != site) ClearHolderSelection();
+            if (holderPageSite != site)
+            {
+                holderPageSite = site; holderPage = 0; holderCardTick = -1;
+            }
+            if (holderFocusHero >= 0 &&
+                (!match.TryGetUnit(holderFocusHero,out UnitState hero) || !hero.Alive ||
+                 hero.Faction != 0 || hero.HolderSite != site + 1))
+                ClearHolderSelection();
+            if (holderCardTick == match.Tick) return;
+            match.CopyGarrisonCards(0,site,holderFocusHero,holderCards);
+            if (holderFocusHero >= 0 && holderCards.Count == 0)
+            {
+                ClearHolderSelection();
+                match.CopyGarrisonCards(0,site,-1,holderCards);
+            }
+            holderCardTick = match.Tick;
+        }
+
+        private bool HolderCardSelected(Match.GarrisonCard card) =>
+            holderSelectionSite == selectedSettlement && (holderFocusHero >= 0 ||
+            holderSelectedRepresentative >= 0 && !card.IsHero && card.ClassId == holderSelectedClass);
+
+        /// <summary>Confirm exit only after a world click, never on a portrait click.</summary>
+        private bool HandleSelectedHolderExit(Vector2 screen)
+        {
+            if (holderSelectionSite != selectedSettlement || holderSelection.Count == 0 ||
+                HasStructureSelection || !(ShowsGarrison || ShowsOutpost)) return false;
+            if (holderExitTick >= 0) return true;
+            if (holderFocusHero >= 0)
+            {
+                RefreshHolderCards(selectedSettlement);
+                if (holderFocusHero < 0 || holderCards.Count == 0) return true;
+                match.CopyGarrisonCardSelection(0,selectedSettlement,
+                    holderCards[0],holderSelection);
+                if (holderSelection.Count == 0) { ClearHolderSelection(); return true; }
+            }
+            holderSelection.RemoveAll(id => !match.TryGetUnit(id,out UnitState occupant) ||
+                !occupant.Alive || occupant.Faction != 0 || occupant.HolderSite != selectedSettlement + 1);
+            if (holderSelection.Count == 0) { ClearHolderSelection(); return true; }
+            if (TryGroundOrderPoint(screen,out Position destination))
+            {
+                bool accepted = match.QueueGarrisonSelectionExit(0,selectedSettlement,holderSelection,destination);
+                if (accepted) { holderExitTick = match.Tick; holderExitDestination = destination; }
+                else RecordOrderFeedback(destination,false,false);
+            }
+            return true;
+        }
+
+        /// <summary>Switch to field selection only after the queued group has actually left the holder.</summary>
+        private void ResolveHolderExitSelection()
+        {
+            if (holderSelectionSite >= 0 && (selectedSettlement != holderSelectionSite ||
+                HasStructureSelection || !(ShowsGarrison || ShowsOutpost)))
+            { ClearHolderSelection(); return; }
+            if (holderExitTick < 0 || match.Tick <= holderExitTick) return;
+            holderExitTick = -1;
+            selection.Clear(); selectedIds.Clear();
+            foreach (int id in holderSelection)
+                if (match.TryGetUnit(id,out UnitState unit) && match.CanControlUnit(0,unit) && selectedIds.Add(id))
+                    selection.Add(id);
+            if (selection.Count == 0)
+            {
+                RecordOrderFeedback(holderExitDestination,false,false);
+                return;
+            }
+            RecordOrderFeedback(holderExitDestination,true);
+            selectedSettlement = selectedStructure = -1;
+            ClearHolderSelection();
+            match.ExpandHeroSelection(0,selection,selectedIds);
+            tacticalPage = SelectedHero() < 0; strategicDirty = true;
+        }
+
+        /// <summary>Reuse the native building-selection tint for a short acknowledgement pulse.</summary>
+        private void RecordGarrisonEntryFeedback(int site)
+        {
+            holderEntryFlashSite = site; holderEntryFlashStarted = Time.unscaledTime;
+            if (classicSettlements == null || !classicSettlements.Handles(site) || IsStrategicView)
+                RecordOrderFeedback(match.SettlementAt(site).Position,true);
+            else localAudio?.Acknowledge(match,selection);
+        }
+
+        private int FlashingHolderSite
+        {
+            get
+            {
+                float elapsed = Time.unscaledTime - holderEntryFlashStarted;
+                return elapsed >= 0f && elapsed < .9f && ((int)(elapsed * 8f) & 1) == 0
+                    ? holderEntryFlashSite : -1;
+            }
+        }
         private int recruitPageSite = -1, recruitPageService = -1, recruitPage;
 
         /// <summary>Resolve the currently displayed, owned recruitment queue, including the village tavern.</summary>
@@ -141,35 +251,55 @@ namespace Aoc.Prototype
             return holderPage;
         }
 
-        /// <summary>Route only displayed native holder cards, using stable IDs rather than queued list indices.</summary>
+        /// <summary>Select a stack or an entire hero army. The main portrait returns to the holder list.</summary>
         private bool HandleNativeHolderHud(Mouse mouse,Vector2 point)
         {
             var layout = BattleLayout;
             if (!layout.OriginalSkin || HasStructureSelection || !(ShowsGarrison || ShowsOutpost) ||
                 !match.TryGetKnownSettlement(0,selectedSettlement,out _,out bool current) || !current) return false;
-            int count = match.GarrisonCount(0,selectedSettlement);
+            bool left = mouse.leftButton.wasPressedThisFrame, right = mouse.rightButton.wasPressedThisFrame;
+            if (!left && !right) return false;
+            RefreshHolderCards(selectedSettlement);
+            if (holderSelectionSite == selectedSettlement && layout.Portrait.Contains(point))
+            {
+                if (left) ClearHolderSelection();
+                return true;
+            }
+            int count = holderCards.Count;
             int size = ClassicBattleLayout.HolderPageSize(count,layout.NativeHolderSlots);
             if (size == 0 || count == 0) return false;
             int page = NativeHolderPage(layout,count);
             for (int i=0;i<layout.NativeHolderSlots;i++)
             {
                 if (!layout.NativeInventorySlot(i).Contains(point)) continue;
-                bool left = mouse.leftButton.wasPressedThisFrame, right = mouse.rightButton.wasPressedThisFrame;
                 if (i == size && count > size)
                 {
-                    if (left || right)
-                    {
-                        int pages = (count+size-1)/size;
-                        holderPage = (page + (left ? 1 : pages-1)) % pages;
-                    }
-                    return left || right;
+                    int pages = (count+size-1)/size;
+                    holderPage = (page + (left ? 1 : pages-1)) % pages;
+                    return true;
                 }
-                if (i < size && match.TryGetGarrisonOccupant(0,selectedSettlement,page*size+i,out UnitState unit))
+                int index = page*size+i;
+                if (i >= size || index >= count) return false;
+                if (left && holderExitTick < 0)
                 {
-                    if (left) match.QueueGarrisonUnitExit(0,selectedSettlement,unit.Id);
-                    return left || right;
+                    var card = holderCards[index];
+                    if (holderFocusHero >= 0)
+                    {
+                        if (card.IsHero) ClearHolderSelection();
+                        return true;
+                    }
+                    ClearHolderSelection(); TryCancelHudTarget();
+                    if (!card.IsHero) holderPage = page;
+                    match.CopyGarrisonCardSelection(0,selectedSettlement,card,holderSelection);
+                    if (holderSelection.Count > 0)
+                    {
+                        holderSelectionSite = selectedSettlement;
+                        holderSelectedRepresentative = card.Representative;
+                        holderSelectedClass = card.ClassId;
+                        if (card.IsHero) holderFocusHero = card.Representative;
+                    }
                 }
-                return false;
+                return true;
             }
             return false;
         }
@@ -204,7 +334,7 @@ namespace Aoc.Prototype
         private void ResetConquestControls()
         {
             CloseGroundPicker();
-            holderPageSite = -1; holderPage = 0;
+            ClearHolderSelection(); holderPageSite = -1; holderEntryFlashSite = -1; holderEntryFlashStarted = -100f;
             recruitPageSite = recruitPageService = -1; recruitPage = 0;
             selectedStonehenge = -1; pendingScoutSite = -1; diplomacyOpen = pendingLearn = pendingCapture = pendingExplore = pendingEnter = researchOpen = pendingWrath = false; researchPage=0; diplomacyPlayer = 1; selectedStructure = -1; pendingCatapult = false; ClearItemTarget();
         }
@@ -432,7 +562,7 @@ namespace Aoc.Prototype
             if (pendingEnter)
             {
                 pendingEnter = false; int site = PickKnownSettlement(screen);
-                if (site >= 0) { ExpandOrderSelection(); match.QueueGarrisonEntry(0, orderSelection, site); }
+                if (site >= 0) { ExpandOrderSelection(); if (match.QueueGarrisonEntry(0, orderSelection, site)) RecordGarrisonEntryFeedback(site); }
                 return true;
             }
             if (pendingCapture)
@@ -507,7 +637,7 @@ namespace Aoc.Prototype
                     else
                     {
                         ExpandOrderSelection();
-                        if (match.QueueGarrisonEntry(0,orderSelection,holderSite)) return true;
+                        if (match.QueueGarrisonEntry(0,orderSelection,holderSite)) { RecordGarrisonEntryFeedback(holderSite); return true; }
                     }
                 }
                 if (site >= 0 && match.TryGetKnownSettlement(0, site, out SettlementState target, out _) &&

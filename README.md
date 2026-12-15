@@ -1,3 +1,31 @@
+# Age of Conquest — 0.6.7.16.61.5 (Classic Townhall holder hotfix)
+
+Same-class garrison stacks, separate hero cards with member counts, expanded hero roster, select then RMB-to-exit, and accepted Townhall entry feedback. Preserve original media and `LocalClassicArt`. Apply over 0.6.7.16.61.4. With Unity closed rerun `py -3 tools/run-classic-acceptance.py --tests-only`, then `--final`; verify the [Townhall checkpoint](docs/ck/CK-0.6.7.16.61.5_TOWNHALL_HOLDER_HOTFIX.md). 356/356 Python tooling tests passed; no new C#/Unity execution. Final acceptance remains open.
+
+## Previous candidate — 0.6.7.16.61.4
+
+Use the same precise allocation counter at baseline, intermediate samples and final total. Clarify fixed versus observed population without changing requirements. Owner 0.6.7.16.61.3 tests and Windows build passed; all 13 workloads reported P99 within 50 ms, but benchmark evidence was rejected. 356/356 Python tooling tests passed. Apply over 0.6.7.16.61.3; preserve `LocalClassicArt`. With Unity closed rerun `py -3 tools/run-classic-acceptance.py --final` (optional `--quick` first). See the [checkpoint](docs/ck/CK-0.6.7.16.61.4_ACCEPTANCE_ALLOCATION_HOTFIX.md). No final acceptance or 0.7.0 release yet.
+
+## Previous candidate — 0.6.7.16.61.3
+
+# Age of Conquest — 0.6.7.16.61.3 (acceptance smoke test restoration)
+
+Restore the complete PlayMode smoke suite while keeping the additive-scene lighting correction. Apply over 0.6.7.16.61.2; preserve `LocalClassicArt`. With Unity closed run `py -3 tools/run-classic-acceptance.py --tests-only`. See the [checkpoint](docs/ck/CK-0.6.7.16.61.3_ACCEPTANCE_SMOKE_RESTORE.md). Unity rerun required.
+
+## Previous candidate — 0.6.7.16.61.2
+
+# Age of Conquest — 0.6.7.16.61.2 (acceptance runtime regression hotfix)
+
+Corrects the nine reported Unity test failures at source/fixture level, without weakening acceptance criteria. Half-open HUD command bounds are the only production behavior change. Apply over 0.6.7.16.61.1, preserve `LocalClassicArt`, close Unity, then run `py -3 tools/run-classic-acceptance.py --tests-only`. See the [checkpoint](docs/ck/CK-0.6.7.16.61.2_ACCEPTANCE_RUNTIME_HOTFIX.md). Actual managed/Unity rerun required; no final acceptance claimed.
+
+## Previous candidate — 0.6.7.16.61.1
+
+# Age of Conquest — 0.6.7.16.61.1 (acceptance compile hotfix)
+
+Corrects the reported test compilation errors in shared Unity/.NET tests without changing production gameplay or relaxing assertions. Apply over 0.6.7.16.61, preserve `LocalClassicArt`, close Unity, then run `py -3 tools/run-classic-acceptance.py --tests-only`. Run `--final` only after all required tests pass. See the [checkpoint](docs/ck/CK-0.6.7.16.61.1_ACCEPTANCE_COMPILE_HOTFIX.md). No runtime acceptance is claimed.
+
+## Previous candidate — 0.6.7.16.61
+
 # Age of Conquest — 0.6.7.16.61 (final performance and stability candidate)
 
 Owner-only fog optimization, merged benchmark population scans and strict versioned acceptance evidence. 354 tooling tests passed; the actual final run was blocked by unavailable .NET execution. No measured runtime acceptance or 0.7.0 release.

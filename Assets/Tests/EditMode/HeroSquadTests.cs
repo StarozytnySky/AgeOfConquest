@@ -1045,7 +1045,7 @@ namespace Aoc.Tests
             match.CopyHeroMembers(0, second, secondRoster);
             foreach (int member in firstRoster)
             {
-                Assert.That(secondRoster, Does.Not.Contain(member));
+                Assert.That(secondRoster.Contains(member), Is.False);
                 Assert.That(match.HeroCommander(0, member), Is.EqualTo(0));
             }
             foreach (int member in secondRoster)

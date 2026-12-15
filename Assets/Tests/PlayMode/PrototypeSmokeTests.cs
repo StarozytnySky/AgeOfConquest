@@ -52,17 +52,18 @@ namespace Aoc.Tests
         public IEnumerator EnvironmentLightingBelongsToActiveMatchScene()
         {
             Scene original = SceneManager.GetActiveScene();
-            var oldMode = RenderSettings.ambientMode;
-            var oldColor = RenderSettings.ambientLight;
             var menuColor = new Color(.15f,.25f,.35f);
             var matchColor = new Color(.22f,.33f,.44f);
-            Scene matchScene = SceneManager.CreateScene("Environment lighting lifecycle");
+            // The Unity runner may use a special scene that cannot be activated explicitly.
+            // Exercise two real, owned additive scenes instead of changing runner lighting.
+            Scene menuScene = SceneManager.CreateScene("Environment lighting menu fixture");
+            Scene matchScene = SceneManager.CreateScene("Environment lighting match fixture");
             GameObject host = null;
             EnvironmentPresentation environment = null;
-            AsyncOperation unload = null;
+            AsyncOperation unloadMatch = null, unloadMenu = null;
             try
             {
-                Assert.That(SceneManager.SetActiveScene(original),Is.True);
+                ActivateLightingScene(menuScene);
                 RenderSettings.ambientMode = AmbientMode.Flat;
                 RenderSettings.ambientLight = menuColor;
                 host = new GameObject("Environment scene host");
@@ -78,34 +79,43 @@ namespace Aoc.Tests
                 environment.Apply(state,0,false,false,false);
                 Assert.That(RenderSettings.ambientMode,Is.EqualTo(AmbientMode.Flat));
                 Assert.That(Vector4.Distance(RenderSettings.ambientLight,menuColor),Is.LessThan(.0001f));
-                Assert.That(SceneManager.SetActiveScene(matchScene),Is.True);
+                ActivateLightingScene(matchScene);
                 RenderSettings.ambientMode = AmbientMode.Flat;
                 RenderSettings.ambientLight = matchColor;
                 environment.Apply(state,0,false,false,false);
                 Assert.That(Vector4.Distance(RenderSettings.ambientLight,new Color(.62f,.62f,.62f)),Is.LessThan(.0001f));
-                Assert.That(SceneManager.SetActiveScene(original),Is.True);
+                ActivateLightingScene(menuScene);
                 environment.Apply(state,0,false,false,false);
                 Assert.That(Vector4.Distance(RenderSettings.ambientLight,menuColor),Is.LessThan(.0001f));
-                Assert.That(SceneManager.SetActiveScene(matchScene),Is.True);
+                ActivateLightingScene(matchScene);
                 environment.Apply(state,0,false,false,false);
                 Assert.That(Vector4.Distance(RenderSettings.ambientLight,new Color(.62f,.62f,.62f)),Is.LessThan(.0001f));
                 environment.Dispose();
                 environment.Dispose();
                 Assert.That(RenderSettings.ambientMode,Is.EqualTo(AmbientMode.Flat));
                 Assert.That(Vector4.Distance(RenderSettings.ambientLight,matchColor),Is.LessThan(.0001f));
-                Assert.That(SceneManager.SetActiveScene(original),Is.True);
+                ActivateLightingScene(menuScene);
                 Assert.That(Vector4.Distance(RenderSettings.ambientLight,menuColor),Is.LessThan(.0001f));
             }
             finally
             {
                 environment?.Dispose();
-                SceneManager.SetActiveScene(original);
-                RenderSettings.ambientMode = oldMode;
-                RenderSettings.ambientLight = oldColor;
+                if (original.IsValid() && original.isLoaded && SceneManager.GetActiveScene() != original)
+                    SceneManager.SetActiveScene(original);
                 if (host != null) Object.Destroy(host);
-                if (matchScene.isLoaded) unload = SceneManager.UnloadSceneAsync(matchScene);
+                if (matchScene.isLoaded) unloadMatch = SceneManager.UnloadSceneAsync(matchScene);
+                if (menuScene.isLoaded) unloadMenu = SceneManager.UnloadSceneAsync(menuScene);
             }
-            if (unload != null) yield return unload;
+            if (unloadMatch != null) yield return unloadMatch;
+            if (unloadMenu != null) yield return unloadMenu;
+        }
+
+        /// <summary>Verify the resulting active scene; avoid reactivating an already active scene.</summary>
+        private static void ActivateLightingScene(Scene scene)
+        {
+            Assert.That(scene.IsValid() && scene.isLoaded, Is.True);
+            if (SceneManager.GetActiveScene() != scene) SceneManager.SetActiveScene(scene);
+            Assert.That(SceneManager.GetActiveScene(), Is.EqualTo(scene));
         }
 
         /// <summary>Environment time freezes during pause; strategic and reduced-effects modes suppress precipitation.</summary>

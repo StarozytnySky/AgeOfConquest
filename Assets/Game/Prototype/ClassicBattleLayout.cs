@@ -27,12 +27,23 @@ namespace Aoc.Prototype
                 Bottom.y + Scale, NativeEmptyButtonSize * Scale, NativeEmptyButtonSize * Scale);
         }
 
+        /// <summary>Test the half-open bounds in the same single-precision coordinates as the drawn rectangle.</summary>
+        private static bool ContainsCommand(Rect rect, Vector2 point)
+        {
+            // Round the sums explicitly to float before comparing. Otherwise a fractional
+            // right/bottom edge stored in Vector2 may compare below an unrounded sum.
+            float right = (float)((double)rect.x + rect.width);
+            float bottom = (float)((double)rect.y + rect.height);
+            return point.x >= rect.xMin && point.x < right &&
+                point.y >= rect.yMin && point.y < bottom;
+        }
+
         /// <summary>Resolve a centered empty-menu slot using the exact drawn rectangles, excluding gaps and margins.</summary>
         public int HitNativeEmptyCommand(Vector2 point)
         {
-            if (!Bottom.Contains(point)) return -1;
+            if (!ContainsCommand(Bottom, point)) return -1;
             for (int i = 0; i < NativeEmptyCommandCount; i++)
-                if (NativeEmptyCommandRect(i).Contains(point)) return i;
+                if (ContainsCommand(NativeEmptyCommandRect(i), point)) return i;
             return -1;
         }
         /// <summary>Center any contextual icon group, retaining a gap and fitting narrow viewports.</summary>
@@ -263,9 +274,9 @@ namespace Aoc.Prototype
         /// <summary>Resolve the visible semantic index using the same rectangles as the renderer.</summary>
         internal int HitNativeContextCommand(Vector2 point, int visibleMask)
         {
-            if (!Bottom.Contains(point)) return -1;
+            if (!ContainsCommand(Bottom, point)) return -1;
             for (int i = 0; i < CommandCount; i++)
-                if ((visibleMask & (1 << i)) != 0 && NativeContextCommandRect(i, visibleMask).Contains(point)) return i;
+                if ((visibleMask & (1 << i)) != 0 && ContainsCommand(NativeContextCommandRect(i, visibleMask), point)) return i;
             return -1;
         }
 
@@ -281,9 +292,9 @@ namespace Aoc.Prototype
         /// <summary>Identify a command only within its actual drawn rectangle.</summary>
         public int HitCommand(Vector2 point)
         {
-            if (!Bottom.Contains(point)) return -1;
+            if (!ContainsCommand(Bottom, point)) return -1;
             int index = Mathf.Clamp(Mathf.FloorToInt(point.x * CommandCount / Width), 0, CommandCount - 1);
-            return CommandRect(index).Contains(point) ? index : -1;
+            return ContainsCommand(CommandRect(index), point) ? index : -1;
         }
 
         /// <summary>Keep pointer orders outside all opaque HUD areas.</summary>

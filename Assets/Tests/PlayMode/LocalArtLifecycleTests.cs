@@ -70,7 +70,7 @@ namespace Aoc.Tests
                 string extension = Path.Combine(root, "fidelity", "hud");
                 Directory.CreateDirectory(extension);
                 File.WriteAllText(Path.Combine(extension, "hud.json"), "{}");
-                Expect("Optional fidelity HUD unavailable;");
+                Expect("Optional fidelity HUD hud unavailable;");
                 pack = LocalClassicHudPack.TryLoadFrom(root);
                 Assert.That(pack, Is.Not.Null);
                 Assert.That(pack.Get("rome-top"), Is.Not.Null);

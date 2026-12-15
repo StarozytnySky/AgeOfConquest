@@ -259,8 +259,9 @@ namespace Aoc.Tests
             int home = match.HomeSettlement(0);
             Assert.That(match.FindAiRecruitmentSite(0, ClassicUnitClass.GSwordsman), Is.EqualTo(home));
             Assert.That(match.FindAiRecruitmentSite(0, ClassicUnitClass.RHastatus), Is.EqualTo(-1));
-            Assert.That(match.QueueRecruit(0,home,ClassicUnitClass.GSwordsman), Is.True);
+            match.QueueRecruit(0, home, ClassicUnitClass.GSwordsman);
             match.Step();
+            Assert.That(match.RecruitmentPending(0, home, SettlementService.Barracks), Is.EqualTo(1));
             Assert.That(match.FindAiRecruitmentSite(0, ClassicUnitClass.GSwordsman), Is.EqualTo(-1));
             Assert.That(match.FindAiRecruitmentSite(0, ClassicUnitClass.Hero), Is.EqualTo(home));
         }
@@ -272,7 +273,7 @@ namespace Aoc.Tests
             using var match = new Match(classicRules:true,matchOptions:new ClassicMatchOptions(new[]{Civilization.Gaul,Civilization.Roman}));
             const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
             int home = match.HomeSettlement(0);
-            Assert.That(match.QueueRecruit(0,home,ClassicUnitClass.Hero), Is.True);
+            match.QueueRecruit(0, home, ClassicUnitClass.Hero);
             match.Step();
             Assert.That(match.TryGetRecruitmentProgress(0,home,SettlementService.Arena,out _,out int remaining,out _), Is.True);
             var holders = (System.Collections.Generic.List<int>[])typeof(Match).GetField("garrisons",flags).GetValue(match);

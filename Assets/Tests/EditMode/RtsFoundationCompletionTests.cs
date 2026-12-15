@@ -248,9 +248,15 @@ namespace Aoc.Tests
             var blocker = new Position(gap, 125);
             var goal = new Position(4000, 125);
             var blockerGoal = moving ? new Position(5000, 125) : blocker;
+            // Allocate identities in order, then retire the prefix without reusing IDs.
+            // The follower remains in dense slot zero for both release-phase cases.
+            for (int retired = 0; retired < id; retired++)
+                store.Add(new UnitState { Id = retired });
             store.Add(new UnitState { Id = id, ClassId = ClassicUnitClass.GSwordsman, Health = 100,
                 Position = from, Destination = goal, TargetId = -1 });
-            store.Add(new UnitState { Id = id + 2, ClassId = ClassicUnitClass.GSwordsman, Health = 100,
+            for (int retired = id - 1; retired >= 0; retired--) store.RemoveAtSwap(retired);
+            Assert.That(store[0].Id, Is.EqualTo(id));
+            store.Add(new UnitState { Id = id + 1, ClassId = ClassicUnitClass.GSwordsman, Health = 100,
                 Position = blocker, Destination = blockerGoal, TargetId = -1 });
             var inputs = new[] { new MovementInput { From = from, To = goal, Speed = 300 },
                 new MovementInput { From = blocker, To = blockerGoal, Speed = moving ? 100 : 0 } };

@@ -191,9 +191,12 @@ internal static class Program
             }
             previousGc0 = currentGc0; previousGc1 = currentGc1; previousGc2 = currentGc2;
             previousActive = active;
+            // Sample the same precise process-wide allocation counter as the baseline and final total.
+            // Approximate readings can include allocation-context estimates and exceed the precise total.
+            // Sampling stays outside the timed tick, just like the other memory diagnostics.
             if (samples == 1 || samples % 200 == 0 || samples == ticks)
                 memorySamples.Add(new { Tick = match.Tick, Active = active, ManagedBytes = GC.GetTotalMemory(false),
-                    AllocatedBytes = GC.GetTotalAllocatedBytes(false) - allocated });
+                    AllocatedBytes = GC.GetTotalAllocatedBytes(true) - allocated });
             minimum = Math.Min(minimum, active);
             peak = Math.Max(peak, active);
         }

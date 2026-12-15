@@ -449,15 +449,16 @@ namespace Aoc.Prototype
             return structure >= 0 || site >= 0;
         }
 
-        private int highlightedStructure = -1, highlightedSite = -1;
+        private int highlightedStructure = -1, highlightedSite = -1, flashingSite = -1, flashingStructure = -1;
 
         /// <summary>Negative alpha marks the selected architecture body; positive alpha retains fog-memory shading.</summary>
         private float BuildingTintAlpha(int structure,int site,bool remembered=false) =>
-            remembered ? 1f : (highlightedStructure >= 0 && structure == highlightedStructure ||
+            remembered ? 1f : (flashingSite >= 0 && site == flashingSite || flashingStructure >= 0 && structure == flashingStructure ||
+                highlightedStructure >= 0 && structure == highlightedStructure ||
                 highlightedStructure < 0 && highlightedSite >= 0 && site == highlightedSite) ? -1f : 0f;
 
         internal void Render(Match match, Camera camera, ChunkTerrainRenderer chunks, bool strategic, float spriteDepthScale = 1f, bool reducedMotion = false,
-            int selectedStructure = -1,int selectedSite = -1)
+            int selectedStructure = -1,int selectedSite = -1,int flashSite = -1)
         {
             VisibleCount = VisibleDirectionalWallCount = VisibleServiceCount = VisibleGateCount = VisibleOpenGateCount = VisibleNativeDecorCount = VisibleAnimatedFishCount = VisibleAnimatedWreckCount = VisibleAnimatedVegetationCount = 0;
             int count=0, shadowCount=0;
@@ -465,6 +466,9 @@ namespace Aoc.Prototype
             visibleLayeredCenters.Clear();
             buildingPickCards.Clear(); pickableStructures.Clear(); pickableSites.Clear();
             highlightedStructure=selectedStructure; highlightedSite=selectedSite;
+            flashingSite = -1; flashingStructure = -1;
+            if (flashSite >= 0 && match.TryGetKnownSettlement(0,flashSite,out _,out bool visible) && visible)
+            { flashingSite = flashSite; flashingStructure = match.SettlementCenterAt(flashSite); }
             if (strategic) return;
             for (int i = 0; i < match.SettlementCount; i++)
             {

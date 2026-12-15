@@ -68,6 +68,8 @@ namespace Aoc.Tests
                 Assert.That(layout.HitNativeEmptyCommand(slot.center), Is.EqualTo(i));
                 Assert.That(layout.HitNativeEmptyCommand(new Vector2(slot.xMin, slot.center.y)), Is.EqualTo(i));
                 Assert.That(layout.HitNativeEmptyCommand(new Vector2(slot.xMax, slot.center.y)), Is.EqualTo(-1));
+                Assert.That(layout.HitNativeEmptyCommand(new Vector2(slot.center.x, slot.yMin)), Is.EqualTo(i));
+                Assert.That(layout.HitNativeEmptyCommand(new Vector2(slot.center.x, slot.yMax)), Is.EqualTo(-1));
                 Assert.That(layout.HitNativeEmptyCommand(new Vector2(slot.xMax + 10 * layout.Scale, slot.center.y)), Is.EqualTo(-1));
                 Assert.That(layout.HitNativeEmptyCommand(new Vector2(slot.center.x, layout.Top.center.y)), Is.EqualTo(-1));
                 // The contextual command strip is deliberately unchanged.

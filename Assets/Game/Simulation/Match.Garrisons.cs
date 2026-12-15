@@ -32,6 +32,92 @@ namespace Aoc.Simulation
             return true;
         }
 
+        /// <summary>One stable holder card: a hero is unique, while ordinary units share a class card.</summary>
+        public readonly struct GarrisonCard
+        {
+            public readonly int Representative, Count;
+            public readonly ClassicUnitClass ClassId;
+            public bool IsHero => ClassId == ClassicUnitClass.Hero;
+            internal GarrisonCard(int representative, ClassicUnitClass classId, int count)
+            { Representative = representative; ClassId = classId; Count = count; }
+        }
+
+        private bool IsOwnedOccupant(int faction, int site, int id) =>
+            TryGetUnit(id, out UnitState unit) && unit.Alive && unit.Faction == faction &&
+            unit.HolderSite == site + 1 && unit.VehicleHolder == 0;
+
+        /// <summary>Copy a deterministic holder summary, or the complete living roster of a held hero.
+        /// Members of a hero in the same holder appear only on that hero's root card.</summary>
+        public void CopyGarrisonCards(int faction, int site, int heroId, List<GarrisonCard> destination)
+        {
+            if (destination == null) throw new ArgumentNullException(nameof(destination));
+            destination.Clear();
+            if (!OwnsHolder(faction, site)) return;
+            var classes = new Dictionary<ClassicUnitClass, int>();
+            if (heroId >= 0)
+            {
+                if (!IsOwnedOccupant(faction, site, heroId) || AttachCapacity(faction, heroId) == 0) return;
+                destination.Add(new GarrisonCard(heroId, ClassicUnitClass.Hero, HeroMemberCount(faction, heroId)));
+                if (heroSquads.Find(heroId) is HeroSquadRoster.Squad squad)
+                    foreach (int id in squad.Members)
+                        if (TryGetUnit(id, out UnitState member) && member.Alive && member.Faction == faction)
+                            AddGarrisonCard(member, destination, classes);
+                return;
+            }
+            foreach (int id in garrisons[site])
+            {
+                if (!IsOwnedOccupant(faction, site, id) || !TryGetUnit(id, out UnitState unit)) continue;
+                if (unit.ClassId == ClassicUnitClass.Hero)
+                {
+                    destination.Add(new GarrisonCard(id, unit.ClassId, HeroMemberCount(faction, id)));
+                    continue;
+                }
+                int commander = HeroCommander(faction, id);
+                if (commander >= 0 && IsOwnedOccupant(faction, site, commander)) continue;
+                AddGarrisonCard(unit, destination, classes);
+            }
+        }
+
+        private static void AddGarrisonCard(UnitState unit, List<GarrisonCard> destination,
+            Dictionary<ClassicUnitClass, int> classes)
+        {
+            if (classes.TryGetValue(unit.ClassId, out int index))
+            {
+                var old = destination[index];
+                destination[index] = new GarrisonCard(old.Representative, old.ClassId, old.Count + 1);
+            }
+            else
+            {
+                classes.Add(unit.ClassId, destination.Count);
+                destination.Add(new GarrisonCard(unit.Id, unit.ClassId, 1));
+            }
+        }
+
+        /// <summary>Snapshot the held units represented by a root card. Field members and other holders
+        /// are not released by this selection; hero links remain authoritative.</summary>
+        public void CopyGarrisonCardSelection(int faction, int site, GarrisonCard card, List<int> destination)
+        {
+            if (destination == null) throw new ArgumentNullException(nameof(destination));
+            destination.Clear();
+            if (!OwnsHolder(faction, site) || !IsOwnedOccupant(faction, site, card.Representative) ||
+                !TryGetUnit(card.Representative, out UnitState representative) || representative.ClassId != card.ClassId) return;
+            if (card.IsHero)
+            {
+                destination.Add(card.Representative);
+                if (heroSquads.Find(card.Representative) is HeroSquadRoster.Squad squad)
+                    foreach (int id in squad.Members)
+                        if (IsOwnedOccupant(faction, site, id)) destination.Add(id);
+                return;
+            }
+            foreach (int id in garrisons[site])
+            {
+                if (!IsOwnedOccupant(faction, site, id) || !TryGetUnit(id, out UnitState unit) || unit.ClassId != card.ClassId) continue;
+                int commander = HeroCommander(faction, id);
+                if (commander >= 0 && IsOwnedOccupant(faction, site, commander)) continue;
+                destination.Add(id);
+            }
+        }
+
         /// <summary>Original peasants join civilian population when entering a non-hostile populated settlement.</summary>
         private bool CanSettlePeasant(int faction, int site) => ValidPlayer(faction) && !IsEliminated(faction) &&
             (uint)site < (uint)settlements.Count && ValidPlayer(settlements[site].Owner) &&
@@ -86,12 +172,42 @@ namespace Aoc.Simulation
             return true;
         }
 
+        /// <summary>Release a selected holder group to an explicit world destination.
+        /// The stable IDs are copied; invalid terrain or an inaccessible holder leaves it intact.</summary>
+        public bool QueueGarrisonSelectionExit(int faction, int site, IReadOnlyList<int> ids, Position destination)
+        {
+            if (Result != MatchResult.Running || !OwnsHolder(faction, site) || ids == null ||
+                !World.Contains(destination) || navigation != null && !navigation.IsWalkable(destination)) return false;
+            if (NativePlan != null && NativePlan.ExperimentalAccessEnabled &&
+                !TryNativeBuildingAccess(SettlementCenterAt(site), destination, out _)) return false;
+            var requested = new HashSet<int>(ids);
+            var selected = new SortedSet<int>();
+            foreach (int id in garrisons[site])
+                if (requested.Contains(id) && IsOwnedOccupant(faction, site, id)) selected.Add(id);
+            if (selected.Count == 0) return false;
+            var roster = new int[selected.Count]; selected.CopyTo(roster);
+            orders.Add(new Order { Kind = OrderKind.ExitGarrison, Faction = faction, SettlementId = site,
+                Members = roster, Destination = destination, Append = true });
+            return true;
+        }
+
         private void ApplyGarrisonOrder(Order order)
         {
             if (order.Kind == OrderKind.ExitGarrison)
             {
                 if (OwnsHolder(order.Faction, order.SettlementId))
-                    ReleaseGarrison(order.SettlementId,order.Members == null ? (int?)null : order.Members[0]);
+                {
+                    if (order.Append)
+                    {
+                        if (World.Contains(order.Destination) && (navigation == null || navigation.IsWalkable(order.Destination)))
+                        {
+                            var requested = new HashSet<int>(order.Members);
+                            requested.RemoveWhere(id => !IsOwnedOccupant(order.Faction,order.SettlementId,id));
+                            if (requested.Count > 0) ReleaseGarrisonGroup(order.SettlementId, requested, order.Destination);
+                        }
+                    }
+                    else ReleaseGarrison(order.SettlementId,order.Members == null ? (int?)null : order.Members[0]);
+                }
                 return;
             }
             if ((uint)order.SettlementId >= (uint)settlements.Count) return;
@@ -191,43 +307,49 @@ namespace Aoc.Simulation
             }
         }
         /// <summary>Release occupants after an explicit exit or before ownership changes; no units are duplicated.</summary>
-        private bool ReleaseGarrison(int site, int? onlyId = null)
+        private bool ReleaseGarrison(int site, int? onlyId = null) =>
+            ReleaseGarrisonGroup(site, onlyId.HasValue ? new HashSet<int> { onlyId.Value } : null, null);
+
+        /// <summary>Preflight and release exactly the selected occupants as one transaction, retaining
+        /// the existing placement order, ownership, identity and roster links.</summary>
+        private bool ReleaseGarrisonGroup(int site, HashSet<int> selected, Position? destination)
         {
             Position center = settlements[site].Position;
             var occupants = garrisons[site];
-            int start = onlyId.HasValue ? occupants.IndexOf(onlyId.Value) : 0;
-            if (start < 0 || occupants.Count == 0) return true;
-            int end = onlyId.HasValue ? start + 1 : occupants.Count;
-            // Preflight every requested living occupant before changing any holder or chunk counters.
-            var exits = new Position[end-start];
-            for (int i = start; i < end; i++)
+            var releasedIds = new List<int>();
+            var exits = new List<Position>();
+            for (int i = 0; i < occupants.Count; i++)
             {
-                int id = occupants[i]; if (!unitSlots.TryGetValue(id, out int slot)) continue;
+                int id = occupants[i];
+                if (selected != null && !selected.Contains(id)) continue;
+                if (!unitSlots.TryGetValue(id, out int slot)) continue;
                 var u = units[slot]; if (!u.Alive || u.HolderSite != site + 1) continue;
                 int sign = u.Faction == 0 ? 1 : -1;
                 Position requested = World.Clamp(new Position(center.X + sign * (3000 + i % 4 * 700), center.Z + (i % 7 - 3) * 700));
-                bool found = NativePlan!=null && NativePlan.ExperimentalAccessEnabled
-                    ? TryNativeBuildingAccess(SettlementCenterAt(site),requested,out exits[i-start])
-                    : TryLocalRecruitPlacement(center,requested,out exits[i-start]);
+                Position exit;
+                bool found = NativePlan != null && NativePlan.ExperimentalAccessEnabled
+                    ? TryNativeBuildingAccess(SettlementCenterAt(site), requested, out exit)
+                    : TryLocalRecruitPlacement(center, requested, out exit);
                 if (!found)
                 {
-                    if (NativePlan!=null) return false;
-                    exits[i-start]=center;
+                    if (NativePlan != null) return false;
+                    exit = center;
                 }
+                if (destination.HasValue && navigation != null &&
+                    !navigation.AreStaticallyConnected(exit, destination.Value)) return false;
+                releasedIds.Add(id); exits.Add(exit);
             }
-            for (int i=start;i<end;i++)
+            for (int i = 0; i < releasedIds.Count; i++)
             {
-                int id=occupants[i]; if (!unitSlots.TryGetValue(id,out int slot)) continue;
-                var u=units[slot]; if (!u.Alive || u.HolderSite!=site+1) continue;
-                Position exit=exits[i-start];
+                int slot = unitSlots[releasedIds[i]];
+                var u = units[slot]; Position exit = exits[i];
                 int before = World.ChunkAt(u.Position), after = World.ChunkAt(exit);
                 if (before != after) { chunkPopulation[before * PlayerCount + u.Faction]--; chunkPopulation[after * PlayerCount + u.Faction]++; }
                 u.HolderSite = 0; u.Position = u.Destination = exit; units[slot] = u;
                 if (routeHints != null) routeHints[slot] = default;
             }
-            for (int i = start; i < end; i++)
+            foreach (int id in releasedIds)
             {
-                int id = occupants[i];
                 if (!TryGetUnit(id, out UnitState released) || !released.OnField) continue;
                 if (released.ClassId == ClassicUnitClass.Hero &&
                     heroSquads.Find(id) is HeroSquadRoster.Squad squad)
@@ -243,9 +365,42 @@ namespace Aoc.Simulation
                         !pendingHeroAttachments.ContainsKey(id)) BeginHeroFollow(commander, id);
                 }
             }
-            if (onlyId.HasValue) occupants.RemoveAt(start);
-            else occupants.Clear();
+            if (selected == null) occupants.Clear();
+            else occupants.RemoveAll(id => selected.Contains(id));
+            if (destination.HasValue && releasedIds.Count > 0)
+                MoveReleasedGarrison(releasedIds, destination.Value);
             return true;
+        }
+
+        /// <summary>March a released hero's army together and route independent groups through ordinary
+        /// formation slots. No secondary order is appended while applying the current order batch.</summary>
+        private void MoveReleasedGarrison(List<int> released, Position destination)
+        {
+            var ordered = new HashSet<int>();
+            foreach (int id in released)
+            {
+                if (!TryGetUnit(id, out UnitState hero) || hero.ClassId != ClassicUnitClass.Hero) continue;
+                var squad = heroSquads.Find(id);
+                if (!ApplyHeroMove(hero.Faction, id, destination, squad)) continue;
+                ordered.Add(id); SetDirectHeroMarchMode(id);
+                if (squad != null)
+                    foreach (int member in squad.Members)
+                        if (OwnsLivingUnit(hero.Faction, member))
+                        { ordered.Add(member); SetDirectHeroMarchMode(member); }
+            }
+            var independent = new List<int>();
+            foreach (int id in released)
+                if (!ordered.Contains(id)) independent.Add(id);
+            if (independent.Count == 0) return;
+            List<Position> positions = independent.Count == 1 ? null : FindClassicSelectionSlots(independent, destination);
+            if (positions != null && positions.Count == independent.Count) ReduceSelectionCrossings(independent, positions);
+            for (int i = 0; i < independent.Count; i++)
+            {
+                int id = independent[i];
+                SuspendHeroFollow(id);
+                ApplyMoveTo(id, positions != null && positions.Count == independent.Count ? positions[i] : destination, 0);
+                SetDirectHeroMarchMode(id);
+            }
         }
     }
 }
