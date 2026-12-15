@@ -223,6 +223,7 @@ namespace Aoc.Simulation
         private void CancelTactical(int id)
         {
             pendingHeroAttachments.Remove(id);
+            protectionOrders.Remove(id);
             automaticTributeCarriers.Remove(id);
             CancelCaveTravel(id); CancelRitual(id); CancelNavalOrders(id); CancelStructureOrders(id); entryOrders.Remove(id); healOrders.Remove(id); learnOrders.Remove(id); jupiterOrders.Remove(id); ruinOrders.Remove(id); captureOrders.Remove(id); itemApproaches.Remove(id); targetedItemApproaches.Remove(id); StopExploring(id);
             if (!tacticalOwners.Remove(id)) return;
@@ -480,6 +481,7 @@ namespace Aoc.Simulation
         /// <summary>Use the commander for coordinated Engage, including the commander itself.</summary>
         private int EngageCommander(UnitState unit)
         {
+            if (protectionOrders.TryGetValue(unit.Id, out ProtectionOrder protection)) return protection.Commander;
             if (unit.ClassId == ClassicUnitClass.Hero &&
                 tacticalOwners.TryGetValue(unit.Id, out TacticalPlan plan) && plan.Current.HeroSneak && plan.SneakEngaging) return unit.Id;
             return heroSquads.Commander(unit.Id);

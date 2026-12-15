@@ -65,6 +65,27 @@ namespace Aoc.Tests
             }
         }
 
+        /// <summary>Repeat short isolated Classic traffic runs at the required active-unit scales.
+        /// This is not a full-world or performance acceptance benchmark.</summary>
+        [TestCase(5000)]
+        [TestCase(10000)]
+        [TestCase(20000)]
+        public void ClassicTrafficRemainsDeterministicAtScale(int count)
+        {
+            using var a = Match.CreateBenchmark(count, localAvoidance: true, classicRules: true);
+            using var b = Match.CreateBenchmark(count, localAvoidance: true, classicRules: true);
+            Assert.That(a.UnitCount, Is.EqualTo(count));
+            Assert.That(b.UnitCount, Is.EqualTo(count));
+            for (int tick = 0; tick < 8; tick++)
+            {
+                a.Step(); b.Step();
+                Assert.That(a.Tick, Is.EqualTo(b.Tick));
+                Assert.That(a.UnitCount, Is.EqualTo(b.UnitCount));
+                for (int i = 0; i < a.UnitCount; i++)
+                    if (!a.UnitAt(i).Equals(b.UnitAt(i))) Assert.Fail($"Traffic diverged at {tick}/{i}.");
+            }
+        }
+
         [Test]
         public void SpatialGridMatchesFullScanInCombat()
         {

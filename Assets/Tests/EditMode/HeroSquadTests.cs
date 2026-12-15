@@ -1052,6 +1052,53 @@ namespace Aoc.Tests
                 Assert.That(match.HeroCommander(0, member), Is.EqualTo(second));
         }
 
+        /// <summary>A full army protects free soldiers without counting them, and a newer order cancels protection.</summary>
+        [Test]
+        public void FullArmyUsesIndependentProtection()
+        {
+            var world = WorldLayout.FromScale(2);
+            var terrain = new ProceduralTerrain(world, 1729, MapFamily.Continent, SettlementDensity.Normal);
+            var grid = new NavigationGrid(new bool[world.Columns(NavigationGrid.CellSize) *
+                world.Rows(NavigationGrid.CellSize)], world);
+            var store = new ManagedUnitStore();
+            using var match = Match.CreateWorldStress(320, terrain, grid, unitStore: store,
+                localAvoidance: false, fogOfWar: false, classicRoster: true);
+            var members = new List<int>();
+            Position hero = store[0].Position;
+            for (int i = 0; i < store.Count && members.Count < 51; i++)
+            {
+                UnitState unit = store[i];
+                if (unit.Faction != 0 || !Match.CanJoinHero(unit)) continue;
+                unit.Position = unit.Destination = world.Clamp(new Position(hero.X + 500, hero.Z));
+                store[i] = unit;
+                members.Add(unit.Id);
+            }
+            Assert.That(members.Count, Is.EqualTo(51));
+            members.Sort();
+            int escort = members[50];
+            match.QueueHeroAttach(0, 0, members);
+            match.Step();
+            Assert.That(match.HeroMemberCount(0, 0), Is.EqualTo(50));
+            Assert.That(match.HeroCommander(0, escort), Is.EqualTo(-1));
+            Assert.That(match.ProtectedCommander(0, escort), Is.EqualTo(0));
+            Assert.That(match.HasHeroAttachCandidates(0, 0, new[] { escort }), Is.False);
+            match.QueueMove(0, escort, world.Clamp(new Position(hero.X + 2000, hero.Z)));
+            match.Step();
+            Assert.That(match.ProtectedCommander(0, escort), Is.EqualTo(-1));
+            Assert.That(match.HeroMemberCount(0, 0), Is.EqualTo(50));
+        }
+
+        /// <summary>Only nearby trailing members can slow a march; far or ahead units keep their own routes.</summary>
+        [TestCase(-1200, true)]
+        [TestCase(-16000, false)]
+        [TestCase(1200, false)]
+        [TestCase(-300, false)]
+        public void CatchupDoesNotWaitForDistantOrForwardMembers(int offset, bool expected)
+        {
+            Assert.That(Match.NeedsLocalCatchup(new Position(offset, 0), new Position(0, 0),
+                new Position(1024, 0), 700), Is.EqualTo(expected));
+        }
+
         /// <summary>Legacy and isolated benchmarks do not allocate or execute squad gameplay.</summary>
         [Test]
         public void LegacyAndBenchmarkRemainIndependent()

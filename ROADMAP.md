@@ -1,7 +1,29 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.16.51 (Classic movement rework VIII candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.7.16.55 (combined movement rework IX–XII candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
+
+## Fixed remaining Classic plan (approved by owner, 2026-12-15)
+
+Scope is frozen; combine related packages but do not add new planned scope or treat source candidates as accepted. Runtime fixes discovered during acceptance belong to the relevant existing package, not additional roadmap packages.
+
+| Package | Scope | State |
+|---|---|---|
+| 0.6.7.16.52 | Native Protection & Local Collision | Source candidate; native exactness and runtime open |
+| 0.6.7.16.53 | Formations, gate throughput and congestion | Source changes; gate throughput and collision measurement open |
+| 0.6.7.16.54 | Speed, smooth movement and terrain behavior | Local pace and profile regression candidate; native speed and terrain observations open |
+| 0.6.7.16.55 | Movement tests, determinism and 20,000-unit performance | Tests and benchmark workloads authored; C# and performance acceptance open |
+| 0.6.7.16.56 | Combat and unit behavior | Waiting |
+| 0.6.7.16.57 | Economy, settlements, production and AI | Waiting |
+| 0.6.7.16.58 | In-game HUD overhaul | Waiting |
+| 0.6.7.16.59 | Classic graphics, animation, effects and terrain | Waiting |
+| 0.6.7.16.60 | Original map and scenario fidelity | Waiting |
+| 0.6.7.16.61 | Final performance and stability audit | Waiting |
+| 0.6.7.16.62 | Final Classic Acceptance | Waiting |
+
+0.7.0 Classic Complete follows only after positive acceptance of the agreed Classic core. Remastered HD remains blocked; Adventure remains deferred until the end. No additional scope is scheduled.
+
+**0.6.7.16.52–0.6.7.16.55 — Combined Classic Movement Rework IX–XII:** Source candidate: full-army independent protection fallback for free field units (no roster slot), explicit order cancellation, commander sight engagement and offset refresh; aligned traffic waits before overtaking and opposing traffic prefers a consistent relative side; formation pace only slows for nearby trailing members and near-slot followers respect local march pace. Explicit terrain profiles retained; native speeds/terrain unmodified. Regression tests and isolated Classic traffic benchmark workloads for 5k/10k/20k prepared. 349/349 Python tooling tests passed in 39 suites; no C# runtime, native paired comparison, or performance acceptance. See `docs/ck/CK-0.6.7.16.55_MOVEMENT_REWORK_CHECKPOINT.md`.
 
 **0.6.7.16.51 — Classic Movement Rework VIII (Native Pathfinding & Combat Fidelity):** Bounded physical-route proof for hero attack staging, target-side staging fallback, one shared commander-distance ranking for visible army targets, physical-region attachment admission, cancelled transfer follow restoration, reduced redundant pending-attachment passes, and conditional gate graph reuse across unchanged topology/eligibility/ownership. 349/349 Python tooling tests passed in 39 suites. Six new NUnit cases authored and two existing parameterized cases extended, not executed. Exact native PathTo and target weighting, teleport/Protect, collision throughput and full-world runtime remain open. See `docs/ck/CK-0.6.7.16.51_MOVEMENT_REWORK_CHECKPOINT.md`.
 
@@ -23,12 +45,12 @@ Status: implemented means source exists; verified means actually executed in a s
 |---|---|---|
 | M01 Automatic gates | Candidate implemented | Parallel shortest-gate-count approaches retained; reverse gate fields reused across unchanged eligibility, physical topology and exclusive claim revision; one-click passage, multiple gates, hostile presence, manual closure, occupied exits and throughput require playtests |
 | M02 Route steering | Candidate partial | Euclidean kernel, bounded smoothing, retained safe waypoints and goal-aligned descending hierarchy portals; bounded hero attack path-length proof and target-side staging added; original absolute speeds, individual turning, native PathTo and native SPF require runtime comparison |
-| M03 Terrain traversal | Candidate land mask | Original shallow/deep definitions freshly verified; crossing tests, naval shallows, slopes and speed rules open |
+| M03 Terrain traversal | Candidate land mask | Original shallow/deep definitions verified in earlier candidate; explicit terrain speed profile regression authored; crossing tests, naval shallows, slopes and native speed rules open |
 | M04 Ordinary selection | Candidate advanced | Independent orders, connected slots, cost-improving reassignment, compact physical-radius fallback and shared safe rally points implemented; live redirection, dense target overlap and mixed-size placement require runtime validation |
-| M05 Hero formations | Candidate advanced | Moving-slot catch-up, gradual waypoint-oriented rotation, compatible role reassignment and safe independent fallback implemented; class radii verified and applied with separate physical clearance, compact march fallback, and commander-centered post-combat reassembly with queued-order priority; staged unit-target approach, ranged/engage split, shared sight, standing anchors and late follower tracking added; distance/owned-holder-based pending admission, normal army holder membership, source-inspired smart move/retreat/sneak/engage phases added; physical admission guard, cancelled-transfer follow restoration and consistent army-target rank added; native radius/offset interpretation, narrow-gate throughput, exact attack path distance, teleport/protect, full attack timing and combat behavior remain open |
-| M06 Local collision | Candidate partial | Bounded soft steering with reference class radii, forward step reduction for aligned traffic, lateral alternatives and deterministic periodic soft release; whole-step disk checks and nearest known blocker added; actual opposing-column throughput, native yielding, congestion and overlap semantics remain open |
+| M05 Hero formations | Candidate advanced | Moving-slot catch-up, gradual waypoint-oriented rotation, compatible role reassignment and safe independent fallback implemented; class radii verified and applied with separate physical clearance, compact march fallback, and commander-centered post-combat reassembly with queued-order priority; staged unit-target approach, ranged/engage split, shared sight, standing anchors and late follower tracking added; distance/owned-holder-based pending admission, normal army holder membership, source-inspired smart move/retreat/sneak/engage phases added; physical admission guard, cancelled-transfer follow restoration and consistent army-target rank added; independent full-army Protect candidate and local catch-up/pace added; native radius/offset interpretation, narrow-gate throughput, exact attack path distance, teleport, exact Protect, full attack timing and combat behavior remain open |
+| M06 Local collision | Candidate partial | Bounded soft steering with reference class radii, forward step reduction for aligned traffic, lateral alternatives and deterministic periodic soft release; whole-step disk checks and nearest known blocker added; aligned waiting and opposing relative-side preference added; actual opposing-column throughput, native yielding, congestion and overlap semantics remain open |
 | M07 Movement fidelity | Candidate partial | Consecutive-tick interpolation, walking-facing stabilization and renewed source combat script and command lifecycle audit; native turn timing, paired observations, Managed/Burst/ECS and Unity tests remain open |
-| M08 Scale | Open | Army-wide sight search and observer-query counters exposed; bounded route probe, reduced attachment passes, cross-tick gate-field reuse; 5k/10k/20k full-world gameplay and rendering benchmarks, determinism and allocation review still open |
+| M08 Scale | Open | Army-wide sight search and observer-query counters exposed; bounded route probe, reduced attachment passes, cross-tick gate-field reuse; 5k/10k/20k isolated Classic traffic determinism tests and benchmark variants authored; full-world gameplay and rendering benchmarks, determinism execution and allocation review still open |
 
 The full in-game HUD overhaul is postponed until movement behaviour is playable. Existing Classic release and Remastered HD gates remain unchanged.
 

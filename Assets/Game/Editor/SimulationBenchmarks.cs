@@ -44,6 +44,12 @@ namespace Aoc.Editor
                         var formationStore = new EcsUnitStore();
                         Measure(csv, count, "ecs-authoritative", true, formationStore, formationStore, navigation: true, formation: true);
                     }
+                    if (count == 5000 || count == 10000 || count == 20000)
+                    {
+                        Measure(csv, count, "managed", true, new ManagedMovementBackend(), navigation: true, classicTraffic: true);
+                        var trafficStore = new EcsUnitStore();
+                        Measure(csv, count, "ecs-authoritative", true, trafficStore, trafficStore, navigation: true, classicTraffic: true);
+                    }
                     if (count <= 1000)
                         Measure(csv, count, "managed", false, new ManagedMovementBackend());
                 }
@@ -63,10 +69,10 @@ namespace Aoc.Editor
 
         /// <summary>Capture warmed simulation tick timings and identify the complete workload configuration.</summary>
         private static void Measure(StringBuilder csv, int count, string backend, bool grid, IMovementBackend movement,
-            IUnitStore store = null, bool navigation = false, bool formation = false)
+            IUnitStore store = null, bool navigation = false, bool formation = false, bool classicTraffic = false)
         {
             var navigationGrid = navigation ? NavigationGrid.CreatePrototype(WorldLayout.ForBenchmark(count)) : null;
-            using (var match = Match.CreateBenchmark(count, movement, grid, navigationGrid, store, localAvoidance: navigation))
+            using (var match = Match.CreateBenchmark(count, movement, grid, navigationGrid, store, localAvoidance: navigation, classicRules: classicTraffic))
             {
                 if (!Application.isBatchMode)
                     EditorUtility.DisplayProgressBar("Simulation benchmark", $"{count} units / {backend} / grid={grid} / nav={navigation}", count / (float)Match.MaximumBenchmarkUnits);
@@ -99,7 +105,7 @@ namespace Aoc.Editor
                     "{0},{1},{2},{3},{4},{5},{6},{7},{8:F6},{9:F6},{10:F6},{11},{12},{13},{14},{15:F6},{16},{17}\n",
                     count, backend, store == null ? "managed" : "ecs", grid ? 1 : 0, navigation ? 1 : 0, navigation ? 1 : 0,
                     Warmup, Samples, sum / Samples, p95, times[Samples - 1], match.LivingCount(0) + match.LivingCount(1), match.World.HalfWidth * 2, match.World.HalfDepth * 2,
-                    formation ? "distributed-formation" : "baseline", orderMs, fields, deferred);
+                    classicTraffic ? "classic-isolated-traffic" : formation ? "distributed-formation" : "baseline", orderMs, fields, deferred);
             }
         }
     }

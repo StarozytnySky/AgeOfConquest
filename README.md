@@ -1,3 +1,11 @@
+# Age of Conquest — 0.6.7.16.55 (combined Classic movement candidate)
+
+Packages 0.6.7.16.52–0.6.7.16.55 grouped within the fixed remaining Classic plan. Independent full-army protection, column steering, local formation pacing, movement regressions and isolated traffic benchmarks are source candidates. Runtime and performance acceptance remain open. No original terrain masks, source media or LocalClassicArt changed.
+
+Apply over 0.6.7.16.51. Preserve `LocalClassicArt`. With Unity closed run `py -3 tools/run-classic-acceptance.py --tests-only`; use the [checkpoint](docs/ck/CK-0.6.7.16.55_MOVEMENT_REWORK_CHECKPOINT.md) for movement playtests and benchmarks. Then run `--final`. Do not treat isolated traffic measurements as full-world acceptance.
+
+## Previous candidate — 0.6.7.16.51
+
 # Age of Conquest — 0.6.7.16.51 Classic movement rework VIII (candidate)
 
 Bounded hero attack route proof and target-side staging, consistent army sight ranking, physical attachment admission, transfer cancellation restoration and cross-tick conditional gate graph reuse. Original terrain masks and local art are unchanged. Exact native PathTo, Protect/teleport, collision throughput and paired runtime acceptance remain open.

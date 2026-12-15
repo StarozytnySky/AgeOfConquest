@@ -23,6 +23,71 @@ namespace Aoc.Simulation
         private readonly SortedDictionary<int, PendingHeroAttachment> pendingHeroAttachments =
             new SortedDictionary<int, PendingHeroAttachment>();
         private readonly List<int> attachmentUpdates = new List<int>();
+        private readonly SortedDictionary<int, ProtectionOrder> protectionOrders = new SortedDictionary<int, ProtectionOrder>();
+        private readonly List<int> protectionUpdates = new List<int>();
+
+        private readonly struct ProtectionOrder
+        {
+            public readonly int Commander;
+            public readonly Position Offset;
+            public ProtectionOrder(int commander, Position offset) { Commander = commander; Offset = offset; }
+        }
+
+        /// <summary>Read the independent escort target; protection never consumes an army slot.</summary>
+        public int ProtectedCommander(int faction, int id) =>
+            TryGetUnit(id, out UnitState member) && member.OnField && member.Faction == faction &&
+            protectionOrders.TryGetValue(id, out ProtectionOrder order) &&
+            TryGetUnit(order.Commander, out UnitState hero) && hero.OnField && hero.Faction == faction
+                ? order.Commander : -1;
+
+        /// <summary>Start the source-inspired full-army fallback for a free field soldier.</summary>
+        private void BeginProtection(UnitState member, UnitState hero)
+        {
+            CancelTactical(member.Id);
+            SuspendHeroFollow(member.Id);
+            ApplyMoveTo(member.Id, member.Position, 0);
+            protectionOrders[member.Id] = new ProtectionOrder(hero.Id,
+                new Position(member.Position.X - hero.Position.X, member.Position.Z - hero.Position.Z));
+            RefreshProtection(member.Id, protectionOrders[member.Id], true);
+        }
+
+        /// <summary>Refresh the initial offset relative to the protected unit's destination.
+        /// Combat temporarily owns the destination; explicit orders cancel protection.</summary>
+        private void RefreshProtection(int id, ProtectionOrder order, bool initial)
+        {
+            if (!TryGetUnit(id, out UnitState member) || !member.OnField ||
+                !TryGetUnit(order.Commander, out UnitState hero) || !hero.OnField || hero.Faction != member.Faction)
+            {
+                protectionOrders.Remove(id);
+                if (TryGetUnit(id, out member) && member.OnField)
+                { ApplyMoveTo(id, member.Position, 0); SetDirectHeroMarchMode(id); }
+                return;
+            }
+            if (member.TargetId >= 0 || member.AttackWindup > 0) return;
+            if (!initial && (Tick + (long)id) % 5 != 0) return;
+            Position goal = World.Clamp(new Position(hero.Destination.X + order.Offset.X, hero.Destination.Z + order.Offset.Z));
+            if (navigation != null && (!navigation.IsWalkable(goal) || !navigation.AreStaticallyConnected(member.Position, goal)))
+                goal = hero.Destination;
+            if (navigation != null && (!navigation.IsWalkable(goal) || !navigation.AreStaticallyConnected(member.Position, goal)))
+            {
+                if (!initial) return;
+                goal = member.Position;
+            }
+            member.Destination = member.TacticalDestination = goal;
+            member.TacticalMode = TacticalOrderMode.Engage;
+            member.SquadMoveSpeed = 0;
+            units[unitSlots[id]] = member;
+        }
+
+        /// <summary>Update stable escort IDs without mutating an active dictionary enumerator.</summary>
+        private void UpdateProtectionOrders()
+        {
+            if (protectionOrders.Count == 0) return;
+            protectionUpdates.Clear();
+            foreach (var pair in protectionOrders) protectionUpdates.Add(pair.Key);
+            foreach (int id in protectionUpdates)
+                if (protectionOrders.TryGetValue(id, out ProtectionOrder order)) RefreshProtection(id, order, false);
+        }
 
         /// <summary>Return the pending commander without treating an approaching soldier as a member.</summary>
         public int PendingHeroCommander(int faction, int memberId) =>
@@ -58,8 +123,12 @@ namespace Aoc.Simulation
                 return;
             }
             bool replacing = pendingHeroAttachments.TryGetValue(memberId, out PendingHeroAttachment previous);
-            if ((heroSquads.Find(heroId)?.Members.Count ?? 0) >= capacity ||
-                replacing && previous.Commander == heroId) return;
+            if (replacing && previous.Commander == heroId ||
+                protectionOrders.TryGetValue(memberId, out ProtectionOrder protection) &&
+                protection.Commander == heroId && (heroSquads.Find(heroId)?.Members.Count ?? 0) >= capacity) return;
+            // Do not steal an existing roster member when the target army is full.
+            if ((heroSquads.Find(heroId)?.Members.Count ?? 0) >= capacity &&
+                heroSquads.Commander(memberId) >= 0) return;
             int oldFollower = replacing ? previous.PreviousFollower :
                 followingMembers.Contains(memberId) ? heroSquads.Commander(memberId) : -1;
             var request = new PendingHeroAttachment(heroId, oldFollower);
@@ -88,6 +157,15 @@ namespace Aoc.Simulation
 
         private void CancelHeroAttachments(int hero, int member)
         {
+            protectionUpdates.Clear();
+            foreach (var pair in protectionOrders)
+                if (pair.Value.Commander == hero && (member < 0 || pair.Key == member)) protectionUpdates.Add(pair.Key);
+            foreach (int id in protectionUpdates)
+            {
+                protectionOrders.Remove(id);
+                if (TryGetUnit(id, out UnitState escort) && escort.OnField)
+                { ApplyMoveTo(id, escort.Position, 0); SetDirectHeroMarchMode(id); }
+            }
             if (member >= 0)
             {
                 if (pendingHeroAttachments.TryGetValue(member, out PendingHeroAttachment target) && target.Commander == hero)
@@ -120,10 +198,13 @@ namespace Aoc.Simulation
                 !TryGetUnit(heroId, out UnitState hero))
             { StopPendingAttachment(memberId); return; }
             int capacity = AttachCapacity(member.Faction, heroId);
-            if (capacity == 0 || (heroSquads.Find(heroId)?.Members.Count ?? 0) >= capacity)
+            if (capacity == 0) { StopPendingAttachment(memberId); return; }
+            bool full = (heroSquads.Find(heroId)?.Members.Count ?? 0) >= capacity;
+            if (full && (heroSquads.Commander(memberId) >= 0 || !member.OnField || !hero.OnField))
             { StopPendingAttachment(memberId); return; }
             if (AttachmentReached(member, hero))
             {
+                if (full) { BeginProtection(member, hero); return; }
                 int oldHero = heroSquads.Commander(memberId);
                 if (!heroSquads.Attach(heroId, memberId, capacity))
                 { StopPendingAttachment(memberId); return; }

@@ -87,6 +87,18 @@ namespace Aoc.Simulation
                 Math.Max(16, maximumDistance / navigation.CellSizeMillimeters + 2));
         }
 
+        /// <summary>Only nearby trailing members may reduce the commander's march pace.
+        /// Distant or already forward members keep their independent route.</summary>
+        internal static bool NeedsLocalCatchup(Position member, Position slot, Position heading, int separation)
+        {
+            long dx = (long)slot.X - member.X, dz = (long)slot.Z - member.Z;
+            long distance = dx * dx + dz * dz;
+            int near = Math.Max(700, separation);
+            int far = Math.Max(near * 4, 2800);
+            return distance > (long)near * near && distance <= (long)far * far &&
+                dx * heading.X + dz * heading.Z > 0;
+        }
+
         /// <summary>Keep a moving formation without making the commander wait for exact slot assembly.
         /// Followers steer independently where the local formation slot is obstructed.
         /// A modest march-speed reserve allows slower members to catch up on clear ground.</summary>
@@ -118,7 +130,10 @@ namespace Aoc.Simulation
                     if (!moving || member.AttackWindup > 0 || InStructureAttackRange(member) || gateApproachUnits.Contains(member.Id)) continue;
                     Position slot = MarchSlot(march, leader, member, next);
                     // Do not slow the commander for members separated by walls or distant routes.
-                    if (member.Position.DistanceSquared(slot) > 700L * 700 && CanAssembleAt(next, slot) && CanAssembleAt(member.Position, slot))
+                    int separation = HeroFormationGeometry.FormationRadius(leader, NativePlan != null) +
+                        HeroFormationGeometry.FormationRadius(member, NativePlan != null);
+                    if (!needsCatchup && NeedsLocalCatchup(member.Position, slot, march.Heading, separation) &&
+                        CanAssembleAt(next, slot) && CanAssembleAt(member.Position, slot))
                         needsCatchup = true;
                 }
                 if (count < 2 || arrived) { finishedMarches.Add(pair.Key); continue; }
@@ -142,6 +157,11 @@ namespace Aoc.Simulation
                     if (!CanAssembleAt(next, destination) || !CanAssembleAt(member.Position, destination)) continue;
                     int speed = GetUnitSpec(member).Speed;
                     if (navigation != null) speed = navigation.ScaleSpeed(member.Position, speed);
+                    // A nearby follower keeps the local march pace instead of sprinting
+                    // to every slightly rotated slot. Distant members retain catch-up speed.
+                    int tolerance = Math.Max(1, LocalAvoidance.ClassicRadius(member, NativePlan != null));
+                    if (member.Position.DistanceSquared(destination) <= (long)tolerance * tolerance)
+                        speed = Math.Min(speed, Math.Max(1, movementInput[leaderSlot].Speed));
                     Position step = MovementKernel.Advance(new MovementInput
                         { From = member.Position, To = destination, Speed = speed });
                     if (navigation != null && !navigation.CanTraverse(member.Position, step)) continue;

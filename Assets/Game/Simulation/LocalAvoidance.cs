@@ -117,9 +117,15 @@ namespace Aoc.Simulation
                     if (following && TryShorterStep(i, from, desired, goal, unit.Destination, navigation, out Position shortStep))
                         accepted = shortStep;
 
-                    for (int side = 1; side >= -1 && accepted.Equals(desired); side -= 2)
+                    // Opposing columns prefer the same relative side, not a tick-dependent
+                    // choice. Aligned traffic waits before attempting to overtake.
+                    bool waitInColumn = following && accepted.Equals(desired) && ShouldYield(unit.Id, tick);
+                    if (waitInColumn) accepted = from;
+                    int preferredSide = movingTraffic && !following ? -1 : 1;
+                    for (int sideIndex = 0; sideIndex < 2 && accepted.Equals(desired); sideIndex++)
                     for (int angle = 0; angle < 2; angle++)
                     {
+                        int side = sideIndex == 0 ? preferredSide : -preferredSide;
                         int cosine = angle == 0 ? 236 : 181;
                         int sine = angle == 0 ? 98 : 181;
                         var candidate = new Position(from.X + (int)((dx * cosine - side * dz * sine) / 256),

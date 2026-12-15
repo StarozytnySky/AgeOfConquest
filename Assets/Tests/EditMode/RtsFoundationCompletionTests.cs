@@ -174,6 +174,28 @@ namespace Aoc.Tests
             Assert.That(proposed[0], Is.EqualTo(new Position(150, 0)));
         }
 
+        /// <summary>Opposing units prefer the same relative passing side in either direction.</summary>
+        [TestCase(1)]
+        [TestCase(-1)]
+        public void OpposingTrafficPrefersConsistentSide(int direction)
+        {
+            using var store = new ManagedUnitStore();
+            var origin = new Position(0, 0);
+            var blocker = new Position(1020 * direction, 0);
+            var goal = new Position(4000 * direction, 0);
+            var opposingGoal = new Position(-4000 * direction, 0);
+            store.Add(new UnitState { Id = 0, ClassId = ClassicUnitClass.GSwordsman, Health = 100,
+                Position = origin, Destination = goal, TargetId = -1 });
+            store.Add(new UnitState { Id = 1, ClassId = ClassicUnitClass.GSwordsman, Health = 100,
+                Position = blocker, Destination = opposingGoal, TargetId = -1 });
+            var inputs = new[] { new MovementInput { From = origin, To = goal, Speed = 300 },
+                new MovementInput { From = blocker, To = opposingGoal, Speed = 100 } };
+            var proposed = new[] { MovementKernel.Advance(inputs[0]), MovementKernel.Advance(inputs[1]) };
+            new LocalAvoidance(2, WorldLayout.Prototype).ResolveClassic(store, inputs, proposed, null, 0);
+            Assert.That(proposed[0], Is.EqualTo(new Position(276 * direction, -114 * direction)));
+            Assert.That(proposed[0].DistanceSquared(origin), Is.LessThanOrEqualTo(300L * 300));
+        }
+
         /// <summary>In a narrow corridor a follower shortens its step before overlapping moving traffic.</summary>
         [Test]
         public void ClassicTrafficShortensStepInCorridor()

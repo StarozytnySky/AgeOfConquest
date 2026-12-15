@@ -137,10 +137,15 @@ namespace Aoc.Simulation
         /// <summary>Whether the current selection includes a new eligible soldier for the contextual Attach button.</summary>
         public bool HasHeroAttachCandidates(int faction, int heroId, IReadOnlyList<int> candidates)
         {
-            if (AttachCapacity(faction, heroId) <= HeroMemberCount(faction, heroId)) return false;
+            int capacity = AttachCapacity(faction, heroId);
+            if (capacity == 0) return false;
+            bool full = capacity <= HeroMemberCount(faction, heroId);
+            bool fieldHero = TryGetUnit(heroId, out UnitState hero) && hero.OnField;
             for (int i = 0; i < candidates.Count; i++)
                 if (TryGetUnit(candidates[i], out UnitState unit) && EligibleAttachment(faction, unit) &&
-                    heroSquads.Commander(unit.Id) != heroId && PendingHeroCommander(faction, unit.Id) != heroId) return true;
+                    heroSquads.Commander(unit.Id) != heroId && PendingHeroCommander(faction, unit.Id) != heroId &&
+                    (!full || fieldHero && unit.OnField && heroSquads.Commander(unit.Id) < 0 &&
+                        ProtectedCommander(faction, unit.Id) != heroId)) return true;
             return false;
         }
 
@@ -323,6 +328,7 @@ namespace Aoc.Simulation
         private void ApplyMoveTo(int id, Position destination, int speed)
         {
             pendingHeroAttachments.Remove(id);
+            protectionOrders.Remove(id);
             automaticTributeCarriers.Remove(id);
             CancelCaveTravel(id); CancelRitual(id); CancelNavalOrders(id); CancelStructureOrders(id); entryOrders.Remove(id); healOrders.Remove(id); learnOrders.Remove(id); jupiterOrders.Remove(id); ruinOrders.Remove(id); captureOrders.Remove(id); itemApproaches.Remove(id); targetedItemApproaches.Remove(id); StopExploring(id);
             if (!unitSlots.TryGetValue(id, out int slot)) return;
@@ -497,6 +503,7 @@ namespace Aoc.Simulation
         private void ApplyHeroAttack(int id, UnitState target)
         {
             pendingHeroAttachments.Remove(id);
+            protectionOrders.Remove(id);
             automaticTributeCarriers.Remove(id);
             CancelCaveTravel(id); CancelRitual(id); CancelNavalOrders(id); CancelStructureOrders(id); entryOrders.Remove(id); healOrders.Remove(id); learnOrders.Remove(id); jupiterOrders.Remove(id); ruinOrders.Remove(id); captureOrders.Remove(id); itemApproaches.Remove(id); targetedItemApproaches.Remove(id); StopExploring(id);
             if (!unitSlots.TryGetValue(id, out int slot)) return;

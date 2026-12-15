@@ -277,6 +277,25 @@ namespace Aoc.Tests
             }
         }
 
+        /// <summary>Explicit terrain speed profiles retain their class-speed scaling across movement headings.</summary>
+        [TestCase(50, 50)]
+        [TestCase(100, 100)]
+        [TestCase(150, 150)]
+        public void TerrainSpeedProfilePreservesMovementBudget(int percent, int expected)
+        {
+            var cells = new bool[NavigationGrid.Columns * NavigationGrid.Rows];
+            var profile = new byte[cells.Length];
+            for (int i = 0; i < profile.Length; i++) profile[i] = (byte)percent;
+            var grid = new NavigationGrid(cells, speedPercent: profile);
+            var from = grid.GetCellCenter(NavigationGrid.Columns / 2, NavigationGrid.Rows / 2);
+            int speed = grid.ScaleSpeed(from, 100);
+            Assert.That(speed, Is.EqualTo(expected));
+            Position next = MovementKernel.Advance(new MovementInput
+                { From = from, To = new Position(from.X + 1000, from.Z + 1000), Speed = speed });
+            Assert.That(next.DistanceSquared(from), Is.LessThanOrEqualTo((long)speed * speed));
+            Assert.That(next.DistanceSquared(from), Is.GreaterThanOrEqualTo((long)(speed - 2) * (speed - 2)));
+        }
+
         /// <summary>Positive one-unit speed must not stall on an integer diagonal.</summary>
         [Test]
         public void SingleUnitSpeedNeverStalls()
