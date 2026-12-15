@@ -325,7 +325,7 @@ namespace Aoc.Simulation
                     var target = units[i];
                     if (!target.OnField || target.ClassId == ClassicUnitClass.GGhost || IsWaterUnit(target.ClassId) || ritualCasters.ContainsKey(target.Id) || target.Position.DistanceSquared(center) > (long)radius*radius) continue;
                     if (plan.Kind == ClassicRitual.GhoulSummoning && (IsWildlife(target.ClassId) || !IsHostile(plan.Owner,target.Faction))) continue;
-                    DamageItemTarget(target.Id,damage);
+                    DamageItemTarget(target.Id,damage,plan.Owner);
                 }
             }
         }

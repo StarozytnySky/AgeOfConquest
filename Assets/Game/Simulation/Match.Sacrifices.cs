@@ -58,7 +58,7 @@ namespace Aoc.Simulation
                 jupiterOrders.Remove(id); DamageItemTarget(id,int.MaxValue);
                 // The original priest death script creates Lightning3 at the target, including lethal hits.
                 RecordWorldEffect(target,ClassicWorldEffectKind.Lightning3);
-                DamageItemTarget(targetId,target.ClassId == ClassicUnitClass.Hero ? JupiterHeroDamage : JupiterUnitDamage);
+                DamageItemTarget(targetId,target.ClassId == ClassicUnitClass.Hero ? JupiterHeroDamage : JupiterUnitDamage,priest.Faction,priest.Id);
             }
         }
         /// <summary>Every researched druid death outside a holder distributes up to 500 healing, in stable ID order.</summary>

@@ -294,7 +294,7 @@ namespace Aoc.Simulation
                 {
                     var attacker = new UnitState { ClassId=troop.ClassId };
                     RecordNeutralStrike(troop.ClassId,troop.Position,target);
-                    DamageItemTarget(target.Id,ClassicCombat.EquippedDamage(attacker,target,1,EffectiveLevel(target),BloodlustActive));
+                    DamageItemTarget(target.Id,ClassicCombat.EquippedDamage(attacker,target,1,EffectiveLevel(target),BloodlustActive),hostileNeutral:true);
                     troop.NextStrikeTick = Tick+ClassicCombat.PeriodFor(troop.ClassId);
                     troop.LastStrikeTick = Tick;
                     troop.Facing = new Position(target.Position.X-troop.Position.X,target.Position.Z-troop.Position.Z);
@@ -478,7 +478,7 @@ namespace Aoc.Simulation
                             {
                                 var attacker = new UnitState { ClassId = troop.ClassId };
                                 RecordNeutralStrike(troop.ClassId,troop.Position,target);
-                                DamageItemTarget(target.Id,ClassicCombat.EquippedDamage(attacker,target,1,EffectiveLevel(target),BloodlustActive));
+                                DamageItemTarget(target.Id,ClassicCombat.EquippedDamage(attacker,target,1,EffectiveLevel(target),BloodlustActive),owner,hostileNeutral:owner<0);
                                 troop.NextStrikeTick = Tick+ClassicCombat.PeriodFor(troop.ClassId);
                                 troop.LastStrikeTick = Tick;
                                 troop.Facing = new Position(target.Position.X-troop.Position.X,target.Position.Z-troop.Position.Z);

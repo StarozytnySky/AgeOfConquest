@@ -315,6 +315,45 @@ namespace Aoc.Tests
             Assert.That(store[2].TrainingPartnerId, Is.EqualTo(-1));
         }
 
+        /// <summary>Non-direct damage stops both participants without damaging the partner.</summary>
+        [Test]
+        public void ExternalDamageCancelsReciprocalTraining()
+        {
+            var store = new ManagedUnitStore();
+            using var match = new Match(classicRules:true,unitStore:store);
+            match.QueueTraining(0,new[]{1,2});
+            match.Step();
+            Assert.That(store[1].TrainingPartnerId,Is.EqualTo(2));
+            int partnerHealth = store[2].Health;
+            var damage = typeof(Match).GetMethod("DamageItemTarget",System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            damage.Invoke(match,new object[]{1,1,1,-1,false});
+            Assert.That(store[1].TrainingPartnerId,Is.EqualTo(-1));
+            Assert.That(store[2].TrainingPartnerId,Is.EqualTo(-1));
+            Assert.That(store[2].Health,Is.EqualTo(partnerHealth));
+        }
+
+        /// <summary>Only hostile attributable damage updates the hero threat; direct unit IDs win same-tick ties.</summary>
+        [Test]
+        public void HostileDamageUpdatesHeroThreatWithoutInventedAttacker()
+        {
+            using var match = new Match(classicRules:true);
+            var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            var damage = typeof(Match).GetMethod("DamageItemTarget",flags);
+            var recent = typeof(Match).GetMethod("RecentlyAttacked",flags);
+            int id = match.UnitAt(0).Id;
+            object[] query = {id,50,-1,0};
+            damage.Invoke(match,new object[]{id,1,0,-1,false});
+            Assert.That(recent.Invoke(match,query),Is.False);
+            damage.Invoke(match,new object[]{id,1,1,-1,false});
+            Assert.That(recent.Invoke(match,query),Is.True);
+            Assert.That(query[2],Is.EqualTo(-1));
+            damage.Invoke(match,new object[]{id,1,1,10,false});
+            damage.Invoke(match,new object[]{id,1,1,9,false});
+            damage.Invoke(match,new object[]{id,1,1,-1,false});
+            Assert.That(recent.Invoke(match,query),Is.True);
+            Assert.That(query[2],Is.EqualTo(9));
+        }
+
         /// <summary>Build a pure reference state with an initially ready charge and no previous target.</summary>
         private static UnitState State(ClassicUnitClass id, int identity, int health) => new UnitState
         { Id = identity, ClassId = id, Health = health, LastStrikeTargetId = -1, LastStrikeTick = -ClassicSpecialities.ChargeTicks, TrainingPartnerId = -1 };

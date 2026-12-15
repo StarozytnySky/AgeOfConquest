@@ -32,7 +32,7 @@ namespace Aoc.Simulation
         private const int ReferenceScale = ClassicUnitCatalog.MillimetersPerReferenceUnit;
         private const int RepairInterval = 2 * TicksPerSecond;
         private const int StructureRepairGold = 500; // Provisional service price, not a verified general repair command.
-        private struct StructureAttack { public int Target, NextHit, StartTick, EndTick; public Position Approach; public bool CaptureAfter; }
+        private struct StructureAttack { public int Target, NextHit, StartTick, EndTick; public Position Approach; public bool CaptureAfter, Engaging; }
         private readonly List<ClassicStructureState> structures = new List<ClassicStructureState>();
         private readonly List<int> structureFireTick = new List<int>();
         private readonly List<int> structureRepairTick = new List<int>();
@@ -321,10 +321,14 @@ namespace Aoc.Simulation
                 ReleaseCatapult(id);
             }
         }
+        /// <summary>Building assaults normally own the weapon; temporary melee engagements use the direct combat phase.</summary>
+        private bool HasExclusiveStructureAttack(int id) =>
+            structureAttacks.Count != 0 && structureAttacks.TryGetValue(id, out var plan) && !plan.Engaging;
+
         /// <summary>Stop on reaching effective range; do not walk into a building while attacking it.</summary>
         private bool InStructureAttackRange(UnitState unit)
         {
-            if (structureAttacks.Count == 0 || !structureAttacks.TryGetValue(unit.Id,out var plan)) return false;
+            if (structureAttacks.Count == 0 || !structureAttacks.TryGetValue(unit.Id,out var plan) || plan.Engaging) return false;
             int range = StructureAttackRange(unit);
             return unit.Destination.Equals(plan.Approach) && CanAttackStructure(unit.Faction,plan.Target) &&
                 unit.Position.DistanceSquared(structures[plan.Target].Position) <= (long)range*range;
@@ -334,7 +338,7 @@ namespace Aoc.Simulation
         public bool TryGetStructureAttackVisual(int observer,int id,out int startTick,out Position target)
         {
             startTick = 0; target = default;
-            if (structureAttacks.Count == 0 || !structureAttacks.TryGetValue(id,out var plan) || plan.EndTick <= Tick ||
+            if (structureAttacks.Count == 0 || !structureAttacks.TryGetValue(id,out var plan) || plan.Engaging || plan.EndTick <= Tick ||
                 !TryGetUnit(id,out var unit) || !CanSeeUnit(observer,unit) ||
                 !CanSeeStructure(observer,plan.Target)) return false;
             startTick = plan.StartTick; target = structures[plan.Target].Position; return true;
@@ -349,7 +353,8 @@ namespace Aoc.Simulation
             foreach (int id in structureUpdates)
             {
                 if (!structureAttacks.TryGetValue(id,out var plan)) continue;
-                if (!TryGetUnit(id, out UnitState unit) || !OwnsLivingUnit(unit.Faction, id) || !unit.Destination.Equals(plan.Approach))
+                if (!TryGetUnit(id, out UnitState unit) || !OwnsLivingUnit(unit.Faction, id) ||
+                    !unit.OnField || !plan.Engaging && !unit.Destination.Equals(plan.Approach))
                 { structureAttacks.Remove(id); continue; }
                 if (plan.CaptureAfter && !OutpostNeedsWeakening(structures[plan.Target].Site))
                 {
@@ -357,8 +362,34 @@ namespace Aoc.Simulation
                     ApplyCaptureOrder(new Order { Kind = OrderKind.Capture, Faction = unit.Faction, SettlementId = structures[plan.Target].Site, Members = new[] { id } });
                     continue;
                 }
-                if (!CanAttackStructure(unit.Faction, plan.Target)) { structureAttacks.Remove(id); continue; }
+                if (!CanAttackStructure(unit.Faction, plan.Target))
+                {
+                    structureAttacks.Remove(id);
+                    if (plan.Engaging)
+                    {
+                        // The independent unit engagement may finish, but no destroyed
+                        // or newly friendly building remains a destination.
+                        unit.TacticalMode = TacticalOrderMode.None;
+                        units[unitSlots[id]] = unit;
+                    }
+                    continue;
+                }
                 var building = structures[plan.Target];
+                // MELEE_ATTACK remembers the building while fighting an acquired unit.
+                // Resume the same assault when that target is no longer valid.
+                if (plan.Engaging)
+                {
+                    if (unit.TargetId >= 0 && TryGetUnit(unit.TargetId, out UnitState enemy) &&
+                        CanSeeUnit(unit.Faction, enemy) && IsHostile(unit.Faction, enemy.Faction)) continue;
+                    plan.Engaging = false; plan.EndTick = plan.NextHit = 0;
+                    unit.TargetId = unit.PendingAttackTarget = -1; unit.AttackWindup = 0;
+                    unit.TacticalMode = TacticalOrderMode.None;
+                    unit.Destination = unit.TacticalDestination = plan.Approach;
+                    units[unitSlots[id]] = unit;
+                    structureAttacks[id] = plan;
+                    if (routeHints != null) routeHints[unitSlots[id]] = default;
+                    continue;
+                }
                 int range = StructureAttackRange(unit);
                 if (unit.Position.DistanceSquared(building.Position) > (long)range * range)
                 {
@@ -393,7 +424,25 @@ namespace Aoc.Simulation
                     RecordArrowVisual(unit.Position,building.Position,arrowKind);
                 RecordClassicAttackAudio(unit);
                 DamageStructure(plan.Target, Math.Max(1, definition.MaxAttack + unit.ItemAttack + unit.ItemMaxAttack));
-                plan.NextHit = 0; structureAttacks[id] = plan;
+                plan.NextHit = 0;
+                // The native melee script looks for a unit after attacking a building.
+                // Reuse the current grid and deterministic sight selection, not an
+                // unrestricted scan. Ranged attackers retain their explicit building order.
+                if (!IsRangedGuard(unit) && CanAttackStructure(unit.Faction, plan.Target))
+                {
+                    int candidate = FindEnemy(unit, TacticalSight(unit));
+                    if (candidate >= 0)
+                    {
+                        UnitState enemy = units[candidate];
+                        plan.Engaging = true; plan.EndTick = 0;
+                        unit.TargetId = enemy.Id; unit.Destination = enemy.Position;
+                        unit.TacticalMode = TacticalOrderMode.AttackTarget;
+                        unit.PendingAttackTarget = -1; unit.AttackWindup = 0;
+                        units[unitSlots[id]] = unit;
+                        if (routeHints != null) routeHints[unitSlots[id]] = default;
+                    }
+                }
+                structureAttacks[id] = plan;
             }
             if (Tick % (TicksPerSecond / 2) != 0) return;
             ResolveCatapultEntries();
@@ -439,7 +488,7 @@ namespace Aoc.Simulation
                         if (arrowVisuals != null && CanSeeStructure(0,id) &&
                             TryGetUnit(target,out UnitState victim) && CanSeeUnit(0,victim))
                             RecordArrowVisual(building.Position,victim.Position,ClassicArrowKind.Arrow);
-                        DamageItemTarget(target,40);
+                        DamageItemTarget(target,40,owner);
                         structureFireTick[id] = Tick + 8;
                     }
                 }

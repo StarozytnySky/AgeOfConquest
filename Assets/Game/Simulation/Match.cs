@@ -597,7 +597,11 @@ namespace Aoc.Simulation
             if (Result != MatchResult.Running || !OwnsLivingUnit(faction, id) ||
                 !TryGetUnit(target, out UnitState targetUnit) || !CanSeeUnit(faction, targetUnit) || !IsHostile(faction, targetUnit.Faction)) return;
             if (IsWaterUnit(units[unitSlots[id]].ClassId)) { QueueShipAttack(faction,id,target); return; }
-            if (ClassicRules && TryGetUnit(id, out UnitState attacker) && !ClassicCombat.CanAttack(attacker.ClassId)) return;
+            if (ClassicRules && TryGetUnit(id, out UnitState attacker) && !ClassicCombat.CanAttack(attacker.ClassId))
+            {
+                if (CanPassiveAttackApproach(attacker.ClassId)) QueueTacticalAttack(faction, new[] { id }, target);
+                return;
+            }
             orders.Add(new Order { Kind = OrderKind.Attack, Faction = faction, UnitId = id, TargetId = target });
         }
 
@@ -900,6 +904,12 @@ namespace Aoc.Simulation
                 {
                     UnitSpec spec = GetUnitSpec(unit);
                     speed = unit.AttackWindup > 0 || InStructureAttackRange(unit) ? 0 : unit.SquadMoveSpeed > 0 ? Math.Min(spec.Speed, unit.SquadMoveSpeed) : spec.Speed;
+                    if (unit.TacticalMode == TacticalOrderMode.StandGround && unit.RitualHidden)
+                    {
+                        unit.TargetId = unit.PendingAttackTarget = -1;
+                        unit.AttackWindup = 0; unit.Destination = unit.TacticalDestination;
+                        speed = spec.Speed;
+                    }
                     if (unit.TargetId >= 0)
                     {
                         if (!TryGetUnit(unit.TargetId, out UnitState target) || !CanSeeUnit(unit.Faction, target) || !IsHostile(unit.Faction, target.Faction) ||
@@ -907,6 +917,8 @@ namespace Aoc.Simulation
                             (unit.TacticalMode == TacticalOrderMode.AttackMove || unit.TacticalMode == TacticalOrderMode.Patrol ||
                              unit.TacticalMode == TacticalOrderMode.Engage) && !AutonomousPursuitInSight(unit, target))
                         {
+                            if (unit.PendingAttackTarget == unit.TargetId)
+                            { unit.AttackWindup = 0; unit.PendingAttackTarget = -1; speed = unit.SquadMoveSpeed > 0 ? Math.Min(spec.Speed, unit.SquadMoveSpeed) : spec.Speed; }
                             unit.TargetId = -1;
                             // Pursue only the last observed location, never a hidden or retired target.
                             if (Fog == null) unit.Destination = unit.Position;
@@ -1054,11 +1066,30 @@ namespace Aoc.Simulation
         /// Target loss cancels the hit, while simultaneous damage is still applied after the scan.</summary>
         private void ResolveClassicAttack(int attackerSlot, ref UnitState unit)
         {
-            if (!ClassicCombat.CanAttack(unit.ClassId) || structureAttacks.Count != 0 && structureAttacks.ContainsKey(unit.Id)) return;
+            if (!ClassicCombat.CanAttack(unit.ClassId) || HasExclusiveStructureAttack(unit.Id)) return;
             if (IsLifecycleCombatSuppressed(unit.Id)) { unit.AttackWindup = 0; unit.PendingAttackTarget = -1; return; }
             UnitSpec spec = GetUnitSpec(unit);
             // Move ignores hostiles until arrival; guards can strike while pursuing inside their anchor radius.
             bool guard = unit.TacticalMode == TacticalOrderMode.StandGround;
+            // UNIT_STAND_POSITION waits while concealed rather than revealing itself.
+            if (guard && unit.RitualHidden)
+            {
+                unit.AttackWindup = 0; unit.PendingAttackTarget = -1;
+                unit.TargetId = -1; unit.Destination = unit.TacticalDestination;
+                return;
+            }
+            // UNIT_ATTACK queues Engage on target loss. Existing user-queued steps
+            // and coordinated hero reassembly remain authoritative.
+            if (unit.TacticalMode == TacticalOrderMode.AttackTarget && unit.TargetId < 0 &&
+                unit.AttackWindup == 0 && CanResumeOrdinaryEngage(unit.Id))
+            {
+                int next = FindEnemy(unit, TacticalSight(unit));
+                if (next >= 0)
+                {
+                    unit.TacticalMode = TacticalOrderMode.Engage;
+                    unit.TargetId = units[next].Id; unit.Destination = units[next].Position;
+                }
+            }
             if ((unit.TacticalMode == TacticalOrderMode.Move || guard && unit.TargetId < 0) && !unit.Position.Equals(unit.TacticalDestination))
             {
                 unit.AttackWindup = 0; unit.PendingAttackTarget = -1;

@@ -174,12 +174,12 @@ namespace Aoc.Simulation
                 if (useSpatialGrid)
                 {
                     grid.CollectWithin(units,shot.Impact,radius,siegeImpactSlots);
-                    foreach (int slot in siegeImpactSlots) DamageItemTarget(units[slot].Id,60);
+                    foreach (int slot in siegeImpactSlots) DamageItemTarget(units[slot].Id,60,shot.Owner);
                 }
                 else for (int slot = 0; slot < units.Count; slot++)
                 {
                     var unit = units[slot];
-                    if (unit.OnField && unit.Position.DistanceSquared(shot.Impact) <= radiusSquared) DamageItemTarget(unit.Id,60);
+                    if (unit.OnField && unit.Position.DistanceSquared(shot.Impact) <= radiusSquared) DamageItemTarget(unit.Id,60,shot.Owner);
                 }
                 for (int structure = 0; structure < structures.Count; structure++)
                     if (structures[structure].Alive && structures[structure].Position.DistanceSquared(shot.Impact) <= radiusSquared) DamageStructure(structure,60);

@@ -249,8 +249,7 @@ namespace Aoc.Simulation
             ClassicSpecialities.RecordStrike(ref attacker, target.Id, Tick);
             RecordArrowVisual(attacker, target);
             RecordClassicAttackAudio(attacker);
-            if (target.ClassId == ClassicUnitClass.Hero)
-                lastHeroThreat[target.Id] = (Tick, attacker.Id);
+            RecordHeroThreat(target, attacker.Id);
             if ((flags & ClassicSpeciality.DefensiveStand) != 0 && FirstDefensiveStrike(attacker.Id, target.Id)) return;
             if (hit <= 0) return;
             if (classicHits.Count == 0) PrepareClassicHitBuffers();
@@ -443,6 +442,17 @@ namespace Aoc.Simulation
                 if (b.TrainingPartnerId != a.Id || a.Faction != b.Faction || !CanTrain(a) || !CanTrain(b) ||
                     a.AttackWindup > 0 || b.AttackWindup > 0 || a.TargetId >= 0 || b.TargetId >= 0)
                 { a.TrainingPartnerId = -1; a.Destination = a.Position; units[i] = a; continue; }
+                // UNIT_TRAIN stops when the training search finds a hostile.
+                // Use both participants' visible local sight, staggered by stable pair ID.
+                // A ready practice exchange always rechecks before awarding experience.
+                if (a.Id < b.Id && ((Tick + (long)a.Id) % 5 == 0 || a.Cooldown == 0 && b.Cooldown == 0) &&
+                    (FindEnemy(a, TacticalSight(a), true) >= 0 || FindEnemy(b, TacticalSight(b), true) >= 0))
+                {
+                    a.TrainingPartnerId = b.TrainingPartnerId = -1;
+                    a.Destination = a.Position; b.Destination = b.Position;
+                    units[i] = a; units[j] = b;
+                    continue;
+                }
                 activeTraining[keep++] = id;
                 if (a.Position.DistanceSquared(b.Position) > (long)TrainingRange * TrainingRange) continue;
                 a.Destination = a.Position; units[i] = a;

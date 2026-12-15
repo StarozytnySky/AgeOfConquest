@@ -214,10 +214,27 @@ namespace Aoc.Simulation
             u.Health = (int)Math.Min(GetUnitSpec(u).Health, (long)u.Health + amount); units[slot] = u;
             if (u.Health > before) RecordWorldEffect(u,ClassicWorldEffectKind.Heal);
         }
-        private void DamageItemTarget(int id, int amount)
+        /// <summary>Apply non-direct damage; hostile provenance is optional and never inferred from self-costs.</summary>
+        private void DamageItemTarget(int id, int amount, int sourceFaction = -1, int sourceUnit = -1, bool hostileNeutral = false)
         {
             if (!unitSlots.TryGetValue(id, out int slot)) return;
             UnitState u = units[slot]; if (!u.Alive || amount <= 0) return;
+            if (hostileNeutral || ValidPlayer(sourceFaction) && IsHostile(sourceFaction, u.Faction))
+                RecordHeroThreat(u, sourceUnit);
+            if (u.TrainingPartnerId >= 0)
+            {
+                int partnerId = u.TrainingPartnerId;
+                u.TrainingPartnerId = -1; u.Destination = u.Position;
+                if (unitSlots.TryGetValue(partnerId, out int partnerSlot))
+                {
+                    UnitState partner = units[partnerSlot];
+                    if (partner.TrainingPartnerId == id)
+                    {
+                        partner.TrainingPartnerId = -1; partner.Destination = partner.Position;
+                        units[partnerSlot] = partner;
+                    }
+                }
+            }
             u.Health = Math.Max(0, u.Health - amount);
             if (!u.Alive) { hasCasualties = true; living[u.Faction]--; chunkPopulation[World.ChunkAt(u.Position) * PlayerCount + u.Faction]--; }
             units[slot] = u;
@@ -291,7 +308,7 @@ namespace Aoc.Simulation
                     for (int i = 0; i < Math.Min(12, itemTargets.Count); i++)
                     {
                         if (TryGetUnit(itemTargets[i],out UnitState victim)) RecordWorldEffect(victim,ClassicWorldEffectKind.Damage2);
-                        DamageItemTarget(itemTargets[i],60);
+                        DamageItemTarget(itemTargets[i],60,owner.Faction,owner.Id);
                     }
                     return 1;
                 case ClassicItem.FingerOfDeath:
@@ -323,7 +340,7 @@ namespace Aoc.Simulation
                     int transfer = Math.Min(target.Health - floor, boar ? owner.Health - max / 5 : max - owner.Health);
                     if (transfer <= 0) return 0;
                     RecordWorldEffect(target,boar ? ClassicWorldEffectKind.Lightning : ClassicWorldEffectKind.Damage1);
-                    DamageItemTarget(target.Id, transfer);
+                    DamageItemTarget(target.Id, transfer,owner.Faction,owner.Id);
                     if (boar) DamageItemTarget(owner.Id, transfer); else HealItemTarget(owner.Id, transfer);
                     return 0;
                 default: return 0;

@@ -597,7 +597,7 @@ namespace Aoc.Simulation
                         guard.Facing=new Position(target.Position.X-guard.Position.X,target.Position.Z-guard.Position.Z);
                         guard.LastStrikeTick=Tick; guard.NextStrikeTick=Tick+ClassicCombat.PeriodFor(guard.ClassId);
                         RecordNeutralStrike(guard.ClassId,guard.Position,target,guard.SourceClass);
-                        DamageItemTarget(target.Id,ClassicCombat.EquippedDamage(attacker,target,level,EffectiveLevel(target),BloodlustActive));
+                        DamageItemTarget(target.Id,ClassicCombat.EquippedDamage(attacker,target,level,EffectiveLevel(target),BloodlustActive),hostileNeutral:true);
                     }
                 }
                 nativeGuards[i]=guard;

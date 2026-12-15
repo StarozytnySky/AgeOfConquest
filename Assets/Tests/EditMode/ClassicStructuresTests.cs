@@ -338,6 +338,44 @@ namespace Aoc.Tests
             Assert.That(match.StructureAt(id).Health,Is.EqualTo(Match.BuildingHealth-(cancel?0:ClassicUnitCatalog.Get(archer.ClassId).MaxAttack)));
         }
 
+        /// <summary>A melee building order temporarily engages a visible hostile and resumes its original assault.</summary>
+        [Test]
+        public void MeleeBuildingAssaultResumesAfterUnitEngagement()
+        {
+            var store = new ManagedUnitStore();
+            using var match = new Match(classicRules:true, unitStore:store, movement:new StructureContactMovement(),
+                matchOptions:new ClassicMatchOptions(new[]{Civilization.Gaul,Civilization.Roman}));
+            UnitState soldier = store[1];
+            var hostile = store[9]; hostile.Cooldown = 1000; store[9] = hostile;
+            var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            var target = match.World.Clamp(new Position(soldier.Position.X+2000,soldier.Position.Z));
+            int building = (int)typeof(Match).GetMethod("AddStructure",flags).Invoke(match,new object[]{
+                ClassicStructureKind.Wall,-1,1,target,Match.BuildingHealth,true});
+            Assert.That(match.QueueStructureAttack(0,new[]{soldier.Id},building),Is.True);
+            match.Step();
+            for (int i=0;i<ClassicCombat.ActionFor(soldier.ClassId);i++) match.Step();
+            Assert.That(match.StructureAt(building).Health,Is.LessThan(Match.BuildingHealth));
+            Assert.That(store[1].TargetId,Is.EqualTo(hostile.Id));
+            Assert.That(match.TryGetStructureAttackVisual(0,soldier.Id,out _,out _),Is.False);
+            hostile = store[9]; hostile.RitualHidden = true; store[9] = hostile;
+            match.Step();
+            Assert.That(store[1].TargetId,Is.EqualTo(-1));
+            Assert.That(store[1].TacticalMode,Is.EqualTo(TacticalOrderMode.None));
+            int health = match.StructureAt(building).Health;
+            for (int i=0;i<ClassicCombat.PeriodFor(soldier.ClassId)+ClassicCombat.ActionFor(soldier.ClassId)+5;i++) match.Step();
+            Assert.That(match.StructureAt(building).Health,Is.LessThan(health));
+        }
+
+        private sealed class StructureContactMovement : IMovementBackend
+        {
+            public void Execute(MovementInput[] input, Position[] output, int count)
+            {
+                for (int i=0;i<count;i++) output[i]=MovementKernel.Advance(input[i]);
+                if (count>9) output[9]=new Position(output[1].X+3500,output[1].Z);
+            }
+            public void Dispose() { }
+        }
+
         [Test]
         public void TeutonCampUsesNativeRosterLimitsAndDoesNotDuplicateUnits()
         {

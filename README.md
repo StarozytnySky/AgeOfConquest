@@ -1,3 +1,11 @@
+# Age of Conquest — 0.6.7.16.56 (Classic combat and unit behavior candidate)
+
+Source-backed combat lifecycle, melee assault interruption and resume, concealed guards, passive unit approaches, practice interruption, and hostile damage provenance. Fixed Classic scope unchanged. No source media, LocalClassicArt, terrain masks, economy rules or HUD changes.
+
+Apply over 0.6.7.16.55. Preserve `LocalClassicArt`. With Unity closed run `py -3 tools/run-classic-acceptance.py --tests-only`, then perform focused comparison cases in the [checkpoint](docs/ck/CK-0.6.7.16.56_COMBAT_UNIT_BEHAVIOR_CHECKPOINT.md). Run `--final` before release acceptance. Tooling tests are not C# or native parity evidence.
+
+## Previous candidate — 0.6.7.16.55
+
 # Age of Conquest — 0.6.7.16.55 (combined Classic movement candidate)
 
 Packages 0.6.7.16.52–0.6.7.16.55 grouped within the fixed remaining Classic plan. Independent full-army protection, column steering, local formation pacing, movement regressions and isolated traffic benchmarks are source candidates. Runtime and performance acceptance remain open. No original terrain masks, source media or LocalClassicArt changed.

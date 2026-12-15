@@ -97,7 +97,7 @@ namespace Aoc.Simulation
             }
             else
             {
-                DamageItemTarget(target.Id,ClassicCombat.EquippedDamage(new UnitState { ClassId = wolf.ClassId },target,1,EffectiveLevel(target),BloodlustActive));
+                DamageItemTarget(target.Id,ClassicCombat.EquippedDamage(new UnitState { ClassId = wolf.ClassId },target,1,EffectiveLevel(target),BloodlustActive),hostileNeutral:true);
                 if (!TryGetUnit(target.Id,out target) || !target.Alive) EndWolfHunt(ref wolf);
             }
         }

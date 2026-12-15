@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.16.55 (combined movement rework IX–XII candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.7.16.56 (Classic combat and unit behavior candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Fixed remaining Classic plan (approved by owner, 2026-12-15)
@@ -13,7 +13,7 @@ Scope is frozen; combine related packages but do not add new planned scope or tr
 | 0.6.7.16.53 | Formations, gate throughput and congestion | Source changes; gate throughput and collision measurement open |
 | 0.6.7.16.54 | Speed, smooth movement and terrain behavior | Local pace and profile regression candidate; native speed and terrain observations open |
 | 0.6.7.16.55 | Movement tests, determinism and 20,000-unit performance | Tests and benchmark workloads authored; C# and performance acceptance open |
-| 0.6.7.16.56 | Combat and unit behavior | Waiting |
+| 0.6.7.16.56 | Combat and unit behavior | Source candidate; paired combat, exact engine rules and C# acceptance open |
 | 0.6.7.16.57 | Economy, settlements, production and AI | Waiting |
 | 0.6.7.16.58 | In-game HUD overhaul | Waiting |
 | 0.6.7.16.59 | Classic graphics, animation, effects and terrain | Waiting |
@@ -22,6 +22,8 @@ Scope is frozen; combine related packages but do not add new planned scope or tr
 | 0.6.7.16.62 | Final Classic Acceptance | Waiting |
 
 0.7.0 Classic Complete follows only after positive acceptance of the agreed Classic core. Remastered HD remains blocked; Adventure remains deferred until the end. No additional scope is scheduled.
+
+**0.6.7.16.56 — Combat & Unit Behaviour:** Source-backed ordinary attack-to-engage continuation, melee building assault interruption/resume, concealed guard restraint, passive unit attack approaches, hostile training interruption, reciprocal external-damage cancellation and attributable hostile hero-threat updates. Source archive scripts re-read; 13 NUnit cases authored, 349 Python tooling tests passed in 39 suites. Native engine target weights, exact damage/formation modifiers, timing, other unverified combat rules and runtime acceptance remain open. No scope expansion. See `docs/ck/CK-0.6.7.16.56_COMBAT_UNIT_BEHAVIOR_CHECKPOINT.md`.
 
 **0.6.7.16.52–0.6.7.16.55 — Combined Classic Movement Rework IX–XII:** Source candidate: full-army independent protection fallback for free field units (no roster slot), explicit order cancellation, commander sight engagement and offset refresh; aligned traffic waits before overtaking and opposing traffic prefers a consistent relative side; formation pace only slows for nearby trailing members and near-slot followers respect local march pace. Explicit terrain profiles retained; native speeds/terrain unmodified. Regression tests and isolated Classic traffic benchmark workloads for 5k/10k/20k prepared. 349/349 Python tooling tests passed in 39 suites; no C# runtime, native paired comparison, or performance acceptance. See `docs/ck/CK-0.6.7.16.55_MOVEMENT_REWORK_CHECKPOINT.md`.
 

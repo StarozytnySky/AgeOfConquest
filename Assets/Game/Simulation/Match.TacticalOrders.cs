@@ -28,7 +28,7 @@ namespace Aoc.Simulation
             public TacticalOrderMode Mode;
             public Position Destination;
             public int Target;
-            public bool FilterClass, HeroCombatReposition, ApproachTarget, HeroSneak, HeroRetreat;
+            public bool FilterClass, HeroCombatReposition, ApproachTarget, HeroSneak, HeroRetreat, PassiveAttack;
             public ClassicUnitClass TargetClass;
         }
         private readonly List<TacticalPlan> tacticalPlans = new List<TacticalPlan>();
@@ -67,10 +67,19 @@ namespace Aoc.Simulation
                 Destination = unit.Position, Target = target, ApproachTarget = true }, append, hero);
         }
 
-        // Direct incoming attacks provide a measured candidate for the native
-        // TimePastLastAttack/LastAttacker queries. Other damage sources are not inferred.
+        // Committed direct strikes and attributable hostile damage provide a
+        // candidate for TimePastLastAttack. Only real unit IDs can trigger a targeted Sneak response.
         private readonly Dictionary<int, (int Tick, int Attacker)> lastHeroThreat =
             new Dictionary<int, (int Tick, int Attacker)>();
+
+        /// <summary>Preserve a stable attacker choice when several attacks reach a hero in the same tick.</summary>
+        private void RecordHeroThreat(UnitState target, int attacker)
+        {
+            if (target.ClassId != ClassicUnitClass.Hero || !target.OnField) return;
+            if (lastHeroThreat.TryGetValue(target.Id, out var previous) && previous.Tick == Tick &&
+                previous.Attacker >= 0 && (attacker < 0 || previous.Attacker <= attacker)) return;
+            lastHeroThreat[target.Id] = (Tick, attacker);
+        }
 
         private bool RecentlyAttacked(int hero, int intervalTicks, out int attacker, out int hitTick)
         {
@@ -302,6 +311,39 @@ namespace Aoc.Simulation
                 CanSeeUnit(plan.Faction, target) && CanSeeUnit(plan.Controller, target);
         }
 
+        /// <summary>Original DRUID_ATTACK, PEACEFUL_ATTACK and WAGON_ATTACK approach without dealing damage.</summary>
+        private static bool CanPassiveAttackApproach(ClassicUnitClass id) =>
+            id == ClassicUnitClass.GDruid || id == ClassicUnitClass.RPriest ||
+            id == ClassicUnitClass.Peasant || id == ClassicUnitClass.Wagon;
+
+        /// <summary>Use the wagon's sight radius and the other passive classes' existing action ranges.</summary>
+        private int PassiveAttackRadius(UnitState unit) => unit.ClassId == ClassicUnitClass.Wagon ?
+            UnitSightDistance(unit) : Math.Max(1, GetUnitSpec(unit).Range);
+
+        /// <summary>Refresh independent passive approaches without granting a weapon or following a concealed target.</summary>
+        private bool UpdatePassiveAttackApproach(TacticalPlan plan, UnitState target)
+        {
+            bool complete = true;
+            foreach (int id in plan.Ids)
+            {
+                if (!TryGetUnit(id, out UnitState unit) || !unit.OnField) continue;
+                int radius = PassiveAttackRadius(unit);
+                bool reached = unit.Position.DistanceSquared(target.Position) <= (long)radius * radius;
+                complete &= reached;
+                Position destination = reached ? unit.Position : target.Position;
+                if (!reached && navigation != null && !navigation.IsWalkable(destination))
+                { complete = true; StopApproach(plan); return true; }
+                if (!unit.Destination.Equals(destination))
+                {
+                    unit.Destination = destination;
+                    unit.TacticalDestination = destination;
+                    units[unitSlots[id]] = unit;
+                    if (routeHints != null) routeHints[unitSlots[id]] = default;
+                }
+            }
+            return complete;
+        }
+
         /// <summary>Stop pursuing an unavailable or reached object without replacing queued waypoints.</summary>
         private void StopApproach(TacticalPlan plan)
         {
@@ -347,9 +389,19 @@ namespace Aoc.Simulation
                 plan.ConsumedThreatTick = plan.EngageResumeTick = plan.HoldUntil = 0;
                 plan.SneakAdvanceTarget = -1;
             }
+            if (step.Mode == TacticalOrderMode.AttackTarget && !step.FilterClass)
+            {
+                bool passiveOnly = plan.Ids.Count > 0;
+                foreach (int id in plan.Ids)
+                    if (!TryGetUnit(id, out UnitState member) || !CanPassiveAttackApproach(member.ClassId))
+                    { passiveOnly = false; break; }
+                if (passiveOnly)
+                { step.Mode = TacticalOrderMode.Move; step.ApproachTarget = step.PassiveAttack = true; }
+            }
             if (step.ApproachTarget)
             {
-                if (!TryGetApproachTarget(plan, step.Target, out UnitState approached)) return false;
+                if (!TryGetApproachTarget(plan, step.Target, out UnitState approached) ||
+                    step.PassiveAttack && (!IsHostile(plan.Faction, approached.Faction) || !IsHostile(plan.Controller, approached.Faction))) return false;
                 step.Destination = approached.Position;
             }
             if (step.HeroCombatReposition)
@@ -357,6 +409,17 @@ namespace Aoc.Simulation
                 if (plan.Ids.Count != 1 || !CanHeroCombatReposition(plan.Faction, plan.Ids[0], step.Destination)) return false;
                 ApplyMoveTo(plan.Ids[0], step.Destination, 0);
                 plan.HoldUntil = 0;
+            }
+            else if (step.PassiveAttack)
+            {
+                if (navigation != null && !navigation.IsWalkable(step.Destination)) return false;
+                foreach (int id in plan.Ids)
+                {
+                    UnitState unit = units[unitSlots[id]];
+                    int radius = PassiveAttackRadius(unit);
+                    ApplyMoveTo(id, unit.Position.DistanceSquared(step.Destination) <= (long)radius * radius ?
+                        unit.Position : step.Destination, 0);
+                }
             }
             else if (step.Mode == TacticalOrderMode.AttackTarget)
             {
@@ -657,7 +720,14 @@ namespace Aoc.Simulation
                     engaged |= unit.TargetId >= 0 || unit.AttackWindup > 0;
                     if (unit.TargetId >= 0 || unit.AttackWindup > 0 || !unit.Position.Equals(unit.TacticalDestination) && plan.Current.Mode != TacticalOrderMode.AttackTarget) done = false;
                 }
-                if (plan.Current.ApproachTarget)
+                if (plan.Current.PassiveAttack)
+                {
+                    if (!TryGetApproachTarget(plan, plan.Current.Target, out UnitState passiveTarget) ||
+                        !IsHostile(plan.Faction, passiveTarget.Faction) || !IsHostile(plan.Controller, passiveTarget.Faction))
+                    { StopApproach(plan); done = true; }
+                    else done = UpdatePassiveAttackApproach(plan, passiveTarget);
+                }
+                else if (plan.Current.ApproachTarget)
                 {
                     bool visible = TryGetApproachTarget(plan, plan.Current.Target, out UnitState approached);
                     bool reached = visible && TacticalCenter(plan).DistanceSquared(approached.Position) <= (long)ApproachStopRadius * ApproachStopRadius;
@@ -762,6 +832,14 @@ namespace Aoc.Simulation
             int radius = IsRangedGuard(guard) ? GetUnitSpec(guard).Range : GuardRadiusForWorld;
             return guard.TacticalDestination.DistanceSquared(target.Position) <= (long)radius * radius;
         }
+
+        /// <summary>Allow native attack-to-engage continuation only for an ordinary, unqueued tactical selection.</summary>
+        private bool CanResumeOrdinaryEngage(int id) =>
+            tacticalOwners.TryGetValue(id, out TacticalPlan plan) &&
+            plan.Current.Mode == TacticalOrderMode.AttackTarget && !plan.Current.FilterClass &&
+            plan.Hero < 0 && plan.Pending.Count == 0 && !plan.HeroAttackApproach &&
+            (!TryGetUnit(plan.Current.Target, out UnitState original) ||
+                IsHostile(plan.Faction, original.Faction));
 
         /// <summary>Resume the planned slot when an autonomous pursuit ends; never track an unseen enemy.</summary>
         private void EndTacticalPursuit(ref UnitState unit)

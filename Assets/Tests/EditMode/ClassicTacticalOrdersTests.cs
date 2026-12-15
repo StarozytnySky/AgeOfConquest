@@ -449,6 +449,81 @@ namespace Aoc.Tests
             Assert.That(match.QueueTacticalAttack(-1, new[] { 1 }, 9), Is.False);
         }
 
+        /// <summary>A concealed guard drops its committed strike without revealing itself.</summary>
+        [TestCase(true)]
+        [TestCase(false)]
+        public void ConcealedGuardDoesNotCommitAttack(bool spatial)
+        {
+            var movement = new ContactFixture { Distance = 500 };
+            var store = new ManagedUnitStore();
+            using var match = new Match(classicRules:true, movement:movement, unitStore:store, useSpatialGrid:spatial);
+            var anchor = store[1].Position;
+            Assert.That(match.QueueTacticalGround(0,new[]{1},TacticalOrderMode.StandGround,anchor),Is.True);
+            match.Step();
+            Assert.That(store[1].AttackWindup,Is.GreaterThan(0));
+            var guard = store[1]; guard.RitualHidden = true; store[1] = guard;
+            match.Step();
+            Assert.That(store[1].RitualHidden,Is.True);
+            Assert.That(store[1].AttackWindup,Is.Zero);
+            Assert.That(store[1].PendingAttackTarget,Is.EqualTo(-1));
+            Assert.That(store[1].TargetId,Is.EqualTo(-1));
+            Assert.That(store[1].Destination,Is.EqualTo(anchor));
+        }
+
+        /// <summary>Ordinary explicit attack can engage a nearby replacement, but a queued order takes precedence.</summary>
+        [TestCase(true)]
+        [TestCase(false)]
+        public void OrdinaryAttackRespectsQueuedOrderOnTargetLoss(bool queued)
+        {
+            var movement = new ContactFixture { Distance = 3500 };
+            var store = new ManagedUnitStore();
+            using var match = new Match(classicRules:true,movement:movement,unitStore:store);
+            int original = store[10].Id;
+            Assert.That(match.QueueTacticalAttack(0,new[]{1},original),Is.True);
+            var waypoint = new Position(store[1].Position.X-3000,store[1].Position.Z);
+            if (queued) Assert.That(match.QueueTacticalGround(0,new[]{1},TacticalOrderMode.Move,waypoint,true),Is.True);
+            match.Step();
+            var hidden = store[10]; hidden.RitualHidden = true; store[10] = hidden;
+            match.Step();
+            Assert.That(store[1].TargetId,Is.EqualTo(queued ? -1 : store[9].Id));
+            if (queued) Assert.That(store[1].Destination,Is.EqualTo(waypoint));
+        }
+
+        /// <summary>Nearby armed enemies interrupt practice before any experience is awarded.</summary>
+        [TestCase(true)]
+        [TestCase(false)]
+        public void TrainingStopsWhenEnemyApproaches(bool spatial)
+        {
+            var movement = new ContactFixture { Distance = 3500 };
+            var store = new ManagedUnitStore();
+            using var match = new Match(classicRules:true,movement:movement,unitStore:store,useSpatialGrid:spatial);
+            match.QueueTraining(0,new[]{1,2});
+            match.Step();
+            Assert.That(store[1].TrainingPartnerId,Is.EqualTo(-1));
+            Assert.That(store[2].TrainingPartnerId,Is.EqualTo(-1));
+            Assert.That(store[1].Experience,Is.Zero);
+            Assert.That(store[2].Experience,Is.Zero);
+        }
+
+        /// <summary>Passive attack commands approach a visible hostile without assigning a combat target.</summary>
+        [TestCase(ClassicUnitClass.GDruid)]
+        [TestCase(ClassicUnitClass.RPriest)]
+        [TestCase(ClassicUnitClass.Peasant)]
+        [TestCase(ClassicUnitClass.Wagon)]
+        public void PassiveAttackApproachesWithoutWeapon(ClassicUnitClass kind)
+        {
+            var movement = new ContactFixture { Distance = 1000 };
+            var store = new ManagedUnitStore();
+            using var match = new Match(classicRules:true,movement:movement,unitStore:store);
+            var member = store[1]; member.ClassId = kind; member.Health = ClassicUnitCatalog.Get(kind).Health; store[1] = member;
+            Assert.That(match.QueueTacticalAttack(0,new[]{1},store[9].Id),Is.True);
+            match.Step();
+            Assert.That(store[1].TargetId,Is.EqualTo(-1));
+            Assert.That(store[1].AttackWindup,Is.Zero);
+            Assert.That(store[1].PendingAttackTarget,Is.EqualTo(-1));
+            Assert.That(store[1].TacticalMode,Is.Not.EqualTo(TacticalOrderMode.AttackTarget));
+        }
+
         private sealed class ContactFixture : IMovementBackend
         {
             public int Distance;
