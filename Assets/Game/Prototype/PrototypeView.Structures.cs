@@ -462,7 +462,7 @@ namespace Aoc.Prototype
                 if (TryGroundOrderPoint(screen,out Position destination))
                 {
                     ExpandOrderSelection(); moveFeedbackAccepted = match.QueueBuildCatapult(0,orderSelection,destination);
-                    moveFeedbackPosition = destination; moveFeedbackStarted = Time.unscaledTime;
+                    moveFeedbackUnit=-1; moveFeedbackPosition = destination; moveFeedbackStarted = Time.unscaledTime;
                 }
                 return true;
             }
@@ -502,7 +502,7 @@ namespace Aoc.Prototype
                 int enemy = PickUnit(screen,-1,preciseOrder:true);
                 if (enemy >= 0) { match.QueueCatapultUnit(0,selectedStructure,enemy); return true; }
                 if (TryGroundOrderPoint(screen,out Position impact))
-                { moveFeedbackAccepted = match.QueueCatapultGround(0,selectedStructure,impact); moveFeedbackPosition = impact; moveFeedbackStarted = Time.unscaledTime; }
+                { moveFeedbackAccepted = match.QueueCatapultGround(0,selectedStructure,impact); moveFeedbackUnit=-1; moveFeedbackPosition = impact; moveFeedbackStarted = Time.unscaledTime; }
                 return true;
             }
             if (!IsStrategicView && selection.Count > 0 && match.NavalEnabled)

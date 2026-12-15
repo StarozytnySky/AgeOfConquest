@@ -1,3 +1,9 @@
+# Age of Conquest — 0.6.7.16.61.9 (Classic capture, selection and hero HUD candidate)
+
+Apply over 0.6.7.16.61.8 with LocalArtFix; preserve `LocalClassicArt`. Unclaimed village/outpost capture, live drag selection and grouped hero HUD, sprite-card picking, target feedback, direct hero commands, wheel hero cycling / Shift+wheel zoom and 0.5x–10x playback. Refresh the integrated `fidelity` pack for the two new native button roles: `py -3 tools/manage-ck-local-art.py update --source "$ck" --pack fidelity --force`. The earlier LocalArtFix is retained. With Unity closed rerun `py -3 tools/run-classic-acceptance.py --tests-only` and then `--final`. See [checkpoint](docs/ck/CK-0.6.7.16.61.9_CAPTURE_SELECTION_HERO_HUD_CHECKPOINT.md). Native runtime and visual parity remain open.
+
+## Previous candidate — 0.6.7.16.61.8
+
 # Age of Conquest — 0.6.7.16.61.8 (Classic combat, capture, gates and garrison hotfix)
 
 Committed strike reach, explicit artillery targeting including construction, outpost capture perimeter, friendly automatic cargo gates and recurring supply threshold, layered gate motion, playback speed, arena exit fallback and garrison selection/exit. Apply over 0.6.7.16.61.7; preserve LocalClassicArt. See [checkpoint](docs/ck/CK-0.6.7.16.61.8_COMBAT_CAPTURE_GATE_GARRISON_CHECKPOINT.md). With Unity closed rerun `py -3 tools/run-classic-acceptance.py --tests-only` and then `--final`. Native parity and runtime acceptance remain open.

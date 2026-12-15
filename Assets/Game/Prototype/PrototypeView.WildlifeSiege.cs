@@ -137,20 +137,20 @@ namespace Aoc.Prototype
                 }
                 battleHud.WorldLine(previous,first,Mathf.Max(1,layout.Scale),Color.white);
             }
-            else if (!IsStrategicView && showWorldHealthBars)
+            else if (!IsStrategicView && (showWorldHealthBars || match.ClassicRules && selectedIds.Count>0))
             {
                 for (int i=0;i<match.UnitCount;i++)
                 {
                     UnitState unit=match.UnitAt(i);
-                    if (!match.CanSeeUnit(0,unit) || preferences.hideEnemyHealthBars && match.IsHostile(0,unit.Faction) ||
+                    if ((!showWorldHealthBars && !selectedIds.Contains(unit.Id)) || !match.CanSeeUnit(0,unit) || preferences.hideEnemyHealthBars && match.IsHostile(0,unit.Faction) ||
                         chunkRenderer!=null && !chunkRenderer.IsVisible(unit.Position)) continue;
                     int maximum=match.GetUnitSpec(unit).Health;
                     if (maximum<=0) continue;
                     Vector3 origin=ToWorld(unit.Position);
                     if (chunkRenderer!=null) origin.y=chunkRenderer.SurfaceHeight(unit.Position);
-                    DrawHealth(origin,unit.Health,maximum,match.IsHostile(0,unit.Faction),unit.ClassId==ClassicUnitClass.Hero);
+                    DrawHealth(origin,unit.Health,maximum,match.IsHostile(0,unit.Faction),unit.ClassId==ClassicUnitClass.Hero,unit.Id);
                 }
-                for (int camp=0;camp<match.TeutonCampCount;camp++)
+                for (int camp=0;showWorldHealthBars && camp<match.TeutonCampCount;camp++)
                 {
                     var tent=match.TeutonCampAt(camp);
                     bool enemy=tent.Owner<0 || match.IsHostile(0,tent.Owner);
@@ -168,7 +168,7 @@ namespace Aoc.Prototype
             }
             battleHud.FlushWorldOverlay(area);
 
-            void DrawHealth(Vector3 origin,int health,int maximum,bool hostile,bool hero)
+            void DrawHealth(Vector3 origin,int health,int maximum,bool hostile,bool hero,int unitId=-1)
             {
                 if (maximum<=0 || health<=0) return;
                 Vector3 p=view.WorldToScreenPoint(origin);
@@ -178,7 +178,13 @@ namespace Aoc.Prototype
                 float pixelsPerUnit=view.pixelHeight/Mathf.Max(.01f,view.orthographicSize*2f);
                 float width=Mathf.Clamp(pixelsPerUnit*.38f,18f*scale,48f*scale);
                 float lift=Mathf.Clamp(pixelsPerUnit*(hero ? .95f : .77f),18f*scale,90f*scale);
-                Rect bar=new Rect(point.x-width*.5f,point.y-lift,width,Mathf.Max(4f,5f*scale));
+                if (unitId>=0 && spriteRenderer!=null && spriteRenderer.TryUnitScreenBounds(unitId,view,out Rect body))
+                {
+                    point=layout.PanelPoint(new Vector2(body.center.x,body.yMax));
+                    lift=3*scale;
+                    width=Mathf.Clamp(body.width*.75f,14f*scale,40f*scale);
+                }
+                Rect bar=new Rect(point.x-width*.5f,point.y-lift,width,Mathf.Max(3f,4f*scale));
                 if (p.z<=0 || !area.Overlaps(bar) || IsOverHud(new Vector2(p.x,p.y))) return;
                 battleHud.WorldRect(bar,new Color(0,0,0,.92f));
                 battleHud.WorldRect(new Rect(bar.x+1,bar.y+1,Mathf.Max(0,bar.width-2)*Mathf.Clamp01(health/(float)maximum),

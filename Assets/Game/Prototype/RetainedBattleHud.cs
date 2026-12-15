@@ -289,8 +289,23 @@ namespace Aoc.Prototype
             painter.Stroke();
         }
 
+        /// <summary>Draw a brief red attack or yellow attachment target outline.</summary>
+        public void TargetPulse(Rect rect,bool hostile,float progress)
+        {
+            Color c=hostile?new Color(1f,.2f,.15f):new Color(1f,.88f,.25f);
+            c.a=(1f-progress)*(.45f+.55f*Mathf.Abs(Mathf.Cos(progress*3f*Mathf.PI)));
+            DrawPulse(rect,c,false);
+        }
+
         /// <summary>Display one noninteractive expanding ground-click pulse using two retained elements.</summary>
         public void MovePulse(Rect rect, bool accepted, float alpha)
+        {
+            Color color = accepted ? new Color(.55f,1f,.32f) : new Color(1f,.3f,.23f);
+            color.a=Mathf.Clamp01(alpha);
+            DrawPulse(rect,color,true);
+        }
+
+        private void DrawPulse(Rect rect,Color color,bool ground)
         {
             if (moveRing == null)
             {
@@ -300,17 +315,19 @@ namespace Aoc.Prototype
                     moveRing.style.borderLeftWidth = moveRing.style.borderRightWidth = 2;
                 root.Add(moveRing); root.Add(moveDot);
             }
-            Color color = accepted ? new Color(.55f, 1f, .32f) : new Color(1f, .3f, .23f);
-            color.a = Mathf.Clamp01(alpha);
             Place(moveRing, rect);
-            float radius = rect.width * .5f;
+            float radius = ground ? rect.width*.5f : 2f;
             moveRing.style.borderTopLeftRadius = moveRing.style.borderTopRightRadius =
                 moveRing.style.borderBottomLeftRadius = moveRing.style.borderBottomRightRadius = radius;
             moveRing.style.borderTopColor = moveRing.style.borderBottomColor =
                 moveRing.style.borderLeftColor = moveRing.style.borderRightColor = color;
-            Place(moveDot, new Rect(rect.center.x - 2, rect.center.y - 2, 4, 4));
-            moveDot.style.backgroundColor = color;
-            moveRing.BringToFront(); moveDot.BringToFront();
+            moveRing.BringToFront();
+            if (ground)
+            {
+                Place(moveDot,new Rect(rect.center.x-2,rect.center.y-2,4,4));
+                moveDot.style.backgroundColor=color; moveDot.BringToFront();
+            }
+            else moveDot.style.display=DisplayStyle.None;
         }
 
         /// <summary>Draw a clamped, noninteractive health indicator with pooled rectangles.</summary>

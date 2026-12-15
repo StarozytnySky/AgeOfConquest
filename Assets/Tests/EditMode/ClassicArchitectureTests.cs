@@ -176,12 +176,16 @@ namespace Aoc.Tests
         }
 
         /// <summary>Speed choices are bounded and old profiles with no speed field remain at normal playback.</summary>
-        [TestCase(0,true,125)]
+        [TestCase(0,true,150)]
         [TestCase(50,false,50)]
         [TestCase(150,true,200)]
-        [TestCase(200,true,200)]
+        [TestCase(200,true,250)]
         [TestCase(200,false,150)]
         [TestCase(75,false,50)]
+        [TestCase(950,true,1000)]
+        [TestCase(1000,true,1000)]
+        [TestCase(1000,false,950)]
+        [TestCase(125,true,200)]
         public void ClassicPlaybackSpeedSteps(int value,bool faster,int expected) =>
             Assert.That(GamePreferences.StepGameSpeed(value,faster),Is.EqualTo(expected));
 

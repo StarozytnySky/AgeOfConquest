@@ -15,6 +15,7 @@ namespace Aoc.Prototype
         [NoAutoStaticsCleanup] private static readonly ProfilerMarker RenderMarker = new ProfilerMarker("AOC.ClassicSprites.Submit");
         [NoAutoStaticsCleanup] private static readonly ProfilerMarker UploadMarker = new ProfilerMarker("AOC.ClassicSprites.AtlasUpload");
         private readonly List<(int id, Matrix4x4 matrix)> catapultPickCards = new List<(int, Matrix4x4)>();
+        private readonly Dictionary<int,Matrix4x4> unitPickCards = new Dictionary<int,Matrix4x4>();
         private readonly Mesh quad;
         private readonly Material body, shadow;
         private readonly LocalClassicUnitPack local;
@@ -360,7 +361,7 @@ namespace Aoc.Prototype
             }
             spriteDepthScale = depthScale;
             VisibleCount = BatchCount = LocalVisibleCount = VisibleCorpseCount = LocalShadowCount = shadowCount = 0;
-            catapultPickCards.Clear();
+            catapultPickCards.Clear(); unitPickCards.Clear();
             renderedShips.Clear(); renderedCampTroops.Clear(); renderedWildlife.Clear(); renderedNativeGuards.Clear(); HasSiegeStoneArt = false;
             VisibleArrowCount = VisibleWorldEffectCount = VisibleMistCount = VisibleDamagePreviewCount = VisibleSiegeLayerCount = VisibleWaterStepsCount = 0;
             // Do not allocate presentation history in headless matches or if the optional art is absent.
@@ -471,7 +472,8 @@ namespace Aoc.Prototype
                 if (clip != null)
                 {
                     hasOriginalShadow = DrawLocal(clip,renderClass,pose,elapsed,heading,foot,color,camera,
-                        Match.IsFlyingAnimal(unit.ClassId) ? SupplementalFoot(chunks,visualPosition,.06f) : (Vector3?)null);
+                        Match.IsFlyingAnimal(unit.ClassId) ? SupplementalFoot(chunks,visualPosition,.06f) : (Vector3?)null,
+                        unitId:unit.Id);
                     LocalVisibleCount++;
                     if (ship) renderedShips.Add(unit.Id);
                 }
@@ -480,7 +482,9 @@ namespace Aoc.Prototype
                     int dir = Mathf.RoundToInt(heading / 45f) & 7;
                     Vector4 frame = ClassicSpriteAnimation.Frame(unit.ClassId == ClassicUnitClass.Wagon ? UnitKind.Cavalry : unit.Kind,
                         match.NationOf(unit.Faction) == Civilization.Roman ? 1 : 0,dir,ClassicSpriteAnimation.Pose(h.Pose,match.Tick-h.StartTick));
-                    AddBody(fallback,Matrix4x4.TRS(foot,cameraRotation,Vector3.one*size),frame,color,camera);
+                    var matrix = Matrix4x4.TRS(foot,cameraRotation,Vector3.one*size);
+                    unitPickCards[unit.Id]=matrix;
+                    AddBody(fallback,matrix,frame,color,camera);
                 }
                 if (ship ? isSelected : !hasOriginalShadow || isSelected)
                 {
@@ -543,7 +547,7 @@ namespace Aoc.Prototype
 
         /// <summary>Select a directional frame and batch by the actual shared atlas, independent of dense slot order.</summary>
         private bool DrawLocal(LocalClassicUnitPack.Clip clip, int classIndex, int pose, int elapsed,
-            float heading, Vector3 foot, Vector4 color, Camera camera, Vector3? shadowFoot = null, int catapultId = -1)
+            float heading, Vector3 foot, Vector4 color, Camera camera, Vector3? shadowFoot = null, int catapultId = -1, int unitId = -1)
         {
             int index = clip.Sample(elapsed,heading,LocalClassicUnitPack.LoopsWhileActive(classIndex,pose));
             if (classIndex == 23 || classIndex == 24)
@@ -559,18 +563,17 @@ namespace Aoc.Prototype
                         SubmitLocalBody(reflection,reflectionIndex,pose,index,foot,color,camera);
                 }
             }
-            return DrawLocalFrame(clip,classIndex,pose,index,foot,color,camera,shadowFoot,catapultId);
+            return DrawLocalFrame(clip,classIndex,pose,index,foot,color,camera,shadowFoot,catapultId,unitId);
         }
 
         /// <summary>Submit a known frame without inventing time for construction progress.</summary>
         private bool DrawLocalFrame(LocalClassicUnitPack.Clip clip, int classIndex, int pose, int index,
-            Vector3 foot, Vector4 color, Camera camera, Vector3? shadowFoot = null, int catapultId = -1)
+            Vector3 foot, Vector4 color, Camera camera, Vector3? shadowFoot = null, int catapultId = -1, int unitId = -1)
         {
-            if (catapultId >= 0)
-                catapultPickCards.Add((catapultId,clip.Data.entries[index].Matrix(foot,cameraRight,cameraUp,cameraForward,cameraRotation,
-                    clip.Data.pixelsPerWorldUnit / VisualScale)));
             int slot = classIndex * 4 + pose;
-            SubmitLocalBody(clip,classIndex,pose,index,foot,color,camera);
+            Matrix4x4 matrix=SubmitLocalBody(clip,classIndex,pose,index,foot,color,camera);
+            if (unitId>=0) unitPickCards[unitId]=matrix;
+            if (catapultId>=0) catapultPickCards.Add((catapultId,matrix));
             if (cameraForward.y >= -.05f) return false;
             var atlas = originalShadows?.Unit(classIndex,pose,clip);
             if (atlas == null) return false;
@@ -580,6 +583,19 @@ namespace Aoc.Prototype
             AddBody(shadowBatch,LocalClassicShadowPack.GroundMatrix(atlas.Data.entries[index],
                 (shadowFoot ?? foot) - Vector3.up*.035f,shadowRight,shadowUp,atlas.Data.pixelsPerWorldUnit / VisualScale),atlas.Frames[index],Vector4.zero,camera);
             return true;
+        }
+
+        /// <summary>Return the visible body card bounds, excluding shadows and reflections.
+        /// Projection uses the same interpolated position and cropped frame as rendering.</summary>
+        internal bool TryUnitScreenBounds(int id, Camera camera,out Rect rect)
+        {
+            rect=default;
+            if (!unitPickCards.TryGetValue(id,out Matrix4x4 matrix)) return false;
+            Vector3 a=camera.WorldToScreenPoint(matrix.MultiplyPoint3x4(new Vector3(-.5f,-.125f,0)));
+            Vector3 b=camera.WorldToScreenPoint(matrix.MultiplyPoint3x4(new Vector3(.5f,.875f,0)));
+            if (a.z<=0 || b.z<=0) return false;
+            rect=Rect.MinMaxRect(Mathf.Min(a.x,b.x),Mathf.Min(a.y,b.y),Mathf.Max(a.x,b.x),Mathf.Max(a.y,b.y));
+            return rect.width>0 && rect.height>0;
         }
 
         /// <summary>Hit the currently rendered construction tent, turning or completed artillery body.</summary>
@@ -600,14 +616,16 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Submit a body-only layer; reflections and command feedback never acquire a second shadow.</summary>
-        private void SubmitLocalBody(LocalClassicUnitPack.Clip clip,int classIndex,int pose,int index,
+        private Matrix4x4 SubmitLocalBody(LocalClassicUnitPack.Clip clip,int classIndex,int pose,int index,
             Vector3 foot,Vector4 color,Camera camera)
         {
             int slot = classIndex * 4 + pose;
             BodyBatch batch = batches[slot];
             if (batch == null) batches[slot] = batch = new BodyBatch(clip.Material);
-            AddBody(batch,clip.Data.entries[index].Matrix(foot,cameraRight,cameraUp,cameraForward,cameraRotation,
-                clip.Data.pixelsPerWorldUnit / VisualScale),clip.Frames[index],color,camera);
+            Matrix4x4 matrix=clip.Data.entries[index].Matrix(foot,cameraRight,cameraUp,cameraForward,cameraRotation,
+                clip.Data.pixelsPerWorldUnit / VisualScale);
+            AddBody(batch,matrix,clip.Frames[index],color,camera);
+            return matrix;
         }
 
         /// <summary>Render bounded neutral wildlife, independently owned services, ruins and siege engines.</summary>

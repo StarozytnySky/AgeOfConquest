@@ -132,6 +132,17 @@ namespace Aoc.Prototype
             return Mathf.Clamp(radius,precise ? 6f : 10f,96f);
         }
 
+        /// <summary>Rank a click on the visible sprite card; a small margin admits edge clicks.
+        /// Actual body hits always outrank hits in the tolerance margin.</summary>
+        internal static float UnitBodyPickDistance(Rect body,Vector2 point)
+        {
+            float margin=Mathf.Clamp(Mathf.Min(body.width,body.height)*.15f,3f,8f);
+            Rect padded=Rect.MinMaxRect(body.xMin-margin,body.yMin-margin,body.xMax+margin,body.yMax+margin);
+            if (!padded.Contains(point)) return float.PositiveInfinity;
+            float distance=(body.center-point).sqrMagnitude;
+            return body.Contains(point) ? distance : distance+1000000f;
+        }
+
         /// <summary>Fit source 70px holder/queue cards without overlapping the embedded minimap.</summary>
         public int NativeHolderSlots
         {

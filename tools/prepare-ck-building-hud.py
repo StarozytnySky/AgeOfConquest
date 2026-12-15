@@ -24,6 +24,8 @@ EXTRA = {
     "gvikinglord": ("Hire Viking Lord", None),
     "rliberatus": (None, "Hire Liberati"),
     "scout-area": (None, "Scout Area"),
+    "hero-build-catapult": ("build_catapult", "build_catapult"),
+    "hero-train": ("train", "train"),
 }
 
 def export(source, output):

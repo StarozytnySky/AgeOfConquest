@@ -194,10 +194,14 @@ namespace Aoc.Tests
         }
 
         [Test]
-        public void StandingNearSettlementDoesNotCaptureAndLoyaltyRecovers()
+        public void StandingNearHostileSettlementDoesNotCaptureAndLoyaltyRecovers()
         {
             var store = new ManagedUnitStore();
             using var match = new Match(unitStore: store, classicRules: true);
+            // Unlike an unclaimed village, an owned village must still be captured by explicit order.
+            var sites=(System.Collections.Generic.List<SettlementState>)typeof(Match).GetField("settlements",
+                System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).GetValue(match);
+            var owned=sites[2]; owned.Owner=1; sites[2]=owned;
             // Direct fixture positioning isolates loyalty from travel; no casualties or cross-chunk movement in the assertions.
             Position site = match.SettlementAt(2).Position;
             UnitState hero = store[0]; hero.Position = hero.Destination = site; store[0] = hero;
@@ -211,11 +215,51 @@ namespace Aoc.Tests
             Assert.That(match.SettlementAt(2).Loyalty, Is.EqualTo(100));
         }
 
+        /// <summary>Unclaimed villages immediately accept a single eligible faction, with no explicit order.</summary>
+        [TestCase(0,true)]
+        [TestCase(1,true)]
+        [TestCase(0,false)]
+        [TestCase(1,false)]
+        public void UnclaimedVillageCaptureUsesFieldPresence(int faction,bool spatial)
+        {
+            var store=new ManagedUnitStore();
+            using var match=new Match(unitStore:store,classicRules:true,useSpatialGrid:spatial);
+            int slot=-1;
+            for (int i=0;i<store.Count;i++)
+                if (store[i].Faction==faction && store[i].ClassId==ClassicUnitClass.Hero) { slot=i; break; }
+            Assert.That(slot,Is.GreaterThanOrEqualTo(0));
+            Assert.That(match.SettlementAt(2).Owner,Is.EqualTo(-1));
+            var u=store[slot]; u.Position=u.Destination=match.SettlementAt(2).Position; store[slot]=u;
+            match.Step();
+            Assert.That(match.SettlementAt(2).Owner,Is.EqualTo(faction));
+            Assert.That(match.SettlementAt(2).Loyalty,Is.EqualTo(100));
+        }
+
+        /// <summary>Two competing field factions cannot receive the same neutral village by iteration order.</summary>
+        [Test]
+        public void ContestedUnclaimedVillageRemainsNeutral()
+        {
+            var store=new ManagedUnitStore();
+            using var match=new Match(unitStore:store,classicRules:true);
+            int placed=0;
+            for (int i=0;i<store.Count;i++)
+            {
+                var u=store[i]; if (u.ClassId!=ClassicUnitClass.Hero) continue;
+                u.Position=u.Destination=match.SettlementAt(2).Position; store[i]=u; placed++;
+            }
+            Assert.That(placed,Is.EqualTo(2));
+            match.Step();
+            Assert.That(match.SettlementAt(2).Owner,Is.EqualTo(-1));
+        }
+
         [Test]
         public void HiddenCaptorRevealsOnArrival()
         {
             var store = new ManagedUnitStore();
             using var match = new Match(unitStore: store, classicRules: true);
+            var sites=(System.Collections.Generic.List<SettlementState>)typeof(Match).GetField("settlements",
+                System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).GetValue(match);
+            var owned=sites[2]; owned.Owner=1; sites[2]=owned;
             var hero = store[0]; hero.Position = hero.Destination = match.SettlementAt(2).Position;
             hero.RitualHidden = true; store[0] = hero;
             Assert.That(match.QueueCapture(0, new[] { hero.Id }, 2), Is.True);

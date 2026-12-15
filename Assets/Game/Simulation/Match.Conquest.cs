@@ -94,7 +94,7 @@ namespace Aoc.Simulation
         public bool OutpostNeedsWeakening(int site)
         {
             int center = SettlementCenterAt(site);
-            return center >= 0 && ClassicEconomy.IsOutpost(settlements[site].Kind) && structures[center].Health * 2 > structures[center].MaximumHealth;
+            return center >= 0 && settlements[site].Owner >= 0 && ClassicEconomy.IsOutpost(settlements[site].Kind) && structures[center].Health * 2 > structures[center].MaximumHealth;
         }
         public int CaptureTarget(int faction, int unit) => OwnsLivingUnit(faction, unit) && captureOrders.TryGetValue(unit, out var intent) ? intent.Site : -1;
 
@@ -110,7 +110,7 @@ namespace Aoc.Simulation
             target = known.Position; return true;
         }
 
-        /// <summary>Only an explicit capture order can reduce classic settlement loyalty.</summary>
+        /// <summary>Hostile settlements require a capture order; unclaimed villages and outposts also admit uncontested field troops.</summary>
         public bool QueueCapture(int faction, IReadOnlyList<int> ids, int siteId)
         {
             if (!ClassicRules || benchmark || Result != MatchResult.Running || ids == null || !TryKnownCapturable(faction, siteId)) return false;
@@ -232,6 +232,22 @@ namespace Aoc.Simulation
                 SettlementState site = settlements[i];
                 int radius = CaptureRadiusAt(i);
                 int presence = useSpatialGrid ? grid.Presence(units, site.Position, radius) : LocalCapturePresence(site.Position, radius);
+                // Unclaimed economic settlements do not need a loyalty siege. Resolve only
+                // unambiguous presence, with the same eligible field classes for either player or AI.
+                if (site.Owner < 0 && (site.Kind == SettlementKind.Village || ClassicEconomy.IsOutpost(site.Kind)) &&
+                    presence != 0 && (presence & (presence - 1)) == 0 &&
+                    (uprisingPresence == null || uprisingPresence[i] == 0))
+                {
+                    int claimant = 0;
+                    while ((presence & (1 << claimant)) == 0) claimant++;
+                    if (CanCapture(claimant,i) && ReleaseGarrison(i))
+                    {
+                        CancelInfrastructureWork(i); ResetOutpostPolicy(i);
+                        site.Owner = claimant; site.Loyalty = MaximumLoyalty; site.CaptureFaction = -1; site.CaptureTicks = 0;
+                        settlements[i] = site; Territories.UpdateControl(i,site.Owner,false);
+                        continue;
+                    }
+                }
                 int attacker = -1, attackers = 0;
                 bool contested = false;
                 for (int f = 0; f < PlayerCount; f++)
@@ -242,7 +258,7 @@ namespace Aoc.Simulation
                     else if (f != attacker) contested = true;
                     if (f == attacker) attackers += count;
                 }
-                if (attacker >= 0 && (presence & HostileMask(attacker)) != 0) contested = true;
+                if (attacker >= 0 && ((presence & HostileMask(attacker)) != 0 || site.Owner < 0 && (presence & ~(1 << attacker)) != 0)) contested = true;
                 bool valid = attacker >= 0 && CanCapture(attacker, i) && !OutpostNeedsWeakening(i) && !contested && (presence & (1 << attacker)) != 0;
                 int raiders = uprisingPresence == null ? 0 : uprisingPresence[i];
                 bool uprising = raiders > 0 && ValidPlayer(site.Owner) && !OutpostNeedsWeakening(i) && presence == 0;

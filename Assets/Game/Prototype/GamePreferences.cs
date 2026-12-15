@@ -55,14 +55,14 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Keep fixed simulation ticks; only wall-clock playback cadence changes.</summary>
-        public static int NormalizeGameSpeed(int value) => value == 50 || value == 75 || value == 100 ||
-            value == 125 || value == 150 || value == 200 ? value : 100;
+        public static int NormalizeGameSpeed(int value) =>
+            value == 75 ? 100 : value == 125 ? 150 :
+            value >= 50 && value <= 1000 && value % 50 == 0 ? value : 100;
 
         internal static int StepGameSpeed(int value, bool faster)
         {
             value = NormalizeGameSpeed(value);
-            if (faster) return value == 150 ? 200 : value >= 200 ? 200 : value+25;
-            return value == 200 ? 150 : value <= 50 ? 50 : value-25;
+            return Mathf.Clamp(value + (faster ? 50 : -50),50,1000);
         }
 
         /// <summary>Restrict persisted resolutions to a bounded list of desktop presets.</summary>

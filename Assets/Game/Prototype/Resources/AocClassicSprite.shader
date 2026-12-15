@@ -62,9 +62,9 @@ Shader "AgeOfConquest/ClassicSprite"
                 {
                     float r = length(input.uv * 2 - 1);
                     float alpha = (1-smoothstep(.35,1,r))*.33 * input.tint.x;
-                    // Selected units have a narrow green ground ring.
-                    float ring = input.tint.a * smoothstep(.70,.77,r) * (1-smoothstep(.88,.96,r));
-                    return float4(lerp(float3(.04,.04,.025),float3(.15,.95,.18),ring),max(alpha,ring*.8));
+                    // Thin yellow selection outline, independent of player-color remapping.
+                    float ring = input.tint.a * smoothstep(.82,.85,r) * (1-smoothstep(.88,.91,r));
+                    return float4(lerp(float3(.04,.04,.025),float3(.94,.89,.28),ring),max(alpha,ring*.9));
                 }
                 float4 c = tex2D(_MainTex, input.uv);
                 if (_AtlasShadow > .5) return float4(0,0,0,lerp(c.a,c.r,_AtlasShadowR8));

@@ -328,8 +328,8 @@ namespace Aoc.Prototype
             if (ShowsLoadedMules) for (int i = 0; i < 2; i++) if (LoadedMuleRect(i).Contains(point)) return true;
             if (SelectedInventoryUnit() >= 0)
             {
-                if (BattleLayout.OriginalSkin && NativeStatusRect(BattleLayout).Contains(point)) return true;
-                for (int i = 0; i < ClassicItems.Slots; i++) if (InventorySlot(i).Contains(point)) return true;
+                if (BattleLayout.OriginalSkin && ShowsNativeStatus && NativeStatusRect(BattleLayout).Contains(point)) return true;
+                if (!NativeFieldRoster) for (int i = 0; i < ClassicItems.Slots; i++) if (InventorySlot(i).Contains(point)) return true;
             }
             return false;
         }
@@ -403,8 +403,12 @@ namespace Aoc.Prototype
                 }
                 return mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame;
             }
-            int hero = SelectedInventoryUnit(); if (hero < 0) return false;
-            if (BattleLayout.OriginalSkin && NativeStatusRect(BattleLayout).Contains(point))
+            int hero = SelectedInventoryUnit();
+            if (BattleLayout.OriginalSkin && hero >= 0 && selection.Count>1 &&
+                BattleLayout.Portrait.Contains(point) && mouse.leftButton.wasPressedThisFrame)
+            { fieldInventoryOpen=!fieldInventoryOpen; ClearItemTarget(); return true; }
+            if (hero < 0 || NativeFieldRoster) return false;
+            if (BattleLayout.OriginalSkin && ShowsNativeStatus && NativeStatusRect(BattleLayout).Contains(point))
                 return mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame;
             for (int i = 0; i < ClassicItems.Slots; i++)
             {
@@ -647,7 +651,7 @@ namespace Aoc.Prototype
                 }
                 if (site >= 0 && match.TryGetKnownSettlement(0, site, out SettlementState target, out _) &&
                     (target.Owner < 0 || match.IsHostile(0, target.Owner)))
-                { ExpandOrderSelection(); if (match.QueueCapture(0, orderSelection, site)) return true; }
+                { ExpandOrderSelection(); RecordOrderFeedback(target.Position,match.QueueCapture(0, orderSelection, site)); return true; }
             }
             return false;
         }
@@ -702,7 +706,8 @@ namespace Aoc.Prototype
                     battleHud.Box(rect,""); battleHud.Label(rect,count==1 ? ClassicItems.Get(item.Item.Kind).Name : $"{count} items",10*s,true);
                 }
             }
-            int hero = SelectedInventoryUnit();
+            if (NativeFieldRoster) DrawNativeFieldRoster(BattleLayout);
+            int hero = NativeFieldRoster ? -1 : SelectedInventoryUnit();
             if (hero >= 0) for (int i = 0; i < ClassicItems.Slots; i++)
             {
                 Rect rect = InventorySlot(i); ItemInstance item = match.InventoryAt(0, hero, i);

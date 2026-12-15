@@ -33,6 +33,8 @@ namespace Aoc.Prototype
         private ClassicSettlementRenderer classicSettlements;
         private RetainedBattleHud battleHud;
         private Position moveFeedbackPosition;
+        private int moveFeedbackUnit = -1;
+        private bool moveFeedbackHostile;
         private float moveFeedbackStarted = float.NegativeInfinity;
         private bool moveFeedbackAccepted;
         private const float MoveFeedbackDuration = .7f;
@@ -131,6 +133,9 @@ namespace Aoc.Prototype
         private readonly List<Renderer> settlementViews = new List<Renderer>();
         private readonly List<GameObject> settlementRoots = new List<GameObject>();
         private readonly List<int> selection = new List<int>();
+        private readonly List<int> dragSelectionBase = new List<int>();
+        private bool dragPreviewActive;
+        private bool fieldInventoryOpen;
         private readonly List<int> squadMembers = new List<int>(50);
         private readonly List<int> orderSelection = new List<int>();
         private readonly HashSet<int> orderSelectionIds = new HashSet<int>();
@@ -182,7 +187,9 @@ namespace Aoc.Prototype
         private bool captureRequested;
         private float fidelitySpriteScale = 1f;
         // Source empty menu is distinct from the contextual command bar. Keep legacy fallback intact.
-        private bool HideCompactMinimap => IsStrategicView || match.ClassicRules && selection.Count == 0;
+        private bool HideCompactMinimap => IsStrategicView || match.ClassicRules && (localHud!=null || selection.Count==0);
+        private bool NativeFieldRoster => localHud != null && match.ClassicRules && selection.Count > 1 &&
+            selectedSettlement < 0 && !HasStructureSelection && (!fieldInventoryOpen || SelectedInventoryUnit()<0);
         private bool NativeEmptyMenu => localHud != null && match.ClassicRules && match.Result == MatchResult.Running &&
             selection.Count == 0 && selectedSettlement < 0 && !HasStructureSelection && !ShowsStonehenge && !ShowsTeutonCamp && !HasPendingHudTarget;
         private ClassicBattleLayout BattleLayout => new ClassicBattleLayout(Screen.width, Screen.height, localHud != null, hudNation == "rome");
@@ -694,7 +701,11 @@ namespace Aoc.Prototype
                 accumulator += Mathf.Min(Time.unscaledDeltaTime, .25f) *
                     (classicRenderBenchmark ? 1f : GamePreferences.NormalizeGameSpeed(preferences.gameSpeedPercent)/100f);
                 const float step = 1f / Match.TicksPerSecond;
-                while (accumulator >= step)
+                // At high playback speeds a slow frame must not create an unbounded catch-up spiral.
+                // Keep fixed ticks; actual wall-clock acceleration can be lower on a busy machine.
+                accumulator = Mathf.Min(accumulator,16*step);
+                int budget = 16;
+                while (accumulator >= step && budget-- > 0)
                 {
                     match.Step();
                     accumulator -= step;
@@ -967,6 +978,8 @@ namespace Aoc.Prototype
             {
                 dragging = true;
                 dragStart = dragEnd = point;
+                dragPreviewActive = false;
+                dragSelectionBase.Clear(); dragSelectionBase.AddRange(selection);
                 cameraRig.Stop();
             }
 
@@ -1006,7 +1019,7 @@ namespace Aoc.Prototype
                     }
                     else if (!shift) SetTerritoryOverlay(!TerritoryOverlayVisible);
                 }
-                if (keys.tabKey.wasPressedThisFrame) { TryCancelHudTarget(); formationMenuHero = -1; SelectAll(); tacticalPage = SelectedHero() < 0; }
+                if (keys.tabKey.wasPressedThisFrame) { TryCancelHudTarget(); formationMenuHero = -1; fieldInventoryOpen=false; SelectAll(); tacticalPage = SelectedHero() < 0; }
                 if (!dragging)
                 {
                     bool control = keys.leftCtrlKey.isPressed || keys.rightCtrlKey.isPressed;
@@ -1096,8 +1109,13 @@ namespace Aoc.Prototype
                     if (InputSystem.settings.scrollDeltaBehavior == InputSettings.ScrollDeltaBehavior.KeepPlatformSpecificInputRange &&
                         (Application.platform == RuntimePlatform.WindowsPlayer || Application.platform == RuntimePlatform.WindowsEditor))
                         wheel /= 120f;
-                    if (wheel != 0f) cameraRig.ZoomAt(wheel * (preferences.invertZoom ? -1f : 1f),
-                        normalized, view.aspect, preferences.zoomSpeed);
+                    if (wheel != 0f)
+                    {
+                        bool zoom = keys != null && (keys.leftShiftKey.isPressed || keys.rightShiftKey.isPressed);
+                        if (zoom || !match.ClassicRules) cameraRig.ZoomAt(wheel * (preferences.invertZoom ? -1f : 1f),
+                            normalized, view.aspect, preferences.zoomSpeed);
+                        else CycleFieldHero(wheel > 0f);
+                    }
                 }
                 cameraRig.Pan(direction, preferences.panSpeed, Time.unscaledDeltaTime);
                 cameraRig.Advance(Time.unscaledDeltaTime);
@@ -1110,18 +1128,32 @@ namespace Aoc.Prototype
                 rect.yMin = Mathf.Max(rect.yMin, BattleLayout.Bottom.height);
                 rect.yMax = Mathf.Min(rect.yMax, Screen.height - BattleLayout.Top.height);
                 dragEnd = new Vector2(Mathf.Clamp(point.x, rect.xMin, rect.xMax), Mathf.Clamp(point.y, rect.yMin, rect.yMax));
+                bool additive = keys != null && (keys.leftShiftKey.isPressed || keys.rightShiftKey.isPressed);
+                if (mouse.leftButton.isPressed && (dragPreviewActive || !ClassicBattleLayout.IsSelectionClick(dragStart,dragEnd)))
+                {
+                    if (!dragPreviewActive)
+                    {
+                        TryCancelHudTarget(); formationMenuHero=-1;
+                        pendingTransport=TransportAction.None; pendingTactical=TacticalOrderMode.None;
+                        pendingWrath=false; pendingRitual=null;
+                    }
+                    dragPreviewActive=true;
+                    RefreshDragSelection(dragEnd,additive);
+                }
                 if (mouse.leftButton.wasReleasedThisFrame)
                 {
                     // A short world click must not become a pick beneath an opaque HUD or outside the viewport.
-                    if (!ClassicBattleLayout.AcceptSelectionRelease(dragStart, point, dragEnd, inside, overHud))
+                    if (!dragPreviewActive && !ClassicBattleLayout.AcceptSelectionRelease(dragStart, point, dragEnd, inside, overHud))
                     {
                         dragging = false;
                         return;
                     }
-                    bool additive = keys != null && (keys.leftShiftKey.isPressed || keys.rightShiftKey.isPressed);
                     pendingTransport = TransportAction.None; pendingTactical = TacticalOrderMode.None; pendingWrath = false; pendingRitual = null;
                     TryCancelHudTarget(); formationMenuHero = -1;
-                    SelectAt(dragEnd, additive);
+                    if (dragPreviewActive || !ClassicBattleLayout.IsSelectionClick(dragStart,dragEnd))
+                        RefreshDragSelection(dragEnd,additive);
+                    else SelectAt(dragEnd, additive);
+                    dragPreviewActive=false;
                     tacticalPage = SelectedHero() < 0;
                     dragging = false;
                 }
@@ -1214,6 +1246,66 @@ namespace Aoc.Prototype
                 ? layout.NativeContextCommandRect(index, nativeMask) : layout.CommandRect(index);
 
         private bool UsesNativeContextCommands => localHud != null && match.ClassicRules;
+        private bool DirectClassicHeroBar
+        {
+            get
+            {
+                if (!UsesNativeContextCommands || match.Result!=MatchResult.Running || ShowTacticalCommands || ShowFormationCommands || selectedSettlement>=0 || HasStructureSelection) return false;
+                int hero=SelectedHero();
+                return hero>=0 && IsExclusiveHeroSelection(hero);
+            }
+        }
+
+        /// <summary>Source-backed command icons; the last slot retains access to the existing extended controls.</summary>
+        private string DirectHeroIcon(int index) => index switch
+        {
+            0=>"move",1=>"attack",2=>"form-line",3=>"form-block",4=>"form-horse-wings",
+            5=>"building-hero-build-catapult",6=>"stand-ground",7=>"patrol",8=>"building-hero-train",9=>"detach",
+            _=>HasPendingHudTarget?"cancel":null
+        };
+
+        private string DirectHeroTitle(int index) => index switch
+        {
+            0=>L("Move"),1=>L("Attack"),2=>FormationName(HeroFormation.Line),3=>FormationName(HeroFormation.Block),
+            4=>FormationName(HeroFormation.HorseWings),5=>L("Build catapult"),6=>L("Stand ground"),
+            7=>L("Patrol"),8=>L("Train"),9=>L("Detach"),_=>HasPendingHudTarget?L("Cancel command"):L("More")
+        };
+
+        private bool DirectHeroEnabled(int index,int hero) => index switch
+        {
+            5=>match.StructuresEnabled && !IsStrategicView,
+            8=>!IsStrategicView,
+            9=>match.HeroMemberCount(0,hero)>0,
+            _=>true
+        };
+
+        /// <summary>Dispatch the immediate formation actions and retain explicit targeting for movement and attack.</summary>
+        private void ExecuteDirectHeroCommand(int index,int hero)
+        {
+            if (index==10)
+            {
+                if (!TryCancelHudTarget()) formationMenuHero=hero;
+                return;
+            }
+            TryCancelHudTarget();
+            switch (index)
+            {
+                case 0: pendingTactical=TacticalOrderMode.Move; break;
+                case 1: pendingTactical=TacticalOrderMode.AttackMove; break;
+                case 2: case 3: case 4: match.QueueHeroFormation(0,hero,FormationCommand(index-2)); break;
+                case 5: pendingCatapult=true; break;
+                case 6:
+                    if (match.TryGetUnit(hero,out UnitState u))
+                    {
+                        ExpandOrderSelection();
+                        match.QueueTacticalGround(0,orderSelection,TacticalOrderMode.StandGround,u.Position,false,hero);
+                    }
+                    break;
+                case 7: pendingTactical=TacticalOrderMode.Patrol; break;
+                case 8: ExpandOrderSelection(); match.QueueTraining(0,orderSelection); break;
+                case 9: match.QueueHeroDetach(0,hero,null); break;
+            }
+        }
 
         /// <summary>Keep developer-only actions out of the normal Classic command strip; F7/F8 remain available.</summary>
         internal static bool NativeUtilityVisible(int index, bool diagnostics) =>
@@ -1235,7 +1327,7 @@ namespace Aoc.Prototype
         private Rect NativeStatusRect(ClassicBattleLayout layout) => layout.ContextStatus(expandedMinimap, renderDiagnostics);
 
         private bool ShowsNativeStatus => localHud != null && match.ClassicRules && !BuildingCommandContext &&
-            selection.Count > 0 && (SelectedInventoryUnit() >= 0 || SelectedMulesOnly() || HasPendingHudTarget);
+            selection.Count > 0 && (renderDiagnostics || SelectedMulesOnly() || HasPendingHudTarget && SelectedInventoryUnit()<0);
 
         /// <summary>Describe local targeting intent without mutating an already queued order.</summary>
         private string PendingTargetHint()
@@ -1328,6 +1420,7 @@ namespace Aoc.Prototype
         /// <summary>Reuse already resolved HUD context when evaluating all visible slots.</summary>
         private bool CommandVisible(int index, bool military, bool tactical, bool hero, bool mules)
         {
+            if (DirectClassicHeroBar) return (uint)index<ClassicBattleLayout.CommandCount;
             if (UsesNativeContextCommands && !NativeUtilityVisible(index, renderDiagnostics)) return false;
             if (!ContextSensitiveCommand(index)) return true;
             if (index == (int)BattleCommand.Roster && match.ClassicRules && HasPendingHudTarget) return true;
@@ -1338,12 +1431,13 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Share action availability between pointer dispatch and presentation; simulation still revalidates on tick.</summary>
-        private bool CommandEnabled(int index) => BuildingCommandContext ? (uint)index < (uint)buildingCommands.Count && buildingCommands[index].enabled : NativeEmptyMenu ? NativeEmptyCommandAvailable(index, requestFrontendPause != null, match.PlayerCount > 1) : index >= 4 || CommandEnabled(index,
+        private bool CommandEnabled(int index) => BuildingCommandContext ? (uint)index < (uint)buildingCommands.Count && buildingCommands[index].enabled : NativeEmptyMenu ? NativeEmptyCommandAvailable(index, requestFrontendPause != null, match.PlayerCount > 1) : DirectClassicHeroBar ? DirectHeroEnabled(index,SelectedHero()) : index >= 4 || CommandEnabled(index,
             HasMilitaryStructureSelection,ShowTacticalCommands,SelectedHero(),SelectedMulesOnly());
 
         /// <summary>Reuse the context calculated for the current HUD refresh instead of rescanning large selections per slot.</summary>
         private bool CommandEnabled(int index,bool military,bool tactical,int hero,bool mules)
         {
+            if (DirectClassicHeroBar) return match.Result==MatchResult.Running && DirectHeroEnabled(index,hero);
             if (index >= 4) return true;
             if (match.Result != MatchResult.Running || military) return false;
             if (!match.ClassicRules)
@@ -1371,7 +1465,7 @@ namespace Aoc.Prototype
         /// <summary>Capture the meaning of the currently displayed contextual commands, not just their slot number.</summary>
         private (int settlement, int structure, int hero, int page, int mode, int result) CommandContext()
         {
-            int mode = BuildingCommandContext ? 9 : NativeEmptyMenu ? 7 : ShowFormationCommands ? 8 : !match.ClassicRules ? 0 : HasMilitaryStructureSelection ? 1 : ShowTacticalCommands ? 2 :
+            int mode = BuildingCommandContext ? 9 : NativeEmptyMenu ? 7 : DirectClassicHeroBar ? 10 : ShowFormationCommands ? 8 : !match.ClassicRules ? 0 : HasMilitaryStructureSelection ? 1 : ShowTacticalCommands ? 2 :
                 SelectedHero() >= 0 ? 3 : SelectedMulesOnly() ? 4 : HasTacticalSelection ? 5 : 6;
             return (selectedSettlement, selectedStructure, SelectedHero(), rosterPage,
                 mode + (HasPendingHudTarget ? 16 : 0) + (UsesNativeContextCommands && renderDiagnostics ? 32 : 0), (int)match.Result);
@@ -1381,6 +1475,7 @@ namespace Aoc.Prototype
         private void ExecuteBattleCommand(BattleCommand command)
         {
             if (!IsReady || paused || !CommandVisible((int)command) || !CommandEnabled((int)command)) return;
+            if (DirectClassicHeroBar) { ExecuteDirectHeroCommand((int)command,SelectedHero()); return; }
             if (command == BattleCommand.Roster && TryCancelHudTarget()) return;
             if ((int)command <= (int)BattleCommand.Cavalry)
             {
@@ -1606,6 +1701,34 @@ namespace Aoc.Prototype
 
         private Vector3 HomeFocus() => match.SettlementCount > 0 ? ToWorld(match.SettlementAt(0).Position) : Vector3.zero;
 
+        private int lastWheelHero = -1;
+
+        /// <summary>Cycle controllable field heroes by stable identity, without changing tactical zoom.</summary>
+        private void CycleFieldHero(bool forward)
+        {
+            int current = SelectedHero();
+            if (current < 0) current = lastWheelHero;
+            int first = -1, last = -1, next = -1;
+            for (int i=0;i<match.UnitCount;i++)
+            {
+                UnitState u = match.UnitAt(i);
+                if (!u.OnField || !match.CanControlUnit(0,u) || match.HeroCapacity(0,u.Id)<=0) continue;
+                if (first<0 || u.Id<first) first=u.Id;
+                if (last<0 || u.Id>last) last=u.Id;
+                if (forward ? u.Id>current && (next<0 || u.Id<next) :
+                    u.Id<current && (next<0 || u.Id>next)) next=u.Id;
+            }
+            if (next<0) next=forward?first:last;
+            if (next<0 || !match.TryGetUnit(next,out UnitState hero)) return;
+            TryCancelHudTarget(); ClearHolderSelection(); ClearItemTarget();
+            selectedSettlement=selectedStructure=selectedTeutonCamp=selectedStonehenge=-1;
+            selection.Clear(); selectedIds.Clear(); selection.Add(next); selectedIds.Add(next);
+            match.ExpandHeroSelection(0,selection,selectedIds);
+            tacticalPage=false; formationMenuHero=-1; fieldInventoryOpen=false;
+            lastWheelHero=next; strategicDirty=true;
+            cameraRig.Center(ToWorld(hero.Position));
+        }
+
         /// <summary>Center the camera on the mean position of living selected units.</summary>
         private void CenterSelection()
         {
@@ -1645,17 +1768,30 @@ namespace Aoc.Prototype
             for (int i = 0; i < match.UnitCount; i++)
             {
                 UnitState unit = match.UnitAt(i);
-                if (!match.CanSeeUnit(0, unit) || (faction == -2 ? !match.CanControlUnit(0,unit) : faction < 0 ? !match.IsHostile(0, unit.Faction) : unit.Faction != faction)) continue;
+                if (!unit.OnField || !match.CanSeeUnit(0, unit) || (faction == -2 ? !match.CanControlUnit(0,unit) : faction < 0 ? !match.IsHostile(0, unit.Faction) : unit.Faction != faction)) continue;
                 bool hero = faction == 0 && match.HeroCapacity(faction, unit.Id) > 0;
                 if (heroOnly && !hero) continue;
-                Vector3 screen = view.WorldToScreenPoint(ToWorld(unit.Position) + Vector3.up);
-                if (screen.z <= 0) continue;
-                float distance = (new Vector2(screen.x, screen.y) - point).sqrMagnitude;
-                float radius = UnitHitRadius(unit,pixelsPerMeter,preciseOrder,fallback);
-                if (distance < radius*radius && (distance < best || (bestId >= 0 && distance == best && hero && !bestHero)))
+                float distance = UnitPickDistance(unit,point,pixelsPerMeter,preciseOrder,fallback);
+                if (distance < best || (bestId >= 0 && distance == best && hero && !bestHero))
                 { best = distance; bestId = unit.Id; bestHero = hero; }
             }
             return bestId;
+        }
+
+        /// <summary>Prefer the displayed sprite's actual bounds and a small usability margin.
+        /// For missing art retain a scale-aware fallback without enlarging the simulation collision radius.</summary>
+        private float UnitPickDistance(UnitState unit,Vector2 point,float pixelsPerMeter,bool precise,float fallback)
+        {
+            if (spriteRenderer != null && spriteRenderer.TryUnitScreenBounds(unit.Id,view,out Rect body))
+            {
+                return ClassicBattleLayout.UnitBodyPickDistance(body,point);
+            }
+            Vector3 screen=view.WorldToScreenPoint(ToWorld(unit.Position)+Vector3.up);
+            if (screen.z<=0) return float.PositiveInfinity;
+            float radius=UnitHitRadius(unit,pixelsPerMeter,precise,fallback);
+            radius=Mathf.Max(radius,Mathf.Clamp(pixelsPerMeter*.85f,10f,32f));
+            float distance=(new Vector2(screen.x,screen.y)-point).sqrMagnitude;
+            return distance<=radius*radius?distance:float.PositiveInfinity;
         }
 
         /// <summary>Use source-class hit radii on authored maps, retaining the existing generated-world policy.</summary>
@@ -1672,20 +1808,29 @@ namespace Aoc.Prototype
             for (int i = 0; i < match.UnitCount; i++)
             {
                 UnitState unit = match.UnitAt(i);
-                if (!match.CanSeeUnit(0, unit) || match.IsHostile(0, unit.Faction)) continue;
-                Vector3 screenPoint = view.WorldToScreenPoint(ToWorld(unit.Position) + Vector3.up);
-                if (screenPoint.z <= 0) continue;
-                float distance = (new Vector2(screenPoint.x, screenPoint.y) - point).sqrMagnitude;
-                float radius = UnitHitRadius(unit,pixelsPerMeter,true,fallback);
-                if (distance >= best || distance >= radius*radius) continue;
+                if (!unit.OnField || !match.CanSeeUnit(0, unit) || match.IsHostile(0, unit.Faction)) continue;
+                float distance=UnitPickDistance(unit,point,pixelsPerMeter,true,fallback);
+                if (distance >= best) continue;
                 foreach (int id in selection)
                     if (match.CanLearnFrom(0, id, unit.Id)) { result = unit.Id; best = distance; break; }
             }
             return result;
         }
 
-        private void SelectAt(Vector2 point, bool additive)
+        /// <summary>Recompute the live drag roster from the original selection, not the previous preview.</summary>
+        private void RefreshDragSelection(Vector2 point,bool additive)
         {
+            selection.Clear();
+            if (additive) foreach (int id in dragSelectionBase)
+                if (match.TryGetUnit(id,out UnitState u) && match.CanControlUnit(0,u)) selection.Add(id);
+            SelectAt(point,additive,true);
+            tacticalPage=SelectedHero()<0;
+        }
+
+        private void SelectAt(Vector2 point, bool additive, bool forceRectangle = false)
+        {
+            bool click = !forceRectangle && ClassicBattleLayout.IsSelectionClick(dragStart,point);
+            fieldInventoryOpen=false;
             ClearHolderSelection();
             selectedTeutonCamp = -1;
             selectedStonehenge = -1; pendingScoutSite = -1; ClearItemTarget(); pendingLearn = pendingEnter = pendingCapture = pendingExplore = pendingCatapult = false; pendingRitual = null;
@@ -1696,7 +1841,7 @@ namespace Aoc.Prototype
             strategicDirty = true;
             if (IsStrategicView)
             {
-                if (match.ClassicRules && ClassicBattleLayout.IsSelectionClick(dragStart,point))
+                if (match.ClassicRules && click)
                 {
                     if (TryGroundOrderPoint(point,out Position returnPoint))
                         cameraRig.SetStrategicReturnFocus(ToWorld(returnPoint));
@@ -1708,7 +1853,7 @@ namespace Aoc.Prototype
                     }
                     if (!additive && TryPickTeutonCamp(point)) return;
                 }
-                strategicRenderer.PickSelection(point, DragRect(dragStart, point), ClassicBattleLayout.IsSelectionClick(dragStart, point), view, match);
+                strategicRenderer.PickSelection(point, DragRect(dragStart, point), click, view, match);
                 for (int i = 0; i < match.UnitCount; i++)
                 {
                     UnitState unit = match.UnitAt(i);
@@ -1716,7 +1861,7 @@ namespace Aoc.Prototype
                         selection.Add(unit.Id);
                 }
             }
-            else if (ClassicBattleLayout.IsSelectionClick(dragStart, point))
+            else if (click)
             {
                 int id = PickUnit(point, -2);
                 if (id >= 0 && selectedIds.Add(id)) selection.Add(id);
@@ -1728,13 +1873,15 @@ namespace Aoc.Prototype
                 for (int i = 0; i < match.UnitCount; i++)
                 {
                     UnitState unit = match.UnitAt(i);
-                    if (!match.CanControlUnit(0,unit)) continue;
+                    if (!unit.OnField || !match.CanControlUnit(0,unit)) continue;
                     Vector3 p = view.WorldToScreenPoint(ToWorld(unit.Position) + Vector3.up);
-                    if (p.z > 0 && rect.Contains(new Vector2(p.x, p.y)) && selectedIds.Add(unit.Id))
+                    Vector2 center = spriteRenderer != null && spriteRenderer.TryUnitScreenBounds(unit.Id,view,out Rect body)
+                        ? body.center : new Vector2(p.x,p.y);
+                    if (p.z > 0 && rect.Contains(center) && selectedIds.Add(unit.Id))
                         selection.Add(unit.Id);
                 }
             }
-            if (selection.Count == 0 && !additive && ClassicBattleLayout.IsSelectionClick(dragStart, point))
+            if (selection.Count == 0 && !additive && click)
                 {
                     if (!SelectStructureAt(point))
                     {
@@ -1828,7 +1975,7 @@ namespace Aoc.Prototype
                     return;
                 }
             }
-            if (HandleStructureOrder(screen,contextualAttach)) return;
+            if (pendingCatapult && HandleStructureOrder(screen,contextualAttach)) return;
             int enemy, friendlyHero = -1;
             if (IsStrategicView)
             {
@@ -1849,15 +1996,22 @@ namespace Aoc.Prototype
                     if (friendlyHero >= 0 && enemy >= 0 &&
                         match.TryGetUnit(friendlyHero, out UnitState commander) && match.TryGetUnit(enemy, out UnitState hostile))
                     {
-                        Vector3 heroPoint = view.WorldToScreenPoint(ToWorld(commander.Position) + Vector3.up);
-                        Vector3 enemyPoint = view.WorldToScreenPoint(ToWorld(hostile.Position) + Vector3.up);
-                        if ((screen - new Vector2(enemyPoint.x, enemyPoint.y)).sqrMagnitude <
-                            (screen - new Vector2(heroPoint.x, heroPoint.y)).sqrMagnitude) friendlyHero = -1;
+                        float ppm=view.pixelHeight/(2f*view.orthographicSize);
+                        float fallback=Mathf.Clamp(ppm*.65f,6f,18f);
+                        if (UnitPickDistance(hostile,screen,ppm,true,fallback) <
+                            UnitPickDistance(commander,screen,ppm,true,fallback)) friendlyHero = -1;
                     }
                 }
             }
             if (enemy >= 0 && (!match.TryGetUnit(enemy, out UnitState enemyState) || !match.IsHostile(0, enemyState.Faction))) enemy = -1;
-            if (HandleConquestOrder(screen, contextualAttach, enemy)) return;
+            // An exact rendered unit body should win over the structure behind it.
+            // A mere tolerance-margin hit never steals a building command.
+            bool preferUnit = !IsStrategicView && selection.Count>0 && !explicitGround && spriteRenderer!=null &&
+                !pendingEnter && !pendingCapture && !pendingExplore && !pendingLearn && pendingItemHero<0 &&
+                ((contextualAttach && friendlyHero>=0 && spriteRenderer.TryUnitScreenBounds(friendlyHero,view,out Rect heroBody) && heroBody.Contains(screen)) ||
+                 (enemy>=0 && spriteRenderer.TryUnitScreenBounds(enemy,view,out Rect enemyBody) && enemyBody.Contains(screen)));
+            if (!preferUnit && HandleStructureOrder(screen,contextualAttach)) return;
+            if (HandleConquestOrder(screen, contextualAttach && !preferUnit, enemy)) return;
             if (pendingExplore)
             {
                 pendingExplore = false;
@@ -1883,7 +2037,8 @@ namespace Aoc.Prototype
                     return;
                 }
             }
-            if (contextualAttach && friendlyHero >= 0 && match.TryQueueHeroAttachFromSelection(0, friendlyHero, selection)) return;
+            if (contextualAttach && friendlyHero >= 0 && match.TryQueueHeroAttachFromSelection(0, friendlyHero, selection))
+            { RecordUnitOrderFeedback(friendlyHero,false); return; }
             if (!explicitGround && enemy >= 0)
             {
                 int hero = SelectedHero();
@@ -1896,7 +2051,8 @@ namespace Aoc.Prototype
                     foreach (int id in orderSelection)
                         if (match.TryGetUnit(id,out UnitState vessel) && vessel.ClassId == ClassicUnitClass.ShipL)
                             accepted |= match.QueueShipAttack(0,id,enemy);
-                    if (selection.Count > 0 && match.TryGetUnit(enemy,out UnitState target)) RecordOrderFeedback(target.Position,accepted);
+                    if (selection.Count > 0 && accepted) RecordUnitOrderFeedback(enemy,true);
+                    else if (selection.Count > 0 && match.TryGetUnit(enemy,out UnitState target)) RecordOrderFeedback(target.Position,false);
                 }
                 else if (hero >= 0 && IsExclusiveHeroSelection(hero)) match.QueueHeroAttack(0, hero, enemy);
                 else
@@ -1973,10 +2129,19 @@ namespace Aoc.Prototype
         /// <summary>Retain the clicked world location and actual queue admission, without predicting success.</summary>
         private void RecordOrderFeedback(Position position,bool accepted,bool unitCommand = true)
         {
+            moveFeedbackUnit=-1;
             moveFeedbackPosition=position;
             moveFeedbackStarted=Time.unscaledTime;
             moveFeedbackAccepted=accepted;
             if (accepted && unitCommand) localAudio?.Acknowledge(match,selection);
+        }
+
+        /// <summary>Track the acknowledged visible target by stable identity, not its old ground position.</summary>
+        private void RecordUnitOrderFeedback(int id,bool hostile)
+        {
+            if (!match.TryGetUnit(id,out UnitState u)) return;
+            RecordOrderFeedback(u.Position,true);
+            moveFeedbackUnit=id; moveFeedbackHostile=hostile;
         }
 
         /// <summary>Project the short-lived order pulse from the clicked world location, even while the camera pans.</summary>
@@ -1984,6 +2149,19 @@ namespace Aoc.Prototype
         {
             float progress = (Time.unscaledTime - moveFeedbackStarted) / MoveFeedbackDuration;
             if (progress < 0f || progress >= 1f) return;
+            if (moveFeedbackUnit>=0)
+            {
+                if (!match.TryGetUnit(moveFeedbackUnit,out UnitState u) || !u.OnField || !match.CanSeeUnit(0,u)) return;
+                Vector3 marker=view.WorldToScreenPoint(ToWorld(u.Position)+Vector3.up);
+                if (marker.z<=0 || IsOverHud(new Vector2(marker.x,marker.y))) return;
+                Rect body;
+                if (IsStrategicView || spriteRenderer==null || !spriteRenderer.TryUnitScreenBounds(u.Id,view,out body))
+                    body=new Rect(marker.x-12,marker.y-14,24,28);
+                Rect targetRect=new Rect(body.xMin-3,Screen.height-body.yMax-3,body.width+6,body.height+6);
+                if (!targetRect.Overlaps(BattleLayout.Top) && !targetRect.Overlaps(BattleLayout.Bottom))
+                    battleHud.TargetPulse(targetRect,moveFeedbackHostile,progress);
+                return;
+            }
             Vector3 world = ToWorld(moveFeedbackPosition);
             if (Terrain != null) world.y = Terrain.SurfaceHeightAt(moveFeedbackPosition) / 1000f;
             Vector3 point = view.WorldToScreenPoint(world);
@@ -2196,6 +2374,7 @@ namespace Aoc.Prototype
                 foreach (GameObject obj in unitViews) Destroy(obj);
                 unitViews.Clear(); unitRenderers.Clear(); unitFilters.Clear(); visualMeshIndices.Clear(); selection.Clear(); selectedIds.Clear();
                 moveFeedbackStarted = float.NegativeInfinity;
+            moveFeedbackUnit=-1; lastWheelHero=-1; fieldInventoryOpen=false; dragPreviewActive=false; dragSelectionBase.Clear();
                 controlGroups.Clear(); rosterPage = 0; tacticalPage = false; formationMenuHero = -1; pendingTactical = TacticalOrderMode.None; pendingWrath = false; pendingRitual = null; selectedSettlement = armedCommand = -1; minimapDrag = expandedMinimap = false; tooltipCommand = -1; captureRequested = false; pendingTransport = TransportAction.None;
                 DisposeOwned(ref armyRenderer);
                 DisposeOwned(ref spriteRenderer);
@@ -2384,12 +2563,12 @@ namespace Aoc.Prototype
             var definition = ClassicUnitCatalog.Get(unit.ClassId);
             string food = $"{unit.Food}/{ClassicSupply.FoodCapacity(unit.ClassId)}";
             if (hero && match.TryGetHeroArmyFood(0,unit.Id,out long total,out long capacity,out int count))
-                food = $"{(double)total/count:F1}/{(double)capacity/count:0.#} avg";
-            DrawNativeValue(layout.SelectionValueRow(0,true),"level",$"{L("Level")}: {level}" + (effective>level?$" (+{effective-level})":""));
+                food = $"{(double)total/count:0.#}/{(double)capacity/count:0.#}";
+            DrawNativeValue(layout.SelectionValueRow(0,true),"level",$"{level}" + (effective>level?$" (+{effective-level})":""));
             DrawNativeValue(layout.SelectionValueRow(1,true),definition.DamageType == DamageType.Pierce ? "piercing" : "attack",
-                $"{L("Attack")}: {stats.MinAttack}-{stats.MaxAttack}");
-            DrawNativeValue(layout.SelectionValueRow(2,true),"defense",$"Def: {stats.SlashDefense}/{stats.PierceDefense}");
-            DrawNativeValue(layout.SelectionValueRow(3,true),"food",$"{L("Food")}: {food}");
+                $"{stats.MinAttack}-{stats.MaxAttack}");
+            DrawNativeValue(layout.SelectionValueRow(2,true),"defense",$"{stats.SlashDefense}/{stats.PierceDefense}");
+            DrawNativeValue(layout.SelectionValueRow(3,true),"food",food);
         }
 
         /// <summary>Draw the same map and camera polygon in either client area, without independent world projection.</summary>
@@ -2518,6 +2697,50 @@ namespace Aoc.Prototype
             }
         }
 
+        private readonly Dictionary<(ClassicUnitClass,int),int> fieldRosterIndices = new Dictionary<(ClassicUnitClass,int),int>();
+        private readonly List<(UnitState representative,int count,long hp,long max)> fieldRoster = new List<(UnitState,int,long,long)>();
+
+        /// <summary>Present one native portrait per selected class, with live count and aggregate health.
+        /// The single commander is already represented by the main portrait.</summary>
+        private void DrawNativeFieldRoster(ClassicBattleLayout layout)
+        {
+            fieldRosterIndices.Clear(); fieldRoster.Clear();
+            int commander=SelectedHero();
+            if (commander>=0 && !IsExclusiveHeroSelection(commander)) commander=-1;
+            foreach (int id in selection)
+            {
+                if (id==commander || !match.TryGetUnit(id,out UnitState u) || !u.OnField || !match.CanControlUnit(0,u)) continue;
+                var key=(u.ClassId,(int)u.Faction);
+                int max=match.GetUnitSpec(u).Health;
+                if (fieldRosterIndices.TryGetValue(key,out int index))
+                {
+                    var card=fieldRoster[index];
+                    fieldRoster[index]=(card.representative,card.count+1,card.hp+u.Health,card.max+max);
+                }
+                else
+                {
+                    fieldRosterIndices.Add(key,fieldRoster.Count);
+                    fieldRoster.Add((u,1,u.Health,max));
+                }
+            }
+            float scale=layout.Scale;
+            for (int i=0;i<fieldRoster.Count;i++)
+            {
+                var card=fieldRoster[i]; UnitState u=card.representative;
+                Rect rect=layout.NativeRecruitmentSlot(i,fieldRoster.Count);
+                float inset=Mathf.Min(3*scale,rect.width*.12f);
+                match.TryGetNativeUnitVisualClass(u.Id,out string sourceClass);
+                string key=localHud.UnitPortraitKey(u.ClassId,match.NationOf(u.Faction),u.Id,sourceClass);
+                battleHud.Box(rect,"");
+                battleHud.Icon(rect,localHud.Get(hudNation+"-holder-frame") ?? localHud.Get(hudNation+"-frame"),true);
+                battleHud.Icon(new Rect(rect.x+inset,rect.y+2*scale,Mathf.Max(1,rect.width-2*inset),63*scale),localHud.Get("portrait-"+key));
+                if (card.max>0) battleHud.HealthBar(new Rect(rect.x+inset,rect.y+scale,Mathf.Max(1,rect.width-2*inset),4*scale),(float)card.hp/card.max);
+                battleHud.Label(new Rect(rect.x,rect.y+55*scale,rect.width,19*scale),card.count.ToString(),Mathf.Min(13*scale,Mathf.Max(5,rect.width/3)),true);
+            }
+            if (commander>=0 && Mouse.current!=null && layout.Portrait.Contains(layout.PanelPoint(Mouse.current.position.ReadValue())))
+                battleHud.Label(new Rect(8*scale,layout.Bottom.y-25*scale,layout.Width-16*scale,22*scale),L("Inventory")+" — LPM",12*scale);
+        }
+
         /// <summary>Render a holder or queue card using the shared native hit geometry.</summary>
         private void DrawNativeHolderCard(ClassicBattleLayout layout,int index,string portrait,string label,bool queue,float health=-1f,bool selected=false)
         {
@@ -2634,9 +2857,12 @@ namespace Aoc.Prototype
                 {
                     DrawNativeCombatValues(layout,heroUnit,selectedHero >= 0);
                     if (selectedHero >= 0 && !IsExclusiveHeroSelection(selectedHero)) summary = $"Commander #{selectedHero} | " + summary;
-                    Rect status = NativeStatusRect(layout);
-                    battleHud.Box(status, "");
-                    battleHud.Label(new Rect(status.x+3*scale,status.y,status.width-6*scale,19*scale),summary,12*scale);
+                    if (renderDiagnostics)
+                    {
+                        Rect status = NativeStatusRect(layout);
+                        battleHud.Box(status, "");
+                        battleHud.Label(new Rect(status.x+3*scale,status.y,status.width-6*scale,19*scale),summary,12*scale);
+                    }
                 }
                 else if (!nativeContextValues)
                 {
@@ -2647,7 +2873,7 @@ namespace Aoc.Prototype
                         DrawNativeCombatValues(layout,selectedUnit,false);
                         info.xMin = layout.NativeInventorySlot(0).xMin;
                     }
-                    battleHud.Label(new Rect(info.x, 2 * scale, info.width, 20 * scale), summary, 15 * scale);
+                    if (!NativeFieldRoster) battleHud.Label(new Rect(info.x, 2 * scale, info.width, 20 * scale), summary, 15 * scale);
                 }
                 bool nativeFieldContext = original && match.ClassicRules && selection.Count > 0;
                 if (original && !nativeUnitInventory && !nativeContextValues && !nativeFieldContext)
@@ -2704,7 +2930,7 @@ namespace Aoc.Prototype
                 if (nativeUnitInventory)
                 {
                     // Full item names remain accessible without cramming text into 70px source cards.
-                    if (targetingHint == null && Mouse.current != null)
+                    if (!NativeFieldRoster && targetingHint == null && Mouse.current != null)
                     {
                         Vector2 pointer = layout.PanelPoint(Mouse.current.position.ReadValue());
                         for (int i=0;i<ClassicItems.Slots;i++) if (InventorySlot(i).Contains(pointer))
@@ -2718,8 +2944,13 @@ namespace Aoc.Prototype
                             break;
                         }
                     }
-                    Rect status = NativeStatusRect(layout);
-                    battleHud.Label(new Rect(status.x+3*scale,status.y+19*scale,status.width-6*scale,19*scale),detail,12*scale);
+                    if (renderDiagnostics)
+                    {
+                        Rect status = NativeStatusRect(layout);
+                        battleHud.Label(new Rect(status.x+3*scale,status.y+19*scale,status.width-6*scale,19*scale),detail,12*scale);
+                    }
+                    else if (targetingHint != null)
+                        battleHud.Label(new Rect(8*scale,layout.Bottom.y-28*scale,layout.Width-16*scale,24*scale),detail,12*scale);
                 }
                 else if (BuildingCommandContext)
                 {
@@ -2734,6 +2965,10 @@ namespace Aoc.Prototype
                     battleHud.Label(new Rect(status.x+3*scale,status.y,status.width-6*scale,19*scale),
                         summary + " | " + SelectedContextStatus(),12*scale);
                     battleHud.Label(new Rect(status.x+3*scale,status.y+19*scale,status.width-6*scale,19*scale),detail,12*scale);
+                }
+                else if (NativeFieldRoster && targetingHint == null)
+                {
+                    // Grouped portraits occupy the source holder strip instead of diagnostics text.
                 }
                 else if (original && targetingHint != null)
                 {
@@ -2759,6 +2994,7 @@ namespace Aoc.Prototype
             string hoveredTitle = null;
             var hudMouse = Mouse.current;
             Vector2 hudPointer = hudMouse == null ? new Vector2(-1, -1) : layout.PanelPoint(hudMouse.position.ReadValue());
+            bool directHeroBar=DirectClassicHeroBar;
             int nativeMask = original ? NativeContextMask(militarySelection, tacticalCommands, selectedHero >= 0, muleCommands) : 0;
             if (BuildingCommandContext) DrawBuildingCommands(layout,hudPointer,out hoveredCommand,out hoveredTitle);
             else if (NativeEmptyMenu) DrawNativeEmptyCommands(layout, hudPointer, out hoveredCommand, out hoveredTitle);
@@ -2775,6 +3011,10 @@ namespace Aoc.Prototype
                     (muleCommands && i < 4 && pendingTransport == (TransportAction)(i + 1)) ||
                     (tacticalCommands && i < 4 && pendingTactical == TacticalButton(i)) ||
                     (formationCommands && i < 4 && match.GetHeroFormation(0,selectedHero) == FormationCommand(i)));
+                if (directHeroBar) active=enabled && (armedCommand==i ||
+                    i>=2 && i<=4 && match.GetHeroFormation(0,selectedHero)==FormationCommand(i-2) ||
+                    i==0 && pendingTactical==TacticalOrderMode.Move || i==1 && pendingTactical==TacticalOrderMode.AttackMove ||
+                    i==5 && pendingCatapult || i==7 && pendingTactical==TacticalOrderMode.Patrol);
                 battleHud.Box(slot, "", false, active);
                 float iconSize = 29 * scale;
                 int iconIndex = i;
@@ -2792,7 +3032,12 @@ namespace Aoc.Prototype
                 {
                     bool hover = slot.Contains(hudPointer);
                     int state = !enabled ? 2 : active || hover ? 1 : 0;
-                    if (command == BattleCommand.Roster && HasPendingHudTarget)
+                    if (directHeroBar)
+                    {
+                        string key=DirectHeroIcon(i);
+                        if (key!=null) originalIcon=localHud.Command(hudNation,key,state);
+                    }
+                    else if (command == BattleCommand.Roster && HasPendingHudTarget)
                         originalIcon = localHud.Command(hudNation,"cancel",state);
                     else if (formationCommands && i < 4)
                         originalIcon = localHud.Command(hudNation,HeroFormationIcon(FormationCommand(i)),state);
@@ -2826,7 +3071,7 @@ namespace Aoc.Prototype
                         }
                     }
                 }
-                string title = CommandTitle(command, muleCommands, selectedHero);
+                string title = directHeroBar ? DirectHeroTitle(i) : CommandTitle(command, muleCommands, selectedHero);
                 if (!enabled && !title.StartsWith("× ",StringComparison.Ordinal)) title = "× " + title;
                 bool nativeContext = original && match.ClassicRules;
                 if (originalIcon != null)
@@ -3057,6 +3302,7 @@ namespace Aoc.Prototype
             {
                 match.TryGetNativeUnitVisualClass(selectedCommander.Id,out string commanderClass);
                 string result = (LocalClassicHudPack.HeroDisplayName(commanderClass) ?? L("Hero")) +
+                    $"/{match.HeroMemberCount(0,selectedHero)} {L("Units")}" +
                     $" | {L("Health")}: {selectedCommander.Health}/{match.GetUnitSpec(selectedCommander).Health}";
                 if (match.TryGetHeroArmyHealth(0,selectedHero,out long armyHealth,out long armyMaximum))
                     result += $" | {L("Army")}: {armyHealth}/{armyMaximum}";

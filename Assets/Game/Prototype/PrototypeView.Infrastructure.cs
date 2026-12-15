@@ -68,7 +68,7 @@ namespace Aoc.Prototype
             if (TryGroundOrderPoint(screen,out Position point))
             {
                 moveFeedbackAccepted = match.QueueRitual(0,selection,kind,point);
-                moveFeedbackPosition = point; moveFeedbackStarted = Time.unscaledTime;
+                moveFeedbackUnit=-1; moveFeedbackPosition = point; moveFeedbackStarted = Time.unscaledTime;
             }
             return true;
         }

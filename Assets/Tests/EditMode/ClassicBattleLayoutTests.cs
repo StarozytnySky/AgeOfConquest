@@ -461,6 +461,17 @@ namespace Aoc.Tests
             }
         }
 
+        /// <summary>Full visible cards accept upper-body and foot clicks; a small margin never beats the body.</summary>
+        [Test]
+        public void UnitPickingUsesRenderedBodyAndTolerance()
+        {
+            var body=new Rect(100,50,24,64);
+            Assert.That(ClassicBattleLayout.UnitBodyPickDistance(body,new Vector2(112,110)),Is.LessThan(1000000f));
+            Assert.That(ClassicBattleLayout.UnitBodyPickDistance(body,new Vector2(112,52)),Is.LessThan(1000000f));
+            Assert.That(ClassicBattleLayout.UnitBodyPickDistance(body,new Vector2(98,80)),Is.GreaterThan(1000000f));
+            Assert.That(float.IsPositiveInfinity(ClassicBattleLayout.UnitBodyPickDistance(body,new Vector2(85,80))),Is.True);
+        }
+
         [Test]
         public void EveryCommandHasAnOriginalIcon()
         {
