@@ -658,7 +658,7 @@ namespace Aoc.Prototype
                 var s = match.StructureAt(i);
                 if (!s.Alive || !match.CanSeeStructure(0,i) || !chunks.IsVisible(s.Position)) continue;
                 if (nativeTowerSlots != null && i < nativeTowerSlots.Length && nativeTowerSlots[i] >= 0) continue;
-                int baseIndex = s.Kind == ClassicStructureKind.Tower ? 6 : s.Kind == ClassicStructureKind.Wall ? 8 : s.Kind == ClassicStructureKind.Gate && !s.GateOpen ? 10 : -1;
+                int baseIndex = s.Kind == ClassicStructureKind.Tower ? 6 : s.Kind == ClassicStructureKind.Wall ? 8 : s.Kind == ClassicStructureKind.Gate ? 10 : -1;
                 if (baseIndex < 0 || s.Site < 0 || UsesDirectionalWalls &&
                     (s.Kind == ClassicStructureKind.Wall || s.Kind == ClassicStructureKind.Gate && (wallBodies.IsLayered || match.NativePlan != null))) continue;
                 int nation = match.TryGetNativeStructureSource(i,out var source)
@@ -713,6 +713,15 @@ namespace Aoc.Prototype
         /// A static open state removes that panel but keeps the supporting towers and bridge.</summary>
         internal static bool GateLayerVisible(bool open, int layerIndex) => !open || layerIndex != 3;
 
+        /// <summary>Animate the separately exported panel only; legacy fused art cannot expose an independent door.</summary>
+        internal static float GatePanelOpening(bool open, int changedTick, int tick)
+        {
+            if (changedTick <= 0) return open ? 1f : 0f;
+            float t = Mathf.Clamp01((tick-changedTick) / (Match.TicksPerSecond * .4f));
+            t = t*t*(3f-2f*t);
+            return open ? t : 1f-t;
+        }
+
         /// <summary>Render the existing single-cell wall and gate samples with native directional bodies.
         /// This does not construct new walls or alter their navigation footprint.</summary>
         private void RenderDirectionalWalls(Match match, Camera camera, ChunkTerrainRenderer chunks, float depthScale)
@@ -729,7 +738,7 @@ namespace Aoc.Prototype
                 // Original long-wall classes are native CVXGate subclasses. Native animation timing is not decoded.
                 int slot = match.TryGetNativeStructureSource(i,out var source) ? NativeWorldAssembly.NativeWallSlot(source.Source.ClassName)
                     : gate ? LongGateIndex(nations[s.Site],axis) : ShortWallIndex(nations[s.Site],axis);
-                if (slot<0 || gate && s.GateOpen && !wallBodies.IsLayered) continue;
+                if (slot<0) continue;
                 Vector3 center = new Vector3(s.Position.X/1000f,chunks.GroundHeight(s.Position),s.Position.Z/1000f);
                 Color tint = ClassicPlayerColors.At(match,match.StructureOwner(i));
                 if (!gate) VisibleDirectionalWallCount++;
@@ -742,8 +751,17 @@ namespace Aoc.Prototype
                 for (int layer = 0; layer < layers; layer++)
                 {
                     var entry = wallBodies.At(start+layer);
-                    if (gate && !GateLayerVisible(s.GateOpen,entry.layerIndex)) continue;
+                    bool panel = gate && wallBodies.IsLayered && entry.layerIndex == 3;
+                    float opening = panel ? GatePanelOpening(s.GateOpen,s.GateTransitionTick,match.Tick) : 0f;
+                    if (panel && opening >= 1f) continue;
                     cards[count] = entry.Matrix(center+Vector3.up*bodyLift,camera,EffectivePixelsPerUnit,wallBodies.IsLayered);
+                    // Preserve supporting layers; move the Roman bars vertically and
+                    // compress the Gallic door toward its opening. Candidate visual motion.
+                    if (panel)
+                    {
+                        if (slot >= 24) cards[count] = Matrix4x4.Translate(Vector3.up*(opening*1.5f))*cards[count];
+                        else cards[count] = cards[count]*Matrix4x4.Scale(new Vector3(1f-opening,1f,1f));
+                    }
                     frames[count] = entry.Frame(wallBodies.Width,wallBodies.Height);
                     RegisterBuildingCard(i,-1,cards[count],wallBodies.HitMask,frames[count]);
                     tints[count++] = new Vector4(tint.r,tint.g,tint.b,BuildingTintAlpha(i,-1));

@@ -14,6 +14,7 @@ namespace Aoc.Prototype
         private const int Capacity = 256, MaxCorpses = 4096;
         [NoAutoStaticsCleanup] private static readonly ProfilerMarker RenderMarker = new ProfilerMarker("AOC.ClassicSprites.Submit");
         [NoAutoStaticsCleanup] private static readonly ProfilerMarker UploadMarker = new ProfilerMarker("AOC.ClassicSprites.AtlasUpload");
+        private readonly List<(int id, Matrix4x4 matrix)> catapultPickCards = new List<(int, Matrix4x4)>();
         private readonly Mesh quad;
         private readonly Material body, shadow;
         private readonly LocalClassicUnitPack local;
@@ -359,6 +360,7 @@ namespace Aoc.Prototype
             }
             spriteDepthScale = depthScale;
             VisibleCount = BatchCount = LocalVisibleCount = VisibleCorpseCount = LocalShadowCount = shadowCount = 0;
+            catapultPickCards.Clear();
             renderedShips.Clear(); renderedCampTroops.Clear(); renderedWildlife.Clear(); renderedNativeGuards.Clear(); HasSiegeStoneArt = false;
             VisibleArrowCount = VisibleWorldEffectCount = VisibleMistCount = VisibleDamagePreviewCount = VisibleSiegeLayerCount = VisibleWaterStepsCount = 0;
             // Do not allocate presentation history in headless matches or if the optional art is absent.
@@ -541,7 +543,7 @@ namespace Aoc.Prototype
 
         /// <summary>Select a directional frame and batch by the actual shared atlas, independent of dense slot order.</summary>
         private bool DrawLocal(LocalClassicUnitPack.Clip clip, int classIndex, int pose, int elapsed,
-            float heading, Vector3 foot, Vector4 color, Camera camera, Vector3? shadowFoot = null)
+            float heading, Vector3 foot, Vector4 color, Camera camera, Vector3? shadowFoot = null, int catapultId = -1)
         {
             int index = clip.Sample(elapsed,heading,LocalClassicUnitPack.LoopsWhileActive(classIndex,pose));
             if (classIndex == 23 || classIndex == 24)
@@ -557,13 +559,16 @@ namespace Aoc.Prototype
                         SubmitLocalBody(reflection,reflectionIndex,pose,index,foot,color,camera);
                 }
             }
-            return DrawLocalFrame(clip,classIndex,pose,index,foot,color,camera,shadowFoot);
+            return DrawLocalFrame(clip,classIndex,pose,index,foot,color,camera,shadowFoot,catapultId);
         }
 
         /// <summary>Submit a known frame without inventing time for construction progress.</summary>
         private bool DrawLocalFrame(LocalClassicUnitPack.Clip clip, int classIndex, int pose, int index,
-            Vector3 foot, Vector4 color, Camera camera, Vector3? shadowFoot = null)
+            Vector3 foot, Vector4 color, Camera camera, Vector3? shadowFoot = null, int catapultId = -1)
         {
+            if (catapultId >= 0)
+                catapultPickCards.Add((catapultId,clip.Data.entries[index].Matrix(foot,cameraRight,cameraUp,cameraForward,cameraRotation,
+                    clip.Data.pixelsPerWorldUnit / VisualScale)));
             int slot = classIndex * 4 + pose;
             SubmitLocalBody(clip,classIndex,pose,index,foot,color,camera);
             if (cameraForward.y >= -.05f) return false;
@@ -575,6 +580,23 @@ namespace Aoc.Prototype
             AddBody(shadowBatch,LocalClassicShadowPack.GroundMatrix(atlas.Data.entries[index],
                 (shadowFoot ?? foot) - Vector3.up*.035f,shadowRight,shadowUp,atlas.Data.pixelsPerWorldUnit / VisualScale),atlas.Frames[index],Vector4.zero,camera);
             return true;
+        }
+
+        /// <summary>Hit the currently rendered construction tent, turning or completed artillery body.</summary>
+        internal int PickCatapult(Match match, Camera camera, Vector2 screen)
+        {
+            int result = -1; float best = float.PositiveInfinity;
+            foreach (var card in catapultPickCards)
+                if (match.CanSeeStructure(0,card.id) && match.StructureAt(card.id).Alive &&
+                    ClassicSettlementRenderer.HitBuildingCard(camera,card.matrix,screen,out float depth) && depth < best)
+                { result=card.id; best=depth; }
+            return result;
+        }
+
+        internal bool HasCatapultCard(int id)
+        {
+            foreach (var card in catapultPickCards) if (card.id==id) return true;
+            return false;
         }
 
         /// <summary>Submit a body-only layer; reflections and command feedback never acquire a second shadow.</summary>
@@ -656,7 +678,7 @@ namespace Aoc.Prototype
                         if (build != null)
                         {
                             int row = ConstructionRow(structure.Health,structure.MaximumHealth,build.Data.rows);
-                            DrawLocalFrame(build,index,1,row*build.Data.directions,foot,color,camera);
+                            DrawLocalFrame(build,index,1,row*build.Data.directions,foot,color,camera,catapultId:structure.Id);
                         }
                         continue;
                     }
@@ -673,7 +695,7 @@ namespace Aoc.Prototype
                             // Source rotation columns end at the next idle column. Reverse playback starts there.
                             bool reverse = delta == 7;
                             int frame = LocalClassicUnitPack.CatapultTurnFrame(turn.Data,turnElapsed,reverse ? toHeading : fromHeading,reverse);
-                            DrawLocalFrame(turn,LocalClassicUnitPack.CatapultTurnIndex,0,frame,foot,color,camera);
+                            DrawLocalFrame(turn,LocalClassicUnitPack.CatapultTurnIndex,0,frame,foot,color,camera,catapultId:structure.Id);
                             continue;
                         }
                         heading = turnElapsed * 2 < Match.CatapultTurnStepTicks ? fromHeading : toHeading;
@@ -683,10 +705,10 @@ namespace Aoc.Prototype
                     {
                         var fire = local.Get(index,2);
                         if (fire != null && (long)elapsed*1000/Match.TicksPerSecond < fire.Data.duration)
-                        { DrawLocal(fire,index,2,elapsed,heading,foot,color,camera); continue; }
+                        { DrawLocal(fire,index,2,elapsed,heading,foot,color,camera,catapultId:structure.Id); continue; }
                     }
                     var idle = local.Get(index,0);
-                    if (idle != null) DrawLocal(idle,index,0,0,heading,foot,color,camera);
+                    if (idle != null) DrawLocal(idle,index,0,0,heading,foot,color,camera,catapultId:structure.Id);
                     continue;
                 }
                 var body = local.Get(index,0);

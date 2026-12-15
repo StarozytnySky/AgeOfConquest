@@ -164,6 +164,27 @@ namespace Aoc.Tests
         public void GatePanelVisibility(bool open,int layer,bool expected) =>
             Assert.That(ClassicSettlementRenderer.GateLayerVisible(open,layer),Is.EqualTo(expected));
 
+        /// <summary>The opening and closing clocks expose intermediate poses before reaching their endpoints.</summary>
+        [TestCase(true,0f,1f)]
+        [TestCase(false,1f,0f)]
+        public void GatePanelInterpolates(bool open,float start,float end)
+        {
+            const int tick=100;
+            Assert.That(ClassicSettlementRenderer.GatePanelOpening(open,tick,tick),Is.EqualTo(start));
+            Assert.That(ClassicSettlementRenderer.GatePanelOpening(open,tick,tick+Match.TicksPerSecond/5),Is.EqualTo(.5f).Within(.0001f));
+            Assert.That(ClassicSettlementRenderer.GatePanelOpening(open,tick,tick+Match.TicksPerSecond),Is.EqualTo(end));
+        }
+
+        /// <summary>Speed choices are bounded and old profiles with no speed field remain at normal playback.</summary>
+        [TestCase(0,true,125)]
+        [TestCase(50,false,50)]
+        [TestCase(150,true,200)]
+        [TestCase(200,true,200)]
+        [TestCase(200,false,150)]
+        [TestCase(75,false,50)]
+        public void ClassicPlaybackSpeedSteps(int value,bool faster,int expected) =>
+            Assert.That(GamePreferences.StepGameSpeed(value,faster),Is.EqualTo(expected));
+
         /// <summary>Each visible gate action must select the policy it advertises.</summary>
         [TestCase(1, ClassicGateMode.Automatic)]
         [TestCase(2, ClassicGateMode.Open)]

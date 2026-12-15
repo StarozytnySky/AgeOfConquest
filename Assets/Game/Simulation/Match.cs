@@ -1119,7 +1119,7 @@ namespace Aoc.Simulation
                     {
                         UnitState target = units[slot];
                         if (target.Alive && IsHostile(unit.Faction, target.Faction) && CanSeeUnit(unit.Faction, target) &&
-                            unit.Position.DistanceSquared(target.Position) <= (long)spec.Range * spec.Range &&
+                            target.OnField && WithinCommittedStrikeReach(unit, target, spec.Range) &&
                             (!guard || InsideGuardArea(unit, target)))
                             RecordClassicStrike(attackerSlot, ref unit, slot, target);
                     }
@@ -1161,6 +1161,15 @@ namespace Aoc.Simulation
             unit.Cooldown = ClassicCombat.PeriodFor(unit.ClassId);
         }
 
+        /// <summary>A committed strike may land on a target that moved during the action animation.
+        /// Bound the reach by the target's normal travel budget; holder transitions, visibility and hostility
+        /// are still revalidated by the caller. This is a conservative candidate, not native Attack internals.</summary>
+        internal bool WithinCommittedStrikeReach(UnitState attacker, UnitState target, int range)
+        {
+            long reach = (long)range + (long)GetUnitSpec(target).Speed * ClassicCombat.ActionFor(attacker.ClassId);
+            return attacker.Position.DistanceSquared(target.Position) <= reach * reach;
+        }
+
         /// <summary>Resolve active cargo orders in stable-ID order; dead, cancelled or captured destinations never transfer.</summary>
         private void ResolveTransports()
         {
@@ -1175,6 +1184,10 @@ namespace Aoc.Simulation
                 UnitState mule = units[slot];
                 int siteId = mule.TransportSite;
                 bool owned = TryTransportDestination(mule, siteId, mule.TransportAction,out Position arrival);
+                if (!owned && automaticTributeCarriers.Contains(id) && mule.ClassId == ClassicUnitClass.Wagon &&
+                    (uint)siteId < (uint)settlements.Count && ValidPlayer(settlements[siteId].Owner) &&
+                    !IsEliminated(settlements[siteId].Owner) && !IsHostile(mule.Faction,settlements[siteId].Owner))
+                { i++; continue; } // A temporary blocked access cell does not abandon the paid delivery.
                 if (owned)
                 {
                     if (!HasReachedCargoDestination(mule.Position,arrival,mule.ClassId==ClassicUnitClass.ShipS ? waterNavigation : navigation,NativePlan!=null))

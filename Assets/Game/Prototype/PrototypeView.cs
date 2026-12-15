@@ -210,6 +210,7 @@ namespace Aoc.Prototype
         private Vector2 dragStart, dragEnd;
         private ClassicCameraRig cameraRig;
         private GamePreferences preferences = new GamePreferences();
+        private float speedFeedbackUntil = -1f;
         private readonly Color playerColor = new Color(0.18f, 0.60f, 0.95f);
         private readonly Color opponentColor = new Color(0.85f, 0.24f, 0.18f);
 
@@ -690,7 +691,8 @@ namespace Aoc.Prototype
             if (match.Result == MatchResult.Running)
             {
                 // A bounded catch-up budget avoids a long blocking loop after a frame hitch.
-                accumulator += Mathf.Min(Time.unscaledDeltaTime, .25f);
+                accumulator += Mathf.Min(Time.unscaledDeltaTime, .25f) *
+                    (classicRenderBenchmark ? 1f : GamePreferences.NormalizeGameSpeed(preferences.gameSpeedPercent)/100f);
                 const float step = 1f / Match.TicksPerSecond;
                 while (accumulator >= step)
                 {
@@ -900,6 +902,16 @@ namespace Aoc.Prototype
             }
             Keyboard keys = Keyboard.current;
             Mouse mouse = Mouse.current;
+            if (keys != null && !classicRenderBenchmark)
+            {
+                bool faster = keys.numpadMultiplyKey.wasPressedThisFrame;
+                bool slower = keys.numpadMinusKey.wasPressedThisFrame || keys.minusKey.wasPressedThisFrame;
+                if (faster || slower)
+                {
+                    preferences.gameSpeedPercent = GamePreferences.StepGameSpeed(preferences.gameSpeedPercent,faster);
+                    speedFeedbackUntil = Time.unscaledTime+2f;
+                }
+            }
             if (keys != null && keys.backquoteKey.wasPressedThisFrame) showWorldHealthBars = !showWorldHealthBars;
             if (keys != null && (keys.leftAltKey.wasPressedThisFrame || keys.rightAltKey.wasPressedThisFrame))
                 showSupplyRoutes = !showSupplyRoutes;
@@ -2904,6 +2916,9 @@ namespace Aoc.Prototype
                     (s.Kind == SettlementKind.Shipyard ? "Shipyard" : s.Kind == SettlementKind.GallicOutpost ? "Wooden outpost" : s.Kind == SettlementKind.RomanOutpost ? "Stone outpost" : s.Kind == SettlementKind.City ? L("City") : s.Fortress ? L("Fort") : L("Village")) + " / " + owner + capture + (current ? "" : " | " + L("Last seen")));
             }
             DrawClassicWorldOverlay(layout);
+            if (Time.unscaledTime < speedFeedbackUntil)
+                battleHud.Box(new Rect(layout.Width*.5f-70*layout.Scale,layout.Top.yMax+8*layout.Scale,140*layout.Scale,28*layout.Scale),
+                    $"Speed {preferences.gameSpeedPercent/100f:0.##}x");
             DrawConquestHud();
             DrawGroundPicker();
             DrawCommandTooltip(layout, hoveredCommand, hoveredTitle, nativeMask);

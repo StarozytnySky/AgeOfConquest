@@ -28,6 +28,7 @@ namespace Aoc.Prototype
         public bool brightEnvironment;
         public bool hideEnemyHealthBars; // Visible enemies are included by default.
         public bool recruitmentProgressBars = true;
+        public int gameSpeedPercent = 100;
         public bool localClassicTerrain; // Applies to the next match.
         public bool localCursorPreview; // Opt-in source cursors; IDC role mapping remains provisional.
         public bool localFontPreview; // Opt-in source AAF title font; exact APF binding is unresolved.
@@ -50,6 +51,18 @@ namespace Aoc.Prototype
             panSpeed = FiniteClamp(panSpeed, .25f, 3f, 1);
             zoomSpeed = FiniteClamp(zoomSpeed, .25f, 3f, 1);
             if (panKeys < 0 || panKeys > 2) panKeys = 0;
+            gameSpeedPercent = NormalizeGameSpeed(gameSpeedPercent);
+        }
+
+        /// <summary>Keep fixed simulation ticks; only wall-clock playback cadence changes.</summary>
+        public static int NormalizeGameSpeed(int value) => value == 50 || value == 75 || value == 100 ||
+            value == 125 || value == 150 || value == 200 ? value : 100;
+
+        internal static int StepGameSpeed(int value, bool faster)
+        {
+            value = NormalizeGameSpeed(value);
+            if (faster) return value == 150 ? 200 : value >= 200 ? 200 : value+25;
+            return value == 200 ? 150 : value <= 50 ? 50 : value-25;
         }
 
         /// <summary>Restrict persisted resolutions to a bounded list of desktop presets.</summary>

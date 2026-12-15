@@ -122,6 +122,16 @@ namespace Aoc.Simulation
             return GetAutomaticGateGraph(faction).TryApproach(source, target, from, out approach);
         }
 
+        /// <summary>Prove that a cargo route has a physical path or a friendly automatic-gate chain.
+        /// Do not spend the per-tick waypoint budget on preflight validation.</summary>
+        internal bool HasLandCargoRoute(int faction, Position from, Position goal)
+        {
+            if (navigation == null) return true;
+            int region = navigation.PhysicalRegion(from);
+            return region >= 0 && (region == navigation.PhysicalRegion(goal) ||
+                TryAutomaticGateApproach(faction, from, goal, out _));
+        }
+
         /// <summary>Reuse reverse gate fields across ticks while the exact eligible gate list,
         /// physical topology and exclusive panel ownership remain unchanged.</summary>
         private AutomaticGateGraph GetAutomaticGateGraph(int faction)

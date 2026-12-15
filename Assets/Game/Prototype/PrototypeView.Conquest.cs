@@ -131,9 +131,27 @@ namespace Aoc.Prototype
         /// <summary>Confirm exit only after a world click, never on a portrait click.</summary>
         private bool HandleSelectedHolderExit(Vector2 screen)
         {
-            if (holderSelectionSite != selectedSettlement || holderSelection.Count == 0 ||
-                HasStructureSelection || !(ShowsGarrison || ShowsOutpost)) return false;
+            if (HasStructureSelection || !(ShowsGarrison || ShowsOutpost)) return false;
             if (holderExitTick >= 0) return true;
+            if (holderSelectionSite != selectedSettlement || holderSelection.Count == 0)
+            {
+                // A plain terrain order from an open town hall releases the entire holder.
+                // Building-to-building supply links and other contextual commands retain priority.
+                if (!ShowsGarrison || IsStrategicView || selection.Count != 0 ||
+                    HasPendingHudTarget ||
+                    PickStructure(screen) >= 0 || PickKnownSettlement(screen) >= 0 ||
+                    !TryGroundOrderPoint(screen,out Position allDestination)) return false;
+                ClearHolderSelection();
+                for (int i=0;i<match.GarrisonCount(0,selectedSettlement);i++)
+                    if (match.TryGetGarrisonOccupant(0,selectedSettlement,i,out UnitState occupant))
+                        holderSelection.Add(occupant.Id);
+                if (holderSelection.Count == 0) return false;
+                holderSelectionSite = selectedSettlement;
+                if (match.QueueGarrisonSelectionExit(0,selectedSettlement,holderSelection,allDestination))
+                { holderExitTick = match.Tick; holderExitDestination = allDestination; }
+                else { ClearHolderSelection(); RecordOrderFeedback(allDestination,false,false); }
+                return true;
+            }
             if (holderFocusHero >= 0)
             {
                 RefreshHolderCards(selectedSettlement);
@@ -274,6 +292,8 @@ namespace Aoc.Prototype
                         if (card.IsHero) ClearHolderSelection();
                         return true;
                     }
+                    if (HolderCardSelected(card))
+                    { ClearHolderSelection(); holderPage = page; return true; }
                     ClearHolderSelection(); TryCancelHudTarget();
                     if (!card.IsHero) holderPage = page;
                     match.CopyGarrisonCardSelection(0,selectedSettlement,card,holderSelection);

@@ -332,12 +332,15 @@ namespace Aoc.Prototype
         private int PickStructure(Vector2 screen)
         {
             if (!match.StructuresEnabled || IsStrategicView) return -1;
+            int artillery = spriteRenderer?.PickCatapult(match,view,screen) ?? -1;
+            if (artillery >= 0) return artillery;
             if (classicSettlements != null && classicSettlements.TryPickBuilding(match,view,screen,out int body,out _))
                 return body;
             Vector2 point = BattleLayout.PanelPoint(screen); int result = -1; float best = float.PositiveInfinity;
             for (int i = 0; i < match.StructureCount; i++)
             {
-                if (!match.CanSeeStructure(0,i) || classicSettlements?.HasBuildingCard(i) == true) continue;
+                if (!match.CanSeeStructure(0,i) || classicSettlements?.HasBuildingCard(i) == true || spriteRenderer?.HasCatapultCard(i) == true) continue;
+                if (match.StructureAt(i).Kind == ClassicStructureKind.Catapult && !match.StructureAt(i).Alive) continue;
                 Rect rect = StructureRect(match.StructureAt(i));
                 if (rect.width <= 0 || !rect.Contains(point)) continue;
                 float distance = (rect.center-point).sqrMagnitude;
@@ -470,7 +473,9 @@ namespace Aoc.Prototype
             if (target >= 0 && selection.Count > 0 && match.StructureAt(target).Kind == ClassicStructureKind.Shipyard &&
                 (match.StructureOwner(target) < 0 || match.IsHostile(0,match.StructureOwner(target))))
             { ExpandOrderSelection(); if (match.QueueCapture(0,orderSelection,match.StructureAt(target).Site)) return true; }
-            if (target >= 0 && match.StructureAt(target).Kind == ClassicStructureKind.SettlementCenter && selection.Count > 0)
+            if (target >= 0 && selection.Count > 0 &&
+                (match.StructureAt(target).Kind == ClassicStructureKind.SettlementCenter ||
+                 match.StructureAt(target).Site >= 0 && ClassicEconomy.IsOutpost(match.SettlementAt(match.StructureAt(target).Site).Kind)))
             {
                 var center = match.StructureAt(target);
                 bool hostile = match.IsHostile(0,match.StructureOwner(target));
@@ -480,7 +485,10 @@ namespace Aoc.Prototype
                     ExpandOrderSelection();
                     bool attack = Keyboard.current != null && (Keyboard.current.leftAltKey.isPressed || Keyboard.current.rightAltKey.isPressed);
                     if (attack && match.QueueStructureAttack(0,orderSelection,target)) return true;
-                    if (match.QueueCapture(0,orderSelection,center.Site)) return true;
+                    bool accepted = match.QueueCapture(0,orderSelection,center.Site);
+                    RecordOrderFeedback(center.Position,accepted);
+                    // A rejected capture must not silently turn into a destructive attack.
+                    return true;
                 }
             }
             if (target >= 0 && match.IsHostile(0,match.StructureOwner(target)) && match.StructureAt(target).Alive)

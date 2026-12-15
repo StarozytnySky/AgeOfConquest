@@ -1,3 +1,9 @@
+# Age of Conquest — 0.6.7.16.61.8 (Classic combat, capture, gates and garrison hotfix)
+
+Committed strike reach, explicit artillery targeting including construction, outpost capture perimeter, friendly automatic cargo gates and recurring supply threshold, layered gate motion, playback speed, arena exit fallback and garrison selection/exit. Apply over 0.6.7.16.61.7; preserve LocalClassicArt. See [checkpoint](docs/ck/CK-0.6.7.16.61.8_COMBAT_CAPTURE_GATE_GARRISON_CHECKPOINT.md). With Unity closed rerun `py -3 tools/run-classic-acceptance.py --tests-only` and then `--final`. Native parity and runtime acceptance remain open.
+
+## Previous candidate — 0.6.7.16.61.7
+
 # Age of Conquest — 0.6.7.16.61.7 (Classic strategic HUD, supply and recruitment hotfix)
 
 Backquote health bars, compressed recruitment queue, provisional physical barracks exits, Classic flat strategic overview with Space/LMB navigation and supply arrows, village/outpost/camp panels. Apply over 0.6.7.16.61.6; preserve LocalClassicArt. Optionally refresh the local HUD export for new source portraits and Stop Tribute artwork. With Unity closed rerun `py -3 tools/run-classic-acceptance.py --tests-only`, then verify the [checkpoint](docs/ck/CK-0.6.7.16.61.7_STRATEGIC_HUD_SUPPLY_HOTFIX.md) in-game. 356/356 Python tooling tests passed; six NUnit cases authored, not executed. Final acceptance remains open.

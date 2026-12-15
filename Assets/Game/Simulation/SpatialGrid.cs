@@ -120,7 +120,7 @@ namespace Aoc.Simulation
                 for (int i = heads[cell]; i >= 0; i = next[i])
                 {
                     UnitState unit = units[i];
-                    if (unit.OnField && !Match.IsWaterUnit(unit.ClassId) && !Match.IsWildlife(unit.ClassId) && unit.ClassId != ClassicUnitClass.Wagon && (includeCivilians || unit.ClassId != ClassicUnitClass.Peasant) && unit.Position.DistanceSquared(center) <= radius)
+                    if (unit.OnField && !Match.IsWaterUnit(unit.ClassId) && !Match.IsWildlife(unit.ClassId) && (includeCivilians || unit.ClassId != ClassicUnitClass.Wagon && unit.ClassId != ClassicUnitClass.Peasant) && unit.Position.DistanceSquared(center) <= radius)
                         presence |= 1 << unit.Faction;
                 }
             }

@@ -1,6 +1,6 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.16.61.7 (Classic strategic HUD, map navigation, supply and recruitment hotfix; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.7.16.61.8 (Classic combat, capture, gates and garrison hotfix; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
 ## Fixed remaining Classic plan (approved by owner, 2026-12-15)
@@ -19,9 +19,11 @@ Scope is frozen; combine related packages but do not add new planned scope or tr
 | 0.6.7.16.59 | Classic graphics, animation, effects and terrain | Source candidate; paired visual, native playback/blend and Unity acceptance open |
 | 0.6.7.16.60 | Original map and scenario fidelity | Source candidate; unsupported owners/scripts and runtime acceptance open |
 | 0.6.7.16.61 | Final performance and stability audit | Owner .61.3: all 13 workloads completed 1200 ticks within P99 budget; fixed population sustained; evidence rejected for allocation mismatch; .61.4 fixes sampling, rerun open |
-| 0.6.7.16.62 | Final Classic Acceptance | Owner .61.3: managed, launcher, Unity 1597+42 passed (2 expected skips), Windows build passed; benchmark evidence rejected; .61.4 allocation fix retained; .61.5–.61.7 Townhall, production, strategic map and supply interaction candidates; current-version tests, benchmark and manual parity/rendering gates open |
+| 0.6.7.16.62 | Final Classic Acceptance | Owner .61.3: managed, launcher, Unity 1597+42 passed (2 expected skips), Windows build passed; benchmark evidence rejected; .61.4 allocation fix retained; .61.5–.61.8 Townhall, production, strategic map, supply, combat, capture and gate interaction candidates; current-version tests, benchmark and manual parity/rendering gates open |
 
 0.7.0 Classic Complete follows only after positive acceptance of the agreed Classic core. Remastered HD remains blocked; Adventure remains deferred until the end. No additional scope is scheduled.
+
+**0.6.7.16.61.8 — Classic combat, capture, gates and garrison hotfix (within existing .52–.62):** Bounded committed strike reach, explicit catapult body picking and target retention, authored outpost capture perimeter and half-health capture-assault limit, cargo routing through friendly automatic gates, 250 stock recurring supply trigger, layered gate presentation, adjustable simulation playback cadence, connected arena exit/fallback and holder deselect/all-release. 356/356 Python tooling tests passed in 39 suites; twelve additional NUnit cases authored, not run; native exactness, current runtime and full acceptance open. See `docs/ck/CK-0.6.7.16.61.8_COMBAT_CAPTURE_GATE_GARRISON_CHECKPOINT.md`.
 
 **0.6.7.16.61.7 — Classic Strategic HUD, Supply & Recruitment Hotfix (within existing .57–.62):** Backquote visible unit HP and hostile filter; single-row compressed queue and optional progress/seconds; bounded service exit when exported access is empty; flat overview with saved return focus, compact markers, footprint and ALT supply arrows; village/outpost/camp presentation; guarded recurring supply endpoints and stop; local HUD source portraits and stop-tribute exporter. 356/356 Python tooling tests passed; six new NUnit cases authored, not run; native raster/engine and runtime acceptance open. See `docs/ck/CK-0.6.7.16.61.7_STRATEGIC_HUD_SUPPLY_HOTFIX.md`.
 

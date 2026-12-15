@@ -74,9 +74,10 @@ namespace Aoc.Simulation
                     if (garrisons[source].Count > 0) availableFood = Math.Max(0, availableFood - 100);
                     if (OutpostSellsFood(owner,source)) availableFood = 0;
                 }
+                const int dispatchThreshold = SmallCargoLoad;
                 bool gold = settlements[source].Kind != SettlementKind.Village &&
-                    availableGold > MinimumCargoCreationStock && target.Gold < goldCap;
-                if (!gold && (availableFood <= MinimumCargoCreationStock || target.Food >= foodCap)) continue;
+                    availableGold >= dispatchThreshold && target.Gold < goldCap;
+                if (!gold && (availableFood < dispatchThreshold || target.Food >= foodCap)) continue;
                 int yard = ShipyardAt(source), targetYard = ShipyardAt(destination);
                 bool boat = OwnsTransportSite(owner,destination) && NavalEnabled && shipyardDocks.TryGetValue(yard,out DockPair from) && shipyardDocks.TryGetValue(targetYard,out DockPair to) &&
                     structures[yard].Alive && structures[targetYard].Alive && WaterRegion(from.Water) == WaterRegion(to.Water);
@@ -90,9 +91,8 @@ namespace Aoc.Simulation
                 }
                 else
                 {
-                    var hint = new NavigationGrid.RouteHint();
                     if (!TryCargoMulePlacement(source, out var fromLand) || !TryLandCargoPoint(destination, out endpoint, fromLand) ||
-                        navigation != null && !navigation.TryGetWaypointForTick(fromLand, endpoint, source, ref hint, out _, out _)) continue;
+                        !HasLandCargoRoute(owner, fromLand, endpoint)) continue;
                 }
                 int id = nextUnitId;
                 var creation = new Order { Faction = owner, SettlementId = source, TargetId = yard, ExpectedItem = outpost ? Math.Min(LargeCargoLoad,gold ? availableGold : availableFood) : LargeCargoLoad, Append = gold };

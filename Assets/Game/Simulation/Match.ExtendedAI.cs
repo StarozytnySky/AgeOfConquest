@@ -27,11 +27,7 @@ namespace Aoc.Simulation
             for (int site = 0; site < settlements.Count; site++)
             {
                 if (!OwnsGarrison(faction, site) || !TryLandCargoPoint(site, out Position endpoint, origin)) continue;
-                if (navigation != null)
-                {
-                    var hint = new NavigationGrid.RouteHint();
-                    if (!navigation.TryGetWaypointForTick(origin, endpoint, source, ref hint, out _, out _)) continue;
-                }
+                if (!HasLandCargoRoute(faction, origin, endpoint)) continue;
                 long candidate = origin.DistanceSquared(endpoint);
                 if (candidate < distance) { distance = candidate; best = site; }
             }
@@ -200,7 +196,7 @@ namespace Aoc.Simulation
                     if (reserved.Contains(site) || !TryKnownCapturable(faction,site) || !TryGetKnownSettlement(faction,site,out SettlementState known,out _)) continue;
                     long score = hero.Position.DistanceSquared(known.Position);
                     if (known.Owner >= 0) score += 16000L*16000;
-                    if (score < best && (NativePlan==null || TryCaptureApproach(hero.Position,known.Position,out _))) { best = score; goal = site; }
+                    if (score < best && (NativePlan==null || TryCaptureApproach(hero.Position,site,out _))) { best = score; goal = site; }
                 }
                 if (goal < 0) continue;
                 var group = new List<int> { leader };
@@ -261,6 +257,8 @@ namespace Aoc.Simulation
             foreach (var engine in structures)
             {
                 if (engine.Kind != ClassicStructureKind.Catapult || engine.Owner != faction || !engine.Alive || !engine.Built || CatapultCrewCount(engine.Id) == 0) continue;
+                if (catapultTargets.TryGetValue(engine.Id,out int existing) && IsWeakenedOutpost(existing))
+                { QueueCatapultStop(faction,engine.Id); continue; }
                 int target = -1; long best = long.MaxValue;
                 foreach (var gate in structures)
                 {
@@ -274,7 +272,7 @@ namespace Aoc.Simulation
                     // Restart a stopped AI engine through the normal order queue, not a direct state mutation.
                     foreach (var building in structures)
                     {
-                        if (!CanAttackStructure(faction,building.Id) || !CatapultInRange(engine,building.Position)) continue;
+                        if (!CanAttackStructure(faction,building.Id) || IsWeakenedOutpost(building.Id) || !CatapultInRange(engine,building.Position)) continue;
                         long distance = engine.Position.DistanceSquared(building.Position);
                         if (distance < best) { best = distance; target = building.Id; }
                     }
@@ -296,14 +294,14 @@ namespace Aoc.Simulation
                 if (building.Alive && building.Kind == ClassicStructureKind.Catapult && building.Owner == faction) return;
             var crew = new List<int>(CatapultCapacity);
             foreach (int id in army)
-                if (TryGetUnit(id,out UnitState soldier) && soldier.ClassId != ClassicUnitClass.Hero && heroSquads.Commander(id) < 0 && CanBuildCatapult(faction,id) && !HasDelegatedTacticalOrder(id))
+                if (TryGetUnit(id,out UnitState soldier) && soldier.ClassId != ClassicUnitClass.Hero && heroSquads.Commander(id) < 0 && CanBuildCatapult(faction,id) && !HasDelegatedTacticalOrder(id) && !captureOrders.ContainsKey(id) && !structureAttacks.ContainsKey(id))
                 { crew.Add(id); if (crew.Count == CatapultCapacity) break; }
             if (crew.Count < 4) return;
             Position start = units[unitSlots[crew[0]]].Position;
             int target = -1; long best = 40000L*40000;
             foreach (var building in structures)
             {
-                if (!CanAttackStructure(faction,building.Id)) continue;
+                if (!CanAttackStructure(faction,building.Id) || building.Kind == ClassicStructureKind.SettlementCenter && building.Site>=0 && ClassicEconomy.IsOutpost(settlements[building.Site].Kind)) continue;
                 long distance = building.Position.DistanceSquared(start);
                 if (distance >= 40000L*40000) continue;
                 bool gate = building.Kind == ClassicStructureKind.Gate && !building.GateOpen;

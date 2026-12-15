@@ -1210,6 +1210,14 @@ namespace Aoc.Simulation
             var building=structures[structure].Position;
             if (NativePlan!=null && NativePlan.ExperimentalAccessEnabled)
             {
+                if (service == SettlementService.Arena &&
+                    TryNativeBuildingAccess(SettlementCenterAt(site),building,out Position arenaHallAccess))
+                {
+                    if (TryNativeBuildingAccess(structure,arenaHallAccess,out result,requireStaticConnection:true)) return true;
+                    if (!HasNativeAccessCandidates(structure) &&
+                        TryNativePlacement(building,building,8000,out result,arenaHallAccess)) return true;
+                    return false;
+                }
                 if (TryNativeBuildingAccess(structure,requested,out result)) return true;
                 // Prefer a physical exit near the recruiting building when the source access
                 // inventory is incomplete. Do not invent a passage across disconnected terrain.

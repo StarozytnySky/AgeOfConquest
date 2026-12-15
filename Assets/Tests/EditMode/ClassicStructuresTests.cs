@@ -82,6 +82,8 @@ namespace Aoc.Tests
             Assert.That(match.SetGeneratedStructureFootprint(gate, true), Is.True);
             Position left = navigation.GetCellCenter(x - 1, z), right = navigation.GetCellCenter(x + 1, z);
             Assert.That(match.TryAutomaticGateApproach(0, left, right, out _), Is.True);
+            Assert.That(match.HasLandCargoRoute(0,left,right),Is.True);
+            Assert.That(match.HasLandCargoRoute(1,left,right),Is.False);
             int builds = match.AutomaticGateGraphBuildCount;
             match.Step();
             Assert.That(match.TryAutomaticGateApproach(0, left, right, out _), Is.True);
@@ -92,6 +94,19 @@ namespace Aoc.Tests
             navigation.ReplaceDynamicFootprint(123456, System.Array.Empty<int>());
             Assert.That(match.TryAutomaticGateApproach(0, left, right, out _), Is.True);
             Assert.That(match.AutomaticGateGraphBuildCount, Is.EqualTo(builds + 2));
+        }
+
+        /// <summary>A mule is a gate visitor even though it does not count as a military captor.</summary>
+        [Test]
+        public void CargoCarrierCountsOnlyInCivilianPresence()
+        {
+            using var store = new ManagedUnitStore();
+            var point = new Position(0,0);
+            store.Add(new UnitState {Id=0,Faction=0,ClassId=ClassicUnitClass.Wagon,Health=100,Position=point,CargoFood=250});
+            var grid = new SpatialGrid(1,WorldLayout.Prototype);
+            grid.Rebuild(store);
+            Assert.That(grid.Presence(store,point,1000),Is.Zero);
+            Assert.That(grid.Presence(store,point,1000,includeCivilians:true),Is.EqualTo(1));
         }
 
         /// <summary>Only temporary policies return to automatic at their source-derived deadline.</summary>
@@ -311,6 +326,25 @@ namespace Aoc.Tests
                 match.Step();
                 Assert.That(match.SiegeProjectileCount,Is.EqualTo(1));
             }
+        }
+
+        /// <summary>A construction tent is an attackable structure before its crew finishes construction.</summary>
+        [Test]
+        public void UnbuiltCatapultAcceptsExplicitAttack()
+        {
+            using var match = new Match(classicRules:true,matchOptions:new ClassicMatchOptions(
+                new[]{Civilization.Gaul,Civilization.Roman}));
+            var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            var attacker = match.UnitAt(0);
+            int id = (int)typeof(Match).GetMethod("AddStructure",flags).Invoke(match,new object[]{
+                ClassicStructureKind.Catapult,-1,1,attacker.Position,Match.CatapultHealth,false});
+            var crew = (Dictionary<int,List<int>>)typeof(Match).GetField("catapultCrew",flags).GetValue(match);
+            crew.Add(id,new List<int>());
+            Assert.That(match.StructureAt(id).Built,Is.False);
+            Assert.That(match.QueueStructureAttack(0,new[]{attacker.Id},id),Is.True);
+            match.Step();
+            for (int i=0;i<ClassicCombat.ActionFor(attacker.ClassId);i++) match.Step();
+            Assert.That(match.StructureAt(id).Alive,Is.False);
         }
 
         /// <summary>A unit attacking an in-range building stays put and delivers damage at its class action marker.</summary>

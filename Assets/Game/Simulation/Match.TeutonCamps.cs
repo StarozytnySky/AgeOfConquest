@@ -235,7 +235,7 @@ namespace Aoc.Simulation
                 var settlement = settlements[site];
                 if (!ValidPlayer(settlement.Owner) || IsEliminated(settlement.Owner)) continue;
                 long distance = troop.Position.DistanceSquared(settlement.Position);
-                if (distance >= best || !TryCaptureApproach(troop.Position,settlement.Position,out var approach)) continue;
+                if (distance >= best || !TryCaptureApproach(troop.Position,site,out var approach,useOutpostPerimeter:false)) continue;
                 if (navigation != null && (!navigation.IsWalkable(approach) ||
                     !navigation.AreStaticallyConnected(troop.Position,approach)))
                 {

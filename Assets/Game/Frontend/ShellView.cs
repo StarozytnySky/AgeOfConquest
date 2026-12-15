@@ -768,6 +768,9 @@ namespace Aoc.Frontend
             Range(audio, "Menu music volume", 1, 100, draft.menuMusicVolumePercent,
                 v => draft.menuMusicVolumePercent = Mathf.RoundToInt(v), "%");
             var input = Section(columns, "Camera & input");
+            int[] speeds = { 50,75,100,125,150,200 };
+            Choice(input, "Game speed (* / -)", new List<string> { "0.5x", "0.75x", "1x", "1.25x", "1.5x", "2x" },
+                System.Array.IndexOf(speeds,GamePreferences.NormalizeGameSpeed(draft.gameSpeedPercent)), i => draft.gameSpeedPercent=speeds[i]);
             Range(input, "Camera pan speed", 25, 300, draft.panSpeed * 100, v => draft.panSpeed = v / 100, "%");
             Range(input, "Mouse wheel speed", 25, 300, draft.zoomSpeed * 100, v => draft.zoomSpeed = v / 100, "%");
             Choice(input, "Camera keys", new List<string> { "WASD + arrows", "WASD", "Arrows" }, draft.panKeys, i => draft.panKeys = i);

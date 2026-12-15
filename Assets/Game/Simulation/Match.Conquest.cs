@@ -22,16 +22,25 @@ namespace Aoc.Simulation
         /// <summary>Source UNIT_CAPTURE requests a 250-unit approach; generated matches retain their existing radius.</summary>
         private int ClassicCaptureRadius => NativePlan == null ? CaptureRadius : ClassicUnitCatalog.ReferenceDistance(250,true);
 
+        /// <summary>Outpost centers can be inside broad authored footprints. Allow a bounded
+        /// perimeter approach without relaxing the ordinary source capture radius.</summary>
+        private int CaptureRadiusAt(int site) => NativePlan != null &&
+            ClassicEconomy.IsOutpost(settlements[site].Kind) ? Math.Max(ClassicCaptureRadius, 8000) : ClassicCaptureRadius;
+
         /// <summary>Choose a free authored approach without removing any source collision bits.</summary>
-        private bool TryCaptureApproach(Position origin, Position center, out Position approach)
+        private bool TryCaptureApproach(Position origin, int site, out Position approach, bool useOutpostPerimeter = true)
         {
+            Position center=settlements[site].Position;
             approach=center;
             if (NativePlan==null || navigation==null) return true;
             int radius=ClassicCaptureRadius;
             if (origin.DistanceSquared(center)<=(long)radius*radius && navigation.IsWalkable(origin))
             { approach=origin; return true; }
             if (navigation.IsWalkable(center) && navigation.AreStaticallyConnected(origin,center)) return true;
-            return TryNativePlacement(center,origin,radius,out approach,origin);
+            if (TryNativePlacement(center,origin,radius,out approach,origin)) return true;
+            // Keep the fallback local to the footprint and require arrival at its actual free cell.
+            return useOutpostPerimeter && CaptureRadiusAt(site)>radius &&
+                TryNativePlacement(center,center,CaptureRadiusAt(site),out approach,origin);
         }
         private readonly List<int> expiredCaptureOrders = new List<int>();
         private readonly List<int> weakenCaptureOrders = new List<int>();
@@ -97,7 +106,7 @@ namespace Aoc.Simulation
                 !captureOrders.TryGetValue(id,out var intent) || (uint)intent.Site >= (uint)settlements.Count ||
                 settlements[intent.Site].CaptureFaction != unit.Faction ||
                 !TryGetKnownSettlement(observer,intent.Site,out var known,out bool current) || !current ||
-                unit.Position.DistanceSquared(known.Position) > (long)ClassicCaptureRadius*ClassicCaptureRadius) return false;
+                unit.Position.DistanceSquared(known.Position) > (long)CaptureRadiusAt(intent.Site)*CaptureRadiusAt(intent.Site)) return false;
             target = known.Position; return true;
         }
 
@@ -126,7 +135,7 @@ namespace Aoc.Simulation
                     { reachable=true; break; }
                     var cell=new Position(World.XCell(origin.X,navigation.CellSizeMillimeters),World.ZCell(origin.Z,navigation.CellSizeMillimeters));
                     if (!checkedCells.Add(cell)) continue;
-                    if (TryCaptureApproach(origin,center,out _)) { reachable=true; break; }
+                    if (TryCaptureApproach(origin,siteId,out _)) { reachable=true; break; }
                 }
                 if (!reachable) return false;
             }
@@ -160,7 +169,7 @@ namespace Aoc.Simulation
                         var key=new Position(x,z);
                         if (!approaches.TryGetValue(key,out var candidate))
                         {
-                            candidate=TryCaptureApproach(origin,center,out var point) ? point : (Position?)null;
+                            candidate=TryCaptureApproach(origin,order.SettlementId,out var point) ? point : (Position?)null;
                             approaches.Add(key,candidate);
                         }
                         if (!candidate.HasValue) continue;
@@ -176,10 +185,10 @@ namespace Aoc.Simulation
             if (capturePresence == null) capturePresence = new int[settlements.Count * PlayerCount];
             Array.Clear(capturePresence, 0, capturePresence.Length);
             expiredCaptureOrders.Clear(); weakenCaptureOrders.Clear(); rerouteCaptureOrders.Clear();
-            int radius=ClassicCaptureRadius;
             foreach (var pair in captureOrders)
             {
                 int targetSite=pair.Value.Site;
+                int radius=CaptureRadiusAt(targetSite);
                 if (!TryGetUnit(pair.Key, out UnitState u) || !u.OnField || !CanCapture(u.Faction, targetSite) || !u.Destination.Equals(pair.Value.Approach))
                 { expiredCaptureOrders.Add(pair.Key); continue; }
                 if (NativePlan!=null && !navigation.IsWalkable(pair.Value.Approach))
@@ -187,7 +196,10 @@ namespace Aoc.Simulation
                     if (Tick % LoyaltyInterval == 0) rerouteCaptureOrders.Add(pair.Key);
                     continue;
                 }
-                if (u.Position.DistanceSquared(settlements[targetSite].Position) <= (long)radius * radius)
+                bool arrived = u.Position.DistanceSquared(settlements[targetSite].Position) <= (long)radius * radius;
+                if (NativePlan != null && ClassicEconomy.IsOutpost(settlements[targetSite].Kind))
+                    arrived &= HasReachedCargoDestination(u.Position,pair.Value.Approach,navigation,true);
+                if (arrived)
                 {
                     if (OutpostNeedsWeakening(targetSite))
                     {
@@ -207,7 +219,7 @@ namespace Aoc.Simulation
             foreach (int id in expiredCaptureOrders) captureOrders.Remove(id);
             foreach (int id in rerouteCaptureOrders)
                 if (captureOrders.TryGetValue(id,out var intent) && TryGetUnit(id,out var reroutedCaptor) &&
-                    TryCaptureApproach(reroutedCaptor.Position,settlements[intent.Site].Position,out var approach))
+                    TryCaptureApproach(reroutedCaptor.Position,intent.Site,out var approach))
                 {
                     ApplyMoveTo(id,approach,0);
                     captureOrders[id]=new CaptureIntent(intent.Site,approach);
@@ -218,7 +230,8 @@ namespace Aoc.Simulation
             for (int i = 0; i < settlements.Count; i++)
             {
                 SettlementState site = settlements[i];
-                int presence = useSpatialGrid ? grid.Presence(units, site.Position, radius) : LocalCapturePresence(site.Position);
+                int radius = CaptureRadiusAt(i);
+                int presence = useSpatialGrid ? grid.Presence(units, site.Position, radius) : LocalCapturePresence(site.Position, radius);
                 int attacker = -1, attackers = 0;
                 bool contested = false;
                 for (int f = 0; f < PlayerCount; f++)
@@ -248,12 +261,12 @@ namespace Aoc.Simulation
             }
             if (VictoryRule == ClassicVictoryRule.HomeCapture) UpdateHomeVictory();
         }
-        private int LocalCapturePresence(Position position)
+        private int LocalCapturePresence(Position position, int radius)
         {
             int presence = 0;
             for (int i = 0; i < units.Count; i++)
             {
-                UnitState u = units[i]; if (u.OnField && !IsWaterUnit(u.ClassId) && !IsWildlife(u.ClassId) && u.ClassId != ClassicUnitClass.Wagon && u.ClassId != ClassicUnitClass.Peasant && u.Position.DistanceSquared(position) <= (long)ClassicCaptureRadius * ClassicCaptureRadius) presence |= 1 << u.Faction;
+                UnitState u = units[i]; if (u.OnField && !IsWaterUnit(u.ClassId) && !IsWildlife(u.ClassId) && u.ClassId != ClassicUnitClass.Wagon && u.ClassId != ClassicUnitClass.Peasant && u.Position.DistanceSquared(position) <= (long)radius * radius) presence |= 1 << u.Faction;
 
             }
             return presence;
@@ -394,7 +407,7 @@ namespace Aoc.Simulation
                 long score = origin.DistanceSquared(site.Position);
                 // Prefer a neutral site before an enemy stronghold when both are similarly accessible.
                 if (site.Owner >= 0) score += 16000L * 16000;
-                if (score < best && (NativePlan==null || TryCaptureApproach(origin,site.Position,out _))) { best = score; goal = i; }
+                if (score < best && (NativePlan==null || TryCaptureApproach(origin,i,out _))) { best = score; goal = i; }
             }
             if (goal >= 0)
             {

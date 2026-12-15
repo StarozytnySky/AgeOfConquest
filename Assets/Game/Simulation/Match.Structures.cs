@@ -17,7 +17,7 @@ namespace Aoc.Simulation
         public int CatapultFacing, TurnFrom, TurnSteps, TurnStartTick;
         public bool CatapultRotated;
         public Position ShotTarget;
-        public int GateOverrideUntilTick;
+        public int GateOverrideUntilTick, GateTransitionTick;
         public bool GateOpen, Built;
         public ClassicGateMode GateMode;
         public bool Alive => Health > 0;
@@ -175,6 +175,14 @@ namespace Aoc.Simulation
         private bool CanAttackStructure(int faction, int target) => CanSeeStructure(faction, target) && structures[target].Alive &&
             (structures[target].Kind != ClassicStructureKind.SettlementCenter || structures[target].Health > 1) &&
             (IsHostile(faction, StructureOwner(target)) || StructureOwner(target) < 0 && structures[target].Kind == ClassicStructureKind.SettlementCenter && ClassicEconomy.IsOutpost(settlements[structures[target].Site].Kind));
+        /// <summary>Autonomous siege should leave a weakened outpost to the capturing infantry.</summary>
+        private bool IsWeakenedOutpost(int id)
+        {
+            var target=structures[id];
+            return target.Kind==ClassicStructureKind.SettlementCenter && target.Site>=0 &&
+                ClassicEconomy.IsOutpost(settlements[target.Site].Kind) && !OutpostNeedsWeakening(target.Site);
+        }
+
         private void ApplyStructureOrder(Order order)
         {
             int id = order.TargetId;
@@ -206,7 +214,12 @@ namespace Aoc.Simulation
                 if (!OwnsLivingUnit(order.Faction, member)) continue;
                 var unit = units[unitSlots[member]];
                 if (IsWaterUnit(unit.ClassId) || !ClassicCombat.CanAttack(unit.ClassId)) continue;
-                if (!TryStructureApproach(unit.Position, center, StructureAttackRange(unit),out Position approach)) continue;
+                Position approach;
+                if (order.Append && structures[id].Site >= 0)
+                {
+                    if (!TryCaptureApproach(unit.Position,structures[id].Site,out approach)) continue;
+                }
+                else if (!TryStructureApproach(unit.Position, center, StructureAttackRange(unit),out approach)) continue;
                 CancelTactical(member); SuspendHeroFollow(member); ApplyMoveTo(member, approach, 0);
                 unit = units[unitSlots[member]]; unit.TacticalMode = TacticalOrderMode.Move; unit.TacticalDestination = approach; units[unitSlots[member]] = unit;
                 structureAttacks[member] = new StructureAttack { Target = id, Approach = approach, NextHit = Tick, CaptureAfter = order.Append };
@@ -297,6 +310,7 @@ namespace Aoc.Simulation
                 if (!SetGeneratedStructureFootprint(id,!open)) return;
                 gate.GateOpen = open; structures[id] = gate;
             }
+            gate = structures[id]; gate.GateTransitionTick = Tick; structures[id] = gate;
             // Both native gate families resolve to the same original WAVs.
             if (gate.Alive && CanSeeStructure(0,id)) RecordClassicEffectAudio(gate.Position,open?"ggateopen":"ggateclose");
         }
@@ -331,7 +345,16 @@ namespace Aoc.Simulation
             if (structureAttacks.Count == 0 || !structureAttacks.TryGetValue(unit.Id,out var plan) || plan.Engaging) return false;
             int range = StructureAttackRange(unit);
             return unit.Destination.Equals(plan.Approach) && CanAttackStructure(unit.Faction,plan.Target) &&
-                unit.Position.DistanceSquared(structures[plan.Target].Position) <= (long)range*range;
+                ReachedStructureAttackRange(unit, plan, range);
+        }
+
+        /// <summary>Capture assaults reach their admitted perimeter cell, not a distant blocked center.</summary>
+        private bool ReachedStructureAttackRange(UnitState unit, StructureAttack plan, int range)
+        {
+            if (plan.CaptureAfter && NativePlan != null)
+                return HasReachedCargoDestination(unit.Position,plan.Approach,navigation,true) &&
+                    navigation.IsWalkable(plan.Approach);
+            return unit.Position.DistanceSquared(structures[plan.Target].Position) <= (long)range*range;
         }
 
         /// <summary>Read the authoritative attack clip clock for visible siege participants.</summary>
@@ -391,11 +414,14 @@ namespace Aoc.Simulation
                     continue;
                 }
                 int range = StructureAttackRange(unit);
-                if (unit.Position.DistanceSquared(building.Position) > (long)range * range)
+                if (!ReachedStructureAttackRange(unit,plan,range))
                 {
                     if (plan.EndTick > Tick) { plan.EndTick = plan.NextHit = 0; structureAttacks[id] = plan; }
+                    Position alternative;
                     if (NativePlan != null && Tick % TicksPerSecond == 0 && !navigation.IsWalkable(plan.Approach) &&
-                        TryStructureApproach(unit.Position,building.Position,range,out var alternative))
+                        (plan.CaptureAfter && building.Site >= 0
+                            ? TryCaptureApproach(unit.Position,building.Site,out alternative)
+                            : TryStructureApproach(unit.Position,building.Position,range,out alternative)))
                     {
                         plan.Approach = alternative; structureAttacks[id] = plan;
                         unit.Destination = unit.TacticalDestination = alternative; units[unitSlots[id]] = unit;
@@ -423,12 +449,16 @@ namespace Aoc.Simulation
                     TryBuildingArrowKind(unit.ClassId,out var arrowKind))
                     RecordArrowVisual(unit.Position,building.Position,arrowKind);
                 RecordClassicAttackAudio(unit);
-                DamageStructure(plan.Target, Math.Max(1, definition.MaxAttack + unit.ItemAttack + unit.ItemMaxAttack));
+                int hit = Math.Max(1, definition.MaxAttack + unit.ItemAttack + unit.ItemMaxAttack);
+                if (plan.CaptureAfter)
+                    hit = Math.Min(hit, Math.Max(0, building.Health - building.MaximumHealth / 2));
+                DamageStructure(plan.Target, hit);
                 plan.NextHit = 0;
                 // The native melee script looks for a unit after attacking a building.
                 // Reuse the current grid and deterministic sight selection, not an
                 // unrestricted scan. Ranged attackers retain their explicit building order.
-                if (!IsRangedGuard(unit) && CanAttackStructure(unit.Faction, plan.Target))
+                if (!plan.CaptureAfter && building.Kind != ClassicStructureKind.Catapult &&
+                    !IsRangedGuard(unit) && CanAttackStructure(unit.Faction, plan.Target))
                 {
                     int candidate = FindEnemy(unit, TacticalSight(unit));
                     if (candidate >= 0)
@@ -523,7 +553,7 @@ namespace Aoc.Simulation
             int mask = 0;
             for (int i = 0; i < units.Count; i++)
             {
-                var u = units[i]; if (u.OnField && !IsWaterUnit(u.ClassId) && !IsWildlife(u.ClassId) && u.ClassId != ClassicUnitClass.Wagon && u.Position.DistanceSquared(position) <= (long)range*range) mask |= 1 << u.Faction;
+                var u = units[i]; if (u.OnField && !IsWaterUnit(u.ClassId) && !IsWildlife(u.ClassId) && u.Position.DistanceSquared(position) <= (long)range*range) mask |= 1 << u.Faction;
             }
             return mask;
         }

@@ -175,6 +175,22 @@ namespace Aoc.Tests
             Assert.That(match.UnitAt(1).Health, Is.LessThan(b));
         }
 
+        /// <summary>A committed action can hit a normally moving target, but cannot follow an arbitrary relocation.</summary>
+        [Test]
+        public void CommittedStrikeAllowsBoundedTargetTravel()
+        {
+            using var match = Match.CreateBenchmark(2,classicRules:true);
+            var attacker = match.UnitAt(0); attacker.Position = new Position(0,0);
+            var target = match.UnitAt(1);
+            int range = match.GetUnitSpec(attacker).Range;
+            int travel = match.GetUnitSpec(target).Speed * ClassicCombat.ActionFor(attacker.ClassId);
+            Assert.That(travel,Is.GreaterThan(0));
+            target.Position = new Position(range+travel,0);
+            Assert.That(match.WithinCommittedStrikeReach(attacker,target,range),Is.True);
+            target.Position = new Position(range+travel+1,0);
+            Assert.That(match.WithinCommittedStrikeReach(attacker,target,range),Is.False);
+        }
+
         [Test]
         public void NewMoveCancelsPendingHitWithoutResettingRecovery()
         {

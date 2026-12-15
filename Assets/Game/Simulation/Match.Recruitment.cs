@@ -256,8 +256,11 @@ namespace Aoc.Simulation
                 {
                     // BARRACK_TRAIN.VS uses settlement.AddUnit when GetExitPoint fails.
                     // RTemple and GDruidHouse inherit BaseBarracks and use the same source script.
+                    // ARENA_HIREHERO uses a special failed-exit branch. Preserve the paid hero
+                    // in the actual holder rather than placing it at an unrelated map origin.
                     if (NativePlan == null || !NativePlan.ExperimentalAccessEnabled ||
-                        (spec.Service != SettlementService.Barracks && spec.Service != SettlementService.Religion) ||
+                        (spec.Service != SettlementService.Barracks && spec.Service != SettlementService.Religion &&
+                         spec.Service != SettlementService.Arena) ||
                         !Spawn(job.Owner,kind,center,job.Class,holderSite:site)) continue;
                     held = true;
                 }
