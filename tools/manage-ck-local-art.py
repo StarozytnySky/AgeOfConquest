@@ -66,7 +66,7 @@ def catalog():
         "shadows": Pack("prepare-ck-shadows.py", required=("report.json",), deps=ARCH + UNITS),
         "hud": Pack("prepare-ck-hud.py", required=("hud.json",), deps=ART),
         "audio": Pack("prepare-ck-audio.py", required=("audio.json",), deps=ART, verifier=("prepare-ck-audio.py", "--verify"), optional=True),
-        "fidelity": Pack("prepare-ck-fidelity-art.py", required=("fidelity.json",), deps=EXTRA + ("prepare-ck-shadows.py", "prepare-ck-hud.py"), verifier=("verify-ck-fidelity-art.py", "--pack")),
+        "fidelity": Pack("prepare-ck-fidelity-art.py", required=("fidelity.json", "building-hud/hud.json"), deps=EXTRA + ("prepare-ck-shadows.py", "prepare-ck-hud.py", "prepare-ck-building-hud.py", "../Assets/Game/Simulation/ClassicResearch.cs"), verifier=("verify-ck-fidelity-art.py", "--pack")),
         "maps": Pack("prepare-ck-maps.py", required=("catalog.json",), maps=True, verifier=("prepare-ck-maps.py", "--verify")),
         "native-footprints.json": Pack("inspect-ck-native-scenarios.py", deps=SCENARIOS, maps=True, file=True, output_flag="--footprint-pack", report_flag="--output", optional=True),
         "native-gate-candidates.json": Pack("inspect-ck-native-gates.py", deps=SCENARIOS, maps=True, file=True, report_flag="--report", optional=True),
@@ -131,7 +131,8 @@ def inventory(path, spec):
                    "audio.json": (1,), "hud.json": (1,), "units.json": (1,), "fidelity.json": (1,),
                    "supplement.json": (1,), "architecture.json": (2, 3), "foliage.json": (1,),
                    "body-layers.json": (4, 5), "shadows.json": (3, 6), "vegetation.json": (14,), "center-layers.json": (15,)}
-        if rel in schemas and obj.get("schema") not in schemas[rel]:
+        manifest_name = Path(rel).name
+        if manifest_name in schemas and obj.get("schema") not in schemas[manifest_name]:
             raise ValueError(f"Unsupported manifest schema: {rel}")
     result = {}
     def walk_error(error):
@@ -270,6 +271,9 @@ def build(root, name, source, signature):
         if spec.report_flag:
             args += [spec.report_flag, report]
         run_tool(spec.script, args)
+        if name == "fidelity":
+            # Build the extension in the same staging tree, before verification or replacement.
+            run_tool("prepare-ck-building-hud.py", ["--source", source, "--output", new / "building-hud"])
         if spec.verifier:
             run_tool(spec.verifier[0], [*spec.verifier[1:], new])
         files = inventory(new, spec)

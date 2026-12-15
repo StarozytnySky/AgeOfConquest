@@ -3,6 +3,10 @@
 Version: 0.6.7.16.61.8 (Classic combat, capture, gates and garrison hotfix; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
+## Local art manager maintenance (.61.8 tooling-only fix)
+
+The managed `fidelity` pack now stages `building-hud` before independent verification and replacement, tracks the exporter and research catalog, and includes the extension in the receipt. Existing manual exports are rebuilt on the next fidelity update. This changes neither game version nor the approved scope. Targeted pipeline regression tests and 273 original building HUD PNGs independently verified; full local-art update and Unity runtime remain owner-side checks.
+
 ## Fixed remaining Classic plan (approved by owner, 2026-12-15)
 
 Scope is frozen; combine related packages but do not add new planned scope or treat source candidates as accepted. Runtime fixes discovered during acceptance belong to the relevant existing package, not additional roadmap packages.

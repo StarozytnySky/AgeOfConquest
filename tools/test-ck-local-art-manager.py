@@ -82,6 +82,69 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual((backups[0] / self.name / "icon.png").read_bytes(), b"previous")
         self.assertTrue((backups[0] / "receipt.json").is_file())
 
+    def test_fidelity_rebuild_includes_building_hud_before_install(self):
+        def export(script, args):
+            if script == "verify-ck-fidelity-art.py":
+                self.assertTrue((Path(args[-1]) / "building-hud/hud.json").is_file())
+                return
+            target = Path(args[args.index("--output") + 1])
+            target.mkdir()
+            manifest = "fidelity.json" if script == "prepare-ck-fidelity-art.py" else "hud.json"
+            (target / manifest).write_text('{"schema":1,"entries":[]}')
+        with patch.object(manager, "run_tool", side_effect=export):
+            for _ in range(2):
+                manager.build(self.root, "fidelity", self.source, self.signature)
+        self.assertEqual(manager.inspect(self.root, "fidelity")[0], "current")
+        self.assertIn("building-hud/hud.json",
+                      manager.inventory(self.root / "fidelity", manager.PACKS["fidelity"]))
+        backup = next((self.root / manager.CONTROL / "backups").iterdir())
+        self.assertTrue((backup / "fidelity/building-hud/hud.json").is_file())
+        previous = manager.inventory(self.root / "fidelity", manager.PACKS["fidelity"])
+        def fail_extension(script, args):
+            if script == "prepare-ck-building-hud.py":
+                raise ValueError("broken extension")
+            export(script, args)
+        with patch.object(manager, "run_tool", side_effect=fail_extension):
+            with self.assertRaisesRegex(ValueError, "broken extension"):
+                manager.build(self.root, "fidelity", self.source, self.signature)
+        self.assertEqual(manager.inventory(self.root / "fidelity", manager.PACKS["fidelity"]), previous)
+        self.assertEqual(manager.inspect(self.root, "fidelity")[0], "current")
+
+    def test_fidelity_verifier_checks_extension_pngs(self):
+        import hashlib
+        spec = importlib.util.spec_from_file_location("test_fidelity_verifier", manager.TOOLS / "verify-ck-fidelity-art.py")
+        verifier = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(verifier)
+        target = self.root / "fidelity"
+        (target / "hud").mkdir(parents=True)
+        (target / "fidelity.json").write_text('{"schema":1,"bodies":[],"shadows":[],"hud":[]}')
+        (target / "hud/hud.json").write_text('{"schema":1,"entries":[]}')
+        self.assertEqual(verifier.verify(target)["hudTextures"], 0)
+        extension = target / "building-hud"
+        extension.mkdir()
+        entries = []
+        for state in range(3):
+            id = f"gaul-cmd-building-peasant-{state}"
+            data = b"fixture"
+            (extension / (id + ".png")).write_bytes(data)
+            entries.append(dict(id=id, width=51, height=51, state=state,
+                                sha256=hashlib.sha256(data).hexdigest()))
+        (extension / "hud.json").write_text(json.dumps(dict(schema=1, entries=entries)))
+        # PNG decoder has independent tests; here verify that every extension entry
+        # reaches it and undeclared files or incomplete state groups are rejected.
+        with patch.object(verifier.png, "verify_png", return_value={"rgba_bytes": 51*51*4}) as decode:
+            self.assertEqual(verifier.verify(target)["buildingHudTextures"], 3)
+            self.assertEqual(decode.call_count, 3)
+            extra = extension / "extra.png"
+            extra.write_bytes(b"fixture")
+            with self.assertRaisesRegex(ValueError, "Undeclared PNG"):
+                verifier.verify(target)
+            extra.unlink()
+            entries.pop()
+            (extension / "hud.json").write_text(json.dumps(dict(schema=1, entries=entries)))
+            with self.assertRaisesRegex(ValueError, "Incomplete building HUD"):
+                verifier.verify(target)
+
     def test_export_failure_preserves_existing_pack(self):
         self.build()
         old = manager.inventory(self.root / self.name, manager.PACKS[self.name])

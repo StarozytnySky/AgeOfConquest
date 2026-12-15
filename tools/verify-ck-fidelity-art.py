@@ -4,6 +4,7 @@ import argparse
 import importlib.util
 import json
 from pathlib import Path
+import re
 import sys
 
 spec = importlib.util.spec_from_file_location('ck_fidelity_png',Path(__file__).with_name('verify-ck-atlas-streaming.py'))
@@ -109,6 +110,26 @@ def verify(pack):
     for d in hud['entries']:
         counts['hudBytes']+=check(pack/'hud'/(d['id']+'.png'),d,False)['rgba_bytes']
         counts['hudTextures']+=1
+    # Standalone legacy fidelity exports remain verifiable. The manager requires
+    # this extension and includes every file in its receipt before installation.
+    extension = pack / 'building-hud'
+    if extension.exists():
+        manifest = json.loads((extension / 'hud.json').read_text(encoding='utf-8'))
+        entries = manifest.get('entries')
+        require(manifest.get('schema') == 1 and isinstance(entries, list) and
+                0 < len(entries) <= 512 and len(entries)*51*51 <= 2_000_000,
+                'Invalid building HUD manifest')
+        groups = {}
+        counts['buildingHudTextures'] = 0
+        counts['buildingHudBytes'] = 0
+        for d in entries:
+            match = re.fullmatch(r'(gaul|rome)-cmd-building-([a-z0-9-]+)-([012])', d['id'])
+            require(match is not None and d['width'] == d['height'] == 51 and
+                    d['state'] == int(match[3]), 'Invalid building HUD entry')
+            groups.setdefault((match[1], match[2]), set()).add(d['state'])
+            counts['buildingHudBytes'] += check(extension / (d['id'] + '.png'), d, False)['rgba_bytes']
+            counts['buildingHudTextures'] += 1
+        require(all(states == {0, 1, 2} for states in groups.values()), 'Incomplete building HUD state group')
     require(expected==set(pack.rglob('*.png')),'Undeclared PNG')
     return counts
 
