@@ -41,7 +41,7 @@ namespace Aoc.Prototype
             if (!ShowsTeutonCamp) return false;
             var camp=match.TeutonCampAt(selectedTeutonCamp);
             DrawNativeValue(layout.SelectionValueRow(0,true),"population",$"{camp.Count}/{camp.Capacity}");
-            if (camp.Owner != 0) return true;
+            if (camp.Owner >= 0 && camp.Owner != 0) return true;
             var counts=new System.Collections.Generic.SortedDictionary<ClassicUnitClass,int>();
             for (int i=0;i<match.TeutonTroopCount(selectedTeutonCamp);i++)
             {
@@ -295,7 +295,7 @@ namespace Aoc.Prototype
             for (int camp = 0; camp < match.TeutonCampCount; camp++)
             {
                 var tent = match.TeutonCampAt(camp);
-                if (match.Fog == null || match.Fog.At(0,tent.Position) == FogState.Visible)
+                if (renderDiagnostics && (match.Fog == null || match.Fog.At(0,tent.Position) == FogState.Visible))
                     DrawNeutralLabel(tent.Position,"Teuton camp " + tent.Count + "/" + tent.Capacity,false);
                 for (int i = 0; i < match.TeutonTroopCount(camp); i++)
                 {

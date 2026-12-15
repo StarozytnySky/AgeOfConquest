@@ -1,0 +1,354 @@
+{
+  "version": "0.6.7.16.61.11",
+  "date": "2026-12-15",
+  "source_archive": "CK_RageOfWar.rar",
+  "data_pak_sha256": "763580361887d7a330cf3f332e406303734412d85e23fca22365452246f3a7d4",
+  "project_zip_sha256": "e05acb8be9afc00a3c2aeeedf5f2474d5d5764281ef46c5601aa96ef121fd9b1",
+  "project_zip_entries": 983,
+  "project_zip_crc": "pass",
+  "ledger_regenerated_matches": true,
+  "ledger_counts": {
+    "partial": 148,
+    "missing": 0,
+    "unresolved": 0,
+    "scenario": 2
+  },
+  "source_inventory": {
+    "commands": 150,
+    "class_xml": 286,
+    "subai_scripts": 277,
+    "victory_scripts": 4,
+    "ai_scripts": 53
+  },
+  "selected_source_hashes": {
+    "COMMANDS.XML": "ed62dd6faea1d3d3a45297122a6d6992f936caf3828193f57d043412cc1eebbd",
+    "FORMATIONS.XML": "b6cde608e6aadc78ebdc175cde26b29654ce39ad42a3d2ee53c4a45ba2c2d76f",
+    "VXCONST.INI": "d3510960500e1daa6434313a81b536af88b2181e429511780ca0b6f06b863830",
+    "CURSORS.XML": "04bd8c57ba389c481f560f35c742643cbfe359e3bcb2fcf64d907665d0a65818",
+    "SUBAI\\RUIN_BEHAVIOR.VS": "f3f2b67dac4ab96711f28fab61ffa33e72cdb048022032bc28315ea125d20e5f",
+    "SUBAI\\TTENT_BEHAVIOR.VS": "717f90f0fd3e4418a400c2503a16492d4801e5745cab54d47fcc7bfd6af6af16",
+    "SUBAI\\TTENT_FEEDING_BEHAVIOR.VS": "396bfd7a052a8394af2eec1fbea9a5246f631c6c943b7a687ed28a929e4ddc60",
+    "CLASSES\\BASERUINS.SC.XML": "438b55597fcc4273396e5742d798deeace924d911927e4ae0530fb63ab2a9258",
+    "CLASSES\\RUINS.SC.XML": "3a1e38ad52e25baf6da9f24c3357d03760fceae8a1324c00c0e7d082ee1a60e5",
+    "CLASSES\\RUINS1.SC.XML": "5340953b4bdf222dcd351fe1b6ccb8c6a1cc12025715c9925a667284497776a5",
+    "CLASSES\\TTENT.SC.XML": "2e0fa86ebf84e21a96ea2e2d43d066743a3ff9e2ff01f5d66defcd48bf0b4038",
+    "CLASSES\\OUTPOST.SC.XML": "e82e15975c70fd076e4c9849ab46ec15f7072b0970f768aea1a81f42dbd33f9f",
+    "CLASSES\\GOUTPOST.SC.XML": "d83f256e6b3ac1fcc308e8002d9e3e59293a274c951563ba70747de61a14b53f",
+    "CLASSES\\ROUTPOST.SC.XML": "5ebad7c2896aef3ebab0a91fee0f106ea0b2b7de01edd7257dc3771ab8da96fb",
+    "CLASSES\\GAULHERO.SC.XML": "bf4cdc5d17de720f1245d942ec204771f792836244eb5bbf949c6c5ba32bff06",
+    "CLASSES\\ROMANHERO.SC.XML": "78663b37dba0fbc4d80b700b3e583f902e0e2917270d560503adf2d9d064a668",
+    "SUBAI\\OUTPOST_BEHAVIOR_GUARD.VS": "b0f1be61f5ee56ac16216bd5e1b7f2524eb8166709fe6ea9f63b69e3489c16c6",
+    "SUBAI\\OUTPOST_BEHAVIOR_WATCH.VS": "86d0ff81eba721dfa691aeb294816a483d9a92c6aa33da90b552ffca053e6771",
+    "SUBAI\\OUTPOST_IDLE.VS": "d04bce27aad40f08af13f43016ba18aa5e1079c67fa45990cff08148a92f9567",
+    "SUBAI\\VILLAGE_TRIBUTEFOOD.VS": "e32f12e361f48528b6be004c55c4600ebc496eb43e7db1a98281960090f82ea1",
+    "SUBAI\\CREATE_FOOD_MULE_SMALL.VS": "d093fd789009926c06f0fdd00d8e4fefb13cba33d960463343dfcb9c9531b577",
+    "SUBAI\\CREATE_FOOD_MULE_BIG.VS": "4451defbfa8462b83d7d3620c5c76bc9248998c40dd23b90c16b4cfe90a55aa2",
+    "SUBAI\\CREATE_GOLD_MULE_SMALL.VS": "764d0d7891fa6d0b5157a0a935891de799649558e271d3ddde4d462aaf4f5bce",
+    "SUBAI\\HERO_ENTER.VS": "843352253d36da35f081062c508baaacbc2faad0b31ca4032854a7e9aabf95b3",
+    "SUBAI\\HERO_TELEPORT.VS": "52b3a186350d361ec87ff64e5249fc841f2069471de761aa081f3b901fcb483b",
+    "SUBAI\\UNIT_CAPTURE.VS": "154b8b752d2cc084129f3586e0d5c5380d41ef1408b2d4851afe1bea821c8cd2",
+    "SUBAI\\HERO_IDLE.VS": "40ded3412591e1c35cfbaf92a7a0a4ebbb836c9ec0151aacc648e27e41dc28a4",
+    "SUBAI\\UNIT_STAND_POSITION.VS": "51420b81c30c1fcf278957ffd409ef8aad8fca57ca276d4f93129a793b28e6ea",
+    "SUBAI\\BASEMAGE_STAND_POSITION.VS": "ede9cd3a9c500ea5acb794e9ca10ae9db9065f502c949abe50e6dd4befff8c87",
+    "SUBAI\\UNIT_EXPLORE.VS": "1aa04537b9038571b856e275e21f88a23b8df7f58f5da02175d498acac5d23f8",
+    "SUBAI\\TAVERN_GETLOAN.VS": "6c603b32e40027de731a992963f21c731432b921e14d208c4b0816b473bf9b94",
+    "SUBAI\\TAVERN_REPAYLOAN.VS": "d5f16ed9f24374c937b834f31457eac441d8a9c42ab857d64f32025807321cd9",
+    "SUBAI\\GETLOAN.VS": "0dfc2fe66720ef10fcfc7b6f7fdc4869069648cc1a87aaeb3ef0c6db49a0d77b",
+    "INTERFACE\\INFOBAR\\BUILDINGS\\INFOBAR_BUILDING.INI": "ec0079d0bdb3e5606395ff724373cadba7d8cca28d073a49436b8d329b0bf1ce",
+    "INTERFACE\\INFOBAR\\UNITS\\INFOBAR_HERO.INI": "410fa7183b362244b7f3e131a29fbd09cac400ffd66f2c33f33bcc84eb38ce37"
+  },
+  "audit_counts": {
+    "Luka": 10,
+    "Częściowe": 16,
+    "Weryfikacja": 2
+  },
+  "priorities": {
+    "P0": 12,
+    "P1": 14,
+    "P2": 2
+  },
+  "findings": [
+    {
+      "id": "HUD-01",
+      "priority": "P0",
+      "state": "Luka",
+      "title": "Ruiny: brak zaznaczenia LPM",
+      "original": "CLASSES\\BASERUINS.SC.XML; CLASSES\\RUINS1.SC.XML",
+      "project": "PrototypeView.cs:1850–1902; PrototypeView.Conquest.cs:439,597–600,703–708",
+      "finding": "Oryginał rozróżnia dekoracyjne ruins (CVXDecor) i interaktywne Ruins1 (CVXBuilding, interface=items, selection_radius=255, icon Oracul.bmp). Nasz wybór LPM sprawdza jednostki, struktury, osady i obozy, nie ruiny; PPM bohatera działa tylko w prostokącie etykiety.",
+      "acceptance": "Rozpoznawanie interaktywnej grafiki Ruins1 po masce, panel z poziomem i przedmiotem, PPM bohatera na bryle; dekoracje nieklikalne. Test LPM/PPM, zajęta ruina, brak widoczności."
+    },
+    {
+      "id": "HUD-02",
+      "priority": "P0",
+      "state": "Luka",
+      "title": "Techniczne etykiety i panel neutralnych obiektów",
+      "original": "CLASSES\\BASERUINS.SC.XML; CLASSES\\TTENT.SC.XML",
+      "project": "PrototypeView.Conquest.cs:703–708; PrototypeView.WildlifeSiege.cs:295–305; PrototypeView.cs:2980–2986",
+      "finding": "Napisy Ruins Lv i Teuton camp są rysowane bezwarunkowo dla widocznych obiektów, także gdy istnieje oryginalny sprite. Jedna ze ścieżek nativeContextValues rysuje pas ze szczegółami nawet bez diagnostyki (gdy nie ma BuildingCommandContext).",
+      "acceptance": "Usuń stałe etykiety w Classic, zachowaj czytelny hover i panel, informacje deweloperskie tylko F7/F8. Zweryfikuj obozy, ruiny, jaskinie, przedmioty, Stonehenge i neutralnych strażników."
+    },
+    {
+      "id": "HUD-03",
+      "priority": "P0",
+      "state": "Luka",
+      "title": "Brakujące ikony i nienatywne strony rozkazów",
+      "original": "COMMANDS.XML; INTERFACE\\INFOBAR\\UNITS\\INFOBAR_HERO.INI; INTERFACE\\INFOBAR\\EMPTY\\INFOBAR.INI",
+      "project": "PrototypeView.cs:1266–1315,3048–3100; tools/prepare-ck-building-hud.py; tools/prepare-ck-hud.py",
+      "finding": "More ma celowo pusty klucz grafiki, a część przycisków użytkowych nie ma mapowania do oryginalnej tekstury. Tekstowy przycisk nie zawsze oznacza błąd importu. Oryginał definiuje kontekst, priorytet, skróty, weryfikatory i stany poleceń; nasz pasek ma ręczne strony.",
+      "acceptance": "Macierz poleceń z COMMANDS.XML według typu obiektu, warunków i frakcji; eksport stanów 0/1/2 dla dostępnych ikon, usunięcie niepotrzebnych przycisków More/utility z Classic. Test każdej ikony i kliknięcia."
+    },
+    {
+      "id": "HUD-04",
+      "priority": "P1",
+      "state": "Luka",
+      "title": "Obóz Teutonów: brak sterowalnego garnizonu",
+      "original": "CLASSES\\TTENT.SC.XML; SUBAI\\TTENT_BEHAVIOR.VS; SUBAI\\TTENT_FEEDING_BEHAVIOR.VS",
+      "project": "PrototypeView.WildlifeSiege.cs:9–57; Match.TeutonCamps.cs; ClassicTeutonCamp.cs",
+      "finding": "Oryginał: holder i domyślny unitsout; patrol opuszcza listę automatyczną po przejęciu rozkazem. U nas odrębne jednostki camp-local, panel pokazuje liczebność i klasy własnego obozu, nie znalazłem ścieżki zaznaczania/wyprowadzania ich jako zwykłego oddziału. Portret TTent jest w źródłach i eksporterze.",
+      "acceptance": "Zachowaj tożsamość oraz przynależność jednostek po wyprowadzeniu z przejętego obozu, rozdziel automatyczne patrole i sterowanie gracza. Test neutralny/zdobyty/utrata obozu, żywienie w środku, ponowny rozkaz."
+    },
+    {
+      "id": "HUD-05",
+      "priority": "P1",
+      "state": "Częściowe",
+      "title": "HUD bohatera, jednostek i ekwipunku",
+      "original": "INTERFACE\\INFOBAR\\UNITS\\INFOBAR_HERO.INI; INTERFACE\\INFOBAR\\UNITS\\INFOBAR_UNIT.INI; INTERFACE\\INFOBAR\\UNITS\\INFOBAR_UNITS.INI",
+      "project": "PrototypeView.cs:2873–3013; PrototypeView.Conquest.cs; ClassicBattleLayout.cs",
+      "finding": "Oryginał deklaruje ArmyHealth, Inventory, HeroSlots i konkretne prostokąty. Nasz widok ma alternatywne tryby kart armii i ekwipunku oraz ręcznie obliczane pozycje. Zbliżony układ nie jest jeszcze równoważny.",
+      "acceptance": "Porównać armie mieszane, samotnego bohatera, zaznaczenie kilku oddziałów i przedmioty. Sprawdzić dostępność, kolejność i aktywne/nieaktywne stany ikon."
+    },
+    {
+      "id": "HUD-06",
+      "priority": "P1",
+      "state": "Częściowe",
+      "title": "Kursory kontekstowe, podświetlenia i skróty",
+      "original": "CURSORS.XML; COMMANDS.XML",
+      "project": "GamePreferences.cs:33; PrototypeView.cs:1266–1315; ClassicSpriteArmyRenderer.cs",
+      "finding": "Oryginał wskazuje cursor=attack/do_something/move_in_fight i odrębne default-text dla celów. Nasze role kursora są opcjonalnym preview, a migotanie i tolerancje trafienia odtworzono w przybliżeniu.",
+      "acceptance": "Macierz wszystkich interaktywnych celów: ruch, atak, przejęcie, holder, jaskinia, przedmiot, transport. Sprawdzić zgodność kursora, koloru, trafienia, skrótu i faktycznie przyjętego rozkazu."
+    },
+    {
+      "id": "COM-01",
+      "priority": "P0",
+      "state": "Luka",
+      "title": "Brak bonusów bojowych szyków",
+      "original": "FORMATIONS.XML; COMMANDS.XML (23,25–27)",
+      "project": "HeroSquads.cs:7,87–110; Match.Progression.cs:205–213,245–249; ClassicUnitCatalog.cs:175–227",
+      "finding": "Źródło deklaruje BonusAttack, BonusDefensePierce, BonusRange, BonusDefence, BonusDefenceSlash, a opisy Line/Block wiążą bonus ze staniem w szyku. Obecny potok obrażeń wykorzystuje poziomy, przedmioty, rytuały i specjalności, bez tych parametrów szyku.",
+      "acceptance": "Wprowadzić model bonusów po potwierdzeniu semantyki XML i warunku gotowości szyku. Nie interpretować bez dowodu BonusAttack=6 jako 6% czy 50%; mierzyć atak, zasięg, obronę w ruchu i po zatrzymaniu."
+    },
+    {
+      "id": "COM-02",
+      "priority": "P0",
+      "state": "Częściowe",
+      "title": "Szyk, tempo i front armii",
+      "original": "FORMATIONS.XML; SUBAI\\HERO_FORM_LINE.VS; SUBAI\\HERO_FORM_BLOCK.VS; SUBAI\\HERO_FORM_HORSE_WINGS.VS",
+      "project": "HeroSquads.cs:66–174; Match.FormationMarch.cs; Match.HeroFollow.cs",
+      "finding": "Geometria ról istnieje, lecz własny solver slotów i ogranicznik obrotu ~11,25°/tick są przybliżeniami. Poprawki .61.10 nie dowodzą likwidacji wyprzedzania.",
+      "acceptance": "Utrzymać pozycje względne, kolejność szeregów i rolę bohatera w marszu, zakręcie i wąskich przejściach. Pomiar składu 10/25/50 jednostek; test bez sztucznego zatrzymania całej armii."
+    },
+    {
+      "id": "COM-03",
+      "priority": "P1",
+      "state": "Luka",
+      "title": "Doświadczenie bohaterów obu nacji",
+      "original": "CLASSES\\GAULHERO.SC.XML; CLASSES\\ROMANHERO.SC.XML",
+      "project": "ClassicProgression.cs:11,55–56; Match.Progression.cs:205–213",
+      "finding": "Oryginał różnicuje heroarmyexpgain: 25 i 37. U nas EffectiveExperience korzysta z jednej stałej HeroExperiencePercent=25 dla wszystkich. Nie potwierdzono dokładnego znaczenia natywnego pola.",
+      "acceptance": "Porównać XP i poziom efektywny w identycznych oddziałach, następnie rozdzielić nacje zgodnie z ustalonym znaczeniem pola. Nie zmieniać ogólnego wzoru na ślepo."
+    },
+    {
+      "id": "COM-04",
+      "priority": "P0",
+      "state": "Częściowe",
+      "title": "Autonomiczna walka, obrona i kolejki rozkazów",
+      "original": "SUBAI\\HERO_IDLE.VS; SUBAI\\UNIT_STAND_POSITION.VS; SUBAI\\BASEMAGE_STAND_POSITION.VS",
+      "project": "Match.TacticalOrders.cs:823–849; Match.Religion.cs:83–96; Match.cs; Match.Progression.cs",
+      "finding": "Mechanizmy straży i automatycznego leczenia już istnieją; nie są brakującymi funkcjami. Oryginał rozróżnia przyciąganie celu przy kotwicy, powrót, przerwanie przez kolejny rozkaz i autonomiczne leczenie. Wymaga porównania przejść po .61.10.",
+      "acceptance": "Macierz idle / stand ground / move / attack / patrol, jednostki w ruchu, utrata celu, mag na straży, rozkaz wyższego priorytetu. Test AI i gracza."
+    },
+    {
+      "id": "COM-05",
+      "priority": "P1",
+      "state": "Częściowe",
+      "title": "Obrażenia, specjalności i pociski",
+      "original": "COMMANDS.XML; VXCONST.INI; definicje klas; czasy animacji w pakiecie",
+      "project": "ClassicUnitCatalog.cs:175–227; ClassicProgression.cs:87+; Match.Progression.cs; Match.SiegeProjectiles.cs:16–17,163–167",
+      "finding": "Obrażenia i specjalności mają odpowiedniki, jednak zaokrąglenia, zasięg dokończonego ciosu, moment trafienia, charge i splash (również friendly fire) pozostają przybliżeniami.",
+      "acceptance": "Pojedynki wszystkich klas, poruszający się cel, dwa poziomy doświadczenia, katapulta w budowie, salwa i obrażenia sojuszników. Nie obniżać testów bez pomiarów."
+    },
+    {
+      "id": "ECO-01",
+      "priority": "P0",
+      "state": "Luka",
+      "title": "Automatyczne dostawy Outpost: próg i równoległość",
+      "original": "VXCONST.INI (MinResQtyToTransport=100, OutpostRefresh=2000); SUBAI\\OUTPOST_IDLE.VS; SUBAI\\VILLAGE_TRIBUTEFOOD.VS",
+      "project": "Match.Tribute.cs:45–108; Match.NavalCargo.cs:8",
+      "finding": "Outpost w oryginale bada >100 co 2 s, uwzględnia rezerwę żywności 100 przy garnizonie, nie ma w skrypcie blokady do czasu powrotu poprzedniego muła. U nas próg >=250 i jeden aktywny transport na źródło. 250 to wartość ręcznego małego muła, nie minimalny próg Outpost. Próg wioski pozostaje nieznany: StartSupplyFood jest metodą natywną.",
+      "acceptance": "Oddzielić minimum automatycznej wysyłki od ręcznej wielkości 250/1000; porównać zapasy 100/101/249/250/1000, równoległość, rezerwę ROutpost i pełny cel. Zachować fizyczny przewóz i ochronę przed powieleniem zasobów."
+    },
+    {
+      "id": "ECO-02",
+      "priority": "P0",
+      "state": "Luka",
+      "title": "Outpost: WatchEye i automatyczna reakcja garnizonu",
+      "original": "CLASSES\\OUTPOST.SC.XML; SUBAI\\OUTPOST_BEHAVIOR_WATCH.VS; SUBAI\\OUTPOST_BEHAVIOR_GUARD.VS; VXCONST.INI",
+      "project": "Match.Conquest.cs:279–286; Match.Garrisons.cs; FogOverlayRenderer.cs; wyszukiwanie WatchEye w Assets/Game",
+      "finding": "Źródłowy Outpost tworzy ruchomy WatchEye, który zmienia widoczność i kierunek obserwacji. Skrypt guard wyrzuca obce samodzielne jednostki po zmianie właściciela, zawiera też próg LoyaltyUnitsOutTreshold=151. Brak WatchEye w bieżącym kodzie; obecnie własny model ReleaseGarrison przy przejęciu.",
+      "acceptance": "Odtworzyć obserwatora jako stan widoczności (niekoniecznie obiekt Unity), zweryfikować politykę wyrzucania i skalę lojalności przed użyciem 151. Test mgły wojny i zmiany właściciela."
+    },
+    {
+      "id": "ECO-03",
+      "priority": "P1",
+      "state": "Częściowe",
+      "title": "Lojalność i przejęcie wrogich placówek",
+      "original": "SUBAI\\UNIT_CAPTURE.VS; CLASSES\\OUTPOST.SC.XML; VXCONST.INI",
+      "project": "Match.Conquest.cs:10–33,198–286",
+      "finding": "Oryginał redukuje lojalność przez akcję jednostki i Taunt(2000); Outpost ma capture_health_percent=50. Nasz model grupowo zmienia wartość maks. o 10/2 s, przywraca lojalność i rozszerza promień w mapach źródłowych do 8 m. Neutralna auto-zmiana jest zachowaniem przyjętym według obserwacji właściciela.",
+      "acceptance": "Sprawdzić przejęcie z 1/5/20 jednostkami, contested, oddziały AI, garnizon i kolor. Nie usuwać automatycznego przejęcia neutralnych osad bez porównania gry."
+    },
+    {
+      "id": "ECO-04",
+      "priority": "P1",
+      "state": "Częściowe",
+      "title": "Ręczne transporty: selekcja, wyjście, koszt",
+      "original": "SUBAI\\CREATE_FOOD_MULE_SMALL.VS; SUBAI\\CREATE_FOOD_MULE_BIG.VS; SUBAI\\CREATE_GOLD_MULE_SMALL.VS; COMMANDS.XML",
+      "project": "ClassicSupply.cs:16–20; Match.NavalCargo.cs; Match.Tribute.cs",
+      "finding": "Skrypty ręcznej produkcji tworzą muła 250/1000, czyszczą wybór, zaznaczają muła i kierują go do punktu obok budynku. Nasz koszt MuleGold=50 jest w kodzie jawnie przybliżony. Nie ustalono pełnej zgodności selekcji i warunków niedoboru.",
+      "acceptance": "Weryfikacja ręcznego muła z 0/100/250/1000 zasobów, kosztu, wyjścia, stanu zaznaczenia i dostawy. Oddzielić ręczne i automatyczne tworzenie."
+    },
+    {
+      "id": "ECO-05",
+      "priority": "P2",
+      "state": "Częściowe",
+      "title": "Pożyczka, gospodarka, produkcja i badania",
+      "original": "SUBAI\\TAVERN_GETLOAN.VS; SUBAI\\TAVERN_REPAYLOAN.VS; VXCONST.INI; COMMANDS.XML",
+      "project": "Match.Loans.cs:7–35; Match.Recruitment.cs; Match.TownActions.cs; ClassicEconomy.cs",
+      "finding": "4000, 10% i 180 s potwierdzone; u nas odsetki rosną na zadłużeniu z limitem 1 mln. Natywne GetLoan/SetLoan nie pokazują wewnętrznego rozliczenia odsetek. Inne warunki produkcji i badań posiadają odpowiedniki, ale brak porównania pełnych cykli.",
+      "acceptance": "Porównać pożyczkę, ratę częściową, zdobycie osady z długiem, populację, poziomy badań i koszty, szczególnie anulowanie oraz niezależne kolejki."
+    },
+    {
+      "id": "SPC-01",
+      "priority": "P0",
+      "state": "Luka",
+      "title": "Wejście bohatera do ruin usuwa jego armię",
+      "original": "SUBAI\\HERO_ENTER.VS; SUBAI\\RUIN_BEHAVIOR.VS",
+      "project": "Match.Ruins.cs:88; Match.HeroSquads.cs:565–571; HeroSquads.cs:57–63",
+      "finding": "Oryginał zleca oddziałowi idle przy wejściu bohatera do BaseRuins; nie wydaje leavearmy. U nas RetireHeroLinks usuwa rejestr armii i wszystkie powiązania. To konkretna utrata stanu, nie problem graficzny.",
+      "acceptance": "Zawiesić podążanie podczas wizyty, zachować roster i wznowić po wyjściu, z obsługą śmierci. Test z pełną armią i samotnym bohaterem."
+    },
+    {
+      "id": "SPC-02",
+      "priority": "P1",
+      "state": "Luka",
+      "title": "Ruiny: nagroda przed wejściem, odpoczynek i obrażenia",
+      "original": "SUBAI\\RUIN_BEHAVIOR.VS; CLASSES\\BASERUINS.SC.XML",
+      "project": "Match.Ruins.cs:33–43,58–85; Match.cs:23–30",
+      "finding": "Źródło losuje przedmiot przy respawnie, dodaje do ruin, po 10 s obniża HP do 10%, podnosi wymagany poziom o 4 i po nagrodzie odpoczywa 600 s. U nas nagroda wybierana deterministycznie dopiero po wizycie według indeksu i poziomu; brak publicznego stanu nagrody w holderze ruin. GetUnitSpec uwzględnia XP i ekwipunek, więc nie stwierdzono błędu limitu HP.",
+      "acceptance": "Wcześniejszy stan przedmiotu, deterministyczny RNG zgodny funkcjonalnie z losowaniem, poprawne maxhealth, jedno miejsce w holderze. Test pełnego ekwipunku, zbyt niskiego poziomu, ponownego wejścia."
+    },
+    {
+      "id": "SPC-03",
+      "priority": "P1",
+      "state": "Częściowe",
+      "title": "Jaskinie: wejście, transfer i wyjście oddziału",
+      "original": "SUBAI\\HERO_TELEPORT.VS; VXCONST.INI",
+      "project": "Match.Caves.cs:54–193",
+      "finding": "Oryginał czeka na wejście całej armii do holdera, przenosi ją do holdera wyjścia i zleca advance. U nas wszyscy członkowie muszą osiągnąć dokładnie jeden punkt, po czym są natychmiast rozmieszczani na slotach wyjścia; limit i sektor są przybliżone.",
+      "acceptance": "Test kilku niezależnych jednostek i całej armii, zatłoczenia, przerwania rozkazu, utraty jednostki oraz kontynuacji formacji po wyjściu."
+    },
+    {
+      "id": "SPC-04",
+      "priority": "P1",
+      "state": "Częściowe",
+      "title": "Rytuały i magiczne efekty",
+      "original": "COMMANDS.XML (0–5,30–38); skrypty Stonehenge z ledgeru",
+      "project": "Match.Stonehenge.cs:8–68,169–230; Match.Rituals.cs:15,242+; Match.Religion.cs",
+      "finding": "Wszystkie sześć rytuałów Stonehenge ma implementację kandydacką; Starvation używa przyjętego odpływu 20, Wind ma przyjętą interpretację poziomów. Natywne wywołania nie ujawniają wszystkich algorytmów. Rytuały jednostek także mają przybliżony zakres/zużycie HP.",
+      "acceptance": "Pomiary kosztów, czasu, liczby magów, sojuszników, zakresu, rezygnacji i efektów graficznych. Nie traktować 148 poleceń partial jako pełnej zgodności."
+    },
+    {
+      "id": "SPC-05",
+      "priority": "P1",
+      "state": "Częściowe",
+      "title": "Statki, transport morski i katapulty",
+      "original": "COMMANDS.XML (22,24,45–50,141–148); SUBAI\\BUILD_CATAPULT.VS",
+      "project": "Match.Naval.cs; Match.NavalCargo.cs:29,160; Match.Catapults.cs; Match.SiegeProjectiles.cs",
+      "finding": "Są już zaokrętowanie, ładunek, załoga, katapulty i zniszczenie, ale wybór punktów wodnych, częściowy załadunek, trajektoria i splash pozostają odtworzone w przybliżeniu.",
+      "acceptance": "Porównać zaokrętowanie armii, statek przy pełnym brzegu, wyładunek, śmierć statku z pasażerami, namiot budowy i rozbiórkę katapulty."
+    },
+    {
+      "id": "AI-01",
+      "priority": "P0",
+      "state": "Częściowe",
+      "title": "AI: profile, koordynacja, obrona i ekspansja",
+      "original": "AI\\ (53 pliki VS w data.pak); SUBAI\\HERO_IDLE.VS",
+      "project": "Match.ExtendedAI.cs:48–80,118–140,205–207,212–326; Match.cs",
+      "finding": "Nasz AI ma działania gospodarcze, defensywne, flotę i oblężenia, ale jest własnym planistą, nie natywnym systemem AI/GAIKA. Liczba skryptów źródłowych nie jest dowodem ich pełnego odtworzenia.",
+      "acceptance": "Porównać Easy/Normal/Hard oraz Galów/Rzymian na tych samych mapach, podział wojsk na zdobywanie, obronę, odwrót, leczenie i dostawy. Zapisać decyzje AI zamiast przypadkowo zwiększać agresję."
+    },
+    {
+      "id": "MAP-01",
+      "priority": "P1",
+      "state": "Częściowe",
+      "title": "Mapy oryginalne: uczestnicy i warunki zwycięstwa",
+      "original": "GAMESCRIPTS\\ (4 pliki VS); oryginalny katalog map; COMMANDS.XML",
+      "project": "NativeMapCatalog.cs; Match.NativeWorld.cs:358–398,832+; native-admission-review.json; ROADMAP.md",
+      "finding": "22 mapy są zinwentaryzowane. Dotychczasowy audyt .60 klasyfikuje 8 standardowych kandydatów, 6 eksperymentalnych, 8 zablokowanych; nie oznacza to 14 w pełni grywalnych. Blokady właścicieli, AI, relacji i scenariuszy są realne.",
+      "acceptance": "Domknąć tylko oryginalne mapy skirmish w uzgodnionym zakresie, zachować właścicieli i cele; nie odblokowywać na siłę. Adventure poza zakresem."
+    },
+    {
+      "id": "MAP-02",
+      "priority": "P1",
+      "state": "Częściowe",
+      "title": "Punktacja, dyplomacja i współdzielone zasoby",
+      "original": "GAMESCRIPTS\\; źródłowe metadane uczestników",
+      "project": "Match.Victory.cs:58–76; Match.DiplomaticPolicy.cs; Match.NativeWorld.cs:358–398",
+      "finding": "Punktacja obecnie sumuje ceny jednostek i zapasy złota, a wynik natywnych funkcji rating nie jest znany. Dyplomacja oraz widoczność mają własne reguły i wymagają porównania, nie są całkowicie nieobecne.",
+      "acceptance": "Zwycięstwo eliminacyjne, limity czasu/punktów, sojusze, ceasefire, transport i wspólna kontrola. Pomiary identycznych stanów gry."
+    },
+    {
+      "id": "VIS-01",
+      "priority": "P0",
+      "state": "Weryfikacja",
+      "title": "Bramy, przejezdność i prawidłowe wyjścia",
+      "original": "COMMANDS.XML (138–140); SUBAI\\HERO_ENTER.VS; źródłowe punkty GetExitPoint",
+      "project": "ClassicSettlementRenderer.cs:734,782; Match.Structures.cs:189–201; Match.GateNavigation.cs; Match.NativeWorld.cs:1274+",
+      "finding": ".61.11 poprawia 106 punktów wyjścia offline; galijska brama podnosi warstwę o przyjęte 1,5 m. Kolizja otwiera się od razu; nadal brak pomiaru zgodności obu wariantów bramy. Nie ogłaszam kolejnego błędu bez testu.",
+      "acceptance": "Sprawdzić bramy obu nacji, wejście/wyjście 50 jednostek, muły, zamknięcie w trakcie przejścia i rekrutację z areny/koszar na kilku mapach."
+    },
+    {
+      "id": "VIS-02",
+      "priority": "P1",
+      "state": "Częściowe",
+      "title": "Mapa strategiczna, fog i szczegóły osad",
+      "original": "źródłowe ustawienia minimapy w klasach TTent/Outpost/Ruins1; porównania użytkownika",
+      "project": "PrototypeView.WildlifeSiege.cs:65–188; ClassicSettlementRenderer.cs; ClassicCameraRig.cs; StrategicArmyRenderer.cs",
+      "finding": "Mapa .61.10 używa renderera świata i własnych znaczników, a nie odtworzonego renderera oryginalnego. Część markerów jest dodatkowa (połączenia jaskiń, głód), ich czytelność i widoczność wymagają oceny.",
+      "acceptance": "Porównanie pełnej mapy przy tej samej rozdzielczości, konturów murów, budynków, zasłaniania, właścicieli, dostaw, mgły wojny, prostokąta kamery. Bez wycieku ukrytych jednostek."
+    },
+    {
+      "id": "VIS-03",
+      "priority": "P2",
+      "state": "Częściowe",
+      "title": "Teren, sezon, cienie i animacje",
+      "original": "oryginalne zasoby w assets.pak; wcześniejsze źródłowe dowody terrain/animation",
+      "project": "LocalClassicTerrainPack.cs:34,160; TerrainSurfaceArt.cs:103; ClassicSpriteArmyRenderer.cs:959,1078–1087; LocalClassicUnitPack.cs:66,561",
+      "finding": "Oryginalne grafiki są importowane, ale natywne blendowanie, oświetlenie, animacja brzegu, efekty i trajektorie są przybliżone. Przykład: cykl brzegu 4 s oraz destrukcja katapulty 55 ms/wiersz przyjęte przez projekt.",
+      "acceptance": "Porównanie sezonów, płytkiej wody, ruchu kamery, cieni, zasłaniania i efektów trafień. Rozdzielić brak grafiki od błędnej kolejności warstw."
+    },
+    {
+      "id": "QA-01",
+      "priority": "P0",
+      "state": "Weryfikacja",
+      "title": "Końcowe testy i wydajność bieżącej wersji",
+      "original": "wyniki właściciela dla .61.3; ROADMAP.md; procedura --final",
+      "project": "tools/run-classic-acceptance.py; tools/review-classic-acceptance.py",
+      "finding": "Historyczne 1639 testów Unity i build Windows zaliczone w .61.3, P99 9,26–25,99 ms przy 1200 tickach, raporty alokacji odrzucone; .61.4 poprawia pomiar. Dla .61.11 nie dostarczono nowych wyników. Nie ma dowodu 20k w działającym playerze z rendererem.",
+      "acceptance": "Aktualne --tests-only, --quick, --final; osobny pomiar całej gry z 20k, oba widoki, pamięć, FPS/P95/P99, 30 min i powtórzenie stanu. Nie zastępować wynikami Python."
+    }
+  ],
+  "runtime_verification": "not run; Unity/.NET unavailable",
+  "project_modified": false
+}

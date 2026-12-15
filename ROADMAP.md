@@ -1,7 +1,24 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.16.61.11 (Gallic recruitment, HUD and gate candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.7.16.61.12 (Classic audit HUD, ruins and tribute candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
+
+## 0.6.7.16.61.12 — Existing Classic audit remediation
+
+Original independent 28-finding audit retained in `docs/ck/CK-0.6.7.16.61.11_CLASSIC_FIDELITY_AUDIT.md` with `docs/ck/CK-0.6.7.16.61.11_AUDIT_EVIDENCE.json`; fixed package scope unchanged.
+
+| Finding | Current status |
+|---|---|
+| HUD-01 | Body-based ruin LMB/PPM, original portrait and panel candidate; runtime open |
+| HUD-02 | Technical ruin/camp labels and neutral diagnostics hidden in Classic; runtime open |
+| HUD-03 | Ranged-wings replaces text More; remaining native context matrix open |
+| HUD-04 | Neutral visible camp roster read-only; controllable Teuton identity model still missing |
+| SPC-01 | Army roster preserved across ruin visit candidate; runtime open |
+| SPC-02 | Same deterministic reward exposed before entry; source RNG and lifecycle open |
+| ECO-01 | Outpost >100 and parallel dispatch candidate; village threshold and paired runtime open |
+| Other 21 | Unchanged from independent audit |
+
+360/360 Python tooling tests, 464 original HUD PNGs verified; nine NUnit cases authored, not compiled or executed. No new roadmap package. See `docs/ck/CK-0.6.7.16.61.12_AUDIT_HUD_RUINS_TRIBUTE_CHECKPOINT.md`.
 
 ## 0.6.7.16.61.11 — Gallic recruitment, HUD and gate acceptance fixes
 

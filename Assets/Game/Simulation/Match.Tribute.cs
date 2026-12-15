@@ -6,6 +6,11 @@ namespace Aoc.Simulation
     public sealed partial class Match
     {
         public const int TributeInterval = 3 * TicksPerSecond;
+        public const int OutpostMinimumAutomaticStock = 100;
+
+        /// <summary>Outposts dispatch strictly above the source threshold; village native threshold is unverified.</summary>
+        public static bool CanDispatchAutomaticStock(bool outpost,int available) =>
+            outpost ? available > OutpostMinimumAutomaticStock : available >= SmallCargoLoad;
         private int[] tributeTargets, tributeOwners, tributeCarriers;
         private readonly HashSet<int> automaticTributeCarriers = new HashSet<int>();
 
@@ -43,7 +48,7 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Native village tribute is food-only; outpost dispatch prefers gold.
-        /// This implementation bounds active automatic dispatches to one per source and never transfers resources without a carrier.</summary>
+        /// Village dispatch retains a provisional one-carrier limit; outposts may dispatch each refresh.</summary>
         private void ResolveTribute()
         {
             if (tributeTargets == null || Result != MatchResult.Running || Tick % TributeInterval != 0 && Tick % ClassicOutposts.RefreshTicks != 0) return;
@@ -61,7 +66,7 @@ namespace Aoc.Simulation
                 { tributeTargets[source] = tributeOwners[source] = -1; continue; }
                 if (!CanSetTribute(owner,source,destination)) continue;
                 int previous = tributeCarriers[source];
-                if (automaticTributeCarriers.Contains(previous) && TryGetUnit(previous,out UnitState existing) && existing.OnField &&
+                if (!outpost && automaticTributeCarriers.Contains(previous) && TryGetUnit(previous,out UnitState existing) && existing.OnField &&
                     existing.Faction == owner && existing.TransportAction != TransportAction.None) continue;
                 tributeCarriers[source] = -1;
                 var stock = localEconomies[source]; var target = localEconomies[destination];
@@ -74,10 +79,9 @@ namespace Aoc.Simulation
                     if (garrisons[source].Count > 0) availableFood = Math.Max(0, availableFood - 100);
                     if (OutpostSellsFood(owner,source)) availableFood = 0;
                 }
-                const int dispatchThreshold = SmallCargoLoad;
                 bool gold = settlements[source].Kind != SettlementKind.Village &&
-                    availableGold >= dispatchThreshold && target.Gold < goldCap;
-                if (!gold && (availableFood < dispatchThreshold || target.Food >= foodCap)) continue;
+                    CanDispatchAutomaticStock(outpost,availableGold) && target.Gold < goldCap;
+                if (!gold && (!CanDispatchAutomaticStock(outpost,availableFood) || target.Food >= foodCap)) continue;
                 int yard = ShipyardAt(source), targetYard = ShipyardAt(destination);
                 bool boat = OwnsTransportSite(owner,destination) && NavalEnabled && shipyardDocks.TryGetValue(yard,out DockPair from) && shipyardDocks.TryGetValue(targetYard,out DockPair to) &&
                     structures[yard].Alive && structures[targetYard].Alive && WaterRegion(from.Water) == WaterRegion(to.Water);
@@ -96,7 +100,13 @@ namespace Aoc.Simulation
                 }
                 int id = nextUnitId;
                 var creation = new Order { Faction = owner, SettlementId = source, TargetId = yard, ExpectedItem = outpost ? Math.Min(LargeCargoLoad,gold ? availableGold : availableFood) : LargeCargoLoad, Append = gold };
-                if (boat) ApplyCreateCargoBoat(creation); else if (outpost) CreateLoadedMule(creation); else ApplyCreateCargoMule(creation);
+                if (boat)
+                {
+                    // Automatic outpost loads may be any amount, unlike the two manual sizes.
+                    if (!CanCreateCargoBoat(owner,yard,gold,LargeCargoLoad)) continue;
+                    CreateLoadedCargoBoat(creation);
+                }
+                else if (outpost) CreateLoadedMule(creation); else ApplyCreateCargoMule(creation);
                 if (nextUnitId == id || !TryGetUnit(id,out UnitState carrier)) continue;
                 var unload = gold ? TransportAction.UnloadGold : TransportAction.UnloadFood;
                 // Start unloading immediately, using the same physical transfer pipeline as manual orders.

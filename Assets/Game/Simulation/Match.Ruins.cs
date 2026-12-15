@@ -30,6 +30,18 @@ namespace Aoc.Simulation
         public RuinState RuinAt(int index) => ruins[index];
         public bool CanSeeRuin(int faction, int index) => ValidPlayer(faction) && (uint)index < ruins.Count && (Fog == null || Fog.At(faction, ruins[index].Position) == FogState.Visible);
 
+        /// <summary>Expose the same deterministic candidate reward before entry, without revealing fogged ruins.</summary>
+        public bool TryGetRuinReward(int faction,int index,out ClassicItem kind)
+        {
+            kind=default;
+            if (!CanSeeRuin(faction,index) || Tick<ruins[index].ReadyTick) return false;
+            kind=RewardForRuin(index);
+            return true;
+        }
+
+        private ClassicItem RewardForRuin(int index) =>
+            RuinRewards[(index+(ruins[index].MinimumLevel-4)/4)%RuinRewards.Length];
+
         // Placement and deterministic reward selection are provisional; original scripts use engine RNG.
         private void SeedRuins()
         {
@@ -72,11 +84,14 @@ namespace Aoc.Simulation
                 int slot = FreeItemSlot(hero.Id);
                 if (Tick >= ruin.ReadyTick && ClassicProgression.Level(hero.Experience) >= ruin.MinimumLevel && slot >= 0)
                 {
-                    var kind = RuinRewards[(i + (ruin.MinimumLevel - 4) / 4) % RuinRewards.Length];
+                    var kind = RewardForRuin(i);
                     Bag(hero.Id)[slot] = new ItemInstance { Id = nextItemId++, Kind = kind, Remaining = ClassicItems.Get(kind).Uses };
                     RefreshItemBonuses(hero.Id); ruin.MinimumLevel += 4; ruin.ReadyTick = Tick + RuinRestTicks;
                 }
                 ruin.Occupant = -1; ruins[i] = ruin;
+                // Do not re-enable individually overridden followers; reassemble those still following.
+                if (heroSquads.Find(hero.Id) is HeroSquadRoster.Squad returning && returning.Members.Count > 0)
+                    dirtyHeroFormations.Add(hero.Id);
             }
             ruinUpdates.Clear(); foreach (var pair in ruinOrders) ruinUpdates.Add(pair.Key);
             foreach (int id in ruinUpdates)
@@ -85,7 +100,19 @@ namespace Aoc.Simulation
                 if (!TryGetUnit(id, out UnitState hero) || HeroCapacity(hero.Faction, id) == 0 || ruin.Occupant >= 0 || !TryRuinAccess(index,out var approach) || !hero.Destination.Equals(approach)) { ruinOrders.Remove(id); continue; }
                 int arrivalRadius=NativePlan==null ? ClassicSupply.ArrivalRadius : navigation.CellSizeMillimeters;
                 if (hero.Position.DistanceSquared(approach) > (long)arrivalRadius * arrivalRadius) continue;
-                CancelTactical(id); RetireHeroLinks(id); hero = units[unitSlots[id]];
+                CancelTactical(id);
+                // The native hero enter script leaves the army waiting outside a ruin.
+                if (heroSquads.Find(id) is HeroSquadRoster.Squad squad)
+                {
+                    foreach (int memberId in squad.Members)
+                    {
+                        if (!TryGetUnit(memberId,out UnitState member) || !member.OnField) continue;
+                        CancelTactical(memberId);
+                        ApplyMoveTo(memberId,member.Position,0);
+                        SetHeroStanding(memberId);
+                    }
+                }
+                hero = units[unitSlots[id]];
                 int before = World.ChunkAt(hero.Position), after = World.ChunkAt(ruin.Position);
                 if (before != after) { chunkPopulation[before * PlayerCount + hero.Faction]--; chunkPopulation[after * PlayerCount + hero.Faction]++; }
                 hero.HolderSite = -(index + 1); hero.Position = hero.Destination = ruin.Position;

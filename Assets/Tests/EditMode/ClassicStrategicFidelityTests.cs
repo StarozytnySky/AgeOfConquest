@@ -574,6 +574,80 @@ namespace Aoc.Tests
             Assert.That(fog.At(0,point), Is.EqualTo(FogState.Remembered));
         }
 
+        /// <summary>Outpost automation uses the strict source threshold independently of village dispatch.</summary>
+        [TestCase(true,100,false)]
+        [TestCase(true,101,true)]
+        [TestCase(true,249,true)]
+        [TestCase(false,249,false)]
+        [TestCase(false,250,true)]
+        public void AutomaticTributeThresholdsAreSeparate(bool outpost,int stock,bool expected)
+        {
+            Assert.That(Match.CanDispatchAutomaticStock(outpost,stock),Is.EqualTo(expected));
+        }
+
+        /// <summary>A second outpost refresh can launch another carrier before the first arrives.</summary>
+        [Test]
+        public void OutpostDispatchDoesNotWaitForPreviousCarrier()
+        {
+            using var match=new Match(classicRules:true,matchOptions:new ClassicMatchOptions(new[]{Civilization.Gaul,Civilization.Roman}));
+            const BindingFlags flags=BindingFlags.Instance|BindingFlags.NonPublic;
+            var sites=(List<SettlementState>)typeof(Match).GetField("settlements",flags).GetValue(match);
+            var stocks=(List<SettlementEconomy>)typeof(Match).GetField("localEconomies",flags).GetValue(match);
+            int site=sites.FindIndex(value=>value.Kind==SettlementKind.Village), home=match.HomeSettlement(0);
+            Assert.That(site,Is.GreaterThanOrEqualTo(0));
+            var owned=sites[site]; owned.Kind=SettlementKind.GallicOutpost; owned.Owner=0; sites[site]=owned;
+            stocks[site]=new SettlementEconomy {Gold=1101,Food=0,Population=50};
+            var destination=stocks[home]; destination.Gold=0; stocks[home]=destination;
+            Assert.That(match.QueueTribute(0,site,home),Is.True);
+            typeof(Match).GetMethod("ApplyOrders",flags).Invoke(match,null);
+            var tick=typeof(Match).GetProperty("Tick").GetSetMethod(true);
+            var resolve=typeof(Match).GetMethod("ResolveTribute",flags);
+            tick.Invoke(match,new object[]{ClassicOutposts.RefreshTicks}); resolve.Invoke(match,null);
+            Assert.That(stocks[site].Gold,Is.EqualTo(101));
+            tick.Invoke(match,new object[]{2*ClassicOutposts.RefreshTicks}); resolve.Invoke(match,null);
+            Assert.That(stocks[site].Gold,Is.Zero);
+            int carriers=0,cargo=0;
+            for (int i=0;i<match.UnitCount;i++)
+            {
+                var unit=match.UnitAt(i);
+                if (unit.Faction!=0 || unit.ClassId!=ClassicUnitClass.Wagon || unit.TransportAction!=TransportAction.UnloadGold) continue;
+                carriers++; cargo+=unit.CargoGold;
+            }
+            Assert.That(carriers,Is.EqualTo(2));
+            Assert.That(cargo,Is.EqualTo(1101));
+        }
+
+        /// <summary>Visiting a ruin must never detach a living army; the preview and awarded item agree.</summary>
+        [Test]
+        public void RuinVisitPreservesArmyAndPreviewReward()
+        {
+            var store=new ManagedUnitStore();
+            using var match=new Match(classicRules:true,unitStore:store,
+                matchOptions:new ClassicMatchOptions(new[]{Civilization.Gaul,Civilization.Roman},disableRuins:true));
+            const BindingFlags flags=BindingFlags.Instance|BindingFlags.NonPublic;
+            var hero=store[0]; var member=store[1];
+            Assert.That(hero.ClassId,Is.EqualTo(ClassicUnitClass.Hero));
+            hero.Experience=ClassicProgression.Threshold(4); store[0]=hero;
+            var ruins=(List<RuinState>)typeof(Match).GetField("ruins",flags).GetValue(match);
+            ruins.Add(new RuinState {Position=hero.Position,MinimumLevel=4,Occupant=-1});
+            var roster=(HeroSquadRoster)typeof(Match).GetField("heroSquads",flags).GetValue(match);
+            Assert.That(roster.Attach(hero.Id,member.Id,50),Is.True);
+            Assert.That(match.TryGetRuinReward(0,0,out ClassicItem preview),Is.True);
+            Assert.That(match.QueueRuinVisit(0,hero.Id,0),Is.True);
+            typeof(Match).GetMethod("ApplyOrders",flags).Invoke(match,null);
+            var resolve=typeof(Match).GetMethod("ResolveRuinVisits",flags);
+            resolve.Invoke(match,null);
+            Assert.That(store[0].HolderSite,Is.EqualTo(-1));
+            Assert.That(match.HeroCommander(0,member.Id),Is.EqualTo(hero.Id));
+            Assert.That(store[1].Position,Is.EqualTo(store[1].Destination));
+            typeof(Match).GetProperty("Tick").GetSetMethod(true).Invoke(match,new object[]{Match.RuinVisitTicks});
+            resolve.Invoke(match,null);
+            Assert.That(store[0].HolderSite,Is.Zero);
+            Assert.That(match.HeroMemberCount(0,hero.Id),Is.EqualTo(1));
+            Assert.That(match.InventoryAt(0,hero.Id,0).Kind,Is.EqualTo(preview));
+            Assert.That(match.TryGetRuinReward(0,0,out _),Is.False);
+        }
+
         /// <summary>Village routes target owned strongholds and send food without spending gold.</summary>
         [TestCase(250,250)]
         [TestCase(1200,1000)]

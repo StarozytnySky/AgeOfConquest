@@ -15,6 +15,7 @@ namespace Aoc.Prototype
             ["Recruitment progress bars"] = "Paski postępu rekrutacji",
             ["Stop supply"] = "Zatrzymaj dostawy",
             ["Teuton camp"] = "Obóz Teutonów",
+            ["Ruins"] = "Ruiny", ["Busy"] = "Zajęte", ["Resting"] = "Odnawianie", ["Ready"] = "Gotowe",
             ["Supply"] = "Zaopatrzenie",
             ["Cancel command"] = "Anuluj rozkaz",
             ["Transfer — right-click an owned unit"] = "Przekaż — PPM na własnej jednostce",

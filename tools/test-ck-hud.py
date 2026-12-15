@@ -49,6 +49,9 @@ class HudTests(unittest.TestCase):
         self.assertEqual(hud.HERO_COMMANDS["form-horse-wings"], ("STATES", "HORSE WING FORM"))
         self.assertEqual(len(hud.HERO_COMMANDS), 6)
 
+    def test_ruin_portrait_uses_source_oracul(self):
+        self.assertEqual(hud.PORTRAITS["ruin"], "ORACUL")
+
     def test_refuse_existing_output(self):
         with tempfile.TemporaryDirectory() as d:
             with self.assertRaises(ValueError): hud.export(Path(d),Path(d))

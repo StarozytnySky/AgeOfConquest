@@ -30,6 +30,16 @@ namespace Aoc.Prototype
             }
         }
 
+        /// <summary>Build a compact alpha mask directly from a canonical decoded atlas.</summary>
+        internal ClassicBuildingHitMask(int width,int height,byte[] pixels,bool singleChannel)
+        {
+            this.width=width; this.height=height;
+            int count=checked(width*height);
+            if (pixels.Length!=checked(count*(singleChannel?1:4))) throw new ArgumentException("Invalid body mask dimensions.");
+            opaque=new System.Collections.BitArray(count);
+            for (int i=0;i<count;i++) opaque[i]=pixels[singleChannel?i:i*4+3]>=115;
+        }
+
         /// <summary>Sample the same half-texel inset frame and filtering as the body atlas.</summary>
         internal bool Contains(Vector4 frame,Vector2 uv)
         {

@@ -436,7 +436,45 @@ namespace Aoc.Prototype
             float s = BattleLayout.Scale;
             return new Rect(p.x - 55 * s, Screen.height - p.y - 14 * s, 110 * s, 23 * s);
         }
+        private int selectedRuin = -1;
+        private bool ShowsRuin => match != null && selection.Count == 0 && selectedSettlement < 0 &&
+            !HasStructureSelection && !ShowsTeutonCamp && !ShowsStonehenge && match.CanSeeRuin(0,selectedRuin);
+
         private Rect RuinRect(RuinState ruin) => GroundItemRect(new GroundItem { Position = ruin.Position });
+
+        /// <summary>Use the actual rendered ruin body; retain a compact fallback for missing local art.</summary>
+        private int PickRuin(Vector2 screen)
+        {
+            for (int i=0;i<match.RuinCount;i++)
+            {
+                if (!match.CanSeeRuin(0,i)) continue;
+                if (spriteRenderer?.HasRuinCard(i)==true)
+                {
+                    if (spriteRenderer.HitRuin(i,view,screen)) return i;
+                }
+                else if (RuinRect(match.RuinAt(i)).Contains(BattleLayout.PanelPoint(screen))) return i;
+            }
+            return -1;
+        }
+
+        /// <summary>Display the visible ruin level and readiness in its own information panel.</summary>
+        private bool DrawNativeRuinPanel(ClassicBattleLayout layout)
+        {
+            if (!ShowsRuin) return false;
+            var ruin=match.RuinAt(selectedRuin);
+            float scale=layout.Scale;
+            DrawNativeValue(layout.SelectionValueRow(0,true),"level",ruin.MinimumLevel.ToString());
+            battleHud.Label(layout.SelectionValueRow(1,true),ruin.Occupant>=0?L("Busy"):match.Tick<ruin.ReadyTick?L("Resting"):L("Ready"),12*scale);
+            if (match.TryGetRuinReward(0,selectedRuin,out ClassicItem reward))
+            {
+                Rect slot=layout.NativeInventorySlot(0);
+                battleHud.Icon(slot,localHud.Get(hudNation+"-item-frame"));
+                var icon=localHud.Item(reward);
+                if (icon!=null) battleHud.Icon(slot,icon);
+                else battleHud.Label(slot,ClassicItems.Get(reward).Name,10*scale,true,true);
+            }
+            return true;
+        }
         /// <summary>Read live visible items, never retain an item that was picked up or hidden.</summary>
         private bool RefreshGroundPicker()
         {
@@ -595,9 +633,8 @@ namespace Aoc.Prototype
             int hero = SelectedHero();
             if (hero >= 0 && !IsStrategicView)
             {
-                Vector2 point = BattleLayout.PanelPoint(screen);
-                for (int i = 0; i < match.RuinCount; i++)
-                    if (match.CanSeeRuin(0, i) && RuinRect(match.RuinAt(i)).Contains(point)) { match.QueueRuinVisit(0, hero, i); return true; }
+                int ruin=PickRuin(screen);
+                if (ruin>=0) { match.QueueRuinVisit(0,hero,ruin); return true; }
             }
             int carrier = SelectedInventoryUnit();
             if (carrier >= 0 && !IsStrategicView)
@@ -705,7 +742,12 @@ namespace Aoc.Prototype
                 if (!match.CanSeeRuin(0, i)) continue;
                 var ruin = match.RuinAt(i); Rect rect = RuinRect(ruin);
                 if (rect.width <= 0 || IsOverHud(new Vector2(rect.center.x, Screen.height - rect.center.y))) continue;
-                battleHud.Box(rect, ""); battleHud.Label(rect, $"Ruins Lv {ruin.MinimumLevel}" + (ruin.Occupant >= 0 ? " (busy)" : match.Tick < ruin.ReadyTick ? " (rest)" : ""), 10 * s, true);
+                if (renderDiagnostics)
+                {
+                    battleHud.Box(rect, ""); battleHud.Label(rect, $"Ruins Lv {ruin.MinimumLevel}",10*s,true);
+                }
+                else if (spriteRenderer?.HasRuinCard(i)!=true)
+                    battleHud.StrategicMarker(new Rect(rect.center.x-5*s,rect.center.y-5*s,10*s,10*s),Color.gray,null,selectedRuin==i);
             }
             groundLabelCounts.Clear(); drawnGroundLabels.Clear();
             if (!IsStrategicView)

@@ -15,6 +15,7 @@ namespace Aoc.Prototype
         [NoAutoStaticsCleanup] private static readonly ProfilerMarker RenderMarker = new ProfilerMarker("AOC.ClassicSprites.Submit");
         [NoAutoStaticsCleanup] private static readonly ProfilerMarker UploadMarker = new ProfilerMarker("AOC.ClassicSprites.AtlasUpload");
         private readonly List<(int id, Matrix4x4 matrix)> catapultPickCards = new List<(int, Matrix4x4)>();
+        private readonly Dictionary<int,(Matrix4x4 matrix,ClassicBuildingHitMask mask,Vector4 frame)> ruinPickCards = new Dictionary<int,(Matrix4x4,ClassicBuildingHitMask,Vector4)>();
         private readonly Dictionary<int,Matrix4x4> unitPickCards = new Dictionary<int,Matrix4x4>();
         private readonly Mesh quad;
         private readonly Material body, shadow;
@@ -361,7 +362,7 @@ namespace Aoc.Prototype
             }
             spriteDepthScale = depthScale;
             VisibleCount = BatchCount = LocalVisibleCount = VisibleCorpseCount = LocalShadowCount = shadowCount = 0;
-            catapultPickCards.Clear(); unitPickCards.Clear();
+            catapultPickCards.Clear(); unitPickCards.Clear(); ruinPickCards.Clear();
             renderedShips.Clear(); renderedCampTroops.Clear(); renderedWildlife.Clear(); renderedNativeGuards.Clear(); HasSiegeStoneArt = false;
             VisibleArrowCount = VisibleWorldEffectCount = VisibleMistCount = VisibleDamagePreviewCount = VisibleSiegeLayerCount = VisibleWaterStepsCount = 0;
             // Do not allocate presentation history in headless matches or if the optional art is absent.
@@ -609,6 +610,13 @@ namespace Aoc.Prototype
             return result;
         }
 
+        /// <summary>Pick the currently rendered interactive ruin card, not decorative ruins.</summary>
+        internal bool HitRuin(int id,Camera camera,Vector2 point) =>
+            ruinPickCards.TryGetValue(id,out var card) &&
+            ClassicSettlementRenderer.HitBuildingCard(camera,card.matrix,point,card.mask,card.frame,out _);
+
+        internal bool HasRuinCard(int id) => ruinPickCards.ContainsKey(id);
+
         internal bool HasCatapultCard(int id)
         {
             foreach (var card in catapultPickCards) if (card.id==id) return true;
@@ -763,7 +771,14 @@ namespace Aoc.Prototype
                 var ruin = match.RuinAt(i);
                 if (!match.CanSeeRuin(0,i) || !chunks.IsVisible(ruin.Position)) continue;
                 var clip = local.Get(ruinIndex,0);
-                if (clip != null) DrawLocal(clip,ruinIndex,0,0,180f,SupplementalFoot(chunks,ruin.Position,.08f),neutral,camera);
+                if (clip != null)
+                {
+                    Vector3 foot = SupplementalFoot(chunks,ruin.Position,.08f);
+                    int frame = clip.Sample(0,180f,LocalClassicUnitPack.LoopsWhileActive(ruinIndex,0));
+                    DrawLocalFrame(clip,ruinIndex,0,frame,foot,neutral,camera);
+                    ruinPickCards[i] = (clip.Data.entries[frame].Matrix(foot,cameraRight,cameraUp,cameraForward,cameraRotation,
+                        clip.Data.pixelsPerWorldUnit / VisualScale),clip.HitMask,clip.Frames[frame]);
+                }
             }
         }
 

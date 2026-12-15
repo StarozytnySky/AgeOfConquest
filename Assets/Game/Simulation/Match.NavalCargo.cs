@@ -31,6 +31,14 @@ namespace Aoc.Simulation
         {
             int yard = order.TargetId;
             if (!CanCreateCargoBoat(order.Faction,yard,order.Append,order.ExpectedItem)) return;
+            CreateLoadedCargoBoat(order);
+        }
+
+        /// <summary>Create a validated manual or automatic cargo boat, respecting the reserved load.</summary>
+        private void CreateLoadedCargoBoat(Order order)
+        {
+            int yard = order.TargetId;
+            if (order.ExpectedItem <= 0 || order.ExpectedItem > LargeCargoLoad) return;
             int site = structures[yard].Site;
             var stock = localEconomies[site];
             int amount = Math.Min(order.ExpectedItem, order.Append ? stock.Gold : stock.Food);

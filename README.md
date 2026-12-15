@@ -1,3 +1,9 @@
+# Age of Conquest — 0.6.7.16.61.12 (Classic audit remediation candidate)
+
+Apply over 0.6.7.16.61.11; preserve `LocalClassicArt`. Fixes ruin picking and army preservation, neutral HUD diagnostic labels, ranged-wings command access and automatic outpost dispatch. Refresh `hud` with the local art manager for the new ruin portrait. See [checkpoint](docs/ck/CK-0.6.7.16.61.12_AUDIT_HUD_RUINS_TRIBUTE_CHECKPOINT.md). Unity/.NET and final acceptance remain open.
+
+## Previous candidate — 0.6.7.16.61.11
+
 # Age of Conquest — 0.6.7.16.61.11 (Gallic recruitment exits, HUD and gate candidate)
 
 Apply over 0.6.7.16.61.10; preserve `LocalClassicArt`. Corrects the authored Gallic producer doorway projection, handles duplicate optional HUD entries without replacing the base, and lifts Gallic gate panels without hiding them. Refresh `hud`, `fidelity`, and `native-access-candidates.json` with the local art manager. See [checkpoint](docs/ck/CK-0.6.7.16.61.11_GALLIC_EXITS_HUD_GATE_CHECKPOINT.md). Unity/.NET and final acceptance remain open.

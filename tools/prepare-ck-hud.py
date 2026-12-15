@@ -24,7 +24,7 @@ PORTRAITS = {
     "wagon":"WAGON", "multi":"MULTI", "gaul-city":"GTOWNHALL", "rome-city":"RTOWNHALL",
     "gaul-fortress":"GTOWNHALL", "rome-fortress":"RTOWNHALL",
     "gaul-village":"GHOUSE", "rome-village":"RHOUSE",
-    "gallicoutpost":"GOUTPOST", "romanoutpost":"ROUTPOST", "teuton-camp":"TTENT",
+    "gallicoutpost":"GOUTPOST", "romanoutpost":"ROUTPOST", "teuton-camp":"TTENT", "ruin":"ORACUL",
     "gaul-shipyard":"GSHIPYARD", "rome-shipyard":"RSHIPYARD",
     "teutonarcher":"TEUTONARCHER", "teutonmetal":"TEUTONMETAL", "teutonwolf":"TEUTONWOLF",
     "gaul-barracks":"GBARRACKS", "rome-barracks":"RBARRACKS",

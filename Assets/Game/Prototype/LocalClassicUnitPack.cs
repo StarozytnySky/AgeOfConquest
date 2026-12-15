@@ -200,6 +200,7 @@ namespace Aoc.Prototype
             internal readonly Texture2D Texture;
             internal readonly Material Material;
             internal readonly Vector4[] Frames;
+            internal ClassicBuildingHitMask HitMask;
             private readonly byte[] rowsByMillisecond;
 
             /// <summary>Cache atlas UVs once; no frame metadata allocations during rendering.</summary>
@@ -566,6 +567,9 @@ namespace Aoc.Prototype
                         ? BlendMode.OneMinusSrcAlpha : BlendMode.One));
                 }
                 var clip = new Clip(d,texture,material);
+                if (value.Pixels.Raw && (classIndex==NativeRuinIndex || classIndex==RuinIndex(WorldSeason.Spring) ||
+                    classIndex==RuinIndex(WorldSeason.Autumn) || classIndex==RuinIndex(WorldSeason.Winter)))
+                    clip.HitMask=new ClassicBuildingHitMask(d.width,d.height,value.Pixels.Bytes,value.Pixels.SingleChannel);
                 clips[slot] = clip; bytes += size;
                 if (heroVariant) heroVariantBytes += size; else if (effect) worldEffectBytes += size; else if (projectile) projectileBytes += size; else if (trader) traderBytes += size; else if (teuton) teutonBytes += size; else if (fidelity) fidelityBytes += size; else if (extra) supplementalBytes += size;
                 ResidentCount++;

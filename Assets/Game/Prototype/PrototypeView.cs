@@ -191,7 +191,7 @@ namespace Aoc.Prototype
         private bool NativeFieldRoster => localHud != null && match.ClassicRules && selection.Count > 1 &&
             selectedSettlement < 0 && !HasStructureSelection && (!fieldInventoryOpen || SelectedInventoryUnit()<0);
         private bool NativeEmptyMenu => localHud != null && match.ClassicRules && match.Result == MatchResult.Running &&
-            selection.Count == 0 && selectedSettlement < 0 && !HasStructureSelection && !ShowsStonehenge && !ShowsTeutonCamp && !HasPendingHudTarget;
+            selection.Count == 0 && selectedSettlement < 0 && !HasStructureSelection && !ShowsStonehenge && !ShowsTeutonCamp && !ShowsRuin && !HasPendingHudTarget;
         private ClassicBattleLayout BattleLayout => new ClassicBattleLayout(Screen.width, Screen.height, localHud != null, hudNation == "rome");
         private readonly HashSet<int> selectedIds = new HashSet<int>();
         private GameObject presentationRoot;
@@ -1029,7 +1029,7 @@ namespace Aoc.Prototype
                             if (control) controlGroups.Store(i, selection);
                             else
                             {
-                                selectedSettlement = -1; selectedStructure = -1; selectedStonehenge = -1;
+                                selectedSettlement = -1; selectedStructure = -1; selectedStonehenge = selectedRuin = -1;
                                 TryCancelHudTarget(); formationMenuHero = -1;
                                 controlGroups.Recall(i, selection, id => match.TryGetUnit(id, out UnitState unit) && match.CanControlUnit(0,unit));
                                 match.ExpandHeroSelection(0, selection, selectedIds);
@@ -1263,19 +1263,19 @@ namespace Aoc.Prototype
             }
         }
 
-        /// <summary>Source-backed command icons; the last slot retains access to the existing extended controls.</summary>
+        /// <summary>Source-backed command icons, including the fourth formation and contextual cancellation.</summary>
         private string DirectHeroIcon(int index) => index switch
         {
             0=>"move",1=>"attack",2=>"form-line",3=>"form-block",4=>"form-horse-wings",
             5=>"building-hero-build-catapult",6=>"stand-ground",7=>"patrol",8=>"building-hero-train",9=>"detach",
-            _=>HasPendingHudTarget?"cancel":null
+            _=>HasPendingHudTarget?"cancel":"form-ranged-wings"
         };
 
         private string DirectHeroTitle(int index) => index switch
         {
             0=>L("Move"),1=>L("Attack"),2=>FormationName(HeroFormation.Line),3=>FormationName(HeroFormation.Block),
             4=>FormationName(HeroFormation.HorseWings),5=>L("Build catapult"),6=>L("Stand ground"),
-            7=>L("Patrol"),8=>L("Train"),9=>L("Detach"),_=>HasPendingHudTarget?L("Cancel command"):L("More")
+            7=>L("Patrol"),8=>L("Train"),9=>L("Detach"),_=>HasPendingHudTarget?L("Cancel command"):FormationName(HeroFormation.RangedWings)
         };
 
         private bool DirectHeroEnabled(int index,int hero) => index switch
@@ -1291,7 +1291,7 @@ namespace Aoc.Prototype
         {
             if (index==10)
             {
-                if (!TryCancelHudTarget()) formationMenuHero=hero;
+                if (!TryCancelHudTarget()) match.QueueHeroFormation(0,hero,HeroFormation.RangedWings);
                 return;
             }
             TryCancelHudTarget();
@@ -1428,6 +1428,7 @@ namespace Aoc.Prototype
         private bool CommandVisible(int index, bool military, bool tactical, bool hero, bool mules)
         {
             if (DirectClassicHeroBar) return (uint)index<ClassicBattleLayout.CommandCount;
+            if (UsesNativeContextCommands && (ShowsRuin || ShowsTeutonCamp) && !renderDiagnostics) return index==(int)BattleCommand.Map;
             if (UsesNativeContextCommands && !NativeUtilityVisible(index, renderDiagnostics)) return false;
             if (!ContextSensitiveCommand(index)) return true;
             if (index == (int)BattleCommand.Roster && match.ClassicRules && HasPendingHudTarget) return true;
@@ -1728,7 +1729,7 @@ namespace Aoc.Prototype
             if (next<0) next=forward?first:last;
             if (next<0 || !match.TryGetUnit(next,out UnitState hero)) return;
             TryCancelHudTarget(); ClearHolderSelection(); ClearItemTarget();
-            selectedSettlement=selectedStructure=selectedTeutonCamp=selectedStonehenge=-1;
+            selectedSettlement=selectedStructure=selectedTeutonCamp=selectedStonehenge=selectedRuin=-1;
             selection.Clear(); selectedIds.Clear(); selection.Add(next); selectedIds.Add(next);
             match.ExpandHeroSelection(0,selection,selectedIds);
             tacticalPage=false; formationMenuHero=-1; fieldInventoryOpen=false;
@@ -1753,7 +1754,7 @@ namespace Aoc.Prototype
 
         private void SelectAll()
         {
-            selectedStructure = -1; pendingCatapult = false; pendingRitual = null;
+            selectedStructure = selectedRuin = selectedTeutonCamp = -1; pendingCatapult = false; pendingRitual = null;
             strategicDirty = true;
             selectedSettlement = -1;
             selection.Clear();
@@ -1838,7 +1839,7 @@ namespace Aoc.Prototype
         private void NavigateFromStrategicMap(Vector2 point)
         {
             if (!TryGroundOrderPoint(point,out Position destination)) return;
-            if (selection.Count == 0 && selectedSettlement < 0 && !HasStructureSelection && !ShowsTeutonCamp)
+            if (selection.Count == 0 && selectedSettlement < 0 && !HasStructureSelection && !ShowsTeutonCamp && !ShowsRuin)
             {
                 int site = PickKnownSettlement(point,true);
                 if (site >= 0) selectedSettlement = site;
@@ -1852,7 +1853,7 @@ namespace Aoc.Prototype
             bool click = !forceRectangle && ClassicBattleLayout.IsSelectionClick(dragStart,point);
             fieldInventoryOpen=false;
             ClearHolderSelection();
-            selectedTeutonCamp = -1;
+            selectedTeutonCamp = selectedRuin = -1;
             selectedStonehenge = -1; pendingScoutSite = -1; ClearItemTarget(); pendingLearn = pendingEnter = pendingCapture = pendingExplore = pendingCatapult = false; pendingRitual = null;
             selectedStructure = -1; researchOpen = false;
             if (!additive) { selection.Clear(); selectedSettlement = -1; }
@@ -1894,7 +1895,7 @@ namespace Aoc.Prototype
                     if (!SelectStructureAt(point))
                     {
                         selectedSettlement = PickKnownSettlement(point,true);
-                        if (selectedSettlement < 0) TryPickTeutonCamp(point);
+                        if (selectedSettlement < 0 && !TryPickTeutonCamp(point)) selectedRuin=PickRuin(point);
                     }
                 }
             if (selection.Count > 0) selectedSettlement = -1;
@@ -2394,7 +2395,7 @@ namespace Aoc.Prototype
                 unitViews.Clear(); unitRenderers.Clear(); unitFilters.Clear(); visualMeshIndices.Clear(); selection.Clear(); selectedIds.Clear();
                 moveFeedbackStarted = float.NegativeInfinity;
             moveFeedbackUnit=-1; lastWheelHero=-1; fieldInventoryOpen=false; dragPreviewActive=false; dragSelectionBase.Clear();
-                controlGroups.Clear(); rosterPage = 0; tacticalPage = false; formationMenuHero = -1; pendingTactical = TacticalOrderMode.None; pendingWrath = false; pendingRitual = null; selectedSettlement = armedCommand = -1; minimapDrag = expandedMinimap = false; tooltipCommand = -1; captureRequested = false; pendingTransport = TransportAction.None;
+                controlGroups.Clear(); rosterPage = 0; tacticalPage = false; formationMenuHero = -1; pendingTactical = TacticalOrderMode.None; pendingWrath = false; pendingRitual = null; selectedSettlement = armedCommand = selectedRuin = selectedTeutonCamp = -1; minimapDrag = expandedMinimap = false; tooltipCommand = -1; captureRequested = false; pendingTransport = TransportAction.None;
                 DisposeOwned(ref armyRenderer);
                 DisposeOwned(ref spriteRenderer);
                 if (dynamicObstacle != null) { Destroy(dynamicObstacle); dynamicObstacle = null; }
@@ -2803,7 +2804,7 @@ namespace Aoc.Prototype
             battleHud.Box(layout.Top, "");
             battleHud.Box(layout.Bottom, "");
             bool original = localHud != null;
-            bool hasSelection = selection.Count > 0 || selectedSettlement >= 0 || HasStructureSelection || ShowsStonehenge || ShowsTeutonCamp;
+            bool hasSelection = selection.Count > 0 || selectedSettlement >= 0 || HasStructureSelection || ShowsStonehenge || ShowsTeutonCamp || ShowsRuin;
             if (original)
             {
                 battleHud.NativeStrip(layout.Top, (hasSelection ? localHud.Get(hudNation + "-selected-top") : null) ??
@@ -2871,7 +2872,7 @@ namespace Aoc.Prototype
                     summary = separator >= 0 ? summary.Substring(separator + 3) : "";
                 }
                 bool nativeContextValues = original && !nativeUnitInventory &&
-                    (DrawNativeSettlementPanel(layout) || DrawNativeCargoPanel(layout) || DrawNativeTeutonPanel(layout));
+                    (DrawNativeSettlementPanel(layout) || DrawNativeCargoPanel(layout) || DrawNativeTeutonPanel(layout) || DrawNativeRuinPanel(layout));
                 if (nativeUnitInventory && match.TryGetUnit(inventoryUnit,out UnitState heroUnit))
                 {
                     DrawNativeCombatValues(layout,heroUnit,selectedHero >= 0);
@@ -2979,11 +2980,14 @@ namespace Aoc.Prototype
                 }
                 else if (nativeContextValues)
                 {
-                    Rect status = NativeStatusRect(layout);
-                    battleHud.Box(status, "");
-                    battleHud.Label(new Rect(status.x+3*scale,status.y,status.width-6*scale,19*scale),
-                        summary + " | " + SelectedContextStatus(),12*scale);
-                    battleHud.Label(new Rect(status.x+3*scale,status.y+19*scale,status.width-6*scale,19*scale),detail,12*scale);
+                    if (renderDiagnostics)
+                    {
+                        Rect status = NativeStatusRect(layout);
+                        battleHud.Box(status, "");
+                        battleHud.Label(new Rect(status.x+3*scale,status.y,status.width-6*scale,19*scale),
+                            summary + " | " + SelectedContextStatus(),12*scale);
+                        battleHud.Label(new Rect(status.x+3*scale,status.y+19*scale,status.width-6*scale,19*scale),detail,12*scale);
+                    }
                 }
                 else if (NativeFieldRoster && targetingHint == null)
                 {
@@ -3032,6 +3036,7 @@ namespace Aoc.Prototype
                     (formationCommands && i < 4 && match.GetHeroFormation(0,selectedHero) == FormationCommand(i)));
                 if (directHeroBar) active=enabled && (armedCommand==i ||
                     i>=2 && i<=4 && match.GetHeroFormation(0,selectedHero)==FormationCommand(i-2) ||
+                     i==10 && !HasPendingHudTarget && match.GetHeroFormation(0,selectedHero)==HeroFormation.RangedWings ||
                     i==0 && pendingTactical==TacticalOrderMode.Move || i==1 && pendingTactical==TacticalOrderMode.AttackMove ||
                     i==5 && pendingCatapult || i==7 && pendingTactical==TacticalOrderMode.Patrol);
                 battleHud.Box(slot, "", false, active);
@@ -3212,6 +3217,11 @@ namespace Aoc.Prototype
         private string SelectionSummary(out string portrait, out float healthFraction, out string progression)
         {
             portrait = ""; healthFraction = -1; progression = "";
+            if (ShowsRuin)
+            {
+                portrait = "ruin";
+                return L("Ruins");
+            }
             if (ShowsTeutonCamp)
             {
                 portrait = "teuton-camp";

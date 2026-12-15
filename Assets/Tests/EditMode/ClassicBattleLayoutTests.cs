@@ -472,6 +472,21 @@ namespace Aoc.Tests
             Assert.That(float.IsPositiveInfinity(ClassicBattleLayout.UnitBodyPickDistance(body,new Vector2(85,80))),Is.True);
         }
 
+        /// <summary>Canonical RGBA and alpha-only atlas masks agree on transparent body pixels.</summary>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void RuinRawAtlasHitMaskUsesAlpha(bool singleChannel)
+        {
+            byte[] alpha={0,114,115,254};
+            byte[] pixels=singleChannel?alpha:new byte[]{255,255,255,0,255,255,255,114,255,255,255,115,255,255,255,254};
+            var mask=new ClassicBuildingHitMask(2,2,pixels,singleChannel);
+            var frame=new Vector4(.25f,.25f,.5f,.5f);
+            Assert.That(mask.Contains(frame,new Vector2(.1f,.1f)),Is.False);
+            Assert.That(mask.Contains(frame,new Vector2(.9f,.1f)),Is.False);
+            Assert.That(mask.Contains(frame,new Vector2(.1f,.9f)),Is.True);
+            Assert.That(mask.Contains(frame,new Vector2(.9f,.9f)),Is.True);
+        }
+
         [Test]
         public void EveryCommandHasAnOriginalIcon()
         {
