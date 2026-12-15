@@ -4519,38 +4519,6 @@
       "sourceSha256": "958c3329dd3adf1cc7aa477eac256a222a902224a62fb9a4a0cca25df2c5fb06"
     },
     {
-      "id": "portrait-gallicoutpost",
-      "width": 65,
-      "height": 76,
-      "sha256": "a4dfa5d3475cfffe9f64667c3062002490abf5b134383c45b478bb3b7fbd3ab7",
-      "source": "INTERFACE\\ICONS\\GOUTPOST.BMP",
-      "sourceSha256": "9bd22922b851b5cac7a20eaa448542e0cc0c0d73a959992f54dd4348fd56ba57"
-    },
-    {
-      "id": "portrait-romanoutpost",
-      "width": 65,
-      "height": 76,
-      "sha256": "70cc08d0b6b68084c826cac8f5b2d0ff47f15d42f43c37b814a2687f276e7933",
-      "source": "INTERFACE\\ICONS\\ROUTPOST.BMP",
-      "sourceSha256": "d480358bb072f1758184c0656d3da75014713bfaffca883d5726c0eb0ae7c789"
-    },
-    {
-      "id": "portrait-gaul-shipyard",
-      "width": 65,
-      "height": 76,
-      "sha256": "b7d026a576b293ac01e5a0868dfc9cdd7005c27a20867573a34c47ee58e01c25",
-      "source": "INTERFACE\\ICONS\\GSHIPYARD.BMP",
-      "sourceSha256": "bbb35d9e8de87cc8987afb8e36366f2ab201bfc743408ade299a294f72cc2801"
-    },
-    {
-      "id": "portrait-rome-shipyard",
-      "width": 65,
-      "height": 76,
-      "sha256": "60e66be1951da907c9bdb0e7b2dede07713c70ae02b121d5795c0f2085a8b081",
-      "source": "INTERFACE\\ICONS\\RSHIPYARD.BMP",
-      "sourceSha256": "81bb19b4561c227aa2087ff68133ab773000dbe7de4ddff8a5271104c7272c85"
-    },
-    {
       "id": "portrait-stonehenge",
       "width": 65,
       "height": 76,

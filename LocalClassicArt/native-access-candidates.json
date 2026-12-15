@@ -23,12 +23,18 @@
         {
           "sourceId": 55,
           "className": "garena2",
-          "points": []
+          "points": [
+            1365,
+            14611
+          ]
         },
         {
           "sourceId": 58,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            2128,
+            14708
+          ]
         },
         {
           "sourceId": 64,
@@ -182,12 +188,18 @@
         {
           "sourceId": 222,
           "className": "garena2",
-          "points": []
+          "points": [
+            14805,
+            2067
+          ]
         },
         {
           "sourceId": 226,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            15568,
+            2164
+          ]
         },
         {
           "sourceId": 231,
@@ -562,12 +574,18 @@
         {
           "sourceId": 464,
           "className": "garena2",
-          "points": []
+          "points": [
+            10837,
+            4115
+          ]
         },
         {
           "sourceId": 467,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            11600,
+            4212
+          ]
         },
         {
           "sourceId": 473,
@@ -818,7 +836,10 @@
         {
           "sourceId": 701,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            8112,
+            5573
+          ]
         },
         {
           "sourceId": 707,
@@ -853,7 +874,10 @@
         {
           "sourceId": 715,
           "className": "garena1",
-          "points": []
+          "points": [
+            8085,
+            6070
+          ]
         },
         {
           "sourceId": 759,
@@ -1191,12 +1215,18 @@
         {
           "sourceId": 236,
           "className": "garena2",
-          "points": []
+          "points": [
+            14677,
+            1171
+          ]
         },
         {
           "sourceId": 248,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            15440,
+            1268
+          ]
         },
         {
           "sourceId": 252,
@@ -1636,7 +1666,10 @@
         {
           "sourceId": 374,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            10544,
+            12229
+          ]
         },
         {
           "sourceId": 380,
@@ -1671,7 +1704,10 @@
         {
           "sourceId": 388,
           "className": "garena1",
-          "points": []
+          "points": [
+            10517,
+            12726
+          ]
         },
         {
           "sourceId": 409,
@@ -1750,7 +1786,10 @@
         {
           "sourceId": 485,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            2864,
+            12613
+          ]
         },
         {
           "sourceId": 496,
@@ -1785,7 +1824,10 @@
         {
           "sourceId": 498,
           "className": "garena1",
-          "points": []
+          "points": [
+            2837,
+            13110
+          ]
         },
         {
           "sourceId": 522,
@@ -2054,7 +2096,10 @@
         {
           "sourceId": 153,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            4912,
+            1349
+          ]
         },
         {
           "sourceId": 164,
@@ -2089,7 +2134,10 @@
         {
           "sourceId": 166,
           "className": "garena1",
-          "points": []
+          "points": [
+            4885,
+            1846
+          ]
         },
         {
           "sourceId": 190,
@@ -2160,12 +2208,18 @@
         {
           "sourceId": 263,
           "className": "garena2",
-          "points": []
+          "points": [
+            11093,
+            1299
+          ]
         },
         {
           "sourceId": 266,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            11856,
+            1396
+          ]
         },
         {
           "sourceId": 272,
@@ -2268,12 +2322,18 @@
         {
           "sourceId": 369,
           "className": "garena2",
-          "points": []
+          "points": [
+            2517,
+            14739
+          ]
         },
         {
           "sourceId": 381,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            3280,
+            14836
+          ]
         },
         {
           "sourceId": 386,
@@ -2763,12 +2823,18 @@
         {
           "sourceId": 554,
           "className": "garena2",
-          "points": []
+          "points": [
+            29909,
+            24467
+          ]
         },
         {
           "sourceId": 566,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            30672,
+            24564
+          ]
         },
         {
           "sourceId": 571,
@@ -2813,12 +2879,18 @@
         {
           "sourceId": 607,
           "className": "garena2",
-          "points": []
+          "points": [
+            29909,
+            30867
+          ]
         },
         {
           "sourceId": 619,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            30672,
+            30964
+          ]
         },
         {
           "sourceId": 624,
@@ -2874,7 +2946,10 @@
         {
           "sourceId": 669,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            22576,
+            4421
+          ]
         },
         {
           "sourceId": 680,
@@ -2909,7 +2984,10 @@
         {
           "sourceId": 682,
           "className": "garena1",
-          "points": []
+          "points": [
+            22549,
+            4918
+          ]
         },
         {
           "sourceId": 705,
@@ -2985,7 +3063,10 @@
         {
           "sourceId": 783,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            31536,
+            1477
+          ]
         },
         {
           "sourceId": 789,
@@ -3020,7 +3101,10 @@
         {
           "sourceId": 797,
           "className": "garena1",
-          "points": []
+          "points": [
+            31509,
+            1974
+          ]
         },
         {
           "sourceId": 819,
@@ -3554,7 +3638,10 @@
         {
           "sourceId": 149,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            3120,
+            1221
+          ]
         },
         {
           "sourceId": 155,
@@ -3589,7 +3676,10 @@
         {
           "sourceId": 163,
           "className": "garena1",
-          "points": []
+          "points": [
+            3093,
+            1718
+          ]
         },
         {
           "sourceId": 184,
@@ -3602,12 +3692,18 @@
         {
           "sourceId": 199,
           "className": "garena2",
-          "points": []
+          "points": [
+            1493,
+            13587
+          ]
         },
         {
           "sourceId": 203,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            2256,
+            13684
+          ]
         },
         {
           "sourceId": 208,
@@ -3655,12 +3751,18 @@
         {
           "sourceId": 248,
           "className": "garena2",
-          "points": []
+          "points": [
+            1493,
+            9363
+          ]
         },
         {
           "sourceId": 260,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            2256,
+            9460
+          ]
         },
         {
           "sourceId": 265,
@@ -4075,12 +4177,18 @@
         {
           "sourceId": 135,
           "className": "garena2",
-          "points": []
+          "points": [
+            1365,
+            915
+          ]
         },
         {
           "sourceId": 147,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            2128,
+            1012
+          ]
         },
         {
           "sourceId": 151,
@@ -4198,7 +4306,10 @@
         {
           "sourceId": 258,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            1584,
+            14789
+          ]
         },
         {
           "sourceId": 264,
@@ -4233,7 +4344,10 @@
         {
           "sourceId": 272,
           "className": "garena1",
-          "points": []
+          "points": [
+            1557,
+            15286
+          ]
         },
         {
           "sourceId": 293,
@@ -4647,12 +4761,18 @@
         {
           "sourceId": 113,
           "className": "garena2",
-          "points": []
+          "points": [
+            12245,
+            13459
+          ]
         },
         {
           "sourceId": 125,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            13008,
+            13556
+          ]
         },
         {
           "sourceId": 130,
@@ -4758,12 +4878,18 @@
         {
           "sourceId": 223,
           "className": "garena2",
-          "points": []
+          "points": [
+            1621,
+            2963
+          ]
         },
         {
           "sourceId": 235,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            2384,
+            3060
+          ]
         },
         {
           "sourceId": 239,
@@ -4877,7 +5003,10 @@
         {
           "sourceId": 343,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            7984,
+            7237
+          ]
         },
         {
           "sourceId": 354,
@@ -4912,7 +5041,10 @@
         {
           "sourceId": 356,
           "className": "garena1",
-          "points": []
+          "points": [
+            7957,
+            7734
+          ]
         },
         {
           "sourceId": 380,
@@ -5182,7 +5314,10 @@
         {
           "sourceId": 22,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            11184,
+            12485
+          ]
         },
         {
           "sourceId": 28,
@@ -5217,7 +5352,10 @@
         {
           "sourceId": 36,
           "className": "garena1",
-          "points": []
+          "points": [
+            11157,
+            12982
+          ]
         },
         {
           "sourceId": 57,
@@ -5360,12 +5498,18 @@
         {
           "sourceId": 191,
           "className": "garena2",
-          "points": []
+          "points": [
+            6997,
+            4115
+          ]
         },
         {
           "sourceId": 194,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            7760,
+            4212
+          ]
         },
         {
           "sourceId": 200,
@@ -5418,7 +5562,10 @@
         {
           "sourceId": 247,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            2352,
+            4165
+          ]
         },
         {
           "sourceId": 258,
@@ -5453,7 +5600,10 @@
         {
           "sourceId": 260,
           "className": "garena1",
-          "points": []
+          "points": [
+            2325,
+            4662
+          ]
         },
         {
           "sourceId": 285,
@@ -5798,12 +5948,18 @@
         {
           "sourceId": 220,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            1749,
+            4132
+          ]
         },
         {
           "sourceId": 226,
           "className": "garena2",
-          "points": []
+          "points": [
+            651,
+            4481
+          ]
         },
         {
           "sourceId": 232,
@@ -5881,7 +6037,10 @@
         {
           "sourceId": 100,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            12976,
+            13253
+          ]
         },
         {
           "sourceId": 106,
@@ -5916,7 +6075,10 @@
         {
           "sourceId": 114,
           "className": "garena1",
-          "points": []
+          "points": [
+            12949,
+            13750
+          ]
         },
         {
           "sourceId": 136,
@@ -5969,12 +6131,18 @@
         {
           "sourceId": 167,
           "className": "garena2",
-          "points": []
+          "points": [
+            1753,
+            14897
+          ]
         },
         {
           "sourceId": 168,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            2678,
+            14922
+          ]
         },
         {
           "sourceId": 190,
@@ -5995,7 +6163,10 @@
         {
           "sourceId": 207,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            10416,
+            8773
+          ]
         },
         {
           "sourceId": 218,
@@ -6030,7 +6201,10 @@
         {
           "sourceId": 220,
           "className": "garena1",
-          "points": []
+          "points": [
+            10389,
+            9270
+          ]
         },
         {
           "sourceId": 243,
@@ -6176,7 +6350,10 @@
         {
           "sourceId": 376,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            6979,
+            10591
+          ]
         },
         {
           "sourceId": 384,
@@ -6211,7 +6388,10 @@
         {
           "sourceId": 394,
           "className": "garena1",
-          "points": []
+          "points": [
+            6940,
+            11604
+          ]
         },
         {
           "sourceId": 417,
@@ -6679,12 +6859,18 @@
         {
           "sourceId": 346,
           "className": "garena2",
-          "points": []
+          "points": [
+            1109,
+            1171
+          ]
         },
         {
           "sourceId": 358,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            1872,
+            1268
+          ]
         },
         {
           "sourceId": 362,
@@ -6732,12 +6918,18 @@
         {
           "sourceId": 400,
           "className": "garena2",
-          "points": []
+          "points": [
+            981,
+            14483
+          ]
         },
         {
           "sourceId": 412,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            1744,
+            14580
+          ]
         },
         {
           "sourceId": 417,
@@ -7203,7 +7395,10 @@
         {
           "sourceId": 1006,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            1712,
+            1349
+          ]
         },
         {
           "sourceId": 1017,
@@ -7238,7 +7433,10 @@
         {
           "sourceId": 1019,
           "className": "garena1",
-          "points": []
+          "points": [
+            1685,
+            1846
+          ]
         },
         {
           "sourceId": 1043,
@@ -7422,12 +7620,18 @@
         {
           "sourceId": 230,
           "className": "garena2",
-          "points": []
+          "points": [
+            1365,
+            14355
+          ]
         },
         {
           "sourceId": 233,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            2128,
+            14452
+          ]
         },
         {
           "sourceId": 239,
@@ -7475,12 +7679,18 @@
         {
           "sourceId": 279,
           "className": "garena2",
-          "points": []
+          "points": [
+            13269,
+            13459
+          ]
         },
         {
           "sourceId": 291,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            14032,
+            13556
+          ]
         },
         {
           "sourceId": 296,
@@ -7533,7 +7743,10 @@
         {
           "sourceId": 342,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            5296,
+            1989
+          ]
         },
         {
           "sourceId": 348,
@@ -7568,7 +7781,10 @@
         {
           "sourceId": 356,
           "className": "garena1",
-          "points": []
+          "points": [
+            5269,
+            2486
+          ]
         },
         {
           "sourceId": 374,
@@ -7835,12 +8051,18 @@
         {
           "sourceId": 717,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            8163,
+            6311
+          ]
         },
         {
           "sourceId": 718,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            8124,
+            6850
+          ]
         },
         {
           "sourceId": 720,
@@ -7853,12 +8075,18 @@
         {
           "sourceId": 728,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            10189,
+            8605
+          ]
         },
         {
           "sourceId": 729,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            10722,
+            8827
+          ]
         },
         {
           "sourceId": 731,
@@ -8054,7 +8282,10 @@
         {
           "sourceId": 132,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            9520,
+            2117
+          ]
         },
         {
           "sourceId": 143,
@@ -8089,7 +8320,10 @@
         {
           "sourceId": 145,
           "className": "garena1",
-          "points": []
+          "points": [
+            9493,
+            2614
+          ]
         },
         {
           "sourceId": 169,
@@ -8165,7 +8399,10 @@
         {
           "sourceId": 244,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            3248,
+            13125
+          ]
         },
         {
           "sourceId": 255,
@@ -8200,7 +8437,10 @@
         {
           "sourceId": 257,
           "className": "garena1",
-          "points": []
+          "points": [
+            3221,
+            13622
+          ]
         },
         {
           "sourceId": 282,
@@ -8275,12 +8515,18 @@
         {
           "sourceId": 354,
           "className": "garena2",
-          "points": []
+          "points": [
+            2005,
+            8211
+          ]
         },
         {
           "sourceId": 358,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            2768,
+            8308
+          ]
         },
         {
           "sourceId": 363,
@@ -8333,7 +8579,10 @@
         {
           "sourceId": 412,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            14128,
+            1989
+          ]
         },
         {
           "sourceId": 418,
@@ -8368,7 +8617,10 @@
         {
           "sourceId": 426,
           "className": "garena1",
-          "points": []
+          "points": [
+            14101,
+            2486
+          ]
         },
         {
           "sourceId": 463,
@@ -8560,12 +8812,18 @@
         {
           "sourceId": 70,
           "className": "garena2",
-          "points": []
+          "points": [
+            8917,
+            14611
+          ]
         },
         {
           "sourceId": 74,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            9680,
+            14708
+          ]
         },
         {
           "sourceId": 79,
@@ -8678,12 +8936,18 @@
         {
           "sourceId": 184,
           "className": "garena2",
-          "points": []
+          "points": [
+            14677,
+            2067
+          ]
         },
         {
           "sourceId": 187,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            15440,
+            2164
+          ]
         },
         {
           "sourceId": 193,
@@ -8979,7 +9243,10 @@
         {
           "sourceId": 470,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            2864,
+            28869
+          ]
         },
         {
           "sourceId": 476,
@@ -9014,7 +9281,10 @@
         {
           "sourceId": 484,
           "className": "garena1",
-          "points": []
+          "points": [
+            2837,
+            29366
+          ]
         },
         {
           "sourceId": 506,
@@ -9100,7 +9370,10 @@
         {
           "sourceId": 582,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            31408,
+            14917
+          ]
         },
         {
           "sourceId": 593,
@@ -9135,7 +9408,10 @@
         {
           "sourceId": 595,
           "className": "garena1",
-          "points": []
+          "points": [
+            31381,
+            15414
+          ]
         },
         {
           "sourceId": 619,
@@ -9213,12 +9489,18 @@
         {
           "sourceId": 689,
           "className": "garena2",
-          "points": []
+          "points": [
+            28757,
+            2963
+          ]
         },
         {
           "sourceId": 701,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            29520,
+            3060
+          ]
         },
         {
           "sourceId": 705,
@@ -9329,7 +9611,10 @@
         {
           "sourceId": 810,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            1840,
+            15813
+          ]
         },
         {
           "sourceId": 816,
@@ -9364,7 +9649,10 @@
         {
           "sourceId": 824,
           "className": "garena1",
-          "points": []
+          "points": [
+            1813,
+            16310
+          ]
         },
         {
           "sourceId": 845,
@@ -10168,7 +10456,10 @@
         {
           "sourceId": 373,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            8240,
+            14405
+          ]
         },
         {
           "sourceId": 378,
@@ -10221,7 +10512,10 @@
         {
           "sourceId": 427,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            2384,
+            1652
+          ]
         },
         {
           "sourceId": 438,
@@ -10412,7 +10706,10 @@
         {
           "sourceId": 85,
           "className": "garena2",
-          "points": []
+          "points": [
+            4953,
+            1803
+          ]
         },
         {
           "sourceId": 86,
@@ -10455,7 +10752,10 @@
         {
           "sourceId": 94,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            5558,
+            2962
+          ]
         },
         {
           "sourceId": 95,
@@ -10528,7 +10828,10 @@
         {
           "sourceId": 115,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            2448,
+            4854
+          ]
         },
         {
           "sourceId": 118,
@@ -10555,7 +10858,10 @@
         {
           "sourceId": 120,
           "className": "garena1",
-          "points": []
+          "points": [
+            2614,
+            5591
+          ]
         },
         {
           "sourceId": 129,
@@ -10784,12 +11090,18 @@
         {
           "sourceId": 332,
           "className": "garena2",
-          "points": []
+          "points": [
+            14165,
+            14355
+          ]
         },
         {
           "sourceId": 335,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            14928,
+            14452
+          ]
         },
         {
           "sourceId": 341,
@@ -10845,7 +11157,10 @@
         {
           "sourceId": 391,
           "className": "gbarracks",
-          "points": []
+          "points": [
+            15024,
+            1733
+          ]
         },
         {
           "sourceId": 397,
@@ -10880,7 +11195,10 @@
         {
           "sourceId": 405,
           "className": "garena1",
-          "points": []
+          "points": [
+            14997,
+            2230
+          ]
         },
         {
           "sourceId": 426,
