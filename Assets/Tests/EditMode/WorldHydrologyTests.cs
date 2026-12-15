@@ -68,6 +68,28 @@ namespace Aoc.Tests
             }
         }
 
+        /// <summary>Classic infantry can use generated shallows without changing the dry road mask.</summary>
+        [Test]
+        public void ClassicLandMaskSeparatesShallowsFromDryRoads()
+        {
+            var terrain = new ProceduralTerrain(WorldLayout.FromScale(2), 1729, MapFamily.Island);
+            var roads = new WorldRoads(new WorldVegetation(terrain));
+            var dry = roads.CreateNavigation();
+            var classic = roads.CreateClassicNavigation();
+            int shallow = 0, deep = 0;
+            for (int z = 0; z < terrain.Rows; z++)
+                for (int x = 0; x < terrain.Columns; x++)
+                {
+                    if (terrain.SurfaceAt(x, z) != TerrainSurface.Water) continue;
+                    Assert.That(dry.IsBlocked(x,z), Is.True);
+                    if (terrain.Hydrology.DepthAt(x,z) < WorldHydrology.DeepWaterDepth)
+                    { Assert.That(classic.IsBlocked(x,z), Is.False); shallow++; }
+                    else { Assert.That(classic.IsBlocked(x,z), Is.True); deep++; }
+                }
+            Assert.That(shallow, Is.GreaterThan(0));
+            Assert.That(deep, Is.GreaterThan(0));
+        }
+
         /// <summary>Deep draft rejects shallow water, and masks do not share mutable state.</summary>
         [Test]
         public void DraftFiltersShallows()

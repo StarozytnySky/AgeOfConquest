@@ -22,6 +22,25 @@ namespace Aoc.Tests
             Assert.That(grid.IsWalkable(new Position(Match.HalfWidth + 1, 0)), Is.False);
         }
 
+        /// <summary>Classic route smoothing keeps a clear intermediate segment rather than cutting across a wall.</summary>
+        [Test]
+        public void ClassicRouteSmoothingRetainsCollisionSafeWaypoint()
+        {
+            var mask = new bool[NavigationGrid.Columns * NavigationGrid.Rows];
+            mask[10 * NavigationGrid.Columns + 10] = true;
+            var grid = new NavigationGrid(mask);
+            Position from = grid.GetCellCenter(8,10), goal = grid.GetCellCenter(12,10);
+            Assert.That(grid.HasDirectRoute(from,goal), Is.False);
+            var hint = new NavigationGrid.RouteHint();
+            grid.BeginTick();
+            Assert.That(grid.TryGetWaypointForTick(from,goal,1,ref hint,out Position waypoint,out _,true), Is.True);
+            Assert.That(grid.HasDirectRoute(from,waypoint), Is.True);
+            Assert.That(hint.Smoothed, Is.True);
+            Position intermediate = new Position((from.X + waypoint.X)/2,(from.Z + waypoint.Z)/2);
+            Assert.That(grid.TryGetWaypointForTick(intermediate,goal,1,ref hint,out Position retained,out _,true), Is.True);
+            Assert.That(retained, Is.EqualTo(waypoint));
+        }
+
         /// <summary>Static regions reject isolated terrain and do not become stale when dynamic obstacles change.</summary>
         [Test]
         public void StaticConnectivitySurvivesDynamicChanges()

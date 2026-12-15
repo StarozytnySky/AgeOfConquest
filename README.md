@@ -1,3 +1,11 @@
+# Age of Conquest — 0.6.7.16.44 Classic movement rework I (candidate)
+
+Ordinary selected units now move without a hero-style assembly barrier. Land routing can plan approaches to friendly automatic gates without changing physical collision, and skips a bounded number of grid turns when the segment remains clear. Classic land masks distinguish shallow water from deep water. Hero formation, direction-dependent speed, and local collision fidelity remain open.
+
+Apply over 0.6.7.16.43.3; preserve `LocalClassicArt`. Run `py -3 tools/run-classic-acceptance.py --tests-only` with Unity closed, then perform the movement playtests in [docs/ck/CK-0.6.7.16.44_MOVEMENT_REWORK_CHECKPOINT.md](docs/ck/CK-0.6.7.16.44_MOVEMENT_REWORK_CHECKPOINT.md). This is a candidate, not an accepted reproduction of the original engine.
+
+## Previous candidate — 0.6.7.16.43.3
+
 # Age of Conquest — 0.6.7.16.43.3 Classic production and cancellation (candidate)
 
 Recruit from the selected building, see production countdown and queue size on its command icon, and click the pending icon to cancel. Shift-click retains multiple barracks recruitment. Unfinished arena work with no authored exit uses a bounded provisional free cell rather than silently waiting forever where a local free cell exists.

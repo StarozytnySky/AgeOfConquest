@@ -353,19 +353,14 @@ namespace Aoc.Tests
         }
 
         /// <summary>Verify the relative slots during actual displacement, not just at arrival.</summary>
-        [TestCase(true)]
-        [TestCase(false)]
-        public void FormationMaintainsOffsetsDuringMarch(bool heroSquad)
+        [Test]
+        public void HeroFormationMaintainsOffsetsDuringMarch()
         {
             using var match = new Match(classicRules: true);
-            int[] ids = heroSquad ? new[] { 0, 1, 2, 3 } : new[] { 1, 2, 3 };
-            if (heroSquad)
-            {
-                match.QueueHeroAttach(0, 0, new[] { 1, 2, 3 });
-                match.QueueHeroFormation(0, 0, HeroFormation.Line);
-                match.QueueHeroMove(0, 0, new Position(-12000, 6000));
-            }
-            else match.QueueFormationMove(0, ids, new Position(-12000, 6000));
+            int[] ids = { 0, 1, 2, 3 };
+            match.QueueHeroAttach(0, 0, new[] { 1, 2, 3 });
+            match.QueueHeroFormation(0, 0, HeroFormation.Line);
+            match.QueueHeroMove(0, 0, new Position(-12000, 6000));
             Position previous = match.UnitAt(ids[0]).Position;
             int coherentSteps = 0;
             for (int tick = 0; tick < 160; tick++)
@@ -387,6 +382,24 @@ namespace Aoc.Tests
                 previous = leader.Position;
             }
             Assert.That(coherentSteps, Is.GreaterThan(10));
+        }
+
+        /// <summary>Ordinary selections move independently instead of waiting for an assembled hero-style march.</summary>
+        [Test]
+        public void OrdinarySelectionStartsMovingWithoutAssembly()
+        {
+            using var match = new Match(classicRules: true);
+            int[] ids = { 1, 2, 3 };
+            var starts = new Position[ids.Length];
+            for (int i = 0; i < ids.Length; i++) starts[i] = match.UnitAt(ids[i]).Position;
+            Assert.That(match.QueueFormationMove(0, ids, new Position(-12000, 6000)), Is.True);
+            match.Step();
+            for (int i = 0; i < ids.Length; i++)
+            {
+                Assert.That(match.TryGetUnit(ids[i], out UnitState unit), Is.True);
+                Assert.That(unit.SquadMoveSpeed, Is.Zero);
+                Assert.That(unit.Position, Is.Not.EqualTo(starts[i]));
+            }
         }
 
         /// <summary>A newer individual order overrides a temporary march without detaching the soldier.</summary>

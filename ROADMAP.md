@@ -1,7 +1,22 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.16.43.3 (Classic production and cancellation candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.7.16.44 (Classic movement rework I candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
+
+**0.6.7.16.44 — Classic Movement Rework I (priority before further HUD work):** Native script/configuration audit and 22-map pass-grid review. Candidate changes to conditional gate routing, land shallows, ordinary group orders and bounded waypoint smoothing. No claim of original engine implementation parity. See `docs/ck/CK-0.6.7.16.44_MOVEMENT_REWORK_CHECKPOINT.md`.
+
+| Movement closeout | State | Remaining acceptance |
+|---|---|---|
+| M01 Automatic gates | Candidate implemented | One-click passage, multiple gates, hostile presence, manual closure, occupied exits |
+| M02 Route steering | Partial | Bounded clear waypoint smoothing implemented; direction-independent speed, turn timing and path selection need native measurement |
+| M03 Terrain traversal | Candidate land mask | Original shallow/deep crossing tests; naval shallows, slopes and speed rules open |
+| M04 Ordinary selection | Candidate implemented | All units start independently; new orders, slot allocation, attack-move and mixed selections |
+| M05 Hero formations | Open | Native FormSetupAndMoveTo / FormKeepMoving behaviour, offsets, arrival and assembly |
+| M06 Local collision | Open | Unit radii, congestion, opposing flows, narrow passages, yielding |
+| M07 Movement fidelity | Open | Original-versus-candidate recordings, managed and Unity tests |
+| M08 Scale | Open | 5k/10k/20k full-world gameplay and rendering benchmarks; determinism and allocation review |
+
+The full in-game HUD overhaul is postponed until movement behaviour is playable. Existing Classic release and Remastered HD gates remain unchanged.
 
 **0.6.7.16.43.3 — Classic Production & Cancellation:** H01/H02/H03, A04, 0.6.6 — Actual service-building recruitment origin; bounded arena exit fallback when no authored candidate is available; preserve the source-backed direct holder fallback for genuinely unavailable barracks/temple exits. Command-specific countdown, queued count and progress; deterministic cancellation for recruitment, research, timed tavern actions, ship construction and repairs. Existing art unchanged; source refund proportions and exact original exit semantics require confirmation. Regression tests prepared; Unity/.NET and manual acceptance remain open. See `docs/ck/CK-0.6.7.16.43.3_CLASSIC_PRODUCTION_CHECKPOINT.md`.
 

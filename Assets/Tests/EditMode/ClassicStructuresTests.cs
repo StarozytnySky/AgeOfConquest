@@ -7,6 +7,33 @@ namespace Aoc.Tests
 {
     public sealed class ClassicStructuresTests
     {
+        /// <summary>Planning identifies both sides of a removable gate without making the closed panel walkable.</summary>
+        [TestCase(1)]
+        [TestCase(2)]
+        public void ConditionalGateApproachesRespectPhysicalClaims(int scale)
+        {
+            var world = WorldLayout.FromScale(scale);
+            int width = world.Columns(NavigationGrid.CellSize), depth = world.Rows(NavigationGrid.CellSize);
+            int x = width / 2, z = depth / 2;
+            var mask = new bool[width * depth];
+            for (int row = 0; row < depth; row++) if (row != z) mask[row * width + x] = true;
+            var nav = new NavigationGrid(mask, world);
+            var left = nav.GetCellCenter(x - 1, z);
+            var right = nav.GetCellCenter(x + 1, z);
+            var gate = nav.GetCellCenter(x, z);
+            nav.ReplaceDynamicFootprint(1, new[] { z * width + x });
+            Assert.That(nav.PhysicalRegion(left), Is.Not.EqualTo(nav.PhysicalRegion(right)));
+            var approaches = nav.ConditionalGateApproaches(1, gate, NavigationGrid.CellSize * 2);
+            Assert.That(approaches.Count, Is.EqualTo(1));
+            CollectionAssert.AreEquivalent(new[] { left, right }, approaches[0]);
+            Assert.That(nav.IsWalkable(gate), Is.False);
+            nav.ReplaceDynamicFootprint(2, new[] { z * width + x });
+            Assert.That(nav.ConditionalGateApproaches(1, gate, NavigationGrid.CellSize * 2), Is.Empty);
+            nav.ReplaceDynamicFootprint(2, System.Array.Empty<int>());
+            nav.ReplaceDynamicFootprint(1, System.Array.Empty<int>());
+            Assert.That(nav.PhysicalRegion(left), Is.EqualTo(nav.PhysicalRegion(right)));
+        }
+
         /// <summary>Only temporary policies return to automatic at their source-derived deadline.</summary>
         [TestCase(ClassicGateMode.TemporaryOpen, ClassicGateMode.Automatic)]
         [TestCase(ClassicGateMode.TemporaryClosed, ClassicGateMode.Automatic)]

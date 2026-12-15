@@ -35,6 +35,7 @@ namespace Aoc.Simulation
         private readonly int[] slots;
         private readonly int[] queue;
         private int[] staticRegions;
+        private int[] physicalRegions;
         private int nextField;
         private readonly HierarchicalRoutes hierarchy;
         private const int FullFieldBudget = 32;
@@ -49,7 +50,7 @@ namespace Aoc.Simulation
         internal struct RouteHint
         {
             public int Start, Goal, Revision, Next;
-            public bool Valid, Direct;
+            public bool Valid, Direct, Smoothed;
             public Position ExactGoal;
         }
 
@@ -247,6 +248,7 @@ namespace Aoc.Simulation
         private void InvalidateRoutes()
         {
             Revision++;
+            physicalRegions = null;
             for (int i = 0; i < goals.Length; i++) goals[i] = -1;
             for (int i = 0; i < slots.Length; i++) slots[i] = -1;
             nextField = 0;
@@ -380,6 +382,93 @@ namespace Aoc.Simulation
             staticRegions=labels;
         }
 
+        /// <summary>Return the currently connected physical region, or -1 for an invalid position.
+        /// Dynamic gates remain actual obstacles; region labels are invalidated with the route cache.</summary>
+        internal int PhysicalRegion(Position position)
+        {
+            int cell = CellOf(position);
+            if (cell < 0 || blocked[cell]) return -1;
+            if (hierarchy != null) return hierarchy.ComponentOf(cell);
+            if (physicalRegions == null)
+            {
+                physicalRegions = new int[CellCount];
+                Array.Fill(physicalRegions, -1);
+                for (int root = 0; root < CellCount; root++)
+                {
+                    if (blocked[root] || physicalRegions[root] >= 0) continue;
+                    int head = 0, tail = 1;
+                    queue[0] = root; physicalRegions[root] = root;
+                    while (head < tail)
+                    {
+                        int current = queue[head++];
+                        for (int direction = 0; direction < 4; direction++)
+                        {
+                            int neighbor = CardinalNeighbor(current, direction);
+                            if (neighbor < 0 || blocked[neighbor] || physicalRegions[neighbor] >= 0) continue;
+                            physicalRegions[neighbor] = root; queue[tail++] = neighbor;
+                        }
+                    }
+                }
+            }
+            return physicalRegions[cell];
+        }
+
+        /// <summary>Return an orthogonally adjacent cell without crossing a row or map boundary.</summary>
+        private int CardinalNeighbor(int cell, int direction)
+        {
+            int x = cell % WidthCells, z = cell / WidthCells;
+            switch (direction)
+            {
+                case 0: return x > 0 ? cell - 1 : -1;
+                case 1: return x + 1 < WidthCells ? cell + 1 : -1;
+                case 2: return z > 0 ? cell - WidthCells : -1;
+                default: return z + 1 < DepthCells ? cell + WidthCells : -1;
+            }
+        }
+
+        /// <summary>Find physical boundary approaches of each connected part of a removable gate claim.
+        /// A static, legacy or overlapping obstacle never becomes a conditional passage.
+        /// Only approaches within the gate's automatic activation range are returned.
+        /// This method does not modify any collision mask.</summary>
+        internal List<Position[]> ConditionalGateApproaches(int ownerId, Position center, int activationRange)
+        {
+            var groups = new List<Position[]>();
+            if (!dynamicFootprints.TryGetValue(ownerId, out int[] cells) || activationRange <= 0) return groups;
+            var remaining = new HashSet<int>();
+            foreach (int cell in cells)
+                if (blocked[cell] && !staticBlocked[cell] && !legacyDynamic[cell] && footprintCounts[cell] == 1)
+                    remaining.Add(cell);
+            var pending = new Queue<int>();
+            var boundary = new SortedSet<int>();
+            long rangeSquared = (long)activationRange * activationRange;
+            foreach (int seed in cells)
+            {
+                if (!remaining.Remove(seed)) continue;
+                pending.Enqueue(seed); boundary.Clear();
+                while (pending.Count != 0)
+                {
+                    int current = pending.Dequeue();
+                    for (int direction = 0; direction < 4; direction++)
+                    {
+                        int neighbor = CardinalNeighbor(current, direction);
+                        if (neighbor < 0) continue;
+                        if (remaining.Remove(neighbor)) pending.Enqueue(neighbor);
+                        else if (!blocked[neighbor])
+                        {
+                            Position point = GetCellCenter(neighbor % WidthCells, neighbor / WidthCells);
+                            if (point.DistanceSquared(center) <= rangeSquared) boundary.Add(neighbor);
+                        }
+                    }
+                }
+                if (boundary.Count < 2) continue;
+                var approaches = new Position[boundary.Count];
+                int index = 0;
+                foreach (int cell in boundary) approaches[index++] = GetCellCenter(cell % WidthCells, cell / WidthCells);
+                groups.Add(approaches);
+            }
+            return groups;
+        }
+
         /// <summary>Check whether a position lies on the map in an unblocked cell.</summary>
         public bool IsWalkable(Position position)
         {
@@ -428,6 +517,14 @@ namespace Aoc.Simulation
                 return true;
             }
             bool matchingHint = hint.Valid && hint.Start == start && hint.Goal == goal && hint.Revision == Revision;
+            if (preferDirect && hint.Valid && hint.Smoothed && hint.Goal == goal && hint.Revision == Revision &&
+                hint.ExactGoal.Equals(destination))
+            {
+                Position retained = GetCellCenter(hint.Next % WidthCells, hint.Next / WidthCells);
+                if (!from.Equals(retained) && HasDirectRoute(from, retained))
+                { waypoint = retained; return true; }
+                hint.Valid = false; matchingHint = false;
+            }
             if (matchingHint && hint.Direct && preferDirect && hint.ExactGoal.Equals(destination))
             {
                 waypoint = destination;
@@ -467,7 +564,37 @@ namespace Aoc.Simulation
                 else if (z + 1 < DepthCells && Descends(start, start + WidthCells, field)) next = start + WidthCells;
                 if (next < 0) return false;
             }
-            hint = new RouteHint { Valid = true, Start = start, Goal = goal, Revision = Revision, Next = next, ExactGoal = destination };
+            int adjacent = next;
+            // Keep the existing route topology; skip a bounded number of grid turns only when
+            // the entire replacement segment is physically clear. Weighted paths stay unchanged.
+            if (preferDirect && travelCosts == null)
+            {
+                for (int step = 0; step < 6 && next != goal; step++)
+                {
+                    int candidate;
+                    if (hierarchy != null)
+                    {
+                        if (!hierarchy.TryNext(next, goal, laneKey, ref coarseBudget, ref localBudget,
+                            out candidate, out _)) break;
+                    }
+                    else
+                    {
+                        int[] field = GetField(goal);
+                        candidate = -1;
+                        for (int direction = 0; direction < 4; direction++)
+                        {
+                            int neighbor = CardinalNeighbor(next, direction);
+                            if (neighbor >= 0 && Descends(next, neighbor, field)) { candidate = neighbor; break; }
+                        }
+                        if (candidate < 0) break;
+                    }
+                    if (candidate == start || candidate == next ||
+                        !HasDirectRoute(from, GetCellCenter(candidate % WidthCells, candidate / WidthCells))) break;
+                    next = candidate;
+                }
+            }
+            hint = new RouteHint { Valid = true, Smoothed = next != adjacent, Start = start, Goal = goal,
+                Revision = Revision, Next = next, ExactGoal = destination };
             waypoint = GetCellCenter(next % WidthCells, next / WidthCells);
             return true;
         }

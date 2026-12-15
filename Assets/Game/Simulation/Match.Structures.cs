@@ -425,7 +425,7 @@ namespace Aoc.Simulation
                     bool open = mode == ClassicGateMode.Open || mode == ClassicGateMode.TemporaryOpen;
                     if (mode == ClassicGateMode.Automatic)
                     {
-                        int gateRange = HasNativeGatePanel(id) ? (350 * 125 + 4) / 8 : 350 * ReferenceScale;
+                        int gateRange = AutomaticGateRange(id);
                         int presence = useSpatialGrid ? grid.Presence(units, building.Position, gateRange, includeCivilians: true) : StructurePresence(building.Position, gateRange);
                         open = (presence & HostileMask(owner)) == 0 && (presence & GateFriendlyMask(owner)) != 0;
                     }

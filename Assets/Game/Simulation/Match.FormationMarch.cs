@@ -90,7 +90,7 @@ namespace Aoc.Simulation
                 if (!TryMarchUnit(march, pair.Key, out int leaderSlot, out UnitState leader))
                 { finishedMarches.Add(pair.Key); continue; }
                 int count = 1;
-                bool assembling = false, canCoordinate = leader.AttackWindup == 0;
+                bool assembling = false, canCoordinate = leader.AttackWindup == 0 && !gateApproachUnits.Contains(leader.Id);
                 bool arrived = leader.Position.Equals(leader.Destination);
                 Position next = MovementKernel.Advance(movementInput[leaderSlot]);
                 for (int i = 1; i < march.Ids.Length; i++)
@@ -99,7 +99,7 @@ namespace Aoc.Simulation
                     count++;
                     arrived &= member.Position.Equals(member.Destination);
                     if (!canCoordinate) continue;
-                    if (member.AttackWindup > 0) { canCoordinate = false; continue; }
+                    if (member.AttackWindup > 0 || gateApproachUnits.Contains(member.Id)) { canCoordinate = false; continue; }
                     Position currentSlot = MarchSlot(leader, member, leader.Position);
                     if (!member.Position.Equals(currentSlot))
                     {

@@ -26,6 +26,7 @@ namespace Aoc.Simulation
         private readonly Dictionary<int, int[]> local = new Dictionary<int, int[]>();
         private readonly Queue<int> localOrder = new Queue<int>();
         private bool dirty = true;
+        private int[] connectedComponents;
         private struct Portal { public int ToRegion, FromCell, ToCell; }
 
         /// <summary>Allocate reusable topology scratch for the current map.</summary>
@@ -37,7 +38,39 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Invalidate topology and all derived fields after an obstacle edit.</summary>
-        public void Invalidate() { dirty = true; coarse.Clear(); coarseOrder.Clear(); local.Clear(); localOrder.Clear(); }
+        public void Invalidate() { dirty = true; connectedComponents = null; coarse.Clear(); coarseOrder.Clear(); local.Clear(); localOrder.Clear(); }
+
+        /// <summary>Return the physical connected component of a free cell using the existing portal graph.
+        /// The component labels are cached until the collision topology changes.</summary>
+        internal int ComponentOf(int cell)
+        {
+            Prepare();
+            int region = regions[cell];
+            if (region < 0) return -1;
+            if (connectedComponents == null)
+            {
+                connectedComponents = new int[edges.Count];
+                Array.Fill(connectedComponents, -1);
+                for (int root = 0; root < edges.Count; root++)
+                {
+                    if (connectedComponents[root] >= 0) continue;
+                    int head = 0, tail = 1;
+                    queue[0] = root; connectedComponents[root] = root;
+                    while (head < tail)
+                    {
+                        int current = queue[head++];
+                        foreach (Portal portal in edges[current])
+                        {
+                            int neighbor = portal.ToRegion;
+                            if (connectedComponents[neighbor] >= 0) continue;
+                            connectedComponents[neighbor] = root;
+                            queue[tail++] = neighbor;
+                        }
+                    }
+                }
+            }
+            return connectedComponents[region];
+        }
 
         /// <summary>Build exact four-neighbor connected components within each chunk and connect boundary portals.</summary>
         public void Prepare()

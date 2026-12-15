@@ -265,7 +265,7 @@ namespace Aoc.Prototype
     /// <summary>Presentation-only conversion from gameplay surfaces to CK corner masks.</summary>
     internal static class ClassicTerrainCorners
     {
-        internal const int DeepWaterDepth = 2000;
+        internal const int DeepWaterDepth = WorldHydrology.DeepWaterDepth;
 
         /// <summary>Classify wet cells consistently with the chunk water mesh; dry cells use the sand transition layer.</summary>
         internal static int WaterLayer(TerrainSurface surface, int depth) =>

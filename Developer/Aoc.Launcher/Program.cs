@@ -73,13 +73,13 @@ internal static class Program
         var setup = Stopwatch.StartNew();
         var terrain = new ProceduralTerrain(WorldLayout.FromScale(8), 1729, MapFamily.Continent, SettlementDensity.Normal);
         var roads = new WorldRoads(new WorldVegetation(terrain, ForestDensity.Dense));
-        var navigation = roads.CreateNavigation();
+        var navigation = roads.CreateClassicNavigation();
         if (warmupTicks > 0)
         {
             int multiple = players % 2 == 0 ? players : 2 * players;
             int warmupCount = Math.Min(count, 1000);
             warmupCount -= warmupCount % multiple;
-            using var warmup = Match.CreateWorldStress(warmupCount, terrain, roads.CreateNavigation(), classicRoster: true, matchOptions: options);
+            using var warmup = Match.CreateWorldStress(warmupCount, terrain, roads.CreateClassicNavigation(), classicRoster: true, matchOptions: options);
             for (int i = 0; i < warmupTicks && warmup.Result == MatchResult.Running; i++) warmup.Step();
         }
         using var match = Match.CreateWorldStress(count, terrain, navigation, classicRoster: true, matchOptions: options);

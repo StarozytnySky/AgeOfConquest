@@ -151,6 +151,19 @@ namespace Aoc.Simulation
         /// <summary>Build an unweighted land grid. Roads and highlands do not change movement speed or routing costs.</summary>
         public NavigationGrid CreateNavigation() => new NavigationGrid(blocked, Terrain.World);
 
+        /// <summary>Build the Classic runtime land mask, retaining dry road-generation constraints separately.</summary>
+        public NavigationGrid CreateClassicNavigation()
+        {
+            var mask = (bool[])blocked.Clone();
+            for (int z = 0; z < Rows; z++)
+                for (int x = 0; x < Columns; x++)
+                    if (Terrain.SurfaceAt(x, z) == TerrainSurface.Water &&
+                        Terrain.Hydrology.DepthAt(x, z) < WorldHydrology.DeepWaterDepth &&
+                        !Vegetation.BlocksCell(x, z))
+                        mask[z * Columns + x] = false;
+            return new NavigationGrid(mask, Terrain.World);
+        }
+
         /// <summary>Update the closest already-connected site, using stable settlement order for ties.</summary>
         private void UpdateNearest(int id, bool[] joined, long[] nearest, int[] source)
         {

@@ -405,7 +405,7 @@ namespace Aoc.Frontend
                 if (navigation != null || fineLand)
                 {
                     bool blocked;
-                    if (fineLand) blocked = assembly.IsDiagnosticLandBlocked(sx, sy);
+                    if (fineLand) blocked = assembly.IsRuntimeLandBlocked(sx, sy);
                     else
                     {
                         int cellX = sx * navigation.WidthCells / assembly.Source.Width;

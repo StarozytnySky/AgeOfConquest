@@ -464,7 +464,9 @@ namespace Aoc.Prototype
                     else Debug.LogWarning($"Map seed {MapValidation.Seed}: {issue.Code}: {issue.Message}");
                 }
             }
-            navigation = (generatedStress || useNavigation) ? (generatedNavigation ?? Roads?.CreateNavigation() ?? NavigationGrid.CreatePrototype(world)) : null;
+            bool classicLand = generatedStress ? classicRenderBenchmark : stressUnits < 2 && (frontendAttached || useClassicRules);
+            navigation = (generatedStress || useNavigation) ? ((classicLand ? Roads?.CreateClassicNavigation() : null)
+                ?? generatedNavigation ?? Roads?.CreateNavigation() ?? NavigationGrid.CreatePrototype(world)) : null;
             dynamicObstacleEnabled = false;
             IMovementBackend backend = null;
             IUnitStore store = null;

@@ -22,6 +22,7 @@ namespace Aoc.Simulation
         public const int SurfaceLevel = 0;
         public const int MaximumDepth = 5000;
         public const int DefaultDraft = 600;
+        public const int DeepWaterDepth = 2000;
         private readonly WorldLayout world;
         private readonly WaterKind[] kinds;
         private readonly int[] depths, regions;

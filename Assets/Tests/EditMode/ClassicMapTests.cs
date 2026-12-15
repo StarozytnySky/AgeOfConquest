@@ -181,6 +181,20 @@ namespace Aoc.Tests
             Assert.That(grid.GetCellCenter(1,511), Is.EqualTo(new Position(-63625,63875)));
         }
 
+        /// <summary>Shallow water is eligible for infantry only where the original pass mask permits it.</summary>
+        [Test]
+        public void NativeShallowsRespectIndividualPassBits()
+        {
+            var files = NativeAssemblyFiles();
+            files["Terrain.terrain.grid"][20] = 0xc0;
+            files["Terrain.pass.grid"][20] |= 0x10;
+            var assembly = new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n => files[n],6,1));
+            var grid = assembly.CreateFineNavigation();
+            Assert.That(grid.IsBlocked(4,511), Is.True);
+            Assert.That(grid.IsBlocked(5,511), Is.False);
+            Assert.That(grid.IsBlocked(8,511), Is.True);
+        }
+
         /// <summary>The authored path initializes only explicit sites and structures with original inventory values.</summary>
         [Test]
         public void AuthoredMatchDoesNotGenerateStarterObjects()

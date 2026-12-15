@@ -368,6 +368,14 @@ namespace Aoc.Simulation
                 : a+(int)(((long)(c-a)*v+(long)(d-c)*u)/step);
         }
 
+        /// <summary>Candidate infantry rule: unblocked shallow water (source layer 12) is traversable.
+        /// Keep the dry-land diagnostic policy for authored building and port admission.</summary>
+        public bool IsRuntimeLandBlocked(int x, int y)
+        {
+            return Source.Grid(NativeGridLayer.Pass).SampleAt(x,y) != 0 ||
+                Source.Grid(NativeGridLayer.Terrain).SampleAt(x,y) == 13;
+        }
+
         /// <summary>Build a land-routing mask at the original 16-unit resolution without coarsening source bits.</summary>
         public NavigationGrid CreateFineNavigation()
         {
@@ -378,7 +386,7 @@ namespace Aoc.Simulation
             var blocked = new bool[pass.Columns * pass.Rows];
             for (int z = 0; z < pass.Rows; z++)
             for (int x = 0; x < pass.Columns; x++)
-                blocked[z * pass.Columns + x] = IsDiagnosticLandBlocked(x * pass.Step, (pass.Rows - 1 - z) * pass.Step);
+                blocked[z * pass.Columns + x] = IsRuntimeLandBlocked(x * pass.Step, (pass.Rows - 1 - z) * pass.Step);
             return new NavigationGrid(blocked, World, cellSizeMillimeters: size);
         }
 

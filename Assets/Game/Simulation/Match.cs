@@ -543,11 +543,8 @@ namespace Aoc.Simulation
             List<Position> slots = FormationSlots.Find(World, navigation, center, valid.Count, ClassicRules && !benchmark);
             if (slots.Count == 0) return false;
             for (int i = 0; i < slots.Count; i++) QueueMove(faction, valid[i], slots[i]);
-            if (ClassicRules && !benchmark && slots.Count > 1 && slots.Count <= 128)
-            {
-                if (slots.Count < valid.Count) valid.RemoveRange(slots.Count, valid.Count - slots.Count);
-                orders.Add(new Order { Kind = OrderKind.GroupMarch, Faction = faction, Members = valid.ToArray() });
-            }
+            // Ordinary selections are independent move commands, not a hero's attached army.
+            // In particular, do not stop the first soldier while the other units assemble.
             return true;
         }
 
@@ -855,6 +852,7 @@ namespace Aoc.Simulation
             // The first deferred request starts the next tick, preventing permanent starvation.
             // All positions still come from the same snapshot, independent of traversal order.
             navigation?.BeginTick(); waterNavigation?.BeginTick();
+            gateApproachUnits.Clear();
             int count = units.Count;
             int first = count == 0 ? 0 : routeCursor % count, firstDeferred = -1;
             for (int offset = 0; offset < count; offset++)
@@ -891,21 +889,32 @@ namespace Aoc.Simulation
                     }
                     units[i] = unit;
                 }
-                Position waypoint = unit.Destination;
+                Position routingGoal = unit.Destination, waypoint = routingGoal;
                 if (speed > 0 && navigation != null &&
-                    !navigation.TryGetWaypointForTick(unit.Position, unit.Destination, unit.Id, ref routeHints[i], out waypoint, out bool deferred, ClassicRules && !benchmark))
+                    !navigation.TryGetWaypointForTick(unit.Position, routingGoal, unit.Id, ref routeHints[i], out waypoint, out bool deferred, ClassicRules && !benchmark))
                 {
-                    speed = 0;
-                    if (deferred && firstDeferred < 0) firstDeferred = i;
+                    bool resolved = false;
+                    if (!deferred && ClassicRules && !benchmark &&
+                        TryAutomaticGateApproach(unit.Faction, unit.Position, routingGoal, out Position approach))
+                    {
+                        routingGoal = approach;
+                        gateApproachUnits.Add(unit.Id);
+                        resolved = navigation.TryGetWaypointForTick(unit.Position, routingGoal, unit.Id, ref routeHints[i], out waypoint, out deferred, true);
+                    }
+                    if (!resolved)
+                    {
+                        speed = 0;
+                        if (deferred && firstDeferred < 0) firstDeferred = i;
+                    }
                 }
                 // Generated land grids use reference speed; custom test grids may explicitly supply a profile.
                 if (navigation != null && speed > 0) speed = navigation.ScaleSpeed(unit.Position, speed);
                 // Rounding near a corner can make a cached direct segment unsafe. Fall back immediately.
-                if (navigation != null && speed > 0 && routeHints[i].Valid && routeHints[i].Direct &&
+                if (navigation != null && speed > 0 && routeHints[i].Valid && (routeHints[i].Direct || routeHints[i].Smoothed) &&
                     !navigation.CanTraverse(unit.Position, MovementKernel.Advance(new MovementInput { From = unit.Position, To = waypoint, Speed = speed })))
                 {
                     routeHints[i] = default;
-                    if (!navigation.TryGetWaypointForTick(unit.Position, unit.Destination, unit.Id, ref routeHints[i], out waypoint, out bool deferredFallback))
+                    if (!navigation.TryGetWaypointForTick(unit.Position, routingGoal, unit.Id, ref routeHints[i], out waypoint, out bool deferredFallback))
                     {
                         speed = 0;
                         if (deferredFallback && firstDeferred < 0) firstDeferred = i;
