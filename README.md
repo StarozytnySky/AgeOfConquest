@@ -1,8 +1,8 @@
-# Age of Conquest — 0.6.7.16.49 Classic movement rework VI (candidate)
+# Age of Conquest — 0.6.7.16.50 Classic movement rework VII (candidate)
 
 Source-inspired staged hero attack approach, ranged/engage command separation, squad-sight acquisition and armed advance filtering, arrival guard anchors, compact idle reassembly and trailing late followers. Exact native path length, attachment admission, retreat/sneak, and movement parity remain open. No art re-export.
 
-Apply over 0.6.7.16.48; preserve `LocalClassicArt`. With Unity closed run `py -3 tools/run-classic-acceptance.py --tests-only`, then perform focused playtests in [the checkpoint](docs/ck/CK-0.6.7.16.49_MOVEMENT_REWORK_CHECKPOINT.md). No Unity/.NET or large-world benchmark run in this delivery.
+Apply over 0.6.7.16.49; preserve `LocalClassicArt`. With Unity closed run `py -3 tools/run-classic-acceptance.py --tests-only`, then perform focused playtests in [the checkpoint](docs/ck/CK-0.6.7.16.50_MOVEMENT_REWORK_CHECKPOINT.md). Pending army admission, owned garrison membership and contextual Sneak/Engage/Retreat are candidate implementations; no Unity/.NET or large-world benchmark run in this delivery.
 
 ## Previous candidate — 0.6.7.16.48
 

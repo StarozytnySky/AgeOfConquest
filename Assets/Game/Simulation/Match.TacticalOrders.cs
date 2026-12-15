@@ -17,6 +17,9 @@ namespace Aoc.Simulation
             public TacticalStep Current;
             public Position PatrolOrigin;
             public bool Reforming, WasEngaged, HeroCoordinated, HeroAttackApproach;
+            public bool RetreatRegroup, RetreatWait, SneakEngaging;
+            public int ConsumedThreatTick, EngageResumeTick, SneakAdvanceTarget = -1;
+            public Position EngageOrigin;
             public Position HeroApproachTarget;
             public int HoldUntil;
         }
@@ -25,7 +28,7 @@ namespace Aoc.Simulation
             public TacticalOrderMode Mode;
             public Position Destination;
             public int Target;
-            public bool FilterClass, HeroCombatReposition, ApproachTarget;
+            public bool FilterClass, HeroCombatReposition, ApproachTarget, HeroSneak, HeroRetreat;
             public ClassicUnitClass TargetClass;
         }
         private readonly List<TacticalPlan> tacticalPlans = new List<TacticalPlan>();
@@ -62,6 +65,38 @@ namespace Aoc.Simulation
             if (!TryGetUnit(target, out UnitState unit) || !CanSeeUnit(faction, unit)) return false;
             return QueueTactical(faction, ids, new TacticalStep { Mode = TacticalOrderMode.Move,
                 Destination = unit.Position, Target = target, ApproachTarget = true }, append, hero);
+        }
+
+        // Direct incoming attacks provide a measured candidate for the native
+        // TimePastLastAttack/LastAttacker queries. Other damage sources are not inferred.
+        private readonly Dictionary<int, (int Tick, int Attacker)> lastHeroThreat =
+            new Dictionary<int, (int Tick, int Attacker)>();
+
+        private bool RecentlyAttacked(int hero, int intervalTicks, out int attacker, out int hitTick)
+        {
+            attacker = -1; hitTick = 0;
+            if (!lastHeroThreat.TryGetValue(hero, out var threat)) return false;
+            attacker = threat.Attacker; hitTick = threat.Tick;
+            return (long)Tick - threat.Tick < intervalTicks;
+        }
+
+        /// <summary>Contextual HERO_SMARTMOVE: near-fight reposition, retreat or defensive formation move.</summary>
+        public bool QueueHeroSmartMove(int faction, int heroId, Position destination)
+        {
+            if (HeroCapacity(faction, heroId) == 0 || !TryGetUnit(heroId, out UnitState hero) ||
+                !World.Contains(destination) || navigation != null && !navigation.IsWalkable(destination)) return false;
+            bool threatened = RecentlyAttacked(heroId, TicksPerSecond * 5 / 2, out _, out _);
+            int halfSight = UnitSightDistance(hero) / 2;
+            if (threatened && hero.Position.DistanceSquared(destination) < (long)halfSight * halfSight &&
+                QueueHeroCombatReposition(faction, heroId, destination)) return true;
+            var ids = new List<int> { heroId };
+            var squad = heroSquads.Find(heroId);
+            if (squad != null)
+                foreach (int id in squad.Members)
+                    if (OwnsLivingUnit(faction, id)) ids.Add(id);
+            return QueueTactical(faction, ids, new TacticalStep { Mode = TacticalOrderMode.Move,
+                Destination = destination, Target = -1, HeroRetreat = threatened, HeroSneak = !threatened },
+                false, heroId);
         }
 
         /// <summary>Queue the original nearby hero combat reposition as an independent hero order.
@@ -187,6 +222,7 @@ namespace Aoc.Simulation
         /// <summary>Remove ownership of one unit, without cancelling unrelated participants.</summary>
         private void CancelTactical(int id)
         {
+            pendingHeroAttachments.Remove(id);
             automaticTributeCarriers.Remove(id);
             CancelCaveTravel(id); CancelRitual(id); CancelNavalOrders(id); CancelStructureOrders(id); entryOrders.Remove(id); healOrders.Remove(id); learnOrders.Remove(id); jupiterOrders.Remove(id); ruinOrders.Remove(id); captureOrders.Remove(id); itemApproaches.Remove(id); targetedItemApproaches.Remove(id); StopExploring(id);
             if (!tacticalOwners.Remove(id)) return;
@@ -244,9 +280,14 @@ namespace Aoc.Simulation
             if (HeroCapacity(plan.Faction, plan.Hero) == 0 || !plan.Ids.Contains(plan.Hero)) return false;
             var squad = heroSquads.Find(plan.Hero);
             if (squad == null) return plan.Ids.Count == 1;
-            if (plan.Ids.Count != squad.Members.Count + 1) return false;
-            foreach (int id in squad.Members) if (!plan.Ids.Contains(id)) return false;
-            return true;
+            int fieldCount = 1;
+            foreach (int id in squad.Members)
+            {
+                if (!OwnsLivingUnit(plan.Faction, id)) continue;
+                fieldCount++;
+                if (!plan.Ids.Contains(id)) return false;
+            }
+            return plan.Ids.Count == fieldCount;
         }
 
         // Original UNIT_APPROACH uses a 20-reference-unit stopping distance.
@@ -272,6 +313,13 @@ namespace Aoc.Simulation
         private bool StartTacticalStep(TacticalPlan plan, TacticalStep step, bool skipHeroApproach = false)
         {
             bool heroAttackApproach = false;
+            if (step.HeroRetreat || step.HeroSneak)
+            {
+                if (!CompleteHeroRoster(plan)) return false;
+                plan.RetreatRegroup = plan.RetreatWait = plan.SneakEngaging = false;
+                plan.ConsumedThreatTick = plan.EngageResumeTick = plan.HoldUntil = 0;
+                plan.SneakAdvanceTarget = -1;
+            }
             if (step.ApproachTarget)
             {
                 if (!TryGetApproachTarget(plan, step.Target, out UnitState approached)) return false;
@@ -324,7 +372,7 @@ namespace Aoc.Simulation
             else
             {
                 if (!World.Clamp(step.Destination).Equals(step.Destination) || navigation != null && !navigation.IsWalkable(step.Destination)) return false;
-                if (CompleteHeroRoster(plan))
+                if (CompleteHeroRoster(plan) && !step.HeroRetreat)
                 {
                     if (!ApplyHeroMove(plan.Faction, plan.Hero, step.Destination, heroSquads.Find(plan.Hero))) return false;
                 }
@@ -334,7 +382,8 @@ namespace Aoc.Simulation
                     if (slots.Count != plan.Ids.Count) return false;
                     ReduceSelectionCrossings(plan.Ids, slots);
                     for (int i = 0; i < slots.Count; i++) ApplyMoveTo(plan.Ids[i], slots[i], 0);
-                    // Ordinary tactical selections retain individual movement and speed.
+                    // Ordinary tactical selections and the first retreat phase retain independent speed.
+                    if (step.HeroRetreat) ResumeHeroFollow(plan.Hero, heroSquads.Find(plan.Hero), false);
                 }
             }
             bool completeRoster = CompleteHeroRoster(plan);
@@ -373,6 +422,165 @@ namespace Aoc.Simulation
             }
         }
 
+        /// <summary>Restore a formation around a moving commander without replacing the tactical plan.</summary>
+        private bool ResumeLifecycleFormation(TacticalPlan plan)
+        {
+            if (!CompleteHeroRoster(plan) ||
+                !ApplyHeroMove(plan.Faction, plan.Hero, plan.Current.Destination, heroSquads.Find(plan.Hero)))
+            {
+                // A late attachment, detached soldier or restricted formation must not
+                // indefinitely hold the still-owned orders or overwrite newer ones.
+                var slots = plan.Ids.Count == 1 ? new List<Position> { plan.Current.Destination } :
+                    FindClassicSelectionSlots(plan.Ids, plan.Current.Destination);
+                if (slots.Count != plan.Ids.Count) return false;
+                ReduceSelectionCrossings(plan.Ids, slots);
+                for (int i = 0; i < slots.Count; i++)
+                    if (OwnsTactical(plan, plan.Ids[i])) ApplyMoveTo(plan.Ids[i], slots[i], 0);
+            }
+            foreach (int id in plan.Ids)
+            {
+                if (!OwnsTactical(plan, id)) continue;
+                int slot = unitSlots[id]; UnitState member = units[slot];
+                member.TacticalMode = TacticalOrderMode.Move;
+                member.TacticalDestination = member.Destination;
+                units[slot] = member;
+            }
+            return true;
+        }
+
+        /// <summary>Suppress autoattack during independent retreat and the brief engagement cooldown.</summary>
+        private bool IsLifecycleCombatSuppressed(int id) =>
+            tacticalOwners.TryGetValue(id, out TacticalPlan plan) &&
+            (plan.Current.HeroRetreat && !plan.RetreatRegroup ||
+             plan.Current.HeroSneak && plan.EngageResumeTick != 0);
+
+        /// <summary>Use the commander for coordinated Engage, including the commander itself.</summary>
+        private int EngageCommander(UnitState unit)
+        {
+            if (unit.ClassId == ClassicUnitClass.Hero &&
+                tacticalOwners.TryGetValue(unit.Id, out TacticalPlan plan) && plan.Current.HeroSneak && plan.SneakEngaging) return unit.Id;
+            return heroSquads.Commander(unit.Id);
+        }
+
+        /// <summary>Capture the source-inspired best squad-sight target while the combat grid
+        /// still owns valid dense slots. Store only its stable ID for the later tactical phase.</summary>
+        private void CaptureSneakAdvanceTargets()
+        {
+            foreach (TacticalPlan plan in tacticalPlans)
+            {
+                if (!plan.Current.HeroSneak || plan.SneakEngaging ||
+                    (Tick + (long)plan.Hero) % 5 != 0 ||
+                    !OwnsTactical(plan, plan.Hero) || !TryGetUnit(plan.Hero, out UnitState hero) ||
+                    hero.Position.Equals(hero.TacticalDestination)) continue;
+                plan.SneakAdvanceTarget = -1;
+                int candidate = FindHeroSightTarget(hero.Id, false);
+                if (candidate < 0) continue;
+                UnitState enemy = units[candidate];
+                int radius = UnitSightDistance(hero) / 2;
+                if (enemy.OnField && IsHostile(hero.Faction, enemy.Faction) &&
+                    CanSeeUnit(hero.Faction, enemy) &&
+                    enemy.Position.DistanceSquared(plan.Current.Destination) < (long)radius * radius)
+                    plan.SneakAdvanceTarget = enemy.Id;
+            }
+        }
+
+        /// <summary>Start or stop a defensive engagement while retaining the original sneak destination.</summary>
+        private void SetSneakEngagement(TacticalPlan plan, bool engage)
+        {
+            foreach (int id in plan.Ids)
+            {
+                if (!OwnsTactical(plan, id) || !TryGetUnit(id, out UnitState member)) continue;
+                ApplyMoveTo(id, member.Position, 0);
+                int slot = unitSlots[id]; member = units[slot];
+                member.TacticalMode = engage && ClassicCombat.CanAttack(member.ClassId) ?
+                    TacticalOrderMode.Engage : TacticalOrderMode.Move;
+                member.TacticalDestination = member.Position;
+                units[slot] = member;
+            }
+        }
+
+        /// <summary>Advance the source-inspired smart-move phases; true means this tick is consumed.</summary>
+        private bool AdvanceHeroLifecycle(TacticalPlan plan)
+        {
+            if (!plan.Current.HeroRetreat && !plan.Current.HeroSneak) return false;
+            if (!OwnsTactical(plan, plan.Hero) || !TryGetUnit(plan.Hero, out UnitState hero))
+            {
+                // A newer commander order invalidates this lifecycle, without overwriting it.
+                StopApproach(plan);
+                plan.Current.HeroRetreat = plan.Current.HeroSneak = false;
+                return false;
+            }
+            if (plan.Current.HeroRetreat)
+            {
+                if (!plan.RetreatRegroup)
+                {
+                    bool arrived = hero.Position.Equals(hero.TacticalDestination);
+                    if (!arrived && RecentlyAttacked(hero.Id, 5 * TicksPerSecond, out _, out _)) return true;
+                    if (!ResumeLifecycleFormation(plan)) return false;
+                    plan.RetreatRegroup = true; plan.RetreatWait = arrived;
+                    return true;
+                }
+                if (!plan.RetreatWait) return false;
+                foreach (int id in plan.Ids)
+                {
+                    UnitState member = units[unitSlots[id]];
+                    if (!member.Position.Equals(member.TacticalDestination)) return true;
+                }
+                if (plan.HoldUntil == 0) plan.HoldUntil = Tick + 5 * TicksPerSecond;
+                return Tick < plan.HoldUntil;
+            }
+            if (plan.SneakEngaging)
+            {
+                int radius = ClassicUnitCatalog.ReferenceDistance(1000, NativePlan != null);
+                bool fighting = false;
+                foreach (int id in plan.Ids)
+                {
+                    UnitState member = units[unitSlots[id]];
+                    if (member.TargetId >= 0 || member.AttackWindup > 0) { fighting = true; break; }
+                }
+                if (plan.EngageResumeTick == 0)
+                {
+                    if (fighting && hero.Position.DistanceSquared(plan.EngageOrigin) <= (long)radius * radius) return true;
+                    SetSneakEngagement(plan, false);
+                    plan.EngageResumeTick = Tick + TicksPerSecond / 2;
+                }
+                if (Tick < plan.EngageResumeTick) return true;
+                if (!ResumeLifecycleFormation(plan))
+                {
+                    StopApproach(plan);
+                    plan.Current.HeroSneak = false;
+                    plan.SneakEngaging = false; plan.EngageResumeTick = 0;
+                    return false;
+                }
+                plan.SneakEngaging = false; plan.EngageResumeTick = 0;
+                return true;
+            }
+            if (RecentlyAttacked(hero.Id, TicksPerSecond * 5 / 2, out int attacker, out int hitTick) &&
+                hitTick > plan.ConsumedThreatTick && TryGetUnit(attacker, out UnitState threat) &&
+                IsHostile(hero.Faction, threat.Faction) && CanSeeUnit(hero.Faction, threat))
+            {
+                plan.ConsumedThreatTick = hitTick;
+                plan.SneakAdvanceTarget = -1;
+                plan.EngageOrigin = hero.Position; plan.SneakEngaging = true;
+                SetSneakEngagement(plan, true);
+                return true;
+            }
+            if (plan.SneakAdvanceTarget >= 0)
+            {
+                int candidate = plan.SneakAdvanceTarget; plan.SneakAdvanceTarget = -1;
+                int radius = UnitSightDistance(hero) / 2;
+                if (TryGetUnit(candidate, out UnitState enemy) && enemy.OnField &&
+                    IsHostile(hero.Faction, enemy.Faction) && CanSeeUnit(hero.Faction, enemy) &&
+                    enemy.Position.DistanceSquared(plan.Current.Destination) < (long)radius * radius)
+                {
+                    var advance = plan.Current;
+                    advance.HeroSneak = false; advance.Mode = TacticalOrderMode.AttackMove;
+                    if (StartTacticalStep(plan, advance)) return true;
+                }
+            }
+            return false;
+        }
+
         /// <summary>Advance completed plans and patrol legs once per tick, never run multiple commands in one tick.</summary>
         private void AdvanceTacticalPlans()
         {
@@ -384,6 +592,7 @@ namespace Aoc.Simulation
                     if (OwnsTactical(plan, plan.Ids[member])) plan.Ids[keep++] = plan.Ids[member];
                 if (keep < plan.Ids.Count) plan.Ids.RemoveRange(keep, plan.Ids.Count - keep);
                 if (plan.Ids.Count == 0) { tacticalPlans.RemoveAt(index); continue; }
+                if (AdvanceHeroLifecycle(plan)) { index++; continue; }
                 if (plan.HeroAttackApproach)
                 {
                     bool targetValid = TryGetUnit(plan.Current.Target, out UnitState approachedEnemy) &&
@@ -448,7 +657,7 @@ namespace Aoc.Simulation
                 }
                 // Formation selection during an active ground order can change its slots,
                 // including a persistent stand-ground order that would otherwise never finish.
-                if (!engaged && !plan.Current.ApproachTarget && Tick % 5 == 0 && plan.Current.Mode != TacticalOrderMode.AttackTarget &&
+                if (!engaged && !plan.Current.ApproachTarget && !plan.Current.HeroSneak && !plan.Current.HeroRetreat && Tick % 5 == 0 && plan.Current.Mode != TacticalOrderMode.AttackTarget &&
                     dirtyHeroFormations.Contains(plan.Hero) && CompleteHeroRoster(plan) && plan.Ids.Count > 1 &&
                     StartTacticalStep(plan, plan.Current)) { index++; continue; }
                 if (plan.Current.Mode == TacticalOrderMode.AttackMove || plan.Current.Mode == TacticalOrderMode.Patrol)

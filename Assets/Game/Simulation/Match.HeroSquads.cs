@@ -7,13 +7,26 @@ namespace Aoc.Simulation
     {
         private readonly HeroSquadRoster heroSquads = new HeroSquadRoster();
 
+        // Attachment can complete in a shared owned town holder. Field orders remain field-only.
+        private int AttachCapacity(int faction, int heroId) =>
+            ClassicRules && !benchmark && ValidPlayer(faction) && !IsEliminated(faction) &&
+            TryGetUnit(heroId, out UnitState hero) && hero.Alive && hero.Faction == faction &&
+            hero.ClassId == ClassicUnitClass.Hero && hero.VehicleHolder == 0 &&
+            (hero.OnField || hero.HolderSite > 0 && OwnsHolder(faction, hero.HolderSite - 1))
+                ? ClassicUnitCatalog.Get(hero.ClassId).MaxArmy : 0;
+
+        private bool EligibleAttachment(int faction, UnitState unit) =>
+            unit.Alive && unit.Faction == faction && unit.VehicleHolder == 0 &&
+            (unit.OnField || unit.HolderSite > 0 && OwnsHolder(faction, unit.HolderSite - 1)) &&
+            CanJoinHeroClass(unit.ClassId);
+
         /// <summary>Return the original per-hero command capacity, or zero for an ineligible unit.</summary>
         public int HeroCapacity(int faction, int heroId) => ClassicRules && !benchmark &&
             (uint)faction < PlayerCount && !IsEliminated(faction) && TryGetUnit(heroId, out UnitState hero) && hero.OnField && hero.Faction == faction && hero.ClassId == ClassicUnitClass.Hero
                 ? ClassicUnitCatalog.Get(hero.ClassId).MaxArmy : 0;
 
         /// <summary>Read the current member count without exposing the authoritative roster.</summary>
-        public int HeroMemberCount(int faction, int heroId) => HeroCapacity(faction, heroId) > 0 ? heroSquads.Find(heroId)?.Members.Count ?? 0 : 0;
+        public int HeroMemberCount(int faction, int heroId) => AttachCapacity(faction, heroId) > 0 ? heroSquads.Find(heroId)?.Members.Count ?? 0 : 0;
 
         /// <summary>Read aggregate living squad-member health, excluding the commander and unrelated selections.
         /// Ownership is checked before inspecting the roster; no allocation or state mutation is required.</summary>
@@ -64,14 +77,15 @@ namespace Aoc.Simulation
             ? heroSquads.Find(heroId)?.Formation ?? HeroFormation.HorseWings : HeroFormation.HorseWings;
 
         /// <summary>Read the owning hero of a living friendly member, or -1.</summary>
-        public int HeroCommander(int faction, int memberId) => OwnsLivingUnit(faction, memberId) ? heroSquads.Commander(memberId) : -1;
+        public int HeroCommander(int faction, int memberId) =>
+            TryGetUnit(memberId, out UnitState member) && EligibleAttachment(faction, member) ? heroSquads.Commander(memberId) : -1;
 
         /// <summary>Copy owned member IDs into a caller-owned reusable buffer.</summary>
         public void CopyHeroMembers(int faction, int heroId, List<int> destination)
         {
             if (destination == null) throw new ArgumentNullException(nameof(destination));
             destination.Clear();
-            if (HeroCapacity(faction, heroId) > 0 && heroSquads.Find(heroId) is HeroSquadRoster.Squad squad)
+            if (AttachCapacity(faction, heroId) > 0 && heroSquads.Find(heroId) is HeroSquadRoster.Squad squad)
                 destination.AddRange(squad.Members);
         }
 
@@ -104,16 +118,17 @@ namespace Aoc.Simulation
         public bool TryQueueHeroAttachFromSelection(int faction, int heroId, IReadOnlyList<int> selection)
         {
             if (selection == null) throw new ArgumentNullException(nameof(selection));
-            if (Result != MatchResult.Running || HeroCapacity(faction, heroId) == 0 || selection.Count == 0) return false;
+            if (Result != MatchResult.Running || AttachCapacity(faction, heroId) == 0 || selection.Count == 0) return false;
             var candidates = new List<int>();
             bool handled = false;
             for (int i = 0; i < selection.Count; i++)
             {
                 int id = selection[i];
-                if (!TryGetUnit(id, out UnitState unit) || unit.Faction != faction || !CanJoinHero(unit)) continue;
+                if (!TryGetUnit(id, out UnitState unit) || !EligibleAttachment(faction, unit)) continue;
                 int commander = heroSquads.Commander(id);
                 handled = true;
-                if (commander != heroId) candidates.Add(id);
+                int pending = PendingHeroCommander(faction, id);
+                if (commander != heroId || pending >= 0 && pending != heroId) candidates.Add(id);
             }
             if (candidates.Count > 0) QueueHeroAttach(faction, heroId, candidates);
             return handled;
@@ -122,45 +137,50 @@ namespace Aoc.Simulation
         /// <summary>Whether the current selection includes a new eligible soldier for the contextual Attach button.</summary>
         public bool HasHeroAttachCandidates(int faction, int heroId, IReadOnlyList<int> candidates)
         {
-            if (HeroCapacity(faction, heroId) <= HeroMemberCount(faction, heroId)) return false;
+            if (AttachCapacity(faction, heroId) <= HeroMemberCount(faction, heroId)) return false;
             for (int i = 0; i < candidates.Count; i++)
-                if (TryGetUnit(candidates[i], out UnitState unit) && unit.Faction == faction && CanJoinHero(unit) &&
-                    heroSquads.Commander(unit.Id) != heroId) return true;
+                if (TryGetUnit(candidates[i], out UnitState unit) && EligibleAttachment(faction, unit) &&
+                    heroSquads.Commander(unit.Id) != heroId && PendingHeroCommander(faction, unit.Id) != heroId) return true;
             return false;
         }
 
         /// <summary>Reject heroes, transports, unsupported classes and the original Freedom speciality.</summary>
         internal static bool CanJoinHero(UnitState unit)
         {
-            if (!unit.OnField) return false;
-            // Peasant inherits Peaceful -> Unit, including the native attach method.
-            if (unit.ClassId == ClassicUnitClass.Peasant) return true;
-            if ((int)unit.ClassId < (int)ClassicUnitClass.GSwordsman || (int)unit.ClassId > (int)ClassicUnitClass.RPriest) return false;
-            return (ClassicSpecialities.For(unit.ClassId) & ClassicSpeciality.Freedom) == 0;
+            return unit.OnField && CanJoinHeroClass(unit.ClassId);
+        }
+
+        private static bool CanJoinHeroClass(ClassicUnitClass id)
+        {
+            if (id == ClassicUnitClass.Peasant) return true;
+            if ((int)id < (int)ClassicUnitClass.GSwordsman || (int)id > (int)ClassicUnitClass.RPriest) return false;
+            return (ClassicSpecialities.For(id) & ClassicSpeciality.Freedom) == 0;
         }
 
         /// <summary>Queue unique eligible soldiers in stable ID order. Capacity is rechecked on the tick.</summary>
         public void QueueHeroAttach(int faction, int heroId, IReadOnlyList<int> candidates)
         {
             if (candidates == null) throw new ArgumentNullException(nameof(candidates));
-            if (Result != MatchResult.Running || HeroCapacity(faction, heroId) == 0) return;
+            if (Result != MatchResult.Running || AttachCapacity(faction, heroId) == 0) return;
             var ids = new SortedSet<int>();
             for (int i = 0; i < candidates.Count; i++)
-                if (OwnsLivingUnit(faction, candidates[i]) && TryGetUnit(candidates[i], out UnitState unit) && CanJoinHero(unit)) ids.Add(unit.Id);
+                if (TryGetUnit(candidates[i], out UnitState unit) && EligibleAttachment(faction, unit)) ids.Add(unit.Id);
             foreach (int id in ids) orders.Add(new Order { Kind = OrderKind.HeroAttach, Faction = faction, UnitId = heroId, TargetId = id });
         }
 
         /// <summary>Queue removal of selected members or, with no explicit members, disband the army.</summary>
         public void QueueHeroDetach(int faction, int heroId, IReadOnlyList<int> candidates = null)
         {
-            if (Result != MatchResult.Running || HeroCapacity(faction, heroId) == 0) return;
+            if (Result != MatchResult.Running || AttachCapacity(faction, heroId) == 0) return;
             if (candidates == null)
             {
                 orders.Add(new Order { Kind = OrderKind.HeroDetach, Faction = faction, UnitId = heroId, TargetId = -1 });
                 return;
             }
             var ids = new SortedSet<int>();
-            for (int i = 0; i < candidates.Count; i++) if (candidates[i] != heroId && OwnsLivingUnit(faction, candidates[i])) ids.Add(candidates[i]);
+            for (int i = 0; i < candidates.Count; i++)
+                if (candidates[i] != heroId && TryGetUnit(candidates[i], out UnitState candidate) &&
+                    EligibleAttachment(faction, candidate)) ids.Add(candidates[i]);
             foreach (int id in ids) orders.Add(new Order { Kind = OrderKind.HeroDetach, Faction = faction, UnitId = heroId, TargetId = id });
         }
 
@@ -193,27 +213,17 @@ namespace Aoc.Simulation
         private void ApplyHeroOrder(Order order)
         {
             int heroId = order.UnitId;
-            int capacity = HeroCapacity(order.Faction, heroId);
+            int capacity = order.Kind == OrderKind.HeroAttach || order.Kind == OrderKind.HeroDetach
+                ? AttachCapacity(order.Faction, heroId) : HeroCapacity(order.Faction, heroId);
             if (capacity == 0) return;
             var squad = heroSquads.Find(heroId);
             switch (order.Kind)
             {
                 case OrderKind.HeroAttach:
-                    if (TryGetUnit(order.TargetId, out UnitState candidate) && candidate.Faction == order.Faction && CanJoinHero(candidate))
-                    {
-                        int oldHero = heroSquads.Commander(candidate.Id);
-                        if (heroSquads.Attach(heroId, candidate.Id, capacity))
-                        {
-                            CancelTactical(candidate.Id);
-                            ApplyMoveTo(candidate.Id, candidate.Position, 0);
-                            BeginHeroFollow(heroId, candidate.Id);
-                            if (oldHero >= 0) dirtyHeroFormations.Add(oldHero);
-                            ClearSquadSpeed(candidate.Id);
-                            if (oldHero >= 0 && heroSquads.Find(oldHero)?.Members.Count == 0) ClearSquadSpeed(oldHero);
-                        }
-                    }
+                    BeginPendingAttachment(order.Faction, heroId, order.TargetId, capacity);
                     break;
                 case OrderKind.HeroDetach:
+                    CancelHeroAttachments(heroId, order.TargetId);
                     if (order.TargetId < 0)
                     {
                         if (squad == null) break;
@@ -230,7 +240,8 @@ namespace Aoc.Simulation
                     if (ApplyHeroMove(order.Faction, heroId, order.Destination, squad))
                     {
                         SetDirectHeroMarchMode(heroId);
-                        if (squad != null) foreach (int member in squad.Members) SetDirectHeroMarchMode(member);
+                        if (squad != null) foreach (int member in squad.Members)
+                            if (OwnsLivingUnit(order.Faction, member)) SetDirectHeroMarchMode(member);
                     }
                     break;
                 case OrderKind.HeroAttack:
@@ -270,7 +281,7 @@ namespace Aoc.Simulation
             var members = new List<UnitState>(squad.Members.Count);
             int speed = GetUnitSpec(hero).Speed;
             foreach (int id in squad.Members)
-                if (TryGetUnit(id, out UnitState unit) && unit.Alive && unit.Faction == faction)
+                if (TryGetUnit(id, out UnitState unit) && unit.OnField && unit.Faction == faction)
                 { members.Add(unit); speed = Math.Min(speed, GetUnitSpec(unit).Speed); }
             if (squad.Formation == HeroFormation.Block)
                 members.Sort((a, b) =>
@@ -311,6 +322,7 @@ namespace Aoc.Simulation
         /// <summary>Set a march destination using the ordinary movement state and cancellation rules.</summary>
         private void ApplyMoveTo(int id, Position destination, int speed)
         {
+            pendingHeroAttachments.Remove(id);
             automaticTributeCarriers.Remove(id);
             CancelCaveTravel(id); CancelRitual(id); CancelNavalOrders(id); CancelStructureOrders(id); entryOrders.Remove(id); healOrders.Remove(id); learnOrders.Remove(id); jupiterOrders.Remove(id); ruinOrders.Remove(id); captureOrders.Remove(id); itemApproaches.Remove(id); targetedItemApproaches.Remove(id); StopExploring(id);
             if (!unitSlots.TryGetValue(id, out int slot)) return;
@@ -329,7 +341,7 @@ namespace Aoc.Simulation
             if (!TryGetUnit(heroId, out UnitState hero)) return;
             var support = new List<UnitState>();
             foreach (int id in squad.Members)
-                if (TryGetUnit(id, out UnitState unit) && unit.Alive && !ClassicCombat.CanAttack(unit.ClassId)) support.Add(unit);
+                if (TryGetUnit(id, out UnitState unit) && unit.OnField && !ClassicCombat.CanAttack(unit.ClassId)) support.Add(unit);
             if (support.Count == 0) return;
             long dx = (long)hero.Position.X - target.X, dz = (long)hero.Position.Z - target.Z;
             long distance = Math.Abs(dx) + Math.Abs(dz);
@@ -416,7 +428,7 @@ namespace Aoc.Simulation
             if (TryCoordinatedAdvance(unit, out int hero)) return HeroPursuitInSight(hero, target);
             if (unit.TacticalMode == TacticalOrderMode.Engage)
             {
-                int commander = heroSquads.Commander(unit.Id);
+                int commander = EngageCommander(unit);
                 if (commander >= 0) return HeroPursuitInSight(commander, target);
             }
             return WithinTacticalSight(unit, target);
@@ -463,6 +475,7 @@ namespace Aoc.Simulation
         /// <summary>Combatants attack normally; support has its own staging order.</summary>
         private void ApplyHeroAttack(int id, UnitState target)
         {
+            pendingHeroAttachments.Remove(id);
             automaticTributeCarriers.Remove(id);
             CancelCaveTravel(id); CancelRitual(id); CancelNavalOrders(id); CancelStructureOrders(id); entryOrders.Remove(id); healOrders.Remove(id); learnOrders.Remove(id); jupiterOrders.Remove(id); ruinOrders.Remove(id); captureOrders.Remove(id); itemApproaches.Remove(id); targetedItemApproaches.Remove(id); StopExploring(id);
             if (!unitSlots.TryGetValue(id, out int slot)) return;

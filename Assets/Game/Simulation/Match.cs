@@ -672,13 +672,16 @@ namespace Aoc.Simulation
             ApplyOrders();
             RevokeInvalidDelegatedOrders();
             ResolveDelayedItems();
+            UpdatePendingAttachments();
             UpdateHeroFollow();
             phase?.Invoke("orders");
             MoveUnits();
             if (ClassicRules && !benchmark) { ResolveGarrisonEntries(); ResolveRuinVisits(); ResolveNaval(); ResolveCaveTravel(); }
+            UpdatePendingAttachments(afterMovement: true);
             if (useSpatialGrid) grid.Rebuild(units);
             phase?.Invoke("movement-spatial");
             ResolveCombat();
+            if (ClassicRules && !benchmark) CaptureSneakAdvanceTargets();
             if (ClassicRules && !benchmark && wildlife.Count != 0) AdvanceNeutralWildlife();
             if (ClassicRules && !benchmark && teutonCamps.Count != 0) AdvanceTeutonCamps();
             if (ClassicRules && !benchmark && nativeGuards.Count != 0) AdvanceNativeGuards();
@@ -988,7 +991,7 @@ namespace Aoc.Simulation
             if (disposed) return;
             disposed = true;
             try { movement.Dispose(); }
-            finally { classicAttackAudio = null; followingHeroes.Clear(); followingMembers.Clear(); dirtyHeroFormations.Clear(); tacticalPlans.Clear(); tacticalOwners.Clear(); formationMarches.Clear(); marchOwners.Clear(); heroSquads.Clear(); firstStrikeHistory.Clear(); activeTraining.Clear(); unitSlots.Clear(); if (!ReferenceEquals(movement, units)) units.Dispose(); }
+            finally { classicAttackAudio = null; followingHeroes.Clear(); followingMembers.Clear(); dirtyHeroFormations.Clear(); tacticalPlans.Clear(); tacticalOwners.Clear(); formationMarches.Clear(); marchOwners.Clear(); heroSquads.Clear(); pendingHeroAttachments.Clear(); lastHeroThreat.Clear(); firstStrikeHistory.Clear(); activeTraining.Clear(); unitSlots.Clear(); if (!ReferenceEquals(movement, units)) units.Dispose(); }
         }
 
         /// <summary>Accumulate simultaneous damage and record casualties for post-capture retirement.</summary>
@@ -1051,6 +1054,7 @@ namespace Aoc.Simulation
         private void ResolveClassicAttack(int attackerSlot, ref UnitState unit)
         {
             if (!ClassicCombat.CanAttack(unit.ClassId) || structureAttacks.Count != 0 && structureAttacks.ContainsKey(unit.Id)) return;
+            if (IsLifecycleCombatSuppressed(unit.Id)) { unit.AttackWindup = 0; unit.PendingAttackTarget = -1; return; }
             UnitSpec spec = GetUnitSpec(unit);
             // Move ignores hostiles until arrival; guards can strike while pursuing inside their anchor radius.
             bool guard = unit.TacticalMode == TacticalOrderMode.StandGround;
@@ -1065,7 +1069,7 @@ namespace Aoc.Simulation
                 int nearby;
                 if (unit.TacticalMode == TacticalOrderMode.Engage)
                 {
-                    int commander = heroSquads.Commander(unit.Id);
+                    int commander = EngageCommander(unit);
                     nearby = commander >= 0 ? FindHeroSightTarget(commander, false) : FindEnemy(unit, TacticalSight(unit));
                 }
                 else if (TryCoordinatedAdvance(unit, out int advanceHero))
@@ -1263,6 +1267,8 @@ namespace Aoc.Simulation
                 int last = units.Count - 1;
                 CancelTactical(unit.Id); automaticTributeCarriers.Remove(unit.Id);
                 RetireHeroLinks(unit.Id); RetireVehicleMember(unit);
+                if (unit.ClassId == ClassicUnitClass.Hero)
+                { CancelHeroAttachments(unit.Id, -1); lastHeroThreat.Remove(unit.Id); }
                 if (unit.HolderSite > 0) garrisons[unit.HolderSite - 1].Remove(unit.Id);
                 if (InfrastructureEnabled && unit.ClassId == ClassicUnitClass.RLiberatus) bestLiberatus[unit.Faction] = Math.Max(bestLiberatus[unit.Faction], ClassicProgression.Level(unit.Experience));
                 MarkWildlifeDeath(unit); RetireItems(unit); captureOrders.Remove(unit.Id);

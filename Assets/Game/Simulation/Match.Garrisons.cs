@@ -46,8 +46,15 @@ namespace Aoc.Simulation
         public bool QueueGarrisonEntry(int faction, IReadOnlyList<int> ids, int site)
         {
             if (!ClassicRules || benchmark || Result != MatchResult.Running || ids == null || (uint)site >= (uint)settlements.Count) return false;
-            var valid = new SortedSet<int>();
+            var requested = new SortedSet<int>();
             foreach (int id in ids)
+            {
+                requested.Add(id);
+                if (HeroCapacity(faction, id) > 0 && heroSquads.Find(id) is HeroSquadRoster.Squad squad)
+                    foreach (int member in squad.Members) requested.Add(member);
+            }
+            var valid = new SortedSet<int>();
+            foreach (int id in requested)
             {
                 if (!OwnsLivingUnit(faction,id)) continue;
                 var unit=units[unitSlots[id]];
@@ -160,6 +167,7 @@ namespace Aoc.Simulation
                 }
                 else if (!u.Destination.Equals(center)) { entryOrders.Remove(id); continue; }
                 if (u.Position.DistanceSquared(destination) > (long)arrivalRadius * arrivalRadius) continue;
+                bool attaching = pendingHeroAttachments.TryGetValue(id, out int attachHero);
                 CancelTactical(id);
                 if (u.ClassId == ClassicUnitClass.Peasant)
                 {
@@ -168,13 +176,18 @@ namespace Aoc.Simulation
                     DamageItemTarget(id, int.MaxValue);
                     continue;
                 }
-                RetireHeroLinks(id); u = units[unitSlots[id]];
+                // HERO_ENTER assigns the army's enter command; a normal owned
+                // holder transition is not an explicit army detach or unit death.
+                SuspendHeroFollow(id);
+                ClearSquadSpeed(id);
+                u = units[unitSlots[id]];
                 int before = World.ChunkAt(u.Position), after = World.ChunkAt(center);
                 if (before != after) { chunkPopulation[before * PlayerCount + u.Faction]--; chunkPopulation[after * PlayerCount + u.Faction]++; }
                 u.HolderSite = site + 1; u.Position = u.Destination = center; u.TacticalMode = TacticalOrderMode.None;
                 u.TargetId = u.PendingAttackTarget = u.TrainingPartnerId = -1; u.AttackWindup = u.SquadMoveSpeed = 0;
                 u.TransportAction = TransportAction.None; u.TransportSite = -1;
                 units[unitSlots[id]] = u; garrisons[site].Add(id);
+                if (attaching) pendingHeroAttachments[id] = attachHero;
             }
         }
         /// <summary>Release occupants after an explicit exit or before ownership changes; no units are duplicated.</summary>
@@ -211,6 +224,24 @@ namespace Aoc.Simulation
                 if (before != after) { chunkPopulation[before * PlayerCount + u.Faction]--; chunkPopulation[after * PlayerCount + u.Faction]++; }
                 u.HolderSite = 0; u.Position = u.Destination = exit; units[slot] = u;
                 if (routeHints != null) routeHints[slot] = default;
+            }
+            for (int i = start; i < end; i++)
+            {
+                int id = occupants[i];
+                if (!TryGetUnit(id, out UnitState released) || !released.OnField) continue;
+                if (released.ClassId == ClassicUnitClass.Hero &&
+                    heroSquads.Find(id) is HeroSquadRoster.Squad squad)
+                {
+                    foreach (int member in squad.Members)
+                        if (OwnsLivingUnit(released.Faction, member) && !pendingHeroAttachments.ContainsKey(member))
+                            BeginHeroFollow(id, member);
+                }
+                else
+                {
+                    int commander = heroSquads.Commander(id);
+                    if (commander >= 0 && OwnsLivingUnit(released.Faction, commander) &&
+                        !pendingHeroAttachments.ContainsKey(id)) BeginHeroFollow(commander, id);
+                }
             }
             if (onlyId.HasValue) occupants.RemoveAt(start);
             else occupants.Clear();

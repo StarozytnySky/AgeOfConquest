@@ -12,6 +12,140 @@ namespace Aoc.Simulation
         private readonly List<int> retiredFollowHeroes = new List<int>();
         private readonly List<UnitState> followScratch = new List<UnitState>(50);
 
+        // Stable soldier order resolves competing arrivals deterministically.
+        private readonly SortedDictionary<int, int> pendingHeroAttachments = new SortedDictionary<int, int>();
+        private readonly List<int> attachmentUpdates = new List<int>();
+
+        /// <summary>Return the pending commander without treating an approaching soldier as a member.</summary>
+        public int PendingHeroCommander(int faction, int memberId) =>
+            TryGetUnit(memberId, out UnitState member) && EligibleAttachment(faction, member) &&
+            pendingHeroAttachments.TryGetValue(memberId, out int hero) && AttachCapacity(faction, hero) > 0 ? hero : -1;
+
+        /// <summary>Native UNIT_ATTACH uses strict distance less than 1500 reference units or a shared holder.</summary>
+        private bool AttachmentReached(UnitState member, UnitState hero)
+        {
+            if (member.HolderSite > 0 && member.HolderSite == hero.HolderSite) return true;
+            if (!member.OnField || !hero.OnField) return false;
+            int radius = ClassicUnitCatalog.ReferenceDistance(1500, NativePlan != null);
+            // Reject distinct static navigation regions; conditional gate passage
+            // and exact native high-resolution distance semantics remain provisional.
+            return member.Position.DistanceSquared(hero.Position) < (long)radius * radius &&
+                (navigation == null || navigation.AreStaticallyConnected(member.Position, hero.Position));
+        }
+
+        private void BeginPendingAttachment(int faction, int heroId, int memberId, int capacity)
+        {
+            if (!TryGetUnit(memberId, out UnitState member) || !EligibleAttachment(faction, member) ||
+                !TryGetUnit(heroId, out _)) return;
+            if (heroSquads.Commander(memberId) == heroId)
+            {
+                if (pendingHeroAttachments.ContainsKey(memberId))
+                {
+                    StopPendingAttachment(memberId);
+                    BeginHeroFollow(heroId, memberId);
+                }
+                return;
+            }
+            if ((heroSquads.Find(heroId)?.Members.Count ?? 0) >= capacity ||
+                pendingHeroAttachments.TryGetValue(memberId, out int pending) && pending == heroId) return;
+            CancelTactical(memberId);
+            SuspendHeroFollow(memberId);
+            if (member.OnField) ApplyMoveTo(memberId, member.Position, 0);
+            pendingHeroAttachments[memberId] = heroId;
+            ProcessAttachment(memberId, heroId, false, true);
+        }
+
+        /// <summary>Cancel an incoming attachment and stop only its own approach.</summary>
+        private void StopPendingAttachment(int memberId)
+        {
+            if (!pendingHeroAttachments.Remove(memberId)) return;
+            if (!TryGetUnit(memberId, out UnitState member) || !member.OnField) return;
+            CancelTactical(memberId);
+            ApplyMoveTo(memberId, member.Position, 0);
+            SetDirectHeroMarchMode(memberId);
+        }
+
+        private void CancelHeroAttachments(int hero, int member)
+        {
+            if (member >= 0)
+            {
+                if (pendingHeroAttachments.TryGetValue(member, out int target) && target == hero)
+                    StopPendingAttachment(member);
+                return;
+            }
+            attachmentUpdates.Clear();
+            foreach (var pair in pendingHeroAttachments)
+                if (pair.Value == hero) attachmentUpdates.Add(pair.Key);
+            foreach (int id in attachmentUpdates) StopPendingAttachment(id);
+        }
+
+        /// <summary>Resolve pending arrivals independently of formation membership.</summary>
+        private void UpdatePendingAttachments(bool afterMovement = false)
+        {
+            if (pendingHeroAttachments.Count == 0) return;
+            attachmentUpdates.Clear();
+            foreach (var pair in pendingHeroAttachments) attachmentUpdates.Add(pair.Key);
+            foreach (int id in attachmentUpdates)
+                if (pendingHeroAttachments.TryGetValue(id, out int hero))
+                    ProcessAttachment(id, hero, afterMovement, false);
+        }
+
+        private void ProcessAttachment(int memberId, int heroId, bool afterMovement, bool initial)
+        {
+            if (!TryGetUnit(memberId, out UnitState member) || !EligibleAttachment(member.Faction, member) ||
+                !TryGetUnit(heroId, out UnitState hero))
+            { StopPendingAttachment(memberId); return; }
+            int capacity = AttachCapacity(member.Faction, heroId);
+            if (capacity == 0 || (heroSquads.Find(heroId)?.Members.Count ?? 0) >= capacity)
+            { StopPendingAttachment(memberId); return; }
+            if (AttachmentReached(member, hero))
+            {
+                int oldHero = heroSquads.Commander(memberId);
+                if (!heroSquads.Attach(heroId, memberId, capacity))
+                { StopPendingAttachment(memberId); return; }
+                pendingHeroAttachments.Remove(memberId);
+                if (member.OnField)
+                {
+                    CancelTactical(memberId);
+                    ApplyMoveTo(memberId, member.Position, 0);
+                }
+                BeginHeroFollow(heroId, memberId);
+                if (oldHero >= 0) dirtyHeroFormations.Add(oldHero);
+                ClearSquadSpeed(memberId);
+                if (oldHero >= 0 && heroSquads.Find(oldHero)?.Members.Count == 0) ClearSquadSpeed(oldHero);
+                return;
+            }
+            if (afterMovement || !initial && Tick % 5 != 0) return;
+            // Exit an owned holder before approaching a different holder or field commander.
+            if (!member.OnField)
+            {
+                if (!ReleaseGarrison(member.HolderSite - 1, memberId)) return;
+                if (!TryGetUnit(memberId, out member) || !member.OnField) return;
+                initial = true;
+            }
+            if (hero.HolderSite > 0)
+            {
+                int site = hero.HolderSite - 1;
+                // Ordinary peasant entry consumes it as civilian population.
+                if (member.ClassId == ClassicUnitClass.Peasant || !CanEnterSettlement(member, site))
+                { StopPendingAttachment(memberId); return; }
+                if (entryOrders.TryGetValue(memberId, out int entering) && entering == site) return;
+                Position destination = settlements[site].Position;
+                if (NativePlan != null && !TryAuthoredGarrisonApproach(site, member.Position, out destination)) return;
+                SetGarrisonApproach(memberId, site, destination);
+                pendingHeroAttachments[memberId] = heroId;
+                return;
+            }
+            Position approach = hero.Position;
+            int refresh = Math.Max(1, ClassicUnitCatalog.ReferenceDistance(20, NativePlan != null));
+            if (!initial && !entryOrders.ContainsKey(memberId) &&
+                member.Destination.DistanceSquared(approach) < (long)refresh * refresh) return;
+            CancelTactical(memberId);
+            ApplyMoveTo(memberId, approach, 0);
+            SetDirectHeroMarchMode(memberId);
+            pendingHeroAttachments[memberId] = heroId;
+        }
+
         /// <summary>Track a newly attached soldier and request formation assembly near its commander.</summary>
         private void BeginHeroFollow(int hero, int member)
         {
@@ -85,6 +219,7 @@ namespace Aoc.Simulation
                 var squad = heroSquads.Find(heroId);
                 if (!TryGetUnit(heroId, out UnitState hero) || !hero.Alive || squad == null || squad.Members.Count == 0)
                 { retiredFollowHeroes.Add(heroId); continue; }
+                if (!hero.OnField) continue;
                 if (tacticalOwners.TryGetValue(heroId, out TacticalPlan heroPlan) && heroPlan.Current.HeroCombatReposition) continue;
                 if (hero.TrainingPartnerId >= 0) continue;
                 if (!dirtyHeroFormations.Contains(heroId))

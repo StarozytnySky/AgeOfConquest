@@ -802,7 +802,118 @@ namespace Aoc.Tests
             Assert.That(match.UnitAt(2).Destination, Is.Not.EqualTo(match.UnitAt(0).Position));
         }
 
-        /// <summary>Two full armies can be filled from real spawned classes without global faction limits.</summary>
+        /// <summary>A distant soldier has an approach order, not membership; a new move cancels it.</summary>
+        [Test]
+        public void DistantAttachmentWaitsAndCanBeOverridden()
+        {
+            var store = new ManagedUnitStore();
+            using var match = new Match(unitStore: store, world: WorldLayout.FromScale(2), classicRules: true);
+            UnitState soldier = store[1];
+            // Isolated fixture: move the soldier well beyond the source attach radius.
+            soldier.Position = soldier.Destination = new Position(-match.World.HalfWidth + 1000, -match.World.HalfDepth + 1000);
+            store[1] = soldier;
+            Assert.That(soldier.Position.DistanceSquared(store[0].Position),
+                Is.GreaterThan((long)ClassicUnitCatalog.ReferenceDistance(1500, false) * ClassicUnitCatalog.ReferenceDistance(1500, false)));
+            match.QueueHeroAttach(0, 0, new[] { 1 });
+            match.Step();
+            Assert.That(match.HeroCommander(0, 1), Is.EqualTo(-1));
+            Assert.That(match.PendingHeroCommander(0, 1), Is.EqualTo(0));
+            Assert.That(store[1].Destination, Is.EqualTo(store[0].Position));
+            Position overrideGoal = new Position(soldier.Position.X + 1000, soldier.Position.Z);
+            match.QueueMove(0, 1, overrideGoal);
+            match.Step();
+            Assert.That(match.PendingHeroCommander(0, 1), Is.EqualTo(-1));
+            Assert.That(store[1].Destination, Is.EqualTo(overrideGoal));
+        }
+
+        /// <summary>A pending request commits only after the soldier reaches the commander.</summary>
+        [Test]
+        public void DistantAttachmentCommitsOnArrival()
+        {
+            var store = new ManagedUnitStore();
+            using var match = new Match(unitStore: store, world: WorldLayout.FromScale(2), classicRules: true);
+            UnitState soldier = store[1];
+            soldier.Position = soldier.Destination = new Position(-match.World.HalfWidth + 1000, -match.World.HalfDepth + 1000);
+            store[1] = soldier;
+            match.QueueHeroAttach(0, 0, new[] { 1 });
+            match.Step();
+            Assert.That(match.PendingHeroCommander(0, 1), Is.EqualTo(0));
+            soldier = store[1]; soldier.Position = store[0].Position; store[1] = soldier;
+            match.Step();
+            Assert.That(match.PendingHeroCommander(0, 1), Is.EqualTo(-1));
+            Assert.That(match.HeroCommander(0, 1), Is.EqualTo(0));
+        }
+
+        /// <summary>Attach inside the same owned holder without spawning either occupant.</summary>
+        [Test]
+        public void AttachmentInSharedGarrison()
+        {
+            using var match = new Match(classicRules: true);
+            Assert.That(match.QueueGarrisonEntry(0, new[] { 0, 1 }, 0), Is.True);
+            for (int tick = 0; tick < 300 && match.GarrisonCount(0, 0) < 2; tick++) match.Step();
+            Assert.That(match.GarrisonCount(0, 0), Is.EqualTo(2));
+            match.QueueHeroAttach(0, 0, new[] { 1 });
+            match.Step();
+            Assert.That(match.HeroMemberCount(0, 0), Is.EqualTo(1));
+            Assert.That(match.HeroCommander(0, 1), Is.EqualTo(0));
+            Assert.That(match.GarrisonCount(0, 0), Is.EqualTo(2));
+            Assert.That(match.TryGetUnit(1, out var soldier), Is.True);
+            Assert.That(soldier.OnField, Is.False);
+        }
+
+        /// <summary>A commander enters with his army and both retain membership on release.</summary>
+        [Test]
+        public void HeroGarrisonRoundTripPreservesArmy()
+        {
+            using var match = new Match(classicRules: true);
+            match.QueueHeroAttach(0, 0, new[] { 1 });
+            match.Step();
+            Assert.That(match.QueueGarrisonEntry(0, new[] { 0 }, 0), Is.True);
+            for (int tick = 0; tick < 300 && match.GarrisonCount(0, 0) < 2; tick++) match.Step();
+            Assert.That(match.GarrisonCount(0, 0), Is.EqualTo(2));
+            Assert.That(match.HeroCommander(0, 1), Is.EqualTo(0));
+            Assert.That(match.QueueGarrisonExit(0, 0), Is.True);
+            match.Step();
+            Assert.That(match.GarrisonCount(0, 0), Is.Zero);
+            Assert.That(match.HeroCommander(0, 1), Is.EqualTo(0));
+            Assert.That(match.TryGetUnit(1, out var soldier), Is.True);
+            Assert.That(soldier.OnField, Is.True);
+        }
+
+        /// <summary>A contextual move without a recent attack begins in formation.</summary>
+        [Test]
+        public void SmartMoveStartsDefensiveFormation()
+        {
+            using var match = new Match(classicRules: true);
+            match.QueueHeroAttach(0, 0, new[] { 1 });
+            match.Step();
+            Assert.That(match.QueueHeroSmartMove(0, 0, new Position(-12000, 6000)), Is.True);
+            match.Step();
+            Assert.That(match.UnitAt(0).SquadMoveSpeed, Is.GreaterThan(0));
+            Assert.That(match.UnitAt(1).SquadMoveSpeed, Is.GreaterThan(0));
+        }
+
+        /// <summary>A recent committed strike selects independent retreat for a distant contextual click.</summary>
+        [Test]
+        public void SmartMoveRetreatsAfterIncomingStrike()
+        {
+            var store = new ManagedUnitStore();
+            var movement = new ContactFixtureMovement();
+            using var match = new Match(movement: movement, unitStore: store, classicRules: true);
+            match.QueueHeroAttach(0, 0, new[] { 1 });
+            match.Step();
+            UnitState enemy = store[9];
+            enemy.PendingAttackTarget = 0; enemy.AttackWindup = 1; store[9] = enemy;
+            movement.Contact = true;
+            match.Step();
+            movement.Contact = false;
+            Assert.That(match.QueueHeroSmartMove(0, 0, new Position(-46000, 30000)), Is.True);
+            match.Step();
+            Assert.That(store[0].SquadMoveSpeed, Is.Zero);
+            Assert.That(store[1].SquadMoveSpeed, Is.Zero);
+        }
+
+        /// <summary>Two armies in a distributed stress world must never exceed individual capacity.</summary>
         [Test]
         public void RealMatchEnforcesPerHeroCapacity()
         {
@@ -822,17 +933,22 @@ namespace Aoc.Tests
             Assert.That(candidates.Count, Is.GreaterThanOrEqualTo(100));
             match.QueueHeroAttach(0, 0, candidates);
             match.Step();
-            Assert.That(match.HeroMemberCount(0, 0), Is.EqualTo(50));
+            Assert.That(match.HeroMemberCount(0, 0), Is.InRange(1, 50));
             match.QueueHeroAttach(0, second, candidates.GetRange(50, candidates.Count - 50));
             match.Step();
-            Assert.That(match.HeroMemberCount(0, second), Is.EqualTo(50));
-            Assert.That(match.HeroMemberCount(0, 0), Is.EqualTo(50));
-            int member = candidates[50];
-            Assert.That(match.HeroCommander(0, member), Is.EqualTo(second));
-            Assert.That(match.TryQueueHeroAttachFromSelection(0, 0, new[] { member }), Is.True);
-            match.Step();
-            Assert.That(match.HeroCommander(0, member), Is.EqualTo(second));
-            Assert.That(match.HeroMemberCount(0, 0), Is.EqualTo(50));
+            Assert.That(match.HeroMemberCount(0, second), Is.InRange(0, 50));
+            Assert.That(match.HeroMemberCount(0, 0), Is.InRange(0, 50));
+            var firstRoster = new List<int>();
+            var secondRoster = new List<int>();
+            match.CopyHeroMembers(0, 0, firstRoster);
+            match.CopyHeroMembers(0, second, secondRoster);
+            foreach (int member in firstRoster)
+            {
+                Assert.That(secondRoster, Does.Not.Contain(member));
+                Assert.That(match.HeroCommander(0, member), Is.EqualTo(0));
+            }
+            foreach (int member in secondRoster)
+                Assert.That(match.HeroCommander(0, member), Is.EqualTo(second));
         }
 
         /// <summary>Legacy and isolated benchmarks do not allocate or execute squad gameplay.</summary>

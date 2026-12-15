@@ -1846,8 +1846,9 @@ namespace Aoc.Prototype
             if (selection.Count == 0 || match.Result != MatchResult.Running) return;
             int hero = SelectedHero();
             bool queued;
-            if (match.ClassicRules && contextualHero && !IsStrategicView && hero >= 0 && IsExclusiveHeroSelection(hero) &&
-                match.QueueHeroCombatReposition(0, hero, destination)) queued = true;
+            if (match.ClassicRules && contextualHero && !append && mode == TacticalOrderMode.Move &&
+                !IsStrategicView && hero >= 0 && IsExclusiveHeroSelection(hero) &&
+                match.QueueHeroSmartMove(0, hero, destination)) queued = true;
             else if (match.ClassicRules)
             {
                 ExpandOrderSelection();
