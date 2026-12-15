@@ -85,6 +85,49 @@ namespace Aoc.Tests
             }
         }
 
+        /// <summary>Legacy identical portrait duplicates do not discard valid extension icons; mismatches do.</summary>
+        [UnityTest]
+        public IEnumerator IdenticalHudDuplicatesKeepExtensionAndRejectConflicts()
+        {
+            if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) Assert.Ignore("No graphics device.");
+            string root=NewRoot(), hud=Path.Combine(root,"hud"), extra=Path.Combine(root,"fidelity","hud");
+            Directory.CreateDirectory(hud); Directory.CreateDirectory(extra);
+            LocalClassicHudPack pack=null;
+            try
+            {
+                byte[] png=Convert.FromBase64String(TinyPng);
+                string Entry(string id,string hash) => $"{{\"id\":\"{id}\",\"width\":2,\"height\":2,\"sha256\":\"{hash}\"}}";
+                var ids=new[]{"gaul-top","gaul-bottom","rome-top","rome-bottom","portrait-gaul-shipyard"};
+                var entries=new string[ids.Length];
+                for (int i=0;i<ids.Length;i++)
+                {
+                    File.WriteAllBytes(Path.Combine(hud,ids[i]+".png"),png);
+                    entries[i]=Entry(ids[i],Hash(png));
+                }
+                File.WriteAllText(Path.Combine(hud,"hud.json"),$"{{\"schema\":1,\"entries\":[{string.Join(",",entries)}]}}");
+                string duplicate="portrait-gaul-shipyard", unique="item-1";
+                foreach (string id in new[]{duplicate,unique,"item-2","item-3"})
+                    File.WriteAllBytes(Path.Combine(extra,id+".png"),png);
+                string manifest=Path.Combine(extra,"hud.json");
+                string additions=string.Join(",",new[]{Entry(unique,Hash(png)),Entry("item-2",Hash(png)),Entry("item-3",Hash(png))});
+                File.WriteAllText(manifest,$"{{\"schema\":1,\"entries\":[{additions},{Entry(duplicate,Hash(png))}]}}");
+                pack=LocalClassicHudPack.TryLoadFrom(root);
+                Assert.That(pack,Is.Not.Null);
+                Assert.That(pack.Get(unique),Is.Not.Null);
+                Assert.That(pack.Get(duplicate),Is.Not.Null);
+                pack.Dispose(); pack=null;
+                yield return null;
+
+                File.WriteAllText(manifest,$"{{\"schema\":1,\"entries\":[{additions},{Entry(duplicate,new string('0',64))}]}}");
+                Expect("Optional fidelity HUD hud unavailable;");
+                pack=LocalClassicHudPack.TryLoadFrom(root);
+                Assert.That(pack.Get(duplicate),Is.Not.Null);
+                Assert.That(pack.Get(unique),Is.Null);
+                LogAssert.NoUnexpectedReceived();
+            }
+            finally { pack?.Dispose(); Directory.Delete(root,true); }
+        }
+
         /// <summary>Exercise native PNG decoding with the real graphics device, not headless EditMode.</summary>
         [Test]
         public void AtlasMatchesUnityPngDecoderOnGraphicsDevice()

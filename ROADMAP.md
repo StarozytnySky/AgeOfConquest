@@ -1,7 +1,11 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.16.61.10 (Classic strategic map, capture and formation candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.7.16.61.11 (Gallic recruitment, HUD and gate candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
+
+## 0.6.7.16.61.11 — Gallic recruitment, HUD and gate acceptance fixes
+
+Corrected Gallic arena and barracks doorway projection: 106/106 original free source points across 22 maps, versus 0/106 before. Avoid arbitrary side exits and preserve collision. Base and optional HUD exports no longer overlap; identical legacy duplicates are verified and ignored, conflicting duplicates still rejected. Gallic gate middle remains visible when lifted, without horizontal compression. Ten NUnit cases authored; 359/359 Python tooling tests passed. Unity/.NET and visual gate acceptance remain open. No new roadmap package. See `docs/ck/CK-0.6.7.16.61.11_GALLIC_EXITS_HUD_GATE_CHECKPOINT.md`.
 
 ## 0.6.7.16.61.10 — Strategic map, capture and formation acceptance fixes
 

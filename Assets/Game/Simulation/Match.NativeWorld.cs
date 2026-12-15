@@ -1194,6 +1194,40 @@ namespace Aoc.Simulation
             NativePlan != null && nativeStructureSources.TryGetValue(structure,out int sourceId) &&
             NativePlan.TryGetExperimentalAccessPoints(sourceId,out var points) && points.Length > 0;
 
+        /// <summary>Source type-2 points for Gallic producers, converted from the image plane to the
+        /// authored 45-degree ground projection. All seasons have the same declarations.</summary>
+        private static bool TryGallicRecruitmentOffset(string className,out int dx,out int dy)
+        {
+            switch ((className??"").ToLowerInvariant())
+            {
+                case "garena1": dx=-158; dy=160; return true;
+                case "garena2": dx=115; dy=209; return true;
+                case "gbarracks": dx=98; dy=144; return true;
+                default: dx=dy=0; return false;
+            }
+        }
+
+        /// <summary>Use the declared doorway only, reconciling rounding within its own free source cell.
+        /// Never find an exit on the opposite side of the building or clear a collision bit.</summary>
+        private bool TryGallicRecruitmentDoor(NativePlacedObject source,int dx,int dy,out Position result)
+        {
+            result=default;
+            var assembly=NativePlan.Assembly;
+            int x=source.Source.X+dx, y=source.Source.Y+dy;
+            if ((uint)x >= (uint)assembly.Source.Width || (uint)y >= (uint)assembly.Source.Height ||
+                assembly.IsDiagnosticLandBlocked(x,y)) return false;
+            result=assembly.Project(x,y);
+            if (navigation.IsWalkable(result)) return true;
+            if (navigation.CellSizeMillimeters!=250) return false;
+            int column=x/16, row=navigation.DepthCells-1-y/16;
+            if (navigation.IsBlocked(column,row)) return false;
+            var cell=navigation.GetCellCenter(column,row);
+            int half=navigation.CellSizeMillimeters/2;
+            result=new Position(Math.Max(cell.X-half,Math.Min(cell.X+half-1,result.X)),
+                Math.Max(cell.Z-half,Math.Min(cell.Z+half-1,result.Z)));
+            return navigation.IsWalkable(result);
+        }
+
         /// <summary>Use the actual authored recruitment building rather than an arbitrary offset around its settlement.</summary>
         private bool TryRecruitmentExit(int site,SettlementService service,Position requested,out Position result)
         {
@@ -1208,6 +1242,11 @@ namespace Aoc.Simulation
                 return NativePlan==null && TryLocalRecruitPlacement(center,requested,out result);
             }
             var building=structures[structure].Position;
+            // Do not rely on an old access pack: unprojected type-2 points were blocked
+            // in all 106 audited Gallic producer instances.
+            if (TryGetNativeStructureSource(structure,out var source) &&
+                TryGallicRecruitmentOffset(source.Source.ClassName,out int dx,out int dy))
+                return TryGallicRecruitmentDoor(source,dx,dy,out result);
             if (NativePlan!=null && NativePlan.ExperimentalAccessEnabled)
             {
                 if (service == SettlementService.Arena &&

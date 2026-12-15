@@ -5,6 +5,7 @@ from collections import Counter
 import hashlib
 import importlib.util
 import json
+import math
 from pathlib import Path
 import re
 import sys
@@ -25,6 +26,13 @@ def project_points(points, x, y, width, height, blocked, land, sign=1):
         if 0 <= px < width and 0 <= py < height and not blocked(px, py) and land(px, py):
             result.add((px, py))
     return sorted(result)
+
+
+def ground_access_points(cls, points):
+    """Correct the audited Gallic producer image-plane Y at the authored 45-degree pitch."""
+    if cls in ("garena1", "garena2", "gbarracks"):
+        return [(dx, round(dy * math.sqrt(2))) for dx, dy in points]
+    return points
 
 
 def inspect(source):
@@ -67,7 +75,7 @@ def inspect(source):
             cls = obj.get("class", "").lower()
             if cls not in classes:
                 continue
-            points = classes[cls][season]
+            points = ground_access_points(cls, classes[cls][season])
             x, y = int(obj.get("x")), int(obj.get("y"))
             plus = project_points(points, x, y, w, h, blocked, land)
             minus = project_points(points, x, y, w, h, blocked, land, -1)
@@ -88,6 +96,7 @@ def inspect(source):
     return dict(schema=1, maps=maps), dict(schema=1, totals=dict(total), maps=rows,
             classes=len(classes), scripts=scripts,
             limitations=["Type 2 and positive local Y are candidate access semantics, not native API parity.",
+                         "Gallic arena/barracks Y is unprojected at 45 degrees; other classes unchanged.",
                          "Points are filtered against source land and pass bits without relocation.",
                          "No native or Unity runtime comparison."])
 

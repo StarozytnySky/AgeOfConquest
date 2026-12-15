@@ -27,6 +27,14 @@ class NativeAccessTests(unittest.TestCase):
         self.assertEqual([(12, 7)], access.project_points(points, 10, 10, 20, 20,
                          lambda x, y: False, lambda x, y: True, -1))
 
+    def test_gallic_recruitment_door_projection(self):
+        for cls, point, expected in (
+                ("garena1", (-158, 113), (-158, 160)),
+                ("garena2", (115, 148), (115, 209)),
+                ("gbarracks", (98, 102), (98, 144))):
+            self.assertEqual([expected], access.ground_access_points(cls, [point]))
+        self.assertEqual([(2, 3)], access.ground_access_points("rbarracks", [(2, 3)]))
+
     def test_no_invented_exit(self):
         self.assertEqual([], access.project_points([(1, 2)], 10, 10, 20, 20,
                          lambda x, y: True, lambda x, y: True))

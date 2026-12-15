@@ -633,6 +633,42 @@ namespace Aoc.Tests
             Assert.That(arguments[3],Is.EqualTo(target));
         }
 
+        /// <summary>Gallic producers use their projected doorway even with an empty legacy access pack.
+        /// A blocked doorway must not turn into a side exit.</summary>
+        [TestCase("GArena1",SettlementService.Arena,-158,160,false)]
+        [TestCase("GArena2",SettlementService.Arena,115,209,false)]
+        [TestCase("GBarracks",SettlementService.Barracks,98,144,false)]
+        [TestCase("GArena1",SettlementService.Arena,-158,160,true)]
+        [TestCase("GArena2",SettlementService.Arena,115,209,true)]
+        [TestCase("GBarracks",SettlementService.Barracks,98,144,true)]
+        public void AuthoredGallicRecruitmentUsesProjectedDoor(string cls,SettlementService service,int dx,int dy,bool blocked)
+        {
+            var files=LocalEliminationFiles();
+            var objects=System.Xml.Linq.XElement.Parse(System.Text.Encoding.UTF8.GetString(files["map.obj.xml"]));
+            System.Linq.Enumerable.Last(objects.Elements("settlement")).Add(System.Xml.Linq.XElement.Parse(
+                $"<scriptobj class='{cls}' num='23' x='6400' y='6000'/>"));
+            files["map.obj.xml"]=System.Text.Encoding.UTF8.GetBytes(objects.ToString());
+            int x=6400+dx,y=6000+dy;
+            if (blocked)
+            {
+                int cell=y/16*512+x/16;
+                files["Terrain.pass.grid"][20+(cell>>3)]|=(byte)(1<<(cell&7));
+            }
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],4,2));
+            var plan=new NativeMatchPlan(assembly,new ClassicMatchOptions(new[]{Civilization.Roman,Civilization.Gaul}),new[]{1,2})
+                .WithExperimentalAccessPoints(new Dictionary<int,int[]> {
+                    {20,Array.Empty<int>()},{21,Array.Empty<int>()},{22,Array.Empty<int>()},{23,Array.Empty<int>()}});
+            using var match=Match.CreateAuthored(plan);
+            var flags=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic;
+            object[] args={match.HomeSettlement(1),service,assembly.Project(6600,5800),default(Position)};
+            Assert.That((bool)typeof(Match).GetMethod("TryRecruitmentExit",flags).Invoke(match,args),Is.EqualTo(!blocked));
+            if (!blocked)
+            {
+                Assert.That(args[3],Is.EqualTo(assembly.Project(x,y)));
+                Assert.That(match.NativeNavigation.IsWalkable((Position)args[3]),Is.True);
+            }
+        }
+
         /// <summary>An arena with no declared exit must not leave a paid hero permanently ready on free terrain.</summary>
         [Test]
         public void AuthoredHeroUsesProvisionalArenaExit()

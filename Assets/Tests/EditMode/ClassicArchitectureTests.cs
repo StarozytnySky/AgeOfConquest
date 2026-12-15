@@ -164,6 +164,22 @@ namespace Aoc.Tests
         public void GatePanelVisibility(bool open,int layer,bool expected) =>
             Assert.That(ClassicSettlementRenderer.GateLayerVisible(open,layer),Is.EqualTo(expected));
 
+        /// <summary>The Gallic middle panel is never discarded or horizontally compressed.</summary>
+        [TestCase(0f)]
+        [TestCase(.5f)]
+        [TestCase(1f)]
+        public void GallicGatePanelRetainsSizeAndMovesVertically(float opening)
+        {
+            var closed=Matrix4x4.TRS(new Vector3(3,4,5),Quaternion.Euler(45,0,0),new Vector3(2,3,1));
+            Vector3 up=Quaternion.Euler(45,0,0)*Vector3.up;
+            var moved=ClassicSettlementRenderer.GallicGatePanelMatrix(closed,up,opening);
+            Assert.That(ClassicSettlementRenderer.GateLayerVisible(true,3,true),Is.True);
+            for (int col=0;col<3;col++) Assert.That(moved.GetColumn(col),Is.EqualTo(closed.GetColumn(col)));
+            Vector3 delta=(Vector3)(moved.GetColumn(3)-closed.GetColumn(3));
+            Assert.That(Vector3.Dot(delta,up),Is.EqualTo(opening*1.5f*up.y).Within(.00001f));
+            Assert.That(delta.x,Is.EqualTo(0f).Within(.00001f));
+        }
+
         /// <summary>The opening and closing clocks expose intermediate poses before reaching their endpoints.</summary>
         [TestCase(true,0f,1f)]
         [TestCase(false,1f,0f)]

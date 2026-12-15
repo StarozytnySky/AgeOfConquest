@@ -1,3 +1,9 @@
+# Age of Conquest — 0.6.7.16.61.11 (Gallic recruitment exits, HUD and gate candidate)
+
+Apply over 0.6.7.16.61.10; preserve `LocalClassicArt`. Corrects the authored Gallic producer doorway projection, handles duplicate optional HUD entries without replacing the base, and lifts Gallic gate panels without hiding them. Refresh `hud`, `fidelity`, and `native-access-candidates.json` with the local art manager. See [checkpoint](docs/ck/CK-0.6.7.16.61.11_GALLIC_EXITS_HUD_GATE_CHECKPOINT.md). Unity/.NET and final acceptance remain open.
+
+## Previous candidate — 0.6.7.16.61.10
+
 # Age of Conquest — 0.6.7.16.61.10 (Classic strategic map, capture and formation candidate)
 
 Apply over 0.6.7.16.61.9; preserve `LocalClassicArt`. Strategic short-click navigation preserves unit selection and immediately returns to the tactical view, cave connections and hunger indicators are shown on the overview, and native settlement art is rendered there. Neutral economic sites have an expanded authored proximity capture check, hostile capture has accepted-order feedback, and idle heroes and AI have revised threat response and formation pacing. No new art export is required if the preceding fidelity pack is current. LocalArtFix remains integrated. With Unity closed rerun `py -3 tools/run-classic-acceptance.py --tests-only` and then `--final`. See [checkpoint](docs/ck/CK-0.6.7.16.61.10_STRATEGIC_CAPTURE_FORMATION_CHECKPOINT.md). Runtime, native visual parity and benchmark acceptance remain open.

@@ -724,9 +724,14 @@ namespace Aoc.Prototype
             return (nation == 1 ? 24 : 8) + direction;
         }
 
-        /// <summary>Layer 3 contains the original Gallic middle panel or Roman portcullis bars.
-        /// A static open state removes that panel but keeps the supporting towers and bridge.</summary>
-        internal static bool GateLayerVisible(bool open, int layerIndex) => !open || layerIndex != 3;
+        /// <summary>Gallic middle panels remain visible at full lift; Roman bars may be concealed.</summary>
+        internal static bool GateLayerVisible(bool open, int layerIndex, bool gallic = false) =>
+            gallic || !open || layerIndex != 3;
+
+        /// <summary>Lift the Gallic panel along projected world vertical without changing its size,
+        /// rotation or relative sprite depth. Top-down strategic views have no projected vertical lift.</summary>
+        internal static Matrix4x4 GallicGatePanelMatrix(Matrix4x4 closed, Vector3 cameraUp, float opening) =>
+            Matrix4x4.Translate(cameraUp * (Mathf.Clamp01(opening) * 1.5f * Mathf.Max(0f,cameraUp.y))) * closed;
 
         /// <summary>Animate the separately exported panel only; legacy fused art cannot expose an independent door.</summary>
         internal static float GatePanelOpening(bool open, int changedTick, int tick)
@@ -768,14 +773,13 @@ namespace Aoc.Prototype
                     var entry = wallBodies.At(start+layer);
                     bool panel = gate && wallBodies.IsLayered && entry.layerIndex == 3;
                     float opening = panel ? GatePanelOpening(s.GateOpen,s.GateTransitionTick,match.Tick) : 0f;
-                    if (panel && opening >= 1f) continue;
+                    bool gallic = slot < 16;
+                    if (panel && !GateLayerVisible(opening >= 1f,entry.layerIndex,gallic)) continue;
                     cards[count] = entry.Matrix(center+Vector3.up*bodyLift,camera,EffectivePixelsPerUnit,wallBodies.IsLayered);
-                    // Preserve supporting layers; move the Roman bars vertically and
-                    // compress the Gallic door toward its opening. Candidate visual motion.
                     if (panel)
                     {
-                        if (slot >= 24) cards[count] = Matrix4x4.Translate(Vector3.up*(opening*1.5f))*cards[count];
-                        else cards[count] = cards[count]*Matrix4x4.Scale(new Vector3(1f-opening,1f,1f));
+                        if (gallic) cards[count] = GallicGatePanelMatrix(cards[count],camera.transform.up,opening);
+                        else cards[count] = Matrix4x4.Translate(Vector3.up*(opening*1.5f))*cards[count];
                     }
                     frames[count] = entry.Frame(wallBodies.Width,wallBodies.Height);
                     RegisterBuildingCard(i,-1,cards[count],wallBodies.HitMask,frames[count]);

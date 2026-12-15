@@ -289,6 +289,7 @@ namespace Aoc.Prototype
             string folder = Path.Combine(localRoot,"fidelity",extension);
             if (!File.Exists(Path.Combine(folder,"hud.json"))) return;
             var staged = new Dictionary<string,Texture2D>(StringComparer.Ordinal);
+            var stagedMetadata = new Dictionary<string,Entry>(StringComparer.Ordinal);
             try
             {
                 var descriptor = ParseDescriptor(System.Text.Encoding.UTF8.GetString(
@@ -297,13 +298,24 @@ namespace Aoc.Prototype
                 if (error != null) throw new InvalidDataException("Invalid fidelity HUD manifest: " + error);
                 foreach (var e in descriptor.entries)
                 {
-                    if (textures.ContainsKey(e.id)) throw new InvalidDataException("Fidelity HUD must not replace base textures.");
+                    if (textures.ContainsKey(e.id))
+                    {
+                        // Old exporters duplicated a few source portraits byte-for-byte.
+                        // Validate the duplicate payload, but retain the already loaded texture.
+                        if (!metadata.TryGetValue(e.id,out var existing) || existing.width!=e.width ||
+                            existing.height!=e.height || !string.Equals(existing.sha256,e.sha256,StringComparison.OrdinalIgnoreCase))
+                            throw new InvalidDataException("Fidelity HUD must not replace base textures: " + e.id);
+                        LocalClassicTerrainPack.ReadVerifiedPng(Path.Combine(folder,e.id+".png"),e.sha256,e.width,e.height);
+                        continue;
+                    }
                     var texture = LocalClassicTerrainPack.LoadTexture(Path.Combine(folder,e.id+".png"),
                         e.sha256,e.width,e.height,false,false);
                     staged.Add(e.id,texture);
+                    stagedMetadata.Add(e.id,e);
                     texture.wrapMode = TextureWrapMode.Clamp; texture.filterMode = FilterMode.Point;
                 }
                 foreach (var pair in staged) textures.Add(pair.Key,pair.Value);
+                foreach (var pair in stagedMetadata) metadata.Add(pair.Key,pair.Value);
             }
             catch (Exception ex) when (ex is IOException || ex is InvalidDataException || ex is UnauthorizedAccessException ||
                 ex is ArgumentException || ex is InvalidOperationException || ex is UnityException ||

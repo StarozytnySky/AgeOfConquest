@@ -213,8 +213,8 @@ def export_hud(assets, data, folder):
         write('item-'+str(index),source,w,h,px,raw)
     portraits={'gvillager':'GMAN','gwvillager':'GWOMAN','rvillager':'RMAN','rwvillager':'RWOMAN',
                'wolf':'WOLF','deer':'DEER','eagle':'EAGLE','crow':'CROW','gghost':'GHOST',
-               'shipl':'SHIP','ships':'SHIP','gallicoutpost':'GOUTPOST','romanoutpost':'ROUTPOST',
-               'gaul-shipyard':'GSHIPYARD','rome-shipyard':'RSHIPYARD','stonehenge':'STONEHENGE'}
+               'shipl':'SHIP','ships':'SHIP','stonehenge':'STONEHENGE'}
+    # Outpost and shipyard portraits are owned by the base HUD exporter.
     for id,name in portraits.items():
         source='INTERFACE\\ICONS\\'+name+'.BMP'
         raw=assets.read(source); w,h,px=hud.decode_bmp(raw,(0,255,0))
