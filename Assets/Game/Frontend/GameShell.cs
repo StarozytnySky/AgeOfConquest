@@ -360,7 +360,7 @@ namespace Aoc.Frontend
         {
             if (Screen!=ShellScreen.Skirmish || plan==null) return;
             nativePlan=plan; nativeMapId=mapId; nativePreviewFog=fogOfWar; notice="";
-            ChangeScreen(ShellScreen.Loading,"Loading original map...");
+            ChangeScreen(ShellScreen.Loading,"Loading authored map...");
             StartCoroutine(LoadMatch());
         }
 
@@ -465,7 +465,7 @@ namespace Aoc.Frontend
                 {
                     match.ConfigureNativePlan(nativePlan, nativeMapId);
                     match.ConfigureFog(nativePreviewFog);
-                    match.ConfigureEnvironment(WorldSeason.Spring,WeatherMode.Clear,false);
+                    match.ConfigureEnvironment(nativePlan.Season,WeatherMode.Clear,false);
                 }
                 else
                 {

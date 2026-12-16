@@ -570,7 +570,8 @@ namespace Aoc.Prototype
             if (match.Fog != null || match.Territories != null) overlayGeometry = new WorldOverlayGeometry(match.World, Terrain);
             chunkRenderer = new ChunkTerrainRenderer(match.World, presentationRoot.transform, ground, Terrain, Roads, match.Environment.Season, chunkVisibility, overlayGeometry,
                 artCatalog == null || artCatalog.groundMaterial == null,
-                frontendAttached ? preferences.localClassicTerrain : useLocalClassicTerrain);
+                frontendAttached ? preferences.localClassicTerrain : useLocalClassicTerrain,
+                allowAuthoredFallback:nativePlan?.IsProjectAuthored==true);
             if (Vegetation != null && Vegetation.PlantCount > 0) vegetationRenderer = new ChunkVegetationRenderer(Vegetation, ground, Roads, match.Environment.Season, chunkVisibility, artCatalog, useClassicFoliage,
                 frontendAttached ? preferences.localClassicTerrain : useLocalClassicTerrain);
             if (navigation != null && Terrain == null)
@@ -587,13 +588,13 @@ namespace Aoc.Prototype
             }
             if (match.SettlementCount > 0)
             {
-                try { classicSettlements = new ClassicSettlementRenderer(match, nativePlan != null || (frontendAttached ? preferences.localClassicTerrain : useLocalClassicTerrain), !classicRenderBenchmark || optimizedBenchmarkAtlases); }
+                try { classicSettlements = new ClassicSettlementRenderer(match, nativePlan != null && !nativePlan.IsProjectAuthored || (frontendAttached ? preferences.localClassicTerrain : useLocalClassicTerrain), !classicRenderBenchmark || optimizedBenchmarkAtlases); }
                 catch (InvalidOperationException exception)
                 {
                     Debug.LogWarning("Classic settlements unavailable; using legacy buildings: " + exception.Message);
                 }
             }
-            if (nativePlan!=null && (classicSettlements==null || !classicSettlements.UsesLocalArt))
+            if (nativePlan!=null && !nativePlan.IsProjectAuthored && (classicSettlements==null || !classicSettlements.UsesLocalArt))
                 throw new MapGenerationException("Authored preview requires local Classic architecture art.");
             for (int i = 0; i < match.SettlementCount; i++)
             {

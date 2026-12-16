@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "id": "crown-plain",
+  "name": "Crown Plain",
+  "description": "Six towns form a broken ring around fertile fields, guarded outposts and open access corridors.",
+  "season": "spring",
+  "size": 16384,
+  "nations": [
+    "Gaul",
+    "Roman",
+    "Gaul",
+    "Roman",
+    "Gaul",
+    "Roman"
+  ],
+  "layout": [
+    ".....##.........",
+    ".....##.B.......",
+    "..A..##.........",
+    ".............C..",
+    ".......o........",
+    "##..v::::::v..##",
+    "##...::::::...##",
+    "##t..::v:::..t##",
+    "##...:::o::...##",
+    "##...::::::...##",
+    "##..v::::::v..##",
+    "........o.......",
+    "..F..........D..",
+    ".........##.....",
+    ".......E.##.....",
+    ".........##....."
+  ]
+}

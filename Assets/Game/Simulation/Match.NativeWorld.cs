@@ -9,6 +9,24 @@ namespace Aoc.Simulation
         private readonly Dictionary<int,int> owners = new Dictionary<int,int>();
         public NativeWorldAssembly Assembly { get; }
         public ClassicMatchOptions Options { get; }
+        public WorldSeason Season { get; private set; } = WorldSeason.Spring;
+        public bool IsProjectAuthored { get; private set; }
+
+        /// <summary>Recognize only explicit supported terrain/environment seasons.</summary>
+        public static bool TryReadSeason(string value,out WorldSeason season)
+        {
+            switch(value)
+            {
+                case "spring": season=WorldSeason.Spring; return true;
+                case "summer": season=WorldSeason.Summer; return true;
+                case "autumn": season=WorldSeason.Autumn; return true;
+                case "winter": season=WorldSeason.Winter; return true;
+                default: season=WorldSeason.Spring; return false;
+            }
+        }
+
+        internal NativeMatchPlan UseProjectAuthoredPresentation()
+        { IsProjectAuthored=true; return this; }
         private readonly Position[] sourceStarts;
         private readonly int[] sourceColors;
         private Dictionary<int,int[]> experimentalGatePanels;
@@ -18,13 +36,20 @@ namespace Aoc.Simulation
         public bool HasMixedHomePreview { get; private set; }
         /// <summary>Number of explicitly admitted, non-selectable computer participants.</summary>
         public int ComputerOnlyPreviewCount { get; private set; }
+        /// <summary>Human-only slots that explicitly permit provisional local AI for unselected players.</summary>
+        public int HumanOnlyPreviewCount { get; private set; }
+        public bool HasSparseSlotPreview { get; private set; }
         public bool HasUnmappedLandmarkPreview => previewLandmarkIds != null && previewLandmarkIds.Count > 0;
 
         /// <summary>Copy preview exceptions without relaxing the general owner mapping.</summary>
         private NativeMatchPlan CopyPreviewPolicy(NativeMatchPlan plan)
         {
+            plan.Season=Season;
+            plan.IsProjectAuthored=IsProjectAuthored;
             plan.HasMixedHomePreview=HasMixedHomePreview;
             plan.ComputerOnlyPreviewCount=ComputerOnlyPreviewCount;
+            plan.HumanOnlyPreviewCount=HumanOnlyPreviewCount;
+            plan.HasSparseSlotPreview=HasSparseSlotPreview;
             plan.previewLandmarkIds=previewLandmarkIds;
             return plan;
         }
@@ -232,14 +257,14 @@ namespace Aoc.Simulation
         /// <summary>Assess whether the declarations fit a limited local scenario preview. Strict elimination remains the default.
         /// This is deliberately not a generic interpreter of native scenario scripts or diplomacy.</summary>
         public static string ReviewLocalEliminationPreview(NativeWorldAssembly assembly, NativeScenarioMetadata scenario,
-            out NativeMatchPlan plan, int localSourceSlot = 0, bool experimentalTeams = false, bool experimentalLayout = false, bool experimentalVictory = false, bool experimentalComputers = false)
+            out NativeMatchPlan plan, int localSourceSlot = 0, bool experimentalTeams = false, bool experimentalLayout = false, bool experimentalVictory = false, bool experimentalComputers = false, bool experimentalSlots = false)
         {
             plan = null;
             if (assembly == null || scenario == null) return "Missing verified source.";
             if (assembly.Source.Width!=scenario.Width || assembly.Source.Height!=scenario.Height)
                 return "Scenario and authored world dimensions do not match.";
             if (!TryPreviewVictory(scenario.GameProperties,experimentalVictory,out var victoryRule,out int victoryLimit) ||
-                !PropertyEquals(scenario.GameProperties,"season","spring") ||
+                (!scenario.GameProperties.TryGetValue("season",out string rawSeason) || !TryReadSeason(rawSeason,out var season)) ||
                 !PropertyEquals(scenario.GameProperties,"start_map","1") ||
                 !PropertyEquals(scenario.GameProperties,"single_only","0") ||
                 !PropertyEquals(scenario.GameProperties,"user_interface","0"))
@@ -254,8 +279,8 @@ namespace Aoc.Simulation
             var relationRows = new List<string>();
             var sourceSlots = new List<int>();
             var humanIndices = new List<int>();
-            int computerCount=0;
-            bool hasComputerCandidate=false;
+            int computerCount=0,humanOnlyCount=0;
+            bool sparseSlots=false,hasComputerCandidate=false;
             if (experimentalComputers)
                 foreach (var player in scenario.Players)
                     if (player.Id<8 && player.Control=="Computer" && HasOwnedNativeHall(assembly,player.Id+1))
@@ -268,8 +293,12 @@ namespace Aoc.Simulation
                 bool computer = hasComputerCandidate && player.Id<8 && player.Control=="Computer" &&
                     HasOwnedNativeHall(assembly,player.Id+1);
                 if (!player.HumanCapable && !computer) continue;
-                if (!computer && (!player.AiCapable || (!hasComputerCandidate && player.Id != nations.Count)))
-                    return "Human-only or non-contiguous selectable slots.";
+                bool humanOnly=!computer && !player.AiCapable;
+                bool sparse=player.Id!=nations.Count;
+                if (!computer && (humanOnly || (!hasComputerCandidate && sparse)) && !experimentalSlots)
+                    return "Human-only or non-contiguous selectable slots require explicit local AI/slot preview.";
+                if (humanOnly) humanOnlyCount++;
+                if (sparse) sparseSlots=true;
                 if (computer) computerCount++;
                 else humanIndices.Add(nations.Count);
                 sourceSlots.Add(player.Id);
@@ -311,7 +340,8 @@ namespace Aoc.Simulation
                 colors.Add(ReadSourceColor(player));
                 starts.Add(assembly.Project(player.X,player.Y));
             }
-            if (humanIndices.Count < 2) return "Fewer than two selectable local players.";
+            if (humanIndices.Count==0 || nations.Count<2 || humanIndices.Count<2 && !experimentalSlots)
+                return "At least one local player and two admitted participants are required (single selectable slot requires explicit preview).";
             if (!TryPreviewTeams(relationRows,experimentalTeams,out var teams,sourceSlots))
                 return "Non-default native relations require explicit interpretation or experimental team grouping.";
             foreach (var site in assembly.Source.Settlements)
@@ -349,8 +379,11 @@ namespace Aoc.Simulation
             }
             plan = new NativeMatchPlan(assembly,new ClassicMatchOptions(nations,victoryRule,teams:teams,victoryLimit:victoryLimit),
                 codes,starts.ToArray(),colors.ToArray());
+            plan.Season=season;
             plan.HasMixedHomePreview=mixedHome;
             plan.ComputerOnlyPreviewCount=computerCount;
+            plan.HumanOnlyPreviewCount=humanOnlyCount;
+            plan.HasSparseSlotPreview=sparseSlots;
             plan.previewLandmarkIds=landmarkIds;
             return null;
         }
@@ -810,7 +843,7 @@ namespace Aoc.Simulation
             FindNativeHomes(plan);
             return new Match(null,0,true,plan.Assembly.CreateFineNavigation(),null,false,plan.Assembly.World,
                 initialUnitCapacity:Math.Max(256,plan.Assembly.Objects.Count),fogOfWar:fogOfWar,
-                environment:environment,classicRules:true,matchOptions:plan.Options,nativePlan:plan);
+                environment:environment ?? new WorldEnvironment(0,plan.Season,WeatherMode.Clear,false),classicRules:true,matchOptions:plan.Options,nativePlan:plan);
         }
 
         /// <summary>Recognize economic settlements, not generic object containers.</summary>

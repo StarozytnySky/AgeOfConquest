@@ -1,7 +1,19 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.16.61.16 (Classic gameplay repair candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.7.16.61.17 (authored custom map candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
+
+## 0.6.7.16.61.17 — Authored map support (A01/A02/A05; existing Classic scope)
+
+| Work | State |
+|---|---|
+| A01 — Independent authored map schema | Source candidate: fixed 16×16 tile layout, bounded schema, exact player starts, stocks, deterministic grid encoding, connectivity checks. |
+| A02 — Catalog and custom-map selection | Source candidate: nine original AOC maps, user-owned JSON folder, coexistence with local catalogs, transparent per-map rejection, existing single Start action. |
+| A05 — Match plan and environment | Source candidate: declared seasons propagate; explicit opt-in local AI for human-only/sparse slots and preserved source owner IDs; strict unsupported rules still rejected. |
+| A03/A04 — Project-authored settlement template | Source candidate: own fixed service layout, source-grid footprints and validated access points, optional built-in material fallback. No native footprint parity asserted. |
+| A06/V02/V03 — Runtime acceptance | Open: validate each map in Unity, combat/nav/economy and visual behavior, and performance at target population. |
+
+Nine new levels are wholly original Age of Conquest designs; no additional existing-game map levels were reproduced or distributed. Existing local catalog admission is still conditional and the original map audit is not declared complete. 363/363 Python cases passed in 40 suites; 11 NUnit cases authored, not executed. See `docs/AOC_CUSTOM_MAPS.md` and `docs/ck/CK-0.6.7.16.61.17_AUTHORED_MAPS_CHECKPOINT.md`.
 
 ## 0.6.7.16.61.16 — Reported gameplay repairs (existing scope)
 

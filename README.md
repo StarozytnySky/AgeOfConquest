@@ -1,3 +1,8 @@
+# Age of Conquest — 0.6.7.16.61.17 (authored custom map candidate)
+
+Apply over 0.6.7.16.61.16; preserve `LocalClassicArt`. The Custom Map catalog now includes nine original Age of Conquest layouts and accepts user-authored JSON maps. Existing local map catalogs remain separate; generic seasonal and optional local AI/slot admission are expanded without including or recreating existing game levels. See [map authoring guide](docs/AOC_CUSTOM_MAPS.md) and [checkpoint](docs/ck/CK-0.6.7.16.61.17_AUTHORED_MAPS_CHECKPOINT.md). Unity and managed acceptance remain open.
+
+## Previous candidate — 0.6.7.16.61.16
 # Age of Conquest — 0.6.7.16.61.16 (Classic gameplay repair candidate)
 
 Apply over 0.6.7.16.61.15; preserve `LocalClassicArt`. Addresses the 17 reported gameplay/interaction defects in the existing Classic scope. See [checkpoint](docs/ck/CK-0.6.7.16.61.16_GAMEPLAY_REPAIRS_CHECKPOINT.md) for candidate rules, validation and playtest criteria. Runtime acceptance remains open.

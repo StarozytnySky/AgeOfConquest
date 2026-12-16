@@ -710,6 +710,42 @@ namespace Aoc.Tests
         }
 
 
+        /// <summary>Human-only declarations require an explicit local AI override, with original owners retained.</summary>
+        [Test]
+        public void HumanOnlySlotsRequireExplicitLocalPreview()
+        {
+            var files=LocalEliminationFiles();
+            string xml=System.Text.Encoding.UTF8.GetString(files["player1.xml"]).Replace("control=\"Both\"","control=\"Human\"");
+            files["player1.xml"]=System.Text.Encoding.UTF8.GetBytes(xml);
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],3,2));
+            var metadata=NativeScenarioMetadata.Load(8192,8192,n=>files[n]);
+            Assert.That(NativeMatchPlan.ReviewLocalEliminationPreview(assembly,metadata,out var _),Is.Not.Null);
+            Assert.That(NativeMatchPlan.ReviewLocalEliminationPreview(assembly,metadata,out var plan,1,experimentalSlots:true),Is.Null);
+            Assert.That(plan.HumanOnlyPreviewCount,Is.EqualTo(1));
+            Assert.That(plan.SourceOwnerCodeAt(0),Is.EqualTo(2));
+        }
+
+        /// <summary>Non-contiguous declared player identities are preserved only under the explicit slot policy.</summary>
+        [Test]
+        public void SparseSlotsKeepSourceOwnerIdentity()
+        {
+            var files=LocalEliminationFiles();
+            var active=System.Xml.Linq.XElement.Parse(System.Text.Encoding.UTF8.GetString(files["player1.xml"]));
+            active.SetAttributeValue("id",2);
+            active.SetAttributeValue("relations",new string('0',22)+"35"+new string('0',104));
+            files["player2.xml"]=System.Text.Encoding.UTF8.GetBytes(active.ToString());
+            active.SetAttributeValue("id",1);
+            active.SetAttributeValue("control","None");
+            files["player1.xml"]=System.Text.Encoding.UTF8.GetBytes(active.ToString());
+            files["map.obj.xml"]=System.Text.Encoding.UTF8.GetBytes(System.Text.Encoding.UTF8.GetString(files["map.obj.xml"]).Replace("player=\"2\"","player=\"3\""));
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],3,2));
+            var metadata=NativeScenarioMetadata.Load(8192,8192,n=>files[n]);
+            Assert.That(NativeMatchPlan.ReviewLocalEliminationPreview(assembly,metadata,out var _),Is.Not.Null);
+            Assert.That(NativeMatchPlan.ReviewLocalEliminationPreview(assembly,metadata,out var plan,1,experimentalSlots:true),Is.Null);
+            Assert.That(plan.HasSparseSlotPreview,Is.True);
+            Assert.That(plan.SourceOwnerCodeAt(0),Is.EqualTo(3));
+        }
+
         /// <summary>Local slot selection remaps nation, owner and start without modifying source coordinates.</summary>
         [Test]
         public void NativePreviewRemapsSelectedLocalSlot()

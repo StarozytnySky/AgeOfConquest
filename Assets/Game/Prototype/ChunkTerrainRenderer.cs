@@ -78,15 +78,23 @@ namespace Aoc.Prototype
         public int CacheHits { get; private set; }
 
         /// <summary>Prepare conservative chunk bounds without creating scene objects.</summary>
-        public ChunkTerrainRenderer(WorldLayout world, Transform parent, Material material, ProceduralTerrain terrain = null, WorldRoads roads = null, WorldSeason season = WorldSeason.Summer, WorldChunkVisibility visibility = null, WorldOverlayGeometry overlays = null, bool useDefaultSurfaceArt = true, bool useLocalClassic = false)
+        public ChunkTerrainRenderer(WorldLayout world, Transform parent, Material material, ProceduralTerrain terrain = null, WorldRoads roads = null, WorldSeason season = WorldSeason.Summer, WorldChunkVisibility visibility = null, WorldOverlayGeometry overlays = null, bool useDefaultSurfaceArt = true, bool useLocalClassic = false, bool allowAuthoredFallback = false)
         {
             this.world = world; this.parent = parent; this.material = material; this.terrain = terrain; this.roads = roads;
             material.color = EnvironmentPalette.GroundColor(season, 0);
             if (terrain?.NativeAssembly != null)
             {
-                surfaceArt=TerrainSurfaceArt.TryCreate(terrain,roads,season,true,false);
-                if (surfaceArt==null) throw new MapGenerationException("Authored preview requires local original terrain art.");
-                terrainMaterials=new[] { surfaceArt.Material };
+                surfaceArt=allowAuthoredFallback && !useLocalClassic ? null : TerrainSurfaceArt.TryCreate(terrain,roads,season,true,false);
+                if (surfaceArt==null)
+                {
+                    if (!allowAuthoredFallback) throw new MapGenerationException("Authored preview requires local original terrain art.");
+                    terrainMaterials=new[] { material,
+                        new Material(material) { color=new Color(.58f,.47f,.31f) },
+                        new Material(material) { color=EnvironmentPalette.GroundColor(season,2) },
+                        EnvironmentPalette.CreateAnimated(material,new Color(.26f,.52f,.56f),1,false),
+                        EnvironmentPalette.CreateAnimated(material,new Color(.13f,.32f,.47f),1,false) };
+                }
+                else terrainMaterials=new[] { surfaceArt.Material };
             }
             else if (terrain != null)
             {
@@ -224,7 +232,7 @@ namespace Aoc.Prototype
         {
             var native=terrain.NativeAssembly;
             var chunk=native.BuildTerrainChunk(id,NativeWorldAssembly.PreviewHeightScale,NativeWorldAssembly.PreviewHeightZero);
-            vertices.Clear(); normals.Clear(); nativeLight.Clear(); indices[0].Clear();
+            vertices.Clear(); normals.Clear(); nativeLight.Clear(); foreach(var list in indices) list.Clear();
             int step=native.HeightStep;
             foreach (var vertex in chunk.Vertices)
             {
@@ -237,10 +245,23 @@ namespace Aoc.Prototype
                 float dz=(native.PreviewVertexHeight(x,top)-native.PreviewVertexHeight(x,bottom))/(float)((top-bottom)*step);
                 normals.Add(new Vector3(-dx,1,-dz).normalized);
             }
-            foreach (int index in chunk.Indices) indices[0].Add(index);
-            mesh.Clear(); mesh.SetVertices(vertices); mesh.SetNormals(normals); mesh.SetColors(nativeLight); mesh.subMeshCount=1;
-            mesh.SetTriangles(indices[0],0); mesh.RecalculateBounds();
-            return indices[0].Count/3;
+            if (surfaceArt!=null)
+                foreach (int index in chunk.Indices) indices[0].Add(index);
+            else
+                for(int i=0;i<chunk.Indices.Count;i+=3)
+                {
+                    int a=chunk.Indices[i],b=chunk.Indices[i+1],c=chunk.Indices[i+2];
+                    Position pa=chunk.Vertices[a].Position,pb=chunk.Vertices[b].Position,pc=chunk.Vertices[c].Position;
+                    int terrainId=native.Sample(NativeGridLayer.Terrain,new Position((pa.X+pb.X+pc.X)/3,(pa.Z+pb.Z+pc.Z)/3));
+                    int materialIndex=terrainId==12?3:terrainId==13?4:terrainId==8||terrainId==11?2:terrainId==2?1:0;
+                    indices[materialIndex].Add(a); indices[materialIndex].Add(b); indices[materialIndex].Add(c);
+                }
+            mesh.Clear(); mesh.SetVertices(vertices); mesh.SetNormals(normals);
+            if(surfaceArt!=null) mesh.SetColors(nativeLight);
+            mesh.subMeshCount=terrainMaterials.Length;
+            for(int i=0;i<terrainMaterials.Length;i++) mesh.SetTriangles(indices[i],i);
+            mesh.RecalculateBounds();
+            return chunk.Indices.Count/3;
         }
 
         private int BuildMesh(Mesh mesh, Position minimum, Position maximum)
@@ -371,7 +392,12 @@ namespace Aoc.Prototype
             surfaceArt?.SetLight(light);
             if (terrain?.NativeAssembly != null)
             {
-                surfaceArt.AnimateLocalWater(terrainMaterials[0],phase);
+                if(surfaceArt!=null) surfaceArt.AnimateLocalWater(terrainMaterials[0],phase);
+                else
+                {
+                    EnvironmentPalette.Animate(terrainMaterials[3],phase,strength,light);
+                    EnvironmentPalette.Animate(terrainMaterials[4],phase,strength,light);
+                }
                 return;
             }
             if (UsesLocalClassicSurface)
