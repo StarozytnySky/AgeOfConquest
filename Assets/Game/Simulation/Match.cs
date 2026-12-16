@@ -33,7 +33,7 @@ namespace Aoc.Simulation
         private const int CaptureRadius = 4500;
         private const int StockLimit = 1000000;
 
-        private enum OrderKind { Move, Attack, Recruit, Transport, Train, StopTraining, GroupMarch, HeroAttach, HeroDetach, HeroFormation, HeroMove, HeroAttack, Tactical, ItemPickup, ItemDrop, ItemTransfer, ItemUse, Capture, Diplomacy, Explore, Heal, EnterGarrison, ExitGarrison, VisitRuin, TownAction, Research, MassHeal, Jupiter, GateMode, StructureRepair, StructureAttack, BuildCatapult, DisbandCatapult, CatapultAttack, BuildShip, ShipMove, ShipAttack, BoardShip, UnloadShip, Ritual, JoinCatapult, CatapultGround, CatapultUnit, CatapultStop, AnimalFlight, CreateCargoBoat, CreateCargoMule, Tribute, DiplomaticPolicy, Learn, OutpostSales, ScoutArea, GlobalRitual, HelpSacrifice, CaveTravel, DiplomaticOffer, CancelRecruit, CancelResearch, CancelTownAction, CancelShip, CancelRepair }
+        private enum OrderKind { Move, Attack, Recruit, Transport, Train, StopTraining, GroupMarch, HeroAttach, HeroDetach, HeroFormation, HeroMove, HeroAttack, Tactical, ItemPickup, ItemDrop, ItemTransfer, ItemUse, Capture, Diplomacy, Explore, Heal, EnterGarrison, ExitGarrison, VisitRuin, TownAction, Research, MassHeal, Jupiter, GateMode, StructureRepair, StructureAttack, BuildCatapult, DisbandCatapult, CatapultAttack, BuildShip, ShipMove, ShipAttack, BoardShip, UnloadShip, Ritual, JoinCatapult, CatapultGround, CatapultUnit, CatapultStop, AnimalFlight, CreateCargoBoat, CreateCargoMule, Tribute, DiplomaticPolicy, Learn, OutpostSales, ScoutArea, GlobalRitual, HelpSacrifice, CaveTravel, DiplomaticOffer, CancelRecruit, CancelResearch, CancelTownAction, CancelShip, CancelRepair, TeutonRelease }
         private struct Order
         {
             public OrderKind Kind;
@@ -378,7 +378,7 @@ namespace Aoc.Simulation
                 if (fogOfWar)
                 {
                     Fog = new WorldFog(World, settlements.Count, PlayerCount,authored:true);
-                    Fog.Refresh(units, settlements, structures, SharedSightMasks(), authoredClasses:nativeUnitVisualClasses);
+                    RefreshClassicFog();
                 }
                 return;
             }
@@ -412,7 +412,7 @@ namespace Aoc.Simulation
             InitializeCaves(matchOptions);
             InitializeTeutonCamps(matchOptions);
             if (matchOptions?.ScenarioCargoBoats == true) SpawnScenarioCargoBoats();
-            if (fogOfWar) { Fog = new WorldFog(World, settlements.Count, PlayerCount); Fog.Refresh(units, settlements, structures, SharedSightMasks()); }
+            if (fogOfWar) { Fog = new WorldFog(World, settlements.Count, PlayerCount); RefreshClassicFog(); }
             if (ClassicRules)
             {
                 SeedSkirmishItems();
@@ -705,7 +705,7 @@ namespace Aoc.Simulation
             if (ClassicRules && !benchmark) { ResolveStrategicServices(); ResolveTribute(); }
             if (Result == MatchResult.Running) { AdvanceTacticalPlans(); AdvanceExplorers(); }
             phase?.Invoke("retirement-tactics");
-            if (Fog != null && Tick % WorldFog.RefreshPeriod == 0) Fog.Refresh(units, settlements, structures, SharedSightMasks(), scoutSight, NativePlan!=null ? nativeUnitVisualClasses : null);
+            if (Fog != null && Tick % WorldFog.RefreshPeriod == 0) RefreshClassicFog();
             phase?.Invoke("fog");
             if (benchmark) return;
             if (ClassicRules)
@@ -738,6 +738,7 @@ namespace Aoc.Simulation
                 if (order.Kind == OrderKind.GroupMarch) { ApplyGroupMarch(order.Faction, order.Members); continue; }
                 if (order.Kind == OrderKind.Tactical) { ApplyTacticalOrder(order); continue; }
                 if (order.Kind == OrderKind.Capture) { ApplyCaptureOrder(order); continue; }
+                if (order.Kind == OrderKind.TeutonRelease) { ApplyTeutonCampExit(order); continue; }
                 if (order.Kind == OrderKind.GateMode || order.Kind == OrderKind.StructureRepair || order.Kind == OrderKind.StructureAttack) { ApplyStructureOrder(order); continue; }
                 if (order.Kind == OrderKind.BuildCatapult || order.Kind == OrderKind.DisbandCatapult || order.Kind == OrderKind.CatapultAttack || order.Kind == OrderKind.JoinCatapult || order.Kind == OrderKind.CatapultGround || order.Kind == OrderKind.CatapultUnit || order.Kind == OrderKind.CatapultStop) { ApplyCatapultOrder(order); continue; }
                 if (order.Kind == OrderKind.BuildShip || order.Kind == OrderKind.ShipMove || order.Kind == OrderKind.ShipAttack || order.Kind == OrderKind.BoardShip || order.Kind == OrderKind.UnloadShip) { ApplyNavalOrder(order); continue; }
@@ -929,7 +930,8 @@ namespace Aoc.Simulation
                         else
                         {
                             unit.Destination = target.Position;
-                            if (unit.Position.DistanceSquared(target.Position) <= (long)spec.Range * spec.Range)
+                            if (unit.Position.DistanceSquared(target.Position) <= (long)spec.Range * spec.Range &&
+                                (!ClassicRules || HasClassicStrikePath(unit,target)))
                                 speed = 0;
                         }
                     }
@@ -1079,7 +1081,7 @@ namespace Aoc.Simulation
             {
                 int defensiveTarget=-1;
                 if (RecentlyAttacked(unit.Id,5*TicksPerSecond,out int attacker,out _) && TryGetUnit(attacker,out var aggressor) &&
-                    IsHostile(unit.Faction,aggressor.Faction) && CanSeeUnit(unit.Faction,aggressor) &&
+                    IsHostile(unit.Faction,aggressor.Faction) && HasNativeAttackValue(aggressor) && CanSeeUnit(unit.Faction,aggressor) &&
                     HeroPursuitInSight(unit.Id,aggressor))
                     defensiveTarget=attacker;
                 else if (NativePlan!=null && (Tick+(long)unit.Id)%5==0)
@@ -1128,7 +1130,11 @@ namespace Aoc.Simulation
                 if (unit.TacticalMode == TacticalOrderMode.Engage)
                 {
                     int commander = EngageCommander(unit);
-                    nearby = commander >= 0 ? FindHeroSightTarget(commander, false) : FindEnemy(unit, TacticalSight(unit));
+                    // An idle hero's implicit Engage is the continuation of HERO_IDLE,
+                    // not the explicit Engage command, and must keep its armed-target policy.
+                    bool implicitHero = unit.ClassId==ClassicUnitClass.Hero && commander==unit.Id &&
+                        !tacticalOwners.ContainsKey(unit.Id);
+                    nearby = commander >= 0 ? FindHeroSightTarget(commander, implicitHero) : FindEnemy(unit, TacticalSight(unit));
                 }
                 else if (TryCoordinatedAdvance(unit, out int advanceHero))
                     nearby = (Tick + (long)advanceHero) % 5 == 0 ? FindHeroSightTarget(advanceHero, true) :
@@ -1153,6 +1159,7 @@ namespace Aoc.Simulation
                         UnitState target = units[slot];
                         if (target.Alive && IsHostile(unit.Faction, target.Faction) && CanSeeUnit(unit.Faction, target) &&
                             target.OnField && WithinCommittedStrikeReach(unit, target, spec.Range) &&
+                            HasClassicStrikePath(unit,target) &&
                             (!guard || InsideGuardArea(unit, target)))
                             RecordClassicStrike(attackerSlot, ref unit, slot, target);
                     }
@@ -1183,8 +1190,14 @@ namespace Aoc.Simulation
             {
                 if (!unitSlots.TryGetValue(unit.TargetId, out candidate) || !CanSeeUnit(unit.Faction, units[candidate]) || !IsHostile(unit.Faction, units[candidate].Faction) || unit.Position.DistanceSquared(units[candidate].Position) > (long)spec.Range * spec.Range) return;
             }
-            else if (!searchedGuard) candidate = FindEnemy(unit, spec.Range);
-            if (candidate < 0 || guard && !InsideGuardArea(unit, units[candidate])) return;
+            else if (!searchedGuard)
+            {
+                bool idleHero=!benchmark && unit.ClassId==ClassicUnitClass.Hero &&
+                    unit.TacticalMode==TacticalOrderMode.None && unit.TargetId<0 && !tacticalOwners.ContainsKey(unit.Id);
+                if (idleHero && unit.RitualHidden) return;
+                candidate = FindEnemy(unit,spec.Range,idleHero);
+            }
+            if (candidate < 0 || guard && !InsideGuardArea(unit, units[candidate]) || !HasClassicStrikePath(unit,units[candidate])) return;
             unit.RitualHidden = false;
             hiddenOwners.Remove(unit.Id);
             if (unit.TrainingPartnerId >= 0) unit.Destination = unit.Position;
@@ -1193,6 +1206,14 @@ namespace Aoc.Simulation
             unit.AttackWindup = ClassicCombat.ActionFor(unit.ClassId);
             unit.Cooldown = ClassicCombat.PeriodFor(unit.ClassId);
         }
+
+        /// <summary>Authored land melee strikes may not pass through a closed gate or an impassable terrain segment.
+        /// Ranged strikes retain their source-independent trajectory model.</summary>
+        private bool HasClassicStrikePath(UnitState attacker,UnitState target) =>
+            NativePlan==null || navigation==null || IsWaterUnit(attacker.ClassId) ||
+            IsWaterUnit(target.ClassId) || IsFlyingAnimal(target.ClassId) ||
+            ClassicUnitCatalog.Get(attacker.ClassId).Range>=100 ||
+            navigation.HasDirectRoute(attacker.Position,target.Position);
 
         /// <summary>A committed strike may land on a target that moved during the action animation.
         /// Bound the reach by the target's normal travel budget; holder transitions, visibility and hostility
@@ -1340,6 +1361,7 @@ namespace Aoc.Simulation
                 UnitState unit = units[i];
                 if (unit.Alive) continue;
                 RecordUnitCasualtyVisual(unit);
+                RetireCommandedTeuton(unit.Id);
                 populationArrivals.Remove(unit.Id);
                 nativeUnitVisualClasses.Remove(unit.Id);
                 int last = units.Count - 1;

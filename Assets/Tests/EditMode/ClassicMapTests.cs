@@ -1817,5 +1817,38 @@ namespace Aoc.Tests
             Assert.That(match.NativeNavigation.IsWalkable(assembly.Project(4008,4000)),Is.False);
         }
 
+
+        /// <summary>A short melee range must not admit a strike through a blocked authored terrain cell.</summary>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void AuthoredMeleeRespectsPhysicalStrikePath(bool blocked)
+        {
+            var files=NativeAssemblyFiles();
+            int wall=5500/16;
+            if (blocked)
+                for (int y=0;y<512;y++)
+                {
+                    int bit=y*512+wall;
+                    files["Terrain.pass.grid"][20+(bit>>3)]|=(byte)(1<<(bit&7));
+                }
+            files["map.obj.xml"]=System.Text.Encoding.UTF8.GetBytes(
+                "<mapobject><settlement id='8' player='1' classoffirstbuilding='RTownhall'><scriptobj class='RTownhall' num='20' x='3000' y='3000'/></settlement>" +
+                "<settlement id='10' player='2' classoffirstbuilding='GTownhall'><scriptobj class='GTownhall' num='22' x='6008' y='6008'/></settlement>" +
+                $"<scriptobj class='RHastatus' num='23' player='1' x='{wall*16-8}' y='4008'/>" +
+                $"<scriptobj class='GSwordsman' num='24' player='2' x='{wall*16+24}' y='4008'/></mapobject>");
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],3,2));
+            using var match=Match.CreateAuthored(new NativeMatchPlan(assembly,
+                new ClassicMatchOptions(new[]{Civilization.Roman,Civilization.Gaul}),new[]{1,2}));
+            Assert.That(match.TryGetNativeBinding(23,out var attacker),Is.True);
+            Assert.That(match.TryGetNativeBinding(24,out var defender),Is.True);
+            Assert.That(match.TryGetUnit(attacker.RuntimeId,out var a),Is.True);
+            Assert.That(match.TryGetUnit(defender.RuntimeId,out var b),Is.True);
+            Assert.That(a.Position.DistanceSquared(b.Position),Is.LessThanOrEqualTo((long)match.GetUnitSpec(a).Range*match.GetUnitSpec(a).Range));
+            Assert.That(match.NativeNavigation.HasDirectRoute(a.Position,b.Position),Is.EqualTo(!blocked));
+            match.Step();
+            Assert.That(match.TryGetUnit(attacker.RuntimeId,out a),Is.True);
+            Assert.That(a.AttackWindup>0,Is.EqualTo(!blocked));
+        }
+
     }
 }

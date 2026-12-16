@@ -627,5 +627,83 @@ namespace Aoc.Tests
             Assert.That(match.QueueBuildCatapult(1,ids,new Position(0,0)), Is.False);
             Assert.That(match.QueueBuildCatapult(0,ids,new Position(int.MaxValue,int.MaxValue)), Is.False);
         }
+
+        /// <summary>Manual release counts towards the living roster but does not occupy an automatic patrol slot.</summary>
+        [Test]
+        public void CommandedTeutonsKeepRosterIdentityWithoutPatrolControl()
+        {
+            var roster=new ClassicTeutonCamp();
+            int next=0;
+            roster.AdvanceSecond(()=>next++);
+            Assert.That(roster.MarkCommanded(0),Is.False);
+            for (int id=0;id<next;id++) roster.Retire(id);
+            Assert.That(roster.TryCapture(0,false),Is.True);
+            for (int second=0;second<400;second++) roster.AdvanceSecond(()=>next++);
+            Assert.That(roster.Count,Is.EqualTo(ClassicTeutonCamp.CapturedArmy));
+            int first=next-roster.Count;
+            Assert.That(roster.MarkCommanded(first),Is.True);
+            Assert.That(roster.MarkCommanded(first),Is.False);
+            Assert.That(roster.Return(first),Is.False);
+            for (int i=0;i<ClassicTeutonCamp.ActiveArmy;i++) Assert.That(roster.DeployNext(),Is.GreaterThanOrEqualTo(0));
+            Assert.That(roster.DeployNext(),Is.EqualTo(-1));
+            Assert.That(roster.CommandedCount,Is.EqualTo(1));
+            Assert.That(roster.ActivePatrolCount,Is.EqualTo(ClassicTeutonCamp.ActiveArmy));
+            Assert.That(roster.Count,Is.EqualTo(ClassicTeutonCamp.CapturedArmy));
+            for (int id=first+1;id<next;id++) roster.Retire(id);
+            Assert.That(roster.TryCapture(1,true),Is.False);
+            Assert.That(roster.TryCapture(1,false),Is.True);
+            Assert.That(roster.Retire(first),Is.True);
+            Assert.That(roster.Count,Is.Zero);
+            Assert.That(roster.CommandedCount,Is.Zero);
+        }
+
+        /// <summary>Transfer an owned sheltered troop into the ordinary store without duplicate identity or population.</summary>
+        [Test]
+        public void CapturedCampReleasesOrdinaryUnitsExactlyOnce()
+        {
+            var nations=new[] { Civilization.Gaul,Civilization.Roman };
+            using var baseline=new Match(classicRules:true,matchOptions:new ClassicMatchOptions(nations));
+            var home=baseline.UnitAt(0).Position;
+            var center=new Position(home.X,home.Z+1000);
+            using var match=new Match(classicRules:true,
+                matchOptions:new ClassicMatchOptions(nations,teutonCamps:new[] { center }));
+            const System.Reflection.BindingFlags flags=System.Reflection.BindingFlags.Instance|
+                System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Public;
+            var camps=(System.Collections.IList)typeof(Match).GetField("teutonCamps",flags).GetValue(match);
+            object runtime=camps[0];
+            var roster=(ClassicTeutonCamp)runtime.GetType().GetField("Roster",flags).GetValue(runtime);
+            var local=(System.Collections.IList)runtime.GetType().GetField("Troops",flags).GetValue(runtime);
+            Assert.That(match.QueueTeutonCampExit(0,0,ClassicUnitClass.Legacy,center),Is.False);
+            foreach (TeutonTroopState troop in local) roster.Retire(troop.Id);
+            local.Clear();
+            Assert.That(roster.TryCapture(0,false),Is.True);
+            for (int i=0;i<Match.TicksPerSecond;i++) match.Step();
+            int sheltered=roster.InsideCount, population=match.TotalLivingCount;
+            Assert.That(sheltered,Is.GreaterThan(0));
+            Assert.That(match.QueueTeutonCampExit(1,0,ClassicUnitClass.Legacy,center),Is.False);
+            Assert.That(match.QueueTeutonCampExit(0,0,ClassicUnitClass.Legacy,center),Is.True);
+            Assert.That(match.QueueTeutonCampExit(0,0,ClassicUnitClass.Legacy,center),Is.True);
+            match.Step();
+            Assert.That(roster.InsideCount,Is.Zero);
+            Assert.That(roster.CommandedCount,Is.EqualTo(sheltered));
+            Assert.That(match.TotalLivingCount,Is.EqualTo(population+sheltered));
+            var ids=new System.Collections.Generic.HashSet<int>();
+            int retire=-1;
+            for (int i=0;i<match.UnitCount;i++)
+            {
+                var u=match.UnitAt(i);
+                if (!match.TryGetTeutonCampOrigin(u.Id,out int camp,out int original)) continue;
+                Assert.That(camp,Is.Zero);
+                Assert.That(u.Faction,Is.Zero);
+                Assert.That(ids.Add(original),Is.True);
+                retire=u.Id;
+            }
+            Assert.That(ids.Count,Is.EqualTo(sheltered));
+            typeof(Match).GetMethod("DamageItemTarget",flags).Invoke(match,new object[]{retire,int.MaxValue,-1,-1,false});
+            match.Step();
+            Assert.That(match.TryGetTeutonCampOrigin(retire,out _,out _),Is.False);
+            Assert.That(roster.CommandedCount,Is.EqualTo(sheltered-1));
+        }
+
     }
 }

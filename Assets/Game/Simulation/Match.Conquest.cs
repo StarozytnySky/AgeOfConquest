@@ -279,7 +279,7 @@ namespace Aoc.Simulation
                     site.Loyalty = valid || uprising
                         ? Math.Max(0,site.Loyalty-Math.Min(LoyaltyChangeCap,uprising ? raiders : attackers))
                         : Math.Min(MaximumLoyalty,site.Loyalty+LoyaltyChangeCap);
-                    if ((valid || uprising) && site.Loyalty == 0 && ReleaseGarrison(i))
+                    if ((valid || uprising) && site.Loyalty == 0 && ReleaseCapturedGarrison(i,uprising?-1:attacker))
                     { CancelInfrastructureWork(i); ResetOutpostPolicy(i); site.Owner = uprising ? -1 : attacker; site.Loyalty = MaximumLoyalty; site.CaptureFaction = -1; valid = uprising = false; }
                 }
                 site.CaptureTicks = valid || uprising ? (MaximumLoyalty - site.Loyalty) * LoyaltyInterval / LoyaltyChangeCap : 0;
@@ -287,6 +287,17 @@ namespace Aoc.Simulation
             }
             if (VictoryRule == ClassicVictoryRule.HomeCapture) UpdateHomeVictory();
         }
+        /// <summary>Preserve occupants already belonging to the incoming owner. The existing
+        /// transactional exit preflight remains authoritative for all foreign occupants.</summary>
+        private bool ReleaseCapturedGarrison(int site,int incoming)
+        {
+            if (!ClassicEconomy.IsOutpost(settlements[site].Kind) || incoming<0) return ReleaseGarrison(site);
+            var departing=new HashSet<int>();
+            foreach (int id in garrisons[site])
+                if (TryGetUnit(id,out UnitState occupant) && occupant.Faction!=incoming) departing.Add(id);
+            return departing.Count==0 || ReleaseGarrisonGroup(site,departing,null);
+        }
+
         private int LocalCapturePresence(Position position, int radius,bool includePeasants=false)
         {
             int presence = 0;

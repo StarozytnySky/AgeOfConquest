@@ -56,8 +56,23 @@ namespace Aoc.Simulation
         }
         private readonly List<TeutonCampRuntime> teutonCamps = new List<TeutonCampRuntime>();
         private readonly List<int> neutralNearby = new List<int>();
+        // Camp-local IDs remain in the source roster until the corresponding ordinary unit dies.
+        private readonly Dictionary<int,(int Camp,int Troop)> commandedTeutons =
+            new Dictionary<int,(int Camp,int Troop)>();
         public int TeutonCampCount => teutonCamps.Count;
         private int[] uprisingPresence;
+        private readonly List<TeutonCampState> campSightSources=new List<TeutonCampState>();
+
+        /// <summary>Collect current owned camp sight on the same deterministic fog refresh as ordinary sources.</summary>
+        private void RefreshClassicFog()
+        {
+            campSightSources.Clear();
+            if (ClassicRules)
+                for (int i=0;i<teutonCamps.Count;i++)
+                    if (ValidPlayer(teutonCamps[i].Roster.Owner)) campSightSources.Add(TeutonCampAt(i));
+            Fog.Refresh(units,settlements,structures,SharedSightMasks(),scoutSight,
+                NativePlan!=null?nativeUnitVisualClasses:null,watchTick:ClassicRules?Tick:-1,camps:campSightSources);
+        }
 
         /// <summary>Count living independent disaster troops for diagnostics, excluding ordinary patrols.</summary>
         public int TeutonUprisingCount
@@ -114,6 +129,76 @@ namespace Aoc.Simulation
 
         /// <summary>Read a troop snapshot; list indices are not stable identities.</summary>
         public TeutonTroopState TeutonTroopAt(int camp,int index) => teutonCamps[camp].Troops[index];
+
+        /// <summary>Read the original camp identity of an ordinary player-commanded Teuton.</summary>
+        public bool TryGetTeutonCampOrigin(int id,out int camp,out int troop)
+        {
+            if (commandedTeutons.TryGetValue(id,out var origin))
+            { camp=origin.Camp; troop=origin.Troop; return true; }
+            camp=troop=-1; return false;
+        }
+
+        /// <summary>Queue release of a selected sheltered class (Legacy means all) from an owned camp.</summary>
+        public bool QueueTeutonCampExit(int faction,int camp,ClassicUnitClass kind,Position destination)
+        {
+            if (!ClassicRules || benchmark || Result!=MatchResult.Running || !ValidPlayer(faction) ||
+                IsEliminated(faction) || (uint)camp>=(uint)teutonCamps.Count ||
+                teutonCamps[camp].Roster.Owner!=faction || !World.Contains(destination) ||
+                !TryCampExit(teutonCamps[camp].Position,out var exit) ||
+                navigation!=null && (!navigation.IsWalkable(destination) || !navigation.AreStaticallyConnected(exit,destination)))
+                return false;
+            var ids=new List<int>();
+            var runtime=teutonCamps[camp];
+            foreach (var troop in runtime.Troops)
+                if (troop.Alive && !troop.Outside && !troop.Uprising && runtime.Roster.CanCommand(troop.Id) &&
+                    (kind==ClassicUnitClass.Legacy || kind==troop.ClassId)) ids.Add(troop.Id);
+            if (ids.Count==0) return false;
+            orders.Add(new Order { Kind=OrderKind.TeutonRelease,Faction=faction,SettlementId=camp,
+                Members=ids.ToArray(),Destination=destination });
+            return true;
+        }
+
+        /// <summary>Revalidate ownership and access, then transfer each admitted sheltered troop exactly once.</summary>
+        private void ApplyTeutonCampExit(Order order)
+        {
+            int index=order.SettlementId;
+            if (!ValidPlayer(order.Faction) || IsEliminated(order.Faction) ||
+                (uint)index>=(uint)teutonCamps.Count || order.Members==null) return;
+            var camp=teutonCamps[index];
+            if (camp.Roster.Owner!=order.Faction || !TryCampExit(camp.Position,out var exit) ||
+                navigation!=null && (!navigation.IsWalkable(order.Destination) ||
+                    !navigation.AreStaticallyConnected(exit,order.Destination))) return;
+            var wanted=new HashSet<int>(order.Members);
+            var released=new List<int>();
+            for (int i=0;i<camp.Troops.Count;)
+            {
+                var troop=camp.Troops[i];
+                if (!wanted.Contains(troop.Id) || !troop.Alive || troop.Outside || troop.Uprising ||
+                    !camp.Roster.CanCommand(troop.Id)) { i++; continue; }
+                int id=nextUnitId;
+                if (!Spawn(order.Faction,ClassicUnitCatalog.Get(troop.ClassId).Archetype,exit,troop.ClassId))
+                { i++; continue; }
+                // The roster and local list are mutated only after successful ordinary-unit creation.
+                camp.Roster.MarkCommanded(troop.Id);
+                int slot=unitSlots[id];
+                var unit=units[slot];
+                unit.Health=troop.Health; unit.Food=troop.Food;
+                unit.Cooldown=Math.Max(0,troop.NextStrikeTick-Tick);
+                units[slot]=unit;
+                commandedTeutons.Add(id,(index,troop.Id));
+                released.Add(id);
+                camp.Troops.RemoveAt(i);
+            }
+            if (released.Count>0) MoveReleasedGarrison(released,order.Destination);
+        }
+
+        /// <summary>Retire the linked camp roster identity when its ordinary unit dies.</summary>
+        private void RetireCommandedTeuton(int id)
+        {
+            if (!commandedTeutons.TryGetValue(id,out var origin)) return;
+            teutonCamps[origin.Camp].Roster.Retire(origin.Troop);
+            commandedTeutons.Remove(id);
+        }
 
         /// <summary>Accept only explicit scenario positions; native random placement is not yet known.</summary>
         private void InitializeTeutonCamps(ClassicMatchOptions options)
@@ -419,7 +504,7 @@ namespace Aoc.Simulation
                     for (int i = camp.Troops.Count-1; i >= 0; i--) if (!camp.Troops[i].Alive)
                     { if (!camp.Troops[i].Uprising) camp.Roster.Retire(camp.Troops[i].Id); camp.Troops.RemoveAt(i); }
                     int enemy = FindCampEnemy(camp.Position,sight,owner,camp.Position);
-                    if (enemy >= 0 && TryGetUnit(enemy,out UnitState invader) && camp.Roster.Count == 0)
+                    if (enemy >= 0 && TryGetUnit(enemy,out UnitState invader) && camp.Roster.AutomaticCount == 0)
                     {
                         CollectNeutralNeighbors(camp.Position,sight);
                         bool friendly = false;

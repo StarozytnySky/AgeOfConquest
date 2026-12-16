@@ -1929,7 +1929,7 @@ namespace Aoc.Prototype
 
         private void IssueOrder(Vector2 screen)
         {
-            if (HandleSelectedHolderExit(screen)) return;
+            if (HandleSelectedHolderExit(screen) || HandleTeutonCampExit(screen)) return;
             if (pendingScoutSite >= 0)
             {
                 int site = pendingScoutSite; pendingScoutSite = -1;

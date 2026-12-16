@@ -1,7 +1,21 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.16.61.13 (Classic audit combat, formations and caves candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.7.16.61.14 (Classic audit combat, Outpost and Teuton camps candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
+
+## 0.6.7.16.61.14 — Existing Classic audit remediation III
+
+Fixed roadmap scope unchanged. 15/28 audit findings touched (3 prepared, 12 partial, 13 untouched; no new runtime acceptance). This update changes five findings, four previously untouched.
+
+| Finding | Current status |
+|---|---|
+| COM-04 | Implicit hero idle/Engage armed-target policy and concealed-idle guard; explicit orders retained. Native guard/AI and full order matrix open. |
+| COM-05 | Authored land melee physical path at commitment, impact and pursuit stop; exact damage, specialities and projectile behavior open. |
+| ECO-02 | Candidate WatchEye fixed integer orbit with source radius 1000 and sight 550; owner visibility refresh. Native reversal, random interval, blindness and loyalty eject threshold still open. |
+| ECO-03 | Incoming-owner outpost occupants retained; foreign exit transaction preflight. Native hero-linked policy and loyalty scale/taunts open. |
+| HUD-04 | Player-owned camp sheltered class/all release into ordinary unit store with camp identity association and roster/death tracking; camp sight. Return, active patrol commandeering and playtest open. |
+
+360/360 Python tooling tests passed in 39 suites; nine new NUnit cases authored, not run. No art changes, no change to benchmark thresholds, no new roadmap packages. See `docs/ck/CK-0.6.7.16.61.14_AUDIT_COMBAT_OUTPOST_TEUTONS_CHECKPOINT.md`. Final acceptance and HD gate remain open.
 
 ## 0.6.7.16.61.13 — Existing Classic audit remediation II
 

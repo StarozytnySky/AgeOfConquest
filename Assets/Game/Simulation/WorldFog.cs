@@ -17,6 +17,13 @@ namespace Aoc.Simulation
     {
         public const int CellSize = 2000, RefreshPeriod = 4, AlgorithmVersion = 1;
         private const int MaxRadius = 12;
+        // OUTPOST_BEHAVIOR_WATCH: orbit 1000, WatchEye sight 550, one degree per
+        // 140–149 ms. The candidate uses three fixed ticks and a stable site phase.
+        private const int WatchOrbitReference = 1000, WatchSightReference = 550, WatchStepTicks = 3;
+        private static readonly int[] WatchQuarterSine =
+        {
+            0, 175, 349, 523, 698, 872, 1045, 1219, 1392, 1564, 1736, 1908, 2079, 2250, 2419, 2588, 2756, 2924, 3090, 3256, 3420, 3584, 3746, 3907, 4067, 4226, 4384, 4540, 4695, 4848, 5000, 5150, 5299, 5446, 5592, 5736, 5878, 6018, 6157, 6293, 6428, 6561, 6691, 6820, 6947, 7071, 7193, 7314, 7431, 7547, 7660, 7771, 7880, 7986, 8090, 8192, 8290, 8387, 8480, 8572, 8660, 8746, 8829, 8910, 8988, 9063, 9135, 9205, 9272, 9336, 9397, 9455, 9511, 9563, 9613, 9659, 9703, 9744, 9781, 9816, 9848, 9877, 9903, 9925, 9945, 9962, 9976, 9986, 9994, 9998, 10000
+        };
         private readonly int Factions;
         private readonly bool authored;
         private readonly byte[][] sources, previous;
@@ -87,7 +94,7 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Collect living units and owned settlements; collapse co-located sources to their maximum sight radius.</summary>
-        public void Refresh(IUnitStore units, IReadOnlyList<SettlementState> settlements, IReadOnlyList<ClassicStructureState> structures = null, IReadOnlyList<int> sharedSight = null, IReadOnlyList<ScoutSight> temporarySight = null, IReadOnlyDictionary<int,string> authoredClasses = null)
+        public void Refresh(IUnitStore units, IReadOnlyList<SettlementState> settlements, IReadOnlyList<ClassicStructureState> structures = null, IReadOnlyList<int> sharedSight = null, IReadOnlyList<ScoutSight> temporarySight = null, IReadOnlyDictionary<int,string> authoredClasses = null, int watchTick = -1, IReadOnlyList<TeutonCampState> camps = null)
         {
             if (units == null) throw new ArgumentNullException(nameof(units));
             if (settlements == null || settlements.Count != intel[0].Length) throw new ArgumentException("Settlement count changed.", nameof(settlements));
@@ -107,6 +114,9 @@ namespace Aoc.Simulation
             {
                 SettlementState s = settlements[i];
                 Add(s.Owner, s.Position, s.Kind == SettlementKind.Shipyard || ClassicEconomy.IsOutpost(s.Kind) ? (ClassicUnitCatalog.ReferenceDistance(900,authored) + CellSize - 1) / CellSize : s.Kind == SettlementKind.City ? 10 : s.Fortress ? 9 : 7);
+                if (watchTick >= 0 && (uint)s.Owner < Factions && ClassicEconomy.IsOutpost(s.Kind))
+                    Add(s.Owner, WatchEyePosition(World,s.Position,i,watchTick,authored),
+                        (ClassicUnitCatalog.ReferenceDistance(WatchSightReference,authored)+CellSize-1)/CellSize);
             }
             if (structures != null) foreach (var building in structures)
             {
@@ -116,6 +126,8 @@ namespace Aoc.Simulation
                 Add(owner, building.Position, (ClassicUnitCatalog.ReferenceDistance(sight,authored) + CellSize - 1) / CellSize);
             }
             if (temporarySight != null) foreach (var scout in temporarySight) Add(scout.Owner, scout.Center, Match.ScoutAreaRadiusCells);
+            if (camps != null) foreach (var camp in camps)
+                Add(camp.Owner,camp.Position,(ClassicUnitCatalog.ReferenceDistance(ClassicTeutonCamp.Sight,authored)+CellSize-1)/CellSize);
             for (int f = 0; f < Factions; f++)
             {
                 if (!initialized || SourcesChanged(f)) Rebuild(f);
@@ -129,6 +141,24 @@ namespace Aoc.Simulation
                 }
             }
             initialized = true;
+        }
+
+        /// <summary>Calculate the candidate WatchEye orbit with integer coordinates and no shared random state.</summary>
+        internal static Position WatchEyePosition(WorldLayout world, Position center, int site, int tick, bool authored)
+        {
+            int angle = (int)(((long)site*137 - Math.Max(0,tick)/WatchStepTicks)%360+360)%360;
+            int radius = ClassicUnitCatalog.ReferenceDistance(WatchOrbitReference,authored);
+            int x = (int)((long)radius*WatchSine(angle)/10000);
+            int z = (int)((long)radius*WatchSine((angle+90)%360)/10000);
+            return world.Clamp(new Position(center.X+x,center.Z+z));
+        }
+
+        /// <summary>Read the fixed-point sine table by reflecting the first quadrant.</summary>
+        private static int WatchSine(int angle)
+        {
+            int quadrant=angle/90, offset=angle%90;
+            int value=WatchQuarterSine[(quadrant&1)==0?offset:90-offset];
+            return quadrant>=2?-value:value;
         }
 
         /// <summary>Reveal terrain and current settlement locations without granting persistent active vision.</summary>

@@ -221,5 +221,66 @@ namespace Aoc.Tests
             int revision = fog.Revision(0); fog.Refresh(units,Array.Empty<SettlementState>());
             Assert.That(fog.Revision(0), Is.EqualTo(revision));
         }
+
+        /// <summary>A moving outpost eye extends current vision, not merely remembered exploration.</summary>
+        [Test]
+        public void OutpostWatchEyeMovesAndTransfersVisibility()
+        {
+            var fog=new WorldFog(WorldLayout.Prototype,1);
+            using var units=new ManagedUnitStore();
+            var sites=new[] { new SettlementState { Id=0,Owner=0,Kind=SettlementKind.GallicOutpost,Position=new Position(0,0) } };
+            var north=new Position(0,36000);
+            var south=new Position(0,-36000);
+            fog.Refresh(units,sites);
+            Assert.That(fog.At(0,north),Is.EqualTo(FogState.Unexplored));
+            fog.Refresh(units,sites,watchTick:0);
+            Assert.That(fog.At(0,north),Is.EqualTo(FogState.Visible));
+            Assert.That(fog.At(1,north),Is.EqualTo(FogState.Unexplored));
+            fog.Refresh(units,sites,watchTick:540);
+            Assert.That(fog.At(0,north),Is.EqualTo(FogState.Remembered));
+            Assert.That(fog.At(0,south),Is.EqualTo(FogState.Visible));
+            sites[0].Owner=1;
+            fog.Refresh(units,sites,watchTick:540);
+            Assert.That(fog.At(0,south),Is.EqualTo(FogState.Remembered));
+            Assert.That(fog.At(1,south),Is.EqualTo(FogState.Visible));
+            sites[0].Owner=-1;
+            fog.Refresh(units,sites,watchTick:540);
+            Assert.That(fog.VisibleCells(1),Is.Zero);
+        }
+
+        /// <summary>Source radius is converted consistently in authored and generated worlds.</summary>
+        [TestCase(false,25000)]
+        [TestCase(true,15625)]
+        public void WatchEyeOrbitUsesFixedTickAndSourceDistance(bool authored,int radius)
+        {
+            var world=WorldLayout.Prototype;
+            var center=new Position(0,0);
+            Assert.That(WorldFog.WatchEyePosition(world,center,0,0,authored),Is.EqualTo(new Position(0,radius)));
+            Assert.That(WorldFog.WatchEyePosition(world,center,0,270,authored),Is.EqualTo(new Position(-radius,0)));
+            Assert.That(WorldFog.WatchEyePosition(world,center,0,540,authored),Is.EqualTo(new Position(0,-radius)));
+            Assert.That(WorldFog.WatchEyePosition(world,center,0,1080,authored),Is.EqualTo(new Position(0,radius)));
+        }
+
+
+        /// <summary>Only the current camp owner receives persistent camp vision.</summary>
+        [Test]
+        public void OwnedTeutonCampRemainsVisibleWithoutFieldUnits()
+        {
+            var fog=new WorldFog(WorldLayout.Prototype,0);
+            using var units=new ManagedUnitStore();
+            var center=new Position(0,0);
+            var camps=new[] { new TeutonCampState { Owner=-1,Position=center } };
+            fog.Refresh(units,Array.Empty<SettlementState>(),camps:camps);
+            Assert.That(fog.At(0,center),Is.EqualTo(FogState.Unexplored));
+            camps[0].Owner=0;
+            fog.Refresh(units,Array.Empty<SettlementState>(),camps:camps);
+            Assert.That(fog.At(0,center),Is.EqualTo(FogState.Visible));
+            Assert.That(fog.At(1,center),Is.EqualTo(FogState.Unexplored));
+            camps[0].Owner=1;
+            fog.Refresh(units,Array.Empty<SettlementState>(),camps:camps);
+            Assert.That(fog.At(0,center),Is.EqualTo(FogState.Remembered));
+            Assert.That(fog.At(1,center),Is.EqualTo(FogState.Visible));
+        }
+
     }
 }

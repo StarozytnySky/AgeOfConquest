@@ -361,7 +361,7 @@ namespace Aoc.Prototype
                 }
                 return mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame;
             }
-            if (HandleNativeRecruitHud(mouse,point) || HandleNativeHolderHud(mouse,point) || HandleStructureHud(mouse,point) || HandleInfrastructureHud(mouse, point)) return true;
+            if (HandleNativeRecruitHud(mouse,point) || HandleNativeHolderHud(mouse,point) || HandleTeutonCampHud(mouse,point) || HandleStructureHud(mouse,point) || HandleInfrastructureHud(mouse, point)) return true;
             if (BlocksStonehenge(point))
             {
                 if (mouse.leftButton.wasPressedThisFrame)

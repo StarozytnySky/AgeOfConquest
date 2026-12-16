@@ -7,6 +7,7 @@ namespace Aoc.Prototype
     public sealed partial class PrototypeView
     {
         private int selectedTeutonCamp = -1;
+        private ClassicUnitClass selectedTeutonClass=ClassicUnitClass.Legacy;
         private bool ShowsTeutonCamp => match != null && selection.Count == 0 && selectedSettlement < 0 &&
             !HasStructureSelection && selectedTeutonCamp >= 0 && selectedTeutonCamp < match.TeutonCampCount &&
             (match.Fog == null || match.Fog.At(0,match.TeutonCampAt(selectedTeutonCamp).Position) == FogState.Visible);
@@ -28,7 +29,7 @@ namespace Aoc.Prototype
                     hit=p.z>0 && (screen-new Vector2(p.x,p.y)).sqrMagnitude<=radius*radius;
                 }
                 if (!hit) continue;
-                selectedTeutonCamp=i; selectedSettlement=selectedStructure=-1;
+                selectedTeutonCamp=i; selectedTeutonClass=ClassicUnitClass.Legacy; selectedSettlement=selectedStructure=-1;
                 selection.Clear(); selectedIds.Clear();
                 return true;
             }
@@ -42,6 +43,20 @@ namespace Aoc.Prototype
             var camp=match.TeutonCampAt(selectedTeutonCamp);
             DrawNativeValue(layout.SelectionValueRow(0,true),"population",$"{camp.Count}/{camp.Capacity}");
             if (camp.Owner >= 0 && camp.Owner != 0) return true;
+            var counts=ShelteredTeutonCounts();
+            int slot=0;
+            foreach (var pair in counts)
+            {
+                if (slot>=layout.NativeHolderSlots) break;
+                DrawNativeHolderCard(layout,slot++,pair.Key.ToString().ToLowerInvariant(),pair.Value.ToString(),
+                    camp.Owner==0 && selectedTeutonClass==pair.Key);
+            }
+            return true;
+        }
+
+        /// <summary>Build the same stable class order for camp card painting and click hit testing.</summary>
+        private System.Collections.Generic.SortedDictionary<ClassicUnitClass,int> ShelteredTeutonCounts()
+        {
             var counts=new System.Collections.Generic.SortedDictionary<ClassicUnitClass,int>();
             for (int i=0;i<match.TeutonTroopCount(selectedTeutonCamp);i++)
             {
@@ -50,12 +65,38 @@ namespace Aoc.Prototype
                 counts.TryGetValue(troop.ClassId,out int count);
                 counts[troop.ClassId]=count+1;
             }
+            return counts;
+        }
+
+        /// <summary>Toggle an owned camp's sheltered class using the same slots as its native cards.</summary>
+        private bool HandleTeutonCampHud(Mouse mouse,Vector2 point)
+        {
+            if (!ShowsTeutonCamp || match.TeutonCampAt(selectedTeutonCamp).Owner!=0 ||
+                !mouse.leftButton.wasPressedThisFrame) return false;
             int slot=0;
-            foreach (var pair in counts)
+            var layout=BattleLayout;
+            foreach (var pair in ShelteredTeutonCounts())
             {
                 if (slot>=layout.NativeHolderSlots) break;
-                DrawNativeHolderCard(layout,slot++,pair.Key.ToString().ToLowerInvariant(),pair.Value.ToString(),false);
+                if (layout.NativeInventorySlot(slot++).Contains(point))
+                {
+                    selectedTeutonClass=selectedTeutonClass==pair.Key?ClassicUnitClass.Legacy:pair.Key;
+                    return true;
+                }
             }
+            return false;
+        }
+
+        /// <summary>Issue a terrain release from an owned camp, retaining ordinary holder commands elsewhere.</summary>
+        private bool HandleTeutonCampExit(Vector2 screen)
+        {
+            if (!ShowsTeutonCamp || IsStrategicView || HasPendingHudTarget ||
+                match.TeutonCampAt(selectedTeutonCamp).Owner!=0 ||
+                PickStructure(screen)>=0 || PickKnownSettlement(screen)>=0 ||
+                !TryGroundOrderPoint(screen,out Position destination)) return false;
+            bool accepted=match.QueueTeutonCampExit(0,selectedTeutonCamp,selectedTeutonClass,destination);
+            RecordOrderFeedback(destination,accepted,false);
+            if (accepted) selectedTeutonClass=ClassicUnitClass.Legacy;
             return true;
         }
 

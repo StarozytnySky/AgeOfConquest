@@ -438,5 +438,34 @@ namespace Aoc.Tests
             }
             Assert.Fail("Both infantry units should commit an attack in their shared melee range.");
         }
+
+        /// <summary>The native idle hero selects armed enemies; a direct player attack still permits a mule target.</summary>
+        [Test]
+        public void IdleHeroDoesNotAttackPassiveMuleButExplicitAttackDoes()
+        {
+            var store=new ManagedUnitStore();
+            using var match=new Match(classicRules:true,unitStore:store);
+            var hero=store[0];
+            Assert.That(hero.ClassId,Is.EqualTo(ClassicUnitClass.Hero));
+            int hostileSlot=-1;
+            for (int i=0;i<store.Count;i++)
+                if (store[i].Faction!=hero.Faction) { hostileSlot=i; break; }
+            Assert.That(hostileSlot,Is.GreaterThanOrEqualTo(0));
+            var mule=store[hostileSlot];
+            mule.ClassId=ClassicUnitClass.Wagon; mule.Health=400;
+            mule.Position=mule.Destination=new Position(hero.Position.X+100,hero.Position.Z);
+            mule.TargetId=-1; mule.PendingAttackTarget=-1; mule.AttackWindup=0;
+            store[hostileSlot]=mule;
+            match.Step();
+            Assert.That(match.TryGetUnit(hero.Id,out var idle),Is.True);
+            Assert.That(idle.AttackWindup,Is.Zero);
+            Assert.That(idle.TargetId,Is.EqualTo(-1));
+            Assert.That(match.QueueTacticalAttack(hero.Faction,new[] { hero.Id },mule.Id),Is.True);
+            match.Step();
+            Assert.That(match.TryGetUnit(hero.Id,out var attacking),Is.True);
+            Assert.That(attacking.PendingAttackTarget,Is.EqualTo(mule.Id));
+            Assert.That(attacking.AttackWindup,Is.GreaterThan(0));
+        }
+
     }
 }
