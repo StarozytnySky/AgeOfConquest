@@ -8,7 +8,7 @@ namespace Aoc.Simulation
     /// <summary>Immutable, versioned integer height lattice shared by rendering and ground navigation.</summary>
     public sealed class ProceduralTerrain
     {
-        public const int GeneratorVersion = 3;
+        public const int GeneratorVersion = 4;
         public const int Step = NavigationGrid.CellSize;
         public const int MaximumHeight = 6000;
         public const int MaximumCellRise = 1400;
@@ -57,12 +57,13 @@ namespace Aoc.Simulation
 
         /// <summary>Generate a reproducible family-specific height field and a playable settlement distribution.</summary>
         public ProceduralTerrain(WorldLayout world, int seed, MapFamily family = MapFamily.Continent,
-            SettlementDensity density = SettlementDensity.Classic, int settlementCount = 0)
+            SettlementDensity density = SettlementDensity.Classic, int settlementCount = 0, int players=2, bool plannedStarts=false)
         {
             World = world ?? throw new ArgumentNullException(nameof(world)); Seed = seed;
             if (!Enum.IsDefined(typeof(MapFamily), family)) throw new ArgumentOutOfRangeException(nameof(family));
             Family = family;
-            WorldSettlements.TargetCount(world, density, settlementCount);
+            if (plannedStarts) WorldSettlements.SkirmishTargetCount(world,density,settlementCount,players);
+            else WorldSettlements.TargetCount(world, density, settlementCount);
             Columns = world.Columns(Step); Rows = world.Rows(Step);
             heights = new int[(Columns + 1) * (Rows + 1)];
             blocked = new bool[Columns * Rows]; surfaces = new TerrainSurface[blocked.Length];
@@ -73,7 +74,7 @@ namespace Aoc.Simulation
                 for (int i = 0; i < sea.Length; i++) if (surfaces[i] == TerrainSurface.Water) sea[i] = WaterKind.Sea;
                 Hydrology = new WorldHydrology(World, sea, blocked);
                 ShapeWaterBed(Hydrology);
-                Settlements = new WorldSettlements(this, settlements, density, settlementCount);
+                Settlements = new WorldSettlements(this, settlements, density, settlementCount, players, plannedStarts);
                 return;
             }
             for (int i = 0; i < settlements.Length; i++) settlements[i] = PrototypeSettlement(world, i);
@@ -90,10 +91,17 @@ namespace Aoc.Simulation
                     }
                     // Reserve flat, continuous corridors around existing forts, villages and starting units.
                     int d = Math.Min(Math.Max(0, Math.Abs(pz) - 10000), Math.Max(0, Math.Abs(px) - 8000));
-                    heights[z * (Columns + 1) + x] = h * Math.Min(12000, d) / 12000;
+                    if (plannedStarts)
+                    {
+                        // Replace the prototype's flat cross with gentler seed-dependent relief.
+                        // Keep a small playable central seed for the connected-land flood.
+                        int center=Math.Max(Math.Abs(px),Math.Abs(pz));
+                        heights[z*(Columns+1)+x]=(family==MapFamily.Mountainous?h*3/4:h/2)*Math.Min(12000,center)/12000;
+                    }
+                    else heights[z * (Columns + 1) + x] = h * Math.Min(12000, d) / 12000;
                 }
             var inland = new WaterKind[blocked.Length];
-            WorldHydrology.GenerateInland(inland, Columns, Rows, Seed);
+            WorldHydrology.GenerateInland(inland, Columns, Rows, Seed,plannedStarts);
             // Water is restricted to a corner, away from the original flat settlement corridors.
             for (int i = 0; i < inland.Length; i++)
                 if (inland[i] != WaterKind.None) { blocked[i] = true; surfaces[i] = TerrainSurface.Water; }
@@ -111,7 +119,8 @@ namespace Aoc.Simulation
                 }
             SealDisconnectedCells();
             Hydrology.CompleteLandMask(blocked);
-            Settlements = new WorldSettlements(this, settlements, density, settlementCount);
+            if (plannedStarts) settlements[0]=new Position(0,0);
+            Settlements = new WorldSettlements(this, settlements, density, settlementCount, players, plannedStarts);
         }
 
         /// <summary>Carve submerged lattice vertices; shared shore vertices meet the flat water surface.</summary>

@@ -36,6 +36,10 @@ namespace Aoc.Simulation
         public int LandComponents { get; internal set; }
         public int RequestedSettlements { get; internal set; }
         public int ActualSettlements { get; internal set; }
+        public int PlannedPlayers { get; internal set; } = 2;
+        public int MinimumHomeDistanceCells { get; internal set; } = -1;
+        public int MinimumNeutralDistanceCells { get; internal set; } = -1;
+        public int MaximumNeutralDistanceCells { get; internal set; } = -1;
         public int RoadCells { get; internal set; }
         public int TreeCells { get; internal set; }
         public int HomeDistanceCells { get; internal set; } = -1;
@@ -82,7 +86,7 @@ namespace Aoc.Simulation
     /// No pathfinding cache, simulation ticks or floating-point arithmetic are required.</summary>
     public static class WorldMapValidator
     {
-        public const int Version = 2;
+        public const int Version = 3;
 
         /// <summary>Inspect the exact navigation grid that will be passed into the match.</summary>
         public static MapValidationReport Validate(WorldRoads roads, NavigationGrid navigation)
@@ -91,7 +95,7 @@ namespace Aoc.Simulation
             if (navigation == null) throw new ArgumentNullException(nameof(navigation));
             var terrain = roads.Terrain; var world = terrain.World; var sites = terrain.Settlements;
             var report = new MapValidationReport(world, terrain.Seed, terrain.Family)
-            { RequestedSettlements = sites.RequestedCount, ActualSettlements = sites.Count };
+            { RequestedSettlements = sites.RequestedCount, ActualSettlements = sites.Count, PlannedPlayers=sites.PlayerCount };
             int w = terrain.Columns, h = terrain.Rows, n = w * h;
             if (navigation.World.HalfWidth != world.HalfWidth || navigation.World.HalfDepth != world.HalfDepth)
             { report.Add("navigation_dimensions", "Navigation and terrain dimensions disagree."); return report; }
@@ -105,7 +109,7 @@ namespace Aoc.Simulation
             Mix(ref hash, ProceduralTerrain.GeneratorVersion); Mix(ref hash, WorldVegetation.GeneratorVersion);
             Mix(ref hash, WorldSettlements.GeneratorVersion); Mix(ref hash, WorldRoads.GeneratorVersion);
             Mix(ref hash, WorldTerritories.GeneratorVersion);
-            Mix(ref hash, w); Mix(ref hash, h);
+            Mix(ref hash, w); Mix(ref hash, h); Mix(ref hash,sites.PlayerCount); Mix(ref hash,sites.PlannedStarts?1:0);
             for (int z = 0; z <= h; z++) for (int x = 0; x <= w; x++) Mix(ref hash, terrain.VertexHeight(x, z));
             for (int z = 0; z < h; z++) for (int x = 0; x < w; x++)
             {
@@ -188,7 +192,7 @@ namespace Aoc.Simulation
                 report.Add("land_topology", $"Expected {expectedComponents} land components; found {report.LandComponents}.", false);
             if (report.WalkableCells <= report.RoadCells)
                 report.Add("offroad_access", "No traversable off-road land remains.");
-            if (sites.Count < WorldSettlements.MinimumCount || sites.Count > sites.RequestedCount)
+            if (sites.Count < (sites.PlannedStarts ? sites.PlayerCount+3 : WorldSettlements.MinimumCount) || sites.Count > sites.RequestedCount)
                 report.Add("settlement_count", "Settlement count is outside its supported target range.");
             else if (!sites.ReachedTarget)
                 report.Add("settlement_shortfall", $"Placed {sites.Count} of {sites.RequestedCount} requested settlements.", false);
@@ -202,9 +206,9 @@ namespace Aoc.Simulation
                 Mix(ref hash, (int)site.Kind); Mix(ref hash, site.HomeFaction); Mix(ref hash, site.NearWater ? 1 : 0);
                 int cell = Cell(world, w, site.Position); siteCells[i] = cell;
                 if (!world.Contains(site.Position) || !walk[cell] || !positions.Add(cell) || site.Id != i ||
-                    site.HomeFaction != (i < 2 ? i : -1) || (i < 2 && site.Kind != SettlementKind.Fortress) ||
+                    site.HomeFaction != (i < sites.PlayerCount ? i : -1) || (i < sites.PlayerCount && site.Kind != SettlementKind.Fortress) ||
                     site.NearWater != HasWaterNearby(terrain, cell)) siteErrors++;
-                if (i >= WorldSettlements.MinimumCount)
+                if (sites.PlannedStarts || i >= WorldSettlements.MinimumCount)
                 {
                     if (!HasExtraSitePad(terrain, walk, cell)) siteErrors++;
                     for (int j = 0; j < i; j++)
@@ -243,7 +247,7 @@ namespace Aoc.Simulation
                         report.SecondForestAccessDistance = MinimumDistance(report.SecondForestAccessDistance, b[i]);
                     }
                 }
-                for (int i = 2; i < sites.Count; i++)
+                for (int i = sites.PlayerCount; i < sites.Count; i++)
                 {
                     int da = a[siteCells[i]], db = b[siteCells[i]];
                     if (da < 0 || db < 0) continue;
@@ -254,17 +258,18 @@ namespace Aoc.Simulation
                     else report.EquidistantNeutrals++;
                 }
                 ValidateStarts(terrain, navigation, a, report);
-                if (Imbalanced(report.FirstHomeArea, report.SecondHomeArea))
+                if (sites.PlannedStarts) ValidatePlannedBalance(roads,sites,walk,w,h,siteCells,queue,report);
+                if (!sites.PlannedStarts && Imbalanced(report.FirstHomeArea, report.SecondHomeArea))
                     report.Add("home_area_balance", "One home has more than twice the nearer walkable area of the other.", false);
-                if (Imbalanced(report.FirstNeutralDistance, report.SecondNeutralDistance))
+                if (!sites.PlannedStarts && Imbalanced(report.FirstNeutralDistance, report.SecondNeutralDistance))
                     report.Add("neutral_distance_balance", "Nearest neutral settlement distances differ by more than 2:1.", false);
-                if (Imbalanced(report.FirstNearerNeutrals, report.SecondNearerNeutrals))
+                if (!sites.PlannedStarts && Imbalanced(report.FirstNearerNeutrals, report.SecondNearerNeutrals))
                     report.Add("neutral_count_balance", "Nearby neutral settlement counts are uneven.", false);
-                if (Imbalanced(report.FirstWaterDistance, report.SecondWaterDistance))
+                if (!sites.PlannedStarts && Imbalanced(report.FirstWaterDistance, report.SecondWaterDistance))
                     report.Add("water_access_balance", "Nearest reachable shore distances differ by more than 2:1.", false);
-                if (Imbalanced(report.FirstForestAccessDistance, report.SecondForestAccessDistance))
+                if (!sites.PlannedStarts && Imbalanced(report.FirstForestAccessDistance, report.SecondForestAccessDistance))
                     report.Add("forest_access_balance", "Nearest reachable forest-edge distances differ by more than 2:1.", false);
-                var territories = new WorldTerritories(world, terrain, state);
+                var territories = new WorldTerritories(world, terrain, state,sites.PlayerCount);
                 int excluded = 0, assigned = 0; var counts = new int[sites.Count];
                 for (int z = 0; z < h; z++) for (int x = 0; x < w; x++)
                 {
@@ -278,8 +283,9 @@ namespace Aoc.Simulation
                 for (int i = 0; i < counts.Length; i++)
                     if (territories.At(i).CellCount != counts[i] || territories.RegionAt(sites.At(i).Position) != i ||
                         territories.At(i).Owner != sites.At(i).HomeFaction) excluded++;
-                if (excluded > 0 || assigned + territories.UnclaimedCellCount != territories.ClaimableCellCount ||
-                    territories.OwnedCells(-1) + territories.OwnedCells(0) + territories.OwnedCells(1) != assigned)
+                int owned=territories.OwnedCells(-1);
+                for (int f=0;f<sites.PlayerCount;f++) owned+=territories.OwnedCells(f);
+                if (excluded > 0 || assigned + territories.UnclaimedCellCount != territories.ClaimableCellCount || owned!=assigned)
                     report.Add("territories", "Territory regions or area totals disagree with the land mask.");
             }
             ValidateRoads(roads, navigation, siteCells, report, ref hash);
@@ -313,28 +319,91 @@ namespace Aoc.Simulation
             return high - low <= WorldSettlements.MaximumSiteRise;
         }
 
+        /// <summary>Measure shortest dry routes from every home, not just the first two participants.</summary>
+        private static void ValidatePlannedBalance(WorldRoads roads,WorldSettlements sites,bool[] walk,int w,int h,int[] cells,int[] queue,MapValidationReport report)
+        {
+            int players=sites.PlayerCount;
+            int[] distances=new int[walk.Length], nearestOwner=new int[cells.Length], nearestDistance=new int[cells.Length];
+            Array.Fill(nearestDistance,int.MaxValue);
+            var cellOwner=new int[walk.Length]; var cellDistance=new int[walk.Length];
+            Array.Fill(cellDistance,int.MaxValue);
+            int minHome=int.MaxValue,minNeutral=int.MaxValue,maxNeutral=0;
+            int minWater=int.MaxValue,maxWater=0,minForest=int.MaxValue,maxForest=0;
+            for (int f=0;f<players;f++)
+            {
+                Array.Fill(distances,-1);
+                Flood(walk,w,h,cells[f],queue,null,0,distances);
+                for (int other=0;other<players;other++)
+                    if (other!=f && distances[cells[other]]>=0) minHome=Math.Min(minHome,distances[cells[other]]);
+                int shore=int.MaxValue,forest=int.MaxValue;
+                for (int i=0;i<distances.Length;i++)
+                {
+                    int d=distances[i]; if (d<0) continue;
+                    if (d<cellDistance[i]) { cellDistance[i]=d; cellOwner[i]=f; }
+                    int x=i%w,z=i/w;
+                    if (IsShore(roads.Terrain,x,z)) shore=Math.Min(shore,d);
+                    if (roads.Vegetation.BlocksCell(x-1,z) || roads.Vegetation.BlocksCell(x+1,z) ||
+                        roads.Vegetation.BlocksCell(x,z-1) || roads.Vegetation.BlocksCell(x,z+1)) forest=Math.Min(forest,d);
+                }
+                if (shore!=int.MaxValue) { minWater=Math.Min(minWater,shore); maxWater=Math.Max(maxWater,shore); }
+                if (forest!=int.MaxValue) { minForest=Math.Min(minForest,forest); maxForest=Math.Max(maxForest,forest); }
+                int closest=int.MaxValue;
+                for (int i=players;i<cells.Length;i++)
+                {
+                    int d=distances[cells[i]];
+                    if (d<0) continue;
+                    closest=Math.Min(closest,d);
+                    if (d<nearestDistance[i]) { nearestDistance[i]=d; nearestOwner[i]=f; }
+                }
+                if (closest==int.MaxValue) report.Add("neutral_access","A player has no reachable neutral settlement.");
+                else { minNeutral=Math.Min(minNeutral,closest); maxNeutral=Math.Max(maxNeutral,closest); }
+            }
+            report.MinimumHomeDistanceCells=minHome==int.MaxValue?-1:minHome;
+            report.MinimumNeutralDistanceCells=minNeutral==int.MaxValue?-1:minNeutral;
+            report.MaximumNeutralDistanceCells=maxNeutral;
+            if (minNeutral!=int.MaxValue && Imbalanced(minNeutral,maxNeutral))
+                report.Add("roster_neutral_distance_balance","Nearest neutral route differs by more than 2:1 across the roster.",false);
+            var areas=new int[players];
+            for (int i=0;i<cellDistance.Length;i++) if (cellDistance[i]!=int.MaxValue) areas[cellOwner[i]]++;
+            int minArea=int.MaxValue,maxArea=0;
+            foreach (int area in areas) { minArea=Math.Min(minArea,area); maxArea=Math.Max(maxArea,area); }
+            if (Imbalanced(minArea,maxArea)) report.Add("roster_area_balance","Nearest dry land area differs by more than 2:1.",false);
+            if (minWater!=int.MaxValue && Imbalanced(minWater,maxWater)) report.Add("roster_water_balance","Shore route distances differ by more than 2:1.",false);
+            if (minForest!=int.MaxValue && Imbalanced(minForest,maxForest)) report.Add("roster_forest_balance","Forest edge route distances differ by more than 2:1.",false);
+            var counts=new int[players];
+            for (int i=players;i<cells.Length;i++) if (nearestDistance[i]!=int.MaxValue) counts[nearestOwner[i]]++;
+            int min=int.MaxValue,max=0;
+            foreach (int c in counts) { min=Math.Min(min,c); max=Math.Max(max,c); }
+            if (max>min+1 && (min==0 || max>2*min))
+                report.Add("roster_neutral_count_balance","Neutral settlements are unevenly distributed across starting homes.",false);
+        }
+
         /// <summary>Check all initial unit placements using the same requested positions as Match.</summary>
         private static void ValidateStarts(ProceduralTerrain terrain, NavigationGrid navigation, int[] homeDistances, MapValidationReport report)
         {
             int invalid = 0, relocated = 0;
             var firstSideCells = new HashSet<int>();
             bool coastal = terrain.Family != MapFamily.Continent && terrain.Family != MapFamily.Mountainous;
-            for (int faction = 0; faction < 2; faction++)
+            for (int faction = 0; faction < terrain.Settlements.PlayerCount; faction++)
             {
                 var occupied = new HashSet<int>();
                 for (int i = 0; i < Match.StartingUnitsPerFaction; i++)
                 {
-                    Position request = Match.StartingUnitPosition(terrain.SettlementPosition(faction), faction, i, coastal);
-                    if (!navigation.TryFindPlacement(request, 0, out Position actual) || !navigation.IsWalkable(actual))
+                    bool planned=terrain.Settlements.PlannedStarts;
+                    Position request = planned ? Match.PlannedStartingUnitPosition(terrain.SettlementPosition(faction),i) :
+                        Match.StartingUnitPosition(terrain.SettlementPosition(faction), faction, i, coastal);
+                    Position actual=request;
+                    if ((!planned && !navigation.TryFindPlacement(request, 0, out actual)) || !navigation.IsWalkable(actual))
                     { invalid++; continue; }
                     int cell = Cell(terrain.World, terrain.Columns, actual);
                     if (homeDistances[cell] < 0) invalid++;
                     if (actual.DistanceSquared(request) > 4000L * 4000) relocated++;
                     occupied.Add(cell);
-                    if (faction == 0) firstSideCells.Add(cell);
-                    else if (firstSideCells.Contains(cell)) invalid++;
+                    if (firstSideCells.Contains(cell)) invalid++;
                 }
-                if (faction == 0) report.FirstSpawnCells = occupied.Count; else report.SecondSpawnCells = occupied.Count;
+                if (terrain.Settlements.PlannedStarts && occupied.Count!=Match.StartingUnitsPerFaction) invalid++;
+                foreach (int cell in occupied) firstSideCells.Add(cell);
+                if (faction == 0) report.FirstSpawnCells = occupied.Count; else if (faction==1) report.SecondSpawnCells = occupied.Count;
             }
             if (invalid > 0) report.Add("starting_units", $"{invalid} starting units cannot spawn on the connected land.");
             if (relocated > 0) report.Add("spawn_relocation", $"{relocated} starting units were moved over four meters from their requested position.", false);

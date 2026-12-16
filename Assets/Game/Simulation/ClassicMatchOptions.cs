@@ -198,9 +198,19 @@ namespace Aoc.Simulation
         private void AssignPlayerHomes()
         {
             if (settlements.Count < PlayerCount) throw new MapGenerationException("Map has too few reachable settlement sites for the selected players. Choose a larger or denser map.");
-            homeSites[0] = 0; homeSites[1] = 1;
-            for (int f = 2; f < PlayerCount; f++)
+            // Planned maps already own one fortress per participant; legacy worlds retain promotion.
+            for (int i=0;i<settlements.Count;i++)
             {
+                int faction=settlements[i].HomeFaction;
+                if (ValidPlayer(faction) && settlements[i].Owner==faction && IsTownHall(settlements[i].Kind))
+                {
+                    if (homeSites[faction]>=0) throw new MapGenerationException("Duplicate planned starting fortress.");
+                    homeSites[faction]=i;
+                }
+            }
+            for (int f = 0; f < PlayerCount; f++)
+            {
+                if (homeSites[f]>=0) continue;
                 int best = -1; long bestDistance = -1;
                 for (int i = 2; i < settlements.Count; i++)
                 {

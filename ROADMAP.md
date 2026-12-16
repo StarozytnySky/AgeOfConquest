@@ -1,7 +1,23 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.16.61.18 (local scenario launch compatibility candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.7.16.61.19 (random skirmish generation candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
+
+## 0.6.7.16.61.19 — Random skirmish map generation (existing Classic scope)
+
+| Scope | Implementation | Verification |
+|---|---|---|
+| All 2–8 home forts chosen before roads/vegetation | Implemented | NUnit authored, not run |
+| Neutral quota and exact requested count feasibility | Implemented | NUnit authored, not run |
+| Seed-varying start coordinates, relief, basin geometry and vegetation | Implemented | Deterministic design, runtime visual review pending |
+| Dry connected pads/initial formations, alternate home road links | Implemented | NUnit authored, playtest pending |
+| Route-distance and roster-wide land/resource balance | Implemented | Runtime statistical audit pending |
+| Random seed and roster-aware count feedback in menu | Implemented | Unity visual verification pending |
+| Regression tooling | 39 suites / 360 cases passed | Managed and Unity tests not available here |
+
+All settlements remain on one connected dry land component; disconnected islands remain explorable but multi-island starts requiring naval AI are not added. No claim of all-family/all-size runtime acceptance or 20k performance. Existing local Scenario maps are untouched.
+
+See `docs/ck/CK-0.6.7.16.61.19_RANDOM_MAP_GENERATION_CHECKPOINT.md`.
 
 ## 0.6.7.16.61.18 — Local Scenario launch compatibility (correction)
 

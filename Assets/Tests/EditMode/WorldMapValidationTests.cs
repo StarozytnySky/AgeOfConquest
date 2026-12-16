@@ -35,6 +35,60 @@ namespace Aoc.Tests
             Assert.That(match.LivingCount(1), Is.EqualTo(Match.StartingUnitsPerFaction));
         }
 
+        /// <summary>All participants are planned before vegetation and routes; no neutral site is promoted at startup.</summary>
+        [TestCase(MapFamily.Continent,2)]
+        [TestCase(MapFamily.Continent,8)]
+        [TestCase(MapFamily.Coastal,4)]
+        [TestCase(MapFamily.Island,4)]
+        [TestCase(MapFamily.SmallIslands,4)]
+        [TestCase(MapFamily.LargeIslands,4)]
+        [TestCase(MapFamily.Mountainous,4)]
+        [TestCase(MapFamily.Mediterranean,4)]
+        public void PlannedSkirmishRetainsRosterAndNeutralEconomy(MapFamily family,int players)
+        {
+            var world=WorldLayout.FromScale(4);
+            Assert.That(WorldMapGeneration.TryGenerate(world,1729,family,ForestDensity.Normal,SettlementDensity.Classic,players+3,
+                4,out var generated,out var attempts,players:players,plannedStarts:true),Is.True,
+                string.Join("; ",attempts.SelectMany(a=>a.Issues).Select(i=>i.Message)));
+            Assert.That(generated.Validation.PlannedPlayers,Is.EqualTo(players));
+            Assert.That(generated.Validation.ActualSettlements,Is.EqualTo(players+3));
+            Assert.That(generated.Validation.MinimumHomeDistanceCells,Is.GreaterThan(0));
+            for (int f=0;f<players;f++)
+            {
+                var site=generated.Terrain.Settlements.At(f);
+                Assert.That(site.HomeFaction,Is.EqualTo(f));
+                Assert.That(site.Kind,Is.EqualTo(SettlementKind.Fortress));
+            }
+            var options=new ClassicMatchOptions(Enumerable.Repeat(Civilization.Gaul,players).ToArray());
+            using var match=new Match(navigation:generated.Roads.CreateClassicNavigation(),terrain:generated.Terrain,
+                classicRules:true,matchOptions:options);
+            for (int f=0;f<players;f++)
+            {
+                Assert.That(match.HomeSettlement(f),Is.EqualTo(f));
+                Assert.That(match.LivingCount(f),Is.EqualTo(Match.StartingUnitsPerFaction));
+            }
+            for (int i=players;i<players+3;i++) Assert.That(match.SettlementAt(i).Owner,Is.EqualTo(-1));
+        }
+
+        /// <summary>Automatic quotas grow with the roster; an impossible explicit quota is rejected before generation.</summary>
+        [Test]
+        public void SkirmishQuotaReservesNeutralSites()
+        {
+            Assert.That(WorldSettlements.SkirmishTargetCount(WorldLayout.Prototype,SettlementDensity.Classic,0,8),Is.EqualTo(11));
+            Assert.Throws<ArgumentOutOfRangeException>(()=>WorldSettlements.SkirmishTargetCount(WorldLayout.Prototype,SettlementDensity.Dense,10,8));
+        }
+
+        /// <summary>Planned geometry is reproducible and distinct seeds do not keep the same fixed start coordinates.</summary>
+        [Test]
+        public void PlannedSkirmishSeedMovesStartingSites()
+        {
+            var world=WorldLayout.FromScale(2);
+            ProceduralTerrain Build(int seed)=>new ProceduralTerrain(world,seed,MapFamily.Continent,SettlementDensity.Classic,0,2,true);
+            var first=Build(1729); var same=Build(1729); var different=Build(1730);
+            Assert.That(first.SettlementPosition(0),Is.EqualTo(same.SettlementPosition(0)));
+            Assert.That(first.SettlementPosition(0),Is.Not.EqualTo(different.SettlementPosition(0)));
+        }
+
         /// <summary>All four supported dimensions accept the same deterministic configuration and retain the original seed.</summary>
         [TestCase(1)] [TestCase(2)] [TestCase(4)] [TestCase(8)]
         public void ValidOriginalSeedIsNotReplaced(int scale)

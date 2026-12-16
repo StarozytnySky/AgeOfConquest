@@ -1,3 +1,7 @@
+# Age of Conquest — 0.6.7.16.61.19 (random skirmish map generation candidate)
+
+Apply over .61.18. Random skirmish now uses roster-aware planned starts, guarded neutral quotas, seed-dependent terrain and home layouts, bounded road alternatives, and whole-roster balance validation. Native Scenario/Custom Maps keeps the .61.18 source-driven pipeline; the procedural compatibility path remains for legacy fixtures and benchmarks. See [checkpoint](docs/ck/CK-0.6.7.16.61.19_RANDOM_MAP_GENERATION_CHECKPOINT.md).
+
 # Age of Conquest — 0.6.7.16.61.18 (local Scenario compatibility candidate)
 
 Apply the matching patch over .61.17 (reverts the unwanted recipe maps) or directly over .61.16. Preserve the existing `LocalClassicArt` folder. Choose **Single player / Skirmish / Custom maps**, then an installed scenario and local slot. The default compatibility fallback is available under Advanced scenario policies; details are under Developer diagnostics. No new maps are provided. Source integrity checks remain active; native script parity and the all-map runtime gate remain open.

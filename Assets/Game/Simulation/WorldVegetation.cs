@@ -27,7 +27,7 @@ namespace Aoc.Simulation
     /// <summary>Immutable vegetation layer with deterministic chunk-local placement and isolated tree obstacles.</summary>
     public sealed class WorldVegetation
     {
-        public const int GeneratorVersion = 1;
+        public const int GeneratorVersion = 2;
         public const int SettlementClearance = 12000;
         public ProceduralTerrain Terrain { get; }
         public ForestDensity Density { get; }
@@ -131,7 +131,7 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Preserve the original inland cross corridors.</summary>
-        private bool ProtectedCorridor(Position p) => (Terrain.Family == MapFamily.Continent || Terrain.Family == MapFamily.Mountainous) &&
+        private bool ProtectedCorridor(Position p) => !Terrain.Settlements.PlannedStarts && (Terrain.Family == MapFamily.Continent || Terrain.Family == MapFamily.Mountainous) &&
             (Math.Abs(p.X) <= 8000 || Math.Abs(p.Z) <= 10000);
 
         /// <summary>Only block an interior cell surrounded by dry, traversable cells.</summary>

@@ -462,7 +462,8 @@ namespace Aoc.Prototype
                 if (!WorldMapGeneration.TryGenerate(world, terrainSeed, mapFamily, forestDensity, settlementDensity,
                     settlementTarget == 0 ? 0 : Mathf.Clamp(settlementTarget, WorldSettlements.MinimumCount, WorldSettlements.MaximumCount),
                     WorldMapGeneration.DefaultAttempts, out GeneratedWorld generated, out var reports,
-                    preferBalanced: !fidelityFixture && !classicRenderBenchmark && !generatedStress))
+                    preferBalanced: !fidelityFixture && !classicRenderBenchmark && !generatedStress,
+                    players: matchOptions?.PlayerCount ?? 2, plannedStarts: frontendAttached && !fidelityFixture && !classicRenderBenchmark && !generatedStress))
                 {
                     foreach (var report in reports)
                         foreach (var issue in report.Issues)

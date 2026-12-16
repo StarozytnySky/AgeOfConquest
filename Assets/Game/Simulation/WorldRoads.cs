@@ -37,7 +37,7 @@ namespace Aoc.Simulation
     /// <summary>Deterministic, optional road layer over the walkable terrain and immutable forest mask.</summary>
     public sealed class WorldRoads
     {
-        public const int GeneratorVersion = 1;
+        public const int GeneratorVersion = 2;
         private const int ShoreSearchRadius = 16000;
         private readonly RoadKind[] cells;
         private readonly bool[] blocked;
@@ -70,12 +70,14 @@ namespace Aoc.Simulation
             for (int i = 0; i < count; i++) adjacency[i] = new List<int>();
             // Prim's tree over site distances; each selected edge is routed through actual walkable cells.
             // Connect the two home forts first to guarantee a recognizable main trade axis.
-            AddLink(builder, 0, 1, RoadKind.Main);
-            var joined = new bool[count]; joined[0] = joined[1] = true;
+            bool planned=Terrain.Settlements.PlannedStarts;
+            var joined = new bool[count]; joined[0]=true;
+            if (!planned) { AddLink(builder,0,1,RoadKind.Main); joined[1]=true; }
             var nearest = new long[count]; var source = new int[count];
             Array.Fill(nearest, long.MaxValue);
-            UpdateNearest(0, joined, nearest, source); UpdateNearest(1, joined, nearest, source);
-            for (int remaining = count - 2; remaining > 0; remaining--)
+            UpdateNearest(0, joined, nearest, source);
+            if (!planned) UpdateNearest(1,joined,nearest,source);
+            for (int remaining = count - (planned?1:2); remaining > 0; remaining--)
             {
                 int next = -1;
                 for (int i = 0; i < count; i++)
@@ -86,6 +88,24 @@ namespace Aoc.Simulation
                 AddLink(builder, first, next, kind);
                 joined[next] = true; UpdateNearest(next, joined, nearest, source);
             }
+            // Add a bounded alternate local route for isolated home nodes where a nearby second site exists.
+            if (planned)
+                for (int f=0;f<Terrain.Settlements.PlayerCount;f++)
+                {
+                    if (adjacency[f].Count>=2) continue;
+                    int other=-1; long best=long.MaxValue;
+                    for (int i=0;i<count;i++)
+                    {
+                        if (i==f) continue;
+                        bool linked=false;
+                        foreach (int edge in adjacency[f])
+                            if (links[edge].FirstSettlement==i || links[edge].SecondSettlement==i) { linked=true; break; }
+                        if (linked) continue;
+                        long d=Terrain.Settlements.At(f).Position.DistanceSquared(Terrain.Settlements.At(i).Position);
+                        if (d<best) { best=d; other=i; }
+                    }
+                    if (other>=0 && best<=48000L*48000) AddLink(builder,f,other,RoadKind.Local);
+                }
             BuildShoreApproaches(builder);
             foreach (WaterCrossing crossing in Terrain.Hydrology.RiverCrossings())
                 if (!blocked[Cell(crossing.FirstBank)] && !blocked[Cell(crossing.SecondBank)] &&

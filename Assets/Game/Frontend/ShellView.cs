@@ -298,7 +298,9 @@ namespace Aoc.Frontend
             worldPanel.Add(Text("Borderlands / Development scenario", "muted"));
             playersPanel.Add(Text("2–8 local players · One human against AI", "copy"));
             if (!string.IsNullOrEmpty(notice)) panel.Insert(1, Text(notice, "notice"));
-            var seed = new IntegerField(L("Map seed")) { value = flow.ScenarioSeed };
+            var seed = new IntegerField(L("Map seed")) { value = flow.ScenarioSeed, name="random-map-seed" };
+            var randomSeed = new Button(() => seed.value=unchecked((int)System.DateTime.UtcNow.Ticks ^ System.Guid.NewGuid().GetHashCode()))
+                { text="New random seed", name="randomize-map-seed" };
             var scales = new System.Collections.Generic.List<string> { L("Small"), L("Medium"), L("Large"), L("Huge") };
             int selectedScale = flow.ScenarioScale == 8 ? 3 : flow.ScenarioScale == 4 ? 2 : flow.ScenarioScale == 2 ? 1 : 0;
             var size = new DropdownField(L("World size"), scales, selectedScale);
@@ -365,17 +367,23 @@ namespace Aoc.Frontend
             // Update the actual requested target without running the world generator in the menu.
             void UpdateTarget()
             {
-                int value = settlementCount.value;
-                target.text = value != 0 && (value < WorldSettlements.MinimumCount || value > WorldSettlements.MaximumCount)
-                    ? L("Enter 0 or a settlement target between 5 and 96.")
-                    : L("Requested settlements: {0} (terrain capacity may reduce this)").Replace("{0}",
-                        WorldSettlements.TargetCount(WorldLayout.FromScale(1 << size.index), (SettlementDensity)settlementDensity.index, value).ToString());
+                int value=settlementCount.value, participants=playerCount.index+2;
+                if (value!=0 && (value<participants+3 || value>WorldSettlements.MaximumCount))
+                {
+                    target.text=$"Enter 0 or a target between {participants+3} and {WorldSettlements.MaximumCount}.";
+                    return;
+                }
+                int requested=WorldSettlements.SkirmishTargetCount(WorldLayout.FromScale(1<<size.index),
+                    (SettlementDensity)settlementDensity.index,value,participants);
+                target.text=$"{requested} sites: {participants} starting fortresses + {requested-participants} neutral sites. ";
+                target.text+=value==0?"Terrain capacity may reduce neutral sites.":"Exact target; infeasible seeds are retried.";
             }
+            playerCount.RegisterValueChangedCallback(_ => UpdateTarget());
             size.RegisterValueChangedCallback(_ => UpdateTarget());
             settlementDensity.RegisterValueChangedCallback(_ => UpdateTarget());
             settlementCount.RegisterValueChangedCallback(_ => UpdateTarget());
             UpdateTarget();
-            foreach (var field in new VisualElement[] { family, seed, size, density, settlementDensity, settlementCount,
+            foreach (var field in new VisualElement[] { family, seed, randomSeed, size, density, settlementDensity, settlementCount,
                 target, population, season, weather, dayNight, fog, victory, scoreLimit, timeLimit })
                 worldPanel.Add(field);
             playersPanel.Add(playerCount);
@@ -392,14 +400,8 @@ namespace Aoc.Frontend
             Action(randomActions, "Start battle", () =>
             {
                 if (mode.index != 0) return;
-                int value = settlementCount.value;
-                if (value != 0 && (value < WorldSettlements.MinimumCount || value > WorldSettlements.MaximumCount)) { UpdateTarget(); return; }
-                int participants = playerCount.index + 2;
-                if (participants > 2)
-                {
-                    int requested = WorldSettlements.TargetCount(WorldLayout.FromScale(1 << size.index), (SettlementDensity)settlementDensity.index, value);
-                    if (requested < participants + 3) { target.text = "Select at least " + (participants + 3) + " settlement sites (larger map recommended)."; return; }
-                }
+                int value=settlementCount.value, participants=playerCount.index+2;
+                if (value!=0 && (value<participants+3 || value>WorldSettlements.MaximumCount)) { UpdateTarget(); return; }
                 var nations = new Civilization[participants];
                 var difficulties = new ClassicAiDifficulty[participants];
                 var teams = new int[participants]; var distinctTeams = new HashSet<int>();

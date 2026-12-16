@@ -45,15 +45,16 @@ namespace Aoc.Simulation
         /// Return every attempted report, including rejected seeds; configuration/programming errors propagate.</summary>
         public static bool TryGenerate(WorldLayout world, int seed, MapFamily family, ForestDensity forest,
             SettlementDensity density, int settlementCount, int maximumAttempts,
-            out GeneratedWorld result, out IReadOnlyList<MapValidationReport> reports, bool preferBalanced = false)
+            out GeneratedWorld result, out IReadOnlyList<MapValidationReport> reports, bool preferBalanced = false, int players=2, bool plannedStarts=false)
         {
             if (world == null) throw new ArgumentNullException(nameof(world));
             if (maximumAttempts < 1 || maximumAttempts > MaximumAttempts) throw new ArgumentOutOfRangeException(nameof(maximumAttempts));
             if (!Enum.IsDefined(typeof(MapFamily), family)) throw new ArgumentOutOfRangeException(nameof(family));
             if (!Enum.IsDefined(typeof(ForestDensity), forest)) throw new ArgumentOutOfRangeException(nameof(forest));
-            WorldSettlements.TargetCount(world, density, settlementCount);
+            if (plannedStarts) WorldSettlements.SkirmishTargetCount(world,density,settlementCount,players);
+            else WorldSettlements.TargetCount(world, density, settlementCount);
             return TryGenerateCore(world, seed, family, maximumAttempts,
-                effective => new WorldRoads(new WorldVegetation(new ProceduralTerrain(world, effective, family, density, settlementCount), forest)),
+                effective => new WorldRoads(new WorldVegetation(new ProceduralTerrain(world, effective, family, density, settlementCount, players, plannedStarts), forest)),
                 WorldMapValidator.Validate, out result, out reports, preferBalanced);
         }
 
@@ -79,6 +80,8 @@ namespace Aoc.Simulation
                     attempts.Add(report);
                     if (!report.IsPlayable) continue;
                     int score=report.BalanceWarningCount;
+                    if (roads.Terrain.Settlements.PlannedStarts)
+                        score+=100*Math.Max(0,report.RequestedSettlements-report.ActualSettlements);
                     if (!preferBalanced || score==0)
                     {
                         result = new GeneratedWorld(roads,navigation,seed,report,attempts);

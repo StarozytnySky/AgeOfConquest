@@ -403,9 +403,13 @@ namespace Aoc.Simulation
                 Position home = settlements[homeSites[faction]].Position;
                 for (int i = 0; i < StartingUnitsPerFaction; i++)
                 {
-                    Position start = StartingUnitPosition(home, faction, i, coastalStarts);
-                    if (faction >= 2 && !TryLocalRecruitPlacement(home, start, out start)) throw new MapGenerationException("Additional start is not reachable.");
-                    Spawn(faction, i == 0 ? UnitKind.Hero : (UnitKind)((i - 1) % 4), start);
+                    bool planned=terrain?.Settlements.PlannedStarts==true;
+                    Position start = planned ? PlannedStartingUnitPosition(home,i) : StartingUnitPosition(home, faction, i, coastalStarts);
+                    if (planned && navigation!=null && !navigation.IsWalkable(start))
+                        throw new MapGenerationException("Planned starting formation is blocked.");
+                    if (!planned && faction >= 2 && !TryLocalRecruitPlacement(home, start, out start)) throw new MapGenerationException("Additional start is not reachable.");
+                    if (!Spawn(faction, i == 0 ? UnitKind.Hero : (UnitKind)((i - 1) % 4), start) && planned)
+                        throw new MapGenerationException("Planned starting unit could not spawn.");
                 }
             }
             InitializeStructures(terrain);
@@ -433,6 +437,16 @@ namespace Aoc.Simulation
             if (index == 0) return new Position(x, home.Z);
             int i = index - 1;
             return new Position(x + (i % 2) * (coastal ? sign * 1200 : 1700), home.Z + (i / 2 - 2) * 2000 + 1000);
+        }
+
+        /// <summary>Place the complete starting formation inside the reserved seven-cell settlement pad.</summary>
+        internal static Position PlannedStartingUnitPosition(Position home,int index)
+        {
+            int sign=home.X<=0?1:-1;
+            if (index==0) return new Position(home.X+sign*6000,home.Z);
+            int i=index-1, row=i/2;
+            int z=row<2 ? (row-2)*2000 : (row-1)*2000;
+            return new Position(home.X+sign*(4000+(i%2)*2000),home.Z+z);
         }
 
         /// <summary>Append a stable settlement identity and its initial ownership.</summary>

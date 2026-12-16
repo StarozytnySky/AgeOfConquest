@@ -167,10 +167,21 @@ namespace Aoc.Simulation
             z * ProceduralTerrain.Step - world.HalfDepth + ProceduralTerrain.Step / 2);
 
         /// <summary>Generate a seeded inland lake and a connected meandering outlet within one quadrant.</summary>
-        internal static void GenerateInland(WaterKind[] target, int columns, int rows, int seed)
+        internal static void GenerateInland(WaterKind[] target, int columns, int rows, int seed, bool varied=false)
         {
             int cx = columns * 4 / 5, cz = rows * 4 / 5;
             int rx = Math.Max(3, columns / 11), rz = Math.Max(2, rows / 11);
+            if (varied)
+            {
+                // Stay in a side basin while varying lake center, aspect and size by seed.
+                uint bits=unchecked((uint)seed*0x85EBCA6Bu);
+                cx=columns*(72+(int)((bits>>4)%11))/100;
+                cz=rows*(68+(int)((bits>>12)%15))/100;
+                rx=Math.Max(3,columns/(10+(int)((bits>>20)%5)));
+                rz=Math.Max(2,rows/(9+(int)((bits>>25)%5)));
+                cx=Math.Min(columns-rx-1,Math.Max(rx,cx));
+                cz=Math.Min(rows-rz-1,Math.Max(rz,cz));
+            }
             bool flipX = (seed & 1) != 0, flipZ = (seed & 2) != 0;
             void Set(int x, int z, WaterKind kind)
             {
@@ -190,7 +201,7 @@ namespace Aoc.Simulation
             {
                 int next = cz + ProceduralTerrain.Noise(x * 1000, 0, 6000, seed ^ 7411) * Math.Max(2, rz / 2) / 1000;
                 // Fill vertical connectors as well as the next column, so the river is cardinal-connected.
-                for (int z = Math.Min(previous, next) - halfWidth; z <= Math.Max(previous, next) + halfWidth; z++)
+                for (int z = Math.Max(0,Math.Min(previous, next) - halfWidth); z <= Math.Min(rows-1,Math.Max(previous, next) + halfWidth); z++)
                     Set(x, z, WaterKind.River);
                 previous = next;
             }
