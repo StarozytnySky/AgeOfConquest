@@ -242,7 +242,8 @@ namespace Aoc.Tests
         [Test]
         public void OutpostWatchEyeMovesAndTransfersVisibility()
         {
-            var fog=new WorldFog(WorldLayout.Prototype,1);
+            // The watch orbit plus its sight extends beyond the prototype half-depth.
+            var fog=new WorldFog(WorldLayout.FromScale(2),1);
             using var units=new ManagedUnitStore();
             var sites=new[] { new SettlementState { Id=0,Owner=0,Kind=SettlementKind.GallicOutpost,Position=new Position(0,0) } };
             var north=new Position(0,36000);

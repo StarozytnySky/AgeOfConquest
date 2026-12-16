@@ -1,3 +1,7 @@
+# Age of Conquest — 0.6.7.16.61.21 (managed regression correction candidate)
+
+Apply over .61.20. The owner reported successful managed compilation and 926/935 passing tests. This patch corrects the native object count, stable IDs, outpost visibility bounds and regression fixtures that assumed pre-existing behavior before town food access, automatic defensive acquisition and manual loaded-mule exit movement. Two additional cases cover home stock priority. Production simulation and authored maps remain unchanged. See [checkpoint](docs/ck/CK-0.6.7.16.61.21_MANAGED_REGRESSION_CHECKPOINT.md).
+
 # Age of Conquest — 0.6.7.16.61.20 (modular random skirmish and extended roster candidate)
 
 Apply over .61.19. Procedural skirmishes reserve complete civic pads, build four-gate modular fortifications, place independent economic and landmark sites, and route roads through gate openings. Small random worlds are enlarged from 96 × 64 to 144 × 96 simulation meters; legacy, authored and benchmark dimensions are unchanged. The Classic frontend still allows 2–8 participants; an explicit engine-only experimental option admits up to 32 on suitably sized planned worlds. Preserve existing LocalClassicArt; no source maps or assets are included. See [checkpoint](docs/ck/CK-0.6.7.16.61.20_RANDOM_MAP_OVERHAUL_CHECKPOINT.md).

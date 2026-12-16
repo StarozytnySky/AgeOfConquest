@@ -115,7 +115,7 @@ namespace Aoc.Tests
         {
             using var store=new ManagedUnitStore();
             Position p=new Position(0,0);
-            store.Add(new UnitState {Id=11,Faction=31,ClassId=ClassicUnitClass.Wagon,Health=100,Position=p,CargoFood=250});
+            store.Add(new UnitState {Id=0,Faction=31,ClassId=ClassicUnitClass.Wagon,Health=100,Position=p,CargoFood=250});
             var grid=new SpatialGrid(1,WorldLayout.Prototype);
             grid.Rebuild(store);
             var source=new UnitState {Faction=0,Position=p,Health=100};

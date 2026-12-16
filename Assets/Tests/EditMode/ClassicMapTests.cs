@@ -1322,15 +1322,27 @@ namespace Aoc.Tests
             int site=match.HomeSettlement(0);
             Assert.That(match.NativeNavigation.IsWalkable(match.SettlementAt(site).Position),Is.False);
             Assert.That(match.QueueCreateCargoMule(0,site,true,Match.SmallCargoLoad),Is.True);
-            match.Step();
+            Position access=assembly.Project(3024,3000);
+            bool observedSpawn=false;
+            // Manual loaded carriers start walking out during their creation tick.
+            // Observe the order phase before movement to test the actual spawn point.
+            match.Step(phase =>
+            {
+                if (phase!="orders") return;
+                Assert.That(match.UnitCount,Is.EqualTo(1));
+                Assert.That(match.UnitAt(0).Position,Is.EqualTo(access));
+                observedSpawn=true;
+            });
+            Assert.That(observedSpawn,Is.True);
             var mule=match.UnitAt(0);
             Assert.That(mule.ClassId,Is.EqualTo(ClassicUnitClass.Wagon));
-            Assert.That(mule.Position,Is.EqualTo(assembly.Project(3024,3000)));
+            Assert.That(match.NativeNavigation.IsWalkable(mule.Position),Is.True);
+            Assert.That(mule.Destination,Is.Not.EqualTo(access),"Manual cargo should receive an exterior exit order.");
             Assert.That(mule.CargoGold,Is.EqualTo(250));
             Assert.That(match.SettlementEconomyAt(site).Gold,Is.EqualTo(2250));
             Assert.That(mule.Health,Is.EqualTo(400));
             Assert.That(match.QueueTransport(0,mule.Id,site,TransportAction.UnloadCargo),Is.True);
-            match.Step();
+            for (int i=0;i<20 && !match.WasCargoDelivered(mule.Id);i++) match.Step();
             Assert.That(match.SettlementEconomyAt(site).Gold,Is.EqualTo(2500));
             Assert.That(match.WasCargoDelivered(mule.Id),Is.True);
         }
@@ -1946,7 +1958,7 @@ namespace Aoc.Tests
                 "<settlement id='10' player='2' classoffirstbuilding='GTownhall'><scriptobj class='GTownhall' num='22' x='6008' y='6008'/></settlement>" +
                 $"<scriptobj class='RHastatus' num='23' player='1' x='{wall*16-8}' y='4008'/>" +
                 $"<scriptobj class='GSwordsman' num='24' player='2' x='{wall*16+24}' y='4008'/></mapobject>");
-            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],3,2));
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],4,2));
             using var match=Match.CreateAuthored(new NativeMatchPlan(assembly,
                 new ClassicMatchOptions(new[]{Civilization.Roman,Civilization.Gaul}),new[]{1,2}));
             Assert.That(match.TryGetNativeBinding(23,out var attacker),Is.True);

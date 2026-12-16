@@ -286,11 +286,15 @@ namespace Aoc.Tests
             var store = new ManagedUnitStore();
             using var match = new Match(unitStore: store, classicRules: true);
             UnitState hero = store[0];
+            // The default hero starts inside the expanded town supply catchment.
+            // Place this fixture outside every friendly settlement's supply radius.
+            hero.Position = hero.Destination = new Position(-27000, 20000);
             hero.Food = 0;
             store[0] = hero;
             for (int i = 0; i < ClassicSupply.HungerTicks - 1; i++) match.Step();
             Assert.That(match.UnitAt(0).Health, Is.EqualTo(hero.Health));
             match.Step();
+            Assert.That(match.UnitAt(0).Food, Is.Zero);
             Assert.That(match.UnitAt(0).Health, Is.EqualTo(hero.Health - ClassicSupply.HungerDamage));
         }
 
@@ -303,19 +307,51 @@ namespace Aoc.Tests
             using var match = new Match(unitStore: store, classicRules: true, useSpatialGrid: useSpatialGrid);
             int id = RecruitMule(match);
             var hero = store[0];
+            // Isolate both units from the home stock so only the mule can supply food.
+            hero.Position = hero.Destination = new Position(-27000, 20000);
             hero.Food = 0; hero.Health -= 10;
             store[0] = hero;
             int slot = store.Count - 1;
             var mule = store[slot];
+            mule.Position = mule.Destination = new Position(-27000, 21000);
             mule.CargoFood = 100;
             store[slot] = mule;
-            match.QueueMove(0, id, hero.Position);
             for (int i = match.Tick; i < ClassicSupply.HungerTicks; i++) match.Step();
             Assert.That(match.TryGetUnit(hero.Id, out hero), Is.True);
             Assert.That(match.TryGetUnit(id, out mule), Is.True);
             Assert.That(hero.Food, Is.EqualTo(20));
             Assert.That(mule.CargoFood, Is.EqualTo(80));
             Assert.That(hero.Health, Is.EqualTo(990));
+        }
+
+        /// <summary>Units outside the old short supply radius but close to their own hall use local stock first.</summary>
+        [TestCase(true)]
+        [TestCase(false)]
+        public void NearbyHomeSuppliesBeforeMule(bool useSpatialGrid)
+        {
+            var store = new ManagedUnitStore();
+            using var match = new Match(unitStore: store, classicRules: true, useSpatialGrid: useSpatialGrid);
+            int id = RecruitMule(match);
+            var hero = store[0];
+            Assert.That(hero.Position.DistanceSquared(match.SettlementAt(0).Position),
+                Is.GreaterThan((long)ClassicSupply.SupplyRadius * ClassicSupply.SupplyRadius));
+            hero.Food = 0;
+            store[0] = hero;
+            int slot = store.Count - 1;
+            var mule = store[slot];
+            mule.Position = mule.Destination = hero.Position;
+            mule.CargoFood = 100;
+            store[slot] = mule;
+            while (match.Tick < ClassicSupply.HungerTicks - 1) match.Step();
+            int stock = match.SettlementEconomyAt(0).Food;
+            Assert.That(match.UnitAt(0).Food, Is.Zero);
+            match.Step();
+            Assert.That(match.TryGetUnit(hero.Id, out hero), Is.True);
+            Assert.That(match.TryGetUnit(id, out mule), Is.True);
+            Assert.That(hero.Food, Is.EqualTo(20));
+            Assert.That(hero.Health, Is.EqualTo(1000));
+            Assert.That(mule.CargoFood, Is.EqualTo(100));
+            Assert.That(match.SettlementEconomyAt(0).Food, Is.EqualTo(stock - 20));
         }
 
         /// <summary>Move cargo between distinct owned sites without teleporting or pooling stock.</summary>

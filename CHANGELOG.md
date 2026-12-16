@@ -1,3 +1,281 @@
+# 0.6.7.16.61.21 — Managed regression fixture corrections (candidate)
+
+- Record owner .61.20 managed compilation and test run: 926 passed, nine failed, zero skipped.
+- Correct the authored melee fixture count (four objects, including both town halls), stable carrier ID, and outpost watch fixture bounds.
+- Check the manual cargo mule spawn before same-tick exit movement and allow bounded return to its admitted access point before unloading.
+- Isolate starvation and mule supply tests from the expanded owned-town footprint; add two spatial/reference scan tests for nearby home stock priority.
+- Distinguish an independently defending soldier from squad fan-out and verify that an unrelated moving soldier retains its command.
+- No production simulation changes; 360/360 Python tooling tests passed. The owner must rerun the managed suite (expected 937 cases) and Unity acceptance before closing the regression gate.
+
+# 0.6.7.16.61.20 — Modular random skirmish maps and extended roster foundations (candidate)
+
+- Reserve whole fortress and village pads, grade dry interior terrain, and add independent seeded topology distortion and broader mountainous relief.
+- Build a complete original modular circuit: 16 wall panels, 12 towers, 4 gates and five separated service buildings around the civic center. Gate claims are three cells wide and solid claims are independent.
+- Route construction roads through gates, protect the reserved pads from trees and nearby ports, keep starting armies in a muster court, and render each wall on its own axis.
+- Use explicit food villages and trade outposts, optional neutral forts on larger maps, four selectable village wings when the existing local decor atlas is available, and bounded independent placement for caves, ruins, items and Stonehenge. Animal and camp starts respect pads.
+- Expose an experimental managed 16–32 participant configuration with roster-aware generation, fog masks, 32 colors and staggered AI planning; retain the Classic frontend's eight-player validation cap.
+- Enlarge only the Small random skirmish dimensions to fit full settlements. Explicit infeasible site counts still fail; no silent size/family substitution.
+- 360/360 existing Python tooling cases passed; 9 new NUnit cases authored (not executed). Managed and Unity compilation, map rendering and 20k acceptance require the owner environment.
+
+# 0.6.7.16.61.19 — Random skirmish map generation (candidate)
+
+- Plan 2–8 starting fortresses with connected clear pads before roads and vegetation; reserve at least three neutral villages.
+- Vary starting orientation, land relief and inland basins by seed; remove prototype forest-free crosses for planned skirmishes.
+- Validate all starting formations and route-based nearest-neutral, land area, shore and forest access balance.
+- Prefer complete automatic settlement quotas; reject explicit infeasible counts and retry deterministically; add optional secondary home connections.
+- Add a random-seed action and roster-aware settlement quota feedback. Authored scenarios remain untouched.
+- 360/360 existing Python tooling tests passed. Ten NUnit cases authored, not executed; Unity and managed acceptance remain open.
+
+# 0.6.7.16.61.18 — Local Scenario launch compatibility (candidate)
+
+- Revert the .61.17 authored recipe maps and related menu/catalog changes; retain .61.16 gameplay fixes.
+- Default to existing strict source review where possible, then allow an explicit local scenario compatibility path for supported rule, slot, owner and home variations.
+- Support army-only starts without fabricated home settlements, preserve multiple fortresses, choose a primary home, retain local scenario season and use engine AI for other human-only slots.
+- Preserve source digest checks and optional access/gate/water packs. No new maps or source map assets included.
+- 360/360 Python tooling tests passed; six additional synthetic NUnit test cases authored, not executed. Full Unity runtime verification of all 22 scenarios is open.
+
+# 0.6.7.16.61.16 — Classic gameplay repairs (candidate)
+
+- Grant damage XP in live matches, and retain the existing commander share and kill rewards.
+- Capture outposts through loyalty without mandatory health reduction; move the whole hero squad and retain nearby formation slot assignments.
+- Add idle defensive acquisition, explicit stop-and-engage, neutral wildlife/camp combat, and individual move detachment.
+- Add ownership accents to settlement buildings and side-house selection, strategic-map building selection and garrison transfer, field roster interaction and contextual keyboard actions.
+- Freeze recruitment progress during research, automatically heal nearby friendly wounded units, extend townhall food access and hold automatic gates briefly after friendly passage.
+- Eleven NUnit regression cases authored and three existing assertions updated; 360/360 Python tooling tests passed. Managed compilation, Unity playtesting, native comparison and 20k acceptance remain open.
+
+# 0.6.7.16.61.15 — Classic audit economy, rituals, naval and AI (candidate)
+
+- Separate manual mule acknowledgements from automatic tribute; issue a local reachable exit and select the spawned mule after authoritative success.
+- Align loan timing to the borrow tick and enforce authored local population and food limits.
+- Admit reachable same-owner helpers to preparing rituals and avoid prematurely concealing contributors.
+- Reserve naval boarding seats, expand hero passengers, validate authored shore reachability, and reject ineligible or already committed catapult builders.
+- Coordinate nearby intact AI defense groups and preserve reachable capture assignments; use an available local mage producer.
+- 14 NUnit cases authored; compilation, Unity and runtime acceptance remain open.
+
+# 0.6.7.16.61.14 — Classic audit combat, Outpost and Teuton camps (candidate)
+
+- Retain armed-target policy for implicit hero combat and require physical authored land melee paths.
+- Add deterministic WatchEye orbit sight for owned outposts and current-owner camp sight.
+- Preserve incoming owner occupants during outpost capture and preflight foreign exits.
+- Release sheltered Teutons through ordinary player orders with retained camp identity and roster accounting.
+- Nine NUnit cases authored, 360/360 Python tooling tests passed in 39 suites. Unity/.NET and final acceptance remain open.
+
+# 0.6.7.16.61.13 — Classic audit combat, formations and caves (candidate)
+
+- Candidate Line attack and Block typed defense effects for assembled standing followers; raw wing, pierce and range fields remain inactive.
+- Candidate reversible nation-specific hero XP share; keep fractional army kill XP unchanged.
+- Limit backwards steering for nearby followers just ahead of a moving slot.
+- Separate independent cave travel from selected hero-army travel, tolerate contact at the group entrance, and cancel abandoned group plans.
+- Ten NUnit regression cases authored; 360/360 Python tooling tests passed in 39 suites. Compilation and runtime acceptance open.
+
+# 0.6.7.16.61.12 — Classic audit HUD, ruins and tribute (candidate)
+
+- Interactive ruins use the rendered body and canonical alpha mask; original Oracul portrait and reward/readiness panel.
+- Suppress technical labels and neutral diagnostic strip in Classic, show visible neutral camp roster read-only, replace hero More with native ranged-wings command.
+- Preserve army membership when a hero visits ruins; expose existing deterministic reward before entry.
+- Use strict >100 automatic outpost threshold and independent refresh dispatch; preserve manual cargo sizes, village behavior and resource conservation.
+- Nine NUnit cases authored; 360/360 Python tooling tests passed, 464 original HUD PNGs verified. Runtime and full native fidelity remain open.
+
+# 0.6.7.16.61.11 — Gallic exit projection, HUD duplicate compatibility and gate lift (candidate)
+
+- Use projected source doorway offsets for the Gallic arena variants and barracks; verified 106/106 original source positions are free land.
+- Validate and retain identical legacy HUD duplicates, reject conflicting content, and eliminate four duplicate portraits from the new optional exporter.
+- Lift Gallic gate middle layers vertically instead of horizontally compressing or discarding them; keep Roman gate behavior and simulation timing unchanged.
+- Ten NUnit cases authored; 359/359 Python tooling tests passed. Unity/.NET and visual acceptance remain open. LocalArtFix retained.
+
+# 0.6.7.16.61.10 — Classic strategic map, capture and formation (candidate)
+
+- Preserve selected units on overview navigation; short LMB terrain click exits the map at the selected focus.
+- Render Classic settlement architecture and walls on the overview, display cave endpoints and linked-exit hover, remove permanent cave text, add own starving-army markers.
+- Expand authored neutral economic site proximity checks, admit eligible peasants, show current owner indicator and flash accepted explicit capture orders.
+- React to recent attacks with idle heroes, improve nearby armed-threat response for AI, and pace commanders against lagging front-rank members.
+- Nine NUnit cases authored; 358 Python tooling tests passed; Unity/.NET and final runtime acceptance remain open. No new art export required.
+
+# 0.6.7.16.61.9 — Classic capture, selection and hero HUD (candidate)
+
+- Admit a single uncontested eligible field faction into an unclaimed village or outpost immediately; keep explicit hostile capture and loyalty/defence rules.
+- Live drag selection, grouped field cards, native rendered-body picking and target-tracking attack/attachment feedback.
+- Compact hero HUD with direct move/attack/formation commands, inventory on portrait click, thin yellow selection ring, selected health bars.
+- Wheel cycles controllable field heroes; Shift+wheel zoom; 0.5x to 10x in half-speed steps with bounded fixed-tick catch-up.
+- Retain LocalArtFix and add original training/build-catapult button strips to the managed HUD extension.
+- 358 Python tooling tests passed; new NUnit cases not executed; acceptance remains open.
+
+# 0.6.7.16.61.8 — Classic combat, capture, gates and garrison hotfix (candidate)
+
+- Bound committed strike reach by ordinary target movement; retain explicit catapult targets including construction tents.
+- Admit authored outpost perimeter capture, limit capture-assault damage and discourage autonomous siege destruction of weakened outposts.
+- Validate cargo routes through friendly automatic gates; admit civilian carriers in gate presence; dispatch recurring supply from 250 stock.
+- Preserve gate support layers and interpolate separate gate panels; add playback cadence 0.5x–2x.
+- Prefer connected arena exits and preserve paid hero in local holder on experimental missing-exit fallback; toggle holder cards and allow all-holder release on plain terrain RMB.
+- 356/356 Python tooling tests passed; twelve additional NUnit cases authored, not run. Native exactness and runtime acceptance open; see checkpoint.
+
+# 0.6.7.16.61.7 — Classic strategic HUD, supply and recruitment hotfix (candidate)
+
+- Toggle visible field HP with backquote, with hostile-bar preference; batch overlay geometry.
+- Compress paid recruitment cards, choose progress or seconds, recover a bounded connected physical service exit when an access record is empty.
+- North-up Classic overview, Space/LMB return focus, tactical footprint, outlined site markers and ALT supply arrows.
+- Village/outpost/camp context presentation, guarded persistent supply routes and stop, optional source HUD portrait export.
+- 356/356 tooling tests passed; six NUnit cases authored, no Unity/.NET execution. Native exactness and acceptance remain open.
+
+# 0.6.7.16.61.6 — Classic Townhall picking and recruitment hotfix (candidate)
+
+- Use opaque body texels and the submitted layer frames for tactical architecture picking; no radius fallback for an atlas-rendered settlement.
+- Native recruitment buttons enqueue; individual top queue cards cancel the exact selected job and refund unproduced costs. Retain independent service queues and Shift barracks recruitment.
+- LMB-select a held class stack, RMB a held hero to attach within the same holder; stable ID order and execution-time holder/capacity checks.
+- 356/356 Python tooling tests passed in 39 suites; four NUnit regression cases authored; Unity and .NET execution remain open. No new roadmap package or original-media changes.
+
+# 0.6.7.16.61.5 — Classic Townhall holder hotfix
+
+- Group same-class occupants while keeping each hero separate and showing roster counts instead of HP; show a full hero roster on selection.
+- LMB selects a stable stack/army, RMB on ground releases that selection and moves it; preserve army membership and unrelated occupants.
+- Flash visible Townhall on accepted entry request; field selection follows confirmed exit.
+- Re-read original holder/entry definitions; 356/356 Python tooling tests passed. Two NUnit regressions authored, not executed. Final runtime and benchmark acceptance remain open.
+
+# 0.6.7.16.61.4 — Acceptance allocation counter hotfix
+
+- Measure process-wide allocations precisely at all three boundaries; do not mix approximate intermediate samples with precise totals.
+- Clarify fixed population requirement versus observed natural-gameplay population, without changing validation.
+- Owner 0.6.7.16.61.3: all required test groups and fresh Windows build passed, 13/13 workloads reported 1200 ticks and P99 within 50 ms, but all rejected for allocation evidence. 356/356 tooling tests passed; new runtime rerun required.
+
+# 0.6.7.16.61.3 — Acceptance smoke test restoration
+
+- Restore the eleven smoke-test methods and closing scopes accidentally truncated in .61.2; preserve the corrected lighting fixture.
+- Owner .61.2 managed and player launcher passed; Unity blocked by CS1513. 53/53 targeted tooling tests passed; all 13 smoke test methods restored; no Unity compilation here.
+
+# 0.6.7.16.61.2 — Acceptance runtime regression hotfix
+
+- Correct half-open command hit bounds at fractional HUD scales, retaining original geometry.
+- Correct repair polling, corridor stable identities, Euclidean speed measurement, HUD warning and additive lighting fixtures; preserve all reported test expectations and acceptance criteria.
+- Owner .61.1 run: launcher passed; EditMode 1590 passed / 7 failed / 2 expected skips; PlayMode 40 passed / 2 failed; managed failed, log missing.
+- 58/58 targeted tooling tests and 486 independent HUD boundary checks passed; C#/Unity rerun required. Fixed plan unchanged.
+
+# 0.6.7.16.61.1 — Acceptance compilation hotfix
+
+- Correct two void-return recruitment assertions and an integer roster membership assertion in shared managed/Unity tests; retain actual queue and roster checks.
+- Owner run on 0.6.7.16.61 blocked by test compiler errors; player launcher passed. 35/35 targeted Python acceptance tooling checks passed; C# and Unity rerun required.
+- Fixed Classic plan unchanged; no gameplay or acceptance threshold changes.
+
+# 0.6.7.16.61 — Final performance and stability (candidate)
+
+- Optimize owner-only and sparse direct shared vision without changing fog behavior.
+- Merge active and per-faction benchmark population scans, preserving fixed-population semantics.
+- Validate current-version benchmark identity, timing, population, allocation samples and required job metadata; write summary atomically.
+- 354/354 Python tests passed in 39 suites; 8,960 independent mask checks; three NUnit cases authored, not run. Final runner blocked for 16 required and one optional job; acceptance remains open. Fixed roadmap unchanged.
+
+# 0.6.7.16.60 — Original maps and scenarios (candidate)
+
+- Re-export and verify 22 original maps, 550 payloads, 132 grids, 13,667 objects and 1,164 settlements.
+- Reject mismatched scenario/world dimensions, align economic site review with simulation, show raw exploration flags separately from preview fog.
+- Preserve atomic owned-unit initial inventories and equipment-adjusted health; import source prefilled decorative holders and ordinary bags through the existing interaction interface.
+- 351/351 tooling tests passed in 39 suites; eight NUnit cases authored, not run. Native admission unchanged; runtime acceptance and unsupported scenario behavior remain open. Fixed roadmap unchanged.
+
+# 0.6.7.16.59 — Classic graphics, animation, effects and terrain (candidate)
+
+- Reject implausible observed displacements as walking, reset the visual history on discontinuity, and require consecutive motion for optional shallow-water footprints.
+- Interpolate field unit bodies and flying shadows consistently on resident visible chunks, including eligible naval/flying units; keep authoritative locations and fog policy.
+- Smooth observed projectile movement using one elapsed-interval clock for arrow, siege and fallback markers, without changing damage or projectile lifetimes.
+- Avoid nested coverage attenuation in generated water blends; clamp explicit terrain lattice indices and preserve outer patch coordinates.
+- Recheck source terrain and animation assets. Twenty NUnit cases authored, not executed; 351/351 Python tooling tests passed in 39 suites (two added). Native graphics acceptance remains open. Fixed roadmap unchanged.
+
+# 0.6.7.16.58 — Classic HUD rework (candidate)
+
+- Center visible native selected-unit commands with shared source-size geometry, stable semantic IDs and gap-safe input; keep diagnostic actions accessible via F7/F8.
+- Separate local targeting hints from item hover; add building target cancellation and exclude floating map/diagnostic rectangles from the native feedback panel.
+- Remove unrelated home stock and environment readouts from native field selection; localize target feedback and wrap fallback button labels.
+- Recheck original data.pak HUD declarations. 349/349 Python tooling tests passed in 39 suites. Twelve NUnit cases authored, not executed; no native visual or runtime acceptance. Fixed roadmap unchanged.
+
+# 0.6.7.16.57 — Classic economy, settlements, production and AI (candidate)
+
+- Execute local AI economy independently of military recruitment, using existing profile cadence.
+- Supply reachable strongholds from owned villages with food; conservatively drain full villages only. Respect source donation reserve and Hard Roman food purchase threshold.
+- Choose an idle owned local producer and consider all owned strongholds for release and defence.
+- Pause paid hero training when the holder is full; validate physical cargo endpoints before automatic dispatch.
+- Eleven new NUnit cases authored, not run; 349/349 Python tooling tests passed. No native parity, runtime or benchmark acceptance. Fixed roadmap unchanged.
+
+# 0.6.7.16.56 — Classic combat and unit behavior (candidate)
+
+- Continue ordinary explicit attacks into visible autonomous engagement when the initial target is lost, preserving queued orders and the distinct hero/class-filter paths.
+- Temporarily switch melee building assaults to a visible enemy after a structure strike, then resume the remembered building; no simultaneous building and unit windup.
+- Respect concealed guard stance; cancel invalid committed targets while preserving recovery.
+- Pure druid, priest, peasant and wagon attack selections approach without gaining a weapon.
+- Interrupt training for nearby visible armed enemies; cancel reciprocal practice on external damage.
+- Track attributable hostile damage to heroes from additional existing damage sources; prefer stable actual attacker IDs in same-tick ties.
+- 13 new parameterized/regression NUnit cases authored, not run; 349/349 Python tooling tests passed. No runtime, benchmark or native parity acceptance. Fixed roadmap unchanged.
+
+# 0.6.7.16.55 — Combined movement rework IX–XII (candidate)
+
+- 0.6.7.16.52: independent full-army Protect fallback for free field soldiers, stable target IDs and relative offsets, cancellation on newer orders and source-inspired engagement; aligned columns wait before overtaking, opposing traffic uses a consistent relative side.
+- 0.6.7.16.53: only nearby trailing members slow the commander; distant and ahead members retain individual paths. Narrow-gate throughput remains unmeasured.
+- 0.6.7.16.54: nearby moving slots respect the local march pace and explicit terrain speed cap; no speculative source speed or pass-mask changes.
+- 0.6.7.16.55: thirteen parameterized/new NUnit cases and isolated Classic traffic editor workloads for 5k, 10k and 20k units; C# and runtime benchmarks not executed.
+- 349/349 Python tooling tests passed in 39 suites. Freeze the owner-approved remaining Classic plan; HD blocked, Adventure deferred.
+
+# 0.6.7.16.51 — Classic movement rework VIII (candidate)
+
+- M02/M05: replace the hero attack straight-line threshold with a bounded physical-route proof; use target-side staging for obstructed land approaches, and require a clear segment for early launch.
+- M05: use a consistent commander-distance rank across visible army observers; preserve ordinary target acquisition and stable ID ties.
+- M05: require physical connectivity for field attachment, restore previously active followers on cancelled transfers, preserve request state through holder transitions, and avoid redundant pre-movement passes outside the refresh interval.
+- M01/M08: reuse conditional gate graphs across unchanged ticks and invalidate on effective occupancy, overlapping claims, debug obstacles, or eligibility changes.
+- 349/349 Python tooling tests passed in 39 suites; six new NUnit cases and two existing parameterized cases extended, not executed; no C# execution or native runtime acceptance. Original source scripts re-read; Protect, teleport, native SPF, collision throughput and full-world benchmarks remain open.
+
+# 0.6.7.16.50 — Classic movement rework VII (candidate)
+
+- M05: pending hero attachment, source 1500-distance and same owned-holder admission, atomic field transfers, cancellation and ownership/capacity recheck.
+- M05: include a commander's field roster on normal owned-garrison entry, preserve links and restore released followers.
+- M05/M07: contextual SmartMove, independent retreat with source timing and regroup, defensive Sneak and bounded Engage with resumed destination; cached best squad-sight advance target. Explicit orders retain their paths.
+- Six NUnit cases prepared and distributed stress capacity fixture revised; 349 Python tooling tests passed. Unity/.NET and native acceptance remain open. No new collision or terrain rules, no LocalClassicArt changes.
+
+# 0.6.7.16.49 — Classic movement rework VI (candidate)
+
+- M05: unify direct and tactical hero attacks, stage distant visible attacks in formation, then issue explicit Ranged/hero targets and independent Engage orders for melee. Use a provisional straight-line substitute for native PathTo.
+- M05/M07: cache visible squad-sight target candidates, filter armed targets during coordinated advance, bound autonomous pursuit to army sight, preserve ordinary and class-filtered orders.
+- M05: standing anchors after hero marches, compact idle reassembly, trailing late followers without replacing the active army's destination. Immediate membership admission remains provisional.
+- M08: expose per-tick army sight search and observer query counters; no measured scale performance claimed.
+- Reopened original source packs. 349 Python tooling tests passed; 16 NUnit cases prepared, not run. Unity/.NET and native acceptance remain open. No LocalClassicArt changes.
+
+# 0.6.7.16.48 — Classic movement rework V (candidate)
+
+- M05: class-specific inherited formation radii, separate physical clearance, compatible size-aware slot exchange, compact physical-radius fallback for constrained hero orders.
+- M04: ordinary ground selections try distinct conventional/compact slots in the target region; reuse safe rally points if capacity is insufficient instead of dropping the entire order.
+- M06: bounded whole-step disk conflict detection and nearest known blocker selection. Preserve soft release and intentional occupied destinations.
+- M05: reassemble around the current commander after a tactical attack; pending orders take precedence.
+- M03: reopen original data and patched terrain definitions; no invented shallow-water speed or naval rules.
+- 19 NUnit cases prepared; existing geometry assertions updated. 349 Python tooling tests, 672 independent geometry combinations and 20,000 swept-disk arithmetic checks completed. Unity/.NET, native movement parity and scale benchmarks remain open.
+
+# 0.6.7.16.47 — Classic movement rework IV (candidate)
+
+- M01: retain parallel first-gate alternatives on minimum-gate-count routes and select the nearest approach, without changing gate opening or physical masks.
+- M02: goal-aligned descending portal lanes for unweighted Classic hierarchy, stable waypoint retention until reached, and existing step-safety fallback. Legacy and weighted hierarchy policies remain unchanged.
+- M06: aligned traffic prefers half/quarter forward steps over weaving; other conflicts try gentle lateral steering first. Known moving conflicts may yield briefly, with one soft release per four ticks per stable ID. Avoidance also handles exact intermediate waypoints and uses the largest active radius to bound searches.
+- M05: use compatible-role slot reassignment for idle and post-combat reassembly.
+- Eleven new NUnit cases prepared; Python tooling tests 349/349. Unity/.NET and original-versus-candidate runtime evidence remain unavailable here. No new art or original engine parity claim.
+
+# 0.6.7.16.46 — Classic movement rework III (candidate)
+
+- M04/M05: keep final destination slots within the clicked physical region, avoiding placements beyond a disconnected wall or closed gate. Ordinary Classic selections reject incomplete slot reservations rather than silently moving only part of the selected group.
+- M04/M05: deterministic same-role pair swaps for small selections and armies; rank-based large-selection assignment, accepted only when total squared travel cost improves.
+- M05: turn the active hero formation toward the current route waypoint in bounded fixed-point increments; preserve heading on a redirected march. Followers keep their independent terrain-aware routes when a lateral slot cannot be reached from both commander and member.
+- M06: try a gentler forward deflection on the preferred passing side before the existing diagonal; keep the bounded soft fallback and terrain collision checks.
+- M07: stabilize small consecutive walking-facing changes in Classic sprites; large turns and attack facing remain immediate.
+- New regression fixtures; no C# or Unity execution in this environment. Original absolute turn rates, exact class spacing, true congestion handling and SPF parity remain unverified. See `docs/ck/CK-0.6.7.16.46_MOVEMENT_REWORK_CHECKPOINT.md`.
+
+# 0.6.7.16.45 — Classic movement rework II (candidate)
+
+- M02: shared managed/Burst/ECS integer Euclidean movement, with bounded rounding, wide coordinate support and no diagonal Manhattan penalty. Existing class speed values and terrain routing are retained.
+- M04: remove the remaining synchronized march path for ordinary tactical move, patrol and attack-move selections.
+- M05: march the hero immediately while nearby followers independently approach moving slots; allow a modest catch-up speed reserve without stopping the leader. Use fixed-point order headings for diagonal formation placement; preserve terrain fallback, gate routing, stable identities and explicit orders.
+- M06: bounded soft avoidance for Classic land traffic on generated/authored worlds; class radii use each world's existing reference scale. Do not make units hard navigation obstacles; keep intentional occupied destinations and retain terrain-safe progress in congestion. This is a candidate policy, not the native solver.
+- M07: interpolate consecutive observed land-unit sprite positions within the fixed-tick interval, without extrapolating or mutating gameplay; skip discontinuities, hidden positions, ships and wildlife.
+- Regression fixtures and source-evidence notes updated. No Unity/.NET execution in this environment; original movement speed, formation geometry, native collisions and 20k performance remain unverified. See `docs/ck/CK-0.6.7.16.45_MOVEMENT_REWORK_CHECKPOINT.md`.
+
+# 0.6.7.16.44 — Classic movement rework I (candidate)
+
+- A04 / movement M01: plan safe approaches to friendly automatic gates through a conditional region graph while keeping closed panels physically blocked. Preserve the final destination and the existing automatic gate policy.
+- T02 / M03: allow authored shallow water only where original pass bits allow traversal; preserve dry admission masks. Generated Classic maps use the existing visual 2000 mm depth threshold; road generation and naval masks remain unchanged.
+- H01 / M02 / M04: remove the ordinary group assembly barrier and retain bounded, collision-checked multi-cell waypoints. Attached hero formations remain a separate system.
+- Add NUnit regression cases for gate claim topology, shallow masks, independent group movement and route smoothing.
+- Native steering, formation behaviour, local collision, and speed calibration remain unverified. Unity/.NET and performance acceptance remain open. See `docs/ck/CK-0.6.7.16.44_MOVEMENT_REWORK_CHECKPOINT.md`.
+
 # 0.6.7.16.43.3 — Classic production, exits and cancellation (candidate)
 
 - H01–H03 / A04 / 0.6.6 — Recruit at the actual service building rather than an offset around the settlement centre; preserve authored exit selection and the explicit barracks/temple holder fallback. Arena jobs with no authored exit can use a bounded provisional free-cell exit, without clearing collision bits.

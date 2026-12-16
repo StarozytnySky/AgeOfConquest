@@ -1,20 +1,36 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.16.61.20 (modular random skirmish and extended roster candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.7.16.61.21 (managed regression correction candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
+
+## 0.6.7.16.61.21 — Managed regression corrections
+
+| Scope | Implementation | Verification |
+|---|---|---|
+| .61.20 owner managed run | Successful C# compilation; 926/935 tests passed | Owner log, nine failures, no skipped tests |
+| Native melee object count and cargo spawn phase | Correct test data and observe physical spawn before automatic exit movement; retain wall strike and stock conservation checks | Fixed test source; rerun pending |
+| High-bit food carrier identity and outpost eye map bounds | Correct test data without weakening validation, masks or fog | Fixed test source; rerun pending |
+| Isolated starvation and cargo supply; nearby home stock priority | Isolate from town supply; two new home-priority cases | Fixed test source; rerun pending |
+| Hero attack fan-out vs independent defensive response | Verify autonomous response and preservation of a separate movement order | Fixed test source; rerun pending |
+| Python tooling regression | 360/360 existing cases / 39 suites passed | Executed here |
+| Managed rerun (expected 937 cases), Unity and 20k acceptance | Open | No local .NET SDK or Unity available |
+
+Production gameplay remains unchanged in this patch. The owner log lists no failures in the new modular layout and 16/32-player managed planning/one-tick tests; this is evidence for those smoke cases only, not extended match, performance or Unity acceptance.
+
+See `docs/ck/CK-0.6.7.16.61.21_MANAGED_REGRESSION_CHECKPOINT.md`.
 
 ## 0.6.7.16.61.20 — Random Map Generator Overhaul and extended roster foundations
 
 | Scope | Implementation | Verification |
 |---|---|---|
 | Original generator evidence | Source XML roles, algorithms and aggregate counts analyzed; independently designed procedural system | Local archive checked; packed LZIS and exact engine algorithm remain unresolved |
-| Whole town/village pads, spacing, dry grading | Implemented | Independent arithmetic/placement probe; managed and Unity tests pending |
-| Full modular fortifications, gate claims, service building layout and roster muster court | Implemented | 56 unique perimeter cells checked independently; runtime/manual visual review pending |
-| Terrain family distortion, mountain valleys, expanded Small random world | Implemented | Seed feasibility probe only; all-family/size acceptance pending |
-| Roads through gates, tree/port clearances | Implemented | NUnit authored, not run; traffic and cargo runtime tests pending |
+| Whole town/village pads, spacing, dry grading | Implemented | Independent arithmetic/placement probe; owner .61.20 generated-layout smoke cases passed; Unity pending |
+| Full modular fortifications, gate claims, service building layout and roster muster court | Implemented | 56 unique perimeter cells checked independently; owner .61.20 modular circuit and layout cases passed; Unity/manual review pending |
+| Terrain family distortion, mountain valleys, expanded Small random world | Implemented | Seed feasibility probe and owner .61.20 generated-layout cases; all-family/size acceptance pending |
+| Roads through gates, tree/port clearances | Implemented | Owner .61.20 generated-layout cases passed; traffic and cargo runtime review pending |
 | Explicit village/outpost roles, optional neutral towns; local selectable village wings | Implemented when required local atlas is available | Unity visual verification pending |
 | Independent seeded landmarks, reciprocal caves, items, wildlife/camp separation | Implemented with bounded placement | Runtime placement, cave travel, AI review pending |
-| Extended roster: 16/32 engine-only configuration, high-bit vision/support, capacity, palette, AI scheduling | Implemented as experimental; live frontend remains 2–8 | Palette arithmetic checked; managed large-roster tests authored, not run |
+| Extended roster: 16/32 engine-only configuration, high-bit vision/support, capacity, palette, AI scheduling | Implemented as experimental; live frontend remains 2–8 | Palette arithmetic checked; owner .61.20 16/32-player planning and one-tick cases passed; bit-31 food fixture corrected in .61.21, rerun pending |
 | Dynamic extended lobby, persistent saves, multiplayer, extra map dimensions | Deferred until extended acceptance | Open |
 | 20k units; 8/16/32 faction performance and full graphics validation | Open | No new benchmark executed |
 | Python tooling regression | 360/360 existing cases / 39 suites passed | Executed here |

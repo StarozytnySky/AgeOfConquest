@@ -717,13 +717,24 @@ namespace Aoc.Tests
             var enemy = store[9];
             enemy.Position = enemy.Destination = new Position(store[0].Position.X + 6000, store[0].Position.Z);
             store[9] = enemy;
+            // An unrelated moving soldier must retain its explicit order; an idle
+            // nearby soldier may independently defend itself on its search tick.
+            Position independentGoal = new Position(store[4].Position.X - 5000, store[4].Position.Z);
+            match.QueueMove(0, 4, independentGoal);
             match.QueueHeroAttack(0, 0, 9);
             match.Step();
             Assert.That(match.UnitAt(0).TargetId, Is.EqualTo(9));
             Assert.That(match.GetTacticalMode(0, 1), Is.EqualTo(TacticalOrderMode.Engage));
             Assert.That(match.GetTacticalMode(0, 2), Is.EqualTo(TacticalOrderMode.AttackTarget));
             Assert.That(match.UnitAt(2).TargetId, Is.EqualTo(9));
-            Assert.That(match.UnitAt(3).TargetId, Is.EqualTo(-1));
+            Assert.That(match.HeroMemberCount(0, 0), Is.EqualTo(2));
+            Assert.That(match.HeroCommander(0, 3), Is.EqualTo(-1));
+            Assert.That(match.GetTacticalMode(0, 3), Is.EqualTo(TacticalOrderMode.Engage));
+            Assert.That(match.UnitAt(3).TargetId, Is.EqualTo(9));
+            Assert.That(match.HeroCommander(0, 4), Is.EqualTo(-1));
+            Assert.That(match.GetTacticalMode(0, 4), Is.EqualTo(TacticalOrderMode.Move));
+            Assert.That(match.UnitAt(4).TargetId, Is.EqualTo(-1));
+            Assert.That(match.UnitAt(4).Destination, Is.EqualTo(independentGoal));
         }
 
         /// <summary>A distant visible target starts a formation approach before individual engagement.</summary>
