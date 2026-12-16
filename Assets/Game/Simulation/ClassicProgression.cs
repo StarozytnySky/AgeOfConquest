@@ -51,6 +51,10 @@ namespace Aoc.Simulation
         /// <summary>Use the target-level XP formula recorded in VXCONST.INI.</summary>
         public static int KillExperience(int targetLevel) => Math.Max(1, Math.Min(MaximumLevel, targetLevel)) / LevelExperienceDivider + 1;
 
+        /// <summary>Gameplay tuning: grant one point per ten actual HP of hostile damage.
+        /// Kill bonuses remain independent; damage below ten HP still counts toward the kill bonus.</summary>
+        public static int CombatExperience(int actualDamage) => Math.Max(0, actualDamage) / 10;
+
         /// <summary>Calculate reversible effective XP; a commander never writes borrowed experience to the soldier.</summary>
         public static int EffectiveExperience(int personalExperience, int heroExperience) =>
             EffectiveExperience(personalExperience, heroExperience, Civilization.Common);

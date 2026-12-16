@@ -42,6 +42,38 @@ namespace Aoc.Simulation
             return QueueTactical(faction, ids, new TacticalStep { Mode = mode, Destination = destination, Target = -1 }, append, hero);
         }
 
+        /// <summary>Stop immediately at current positions and engage visible nearby hostiles without a second click.</summary>
+        public bool QueueEngageNow(int faction,IReadOnlyList<int> ids)
+        {
+            if (!ClassicRules || benchmark || ids==null || Result!=MatchResult.Running) return false;
+            var valid=new SortedSet<int>();
+            foreach (int id in ids)
+            {
+                if (!OwnsLivingUnit(faction,id)) continue;
+                valid.Add(id);
+                if (heroSquads.Find(id) is HeroSquadRoster.Squad squad)
+                    foreach (int member in squad.Members) if (OwnsLivingUnit(faction,member)) valid.Add(member);
+            }
+            if (valid.Count==0) return false;
+            var members=new int[valid.Count]; valid.CopyTo(members);
+            orders.Add(new Order { Kind=OrderKind.EngageNow,Faction=faction,Members=members });
+            return true;
+        }
+
+        private void ApplyEngageNow(Order order)
+        {
+            foreach (int id in order.Members)
+            {
+                if (!OwnsLivingUnit(order.Faction,id) || !TryGetUnit(id,out UnitState unit)) continue;
+                CancelTactical(id);
+                ApplyMoveTo(id,unit.Position,0);
+                unit=units[unitSlots[id]];
+                unit.TacticalMode=ClassicCombat.CanAttack(unit.ClassId) ? TacticalOrderMode.Engage : TacticalOrderMode.StandGround;
+                unit.TacticalDestination=unit.Position;
+                units[unitSlots[id]]=unit;
+            }
+        }
+
         /// <summary>Queue a visible hostile target, with no tracking of unexplored or hidden targets.</summary>
         public bool QueueTacticalAttack(int faction, IReadOnlyList<int> ids, int target, bool append = false, int hero = -1)
         {
@@ -75,7 +107,7 @@ namespace Aoc.Simulation
         /// <summary>Preserve a stable attacker choice when several attacks reach a hero in the same tick.</summary>
         private void RecordHeroThreat(UnitState target, int attacker)
         {
-            if (target.ClassId != ClassicUnitClass.Hero || !target.OnField) return;
+            if (!target.OnField) return;
             if (lastHeroThreat.TryGetValue(target.Id, out var previous) && previous.Tick == Tick &&
                 previous.Attacker >= 0 && (attacker < 0 || previous.Attacker <= attacker)) return;
             lastHeroThreat[target.Id] = (Tick, attacker);
@@ -231,6 +263,7 @@ namespace Aoc.Simulation
         /// <summary>Remove ownership of one unit, without cancelling unrelated participants.</summary>
         private void CancelTactical(int id)
         {
+            neutralAttackOrders.Remove(id);
             pendingHeroAttachments.Remove(id);
             protectionOrders.Remove(id);
             automaticTributeCarriers.Remove(id);
@@ -265,7 +298,19 @@ namespace Aoc.Simulation
             plan.Ids.AddRange(valid);
             plan.PatrolOrigin = TacticalCenter(plan);
             if (!StartTacticalStep(plan, order.Tactical)) return;
-            foreach (int id in valid) tacticalOwners[id] = plan;
+            if (order.Tactical.Mode == TacticalOrderMode.Move && !order.Tactical.ApproachTarget)
+                foreach (int id in valid)
+                {
+                    int commander = heroSquads.Commander(id);
+                    if (commander >= 0 && !valid.Contains(commander)) DetachHeroMember(id);
+                }
+            // Detachment cancels tactical ownership but must not clear the new move stance.
+            foreach (int id in valid)
+            {
+                if (order.Tactical.Mode == TacticalOrderMode.Move && TryGetUnit(id,out UnitState member))
+                { member.TacticalMode = TacticalOrderMode.Move; units[unitSlots[id]] = member; }
+                tacticalOwners[id] = plan;
+            }
             tacticalPlans.Add(plan);
         }
 
@@ -465,9 +510,18 @@ namespace Aoc.Simulation
                 }
                 else
                 {
-                    var slots = plan.Ids.Count == 1 ? new List<Position> { step.Destination } : FindClassicSelectionSlots(plan.Ids, step.Destination);
-                    if (slots.Count != plan.Ids.Count) return false;
-                    ReduceSelectionCrossings(plan.Ids, slots);
+                    List<Position> slots = null;
+                    bool translated = step.Mode == TacticalOrderMode.Move && plan.Ids.Count>1 &&
+                        tacticalOwners.TryGetValue(plan.Ids[0],out TacticalPlan prior) &&
+                        prior.Current.Mode == TacticalOrderMode.Move && prior.Ids.Count == plan.Ids.Count &&
+                        plan.Ids.TrueForAll(id => OwnsTactical(prior,id)) &&
+                        TryTranslateFormationSlots(plan.Ids,prior.Current.Destination,step.Destination,out slots);
+                    if (!translated)
+                    {
+                        slots = plan.Ids.Count == 1 ? new List<Position> { step.Destination } : FindClassicSelectionSlots(plan.Ids, step.Destination);
+                        if (slots.Count != plan.Ids.Count) return false;
+                        ReduceSelectionCrossings(plan.Ids, slots);
+                    }
                     for (int i = 0; i < slots.Count; i++) ApplyMoveTo(plan.Ids[i], slots[i], 0);
                     // Ordinary tactical selections and the first retreat phase retain independent speed.
                     if (step.HeroRetreat) ResumeHeroFollow(plan.Hero, heroSquads.Find(plan.Hero), false);

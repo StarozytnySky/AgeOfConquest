@@ -358,7 +358,7 @@ namespace Aoc.Simulation
             foreach (var engine in structures)
             {
                 if (engine.Kind != ClassicStructureKind.Catapult || engine.Owner != faction || !engine.Alive || !engine.Built || CatapultCrewCount(engine.Id) == 0) continue;
-                if (catapultTargets.TryGetValue(engine.Id,out int existing) && IsWeakenedOutpost(existing))
+                if (catapultTargets.TryGetValue(engine.Id,out int existing) && ShouldAvoidAutonomousOutpostAttack(existing))
                 { QueueCatapultStop(faction,engine.Id); continue; }
                 int target = -1; long best = long.MaxValue;
                 foreach (var gate in structures)
@@ -373,7 +373,7 @@ namespace Aoc.Simulation
                     // Restart a stopped AI engine through the normal order queue, not a direct state mutation.
                     foreach (var building in structures)
                     {
-                        if (!CanAttackStructure(faction,building.Id) || IsWeakenedOutpost(building.Id) || !CatapultInRange(engine,building.Position)) continue;
+                        if (!CanAttackStructure(faction,building.Id) || ShouldAvoidAutonomousOutpostAttack(building.Id) || !CatapultInRange(engine,building.Position)) continue;
                         long distance = engine.Position.DistanceSquared(building.Position);
                         if (distance < best) { best = distance; target = building.Id; }
                     }

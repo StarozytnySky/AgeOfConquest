@@ -96,7 +96,7 @@ namespace Aoc.Simulation
                 if (job.Owner != faction) return false;
                 id = job.Class;
                 remainingUnits = job.Remaining;
-                active = index == 0;
+                active = index == 0 && researchJobs[site,(int)service].Finish == 0;
                 duration = job.Duration > 0 ? job.Duration : RecruitmentDuration(site, ClassicRecruitment.Spec(job.Class));
                 remainingTicks = job.Finish == 0 ? duration : Math.Max(0, job.Finish - Tick);
                 return true;
@@ -119,7 +119,7 @@ namespace Aoc.Simulation
                     count+=job.Remaining;
                     if (index==0)
                     {
-                        active=true;
+                        active=researchJobs[site,(int)spec.Service].Finish==0;
                         duration=job.Duration>0?job.Duration:RecruitmentDuration(site,spec);
                         remaining=job.Finish==0?duration:Math.Max(0,job.Finish-Tick);
                     }
@@ -184,7 +184,7 @@ namespace Aoc.Simulation
             var spec = ClassicRecruitment.Spec(id); var e = localEconomies[site];
             if (!RecruitmentServiceOperational(site,spec.Service)) return RecruitmentStatus.ServiceBusy;
             if (!string.IsNullOrEmpty(spec.Prerequisite) && LocalResearch(site, spec.Prerequisite) == 0) return RecruitmentStatus.MissingEquipment;
-            if (spec.Service == SettlementService.Tavern && TownActionRemaining(faction, site) > 0 || researchJobs[site,(int)spec.Service].Finish != 0 || (recruitmentJobs[site,(int)spec.Service]?.Count ?? 0) >= RecruitmentQueueLimit) return RecruitmentStatus.ServiceBusy;
+            if (spec.Service == SettlementService.Tavern && TownActionRemaining(faction, site) > 0  || (recruitmentJobs[site,(int)spec.Service]?.Count ?? 0) >= RecruitmentQueueLimit) return RecruitmentStatus.ServiceBusy;
             if (e.Gold < spec.Gold) return RecruitmentStatus.InsufficientGold;
             if (spec.Population > 0 && e.Population - spec.Population < ClassicEconomy.MinimumPopulation) return RecruitmentStatus.InsufficientPopulation;
             if (spec.Limit > 0 && CountClassAndPending(faction, id) + spec.Count > spec.Limit) return RecruitmentStatus.ClassLimit;
@@ -231,11 +231,20 @@ namespace Aoc.Simulation
             Bag(id)[slot] = new ItemInstance { Id = nextItemId++, Kind = kind, Remaining = ClassicItems.Get(kind).Uses }; RefreshItemBonuses(id);
         }
         /// <summary>Finish one ready recruit per service per tick; retain paid work if no safe placement exists.</summary>
+        /// <summary>Freeze paid in-progress work without changing its duration, token or FIFO position.</summary>
+        private void PauseRecruitmentForResearch(int site,int service)
+        {
+            var queue = recruitmentJobs[site,service];
+            if (queue == null || queue.Count == 0) return;
+            var job = queue.Peek();
+            if (job.Finish > 0) { job.Finish++; ReplaceRecruitmentHead(queue,job); }
+        }
+
         private void ResolveRecruitment()
         {
             for (int site = 0; site < settlements.Count; site++) for (int b = 0; b < ClassicResearch.ServiceCount; b++)
             {
-                var queue = recruitmentJobs[site,b]; if (queue == null || queue.Count == 0) continue;
+                var queue = recruitmentJobs[site,b]; if (queue == null || queue.Count == 0 || researchJobs[site,b].Finish != 0) continue;
                 var job = queue.Peek(); if (job.Class == ClassicUnitClass.Peasant ? !OwnsPeasantRecruitment(job.Owner, site) : !OwnsGarrison(job.Owner, site)) { queue.Clear(); continue; }
                 // ARENA_HIREHERO waits for space both before and after its progress.
                 bool fullHeroHolder = job.Class == ClassicUnitClass.Hero && garrisons[site].Count >= TownHallCapacity;

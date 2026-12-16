@@ -174,11 +174,11 @@ namespace Aoc.Prototype
         private readonly struct NativeDecorPlacement
         {
             internal readonly Position Position;
-            internal readonly int Body, Shadow;
+            internal readonly int Body, Shadow, Site;
             internal readonly bool VisibleOnly;
             internal readonly int DirectionX, DirectionY;
-            internal NativeDecorPlacement(Position position,int body,int shadow,bool visibleOnly,int directionX,int directionY)
-            { Position=position; Body=body; Shadow=shadow; VisibleOnly=visibleOnly; DirectionX=directionX; DirectionY=directionY; }
+            internal NativeDecorPlacement(Position position,int body,int shadow,bool visibleOnly,int directionX,int directionY,int site=-1)
+            { Position=position; Body=body; Shadow=shadow; VisibleOnly=visibleOnly; DirectionX=directionX; DirectionY=directionY; Site=site; }
         }
         internal bool UsesServiceLayers => serviceMaterial != null && serviceShadowMaterial != null;
         internal int VisibleServiceCount { get; private set; }
@@ -568,6 +568,12 @@ namespace Aoc.Prototype
                 highlightedStructure >= 0 && structure == highlightedStructure ||
                 highlightedStructure < 0 && highlightedSite >= 0 && site == highlightedSite) ? -1f : 0f;
 
+        /// <summary>Encode ownership separately from the remembered/selected alpha state.
+        /// The shader uses a restrained color accent on otherwise unmarked opaque building pixels.</summary>
+        internal static float EconomicBuildingTint(float state,SettlementState site) =>
+            site.Owner>=0 && (site.Kind==SettlementKind.Village || ClassicEconomy.IsOutpost(site.Kind)) ?
+                (state<0 ? state-2f : state+2f) : state;
+
         internal void Render(Match match, Camera camera, ChunkTerrainRenderer chunks, bool strategic, float spriteDepthScale = 1f, bool reducedMotion = false,
             int selectedStructure = -1,int selectedSite = -1,int flashSite = -1,int hoverCave = -1)
         {
@@ -616,7 +622,7 @@ namespace Aoc.Prototype
                     frames[count] = entry == null ? Frame(state.Kind, nations[i]) : entry.Frame(local.Width, local.Height);
                     RegisterBuildingCard(match.SettlementCenterAt(i),i,cards[count],local?.HitMask ?? packagedHitMask,frames[count]);
                     Color tint = ClassicPlayerColors.At(match,state.Owner);
-                    tints[count++] = new Vector4(tint.r,tint.g,tint.b,BuildingTintAlpha(match.SettlementCenterAt(i),i,!current && spriteDepthScale < 1f));
+                    tints[count++] = new Vector4(tint.r,tint.g,tint.b,EconomicBuildingTint(BuildingTintAlpha(match.SettlementCenterAt(i),i,!current && spriteDepthScale < 1f),state));
                 }
                 if (shadowAtlas != null && camera.transform.forward.y < -.05f)
                 {
@@ -665,7 +671,7 @@ namespace Aoc.Prototype
                         cards[count]=e.Matrix(center+Vector3.up*bodyLift,camera,EffectivePixelsPerUnit,!floor);
                         frames[count]=e.Frame(centerLayers.Width,centerLayers.Height);
                         if (!floor) RegisterBuildingCard(match.SettlementCenterAt(i),i,cards[count],centerLayers.HitMask,frames[count]);
-                        tints[count++]=new Vector4(tint.r,tint.g,tint.b,floor ? (!current && depthScale<1f ? 1f : 0f) : BuildingTintAlpha(match.SettlementCenterAt(i),i,!current && depthScale<1f));
+                        tints[count++]=new Vector4(tint.r,tint.g,tint.b,floor ? (!current && depthScale<1f ? 1f : 0f) : EconomicBuildingTint(BuildingTintAlpha(match.SettlementCenterAt(i),i,!current && depthScale<1f),state));
                         VisibleCenterLayerCount++;
                         if (count==Capacity) { FlushLayerBatch(camera,depthScale,count,0,draw,null); count=0; }
                     }
@@ -695,7 +701,7 @@ namespace Aoc.Prototype
                 frames[count] = entry.Frame(local.Width,local.Height);
                 RegisterBuildingCard(i,-1,cards[count],local.HitMask,frames[count]);
                 Color tint = ClassicPlayerColors.At(match,match.StructureOwner(i));
-                tints[count++] = new Vector4(tint.r,tint.g,tint.b,BuildingTintAlpha(i,-1));
+                tints[count++] = new Vector4(tint.r,tint.g,tint.b,EconomicBuildingTint(BuildingTintAlpha(i,-1),match.SettlementAt(s.Site)));
                 if (shadowAtlas != null && camera.transform.forward.y < -.05f)
                 {
                     shadowCards[shadows] = LocalClassicShadowPack.GroundMatrix(shadowAtlas.Data.entries[slot],center+Vector3.up*.025f,camera,EffectivePixelsPerUnit);
@@ -793,7 +799,7 @@ namespace Aoc.Prototype
                     }
                     frames[count] = entry.Frame(wallBodies.Width,wallBodies.Height);
                     RegisterBuildingCard(i,-1,cards[count],wallBodies.HitMask,frames[count]);
-                    tints[count++] = new Vector4(tint.r,tint.g,tint.b,BuildingTintAlpha(i,-1));
+                    tints[count++] = new Vector4(tint.r,tint.g,tint.b,EconomicBuildingTint(BuildingTintAlpha(i,-1),match.SettlementAt(s.Site)));
                 }
                 if (camera.transform.forward.y < -.05f)
                 {
@@ -854,7 +860,7 @@ namespace Aoc.Prototype
                     cards[count] = entry.Matrix(center+Vector3.up*bodyLift,camera,EffectivePixelsPerUnit,true);
                     frames[count] = entry.Frame(serviceBodies.Width,serviceBodies.Height);
                     RegisterBuildingCard(i,-1,cards[count],serviceBodies.HitMask,frames[count]);
-                    tints[count++] = new Vector4(tint.r,tint.g,tint.b,BuildingTintAlpha(i,-1));
+                    tints[count++] = new Vector4(tint.r,tint.g,tint.b,EconomicBuildingTint(BuildingTintAlpha(i,-1),match.SettlementAt(s.Site)));
                 }
                 int shadow = LocalClassicArchitecturePack.ServiceShadowSlot(slot);
                 if (shadow >= 0 && camera.transform.forward.y < -.05f)
@@ -916,18 +922,38 @@ namespace Aoc.Prototype
                     continue;
                 }
                 if (obj.Source.HealthPercent == 0) continue;
-                Add(obj.Position,body,nativeShadows?.Find(key) ?? -1,fish,obj.Source.DirectionX ?? 0,obj.Source.DirectionY ?? 0);
+                // An authored side house can share the same economic selection and owner as its village.
+                int houseSite=-1;
+                if (obj.Role==NativeObjectRole.House)
+                {
+                    if (obj.Source.SettlementId.HasValue && match.TryGetNativeSettlement(obj.Source.SettlementId.Value,out int linked) &&
+                        match.SettlementAt(linked).Kind==SettlementKind.Village) houseSite=linked;
+                    else if (!obj.Source.SettlementId.HasValue)
+                    {
+                        // Some authored houses have no explicit relationship; use a strictly local, deterministic fallback.
+                        long best=8000L*8000;
+                        for (int site=0;site<match.SettlementCount;site++)
+                        {
+                            var villageSite=match.SettlementAt(site);
+                            if (villageSite.Kind!=SettlementKind.Village) continue;
+                            long d=obj.Position.DistanceSquared(villageSite.Position);
+                            if (d>=best) continue;
+                            best=d; houseSite=site;
+                        }
+                    }
+                }
+                Add(obj.Position,body,nativeShadows?.Find(key) ?? -1,fish,obj.Source.DirectionX ?? 0,obj.Source.DirectionY ?? 0,houseSite);
             }
             return lists;
 
-            void Add(Position position,int body,int shadow,bool visibleOnly=false,int directionX=0,int directionY=0)
+            void Add(Position position,int body,int shadow,bool visibleOnly=false,int directionX=0,int directionY=0,int site=-1)
             {
                 int chunk = assembly.World.ChunkAt(position);
                 var target = visibleOnly && nativeFishStatic != null ? nativeFishStatic :
                     nativeWreckStarts != null && nativeWreckStarts[body] >= 0 ? nativeWreckStatic :
                     nativeMotionStarts != null && nativeMotionStarts[body] >= 0 ? nativeMotionStatic : lists;
                 if (target[chunk] == null) target[chunk] = new List<NativeDecorPlacement>();
-                target[chunk].Add(new NativeDecorPlacement(position,body,shadow,visibleOnly,directionX,directionY));
+                target[chunk].Add(new NativeDecorPlacement(position,body,shadow,visibleOnly,directionX,directionY,site));
             }
         }
 
@@ -943,7 +969,13 @@ namespace Aoc.Prototype
                 {
                     FogState fog = match.Fog == null ? FogState.Visible : match.Fog.At(0,item.Position);
                     if (!DecorationVisible(fog,item.VisibleOnly)) continue;
-                    Add(item.Position,item.Body,item.Shadow,new Vector4(1,1,1,fog == FogState.Remembered && depthScale < 1f ? 1f : 0f));
+                    if (item.Site>=0 && match.TryGetKnownSettlement(0,item.Site,out var site,out bool current))
+                    {
+                        Color tint=ClassicPlayerColors.At(match,site.Owner);
+                        Add(item.Position,item.Body,item.Shadow,new Vector4(tint.r,tint.g,tint.b,
+                            (!current || fog==FogState.Remembered) && depthScale<1f ? 1f : 0f),siteId:item.Site);
+                    }
+                    else Add(item.Position,item.Body,item.Shadow,new Vector4(1,1,1,fog == FogState.Remembered && depthScale < 1f ? 1f : 0f));
                 }
             }
             for (int i=0;i<nativeTowerSlots.Length;i++)
@@ -1015,6 +1047,8 @@ namespace Aoc.Prototype
                 {
                     RegisterBuildingCard(structureId,siteId,cards[count],pack.HitMask,frames[count]);
                     tint.w=BuildingTintAlpha(structureId,siteId,tint.w>0);
+                    if (siteId>=0 && match.TryGetKnownSettlement(0,siteId,out var ownerSite,out _))
+                        tint.w=EconomicBuildingTint(tint.w,ownerSite);
                 }
                 tints[count++]=tint;
                 if (shadow >= 0 && nativeShadowMaterial != null && camera.transform.forward.y < -.05f)

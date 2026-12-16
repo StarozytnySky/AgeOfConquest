@@ -6,6 +6,34 @@ namespace Aoc.Prototype
 {
     public sealed partial class PrototypeView
     {
+        private int neutralFeedbackCamp=-1, neutralFeedbackTarget=-1;
+
+        /// <summary>Resolve neutral IDs separately from field unit IDs, using the visible projected body radius.</summary>
+        private bool TryPickNeutralEnemy(Vector2 screen,out int camp,out int target,out Position position)
+        {
+            camp=target=-1; position=default;
+            if (IsStrategicView) return false;
+            float ppm=view.pixelHeight/(2f*view.orthographicSize),best=float.PositiveInfinity;
+            int pickedCamp=-1,pickedTarget=-1; Position pickedPosition=default;
+            for (int i=0;i<match.WildlifeCount;i++) Consider(-1,match.WildlifeAt(i).Id);
+            for (int i=0;i<match.TeutonCampCount;i++)
+                for (int j=0;j<match.TeutonTroopCount(i);j++) Consider(i,match.TeutonTroopAt(i,j).Id);
+            camp=pickedCamp; target=pickedTarget; position=pickedPosition;
+            return target>=0;
+
+            void Consider(int candidateCamp,int candidateTarget)
+            {
+                if (!match.TryGetNeutralAttackTarget(0,candidateCamp,candidateTarget,out var point,out var kind)) return;
+                Vector3 pixel=view.WorldToScreenPoint(ToWorld(point)+Vector3.up);
+                if (pixel.z<=0) return;
+                float radius=ClassicBattleLayout.NativeUnitHitRadius(ClassicUnitCatalog.SelectionRadiusReference(kind),ppm,true);
+                radius=Mathf.Max(radius,Mathf.Clamp(ppm*.85f,10f,32f));
+                float distance=(screen-new Vector2(pixel.x,pixel.y)).sqrMagnitude;
+                if (distance>radius*radius || distance>=best) return;
+                best=distance; pickedCamp=candidateCamp; pickedTarget=candidateTarget; pickedPosition=point;
+            }
+        }
+
         private int selectedTeutonCamp = -1;
         private ClassicUnitClass selectedTeutonClass=ClassicUnitClass.Legacy;
         private bool ShowsTeutonCamp => match != null && selection.Count == 0 && selectedSettlement < 0 &&
@@ -274,20 +302,6 @@ namespace Aoc.Prototype
                     }
                 }
             }
-            if (!IsStrategicView && match.ClassicRules)
-                for (int site=0;site<match.SettlementCount;site++)
-                {
-                    if (!match.TryGetKnownSettlement(0,site,out var owned,out bool current) || !current || owned.Owner<0 ||
-                        owned.Kind!=SettlementKind.Village && !ClassicEconomy.IsOutpost(owned.Kind) ||
-                        chunkRenderer!=null && !chunkRenderer.IsVisible(owned.Position)) continue;
-                    Vector3 p=view.WorldToScreenPoint(ToWorld(owned.Position));
-                    Vector2 center=layout.PanelPoint(new Vector2(p.x,p.y));
-                    if (p.z<=0 || !area.Contains(center) || IsOverHud(new Vector2(p.x,p.y))) continue;
-                    float size=6*layout.Scale;
-                    Rect flag=new Rect(center.x-size*.5f,center.y+4*layout.Scale,size,size);
-                    battleHud.WorldRect(Rect.MinMaxRect(flag.xMin-1,flag.yMin-1,flag.xMax+1,flag.yMax+1),Color.black);
-                    battleHud.WorldRect(flag,ClassicPlayerColors.At(match,owned.Owner));
-                }
             battleHud.FlushWorldOverlay(area);
 
             void DrawHealth(Vector3 origin,int health,int maximum,bool hostile,bool hero,int unitId=-1)

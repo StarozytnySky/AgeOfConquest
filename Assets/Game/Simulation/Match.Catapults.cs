@@ -223,7 +223,7 @@ namespace Aoc.Simulation
             }
             if (catapultAutoStructures.TryGetValue(id,out int retainedStructure))
             {
-                if (CanAttackStructure(catapult.Owner,retainedStructure) && !IsWeakenedOutpost(retainedStructure) && CatapultInRange(catapult,structures[retainedStructure].Position))
+                if (CanAttackStructure(catapult.Owner,retainedStructure) && !ShouldAvoidAutonomousOutpostAttack(retainedStructure) && CatapultInRange(catapult,structures[retainedStructure].Position))
                 { BeginCatapultShot(catapult,structures[retainedStructure].Position,crew.Count,true); return; }
                 catapultAutoStructures.Remove(id);
                 CancelPendingCatapultShot(id); catapult = structures[id];
@@ -234,7 +234,7 @@ namespace Aoc.Simulation
                 target = -1; long nearest = long.MaxValue;
                 foreach (var s in structures)
                 {
-                    if (!CanAttackStructure(catapult.Owner,s.Id) || IsWeakenedOutpost(s.Id) || !CatapultInRange(catapult,s.Position)) continue;
+                    if (!CanAttackStructure(catapult.Owner,s.Id) || ShouldAvoidAutonomousOutpostAttack(s.Id) || !CatapultInRange(catapult,s.Position)) continue;
                     long distance = catapult.Position.DistanceSquared(s.Position); if (distance >= nearest) continue; nearest = distance; target = s.Id;
                 }
             }

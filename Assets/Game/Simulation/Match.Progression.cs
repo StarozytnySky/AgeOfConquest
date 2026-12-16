@@ -32,7 +32,7 @@ namespace Aoc.Simulation
     public sealed partial class Match
     {
         // All scratch data uses dense slots only until retirement. Persistent history uses stable IDs.
-        private struct DirectHit { public int Attacker, Defender, Damage; public bool Melee; }
+        private struct DirectHit { public int Attacker, Defender, Damage, HealthBefore; public bool Melee; }
         private readonly List<DirectHit> classicHits = new List<DirectHit>(128);
         private readonly List<int> touchedDamageSlots = new List<int>(128);
         private readonly Dictionary<int, List<int>> firstStrikeHistory = new Dictionary<int, List<int>>();
@@ -270,7 +270,7 @@ namespace Aoc.Simulation
             if (hit <= 0) return;
             if (classicHits.Count == 0) PrepareClassicHitBuffers();
             damage[targetSlot] += hit;
-            classicHits.Add(new DirectHit { Attacker = attackerSlot, Defender = targetSlot, Damage = hit,
+            classicHits.Add(new DirectHit { Attacker = attackerSlot, Defender = targetSlot, Damage = hit, HealthBefore = target.Health,
                 Melee = ClassicUnitCatalog.Get(attacker.ClassId).Range < 100 });
             RecordKillCandidate(targetSlot, attackerSlot, hit);
         }
@@ -321,6 +321,20 @@ namespace Aoc.Simulation
                 unit.Health = Math.Min(ClassicProgression.MaximumHealth(unit), unit.Health + healing[i]);
                 units[i] = unit;
             }
+            // Combat experience is earned during the fight, not just for the final hit.
+            // Attribute only actual damage proportionally, so simultaneous overkill cannot farm XP.
+            if (!benchmark)
+                foreach (DirectHit hit in classicHits)
+                {
+                    if (!units[hit.Attacker].Alive) continue;
+                    // The pre-damage health was captured at the moment of the strike.
+                    int actual = Math.Min(hit.Damage, hit.HealthBefore);
+                    if (damage[hit.Defender] > hit.HealthBefore)
+                        actual = (int)((long)hit.Damage * hit.HealthBefore / damage[hit.Defender]);
+                    int earned = ClassicProgression.CombatExperience(actual);
+                    if (HasPlayerResearch(units[hit.Attacker].Faction, "Battle tactics")) earned *= 2;
+                    GrantPersonalExperience(hit.Attacker, earned);
+                }
             foreach (int victim in touchedDamageSlots)
             {
                 int attacker = killerSlot[victim];

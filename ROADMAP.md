@@ -1,7 +1,33 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.16.61.15 (Classic audit economy, rituals, naval and AI candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.7.16.61.16 (Classic gameplay repair candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
+
+## 0.6.7.16.61.16 — Reported gameplay repairs (existing scope)
+
+All 17 reported issues have source changes; none are newly runtime-accepted. Python tooling: 360/360 passed across 39 suites; 11 NUnit cases authored, not executed. This is a repair iteration within the fixed Classic scope, not a new roadmap package.
+
+| # | Reported issue | Status / verification still needed |
+|---:|---|---|
+| 1 | Unit/hero XP and levels | Damage XP and existing kill/share rewards; verify rates and UI in a match. |
+| 2 | Outpost capture | Direct loyalty, perimeter approach; verify on authored maps, no mandatory HP reduction. |
+| 3 | Hero squad capture | Whole roster marches, armed members capture; verify dense approach geometry. |
+| 4 | Minor destination corrections | Translate stable slots rather than reorder; verify turning and obstacle fallback. |
+| 5 | Idle defensive response | Staggered ordinary unit/hero engagement; verify defensive radius and 20k load. |
+| 6 | Captured settlement colors | Owner accent on building layers plus existing palette masks; visual acceptance open. |
+| 7 | Village side buildings | Site selection and shared economy panel; verify authored links and fallback. |
+| 8 | Mules at gates | Wider clearance band and hold timer; congested route/gate playtest required. |
+| 9 | Strategic map interaction | LMB selects building without closing; RMB supply link or selected garrison transfer. |
+| 10 | Wildlife/Teuton attack | Explicit neutral identity, attacks and target feedback; verify selection and animation. |
+| 11 | Swords button | Stop and engage visible nearby hostiles (X); verify squad behavior. |
+| 12 | Keyboard actions | Dynamic shortcuts for visible enabled HUD slots; check all contexts in Unity. |
+| 13 | Research priority | Freeze paid training head, resume FIFO with retained progress. |
+| 14 | Automatic druid healing | Stationary allied healing with existing action timing; verify healing and formation. |
+| 15 | Townhall food | Town footprint plus local buffer; verify stock and boundary behavior. |
+| 16 | Attached unit management | Top field roster class/representative selection and detachment. |
+| 17 | Individual movement | Independent move detaches from commander; verify all command paths. |
+
+See `docs/ck/CK-0.6.7.16.61.16_GAMEPLAY_REPAIRS_CHECKPOINT.md`. Previous 20/28 audit candidates retain their reported state; no extra audit findings are declared completed on this source-only delivery. Adventure remains deferred; HD and 0.7.0 remain gated.
 
 ## 0.6.7.16.61.15 — Existing Classic audit remediation IV
 

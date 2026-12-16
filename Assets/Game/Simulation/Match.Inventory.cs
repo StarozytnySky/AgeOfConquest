@@ -235,9 +235,17 @@ namespace Aoc.Simulation
                     }
                 }
             }
+            int actualDamage=Math.Min(u.Health,amount);
             u.Health = Math.Max(0, u.Health - amount);
             if (!u.Alive) { hasCasualties = true; living[u.Faction]--; chunkPopulation[World.ChunkAt(u.Position) * PlayerCount + u.Faction]--; }
             units[slot] = u;
+            if (ClassicRules && !benchmark && sourceUnit>=0 && unitSlots.TryGetValue(sourceUnit,out int attackerSlot) &&
+                units[attackerSlot].Alive && IsHostile(units[attackerSlot].Faction,u.Faction))
+            {
+                int earned=ClassicProgression.CombatExperience(actualDamage) + (!u.Alive ?
+                    ClassicProgression.KillExperience(ClassicProgression.Level(u.Experience)) : 0);
+                GrantPersonalExperience(attackerSlot,earned * (HasPlayerResearch(units[attackerSlot].Faction,"Battle tactics") ? 2 : 1));
+            }
         }
         private void CollectItemTargets(UnitState owner, bool hostile)
         {

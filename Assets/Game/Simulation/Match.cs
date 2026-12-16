@@ -33,7 +33,7 @@ namespace Aoc.Simulation
         private const int CaptureRadius = 4500;
         private const int StockLimit = 1000000;
 
-        private enum OrderKind { Move, Attack, Recruit, Transport, Train, StopTraining, GroupMarch, HeroAttach, HeroDetach, HeroFormation, HeroMove, HeroAttack, Tactical, ItemPickup, ItemDrop, ItemTransfer, ItemUse, Capture, Diplomacy, Explore, Heal, EnterGarrison, ExitGarrison, VisitRuin, TownAction, Research, MassHeal, Jupiter, GateMode, StructureRepair, StructureAttack, BuildCatapult, DisbandCatapult, CatapultAttack, BuildShip, ShipMove, ShipAttack, BoardShip, UnloadShip, Ritual, JoinCatapult, CatapultGround, CatapultUnit, CatapultStop, AnimalFlight, CreateCargoBoat, CreateCargoMule, Tribute, DiplomaticPolicy, Learn, OutpostSales, ScoutArea, GlobalRitual, HelpSacrifice, CaveTravel, DiplomaticOffer, CancelRecruit, CancelResearch, CancelTownAction, CancelShip, CancelRepair, TeutonRelease }
+        private enum OrderKind { Move, Attack, Recruit, Transport, Train, StopTraining, GroupMarch, HeroAttach, HeroDetach, HeroFormation, HeroMove, HeroAttack, Tactical, ItemPickup, ItemDrop, ItemTransfer, ItemUse, Capture, Diplomacy, Explore, Heal, EnterGarrison, ExitGarrison, VisitRuin, TownAction, Research, MassHeal, Jupiter, GateMode, StructureRepair, StructureAttack, BuildCatapult, DisbandCatapult, CatapultAttack, BuildShip, ShipMove, ShipAttack, BoardShip, UnloadShip, Ritual, JoinCatapult, CatapultGround, CatapultUnit, CatapultStop, AnimalFlight, CreateCargoBoat, CreateCargoMule, Tribute, DiplomaticPolicy, Learn, OutpostSales, ScoutArea, GlobalRitual, HelpSacrifice, CaveTravel, DiplomaticOffer, CancelRecruit, CancelResearch, CancelTownAction, CancelShip, CancelRepair, TeutonRelease, EngageNow, NeutralAttack, GarrisonTransfer }
         private struct Order
         {
             public OrderKind Kind;
@@ -680,12 +680,14 @@ namespace Aoc.Simulation
             UpdateHeroFollow();
             UpdateProtectionOrders();
             phase?.Invoke("orders");
+            UpdateNeutralAttackApproaches();
             MoveUnits();
             if (ClassicRules && !benchmark) { ResolveGarrisonEntries(); ResolveRuinVisits(); ResolveNaval(); ResolveCaveTravel(); }
             UpdatePendingAttachments(afterMovement: true);
             if (useSpatialGrid) grid.Rebuild(units);
             phase?.Invoke("movement-spatial");
             ResolveCombat();
+            ResolveNeutralAttackOrders();
             if (ClassicRules && !benchmark) CaptureSneakAdvanceTargets();
             if (ClassicRules && !benchmark && wildlife.Count != 0) AdvanceNeutralWildlife();
             if (ClassicRules && !benchmark && teutonCamps.Count != 0) AdvanceTeutonCamps();
@@ -737,6 +739,9 @@ namespace Aoc.Simulation
                 if (order.Kind == OrderKind.Train || order.Kind == OrderKind.StopTraining) { ApplyTrainingOrder(order); continue; }
                 if (order.Kind == OrderKind.GroupMarch) { ApplyGroupMarch(order.Faction, order.Members); continue; }
                 if (order.Kind == OrderKind.Tactical) { ApplyTacticalOrder(order); continue; }
+                if (order.Kind == OrderKind.EngageNow) { ApplyEngageNow(order); continue; }
+                if (order.Kind == OrderKind.NeutralAttack) { ApplyNeutralAttack(order); continue; }
+                if (order.Kind == OrderKind.GarrisonTransfer) { ApplyGarrisonTransfer(order); continue; }
                 if (order.Kind == OrderKind.Capture) { ApplyCaptureOrder(order); continue; }
                 if (order.Kind == OrderKind.TeutonRelease) { ApplyTeutonCampExit(order); continue; }
                 if (order.Kind == OrderKind.GateMode || order.Kind == OrderKind.StructureRepair || order.Kind == OrderKind.StructureAttack) { ApplyStructureOrder(order); continue; }
@@ -785,6 +790,7 @@ namespace Aoc.Simulation
                 }
                 else if (order.Kind == OrderKind.Move)
                 {
+                    DetachHeroMember(unit.Id);
                     CancelTactical(unit.Id); SuspendHeroFollow(unit.Id);
                     // Cancellation can update the stored unit (e.g. reveal a ritual participant).
                     unit = units[slot]; unit.TacticalMode = TacticalOrderMode.None;
@@ -1068,25 +1074,29 @@ namespace Aoc.Simulation
         /// Target loss cancels the hit, while simultaneous damage is still applied after the scan.</summary>
         private void ResolveClassicAttack(int attackerSlot, ref UnitState unit)
         {
-            if (!ClassicCombat.CanAttack(unit.ClassId) || HasExclusiveStructureAttack(unit.Id)) return;
+            if (!ClassicCombat.CanAttack(unit.ClassId) || HasExclusiveStructureAttack(unit.Id) || neutralAttackOrders.ContainsKey(unit.Id)) return;
             if (IsLifecycleCombatSuppressed(unit.Id)) { unit.AttackWindup = 0; unit.PendingAttackTarget = -1; return; }
             UnitSpec spec = GetUnitSpec(unit);
             // HERO_IDLE searches armed targets in army sight. Explicit orders and
             // concealed commanders remain authoritative; stagger the periodic search.
-            if (!benchmark && unit.ClassId==ClassicUnitClass.Hero && unit.TargetId<0 && unit.AttackWindup==0 &&
+            if (!benchmark && unit.TargetId<0 && unit.AttackWindup==0 &&
                 !unit.RitualHidden && unit.TrainingPartnerId<0 && !tacticalOwners.ContainsKey(unit.Id) &&
                 !captureOrders.ContainsKey(unit.Id) && !entryOrders.ContainsKey(unit.Id) && !caveTravelOwners.ContainsKey(unit.Id) &&
                 !IsChannelingRitual(unit.Id) && !learnOrders.ContainsKey(unit.Id) && !ruinOrders.ContainsKey(unit.Id) &&
-                unit.TacticalMode==TacticalOrderMode.None && unit.Position.Equals(unit.Destination))
+                (unit.TacticalMode==TacticalOrderMode.None || unit.TacticalMode==TacticalOrderMode.Move) &&
+                unit.Position.Equals(unit.Destination) && !structureAttacks.ContainsKey(unit.Id) &&
+                unit.TransportAction==TransportAction.None && !pendingHeroAttachments.ContainsKey(unit.Id) &&
+                !protectionOrders.ContainsKey(unit.Id))
             {
                 int defensiveTarget=-1;
                 if (RecentlyAttacked(unit.Id,5*TicksPerSecond,out int attacker,out _) && TryGetUnit(attacker,out var aggressor) &&
                     IsHostile(unit.Faction,aggressor.Faction) && HasNativeAttackValue(aggressor) && CanSeeUnit(unit.Faction,aggressor) &&
-                    HeroPursuitInSight(unit.Id,aggressor))
+                    (unit.ClassId == ClassicUnitClass.Hero ? HeroPursuitInSight(unit.Id,aggressor) : WithinTacticalSight(unit,aggressor)))
                     defensiveTarget=attacker;
-                else if (NativePlan!=null && (Tick+(long)unit.Id)%5==0)
+                else if ((Tick+(long)unit.Id)%5==0)
                 {
-                    int candidateSlot=FindHeroSightTarget(unit.Id,true);
+                    int candidateSlot=unit.ClassId==ClassicUnitClass.Hero ?
+                        FindHeroSightTarget(unit.Id,true) : FindEnemy(unit,TacticalSight(unit),true);
                     if (candidateSlot>=0) defensiveTarget=units[candidateSlot].Id;
                 }
                 if (defensiveTarget>=0 && TryGetUnit(defensiveTarget,out UnitState defense))
@@ -1317,17 +1327,42 @@ namespace Aoc.Simulation
             }
         }
 
-        /// <summary>Choose the closest stocked friendly settlement within the provisional supply radius.</summary>
+        private int[] townSupplyRadius;
+        /// <summary>Cache the local settlement footprint, not its entire strategic territory.</summary>
+        private int SupplyRadiusAt(int site)
+        {
+            if (!IsTownHall(settlements[site].Kind)) return ClassicSupply.SupplyRadius;
+            if (townSupplyRadius == null)
+            {
+                townSupplyRadius = new int[settlements.Count];
+                for (int i=0;i<settlements.Count;i++)
+                    townSupplyRadius[i] = IsTownHall(settlements[i].Kind) ? 12000 : ClassicSupply.SupplyRadius;
+                foreach (var structure in structures)
+                    if ((uint)structure.Site < (uint)settlements.Count && IsTownHall(settlements[structure.Site].Kind))
+                        townSupplyRadius[structure.Site] = Math.Max(townSupplyRadius[structure.Site],
+                            (int)Math.Ceiling(Math.Sqrt(structure.Position.DistanceSquared(settlements[structure.Site].Position))) + ClassicSupply.SupplyRadius);
+            }
+            return townSupplyRadius[site];
+        }
+
+        /// <summary>Choose the closest stocked friendly settlement within its local footprint and supply buffer.</summary>
         private int FindFoodSettlement(UnitState unit)
         {
             int mask = SupplyMask(unit.Faction);
             int result = -1;
-            long best = (long)ClassicSupply.SupplyRadius * ClassicSupply.SupplyRadius;
+            long best = long.MaxValue;
+            if (unit.HolderSite > 0)
+            {
+                int held = unit.HolderSite - 1;
+                if ((uint)held < (uint)settlements.Count && settlements[held].Owner >= 0 &&
+                    (mask & (1 << settlements[held].Owner)) != 0 && localEconomies[held].Food > 0) return held;
+            }
             for (int i = 0; i < settlements.Count; i++)
             {
                 if (settlements[i].Owner < 0 || (mask & (1 << settlements[i].Owner)) == 0 || localEconomies[i].Food <= 0) continue;
                 long distance = unit.Position.DistanceSquared(settlements[i].Position);
-                if (distance > best || (distance == best && result >= 0)) continue;
+                int radius = SupplyRadiusAt(i);
+                if (distance > (long)radius * radius || distance > best || (distance == best && result >= 0)) continue;
                 result = i; best = distance;
             }
             return result;
@@ -1368,7 +1403,8 @@ namespace Aoc.Simulation
                 CancelTactical(unit.Id); automaticTributeCarriers.Remove(unit.Id);
                 RetireHeroLinks(unit.Id); RetireVehicleMember(unit);
                 if (unit.ClassId == ClassicUnitClass.Hero)
-                { CancelHeroAttachments(unit.Id, -1); lastHeroThreat.Remove(unit.Id); }
+                { CancelHeroAttachments(unit.Id, -1); }
+                lastHeroThreat.Remove(unit.Id);
                 if (unit.HolderSite > 0) garrisons[unit.HolderSite - 1].Remove(unit.Id);
                 if (InfrastructureEnabled && unit.ClassId == ClassicUnitClass.RLiberatus) bestLiberatus[unit.Faction] = Math.Max(bestLiberatus[unit.Faction], ClassicProgression.Level(unit.Experience));
                 MarkWildlifeDeath(unit); RetireItems(unit); captureOrders.Remove(unit.Id);

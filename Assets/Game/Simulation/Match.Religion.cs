@@ -17,7 +17,7 @@ namespace Aoc.Simulation
         private readonly List<int> healUpdates = new List<int>();
         private static bool IsHealer(UnitState unit) => unit.ClassId == ClassicUnitClass.GDruid || unit.ClassId == ClassicUnitClass.RPriest;
         private bool CanHeal(UnitState healer, UnitState target) => healer.OnField && IsHealer(healer) && target.OnField && target.Id != healer.Id &&
-            !IsHostile(healer.Faction, target.Faction) && CanSeeUnit(healer.Faction, target) && target.Health < GetUnitSpec(target).Health &&
+            !IsHostile(healer.Faction,target.Faction) && CanSeeUnit(healer.Faction, target) && target.Health < GetUnitSpec(target).Health &&
             target.ClassId != ClassicUnitClass.ShipL && target.ClassId != ClassicUnitClass.ShipS && !IsChannelingRitual(target.Id);
         /// <summary>Queue the original targeted heal order for a living druid or priest.</summary>
         public bool QueueHeal(int faction, int healer, int target)
@@ -63,6 +63,8 @@ namespace Aoc.Simulation
             healOrders[healer.Id] = new HealPlan { Target = target.Id, Amount = BaseHealAmount + EffectiveLevel(healer) };
         }
         /// <summary>Find a visible wounded ally in actual weapon range without pursuing or revealing the mage.</summary>
+        private bool IsHealingAlly(UnitState healer,UnitState target) => healer.Faction==target.Faction || Relation(healer.Faction,target.Faction)==DiplomaticRelation.Ally;
+
         private int FindStationaryHealTarget(UnitState healer)
         {
             int range = GetUnitSpec(healer).Range, bestId = -1;
@@ -72,7 +74,7 @@ namespace Aoc.Simulation
             for (int i = 0; i < count; i++)
             {
                 UnitState target = units[useSpatialGrid ? learnNearby[i] : i];
-                if (!CanHeal(healer, target)) continue;
+                if (!CanHeal(healer, target) || !IsHealingAlly(healer,target)) continue;
                 long distance = healer.Position.DistanceSquared(target.Position);
                 if (distance > best || distance == best && bestId >= 0 && target.Id >= bestId) continue;
                 best = distance; bestId = target.Id;
@@ -80,26 +82,28 @@ namespace Aoc.Simulation
             return bestId;
         }
 
-        /// <summary>Only explicit stand-ground orders may auto-heal; ritual contributors and concealed mages cannot.</summary>
+        /// <summary>Idle and assembled formation healers may heal without cancelling movement or explicit service orders.</summary>
         private bool CanStationaryHeal(UnitState healer) => healer.OnField && IsHealer(healer) &&
-            !healer.RitualHidden && !IsChannelingRitual(healer.Id) && healer.TacticalMode == TacticalOrderMode.StandGround &&
-            healer.Position.Equals(healer.TacticalDestination) && tacticalOwners.ContainsKey(healer.Id);
+            !healer.RitualHidden && !IsChannelingRitual(healer.Id) && healer.Position.Equals(healer.Destination) &&
+            (healer.TacticalMode == TacticalOrderMode.None || healer.TacticalMode == TacticalOrderMode.StandGround ||
+             healer.TacticalMode == TacticalOrderMode.Engage || healer.TacticalMode == TacticalOrderMode.Move) &&
+            !learnOrders.ContainsKey(healer.Id) && !jupiterOrders.ContainsKey(healer.Id) &&
+            !entryOrders.ContainsKey(healer.Id) && !ruinOrders.ContainsKey(healer.Id) &&
+            !caveTravelOwners.ContainsKey(healer.Id) && !pendingHeroAttachments.ContainsKey(healer.Id) &&
+            !protectionOrders.ContainsKey(healer.Id);
 
         /// <summary>Resolve explicit heals and staggered in-place heals using the same fixed animation timing.</summary>
         private void ResolveReligiousOrders()
         {
-            // Visit only stand-ground selections, not every unit in the match. Stagger scans by stable ID.
-            foreach (TacticalPlan tactical in tacticalPlans)
+            // One linear pass; spatial queries are staggered and restricted to eligible mages.
+            for (int i = 0; i < units.Count; i++)
             {
-                if (tactical.Current.Mode != TacticalOrderMode.StandGround) continue;
-                foreach (int id in tactical.Ids)
-                {
-                    if ((Tick + (long)id) % TicksPerSecond != 0 || !OwnsTactical(tactical, id) ||
-                        !TryGetUnit(id, out UnitState healer) || !CanStationaryHeal(healer) || healOrders.ContainsKey(id)) continue;
-                    int target = FindStationaryHealTarget(healer);
-                    if (target >= 0) healOrders[id] = new HealPlan { Target = target, Stationary = true,
-                        Amount = BaseHealAmount + EffectiveLevel(healer), NextTick = Tick + HealAction, StationaryEnd = Tick + HealPeriod, InRange = true };
-                }
+                UnitState healer = units[i];
+                int id = healer.Id;
+                if ((Tick + (long)id) % TicksPerSecond != 0 || !CanStationaryHeal(healer) || healOrders.ContainsKey(id)) continue;
+                int target = FindStationaryHealTarget(healer);
+                if (target >= 0) healOrders[id] = new HealPlan { Target = target, Stationary = true,
+                    Amount = BaseHealAmount + EffectiveLevel(healer), NextTick = Tick + HealAction, StationaryEnd = Tick + HealPeriod, InRange = true };
             }
             healUpdates.Clear(); foreach (var pair in healOrders) healUpdates.Add(pair.Key);
             foreach (int id in healUpdates)
@@ -109,7 +113,7 @@ namespace Aoc.Simulation
                 if (plan.Stationary)
                 {
                     if (!CanStationaryHeal(healer)) { healOrders.Remove(id); continue; }
-                    bool valid = TryGetUnit(plan.Target, out UnitState patient) && CanHeal(healer, patient) &&
+                    bool valid = TryGetUnit(plan.Target, out UnitState patient) && CanHeal(healer, patient) && IsHealingAlly(healer,patient) &&
                         healer.Position.DistanceSquared(patient.Position) <= (long)GetUnitSpec(healer).Range * GetUnitSpec(healer).Range;
                     if (plan.NextTick != 0 && Tick >= plan.NextTick)
                     {

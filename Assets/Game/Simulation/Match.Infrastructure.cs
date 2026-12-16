@@ -49,7 +49,7 @@ namespace Aoc.Simulation
                             if (pending.Kind == ResearchOperationKind.NamePlr && pending.Key == op.Key) return ResearchStatus.Busy;
                     }
             }
-            if (researchJobs[site,(int)d.Service].Finish != 0 || ServiceHasRecruitment(site, d.Service) || d.Service == SettlementService.Tavern && TownActionRemaining(faction, site) > 0) return ResearchStatus.Busy;
+            if (researchJobs[site,(int)d.Service].Finish != 0  || d.Service == SettlementService.Tavern && TownActionRemaining(faction, site) > 0) return ResearchStatus.Busy;
             return localEconomies[site].Gold >= d.Gold ? ResearchStatus.Available : ResearchStatus.InsufficientGold;
         }
         public int ResearchRemaining(int faction, int site, SettlementService service) => InfrastructureEnabled && OwnsGarrison(faction, site) && (uint)service < ClassicResearch.ServiceCount ? Math.Max(0, researchJobs[site,(int)service].Finish - Tick) : 0;
@@ -181,6 +181,7 @@ namespace Aoc.Simulation
             for (int site = 0; site < settlements.Count; site++) for (int b = 0; b < ClassicResearch.ServiceCount; b++)
             {
                 var job = researchJobs[site,b]; if (job.Finish == 0) continue;
+                PauseRecruitmentForResearch(site,b);
                 if (!OwnsGarrison(job.Owner, site)) { researchJobs[site,b] = default; continue; }
                 if (!ServiceOperational(site,(SettlementService)b)) { job.Finish++; researchJobs[site,b] = job; continue; }
                 if (Tick < job.Finish) continue;

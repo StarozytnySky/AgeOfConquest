@@ -468,7 +468,7 @@ namespace Aoc.Simulation
             {
                 UnitState unit = units[slot];
                 if (!NeutralLandTarget(unit) || owner >= 0 && !IsHostile(unit.Faction,owner) || unit.Cooldown != 0 || unit.AttackWindup != 0 ||
-                    unit.TargetId >= 0 || IsEliminated(unit.Faction) || !ClassicCombat.CanAttack(unit.ClassId) || IsChannelingRitual(unit.Id) ||
+                    unit.TargetId >= 0 || neutralAttackOrders.ContainsKey(unit.Id) || IsEliminated(unit.Faction) || !ClassicCombat.CanAttack(unit.ClassId) || IsChannelingRitual(unit.Id) ||
                     unit.TacticalMode == TacticalOrderMode.Move || unit.TacticalMode == TacticalOrderMode.AttackTarget ||
                     unit.TacticalMode == TacticalOrderMode.Engage ||
                     captureOrders.ContainsKey(unit.Id) || structureAttacks.ContainsKey(unit.Id) ||
@@ -477,13 +477,16 @@ namespace Aoc.Simulation
                 if (unit.Position.DistanceSquared(point) > (long)range*range || !NeutralDirectRoute(unit.Position,point) ||
                     unit.TacticalMode == TacticalOrderMode.StandGround && unit.TacticalDestination.DistanceSquared(point) > (long)Math.Max(range,GuardRadiusForWorld)*Math.Max(range,GuardRadiusForWorld)) continue;
                 var defender = new UnitState { ClassId = kind };
-                total += ClassicCombat.EquippedDamage(unit,defender,EffectiveLevel(unit),defenderLevel,BloodlustActive);
+                int hit=ClassicCombat.EquippedDamage(unit,defender,EffectiveLevel(unit),defenderLevel,BloodlustActive);
+                int actual=Math.Min(Math.Max(0,health-total),hit);
+                total += hit;
                 if (arrowVisuals != null && CanSeeUnit(0,unit) &&
                     (Fog == null || Fog.At(0,point) == FogState.Visible) && TryArrowKind(unit.ClassId,out var arrowKind))
                     RecordArrowVisual(unit.Position,point,arrowKind);
                 RecordClassicAttackAudio(unit);
                 unit.Cooldown = ClassicCombat.PeriodFor(unit.ClassId);
                 units[slot] = unit;
+                RewardNeutralDamage(slot,actual,total>=health,defenderLevel);
                 if (total >= health) break;
             }
             return total;

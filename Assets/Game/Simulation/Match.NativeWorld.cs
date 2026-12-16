@@ -1298,7 +1298,7 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Find a nearby free native cell using a bounded search rather than a global scan.</summary>
-        private bool TryNativePlacement(Position center,Position requested,int radius,out Position result,Position? reachableFrom=null)
+        private bool TryNativePlacement(Position center,Position requested,int radius,out Position result,Position? reachableFrom=null,int minimumDistance=0)
         {
             result=center;
             int size=navigation.CellSizeMillimeters,cells=(radius+size-1)/size;
@@ -1309,7 +1309,8 @@ namespace Aoc.Simulation
             {
                 if (navigation.IsBlocked(x,z)) continue;
                 var point=navigation.GetCellCenter(x,z);
-                if (point.DistanceSquared(center)>(long)radius*radius) continue;
+                long centerDistance=point.DistanceSquared(center);
+                if (centerDistance>(long)radius*radius || centerDistance<(long)minimumDistance*minimumDistance) continue;
                 long distance=point.DistanceSquared(requested);
                 if (distance<best && (!reachableFrom.HasValue || navigation.AreStaticallyConnected(reachableFrom.Value,point)))
                 { best=distance; result=point; }

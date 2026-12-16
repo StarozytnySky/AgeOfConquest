@@ -163,6 +163,16 @@ namespace Aoc.Prototype
             holderSelection.RemoveAll(id => !match.TryGetUnit(id,out UnitState occupant) ||
                 !occupant.Alive || occupant.Faction != 0 || occupant.HolderSite != selectedSettlement + 1);
             if (holderSelection.Count == 0) { ClearHolderSelection(); return true; }
+            int targetSite=PickKnownSettlement(screen);
+            if (targetSite>=0 && targetSite!=selectedSettlement &&
+                match.TryGetKnownSettlement(0,targetSite,out var site,out bool visible) && visible && site.Owner==0 &&
+                (Match.IsTownHall(site.Kind) || ClassicEconomy.IsOutpost(site.Kind)))
+            {
+                if (match.QueueGarrisonTransfer(0,selectedSettlement,targetSite,holderSelection))
+                { ClearHolderSelection(); RecordGarrisonEntryFeedback(targetSite); }
+                else RecordOrderFeedback(site.Position,false,false);
+                return true;
+            }
             if (TryGroundOrderPoint(screen,out Position destination))
             {
                 bool accepted = match.QueueGarrisonSelectionExit(0,selectedSettlement,holderSelection,destination);
@@ -347,7 +357,7 @@ namespace Aoc.Prototype
         {
             if (!UsesClassicGameplay || mouse == null) return false;
             Vector2 point = BattleLayout.PanelPoint(screen);
-            if (HandleGroundPicker(mouse,point)) return true;
+            if (HandleGroundPicker(mouse,point) || HandleFieldRosterInput(mouse,keys,point)) return true;
             if (diplomacyOpen && DiplomacyRect().Contains(point))
             {
                 if (mouse.leftButton.wasPressedThisFrame)

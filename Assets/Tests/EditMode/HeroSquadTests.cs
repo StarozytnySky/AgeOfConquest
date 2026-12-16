@@ -349,7 +349,7 @@ namespace Aoc.Tests
             match.Step();
             Assert.That(match.TryGetUnit(4, out var independent), Is.True);
             Assert.That(independent.SquadMoveSpeed, Is.Zero);
-            Assert.That(match.HeroCommander(0, 4), Is.EqualTo(0));
+            Assert.That(match.HeroCommander(0, 4), Is.EqualTo(-1));
         }
 
         /// <summary>March immediately and converge on the final formation without waiting for exact assembly.</summary>
@@ -523,7 +523,7 @@ namespace Aoc.Tests
             }
         }
 
-        /// <summary>A newer individual order overrides a temporary march without detaching the soldier.</summary>
+        /// <summary>A newer individual move detaches the soldier and overrides the march.</summary>
         [Test]
         public void IndividualOrderOverridesFormationMarch()
         {
@@ -537,7 +537,7 @@ namespace Aoc.Tests
             Assert.That(match.TryGetUnit(1, out UnitState soldier), Is.True);
             Assert.That(soldier.Destination, Is.EqualTo(target));
             Assert.That(soldier.SquadMoveSpeed, Is.Zero);
-            Assert.That(match.HeroCommander(0, 1), Is.EqualTo(0));
+            Assert.That(match.HeroCommander(0, 1), Is.EqualTo(-1));
         }
 
         /// <summary>Role classification moves cavalry or ranged units to the corresponding wings.</summary>

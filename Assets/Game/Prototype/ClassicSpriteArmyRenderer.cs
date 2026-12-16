@@ -197,6 +197,7 @@ namespace Aoc.Prototype
                     delta = new Vector3(target.Position.X-unit.Position.X,0,target.Position.Z-unit.Position.Z);
             }
             bool structureAttack = match.TryGetStructureAttackVisual(0,unit.Id,out int structureStart,out Position structureTarget);
+            if (!structureAttack) structureAttack=match.TryGetNeutralAttackVisual(0,unit.Id,out structureStart,out structureTarget);
             if (structureAttack)
             {
                 pose = ClassicSpritePose.Attack;

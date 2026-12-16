@@ -1,6 +1,6 @@
-# Age of Conquest — 0.6.7.16.61.15 (Classic audit economy, rituals, naval and AI candidate)
+# Age of Conquest — 0.6.7.16.61.16 (Classic gameplay repair candidate)
 
-Apply over 0.6.7.16.61.14; preserve `LocalClassicArt`. Adds manual mule selection, local economic caps and loan timing, ritual contributor checks, naval boarding reservations and catapult eligibility, and candidate AI defense/expansion coordination. No new art export required. See [checkpoint](docs/ck/CK-0.6.7.16.61.15_AUDIT_ECONOMY_RITUALS_NAVAL_AI_CHECKPOINT.md). Runtime acceptance remains open.
+Apply over 0.6.7.16.61.15; preserve `LocalClassicArt`. Addresses the 17 reported gameplay/interaction defects in the existing Classic scope. See [checkpoint](docs/ck/CK-0.6.7.16.61.16_GAMEPLAY_REPAIRS_CHECKPOINT.md) for candidate rules, validation and playtest criteria. Runtime acceptance remains open.
 
 ## Previous candidate — 0.6.7.16.61.14
 

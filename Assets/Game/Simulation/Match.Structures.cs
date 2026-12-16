@@ -175,12 +175,12 @@ namespace Aoc.Simulation
         private bool CanAttackStructure(int faction, int target) => CanSeeStructure(faction, target) && structures[target].Alive &&
             (structures[target].Kind != ClassicStructureKind.SettlementCenter || structures[target].Health > 1) &&
             (IsHostile(faction, StructureOwner(target)) || StructureOwner(target) < 0 && structures[target].Kind == ClassicStructureKind.SettlementCenter && ClassicEconomy.IsOutpost(settlements[structures[target].Site].Kind));
-        /// <summary>Autonomous siege should leave a weakened outpost to the capturing infantry.</summary>
-        private bool IsWeakenedOutpost(int id)
+        /// <summary>Autonomous siege leaves capturable outposts to infantry.</summary>
+        private bool ShouldAvoidAutonomousOutpostAttack(int id)
         {
             var target=structures[id];
             return target.Kind==ClassicStructureKind.SettlementCenter && target.Site>=0 &&
-                ClassicEconomy.IsOutpost(settlements[target.Site].Kind) && !OutpostNeedsWeakening(target.Site);
+                ClassicEconomy.IsOutpost(settlements[target.Site].Kind);
         }
 
         private void ApplyStructureOrder(Order order)
@@ -506,8 +506,22 @@ namespace Aoc.Simulation
                     {
                         int gateRange = AutomaticGateRange(id);
                         int presence = useSpatialGrid ? grid.Presence(units, building.Position, gateRange, includeCivilians: true) : StructurePresence(building.Position, gateRange);
-                        open = (presence & HostileMask(owner)) == 0 && (presence & GateFriendlyMask(owner)) != 0;
+                        bool hostile = (presence & HostileMask(owner)) != 0;
+                        bool friendly = (presence & GateFriendlyMask(owner)) != 0;
+                        if (hostile) automaticGateHoldUntil.Remove(id);
+                        else if (friendly) automaticGateHoldUntil[id] = Tick + 2 * TicksPerSecond;
+                        else if (building.GateOpen)
+                        {
+                            int departureRange = gateRange + Math.Max(1000,gateRange / 3);
+                            int departing = useSpatialGrid ? grid.Presence(units,building.Position,departureRange,includeCivilians:true) :
+                                StructurePresence(building.Position,departureRange);
+                            if ((departing & GateFriendlyMask(owner)) != 0)
+                                automaticGateHoldUntil[id] = Tick + 2 * TicksPerSecond;
+                        }
+                        open = !hostile && (friendly || building.GateOpen &&
+                            automaticGateHoldUntil.TryGetValue(id,out int until) && Tick < until);
                     }
+                    else automaticGateHoldUntil.Remove(id);
                     SetGateOpen(id, open);
                 }
                 else if (building.Kind == ClassicStructureKind.Tower && Tick >= structureFireTick[id])
@@ -548,6 +562,7 @@ namespace Aoc.Simulation
             for (int faction = 0; faction < PlayerCount; faction++) if (Relation(owner,faction) == DiplomaticRelation.Ally) mask |= 1 << faction;
             return mask;
         }
+        private readonly Dictionary<int,int> automaticGateHoldUntil = new Dictionary<int,int>();
         private int StructurePresence(Position position,int range)
         {
             int mask = 0;

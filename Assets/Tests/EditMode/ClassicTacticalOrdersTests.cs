@@ -424,7 +424,7 @@ namespace Aoc.Tests
             Assert.That(match.PendingTacticalOrders(0, 2), Is.EqualTo(1));
         }
 
-        /// <summary>Newly attached soldiers receive an assembly goal and independent commands remain respected.</summary>
+        /// <summary>Newly attached soldiers assemble; independent movement detaches them.</summary>
         [Test]
         public void IdleAttachAssemblesAndRespectsOverride()
         {
@@ -436,7 +436,7 @@ namespace Aoc.Tests
             match.QueueMove(0, 1, start);
             for (int i = 0; i < 20; i++) match.Step();
             Assert.That(match.UnitAt(1).Destination, Is.EqualTo(start));
-            Assert.That(match.HeroCommander(0, 1), Is.EqualTo(0));
+            Assert.That(match.HeroCommander(0, 1), Is.EqualTo(-1));
         }
 
         /// <summary>Distant friendly soldiers approach a shared location, then practice without lethal damage.</summary>

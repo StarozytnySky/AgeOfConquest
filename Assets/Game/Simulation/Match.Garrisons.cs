@@ -191,6 +191,29 @@ namespace Aoc.Simulation
             return true;
         }
 
+        /// <summary>Transfer selected occupants between owned holders without targeting a blocked building center.</summary>
+        public bool QueueGarrisonTransfer(int faction,int source,int target,IReadOnlyList<int> ids)
+        {
+            if (Result!=MatchResult.Running || source==target || ids==null ||
+                !OwnsHolder(faction,source) || !OwnsHolder(faction,target)) return false;
+            var valid=new SortedSet<int>();
+            foreach (int id in ids) if (IsOwnedOccupant(faction,source,id)) valid.Add(id);
+            if (valid.Count==0 || valid.Count+garrisons[target].Count>TownHallCapacity) return false;
+            int[] roster=new int[valid.Count]; valid.CopyTo(roster);
+            orders.Add(new Order { Kind=OrderKind.GarrisonTransfer,Faction=faction,SettlementId=source,TargetId=target,Members=roster });
+            return true;
+        }
+
+        private void ApplyGarrisonTransfer(Order order)
+        {
+            int source=order.SettlementId,target=order.TargetId;
+            if (!OwnsHolder(order.Faction,source) || !OwnsHolder(order.Faction,target) || source==target) return;
+            var selected=new HashSet<int>(order.Members);
+            selected.RemoveWhere(id=>!IsOwnedOccupant(order.Faction,source,id));
+            if (selected.Count==0 || selected.Count+garrisons[target].Count>TownHallCapacity) return;
+            ReleaseGarrisonGroup(source,selected,null,target);
+        }
+
         private void ApplyGarrisonOrder(Order order)
         {
             if (order.Kind == OrderKind.ExitGarrison)
@@ -312,12 +335,13 @@ namespace Aoc.Simulation
 
         /// <summary>Preflight and release exactly the selected occupants as one transaction, retaining
         /// the existing placement order, ownership, identity and roster links.</summary>
-        private bool ReleaseGarrisonGroup(int site, HashSet<int> selected, Position? destination)
+        private bool ReleaseGarrisonGroup(int site, HashSet<int> selected, Position? destination, int? entrySite=null)
         {
             Position center = settlements[site].Position;
             var occupants = garrisons[site];
             var releasedIds = new List<int>();
             var exits = new List<Position>();
+            var entryPoints = entrySite.HasValue ? new List<Position>() : null;
             for (int i = 0; i < occupants.Count; i++)
             {
                 int id = occupants[i];
@@ -337,6 +361,14 @@ namespace Aoc.Simulation
                 }
                 if (destination.HasValue && navigation != null &&
                     !navigation.AreStaticallyConnected(exit, destination.Value)) return false;
+                if (entrySite.HasValue)
+                {
+                    Position entry=settlements[entrySite.Value].Position;
+                    if (NativePlan!=null && !TryAuthoredGarrisonApproach(entrySite.Value,exit,out entry)) return false;
+                    if (NativePlan==null && navigation!=null &&
+                        (!navigation.IsWalkable(entry) || !navigation.AreStaticallyConnected(exit,entry))) return false;
+                    entryPoints.Add(entry);
+                }
                 releasedIds.Add(id); exits.Add(exit);
             }
             for (int i = 0; i < releasedIds.Count; i++)
@@ -367,7 +399,12 @@ namespace Aoc.Simulation
             }
             if (selected == null) occupants.Clear();
             else occupants.RemoveAll(id => selected.Contains(id));
-            if (destination.HasValue && releasedIds.Count > 0)
+            if (entrySite.HasValue)
+            {
+                for (int i=0;i<releasedIds.Count;i++)
+                    SetGarrisonApproach(releasedIds[i],entrySite.Value,entryPoints[i]);
+            }
+            else if (destination.HasValue && releasedIds.Count > 0)
                 MoveReleasedGarrison(releasedIds, destination.Value);
             return true;
         }

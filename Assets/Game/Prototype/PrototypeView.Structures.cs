@@ -241,7 +241,7 @@ namespace Aoc.Prototype
                 var action=buildingCommands[i];
                 Rect rect=layout.BuildingCommandRect(i,buildingCommands.Count);
                 bool hover=rect.Contains(pointer);
-                if (hover) { hovered=i; title=action.title; }
+                if (hover) { hovered=i; title=action.title + " | " + ContextHotkeyLabel(i); }
                 int state=action.enabled?(hover||armedCommand==i?1:0):2;
                 var icon=action.key==null?null:
                     localHud?.Command(hudNation,"building-"+action.key,state) ?? localHud?.Command(hudNation,action.key,state);
@@ -286,7 +286,7 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Dispatch the current building command, retaining simulation-side ownership and prerequisites.</summary>
-        private void ExecuteBuildingCommand(int index)
+        private void ExecuteBuildingCommand(int index,bool keyboardShortcut=false)
         {
             RefreshBuildingCommands();
             if ((uint)index >= (uint)buildingCommands.Count || !buildingCommands[index].enabled) return;
@@ -294,7 +294,7 @@ namespace Aoc.Prototype
             if (entry.action == BuildingAction.CancelTarget) { TryCancelHudTarget(); return; }
             int site=HasStructureSelection?match.StructureAt(selectedStructure).Site:selectedSettlement;
             var keys=Keyboard.current;
-            bool shift=keys!=null && (keys.leftShiftKey.isPressed||keys.rightShiftKey.isPressed);
+            bool shift=!keyboardShortcut && keys!=null && (keys.leftShiftKey.isPressed||keys.rightShiftKey.isPressed);
             int cargo=shift?Match.SmallCargoLoad:Match.LargeCargoLoad;
             if (entry.pending>0 && !(entry.action==BuildingAction.Recruit && (shift || BattleLayout.OriginalSkin)))
             {
@@ -359,7 +359,9 @@ namespace Aoc.Prototype
             }
             selectedStructure = id;
             var structure = match.StructureAt(id);
-            if (structure.Kind == ClassicStructureKind.SettlementCenter) { selectedSettlement = structure.Site; selectedStructure = -1; return true; }
+            if (structure.Kind == ClassicStructureKind.SettlementCenter ||
+                structure.Site>=0 && match.SettlementAt(structure.Site).Kind==SettlementKind.Village)
+            { selectedSettlement = structure.Site; selectedStructure = -1; return true; }
             if (structure.Kind == ClassicStructureKind.Shipyard) selectedSettlement = structure.Site;
             if ((int)structure.Kind < ClassicResearch.ServiceCount && match.StructureOwner(id) == 0)
             {

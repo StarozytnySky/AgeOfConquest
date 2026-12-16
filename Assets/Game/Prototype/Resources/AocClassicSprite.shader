@@ -76,10 +76,17 @@ Shader "AgeOfConquest/ClassicSprite"
                 float indexed = _IndexedTeam * step(253.5/255.0,c.a) * step(c.a,254.5/255.0);
                 mask = max(mask,indexed);
                 c.rgb = lerp(c.rgb,input.tint.rgb * (.35 + .65*max(c.r,c.b)),mask);
+                // Only economic architecture encodes the extra ownership flag. Preserve the existing
+                // reserved palette where available, and accent unmarked building pixels otherwise.
+                float ownership = step(1.5,abs(input.tint.a));
+                float stateTint = sign(input.tint.a)*max(0,abs(input.tint.a)-2*ownership);
+                float luminance = dot(c.rgb,float3(.299,.587,.114));
+                float3 accent = input.tint.rgb*(.25+.75*luminance);
+                c.rgb = lerp(c.rgb,accent,ownership*(1-mask)*.32);
                 // Remembered settlements remain dim even when ground fog can no longer cut their cards.
-                c.rgb = lerp(c.rgb,float3(.025,.035,.04),_RememberedShade * saturate(input.tint.a) * (145.0/255.0));
+                c.rgb = lerp(c.rgb,float3(.025,.035,.04),_RememberedShade * saturate(stateTint) * (145.0/255.0));
                 // Architecture uses a negative tint alpha for a selected body, never its ground shadow.
-                c.rgb = lerp(c.rgb,float3(1,1,1),saturate(-input.tint.a)*.22);
+                c.rgb = lerp(c.rgb,float3(1,1,1),saturate(-stateTint)*.22);
                 return float4(c.rgb,_Opacity * lerp(1,c.a,_SourceAlpha));
             }
             ENDCG

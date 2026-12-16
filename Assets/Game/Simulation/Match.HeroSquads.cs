@@ -318,6 +318,18 @@ namespace Aoc.Simulation
                     int role = ClassicCombat.CanAttack(a.ClassId).CompareTo(ClassicCombat.CanAttack(b.ClassId));
                     return role != 0 ? role : a.Id.CompareTo(b.Id);
                 });
+            if (!dirtyHeroFormations.Contains(heroId) && members.TrueForAll(member => followingMembers.Contains(member.Id)))
+            {
+                var stable = new List<int>(members.Count+1) { heroId };
+                foreach (var member in members) stable.Add(member.Id);
+                if (TryTranslateFormationSlots(stable,hero.Destination,center,out var translated))
+                {
+                    for (int i=0;i<stable.Count;i++) ApplyMoveTo(stable[i],translated[i],speed);
+                    RegisterFormationMarch(stable.ToArray());
+                    ResumeHeroFollow(heroId,squad,false);
+                    return true;
+                }
+            }
             var positions = HeroFormationGeometry.Place(World, navigation, hero.Position, center, members, squad.Formation, NativePlan != null);
             // In a restricted destination region, try a compact physical-radius formation.
             // Never reserve a slot across a wall, or silently leave some members behind.
@@ -348,9 +360,33 @@ namespace Aoc.Simulation
             return true;
         }
 
+        /// <summary>Translate already assigned slots for a small correction instead of rotating or reassigning them.
+        /// Reject the whole translation if even one destination is unusable.</summary>
+        private bool TryTranslateFormationSlots(IReadOnlyList<int> ids,Position previous,Position next,out List<Position> slots)
+        {
+            slots = null;
+            int limit = Math.Max(1500,ClassicUnitCatalog.ReferenceDistance(120,NativePlan!=null));
+            if (previous.DistanceSquared(next) > (long)limit * limit) return false;
+            var translated = new List<Position>(ids.Count);
+            foreach (int id in ids)
+            {
+                if (!TryGetUnit(id,out UnitState unit) || !unit.OnField || unit.TargetId>=0 || unit.AttackWindup>0 ||
+                    unit.TrainingPartnerId>=0 || unit.TransportAction!=TransportAction.None ||
+                    unit.TacticalMode!=TacticalOrderMode.Move && unit.TacticalMode!=TacticalOrderMode.StandGround &&
+                    unit.TacticalMode!=TacticalOrderMode.None) return false;
+                Position goal = new Position(unit.Destination.X + next.X - previous.X,unit.Destination.Z + next.Z - previous.Z);
+                if (!World.Contains(goal) || navigation!=null &&
+                    (!navigation.IsWalkable(goal) || !navigation.AreStaticallyConnected(unit.Position,goal))) return false;
+                translated.Add(goal);
+            }
+            slots=translated;
+            return true;
+        }
+
         /// <summary>Set a march destination using the ordinary movement state and cancellation rules.</summary>
         private void ApplyMoveTo(int id, Position destination, int speed)
         {
+            neutralAttackOrders.Remove(id);
             pendingHeroAttachments.Remove(id);
             protectionOrders.Remove(id);
             automaticTributeCarriers.Remove(id);
