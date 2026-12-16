@@ -21,7 +21,8 @@ namespace Aoc.Frontend
         private string lastNativeMapId;
         private int lastNativeSlot;
         private bool lastMapSourceNative;
-        private bool lastPreviewTeams, lastPreviewLayout, lastPreviewVictory, lastPreviewComputers, lastPreviewFog, lastPreviewSlots;
+        private bool lastPreviewTeams, lastPreviewLayout, lastPreviewVictory, lastPreviewComputers, lastPreviewFog;
+        private bool lastPreviewCompatibility=true;
 
         /// <summary>Bind the retained panel and shared style sheet for all screens.</summary>
         public ShellView(VisualElement root, StyleSheet style, GameShell flow)
@@ -426,8 +427,8 @@ namespace Aoc.Frontend
         /// <summary>Browse imported authored maps without substituting a generated battlefield.</summary>
         private void ShowNativeMaps(VisualElement panel)
         {
-            panel.Add(Text("Custom Map — authored maps", "subtitle"));
-            panel.Add(Text("Choose an authored map and local player. Project maps use fixed layouts; local native scenarios retain their separate admission checks.", "muted"));
+            panel.Add(Text("Custom Map — native catalog", "subtitle"));
+            panel.Add(Text("Choose an original map and local player, then start the match. Available validated gate, building access and water/port packs are combined automatically. Scenario fidelity remains provisional.", "muted"));
             NativeMapCatalog.Catalog catalog;
             try { catalog = NativeMapCatalog.Load(); }
             catch (System.Exception ex)
@@ -440,15 +441,10 @@ namespace Aoc.Frontend
                 panel.Add(unavailableStart);
                 return;
             }
-            if (catalog.warnings!=null && catalog.warnings.Length>0)
-            {
-                var catalogWarnings=Text(string.Join("\n",catalog.warnings), "muted"); catalogWarnings.enableRichText=false;
-                panel.Add(catalogWarnings);
-            }
             var names = new List<string>();
             foreach (var map in catalog.maps) names.Add(map.name + " [" + map.file + "]");
             int initialMap=System.Array.FindIndex(catalog.maps,m=>m.id==lastNativeMapId);
-            var picker = new DropdownField(L("Authored map"), names, System.Math.Max(0,initialMap)) { name = "native-map-picker" };
+            var picker = new DropdownField(L("Original map"), names, System.Math.Max(0,initialMap)) { name = "native-map-picker" };
             var details = Text("", "copy");
             details.enableRichText = false;
             var description = Text("", "muted");
@@ -477,11 +473,11 @@ namespace Aoc.Frontend
             NavigationGrid diagnosticNavigation = null;
             string loadedMapId = null;
             NativeMatchPlan launchPlan=null;
+            var previewCompatibility=new Toggle("Allow local scenario compatibility (fallback)") { name="native-scenario-compatibility", value=lastPreviewCompatibility };
             var previewTeams=new Toggle("Experimental team grouping (0x15 pattern)") { value=lastPreviewTeams };
             var previewLayout=new Toggle("Experimental mixed homes / owner-independent landmarks") { value=lastPreviewLayout };
             var previewVictory=new Toggle("Experimental score / time victory rules") { value=lastPreviewVictory };
             var previewComputers=new Toggle("Experimental computer-only fortress owners") { value=lastPreviewComputers };
-            var previewSlots=new Toggle("Experimental local AI for human-only / sparse slots") { value=lastPreviewSlots };
             var previewFog=new Toggle(L("Fog of war (preview option)")) { name="native-preview-fog", value=lastPreviewFog };
             previewFog.RegisterValueChangedCallback(e=>lastPreviewFog=e.newValue);
             var start=new Button(()=> { if (launchPlan!=null) flow.StartNativeDevelopment(launchPlan, loadedMapId, previewFog.value); })
@@ -498,8 +494,9 @@ namespace Aoc.Frontend
                 start.text="Start " + map.name;
                 if (lastNativeMapId!=map.id) lastNativeSlot=0;
                 lastNativeMapId=map.id;
+                lastPreviewCompatibility=previewCompatibility.value;
                 lastPreviewTeams=previewTeams.value; lastPreviewLayout=previewLayout.value;
-                lastPreviewVictory=previewVictory.value; lastPreviewComputers=previewComputers.value; lastPreviewSlots=previewSlots.value;
+                lastPreviewVictory=previewVictory.value; lastPreviewComputers=previewComputers.value;
                 details.text = $"{map.width} × {map.height} native units | {map.humanSlots} human-capable slots | {map.aiSlots} human/AI slots\n" +
                     $"{map.objectCount} object records | {map.settlementCount} settlement elements | Season: {map.season}";
                 description.text = $"{map.width} × {map.height}  ·  {L("Season")}: {L(map.season)}\n\n" + map.description;
@@ -523,7 +520,7 @@ namespace Aoc.Frontend
                         localSlot.SetValueWithoutNotify(choices[System.Math.Min(lastNativeSlot,choices.Count-1)]);
                     }
                     lastNativeSlot=System.Math.Max(0,localSlot.index);
-                    roster.Add(Text(map.authored!=null ? "Authored player slots" : "Original player slots", "settings-heading"));
+                    roster.Add(Text("Original player slots", "settings-heading"));
                     int humanIndex = 0;
                     foreach (var declaration in scenario.Players)
                     {
@@ -536,7 +533,7 @@ namespace Aoc.Frontend
                         label.text = $"#{declaration.Id + 1}  {declaration.Name}  ·  {declaration.Race}";
                         row.Add(label);
                         row.Add(Text(local ? "Local player" : declaration.HumanCapable ?
-                            (map.authored!=null ? "Computer opponent" : "Original selectable slot") : "Original computer declaration", "muted"));
+                            "Original selectable slot" : "Original computer declaration", "muted"));
                         roster.Add(row);
                     }
                     roster.Query<TextElement>().ForEach(ApplyMenuTypography);
@@ -571,7 +568,7 @@ namespace Aoc.Frontend
                             : layerPicker.index == 7 ? NativeMapCatalog.LoadAssemblyPreview(assembly)
                             : layerPicker.index == 8 ? NativeMapCatalog.LoadAssemblyPreview(assembly, diagnosticNavigation)
                             : layerPicker.index == 9 ? NativeMapCatalog.LoadAssemblyPreview(assembly, fineLand: true)
-                            : layerPicker.index == 1 ? (map.authored!=null ? NativeMapCatalog.LoadAssemblyPreview(assembly) : NativeMapCatalog.LoadPreview(map))
+                            : layerPicker.index == 1 ? NativeMapCatalog.LoadPreview(map)
                             : NativeMapCatalog.LoadGridPreview(source, map, layerPicker.index switch
                             {
                                 0 => NativeGridLayer.Terrain, 2 => NativeGridLayer.Height, 3 => NativeGridLayer.Light,
@@ -587,19 +584,31 @@ namespace Aoc.Frontend
                         preview.image=null;
                         details.text += "\nDiagnostic image unavailable: " + ex.Message;
                     }
-                    string admission=NativeMatchPlan.ReviewLocalEliminationPreview(assembly,scenario,out var reviewed,localSlot.index,previewTeams.value,previewLayout.value,previewVictory.value,previewComputers.value,previewSlots.value);
+                    string admission=NativeMatchPlan.ReviewLocalEliminationPreview(assembly,scenario,out var reviewed,localSlot.index,previewTeams.value,previewLayout.value,previewVictory.value,previewComputers.value);
                     details.text += admission == null ? "\nLocal scenario metadata: candidate (not runtime acceptance)." :
                         "\nLocal scenario metadata blocker: " + admission;
                     var developmentPlan=NativeMapCatalog.ReviewedDevelopmentPlan(map,assembly,reviewed);
+                    if (developmentPlan==null && previewCompatibility.value)
+                    {
+                        admission=NativeMatchPlan.ReviewLocalScenarioCompatibility(assembly,scenario,out reviewed,localSlot.index);
+                        developmentPlan=NativeMapCatalog.ReviewedDevelopmentPlan(map,assembly,reviewed);
+                        details.text += admission==null ? "\nLocal compatibility metadata admitted (runtime verification pending)." :
+                            "\nLocal compatibility blocker: "+admission;
+                    }
                     // Keep the slot selector independent of the selected slot's admission result.
                     if (developmentPlan!=null)
                     {
-                        warning.text=map.authored!=null ? "Project-authored map: fixed layout and placements. Local art is optional." : "Classic development match: original scenario fidelity remains provisional. Local Classic terrain and architecture packs required.";
+                        warning.text="Classic development match: original scenario fidelity remains provisional. Local Classic terrain and architecture packs required.";
                         warning.text += $"\nLocal source player: {developmentPlan.SourceOwnerCodeAt(0)}. Other slots use provisional engine AI.";
-                        if (developmentPlan.ComputerOnlyPreviewCount>0)
+                        if (developmentPlan.IsLocalCompatibility)
+                        {
+                            warning.text="Local scenario compatibility: installed source map, engine rules. Local Classic terrain and architecture packs required.";
+                            warning.text += $"\nLocal source player: {developmentPlan.SourceOwnerCodeAt(0)}.";
+                            warning.text += " Additional compatibility policies are listed under Developer diagnostics.";
+                            foreach (string note in developmentPlan.CompatibilityNotes) details.text += "\n"+note;
+                        }
+                        if (!developmentPlan.IsLocalCompatibility && developmentPlan.ComputerOnlyPreviewCount>0)
                             warning.text += $"\nExperimental computer-only participants: {developmentPlan.ComputerOnlyPreviewCount}. Original owners and fortress positions retained; engine AI and victory remain provisional.";
-                        if (developmentPlan.HumanOnlyPreviewCount>0 || developmentPlan.HasSparseSlotPreview)
-                            warning.text += "\nExplicit local slot preview: source owner IDs are preserved and unselected human-only slots use engine AI.";
                         if (developmentPlan.HasPreviewTeams)
                             warning.text += "\nExperimental team grouping: symmetric source 0x15 groups become engine allies, without shared grants. Native diplomacy and allied victory are not decoded.";
                         if (developmentPlan.Options.VictoryRule!=ClassicVictoryRule.Elimination)
@@ -611,30 +620,27 @@ namespace Aoc.Frontend
                         // Compose optional packs in dependency order. A missing or rejected pack
                         // must not erase a previously validated plan or bypass source admission.
                         var combined=developmentPlan;
-                        if (map.authored==null)
+                        try
                         {
-                            try
-                            {
-                                var gatePlan=NativeMapCatalog.LoadExperimentalGatePlan(map,combined);
-                                if (gatePlan!=null) combined=gatePlan;
-                                else warning.text += "\nGate panels unavailable: local native-gate-candidates.json missing.";
-                            }
-                            catch (System.Exception ex) { warning.text += "\nGate panels unavailable: " + ex.Message; }
-                            try
-                            {
-                                var accessPlan=NativeMapCatalog.LoadExperimentalAccessPlan(map,combined);
-                                if (accessPlan!=null) combined=accessPlan;
-                                else warning.text += "\nBuilding access pack unavailable: local native-access-candidates.json missing.";
-                            }
-                            catch (System.Exception ex) { warning.text += "\nBuilding access pack unavailable: " + ex.Message; }
-                            try
-                            {
-                                var waterPlan=NativeMapCatalog.LoadExperimentalWaterPlan(map,combined);
-                                if (waterPlan!=null) combined=waterPlan;
-                                else warning.text += "\nWater/ports pack unavailable: local native-water-candidates.json missing.";
-                            }
-                            catch (System.Exception ex) { warning.text += "\nWater/ports pack unavailable: " + ex.Message; }
+                            var gatePlan=NativeMapCatalog.LoadExperimentalGatePlan(map,combined);
+                            if (gatePlan!=null) combined=gatePlan;
+                            else warning.text += "\nGate panels unavailable: local native-gate-candidates.json missing.";
                         }
+                        catch (System.Exception ex) { warning.text += "\nGate panels unavailable: " + ex.Message; }
+                        try
+                        {
+                            var accessPlan=NativeMapCatalog.LoadExperimentalAccessPlan(map,combined);
+                            if (accessPlan!=null) combined=accessPlan;
+                            else warning.text += "\nBuilding access pack unavailable: local native-access-candidates.json missing.";
+                        }
+                        catch (System.Exception ex) { warning.text += "\nBuilding access pack unavailable: " + ex.Message; }
+                        try
+                        {
+                            var waterPlan=NativeMapCatalog.LoadExperimentalWaterPlan(map,combined);
+                            if (waterPlan!=null) combined=waterPlan;
+                            else warning.text += "\nWater/ports pack unavailable: local native-water-candidates.json missing.";
+                        }
+                        catch (System.Exception ex) { warning.text += "\nWater/ports pack unavailable: " + ex.Message; }
                         warning.text += $"\nActive features: gate panels {(combined.ExperimentalGatePanelsEnabled ? "on" : "off")}; " +
                             $"building access {(combined.ExperimentalAccessEnabled ? "on" : "off")}; " +
                             $"water/ports {(combined.ExperimentalWaterEnabled ? "on" : "off")}.";
@@ -662,11 +668,11 @@ namespace Aoc.Frontend
             setup.Add(previewFog);
             setup.Add(roster);
             var advanced = new Foldout { name = "native-advanced-policies", text = L("Advanced scenario policies"), value = false };
+            advanced.Add(previewCompatibility);
             advanced.Add(previewTeams);
             advanced.Add(previewLayout);
             advanced.Add(previewVictory);
             advanced.Add(previewComputers);
-            advanced.Add(previewSlots);
             setup.Add(advanced);
             var overview = Section(columns, "Game description");
             overview.Add(description);
@@ -684,11 +690,11 @@ namespace Aoc.Frontend
             picker.RegisterValueChangedCallback(_ => UpdateMap());
             layerPicker.RegisterValueChangedCallback(_ => UpdateMap());
             localSlot.RegisterValueChangedCallback(_ => UpdateMap());
+            previewCompatibility.RegisterValueChangedCallback(_ => UpdateMap());
             previewTeams.RegisterValueChangedCallback(_ => UpdateMap());
             previewLayout.RegisterValueChangedCallback(_ => UpdateMap());
             previewVictory.RegisterValueChangedCallback(_ => UpdateMap());
             previewComputers.RegisterValueChangedCallback(_ => UpdateMap());
-            previewSlots.RegisterValueChangedCallback(_ => UpdateMap());
             UpdateMap();
         }
 

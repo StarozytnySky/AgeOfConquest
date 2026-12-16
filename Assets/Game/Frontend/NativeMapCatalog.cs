@@ -19,7 +19,6 @@ namespace Aoc.Frontend
         {
             public int schema;
             public Map[] maps;
-            [NonSerialized] internal string[] warnings;
         }
 
         [Serializable]
@@ -29,7 +28,6 @@ namespace Aoc.Frontend
             public int width, height, objectCount, settlementCount, humanSlots, aiSlots;
             public bool playable;
             public Player[] players;
-            [NonSerialized] internal AuthoredMapRecipe authored;
             public Payload[] files;
         }
 
@@ -54,65 +52,6 @@ namespace Aoc.Frontend
 
         /// <summary>Load a bounded, validated catalog; an unsupported catalog never enables play.</summary>
         internal static Catalog Load()
-        {
-            var maps=new List<Map>();
-            var warnings=new List<string>();
-            var ids=new HashSet<string>(StringComparer.Ordinal);
-            // The existing local catalog remains optional and does not control admission of project-owned maps.
-            try
-            {
-                foreach(var map in LoadNative().maps) { maps.Add(map); ids.Add(map.id); }
-            }
-            catch(Exception ex) { warnings.Add("Local native catalog unavailable: "+ex.Message); }
-
-            var bundled=Resources.LoadAll<TextAsset>("AocCustomMaps");
-            Array.Sort(bundled,(a,b)=>string.CompareOrdinal(a.name,b.name));
-            foreach(var asset in bundled) AddAuthored(asset.text,asset.name);
-            string userFolder=Application.isEditor
-                ? Path.Combine(Path.GetDirectoryName(Application.dataPath),"CustomMaps")
-                : Path.Combine(Application.persistentDataPath,"CustomMaps");
-            try
-            {
-                if(Directory.Exists(userFolder))
-                {
-                    var filenames=Directory.GetFiles(userFolder,"*.json",SearchOption.TopDirectoryOnly);
-                    Array.Sort(filenames,StringComparer.Ordinal);
-                    foreach(var path in filenames)
-                    {
-                        if(maps.Count>=256) { warnings.Add("Custom map catalog capacity reached."); break; }
-                        try { AddAuthored(System.Text.Encoding.UTF8.GetString(ReadBounded(path,64*1024)),Path.GetFileName(path)); }
-                        catch(Exception ex) { warnings.Add(Path.GetFileName(path)+": "+ex.Message); }
-                    }
-                }
-            }
-            catch(Exception ex) { warnings.Add("Custom map folder unavailable: "+ex.Message); }
-            if(maps.Count==0) throw new InvalidDataException("No valid authored map is available. "+string.Join(" | ",warnings));
-            return new Catalog { schema=1,maps=maps.ToArray(),warnings=warnings.ToArray() };
-
-            void AddAuthored(string json,string label)
-            {
-                try
-                {
-                    if(maps.Count>=256) throw new InvalidDataException("Map catalog capacity reached.");
-                    if(json==null || json.Length>64*1024) throw new InvalidDataException("Authored map JSON exceeds size limit.");
-                    var recipe=new AuthoredMapRecipe(JsonUtility.FromJson<AuthoredMapDefinition>(json));
-                    string id="aoc-"+recipe.Id;
-                    if(ids.Contains(id)) throw new InvalidDataException("Duplicate authored map ID: "+recipe.Id);
-                    var metadata=recipe.CreateScenario();
-                    var players=new Player[16];
-                    foreach(var p in metadata.Players)
-                        players[p.Id]=new Player { id=p.Id,name=p.Name,race=p.Race,control=p.Control,x=p.X,y=p.Y };
-                    maps.Add(new Map { id=id,file="AOC",name=recipe.Name,description=recipe.Description,
-                        season=recipe.Season,width=recipe.Size,height=recipe.Size,objectCount=recipe.ObjectCount,
-                        settlementCount=recipe.SettlementCount,humanSlots=recipe.PlayerCount,aiSlots=recipe.PlayerCount,
-                        players=players,authored=recipe });
-                    ids.Add(id);
-                }
-                catch(Exception ex) { warnings.Add(label+": "+ex.Message); }
-            }
-        }
-
-        private static Catalog LoadNative()
         {
             string path = Path.Combine(Root, "catalog.json");
             var catalog = JsonUtility.FromJson<Catalog>(System.Text.Encoding.UTF8.GetString(ReadBounded(path, MaxCatalogBytes)));
@@ -201,7 +140,6 @@ namespace Aoc.Frontend
         internal static NativeWorldSource LoadWorldSource(Map map)
         {
             if (map == null) throw new ArgumentNullException(nameof(map));
-            if (map.authored!=null) return map.authored.CreateWorld();
             return NativeWorldSource.Load(map.width, map.height, name => LoadPayload(map, name),
                 map.objectCount, map.settlementCount);
         }
@@ -209,7 +147,7 @@ namespace Aoc.Frontend
         /// <summary>Check all original scenario/player payloads against the displayed catalog before assembling.</summary>
         internal static NativeScenarioMetadata LoadScenario(Map map)
         {
-            var scenario = map.authored!=null ? map.authored.CreateScenario() : NativeScenarioMetadata.Load(map.width, map.height, name => LoadPayload(map, name));
+            var scenario = NativeScenarioMetadata.Load(map.width, map.height, name => LoadPayload(map, name));
             foreach (var declared in map.players)
             {
                 var verified = scenario.Players[declared.id];
@@ -238,11 +176,17 @@ namespace Aoc.Frontend
         internal static NativeMatchPlan ReviewedDevelopmentPlan(Map map,NativeWorldAssembly assembly,NativeMatchPlan reviewed)
         {
             if (map == null || reviewed == null || reviewed.Assembly != assembly ||
-                map.width != assembly.Source.Width || map.height != assembly.Source.Height ||
-                map.humanSlots != reviewed.Options.PlayerCount-reviewed.ComputerOnlyPreviewCount ||
-                map.aiSlots != reviewed.Options.PlayerCount-reviewed.ComputerOnlyPreviewCount-reviewed.HumanOnlyPreviewCount ||
-                !NativeMatchPlan.TryReadSeason(map.season,out var season) || season!=reviewed.Season) return null;
-            return map.authored!=null ? map.authored.PreparePlan(reviewed) : reviewed;
+                map.width != assembly.Source.Width || map.height != assembly.Source.Height) return null;
+            if (reviewed.IsLocalCompatibility)
+            {
+                if (map.humanSlots!=reviewed.SelectableSourceSlotCount ||
+                    map.aiSlots!=reviewed.DeclaredAiSlotCount ||
+                    !string.Equals(map.season,reviewed.Season.ToString(),StringComparison.OrdinalIgnoreCase)) return null;
+            }
+            else if (map.humanSlots != reviewed.Options.PlayerCount-reviewed.ComputerOnlyPreviewCount ||
+                map.aiSlots != reviewed.Options.PlayerCount-reviewed.ComputerOnlyPreviewCount ||
+                map.season != "spring") return null;
+            return reviewed;
         }
 
         [Serializable]

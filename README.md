@@ -1,8 +1,9 @@
-# Age of Conquest — 0.6.7.16.61.17 (authored custom map candidate)
+# Age of Conquest — 0.6.7.16.61.18 (local Scenario compatibility candidate)
 
-Apply over 0.6.7.16.61.16; preserve `LocalClassicArt`. The Custom Map catalog now includes nine original Age of Conquest layouts and accepts user-authored JSON maps. Existing local map catalogs remain separate; generic seasonal and optional local AI/slot admission are expanded without including or recreating existing game levels. See [map authoring guide](docs/AOC_CUSTOM_MAPS.md) and [checkpoint](docs/ck/CK-0.6.7.16.61.17_AUTHORED_MAPS_CHECKPOINT.md). Unity and managed acceptance remain open.
+Apply the matching patch over .61.17 (reverts the unwanted recipe maps) or directly over .61.16. Preserve the existing `LocalClassicArt` folder. Choose **Single player / Skirmish / Custom maps**, then an installed scenario and local slot. The default compatibility fallback is available under Advanced scenario policies; details are under Developer diagnostics. No new maps are provided. Source integrity checks remain active; native script parity and the all-map runtime gate remain open.
 
-## Previous candidate — 0.6.7.16.61.16
+See [checkpoint](docs/ck/CK-0.6.7.16.61.18_LOCAL_SCENARIO_COMPATIBILITY_CHECKPOINT.md).
+
 # Age of Conquest — 0.6.7.16.61.16 (Classic gameplay repair candidate)
 
 Apply over 0.6.7.16.61.15; preserve `LocalClassicArt`. Addresses the 17 reported gameplay/interaction defects in the existing Classic scope. See [checkpoint](docs/ck/CK-0.6.7.16.61.16_GAMEPLAY_REPAIRS_CHECKPOINT.md) for candidate rules, validation and playtest criteria. Runtime acceptance remains open.

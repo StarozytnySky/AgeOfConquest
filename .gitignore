@@ -31,6 +31,3 @@ TestResults/
 /LocalClassicArt/
 __pycache__/
 *.pyc
-
-# Player-owned local authored-map definitions.
-/CustomMaps/

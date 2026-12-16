@@ -9,24 +9,6 @@ namespace Aoc.Simulation
         private readonly Dictionary<int,int> owners = new Dictionary<int,int>();
         public NativeWorldAssembly Assembly { get; }
         public ClassicMatchOptions Options { get; }
-        public WorldSeason Season { get; private set; } = WorldSeason.Spring;
-        public bool IsProjectAuthored { get; private set; }
-
-        /// <summary>Recognize only explicit supported terrain/environment seasons.</summary>
-        public static bool TryReadSeason(string value,out WorldSeason season)
-        {
-            switch(value)
-            {
-                case "spring": season=WorldSeason.Spring; return true;
-                case "summer": season=WorldSeason.Summer; return true;
-                case "autumn": season=WorldSeason.Autumn; return true;
-                case "winter": season=WorldSeason.Winter; return true;
-                default: season=WorldSeason.Spring; return false;
-            }
-        }
-
-        internal NativeMatchPlan UseProjectAuthoredPresentation()
-        { IsProjectAuthored=true; return this; }
         private readonly Position[] sourceStarts;
         private readonly int[] sourceColors;
         private Dictionary<int,int[]> experimentalGatePanels;
@@ -36,21 +18,34 @@ namespace Aoc.Simulation
         public bool HasMixedHomePreview { get; private set; }
         /// <summary>Number of explicitly admitted, non-selectable computer participants.</summary>
         public int ComputerOnlyPreviewCount { get; private set; }
-        /// <summary>Human-only slots that explicitly permit provisional local AI for unselected players.</summary>
-        public int HumanOnlyPreviewCount { get; private set; }
-        public bool HasSparseSlotPreview { get; private set; }
         public bool HasUnmappedLandmarkPreview => previewLandmarkIds != null && previewLandmarkIds.Count > 0;
+
+        /// <summary>Local scenario compatibility uses the verified source with modern engine rules.</summary>
+        public bool IsLocalCompatibility { get; private set; }
+        public WorldSeason Season { get; private set; } = WorldSeason.Spring;
+        public int SelectableSourceSlotCount { get; private set; }
+        public int DeclaredAiSlotCount { get; private set; }
+        public IReadOnlyList<string> CompatibilityNotes { get; private set; } = Array.Empty<string>();
+        private int[] compatibilityHomeIds;
+        private HashSet<int> compatibilityNeutralOwners;
+
+        internal int CompatibilityHomeId(int faction) => compatibilityHomeIds==null ? -1 : compatibilityHomeIds[faction];
+        internal bool IsCompatibilityNeutralOwner(int code) => compatibilityNeutralOwners!=null && compatibilityNeutralOwners.Contains(code);
+
 
         /// <summary>Copy preview exceptions without relaxing the general owner mapping.</summary>
         private NativeMatchPlan CopyPreviewPolicy(NativeMatchPlan plan)
         {
-            plan.Season=Season;
-            plan.IsProjectAuthored=IsProjectAuthored;
             plan.HasMixedHomePreview=HasMixedHomePreview;
             plan.ComputerOnlyPreviewCount=ComputerOnlyPreviewCount;
-            plan.HumanOnlyPreviewCount=HumanOnlyPreviewCount;
-            plan.HasSparseSlotPreview=HasSparseSlotPreview;
             plan.previewLandmarkIds=previewLandmarkIds;
+            plan.IsLocalCompatibility=IsLocalCompatibility;
+            plan.Season=Season;
+            plan.SelectableSourceSlotCount=SelectableSourceSlotCount;
+            plan.DeclaredAiSlotCount=DeclaredAiSlotCount;
+            plan.CompatibilityNotes=CompatibilityNotes;
+            plan.compatibilityHomeIds=compatibilityHomeIds;
+            plan.compatibilityNeutralOwners=compatibilityNeutralOwners;
             return plan;
         }
 
@@ -257,14 +252,14 @@ namespace Aoc.Simulation
         /// <summary>Assess whether the declarations fit a limited local scenario preview. Strict elimination remains the default.
         /// This is deliberately not a generic interpreter of native scenario scripts or diplomacy.</summary>
         public static string ReviewLocalEliminationPreview(NativeWorldAssembly assembly, NativeScenarioMetadata scenario,
-            out NativeMatchPlan plan, int localSourceSlot = 0, bool experimentalTeams = false, bool experimentalLayout = false, bool experimentalVictory = false, bool experimentalComputers = false, bool experimentalSlots = false)
+            out NativeMatchPlan plan, int localSourceSlot = 0, bool experimentalTeams = false, bool experimentalLayout = false, bool experimentalVictory = false, bool experimentalComputers = false)
         {
             plan = null;
             if (assembly == null || scenario == null) return "Missing verified source.";
             if (assembly.Source.Width!=scenario.Width || assembly.Source.Height!=scenario.Height)
                 return "Scenario and authored world dimensions do not match.";
             if (!TryPreviewVictory(scenario.GameProperties,experimentalVictory,out var victoryRule,out int victoryLimit) ||
-                (!scenario.GameProperties.TryGetValue("season",out string rawSeason) || !TryReadSeason(rawSeason,out var season)) ||
+                !PropertyEquals(scenario.GameProperties,"season","spring") ||
                 !PropertyEquals(scenario.GameProperties,"start_map","1") ||
                 !PropertyEquals(scenario.GameProperties,"single_only","0") ||
                 !PropertyEquals(scenario.GameProperties,"user_interface","0"))
@@ -279,8 +274,8 @@ namespace Aoc.Simulation
             var relationRows = new List<string>();
             var sourceSlots = new List<int>();
             var humanIndices = new List<int>();
-            int computerCount=0,humanOnlyCount=0;
-            bool sparseSlots=false,hasComputerCandidate=false;
+            int computerCount=0;
+            bool hasComputerCandidate=false;
             if (experimentalComputers)
                 foreach (var player in scenario.Players)
                     if (player.Id<8 && player.Control=="Computer" && HasOwnedNativeHall(assembly,player.Id+1))
@@ -293,12 +288,8 @@ namespace Aoc.Simulation
                 bool computer = hasComputerCandidate && player.Id<8 && player.Control=="Computer" &&
                     HasOwnedNativeHall(assembly,player.Id+1);
                 if (!player.HumanCapable && !computer) continue;
-                bool humanOnly=!computer && !player.AiCapable;
-                bool sparse=player.Id!=nations.Count;
-                if (!computer && (humanOnly || (!hasComputerCandidate && sparse)) && !experimentalSlots)
-                    return "Human-only or non-contiguous selectable slots require explicit local AI/slot preview.";
-                if (humanOnly) humanOnlyCount++;
-                if (sparse) sparseSlots=true;
+                if (!computer && (!player.AiCapable || (!hasComputerCandidate && player.Id != nations.Count)))
+                    return "Human-only or non-contiguous selectable slots.";
                 if (computer) computerCount++;
                 else humanIndices.Add(nations.Count);
                 sourceSlots.Add(player.Id);
@@ -340,8 +331,7 @@ namespace Aoc.Simulation
                 colors.Add(ReadSourceColor(player));
                 starts.Add(assembly.Project(player.X,player.Y));
             }
-            if (humanIndices.Count==0 || nations.Count<2 || humanIndices.Count<2 && !experimentalSlots)
-                return "At least one local player and two admitted participants are required (single selectable slot requires explicit preview).";
+            if (humanIndices.Count < 2) return "Fewer than two selectable local players.";
             if (!TryPreviewTeams(relationRows,experimentalTeams,out var teams,sourceSlots))
                 return "Non-default native relations require explicit interpretation or experimental team grouping.";
             foreach (var site in assembly.Source.Settlements)
@@ -379,13 +369,195 @@ namespace Aoc.Simulation
             }
             plan = new NativeMatchPlan(assembly,new ClassicMatchOptions(nations,victoryRule,teams:teams,victoryLimit:victoryLimit),
                 codes,starts.ToArray(),colors.ToArray());
-            plan.Season=season;
             plan.HasMixedHomePreview=mixedHome;
             plan.ComputerOnlyPreviewCount=computerCount;
-            plan.HumanOnlyPreviewCount=humanOnlyCount;
-            plan.HasSparseSlotPreview=sparseSlots;
             plan.previewLandmarkIds=landmarkIds;
             return null;
+        }
+
+        /// <summary>Admit locally installed scenarios under explicit engine compatibility policies.
+        /// Source maps and metadata remain immutable; original scripts are not executed.</summary>
+        public static string ReviewLocalScenarioCompatibility(NativeWorldAssembly assembly, NativeScenarioMetadata scenario,
+            out NativeMatchPlan plan, int localSourceSlot=0)
+        {
+            plan=null;
+            if (assembly==null || scenario==null) return "Missing verified source.";
+            if (assembly.Source.Width!=scenario.Width || assembly.Source.Height!=scenario.Height)
+                return "Scenario and authored world dimensions do not match.";
+            if (!TryPreviewVictory(scenario.GameProperties,true,out var victory,out int limit))
+                return "Unsupported scenario victory rule or threshold.";
+            if (!scenario.GameProperties.TryGetValue("season",out string rawSeason) ||
+                !Enum.TryParse<WorldSeason>(rawSeason,true,out var season) ||
+                !Enum.IsDefined(typeof(WorldSeason),season) ||
+                !string.Equals(rawSeason,season.ToString(),StringComparison.OrdinalIgnoreCase))
+                return "Unsupported scenario season.";
+
+            var notes=new List<string> {
+                "Uses the installed map, engine AI and engine victory rules; original scripts, bonus grants and interface modes are not executed."
+            };
+            var selectable=new List<NativePlayerDeclaration>();
+            int aiSlots=0;
+            foreach (var player in scenario.Players)
+                if (player.HumanCapable) { selectable.Add(player); if (player.AiCapable) aiSlots++; }
+            if ((uint)localSourceSlot>=(uint)selectable.Count) return "Selected local slot is unavailable.";
+            var participants=new List<NativePlayerDeclaration>(selectable);
+            // Reserve every selectable slot before considering additional computer owners.
+            foreach (var player in scenario.Players)
+                if (participants.Count<Match.MaximumPlayers && player.Id<14 && player.Control=="Computer" &&
+                    (HasOwnedNativeHall(assembly,player.Id+1) || (player.Race=="Gaul" || player.Race=="Roman") &&
+                        TryCompatibilityArmy(assembly,player.Id+1,out _)))
+                    participants.Add(player);
+            if (participants.Count<2) return "Fewer than two represented scenario participants.";
+            var local=participants[localSourceSlot];
+            participants.RemoveAt(localSourceSlot);
+            participants.Insert(0,local);
+            var nations=new List<Civilization>();
+            var codes=new List<int>();
+            var starts=new List<Position>();
+            var colors=new List<int>();
+            var homeIds=new List<int>();
+            var difficulties=new List<ClassicAiDifficulty>();
+            var sourceSlots=new List<int>();
+            var rows=new List<string>();
+            int missingHomes=0, multipleHomes=0, mixedHomes=0;
+
+            foreach (var site in assembly.Source.Settlements)
+            {
+                if (Match.TryNativeSettlementKind(site.PrimaryClass,out _))
+                {
+                    if (!assembly.AnchorId(site.Id).HasValue) return "Missing or ambiguous economic anchor: "+site.Id;
+                    if (!Match.ValidNativeEconomy(site)) return "Invalid native settlement inventory or capacity: "+site.Id;
+                }
+                else if (site.PrimaryClass.StartsWith("GShipyard",StringComparison.OrdinalIgnoreCase) ||
+                    site.PrimaryClass.StartsWith("RShipyard",StringComparison.OrdinalIgnoreCase))
+                    return "Unsupported native shipyard class.";
+            }
+
+            foreach (var player in participants)
+            {
+                int code=player.Id+1;
+                codes.Add(code); sourceSlots.Add(player.Id); colors.Add(ReadSourceColor(player));
+                player.Attributes.TryGetValue("relations",out string row);
+                rows.Add(row);
+                bool validStart=player.X>=0 && player.Y>=0 && player.X<assembly.Source.Width && player.Y<assembly.Source.Height;
+                Position start=validStart ? assembly.Project(player.X,player.Y) : default;
+                NativeSourceSettlement home=null;
+                Position homePosition=default;
+                long best=long.MaxValue;
+                int hallCount=0;
+                foreach (var site in assembly.Source.Settlements)
+                {
+                    if (site.Owner!=code || !IsNativeHall(site.PrimaryClass)) continue;
+                    if (!assembly.AnchorId(site.Id).HasValue ||
+                        !assembly.TryGetObject(assembly.AnchorId(site.Id).Value,out var anchor))
+                        return "Owned home anchor mismatch: "+site.Id;
+                    hallCount++;
+                    long distance=validStart ? start.DistanceSquared(anchor.Position) : 0;
+                    if (home==null || distance<best || distance==best && site.Id<home.Id)
+                    { home=site; homePosition=anchor.Position; best=distance; }
+                }
+
+                Civilization nation;
+                if (home!=null)
+                {
+                    nation=string.Equals(home.PrimaryClass,"RTownhall",StringComparison.OrdinalIgnoreCase)
+                        ? Civilization.Roman : Civilization.Gaul;
+                    if (!string.Equals(player.Race,nation.ToString(),StringComparison.OrdinalIgnoreCase)) mixedHomes++;
+                    if (hallCount>1) multipleHomes++;
+                    if (!validStart) start=homePosition;
+                }
+                else
+                {
+                    if (!TryCompatibilityArmy(assembly,code,out var armyStart))
+                        return "Player "+code+" has neither an authored fortress nor a supported starting army.";
+                    if (player.Race=="Roman") nation=Civilization.Roman;
+                    else if (player.Race=="Gaul") nation=Civilization.Gaul;
+                    else return "Unsupported player civilization without fortress: "+code;
+                    if (!validStart) start=armyStart;
+                    missingHomes++;
+                }
+                if (!validStart) notes.Add("Player "+code+": camera uses an authored asset because the declared start is outside the map.");
+                homeIds.Add(home?.Id ?? -1); starts.Add(start); nations.Add(nation);
+                // Numeric source difficulty is not decoded completely. Retain the engine's normal
+                // profile for unknown/default declarations rather than inventing resource bonuses.
+                player.Attributes.TryGetValue("difficulty",out var rawDifficulty);
+                difficulties.Add(rawDifficulty=="0" ? ClassicAiDifficulty.Easy :
+                    rawDifficulty=="2" ? ClassicAiDifficulty.Hard : ClassicAiDifficulty.Normal);
+            }
+
+            var neutralOwners=new HashSet<int>();
+            bool ReviewOwner(int? code)
+            {
+                if (!code.HasValue || code==15 || code==16 || codes.Contains(code.Value)) return true;
+                if (code.Value<0 || code.Value>=15) return false;
+                neutralOwners.Add(code.Value); return true;
+            }
+            foreach (var site in assembly.Source.Settlements)
+                if (!ReviewOwner(site.Owner)) return "Invalid native settlement owner.";
+            foreach (var obj in assembly.Objects)
+                if (!ReviewOwner(obj.Source.Owner)) return "Invalid native object owner.";
+
+            if (!TryPreviewTeams(rows,true,out var teams,sourceSlots))
+            {
+                teams=CompatibilityTeams(rows,sourceSlots);
+                notes.Add("Unresolved relation flags are not executed; only complete mutual 0x15 groups become allies.");
+            }
+            if (aiSlots<selectable.Count) notes.Add("Other human-only slots use local engine AI.");
+            if (participants.Count>selectable.Count) notes.Add("Additional computer participants with authored military assets: "+(participants.Count-selectable.Count)+".");
+            if (neutralOwners.Count>0) notes.Add("Unrepresented owner codes become neutral: "+neutralOwners.Count+". Supported independent guards are retained; unsupported units remain source records.");
+            if (multipleHomes>0) notes.Add("Multiple fortresses: the nearest authored fortress to each start is the primary home; all remain in the world.");
+            if (mixedHomes>0) notes.Add("Primary fortress architecture determines the recruitment nation when the declared race differs.");
+            if (missingHomes>0) notes.Add("Army-only starts remain active while they have military units; the town-hall loss timer begins only after owning a fortress.");
+            notes.Add("AI difficulty uses a provisional local profile (0 easy, 2 hard, other normal).");
+
+            plan=new NativeMatchPlan(assembly,new ClassicMatchOptions(nations,victory,teams:teams,
+                victoryLimit:limit,difficulties:difficulties),codes,starts.ToArray(),colors.ToArray());
+            plan.IsLocalCompatibility=true;
+            plan.Season=season;
+            plan.SelectableSourceSlotCount=selectable.Count;
+            plan.DeclaredAiSlotCount=aiSlots;
+            plan.ComputerOnlyPreviewCount=participants.Count-selectable.Count;
+            plan.compatibilityHomeIds=homeIds.ToArray();
+            plan.compatibilityNeutralOwners=neutralOwners;
+            plan.CompatibilityNotes=notes.AsReadOnly();
+            return null;
+        }
+
+        /// <summary>Recognize a supported authored military start, not a fabricated replacement army.</summary>
+        private static bool TryCompatibilityArmy(NativeWorldAssembly assembly,int owner,out Position start)
+        {
+            foreach (var obj in assembly.Objects)
+                if (obj.Role==NativeObjectRole.Unit && obj.Source.Owner==owner && obj.Source.HealthPercent!=0 &&
+                    obj.UnitClass.HasValue && ClassicCombat.CanAttack(obj.UnitClass.Value) &&
+                    Match.TryNativeUnitExperience(obj.Source,obj.UnitClass.Value,out _))
+                { start=obj.Position; return true; }
+            start=default; return false;
+        }
+
+        /// <summary>Preserve only symmetric, transitive alliance groups; otherwise use distinct teams.</summary>
+        private static List<int> CompatibilityTeams(IReadOnlyList<string> rows,IReadOnlyList<int> slots)
+        {
+            int count=rows.Count;
+            var teams=new List<int>();
+            var linked=new bool[count,count];
+            bool Allied(int i,int j) => rows[i]!=null && rows[i].Length==128 &&
+                rows[i].Substring(slots[j]*8,8)=="00000015";
+            for (int i=0;i<count;i++)
+                for (int j=0;j<count;j++)
+                    linked[i,j]=i==j || Allied(i,j) && Allied(j,i);
+            bool consistent=true;
+            for (int i=0;i<count;i++)
+                for (int j=0;j<count;j++)
+                    if (linked[i,j])
+                        for (int k=0;k<count;k++) if (linked[i,k]!=linked[j,k]) consistent=false;
+            for (int i=0;i<count;i++)
+            {
+                int first=0; while (!linked[i,first]) first++;
+                teams.Add(consistent ? first : i);
+            }
+            if (new HashSet<int>(teams).Count==1)
+                for (int i=0;i<count;i++) teams[i]=i;
+            return teams;
         }
 
         /// <summary>Read exact script names and bounded parameters. Non-elimination previews use provisional engine ratings, never native score parity.</summary>
@@ -552,7 +724,7 @@ namespace Aoc.Simulation
         {
             if (code.HasValue && owners.TryGetValue(code.Value,out owner)) return true;
             owner=-1;
-            return !code.HasValue || code==15 || code==16;
+            return !code.HasValue || code==15 || code==16 || IsCompatibilityNeutralOwner(code.Value);
         }
     }
 
@@ -589,7 +761,8 @@ namespace Aoc.Simulation
         /// <summary>Recognize only explicit neutral military owners and empty inventories, without inventing a playable faction.</summary>
         private void InitializeNativeGuard(NativePlacedObject obj)
         {
-            if (obj.Source.Owner != 15 && obj.Source.Owner != 16 || obj.Source.SettlementId.HasValue ||
+            if ((!obj.Source.Owner.HasValue || obj.Source.Owner != 15 && obj.Source.Owner != 16 &&
+                !NativePlan.IsCompatibilityNeutralOwner(obj.Source.Owner.Value)) || obj.Source.SettlementId.HasValue ||
                 !obj.UnitClass.HasValue || obj.Source.HealthPercent == 0 || nativeGuards.Count >= NativeGuardLimit ||
                 obj.Source.Attributes.TryGetValue("inventorysize",out string items) && items != "0") return;
             var cls = obj.UnitClass.Value;
@@ -843,7 +1016,7 @@ namespace Aoc.Simulation
             FindNativeHomes(plan);
             return new Match(null,0,true,plan.Assembly.CreateFineNavigation(),null,false,plan.Assembly.World,
                 initialUnitCapacity:Math.Max(256,plan.Assembly.Objects.Count),fogOfWar:fogOfWar,
-                environment:environment ?? new WorldEnvironment(0,plan.Season,WeatherMode.Clear,false),classicRules:true,matchOptions:plan.Options,nativePlan:plan);
+                environment:environment ?? (plan.IsLocalCompatibility ? new WorldEnvironment(0,plan.Season) : null),classicRules:true,matchOptions:plan.Options,nativePlan:plan);
         }
 
         /// <summary>Recognize economic settlements, not generic object containers.</summary>
@@ -874,10 +1047,13 @@ namespace Aoc.Simulation
                 if (!ValidNativeEconomy(source))
                     throw new InvalidOperationException("Invalid authored inventory or capacity for native site "+source.Id);
                 if (owner<0 || kind!=SettlementKind.Fortress) continue;
+                if (plan.IsLocalCompatibility && source.Id!=plan.CompatibilityHomeId(owner)) continue;
                 if (homes[owner]!=null) throw new InvalidOperationException("Multiple authored homes need a source start policy.");
                 homes[owner]=source;
             }
-            foreach (var home in homes) if (home==null) throw new InvalidOperationException("Selected source owner has no town hall.");
+            for (int i=0;i<homes.Length;i++)
+                if (homes[i]==null && (!plan.IsLocalCompatibility || plan.CompatibilityHomeId(i)>=0))
+                    throw new InvalidOperationException("Selected source owner has no town hall.");
             return homes;
         }
 
@@ -885,7 +1061,8 @@ namespace Aoc.Simulation
         private void InitializeNativeSettlements(NativeMatchPlan plan)
         {
             var homes=FindNativeHomes(plan);
-            for (int i=0;i<homes.Length;i++) { AddNativeSettlement(plan,homes[i],i); homeSites[i]=settlements.Count-1; }
+            for (int i=0;i<homes.Length;i++)
+                if (homes[i]!=null) { AddNativeSettlement(plan,homes[i],i); homeSites[i]=settlements.Count-1; }
             foreach (var source in plan.Assembly.Source.Settlements)
                 if (!nativeSites.ContainsKey(source.Id) && TryNativeSettlementKind(source.PrimaryClass,out _))
                     AddNativeSettlement(plan,source,-1);
@@ -919,7 +1096,12 @@ namespace Aoc.Simulation
             shipyardStructures=new int[settlements.Count]; Array.Fill(shipyardStructures,-1);
             settlementCenters=new int[settlements.Count]; Array.Fill(settlementCenters,-1);
             for (int i=0;i<settlements.Count;i++) for (int j=0;j<ClassicResearch.ServiceCount;j++) serviceStructures[i,j]=-1;
-            if (plan.ExperimentalWaterEnabled)
+            bool needsWater=plan.ExperimentalWaterEnabled;
+            if (plan.IsLocalCompatibility && !needsWater)
+                foreach (var obj in plan.Assembly.Objects)
+                    if (obj.Role==NativeObjectRole.Unit && obj.UnitClass.HasValue && IsWaterUnit(obj.UnitClass.Value))
+                    { needsWater=true; break; }
+            if (needsWater)
                 waterNavigation=plan.Assembly.CreateFineWaterNavigation(out nativeWaterRegions);
             var sourceCaves=new List<NativePlacedObject>();
             foreach (var obj in plan.Assembly.Objects)

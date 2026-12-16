@@ -34,7 +34,6 @@
     <Compile Include="../../Assets/Tests/EditMode/WorldScalabilityTests.cs" Link="Tests/WorldScalabilityTests.cs" />
     <Compile Include="../../Assets/Tests/EditMode/ProceduralTerrainTests.cs" Link="Tests/ProceduralTerrainTests.cs" />
     <Compile Include="../../Assets/Tests/EditMode/ClassicMapTests.cs" Link="Tests/ClassicMapTests.cs" />
-    <Compile Include="../../Assets/Tests/EditMode/AuthoredMapRecipeTests.cs" Link="Tests/AuthoredMapRecipeTests.cs" />
     <Compile Include="../../Assets/Tests/EditMode/WorldVegetationTests.cs" Link="Tests/WorldVegetationTests.cs" />
     <Compile Include="../../Assets/Tests/EditMode/WorldHydrologyTests.cs" Link="Tests/WorldHydrologyTests.cs" />
     <Compile Include="../../Assets/Tests/EditMode/WorldSettlementsTests.cs" Link="Tests/WorldSettlementsTests.cs" />

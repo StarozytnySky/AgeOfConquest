@@ -507,6 +507,116 @@ namespace Aoc.Tests
         }
 
 
+        /// <summary>Compatibility admits ordinary local scenario policies without relaxing the strict review.</summary>
+        [Test]
+        public void LocalScenarioCompatibilityAdmitsEmptyEliminationThresholdAndSelectsSourcePlayer()
+        {
+            var files=LocalEliminationFiles();
+            var game=System.Xml.Linq.XElement.Parse(System.Text.Encoding.UTF8.GetString(files["game.xml"]));
+            game.Element("properties").SetAttributeValue("victory_threshold","");
+            files["game.xml"]=System.Text.Encoding.UTF8.GetBytes(game.ToString());
+            var player=System.Xml.Linq.XElement.Parse(System.Text.Encoding.UTF8.GetString(files["player1.xml"]));
+            player.SetAttributeValue("AI","LOCAL_PROFILE");
+            player.SetAttributeValue("difficulty","0");
+            files["player1.xml"]=System.Text.Encoding.UTF8.GetBytes(player.ToString());
+            // Owner 0 is not a playable participant and is explicitly neutralized.
+            var objects=System.Xml.Linq.XElement.Parse(System.Text.Encoding.UTF8.GetString(files["map.obj.xml"]));
+            objects.Add(System.Xml.Linq.XElement.Parse("<scriptobj class='GArcher' num='40' player='0' x='4000' y='4000' inventorysize='0'/>"));
+            files["map.obj.xml"]=System.Text.Encoding.UTF8.GetBytes(objects.ToString());
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],4,2));
+            var metadata=NativeScenarioMetadata.Load(8192,8192,n=>files[n]);
+            Assert.That(NativeMatchPlan.ReviewLocalEliminationPreview(assembly,metadata,out _),Is.Not.Null);
+            Assert.That(NativeMatchPlan.ReviewLocalScenarioCompatibility(assembly,metadata,out var plan,1),Is.Null);
+            Assert.That(plan.IsLocalCompatibility,Is.True);
+            Assert.That(plan.SourceOwnerCodeAt(0),Is.EqualTo(2));
+            Assert.That(plan.SelectableSourceSlotCount,Is.EqualTo(2));
+            Assert.That(plan.Options.DifficultyAt(0),Is.EqualTo(ClassicAiDifficulty.Easy));
+            Assert.That(plan.TryResolveOwner(0,out int neutral),Is.True);
+            Assert.That(neutral,Is.EqualTo(-1));
+            Assert.That(plan.TryResolveOwner(14,out _),Is.False);
+            var composed=plan.WithExperimentalAccessPoints(new Dictionary<int,int[]> {
+                {20,Array.Empty<int>()}, {21,Array.Empty<int>()}, {22,Array.Empty<int>()}
+            });
+            Assert.That(composed.IsLocalCompatibility,Is.True);
+            Assert.That(composed.CompatibilityNotes,Is.EqualTo(plan.CompatibilityNotes));
+            Assert.That(composed.TryResolveOwner(0,out neutral),Is.True);
+            Assert.That(neutral,Is.EqualTo(-1));
+            using var match=Match.CreateAuthored(composed);
+            Assert.That(match.NativeGuardCount,Is.EqualTo(1));
+            Assert.That(match.SettlementAt(match.HomeSettlement(0)).Position,Is.EqualTo(assembly.Project(6000,6000)));
+        }
+
+        /// <summary>Multiple owned fortresses remain present; the nearest one becomes the primary home.</summary>
+        [Test]
+        public void LocalScenarioCompatibilityPreservesMultipleFortressesAndUsesPrimaryArchitecture()
+        {
+            var files=LocalEliminationFiles();
+            var objects=System.Xml.Linq.XElement.Parse(System.Text.Encoding.UTF8.GetString(files["map.obj.xml"]));
+            objects.Add(System.Xml.Linq.XElement.Parse("<settlement id='29' player='1' classoffirstbuilding='GTownhall'><scriptobj class='GTownhall' num='40' x='2600' y='2600'/></settlement>"));
+            files["map.obj.xml"]=System.Text.Encoding.UTF8.GetBytes(objects.ToString());
+            var player=System.Xml.Linq.XElement.Parse(System.Text.Encoding.UTF8.GetString(files["player0.xml"]));
+            player.SetAttributeValue("startx",2600);
+            player.SetAttributeValue("starty",2600);
+            player.SetAttributeValue("control","Human");
+            files["player0.xml"]=System.Text.Encoding.UTF8.GetBytes(player.ToString());
+            var game=System.Xml.Linq.XElement.Parse(System.Text.Encoding.UTF8.GetString(files["game.xml"]));
+            game.Element("properties").SetAttributeValue("season","winter");
+            game.Element("properties").SetAttributeValue("victory_condition","4 Time limit (score)");
+            game.Element("properties").SetAttributeValue("victory_threshold","1200");
+            files["game.xml"]=System.Text.Encoding.UTF8.GetBytes(game.ToString());
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],4,3));
+            var metadata=NativeScenarioMetadata.Load(8192,8192,n=>files[n]);
+            Assert.That(NativeMatchPlan.ReviewLocalScenarioCompatibility(assembly,metadata,out var plan),Is.Null);
+            Assert.That(plan.DeclaredAiSlotCount,Is.EqualTo(1));
+            Assert.That(plan.Options.NationAt(0),Is.EqualTo(Civilization.Gaul));
+            Assert.That(plan.Options.VictoryRule,Is.EqualTo(ClassicVictoryRule.TimeLimitScore));
+            Assert.That(plan.Options.VictoryLimit,Is.EqualTo(1200));
+            Assert.That(plan.Season,Is.EqualTo(WorldSeason.Winter));
+            using var match=Match.CreateAuthored(plan);
+            Assert.That(match.SettlementCount,Is.EqualTo(3));
+            Assert.That(match.NativeSettlementSourceId(match.HomeSettlement(0)),Is.EqualTo(29));
+            Assert.That(match.Environment.Season,Is.EqualTo(WorldSeason.Winter));
+            Assert.That(match.TryGetNativeBinding(20,out _),Is.True);
+        }
+
+        /// <summary>An authored army-only player has no artificial fortress or premature elimination timer.</summary>
+        [Test]
+        public void LocalScenarioCompatibilitySupportsAnArmyOnlyStart()
+        {
+            var files=LocalEliminationFiles();
+            var objects=System.Xml.Linq.XElement.Parse(System.Text.Encoding.UTF8.GetString(files["map.obj.xml"]));
+            foreach (var site in objects.Elements("settlement"))
+                if ((string)site.Attribute("player")=="1") site.SetAttributeValue("player",15);
+            objects.Add(System.Xml.Linq.XElement.Parse("<scriptobj class='RArcher' num='40' player='1' x='4000' y='4000' inventorysize='0'/>"));
+            files["map.obj.xml"]=System.Text.Encoding.UTF8.GetBytes(objects.ToString());
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],4,2));
+            var metadata=NativeScenarioMetadata.Load(8192,8192,n=>files[n]);
+            Assert.That(NativeMatchPlan.ReviewLocalScenarioCompatibility(assembly,metadata,out var plan),Is.Null);
+            using var match=Match.CreateAuthored(plan);
+            Assert.That(match.HomeSettlement(0),Is.EqualTo(-1));
+            Assert.That(match.LivingCount(0),Is.EqualTo(1));
+            for (int tick=0;tick<Match.TicksPerSecond+1;tick++) match.Step();
+            Assert.That(match.EliminationSecondsRemaining(0),Is.EqualTo(-1));
+            Assert.That(match.IsEliminated(0),Is.False);
+            Assert.That(match.Result,Is.EqualTo(MatchResult.Running));
+        }
+
+        /// <summary>Compatibility does not admit an unknown rule, season or malformed threshold.</summary>
+        [TestCase("victory_condition","Unrecognized")]
+        [TestCase("season","Unrecognized")]
+        [TestCase("victory_threshold","invalid")]
+        public void LocalScenarioCompatibilityRejectsUnknownGameProperties(string property,string value)
+        {
+            var files=LocalEliminationFiles();
+            var game=System.Xml.Linq.XElement.Parse(System.Text.Encoding.UTF8.GetString(files["game.xml"]));
+            game.Element("properties").SetAttributeValue(property,value);
+            files["game.xml"]=System.Text.Encoding.UTF8.GetBytes(game.ToString());
+            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],3,2));
+            var metadata=NativeScenarioMetadata.Load(8192,8192,n=>files[n]);
+            Assert.That(NativeMatchPlan.ReviewLocalScenarioCompatibility(assembly,metadata,out var plan),Is.Not.Null);
+            Assert.That(plan,Is.Null);
+        }
+
         /// <summary>A projected edge may fall into a blocked neighboring row. Only the free source cell may repair it.</summary>
         [TestCase(1,false)]
         [TestCase(15,false)]
@@ -709,42 +819,6 @@ namespace Aoc.Tests
             Assert.That(point,Is.EqualTo(assembly.Project(6000,6000)));
         }
 
-
-        /// <summary>Human-only declarations require an explicit local AI override, with original owners retained.</summary>
-        [Test]
-        public void HumanOnlySlotsRequireExplicitLocalPreview()
-        {
-            var files=LocalEliminationFiles();
-            string xml=System.Text.Encoding.UTF8.GetString(files["player1.xml"]).Replace("control=\"Both\"","control=\"Human\"");
-            files["player1.xml"]=System.Text.Encoding.UTF8.GetBytes(xml);
-            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],3,2));
-            var metadata=NativeScenarioMetadata.Load(8192,8192,n=>files[n]);
-            Assert.That(NativeMatchPlan.ReviewLocalEliminationPreview(assembly,metadata,out var _),Is.Not.Null);
-            Assert.That(NativeMatchPlan.ReviewLocalEliminationPreview(assembly,metadata,out var plan,1,experimentalSlots:true),Is.Null);
-            Assert.That(plan.HumanOnlyPreviewCount,Is.EqualTo(1));
-            Assert.That(plan.SourceOwnerCodeAt(0),Is.EqualTo(2));
-        }
-
-        /// <summary>Non-contiguous declared player identities are preserved only under the explicit slot policy.</summary>
-        [Test]
-        public void SparseSlotsKeepSourceOwnerIdentity()
-        {
-            var files=LocalEliminationFiles();
-            var active=System.Xml.Linq.XElement.Parse(System.Text.Encoding.UTF8.GetString(files["player1.xml"]));
-            active.SetAttributeValue("id",2);
-            active.SetAttributeValue("relations",new string('0',22)+"35"+new string('0',104));
-            files["player2.xml"]=System.Text.Encoding.UTF8.GetBytes(active.ToString());
-            active.SetAttributeValue("id",1);
-            active.SetAttributeValue("control","None");
-            files["player1.xml"]=System.Text.Encoding.UTF8.GetBytes(active.ToString());
-            files["map.obj.xml"]=System.Text.Encoding.UTF8.GetBytes(System.Text.Encoding.UTF8.GetString(files["map.obj.xml"]).Replace("player=\"2\"","player=\"3\""));
-            var assembly=new NativeWorldAssembly(NativeWorldSource.Load(8192,8192,n=>files[n],3,2));
-            var metadata=NativeScenarioMetadata.Load(8192,8192,n=>files[n]);
-            Assert.That(NativeMatchPlan.ReviewLocalEliminationPreview(assembly,metadata,out var _),Is.Not.Null);
-            Assert.That(NativeMatchPlan.ReviewLocalEliminationPreview(assembly,metadata,out var plan,1,experimentalSlots:true),Is.Null);
-            Assert.That(plan.HasSparseSlotPreview,Is.True);
-            Assert.That(plan.SourceOwnerCodeAt(0),Is.EqualTo(3));
-        }
 
         /// <summary>Local slot selection remaps nation, owner and start without modifying source coordinates.</summary>
         [Test]

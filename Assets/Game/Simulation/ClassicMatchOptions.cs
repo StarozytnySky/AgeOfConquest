@@ -144,12 +144,27 @@ namespace Aoc.Simulation
             return mask;
         }
         private int[] homeSites, eliminationRemaining, militaryCounts;
-        private bool[] eliminated, hasTownHall;
+        private bool[] eliminated, hasTownHall, everOwnedTownHall;
         public int PlayerCount => nations.Length;
         public ClassicVictoryRule VictoryRule { get; private set; }
         public int TotalLivingCount { get { int total = 0; foreach (int count in living) total += count; return total; } }
         private bool ValidPlayer(int player) => (uint)player < PlayerCount;
-        public int HomeSettlement(int player) => ValidPlayer(player) ? homeSites[player] : -1;
+        public int HomeSettlement(int player)
+        {
+            if (!ValidPlayer(player)) return -1;
+            int home=homeSites[player];
+            if (NativePlan?.IsLocalCompatibility!=true || home>=0 && settlements[home].Owner==player) return home;
+            Position start=NativePlan.TryGetSourceStart(player,out var sourceStart) ? sourceStart : default;
+            int best=-1;
+            long distance=long.MaxValue;
+            for (int i=0;i<settlements.Count;i++)
+            {
+                if (settlements[i].Owner!=player || !IsTownHall(settlements[i].Kind)) continue;
+                long candidate=start.DistanceSquared(settlements[i].Position);
+                if (candidate<distance) { best=i; distance=candidate; }
+            }
+            return best;
+        }
         public bool IsEliminated(int player) => ValidPlayer(player) && eliminated[player];
         public int EliminationSecondsRemaining(int player) => ValidPlayer(player) ? eliminationRemaining[player] : -1;
         public int HostileMask(int player)
@@ -167,7 +182,7 @@ namespace Aoc.Simulation
             VictoryRule = options?.VictoryRule ?? ClassicVictoryRule.HomeCapture;
             SharedControl = options?.SharedControl ?? false; SharedSupport = options?.SharedSupport ?? false; SharedVision = options?.SharedVision ?? false; VictoryLimit = options?.VictoryLimit ?? 0; initialTeams = new int[PlayerCount];
             homeSites = new int[PlayerCount]; eliminationRemaining = new int[PlayerCount]; eliminated = new bool[PlayerCount];
-            hasTownHall = new bool[PlayerCount]; militaryCounts = new int[PlayerCount];
+            hasTownHall = new bool[PlayerCount]; everOwnedTownHall = new bool[PlayerCount]; militaryCounts = new int[PlayerCount];
             aiScouts = new int[PlayerCount]; aiDefenseTargets = new int[PlayerCount]; relations = new DiplomaticRelation[PlayerCount, PlayerCount];
             Array.Fill(homeSites, -1); Array.Fill(eliminationRemaining, -1); Array.Fill(aiScouts, -1); Array.Fill(aiDefenseTargets, -1);
             for (int i = 0; i < PlayerCount; i++)
@@ -209,7 +224,12 @@ namespace Aoc.Simulation
             for (int f = 0; f < PlayerCount; f++)
             {
                 if (eliminated[f]) continue;
-                if (hasTownHall[f]) { eliminationRemaining[f] = -1; continue; }
+                if (hasTownHall[f]) { everOwnedTownHall[f]=true; eliminationRemaining[f] = -1; continue; }
+                if (NativePlan?.IsLocalCompatibility==true && NativePlan.CompatibilityHomeId(f)<0 && !everOwnedTownHall[f])
+                {
+                    if (militaryCounts[f]==0) { eliminated[f]=true; eliminationRemaining[f]=0; }
+                    continue;
+                }
                 if (eliminationRemaining[f] < 0) eliminationRemaining[f] = EliminationTimeoutSeconds;
                 else eliminationRemaining[f]--;
                 if (militaryCounts[f] == 0 || eliminationRemaining[f] == 0) { eliminated[f] = true; eliminationRemaining[f] = 0; }

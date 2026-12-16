@@ -360,7 +360,7 @@ namespace Aoc.Frontend
         {
             if (Screen!=ShellScreen.Skirmish || plan==null) return;
             nativePlan=plan; nativeMapId=mapId; nativePreviewFog=fogOfWar; notice="";
-            ChangeScreen(ShellScreen.Loading,"Loading authored map...");
+            ChangeScreen(ShellScreen.Loading,"Loading original map...");
             StartCoroutine(LoadMatch());
         }
 

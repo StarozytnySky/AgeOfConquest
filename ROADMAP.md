@@ -1,19 +1,25 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.16.61.17 (authored custom map candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.7.16.61.18 (local scenario launch compatibility candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 
-## 0.6.7.16.61.17 — Authored map support (A01/A02/A05; existing Classic scope)
+## 0.6.7.16.61.18 — Local Scenario launch compatibility (correction)
 
-| Work | State |
-|---|---|
-| A01 — Independent authored map schema | Source candidate: fixed 16×16 tile layout, bounded schema, exact player starts, stocks, deterministic grid encoding, connectivity checks. |
-| A02 — Catalog and custom-map selection | Source candidate: nine original AOC maps, user-owned JSON folder, coexistence with local catalogs, transparent per-map rejection, existing single Start action. |
-| A05 — Match plan and environment | Source candidate: declared seasons propagate; explicit opt-in local AI for human-only/sparse slots and preserved source owner IDs; strict unsupported rules still rejected. |
-| A03/A04 — Project-authored settlement template | Source candidate: own fixed service layout, source-grid footprints and validated access points, optional built-in material fallback. No native footprint parity asserted. |
-| A06/V02/V03 — Runtime acceptance | Open: validate each map in Unity, combat/nav/economy and visual behavior, and performance at target population. |
+The .61.17 authored recipe-map package is fully reverted. No new maps are added. Existing locally installed strategic scenarios continue through the verified source loader; strict admission is retained and a default-on, independently labeled compatibility fallback is added.
 
-Nine new levels are wholly original Age of Conquest designs; no additional existing-game map levels were reproduced or distributed. Existing local catalog admission is still conditional and the original map audit is not declared complete. 363/363 Python cases passed in 40 suites; 11 NUnit cases authored, not executed. See `docs/AOC_CUSTOM_MAPS.md` and `docs/ck/CK-0.6.7.16.61.17_AUTHORED_MAPS_CHECKPOINT.md`.
+| Scope | Implementation | Verification |
+|---|---|---|
+| Roll back .61.17 custom recipe maps/menu | Complete | Version-to-version patch checks |
+| Empty elimination thresholds, known score/time rules and seasons | Source implemented | Synthetic NUnit cases authored, not run |
+| Selectable human-only slots, computer participants and local AI | Source implemented | Synthetic NUnit cases authored, not run |
+| Multiple/mixed fortress homes and army-only starts | Source implemented | Synthetic NUnit cases authored, not run |
+| Extra source owners and confirmed mutual teams | Source implemented with provisional policies | Runtime review required |
+| Source integrity, optional packs and one Start button | Existing integrity checks retained; compatibility policy composed | 360/360 existing Python tooling tests passed |
+| All 22 cataloged strategic scenarios | Prior metadata audit: 8 strict candidates, 14 with blockers; generic fallback addresses known policy categories | 0/22 newly runtime-verified; full Unity launch/playtest required |
+
+Known limits: engine AI, score and relations are provisional; source scripts, bonus grants and custom UI semantics are not executed. Invalid source records still block launch. No native level layouts or art are included or recreated. Adventure and HD remain deferred; no change to the prior gameplay audit status.
+
+See `docs/ck/CK-0.6.7.16.61.18_LOCAL_SCENARIO_COMPATIBILITY_CHECKPOINT.md`.
 
 ## 0.6.7.16.61.16 — Reported gameplay repairs (existing scope)
 
