@@ -1146,6 +1146,17 @@ namespace Aoc.Tests
                 new Position(slotX,0),default,new Position(16384,0)),Is.EqualTo(expected));
         }
 
+        /// <summary>Only small forward overshoots may wait for a moving formation slot.</summary>
+        [TestCase(400, 0, true)]
+        [TestCase(-400, 0, false)]
+        [TestCase(1000, 0, false)]
+        [TestCase(400, 500, false)]
+        public void FormationSlotOvershootIsLocal(int x, int z, bool expected)
+        {
+            Assert.That(Match.AheadOfMarchSlot(new Position(x, z), default,
+                new Position(HeroFormationGeometry.HeadingScale, 0), 700), Is.EqualTo(expected));
+        }
+
         /// <summary>Legacy and isolated benchmarks do not allocate or execute squad gameplay.</summary>
         [Test]
         public void LegacyAndBenchmarkRemainIndependent()

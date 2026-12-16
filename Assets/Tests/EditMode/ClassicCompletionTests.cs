@@ -62,6 +62,21 @@ namespace Aoc.Tests
             Assert.That(chunkSum, Is.EqualTo(first.LivingCount(0)));
         }
 
+        /// <summary>Independent selected soldiers do not wait for unrelated distant soldiers at the entrance.</summary>
+        [Test]
+        public void IndependentCaveJourneysDoNotWaitForStragglers()
+        {
+            using var probe = new Match(classicRules: true);
+            Position entrance = probe.UnitAt(1).Position;
+            using var match = new Match(classicRules: true, matchOptions: LinkedCaves(entrance));
+            UnitState far = match.UnitAt(2);
+            Assert.That(far.Position.DistanceSquared(entrance), Is.GreaterThan(1000L * 1000));
+            Assert.That(match.QueueCaveTravel(0, new[] { match.UnitAt(1).Id, far.Id }, 0), Is.True);
+            match.Step();
+            Assert.That(match.UnitAt(1).Position.DistanceSquared(entrance), Is.GreaterThan(20000L * 20000));
+            Assert.That(match.UnitAt(2).Position.DistanceSquared(entrance), Is.LessThan(20000L * 20000));
+        }
+
         /// <summary>Replace a pending cave journey before the entrance without teleporting the cancelled member.</summary>
         [Test]
         public void CaveTravelCanBeCancelledByMove()

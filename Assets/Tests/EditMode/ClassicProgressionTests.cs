@@ -91,6 +91,59 @@ namespace Aoc.Tests
             Assert.That(match.EffectiveLevel(store[1]), Is.EqualTo(1));
         }
 
+        /// <summary>Nation-specific borrowed experience remains bounded and reversible.</summary>
+        [TestCase(Civilization.Gaul, 180)]
+        [TestCase(Civilization.Roman, 266)]
+        public void CandidateNationExperienceShare(Civilization nation, int expected)
+        {
+            Assert.That(ClassicProgression.EffectiveExperience(0, 720, nation), Is.EqualTo(expected));
+            Assert.That(ClassicProgression.EffectiveExperience(0, 0, nation), Is.Zero);
+        }
+
+        /// <summary>Documented standing line bonus and block defense use the candidate damage model.</summary>
+        [Test]
+        public void StandingFormationDamageModel()
+        {
+            var attacker = State(ClassicUnitClass.GSwordsman, 1, 250);
+            var defender = State(ClassicUnitClass.GSpearman, 2, 300);
+            int normal = ClassicCombat.EquippedDamage(attacker, defender, 1, 1);
+            Assert.That(ClassicCombat.EquippedDamage(attacker, defender, 1, 1, attackFormation: HeroFormation.Line),
+                Is.EqualTo(normal * 150 / 100));
+            Assert.That(ClassicCombat.EquippedDamage(attacker, defender, 1, 1, defenseFormation: HeroFormation.Block),
+                Is.LessThan(normal));
+            Assert.That(ClassicCombat.EquippedDamage(attacker, defender, 1, 1, attackFormation: HeroFormation.HorseWings),
+                Is.EqualTo(normal));
+        }
+
+        /// <summary>Unassigned soldiers never receive a standing formation bonus.</summary>
+        [Test]
+        public void IndependentStandingUnitHasNoFormationBonus()
+        {
+            using var match = new Match(classicRules: true);
+            UnitState member = match.UnitAt(1);
+            member.TacticalMode = TacticalOrderMode.StandGround;
+            member.Destination = member.Position;
+            Assert.That(match.ActiveStandingFormation(member), Is.Null);
+        }
+
+        /// <summary>Assembled followers receive the candidate bonus; independent orders remove it.</summary>
+        [Test]
+        public void StandingFormationRequiresFollowingAndAssembly()
+        {
+            using var match = new Match(classicRules: true);
+            match.QueueHeroAttach(0, 0, new[] { 1 });
+            match.QueueHeroFormation(0, 0, HeroFormation.Line);
+            for (int tick = 0; tick < 200; tick++)
+            {
+                match.Step();
+                if (match.ActiveStandingFormation(match.UnitAt(1)) == HeroFormation.Line) break;
+            }
+            Assert.That(match.ActiveStandingFormation(match.UnitAt(1)), Is.EqualTo(HeroFormation.Line));
+            match.QueueMove(0, 1, match.UnitAt(1).Position);
+            match.Step();
+            Assert.That(match.ActiveStandingFormation(match.UnitAt(1)), Is.Null);
+        }
+
         /// <summary>Defense determines the upper endpoint of the documented twenty-level damage band.</summary>
         [TestCase(30, 1, 16)]
         [TestCase(7, 1, 16)]

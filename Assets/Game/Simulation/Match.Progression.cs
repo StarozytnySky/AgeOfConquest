@@ -209,8 +209,23 @@ namespace Aoc.Simulation
             int xp = unit.Experience + unit.ItemExperience;
             int commander = heroSquads.Commander(unit.Id);
             if (commander >= 0 && TryGetUnit(commander, out UnitState hero) && hero.Alive && hero.Faction == unit.Faction && hero.ClassId == ClassicUnitClass.Hero)
-                xp = ClassicProgression.EffectiveExperience(xp, hero.Experience);
+                xp = ClassicProgression.EffectiveExperience(xp, hero.Experience, NationOf(hero.Faction));
             return Math.Min(ClassicProgression.MaximumLevel, ClassicProgression.Level(xp) + unit.ItemLevel);
+        }
+
+        /// <summary>Apply standing formation bonuses only to nearby, assembled, following field soldiers.
+        /// This is a conservative candidate readiness rule, not the native engine's recovered slot test.</summary>
+        internal HeroFormation? ActiveStandingFormation(UnitState unit)
+        {
+            if (!ClassicRules || !unit.OnField || unit.TacticalMode != TacticalOrderMode.StandGround ||
+                !unit.Position.Equals(unit.Destination) || !followingMembers.Contains(unit.Id)) return null;
+            int commander = heroSquads.Commander(unit.Id);
+            if (commander < 0 || dirtyHeroFormations.Contains(commander) ||
+                !TryGetUnit(commander, out UnitState hero) || !hero.OnField || hero.Faction != unit.Faction ||
+                !hero.Position.Equals(hero.Destination) ||
+                (hero.TacticalMode != TacticalOrderMode.None && hero.TacticalMode != TacticalOrderMode.StandGround) ||
+                unit.Position.DistanceSquared(hero.Position) > 24000L * 24000) return null;
+            return heroSquads.Find(commander)?.Formation;
         }
 
         /// <summary>Prepare reusable per-tick arrays only for classic matches, before any direct attacks.</summary>
@@ -244,7 +259,8 @@ namespace Aoc.Simulation
         private void RecordClassicStrike(int attackerSlot, ref UnitState attacker, int targetSlot, UnitState target)
         {
             var flags = ClassicSpecialities.For(target.ClassId);
-            int hit = ClassicCombat.EquippedDamage(attacker, target, EffectiveLevel(attacker), EffectiveLevel(target), BloodlustActive);
+            int hit = ClassicCombat.EquippedDamage(attacker, target, EffectiveLevel(attacker), EffectiveLevel(target),
+                BloodlustActive, ActiveStandingFormation(attacker), ActiveStandingFormation(target));
             hit = ClassicSpecialities.StrikeDamage(attacker, target, hit, Tick);
             ClassicSpecialities.RecordStrike(ref attacker, target.Id, Tick);
             RecordArrowVisual(attacker, target);

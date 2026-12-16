@@ -1,3 +1,9 @@
+# Age of Conquest — 0.6.7.16.61.13 (Classic audit combat, formations and caves candidate)
+
+Apply over 0.6.7.16.61.12; preserve `LocalClassicArt`. Adds conservative standing formation damage bonuses, candidate nation-specific borrowed XP, local forward-overshoot handling, and independent/army cave travel. No new art export required. See [checkpoint](docs/ck/CK-0.6.7.16.61.13_AUDIT_COMBAT_FORMATIONS_CAVES_CHECKPOINT.md). Runtime acceptance remains open.
+
+## Previous candidate — 0.6.7.16.61.12
+
 # Age of Conquest — 0.6.7.16.61.12 (Classic audit remediation candidate)
 
 Apply over 0.6.7.16.61.11; preserve `LocalClassicArt`. Fixes ruin picking and army preservation, neutral HUD diagnostic labels, ranged-wings command access and automatic outpost dispatch. Refresh `hud` with the local art manager for the new ruin portrait. See [checkpoint](docs/ck/CK-0.6.7.16.61.12_AUDIT_HUD_RUINS_TRIBUTE_CHECKPOINT.md). Unity/.NET and final acceptance remain open.

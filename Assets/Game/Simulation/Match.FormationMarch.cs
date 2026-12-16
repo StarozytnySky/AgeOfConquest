@@ -107,6 +107,16 @@ namespace Aoc.Simulation
             return slotForward>0 && memberForward<0;
         }
 
+        /// <summary>Identify a nearby follower ahead of its assigned moving slot, with little lateral deviation.</summary>
+        internal static bool AheadOfMarchSlot(Position member, Position slot, Position heading, int tolerance)
+        {
+            long x = (long)member.X - slot.X, z = (long)member.Z - slot.Z;
+            long limit = (long)tolerance * HeroFormationGeometry.HeadingScale;
+            long forward = x * heading.X + z * heading.Z;
+            long lateral = x * heading.Z - z * heading.X;
+            return forward > 0 && forward <= limit && Math.Abs(lateral) <= limit / 2;
+        }
+
         /// <summary>Keep a moving formation without making the commander wait for exact slot assembly.
         /// Followers steer independently where the local formation slot is obstructed.
         /// A modest march-speed reserve allows slower members to catch up on clear ground.</summary>
@@ -174,6 +184,12 @@ namespace Aoc.Simulation
                     // A nearby follower keeps the local march pace instead of sprinting
                     // to every slightly rotated slot. Distant members retain catch-up speed.
                     int tolerance = Math.Max(1, LocalAvoidance.ClassicRadius(member, NativePlan != null));
+                    // A small forward overshoot should be absorbed by the moving slot, not a U-turn.
+                    if (AheadOfMarchSlot(member.Position, destination, march.Heading, tolerance))
+                    {
+                        movementInput[slot] = new MovementInput { From = member.Position, To = member.Position, Speed = 0 };
+                        continue;
+                    }
                     if (member.Position.DistanceSquared(destination) <= (long)tolerance * tolerance)
                         speed = Math.Min(speed, Math.Max(1, movementInput[leaderSlot].Speed));
                     Position step = MovementKernel.Advance(new MovementInput

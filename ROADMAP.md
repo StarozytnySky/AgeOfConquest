@@ -1,7 +1,21 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.16.61.12 (Classic audit HUD, ruins and tribute candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.7.16.61.13 (Classic audit combat, formations and caves candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
+
+## 0.6.7.16.61.13 — Existing Classic audit remediation II
+
+Fixed roadmap scope unchanged. Previous seven audit findings remain at their .61.12 candidate statuses. Four additional findings have source changes (11/28 findings touched, none newly runtime-accepted).
+
+| Finding | Current status |
+|---|---|
+| COM-01 | Standing Line attack +50% and Block typed defense +100% candidate from source descriptions; exact native formula, wing/pierce/range fields and slot readiness still open |
+| COM-02 | Bounded local forward-overshoot correction; 10/25/50-member march, turns and congestion still open |
+| COM-03 | Candidate nation-dependent reversible borrowed XP (Gaul 25, Roman 37); native meaning of heroarmyexpgain still open |
+| SPC-03 | Separate independent cave journeys and selected hero-army plans, bounded entrance tolerance and leader cancellation guard; native holder/advance sequence, interrupted plans and exit placement still open |
+| COM-04, COM-05 and remaining 15 untouched findings | No new implementation in this release; retain original audit status |
+
+360/360 Python tooling tests passed in 39 suites; ten NUnit cases authored, not run. No changes to original art, LocalArtFix, benchmark thresholds or deferred Adventure/HD scope. See `docs/ck/CK-0.6.7.16.61.13_AUDIT_COMBAT_FORMATIONS_CAVES_CHECKPOINT.md`. C# compilation, new NUnit cases and paired playtests remain required.
 
 ## 0.6.7.16.61.12 — Existing Classic audit remediation
 

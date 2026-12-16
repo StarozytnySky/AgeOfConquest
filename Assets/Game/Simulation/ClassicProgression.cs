@@ -53,7 +53,12 @@ namespace Aoc.Simulation
 
         /// <summary>Calculate reversible effective XP; a commander never writes borrowed experience to the soldier.</summary>
         public static int EffectiveExperience(int personalExperience, int heroExperience) =>
-            (int)Math.Min(Threshold(MaximumLevel), Math.Max(0L, personalExperience) + Math.Max(0L, heroExperience) * HeroExperiencePercent / 100);
+            EffectiveExperience(personalExperience, heroExperience, Civilization.Common);
+
+        /// <summary>Candidate interpretation of the nation-specific source heroarmyexpgain field.</summary>
+        public static int EffectiveExperience(int personalExperience, int heroExperience, Civilization nation) =>
+            (int)Math.Min(Threshold(MaximumLevel), Math.Max(0L, personalExperience) +
+                Math.Max(0L, heroExperience) * (nation == Civilization.Roman ? 37 : HeroExperiencePercent) / 100);
 
         /// <summary>Grant bounded personal XP to a living unit; preserve the absolute amount of missing health on level-up.</summary>
         public static void Grant(ref UnitState unit, int amount, int capLevel = MaximumLevel)

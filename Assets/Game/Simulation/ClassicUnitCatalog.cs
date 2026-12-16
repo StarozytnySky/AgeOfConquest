@@ -246,14 +246,20 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Apply reversible item bonuses to the existing typed interpolation.</summary>
-        public static int EquippedDamage(UnitState attacker, UnitState defender, int attackerLevel, int defenderLevel, bool maximumDamage = false)
+        public static int EquippedDamage(UnitState attacker, UnitState defender, int attackerLevel, int defenderLevel,
+            bool maximumDamage = false, HeroFormation? attackFormation = null, HeroFormation? defenseFormation = null)
         {
             var definition = ClassicUnitCatalog.Get(attacker.ClassId);
             if (definition.DamageType != DamageType.Slash && definition.DamageType != DamageType.Pierce) return 0;
             var a = EquippedStats(attacker,definition); var d = EquippedStats(defender);
             int defense = definition.DamageType == DamageType.Slash ? d.SlashDefense : d.PierceDefense;
+            // The original descriptions state +100% defense in Block and +50% attack in Line.
+            // Applying them to this project's typed defense and resolved attack is provisional.
+            // Raw XML-only wing, pierce and range values remain inactive until calibrated.
+            if (defenseFormation == HeroFormation.Block) defense *= 2;
             long interpolation = maximumDamage ? 20 : Math.Max(0L, Math.Min(20L, 20L + attackerLevel - defenderLevel - defense));
-            return a.MinAttack + (int)((a.MaxAttack - a.MinAttack) * interpolation / 20);
+            int hit = a.MinAttack + (int)((a.MaxAttack - a.MinAttack) * interpolation / 20);
+            return attackFormation == HeroFormation.Line ? hit * 150 / 100 : hit;
         }
 
         /// <summary>Compatibility entry point for equal-level reference damage; IDs and tick no longer randomize a strike.</summary>

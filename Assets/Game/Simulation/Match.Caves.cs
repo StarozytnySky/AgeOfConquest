@@ -26,7 +26,7 @@ namespace Aoc.Simulation
         private const int CaveExitAxis = 250 * ReferenceScale;
         private sealed class CaveTravelPlan
         {
-            public int Faction, Entrance;
+            public int Faction, Entrance, Commander = -1;
             public Position Approach;
             public readonly List<int> Members = new List<int>();
         }
@@ -91,15 +91,26 @@ namespace Aoc.Simulation
             if (!CanSeeCave(order.Faction, order.TargetId) || IsEliminated(order.Faction)) return;
             foreach (int id in order.Members) if (!CanTravelCave(order.Faction, id)) return;
             if (!TryCaveApproach(order.TargetId,out Position entrance)) return;
-            var plan = new CaveTravelPlan { Faction = order.Faction, Entrance = order.TargetId, Approach = entrance };
+            // A selected hero and its roster travel together; independent selected units
+            // use their own entrance plans, rather than waiting for unrelated stragglers.
+            var armyPlans = new Dictionary<int, CaveTravelPlan>();
             foreach (int id in order.Members)
             {
+                int commander = heroSquads.Find(id) != null ? id : heroSquads.Commander(id);
+                bool selectedArmy = commander >= 0 && Array.BinarySearch(order.Members, commander) >= 0;
+                CaveTravelPlan plan;
+                if (!selectedArmy || !armyPlans.TryGetValue(commander, out plan))
+                {
+                    plan = new CaveTravelPlan { Faction = order.Faction, Entrance = order.TargetId,
+                        Approach = entrance, Commander = selectedArmy ? commander : -1 };
+                    if (selectedArmy) armyPlans.Add(commander, plan);
+                    cavePlans.Add(plan);
+                }
                 CancelTactical(id); SuspendHeroFollow(id); ApplyMoveTo(id, entrance, 0);
                 int slot = unitSlots[id]; UnitState unit = units[slot];
                 unit.TacticalMode = TacticalOrderMode.Move; unit.TacticalDestination = entrance; units[slot] = unit;
                 plan.Members.Add(id); caveTravelOwners[id] = plan;
             }
-            cavePlans.Add(plan);
         }
 
         /// <summary>Choose an integer-only candidate for the native exit vector and distance factor.
@@ -146,6 +157,16 @@ namespace Aoc.Simulation
                 { caveTravelOwners.Remove(id); ApplyMoveTo(id, unit.Position, 0); }
         }
 
+        /// <summary>Allow an army member touching the entrance to join the transfer without requiring overlapping bodies.</summary>
+        private bool ReachedCaveEntrance(UnitState unit, Position entrance, bool army)
+        {
+            if (unit.Position.Equals(entrance)) return true;
+            if (!army) return false;
+            int radius = Math.Min(EffectiveCaveRadius, Math.Max(1, LocalAvoidance.ClassicRadius(unit, NativePlan != null)));
+            return unit.Position.DistanceSquared(entrance) <= (long)radius * radius &&
+                (navigation == null || navigation.HasDirectRoute(unit.Position, entrance, 16));
+        }
+
         /// <summary>Resolve a group once every remaining member has reached the entrance; relocate before rebuilding the spatial grid.</summary>
         private void ResolveCaveTravel()
         {
@@ -164,11 +185,13 @@ namespace Aoc.Simulation
                     UnitState unit = units[unitSlots[id]];
                     if (!unit.Destination.Equals(entrance)) { caveTravelOwners.Remove(id); continue; }
                     plan.Members[keep++] = id;
-                    // The authored coordinate is the walkable entrance point, not just the building's radius.
-                    if (!unit.Position.Equals(entrance)) ready = false;
+                    if (!ReachedCaveEntrance(unit, entrance, plan.Commander >= 0)) ready = false;
                 }
                 if (keep < plan.Members.Count) plan.Members.RemoveRange(keep, plan.Members.Count - keep);
                 if (keep == 0) { cavePlans.RemoveAt(index); continue; }
+                // Do not teleport an abandoned army after the commander explicitly cancels travel.
+                if (plan.Commander >= 0 && plan.Members.BinarySearch(plan.Commander) < 0)
+                { FinishCaveTravel(plan); cavePlans.RemoveAt(index); continue; }
                 if (!ready) { index++; continue; }
                 ClassicCaveDefinition exit = caves[caves[plan.Entrance].Destination];
                 Position desired = CaveExitCenter(plan, exit);
