@@ -94,13 +94,14 @@ namespace Aoc.Simulation
         {
             if (Result != MatchResult.Running || ids == null || !World.Contains(center) || navigation != null && !navigation.IsWalkable(center)) return false;
             var unique = new SortedSet<int>();
-            foreach (int id in ids) if (CanCastRitual(faction,id,kind)) unique.Add(id);
+            foreach (int id in ids)
+                if (CanCastRitual(faction,id,kind) && CanReachRitualCenter(id,center)) unique.Add(id);
             if (unique.Count == 0) return false;
             var members = new int[unique.Count]; unique.CopyTo(members);
             orders.Add(new Order { Kind = OrderKind.Ritual, Faction = faction, Members = members, TargetId = (int)kind, Destination = center });
             return true;
         }
-        /// <summary>Validate the native Help Sacrifice research flag and an existing visible ritual.
+        /// <summary>Validate Help Sacrifice against an existing or preparing visible ritual.
         /// The current shared-health implementation supports contributors from the same owner only.</summary>
         public bool CanHelpSacrifice(int faction, int id, int target)
         {
@@ -108,7 +109,8 @@ namespace Aoc.Simulation
                 HasPlayerResearch(faction, "Help Sacrifice") && OwnsLivingUnit(faction, id) &&
                 TryGetUnit(id, out UnitState helper) && IsHealer(helper) && helper.Health > 1 && !IsChannelingRitual(id) &&
                 TryGetUnit(target, out UnitState caster) && IsHealer(caster) && caster.Faction == faction && CanSeeUnit(faction, caster) &&
-                ritualCasters.TryGetValue(target, out RitualPlan plan) && plan.Owner == faction && plan.Active;
+                ritualCasters.TryGetValue(target, out RitualPlan plan) && plan.Owner == faction &&
+                (NativePlan == null || navigation == null || navigation.AreStaticallyConnected(helper.Position,plan.Center));
         }
 
         /// <summary>Queue stable contributors to an existing ritual; repeat validation at the authoritative tick boundary.</summary>
@@ -160,6 +162,11 @@ namespace Aoc.Simulation
             hiddenOwners[unit.Id] = plan;
         }
 
+        /// <summary>Reject disconnected authored-map casters before replacing their current commands.</summary>
+        private bool CanReachRitualCenter(int id,Position center) =>
+            NativePlan == null || navigation == null ||
+            TryGetUnit(id,out UnitState caster) && navigation.AreStaticallyConnected(caster.Position,center);
+
         private void ApplyRitual(Order order)
         {
             var kind = (ClassicRitual)order.TargetId;
@@ -167,7 +174,7 @@ namespace Aoc.Simulation
             var plan = new RitualPlan { Owner = order.Faction, Kind = kind, Center = order.Destination };
             foreach (int id in order.Members)
             {
-                if (!CanCastRitual(order.Faction,id,kind)) continue;
+                if (!CanCastRitual(order.Faction,id,kind) || !CanReachRitualCenter(id,order.Destination)) continue;
                 AddRitualCaster(plan, id);
             }
             if (plan.Casters.Count != 0) rituals.Add(plan);
@@ -224,7 +231,12 @@ namespace Aoc.Simulation
                 }
                 foreach (int id in targets)
                 {
-                    if (!TryGetUnit(id,out UnitState u) || !u.OnField || u.RitualHidden || IsWildlife(u.ClassId) || Relation(plan.Owner,u.Faction) != DiplomaticRelation.Ally || ritualCasters.TryGetValue(id,out var otherRitual) && otherRitual != plan) continue;
+                    if (!TryGetUnit(id,out UnitState u) || !u.OnField || u.RitualHidden || IsWildlife(u.ClassId) || IsWaterUnit(u.ClassId) ||
+                        Relation(plan.Owner,u.Faction) != DiplomaticRelation.Ally || globalCasters.Contains(id) ||
+                        ritualCasters.TryGetValue(id,out var otherRitual) && otherRitual != plan) continue;
+                    // An approaching contributor is hidden only on arrival, not while travelling.
+                    if (ritualCasters.ContainsKey(id) &&
+                        u.Position.DistanceSquared(plan.Center) > (long)RitualApproach*RitualApproach) continue;
                     // Contributors continue channeling; other affected units become idle.
                     if (!ritualCasters.ContainsKey(id))
                     {

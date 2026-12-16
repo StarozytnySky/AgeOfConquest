@@ -106,7 +106,12 @@ namespace Aoc.Simulation
                     if (!CanCreateCargoBoat(owner,yard,gold,LargeCargoLoad)) continue;
                     CreateLoadedCargoBoat(creation);
                 }
-                else if (outpost) CreateLoadedMule(creation); else ApplyCreateCargoMule(creation);
+                else
+                {
+                    // Automatic carriers use the already validated stock and route, never the manual
+                    // creation acknowledgement or the manual departure order.
+                    CreateLoadedMule(creation);
+                }
                 if (nextUnitId == id || !TryGetUnit(id,out UnitState carrier)) continue;
                 var unload = gold ? TransportAction.UnloadGold : TransportAction.UnloadFood;
                 // Start unloading immediately, using the same physical transfer pipeline as manual orders.

@@ -13,7 +13,11 @@ namespace Aoc.Simulation
         private readonly Dictionary<int, int> catapultAutoStructures = new Dictionary<int, int>();
         private readonly List<int> catapultEntryUpdates = new List<int>();
         public int CatapultCrewCount(int id) => catapultCrew.TryGetValue(id, out var crew) ? crew.Count : 0;
-        private bool CanBuildCatapult(int faction, int id) => OwnsLivingUnit(faction, id) && ClassicProgression.Eligible(units[unitSlots[id]].ClassId) && ClassicCombat.CanAttack(units[unitSlots[id]].ClassId);
+        /// <summary>Native build_catapult excludes heroes and large ships from eligible military builders.</summary>
+        private bool CanBuildCatapult(int faction,int id) => OwnsLivingUnit(faction,id) &&
+            ClassicProgression.Eligible(units[unitSlots[id]].ClassId) &&
+            units[unitSlots[id]].ClassId != ClassicUnitClass.Hero &&
+            !IsWaterUnit(units[unitSlots[id]].ClassId) && ClassicCombat.CanAttack(units[unitSlots[id]].ClassId);
 
         /// <summary>Find a connected free entry cell; the native GetEnterPoint implementation is not known.</summary>
         private bool TryCatapultApproach(Position origin, Position center, out Position approach)
@@ -38,7 +42,7 @@ namespace Aoc.Simulation
         {
             if (!StructuresEnabled || Result != MatchResult.Running || !ValidPlayer(faction) || ids == null || !World.Clamp(position).Equals(position) || navigation != null && !navigation.IsWalkable(position)) return false;
             var builders = new List<int>();
-            foreach (int id in ids) if (CanBuildCatapult(faction, id) && !builders.Contains(id) &&
+            foreach (int id in ids) if (CanBuildCatapult(faction, id) && !catapultEntries.ContainsKey(id) && !builders.Contains(id) &&
                 TryCatapultApproach(units[unitSlots[id]].Position,position,out _)) builders.Add(id);
             if (builders.Count < CatapultMinimumCrew) return false;
             builders.Sort((a,b) => { int compare = units[unitSlots[a]].Position.DistanceSquared(position).CompareTo(units[unitSlots[b]].Position.DistanceSquared(position)); return compare != 0 ? compare : a.CompareTo(b); });
@@ -139,7 +143,7 @@ namespace Aoc.Simulation
                 return;
             }
             if (!StructuresEnabled || order.Members == null || navigation != null && !navigation.IsWalkable(order.Destination)) return;
-            int count = 0; foreach (int id in order.Members) if (CanBuildCatapult(order.Faction,id) &&
+            int count = 0; foreach (int id in order.Members) if (CanBuildCatapult(order.Faction,id) && !catapultEntries.ContainsKey(id) &&
                 TryCatapultApproach(units[unitSlots[id]].Position,order.Destination,out _)) count++;
             if (count < CatapultMinimumCrew) return;
             int spacing = ClassicUnitCatalog.ReferenceDistance(80,NativePlan!=null);
@@ -148,7 +152,7 @@ namespace Aoc.Simulation
             catapultCrew.Add(catapult,new List<int>(CatapultCapacity));
             foreach (int id in order.Members)
             {
-                if (!CanBuildCatapult(order.Faction,id) ||
+                if (!CanBuildCatapult(order.Faction,id) || catapultEntries.ContainsKey(id) ||
                     !TryCatapultApproach(units[unitSlots[id]].Position,order.Destination,out var approach)) continue;
                 SetCatapultApproach(id,catapult,approach);
             }

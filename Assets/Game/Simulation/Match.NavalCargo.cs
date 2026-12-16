@@ -7,6 +7,13 @@ namespace Aoc.Simulation
     {
         public const int MinimumCargoCreationStock = 100, SmallCargoLoad = 250, LargeCargoLoad = 1000;
 
+        // Presentation acknowledgement only; never consulted by simulation decisions.
+        private readonly Dictionary<int,int> lastManualCargoMules = new Dictionary<int,int>();
+
+        /// <summary>Return the most recent successfully created manual mule, or -1 before any successful request.</summary>
+        public int LastManualCargoMule(int faction) =>
+            ValidPlayer(faction) && lastManualCargoMules.TryGetValue(faction,out int id) ? id : -1;
+
         /// <summary>Original loaded-boat commands require a functioning owned shipyard and at least 100 local resources.</summary>
         public bool CanCreateCargoBoat(int faction,int yard,bool gold,int amount)
         {
@@ -73,7 +80,27 @@ namespace Aoc.Simulation
         private void ApplyCreateCargoMule(Order order)
         {
             if (!CanCreateCargoMule(order.Faction,order.SettlementId,order.Append,order.ExpectedItem)) return;
+            int id = nextUnitId;
             CreateLoadedMule(order);
+            if (nextUnitId == id || !TryGetUnit(id,out UnitState mule)) return;
+            lastManualCargoMules[order.Faction] = id;
+
+            // The source issues a move after creating the mule. Its radius-based destination is not
+            // fully recovered; use the existing safe exterior placement and a reachable local exit.
+            int site = order.SettlementId;
+            Position center = settlements[site].Position;
+            Position desired = World.Clamp(new Position(center.X + 4000,center.Z + 4000));
+            Position exit;
+            bool found = NativePlan != null
+                ? TryNativePlacement(center,desired,8000,out exit,mule.Position)
+                : TryLocalRecruitPlacement(mule.Position,desired,out exit);
+            if (found && !exit.Equals(mule.Position) && HasLandCargoRoute(order.Faction,mule.Position,exit))
+            {
+                ApplyMoveTo(id,exit,0);
+                mule = units[unitSlots[id]];
+                mule.TacticalMode = TacticalOrderMode.Move; mule.TacticalDestination = exit;
+                units[unitSlots[id]] = mule;
+            }
         }
 
         /// <summary>Create an already validated physical carrier, including reserved-stock tribute loads.</summary>

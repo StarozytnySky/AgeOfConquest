@@ -1,7 +1,23 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.16.61.14 (Classic audit combat, Outpost and Teuton camps candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.7.16.61.15 (Classic audit economy, rituals, naval and AI candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
+
+## 0.6.7.16.61.15 — Existing Classic audit remediation IV
+
+Fixed roadmap scope unchanged. 20/28 audit findings have source candidates across .61.12–.61.15 (3 prepared, 17 partial, 8 untouched in this audit cycle; no new runtime acceptance).
+
+| Finding | Current status |
+|---|---|
+| ECO-04 | Manual mule selection after a successful authoritative spawn, local exit order, separate automatic dispatch path; native creation fee, exact building-radius exit, insufficient-stock behavior and paired delivery tests remain open. |
+| ECO-05 | Loan interest timer measured from borrowing tick; partial repayment retains due tick; town population/food caps use authored site limits. Exact native interest, capture with debt, production/research parity remain open. |
+| SPC-04 | Same-owner researched helpers may join a preparing ritual, disconnected authored casters rejected, invisibility contributors hide only after reaching the site; native HP distribution, global ritual formulas and visuals remain open. |
+| SPC-05 | Hero boarding includes eligible army members, en-route seats reserved, reachable land/water rendezvous checked, heroes and water units excluded from catapult construction, duplicate build reservations blocked. Exact boarding order, sinking, unloading placement, projectile trajectory and splash remain open. |
+| AI-01 | Candidate nearby intact-squad defense, retained reachable expansion targets, distinct secondary goals, local mage producer selection; headcount proxy is not native GAIKA evaluation. Full difficulty/nation comparison, defence/retreat behavior and decision traces remain open. |
+
+14 NUnit cases authored in a new regression suite, not compiled or executed. No new runtime or performance measurements. Original source checks and patch-context validation only. See `docs/ck/CK-0.6.7.16.61.15_AUDIT_ECONOMY_RITUALS_NAVAL_AI_CHECKPOINT.md`. No art changes, no change to benchmark thresholds, no new packages. Adventure remains deferred, HD and 0.7.0 remain gated.
+
+Untouched findings in this audit cycle: HUD-05, HUD-06, MAP-01, MAP-02, VIS-01, VIS-02, VIS-03, QA-01.
 
 ## 0.6.7.16.61.14 — Existing Classic audit remediation III
 

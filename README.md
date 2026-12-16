@@ -1,3 +1,9 @@
+# Age of Conquest — 0.6.7.16.61.15 (Classic audit economy, rituals, naval and AI candidate)
+
+Apply over 0.6.7.16.61.14; preserve `LocalClassicArt`. Adds manual mule selection, local economic caps and loan timing, ritual contributor checks, naval boarding reservations and catapult eligibility, and candidate AI defense/expansion coordination. No new art export required. See [checkpoint](docs/ck/CK-0.6.7.16.61.15_AUDIT_ECONOMY_RITUALS_NAVAL_AI_CHECKPOINT.md). Runtime acceptance remains open.
+
+## Previous candidate — 0.6.7.16.61.14
+
 # Age of Conquest — 0.6.7.16.61.14 (Classic audit combat, Outpost and Teuton camps candidate)
 
 Apply over 0.6.7.16.61.13; preserve `LocalClassicArt`. Adds implicit armed-target hero defense, physical melee checks, candidate WatchEye sight, safer captured outpost occupant handling, and player-commanded sheltered Teuton release. No new art export required. See [checkpoint](docs/ck/CK-0.6.7.16.61.14_AUDIT_COMBAT_OUTPOST_TEUTONS_CHECKPOINT.md). Runtime acceptance remains open.

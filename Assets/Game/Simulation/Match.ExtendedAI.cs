@@ -116,7 +116,12 @@ namespace Aoc.Simulation
                 if (unit.OnField && unit.Faction == faction && unit.ClassId == mage && !IsChannelingRitual(unit.Id) && !HasDelegatedTacticalOrder(unit.Id)) { healer = unit.Id; break; }
             }
             int desiredMages = army.Count * profile.DruidsPerHundred / 100;
-            if (desiredMages > 0 && localEconomies[home].Gold >= 2500 && CountClassAndPending(faction,mage) < desiredMages && AiMayRecruitMilitary(faction,profile)) QueueRecruit(faction,home,mage);
+            if (desiredMages > 0 && CountClassAndPending(faction,mage) < desiredMages && AiMayRecruitMilitary(faction,profile))
+            {
+                int producer = FindAiRecruitmentSite(faction,mage);
+                if (producer >= 0 && localEconomies[producer].Gold >= 2500)
+                    QueueRecruit(faction,producer,mage);
+            }
             if (healer >= 0 && TryGetUnit(healer,out UnitState caster))
             {
                 string ritualResearch = mage == ClassicUnitClass.GDruid ? "Ghoul Summoning" : "Cloud of Plague";
@@ -178,6 +183,69 @@ namespace Aoc.Simulation
             }
         }
 
+        /// <summary>Respond to a visible threat with nearby complete groups before interrupting every expansion order.
+        /// Native GAIKA uses combat evaluation; visible military headcount is a provisional proxy.</summary>
+        private void PlanAiDefenseResponders(int faction,int threat,int previous,List<int> army)
+        {
+            if (!TryGetUnit(threat,out UnitState enemy)) return;
+            int radius = ClassicUnitCatalog.ReferenceDistance(900,NativePlan != null);
+            int hostile = 0;
+            for (int i = 0; i < units.Count; i++)
+            {
+                var unit = units[i];
+                if (unit.OnField && IsHostile(faction,unit.Faction) && ClassicCombat.CanAttack(unit.ClassId) &&
+                    !IsWaterUnit(unit.ClassId) && unit.Position.DistanceSquared(enemy.Position) <= (long)radius*radius &&
+                    CanSeeUnit(faction,unit)) hostile++;
+            }
+            // Source GetArmyNeed uses 1.5 times enemy evaluation in the first 15 minutes,
+            // then 1.1. Our count is not equivalent to the recovered native evaluation.
+            int desired = System.Math.Max(1,Tick < 900*TicksPerSecond ? (hostile*3+1)/2 : (hostile*11+9)/10);
+            var groups = new SortedDictionary<int,List<int>>();
+            var available = new HashSet<int>(army);
+            foreach (int id in army)
+            {
+                int commander = heroSquads.Commander(id);
+                // The bounded army list can omit a delegated or distant commander.
+                if (commander >= 0 && !available.Contains(commander)) continue;
+                int leader = commander >= 0 ? commander : id;
+                if (!groups.TryGetValue(leader,out var group))
+                    groups.Add(leader,group = new List<int>());
+                group.Add(id);
+            }
+            var leaders = new List<int>(groups.Keys);
+            leaders.Sort((a,b) =>
+            {
+                bool defendingA = previous == threat && units[unitSlots[a]].TargetId == threat;
+                bool defendingB = previous == threat && units[unitSlots[b]].TargetId == threat;
+                if (defendingA != defendingB) return defendingA ? -1 : 1;
+                long da = units[unitSlots[a]].Position.DistanceSquared(enemy.Position);
+                long db = units[unitSlots[b]].Position.DistanceSquared(enemy.Position);
+                int order = da.CompareTo(db); return order != 0 ? order : a.CompareTo(b);
+            });
+            foreach (int leader in leaders)
+            {
+                var group = groups[leader];
+                var squad = heroSquads.Find(leader);
+                if (squad != null)
+                {
+                    bool complete = true;
+                    foreach (int member in squad.Members)
+                        if (!available.Contains(member)) { complete = false; break; }
+                    if (!complete) continue;
+                }
+                if (NativePlan != null && navigation != null &&
+                    !HasLandCargoRoute(faction,units[unitSlots[leader]].Position,enemy.Position)) continue;
+                bool already = previous == threat;
+                foreach (int id in group)
+                    if (units[unitSlots[id]].TargetId != threat || GetTacticalMode(faction,id) == TacticalOrderMode.None ||
+                        CaptureTarget(faction,id) >= 0) { already = false; break; }
+                int hero = units[unitSlots[leader]].ClassId == ClassicUnitClass.Hero ? leader : -1;
+                if (!already && !QueueTacticalAttack(faction,group,threat,hero:hero)) continue;
+                desired -= group.Count;
+                if (desired <= 0) break;
+            }
+        }
+
         /// <summary>Preserve independently commanded hero squads and assign distinct known capture sites where possible.</summary>
         private void PlanSecondaryAiArmies(int faction,int primaryHero,int primarySite,List<int> army)
         {
@@ -188,19 +256,38 @@ namespace Aoc.Simulation
             int attention = ClassicAiProfile.For(aiDifficulties[faction]).MaxAttentionPoints;
             foreach (int leader in leaders)
             {
-                if (!TryGetUnit(leader,out UnitState hero) || heroSquads.Find(leader) == null) continue;
-                if (reserved.Count >= attention) break;
-                int goal = -1; long best = long.MaxValue;
-                for (int site = 0; site < settlements.Count; site++)
+                if (!TryGetUnit(leader,out UnitState hero)) continue;
+                var squad = heroSquads.Find(leader);
+                if (squad == null || reserved.Count >= attention) continue;
+                var group = new List<int> { leader };
+                bool complete = true;
+                foreach (int member in squad.Members)
                 {
-                    if (reserved.Contains(site) || !TryKnownCapturable(faction,site) || !TryGetKnownSettlement(faction,site,out SettlementState known,out _)) continue;
-                    long score = hero.Position.DistanceSquared(known.Position);
-                    if (known.Owner >= 0) score += 16000L*16000;
-                    if (score < best && (NativePlan==null || TryCaptureApproach(hero.Position,site,out _))) { best = score; goal = site; }
+                    // A unit may be absent from the bounded planner because it has another assignment.
+                    if (!army.Contains(member)) { complete = false; continue; }
+                    group.Add(member);
+                }
+                // Do not hand a partial squad to the primary capture order.
+                if (!complete)
+                {
+                    foreach (int id in group) army.Remove(id);
+                    continue;
+                }
+                if (group.Count < 2) continue;
+                int goal = AiCurrentCaptureGoal(faction,leader);
+                if (!AiExpansionGoalAvailable(faction,hero.Position,goal,reserved))
+                {
+                    goal = -1; long best = long.MaxValue;
+                    for (int site = 0; site < settlements.Count; site++)
+                    {
+                        if (!AiExpansionGoalAvailable(faction,hero.Position,site,reserved) ||
+                            !TryGetKnownSettlement(faction,site,out SettlementState known,out _)) continue;
+                        long score = hero.Position.DistanceSquared(known.Position);
+                        if (known.Owner >= 0) score += 16000L*16000;
+                        if (score < best) { best = score; goal = site; }
+                    }
                 }
                 if (goal < 0) continue;
-                var group = new List<int> { leader };
-                foreach (int id in army) if (heroSquads.Commander(id) == leader) group.Add(id);
                 bool already = true;
                 foreach (int id in group) if (CaptureTarget(faction,id) != goal && (!structureAttacks.TryGetValue(id,out var attack) || !attack.CaptureAfter || structures[attack.Target].Site != goal)) { already = false; break; }
                 if (!already && !QueueCapture(faction,group,goal)) continue;
@@ -208,6 +295,20 @@ namespace Aoc.Simulation
                 foreach (int id in group) army.Remove(id);
             }
         }
+
+        /// <summary>Read a squad leader's existing capture or capture-after-siege assignment.</summary>
+        private int AiCurrentCaptureGoal(int faction,int leader)
+        {
+            int site = CaptureTarget(faction,leader);
+            if (site >= 0) return site;
+            return structureAttacks.TryGetValue(leader,out var attack) && attack.CaptureAfter &&
+                (uint)attack.Target < (uint)structures.Count ? structures[attack.Target].Site : -1;
+        }
+
+        /// <summary>Keep only known, unreserved and physically reachable expansion assignments.</summary>
+        private bool AiExpansionGoalAvailable(int faction,Position origin,int site,HashSet<int> reserved) =>
+            (uint)site < (uint)settlements.Count && !reserved.Contains(site) &&
+            TryKnownCapturable(faction,site) && (NativePlan == null || TryCaptureApproach(origin,site,out _));
 
         /// <summary>Deliver food or gold using existing scenario cargo boats; route selection is conservative and provisional.</summary>
         private void PlanNavalCargo(int faction,int home)

@@ -9,6 +9,10 @@ namespace Aoc.Simulation
         private LoanState[] loans;
         private void InitializeLoans() => loans = new LoanState[settlements.Count];
         public int LoanOutstanding(int faction, int site) => InfrastructureEnabled && OwnsGarrison(faction, site) ? loans[site].Principal : 0;
+
+        /// <summary>Read the remaining ticks until the next provisional interest charge for an owned settlement.</summary>
+        public int LoanInterestRemaining(int faction,int site) =>
+            LoanOutstanding(faction,site) > 0 ? Math.Max(0,loans[site].Due-Tick) : 0;
         /// <summary>Borrow at a researched Gaul tavern, or repay as much as the local gold stock allows.</summary>
         private bool CanLoanAction(int faction, int site, TownAction action)
         {
@@ -27,7 +31,8 @@ namespace Aoc.Simulation
         /// <summary>Provisional engine-side interest interpretation: add 10% of outstanding debt each reference 180-second interval.</summary>
         private void ResolveLoans()
         {
-            if (!InfrastructureEnabled || Tick % TicksPerSecond != 0) return;
+            // The 180-second interval is relative to the borrowing tick, not to the world clock's second.
+            if (!InfrastructureEnabled) return;
             for (int site = 0; site < loans.Length; site++)
             {
                 var loan = loans[site]; if (loan.Principal <= 0 || Tick < loan.Due) continue;

@@ -422,7 +422,7 @@ namespace Aoc.Simulation
             const int FieldDefenseRadius=12000;
             for (int i = 0; i < units.Count; i++)
             {
-                UnitState u = units[i]; if (!u.OnField || !IsHostile(faction, u.Faction) || !CanSeeUnit(faction, u)) continue;
+                UnitState u = units[i]; if (!u.OnField || IsWaterUnit(u.ClassId) || !IsHostile(faction, u.Faction) || !CanSeeUnit(faction, u)) continue;
                 if (HasNativeAttackValue(u))
                 {
                     long distance=u.Position.DistanceSquared(fieldOrigin);
@@ -439,17 +439,16 @@ namespace Aoc.Simulation
             }
             if (threat >= 0)
             {
-                var defenders = new List<int>();
-                foreach (int id in army)
-                    if (aiDefenseTarget!=threat || GetTacticalMode(faction,id)==TacticalOrderMode.None ||
-                        CaptureTarget(faction,id)>=0) defenders.Add(id);
-                if (defenders.Count > 0) QueueTacticalAttack(faction, defenders, threat, hero: defenders.Contains(hero) ? hero : -1);
+                PlanAiDefenseResponders(faction,threat,aiDefenseTarget,army);
                 aiDefenseTarget = threat; return;
             }
             aiDefenseTarget = -1;
             Position origin = hero >= 0 && TryGetUnit(hero, out UnitState h) ? h.Position : units[unitSlots[army[0]]].Position;
-            int goal = -1; long best = long.MaxValue;
-            for (int i = 0; i < settlements.Count; i++)
+            int goal = AiCurrentCaptureGoal(faction,hero >= 0 ? hero : army[0]);
+            if ((uint)goal >= (uint)settlements.Count || !TryKnownCapturable(faction,goal) ||
+                NativePlan != null && !TryCaptureApproach(origin,goal,out _)) goal = -1;
+            long best = long.MaxValue;
+            if (goal < 0) for (int i = 0; i < settlements.Count; i++)
             {
                 if (!TryGetKnownSettlement(faction, i, out SettlementState site, out _) || site.Owner >= 0 && !IsHostile(faction, site.Owner)) continue;
                 long score = origin.DistanceSquared(site.Position);

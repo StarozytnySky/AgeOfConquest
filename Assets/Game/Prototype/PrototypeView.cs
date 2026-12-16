@@ -711,6 +711,7 @@ namespace Aoc.Prototype
                     accumulator -= step;
                 }
             }
+            ResolveManualCargoSelection();
             localAudio?.ObserveCombat(match,view,IsStrategicView,audioWorldProjection);
             localAudio?.ObserveAmbient(match,cameraRig.Focus,IsStrategicView);
             localAudio?.ObserveMusic(match.Result == MatchResult.Running);
