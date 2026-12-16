@@ -86,7 +86,7 @@ namespace Aoc.Simulation
     /// No pathfinding cache, simulation ticks or floating-point arithmetic are required.</summary>
     public static class WorldMapValidator
     {
-        public const int Version = 3;
+        public const int Version = 4;
 
         /// <summary>Inspect the exact navigation grid that will be passed into the match.</summary>
         public static MapValidationReport Validate(WorldRoads roads, NavigationGrid navigation)
@@ -109,6 +109,7 @@ namespace Aoc.Simulation
             Mix(ref hash, ProceduralTerrain.GeneratorVersion); Mix(ref hash, WorldVegetation.GeneratorVersion);
             Mix(ref hash, WorldSettlements.GeneratorVersion); Mix(ref hash, WorldRoads.GeneratorVersion);
             Mix(ref hash, WorldTerritories.GeneratorVersion);
+            if (sites.PlannedStarts) Mix(ref hash,GeneratedSettlementLayout.Version);
             Mix(ref hash, w); Mix(ref hash, h); Mix(ref hash,sites.PlayerCount); Mix(ref hash,sites.PlannedStarts?1:0);
             for (int z = 0; z <= h; z++) for (int x = 0; x <= w; x++) Mix(ref hash, terrain.VertexHeight(x, z));
             for (int z = 0; z < h; z++) for (int x = 0; x < w; x++)
@@ -210,13 +211,16 @@ namespace Aoc.Simulation
                     site.NearWater != HasWaterNearby(terrain, cell)) siteErrors++;
                 if (sites.PlannedStarts || i >= WorldSettlements.MinimumCount)
                 {
-                    if (!HasExtraSitePad(terrain, walk, cell)) siteErrors++;
+                    if (!HasExtraSitePad(terrain, walk, cell,sites.PlannedStarts?GeneratedSettlementLayout.PadCells(site.Kind):WorldSettlements.SitePadCells,
+                        sites.PlannedStarts?GeneratedSettlementLayout.MaximumRise(site.Kind):WorldSettlements.MaximumSiteRise)) siteErrors++;
                     for (int j = 0; j < i; j++)
-                        if (site.Position.DistanceSquared(sites.At(j).Position) < (long)WorldSettlements.ExtraSeparation * WorldSettlements.ExtraSeparation) siteErrors++;
+                        if (sites.PlannedStarts ? !GeneratedSettlementLayout.Separated(site.Position,site.Kind,sites.At(j).Position,sites.At(j).Kind) :
+                            site.Position.DistanceSquared(sites.At(j).Position) < (long)WorldSettlements.ExtraSeparation * WorldSettlements.ExtraSeparation) siteErrors++;
                 }
                 state.Add(new SettlementState { Id = i, Owner = site.HomeFaction, HomeFaction = site.HomeFaction,
                     Kind = site.Kind, Fortress = site.Kind == SettlementKind.Fortress, Position = site.Position, CaptureFaction = -1 });
             }
+            if (sites.PlannedStarts && siteErrors==0) ValidateModularLayout(roads,walk,report);
             if (siteErrors > 0) report.Add("settlement_sites", $"{siteErrors} settlement identity, separation or placement checks failed.");
             if (sites.Count >= 2 && siteErrors == 0)
             {
@@ -304,9 +308,9 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Verify the full dry, clear pad and maximum vertex relief of additional settlements.</summary>
-        private static bool HasExtraSitePad(ProceduralTerrain terrain, bool[] walk, int cell)
+        private static bool HasExtraSitePad(ProceduralTerrain terrain, bool[] walk, int cell,int pad,int maximumRise)
         {
-            int w = terrain.Columns, h = terrain.Rows, x = cell % w, z = cell / w, pad = WorldSettlements.SitePadCells;
+            int w = terrain.Columns, h = terrain.Rows, x = cell % w, z = cell / w;
             if (x < pad || z < pad || x + pad >= w || z + pad >= h) return false;
             for (int dz = -pad; dz <= pad; dz++) for (int dx = -pad; dx <= pad; dx++)
                 if (!walk[(z + dz) * w + x + dx]) return false;
@@ -316,7 +320,42 @@ namespace Aoc.Simulation
                 int height = terrain.VertexHeight(x + dx, z + dz);
                 low = Math.Min(low, height); high = Math.Max(high, height);
             }
-            return high - low <= WorldSettlements.MaximumSiteRise;
+            return high - low <= maximumRise;
+        }
+
+        /// <summary>Prove every planned fortification cell is unique, dry, and protected;
+        /// construction roads must use gate openings, not pass through solid walls or towers.</summary>
+        private static void ValidateModularLayout(WorldRoads roads,bool[] walk,MapValidationReport report)
+        {
+            var terrain=roads.Terrain; var world=terrain.World;
+            int width=terrain.Columns, faults=0;
+            var claimed=new HashSet<int>();
+            for (int i=0;i<terrain.Settlements.Count;i++)
+            {
+                var site=terrain.Settlements.At(i);
+                if (!Match.IsTownHall(site.Kind)) continue;
+                foreach (var piece in GeneratedSettlementLayout.Fortifications(site.Position))
+                    foreach (int cell in GeneratedSettlementLayout.Footprint(world,NavigationGrid.CellSize,piece.Position,piece.Span,piece.AlongZ))
+                    {
+                        if (!walk[cell] || !claimed.Add(cell)) faults++;
+                        if (piece.Kind!=ClassicStructureKind.Gate)
+                        {
+                            if (roads.At(cell%width,cell/width)!=RoadKind.None) faults++;
+                        }
+                    }
+                for (int service=0;service<ClassicResearch.ServiceCount;service++)
+                {
+                    int cell=Cell(world,width,GeneratedSettlementLayout.ServicePosition(site.Position,service,i));
+                    if (!walk[cell] || claimed.Contains(cell)) faults++;
+                }
+                if (site.HomeFaction>=0)
+                    for (int unit=0;unit<Match.StartingUnitsPerFaction;unit++)
+                    {
+                        int cell=Cell(world,width,GeneratedSettlementLayout.StartingPosition(site.Position,unit));
+                        if (!walk[cell] || claimed.Contains(cell)) faults++;
+                    }
+            }
+            if (faults>0) report.Add("settlement_layout",$"{faults} modular layout or gate-road checks failed.");
         }
 
         /// <summary>Measure shortest dry routes from every home, not just the first two participants.</summary>

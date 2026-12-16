@@ -29,7 +29,7 @@ namespace Aoc.Simulation
         private void SeedWildlife(int seed)
         {
             uint random = unchecked((uint)seed ^ 0x9e3779b9u);
-            int size = World.HalfWidth <= 48000 ? 8192 : World.HalfWidth <= 96000 ? 16384 : 32768;
+            int size = World.HalfWidth <= (UsesGeneratedSettlementLayout?72000:48000) ? 8192 : World.HalfWidth <= 96000 ? 16384 : 32768;
             int pack = 0;
             // RANDOMMAP/PLACEOBJECTS.XML: group count, members per group, minimum center distance and group distance.
             if (size == 8192)
@@ -77,7 +77,7 @@ namespace Aoc.Simulation
                 {
                     var point = new Position(center.X + (member%3-1)*offset,center.Z + (member/3)*offset);
                     if (!World.Contains(point) || !IsFlyingAnimal(kind) && navigation != null && !navigation.IsWalkable(point)) { clear = false; break; }
-                    foreach (var town in settlements) if (town.Position.DistanceSquared(point) < 8000L*8000) { clear = false; break; }
+                    foreach (var town in settlements) if (town.Position.DistanceSquared(point) < 8000L*8000 || UsesGeneratedSettlementLayout && GeneratedSettlementLayout.WithinPad(town.Position,town.Kind,point,1)) { clear = false; break; }
                     if (!clear) break;
                     members.Add(point);
                 }

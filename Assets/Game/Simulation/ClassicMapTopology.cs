@@ -9,12 +9,21 @@ namespace Aoc.Simulation
     internal static class ClassicMapTopology
     {
         /// <summary>Evaluate a seeded topology at a normalized cell center in [-1000,1000].</summary>
-        public static bool IsLand(MapFamily family, int x, int z, int seed)
+        public static bool IsLand(MapFamily family, int x, int z, int seed, bool planned=false)
         {
             // Bounded perturbation keeps designed channels open and the main landmass usable.
             int dx = ProceduralTerrain.Noise(x, z, 450, seed) * 35 / 1000;
             int dz = ProceduralTerrain.Noise(x, z, 450, seed ^ 1879) * 35 / 1000;
+            if (planned)
+            {
+                // A distinct, normalized multi-scale distortion; no original bitmap is copied.
+                dx+=ProceduralTerrain.Noise(x,z,850,seed^54317)*70/1000+
+                    ProceduralTerrain.Noise(x,z,220,seed^21563)*20/1000;
+                dz+=ProceduralTerrain.Noise(x,z,850,seed^43591)*70/1000+
+                    ProceduralTerrain.Noise(x,z,220,seed^8467)*20/1000;
+            }
             x += dx; z += dz;
+            if (planned && (seed&4)!=0) { int old=x; x=z; z=-old; }
             if ((seed & 1) != 0) x = -x;
             if ((seed & 2) != 0) z = -z;
             switch (family)

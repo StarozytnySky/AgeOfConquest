@@ -103,9 +103,15 @@ namespace Aoc.Simulation
         public int BloodlustRemaining => BloodlustActive ? GlobalRitualRemaining : 0;
 
         /// <summary>Choose a reachable, unoccupied point near a neutral site; native map placement remains open.</summary>
-        private void SeedStonehenge()
+        private void SeedStonehenge(ProceduralTerrain terrain)
         {
             if (!InfrastructureEnabled) return;
+            if (UsesGeneratedSettlementLayout)
+            {
+                uint random=unchecked((uint)terrain.Seed^0xBC817F21u);
+                if (TryGeneratedFeaturePosition(terrain,ref random,2,out Position point)) AddStonehenge(point);
+                return;
+            }
             foreach (var site in settlements)
             {
                 if (site.Owner >= 0) continue;

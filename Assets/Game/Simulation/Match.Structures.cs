@@ -19,6 +19,8 @@ namespace Aoc.Simulation
         public Position ShotTarget;
         public int GateOverrideUntilTick, GateTransitionTick;
         public bool GateOpen, Built;
+        public byte GeneratedSpan;
+        public bool GeneratedAlongZ;
         public ClassicGateMode GateMode;
         public bool Alive => Health > 0;
     }
@@ -68,6 +70,11 @@ namespace Aoc.Simulation
                 if (!IsTownHall(siteState.Kind)) continue;
                 Position center = siteState.Position;
                 occupied.Add(center);
+                if (UsesGeneratedSettlementLayout)
+                {
+                    InitializePlannedTown(site,siteState,occupied);
+                    continue;
+                }
                 for (int service = 0; service < ClassicResearch.ServiceCount; service++)
                 {
                     Position request = World.Clamp(new Position(center.X + (service - 2) * 2400, center.Z - 4000));
@@ -90,6 +97,33 @@ namespace Aoc.Simulation
                 }
             }
             if (terrain != null) InitializeNaval();
+        }
+
+        /// <summary>Build the whole planned town or fail explicitly; never scatter individual
+        /// buildings into adjacent cells, incomplete walls or other settlement footprints.</summary>
+        private void InitializePlannedTown(int site,SettlementState state,HashSet<Position> occupied)
+        {
+            int variant=site+(state.HomeFaction>=0 && NationOf(state.HomeFaction)==Civilization.Roman?1:0);
+            for (int service=0;service<ClassicResearch.ServiceCount;service++)
+            {
+                Position p=GeneratedSettlementLayout.ServicePosition(state.Position,service,variant);
+                if (!occupied.Add(p) || navigation!=null && !navigation.IsWalkable(p))
+                    throw new MapGenerationException("Reserved civic building anchor is obstructed.");
+                serviceStructures[site,service]=AddStructure((ClassicStructureKind)service,site,state.Owner,p,BuildingHealth);
+            }
+            if (navigation==null) return;
+            foreach (var piece in GeneratedSettlementLayout.Fortifications(state.Position))
+            {
+                if (!occupied.Add(piece.Position)) throw new MapGenerationException("Reserved fortification anchor overlaps.");
+                int id=AddStructure(piece.Kind,site,state.Owner,piece.Position,piece.Kind==ClassicStructureKind.Tower?TowerHealth:BuildingHealth);
+                var structure=structures[id];
+                structure.GeneratedSpan=(byte)piece.Span; structure.GeneratedAlongZ=piece.AlongZ;
+                // Neutral forts must remain enterable. Owned automatic gates close only through the usual policy.
+                structure.GateOpen=piece.Kind==ClassicStructureKind.Gate;
+                structures[id]=structure;
+                if (!structure.GateOpen && !SetGeneratedStructureFootprint(id,true))
+                    throw new MapGenerationException("Reserved fortification footprint is obstructed.");
+            }
         }
 
         private bool TryStructurePlacement(Position request, Position center, HashSet<Position> occupied, out Position position)
@@ -288,11 +322,18 @@ namespace Aoc.Simulation
         {
             if (NativePlan!=null || navigation==null || (uint)id>=structures.Count) return false;
             var structure=structures[id];
-            if (structure.Kind!=ClassicStructureKind.Wall && structure.Kind!=ClassicStructureKind.Gate) return false;
-            int x=World.XCell(structure.Position.X,navigation.CellSizeMillimeters);
-            int z=World.ZCell(structure.Position.Z,navigation.CellSizeMillimeters);
-            if (blocked && !CanBlockGeneratedStructureCell(x,z)) return false;
-            navigation.ReplaceDynamicFootprint(id,blocked ? new[]{z*navigation.WidthCells+x} : Array.Empty<int>());
+            if (structure.Kind!=ClassicStructureKind.Wall && structure.Kind!=ClassicStructureKind.Gate &&
+                !(structure.Kind==ClassicStructureKind.Tower && structure.GeneratedSpan>0)) return false;
+            if (!blocked)
+            {
+                navigation.ReplaceDynamicFootprint(id,Array.Empty<int>());
+                return true;
+            }
+            int[] cells=GeneratedSettlementLayout.Footprint(World,navigation.CellSizeMillimeters,structure.Position,
+                Math.Max(1,(int)structure.GeneratedSpan),structure.GeneratedAlongZ);
+            foreach (int cell in cells)
+                if (!CanBlockGeneratedStructureCell(cell%navigation.WidthCells,cell/navigation.WidthCells)) return false;
+            navigation.ReplaceDynamicFootprint(id,cells);
             return true;
         }
 
@@ -325,7 +366,7 @@ namespace Aoc.Simulation
                 building.GateMode = ClassicGateMode.Automatic; building.GateOverrideUntilTick = 0;
                 structures[id] = building; SetGateOpen(id, true);
             }
-            else if (building.Kind == ClassicStructureKind.Wall && navigation != null && NativePlan == null)
+            else if ((building.Kind == ClassicStructureKind.Wall || building.Kind==ClassicStructureKind.Tower && building.GeneratedSpan>0) && navigation != null && NativePlan == null)
                 SetGeneratedStructureFootprint(id,false);
             if (building.Kind == ClassicStructureKind.Catapult)
             {
@@ -480,7 +521,12 @@ namespace Aoc.Simulation
             {
                 var building = structures[id]; int owner = StructureOwner(building);
                 if (building.Site >= 0 && building.Owner != owner)
-                { building.Owner = owner; building.GateMode = ClassicGateMode.Automatic; building.GateOverrideUntilTick = 0; structures[id] = building; structureRepairTick[id] = 0; }
+                {
+                    building.Owner=owner; building.GateMode=ClassicGateMode.Automatic; building.GateOverrideUntilTick=0;
+                    structures[id]=building; structureRepairTick[id]=0;
+                    if (owner<0 && building.Kind==ClassicStructureKind.Gate && building.GeneratedSpan>0)
+                    { SetGateOpen(id,true); building=structures[id]; }
+                }
                 if (structureRepairTick[id] > 0 && Tick >= structureRepairTick[id])
                 {
                     if (building.Kind == ClassicStructureKind.SettlementCenter)
@@ -488,7 +534,7 @@ namespace Aoc.Simulation
                         building.Health = building.MaximumHealth; structures[id] = building; structureRepairTick[id] = 0; continue;
                     }
                     bool restoring = !building.Alive;
-                    if (restoring && building.Kind == ClassicStructureKind.Wall && navigation != null && NativePlan == null && !SetGeneratedStructureFootprint(id,true)) continue;
+                    if (restoring && (building.Kind == ClassicStructureKind.Wall || building.Kind==ClassicStructureKind.Tower && building.GeneratedSpan>0) && navigation != null && NativePlan == null && !SetGeneratedStructureFootprint(id,true)) continue;
                     building.Health = Math.Min(building.MaximumHealth, building.Health + 250); structures[id] = building;
                     structureRepairTick[id] = building.Health == building.MaximumHealth ? 0 : Tick + RepairInterval;
                 }

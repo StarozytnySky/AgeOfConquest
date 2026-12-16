@@ -77,7 +77,7 @@ namespace Aoc.Simulation
         /// <summary>Capture after the automatic roster is gone and no friendly military is nearby. Commanded survivors retain their original roster identity and faction.</summary>
         public bool TryCapture(int enemy, bool friendlyMilitaryNearby)
         {
-            if (enemy < 0 || enemy >= Match.MaximumPlayers || enemy == Owner || friendlyMilitaryNearby || AutomaticCount != 0) return false;
+            if (enemy < 0 || enemy >= Match.RosterCapacity || enemy == Owner || friendlyMilitaryNearby || AutomaticCount != 0) return false;
             Owner = enemy; Capacity = CapturedArmy; return true;
         }
     }

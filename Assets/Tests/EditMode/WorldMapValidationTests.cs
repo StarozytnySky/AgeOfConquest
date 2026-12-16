@@ -89,6 +89,87 @@ namespace Aoc.Tests
             Assert.That(first.SettlementPosition(0),Is.Not.EqualTo(different.SettlementPosition(0)));
         }
 
+        /// <summary>All pieces own exactly the perimeter cells; opening the four gateways
+        /// permits entry and closing them separates the courtyard.</summary>
+        [Test]
+        public void ModularCircuitHasFourDisjointGateways()
+        {
+            var world=WorldLayout.Prototype;
+            var navigation=new NavigationGrid(new bool[world.Columns(NavigationGrid.CellSize)*world.Rows(NavigationGrid.CellSize)],world);
+            Position center=navigation.GetCellCenter(24,16);
+            var pieces=GeneratedSettlementLayout.Fortifications(center).ToArray();
+            Assert.That(pieces.Count(p=>p.Kind==ClassicStructureKind.Gate),Is.EqualTo(4));
+            Assert.That(pieces.Count(p=>p.Kind==ClassicStructureKind.Wall),Is.EqualTo(16));
+            Assert.That(pieces.Count(p=>p.Kind==ClassicStructureKind.Tower),Is.EqualTo(12));
+            var claimed=new HashSet<int>();
+            for (int i=0;i<pieces.Length;i++)
+            {
+                var p=pieces[i];
+                int[] cells=GeneratedSettlementLayout.Footprint(world,NavigationGrid.CellSize,p.Position,p.Span,p.AlongZ);
+                foreach (int cell in cells) Assert.That(claimed.Add(cell),Is.True);
+                navigation.ReplaceDynamicFootprint(i,cells);
+            }
+            Assert.That(claimed.Count,Is.EqualTo(8*GeneratedSettlementLayout.WallRadiusCells));
+            Position exterior=navigation.GetCellCenter(24,24);
+            Assert.That(navigation.PhysicalRegion(center),Is.Not.EqualTo(navigation.PhysicalRegion(exterior)));
+            int gate=Array.FindIndex(pieces,p=>p.Kind==ClassicStructureKind.Gate);
+            navigation.ReplaceDynamicFootprint(gate,Array.Empty<int>());
+            Assert.That(navigation.PhysicalRegion(center),Is.EqualTo(navigation.PhysicalRegion(exterior)));
+        }
+
+        /// <summary>Planned small and larger island worlds have non-overlapping civic pads,
+        /// complete defenses, usable gate roads, and unique starting formations.</summary>
+        [TestCase(1,MapFamily.Continent,2)]
+        [TestCase(1,MapFamily.Island,2)]
+        [TestCase(4,MapFamily.Mountainous,4)]
+        public void CompleteTownLayoutSurvivesGeneration(int scale,MapFamily family,int players)
+        {
+            var world=WorldLayout.ForSkirmishScale(scale);
+            Assert.That(WorldMapGeneration.TryGenerate(world,1729,family,ForestDensity.Normal,SettlementDensity.Classic,players+3,
+                4,out var generated,out var attempts,players:players,plannedStarts:true),Is.True,
+                string.Join("; ",attempts.SelectMany(a=>a.Issues).Select(i=>i.Message)));
+            var nav=generated.Roads.CreateClassicNavigation();
+            var options=new ClassicMatchOptions(Enumerable.Range(0,players).Select(i=>i%2==0?Civilization.Gaul:Civilization.Roman).ToArray(),
+                disableWildlife:true,disableRuins:true,disableStonehenge:true);
+            using var match=new Match(navigation:nav,terrain:generated.Terrain,classicRules:true,matchOptions:options);
+            for (int f=0;f<players;f++)
+            {
+                int home=match.HomeSettlement(f);
+                var all=Enumerable.Range(0,match.StructureCount).Select(match.StructureAt).Where(s=>s.Site==home).ToArray();
+                Assert.That(all.Length,Is.EqualTo(38));
+                Assert.That(all.Count(s=>s.Kind==ClassicStructureKind.Gate && s.GateOpen && s.GeneratedSpan==3),Is.EqualTo(4));
+                Assert.That(all.Select(s=>s.Position).Distinct().Count(),Is.EqualTo(all.Length));
+                Assert.That(match.LivingCount(f),Is.EqualTo(Match.StartingUnitsPerFaction));
+                foreach (var piece in all.Where(s=>s.GeneratedSpan>0 && s.Kind!=ClassicStructureKind.Gate))
+                    foreach (int cell in GeneratedSettlementLayout.Footprint(world,NavigationGrid.CellSize,piece.Position,piece.GeneratedSpan,piece.GeneratedAlongZ))
+                        Assert.That(nav.IsBlocked(cell%nav.WidthCells,cell/nav.WidthCells),Is.True);
+            }
+        }
+
+        /// <summary>The larger roster is an explicit simulation experiment, never a silently enabled Classic configuration.</summary>
+        [TestCase(16,4)]
+        [TestCase(32,8)]
+        public void ExtendedRosterRequiresOptInAndPlansEveryHome(int count,int scale)
+        {
+            var nations=Enumerable.Repeat(Civilization.Gaul,count).ToArray();
+            Assert.Throws<ArgumentOutOfRangeException>(()=>new ClassicMatchOptions(nations));
+            var options=new ClassicMatchOptions(nations,experimentalExtendedRoster:true,disableWildlife:true,disableRuins:true,disableStonehenge:true);
+            Assert.That(options.ExtendedRoster,Is.True);
+            Assert.That(options.TeamAt(count-1),Is.EqualTo(count-1));
+            var world=WorldLayout.ForSkirmishScale(scale);
+            Assert.That(WorldSettlements.PlanningCapacity(world),Is.GreaterThanOrEqualTo(count));
+            Assert.That(WorldMapGeneration.TryGenerate(world,1729,MapFamily.Continent,ForestDensity.None,SettlementDensity.Classic,count+3,
+                4,out var generated,out var attempts,players:count,plannedStarts:true),Is.True,
+                string.Join("; ",attempts.SelectMany(a=>a.Issues).Select(i=>i.Message)));
+            using var match=new Match(navigation:generated.Roads.CreateClassicNavigation(),terrain:generated.Terrain,
+                classicRules:true,matchOptions:options,fogOfWar:true);
+            Assert.That(match.PlayerCount,Is.EqualTo(count));
+            Assert.That(match.LivingCount(count-1),Is.EqualTo(Match.StartingUnitsPerFaction));
+            Assert.That((match.HostileMask(0)&(1<<(count-1)))!=0,Is.True);
+            match.Step();
+            Assert.That(match.Fog.VisibleCells(count-1),Is.GreaterThan(0));
+        }
+
         /// <summary>All four supported dimensions accept the same deterministic configuration and retain the original seed.</summary>
         [TestCase(1)] [TestCase(2)] [TestCase(4)] [TestCase(8)]
         public void ValidOriginalSeedIsNotReplaced(int scale)

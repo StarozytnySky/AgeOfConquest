@@ -128,9 +128,9 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Find the closest living friendly food carrier with a stable-ID tie break.</summary>
-        public int FindFoodMule(IUnitStore units, UnitState source, int range, int friendlyMask = -1)
+        public int FindFoodMule(IUnitStore units, UnitState source, int range, int? friendlyMask = null)
         {
-            if (friendlyMask < 0) friendlyMask = 1 << source.Faction;
+            int mask = friendlyMask ?? (1 << source.Faction);
             long best = (long)range * range;
             int result = -1;
             Bounds(source.Position, range, out int x0, out int z0, out int x1, out int z1);
@@ -138,11 +138,11 @@ namespace Aoc.Simulation
             for (int x = x0; x <= x1; x++)
             {
                 int cell = z * Columns + x;
-                if ((factionMasks[cell] & friendlyMask) == 0) continue;
+                if ((factionMasks[cell] & mask) == 0) continue;
                 for (int i = muleHeads[cell]; i >= 0; i = muleNext[i])
                 {
                     UnitState mule = units[i];
-                    if (!mule.OnField || (friendlyMask & (1 << mule.Faction)) == 0 || mule.ClassId != ClassicUnitClass.Wagon || mule.CargoFood <= 0) continue;
+                    if (!mule.OnField || (mask & (1 << mule.Faction)) == 0 || mule.ClassId != ClassicUnitClass.Wagon || mule.CargoFood <= 0) continue;
                     long distance = source.Position.DistanceSquared(mule.Position);
                     if (distance > best || (distance == best && result >= 0 && mule.Id >= units[result].Id)) continue;
                     result = i; best = distance;

@@ -43,8 +43,17 @@ namespace Aoc.Simulation
             RuinRewards[(index+(ruins[index].MinimumLevel-4)/4)%RuinRewards.Length];
 
         // Placement and deterministic reward selection are provisional; original scripts use engine RNG.
-        private void SeedRuins()
+        private void SeedRuins(ProceduralTerrain terrain)
         {
+            if (UsesGeneratedSettlementLayout)
+            {
+                uint random=unchecked((uint)terrain.Seed^0x812B9D73u);
+                int target=World.HalfWidth<=72000?1:World.HalfWidth<=96000?2:Math.Min(6,PlayerCount);
+                for (int i=0;i<target;i++)
+                    if (TryGeneratedFeaturePosition(terrain,ref random,2,out Position point))
+                        ruins.Add(new RuinState { Position=point,MinimumLevel=4,Occupant=-1 });
+                return;
+            }
             for (int i = 0; i < settlements.Count && ruins.Count < 3; i++)
             {
                 var site = settlements[i]; if (site.Owner >= 0) continue;

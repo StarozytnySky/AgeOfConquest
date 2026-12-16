@@ -109,6 +109,20 @@ namespace Aoc.Tests
             Assert.That(grid.Presence(store,point,1000,includeCivilians:true),Is.EqualTo(1));
         }
 
+        /// <summary>A shared food mask containing faction 31 cannot be confused with a default mask.</summary>
+        [Test]
+        public void HighestRosterBitFindsAlliedFoodCarrier()
+        {
+            using var store=new ManagedUnitStore();
+            Position p=new Position(0,0);
+            store.Add(new UnitState {Id=11,Faction=31,ClassId=ClassicUnitClass.Wagon,Health=100,Position=p,CargoFood=250});
+            var grid=new SpatialGrid(1,WorldLayout.Prototype);
+            grid.Rebuild(store);
+            var source=new UnitState {Faction=0,Position=p,Health=100};
+            Assert.That(grid.FindFoodMule(store,source,1000,1|(1<<31)),Is.EqualTo(0));
+            Assert.That(grid.FindFoodMule(store,source,1000),Is.EqualTo(-1));
+        }
+
         /// <summary>Only temporary policies return to automatic at their source-derived deadline.</summary>
         [TestCase(ClassicGateMode.TemporaryOpen, ClassicGateMode.Automatic)]
         [TestCase(ClassicGateMode.TemporaryClosed, ClassicGateMode.Automatic)]

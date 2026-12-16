@@ -327,7 +327,8 @@ namespace Aoc.Tests
         public IEnumerator SeedAndWorldSizeSurviveRestart()
         {
             shell.OpenSkirmish();
-            shell.SetScenarioOptions(-12345, 2, MapFamily.SmallIslands, ForestDensity.Dense, SettlementDensity.Dense, 12, fogOfWar: false,
+            // A twelve-site island world now needs room for complete fortification pads.
+            shell.SetScenarioOptions(-12345, 4, MapFamily.SmallIslands, ForestDensity.Dense, SettlementDensity.Dense, 12, fogOfWar: false,
                 season: WorldSeason.Autumn, weather: WeatherMode.Rain, dayNightCycle: true);
             shell.StartSkirmish();
             yield return WaitForScreen(ShellScreen.Playing);
@@ -345,13 +346,13 @@ namespace Aoc.Tests
             Assert.That(shell.CurrentMatch.FogEnabled, Is.False);
             Assert.That(terrain.Family, Is.EqualTo(MapFamily.SmallIslands));
             Assert.That(shell.CurrentMatch.ActiveUnitCount, Is.EqualTo(18));
-            Assert.That(terrain.World.HalfWidth, Is.EqualTo(96000));
+            Assert.That(terrain.World.HalfWidth, Is.EqualTo(192000));
             int height = terrain.VertexHeight(4, 4);
             int wet = terrain.Hydrology.WaterCellCount;
             int regions = terrain.Hydrology.RegionCount;
             int plants = shell.CurrentMatch.Vegetation.PlantCount;
             var roads = shell.CurrentMatch.Roads;
-            Assert.That(roads.LinkCount, Is.EqualTo(terrain.Settlements.Count - 1));
+            Assert.That(roads.LinkCount, Is.InRange(terrain.Settlements.Count - 1,terrain.Settlements.Count - 1+terrain.Settlements.PlayerCount));
             Assert.That(terrain.Settlements.RequestedCount, Is.EqualTo(12));
             Assert.That(terrain.Settlements.Density, Is.EqualTo(SettlementDensity.Dense));
             int activeSites = shell.CurrentMatch.ActiveSettlementCount;
@@ -369,7 +370,7 @@ namespace Aoc.Tests
             Assert.That(shell.CurrentMatch.MapGenerationAttempts, Is.EqualTo(attempts));
             Assert.That(shell.CurrentMatch.FogEnabled, Is.False);
             Assert.That(shell.CurrentMatch.Terrain.Family, Is.EqualTo(MapFamily.SmallIslands));
-            Assert.That(shell.CurrentMatch.Terrain.World.HalfWidth, Is.EqualTo(96000));
+            Assert.That(shell.CurrentMatch.Terrain.World.HalfWidth, Is.EqualTo(192000));
             Assert.That(shell.CurrentMatch.Terrain.VertexHeight(4, 4), Is.EqualTo(height));
             Assert.That(shell.CurrentMatch.Terrain.Hydrology.WaterCellCount, Is.EqualTo(wet));
             Assert.That(shell.CurrentMatch.Terrain.Hydrology.RegionCount, Is.EqualTo(regions));

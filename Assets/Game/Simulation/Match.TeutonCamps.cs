@@ -231,7 +231,7 @@ namespace Aoc.Simulation
         {
             uint random = unchecked((uint)seed ^ 0x7f4a7c15u);
             // The original has three sizes; our fourth preset shares the largest rules.
-            int size = World.HalfWidth <= 48000 ? 8192 : World.HalfWidth <= 96000 ? 16384 : 32768;
+            int size = World.HalfWidth <= (UsesGeneratedSettlementLayout?72000:48000) ? 8192 : World.HalfWidth <= 96000 ? 16384 : 32768;
             int target = size == 8192 ? 1 : size == 16384 ? 3 + (int)(NextPlacementRandom(ref random) % 5) : 3 * PlayerCount;
             int spacing = (int)(4000L * World.HalfWidth * 2 / size);
             for (int attempt = 0; attempt < target * 128 && teutonCamps.Count < target; attempt++)
@@ -243,7 +243,7 @@ namespace Aoc.Simulation
                 bool clear = true;
                 foreach (var camp in teutonCamps) if (camp.Position.DistanceSquared(point) < (long)spacing * spacing) { clear = false; break; }
                 if (!clear) continue;
-                foreach (var site in settlements) if (site.Position.DistanceSquared(point) < 14000L*14000) { clear = false; break; }
+                foreach (var site in settlements) if (site.Position.DistanceSquared(point) < 14000L*14000 || UsesGeneratedSettlementLayout && GeneratedSettlementLayout.WithinPad(site.Position,site.Kind,point,1)) { clear = false; break; }
                 if (!clear) continue;
                 foreach (var structure in structures) if (structure.Alive && structure.Position.DistanceSquared(point) < 4000L*4000) { clear = false; break; }
                 if (!clear) continue;

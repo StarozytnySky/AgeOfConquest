@@ -236,7 +236,7 @@ namespace Aoc.Simulation
                 // Unclaimed economic settlements do not need a loyalty siege. Resolve only
                 // unambiguous presence, with the same eligible field classes for either player or AI.
                 if (neutralEconomic &&
-                    presence != 0 && (presence & (presence - 1)) == 0 &&
+                    presence != 0 && (presence & unchecked(presence - 1)) == 0 &&
                     (uprisingPresence == null || uprisingPresence[i] == 0))
                 {
                     int claimant = 0;

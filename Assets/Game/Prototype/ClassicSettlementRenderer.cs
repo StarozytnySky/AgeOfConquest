@@ -392,6 +392,29 @@ namespace Aoc.Prototype
                             nativeStatic = BuildNativeDecor(match);
                         }
                     }
+                    else if (match.UsesGeneratedSettlementLayout)
+                    {
+                        // Only the existing local building atlas is reused; all positions are independently generated.
+                        nativeBodies=LocalClassicArchitecturePack.TryLoadNativeDecor(match.Environment.Season,false);
+                        if (nativeBodies!=null)
+                        {
+                            nativeShadows=LocalClassicArchitecturePack.TryLoadNativeDecor(match.Environment.Season,true);
+                            nativeMaterial=new Material(shader) { name="Generated settlement side houses",enableInstancing=true,mainTexture=nativeBodies.Texture };
+                            nativeMaterial.SetFloat("_TeamRemap",0); nativeMaterial.SetFloat("_IndexedTeam",1);
+                            nativeMaterial.SetFloat("_RememberedShade",1);
+                            if (nativeShadows!=null)
+                            {
+                                nativeShadowMaterial=new Material(shader) { name="Generated settlement house shadows",enableInstancing=true,
+                                    mainTexture=nativeShadows.Texture,renderQueue=2440 };
+                                nativeShadowMaterial.SetFloat("_AtlasShadow",1); nativeShadowMaterial.SetFloat("_ZWrite",0);
+                                nativeShadowMaterial.SetFloat("_SrcBlend",(float)BlendMode.SrcAlpha);
+                                nativeShadowMaterial.SetFloat("_DstBlend",(float)BlendMode.OneMinusSrcAlpha);
+                            }
+                            nativeVillageSlots=new int[match.SettlementCount]; Array.Fill(nativeVillageSlots,-1);
+                            nativeTowerSlots=new int[match.StructureCount]; Array.Fill(nativeTowerSlots,-1);
+                            nativeStatic=BuildGeneratedVillageDecor(match);
+                        }
+                    }
                 }
                 material.SetFloat("_RememberedShade", 1);
                 card = ClassicFoliageArt.CreateCard();
@@ -691,7 +714,7 @@ namespace Aoc.Prototype
                 if (nativeTowerSlots != null && i < nativeTowerSlots.Length && nativeTowerSlots[i] >= 0) continue;
                 int baseIndex = s.Kind == ClassicStructureKind.Tower ? 6 : s.Kind == ClassicStructureKind.Wall ? 8 : s.Kind == ClassicStructureKind.Gate ? 10 : -1;
                 if (baseIndex < 0 || s.Site < 0 || UsesDirectionalWalls &&
-                    (s.Kind == ClassicStructureKind.Wall || s.Kind == ClassicStructureKind.Gate && (wallBodies.IsLayered || match.NativePlan != null))) continue;
+                    (s.Kind == ClassicStructureKind.Wall || s.Kind == ClassicStructureKind.Gate && (wallBodies.IsLayered || match.NativePlan != null || s.GeneratedSpan>0))) continue;
                 int nation = match.TryGetNativeStructureSource(i,out var source)
                     ? LocalClassicArchitecturePack.NativeFortificationNation(source.Source.ClassName) : -1;
                 int slot = baseIndex + (nation >= 0 ? nation : nations[s.Site]);
@@ -758,22 +781,22 @@ namespace Aoc.Prototype
             return open ? t : 1f-t;
         }
 
-        /// <summary>Render the existing single-cell wall and gate samples with native directional bodies.
-        /// This does not construct new walls or alter their navigation footprint.</summary>
+        /// <summary>Render planned wall axes independently while retaining authored class slots.</summary>
         private void RenderDirectionalWalls(Match match, Camera camera, ChunkTerrainRenderer chunks, float depthScale)
         {
-            // InitializeStructures currently lays its three perimeter samples along world X.
-            Vector2 axis = new Vector2(camera.transform.right.x,-camera.transform.up.x);
+            Vector2 axisX = new Vector2(camera.transform.right.x,-camera.transform.up.x);
+            Vector2 axisZ = new Vector2(camera.transform.right.z,-camera.transform.up.z);
             int count = 0, shadows = 0;
             for (int i = 0; i < match.StructureCount; i++)
             {
                 var s = match.StructureAt(i);
-                bool gate = s.Kind == ClassicStructureKind.Gate && (wallBodies.IsLayered || match.NativePlan != null);
+                bool gate = s.Kind == ClassicStructureKind.Gate && (wallBodies.IsLayered || match.NativePlan != null || s.GeneratedSpan>0);
                 if ((!gate && s.Kind != ClassicStructureKind.Wall) || !s.Alive || s.Site < 0 ||
                     !match.CanSeeStructure(0,i) || !chunks.IsVisible(s.Position)) continue;
                 // Original long-wall classes are native CVXGate subclasses. Native animation timing is not decoded.
                 int slot = match.TryGetNativeStructureSource(i,out var source) ? NativeWorldAssembly.NativeWallSlot(source.Source.ClassName)
-                    : gate ? LongGateIndex(nations[s.Site],axis) : ShortWallIndex(nations[s.Site],axis);
+                    : gate ? LongGateIndex(nations[s.Site],s.GeneratedAlongZ?axisZ:axisX) :
+                        ShortWallIndex(nations[s.Site],s.GeneratedAlongZ?axisZ:axisX);
                 if (slot<0) continue;
                 Vector3 center = new Vector3(s.Position.X/1000f,chunks.GroundHeight(s.Position),s.Position.Z/1000f);
                 Color tint = ClassicPlayerColors.At(match,match.StructureOwner(i));
@@ -955,6 +978,37 @@ namespace Aoc.Prototype
                 if (target[chunk] == null) target[chunk] = new List<NativeDecorPlacement>();
                 target[chunk].Add(new NativeDecorPlacement(position,body,shadow,visibleOnly,directionX,directionY,site));
             }
+        }
+
+        /// <summary>Construct independently spaced village wings from available local house cards.
+        /// The main village and each wing share one settlement selection and one owner.</summary>
+        private List<NativeDecorPlacement>[] BuildGeneratedVillageDecor(Match match)
+        {
+            var lists=new List<NativeDecorPlacement>[match.World.ChunkCount];
+            string[] gaul={"ghouse1","ghouse2","ghouse3","ghouse4"};
+            string[] roman={"rhouse03","rhouse05","rhouse06","rhouse03"};
+            for (int site=0;site<match.SettlementCount;site++)
+            {
+                var state=match.SettlementAt(site);
+                if (state.Kind!=SettlementKind.Village) continue;
+                int center=nativeBodies.Find(nations[site]==1?"rvillage":"gvillage");
+                if (center<0) continue; // Retain the existing composite village fallback.
+                var keys=nations[site]==1?roman:gaul;
+                bool complete=true;
+                foreach (string key in keys) if (nativeBodies.Find(key)<0) { complete=false; break; }
+                if (!complete) continue;
+                nativeVillageSlots[site]=center;
+                for (int i=0;i<keys.Length;i++)
+                {
+                    string key=keys[(i+site)%keys.Length];
+                    Position p=GeneratedSettlementLayout.VillageHousePosition(state.Position,i,site);
+                    int chunk=match.World.ChunkAt(p);
+                    if (chunk<0) continue;
+                    if (lists[chunk]==null) lists[chunk]=new List<NativeDecorPlacement>();
+                    lists[chunk].Add(new NativeDecorPlacement(p,nativeBodies.Find(key),nativeShadows?.Find(key)??-1,false,0,0,site));
+                }
+            }
+            return lists;
         }
 
         /// <summary>Render original static decorations and exact source tower/village variants without creating scene objects.</summary>

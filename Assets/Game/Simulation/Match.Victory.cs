@@ -5,9 +5,9 @@ namespace Aoc.Simulation
     public sealed partial class Match
     {
         public const int SuddenDeathSeconds = 300, ScoreLeadRequired = 1000, NearScorePercent = 80;
-        private readonly int[] sharedSight = new int[MaximumPlayers];
-        private readonly long[] teamRatings = new long[MaximumPlayers];
-        private readonly bool[] activeRatingTeams = new bool[MaximumPlayers];
+        private readonly int[] sharedSight = new int[RosterCapacity];
+        private readonly long[] teamRatings = new long[RosterCapacity];
+        private readonly bool[] activeRatingTeams = new bool[RosterCapacity];
         private int suddenDeathEnd = -1;
         public bool InSuddenDeath => suddenDeathEnd >= 0;
         /// <summary>Return a countdown only for a timed rule or sudden death; a score threshold is not time.</summary>
@@ -37,7 +37,7 @@ namespace Aoc.Simulation
             {
                 if (VictoryRule != ClassicVictoryRule.ScoreLimit || InSuddenDeath || Result != MatchResult.Running) return -1;
                 long best = -1;
-                for (int i = 0; i < MaximumPlayers; i++) if (activeRatingTeams[i]) best = Math.Max(best, teamRatings[i]);
+                for (int i = 0; i < RosterCapacity; i++) if (activeRatingTeams[i]) best = Math.Max(best, teamRatings[i]);
                 return best > (long)VictoryLimit * NearScorePercent / 100 && best < VictoryLimit ? best : -1;
             }
         }
@@ -82,7 +82,7 @@ namespace Aoc.Simulation
             UpdateVictoryRatings();
             long best = -1, second = -1;
             int leader = -1;
-            for (int i = 0; i < MaximumPlayers; i++)
+            for (int i = 0; i < RosterCapacity; i++)
             {
                 if (!activeRatingTeams[i]) continue;
                 long rating = teamRatings[i];

@@ -68,13 +68,14 @@ namespace Aoc.Frontend
             WeatherMode weather = WeatherMode.Clear, bool dayNightCycle = false, int startingPopulation = ClassicEconomy.DefaultPopulation, ClassicMatchOptions players = null)
         {
             if (Screen != ShellScreen.Skirmish) return;
-            var world = Aoc.Simulation.WorldLayout.FromScale(scale);
+            var world = Aoc.Simulation.WorldLayout.ForSkirmishScale(scale);
             WorldSettlements.TargetCount(world, settlements, settlementCount);
             if (!Enum.IsDefined(typeof(MapFamily), family)) throw new ArgumentOutOfRangeException(nameof(family));
             if (!Enum.IsDefined(typeof(ForestDensity), density)) throw new ArgumentOutOfRangeException(nameof(density));
             _ = ClassicEconomy.Create(true, startingPopulation);
             _ = new WorldEnvironment(seed, season, weather, dayNightCycle);
             ScenarioStartingPopulation = startingPopulation;
+            if (players?.ExtendedRoster==true) throw new ArgumentException("Extended roster is not enabled in the Classic frontend.",nameof(players));
             if (players != null) ScenarioPlayers = players;
             ScenarioSeason = season; ScenarioWeather = weather; ScenarioDayNightCycle = dayNightCycle;
             ScenarioSeed = seed; ScenarioScale = scale; ScenarioFamily = family; ScenarioForestDensity = density;

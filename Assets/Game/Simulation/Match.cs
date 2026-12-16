@@ -307,6 +307,10 @@ namespace Aoc.Simulation
         private Match(IMovementBackend backend, int stressUnits, bool useSpatialGrid, NavigationGrid navigation, IUnitStore unitStore, bool localAvoidance, WorldLayout world, int initialUnitCapacity = 256, ProceduralTerrain terrain = null, bool fogOfWar = false, WorldEnvironment environment = null, bool classicRules = false, int startingPopulation = ClassicEconomy.DefaultPopulation, ClassicMatchOptions matchOptions = null, NativeMatchPlan nativePlan = null)
         {
             ClassicRules = classicRules;
+            if (matchOptions?.ExtendedRoster==true &&
+                (nativePlan!=null || terrain?.Settlements.PlannedStarts!=true || terrain.Settlements.PlayerCount!=matchOptions.PlayerCount ||
+                 matchOptions.PlayerCount>WorldSettlements.PlanningCapacity(terrain.World)))
+                throw new ArgumentException("Extended roster requires a sufficiently large planned procedural world.",nameof(matchOptions));
             InitializePlayers(matchOptions, classicRules && stressUnits == 0);
             living = new int[PlayerCount]; stock = new Stock[PlayerCount];
             for (int i = 0; i < PlayerCount; i++) stock[i] = new Stock { Gold = 300, Food = 220 };
@@ -382,6 +386,7 @@ namespace Aoc.Simulation
                 }
                 return;
             }
+            UsesGeneratedSettlementLayout=terrain?.Settlements.PlannedStarts==true;
             int settlementCount = terrain?.Settlements.Count ?? 5;
             for (int i = 0; i < settlementCount; i++)
             {
@@ -394,7 +399,7 @@ namespace Aoc.Simulation
                     i < 2 ? SettlementKind.Fortress : SettlementKind.Village, ProceduralTerrain.PrototypeSettlement(World, i));
             }
             AssignPlayerHomes();
-            if (ClassicRules && matchOptions?.EnableInfrastructure == true && terrain != null) PrepareOutposts();
+            if (ClassicRules && matchOptions?.EnableInfrastructure == true && terrain != null && !terrain.Settlements.PlannedStarts) PrepareOutposts();
             if (ClassicRules && matchOptions?.EnableInfrastructure == true && terrain != null) PrepareIndependentPorts(terrain);
             if (ClassicRules) { InitializeGarrisons(); townPlans = new TownPlan[settlements.Count]; InitializeInfrastructure(matchOptions?.EnableInfrastructure ?? false, matchOptions); InitializeLoans(); InitializeTribute(); InitializeStrategicServices(); }
             Territories = new WorldTerritories(World, terrain, settlements, PlayerCount);
@@ -414,18 +419,22 @@ namespace Aoc.Simulation
             }
             InitializeStructures(terrain);
             InitializeCaves(matchOptions);
+            if (InfrastructureEnabled && UsesGeneratedSettlementLayout && CaveCount==0) SeedGeneratedCaves(terrain);
             InitializeTeutonCamps(matchOptions);
             if (matchOptions?.ScenarioCargoBoats == true) SpawnScenarioCargoBoats();
             if (fogOfWar) { Fog = new WorldFog(World, settlements.Count, PlayerCount); RefreshClassicFog(); }
             if (ClassicRules)
             {
-                SeedSkirmishItems();
-                if (matchOptions?.DisableRuins != true) SeedRuins();
-                if (matchOptions?.DisableStonehenge != true) SeedStonehenge();
+                SeedSkirmishItems(terrain);
+                if (matchOptions?.DisableRuins != true) SeedRuins(terrain);
+                if (matchOptions?.DisableStonehenge != true) SeedStonehenge(terrain);
                 if (InfrastructureEnabled && matchOptions?.GenerateTeutonCamps == true) SeedTeutonCamps(terrain?.Seed ?? 0);
                 if (InfrastructureEnabled && matchOptions?.DisableWildlife != true) SeedWildlife(terrain?.Seed ?? 0);
             }
         }
+
+        /// <summary>True only for the independently generated modular skirmish layout.</summary>
+        public bool UsesGeneratedSettlementLayout { get; private set; }
 
         public const int StartingUnitsPerFaction = 9;
 
@@ -439,22 +448,16 @@ namespace Aoc.Simulation
             return new Position(x + (i % 2) * (coastal ? sign * 1200 : 1700), home.Z + (i / 2 - 2) * 2000 + 1000);
         }
 
-        /// <summary>Place the complete starting formation inside the reserved seven-cell settlement pad.</summary>
-        internal static Position PlannedStartingUnitPosition(Position home,int index)
-        {
-            int sign=home.X<=0?1:-1;
-            if (index==0) return new Position(home.X+sign*6000,home.Z);
-            int i=index-1, row=i/2;
-            int z=row<2 ? (row-2)*2000 : (row-1)*2000;
-            return new Position(home.X+sign*(4000+(i%2)*2000),home.Z+z);
-        }
+        /// <summary>Place the complete starting formation in the reserved muster court.</summary>
+        internal static Position PlannedStartingUnitPosition(Position home,int index) =>
+            GeneratedSettlementLayout.StartingPosition(home,index);
 
         /// <summary>Append a stable settlement identity and its initial ownership.</summary>
         private void AddSettlement(int owner, int home, SettlementKind kind, Position position)
         {
             settlements.Add(new SettlementState { Id = settlements.Count, Owner = owner, HomeFaction = home,
                 Fortress = kind == SettlementKind.Fortress, Kind = kind, Position = position, CaptureFaction = -1, Loyalty = MaximumLoyalty });
-            if (ClassicRules) localEconomies.Add(ClassicEconomy.Create(home >= 0, startingPopulation));
+            if (ClassicRules) localEconomies.Add(ClassicEconomy.IsOutpost(kind)?new SettlementEconomy { Gold=ClassicOutposts.InitialGold }:ClassicEconomy.Create(home >= 0, startingPopulation));
         }
 
         /// <summary>Create one living unit with a new identity and a reusable dense slot.</summary>
@@ -1523,9 +1526,11 @@ namespace Aoc.Simulation
                 {
                     var profile = ClassicAiProfile.For(aiDifficulties[faction]);
                     if (IsEliminated(faction)) continue;
-                    if (InfrastructureEnabled && Tick % (profile.EconomyMilliseconds * TicksPerSecond / 1000) == 0)
+                    // Keep Classic scheduling unchanged; distribute the experimental larger roster over deterministic phases.
+                    int phase=PlayerCount>MaximumPlayers?faction:0;
+                    if (InfrastructureEnabled && (Tick+phase) % (profile.EconomyMilliseconds * TicksPerSecond / 1000) == 0)
                         PlanAiSettlementEconomy(faction);
-                    if (Tick % profile.PlannerIntervalTicks == 0) PlanClassicOpponent(faction);
+                    if ((Tick+phase) % profile.PlannerIntervalTicks == 0) PlanClassicOpponent(faction);
                 }
                 return;
             }

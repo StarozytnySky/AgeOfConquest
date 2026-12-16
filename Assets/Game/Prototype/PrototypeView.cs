@@ -452,7 +452,9 @@ namespace Aoc.Prototype
             }
             int count = Math.Min(Match.MaximumBenchmarkUnits, stressUnits - stressUnits % 2);
             bool generatedStress = renderStressWorld && count >= 18;
-            WorldLayout world = WorldLayout.FromScale(generatedStress ? 8 : (int)worldScale == 0 ? 1 : (int)worldScale);
+            bool plannedSkirmish=frontendAttached && !fidelityFixture && !classicRenderBenchmark && !generatedStress;
+            int scale=generatedStress?8:(int)worldScale==0?1:(int)worldScale;
+            WorldLayout world=plannedSkirmish?WorldLayout.ForSkirmishScale(scale):WorldLayout.FromScale(scale);
             if (count >= 2 && WorldLayout.ForBenchmark(count).HalfWidth > world.HalfWidth)
                 world = WorldLayout.ForBenchmark(count);
             // Preserve flat benchmark geometry and the no-navigation reference mode.
@@ -463,7 +465,7 @@ namespace Aoc.Prototype
                     settlementTarget == 0 ? 0 : Mathf.Clamp(settlementTarget, WorldSettlements.MinimumCount, WorldSettlements.MaximumCount),
                     WorldMapGeneration.DefaultAttempts, out GeneratedWorld generated, out var reports,
                     preferBalanced: !fidelityFixture && !classicRenderBenchmark && !generatedStress,
-                    players: matchOptions?.PlayerCount ?? 2, plannedStarts: frontendAttached && !fidelityFixture && !classicRenderBenchmark && !generatedStress))
+                    players: matchOptions?.PlayerCount ?? 2, plannedStarts: plannedSkirmish))
                 {
                     foreach (var report in reports)
                         foreach (var issue in report.Issues)

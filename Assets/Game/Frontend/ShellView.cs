@@ -319,7 +319,11 @@ namespace Aoc.Frontend
             var season = new DropdownField(L("Season"), new List<string> { L("Spring"), L("Summer"), L("Autumn"), L("Winter") }, (int)flow.ScenarioSeason) { name = "season" };
             var weather = new DropdownField(L("Weather"), new List<string> { L("Clear"), L("Overcast"), L("Rain"), L("Snow"), L("Seasonal weather") }, (int)flow.ScenarioWeather) { name = "weather" };
             var dayNight = new Toggle(L("Day and night cycle")) { value = flow.ScenarioDayNightCycle, name = "day-night-cycle" };
-            var playerCount = new DropdownField(L("Players"), new List<string> { "2", "3", "4", "5", "6", "7", "8" }, flow.ScenarioPlayers.PlayerCount - 2);
+            var playerChoices=new List<string>();
+            var teamChoices=new List<string>();
+            for (int i=1;i<=Match.MaximumPlayers;i++)
+            { teamChoices.Add(i.ToString()); if (i>=2) playerChoices.Add(i.ToString()); }
+            var playerCount = new DropdownField(L("Players"), playerChoices, flow.ScenarioPlayers.PlayerCount - 2);
             var victoryRules = new[] { ClassicVictoryRule.Elimination, ClassicVictoryRule.HomeCapture, ClassicVictoryRule.ScoreLimit, ClassicVictoryRule.TimeLimitMilitary, ClassicVictoryRule.TimeLimitScore };
             var victory = new DropdownField(L("Victory rule"), new List<string> { "Elimination", "Home capture (legacy)", "Score limit (provisional score)", "Time limit (military rating)", "Time limit (score)" }, System.Array.IndexOf(victoryRules, flow.ScenarioPlayers.VictoryRule));
             var scoreLimits = new[] { 1000, 2000, 3000, 5000, 10000, 20000 };
@@ -342,7 +346,7 @@ namespace Aoc.Frontend
             for (int i = 0; i < nationFields.Length; i++)
             {
                 difficultyFields[i] = new DropdownField(L("Difficulty"), new List<string> { L("Easy"), L("Normal"), L("Hard") }, i < flow.ScenarioPlayers.PlayerCount ? (int)flow.ScenarioPlayers.DifficultyAt(i) : 1);
-                teamFields[i] = new DropdownField(L("Team"), new List<string> { "1", "2", "3", "4", "5", "6", "7", "8" }, i < flow.ScenarioPlayers.PlayerCount ? flow.ScenarioPlayers.TeamAt(i) : i);
+                teamFields[i] = new DropdownField(L("Team"), new List<string>(teamChoices), i < flow.ScenarioPlayers.PlayerCount ? flow.ScenarioPlayers.TeamAt(i) : i);
                 nationFields[i] = new DropdownField(L("Nation"), new List<string> { L("Gaul"), L("Rome") },
                     (i < flow.ScenarioPlayers.PlayerCount ? flow.ScenarioPlayers.NationAt(i) : (i % 2 == 0 ? Civilization.Gaul : Civilization.Roman)) == Civilization.Roman ? 1 : 0);
             }
@@ -373,13 +377,18 @@ namespace Aoc.Frontend
                     target.text=$"Enter 0 or a target between {participants+3} and {WorldSettlements.MaximumCount}.";
                     return;
                 }
-                int requested=WorldSettlements.SkirmishTargetCount(WorldLayout.FromScale(1<<size.index),
+                int requested=WorldSettlements.SkirmishTargetCount(WorldLayout.ForSkirmishScale(1<<size.index),
                     (SettlementDensity)settlementDensity.index,value,participants);
                 target.text=$"{requested} sites: {participants} starting fortresses + {requested-participants} neutral sites. ";
                 target.text+=value==0?"Terrain capacity may reduce neutral sites.":"Exact target; infeasible seeds are retried.";
+                if (participants>WorldSettlements.PlanningCapacity(WorldLayout.ForSkirmishScale(1<<size.index)))
+                    target.text+=" A larger world is recommended for complete fortresses.";
+                if (size.index==0 && family.index!=0 && family.index!=2)
+                    target.text+=" This terrain family may need a Medium or larger world.";
             }
             playerCount.RegisterValueChangedCallback(_ => UpdateTarget());
             size.RegisterValueChangedCallback(_ => UpdateTarget());
+            family.RegisterValueChangedCallback(_ => UpdateTarget());
             settlementDensity.RegisterValueChangedCallback(_ => UpdateTarget());
             settlementCount.RegisterValueChangedCallback(_ => UpdateTarget());
             UpdateTarget();

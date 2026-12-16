@@ -63,7 +63,8 @@ namespace Aoc.Simulation
                     if (distance >= best) continue;
                     bool clear = true;
                     foreach (var other in settlements)
-                        if (other.Position.DistanceSquared(dock.Land) < 8000L * 8000) { clear = false; break; }
+                        if (other.Position.DistanceSquared(dock.Land) < 8000L * 8000 ||
+                            terrain.Settlements.PlannedStarts && GeneratedSettlementLayout.WithinPad(other.Position,other.Kind,dock.Land,1)) { clear = false; break; }
                     if (!clear) continue;
                     best = distance; chosen = i;
                 }

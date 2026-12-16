@@ -27,7 +27,7 @@ namespace Aoc.Simulation
     /// <summary>Immutable vegetation layer with deterministic chunk-local placement and isolated tree obstacles.</summary>
     public sealed class WorldVegetation
     {
-        public const int GeneratorVersion = 2;
+        public const int GeneratorVersion = 3;
         public const int SettlementClearance = 12000;
         public ProceduralTerrain Terrain { get; }
         public ForestDensity Density { get; }
@@ -119,12 +119,15 @@ namespace Aoc.Simulation
             for (int i = 0; i < Terrain.Settlements.Count; i++)
             {
                 Position p = Terrain.SettlementPosition(i);
-                int minX = world.XCell(p.X - SettlementClearance, step), maxX = world.XCell(p.X + SettlementClearance, step);
-                int minZ = world.ZCell(p.Z - SettlementClearance, step), maxZ = world.ZCell(p.Z + SettlementClearance, step);
+                bool planned=Terrain.Settlements.PlannedStarts;
+                var kind=Terrain.Settlements.At(i).Kind;
+                int clearance=planned?Math.Max(SettlementClearance,GeneratedSettlementLayout.PadCells(kind)*step):SettlementClearance;
+                int minX = world.XCell(p.X - clearance, step), maxX = world.XCell(p.X + clearance, step);
+                int minZ = world.ZCell(p.Z - clearance, step), maxZ = world.ZCell(p.Z + clearance, step);
                 for (int z = minZ; z <= maxZ; z++) for (int x = minX; x <= maxX; x++)
                 {
                     var center = new Position(x * step - world.HalfWidth + step / 2, z * step - world.HalfDepth + step / 2);
-                    if (center.DistanceSquared(p) <= (long)SettlementClearance * SettlementClearance) mask[z * w + x] = true;
+                    if (center.DistanceSquared(p) <= (long)SettlementClearance * SettlementClearance || planned && GeneratedSettlementLayout.WithinPad(p,kind,center)) mask[z * w + x] = true;
                 }
             }
             return mask;

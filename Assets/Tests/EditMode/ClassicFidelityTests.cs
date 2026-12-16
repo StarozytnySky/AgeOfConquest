@@ -36,6 +36,15 @@ namespace Aoc.Tests
             Assert.That(ClassicPlayerColors.DefaultClassic(slot),Is.EqualTo(new Color32((byte)r,(byte)g,(byte)b,255)));
         }
 
+        /// <summary>All reserved experimental roster slots have a distinct player color.</summary>
+        [Test]
+        public void ExtendedPaletteContainsThirtyTwoDistinctColors()
+        {
+            var colors=new System.Collections.Generic.HashSet<Color32>();
+            for (int i=0;i<Match.RosterCapacity;i++) Assert.That(colors.Add(ClassicPlayerColors.DefaultClassic(i)),Is.True);
+        }
+
+
         /// <summary>Use the same original default color for the match-aware presentation path.</summary>
         [Test]
         public void GeneratedClassicPaletteUsesSourceDefaults()

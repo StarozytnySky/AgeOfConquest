@@ -8,7 +8,7 @@ namespace Aoc.Simulation
     /// <summary>Immutable, versioned integer height lattice shared by rendering and ground navigation.</summary>
     public sealed class ProceduralTerrain
     {
-        public const int GeneratorVersion = 4;
+        public const int GeneratorVersion = 5;
         public const int Step = NavigationGrid.CellSize;
         public const int MaximumHeight = 6000;
         public const int MaximumCellRise = 1400;
@@ -69,12 +69,13 @@ namespace Aoc.Simulation
             blocked = new bool[Columns * Rows]; surfaces = new TerrainSurface[blocked.Length];
             if (family != MapFamily.Continent && family != MapFamily.Mountainous)
             {
-                GenerateCoastalTerrain();
+                GenerateCoastalTerrain(plannedStarts);
                 var sea = new WaterKind[blocked.Length];
                 for (int i = 0; i < sea.Length; i++) if (surfaces[i] == TerrainSurface.Water) sea[i] = WaterKind.Sea;
                 Hydrology = new WorldHydrology(World, sea, blocked);
                 ShapeWaterBed(Hydrology);
                 Settlements = new WorldSettlements(this, settlements, density, settlementCount, players, plannedStarts);
+                if (plannedStarts) LevelSettlementPads();
                 return;
             }
             for (int i = 0; i < settlements.Length; i++) settlements[i] = PrototypeSettlement(world, i);
@@ -86,8 +87,9 @@ namespace Aoc.Simulation
                     h = h * MaximumHeight / 7000;
                     if (family == MapFamily.Mountainous)
                     {
-                        int ridge = 1000 - Math.Abs(Noise(px, pz, 10000, seed ^ 314159));
-                        h = Math.Max(-MaximumHeight, Math.Min(MaximumHeight, h / 2 + ridge * 6 - 1500));
+                        // Broad mountain ridges leave genuine buildable valleys in planned worlds.
+                        int ridge = 1000 - Math.Abs(Noise(px, pz, plannedStarts?40000:10000, seed ^ 314159));
+                        h = Math.Max(-MaximumHeight, Math.Min(MaximumHeight, h / 2 + ridge * (plannedStarts?4:6) - (plannedStarts?1800:1500)));
                     }
                     // Reserve flat, continuous corridors around existing forts, villages and starting units.
                     int d = Math.Min(Math.Max(0, Math.Abs(pz) - 10000), Math.Max(0, Math.Abs(px) - 8000));
@@ -121,6 +123,39 @@ namespace Aoc.Simulation
             Hydrology.CompleteLandMask(blocked);
             if (plannedStarts) settlements[0]=new Position(0,0);
             Settlements = new WorldSettlements(this, settlements, density, settlementCount, players, plannedStarts);
+            if (plannedStarts) LevelSettlementPads();
+        }
+
+        /// <summary>Grade the interior of a reserved pad without moving its water or rock boundary.
+        /// Roll back any grading operation that would change the dry navigation envelope.</summary>
+        private void LevelSettlementPads()
+        {
+            for (int site=0;site<Settlements.Count;site++)
+            {
+                SettlementSite s=Settlements.At(site);
+                int pad=GeneratedSettlementLayout.PadCells(s.Kind);
+                int cx=World.XCell(s.Position.X,Step), cz=World.ZCell(s.Position.Z,Step);
+                int width=2*pad+2, target=HeightAt(s.Position);
+                var original=new int[width*width];
+                for (int z=0;z<width;z++) for (int x=0;x<width;x++)
+                {
+                    int i=(cz-pad+z)*(Columns+1)+cx-pad+x;
+                    original[z*width+x]=heights[i];
+                    int edge=Math.Min(Math.Min(x,z),Math.Min(width-1-x,width-1-z));
+                    int weight=Math.Min(3,edge);
+                    heights[i]+=(target-heights[i])*weight/3;
+                }
+                bool valid=true;
+                for (int z=cz-pad;z<=cz+pad && valid;z++) for (int x=cx-pad;x<=cx+pad;x++)
+                {
+                    int a=VertexHeight(x,z),b=VertexHeight(x+1,z),c=VertexHeight(x,z+1),d=VertexHeight(x+1,z+1);
+                    if (Math.Max(Math.Max(a,b),Math.Max(c,d))-Math.Min(Math.Min(a,b),Math.Min(c,d))>MaximumCellRise)
+                    { valid=false; break; }
+                }
+                if (!valid)
+                    for (int z=0;z<width;z++) for (int x=0;x<width;x++)
+                        heights[(cz-pad+z)*(Columns+1)+cx-pad+x]=original[z*width+x];
+            }
         }
 
         /// <summary>Carve submerged lattice vertices; shared shore vertices meet the flat water surface.</summary>
@@ -168,7 +203,7 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Generate land/water cells first, keeping disconnected islands walkable on their own.</summary>
-        private void GenerateCoastalTerrain()
+        private void GenerateCoastalTerrain(bool plannedStarts)
         {
             for (int z = 0; z < Rows; z++)
                 for (int x = 0; x < Columns; x++)
@@ -176,7 +211,7 @@ namespace Aoc.Simulation
                     int nx = (2 * x + 1) * 1000 / Columns - 1000;
                     int nz = (2 * z + 1) * 1000 / Rows - 1000;
                     int i = z * Columns + x;
-                    blocked[i] = !ClassicMapTopology.IsLand(Family, nx, nz, Seed);
+                    blocked[i] = !ClassicMapTopology.IsLand(Family, nx, nz, Seed,plannedStarts);
                     surfaces[i] = blocked[i] ? TerrainSurface.Water : TerrainSurface.Grass;
                 }
             // Low coastal relief preserves land walkability. Shared shore vertices start at sea level;
@@ -194,15 +229,15 @@ namespace Aoc.Simulation
                     if (!shore)
                         heights[z * (Columns + 1) + x] = (Noise(x * Step - World.HalfWidth, z * Step - World.HalfDepth, 18000, Seed) + 1000) * 1200 / 2000;
                 }
-            PlaceCoastalSettlements();
+            PlaceCoastalSettlements(plannedStarts);
         }
 
         /// <summary>Choose five clear, separated sites on the largest land component; never bridge sea cells.</summary>
-        private void PlaceCoastalSettlements()
+        private void PlaceCoastalSettlements(bool plannedStarts)
         {
             var labels = new int[blocked.Length];
             var queue = new int[blocked.Length];
-            int region = 0, largest = 0, largestSize = 0;
+            int region = 0, largest = 0, largestSize = 0, largestOrigin=-1;
             for (int i = 0; i < blocked.Length; i++)
             {
                 if (blocked[i] || labels[i] != 0) continue;
@@ -217,7 +252,14 @@ namespace Aoc.Simulation
                     if (z > 0) VisitRegion(cell - Columns, region, labels, queue, ref tail);
                     if (z + 1 < Rows) VisitRegion(cell + Columns, region, labels, queue, ref tail);
                 }
-                if (tail > largestSize) { largestSize = tail; largest = region; }
+                if (tail > largestSize) { largestSize = tail; largest = region; largestOrigin=i; }
+            }
+            if (plannedStarts)
+            {
+                if (largestOrigin<0) throw new MapGenerationException("No dry settlement component.");
+                settlements[0]=new Position(largestOrigin%Columns*Step-World.HalfWidth+Step/2,
+                    largestOrigin/Columns*Step-World.HalfDepth+Step/2);
+                return;
             }
             const int pad = 3;
             var candidates = new System.Collections.Generic.List<Position>();

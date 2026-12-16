@@ -1,7 +1,27 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.16.61.19 (random skirmish generation candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.7.16.61.20 (modular random skirmish and extended roster candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
+
+## 0.6.7.16.61.20 — Random Map Generator Overhaul and extended roster foundations
+
+| Scope | Implementation | Verification |
+|---|---|---|
+| Original generator evidence | Source XML roles, algorithms and aggregate counts analyzed; independently designed procedural system | Local archive checked; packed LZIS and exact engine algorithm remain unresolved |
+| Whole town/village pads, spacing, dry grading | Implemented | Independent arithmetic/placement probe; managed and Unity tests pending |
+| Full modular fortifications, gate claims, service building layout and roster muster court | Implemented | 56 unique perimeter cells checked independently; runtime/manual visual review pending |
+| Terrain family distortion, mountain valleys, expanded Small random world | Implemented | Seed feasibility probe only; all-family/size acceptance pending |
+| Roads through gates, tree/port clearances | Implemented | NUnit authored, not run; traffic and cargo runtime tests pending |
+| Explicit village/outpost roles, optional neutral towns; local selectable village wings | Implemented when required local atlas is available | Unity visual verification pending |
+| Independent seeded landmarks, reciprocal caves, items, wildlife/camp separation | Implemented with bounded placement | Runtime placement, cave travel, AI review pending |
+| Extended roster: 16/32 engine-only configuration, high-bit vision/support, capacity, palette, AI scheduling | Implemented as experimental; live frontend remains 2–8 | Palette arithmetic checked; managed large-roster tests authored, not run |
+| Dynamic extended lobby, persistent saves, multiplayer, extra map dimensions | Deferred until extended acceptance | Open |
+| 20k units; 8/16/32 faction performance and full graphics validation | Open | No new benchmark executed |
+| Python tooling regression | 360/360 existing cases / 39 suites passed | Executed here |
+
+The random generator uses independent geometry, not extracted original map shapes or town layouts. All home sites still require a connected dry land component; disconnected-island starts and naval AI remain open. No original source assets are distributed. Native Scenario maps, legacy fixtures and benchmark geometry retain their own paths. Remastered HD and Adventure remain deferred.
+
+See `docs/ck/CK-0.6.7.16.61.20_RANDOM_MAP_OVERHAUL_CHECKPOINT.md`.
 
 ## 0.6.7.16.61.19 — Random skirmish map generation (existing Classic scope)
 

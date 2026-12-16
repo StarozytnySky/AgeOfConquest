@@ -79,6 +79,22 @@ namespace Aoc.Tests
             }
         }
 
+        /// <summary>The highest 32-bit faction bit is a real viewer, not a negative sentinel.</summary>
+        [Test]
+        public void HighestRosterBitSharesOnlyExplicitVision()
+        {
+            var fog=new WorldFog(WorldLayout.Prototype,0,Match.RosterCapacity);
+            using var units=new ManagedUnitStore();
+            var point=new Position(0,0);
+            units.Add(Source(0,0,point));
+            var masks=new int[Match.RosterCapacity];
+            for (int f=0;f<masks.Length;f++) masks[f]=1<<f;
+            masks[0]|=1<<31;
+            fog.Refresh(units,Array.Empty<SettlementState>(),sharedSight:masks);
+            Assert.That(fog.At(31,point),Is.EqualTo(FogState.Visible));
+            Assert.That(fog.At(30,point),Is.EqualTo(FogState.Unexplored));
+        }
+
         /// <summary>Direct grants may include high faction bits but cannot become transitive.</summary>
         [Test]
         public void SparseSharedMaskDoesNotLeakVision()

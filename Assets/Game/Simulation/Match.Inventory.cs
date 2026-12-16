@@ -37,9 +37,18 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Provisional skirmish item placement, independent of the original campaign scripts.</summary>
-        private void SeedSkirmishItems()
+        private void SeedSkirmishItems(ProceduralTerrain terrain)
         {
             ClassicItem[] types = { ClassicItem.HealingHerbs, ClassicItem.BearTeethAmulet, ClassicItem.EagleFeather, ClassicItem.RyeSpikes, ClassicItem.HealingWater, ClassicItem.BeltOfMight, ClassicItem.BoarTeeth, ClassicItem.HornOfVictory, ClassicItem.HerbAmulet, ClassicItem.PoisonMushroom, ClassicItem.SnakeSkin, ClassicItem.BeltOfSnakes, ClassicItem.FeatherAmulet, ClassicItem.KingsBelt, ClassicItem.BoarTooth, ClassicItem.DruidAsh, ClassicItem.FingerOfDeath, ClassicItem.FurGloves, ClassicItem.ConcentrationStone };
+            if (UsesGeneratedSettlementLayout)
+            {
+                uint random=unchecked((uint)terrain.Seed^0x6E459AF1u);
+                for (int i=PlayerCount;i<settlements.Count;i++)
+                    if (settlements[i].Owner<0 && settlements[i].Kind!=SettlementKind.Shipyard &&
+                        TryGeneratedFeaturePosition(terrain,ref random,1,out Position point))
+                        PlaceItem(types[(i-PlayerCount)%types.Length],point);
+                return;
+            }
             for (int i = 2; i < settlements.Count; i++)
             {
                 Position p = World.Clamp(new Position(settlements[i].Position.X + 2800, settlements[i].Position.Z));

@@ -37,7 +37,7 @@ namespace Aoc.Simulation
     /// <summary>Deterministic, optional road layer over the walkable terrain and immutable forest mask.</summary>
     public sealed class WorldRoads
     {
-        public const int GeneratorVersion = 2;
+        public const int GeneratorVersion = 3;
         private const int ShoreSearchRadius = 16000;
         private readonly RoadKind[] cells;
         private readonly bool[] blocked;
@@ -83,8 +83,8 @@ namespace Aoc.Simulation
                 for (int i = 0; i < count; i++)
                     if (!joined[i] && (next < 0 || nearest[i] < nearest[next])) next = i;
                 int first = source[next];
-                RoadKind kind = Terrain.Settlements.At(first).Kind != SettlementKind.Village && Terrain.Settlements.At(next).Kind != SettlementKind.Village
-                    ? RoadKind.Main : RoadKind.Local;
+                RoadKind kind = (planned ? Match.IsTownHall(Terrain.Settlements.At(first).Kind) && Match.IsTownHall(Terrain.Settlements.At(next).Kind) :
+                    Terrain.Settlements.At(first).Kind!=SettlementKind.Village && Terrain.Settlements.At(next).Kind!=SettlementKind.Village) ? RoadKind.Main : RoadKind.Local;
                 AddLink(builder, first, next, kind);
                 joined[next] = true; UpdateNearest(next, joined, nearest, source);
             }
@@ -224,7 +224,7 @@ namespace Aoc.Simulation
             for (int id = 0; id < Terrain.Settlements.Count; id++)
             {
                 SettlementSite site = Terrain.Settlements.At(id);
-                if (!site.NearWater || site.Kind == SettlementKind.Village) continue;
+                if (!site.NearWater || (Terrain.Settlements.PlannedStarts ? !Match.IsTownHall(site.Kind) : site.Kind == SettlementKind.Village)) continue;
                 int start = Cell(site.Position);
                 long best = (long)ShoreSearchRadius * ShoreSearchRadius + 1;
                 int target = -1;
@@ -255,6 +255,7 @@ namespace Aoc.Simulation
         {
             private readonly WorldRoads world;
             private readonly int[] distances, previous, heights, costs;
+            private readonly bool[] reservedWalls;
             private readonly CellMinHeap heap;
 
             /// <summary>Precompute slope sampling and allocate bounded scratch once per world.</summary>
@@ -262,6 +263,19 @@ namespace Aoc.Simulation
             {
                 this.world = world; int count = world.cells.Length;
                 distances = new int[count]; previous = new int[count]; heights = new int[count]; costs = new int[count]; heap = new CellMinHeap(count);
+                reservedWalls = new bool[count];
+                if (world.Terrain.Settlements.PlannedStarts)
+                    for (int site=0;site<world.Terrain.Settlements.Count;site++)
+                    {
+                        var s=world.Terrain.Settlements.At(site);
+                        if (!Match.IsTownHall(s.Kind)) continue;
+                        foreach (var piece in GeneratedSettlementLayout.Fortifications(s.Position))
+                        {
+                            if (piece.Kind==ClassicStructureKind.Gate) continue;
+                            foreach (int cell in GeneratedSettlementLayout.Footprint(world.Terrain.World,NavigationGrid.CellSize,piece.Position,piece.Span,piece.AlongZ))
+                                reservedWalls[cell]=true;
+                        }
+                    }
                 for (int i = 0; i < count; i++)
                 {
                     heights[i] = world.Terrain.HeightAt(world.Center(i));
@@ -300,7 +314,7 @@ namespace Aoc.Simulation
             /// <summary>Relax one dry cardinal edge with strictly positive integer construction cost.</summary>
             private void Visit(int from, int next)
             {
-                if (world.blocked[next]) return;
+                if (world.blocked[next] || reservedWalls[next]) return;
                 int cost = (world.cells[next] == RoadKind.None ? costs[next] : 60) + Math.Abs(heights[from] - heights[next]) / 10;
                 int candidate = distances[from] + cost;
                 if (candidate >= distances[next]) return;

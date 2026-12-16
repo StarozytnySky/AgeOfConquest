@@ -43,7 +43,7 @@ namespace Aoc.Simulation
         /// <summary>Allocate reusable grids and integer circle spans for a fixed world and settlement count.</summary>
         public WorldFog(WorldLayout world, int settlementCount, int playerCount = 2,bool authored=false)
         {
-            if (playerCount < 2 || playerCount > Match.MaximumPlayers) throw new ArgumentOutOfRangeException(nameof(playerCount));
+            if (playerCount < 2 || playerCount > Match.RosterCapacity) throw new ArgumentOutOfRangeException(nameof(playerCount));
             Factions = playerCount; this.authored=authored;
             sources = new byte[Factions][]; previous = new byte[Factions][]; states = new FogState[Factions][]; intel = new SettlementState[Factions][]; known = new bool[Factions][];
             explored = new int[Factions]; visible = new int[Factions]; revisions = new int[Factions]; explorationRevisions = new int[Factions];
@@ -184,9 +184,9 @@ namespace Aoc.Simulation
         {
             if ((uint)faction >= Factions || !World.Contains(position)) return;
             int i = World.ZCell(position.Z, CellSize) * Columns + World.XCell(position.X, CellSize);
-            int mask = sightMasks == null ? 1 << faction : sightMasks[faction];
+            uint mask = sightMasks == null ? 1u << faction : unchecked((uint)sightMasks[faction]);
             // Most sources have no shared vision. Avoid a faction-wide loop for every unit.
-            if (mask == (1 << faction))
+            if (mask == (1u << faction))
             {
                 if (sources[faction][i] < radius) sources[faction][i] = (byte)radius;
                 return;

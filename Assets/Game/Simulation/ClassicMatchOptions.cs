@@ -59,12 +59,14 @@ namespace Aoc.Simulation
         public bool ScenarioCargoBoats { get; }
         public int VictoryLimit { get; }
         public int PlayerCount => nations.Length;
+        public bool ExtendedRoster => PlayerCount>Match.MaximumPlayers;
         public ClassicVictoryRule VictoryRule { get; }
         public bool EnableInfrastructure { get; }
         /// <summary>Validate and copy all match options, including optional authored caves and research grants.</summary>
-        public ClassicMatchOptions(IReadOnlyList<Civilization> nations, ClassicVictoryRule victoryRule = ClassicVictoryRule.Elimination, bool enableInfrastructure = true, IReadOnlyList<int> teams = null, bool sharedSupport = false, int victoryLimit = 0, bool sharedVision = false, bool scenarioCargoBoats = false, bool sharedControl = false, IReadOnlyList<ClassicCaveDefinition> caves = null, IReadOnlyList<int> helpSacrificePlayers = null, IReadOnlyList<Position> teutonCamps = null, bool generateTeutonCamps = false, bool disableWildlife = false, bool disableRuins = false, bool disableStonehenge = false, IReadOnlyList<ClassicAiDifficulty> difficulties = null)
+        public ClassicMatchOptions(IReadOnlyList<Civilization> nations, ClassicVictoryRule victoryRule = ClassicVictoryRule.Elimination, bool enableInfrastructure = true, IReadOnlyList<int> teams = null, bool sharedSupport = false, int victoryLimit = 0, bool sharedVision = false, bool scenarioCargoBoats = false, bool sharedControl = false, IReadOnlyList<ClassicCaveDefinition> caves = null, IReadOnlyList<int> helpSacrificePlayers = null, IReadOnlyList<Position> teutonCamps = null, bool generateTeutonCamps = false, bool disableWildlife = false, bool disableRuins = false, bool disableStonehenge = false, IReadOnlyList<ClassicAiDifficulty> difficulties = null, bool experimentalExtendedRoster = false)
         {
-            if (nations == null || nations.Count < 2 || nations.Count > Match.MaximumPlayers) throw new ArgumentOutOfRangeException(nameof(nations));
+            int rosterLimit=experimentalExtendedRoster?Match.RosterCapacity:Match.MaximumPlayers;
+            if (nations == null || nations.Count < 2 || nations.Count > rosterLimit) throw new ArgumentOutOfRangeException(nameof(nations));
             if ((uint)victoryRule > (uint)ClassicVictoryRule.TimeLimitScore) throw new ArgumentOutOfRangeException(nameof(victoryRule));
             if (victoryLimit < 0 || victoryLimit > 1000000) throw new ArgumentOutOfRangeException(nameof(victoryLimit));
             VictoryLimit = victoryLimit == 0 ? (victoryRule == ClassicVictoryRule.ScoreLimit ? 5000 : 1800) : victoryLimit;
@@ -78,7 +80,7 @@ namespace Aoc.Simulation
                 if (nations[i] != Civilization.Gaul && nations[i] != Civilization.Roman) throw new ArgumentException("Unsupported playable nation.", nameof(nations));
                 this.nations[i] = nations[i];
                 int team = teams == null ? i : teams[i];
-                if ((uint)team >= Match.MaximumPlayers) throw new ArgumentOutOfRangeException(nameof(teams));
+                if ((uint)team >= rosterLimit) throw new ArgumentOutOfRangeException(nameof(teams));
                 this.teams[i] = team;
                 var difficulty = difficulties == null ? ClassicAiDifficulty.Normal : difficulties[i];
                 ClassicAiProfile.For(difficulty);
@@ -123,7 +125,9 @@ namespace Aoc.Simulation
 
     public sealed partial class Match
     {
+        // Live Classic sessions remain capped until large-roster AI, fog and performance acceptance.
         public const int MaximumPlayers = 8;
+        public const int RosterCapacity = 32;
         public const int EliminationTimeoutSeconds = 180;
         private Civilization[] nations;
         private ClassicAiDifficulty[] aiDifficulties;

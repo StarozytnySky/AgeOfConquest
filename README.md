@@ -1,3 +1,7 @@
+# Age of Conquest — 0.6.7.16.61.20 (modular random skirmish and extended roster candidate)
+
+Apply over .61.19. Procedural skirmishes reserve complete civic pads, build four-gate modular fortifications, place independent economic and landmark sites, and route roads through gate openings. Small random worlds are enlarged from 96 × 64 to 144 × 96 simulation meters; legacy, authored and benchmark dimensions are unchanged. The Classic frontend still allows 2–8 participants; an explicit engine-only experimental option admits up to 32 on suitably sized planned worlds. Preserve existing LocalClassicArt; no source maps or assets are included. See [checkpoint](docs/ck/CK-0.6.7.16.61.20_RANDOM_MAP_OVERHAUL_CHECKPOINT.md).
+
 # Age of Conquest — 0.6.7.16.61.19 (random skirmish map generation candidate)
 
 Apply over .61.18. Random skirmish now uses roster-aware planned starts, guarded neutral quotas, seed-dependent terrain and home layouts, bounded road alternatives, and whole-roster balance validation. Native Scenario/Custom Maps keeps the .61.18 source-driven pipeline; the procedural compatibility path remains for legacy fixtures and benchmarks. See [checkpoint](docs/ck/CK-0.6.7.16.61.19_RANDOM_MAP_GENERATION_CHECKPOINT.md).
