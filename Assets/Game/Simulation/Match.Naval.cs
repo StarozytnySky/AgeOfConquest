@@ -56,7 +56,7 @@ namespace Aoc.Simulation
             {
                 if (!IsTownHall(settlements[site].Kind)) continue;
                 Position center = settlements[site].Position;
-                long best = 30000L * 30000; int chosen = -1;
+                long best = 42000L * 42000; int chosen = -1;
                 for (int i = 0; i < docks.Count; i++)
                 {
                     var dock = docks[i]; long distance = dock.Land.DistanceSquared(center);
@@ -64,7 +64,7 @@ namespace Aoc.Simulation
                     bool clear = true;
                     foreach (var other in settlements)
                         if (other.Position.DistanceSquared(dock.Land) < 8000L * 8000 ||
-                            terrain.Settlements.PlannedStarts && GeneratedSettlementLayout.WithinPad(other.Position,other.Kind,dock.Land,1)) { clear = false; break; }
+                            terrain.Settlements.PlannedStarts && GeneratedSettlementLayout.WithinPad(other.Position,other.Kind,dock.Land,3)) { clear = false; break; }
                     if (!clear) continue;
                     best = distance; chosen = i;
                 }

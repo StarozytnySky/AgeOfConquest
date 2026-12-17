@@ -1,7 +1,19 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.16.61.21 (managed regression correction candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.7.16.61.22 (settlement spacing candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
+
+## 0.6.7.16.61.22 — Settlement spacing
+
+| Scope | Implementation | Verification |
+|---|---|---|
+| RMG-01/08 | Conservative anchor spacing, not measured sprite footprints | Static geometry only |
+| RMG-02/03 | Four service assignment variants, shared circuit | Partial |
+| RMG-04/07 | Larger circuit, two-cell exterior pad, larger small/medium worlds | Static geometry only |
+| RMG-05 | Existing gate-aware roads retained; interior network open | Partial |
+| RMG-06 | Increased port clearance and search distance | Runtime pending |
+| RMG-09 | Wider village house anchors, reflected/transposed variants | Runtime pending |
+| RMG-10 | Updated circuit and four new anchor tests | .NET/Unity pending |
 
 ## 0.6.7.16.61.21 — Managed regression corrections
 

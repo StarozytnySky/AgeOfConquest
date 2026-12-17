@@ -7,9 +7,9 @@ namespace Aoc.Simulation
     /// No authored map coordinates or original settlement templates are used.</summary>
     public static class GeneratedSettlementLayout
     {
-        public const int Version = 1;
-        public const int TownPadCells = 8, VillagePadCells = 4;
-        public const int WallRadiusCells = 7, GateSpanCells = 3;
+        public const int Version = 2;
+        public const int TownPadCells = 11, VillagePadCells = 5;
+        public const int WallRadiusCells = 9, GateSpanCells = 3;
         public const int TownMaximumRise = 3000, VillageMaximumRise = 1800;
         private const int Step = ProceduralTerrain.Step;
 
@@ -44,17 +44,20 @@ namespace Aoc.Simulation
         /// The cross-shaped access avenues and southern muster area remain unobstructed.</summary>
         public static Position ServicePosition(Position center, int service, int variant)
         {
+            // Reserve the large arena in its own quadrant, away from the civic centre.
             int x, z;
             switch (service)
             {
-                case 0: x = -8000; z = -8000; break;
-                case 1: x = 8000; z = -8000; break;
-                case 2: x = -8000; z = 8000; break;
-                case 3: x = 8000; z = 8000; break;
-                case 4: x = 0; z = -10000; break;
+                case 0: x = -11000; z = -9000; break;
+                case 1: x = 11000; z = -9000; break;
+                case 2: x = -11000; z = 9000; break;
+                case 3: x = 10000; z = 10000; break;
+                case 4: x = 0; z = -12000; break;
                 default: throw new ArgumentOutOfRangeException(nameof(service));
             }
             if ((variant & 1) != 0) x = -x;
+            // Keep the southern muster area free; swap the lateral service pairs instead.
+            if ((variant & 2) != 0 && service < 2) x = -x;
             return new Position(center.X + x, center.Z + z);
         }
 
@@ -96,9 +99,10 @@ namespace Aoc.Simulation
         public static Position VillageHousePosition(Position center, int index, int variant)
         {
             if ((uint)index >= 4) throw new ArgumentOutOfRangeException(nameof(index));
-            int x = (index & 1) == 0 ? -6000 : 6000;
-            int z = index < 2 ? -4000 : 6000;
+            int x = (index & 1) == 0 ? -8000 : 8000;
+            int z = index < 2 ? -6000 : 8000;
             if ((variant & 1) != 0) z = -z;
+            if ((variant & 2) != 0) { int swap = x; x = z; z = swap; }
             return new Position(center.X + x, center.Z + z);
         }
 

@@ -99,7 +99,7 @@ namespace Aoc.Tests
             Position center=navigation.GetCellCenter(24,16);
             var pieces=GeneratedSettlementLayout.Fortifications(center).ToArray();
             Assert.That(pieces.Count(p=>p.Kind==ClassicStructureKind.Gate),Is.EqualTo(4));
-            Assert.That(pieces.Count(p=>p.Kind==ClassicStructureKind.Wall),Is.EqualTo(16));
+            Assert.That(pieces.Count(p=>p.Kind==ClassicStructureKind.Wall),Is.EqualTo(24));
             Assert.That(pieces.Count(p=>p.Kind==ClassicStructureKind.Tower),Is.EqualTo(12));
             var claimed=new HashSet<int>();
             for (int i=0;i<pieces.Length;i++)
@@ -110,11 +110,30 @@ namespace Aoc.Tests
                 navigation.ReplaceDynamicFootprint(i,cells);
             }
             Assert.That(claimed.Count,Is.EqualTo(8*GeneratedSettlementLayout.WallRadiusCells));
-            Position exterior=navigation.GetCellCenter(24,24);
+            Position exterior=navigation.GetCellCenter(24,27);
             Assert.That(navigation.PhysicalRegion(center),Is.Not.EqualTo(navigation.PhysicalRegion(exterior)));
             int gate=Array.FindIndex(pieces,p=>p.Kind==ClassicStructureKind.Gate);
             navigation.ReplaceDynamicFootprint(gate,Array.Empty<int>());
             Assert.That(navigation.PhysicalRegion(center),Is.EqualTo(navigation.PhysicalRegion(exterior)));
+        }
+
+        /// <summary>Every civic variant keeps anchors away from the perimeter and muster cells.</summary>
+        [TestCase(0)]
+        [TestCase(1)]
+        [TestCase(2)]
+        [TestCase(3)]
+        public void CivicAnchorsKeepPerimeterClear(int variant)
+        {
+            var center = new Position(0, 0);
+            var anchors = new HashSet<Position>();
+            for (int service = 0; service < ClassicResearch.ServiceCount; service++)
+            {
+                var point = GeneratedSettlementLayout.ServicePosition(center, service, variant);
+                Assert.That(anchors.Add(point), Is.True);
+                Assert.That(System.Math.Max(System.Math.Abs(point.X), System.Math.Abs(point.Z)), Is.LessThanOrEqualTo(12000));
+                for (int unit = 0; unit < Match.StartingUnitsPerFaction; unit++)
+                    Assert.That(point, Is.Not.EqualTo(GeneratedSettlementLayout.StartingPosition(center, unit)));
+            }
         }
 
         /// <summary>Planned small and larger island worlds have non-overlapping civic pads,
@@ -136,7 +155,7 @@ namespace Aoc.Tests
             {
                 int home=match.HomeSettlement(f);
                 var all=Enumerable.Range(0,match.StructureCount).Select(match.StructureAt).Where(s=>s.Site==home).ToArray();
-                Assert.That(all.Length,Is.EqualTo(38));
+                Assert.That(all.Length,Is.EqualTo(46));
                 Assert.That(all.Count(s=>s.Kind==ClassicStructureKind.Gate && s.GateOpen && s.GeneratedSpan==3),Is.EqualTo(4));
                 Assert.That(all.Select(s=>s.Position).Distinct().Count(),Is.EqualTo(all.Length));
                 Assert.That(match.LivingCount(f),Is.EqualTo(Match.StartingUnitsPerFaction));
