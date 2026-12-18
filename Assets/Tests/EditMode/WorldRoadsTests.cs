@@ -233,5 +233,34 @@ namespace Aoc.Tests
             Assert.Throws<ArgumentOutOfRangeException>(() => new NavigationGrid(mask, speedPercent: speed));
             Assert.Throws<ArgumentException>(() => new NavigationGrid(mask, speedPercent: new byte[1]));
         }
+        /// <summary>Compare graph routes against an independent all-pairs shortest-distance oracle.</summary>
+        [Test]
+        public void TransportRoutesMinimizeTotalRoadLength()
+        {
+            var terrain = new ProceduralTerrain(WorldLayout.FromScale(2), 1729);
+            var roads = new WorldRoads(new WorldVegetation(terrain, ForestDensity.None));
+            int n = terrain.Settlements.Count;
+            var expected = new long[n, n];
+            for (int a = 0; a < n; a++)
+                for (int b = 0; b < n; b++) expected[a, b] = a == b ? 0 : long.MaxValue / 4;
+            for (int i = 0; i < roads.LinkCount; i++)
+            {
+                var link = roads.LinkAt(i);
+                expected[link.FirstSettlement, link.SecondSettlement] = link.Length;
+                expected[link.SecondSettlement, link.FirstSettlement] = link.Length;
+            }
+            for (int k = 0; k < n; k++)
+                for (int a = 0; a < n; a++)
+                    for (int b = 0; b < n; b++)
+                        expected[a, b] = System.Math.Min(expected[a, b], expected[a, k] + expected[k, b]);
+            for (int a = 0; a < n; a++)
+                for (int b = 0; b < n; b++)
+                {
+                    Assert.That(roads.TryGetTransportRoute(a, b, out int[] route), Is.True);
+                    long length = 0;
+                    foreach (int edge in route) length += roads.LinkAt(edge).Length;
+                    Assert.That(length, Is.EqualTo(expected[a, b]));
+                }
+        }
     }
 }

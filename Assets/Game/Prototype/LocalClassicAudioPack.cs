@@ -146,7 +146,7 @@ namespace Aoc.Prototype
                     LocalClassicTerrainPack.ReadBounded(Path.Combine(folder,"audio.json"),512*1024)));
                 if (!Valid(d)) throw new InvalidDataException("Invalid local audio descriptor.");
                 var result = new LocalClassicAudioPack(folder,d,host);
-                if (UnityEngine.Object.FindFirstObjectByType<AudioListener>() == null) result.ownedListener = host.AddComponent<AudioListener>();
+                if (UnityEngine.Object.FindAnyObjectByType<AudioListener>() == null) result.ownedListener = host.AddComponent<AudioListener>();
                 return result;
             }
             catch (Exception ex) when (ex is IOException || ex is InvalidDataException || ex is ArgumentException || ex is UnauthorizedAccessException || ex is UnityException)

@@ -34,6 +34,17 @@ namespace Aoc.Simulation
         public const int DefaultAttempts = 4;
         public const int MaximumAttempts = 8;
 
+        /// <summary>Derive independent, deterministic layer seeds without consuming a shared random stream.</summary>
+        internal static int LayerSeed(int seed,int layer)
+        {
+            unchecked
+            {
+                uint h=(uint)seed+(uint)layer*0x9E3779B9u;
+                h=(h^(h>>16))*0x7FEB352Du;h=(h^(h>>15))*0x846CA68Bu;
+                return (int)(h^(h>>16));
+            }
+        }
+
         /// <summary>Return the original seed on attempt zero and a reproducible distinct seed on each retry.</summary>
         public static int SeedForAttempt(int seed, int attempt)
         {
@@ -45,16 +56,17 @@ namespace Aoc.Simulation
         /// Return every attempted report, including rejected seeds; configuration/programming errors propagate.</summary>
         public static bool TryGenerate(WorldLayout world, int seed, MapFamily family, ForestDensity forest,
             SettlementDensity density, int settlementCount, int maximumAttempts,
-            out GeneratedWorld result, out IReadOnlyList<MapValidationReport> reports, bool preferBalanced = false, int players=2, bool plannedStarts=false)
+            out GeneratedWorld result, out IReadOnlyList<MapValidationReport> reports, bool preferBalanced = false, int players=2, bool plannedStarts=false, int decorationChancePercent=-1)
         {
             if (world == null) throw new ArgumentNullException(nameof(world));
             if (maximumAttempts < 1 || maximumAttempts > MaximumAttempts) throw new ArgumentOutOfRangeException(nameof(maximumAttempts));
             if (!Enum.IsDefined(typeof(MapFamily), family)) throw new ArgumentOutOfRangeException(nameof(family));
             if (!Enum.IsDefined(typeof(ForestDensity), forest)) throw new ArgumentOutOfRangeException(nameof(forest));
+            if (decorationChancePercent < -1 || decorationChancePercent > 100) throw new ArgumentOutOfRangeException(nameof(decorationChancePercent));
             if (plannedStarts) WorldSettlements.SkirmishTargetCount(world,density,settlementCount,players);
             else WorldSettlements.TargetCount(world, density, settlementCount);
             return TryGenerateCore(world, seed, family, maximumAttempts,
-                effective => new WorldRoads(new WorldVegetation(new ProceduralTerrain(world, effective, family, density, settlementCount, players, plannedStarts), forest)),
+                effective => new WorldRoads(new WorldVegetation(new ProceduralTerrain(world, effective, family, density, settlementCount, players, plannedStarts), forest, decorationChancePercent)),
                 WorldMapValidator.Validate, out result, out reports, preferBalanced);
         }
 

@@ -11,19 +11,11 @@ namespace Aoc.Simulation
         /// <summary>Evaluate a seeded topology at a normalized cell center in [-1000,1000].</summary>
         public static bool IsLand(MapFamily family, int x, int z, int seed, bool planned=false)
         {
-            // Bounded perturbation keeps designed channels open and the main landmass usable.
+            if (planned) return PlannedLand(family,x,z,seed);
+            // Legacy prototype geography remains isolated from generated skirmishes.
             int dx = ProceduralTerrain.Noise(x, z, 450, seed) * 35 / 1000;
             int dz = ProceduralTerrain.Noise(x, z, 450, seed ^ 1879) * 35 / 1000;
-            if (planned)
-            {
-                // A distinct, normalized multi-scale distortion; no original bitmap is copied.
-                dx+=ProceduralTerrain.Noise(x,z,850,seed^54317)*70/1000+
-                    ProceduralTerrain.Noise(x,z,220,seed^21563)*20/1000;
-                dz+=ProceduralTerrain.Noise(x,z,850,seed^43591)*70/1000+
-                    ProceduralTerrain.Noise(x,z,220,seed^8467)*20/1000;
-            }
             x += dx; z += dz;
-            if (planned && (seed&4)!=0) { int old=x; x=z; z=-old; }
             if ((seed & 1) != 0) x = -x;
             if ((seed & 2) != 0) z = -z;
             switch (family)
@@ -41,6 +33,32 @@ namespace Aoc.Simulation
                     return z < -360 + ProceduralTerrain.Noise(x, 0, 650, seed ^ 2203) * 100 / 1000
                         || z > 360 + ProceduralTerrain.Noise(x, 0, 650, seed ^ 3301) * 100 / 1000
                         || Ellipse(x, z, 0, 0, 230, 160);
+                default: throw new ArgumentOutOfRangeException(nameof(family));
+            }
+        }
+
+        /// <summary>Independent asymmetric land envelopes with bounded multiscale coast variation.</summary>
+        private static bool PlannedLand(MapFamily family,int x,int z,int seed)
+        {
+            x+=ProceduralTerrain.Noise(x,z,650,seed)*65/1000;
+            z+=ProceduralTerrain.Noise(x,z,500,seed^1879)*65/1000;
+            if ((seed&1)!=0) x=-x;
+            if ((seed&2)!=0) z=-z;
+            switch (family)
+            {
+                case MapFamily.Continent:
+                case MapFamily.Mountainous: return true;
+                case MapFamily.Coastal: return x<430+z/10+ProceduralTerrain.Noise(0,z,600,seed^773)*120/1000;
+                case MapFamily.Island: return Ellipse(x,z,-35,20,870,850);
+                case MapFamily.SmallIslands:
+                    return Ellipse(x,z,-380,30,550,850) || Ellipse(x,z,510,-590,260,300)
+                        || Ellipse(x,z,690,130,220,260) || Ellipse(x,z,350,680,200,230);
+                case MapFamily.LargeIslands:
+                    return Ellipse(x,z,-490,-35,455,895) || Ellipse(x,z,485,40,430,850);
+                case MapFamily.Mediterranean:
+                    return z<-300+ProceduralTerrain.Noise(x,0,700,seed^2203)*80/1000
+                        || z>300+ProceduralTerrain.Noise(x,0,700,seed^3301)*80/1000
+                        || Ellipse(x,z,-80,10,250,130);
                 default: throw new ArgumentOutOfRangeException(nameof(family));
             }
         }

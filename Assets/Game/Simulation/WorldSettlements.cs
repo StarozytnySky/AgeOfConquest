@@ -23,7 +23,7 @@ namespace Aoc.Simulation
     /// <summary>Versioned, deterministic distribution of neutral settlements on the playable land component.</summary>
     public sealed class WorldSettlements
     {
-        public const int GeneratorVersion = 3;
+        public const int GeneratorVersion = 7;
         public const int MinimumCount = 5, MaximumCount = 96;
         public const int ExtraSeparation = 18000;
         public const int SitePadCells = 3;
@@ -64,7 +64,7 @@ namespace Aoc.Simulation
         {
             public Position Position;
             public long Nearest;
-            public int Rise, Variation, HomeSide;
+            public int Rise, Variation, HomeSide, Region;
             public bool NearWater, VillageAllowed, TownAllowed;
             public int TownRise;
         }
@@ -90,6 +90,8 @@ namespace Aoc.Simulation
             if (plannedStarts)
             {
                 Density=density; RequestedCount=SkirmishTargetCount(terrain.World,density,requestedCount,players);
+                if (requestedCount==0 && AllowsIslandStarts(terrain.Family))
+                    RequestedCount=Math.Max(RequestedCount,Math.Min(MaximumCount,players*2+3));
                 sites=PlanSkirmishSites(terrain,starts[0],players,RequestedCount);
                 if (sites.Length<players+3 || requestedCount!=0 && sites.Length!=RequestedCount)
                     throw new MapGenerationException($"Only {sites.Length} suitable sites for {players} players and target {RequestedCount}. Complete settlement pads require a larger map or fewer sites.");
@@ -155,83 +157,243 @@ namespace Aoc.Simulation
             sites = result.ToArray();
         }
 
-        /// <summary>Plan the complete modular footprints before roads, objects and vegetation.
-        /// A site can be suitable for a village but too small for a fortress.</summary>
+        /// <summary>Plan original skirmish sites in two phases. Every newly admitted land
+        /// component acquires an actual reserved food site before additional homes are placed.
+        /// Committed pads are never reassigned or moved to force an otherwise infeasible seed.</summary>
         private static SettlementSite[] PlanSkirmishSites(ProceduralTerrain terrain,Position origin,int players,int target)
         {
-            var reachable=ConnectedLand(terrain,origin);
-            var candidates=new List<Candidate>();
-            int step=ProceduralTerrain.Step, pad=GeneratedSettlementLayout.VillagePadCells;
-            int xPhase=terrain.Seed&1, zPhase=(terrain.Seed>>1)&1;
-            for (int z=pad+zPhase;z<terrain.Rows-pad;z+=2)
-                for (int x=pad+xPhase;x<terrain.Columns-pad;x+=2)
-                {
-                    if (!TrySite(terrain,reachable,x,z,out int rise,pad,GeneratedSettlementLayout.VillageMaximumRise)) continue;
-                    bool town=TrySite(terrain,reachable,x,z,out int townRise,GeneratedSettlementLayout.TownPadCells,GeneratedSettlementLayout.TownMaximumRise);
-                    var point=new Position(x*step-terrain.World.HalfWidth+step/2,z*step-terrain.World.HalfDepth+step/2);
-                    candidates.Add(new Candidate { Position=point,Rise=rise,TownRise=townRise,
-                        VillageAllowed=true,TownAllowed=town,Nearest=long.MaxValue,
-                        Variation=ProceduralTerrain.Noise(point.X,point.Z,18000,terrain.Seed^0x37A5C91) });
-                }
-            var result=new List<SettlementSite>(target);
-            var nearby=new int[players];
-            long separation=(long)ExtraSeparation*ExtraSeparation;
-            int direction=(int)((uint)(terrain.Seed*unchecked((int)0x9E3779B9u))%8);
-            int[] dx={1,1,0,-1,-1,-1,0,1}, dz={0,1,1,1,0,-1,-1,-1};
-            while (result.Count<target)
+            bool split=AllowsIslandStarts(terrain.Family);
+            int w=terrain.Columns,h=terrain.Rows,step=ProceduralTerrain.Step;
+            int[] regions=LabelRegions(w,h,i=>terrain.SurfaceAt(i%w,i/w)!=TerrainSurface.Water &&
+                terrain.SurfaceAt(i%w,i/w)!=TerrainSurface.Rock);
+            int originRegion=regions[terrain.World.ZCell(origin.Z,step)*w+terrain.World.XCell(origin.X,step)];
+            // The chosen component must actually contain dry cells.
+            if (!split && originRegion==0) throw new MapGenerationException("No dry origin for the start planner.");
+            bool[] reachable=Array.ConvertAll(regions,r=>r>0 && (split || r==originRegion));
+            int[] shoreDistance=split?ShoreDistances(terrain,regions):null;
+            // Summed-area table: discard impossible square pads in constant time before
+            // computing the more expensive local height envelope.
+            int stride=w+1;
+            var unavailable=new int[stride*(h+1)];
+            for (int z=0;z<h;z++)
             {
-                int index=result.Count; bool home=index<players;
-                int neutral=index-players, neutralTarget=target-players;
-                SettlementKind kind=home?SettlementKind.Fortress:NeutralKind(neutral,neutralTarget);
-                if (!home && Match.IsTownHall(kind) && PlanningCapacity(terrain.World)<16) kind=SettlementKind.Village;
-                int best=-1,bestSide=-1;
-                for (int fallback=0;fallback<2;fallback++)
+                int row=0;
+                for (int x=0;x<w;x++)
                 {
-                    bool town=Match.IsTownHall(kind);
-                    long bestScore=long.MinValue;
-                    for (int i=0;i<candidates.Count;i++)
-                    {
-                        Candidate c=candidates[i];
-                        if (town ? !c.TownAllowed : !c.VillageAllowed) continue;
-                        int side=-1;
-                        long score;
-                        if (index==0)
-                            score=(long)c.Position.X*dx[direction]*10000L+(long)c.Position.Z*dz[direction]*10000L;
-                        else
-                        {
-                            score=c.Nearest;
-                            if (!home)
-                            {
-                                long distance=long.MaxValue;
-                                for (int f=0;f<players;f++)
-                                {
-                                    long d=c.Position.DistanceSquared(result[f].Position);
-                                    if (d<distance) { distance=d; side=f; }
-                                }
-                                score-=nearby[side]*separation;
-                            }
-                        }
-                        score+=c.Variation*40000L-(town?c.TownRise:c.Rise)*100000L;
-                        if (score>bestScore) { bestScore=score; best=i; bestSide=side; }
-                    }
-                    if (best>=0 || home || !town) break;
-                    // An optional neutral fortress may become a village, never an overlapping fortress.
-                    kind=SettlementKind.Village;
+                    if (!reachable[z*w+x]) row++;
+                    unavailable[(z+1)*stride+x+1]=unavailable[z*stride+x+1]+row;
                 }
-                if (best<0) break;
-                Candidate chosen=candidates[best];
-                result.Add(new SettlementSite(index,chosen.Position,kind,home?index:-1,NearWater(terrain,chosen.Position)));
-                if (bestSide>=0 && kind==SettlementKind.Village) nearby[bestSide]++;
+            }
+            bool Clear(int x,int z,int pad)
+            {
+                if (x<pad || z<pad || x+pad>=w || z+pad>=h) return false;
+                int a=x-pad,b=z-pad,c=x+pad+1,d=z+pad+1;
+                return unavailable[d*stride+c]-unavailable[b*stride+c]-unavailable[d*stride+a]+unavailable[b*stride+a]==0;
+            }
+            int seed=WorldMapGeneration.LayerSeed(terrain.Seed,7),pad=GeneratedSettlementLayout.VillagePadCells;
+            var candidates=new List<Candidate>();
+            for (int z=pad+((seed>>1)&1);z<h-pad;z+=2)
+                for (int x=pad+(seed&1);x<w-pad;x+=2)
+                {
+                    if (!Clear(x,z,pad) || !TrySite(terrain,reachable,x,z,out int rise,pad,GeneratedSettlementLayout.VillageMaximumRise)) continue;
+                    int townRise=0;
+                    bool town=Clear(x,z,GeneratedSettlementLayout.TownPadCells) &&
+                        TrySite(terrain,reachable,x,z,out townRise,GeneratedSettlementLayout.TownPadCells,GeneratedSettlementLayout.TownMaximumRise);
+                    var p=new Position(x*step-terrain.World.HalfWidth+step/2,z*step-terrain.World.HalfDepth+step/2);
+                    candidates.Add(new Candidate { Position=p,Region=regions[z*w+x],VillageAllowed=true,TownAllowed=town,
+                        Rise=rise,TownRise=townRise,Nearest=long.MaxValue,HomeSide=-1,
+                        NearWater=split && shoreDistance[z*w+x]>=0 && shoreDistance[z*w+x]<=GeneratedSettlementLayout.PortSearchRadius/step,
+                        Variation=ProceduralTerrain.Noise(p.X,p.Z,13000,seed) });
+                }
+            var sites=new List<SettlementSite>(target);
+            var reserved=new SortedDictionary<int,Position>();
+            var homesPerRegion=new Dictionary<int,int>();
+            int[] homeNeutralCount=new int[players];
+            int gap=(GeneratedSettlementLayout.TownPadCells+GeneratedSettlementLayout.VillagePadCells+2)*step;
+            // Hard exclusion applies to homes, reserved food sites, and later neutral sites.
+            void Claim(Position p,SettlementKind kind,bool measure)
+            {
                 for (int i=0;i<candidates.Count;i++)
                 {
                     Candidate c=candidates[i];
-                    c.Nearest=Math.Min(c.Nearest,c.Position.DistanceSquared(chosen.Position));
-                    c.VillageAllowed &= GeneratedSettlementLayout.Separated(c.Position,SettlementKind.Village,chosen.Position,kind);
-                    c.TownAllowed &= GeneratedSettlementLayout.Separated(c.Position,SettlementKind.Fortress,chosen.Position,kind);
+                    c.VillageAllowed &= GeneratedSettlementLayout.Separated(c.Position,SettlementKind.Village,p,kind);
+                    c.TownAllowed &= GeneratedSettlementLayout.Separated(c.Position,SettlementKind.Fortress,p,kind);
+                    if (measure) c.Nearest=Math.Min(c.Nearest,c.Position.DistanceSquared(p));
                     candidates[i]=c;
                 }
             }
-            return result.ToArray();
+            void Append(Position p,SettlementKind kind,int owner)
+            {
+                sites.Add(new SettlementSite(sites.Count,p,kind,owner,
+                    NearWater(terrain,p,GeneratedSettlementLayout.WaterSearchCells(kind,true))));
+            }
+            for (int f=0;f<players;f++)
+            {
+                // A separated village exists iff at least one of the four extrema falls
+                // outside the prospective town pad. Reserve a real candidate after choosing it.
+                var extents=new Dictionary<int,(int minX,int maxX,int minZ,int maxZ)>();
+                foreach (var c in candidates)
+                {
+                    if (!c.VillageAllowed || reserved.ContainsKey(c.Region)) continue;
+                    if (!extents.TryGetValue(c.Region,out var e)) e=(c.Position.X,c.Position.X,c.Position.Z,c.Position.Z);
+                    else e=(Math.Min(e.minX,c.Position.X),Math.Max(e.maxX,c.Position.X),
+                        Math.Min(e.minZ,c.Position.Z),Math.Max(e.maxZ,c.Position.Z));
+                    extents[c.Region]=e;
+                }
+                int best=-1; long bestScore=long.MinValue;
+                int sx=(seed&1)==0?1:-1,sz=(seed&2)==0?1:-1;
+                for (int i=0;i<candidates.Count;i++)
+                {
+                    var c=candidates[i]; if (!c.TownAllowed) continue;
+                    bool newRegion=!reserved.ContainsKey(c.Region);
+                    if (newRegion)
+                    {
+                        if (reserved.Count>=target-players || split && !c.NearWater ||
+                            !extents.TryGetValue(c.Region,out var e) ||
+                            c.Position.X-e.minX<gap && e.maxX-c.Position.X<gap &&
+                            c.Position.Z-e.minZ<gap && e.maxZ-c.Position.Z<gap) continue;
+                    }
+                    long score=f==0?(long)(sx*c.Position.X+sz*c.Position.Z)*20000L:c.Nearest;
+                    score+=c.Variation*30000L-c.TownRise*80000L;
+                    // Distribute players among suitable islands, without permitting an
+                    // island that cannot be provisioned or a home on an inaccessible pad.
+                    if (split && newRegion) score+=1000000000000000L;
+                    else if (split && homesPerRegion.TryGetValue(c.Region,out int occupants))
+                        score-=occupants*(long)gap*gap;
+                    if (score>bestScore) { bestScore=score; best=i; }
+                }
+                if (best<0) throw new MapGenerationException($"No feasible complete home and food reservation for player {f+1}.");
+                Candidate chosen=candidates[best];
+                Append(chosen.Position,SettlementKind.Fortress,f);
+                Claim(chosen.Position,SettlementKind.Fortress,true);
+                homesPerRegion.TryGetValue(chosen.Region,out int count);
+                homesPerRegion[chosen.Region]=count+1;
+                if (!reserved.ContainsKey(chosen.Region))
+                {
+                    int food=-1;long foodScore=long.MinValue;
+                    for (int i=0;i<candidates.Count;i++)
+                    {
+                        var c=candidates[i];
+                        if (!c.VillageAllowed || c.Region!=chosen.Region) continue;
+                        long score=-c.Position.DistanceSquared(chosen.Position)-c.Rise*50000L;
+                        // Prefer land unsuitable for another complete town.
+                        if (!c.TownAllowed) score+=(long)gap*gap;
+                        if (score>foodScore) { foodScore=score;food=i; }
+                    }
+                    if (food<0) throw new MapGenerationException("Local food reservation was lost.");
+                    Position foodPosition=candidates[food].Position;
+                    reserved.Add(chosen.Region,foodPosition);
+                    Claim(foodPosition,SettlementKind.Village,false);
+                }
+            }
+            foreach (var pair in reserved)
+            {
+                Append(pair.Value,SettlementKind.Village,-1);
+                Claim(pair.Value,SettlementKind.Village,true);
+                int nearestHome=NearestHome(pair.Value,pair.Key);
+                if (nearestHome>=0) homeNeutralCount[nearestHome]++;
+            }
+            // Cache nearest reachable home; remaining neutral sites follow the existing
+            // commerce/food role inventory, without creating any new gameplay rules.
+            for (int i=0;i<candidates.Count;i++)
+            {
+                Candidate c=candidates[i]; c.HomeSide=NearestHome(c.Position,c.Region);candidates[i]=c;
+            }
+            while (sites.Count<target)
+            {
+                int neutral=sites.Count-players-reserved.Count+1;
+                SettlementKind kind=NeutralKind(neutral,target-players);
+                if (Match.IsTownHall(kind) && PlanningCapacity(terrain.World)<16) kind=SettlementKind.Village;
+                int best=-1;
+                for (int pass=0;pass<2;pass++)
+                {
+                    long scoreBest=long.MinValue;
+                    for (int i=0;i<candidates.Count;i++)
+                    {
+                        var c=candidates[i];
+                        if (c.HomeSide<0 || (Match.IsTownHall(kind)?!c.TownAllowed:!c.VillageAllowed)) continue;
+                        long score=c.Nearest-homeNeutralCount[c.HomeSide]*(long)gap*gap/2+
+                            c.Variation*20000L-(Match.IsTownHall(kind)?c.TownRise:c.Rise)*80000L;
+                        if (score>scoreBest) { scoreBest=score;best=i; }
+                    }
+                    if (best>=0 || !Match.IsTownHall(kind)) break;
+                    kind=SettlementKind.Village;
+                }
+                if (best<0) break;
+                var chosen=candidates[best];
+                Append(chosen.Position,kind,-1);
+                homeNeutralCount[chosen.HomeSide]++;
+                Claim(chosen.Position,kind,true);
+            }
+            return sites.ToArray();
+
+            int NearestHome(Position p,int region)
+            {
+                int best=-1;long distance=long.MaxValue;
+                for (int i=0;i<players;i++)
+                {
+                    Position home=sites[i].Position;
+                    int homeRegion=regions[terrain.World.ZCell(home.Z,step)*w+terrain.World.XCell(home.X,step)];
+                    if (homeRegion!=region) continue;
+                    long next=p.DistanceSquared(home);
+                    if (next<distance) { distance=next;best=i; }
+                }
+                return best;
+            }
+        }
+
+        /// <summary>Only explicitly multi-land presets distribute planned starts across disconnected land.</summary>
+        internal static bool AllowsIslandStarts(MapFamily family) =>
+            family == MapFamily.SmallIslands || family == MapFamily.LargeIslands || family == MapFamily.Mediterranean;
+
+        /// <summary>Multi-source dry distance to launchable shores; never cross another island.</summary>
+        private static int[] ShoreDistances(ProceduralTerrain terrain,int[] regions)
+        {
+            int w=terrain.Columns,h=terrain.Rows; var distances=new int[regions.Length]; Array.Fill(distances,-1);
+            var queue=new int[regions.Length]; int head=0,tail=0;
+            foreach (Position shore in terrain.Hydrology.ShoreSites())
+            {
+                int i=terrain.World.ZCell(shore.Z,ProceduralTerrain.Step)*w+terrain.World.XCell(shore.X,ProceduralTerrain.Step);
+                if (regions[i]==0 || distances[i]>=0) continue;
+                distances[i]=0; queue[tail++]=i;
+            }
+            while (head<tail)
+            {
+                int i=queue[head++],x=i%w,z=i/w;
+                if (x>0) Visit(i-1); if (x+1<w) Visit(i+1);
+                if (z>0) Visit(i-w); if (z+1<h) Visit(i+w);
+                void Visit(int cell)
+                {
+                    if (regions[cell]!=regions[i] || distances[cell]>=0) return;
+                    distances[cell]=distances[i]+1; queue[tail++]=cell;
+                }
+            }
+            return distances;
+        }
+
+        /// <summary>Stable cardinal component labels; zero indicates an obstacle. Shared by settlement and road planning.</summary>
+        internal static int[] LabelRegions(int width, int height, Func<int,bool> passable)
+        {
+            var labels = new int[width*height]; var queue = new int[labels.Length];
+            int region = 0;
+            for (int start = 0; start < labels.Length; start++)
+            {
+                if (labels[start] != 0 || !passable(start)) continue;
+                region++; int head = 0, tail = 0;
+                Visit(start);
+                while (head < tail)
+                {
+                    int i = queue[head++], x = i % width, z = i / width;
+                    if (x > 0) Visit(i - 1); if (x + 1 < width) Visit(i + 1);
+                    if (z > 0) Visit(i - width); if (z + 1 < height) Visit(i + width);
+                }
+                void Visit(int cell)
+                {
+                    if (labels[cell] != 0 || !passable(cell)) return;
+                    labels[cell] = region; queue[tail++] = cell;
+                }
+            }
+            return labels;
         }
 
         /// <summary>Give small worlds food and both trade outposts; larger worlds add more villages,
@@ -275,11 +437,11 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Record water proximity as a future logistics/resource hint, not a port or resource grant.</summary>
-        private static bool NearWater(ProceduralTerrain t, Position p)
+        private static bool NearWater(ProceduralTerrain t, Position p, int radius = 8)
         {
             int x = t.World.XCell(p.X, ProceduralTerrain.Step), z = t.World.ZCell(p.Z, ProceduralTerrain.Step);
-            for (int dz = -8; dz <= 8; dz++) for (int dx = -8; dx <= 8; dx++)
-                if (dx * dx + dz * dz <= 64 && x + dx >= 0 && x + dx < t.Columns && z + dz >= 0 && z + dz < t.Rows &&
+            for (int dz = -radius; dz <= radius; dz++) for (int dx = -radius; dx <= radius; dx++)
+                if (dx * dx + dz * dz <= radius * radius && x + dx >= 0 && x + dx < t.Columns && z + dz >= 0 && z + dz < t.Rows &&
                     t.SurfaceAt(x + dx, z + dz) == TerrainSurface.Water) return true;
             return false;
         }

@@ -27,30 +27,39 @@ namespace Aoc.Simulation
     /// <summary>Immutable vegetation layer with deterministic chunk-local placement and isolated tree obstacles.</summary>
     public sealed class WorldVegetation
     {
-        public const int GeneratorVersion = 3;
+        public const int GeneratorVersion = 6;
         public const int SettlementClearance = 12000;
         public ProceduralTerrain Terrain { get; }
         public ForestDensity Density { get; }
+        public int DecorationChancePercent { get; }
         public int TreeCount { get; }
         public int PlantCount { get; }
         private readonly Plant[][] chunks;
         private readonly bool[] treeCells;
 
         /// <summary>Generate at most one plant per navigation cell, preserving connected land and coastal access.</summary>
-        public WorldVegetation(ProceduralTerrain terrain, ForestDensity density = ForestDensity.Normal)
+        public WorldVegetation(ProceduralTerrain terrain, ForestDensity density = ForestDensity.Normal, int decorationChancePercent = -1)
         {
             Terrain = terrain ?? throw new ArgumentNullException(nameof(terrain));
             if (!Enum.IsDefined(typeof(ForestDensity), density)) throw new ArgumentOutOfRangeException(nameof(density));
-            Density = density;
+            if (decorationChancePercent < -1 || decorationChancePercent > 100)
+                throw new ArgumentOutOfRangeException(nameof(decorationChancePercent));
+            Density = density; DecorationChancePercent = decorationChancePercent;
+            bool empty = density == ForestDensity.None && decorationChancePercent <= 0;
             var world = terrain.World;
             chunks = new Plant[world.ChunkCount][];
             treeCells = new bool[terrain.Columns * terrain.Rows];
-            bool[] protectedSites = density == ForestDensity.None ? null : BuildSettlementProtection();
+            bool[] protectedSites = empty ? null : BuildSettlementProtection();
+            bool planned=terrain.Settlements.PlannedStarts;
+            int forestSeed=planned?WorldMapGeneration.LayerSeed(terrain.Seed,5):terrain.Seed;
+            int decorSeed=planned?WorldMapGeneration.LayerSeed(terrain.Seed,6):terrain.Seed;
             int trees = 0, plants = 0;
             int threshold = density == ForestDensity.Sparse ? 300 : density == ForestDensity.Normal ? -80 : -420;
+            if (planned && density != ForestDensity.None)
+                SelectWoodland(protectedSites,forestSeed,threshold);
             for (int chunk = 0; chunk < chunks.Length; chunk++)
             {
-                if (density == ForestDensity.None) { chunks[chunk] = Array.Empty<Plant>(); continue; }
+                if (empty) { chunks[chunk] = Array.Empty<Plant>(); continue; }
                 world.GetChunkBounds(chunk, out Position min, out Position max);
                 var list = new List<Plant>();
                 int step = ProceduralTerrain.Step;
@@ -61,11 +70,15 @@ namespace Aoc.Simulation
                         if (surface == TerrainSurface.Rock || surface == TerrainSurface.Water) continue;
                         var center = new Position(x * step - world.HalfWidth + step / 2, z * step - world.HalfDepth + step / 2);
                         if (protectedSites[z * terrain.Columns + x] || ProtectedCorridor(center)) continue;
-                        uint roll = Hash(x, z, terrain.Seed);
+                        uint roll = Hash(x, z, forestSeed);
                         bool wet = NearWater(x, z);
-                        int forest = ProceduralTerrain.Noise(center.X, center.Z, 18000, terrain.Seed ^ 0x5F3759DF);
-                        // All blocking cells have an untouched eight-neighbor ring. Their removal cannot split a four-connected land component.
-                        bool tree = (x & 1) == (terrain.Seed & 1) && (z & 1) == ((terrain.Seed >> 1) & 1) && forest >= threshold && (roll % 100) < 90 && ClearRing(x, z);
+                        // Planned woodland uses a deterministic irregular exclusion mask;
+                        // the old parity lattice is retained only for legacy fixtures.
+                        bool tree = planned ? treeCells[z*terrain.Columns+x] :
+                            density != ForestDensity.None && (x & 1) == (forestSeed & 1) &&
+                            (z & 1) == ((forestSeed >> 1) & 1) &&
+                            ProceduralTerrain.Noise(center.X,center.Z,18000,terrain.Seed^0x5F3759DF)>=threshold &&
+                            roll%100<90 && ClearRing(x,z);
                         PlantKind kind;
                         int height;
                         if (tree)
@@ -76,19 +89,61 @@ namespace Aoc.Simulation
                         }
                         else
                         {
+                            roll=Hash(x,z,decorSeed);
                             int chance = density == ForestDensity.Sparse ? 14 : density == ForestDensity.Normal ? 29 : 48;
-                            if (wet) chance += 12;
+                            if (decorationChancePercent >= 0) chance = decorationChancePercent;
+                            else if (wet) chance += 12;
                             if (roll % 100 >= chance) continue;
                             kind = (roll >> 8) % 3 == 0 ? PlantKind.Shrub : PlantKind.Grass;
                             height = kind == PlantKind.Shrub ? 550 + (int)((roll >> 12) % 500) : 180 + (int)((roll >> 12) % 260);
                         }
-                        var point = new Position(center.X + (int)((roll >> 16) % 601) - 300,
-                            center.Z + (int)((roll >> 22) % 601) - 300);
+                        int jitter=planned?Math.Min(750,step/2-1):300;
+                        uint range=(uint)(jitter*2+1);
+                        int placementSeed=tree?forestSeed:decorSeed;
+                        uint offsetX=planned?Hash(x,z,placementSeed^0x183A9F):roll>>16;
+                        uint offsetZ=planned?Hash(x,z,placementSeed^0x713C29):roll>>22;
+                        var point = new Position(center.X + (int)(offsetX%range)-jitter,
+                            center.Z + (int)(offsetZ%range)-jitter);
                         list.Add(new Plant(point, kind, height, (int)((roll >> 5) % 360), tree));
                     }
                 chunks[chunk] = list.ToArray(); plants += list.Count;
             }
             TreeCount = trees; PlantCount = plants;
+        }
+
+        /// <summary>Rank suitable cells by woodland strength and seeded priority, then
+        /// select a nonadjacent subset. Every blocking tree retains a dry eight-neighbor
+        /// ring, so the irregular woodland cannot split a four-connected land component.
+        /// Lower density is a prefix of the same ranking, preserving nested tree masks.</summary>
+        private void SelectWoodland(bool[] protectedSites,int seed,int threshold)
+        {
+            int w=Terrain.Columns,h=Terrain.Rows,step=ProceduralTerrain.Step;
+            var world=Terrain.World;
+            var candidates=new List<(int cell,int strength,uint priority)>();
+            for (int z=1;z<h-1;z++) for (int x=1;x<w-1;x++)
+            {
+                int cell=z*w+x;
+                if (protectedSites[cell]) continue;
+                int px=x*step-world.HalfWidth+step/2,pz=z*step-world.HalfDepth+step/2;
+                int strength=(ProceduralTerrain.Noise(px,pz,38000,seed)*4+
+                    ProceduralTerrain.Noise(px,pz,12000,seed^0x5F3759DF))/5;
+                if (strength<threshold || !ClearRing(x,z)) continue;
+                candidates.Add((cell,strength,Hash(x,z,seed)));
+            }
+            candidates.Sort((a,b)=>
+            {
+                int comparison=b.strength.CompareTo(a.strength);
+                if (comparison!=0) return comparison;
+                comparison=b.priority.CompareTo(a.priority);
+                return comparison!=0?comparison:a.cell.CompareTo(b.cell);
+            });
+            foreach (var candidate in candidates)
+            {
+                bool isolated=true;
+                for (int dz=-1;dz<=1 && isolated;dz++) for (int dx=-1;dx<=1;dx++)
+                    if (treeCells[candidate.cell+dz*w+dx]) { isolated=false; break; }
+                if (isolated) treeCells[candidate.cell]=true;
+            }
         }
 
         /// <summary>Return read-only plant data for a chunk, in stable row-major cell order.</summary>

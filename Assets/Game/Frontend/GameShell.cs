@@ -188,7 +188,7 @@ namespace Aoc.Frontend
                 // In developer/test scenes an existing listener may already own the output.
                 bool listenerPresent = false;
                 foreach (var listener in UnityEngine.Object.FindObjectsByType<AudioListener>(
-                    FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+                    FindObjectsInactive.Exclude))
                     if (listener != menuListener && listener.isActiveAndEnabled) { listenerPresent = true; break; }
                 menuListener.enabled = !listenerPresent;
                 menuAudioObject.SetActive(true);

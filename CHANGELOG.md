@@ -1,3 +1,57 @@
+# 0.6.7.16.61.28 — roadless skirmish and irregular woodland candidate
+
+- Remove planned-skirmish road construction, regional spanning forest and alternate road edges. No road array is allocated, no roads or crossing candidates are rendered, and no existing-road routing discount applies.
+- Preserve independent dry region checks, physical entrance reservations and navigable port approaches without road paint. Legacy prototype road fixtures and authored maps remain unchanged.
+- Remove road-link HUD diagnostics in roadless worlds and reject any road data in planned-world validation.
+- Replace planned checkerboard tree selection with ranked irregular nonadjacent woodland cells; preserve dry neighbor rings, settlement protection and nested density masks. Increase planned subcell position jitter without crossing cell boundaries.
+- Add/update managed regression cases for zero roads, reachability, deterministic woodland density and frontend restart expectations. Managed/Unity acceptance remains open.
+
+# 0.6.7.16.61.27 — CFR-A independent generator rework candidate
+
+- Replace the planned-skirmish terrain branch with independent geography, relief, detail and water seeds; preserve authored/native and legacy prototype compatibility.
+- Generate asymmetric family envelopes and a connected inland lake/outlet with seeded orientation; select the largest actual dry region for non-archipelago starts.
+- Replace planned settlement selection with a summed-area clearance prefilter and committed regional food pads before further homes; retain existing settlement roles and rejected-seed policy.
+- Replace regional road selection with a deterministic spanning forest; retain real dry-cell routing, existing port approaches and ordinary movement behavior.
+- Replan civic service courts and classify defensive perimeter cells before combining wall spans; keep doors, muster and exact footprint integration.
+- Separate tree and cosmetic sampling and introduce a two-scale woodland density field.
+- Bump procedural generator identities and add repeatability/road-region regression tests. Python tooling and independent geometry checks passed; C#/Unity build, 2–32 seed matrix, visual and performance acceptance remain open. No exact original-game parity or new gameplay rules claimed.
+
+# 0.6.7.16.61.26 - Unity 6000.7 compatibility hotfix
+
+- Replace obsolete AudioListener discovery with FindAnyObjectByType and the unsorted FindObjectsByType overload without a sort-mode argument.
+- Correct the integer footprint membership assertion in WorldMapValidationTests; retain its original negative-membership invariant.
+- No gameplay scope changes. Unity recompilation and NUnit execution remain pending.
+
+# 0.6.7.16.61.25 — CFR-03 civic geometry closure candidate
+
+- Make the logical settlement coordinate the public entrance and road endpoint; offset the physical center north, with 5×3-cell town and 3×3-cell village/outpost claims.
+- Claim all four 3×3-cell village wings under the center owner, preserving capture and production identities; add simple visible fallback wings when local cards are absent.
+- Differentiate barracks/arena (5×3) from blacksmith/tavern/religion (3×3); retain court-facing doors, safe restoration and four original defensive circuits.
+- Validate the main entrance, all village access avenues, civic/fortification non-overlap, muster cells, service access and road reservation consistency.
+- Align center presentation and labels with the physical anchor; use exact cell picking when generated civic sprite cards are absent, retaining alpha-based sprite picking where available.
+- Use the main doorway for village recruitment and generated garrison release; existing road/logistics destinations remain valid.
+- Add NUnit regression cases for center, village wings, repair and garrison entry/exit. Python tooling: 39 suites/360 cases passed; 24 independent lattice checks passed. Managed compilation, actual seed generation and Unity acceptance remain unverified.
+
+# 0.6.7.16.61.24 — CFR-A continuation (candidate)
+
+- Distribute planned starts across eligible land components in SmallIslands, LargeIslands and Mediterranean; preserve a local food-village candidate during placement.
+- Build independent dry road networks; prioritize shores on larger navigable basins and reject island networks lacking mutual naval connectivity.
+- Add four rectangular defensive circuits with disjoint cell claims and four three-cell gates; use the same site variant for generation, reservations and simulation.
+- Claim physical 3×3 service-building footprints; release on destruction; restore only when safe; use deterministic court-facing recruitment entrances and footprint-aware attack approaches.
+- Extend validation and regression coverage for roster sizes 2–32, island routes, physical occupancy and 16 civic/circuit combinations.
+- Python tooling: 39 suites, 360 cases passed; 16 independent lattice cases passed. Managed compilation, NUnit execution, actual map generation, Unity and visual acceptance remain unverified. Town-center logical access and decorative village wings retain prior behavior.
+
+# 0.6.7.16.61.23 — CFR-A: original world and settlement systems (candidate)
+
+- Verify the newly supplied .61.22 source archive and retain the existing deterministic simulation and legacy authored scenario paths.
+- Include vertex heights in the complete map fingerprint; expose an independent geography fingerprint and land/water contact graph with navigable shore counts.
+- Add independent nonblocking decoration density (0–100 percent, -1 preserves the previous preset); keep tree mask and road layout independent of this option.
+- Record individual start access to neutral settlements, food villages, shores and forest edges; report food balance and cache nearest-home selection during neutral planning.
+- Reserve conservative civic building envelopes and village wing anchors during road construction; validate all four possible civic layouts and local access to gates and service frontages.
+- Find minimum total road distance in the transport graph without adding speed bonuses or modifying normal land movement.
+- Correct planned town coastal search radius, exclude reserved pads and overlapping ports, require launchable shoreline and bind the runtime frontend to the validated road-plan docks.
+- Add managed regression cases and an explicit 100-seed acceptance sweep. Python tooling: 360 passed; independent civic geometry: four variants passed. Managed compilation, Unity, visual and performance verification remain open.
+
 # 0.6.7.16.61.21 — Managed regression fixture corrections (candidate)
 
 ## 0.6.7.16.61.22

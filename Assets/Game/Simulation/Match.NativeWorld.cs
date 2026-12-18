@@ -1448,6 +1448,8 @@ namespace Aoc.Simulation
         {
             var center=settlements[site].Position;
             bool village=settlements[site].Kind==SettlementKind.Village;
+            if (village && UsesGeneratedSettlementLayout && StructuresEnabled)
+                return TryGeneratedCenterEntrance(site,out result);
             if (village && (NativePlan==null || !NativePlan.ExperimentalAccessEnabled))
                 return TryLocalRecruitPlacement(center,requested,out result);
             int structure=village ? SettlementCenterAt(site) : ServiceStructure(site,service);
@@ -1457,6 +1459,8 @@ namespace Aoc.Simulation
                 return NativePlan==null && TryLocalRecruitPlacement(center,requested,out result);
             }
             var building=structures[structure].Position;
+            if (IsGeneratedService(structures[structure]))
+                return TryGeneratedServiceEntrance(structure,out result);
             // Do not rely on an old access pack: unprojected type-2 points were blocked
             // in all 106 audited Gallic producer instances.
             if (TryGetNativeStructureSource(structure,out var source) &&

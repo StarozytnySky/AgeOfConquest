@@ -351,12 +351,14 @@ namespace Aoc.Simulation
                 int sign = u.Faction == 0 ? 1 : -1;
                 Position requested = World.Clamp(new Position(center.X + sign * (3000 + i % 4 * 700), center.Z + (i % 7 - 3) * 700));
                 Position exit;
-                bool found = NativePlan != null && NativePlan.ExperimentalAccessEnabled
-                    ? TryNativeBuildingAccess(SettlementCenterAt(site), requested, out exit)
-                    : TryLocalRecruitPlacement(center, requested, out exit);
+                bool found = UsesGeneratedSettlementLayout && StructuresEnabled
+                    ? TryGeneratedCenterEntrance(site,out exit)
+                    : NativePlan != null && NativePlan.ExperimentalAccessEnabled
+                        ? TryNativeBuildingAccess(SettlementCenterAt(site), requested, out exit)
+                        : TryLocalRecruitPlacement(center, requested, out exit);
                 if (!found)
                 {
-                    if (NativePlan != null) return false;
+                    if (NativePlan != null || UsesGeneratedSettlementLayout && StructuresEnabled) return false;
                     exit = center;
                 }
                 if (destination.HasValue && navigation != null &&

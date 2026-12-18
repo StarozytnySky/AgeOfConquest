@@ -462,6 +462,15 @@ namespace Aoc.Prototype
         /// <summary>Query whether a site's presentation is handled by the atlas rather than the legacy root.</summary>
         public bool Handles(int index) => index >= 0 && index < enabledSites.Length && enabledSites[index];
 
+        /// <summary>Whether the optional local atlas supplies all four generated village wings.</summary>
+        internal bool HasGeneratedVillageWings(int site) =>
+            nativeVillageSlots!=null && (uint)site<nativeVillageSlots.Length && nativeVillageSlots[site]>=0;
+
+        /// <summary>Keep the rendered center on its physical building, not the logical entrance.</summary>
+        private static Position CenterVisualPosition(Match match, SettlementState state) =>
+            match.UsesGeneratedSettlementLayout && match.StructuresEnabled && state.Kind!=SettlementKind.Shipyard
+                ? GeneratedSettlementLayout.CenterBuildingPosition(state.Position) : state.Position;
+
         /// <summary>Preserve the prototype settlement envelope; the painted card includes foreground and roof height.</summary>
         public static float CardSize(SettlementKind kind) =>
             (kind == SettlementKind.City ? 10f : kind == SettlementKind.Fortress ? 7f : 4f) * 1.72f;
@@ -615,7 +624,8 @@ namespace Aoc.Prototype
                 if (!Handles(i) || nativeVillageSlots != null && nativeVillageSlots[i] >= 0 || !match.TryGetKnownSettlement(0, i, out SettlementState state, out bool current) ||
                     !chunks.IsVisible(state.Position)) continue;
                 float size = CardSize(state.Kind);
-                Vector3 center = new Vector3(state.Position.X / 1000f, chunks.GroundHeight(state.Position), state.Position.Z / 1000f);
+                Position visualPosition=CenterVisualPosition(match,state);
+                Vector3 center = new Vector3(visualPosition.X / 1000f, chunks.GroundHeight(visualPosition), visualPosition.Z / 1000f);
                 Vector3 anchor = Anchor(center, state.Kind, camera);
                 LocalClassicArchitecturePack.Entry entry = local?.At(LocalClassicArchitecturePack.SiteIndex(state.Kind, nations[i]));
                 if (entry != null)
@@ -685,7 +695,8 @@ namespace Aoc.Prototype
                     int style=LocalClassicArchitecturePack.SiteIndex(state.Kind,nations[i]);
                     int start=LocalClassicArchitecturePack.CenterLayerStart(style);
                     int layers=LocalClassicArchitecturePack.CenterLayerCount(style);
-                    Vector3 center=new Vector3(state.Position.X/1000f,chunks.GroundHeight(state.Position),state.Position.Z/1000f);
+                    Position visualPosition=CenterVisualPosition(match,state);
+                    Vector3 center=new Vector3(visualPosition.X/1000f,chunks.GroundHeight(visualPosition),visualPosition.Z/1000f);
                     Color tint=ClassicPlayerColors.At(match,state.Owner);
                     for (int j=0;j<layers;j++)
                     {
@@ -1047,7 +1058,7 @@ namespace Aoc.Prototype
                 if (slot < 0 || !Handles(i) || !match.TryGetKnownSettlement(0,i,out var state,out bool current) ||
                     !chunks.IsVisible(state.Position)) continue;
                 Color tint=ClassicPlayerColors.At(match,state.Owner);
-                Add(state.Position,slot,nativeShadows?.Find(nativeBodies.At(slot).id) ?? -1,
+                Add(CenterVisualPosition(match,state),slot,nativeShadows?.Find(nativeBodies.At(slot).id) ?? -1,
                     new Vector4(tint.r,tint.g,tint.b,!current && depthScale < 1f ? 1f : 0f),siteId:i);
             }
             FlushLayerBatch(camera,depthScale,count,shadows,nativeMaterial,nativeShadowMaterial);

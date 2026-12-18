@@ -15,6 +15,23 @@ namespace Aoc.Simulation
 
     public enum MapQuality { Playable, PlayableWithWarnings, Rejected }
 
+    /// <summary>Measured cardinal distances for a single planned start; -1 means unavailable.</summary>
+    public readonly struct PlayerMapAccess
+    {
+        public readonly int Player, NearestNeutralCells, NearestFoodCells, NearestShoreCells, NearestForestCells;
+        internal PlayerMapAccess(int player, int neutral, int food, int shore, int forest)
+        { Player = player; NearestNeutralCells = neutral; NearestFoodCells = food; NearestShoreCells = shore; NearestForestCells = forest; }
+    }
+
+    /// <summary>Observed land-to-water contacts, not a promise of an existing port or crossing.
+    /// Land IDs are validator flood labels; water IDs are the hydrology's stable region IDs.</summary>
+    public readonly struct MapRegionContact
+    {
+        public readonly int LandRegion, WaterRegion, ShoreEdges, NavigableEdges;
+        internal MapRegionContact(int land, int water, int shores, int navigable)
+        { LandRegion = land; WaterRegion = water; ShoreEdges = shores; NavigableEdges = navigable; }
+    }
+
     /// <summary>Public read-only metrics of a single generated map, independent of Unity.</summary>
     public sealed class MapValidationReport
     {
@@ -34,12 +51,15 @@ namespace Aoc.Simulation
         public int WalkableCells { get; internal set; }
         public int HomeComponentCells { get; internal set; }
         public int LandComponents { get; internal set; }
+        public IReadOnlyList<MapRegionContact> RegionContacts { get; internal set; } = Array.Empty<MapRegionContact>();
+        public IReadOnlyList<int> SettlementLandRegions { get; internal set; } = Array.Empty<int>();
         public int RequestedSettlements { get; internal set; }
         public int ActualSettlements { get; internal set; }
         public int PlannedPlayers { get; internal set; } = 2;
         public int MinimumHomeDistanceCells { get; internal set; } = -1;
         public int MinimumNeutralDistanceCells { get; internal set; } = -1;
         public int MaximumNeutralDistanceCells { get; internal set; } = -1;
+        public IReadOnlyList<PlayerMapAccess> PlayerAccess { get; internal set; } = Array.Empty<PlayerMapAccess>();
         public int RoadCells { get; internal set; }
         public int TreeCells { get; internal set; }
         public int HomeDistanceCells { get; internal set; } = -1;
@@ -57,6 +77,7 @@ namespace Aoc.Simulation
         public int FirstSpawnCells { get; internal set; }
         public int SecondSpawnCells { get; internal set; }
         public string Fingerprint { get; internal set; } = "";
+        public string GeographyFingerprint { get; internal set; } = "";
         public int ErrorCount { get; private set; }
         public int WarningCount => issues.Count - ErrorCount;
         /// <summary>Count objective starting-position balance diagnostics separately from other quality observations.</summary>
@@ -86,7 +107,7 @@ namespace Aoc.Simulation
     /// No pathfinding cache, simulation ticks or floating-point arithmetic are required.</summary>
     public static class WorldMapValidator
     {
-        public const int Version = 4;
+        public const int Version = 7;
 
         /// <summary>Inspect the exact navigation grid that will be passed into the match.</summary>
         public static MapValidationReport Validate(WorldRoads roads, NavigationGrid navigation)
@@ -147,7 +168,8 @@ namespace Aoc.Simulation
                 report.SeaCells == 0 || report.RiverCells != 0 || report.LakeCells != 0)
                 report.Add("water_family", "Water types do not match the selected map family.");
             if (maskErrors > 0) report.Add("land_mask", $"{maskErrors} navigation cells disagree with terrain or trees.");
-            if (roadErrors > 0 || report.RoadCells != roads.RoadCellCount)
+            if (roadErrors > 0 || report.RoadCells != roads.RoadCellCount ||
+                terrain.Settlements.PlannedStarts && (roads.HasRoadLayer || report.RoadCells != 0 || roads.LinkCount != 0 || roads.CrossingCount != 0))
                 report.Add("road_mask", $"{roadErrors} road mask or uniform-speed checks failed.");
             for (int chunk = 0; chunk < world.ChunkCount; chunk++)
                 foreach (Plant plant in roads.Vegetation.PlantsInChunk(chunk))
@@ -187,6 +209,7 @@ namespace Aoc.Simulation
                 int label = ++report.LandComponents;
                 Flood(walk, w, h, i, queue, labels, label, null);
             }
+            report.RegionContacts = BuildRegionContacts(terrain, labels);
             int expectedComponents = terrain.Family == MapFamily.SmallIslands ? 4 :
                 terrain.Family == MapFamily.LargeIslands ? 2 : terrain.Family == MapFamily.Mediterranean ? 3 : 1;
             if (report.LandComponents != expectedComponents)
@@ -208,7 +231,7 @@ namespace Aoc.Simulation
                 int cell = Cell(world, w, site.Position); siteCells[i] = cell;
                 if (!world.Contains(site.Position) || !walk[cell] || !positions.Add(cell) || site.Id != i ||
                     site.HomeFaction != (i < sites.PlayerCount ? i : -1) || (i < sites.PlayerCount && site.Kind != SettlementKind.Fortress) ||
-                    site.NearWater != HasWaterNearby(terrain, cell)) siteErrors++;
+                    site.NearWater != HasWaterNearby(terrain, cell, GeneratedSettlementLayout.WaterSearchCells(site.Kind, sites.PlannedStarts))) siteErrors++;
                 if (sites.PlannedStarts || i >= WorldSettlements.MinimumCount)
                 {
                     if (!HasExtraSitePad(terrain, walk, cell,sites.PlannedStarts?GeneratedSettlementLayout.PadCells(site.Kind):WorldSettlements.SitePadCells,
@@ -220,6 +243,9 @@ namespace Aoc.Simulation
                 state.Add(new SettlementState { Id = i, Owner = site.HomeFaction, HomeFaction = site.HomeFaction,
                     Kind = site.Kind, Fortress = site.Kind == SettlementKind.Fortress, Position = site.Position, CaptureFaction = -1 });
             }
+            var settlementRegions = new int[siteCells.Length];
+            for (int i = 0; i < siteCells.Length; i++) settlementRegions[i] = labels[siteCells[i]];
+            report.SettlementLandRegions = Array.AsReadOnly(settlementRegions);
             if (sites.PlannedStarts && siteErrors==0) ValidateModularLayout(roads,walk,report);
             if (siteErrors > 0) report.Add("settlement_sites", $"{siteErrors} settlement identity, separation or placement checks failed.");
             if (sites.Count >= 2 && siteErrors == 0)
@@ -231,7 +257,8 @@ namespace Aoc.Simulation
                 report.HomeDistanceCells = a[siteCells[1]];
                 int disconnected = 0;
                 foreach (int i in siteCells) if (a[i] < 0) disconnected++;
-                if (disconnected > 0 || report.HomeDistanceCells <= 0)
+                bool islands = sites.PlannedStarts && WorldSettlements.AllowsIslandStarts(terrain.Family);
+                if (!islands && (disconnected > 0 || report.HomeDistanceCells <= 0))
                     report.Add("settlement_connectivity", $"{disconnected} sites cannot be reached from the first home.");
                 for (int i = 0; i < n; i++)
                 {
@@ -261,7 +288,8 @@ namespace Aoc.Simulation
                     else if (db < da) report.SecondNearerNeutrals++;
                     else report.EquidistantNeutrals++;
                 }
-                ValidateStarts(terrain, navigation, a, report);
+                ValidateStarts(terrain, navigation, labels, report);
+                if (islands) ValidateIslandConnections(roads, report);
                 if (sites.PlannedStarts) ValidatePlannedBalance(roads,sites,walk,w,h,siteCells,queue,report);
                 if (!sites.PlannedStarts && Imbalanced(report.FirstHomeArea, report.SecondHomeArea))
                     report.Add("home_area_balance", "One home has more than twice the nearer walkable area of the other.", false);
@@ -293,16 +321,67 @@ namespace Aoc.Simulation
                     report.Add("territories", "Territory regions or area totals disagree with the land mask.");
             }
             ValidateRoads(roads, navigation, siteCells, report, ref hash);
+            // Geography identity deliberately excludes trees, roads and vegetation density.
+            // Full identity also observes the actual vertex height field, previously omitted.
+            ulong geography = 14695981039346656037UL;
+            Mix(ref geography, terrain.Seed); Mix(ref geography, (int)terrain.Family);
+            Mix(ref geography, w); Mix(ref geography, h); Mix(ref geography, sites.PlayerCount);
+            Mix(ref geography, sites.PlannedStarts ? GeneratedSettlementLayout.Version : 0);
+            for (int z = 0; z <= h; z++)
+                for (int x = 0; x <= w; x++)
+                {
+                    int height = terrain.VertexHeight(x, z);
+                    Mix(ref geography, height); Mix(ref hash, height);
+                    if (x == w || z == h) continue;
+                    Mix(ref geography, (int)terrain.SurfaceAt(x, z));
+                    Mix(ref geography, (int)terrain.Hydrology.KindAt(x, z));
+                    Mix(ref geography, terrain.Hydrology.DepthAt(x, z));
+                }
+            for (int i = 0; i < sites.Count; i++)
+            {
+                var site = sites.At(i);
+                Mix(ref geography, site.Id); Mix(ref geography, site.Position.X); Mix(ref geography, site.Position.Z);
+                Mix(ref geography, (int)site.Kind); Mix(ref geography, site.HomeFaction);
+            }
+            report.GeographyFingerprint = geography.ToString("X16", System.Globalization.CultureInfo.InvariantCulture);
             report.Fingerprint = hash.ToString("X16", System.Globalization.CultureInfo.InvariantCulture);
             return report;
         }
 
-        /// <summary>Independently verify the 16-meter water-proximity hint of a settlement.</summary>
-        private static bool HasWaterNearby(ProceduralTerrain terrain, int cell)
+        /// <summary>Build a stable bipartite graph by scanning each cardinal shoreline once.
+        /// Count both ordinary shore contacts and contacts that admit the default vessel draft.</summary>
+        private static IReadOnlyList<MapRegionContact> BuildRegionContacts(ProceduralTerrain terrain, int[] land)
+        {
+            int w = terrain.Columns, h = terrain.Rows;
+            var pairs = new SortedDictionary<long, MapRegionContact>();
+            for (int cell = 0; cell < land.Length; cell++)
+            {
+                if (land[cell] == 0) continue;
+                int x = cell % w, z = cell / w;
+                if (x > 0) Add(land[cell], x - 1, z);
+                if (x + 1 < w) Add(land[cell], x + 1, z);
+                if (z > 0) Add(land[cell], x, z - 1);
+                if (z + 1 < h) Add(land[cell], x, z + 1);
+            }
+            return new List<MapRegionContact>(pairs.Values).AsReadOnly();
+
+            void Add(int region, int x, int z)
+            {
+                int water = terrain.Hydrology.RegionAt(x, z);
+                if (water == 0) return;
+                long key = ((long)region << 32) | (uint)water;
+                pairs.TryGetValue(key, out var previous);
+                pairs[key] = new MapRegionContact(region, water, previous.ShoreEdges + 1,
+                    previous.NavigableEdges + (terrain.Hydrology.IsNavigable(x, z) ? 1 : 0));
+            }
+        }
+
+        /// <summary>Independently verify the settlement's radius-dependent water-proximity hint.</summary>
+        private static bool HasWaterNearby(ProceduralTerrain terrain, int cell, int radius)
         {
             int w = terrain.Columns, h = terrain.Rows, x = cell % w, z = cell / w;
-            for (int dz = -8; dz <= 8; dz++) for (int dx = -8; dx <= 8; dx++)
-                if (dx * dx + dz * dz <= 64 && x + dx >= 0 && x + dx < w && z + dz >= 0 && z + dz < h &&
+            for (int dz = -radius; dz <= radius; dz++) for (int dx = -radius; dx <= radius; dx++)
+                if (dx * dx + dz * dz <= radius * radius && x + dx >= 0 && x + dx < w && z + dz >= 0 && z + dz < h &&
                     terrain.Hydrology.KindAt(x + dx, z + dz) != WaterKind.None) return true;
             return false;
         }
@@ -333,8 +412,18 @@ namespace Aoc.Simulation
             for (int i=0;i<terrain.Settlements.Count;i++)
             {
                 var site=terrain.Settlements.At(i);
-                if (!Match.IsTownHall(site.Kind)) continue;
-                foreach (var piece in GeneratedSettlementLayout.Fortifications(site.Position))
+                foreach (int cell in GeneratedSettlementLayout.RoadReservations(world, site))
+                    if (!walk[cell] || roads.At(cell % width, cell / width) != RoadKind.None) faults++;
+                var centerCells=new HashSet<int>();
+                foreach (int cell in GeneratedSettlementLayout.CenterFootprint(world,site.Position,site.Kind,site.Id))
+                    if (!walk[cell] || !centerCells.Add(cell) || !claimed.Add(cell)) faults++;
+                if (centerCells.Contains(Cell(world,width,site.Position))) faults++;
+                if (!Match.IsTownHall(site.Kind))
+                {
+                    if (!HasSettlementEntranceAccess(world,site)) faults++;
+                    continue;
+                }
+                foreach (var piece in GeneratedSettlementLayout.Fortifications(site.Position,site.Id))
                     foreach (int cell in GeneratedSettlementLayout.Footprint(world,NavigationGrid.CellSize,piece.Position,piece.Span,piece.AlongZ))
                     {
                         if (!walk[cell] || !claimed.Add(cell)) faults++;
@@ -343,10 +432,17 @@ namespace Aoc.Simulation
                             if (roads.At(cell%width,cell/width)!=RoadKind.None) faults++;
                         }
                     }
-                for (int service=0;service<ClassicResearch.ServiceCount;service++)
+                for (int variant = 0; variant < 4; variant++)
                 {
-                    int cell=Cell(world,width,GeneratedSettlementLayout.ServicePosition(site.Position,service,i));
-                    if (!walk[cell] || claimed.Contains(cell)) faults++;
+                    var civic = new HashSet<int>(centerCells);
+                    for (int service = 0; service < ClassicResearch.ServiceCount; service++)
+                        foreach (int cell in GeneratedSettlementLayout.BuildingReservation(world,
+                            GeneratedSettlementLayout.ServicePosition(site.Position, service, variant), GeneratedSettlementLayout.ServiceRadiusX(service), GeneratedSettlementLayout.ServiceRadiusCells))
+                            if (!walk[cell] || claimed.Contains(cell) || !civic.Add(cell)) faults++;
+                    if (site.HomeFaction >= 0)
+                        for (int unit = 0; unit < Match.StartingUnitsPerFaction; unit++)
+                            if (civic.Contains(Cell(world,width,GeneratedSettlementLayout.StartingPosition(site.Position,unit)))) faults++;
+                    if (!HasCivicAccess(world, site, variant)) faults++;
                 }
                 if (site.HomeFaction>=0)
                     for (int unit=0;unit<Match.StartingUnitsPerFaction;unit++)
@@ -356,6 +452,113 @@ namespace Aoc.Simulation
                     }
             }
             if (faults>0) report.Add("settlement_layout",$"{faults} modular layout or gate-road checks failed.");
+        }
+
+        /// <summary>Check the local planning envelope independently of road construction.
+        /// Starting from the central court, every gate and building frontage must be reachable
+        /// without passing through a conservative solid building or a closed wall segment.</summary>
+        internal static bool HasCivicAccess(WorldLayout world, SettlementSite site, int variant)
+        {
+            int w = world.Columns(ProceduralTerrain.Step), radius = GeneratedSettlementLayout.TownPadCells;
+            int center = Cell(world, w, site.Position);
+            int cx = center % w, cz = center / w;
+            var blocked = new HashSet<int>(GeneratedSettlementLayout.CenterFootprint(world,site.Position,site.Kind,site.Id));
+            var gates = new List<int>();
+            foreach (var piece in GeneratedSettlementLayout.Fortifications(site.Position,site.Id))
+                foreach (int cell in GeneratedSettlementLayout.Footprint(world, ProceduralTerrain.Step, piece.Position, piece.Span, piece.AlongZ))
+                    if (piece.Kind == ClassicStructureKind.Gate) gates.Add(cell); else blocked.Add(cell);
+            for (int service = 0; service < ClassicResearch.ServiceCount; service++)
+            {
+                var cells = new List<int>(GeneratedSettlementLayout.BuildingReservation(world,
+                    GeneratedSettlementLayout.ServicePosition(site.Position, service, variant), GeneratedSettlementLayout.ServiceRadiusX(service), GeneratedSettlementLayout.ServiceRadiusCells)).ToArray();
+                foreach (int cell in cells) blocked.Add(cell);
+            }
+            var queue = new Queue<int>();
+            var reached = new HashSet<int>();
+            Visit(center);
+            while (queue.Count > 0)
+            {
+                int i = queue.Dequeue();
+                Visit(i - 1); Visit(i + 1); Visit(i - w); Visit(i + w);
+            }
+            foreach (int gate in gates) if (!reached.Contains(gate)) return false;
+            for (int service=0;service<ClassicResearch.ServiceCount;service++)
+            {
+                Position anchor=GeneratedSettlementLayout.ServicePosition(site.Position,service,variant);
+                Position entrance=GeneratedSettlementLayout.ServiceEntrance(world,site.Position,anchor,service);
+                if (!reached.Contains(Cell(world,w,entrance))) return false;
+            }
+            return true;
+
+            void Visit(int cell)
+            {
+                if (cell < 0 || cell >= w * world.Rows(ProceduralTerrain.Step) ||
+                    Math.Abs(cell % w - cx) > radius || Math.Abs(cell / w - cz) > radius ||
+                    blocked.Contains(cell) || !reached.Add(cell)) return;
+                queue.Enqueue(cell);
+            }
+        }
+
+        /// <summary>Check that village/outpost entrances can reach every perimeter direction.</summary>
+        internal static bool HasSettlementEntranceAccess(WorldLayout world, SettlementSite site)
+        {
+            int w=world.Columns(ProceduralTerrain.Step), h=world.Rows(ProceduralTerrain.Step);
+            int center=Cell(world,w,site.Position), cx=center%w, cz=center/w;
+            int radius=GeneratedSettlementLayout.PadCells(site.Kind);
+            var blocked=new HashSet<int>(GeneratedSettlementLayout.CenterFootprint(world,site.Position,site.Kind,site.Id));
+            var reached=new HashSet<int>(); var queue=new Queue<int>();
+            Visit(center);
+            while(queue.Count>0)
+            {
+                int i=queue.Dequeue();
+                Visit(i-1); Visit(i+1); Visit(i-w); Visit(i+w);
+            }
+            return reached.Contains(center-radius) && reached.Contains(center+radius) &&
+                reached.Contains(center-radius*w) && reached.Contains(center+radius*w);
+            void Visit(int cell)
+            {
+                if (cell<0 || cell>=w*h || Math.Abs(cell%w-cx)>radius || Math.Abs(cell/w-cz)>radius ||
+                    blocked.Contains(cell) || !reached.Add(cell)) return;
+                queue.Enqueue(cell);
+            }
+        }
+
+        /// <summary>Require a real navigable water connection between occupied dry islands.
+        /// Use the same first cardinal launch cell as the runtime dock binding.</summary>
+        private static void ValidateIslandConnections(WorldRoads roads, MapValidationReport report)
+        {
+            var land = new HashSet<int>();
+            for (int i=0;i<roads.Terrain.Settlements.Count;i++) land.Add(roads.RegionOfSite(i));
+            if (land.Count <= 1) return;
+            var water = roads.Terrain.Hydrology.CreateNavigation();
+            var contacts = new Dictionary<int,HashSet<int>>();
+            for (int i=0;i<roads.PortCount;i++)
+            {
+                var port=roads.PortAt(i);
+                int x=roads.Terrain.World.XCell(port.Shore.X,NavigationGrid.CellSize);
+                int z=roads.Terrain.World.ZCell(port.Shore.Z,NavigationGrid.CellSize);
+                for (int direction=0;direction<4;direction++)
+                {
+                    int nx=x+(direction==0?-1:direction==1?1:0), nz=z+(direction==2?-1:direction==3?1:0);
+                    if ((uint)nx>=water.WidthCells || (uint)nz>=water.DepthCells || !roads.Terrain.Hydrology.IsNavigable(nx,nz)) continue;
+                    int region=water.PhysicalRegion(water.GetCellCenter(nx,nz));
+                    if (region<0) continue;
+                    if (!contacts.TryGetValue(region,out var linked)) contacts.Add(region,linked=new HashSet<int>());
+                    linked.Add(roads.RegionOfSite(port.SettlementId));
+                    break;
+                }
+            }
+            var reached = new HashSet<int> { roads.RegionOfSite(0) };
+            bool changed;
+            do
+            {
+                int before=reached.Count;
+                foreach (var group in contacts.Values)
+                    if (group.Overlaps(reached)) reached.UnionWith(group);
+                changed=reached.Count!=before;
+            } while (changed);
+            if (!land.IsSubsetOf(reached))
+                report.Add("island_transport","Occupied islands lack mutually reachable navigable docks.");
         }
 
         /// <summary>Measure shortest dry routes from every home, not just the first two participants.</summary>
@@ -368,6 +571,7 @@ namespace Aoc.Simulation
             Array.Fill(cellDistance,int.MaxValue);
             int minHome=int.MaxValue,minNeutral=int.MaxValue,maxNeutral=0;
             int minWater=int.MaxValue,maxWater=0,minForest=int.MaxValue,maxForest=0;
+            var access = new PlayerMapAccess[players];
             for (int f=0;f<players;f++)
             {
                 Array.Fill(distances,-1);
@@ -386,17 +590,29 @@ namespace Aoc.Simulation
                 }
                 if (shore!=int.MaxValue) { minWater=Math.Min(minWater,shore); maxWater=Math.Max(maxWater,shore); }
                 if (forest!=int.MaxValue) { minForest=Math.Min(minForest,forest); maxForest=Math.Max(maxForest,forest); }
-                int closest=int.MaxValue;
+                int closest=int.MaxValue, food=int.MaxValue;
                 for (int i=players;i<cells.Length;i++)
                 {
                     int d=distances[cells[i]];
                     if (d<0) continue;
                     closest=Math.Min(closest,d);
+                    if (sites.At(i).Kind == SettlementKind.Village) food = Math.Min(food, d);
                     if (d<nearestDistance[i]) { nearestDistance[i]=d; nearestOwner[i]=f; }
                 }
+                access[f] = new PlayerMapAccess(f, Available(closest), Available(food), Available(shore), Available(forest));
                 if (closest==int.MaxValue) report.Add("neutral_access","A player has no reachable neutral settlement.");
                 else { minNeutral=Math.Min(minNeutral,closest); maxNeutral=Math.Max(maxNeutral,closest); }
             }
+            report.PlayerAccess = Array.AsReadOnly(access);
+            int minFood = int.MaxValue, maxFood = 0;
+            foreach (var player in access)
+            {
+                if (player.NearestFoodCells < 0)
+                    report.Add("food_access", $"Player {player.Player} has no reachable neutral food village.");
+                else { minFood = Math.Min(minFood, player.NearestFoodCells); maxFood = Math.Max(maxFood, player.NearestFoodCells); }
+            }
+            if (minFood != int.MaxValue && Imbalanced(minFood, maxFood))
+                report.Add("roster_food_balance", "Nearest neutral food village distances differ by more than 2:1.", false);
             report.MinimumHomeDistanceCells=minHome==int.MaxValue?-1:minHome;
             report.MinimumNeutralDistanceCells=minNeutral==int.MaxValue?-1:minNeutral;
             report.MaximumNeutralDistanceCells=maxNeutral;
@@ -418,7 +634,7 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Check all initial unit placements using the same requested positions as Match.</summary>
-        private static void ValidateStarts(ProceduralTerrain terrain, NavigationGrid navigation, int[] homeDistances, MapValidationReport report)
+        private static void ValidateStarts(ProceduralTerrain terrain, NavigationGrid navigation, int[] landLabels, MapValidationReport report)
         {
             int invalid = 0, relocated = 0;
             var firstSideCells = new HashSet<int>();
@@ -435,7 +651,7 @@ namespace Aoc.Simulation
                     if ((!planned && !navigation.TryFindPlacement(request, 0, out actual)) || !navigation.IsWalkable(actual))
                     { invalid++; continue; }
                     int cell = Cell(terrain.World, terrain.Columns, actual);
-                    if (homeDistances[cell] < 0) invalid++;
+                    if (landLabels[cell] == 0 || landLabels[cell] != landLabels[Cell(terrain.World, terrain.Columns, terrain.SettlementPosition(faction))]) invalid++;
                     if (actual.DistanceSquared(request) > 4000L * 4000) relocated++;
                     occupied.Add(cell);
                     if (firstSideCells.Contains(cell)) invalid++;
@@ -464,18 +680,36 @@ namespace Aoc.Simulation
                 for (int j = 0; j < path.Length; j++)
                 {
                     Position pos = path[j]; Mix(ref hash, pos.X); Mix(ref hash, pos.Z);
-                    if (!navigation.IsWalkable(pos) || (int)roads.At(pos) < (int)link.Kind) invalid++;
+                    if (!navigation.IsWalkable(pos) || (roads.HasRoadLayer && (int)roads.At(pos) < (int)link.Kind)) invalid++;
                     if (j > 0 && Math.Abs((long)pos.X - path[j - 1].X) + Math.Abs((long)pos.Z - path[j - 1].Z) != NavigationGrid.CellSize) invalid++;
                 }
             }
-            for (int i = 1; i < sites.Length; i++)
-                if (!roads.TryGetTransportRoute(0, i, out _)) invalid++;
+            var roots = new Dictionary<int,int>();
+            for (int i = 0; i < sites.Length; i++)
+            {
+                int region = roads.RegionOfSite(i);
+                if (region == 0) { invalid++; continue; }
+                if (!roots.TryGetValue(region,out int root)) roots.Add(region,i);
+                else if (roads.HasRoadLayer && !roads.TryGetTransportRoute(root,i,out _)) invalid++;
+            }
             for (int i = 0; i < roads.PortCount; i++)
             {
                 PortApproach port = roads.PortAt(i);
                 Mix(ref hash, port.SettlementId); Mix(ref hash, port.Shore.X); Mix(ref hash, port.Shore.Z);
                 if (port.SettlementId < 0 || port.SettlementId >= sites.Length || !navigation.IsWalkable(port.Shore) ||
-                    roads.At(port.Shore) == RoadKind.None || !IsShore(roads.Terrain, world.XCell(port.Shore.X, NavigationGrid.CellSize), world.ZCell(port.Shore.Z, NavigationGrid.CellSize))) invalid++;
+                    (roads.HasRoadLayer && roads.At(port.Shore) == RoadKind.None) || !IsShore(roads.Terrain, world.XCell(port.Shore.X, NavigationGrid.CellSize), world.ZCell(port.Shore.Z, NavigationGrid.CellSize))) invalid++;
+                if (roads.Terrain.Settlements.PlannedStarts &&
+                    (!GeneratedSettlementLayout.PortClear(port.Shore, roads.Terrain.Settlements) || !roads.HasNavigableWater(port.Shore))) invalid++;
+                var approach = port.Path;
+                if ((uint)port.SettlementId >= sites.Length || approach.Length == 0 ||
+                    Cell(world, w, approach[0]) != sites[port.SettlementId] || !approach[approach.Length - 1].Equals(port.Shore))
+                { invalid++; continue; }
+                for (int j = 0; j < approach.Length; j++)
+                {
+                    Position point = approach[j]; Mix(ref hash, point.X); Mix(ref hash, point.Z);
+                    if (!navigation.IsWalkable(point) || (roads.HasRoadLayer && roads.At(point) == RoadKind.None)) invalid++;
+                    if (j > 0 && Math.Abs((long)point.X - approach[j - 1].X) + Math.Abs((long)point.Z - approach[j - 1].Z) != NavigationGrid.CellSize) invalid++;
+                }
             }
             for (int i = 0; i < roads.CrossingCount; i++)
             {
@@ -535,6 +769,8 @@ namespace Aoc.Simulation
         /// <summary>Keep the nearest non-negative distance, using -1 for no candidate.</summary>
         private static int MinimumDistance(int old, int next) => old < 0 ? next : Math.Min(old, next);
         /// <summary>Flag a greater than twofold difference; absent data is not a fairness failure.</summary>
+        private static int Available(int distance) => distance == int.MaxValue ? -1 : distance;
+
         private static bool Imbalanced(int a, int b) => a >= 0 && b >= 0 && Math.Max(a, b) > 2L * Math.Min(a, b) && Math.Max(a, b) - Math.Min(a, b) > 1;
         /// <summary>Mix an integer into a stable, non-cryptographic FNV-1a fingerprint.</summary>
         private static void Mix(ref ulong hash, int value)

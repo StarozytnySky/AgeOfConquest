@@ -1,7 +1,98 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.16.61.22 (settlement spacing candidate; acceptance open). Exclusive reference: original Celtic Kings: Rage of War.
+Version: 0.6.7.16.61.28 (roadless skirmish and irregular woodland candidate; acceptance open). Age of Conquest is an original RTS; historical reference informs broad gameplay goals, not a reconstruction of another game.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
+
+## CFR — Classic systems rework (current)
+
+| Package | Scope | Status |
+|---|---|---|
+| A / CFR-01 | Audit uploaded .61.22, integration inventory, baseline and verification limits | Source audit complete; runtime baseline unavailable |
+| A / CFR-02 | Layer identity, region graph, cosmetic isolation, roster access metrics, road graph costs, planner optimization | Island starts, local food, roadless dry reachability and navigable dock access implemented; C#/Unity acceptance pending |
+| A / CFR-03 | Civic reservation and access validation, village-wing-aware access, coastal eligibility, validated runtime docks | Original center, village wings, differentiated services, four circuits and entrances implemented; C#/Unity acceptance and visual art calibration pending |
+| B / CFR-04–06 | Unit movement, formations, units and combat | Pending |
+| C / CFR-07–10 | Economy, production, AI, world interactions | Pending |
+| D / CFR-11–12 | Presentation, controls, scenarios, save | Pending |
+| E / CFR-13 | Final acceptance and 20k profile | Pending |
+
+### 0.6.7.16.61.28 — roadless world correction
+
+| Work area | Status |
+|---|---|
+| A.09 — geography composition | Previous independent geography retained; further visual work open |
+| A.10 — irregular woodland | New ranked nonadjacent blocker selection and jitter implemented; runtime acceptance open |
+| A.11 — inter-settlement roads | Superseded by user requirement: no generated roads, no road cells, no road graph in planned skirmishes; dry land and port access retained |
+| A.12–A.14 — integrated civic architecture, footprints, internal infrastructure | Further work open; existing independent geometry retained |
+| A.15 — integration | Road construction removed from planned branch; legacy fixture compatibility retained, tests updated |
+| A.16 — acceptance | Managed/Unity and visual acceptance pending |
+
+This correction does not reproduce original game assets, maps, code or exact algorithms. Historic rows below describe their respective releases and do not override the roadless requirement.
+
+### 0.6.7.16.61.27 — CFR-A.01–A.08 rework candidate
+
+| Work area | Implementation status |
+|---|---|
+| A.01 — architecture and reproducibility | Separate planned-skirmish branch, independent layer seeds; legacy/native compatibility retained |
+| A.02 — geography and relief | New land envelopes, relief and largest-dry-region selection |
+| A.03 — waters and land regions | New lake/outlet orientation and dry-region classification; existing depth/navigation contract retained |
+| A.04 — starts and settlement placement | New clearance prefilter, regional allocation and committed food reservations |
+| A.05 — civic architecture | New service courts and cell-classified defensive circuits; existing physical footprint and entrance integration retained |
+| A.06 — road/port network | New region-restricted spanning forest, existing physical routing and port validation retained |
+| A.07 — environment | Independent woodland and decoration samples; preserve protected cells and navigation |
+| A.08 — integration and validation | New managed tests authored; Python tooling and independent geometry checks executed; managed/Unity acceptance open |
+
+The labels above organize this release's source work. They are not a claim of exact original-game algorithm parity. The 2–32 roster matrix, runtime acceptance, map balance, visual verification and performance remain unverified. No new gameplay rules or original-game assets are introduced.
+
+### 0.6.7.16.61.26 - Compatibility hotfix
+
+Owner-reported Unity 6000.7 compiler diagnostics: three CS0618 warnings and one CS1503 error. All reported source call sites corrected; managed/Unity compilation remains unverified. CFR package scope unchanged.
+
+### 0.6.7.16.61.25 — CFR-03 implementation closure candidate
+
+| Criterion | Status |
+|---|---|
+| Town center and village/outpost collision | Implemented; separate body and walkable main doorway |
+| Four village wings | Implemented as 3×3 cell claims, shared settlement ownership and fallback geometry |
+| Service footprint differentiation | Implemented 5×3 and 3×3; matching entrance calculations and physical claims |
+| Roads, gates, entrances and muster court | Shared reservations and 24 independent lattice checks passed |
+| Recruitment/repair/garrison access | Integrated; new regression tests authored, execution pending |
+| Presentation and picking | Center anchor, wing fallback and exact non-sprite claim picking implemented; Unity visual test pending |
+| Acceptance | 39 Python suites / 360 cases passed; C#/Unity not available |
+
+CFR-03 source implementation is complete for the listed original procedural geometry scope. Asset-specific silhouette calibration, actual runtime and visual acceptance remain open; the extended-roster menu belongs to CFR-02 and is not changed here. See `docs/CFR-03-CLOSURE.md`.
+
+### 0.6.7.16.61.24 — Historical implementation and acceptance
+
+| Criterion | Status |
+|---|---|
+| CFR-02 Island start allocation and food reservation | Implemented; map seed acceptance pending |
+| CFR-02 Island-local roads and navigable dock graph | Implemented; runtime tests pending |
+| CFR-02 Rosters 2–32 | Quota and representative regression cases plus explicit all-size matrix authored; not executed |
+| CFR-03 Four defensive circuit variants | Implemented; 16 independent civic/circuit geometry combinations passed |
+| CFR-03 Solid service footprints and doorway points | Implemented for five services; managed movement, recruitment, destruction/repair tests pending |
+| CFR-03 Center and decorative village wings | Logical center remains navigable; wings remain reserved decoration; art-specific silhouette and collision audit open |
+| Acceptance | 39 Python suites / 360 cases passed; .NET and Unity unavailable |
+
+See `docs/CFR-A-CONTINUATION.md` for current evidence and limits.
+
+### 0.6.7.16.61.23 — CFR-A implementation evidence
+
+| Criterion | Current evidence | Verification |
+|---|---|---|
+| T11-01–05 | Existing simulation architecture retained; generated roads must reference the actual terrain instance; archive baseline checked | Source audit only; handle, save schema, headless hashes and 20k not newly verified |
+| T12-01 | Full fingerprint now includes actual vertex heights; separate geography fingerprint | New C# assertions authored, execution pending |
+| T12-02 | Conservative service envelopes, center reservation and village wing anchors; road reservations cover every possible civic variant | Independent geometry check for four variants passed; runtime collision bounds and sprite measurements pending |
+| T12-03 | Local courtyard flood verifies all gates and service frontage in each variant | Independent lattice geometry passed; actual unit movement and entrance interaction pending |
+| T12-04 | Land/water contact graph and launchable shore checks; actual procedural frontend uses validated dock locations | Runtime and island test matrix pending; starts remain on one connected land component |
+| T12-05 | Existing experimental roster retained; cached nearest-home computation; explicit quota policy unchanged | 16/32-player acceptance not run |
+| T12-06 | Per-player nearest neutral, food, shore and forest distances; food warning/absence diagnostics; route graph minimum physical distance | C# regression pending; balance thresholds are project design defaults |
+| T12-07 | Explicit 100-seed acceptance sweep with seed diagnostics | Authored, not executed |
+| T12-08 | Optional cosmetic density independent of tree presence, terrain and roads | New regression authored, not executed |
+| CFR-03 ports | Planned towns consider shore outside full reserved pad; port separation and navigable shoreline enforced | C# runtime regression pending |
+
+Historical .61.23 checkpoint: the planned map generator used one connected dry start component. See the .61.24 section above for implementation progress. Player-facing extended-roster UI and final art measurements still require work. No claim of identical behavior to another game is made. Campaign Adventure and Remastered HD remain deferred.
+
+Verification: uploaded archive fully extracted (2,997 files); internal version confirmed .61.22; 360 Python tool tests passed; four independent civic geometry checks passed; C# and Unity unavailable in this environment. See `docs/CFR-A-REPORT.md` for details.
 
 ## 0.6.7.16.61.22 — Settlement spacing
 

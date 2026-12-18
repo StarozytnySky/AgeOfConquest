@@ -66,7 +66,13 @@ namespace Aoc.Simulation
                 for (int service = 0; service < ClassicResearch.ServiceCount; service++) serviceStructures[site, service] = -1;
                 var siteState = settlements[site];
                 if (siteState.Kind != SettlementKind.Shipyard)
-                    settlementCenters[site] = AddStructure(ClassicStructureKind.SettlementCenter,site,siteState.Owner,siteState.Position,ClassicEconomy.IsOutpost(siteState.Kind) ? 10000 : BuildingHealth);
+                {
+                    Position building=UsesGeneratedSettlementLayout ? GeneratedSettlementLayout.CenterBuildingPosition(siteState.Position) : siteState.Position;
+                    settlementCenters[site] = AddStructure(ClassicStructureKind.SettlementCenter,site,siteState.Owner,building,ClassicEconomy.IsOutpost(siteState.Kind) ? 10000 : BuildingHealth);
+                    if (UsesGeneratedSettlementLayout && navigation!=null &&
+                        !SetGeneratedStructureFootprint(settlementCenters[site],true))
+                        throw new MapGenerationException("Reserved settlement center or village footprint is obstructed.");
+                }
                 if (!IsTownHall(siteState.Kind)) continue;
                 Position center = siteState.Position;
                 occupied.Add(center);
@@ -109,10 +115,13 @@ namespace Aoc.Simulation
                 Position p=GeneratedSettlementLayout.ServicePosition(state.Position,service,variant);
                 if (!occupied.Add(p) || navigation!=null && !navigation.IsWalkable(p))
                     throw new MapGenerationException("Reserved civic building anchor is obstructed.");
-                serviceStructures[site,service]=AddStructure((ClassicStructureKind)service,site,state.Owner,p,BuildingHealth);
+                int id=AddStructure((ClassicStructureKind)service,site,state.Owner,p,BuildingHealth);
+                serviceStructures[site,service]=id;
+                if (navigation!=null && !SetGeneratedStructureFootprint(id,true))
+                    throw new MapGenerationException("Reserved service building footprint is obstructed.");
             }
             if (navigation==null) return;
-            foreach (var piece in GeneratedSettlementLayout.Fortifications(state.Position))
+            foreach (var piece in GeneratedSettlementLayout.Fortifications(state.Position,site))
             {
                 if (!occupied.Add(piece.Position)) throw new MapGenerationException("Reserved fortification anchor overlaps.");
                 int id=AddStructure(piece.Kind,site,state.Owner,piece.Position,piece.Kind==ClassicStructureKind.Tower?TowerHealth:BuildingHealth);
@@ -253,14 +262,19 @@ namespace Aoc.Simulation
                 {
                     if (!TryCaptureApproach(unit.Position,structures[id].Site,out approach)) continue;
                 }
-                else if (!TryStructureApproach(unit.Position, center, StructureAttackRange(unit),out approach)) continue;
+                else if (!TryStructureApproach(unit.Position, center, StructureAttackRange(unit,id),out approach)) continue;
                 CancelTactical(member); SuspendHeroFollow(member); ApplyMoveTo(member, approach, 0);
                 unit = units[unitSlots[member]]; unit.TacticalMode = TacticalOrderMode.Move; unit.TacticalDestination = approach; units[unitSlots[member]] = unit;
                 structureAttacks[member] = new StructureAttack { Target = id, Approach = approach, NextHit = Tick, CaptureAfter = order.Append };
             }
         }
         /// <summary>Use the same effective range for approach selection and the eventual structure strike.</summary>
-        private int StructureAttackRange(UnitState unit) => Math.Max(GetUnitSpec(unit).Range,NavigationGrid.CellSize+500);
+        private int StructureAttackRange(UnitState unit,int target) =>
+            Math.Max(GetUnitSpec(unit).Range,NavigationGrid.CellSize+500) +
+            (IsGeneratedService(structures[target]) ?
+                GeneratedSettlementLayout.ServiceRadiusX((int)structures[target].Kind)*NavigationGrid.CellSize+NavigationGrid.CellSize/2 :
+                IsGeneratedCenter(structures[target]) ?
+                    (IsTownHall(settlements[structures[target].Site].Kind)?2:1)*NavigationGrid.CellSize+NavigationGrid.CellSize/2 : 0);
 
         /// <summary>Never choose an authored approach outside the attacker's effective range.</summary>
         private bool TryStructureApproach(Position origin, Position center,int range,out Position approach)
@@ -277,11 +291,12 @@ namespace Aoc.Simulation
             if (navigation.IsWalkable(center)) return true;
             int cx = World.XCell(center.X, NavigationGrid.CellSize), cz = World.ZCell(center.Z, NavigationGrid.CellSize);
             long best = long.MaxValue;
-            for (int z = Math.Max(0, cz - 1); z <= Math.Min(navigation.DepthCells - 1, cz + 1); z++)
-                for (int x = Math.Max(0, cx - 1); x <= Math.Min(navigation.WidthCells - 1, cx + 1); x++)
+            int radius = UsesGeneratedSettlementLayout ? Math.Min(8,Math.Max(1,(range+NavigationGrid.CellSize-1)/NavigationGrid.CellSize)) : 1;
+            for (int z = Math.Max(0, cz - radius); z <= Math.Min(navigation.DepthCells - 1, cz + radius); z++)
+                for (int x = Math.Max(0, cx - radius); x <= Math.Min(navigation.WidthCells - 1, cx + radius); x++)
                 {
                     Position candidate = navigation.GetCellCenter(x,z); long distance = candidate.DistanceSquared(origin);
-                    if (distance >= best || !navigation.IsWalkable(candidate) || candidate.DistanceSquared(center) > (long)range*range) continue;
+                    if (distance >= best || !navigation.IsWalkable(candidate) || candidate.DistanceSquared(center) > (long)range*range || UsesGeneratedSettlementLayout && !navigation.AreStaticallyConnected(origin,candidate)) continue;
                     best = distance; approach = candidate;
                 }
             return best != long.MaxValue;
@@ -317,19 +332,80 @@ namespace Aoc.Simulation
             return true;
         }
 
-        /// <summary>Replace only this generated wall or gate's own dynamic claim. Debug obstacles remain independent.</summary>
+        /// <summary>Whether this structure owns the procedural civic collision envelope.</summary>
+        private bool IsGeneratedService(ClassicStructureState structure) =>
+            UsesGeneratedSettlementLayout && NativePlan==null && structure.Site>=0 &&
+            (uint)structure.Kind < ClassicResearch.ServiceCount;
+
+        /// <summary>Identify the physical center owned by an original generated settlement.</summary>
+        private bool IsGeneratedCenter(ClassicStructureState structure) =>
+            UsesGeneratedSettlementLayout && NativePlan==null && structure.Site>=0 &&
+            structure.Kind==ClassicStructureKind.SettlementCenter;
+
+        /// <summary>The road, garrison and logistics anchor is the walkable main entrance.</summary>
+        public bool TryGeneratedCenterEntrance(int site,out Position entrance)
+        {
+            entrance=default;
+            int id=SettlementCenterAt(site);
+            if ((uint)id>=structures.Count || !IsGeneratedCenter(structures[id])) return false;
+            entrance=settlements[site].Position;
+            return navigation==null || navigation.IsWalkable(entrance);
+        }
+
+        /// <summary>Inspect the precise physical claim of a generated civic building.</summary>
+        public int[] GeneratedCivicFootprint(int id)
+        {
+            if ((uint)id>=structures.Count) return Array.Empty<int>();
+            var structure=structures[id];
+            if (IsGeneratedCenter(structure))
+            {
+                var site=settlements[structure.Site];
+                return new List<int>(GeneratedSettlementLayout.CenterFootprint(World,site.Position,site.Kind,structure.Site)).ToArray();
+            }
+            if (IsGeneratedService(structure))
+                return new List<int>(GeneratedSettlementLayout.BuildingReservation(World,structure.Position,
+                    GeneratedSettlementLayout.ServiceRadiusX((int)structure.Kind),GeneratedSettlementLayout.ServiceRadiusCells)).ToArray();
+            return Array.Empty<int>();
+        }
+
+        /// <summary>Test the planned cell envelope without confusing the public doorway with a solid building.</summary>
+        public bool ContainsGeneratedCivicFootprint(int structureId,Position point)
+        {
+            if ((uint)structureId>=structures.Count || !World.Contains(point)) return false;
+            var structure=structures[structureId];
+            if (!structure.Alive || structure.Position.DistanceSquared(point)>18000L*18000) return false;
+            int width=World.Columns(ProceduralTerrain.Step);
+            int cell=World.ZCell(point.Z,ProceduralTerrain.Step)*width+World.XCell(point.X,ProceduralTerrain.Step);
+            foreach (int claimed in GeneratedCivicFootprint(structureId))
+                if (claimed==cell) return true;
+            return false;
+        }
+
+        /// <summary>Return the deterministic service entrance used by recruitment and inspection.</summary>
+        public bool TryGeneratedServiceEntrance(int id,out Position entrance)
+        {
+            entrance=default;
+            if ((uint)id>=structures.Count || !IsGeneratedService(structures[id]) || !structures[id].Alive) return false;
+            var structure=structures[id];
+            entrance=GeneratedSettlementLayout.ServiceEntrance(World,settlements[structure.Site].Position,structure.Position,(int)structure.Kind);
+            return navigation==null || navigation.IsWalkable(entrance);
+        }
+
+        /// <summary>Replace only this generated structure's own dynamic claim. Debug obstacles remain independent.</summary>
         internal bool SetGeneratedStructureFootprint(int id,bool blocked)
         {
             if (NativePlan!=null || navigation==null || (uint)id>=structures.Count) return false;
             var structure=structures[id];
             if (structure.Kind!=ClassicStructureKind.Wall && structure.Kind!=ClassicStructureKind.Gate &&
-                !(structure.Kind==ClassicStructureKind.Tower && structure.GeneratedSpan>0)) return false;
+                !(structure.Kind==ClassicStructureKind.Tower && structure.GeneratedSpan>0) && !IsGeneratedService(structure) && !IsGeneratedCenter(structure)) return false;
             if (!blocked)
             {
                 navigation.ReplaceDynamicFootprint(id,Array.Empty<int>());
                 return true;
             }
-            int[] cells=GeneratedSettlementLayout.Footprint(World,navigation.CellSizeMillimeters,structure.Position,
+            int[] cells=IsGeneratedService(structure) || IsGeneratedCenter(structure) ?
+                GeneratedCivicFootprint(id) :
+                GeneratedSettlementLayout.Footprint(World,navigation.CellSizeMillimeters,structure.Position,
                 Math.Max(1,(int)structure.GeneratedSpan),structure.GeneratedAlongZ);
             foreach (int cell in cells)
                 if (!CanBlockGeneratedStructureCell(cell%navigation.WidthCells,cell/navigation.WidthCells)) return false;
@@ -366,7 +442,7 @@ namespace Aoc.Simulation
                 building.GateMode = ClassicGateMode.Automatic; building.GateOverrideUntilTick = 0;
                 structures[id] = building; SetGateOpen(id, true);
             }
-            else if ((building.Kind == ClassicStructureKind.Wall || building.Kind==ClassicStructureKind.Tower && building.GeneratedSpan>0) && navigation != null && NativePlan == null)
+            else if ((building.Kind == ClassicStructureKind.Wall || building.Kind==ClassicStructureKind.Tower && building.GeneratedSpan>0 || IsGeneratedService(building)) && navigation != null && NativePlan == null)
                 SetGeneratedStructureFootprint(id,false);
             if (building.Kind == ClassicStructureKind.Catapult)
             {
@@ -384,7 +460,7 @@ namespace Aoc.Simulation
         private bool InStructureAttackRange(UnitState unit)
         {
             if (structureAttacks.Count == 0 || !structureAttacks.TryGetValue(unit.Id,out var plan) || plan.Engaging) return false;
-            int range = StructureAttackRange(unit);
+            int range = StructureAttackRange(unit,plan.Target);
             return unit.Destination.Equals(plan.Approach) && CanAttackStructure(unit.Faction,plan.Target) &&
                 ReachedStructureAttackRange(unit, plan, range);
         }
@@ -392,9 +468,9 @@ namespace Aoc.Simulation
         /// <summary>Capture assaults reach their admitted perimeter cell, not a distant blocked center.</summary>
         private bool ReachedStructureAttackRange(UnitState unit, StructureAttack plan, int range)
         {
-            if (plan.CaptureAfter && NativePlan != null)
+            if (plan.CaptureAfter && (NativePlan != null || UsesGeneratedSettlementLayout))
                 return HasReachedCargoDestination(unit.Position,plan.Approach,navigation,true) &&
-                    navigation.IsWalkable(plan.Approach);
+                    (navigation==null || navigation.IsWalkable(plan.Approach));
             return unit.Position.DistanceSquared(structures[plan.Target].Position) <= (long)range*range;
         }
 
@@ -454,7 +530,7 @@ namespace Aoc.Simulation
                     if (routeHints != null) routeHints[unitSlots[id]] = default;
                     continue;
                 }
-                int range = StructureAttackRange(unit);
+                int range = StructureAttackRange(unit,plan.Target);
                 if (!ReachedStructureAttackRange(unit,plan,range))
                 {
                     if (plan.EndTick > Tick) { plan.EndTick = plan.NextHit = 0; structureAttacks[id] = plan; }
@@ -534,7 +610,7 @@ namespace Aoc.Simulation
                         building.Health = building.MaximumHealth; structures[id] = building; structureRepairTick[id] = 0; continue;
                     }
                     bool restoring = !building.Alive;
-                    if (restoring && (building.Kind == ClassicStructureKind.Wall || building.Kind==ClassicStructureKind.Tower && building.GeneratedSpan>0) && navigation != null && NativePlan == null && !SetGeneratedStructureFootprint(id,true)) continue;
+                    if (restoring && (building.Kind == ClassicStructureKind.Wall || building.Kind==ClassicStructureKind.Tower && building.GeneratedSpan>0 || IsGeneratedService(building)) && navigation != null && NativePlan == null && !SetGeneratedStructureFootprint(id,true)) continue;
                     building.Health = Math.Min(building.MaximumHealth, building.Health + 250); structures[id] = building;
                     structureRepairTick[id] = building.Health == building.MaximumHealth ? 0 : Tick + RepairInterval;
                 }

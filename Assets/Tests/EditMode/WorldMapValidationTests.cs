@@ -9,6 +9,68 @@ namespace Aoc.Tests
     /// <summary>Validate the actual composed static world and bounded seed policy without Unity.</summary>
     public sealed class WorldMapValidationTests
     {
+        [Test]
+        public void IndependentLayerSeedsAreStableAndDistinct()
+        {
+            foreach (int seed in new[]{0,1729,-1729,int.MinValue,int.MaxValue})
+            {
+                var layers=Enumerable.Range(1,7).Select(layer=>WorldMapGeneration.LayerSeed(seed,layer)).ToArray();
+                Assert.That(layers.Distinct().Count(),Is.EqualTo(7));
+                Assert.That(Enumerable.Range(1,7).Select(layer=>WorldMapGeneration.LayerSeed(seed,layer)),Is.EqualTo(layers));
+            }
+        }
+
+        [TestCase(MapFamily.Continent)]
+        [TestCase(MapFamily.LargeIslands)]
+        public void ReworkedSkirmishIsDeterministicAndHasNoRoadNetwork(MapFamily family)
+        {
+            var world=WorldLayout.ForSkirmishScale(4);
+            GeneratedWorld Generate()
+            {
+                Assert.That(WorldMapGeneration.TryGenerate(world,1729,family,ForestDensity.Normal,SettlementDensity.Classic,7,
+                    8,out var generated,out var attempts,players:4,plannedStarts:true),Is.True,
+                    string.Join("; ",attempts.SelectMany(a=>a.Issues).Select(i=>i.Message)));
+                return generated;
+            }
+            var first=Generate(); var second=Generate();
+            Assert.That(first.Validation.Fingerprint,Is.EqualTo(second.Validation.Fingerprint));
+            Assert.That(first.Roads.HasRoadLayer,Is.False);
+            Assert.That(first.Roads.LinkCount,Is.Zero);
+            Assert.That(first.Roads.CrossingCount,Is.Zero);
+            Assert.That(first.Roads.RoadCellCount,Is.Zero);
+            Assert.That(first.Validation.RoadCells,Is.Zero);
+            for (int z=0;z<first.Terrain.Rows;z++)
+                for (int x=0;x<first.Terrain.Columns;x++)
+                {
+                    Assert.That(first.Roads.At(x,z),Is.EqualTo(RoadKind.None));
+                    if (!first.Vegetation.BlocksCell(x,z)) continue;
+                    for (int dz=-1;dz<=1;dz++) for(int dx=-1;dx<=1;dx++)
+                        if (dx!=0 || dz!=0) Assert.That(first.Vegetation.BlocksCell(x+dx,z+dz),Is.False);
+                }
+            Assert.That(first.Validation.PlayerAccess.All(access=>access.NearestFoodCells>=0),Is.True);
+        }
+
+        [Test]
+        public void PlannedWoodlandDensityIsNestedAndDoesNotUseOneParityClass()
+        {
+            Assert.That(WorldMapGeneration.TryGenerate(WorldLayout.ForSkirmishScale(2),1729,MapFamily.Continent,
+                ForestDensity.None,SettlementDensity.Classic,5,8,out var generated,out var attempts,plannedStarts:true),Is.True,
+                string.Join("; ",attempts.SelectMany(a=>a.Issues).Select(i=>i.Message)));
+            var terrain=generated.Terrain;
+            var sparse=new WorldVegetation(terrain,ForestDensity.Sparse);
+            var normal=new WorldVegetation(terrain,ForestDensity.Normal);
+            var dense=new WorldVegetation(terrain,ForestDensity.Dense);
+            var parities=new HashSet<int>();
+            for (int z=0;z<terrain.Rows;z++) for (int x=0;x<terrain.Columns;x++)
+            {
+                if (sparse.BlocksCell(x,z)) Assert.That(normal.BlocksCell(x,z),Is.True);
+                if (normal.BlocksCell(x,z)) Assert.That(dense.BlocksCell(x,z),Is.True);
+                if (dense.BlocksCell(x,z)) parities.Add((x&1)+2*(z&1));
+            }
+            Assert.That(dense.TreeCount,Is.GreaterThan(sparse.TreeCount));
+            Assert.That(parities.Count,Is.GreaterThan(1));
+        }
+
         /// <summary>All seven families retain a playable settlement component and off-road movement.</summary>
         [TestCase(MapFamily.Continent)] [TestCase(MapFamily.Coastal)] [TestCase(MapFamily.Island)]
         [TestCase(MapFamily.SmallIslands)] [TestCase(MapFamily.LargeIslands)] [TestCase(MapFamily.Mountainous)]
@@ -23,6 +85,15 @@ namespace Aoc.Tests
             Assert.That(report.IsPlayable, Is.True);
             Assert.That(report.ActualSettlements, Is.GreaterThanOrEqualTo(5));
             Assert.That(report.WalkableCells, Is.GreaterThan(report.RoadCells));
+            Assert.That(report.SettlementLandRegions.Count, Is.EqualTo(report.ActualSettlements));
+            Assert.That(report.SettlementLandRegions.All(label => label > 0 && label <= report.LandComponents), Is.True);
+            Assert.That(report.RegionContacts.Count, Is.GreaterThan(0));
+            foreach (var contact in report.RegionContacts)
+            {
+                Assert.That(contact.LandRegion, Is.InRange(1, report.LandComponents));
+                Assert.That(contact.WaterRegion, Is.InRange(1, report.WaterComponents));
+                Assert.That(contact.NavigableEdges, Is.InRange(0, contact.ShoreEdges));
+            }
             Assert.That(report.HomeComponentCells, Is.GreaterThan(0));
             Assert.That(report.HomeDistanceCells, Is.GreaterThan(0));
             Assert.That(report.WaterCells, Is.GreaterThan(0));
@@ -52,7 +123,15 @@ namespace Aoc.Tests
                 string.Join("; ",attempts.SelectMany(a=>a.Issues).Select(i=>i.Message)));
             Assert.That(generated.Validation.PlannedPlayers,Is.EqualTo(players));
             Assert.That(generated.Validation.ActualSettlements,Is.EqualTo(players+3));
-            Assert.That(generated.Validation.MinimumHomeDistanceCells,Is.GreaterThan(0));
+            var homeRegions=Enumerable.Range(0,players).Select(generated.Roads.RegionOfSite).Distinct().Count();
+            if (homeRegions==players) Assert.That(generated.Validation.MinimumHomeDistanceCells,Is.EqualTo(-1));
+            else Assert.That(generated.Validation.MinimumHomeDistanceCells,Is.GreaterThan(0));
+            Assert.That(generated.Validation.PlayerAccess.All(a=>a.NearestFoodCells>=0),Is.True);
+            if (homeRegions>1)
+            {
+                Assert.That(WorldSettlements.AllowsIslandStarts(family),Is.True);
+                Assert.That(generated.Roads.PortCount,Is.GreaterThanOrEqualTo(homeRegions));
+            }
             for (int f=0;f<players;f++)
             {
                 var site=generated.Terrain.Settlements.At(f);
@@ -61,7 +140,7 @@ namespace Aoc.Tests
             }
             var options=new ClassicMatchOptions(Enumerable.Repeat(Civilization.Gaul,players).ToArray());
             using var match=new Match(navigation:generated.Roads.CreateClassicNavigation(),terrain:generated.Terrain,
-                classicRules:true,matchOptions:options);
+                classicRules:true,matchOptions:options,generatedRoads:generated.Roads);
             for (int f=0;f<players;f++)
             {
                 Assert.That(match.HomeSettlement(f),Is.EqualTo(f));
@@ -78,6 +157,45 @@ namespace Aoc.Tests
             Assert.Throws<ArgumentOutOfRangeException>(()=>WorldSettlements.SkirmishTargetCount(WorldLayout.Prototype,SettlementDensity.Dense,10,8));
         }
 
+        /// <summary>Every roster size has a supported quota on the largest procedural world;
+        /// invalid sizes cannot silently truncate the roster.</summary>
+        [Test]
+        public void QuotaSupportsEveryRosterSizeThroughThirtyTwo()
+        {
+            var world=WorldLayout.ForSkirmishScale(8);
+            for (int players=2;players<=32;players++)
+                Assert.That(WorldSettlements.SkirmishTargetCount(world,SettlementDensity.Classic,0,players),
+                    Is.GreaterThanOrEqualTo(players+3));
+            Assert.Throws<ArgumentOutOfRangeException>(()=>WorldSettlements.SkirmishTargetCount(world,SettlementDensity.Classic,0,1));
+            Assert.Throws<ArgumentOutOfRangeException>(()=>WorldSettlements.SkirmishTargetCount(world,SettlementDensity.Classic,0,33));
+        }
+
+        /// <summary>In a validated archipelago every occupied island has food and a dock;
+        /// the dry route graph must never manufacture a road across water.</summary>
+        [Test]
+        public void ArchipelagoRoutesRemainOnTheirOwnLand()
+        {
+            var world=WorldLayout.ForSkirmishScale(4);
+            Assert.That(WorldMapGeneration.TryGenerate(world,1729,MapFamily.LargeIslands,ForestDensity.None,
+                SettlementDensity.Classic,0,8,out var generated,out var attempts,players:4,plannedStarts:true),Is.True,
+                string.Join("; ",attempts.SelectMany(a=>a.Issues).Select(i=>i.Message)));
+            var roads=generated.Roads;
+            var regions=Enumerable.Range(0,4).Select(roads.RegionOfSite).Distinct().ToArray();
+            Assert.That(regions.Length,Is.GreaterThan(1));
+            foreach (int region in regions)
+            {
+                Assert.That(Enumerable.Range(4,roads.Terrain.Settlements.Count-4).Any(i=>
+                    roads.RegionOfSite(i)==region && roads.Terrain.Settlements.At(i).Kind==SettlementKind.Village),Is.True);
+                Assert.That(Enumerable.Range(0,roads.PortCount).Any(i=>roads.RegionOfSite(roads.PortAt(i).SettlementId)==region),Is.True);
+            }
+            for (int a=0;a<4;a++)
+                for (int b=a+1;b<4;b++)
+                    {
+                        Assert.That(roads.SharesLandRegion(a,b),Is.EqualTo(roads.RegionOfSite(a)==roads.RegionOfSite(b)));
+                        Assert.That(roads.TryGetTransportRoute(a,b,out _),Is.False);
+                    }
+        }
+
         /// <summary>Planned geometry is reproducible and distinct seeds do not keep the same fixed start coordinates.</summary>
         [Test]
         public void PlannedSkirmishSeedMovesStartingSites()
@@ -91,15 +209,14 @@ namespace Aoc.Tests
 
         /// <summary>All pieces own exactly the perimeter cells; opening the four gateways
         /// permits entry and closing them separates the courtyard.</summary>
-        [Test]
-        public void ModularCircuitHasFourDisjointGateways()
+        [TestCase(0)] [TestCase(1)] [TestCase(2)] [TestCase(3)]
+        public void ModularCircuitHasFourDisjointGateways(int variant)
         {
             var world=WorldLayout.Prototype;
             var navigation=new NavigationGrid(new bool[world.Columns(NavigationGrid.CellSize)*world.Rows(NavigationGrid.CellSize)],world);
             Position center=navigation.GetCellCenter(24,16);
-            var pieces=GeneratedSettlementLayout.Fortifications(center).ToArray();
+            var pieces=GeneratedSettlementLayout.Fortifications(center,variant).ToArray();
             Assert.That(pieces.Count(p=>p.Kind==ClassicStructureKind.Gate),Is.EqualTo(4));
-            Assert.That(pieces.Count(p=>p.Kind==ClassicStructureKind.Wall),Is.EqualTo(24));
             Assert.That(pieces.Count(p=>p.Kind==ClassicStructureKind.Tower),Is.EqualTo(12));
             var claimed=new HashSet<int>();
             for (int i=0;i<pieces.Length;i++)
@@ -109,7 +226,7 @@ namespace Aoc.Tests
                 foreach (int cell in cells) Assert.That(claimed.Add(cell),Is.True);
                 navigation.ReplaceDynamicFootprint(i,cells);
             }
-            Assert.That(claimed.Count,Is.EqualTo(8*GeneratedSettlementLayout.WallRadiusCells));
+            Assert.That(claimed.Count,Is.EqualTo(8*GeneratedSettlementLayout.WallRadiusCells-4*(variant&1)-4*((variant>>1)&1)));
             Position exterior=navigation.GetCellCenter(24,27);
             Assert.That(navigation.PhysicalRegion(center),Is.Not.EqualTo(navigation.PhysicalRegion(exterior)));
             int gate=Array.FindIndex(pieces,p=>p.Kind==ClassicStructureKind.Gate);
@@ -150,12 +267,28 @@ namespace Aoc.Tests
             var nav=generated.Roads.CreateClassicNavigation();
             var options=new ClassicMatchOptions(Enumerable.Range(0,players).Select(i=>i%2==0?Civilization.Gaul:Civilization.Roman).ToArray(),
                 disableWildlife:true,disableRuins:true,disableStonehenge:true);
-            using var match=new Match(navigation:nav,terrain:generated.Terrain,classicRules:true,matchOptions:options);
+            using var match=new Match(navigation:nav,terrain:generated.Terrain,classicRules:true,matchOptions:options,generatedRoads:generated.Roads);
             for (int f=0;f<players;f++)
             {
                 int home=match.HomeSettlement(f);
                 var all=Enumerable.Range(0,match.StructureCount).Select(match.StructureAt).Where(s=>s.Site==home).ToArray();
-                Assert.That(all.Length,Is.EqualTo(46));
+                Assert.That(all.Length,Is.EqualTo(1+ClassicResearch.ServiceCount+
+                    GeneratedSettlementLayout.Fortifications(match.SettlementAt(home).Position,home).Count()));
+                foreach (var building in all.Where(s=>(uint)s.Kind<ClassicResearch.ServiceCount))
+                {
+                    Assert.That(nav.IsWalkable(building.Position),Is.False);
+                    Assert.That(match.TryGeneratedServiceEntrance(building.Id,out var doorway),Is.True);
+                    Assert.That(nav.IsWalkable(doorway),Is.True);
+                    foreach (int cell in match.GeneratedCivicFootprint(building.Id))
+                        Assert.That(nav.IsBlocked(cell%nav.WidthCells,cell/nav.WidthCells),Is.True);
+                }
+                int center=match.SettlementCenterAt(home);
+                Assert.That(nav.IsWalkable(match.StructureAt(center).Position),Is.False);
+                Assert.That(match.TryGeneratedCenterEntrance(home,out var entrance),Is.True);
+                Assert.That(entrance,Is.EqualTo(match.SettlementAt(home).Position));
+                Assert.That(nav.IsWalkable(entrance),Is.True);
+                foreach (int cell in match.GeneratedCivicFootprint(center))
+                    Assert.That(nav.IsBlocked(cell%nav.WidthCells,cell/nav.WidthCells),Is.True);
                 Assert.That(all.Count(s=>s.Kind==ClassicStructureKind.Gate && s.GateOpen && s.GeneratedSpan==3),Is.EqualTo(4));
                 Assert.That(all.Select(s=>s.Position).Distinct().Count(),Is.EqualTo(all.Length));
                 Assert.That(match.LivingCount(f),Is.EqualTo(Match.StartingUnitsPerFaction));
@@ -165,8 +298,71 @@ namespace Aoc.Tests
             }
         }
 
+        /// <summary>Original village wings and civic center claims are disjoint, and the entrance is unblocked.</summary>
+        [TestCase(0)] [TestCase(1)] [TestCase(2)] [TestCase(3)]
+        public void VillageClaimsKeepAllAccessAvenues(int variant)
+        {
+            var world=WorldLayout.ForSkirmishScale(2);
+            var position=new Position(1000,1000);
+            var site=new SettlementSite(variant,position,SettlementKind.Village,-1,false);
+            var cells=GeneratedSettlementLayout.CenterFootprint(world,position,site.Kind,site.Id).ToArray();
+            Assert.That(cells.Length,Is.EqualTo(45));
+            Assert.That(cells.Distinct().Count(),Is.EqualTo(cells.Length));
+            int entrance=world.ZCell(position.Z,ProceduralTerrain.Step)*world.Columns(ProceduralTerrain.Step)
+                +world.XCell(position.X,ProceduralTerrain.Step);
+            Assert.That(cells.Contains(entrance),Is.False,"The entrance must not be part of the building footprint.");
+            Assert.That(WorldMapValidator.HasSettlementEntranceAccess(world,site),Is.True);
+        }
+
+        /// <summary>Service claims release independently and can be restored without blocking the center entrance.</summary>
+        [Test]
+        public void CivicFootprintDamageAndRestorePreservesEntrance()
+        {
+            var world=WorldLayout.ForSkirmishScale(2);
+            Assert.That(WorldMapGeneration.TryGenerate(world,1729,MapFamily.Continent,ForestDensity.None,
+                SettlementDensity.Classic,5,8,out var generated,out var attempts,players:2,plannedStarts:true),Is.True,
+                string.Join("; ",attempts.SelectMany(a=>a.Issues).Select(i=>i.Message)));
+            var nav=generated.Roads.CreateClassicNavigation();
+            using var match=new Match(navigation:nav,terrain:generated.Terrain,classicRules:true,
+                matchOptions:new ClassicMatchOptions(new[]{Civilization.Gaul,Civilization.Roman}),generatedRoads:generated.Roads);
+            int home=match.HomeSettlement(0), service=match.ServiceStructure(home,SettlementService.Barracks);
+            var cells=match.GeneratedCivicFootprint(service);
+            Assert.That(cells.Length,Is.EqualTo(15));
+            Assert.That(match.TryGeneratedCenterEntrance(home,out var entrance),Is.True);
+            Assert.That(match.TryGeneratedServiceEntrance(service,out var serviceDoor),Is.True);
+            Assert.That(nav.IsWalkable(serviceDoor),Is.True);
+            typeof(Match).GetMethod("DamageStructure",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)
+                .Invoke(match,new object[]{service,Match.BuildingHealth});
+            Assert.That(match.StructureAt(service).Alive,Is.False);
+            foreach (int cell in cells) Assert.That(nav.IsBlocked(cell%nav.WidthCells,cell/nav.WidthCells),Is.False);
+            Assert.That(match.QueueStructureRepair(0,service),Is.True);
+            for (int tick=0;tick<3*Match.TicksPerSecond;tick++) match.Step();
+            Assert.That(match.StructureAt(service).Alive,Is.True);
+            foreach (int cell in cells) Assert.That(nav.IsBlocked(cell%nav.WidthCells,cell/nav.WidthCells),Is.True);
+            Assert.That(nav.IsWalkable(entrance),Is.True);
+            Assert.That(nav.IsWalkable(serviceDoor),Is.True);
+            Assert.That(match.QueueGarrisonEntry(0,new[]{0},home),Is.True);
+            for (int tick=0;tick<300 && match.GarrisonCount(0,home)==0;tick++) match.Step();
+            Assert.That(match.GarrisonCount(0,home),Is.EqualTo(1));
+            Assert.That(match.QueueGarrisonExit(0,home),Is.True);
+            match.Step();
+            Assert.That(match.GarrisonCount(0,home),Is.Zero);
+            Assert.That(match.TryGetUnit(0,out var released),Is.True);
+            Assert.That(released.OnField && nav.IsWalkable(released.Position),Is.True);
+            for (int site=0;site<generated.Terrain.Settlements.Count;site++)
+            {
+                if (match.SettlementAt(site).Kind!=SettlementKind.Village) continue;
+                Assert.That(match.TryGeneratedCenterEntrance(site,out var villageDoor),Is.True);
+                Assert.That(nav.IsWalkable(villageDoor),Is.True);
+                foreach(int cell in match.GeneratedCivicFootprint(match.SettlementCenterAt(site)))
+                    Assert.That(nav.IsBlocked(cell%nav.WidthCells,cell/nav.WidthCells),Is.True);
+            }
+        }
+
         /// <summary>The larger roster is an explicit simulation experiment, never a silently enabled Classic configuration.</summary>
+        [TestCase(12,4)]
         [TestCase(16,4)]
+        [TestCase(24,8)]
         [TestCase(32,8)]
         public void ExtendedRosterRequiresOptInAndPlansEveryHome(int count,int scale)
         {
@@ -181,12 +377,28 @@ namespace Aoc.Tests
                 4,out var generated,out var attempts,players:count,plannedStarts:true),Is.True,
                 string.Join("; ",attempts.SelectMany(a=>a.Issues).Select(i=>i.Message)));
             using var match=new Match(navigation:generated.Roads.CreateClassicNavigation(),terrain:generated.Terrain,
-                classicRules:true,matchOptions:options,fogOfWar:true);
+                classicRules:true,matchOptions:options,fogOfWar:true,generatedRoads:generated.Roads);
             Assert.That(match.PlayerCount,Is.EqualTo(count));
             Assert.That(match.LivingCount(count-1),Is.EqualTo(Match.StartingUnitsPerFaction));
             Assert.That((match.HostileMask(0)&(1<<(count-1)))!=0,Is.True);
             match.Step();
             Assert.That(match.Fog.VisibleCells(count-1),Is.GreaterThan(0));
+        }
+
+        /// <summary>Opt-in full procedural acceptance matrix, including odd roster sizes.</summary>
+        [Test, Explicit("Complete 2–32 roster generation matrix")]
+        public void EveryRosterSizeGeneratesAndValidates()
+        {
+            for (int count=2;count<=32;count++)
+            {
+                var world=WorldLayout.ForSkirmishScale(count<=4?2:count<=16?4:8);
+                Assert.That(WorldMapGeneration.TryGenerate(world,1729,MapFamily.Continent,ForestDensity.None,
+                    SettlementDensity.Classic,count+3,8,out var generated,out var attempts,players:count,plannedStarts:true),Is.True,
+                    $"Roster {count}: "+string.Join("; ",attempts.SelectMany(a=>a.Issues).Select(i=>i.Message)));
+                Assert.That(generated.Validation.PlannedPlayers,Is.EqualTo(count));
+                Assert.That(generated.Validation.PlayerAccess.Count,Is.EqualTo(count));
+                Assert.That(generated.Validation.PlayerAccess.All(a=>a.NearestFoodCells>=0),Is.True);
+            }
         }
 
         /// <summary>All four supported dimensions accept the same deterministic configuration and retain the original seed.</summary>
@@ -401,6 +613,94 @@ namespace Aoc.Tests
             Assert.That(generated.EffectiveSeed,Is.EqualTo(WorldMapGeneration.SeedForAttempt(1729,1)));
             Assert.That(reports.Count,Is.EqualTo(expected+1));
             Assert.That(generated.Validation.BalanceWarningCount,Is.EqualTo(perfect?0:1));
+        }
+
+        /// <summary>Cosmetic density leaves the land mask, geography and every constructed road unchanged.</summary>
+        [Test]
+        public void CosmeticDensityDoesNotChangeStrategicLayers()
+        {
+            var terrain = new ProceduralTerrain(WorldLayout.FromScale(2), 1729);
+            var low = new WorldRoads(new WorldVegetation(terrain, ForestDensity.Normal, 0));
+            var high = new WorldRoads(new WorldVegetation(terrain, ForestDensity.Normal, 100));
+            var a = WorldMapValidator.Validate(low, low.CreateNavigation());
+            var b = WorldMapValidator.Validate(high, high.CreateNavigation());
+            Assert.That(a.IsPlayable && b.IsPlayable, Is.True);
+            Assert.That(a.GeographyFingerprint, Is.EqualTo(b.GeographyFingerprint));
+            Assert.That(a.Fingerprint, Is.Not.EqualTo(b.Fingerprint));
+            Assert.That(a.TreeCells, Is.EqualTo(b.TreeCells));
+            Assert.That(a.RoadCells, Is.EqualTo(b.RoadCells));
+            Assert.That(low.LinkCount, Is.EqualTo(high.LinkCount));
+            for (int i = 0; i < low.LinkCount; i++)
+                Assert.That(low.LinkAt(i).Path.ToArray(), Is.EqualTo(high.LinkAt(i).Path.ToArray()));
+        }
+
+        /// <summary>All original civic variants retain connected gates and service entrances.</summary>
+        [TestCase(0)] [TestCase(1)] [TestCase(2)] [TestCase(3)]
+        public void CivicPlanningEnvelopeHasAccessibleServices(int variant)
+        {
+            var center = new Position(1000, 1000);
+            for (int circuit=0;circuit<4;circuit++)
+            {
+                var site = new SettlementSite(circuit, center, SettlementKind.Fortress, 0, false);
+                Assert.That(WorldMapValidator.HasCivicAccess(WorldLayout.FromScale(2), site, variant), Is.True);
+            }
+        }
+
+        /// <summary>Roadless planned maps preserve conservative building reservations and dry port approaches.</summary>
+        [Test]
+        public void PlannedPortApproachesAndBuildingReservationsRemainValid()
+        {
+            Assert.That(WorldMapGeneration.TryGenerate(WorldLayout.ForSkirmishScale(2), 1729,
+                MapFamily.Coastal, ForestDensity.Normal, SettlementDensity.Classic, 5, 4,
+                out var world, out var reports, plannedStarts: true), Is.True,
+                string.Join("; ", reports.SelectMany(a => a.Issues).Select(i => i.Message)));
+            Assert.That(world.Roads.RoadCellCount,Is.Zero);
+            foreach (int i in Enumerable.Range(0, world.Terrain.Settlements.Count))
+            {
+                var site = world.Terrain.Settlements.At(i);
+                foreach (int cell in GeneratedSettlementLayout.RoadReservations(world.Terrain.World, site))
+                    Assert.That(world.Roads.At(cell % world.Terrain.Columns, cell / world.Terrain.Columns), Is.EqualTo(RoadKind.None));
+            }
+            Assert.That(world.Validation.PlayerAccess.Count, Is.EqualTo(2));
+            foreach (var access in world.Validation.PlayerAccess)
+                Assert.That(access.NearestFoodCells, Is.GreaterThanOrEqualTo(0));
+            using var match = new Match(navigation: world.Roads.CreateClassicNavigation(), terrain: world.Terrain,
+                classicRules: true, matchOptions: new ClassicMatchOptions(new[] { Civilization.Gaul, Civilization.Roman }),
+                generatedRoads: world.Roads);
+            Assert.That(match.SettlementCount, Is.EqualTo(world.Terrain.Settlements.Count + world.Roads.PortCount));
+            for (int port = 0; port < world.Roads.PortCount; port++)
+            {
+                var approach = world.Roads.PortAt(port);
+                Assert.That(match.SettlementAt(world.Terrain.Settlements.Count + port).Position, Is.EqualTo(approach.Shore));
+                Assert.That(GeneratedSettlementLayout.PortClear(approach.Shore, world.Terrain.Settlements), Is.True);
+                Assert.That(world.Roads.HasNavigableWater(approach.Shore), Is.True);
+            }
+        }
+
+        /// <summary>Explicit long-running acceptance sweep; feasible seeds must validate,
+        /// infeasible seeds must return diagnostics rather than partial invalid worlds.</summary>
+        [Test, Explicit("100-seed generation acceptance sweep")]
+        public void PlannedSeedSweep()
+        {
+            int accepted = 0;
+            for (int seed = 0; seed < 100; seed++)
+            {
+                bool success = WorldMapGeneration.TryGenerate(WorldLayout.ForSkirmishScale(2), seed,
+                    MapFamily.Continent, ForestDensity.Normal, SettlementDensity.Classic, 5, 4,
+                    out var generated, out var reports, plannedStarts: true);
+                Assert.That(reports.Count, Is.InRange(1, 4), $"Seed {seed}");
+                if (!success)
+                {
+                    Assert.That(generated, Is.Null, $"Seed {seed}");
+                    Assert.That(reports.All(r => !r.IsPlayable), Is.True, $"Seed {seed}");
+                    continue;
+                }
+                accepted++;
+                Assert.That(generated.Validation.IsPlayable, Is.True, $"Seed {seed}");
+                Assert.That(generated.Terrain.Settlements.Count, Is.EqualTo(5), $"Seed {seed}");
+            }
+            TestContext.WriteLine($"Accepted {accepted}/100 requested seeds.");
+            Assert.That(accepted, Is.GreaterThan(0));
         }
 
     }

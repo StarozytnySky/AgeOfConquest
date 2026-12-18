@@ -352,7 +352,9 @@ namespace Aoc.Tests
             int regions = terrain.Hydrology.RegionCount;
             int plants = shell.CurrentMatch.Vegetation.PlantCount;
             var roads = shell.CurrentMatch.Roads;
-            Assert.That(roads.LinkCount, Is.InRange(terrain.Settlements.Count - 1,terrain.Settlements.Count - 1+terrain.Settlements.PlayerCount));
+            Assert.That(roads.HasRoadLayer, Is.False);
+            Assert.That(roads.LinkCount, Is.Zero);
+            Assert.That(roads.RoadCellCount, Is.Zero);
             Assert.That(terrain.Settlements.RequestedCount, Is.EqualTo(12));
             Assert.That(terrain.Settlements.Density, Is.EqualTo(SettlementDensity.Dense));
             int activeSites = shell.CurrentMatch.ActiveSettlementCount;

@@ -504,7 +504,7 @@ namespace Aoc.Prototype
                     return Match.CreateBenchmark(count, backend,
                         navigation: navigation, unitStore: store, localAvoidance: useLocalAvoidance, world: world);
                 return new Match(backend, navigation: navigation, unitStore: store, localAvoidance: useLocalAvoidance, world: world, terrain: Terrain, fogOfWar: useFogOfWar,
-                    environment: new WorldEnvironment(EffectiveMapSeed, season, weather, dayNightCycle), classicRules: frontendAttached || useClassicRules, startingPopulation: startingPopulation, matchOptions: matchOptions);
+                    environment: new WorldEnvironment(EffectiveMapSeed, season, weather, dayNightCycle), classicRules: frontendAttached || useClassicRules, startingPopulation: startingPopulation, matchOptions: matchOptions, generatedRoads: Roads);
             }
             catch
             {
@@ -604,8 +604,23 @@ namespace Aoc.Prototype
                 var root = new GameObject("Settlement " + i); root.transform.SetParent(presentationRoot.transform, false);
                 settlementRoots.Add(root);
                 if (state.Kind == SettlementKind.Shipyard) { settlementViews.Add(null); continue; }
-                Vector3 p = ToWorld(state.Position);
-                float width = state.Kind == SettlementKind.City ? 10f : state.Fortress ? 7f : 4f;
+                bool generated=match.UsesGeneratedSettlementLayout && match.StructuresEnabled;
+                Vector3 p = ToWorld(generated ? GeneratedSettlementLayout.CenterBuildingPosition(state.Position) : state.Position);
+                float width = generated ? (Match.IsTownHall(state.Kind)?10f:6f) :
+                    state.Kind == SettlementKind.City ? 10f : state.Fortress ? 7f : 4f;
+                float depth = generated ? 6f : width;
+                // The optional local village art can be absent; show the same solid wing cells
+                // with simple original scene geometry instead of leaving invisible obstacles.
+                if (generated && state.Kind==SettlementKind.Village &&
+                    classicSettlements?.HasGeneratedVillageWings(i)!=true)
+                    for (int wing=0;wing<4;wing++)
+                    {
+                        Vector3 house=ToWorld(GeneratedSettlementLayout.VillageHousePosition(state.Position,wing,i));
+                        Shape("Village wing "+wing,PrimitiveType.Cube,house+Vector3.up*1.25f,
+                            new Vector3(6f,2.5f,6f),stone,root.transform);
+                        Shape("Village wing roof "+wing,PrimitiveType.Cube,house+Vector3.up*2.7f,
+                            new Vector3(6f,.4f,6f),neutral,root.transform);
+                    }
                 Mesh custom = WorldArtCatalog.At(artCatalog == null ? null : artCatalog.settlements,
                     (int)state.Kind, WorldArtCatalog.SettlementEnvelope(state.Kind));
                 if (nativePlan != null || (custom == null && classicSettlements != null && (artCatalog == null || artCatalog.buildingMaterial == null)))
@@ -628,18 +643,18 @@ namespace Aoc.Prototype
                     continue;
                 }
                 Shape("Settlement base " + i, PrimitiveType.Cube, p + Vector3.up * 0.5f,
-                    new Vector3(width, 1, width), stone, root.transform);
+                    new Vector3(width, 1, depth), stone, root.transform);
                 GameObject marker = Shape("Owner marker " + i, PrimitiveType.Cube, p + Vector3.up * 2f,
-                    new Vector3(width * .65f, 2, width * .65f), OwnerMaterial(state.Owner), root.transform);
+                    new Vector3(width * .65f, 2, depth * .65f), OwnerMaterial(state.Owner), root.transform);
                 settlementViews.Add(marker.GetComponent<Renderer>());
-                if (state.Kind == SettlementKind.City)
+                if (!generated && state.Kind == SettlementKind.City)
                 {
                     for (int x = -1; x <= 1; x += 2)
                         for (int z = -1; z <= 1; z += 2)
                             Shape("City house", PrimitiveType.Cube, p + new Vector3(x * 3.6f, 1.65f, z * 3.6f),
                                 new Vector3(2f, 2.5f, 2f), stone, root.transform);
                 }
-                else if (state.Fortress)
+                else if (!generated && state.Fortress)
                 {
                     for (int x = -1; x <= 1; x += 2)
                         for (int z = -1; z <= 1; z += 2)
@@ -1966,9 +1981,19 @@ namespace Aoc.Prototype
             if (!IsStrategicView && classicSettlements != null &&
                 classicSettlements.TryPickBuilding(match,view,point,out _,out int pickedSite) && pickedSite >= 0) return pickedSite;
             int best = -1; float distance = float.PositiveInfinity;
+            Position ground=default;
+            bool generatedGround=!IsStrategicView && match.UsesGeneratedSettlementLayout && match.StructuresEnabled &&
+                TryGroundOrderPoint(point,out ground);
             for (int i = 0; i < match.SettlementCount; i++)
             {
                 if (!match.TryGetKnownSettlement(0, i, out SettlementState site, out _)) continue;
+                if (generatedGround && site.Kind!=SettlementKind.Shipyard)
+                {
+                    bool fallback=classicSettlements?.HasSiteCard(i)!=true;
+                    bool fallbackWings=site.Kind==SettlementKind.Village && classicSettlements?.HasGeneratedVillageWings(i)!=true;
+                    if ((fallback || fallbackWings) && match.ContainsGeneratedCivicFootprint(match.SettlementCenterAt(i),ground)) return i;
+                    continue;
+                }
                 if (!IsStrategicView && (classicSettlements?.HasSiteCard(i) == true || classicSettlements?.Handles(i) == true)) continue;
                 Vector3 center = ToWorld(site.Position);
                 Vector3 screen = view.WorldToScreenPoint(center);
@@ -3025,7 +3050,7 @@ namespace Aoc.Prototype
                     detail += $" | {L("Explored")}: {100f * match.Fog.ExploredCells(0) / match.Fog.CellCount:F1}%";
                 else if (match.SettlementCount > 0)
                     detail += $" | {L("Settlements")}: {match.SettlementCount}/{Terrain?.Settlements.RequestedCount ?? match.SettlementCount}" +
-                        (Roads == null ? "" : $" | {L("Road links")}: {Roads.LinkCount}");
+                        (Roads == null || !Roads.HasRoadLayer ? "" : $" | {L("Road links")}: {Roads.LinkCount}");
                 if (EffectiveMapSeed != terrainSeed) detail += $" | {L("Map seed")}: {terrainSeed} -> {EffectiveMapSeed}";
                 if (PendingTerrainChunks > 0) detail += $" | {L("Loading terrain")}: {ResidentVisibleTerrainChunks}/{VisibleTerrainChunks}";
                 if (spriteRenderer != null && spriteRenderer.PendingAtlases > 0) detail += $" | CK atlases: {spriteRenderer.PendingAtlases} pending";
@@ -3278,7 +3303,9 @@ namespace Aoc.Prototype
                 if (!match.TryGetKnownSettlement(0, i, out SettlementState s, out bool current)) continue;
                 if (!IsStrategicView && classicSettlements?.Handles(i) == true &&
                     (chunkRenderer == null || !chunkRenderer.IsVisible(s.Position))) continue;
-                Vector3 center = ToWorld(s.Position);
+                Position labelPosition=!IsStrategicView && match.UsesGeneratedSettlementLayout && match.StructuresEnabled && s.Kind!=SettlementKind.Shipyard
+                    ? GeneratedSettlementLayout.CenterBuildingPosition(s.Position) : s.Position;
+                Vector3 center = ToWorld(labelPosition);
                 Vector3 anchor = !IsStrategicView && classicSettlements?.Handles(i) == true
                     ? classicSettlements.SiteLabel(i, center, s.Kind, view) : center + Vector3.up * 4;
                 Vector3 p = view.WorldToScreenPoint(anchor);

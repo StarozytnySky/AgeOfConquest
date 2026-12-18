@@ -169,19 +169,13 @@ namespace Aoc.Simulation
         /// <summary>Generate a seeded inland lake and a connected meandering outlet within one quadrant.</summary>
         internal static void GenerateInland(WaterKind[] target, int columns, int rows, int seed, bool varied=false)
         {
-            int cx = columns * 4 / 5, cz = rows * 4 / 5;
-            int rx = Math.Max(3, columns / 11), rz = Math.Max(2, rows / 11);
             if (varied)
             {
-                // Stay in a side basin while varying lake center, aspect and size by seed.
-                uint bits=unchecked((uint)seed*0x85EBCA6Bu);
-                cx=columns*(72+(int)((bits>>4)%11))/100;
-                cz=rows*(68+(int)((bits>>12)%15))/100;
-                rx=Math.Max(3,columns/(10+(int)((bits>>20)%5)));
-                rz=Math.Max(2,rows/(9+(int)((bits>>25)%5)));
-                cx=Math.Min(columns-rx-1,Math.Max(rx,cx));
-                cz=Math.Min(rows-rz-1,Math.Max(rz,cz));
+                GeneratePlannedBasin(target,columns,rows,seed);
+                return;
             }
+            int cx = columns * 4 / 5, cz = rows * 4 / 5;
+            int rx = Math.Max(3, columns / 11), rz = Math.Max(2, rows / 11);
             bool flipX = (seed & 1) != 0, flipZ = (seed & 2) != 0;
             void Set(int x, int z, WaterKind kind)
             {
@@ -204,6 +198,37 @@ namespace Aoc.Simulation
                 for (int z = Math.Max(0,Math.Min(previous, next) - halfWidth); z <= Math.Min(rows-1,Math.Max(previous, next) + halfWidth); z++)
                     Set(x, z, WaterKind.River);
                 previous = next;
+            }
+        }
+        /// <summary>Carve a connected asymmetric lake and outlet towards a seeded map edge.</summary>
+        private static void GeneratePlannedBasin(WaterKind[] target,int columns,int rows,int seed)
+        {
+            // Operate in a local basin coordinate system so all four outlet directions are possible.
+            bool transpose=(seed&4)!=0;
+            int width=transpose?rows:columns, height=transpose?columns:rows;
+            int cx=width*3/4, cz=height*(62+((seed>>8)&15))/100;
+            int rx=Math.Max(3,width/11), rz=Math.Max(2,height/10);
+            void Set(int u,int v,WaterKind kind)
+            {
+                if ((seed&1)!=0) u=width-1-u;
+                if ((seed&2)!=0) v=height-1-v;
+                int index=transpose?u*columns+v:v*columns+u;
+                if (target[index]!=WaterKind.Lake) target[index]=kind;
+            }
+            for (int v=cz-rz;v<=cz+rz;v++) for (int u=cx-rx;u<=cx+rx;u++)
+            {
+                long du=u-cx,dv=v-cz;
+                if (du*du*rz*rz+dv*dv*rx*rx<=(long)rx*rx*rz*rz)
+                    Set(u,v,WaterKind.Lake);
+            }
+            int previous=cz, half=Math.Min(2,width/100);
+            for (int u=cx;u<width;u++)
+            {
+                int next=cz+ProceduralTerrain.Noise(u*1000,0,11000,seed^7411)*Math.Max(2,rz/2)/1000;
+                for (int v=Math.Max(0,Math.Min(previous,next)-half);
+                    v<=Math.Min(height-1,Math.Max(previous,next)+half);v++)
+                    Set(u,v,WaterKind.River);
+                previous=next;
             }
         }
     }

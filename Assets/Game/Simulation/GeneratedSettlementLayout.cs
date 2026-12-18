@@ -7,7 +7,8 @@ namespace Aoc.Simulation
     /// No authored map coordinates or original settlement templates are used.</summary>
     public static class GeneratedSettlementLayout
     {
-        public const int Version = 2;
+        public const int Version = 6;
+        public const int PortClearanceCells = 3, PortSearchRadius = 42000;
         public const int TownPadCells = 11, VillagePadCells = 5;
         public const int WallRadiusCells = 9, GateSpanCells = 3;
         public const int TownMaximumRise = 3000, VillageMaximumRise = 1800;
@@ -44,20 +45,21 @@ namespace Aoc.Simulation
         /// The cross-shaped access avenues and southern muster area remain unobstructed.</summary>
         public static Position ServicePosition(Position center, int service, int variant)
         {
-            // Reserve the large arena in its own quadrant, away from the civic centre.
+            // Assign the four side courts first, with an independent north chapel.
+            // Reflection and north/south exchange retain the central and muster aisles.
             int x, z;
             switch (service)
             {
-                case 0: x = -11000; z = -9000; break;
-                case 1: x = 11000; z = -9000; break;
-                case 2: x = -11000; z = 9000; break;
-                case 3: x = 10000; z = 10000; break;
-                case 4: x = 0; z = -12000; break;
+                case 0: x=-5; z=-5; break;
+                case 1: x=5; z=-5; break;
+                case 2: x=-5; z=5; break;
+                case 3: x=5; z=5; break;
+                case 4: x=0; z=-6; break;
                 default: throw new ArgumentOutOfRangeException(nameof(service));
             }
-            if ((variant & 1) != 0) x = -x;
-            // Keep the southern muster area free; swap the lateral service pairs instead.
-            if ((variant & 2) != 0 && service < 2) x = -x;
+            if ((variant&1)!=0) x=-x;
+            if ((variant&2)!=0 && service<4) z=-z;
+            x*=Step; z*=Step;
             return new Position(center.X + x, center.Z + z);
         }
 
@@ -70,29 +72,72 @@ namespace Aoc.Simulation
 
         /// <summary>Generate a continuous four-sided defensive circuit. Every panel owns a
         /// disjoint set of lattice cells; the four gate openings are three cells wide.</summary>
-        public static IEnumerable<Piece> Fortifications(Position center)
+        public static IEnumerable<Piece> Fortifications(Position center, int variant = 0)
         {
-            int radius = WallRadiusCells;
-            for (int z = -radius; z <= radius; z += 2 * radius)
-                for (int x = -radius; x <= radius; x += 2 * radius)
+            int rx = WallRadiusCells - ((variant & 1) != 0 ? 1 : 0);
+            int rz = WallRadiusCells - ((variant & 2) != 0 ? 1 : 0);
+            for (int z = -rz; z <= rz; z += 2 * rz)
+                for (int x = -rx; x <= rx; x += 2 * rx)
                     yield return new Piece(ClassicStructureKind.Tower, new Position(center.X + x * Step, center.Z + z * Step), 1, false);
             for (int side = 0; side < 4; side++)
             {
                 bool alongZ = side >= 2;
-                int fixedCell = (side & 1) == 0 ? -radius : radius;
-                // Two short panels and a connecting tower on either side of the central gate.
-                int offset = -radius + 1;
-                while (offset < radius)
+                int radius = alongZ ? rz : rx;
+                int fixedRadius = alongZ ? rx : rz;
+                int fixedCell = (side & 1) == 0 ? -fixedRadius : fixedRadius;
+                // Classify each perimeter cell, then merge adjacent wall panels;
+                // gate cells are always emitted as one independent three-cell opening.
+                int towerOffset=4+((variant>>((side+1)&1))&1);
+                ClassicStructureKind KindAt(int offset) =>
+                    Math.Abs(offset)<=1?ClassicStructureKind.Gate:
+                    Math.Abs(offset)==towerOffset?ClassicStructureKind.Tower:ClassicStructureKind.Wall;
+                for (int offset=-radius+1;offset<radius;)
                 {
-                    bool gate = offset == -1, tower = offset == -4 || offset == 4;
-                    int span = gate ? GateSpanCells : tower ? 1 : 2;
-                    int moving = offset * Step + (span - 1) * Step / 2;
-                    Position position = alongZ ? new Position(center.X + fixedCell * Step, center.Z + moving)
-                        : new Position(center.X + moving, center.Z + fixedCell * Step);
-                    yield return new Piece(gate ? ClassicStructureKind.Gate : tower ? ClassicStructureKind.Tower : ClassicStructureKind.Wall, position, span, alongZ);
-                    offset += span;
+                    var kind=KindAt(offset);
+                    int span=1, maximum=kind==ClassicStructureKind.Gate?GateSpanCells:
+                        kind==ClassicStructureKind.Wall?2:1;
+                    while (span<maximum && offset+span<radius && KindAt(offset+span)==kind) span++;
+                    int moving=offset*Step+(span-1)*Step/2;
+                    Position position=alongZ?new Position(center.X+fixedCell*Step,center.Z+moving):
+                        new Position(center.X+moving,center.Z+fixedCell*Step);
+                    yield return new Piece(kind,position,span,alongZ);
+                    offset+=span;
                 }
             }
+        }
+
+        /// <summary>Base procedural envelope radius; larger service types have a wider footprint.</summary>
+        public const int ServiceRadiusCells = 1;
+
+        /// <summary>Choose a fixed, cardinal doorway outside the service claim, facing the civic court.
+        /// The point is snapped to the same lattice as the physical collision cells.</summary>
+        public static Position ServiceEntrance(WorldLayout world, Position center, Position service, int serviceIndex = -1)
+        {
+            int x = world.XCell(service.X, Step), z = world.ZCell(service.Z, Step);
+            int dx = center.X - service.X, dz = center.Z - service.Z;
+            if (Math.Abs(dx) >= Math.Abs(dz)) x += Math.Sign(dx) * (ServiceRadiusX(serviceIndex) + 1);
+            else z += Math.Sign(dz) * (ServiceRadiusCells + 1);
+            return new Position(x * Step - world.HalfWidth + Step / 2, z * Step - world.HalfDepth + Step / 2);
+        }
+
+        /// <summary>Heavy production and assembly buildings use a wider original ground envelope.</summary>
+        public static int ServiceRadiusX(int service) => service == 0 || service == 3 ? 2 : ServiceRadiusCells;
+
+        /// <summary>The settlement coordinate remains its public doorway and road endpoint.
+        /// The actual main building is one envelope north of this point.</summary>
+        public static Position CenterBuildingPosition(Position entrance) =>
+            new Position(entrance.X, entrance.Z - 2 * Step);
+
+        /// <summary>Exact main-building and village-wing cells owned by the central structure.</summary>
+        internal static IEnumerable<int> CenterFootprint(WorldLayout world, Position entrance, SettlementKind kind, int site)
+        {
+            if (kind == SettlementKind.Shipyard) yield break;
+            foreach (int cell in BuildingReservation(world, CenterBuildingPosition(entrance),
+                Match.IsTownHall(kind) ? 2 : 1, 1)) yield return cell;
+            if (kind == SettlementKind.Village)
+                for (int wing=0;wing<4;wing++)
+                    foreach (int cell in BuildingReservation(world,VillageHousePosition(entrance,wing,site),1))
+                        yield return cell;
         }
 
         /// <summary>Return side-house anchors for optional local presentation; no separate economy.</summary>
@@ -105,6 +150,58 @@ namespace Aoc.Simulation
             if ((variant & 2) != 0) { int swap = x; x = z; z = swap; }
             return new Position(center.X + x, center.Z + z);
         }
+
+        /// <summary>Conservative, original planning envelopes, not measured sprite bounds.
+        /// Civic services, the main building and each village wing reserve their physical cells.
+        /// The logical settlement doorway remains an unclaimed road endpoint.</summary>
+        internal static IEnumerable<int> BuildingReservation(WorldLayout world, Position center, int radius) =>
+            BuildingReservation(world, center, radius, radius);
+
+        internal static IEnumerable<int> BuildingReservation(WorldLayout world, Position center, int radiusX, int radiusZ)
+        {
+            int w = world.Columns(Step), h = world.Rows(Step);
+            int x = world.XCell(center.X, Step), z = world.ZCell(center.Z, Step);
+            for (int dz = -radiusZ; dz <= radiusZ; dz++)
+                for (int dx = -radiusX; dx <= radiusX; dx++)
+                {
+                    if ((uint)(x + dx) >= w || (uint)(z + dz) >= h)
+                        throw new MapGenerationException("Building reservation leaves the world.");
+                    yield return (z + dz) * w + x + dx;
+                }
+        }
+
+        /// <summary>Reserve every possible civic variant because geography is generated before
+        /// civilization assignments. Village wings have a stable site-index layout.</summary>
+        internal static IEnumerable<int> RoadReservations(WorldLayout world, SettlementSite site)
+        {
+            foreach (int cell in CenterFootprint(world,site.Position,site.Kind,site.Id)) yield return cell;
+            if (Match.IsTownHall(site.Kind))
+            {
+                foreach (var piece in Fortifications(site.Position,site.Id))
+                    if (piece.Kind != ClassicStructureKind.Gate)
+                        foreach (int cell in Footprint(world, Step, piece.Position, piece.Span, piece.AlongZ))
+                            yield return cell;
+                for (int variant = 0; variant < 4; variant++)
+                    for (int service = 0; service < ClassicResearch.ServiceCount; service++)
+                        foreach (int cell in BuildingReservation(world, ServicePosition(site.Position, service, variant), ServiceRadiusX(service), ServiceRadiusCells))
+                            yield return cell;
+            }
+        }
+
+        /// <summary>Shared clearance for a planned dock outside every existing settlement pad.</summary>
+        internal static bool PortClear(Position point, WorldSettlements sites)
+        {
+            for (int i = 0; i < sites.Count; i++)
+            {
+                var other = sites.At(i);
+                if (WithinPad(other.Position, other.Kind, point, PortClearanceCells)) return false;
+            }
+            return true;
+        }
+
+        /// <summary>Water proximity must extend beyond the entire reserved town pad.</summary>
+        internal static int WaterSearchCells(SettlementKind kind, bool planned) =>
+            planned && Match.IsTownHall(kind) ? PortSearchRadius / Step : 8;
 
         /// <summary>Enumerate the exact row-major cells claimed by a wall, gate or tower.</summary>
         internal static int[] Footprint(WorldLayout world, int cellSize, Position anchor, int span, bool alongZ)

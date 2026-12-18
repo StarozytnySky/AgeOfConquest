@@ -1,6 +1,14 @@
-# Age of Conquest — 0.6.7.16.61.22 (managed regression correction candidate)
+# Age of Conquest — 0.6.7.16.61.28 (roadless skirmish correction)
 
-Apply over .61.20. The owner reported successful managed compilation and 926/935 passing tests. This patch corrects the native object count, stable IDs, outpost visibility bounds and regression fixtures that assumed pre-existing behavior before town food access, automatic defensive acquisition and manual loaded-mule exit movement. Two additional cases cover home stock priority. Production simulation and authored maps remain unchanged. See [checkpoint](docs/ck/CK-0.6.7.16.61.21_MANAGED_REGRESSION_CHECKPOINT.md).
+Apply over .61.27. Planned skirmishes no longer generate or paint inter-settlement roads. Port approaches remain reachable without road construction; irregular woodland replaces the regular blocker lattice. Native/authored maps and legacy prototype fixtures retain their own paths. Retain your local art installation. Managed/Unity and visual acceptance remain open.
+
+# Age of Conquest — 0.6.7.16.61.27 (CFR-A independent generator rework candidate)
+
+Apply over .61.26. Generated skirmish terrain, hydrology, site allocation, civic layouts, regional road selection and vegetation now use independent planning layers. Existing native/authored maps and legacy prototype fixtures retain their compatibility paths. Retain your local art installation. See [CFR-A rework](docs/CFR-A-REWORK.md). Managed and Unity acceptance are open.
+
+# Age of Conquest — 0.6.7.16.61.26 (Unity 6000.7 compatibility hotfix)
+
+Apply over .61.25. Audio listener discovery and the numeric footprint assertion are fixed. Generated settlement bodies are separate from walkable main entrances; center, village wings and differentiated service envelopes now share geometry with road reservations, runtime collision and fallback picking. See [CFR-03 closure report](docs/CFR-03-CLOSURE.md). Managed and Unity acceptance remain open. Preserve your existing LocalClassicArt and regenerate Unity caches.
 
 # Age of Conquest — 0.6.7.16.61.20 (modular random skirmish and extended roster candidate)
 

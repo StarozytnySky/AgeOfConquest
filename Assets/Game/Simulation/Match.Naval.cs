@@ -34,7 +34,7 @@ namespace Aoc.Simulation
         public static bool IsTownHall(SettlementKind kind) => kind == SettlementKind.Fortress || kind == SettlementKind.City;
 
         /// <summary>Create independent coastal settlement identities before sizing any site-indexed arrays.</summary>
-        private void PrepareIndependentPorts(ProceduralTerrain terrain)
+        private void PrepareIndependentPorts(ProceduralTerrain terrain, WorldRoads generatedRoads)
         {
             waterTopology = terrain.Hydrology;
             if (waterTopology.WaterCellCount == 0) return;
@@ -51,12 +51,30 @@ namespace Aoc.Simulation
                 }
             }
             int originalCount = settlements.Count;
-            // Generated placement is provisional; avoid overlapping town seeds or another port.
+            // The procedural frontend supplies the validated road plan. Spawn exactly the
+            // planned docks rather than choosing an independent shore disconnected from roads.
+            if (terrain.Settlements.PlannedStarts && generatedRoads != null)
+            {
+                for (int i = 0; i < generatedRoads.PortCount; i++)
+                {
+                    PortApproach approach = generatedRoads.PortAt(i);
+                    int site = approach.SettlementId;
+                    int region = navigation.PhysicalRegion(settlements[site].Position);
+                    int selected = docks.FindIndex(d => d.Land.Equals(approach.Shore));
+                    if (region < 0 || selected < 0 || navigation.PhysicalRegion(approach.Shore) != region)
+                        throw new MapGenerationException("Validated port approach is not a reachable runtime dock.");
+                    AddIndependentPort(site, docks[selected]);
+                }
+                return;
+            }
+            // Compatibility fallback for standalone callers without a validated road plan.
             for (int site = 0; site < originalCount; site++)
             {
                 if (!IsTownHall(settlements[site].Kind)) continue;
                 Position center = settlements[site].Position;
-                long best = 42000L * 42000; int chosen = -1;
+                int region = navigation.PhysicalRegion(center);
+                if (region < 0) continue;
+                long best = (long)GeneratedSettlementLayout.PortSearchRadius * GeneratedSettlementLayout.PortSearchRadius; int chosen = -1;
                 for (int i = 0; i < docks.Count; i++)
                 {
                     var dock = docks[i]; long distance = dock.Land.DistanceSquared(center);
@@ -64,18 +82,26 @@ namespace Aoc.Simulation
                     bool clear = true;
                     foreach (var other in settlements)
                         if (other.Position.DistanceSquared(dock.Land) < 8000L * 8000 ||
-                            terrain.Settlements.PlannedStarts && GeneratedSettlementLayout.WithinPad(other.Position,other.Kind,dock.Land,3)) { clear = false; break; }
+                            terrain.Settlements.PlannedStarts && GeneratedSettlementLayout.WithinPad(other.Position,other.Kind,dock.Land,GeneratedSettlementLayout.PortClearanceCells)) { clear = false; break; }
                     if (!clear) continue;
+                    // Do not discard the entire town's port just because its closest dock is on an unreachable shore.
+                    if (navigation.PhysicalRegion(dock.Land) != region) continue;
                     best = distance; chosen = i;
                 }
                 if (chosen < 0) continue;
                 var selected = docks[chosen];
                 if (!navigation.TryGetWaypoint(center,selected.Land,out _)) continue;
-                int port = settlements.Count;
-                AddSettlement(settlements[site].Owner, -1, SettlementKind.Shipyard, selected.Land);
-                localEconomies[port] = new SettlementEconomy { Food = 150 };
-                independentPorts.Add(port, selected);
+                AddIndependentPort(site, selected);
             }
+        }
+
+        /// <summary>Bind the shoreline selection to a separate settlement economy and stable identity.</summary>
+        private void AddIndependentPort(int site, DockPair selected)
+        {
+            int port = settlements.Count;
+            AddSettlement(settlements[site].Owner, -1, SettlementKind.Shipyard, selected.Land);
+            localEconomies[port] = new SettlementEconomy { Food = 150 };
+            independentPorts.Add(port, selected);
         }
 
         /// <summary>Bind each independent port to its own building and water endpoint.</summary>

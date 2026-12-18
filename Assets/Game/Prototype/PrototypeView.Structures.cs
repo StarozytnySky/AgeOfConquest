@@ -336,11 +336,20 @@ namespace Aoc.Prototype
             if (artillery >= 0) return artillery;
             if (classicSettlements != null && classicSettlements.TryPickBuilding(match,view,screen,out int body,out _))
                 return body;
+            // On generated maps without service sprites, pick the real ground claim rather
+            // than a broad name-label rectangle. Sprite alpha selection retains priority.
+            if (match.UsesGeneratedSettlementLayout && TryGroundOrderPoint(screen,out Position ground))
+                for (int i=0;i<match.StructureCount;i++)
+                    if (match.CanSeeStructure(0,i) && classicSettlements?.HasBuildingCard(i)!=true &&
+                        match.ContainsGeneratedCivicFootprint(i,ground)) return i;
             Vector2 point = BattleLayout.PanelPoint(screen); int result = -1; float best = float.PositiveInfinity;
             for (int i = 0; i < match.StructureCount; i++)
             {
                 if (!match.CanSeeStructure(0,i) || classicSettlements?.HasBuildingCard(i) == true || spriteRenderer?.HasCatapultCard(i) == true) continue;
-                if (match.StructureAt(i).Kind == ClassicStructureKind.Catapult && !match.StructureAt(i).Alive) continue;
+                var candidate=match.StructureAt(i);
+                if (candidate.Kind == ClassicStructureKind.Catapult && !candidate.Alive) continue;
+                if (match.UsesGeneratedSettlementLayout &&
+                    (candidate.Kind==ClassicStructureKind.SettlementCenter || (uint)candidate.Kind<ClassicResearch.ServiceCount)) continue;
                 Rect rect = StructureRect(match.StructureAt(i));
                 if (rect.width <= 0 || !rect.Contains(point)) continue;
                 float distance = (rect.center-point).sqrMagnitude;

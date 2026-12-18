@@ -218,8 +218,8 @@ namespace Aoc.Simulation
 
         /// <summary>Build a reproducible sandbox with two home forts, three neutral villages and two armies.</summary>
         public Match(IMovementBackend movement = null, bool useSpatialGrid = true, NavigationGrid navigation = null,
-            IUnitStore unitStore = null, bool localAvoidance = false, WorldLayout world = null, int initialUnitCapacity = 256, ProceduralTerrain terrain = null, bool fogOfWar = false, WorldEnvironment environment = null, bool classicRules = false, int startingPopulation = ClassicEconomy.DefaultPopulation, ClassicMatchOptions matchOptions = null)
-            : this(movement, 0, useSpatialGrid, navigation, unitStore, localAvoidance, world, initialUnitCapacity, terrain, fogOfWar, environment, classicRules, startingPopulation, matchOptions) { }
+            IUnitStore unitStore = null, bool localAvoidance = false, WorldLayout world = null, int initialUnitCapacity = 256, ProceduralTerrain terrain = null, bool fogOfWar = false, WorldEnvironment environment = null, bool classicRules = false, int startingPopulation = ClassicEconomy.DefaultPopulation, ClassicMatchOptions matchOptions = null, WorldRoads generatedRoads = null)
+            : this(movement, 0, useSpatialGrid, navigation, unitStore, localAvoidance, world, initialUnitCapacity, terrain, fogOfWar, environment, classicRules, startingPopulation, matchOptions, generatedRoads: generatedRoads) { }
 
         /// <summary>Create an isolated stress scenario without settlements or AI recruitment.</summary>
         public static Match CreateBenchmark(int totalUnits, IMovementBackend movement = null, bool useSpatialGrid = true,
@@ -304,8 +304,10 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Initialize all bounded simulation buffers and optionally attach static navigation.</summary>
-        private Match(IMovementBackend backend, int stressUnits, bool useSpatialGrid, NavigationGrid navigation, IUnitStore unitStore, bool localAvoidance, WorldLayout world, int initialUnitCapacity = 256, ProceduralTerrain terrain = null, bool fogOfWar = false, WorldEnvironment environment = null, bool classicRules = false, int startingPopulation = ClassicEconomy.DefaultPopulation, ClassicMatchOptions matchOptions = null, NativeMatchPlan nativePlan = null)
+        private Match(IMovementBackend backend, int stressUnits, bool useSpatialGrid, NavigationGrid navigation, IUnitStore unitStore, bool localAvoidance, WorldLayout world, int initialUnitCapacity = 256, ProceduralTerrain terrain = null, bool fogOfWar = false, WorldEnvironment environment = null, bool classicRules = false, int startingPopulation = ClassicEconomy.DefaultPopulation, ClassicMatchOptions matchOptions = null, NativeMatchPlan nativePlan = null, WorldRoads generatedRoads = null)
         {
+            if (generatedRoads != null && !ReferenceEquals(generatedRoads.Terrain, terrain))
+                throw new ArgumentException("Road plan must belong to the supplied terrain.", nameof(generatedRoads));
             ClassicRules = classicRules;
             if (matchOptions?.ExtendedRoster==true &&
                 (nativePlan!=null || terrain?.Settlements.PlannedStarts!=true || terrain.Settlements.PlayerCount!=matchOptions.PlayerCount ||
@@ -400,7 +402,7 @@ namespace Aoc.Simulation
             }
             AssignPlayerHomes();
             if (ClassicRules && matchOptions?.EnableInfrastructure == true && terrain != null && !terrain.Settlements.PlannedStarts) PrepareOutposts();
-            if (ClassicRules && matchOptions?.EnableInfrastructure == true && terrain != null) PrepareIndependentPorts(terrain);
+            if (ClassicRules && matchOptions?.EnableInfrastructure == true && terrain != null) PrepareIndependentPorts(terrain, generatedRoads);
             if (ClassicRules) { InitializeGarrisons(); townPlans = new TownPlan[settlements.Count]; InitializeInfrastructure(matchOptions?.EnableInfrastructure ?? false, matchOptions); InitializeLoans(); InitializeTribute(); InitializeStrategicServices(); }
             Territories = new WorldTerritories(World, terrain, settlements, PlayerCount);
             for (int faction = 0; faction < PlayerCount; faction++)
