@@ -6,7 +6,7 @@ namespace Aoc.Simulation
     public enum ClassicVictoryRule { HomeCapture, Elimination, ScoreLimit, TimeLimitMilitary, TimeLimitScore }
 
     /// <summary>Difficulty profiles defined by the original AI/AI.INI.</summary>
-    public enum ClassicAiDifficulty { Easy, Normal, Hard }
+    public enum ClassicAiDifficulty { Easy, Normal, Hard, Expert }
 
     /// <summary>Source-backed parameters; the current combined planner uses the dispatch interval.</summary>
     public readonly struct ClassicAiProfile
@@ -25,7 +25,8 @@ namespace Aoc.Simulation
         {
             ClassicAiDifficulty.Easy => new ClassicAiProfile(5000,2000,10000,5000,100,20000,1,0,false,false),
             ClassicAiDifficulty.Normal => new ClassicAiProfile(3000,1500,5000,1000,-1,-1,3,10,true,false),
-            ClassicAiDifficulty.Hard => new ClassicAiProfile(2000,1000,2000,1000,-1,-1,10,20,true,true),
+            ClassicAiDifficulty.Hard => new ClassicAiProfile(2000,1000,2000,1000,-1,-1,8,20,true,true),
+            ClassicAiDifficulty.Expert => new ClassicAiProfile(1500,800,1500,800,-1,-1,12,25,true,true),
             _ => throw new ArgumentOutOfRangeException(nameof(difficulty))
         };
         /// <summary>Determine the combined planner cadence in simulation ticks.</summary>
@@ -226,6 +227,38 @@ namespace Aoc.Simulation
                 if (best < 0) throw new MapGenerationException("No free starting site.");
                 var selected = settlements[best]; selected.Owner = selected.HomeFaction = f; selected.Kind = SettlementKind.Fortress; selected.Fortress = true;
                 settlements[best] = selected; localEconomies[best] = ClassicEconomy.Create(true, startingPopulation); homeSites[f] = best;
+            }
+            AssignStartingVillages();
+        }
+
+        /// <summary>Give each starting city one nearby village for basic food supply.</summary>
+        private void AssignStartingVillages()
+        {
+            for (int f = 0; f < PlayerCount; f++)
+            {
+                int home = homeSites[f];
+                if (home < 0) continue;
+                int bestVillage = -1;
+                long bestDist = long.MaxValue;
+                for (int i = 0; i < settlements.Count; i++)
+                {
+                    var site = settlements[i];
+                    if (site.Owner >= 0 || site.Kind != SettlementKind.Village) continue;
+                    long dist = settlements[home].Position.DistanceSquared(site.Position);
+                    if (dist < bestDist && dist < 25000L * 25000L) // reasonable range
+                    {
+                        bestDist = dist;
+                        bestVillage = i;
+                    }
+                }
+                if (bestVillage >= 0)
+                {
+                    var village = settlements[bestVillage];
+                    village.Owner = village.HomeFaction = f;
+                    settlements[bestVillage] = village;
+                    if (localEconomies.Count > bestVillage)
+                        localEconomies[bestVillage] = ClassicEconomy.Create(false, startingPopulation);
+                }
             }
         }
         /// <summary>Reference elimination script: a player without a town hall has 180 seconds to recover, or loses immediately without military units.</summary>

@@ -1532,7 +1532,7 @@ namespace Aoc.Simulation
                     int phase=PlayerCount>MaximumPlayers?faction:0;
                     if (InfrastructureEnabled && (Tick+phase) % (profile.EconomyMilliseconds * TicksPerSecond / 1000) == 0)
                         PlanAiSettlementEconomy(faction);
-                    if ((Tick+phase) % profile.PlannerIntervalTicks == 0) PlanClassicOpponent(faction);
+                    if ((Tick+phase) % profile.PlannerIntervalTicks == 0) PlanBalancedAi(faction);
                 }
                 return;
             }
