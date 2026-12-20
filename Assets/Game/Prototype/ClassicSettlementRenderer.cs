@@ -819,6 +819,13 @@ namespace Aoc.Prototype
                 int slot = match.TryGetNativeStructureSource(i,out var source) ? NativeWorldAssembly.NativeWallSlot(source.Source.ClassName)
                     : gate ? LongGateIndex(nations[s.Site],s.GeneratedAlongZ?axisZ:axisX) :
                         ShortWallIndex(nations[s.Site],s.GeneratedAlongZ?axisZ:axisX);
+                if (match.World.ClassicTowns && !gate && s.GeneratedSpan>0)
+                {
+                    Position hall=GeneratedSettlementLayout.CenterBuildingPosition(match.SettlementAt(s.Site).Position);
+                    int dx=s.Position.X-hall.X,dz=s.Position.Z-hall.Z;
+                    if (Math.Abs(dx)>=12000 && Math.Abs(dz)>=12000)
+                        slot=ShortWallIndex(nations[s.Site],Math.Sign(dx)==Math.Sign(dz)?axisX-axisZ:axisX+axisZ);
+                }
                 if (slot<0) continue;
                 Vector3 center = new Vector3(s.Position.X/1000f,chunks.GroundHeight(s.Position),s.Position.Z/1000f);
                 Color tint = ClassicPlayerColors.At(match,match.StructureOwner(i));
@@ -889,6 +896,12 @@ namespace Aoc.Prototype
                 int slot = match.TryGetNativeStructureSource(i,out var source)
                     ? LocalClassicArchitecturePack.NativeServiceSlot(source.Source.ClassName)
                     : LocalClassicArchitecturePack.ServiceSlot(s.Kind,nations[s.Site]);
+                if (generatedCourts && match.World.ClassicTowns)
+                {
+                    bool second = (s.Site & 2) != 0;
+                    if (slot == 3 && second) slot = 10; // Gallic arena facing the lower court.
+                    if (slot == 7 && !second) slot = 11; // Roman tavern on the upper street.
+                }
                 if (slot < 0) continue;
                 // Shared scale for every layer, shadow and registered picking matrix.
                 float servicePixels = generatedCourts ? EffectivePixelsPerUnit / .56f : EffectivePixelsPerUnit;
@@ -1025,7 +1038,7 @@ namespace Aoc.Prototype
                 for (int i=0;i<keys.Length;i++)
                 {
                     string key=keys[(i+site)%keys.Length];
-                    Position p=GeneratedSettlementLayout.VillageHousePosition(state.Position,i,site);
+                    Position p=GeneratedSettlementLayout.VillageHousePosition(state.Position,i,site,match.World.ClassicTowns);
                     int chunk=match.World.ChunkAt(p);
                     if (chunk<0) continue;
                     if (lists[chunk]==null) lists[chunk]=new List<NativeDecorPlacement>();

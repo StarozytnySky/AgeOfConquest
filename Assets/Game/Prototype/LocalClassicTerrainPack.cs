@@ -301,17 +301,34 @@ namespace Aoc.Prototype
             return shore ? 9 : 3;
         }
 
+        internal static RoadKind[] TownStreets(ProceduralTerrain terrain)
+        {
+            if (!terrain.World.ClassicTowns || !terrain.Settlements.PlannedStarts) return null;
+            var streets = new RoadKind[terrain.Columns * terrain.Rows];
+            for (int i = 0; i < terrain.Settlements.Count; i++)
+            {
+                var site = terrain.Settlements.At(i);
+                if (!Match.IsTownHall(site.Kind)) continue;
+                int variant = terrain.World.TownVariant(site);
+                foreach (int cell in GeneratedSettlementLayout.StreetCells(terrain.World, site.Position, variant))
+                    streets[cell] = (variant & 1) == 1 ? RoadKind.Main : RoadKind.Local;
+            }
+            return streets;
+        }
+
         /// <summary>Build a cell-centred transition lattice with a duplicated outer border.</summary>
         internal static Color32[] Build(ProceduralTerrain terrain, WorldRoads roads)
         {
             int w = terrain.Columns, h = terrain.Rows;
+            var streets = ClassicTerrainCorners.TownStreets(terrain);
             var cells = new byte[w * h];
             for (int z = 0; z < h; z++)
             for (int x = 0; x < w; x++)
             {
                 bool shore = Wet(terrain, x - 1, z) || Wet(terrain, x + 1, z) ||
                     Wet(terrain, x, z - 1) || Wet(terrain, x, z + 1);
-                cells[z * w + x] = (byte)Layer(terrain.SurfaceAt(x, z), roads?.At(x, z) ?? RoadKind.None, shore);
+                cells[z * w + x] = (byte)Layer(terrain.SurfaceAt(x, z), streets != null && streets[z * terrain.Columns + x] != RoadKind.None
+                    ? streets[z * terrain.Columns + x] : (roads?.At(x, z) ?? RoadKind.None), shore);
             }
             return BuildFromCells(cells, w, h);
         }

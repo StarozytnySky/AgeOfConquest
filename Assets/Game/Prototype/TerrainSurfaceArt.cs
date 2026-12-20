@@ -47,10 +47,12 @@ namespace Aoc.Prototype
         /// <summary>Use globally aligned cell-center samples; Unity bilinear filtering blends adjacent categories.</summary>
         internal static Color32[] BuildMask(ProceduralTerrain terrain, WorldRoads roads)
         {
+            var streets = ClassicTerrainCorners.TownStreets(terrain);
             var pixels = new Color32[terrain.Columns * terrain.Rows];
             for (int z = 0; z < terrain.Rows; z++)
             for (int x = 0; x < terrain.Columns; x++)
-                pixels[z * terrain.Columns + x] = Encode(terrain.SurfaceAt(x, z), roads?.At(x, z) ?? RoadKind.None);
+                pixels[z * terrain.Columns + x] = Encode(terrain.SurfaceAt(x, z), streets != null && streets[z * terrain.Columns + x] != RoadKind.None
+                    ? streets[z * terrain.Columns + x] : (roads?.At(x, z) ?? RoadKind.None));
             return pixels;
         }
 

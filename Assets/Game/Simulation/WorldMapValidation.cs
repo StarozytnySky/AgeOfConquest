@@ -131,6 +131,7 @@ namespace Aoc.Simulation
             Mix(ref hash, WorldSettlements.GeneratorVersion); Mix(ref hash, WorldRoads.GeneratorVersion);
             Mix(ref hash, WorldTerritories.GeneratorVersion);
             if (sites.PlannedStarts) Mix(ref hash,GeneratedSettlementLayout.Version);
+            if (terrain.World.ClassicTowns) Mix(ref hash,47);
             Mix(ref hash, w); Mix(ref hash, h); Mix(ref hash,sites.PlayerCount); Mix(ref hash,sites.PlannedStarts?1:0);
             for (int z = 0; z <= h; z++) for (int x = 0; x <= w; x++) Mix(ref hash, terrain.VertexHeight(x, z));
             for (int z = 0; z < h; z++) for (int x = 0; x < w; x++)
@@ -227,6 +228,7 @@ namespace Aoc.Simulation
             {
                 SettlementSite site = sites.At(i);
                 Mix(ref hash, site.Id); Mix(ref hash, site.Position.X); Mix(ref hash, site.Position.Z);
+                if (world.ClassicTowns && Match.IsTownHall(site.Kind)) Mix(ref hash, world.TownVariant(site));
                 Mix(ref hash, (int)site.Kind); Mix(ref hash, site.HomeFaction); Mix(ref hash, site.NearWater ? 1 : 0);
                 int cell = Cell(world, w, site.Position); siteCells[i] = cell;
                 if (!world.Contains(site.Position) || !walk[cell] || !positions.Add(cell) || site.Id != i ||
@@ -327,6 +329,7 @@ namespace Aoc.Simulation
             Mix(ref geography, terrain.Seed); Mix(ref geography, (int)terrain.Family);
             Mix(ref geography, w); Mix(ref geography, h); Mix(ref geography, sites.PlayerCount);
             Mix(ref geography, sites.PlannedStarts ? GeneratedSettlementLayout.Version : 0);
+            if (terrain.World.ClassicTowns) Mix(ref geography,47);
             for (int z = 0; z <= h; z++)
                 for (int x = 0; x <= w; x++)
                 {
@@ -423,7 +426,7 @@ namespace Aoc.Simulation
                     if (!HasSettlementEntranceAccess(world,site)) faults++;
                     continue;
                 }
-                foreach (var piece in GeneratedSettlementLayout.Fortifications(site.Position,site.Id))
+                foreach (var piece in GeneratedSettlementLayout.Fortifications(site.Position,site.Id,world.ClassicTowns))
                     foreach (int cell in GeneratedSettlementLayout.Footprint(world,NavigationGrid.CellSize,piece.Position,piece.Span,piece.AlongZ))
                     {
                         if (!walk[cell] || !claimed.Add(cell)) faults++;
@@ -437,7 +440,7 @@ namespace Aoc.Simulation
                     var civic = new HashSet<int>(centerCells);
                     for (int service = 0; service < ClassicResearch.ServiceCount; service++)
                         foreach (int cell in GeneratedSettlementLayout.BuildingReservation(world,
-                            GeneratedSettlementLayout.ServicePosition(site.Position, service, variant), GeneratedSettlementLayout.ServiceRadiusX(service), GeneratedSettlementLayout.ServiceRadiusCells))
+                            GeneratedSettlementLayout.ServicePosition(site.Position, service, variant,world.ClassicTowns), GeneratedSettlementLayout.ServiceRadiusX(service), GeneratedSettlementLayout.ServiceRadiusCells))
                             if (!walk[cell] || claimed.Contains(cell) || !civic.Add(cell)) faults++;
                     if (site.HomeFaction >= 0)
                         for (int unit = 0; unit < Match.StartingUnitsPerFaction; unit++)
@@ -464,13 +467,13 @@ namespace Aoc.Simulation
             int cx = center % w, cz = center / w;
             var blocked = new HashSet<int>(GeneratedSettlementLayout.CenterFootprint(world,site.Position,site.Kind,site.Id));
             var gates = new List<int>();
-            foreach (var piece in GeneratedSettlementLayout.Fortifications(site.Position,site.Id))
+            foreach (var piece in GeneratedSettlementLayout.Fortifications(site.Position,site.Id,world.ClassicTowns))
                 foreach (int cell in GeneratedSettlementLayout.Footprint(world, ProceduralTerrain.Step, piece.Position, piece.Span, piece.AlongZ))
                     if (piece.Kind == ClassicStructureKind.Gate) gates.Add(cell); else blocked.Add(cell);
             for (int service = 0; service < ClassicResearch.ServiceCount; service++)
             {
                 var cells = new List<int>(GeneratedSettlementLayout.BuildingReservation(world,
-                    GeneratedSettlementLayout.ServicePosition(site.Position, service, variant), GeneratedSettlementLayout.ServiceRadiusX(service), GeneratedSettlementLayout.ServiceRadiusCells)).ToArray();
+                    GeneratedSettlementLayout.ServicePosition(site.Position, service, variant,world.ClassicTowns), GeneratedSettlementLayout.ServiceRadiusX(service), GeneratedSettlementLayout.ServiceRadiusCells)).ToArray();
                 foreach (int cell in cells) blocked.Add(cell);
             }
             var queue = new Queue<int>();
@@ -484,7 +487,7 @@ namespace Aoc.Simulation
             foreach (int gate in gates) if (!reached.Contains(gate)) return false;
             for (int service=0;service<ClassicResearch.ServiceCount;service++)
             {
-                Position anchor=GeneratedSettlementLayout.ServicePosition(site.Position,service,variant);
+                Position anchor=GeneratedSettlementLayout.ServicePosition(site.Position,service,variant,world.ClassicTowns);
                 Position entrance=GeneratedSettlementLayout.ServiceEntrance(world,site.Position,anchor,service);
                 if (!reached.Contains(Cell(world,w,entrance))) return false;
             }

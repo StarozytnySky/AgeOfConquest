@@ -9,6 +9,60 @@ namespace Aoc.Tests
     /// <summary>Validate the actual composed static world and bounded seed policy without Unity.</summary>
     public sealed class WorldMapValidationTests
     {
+        [TestCase(0)]
+        [TestCase(1)]
+        [TestCase(2)]
+        [TestCase(3)]
+        public void ClassicStreetsReachServiceDoorsAndAllGatesWithoutCrossingBuildings(int variant)
+        {
+            var world = WorldLayout.ForSkirmishScale(4, true);
+            var entrance = new Position(1000, 1000);
+            const int step = ProceduralTerrain.Step;
+            int Cell(Position p) => world.ZCell(p.Z, step) * world.Columns(step) + world.XCell(p.X, step);
+            var streets = new HashSet<int>(GeneratedSettlementLayout.StreetCells(world, entrance, variant));
+            var claimed = new HashSet<int>(GeneratedSettlementLayout.CenterFootprint(world, entrance, SettlementKind.City, 0));
+            int gates = 0;
+            foreach (var piece in GeneratedSettlementLayout.Fortifications(entrance, variant, true))
+            {
+                bool gate = piece.Kind == ClassicStructureKind.Gate;
+                if (gate) gates++;
+                foreach (int i in GeneratedSettlementLayout.Footprint(world, step, piece.Position, piece.Span, piece.AlongZ))
+                {
+                    Assert.That(claimed.Add(i), Is.True);
+                    Assert.That(streets.Contains(i), Is.EqualTo(gate));
+                }
+            }
+            Assert.That(gates, Is.EqualTo(4));
+            var hall = GeneratedSettlementLayout.CenterBuildingPosition(entrance);
+            Assert.That(claimed.Contains(Cell(new Position(hall.X + 9 * step, hall.Z + 9 * step))), Is.False);
+            for (int i = 0; i < ClassicResearch.ServiceCount; i++)
+            {
+                var anchor = GeneratedSettlementLayout.ServicePosition(entrance, i, variant, true);
+                var door = GeneratedSettlementLayout.ServiceEntrance(world, entrance, anchor, i);
+                Assert.That(streets.Contains(Cell(door)), Is.True);
+                foreach (int cell in GeneratedSettlementLayout.BuildingReservation(world, anchor, GeneratedSettlementLayout.ServiceRadiusX(i), 1))
+                {
+                    Assert.That(claimed.Add(cell), Is.True);
+                    Assert.That(streets.Contains(cell), Is.False);
+                }
+            }
+            for (int i = 0; i < Match.StartingUnitsPerFaction; i++)
+                Assert.That(claimed.Contains(Cell(GeneratedSettlementLayout.StartingPosition(entrance, i))), Is.False);
+        }
+
+        [Test]
+        public void DefaultLayoutKeepsGrassAndMovesBarracksExitTowardHall()
+        {
+            var world = WorldLayout.ForSkirmishScale(4);
+            var center = new Position(1000, 1000);
+            var hall = GeneratedSettlementLayout.CenterBuildingPosition(center);
+            var barracks = GeneratedSettlementLayout.ServicePosition(center, 0, 0);
+            var door = GeneratedSettlementLayout.ServiceEntrance(world, center, barracks, 0);
+            Assert.That(GeneratedSettlementLayout.StreetCells(world, center, 0), Is.Empty);
+            Assert.That(door.X, Is.EqualTo(hall.X - 2 * ProceduralTerrain.Step));
+            Assert.That(door.Z, Is.EqualTo(hall.Z + 2 * ProceduralTerrain.Step));
+        }
+
         [Test]
         public void IndependentLayerSeedsAreStableAndDistinct()
         {

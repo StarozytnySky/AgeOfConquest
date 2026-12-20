@@ -11,6 +11,15 @@ namespace Aoc.Simulation
         public const int ChunkSize = 32000;
         public const int MaximumHalfExtent = 384000;
         public static WorldLayout Prototype { get; } = new WorldLayout(48000, 32000);
+        public bool ClassicTowns { get; }
+        private readonly uint romanHomes;
+
+        public int TownVariant(SettlementSite site)
+        {
+            int style = site.HomeFaction < 0 ? site.Id & 1 : (int)((romanHomes >> site.HomeFaction) & 1u);
+            return style | (site.Id & 2);
+        }
+
         public int HalfWidth { get; }
         public int HalfDepth { get; }
         public int ChunkColumns { get; }
@@ -18,8 +27,15 @@ namespace Aoc.Simulation
         public int ChunkCount => ChunkColumns * ChunkRows;
 
         /// <summary>Require navigation-aligned extents within the bounded prototype memory envelope.</summary>
-        public WorldLayout(int halfWidth, int halfDepth)
+        public WorldLayout(int halfWidth, int halfDepth) : this(halfWidth,halfDepth,false,null) { }
+
+        private WorldLayout(int halfWidth,int halfDepth,bool classicTowns,ClassicMatchOptions options)
         {
+            ClassicTowns = classicTowns;
+            if (classicTowns)
+                for (int i=0;i<(options?.PlayerCount ?? 2);i++)
+                    if ((options?.NationAt(i) ?? ClassicUnitCatalog.NationForFaction(i)) == Civilization.Roman)
+                        romanHomes |= 1u << i;
             if (halfWidth < 48000 || halfWidth > MaximumHalfExtent || halfWidth % 2000 != 0)
                 throw new ArgumentOutOfRangeException(nameof(halfWidth));
             if (halfDepth < 32000 || halfDepth > MaximumHalfExtent || halfDepth % 2000 != 0)
@@ -38,6 +54,12 @@ namespace Aoc.Simulation
 
         /// <summary>Random skirmishes need room for complete fortresses; leave the legacy
         /// small prototype and benchmark world dimensions unchanged.</summary>
+        public static WorldLayout ForSkirmishScale(int scale,bool classicTowns,ClassicMatchOptions options = null)
+        {
+            var preset=ForSkirmishScale(scale);
+            return classicTowns ? new WorldLayout(preset.HalfWidth,preset.HalfDepth,true,options) : preset;
+        }
+
         public static WorldLayout ForSkirmishScale(int scale) =>
             scale==1?new WorldLayout(96000,64000):scale==2?new WorldLayout(144000,96000):
             scale==4?new WorldLayout(256000,172000):

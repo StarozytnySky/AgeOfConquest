@@ -1,6 +1,17 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.16.61.46 (based on .45)
+Version: 0.6.7.16.61.47 (based on .46)
+
+## .47 — Optional Classic skirmish layouts
+
+| Area | Status |
+| --- | --- |
+| Skirmish | Classic town layouts and streets is off by default. Existing square courts keep their placements and grass. The barracks exit moves one grid step on both axes toward the hall. |
+| Classic option | Two Gallic and two Roman arrangements estimated from the supplied views, with clipped corners, four gates, alternate arena and tavern artwork where available and an asymmetric village layout. Original authored maps are unaffected. |
+| Streets | Both terrain rendering paths paint the central court and routes to gates and service entrances. Local art uses Gallic and Roman road layers. No change to movement cost. |
+| Food | Preserved .46 allocation. Map icons alone cannot establish food balance. |
+| Checked | Independent lattice model for four layouts, nine muster points, gates and service doors. Projected central and service artwork bounds checked against summer and winter metadata. |
+| Pending | NUnit coverage added. No Unity or .NET runtime available. Verify gate seams, exits during training, street blending, skirmish generation and screenshot fidelity in Unity. Exact visual parity remains unverified. |
 
 ## .46 — Food supply and strategic overview
 

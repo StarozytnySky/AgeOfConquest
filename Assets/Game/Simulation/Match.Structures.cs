@@ -112,7 +112,7 @@ namespace Aoc.Simulation
             int variant=state.HomeFaction < 0 ? site & 1 : (NationOf(state.HomeFaction)==Civilization.Roman ? 1 : 0);
             for (int service=0;service<ClassicResearch.ServiceCount;service++)
             {
-                Position p=GeneratedSettlementLayout.ServicePosition(state.Position,service,variant);
+                Position p=GeneratedSettlementLayout.ServicePosition(state.Position,service,variant | (site & 2),World.ClassicTowns);
                 if (!occupied.Add(p) || navigation!=null && !navigation.IsWalkable(p))
                     throw new MapGenerationException("Reserved civic building anchor is obstructed.");
                 int id=AddStructure((ClassicStructureKind)service,site,state.Owner,p,BuildingHealth);
@@ -121,7 +121,7 @@ namespace Aoc.Simulation
                     throw new MapGenerationException("Reserved service building footprint is obstructed.");
             }
             if (navigation==null) return;
-            foreach (var piece in GeneratedSettlementLayout.Fortifications(state.Position,site))
+            foreach (var piece in GeneratedSettlementLayout.Fortifications(state.Position,site,World.ClassicTowns))
             {
                 if (!occupied.Add(piece.Position)) throw new MapGenerationException("Reserved fortification anchor overlaps.");
                 int id=AddStructure(piece.Kind,site,state.Owner,piece.Position,piece.Kind==ClassicStructureKind.Tower?TowerHealth:BuildingHealth);

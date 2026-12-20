@@ -55,6 +55,7 @@ namespace Aoc.Frontend
         public MapFamily ScenarioFamily { get; private set; } = MapFamily.Continent;
         public ForestDensity ScenarioForestDensity { get; private set; } = ForestDensity.Normal;
         public SettlementDensity ScenarioSettlementDensity { get; private set; } = SettlementDensity.Normal;
+        public bool ScenarioClassicTowns { get; private set; }
         public int ScenarioSettlementCount { get; private set; }
         public int ScenarioStartingPopulation { get; private set; } = ClassicEconomy.DefaultPopulation;
         public bool ScenarioFog { get; private set; } = true;
@@ -65,7 +66,7 @@ namespace Aoc.Frontend
         /// <summary>Store offline scenario options; restart reuses the same seed, size, family, vegetation and settlement settings.</summary>
         public void SetScenarioOptions(int seed, int scale, MapFamily family = MapFamily.Continent, ForestDensity density = ForestDensity.Normal,
             SettlementDensity settlements = SettlementDensity.Normal, int settlementCount = 0, bool fogOfWar = true, WorldSeason season = WorldSeason.Summer,
-            WeatherMode weather = WeatherMode.Clear, bool dayNightCycle = false, int startingPopulation = ClassicEconomy.DefaultPopulation, ClassicMatchOptions players = null)
+            WeatherMode weather = WeatherMode.Clear, bool dayNightCycle = false, int startingPopulation = ClassicEconomy.DefaultPopulation, ClassicMatchOptions players = null, bool classicTowns = false)
         {
             if (Screen != ShellScreen.Skirmish) return;
             var world = Aoc.Simulation.WorldLayout.ForSkirmishScale(scale);
@@ -79,7 +80,7 @@ namespace Aoc.Frontend
             if (players != null) ScenarioPlayers = players;
             ScenarioSeason = season; ScenarioWeather = weather; ScenarioDayNightCycle = dayNightCycle;
             ScenarioSeed = seed; ScenarioScale = scale; ScenarioFamily = family; ScenarioForestDensity = density;
-            ScenarioSettlementDensity = settlements; ScenarioSettlementCount = settlementCount; ScenarioFog = fogOfWar;
+            ScenarioSettlementDensity = settlements; ScenarioSettlementCount = settlementCount; ScenarioClassicTowns = classicTowns; ScenarioFog = fogOfWar;
         }
 
         /// <summary>Assign serialized scene dependencies during editor setup.</summary>
@@ -471,7 +472,7 @@ namespace Aoc.Frontend
                 else
                 {
                     match.ConfigureWorldScale(ScenarioScale);
-                    match.ConfigureTerrain(ScenarioSeed, family: ScenarioFamily, density: ScenarioForestDensity, settlements: ScenarioSettlementDensity, settlementCount: ScenarioSettlementCount);
+                    match.ConfigureTerrain(ScenarioSeed, family: ScenarioFamily, density: ScenarioForestDensity, settlements: ScenarioSettlementDensity, settlementCount: ScenarioSettlementCount, classicTowns: ScenarioClassicTowns);
                     match.ConfigureFog(ScenarioFog);
                     match.ConfigureStartingPopulation(ScenarioStartingPopulation);
                     match.ConfigurePlayers(ScenarioPlayers);

@@ -74,6 +74,7 @@ namespace Aoc.Prototype
             ["Borderlands / Development scenario"] = "Pogranicze / Scenariusz testowy",
             ["Two factions · Configurable settlements · One local player against AI"] = "Dwie frakcje · Konfigurowalne osady · Jeden gracz przeciwko AI",
             ["Settlement density"] = "Gęstość osad", ["Classic five"] = "Klasyczne pięć", ["Sparse settlements"] = "Mała", ["Normal settlements"] = "Normalna", ["Dense settlements"] = "Duża",
+            ["Classic town layouts and streets"] = "Klasyczny układ miast i drogi",
             ["Settlement target (0 = automatic)"] = "Docelowa liczba osad (0 = automatycznie)",
             ["Enter 0 or a settlement target between 5 and 96."] = "Wpisz 0 lub docelową liczbę osad od 5 do 96.",
             ["Requested settlements: {0} (terrain capacity may reduce this)"] = "Docelowo osad: {0} (teren może ograniczyć liczbę)",

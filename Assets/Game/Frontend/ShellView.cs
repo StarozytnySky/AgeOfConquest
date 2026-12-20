@@ -315,6 +315,7 @@ namespace Aoc.Frontend
             var settlementDensity = new DropdownField(L("Settlement density"), settlementDensities, (int)flow.ScenarioSettlementDensity) { name = "settlement-density" };
             var settlementCount = new IntegerField(L("Settlement target (0 = automatic)")) { value = flow.ScenarioSettlementCount, name = "settlement-count" };
             var population = new DropdownField(L("Starting population"), new List<string> { "50", "100", "150" }, flow.ScenarioStartingPopulation / 50 - 1) { name = "starting-population" };
+            var historical = new Toggle(L("Classic town layouts and streets")) { name = "classic-town-layouts", value = flow.ScenarioClassicTowns };
             var fog = new Toggle(L("Fog of war")) { value = flow.ScenarioFog, name = "fog-of-war" };
             var season = new DropdownField(L("Season"), new List<string> { L("Spring"), L("Summer"), L("Autumn"), L("Winter") }, (int)flow.ScenarioSeason) { name = "season" };
             var weather = new DropdownField(L("Weather"), new List<string> { L("Clear"), L("Overcast"), L("Rain"), L("Snow"), L("Seasonal weather") }, (int)flow.ScenarioWeather) { name = "weather" };
@@ -392,7 +393,7 @@ namespace Aoc.Frontend
             settlementDensity.RegisterValueChangedCallback(_ => UpdateTarget());
             settlementCount.RegisterValueChangedCallback(_ => UpdateTarget());
             UpdateTarget();
-            foreach (var field in new VisualElement[] { family, seed, randomSeed, size, density, settlementDensity, settlementCount,
+            foreach (var field in new VisualElement[] { family, seed, randomSeed, size, density, settlementDensity, settlementCount, historical,
                 target, population, season, weather, dayNight, fog, victory, scoreLimit, timeLimit })
                 worldPanel.Add(field);
             playersPanel.Add(playerCount);
@@ -418,7 +419,7 @@ namespace Aoc.Frontend
                 if (distinctTeams.Count < 2) { target.text = "Select at least two opposing teams."; return; }
                 if (victory.index == 1 && (participants != 2 || distinctTeams.Count != participants)) { target.text = "Legacy home capture requires two opposing players."; return; }
                 flow.SetScenarioOptions(seed.value, 1 << size.index, families[family.index], (ForestDensity)density.index,
-                    (SettlementDensity)settlementDensity.index, value, fog.value, (WorldSeason)season.index, (WeatherMode)weather.index, dayNight.value, (population.index + 1) * 50, new ClassicMatchOptions(nations, victoryRules[victory.index], teams: teams, sharedSupport: support.value, victoryLimit: victory.index == 2 ? scoreLimits[scoreLimit.index] : timeLimits[timeLimit.index], sharedVision: sharedVision.value, scenarioCargoBoats: cargoBoats.value, sharedControl: sharedControl.value, generateTeutonCamps: !disableTents.value, disableWildlife: disableWildlife.value, disableRuins: disableRuins.value, disableStonehenge: disableStonehenge.value, difficulties: difficulties));
+                    (SettlementDensity)settlementDensity.index, value, fog.value, (WorldSeason)season.index, (WeatherMode)weather.index, dayNight.value, (population.index + 1) * 50, new ClassicMatchOptions(nations, victoryRules[victory.index], teams: teams, sharedSupport: support.value, victoryLimit: victory.index == 2 ? scoreLimits[scoreLimit.index] : timeLimits[timeLimit.index], sharedVision: sharedVision.value, scenarioCargoBoats: cargoBoats.value, sharedControl: sharedControl.value, generateTeutonCamps: !disableTents.value, disableWildlife: disableWildlife.value, disableRuins: disableRuins.value, disableStonehenge: disableStonehenge.value, difficulties: difficulties), classicTowns: historical.value);
                 flow.StartSkirmish();
             }, true);
             if (lastMapSourceNative) firstButton = null;

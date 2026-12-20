@@ -199,6 +199,7 @@ namespace Aoc.Prototype
         private Material player, opponent, neutral, selected, ground, stone;
         private Material[] factionMaterials;
         private ClassicMatchOptions matchOptions;
+        private bool classicTownLayouts;
         private NativeMatchPlan nativePlan;
         private string nativeMapId;
         /// <summary>Configure the authored development match before scene initialization.</summary>
@@ -327,14 +328,14 @@ namespace Aoc.Prototype
 
         /// <summary>Configure a reproducible map family before initialization; false keeps the flat reference scenario.</summary>
         public void ConfigureTerrain(int seed, bool enabled = true, MapFamily family = MapFamily.Continent, ForestDensity density = ForestDensity.Normal,
-            SettlementDensity settlements = SettlementDensity.Normal, int settlementCount = 0)
+            SettlementDensity settlements = SettlementDensity.Normal, int settlementCount = 0, bool classicTowns = false)
         {
             if (match != null) throw new InvalidOperationException("Configure terrain before Start.");
             if (!Enum.IsDefined(typeof(MapFamily), family)) throw new ArgumentOutOfRangeException(nameof(family));
             if (!Enum.IsDefined(typeof(ForestDensity), density)) throw new ArgumentOutOfRangeException(nameof(density));
             WorldSettlements.TargetCount(WorldLayout.FromScale((int)worldScale == 0 ? 1 : (int)worldScale), settlements, settlementCount);
             terrainSeed = seed; useProceduralTerrain = enabled; mapFamily = family; forestDensity = density;
-            settlementDensity = settlements; settlementTarget = settlementCount;
+            settlementDensity = settlements; settlementTarget = settlementCount; classicTownLayouts = classicTowns;
         }
 
         /// <summary>Set the reference initial population preset before creating the match.</summary>
@@ -454,7 +455,7 @@ namespace Aoc.Prototype
             bool generatedStress = renderStressWorld && count >= 18;
             bool plannedSkirmish=frontendAttached && !fidelityFixture && !classicRenderBenchmark && !generatedStress;
             int scale=generatedStress?8:(int)worldScale==0?1:(int)worldScale;
-            WorldLayout world=plannedSkirmish?WorldLayout.ForSkirmishScale(scale):WorldLayout.FromScale(scale);
+            WorldLayout world=plannedSkirmish?WorldLayout.ForSkirmishScale(scale,classicTownLayouts,matchOptions):WorldLayout.FromScale(scale);
             if (count >= 2 && WorldLayout.ForBenchmark(count).HalfWidth > world.HalfWidth)
                 world = WorldLayout.ForBenchmark(count);
             // Preserve flat benchmark geometry and the no-navigation reference mode.
@@ -615,7 +616,7 @@ namespace Aoc.Prototype
                     classicSettlements?.HasGeneratedVillageWings(i)!=true)
                     for (int wing=0;wing<4;wing++)
                     {
-                        Vector3 house=ToWorld(GeneratedSettlementLayout.VillageHousePosition(state.Position,wing,i));
+                        Vector3 house=ToWorld(GeneratedSettlementLayout.VillageHousePosition(state.Position,wing,i,match.World.ClassicTowns));
                         Shape("Village wing "+wing,PrimitiveType.Cube,house+Vector3.up*1.25f,
                             new Vector3(6f,2.5f,6f),stone,root.transform);
                         Shape("Village wing roof "+wing,PrimitiveType.Cube,house+Vector3.up*2.7f,
