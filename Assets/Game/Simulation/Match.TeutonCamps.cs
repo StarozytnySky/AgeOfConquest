@@ -233,6 +233,8 @@ namespace Aoc.Simulation
             // The original has three sizes; our fourth preset shares the largest rules.
             int size = World.HalfWidth <= (UsesGeneratedSettlementLayout?72000:48000) ? 8192 : World.HalfWidth <= 96000 ? 16384 : 32768;
             int target = size == 8192 ? 1 : size == 16384 ? 3 + (int)(NextPlacementRandom(ref random) % 5) : 3 * PlayerCount;
+            int buffer = UsesGeneratedSettlementLayout && World.HalfWidth >= 192000 ? 9 : 1;
+            long featureGap = (buffer + 2L) * 2000;
             int spacing = (int)(4000L * World.HalfWidth * 2 / size);
             for (int attempt = 0; attempt < target * 128 && teutonCamps.Count < target; attempt++)
             {
@@ -243,14 +245,20 @@ namespace Aoc.Simulation
                 bool clear = true;
                 foreach (var camp in teutonCamps) if (camp.Position.DistanceSquared(point) < (long)spacing * spacing) { clear = false; break; }
                 if (!clear) continue;
-                foreach (var site in settlements) if (site.Position.DistanceSquared(point) < 14000L*14000 || UsesGeneratedSettlementLayout && GeneratedSettlementLayout.WithinPad(site.Position,site.Kind,point,1)) { clear = false; break; }
+                foreach (var site in settlements) if (site.Position.DistanceSquared(point) < 14000L*14000 || UsesGeneratedSettlementLayout && GeneratedSettlementLayout.WithinPad(site.Position,site.Kind,point,buffer)) { clear = false; break; }
                 if (!clear) continue;
                 foreach (var structure in structures) if (structure.Alive && structure.Position.DistanceSquared(point) < 4000L*4000) { clear = false; break; }
                 if (!clear) continue;
-                foreach (var cave in caves) if (cave.Position.DistanceSquared(point) < 6000L*6000) { clear = false; break; }
+                foreach (var cave in caves) if (cave.Position.DistanceSquared(point) < featureGap*featureGap) { clear = false; break; }
                 if (!clear) continue;
-                foreach (var ruin in ruins) if (ruin.Position.DistanceSquared(point) < 6000L*6000) { clear = false; break; }
-                if (!clear || HasStonehenge && StonehengePosition.DistanceSquared(point) < 6000L*6000) continue;
+                foreach (var ruin in ruins) if (ruin.Position.DistanceSquared(point) < featureGap*featureGap) { clear = false; break; }
+                if (UsesGeneratedSettlementLayout)
+                {
+                    foreach (var landmark in stonehengeSites)
+                        if (landmark.DistanceSquared(point) < featureGap*featureGap) { clear=false; break; }
+                }
+                else if (HasStonehenge && StonehengePosition.DistanceSquared(point) < featureGap*featureGap) continue;
+                if (!clear) continue;
                 AddTeutonCamp(point);
             }
         }

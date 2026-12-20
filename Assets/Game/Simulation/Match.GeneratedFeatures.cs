@@ -14,6 +14,7 @@ namespace Aoc.Simulation
             if (navigation==null || terrain==null) return false;
             int width=terrain.Columns, height=terrain.Rows, homeRegion=navigation.PhysicalRegion(settlements[homeSites[0]].Position);
             if (homeRegion<0 || width<=2*radius || height<=2*radius) return false;
+            int buffer = World.HalfWidth >= 192000 ? 7 : World.HalfWidth >= 144000 ? 3 : 1;
             for (int attempt=0;attempt<384;attempt++)
             {
                 int x=radius+(int)(NextPlacementRandom(ref random)%(uint)(width-2*radius));
@@ -22,7 +23,7 @@ namespace Aoc.Simulation
                 if (distantFrom.HasValue && p.DistanceSquared(distantFrom.Value)<(long)minimumDistance*minimumDistance) continue;
                 bool clear=true;
                 foreach (var site in settlements)
-                    if (GeneratedSettlementLayout.WithinPad(site.Position,site.Kind,p,radius+1)) { clear=false; break; }
+                    if (GeneratedSettlementLayout.WithinPad(site.Position,site.Kind,p,radius+buffer)) { clear=false; break; }
                 if (!clear || navigation.PhysicalRegion(p)!=homeRegion) continue;
                 for (int dz=-radius;dz<=radius && clear;dz++) for (int dx=-radius;dx<=radius;dx++)
                 {
@@ -31,7 +32,7 @@ namespace Aoc.Simulation
                         !navigation.IsWalkable(navigation.GetCellCenter(x+dx,z+dz))) { clear=false; break; }
                 }
                 if (!clear) continue;
-                long spacing=(long)(radius+3)*ProceduralTerrain.Step;
+                long spacing=(long)(radius+2+buffer)*ProceduralTerrain.Step;
                 spacing*=spacing;
                 foreach (var cave in caves) if (p.DistanceSquared(cave.Position)<spacing) { clear=false; break; }
                 foreach (var item in groundItems) if (p.DistanceSquared(item.Position)<spacing) { clear=false; break; }

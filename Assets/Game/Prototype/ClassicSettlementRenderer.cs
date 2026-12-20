@@ -202,6 +202,10 @@ namespace Aoc.Prototype
         internal long ShadowResidentBytes => shadowPack?.ResidentBytes ?? 0;
         internal int CompactShadowAtlases => shadowPack?.SingleChannelCount ?? 0;
         internal float VisualScale { get; set; } = 1f;
+        private readonly bool generatedCourts;
+        private float CourtPixels(SettlementKind kind) =>
+            generatedCourts && Match.IsTownHall(kind) ? EffectivePixelsPerUnit / .64f : EffectivePixelsPerUnit;
+
         private float EffectivePixelsPerUnit => local.PixelsPerUnit / VisualScale;
 
         /// <summary>Bound projected architecture overhang from the loaded body and shadow crops,
@@ -231,6 +235,7 @@ namespace Aoc.Prototype
         /// <summary>Load the original asset pack; failure allows the existing legacy buildings to remain visible.</summary>
         public ClassicSettlementRenderer(Match match, bool useLocal = false, bool compactShadows = true)
         {
+            generatedCourts = match.UsesGeneratedSettlementLayout && match.StructuresEnabled;
             Shader shader = Resources.Load<Shader>("AocClassicSprite");
             Texture2D texture = Resources.Load<Texture2D>("AocClassicSettlements");
             if (!SystemInfo.supportsInstancing || shader == null || !shader.isSupported || texture == null ||
@@ -492,7 +497,7 @@ namespace Aoc.Prototype
             nativeVillageSlots != null && nativeVillageSlots[index] >= 0 ?
                 nativeBodies.At(nativeVillageSlots[index]).Label(center + Vector3.up * bodyLift,camera,nativeBodies.PixelsPerUnit / VisualScale) :
             local == null ? LabelAnchor(center, kind, camera) :
-                local.At(LocalClassicArchitecturePack.SiteIndex(kind, nations[index])).Label(center + Vector3.up * bodyLift, camera, EffectivePixelsPerUnit);
+                local.At(LocalClassicArchitecturePack.SiteIndex(kind, nations[index])).Label(center + Vector3.up * bodyLift, camera, CourtPixels(kind));
 
         /// <summary>Submit visible known settlements in one bounded batch; remembered ownership is respected.</summary>
         private readonly List<(int structure, int site, Matrix4x4 matrix, ClassicBuildingHitMask mask, Vector4 frame)> buildingPickCards =
@@ -623,7 +628,7 @@ namespace Aoc.Prototype
             {
                 if (!Handles(i) || nativeVillageSlots != null && nativeVillageSlots[i] >= 0 || !match.TryGetKnownSettlement(0, i, out SettlementState state, out bool current) ||
                     !chunks.IsVisible(state.Position)) continue;
-                float size = CardSize(state.Kind);
+                float size = CardSize(state.Kind) * (generatedCourts && Match.IsTownHall(state.Kind) ? .64f : 1f);
                 Position visualPosition=CenterVisualPosition(match,state);
                 Vector3 center = new Vector3(visualPosition.X / 1000f, chunks.GroundHeight(visualPosition), visualPosition.Z / 1000f);
                 Vector3 anchor = Anchor(center, state.Kind, camera);
@@ -632,7 +637,7 @@ namespace Aoc.Prototype
                 {
                     anchor = center + Vector3.up * bodyLift;
                     size = 2f * Mathf.Max(Mathf.Max(Mathf.Abs(entry.left), Mathf.Abs(entry.left + entry.width)),
-                        Mathf.Max(Mathf.Abs(entry.top), Mathf.Abs(entry.top + entry.height))) / EffectivePixelsPerUnit;
+                        Mathf.Max(Mathf.Abs(entry.top), Mathf.Abs(entry.top + entry.height))) / CourtPixels(state.Kind);
                 }
                 int style=LocalClassicArchitecturePack.SiteIndex(state.Kind,nations[i]);
                 bool layered = CenterLayerPreview && entry != null && style < 4;
@@ -651,7 +656,7 @@ namespace Aoc.Prototype
                 else
                 {
                     cards[count] = entry == null ? Matrix4x4.TRS(anchor, camera.transform.rotation, Vector3.one * size)
-                        : entry.Matrix(anchor, camera, EffectivePixelsPerUnit);
+                        : entry.Matrix(anchor, camera, CourtPixels(state.Kind));
                     frames[count] = entry == null ? Frame(state.Kind, nations[i]) : entry.Frame(local.Width, local.Height);
                     RegisterBuildingCard(match.SettlementCenterAt(i),i,cards[count],local?.HitMask ?? packagedHitMask,frames[count]);
                     Color tint = ClassicPlayerColors.At(match,state.Owner);
@@ -661,7 +666,7 @@ namespace Aoc.Prototype
                 {
                     int slot = LocalClassicArchitecturePack.SiteIndex(state.Kind,nations[i]);
                     shadowCards[shadowCount] = LocalClassicShadowPack.GroundMatrix(shadowAtlas.Data.entries[slot],
-                        center + Vector3.up*.025f,camera,EffectivePixelsPerUnit);
+                        center + Vector3.up*.025f,camera,CourtPixels(state.Kind));
                     shadowFrames[shadowCount++] = shadowAtlas.Frames[slot];
                 }
                 if (count == Capacity || shadowCount == Capacity)
@@ -702,7 +707,7 @@ namespace Aoc.Prototype
                     {
                         var e=centerLayers.At(start+j);
                         if ((e.layerZ==500)!=floor) continue;
-                        cards[count]=e.Matrix(center+Vector3.up*bodyLift,camera,EffectivePixelsPerUnit,!floor);
+                        cards[count]=e.Matrix(center+Vector3.up*bodyLift,camera,CourtPixels(state.Kind),!floor);
                         frames[count]=e.Frame(centerLayers.Width,centerLayers.Height);
                         if (!floor) RegisterBuildingCard(match.SettlementCenterAt(i),i,cards[count],centerLayers.HitMask,frames[count]);
                         tints[count++]=new Vector4(tint.r,tint.g,tint.b,floor ? (!current && depthScale<1f ? 1f : 0f) : EconomicBuildingTint(BuildingTintAlpha(match.SettlementCenterAt(i),i,!current && depthScale<1f),state));
@@ -879,6 +884,8 @@ namespace Aoc.Prototype
                     ? LocalClassicArchitecturePack.NativeServiceSlot(source.Source.ClassName)
                     : LocalClassicArchitecturePack.ServiceSlot(s.Kind,nations[s.Site]);
                 if (slot < 0) continue;
+                // Shared scale for every layer, shadow and registered picking matrix.
+                float servicePixels = generatedCourts ? EffectivePixelsPerUnit / .56f : EffectivePixelsPerUnit;
                 int layers = LocalClassicArchitecturePack.ServiceLayerCount(slot);
                 if (count + layers > Capacity || shadows == Capacity)
                 {
@@ -891,7 +898,7 @@ namespace Aoc.Prototype
                 for (int layer = 0; layer < layers; layer++)
                 {
                     var entry = serviceBodies.At(start+layer);
-                    cards[count] = entry.Matrix(center+Vector3.up*bodyLift,camera,EffectivePixelsPerUnit,true);
+                    cards[count] = entry.Matrix(center+Vector3.up*bodyLift,camera,servicePixels,true);
                     frames[count] = entry.Frame(serviceBodies.Width,serviceBodies.Height);
                     RegisterBuildingCard(i,-1,cards[count],serviceBodies.HitMask,frames[count]);
                     tints[count++] = new Vector4(tint.r,tint.g,tint.b,EconomicBuildingTint(BuildingTintAlpha(i,-1),match.SettlementAt(s.Site)));
@@ -900,7 +907,7 @@ namespace Aoc.Prototype
                 if (shadow >= 0 && camera.transform.forward.y < -.05f)
                 {
                     var entry = serviceShadows.At(shadow);
-                    shadowCards[shadows] = entry.GroundMatrix(center+Vector3.up*.025f,camera,EffectivePixelsPerUnit);
+                    shadowCards[shadows] = entry.GroundMatrix(center+Vector3.up*.025f,camera,servicePixels);
                     shadowFrames[shadows++] = entry.Frame(serviceShadows.Width,serviceShadows.Height);
                 }
                 VisibleServiceCount++;

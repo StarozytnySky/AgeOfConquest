@@ -260,7 +260,10 @@ namespace Aoc.Simulation
                     int cell = Cell(shore); long distance = site.Position.DistanceSquared(shore);
                     if (roadRegions[cell] != roadRegions[start] || roadRegions[cell] == 0 || used.Contains(cell) || distance > (long)radius*radius) continue;
                     int basin=BasinSize(cell);
-                    if (basin<bestBasin || basin==bestBasin && distance>=best) continue;
+                    // On open maps favor a shore around 38 m away without losing a viable island port.
+                    long score = planned && Terrain.World.HalfWidth >= 192000
+                        ? Math.Abs(distance - 38000L * 38000) : distance;
+                    if (basin<bestBasin || basin==bestBasin && score>=best) continue;
                     if (planned)
                     {
                         if (!GeneratedSettlementLayout.PortClear(shore, Terrain.Settlements) || !HasNavigableWater(shore)) continue;
@@ -269,7 +272,7 @@ namespace Aoc.Simulation
                             if (existing.Shore.DistanceSquared(shore) < 8000L * 8000) { overlapsPort = true; break; }
                         if (overlapsPort) continue;
                     }
-                    best = distance; target = cell; bestBasin=basin;
+                    best = score; target = cell; bestBasin=basin;
                 }
                 if (target >= 0)
                 {

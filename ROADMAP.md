@@ -1,5 +1,57 @@
 # Roadmap — Age of Conquest
 
+Version: 0.6.7.16.61.45 (based on .44)
+
+## .45 — More villages and trade outposts
+
+| Generated skirmish | Sparse | Normal | Dense |
+| --- | ---: | ---: | ---: |
+| Small | 7 | 12 | 16 |
+| Medium | 14 | 26 | 35 |
+| Large | 36 | 64 | 88 |
+| Huge | 51 | 92 | 96 |
+
+Automatic targets include starting towns and exclude individual houses, services and ports. The roster floor is twice the player count plus three. Actual placement depends on dry land and connectivity. Classic five, explicit counts and authored worlds retain their prior rules.
+
+| Task | Verification |
+| --- | --- |
+| Area-based targets and role mix | Implemented. All twelve two-player budgets checked independently. |
+| Second pass for villages and trade outposts | Implemented. Existing town positions stay fixed during infill. Large and Huge initially reserve 88 m between town centers, 44 m between a town and a minor site in the second pass, and 24 m between minor sites along at least one axis. Constrained starts can still use the roster fallback. |
+| Geometry | Separate simplified packing model reached 64 sites on three idealized masks. This excludes terrain noise, height, navigation, ports and gameplay. |
+| Regression coverage | Added NUnit budget, role, access and clearance tests. Unity and .NET unavailable. Actual seed counts, island access, visual density and performance remain unverified. |
+
+## Previous release
+
+Version: 0.6.7.16.61.44 (based on .43)
+
+## .44 — Town spacing and woodland
+
+| Area | Implementation and checks |
+| --- | --- |
+| Town circuit | Fixed 16-cell side length. Two faction layouts, four tower variants. Independent flat geometry and AS/W body bounds checked. |
+| Gaul | Barracks on the left, druid house at upper left, tavern below. Recruits exit toward the hall. Roman service slots unchanged. Muster cells moved for both factions. Fixed artwork unchanged. |
+| Large and Huge | First pass requires 88 m town-to-town, 56 m town-to-village and 40 m village-to-village along at least one axis. Retry with 5, 2 and 0 extra cells if capacity requires it. Medium starts at 4 extra cells. Small keeps prior spacing. |
+| Landmarks | Increased clearances for landmarks and camps. Large and Huge prefer ports near 38 m when possible. |
+| Woodland | Deterministically remove approximately 40% of selected trees in generated skirmishes. Existing authored vegetation unchanged. |
+| Pending | NUnit and Unity unavailable. Verify seed coverage, actual spacing, navigation, performance, facade appearance and port access in a new match. |
+
+## Previous release
+
+Version: 0.6.7.16.61.43 (branch from the restored 0.6.7.16.61.28 archive).
+
+## Restored skirmish generator — .43
+
+| Scope | Evidence |
+| --- | --- |
+| Large 512 × 344 and Huge 768 × 640 world units, unchanged density budget | Implemented. Seed sweeps and runtime performance pending. |
+| Hall-centered circuits, faction courts, inward recruitment exits | Independent geometry check passed for two styles and four circuits. |
+| Generated hall and service cards, hit matrices and shadows | Flat 45-degree projection checked using AS and W body descriptors. Runtime terrain, zoom and wall occlusion pending. |
+| Regression tests | Updated NUnit cases. No Unity or .NET runner available here. |
+
+Fixed facade art is unchanged. The service exit determines where recruits appear. No authored layouts, campaigns or HD assets changed. Start a new skirmish for the revised layout. This delivery does not merge versions .29 through .42.
+
+## Historical baseline
+
 Version: 0.6.7.16.61.28 (roadless skirmish and irregular woodland candidate; acceptance open). Age of Conquest is an original RTS; historical reference informs broad gameplay goals, not a reconstruction of another game.
 Status: implemented means source exists; verified means actually executed in a suitable environment.
 

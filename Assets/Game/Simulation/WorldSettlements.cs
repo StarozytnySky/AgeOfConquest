@@ -48,9 +48,21 @@ namespace Aoc.Simulation
         public static int SkirmishTargetCount(WorldLayout world, SettlementDensity density, int requestedCount, int players)
         {
             if (players<2 || players>Match.RosterCapacity || players>Match.MaximumPlayers && players>PlanningCapacity(world)) throw new ArgumentOutOfRangeException(nameof(players));
-            int target=TargetCount(world,density,requestedCount);
-            if (requestedCount!=0 && target<players+3) throw new ArgumentOutOfRangeException(nameof(requestedCount),"Reserve three neutral sites.");
-            return Math.Max(players+3, requestedCount==0 && density!=SettlementDensity.Classic ? Math.Max(target,Math.Min(MaximumCount,players*2+3)) : target);
+            int target = TargetCount(world,density,requestedCount);
+            if (requestedCount != 0)
+            {
+                if (target < players + 3) throw new ArgumentOutOfRangeException(nameof(requestedCount),"Reserve three neutral sites.");
+                return target;
+            }
+            if (density == SettlementDensity.Classic) return Math.Max(players + 3, target);
+
+            // Count entire settlements. Village wings, ports and town services are additional buildings.
+            long area = (long)world.HalfWidth * world.HalfDepth;
+            int normal = area >= 100000000000L ? 92 : area >= 40000000000L ? 64 :
+                area >= 12000000000L ? 26 : area >= 6000000000L ? 12 : 7;
+            int desired = density == SettlementDensity.Sparse ? normal * 9 / 16 :
+                density == SettlementDensity.Dense ? normal * 11 / 8 : normal;
+            return Math.Min(MaximumCount, Math.Max(players * 2 + 3, desired));
         }
         public bool ReachedTarget => Count == RequestedCount;
 
@@ -92,7 +104,7 @@ namespace Aoc.Simulation
                 Density=density; RequestedCount=SkirmishTargetCount(terrain.World,density,requestedCount,players);
                 if (requestedCount==0 && AllowsIslandStarts(terrain.Family))
                     RequestedCount=Math.Max(RequestedCount,Math.Min(MaximumCount,players*2+3));
-                sites=PlanSkirmishSites(terrain,starts[0],players,RequestedCount);
+                sites=PlanSpacedSites(terrain,starts[0],players,RequestedCount,requestedCount == 0 && density != SettlementDensity.Classic);
                 if (sites.Length<players+3 || requestedCount!=0 && sites.Length!=RequestedCount)
                     throw new MapGenerationException($"Only {sites.Length} suitable sites for {players} players and target {RequestedCount}. Complete settlement pads require a larger map or fewer sites.");
                 return;
@@ -157,10 +169,26 @@ namespace Aoc.Simulation
             sites = result.ToArray();
         }
 
+        /// <summary>Prefer open land between sites. Retry the same geography before sacrificing roster capacity.</summary>
+        private static SettlementSite[] PlanSpacedSites(ProceduralTerrain terrain,Position origin,int players,int target,bool automatic)
+        {
+            int margin = terrain.World.HalfWidth >= 192000 ? 10 : terrain.World.HalfWidth >= 144000 ? 4 : 0;
+            for (int extra = margin; extra >= 2; extra /= 2)
+            {
+                try
+                {
+                    var plan = PlanSkirmishSites(terrain,origin,players,target,extra,automatic);
+                    if (plan.Length == target || (automatic && plan.Length >= players + 3)) return plan;
+                }
+                catch (MapGenerationException) { /* A smaller buffer can recover a constrained island. */ }
+            }
+            return PlanSkirmishSites(terrain,origin,players,target,0,automatic);
+        }
+
         /// <summary>Plan original skirmish sites in two phases. Every newly admitted land
         /// component acquires an actual reserved food site before additional homes are placed.
         /// Committed pads are never reassigned or moved to force an otherwise infeasible seed.</summary>
-        private static SettlementSite[] PlanSkirmishSites(ProceduralTerrain terrain,Position origin,int players,int target)
+        private static SettlementSite[] PlanSkirmishSites(ProceduralTerrain terrain,Position origin,int players,int target,int extra,bool automatic)
         {
             bool split=AllowsIslandStarts(terrain.Family);
             int w=terrain.Columns,h=terrain.Rows,step=ProceduralTerrain.Step;
@@ -209,15 +237,15 @@ namespace Aoc.Simulation
             var reserved=new SortedDictionary<int,Position>();
             var homesPerRegion=new Dictionary<int,int>();
             int[] homeNeutralCount=new int[players];
-            int gap=(GeneratedSettlementLayout.TownPadCells+GeneratedSettlementLayout.VillagePadCells+2)*step;
+            int gap=(GeneratedSettlementLayout.TownPadCells+GeneratedSettlementLayout.VillagePadCells+2+extra)*step;
             // Hard exclusion applies to homes, reserved food sites, and later neutral sites.
-            void Claim(Position p,SettlementKind kind,bool measure)
+            void Claim(Position p,SettlementKind kind,bool measure,bool smallOnly = false)
             {
                 for (int i=0;i<candidates.Count;i++)
                 {
                     Candidate c=candidates[i];
-                    c.VillageAllowed &= GeneratedSettlementLayout.Separated(c.Position,SettlementKind.Village,p,kind);
-                    c.TownAllowed &= GeneratedSettlementLayout.Separated(c.Position,SettlementKind.Fortress,p,kind);
+                    c.VillageAllowed &= GeneratedSettlementLayout.Separated(c.Position,SettlementKind.Village,p,kind,smallOnly ? 0 : extra);
+                    if (!smallOnly) c.TownAllowed &= GeneratedSettlementLayout.Separated(c.Position,SettlementKind.Fortress,p,kind,Match.IsTownHall(kind) ? 2*extra : extra);
                     if (measure) c.Nearest=Math.Min(c.Nearest,c.Position.DistanceSquared(p));
                     candidates[i]=c;
                 }
@@ -275,9 +303,10 @@ namespace Aoc.Simulation
                     {
                         var c=candidates[i];
                         if (!c.VillageAllowed || c.Region!=chosen.Region) continue;
-                        long score=-c.Position.DistanceSquared(chosen.Position)-c.Rise*50000L;
+                        long preferred = gap + extra * step;
+                        long score=-Math.Abs(c.Position.DistanceSquared(chosen.Position)-preferred*preferred)-c.Rise*50000L;
                         // Prefer land unsuitable for another complete town.
-                        if (!c.TownAllowed) score+=(long)gap*gap;
+                        if (!c.TownAllowed) score+=(long)gap*gap/(extra == 0 ? 1 : 8);
                         if (score>foodScore) { foodScore=score;food=i; }
                     }
                     if (food<0) throw new MapGenerationException("Local food reservation was lost.");
@@ -299,31 +328,69 @@ namespace Aoc.Simulation
             {
                 Candidate c=candidates[i]; c.HomeSide=NearestHome(c.Position,c.Region);candidates[i]=c;
             }
-            while (sites.Count<target)
+            // Keep the open town layout. Smaller holdings can occupy the remaining dry gaps.
+            int primary = automatic ? Math.Min(target, Math.Max(players + 3, (target + 1) / 2)) : target;
+            Fill(primary, false);
+            if (automatic && sites.Count < target)
             {
-                int neutral=sites.Count-players-reserved.Count+1;
-                SettlementKind kind=NeutralKind(neutral,target-players);
-                if (Match.IsTownHall(kind) && PlanningCapacity(terrain.World)<16) kind=SettlementKind.Village;
-                int best=-1;
-                for (int pass=0;pass<2;pass++)
+                // Recheck the smaller envelopes against every committed site. Only the optional
+                // spacing margin changes. Never release a footprint or move an existing town.
+                for (int i = 0; i < candidates.Count; i++)
                 {
-                    long scoreBest=long.MinValue;
-                    for (int i=0;i<candidates.Count;i++)
+                    var c = candidates[i];
+                    c.VillageAllowed = c.HomeSide >= 0;
+                    foreach (var site in sites)
                     {
-                        var c=candidates[i];
-                        if (c.HomeSide<0 || (Match.IsTownHall(kind)?!c.TownAllowed:!c.VillageAllowed)) continue;
-                        long score=c.Nearest-homeNeutralCount[c.HomeSide]*(long)gap*gap/2+
-                            c.Variation*20000L-(Match.IsTownHall(kind)?c.TownRise:c.Rise)*80000L;
-                        if (score>scoreBest) { scoreBest=score;best=i; }
+                        if (!c.VillageAllowed) break;
+                        int margin = Match.IsTownHall(site.Kind) ? Math.Min(extra, 4) : 0;
+                        c.VillageAllowed = GeneratedSettlementLayout.Separated(c.Position, SettlementKind.Village,
+                            site.Position, site.Kind, margin);
                     }
-                    if (best>=0 || !Match.IsTownHall(kind)) break;
-                    kind=SettlementKind.Village;
+                    candidates[i] = c;
                 }
-                if (best<0) break;
-                var chosen=candidates[best];
-                Append(chosen.Position,kind,-1);
-                homeNeutralCount[chosen.HomeSide]++;
-                Claim(chosen.Position,kind,true);
+                Fill(target, true);
+            }
+
+            void Fill(int limit, bool smallOnly)
+            {
+                while (sites.Count < limit)
+                {
+                    int neutral = sites.Count - players - reserved.Count + 1;
+                    SettlementKind kind = NeutralKind(neutral, target - players);
+                    if (smallOnly && neutral > 2)
+                    {
+                        // Alternate food villages with the two trade roles.
+                        kind = (neutral % 4) switch
+                        {
+                            1 => SettlementKind.GallicOutpost,
+                            3 => SettlementKind.RomanOutpost,
+                            _ => SettlementKind.Village
+                        };
+                    }
+                    if (Match.IsTownHall(kind) && PlanningCapacity(terrain.World) < 16) kind = SettlementKind.Village;
+                    int best = -1;
+                    for (int pass = 0; pass < 2; pass++)
+                    {
+                        long scoreBest = long.MinValue;
+                        bool town = Match.IsTownHall(kind);
+                        long balance = smallOnly ? 12000L * 12000 : (long)gap * gap / 2;
+                        for (int i = 0; i < candidates.Count; i++)
+                        {
+                            var c = candidates[i];
+                            if (c.HomeSide < 0 || (town ? !c.TownAllowed : !c.VillageAllowed)) continue;
+                            long score = c.Nearest - homeNeutralCount[c.HomeSide] * balance +
+                                c.Variation * 20000L - (town ? c.TownRise : c.Rise) * 80000L;
+                            if (score > scoreBest) { scoreBest = score; best = i; }
+                        }
+                        if (best >= 0 || !town) break;
+                        kind = SettlementKind.Village;
+                    }
+                    if (best < 0) break;
+                    var chosen = candidates[best];
+                    Append(chosen.Position, kind, -1);
+                    homeNeutralCount[chosen.HomeSide]++;
+                    Claim(chosen.Position, kind, true, smallOnly);
+                }
             }
             return sites.ToArray();
 

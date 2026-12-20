@@ -109,7 +109,7 @@ namespace Aoc.Simulation
         /// buildings into adjacent cells, incomplete walls or other settlement footprints.</summary>
         private void InitializePlannedTown(int site,SettlementState state,HashSet<Position> occupied)
         {
-            int variant=site+(state.HomeFaction>=0 && NationOf(state.HomeFaction)==Civilization.Roman?1:0);
+            int variant=state.HomeFaction < 0 ? site & 1 : (NationOf(state.HomeFaction)==Civilization.Roman ? 1 : 0);
             for (int service=0;service<ClassicResearch.ServiceCount;service++)
             {
                 Position p=GeneratedSettlementLayout.ServicePosition(state.Position,service,variant);

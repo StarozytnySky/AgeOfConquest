@@ -7,10 +7,10 @@ namespace Aoc.Simulation
     /// No authored map coordinates or original settlement templates are used.</summary>
     public static class GeneratedSettlementLayout
     {
-        public const int Version = 6;
+        public const int Version = 9;
         public const int PortClearanceCells = 3, PortSearchRadius = 42000;
         public const int TownPadCells = 11, VillagePadCells = 5;
-        public const int WallRadiusCells = 9, GateSpanCells = 3;
+        public const int WallRadiusCells = 8, GateSpanCells = 3;
         public const int TownMaximumRise = 3000, VillageMaximumRise = 1800;
         private const int Step = ProceduralTerrain.Step;
 
@@ -29,9 +29,9 @@ namespace Aoc.Simulation
         public static int MaximumRise(SettlementKind kind) => Match.IsTownHall(kind) ? TownMaximumRise : VillageMaximumRise;
 
         /// <summary>Reserve complete non-overlapping square pads and a dry exterior aisle.</summary>
-        public static bool Separated(Position a, SettlementKind ak, Position b, SettlementKind bk)
+        public static bool Separated(Position a, SettlementKind ak, Position b, SettlementKind bk, int extraCells = 0)
         {
-            int separation = (PadCells(ak) + PadCells(bk) + 2) * Step;
+            int separation = (PadCells(ak) + PadCells(bk) + 2 + extraCells) * Step;
             return Math.Abs(a.X - b.X) >= separation || Math.Abs(a.Z - b.Z) >= separation;
         }
 
@@ -42,40 +42,39 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Five services around a central court, with distinct civic orientations.
-        /// The cross-shaped access avenues and southern muster area remain unobstructed.</summary>
+        /// The cross-shaped access avenues and muster area remain unobstructed.</summary>
         public static Position ServicePosition(Position center, int service, int variant)
         {
-            // Assign the four side courts first, with an independent north chapel.
-            // Reflection and north/south exchange retain the central and muster aisles.
-            int x, z;
-            switch (service)
+            // The camera looks along +X,+Z. Match each fixed facade to its court.
+            Position hall = CenterBuildingPosition(center);
+            bool roman = (variant & 1) != 0;
+            (int x, int z) = service switch
             {
-                case 0: x=-5; z=-5; break;
-                case 1: x=5; z=-5; break;
-                case 2: x=-5; z=5; break;
-                case 3: x=5; z=5; break;
-                case 4: x=0; z=-6; break;
-                default: throw new ArgumentOutOfRangeException(nameof(service));
-            }
-            if ((variant&1)!=0) x=-x;
-            if ((variant&2)!=0 && service<4) z=-z;
-            x*=Step; z*=Step;
-            return new Position(center.X + x, center.Z + z);
+                0 => (-5, 5),
+                1 => roman ? (5, 5) : (5, -5),
+                2 => (-5, -5),
+                3 => roman ? (5, -5) : (5, 5),
+                4 => roman ? (0, -5) : (0, 5),
+                _ => throw new ArgumentOutOfRangeException(nameof(service))
+            };
+            return new Position(hall.X + x * Step, hall.Z + z * Step);
         }
 
-        /// <summary>Nine unique muster cells between the civic center and the southern gate.</summary>
+        /// <summary>Nine unique muster cells clear of both factions’ doorways.</summary>
         public static Position StartingPosition(Position center, int index)
         {
             if ((uint)index >= Match.StartingUnitsPerFaction) throw new ArgumentOutOfRangeException(nameof(index));
-            return new Position(center.X + (index % 3 - 1) * Step, center.Z + (4 + index / 3) * Step);
+            center = CenterBuildingPosition(center);
+            return new Position(center.X + (index % 3 - 5) * Step, center.Z + (index / 3) * Step);
         }
 
         /// <summary>Generate a continuous four-sided defensive circuit. Every panel owns a
         /// disjoint set of lattice cells; the four gate openings are three cells wide.</summary>
         public static IEnumerable<Piece> Fortifications(Position center, int variant = 0)
         {
-            int rx = WallRadiusCells - ((variant & 1) != 0 ? 1 : 0);
-            int rz = WallRadiusCells - ((variant & 2) != 0 ? 1 : 0);
+            center = CenterBuildingPosition(center);
+            int rx = WallRadiusCells;
+            int rz = WallRadiusCells;
             for (int z = -rz; z <= rz; z += 2 * rz)
                 for (int x = -rx; x <= rx; x += 2 * rx)
                     yield return new Piece(ClassicStructureKind.Tower, new Position(center.X + x * Step, center.Z + z * Step), 1, false);
@@ -109,14 +108,17 @@ namespace Aoc.Simulation
         /// <summary>Base procedural envelope radius; larger service types have a wider footprint.</summary>
         public const int ServiceRadiusCells = 1;
 
-        /// <summary>Choose a fixed, cardinal doorway outside the service claim, facing the civic court.
+        /// <summary>Choose a radial doorway outside the service claim, facing the civic court.
         /// The point is snapped to the same lattice as the physical collision cells.</summary>
         public static Position ServiceEntrance(WorldLayout world, Position center, Position service, int serviceIndex = -1)
         {
             int x = world.XCell(service.X, Step), z = world.ZCell(service.Z, Step);
-            int dx = center.X - service.X, dz = center.Z - service.Z;
-            if (Math.Abs(dx) >= Math.Abs(dz)) x += Math.Sign(dx) * (ServiceRadiusX(serviceIndex) + 1);
-            else z += Math.Sign(dz) * (ServiceRadiusCells + 1);
+            Position hall = CenterBuildingPosition(center);
+            // Follow the radial line to the first free cell beyond the rectangular claim.
+            int dx = Math.Sign(hall.X - service.X), dz = Math.Sign(hall.Z - service.Z);
+            int distance = 1 + (dz == 0 ? ServiceRadiusX(serviceIndex) : ServiceRadiusCells);
+            x += dx * distance;
+            z += dz * distance;
             return new Position(x * Step - world.HalfWidth + Step / 2, z * Step - world.HalfDepth + Step / 2);
         }
 

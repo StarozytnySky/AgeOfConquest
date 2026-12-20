@@ -39,7 +39,9 @@ namespace Aoc.Simulation
         /// <summary>Random skirmishes need room for complete fortresses; leave the legacy
         /// small prototype and benchmark world dimensions unchanged.</summary>
         public static WorldLayout ForSkirmishScale(int scale) =>
-            scale==1?new WorldLayout(96000,64000):scale==2?new WorldLayout(144000,96000):FromScale(scale);
+            scale==1?new WorldLayout(96000,64000):scale==2?new WorldLayout(144000,96000):
+            scale==4?new WorldLayout(256000,172000):
+            scale==8?new WorldLayout(384000,320000):FromScale(scale);
 
         /// <summary>Select a stress world large enough for distinct formation positions.</summary>
         public static WorldLayout ForBenchmark(int count) => FromScale(count <= 5000 ? 1 : count <= 10000 ? 2 : 4);

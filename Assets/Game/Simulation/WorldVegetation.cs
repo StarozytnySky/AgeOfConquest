@@ -144,6 +144,14 @@ namespace Aoc.Simulation
                     if (treeCells[candidate.cell+dz*w+dx]) { isolated=false; break; }
                 if (isolated) treeCells[candidate.cell]=true;
             }
+            // Thin the final mask so rejected trees cannot be replaced by a neighbor.
+            // Use an independent salt shared by all density presets to preserve nesting.
+            foreach (var candidate in candidates)
+            {
+                int cell = candidate.cell;
+                if (treeCells[cell] && Hash(cell % w, cell / w, seed ^ 0x4C139B27) % 100u < 40u)
+                    treeCells[cell] = false;
+            }
         }
 
         /// <summary>Return read-only plant data for a chunk, in stable row-major cell order.</summary>

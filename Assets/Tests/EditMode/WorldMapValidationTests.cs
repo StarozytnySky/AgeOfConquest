@@ -226,7 +226,7 @@ namespace Aoc.Tests
                 foreach (int cell in cells) Assert.That(claimed.Add(cell),Is.True);
                 navigation.ReplaceDynamicFootprint(i,cells);
             }
-            Assert.That(claimed.Count,Is.EqualTo(8*GeneratedSettlementLayout.WallRadiusCells-4*(variant&1)-4*((variant>>1)&1)));
+            Assert.That(claimed.Count,Is.EqualTo(8*GeneratedSettlementLayout.WallRadiusCells));
             Position exterior=navigation.GetCellCenter(24,27);
             Assert.That(navigation.PhysicalRegion(center),Is.Not.EqualTo(navigation.PhysicalRegion(exterior)));
             int gate=Array.FindIndex(pieces,p=>p.Kind==ClassicStructureKind.Gate);
@@ -241,16 +241,111 @@ namespace Aoc.Tests
         [TestCase(3)]
         public void CivicAnchorsKeepPerimeterClear(int variant)
         {
-            var center = new Position(0, 0);
-            var anchors = new HashSet<Position>();
-            for (int service = 0; service < ClassicResearch.ServiceCount; service++)
+            var world = WorldLayout.Prototype;
+            var entrance = new Position(1000, 1000);
+            var hall = GeneratedSettlementLayout.CenterBuildingPosition(entrance);
+            var ring = GeneratedSettlementLayout.Fortifications(entrance, variant).ToArray();
+            int left = ring.Min(p => p.Position.X), right = ring.Max(p => p.Position.X);
+            int top = ring.Min(p => p.Position.Z), bottom = ring.Max(p => p.Position.Z);
+            Assert.That(left + right, Is.EqualTo(2 * hall.X));
+            Assert.That(top + bottom, Is.EqualTo(2 * hall.Z));
+            int step = NavigationGrid.CellSize;
+            int Cell(Position p) => world.ZCell(p.Z, step) * world.Columns(step) + world.XCell(p.X, step);
+            for (int style = 0; style < 2; style++)
             {
-                var point = GeneratedSettlementLayout.ServicePosition(center, service, variant);
-                Assert.That(anchors.Add(point), Is.True);
-                Assert.That(System.Math.Max(System.Math.Abs(point.X), System.Math.Abs(point.Z)), Is.LessThanOrEqualTo(12000));
+                var occupied = new HashSet<int>(GeneratedSettlementLayout.CenterFootprint(world, entrance, SettlementKind.City, variant));
+                var access = new HashSet<int> { Cell(entrance) };
+                for (int service = 0; service < ClassicResearch.ServiceCount; service++)
+                {
+                    var point = GeneratedSettlementLayout.ServicePosition(entrance, service, style);
+                    int rx = GeneratedSettlementLayout.ServiceRadiusX(service), rz = GeneratedSettlementLayout.ServiceRadiusCells;
+                    Assert.That(point.X - rx * step, Is.GreaterThan(left));
+                    Assert.That(point.X + rx * step, Is.LessThan(right));
+                    Assert.That(point.Z - rz * step, Is.GreaterThan(top));
+                    Assert.That(point.Z + rz * step, Is.LessThan(bottom));
+                    foreach (int cell in GeneratedSettlementLayout.BuildingReservation(world, point, rx, rz))
+                        Assert.That(occupied.Add(cell), Is.True);
+                    var door = GeneratedSettlementLayout.ServiceEntrance(world, entrance, point, service);
+                    Assert.That(door.DistanceSquared(hall), Is.LessThan(point.DistanceSquared(hall)));
+                    Assert.That((long)(door.X-point.X)*(hall.Z-point.Z), Is.EqualTo((long)(door.Z-point.Z)*(hall.X-point.X)));
+                    Assert.That(access.Add(Cell(door)), Is.True);
+                }
                 for (int unit = 0; unit < Match.StartingUnitsPerFaction; unit++)
-                    Assert.That(point, Is.Not.EqualTo(GeneratedSettlementLayout.StartingPosition(center, unit)));
+                    Assert.That(access.Add(Cell(GeneratedSettlementLayout.StartingPosition(entrance, unit))), Is.True);
+                Assert.That(occupied.Overlaps(access), Is.False);
             }
+        }
+
+        [Test]
+        public void OpenSkirmishPadsRespectAdditionalClearance()
+        {
+            var origin = new Position(0,0);
+            Assert.That(GeneratedSettlementLayout.Separated(origin,SettlementKind.City,new Position(86000,0),SettlementKind.Fortress,20), Is.False);
+            Assert.That(GeneratedSettlementLayout.Separated(origin,SettlementKind.City,new Position(88000,0),SettlementKind.Fortress,20), Is.True);
+            Assert.That(GeneratedSettlementLayout.Separated(origin,SettlementKind.City,new Position(0,54000),SettlementKind.Village,10), Is.False);
+            Assert.That(GeneratedSettlementLayout.Separated(origin,SettlementKind.City,new Position(0,56000),SettlementKind.Village,10), Is.True);
+        }
+
+        [Test]
+        public void GallicDruidHouseAndBarracksFaceTheCourtFromTheLeft()
+        {
+            var origin = new Position(1000,1000);
+            var hall = GeneratedSettlementLayout.CenterBuildingPosition(origin);
+            foreach (int kind in new[] { 0, 4 })
+            {
+                var point = GeneratedSettlementLayout.ServicePosition(origin,kind,0);
+                var door = GeneratedSettlementLayout.ServiceEntrance(WorldLayout.Prototype,origin,point,kind);
+                Assert.That(point.X - point.Z, Is.LessThan(hall.X - hall.Z));
+                Assert.That(door.X - door.Z, Is.GreaterThan(point.X - point.Z));
+            }
+            Assert.That(GeneratedSettlementLayout.ServicePosition(origin,4,1).Z, Is.LessThan(hall.Z));
+        }
+
+        [TestCase(1, 7, 12, 16)]
+        [TestCase(2, 14, 26, 35)]
+        [TestCase(4, 36, 64, 88)]
+        [TestCase(8, 51, 92, 96)]
+        public void AutomaticDensityUsesPlayableArea(int scale, int sparse, int normal, int dense)
+        {
+            var world = WorldLayout.ForSkirmishScale(scale);
+            if (scale >= 4)
+            {
+                var old = WorldLayout.FromScale(scale);
+                Assert.That((long)world.HalfWidth * world.HalfDepth, Is.GreaterThan((long)old.HalfWidth * old.HalfDepth));
+            }
+            Assert.That(WorldSettlements.SkirmishTargetCount(world, SettlementDensity.Classic, 0, 2), Is.EqualTo(5));
+            Assert.That(WorldSettlements.SkirmishTargetCount(world, SettlementDensity.Sparse, 0, 2), Is.EqualTo(sparse));
+            Assert.That(WorldSettlements.SkirmishTargetCount(world, SettlementDensity.Normal, 0, 2), Is.EqualTo(normal));
+            Assert.That(WorldSettlements.SkirmishTargetCount(world, SettlementDensity.Dense, 0, 2), Is.EqualTo(dense));
+            foreach (SettlementDensity density in Enum.GetValues(typeof(SettlementDensity)))
+                Assert.That(WorldSettlements.SkirmishTargetCount(world, density, 9, 2), Is.EqualTo(9));
+        }
+
+        [Test]
+        public void LargeContinentAddsAccessibleMinorSettlementsWithoutPadOverlap()
+        {
+            var world = WorldLayout.ForSkirmishScale(4);
+            Assert.That(WorldMapGeneration.TryGenerate(world,1729,MapFamily.Continent,ForestDensity.Normal,
+                SettlementDensity.Normal,0,8,out var generated,out var attempts,players:2,plannedStarts:true),Is.True,
+                string.Join("; ",attempts.SelectMany(a=>a.Issues).Select(i=>i.Message)));
+            var sites = generated.Terrain.Settlements;
+            Assert.That(sites.RequestedCount, Is.EqualTo(64));
+            Assert.That(sites.Count, Is.GreaterThan(22));
+            var roles = new HashSet<SettlementKind>();
+            for (int i = 0; i < sites.Count; i++)
+            {
+                var a = sites.At(i);
+                if (i >= 2) roles.Add(a.Kind);
+                Assert.That(generated.Roads.RegionOfSite(i), Is.EqualTo(generated.Roads.RegionOfSite(0)));
+                for (int j = 0; j < i; j++)
+                {
+                    var b = sites.At(j);
+                    Assert.That(GeneratedSettlementLayout.Separated(a.Position,a.Kind,b.Position,b.Kind), Is.True);
+                }
+            }
+            Assert.That(roles, Does.Contain(SettlementKind.Village));
+            Assert.That(roles, Does.Contain(SettlementKind.GallicOutpost));
+            Assert.That(roles, Does.Contain(SettlementKind.RomanOutpost));
         }
 
         /// <summary>Planned small and larger island worlds have non-overlapping civic pads,
