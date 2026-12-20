@@ -7,7 +7,7 @@ namespace Aoc.Simulation
     /// The optional Classic mode projects original scenario layouts.</summary>
     public static class GeneratedSettlementLayout
     {
-        public const int Version = 12;
+        public const int Version = 13;
         public const int PortClearanceCells = 3, PortSearchRadius = 42000;
         public const int TownPadCells = 11, VillagePadCells = 5;
         public const int WallRadiusCells = 8, GateSpanCells = 3;
@@ -244,8 +244,7 @@ namespace Aoc.Simulation
                 }
         }
 
-        /// <summary>Reserve every possible civic variant because geography is generated before
-        /// civilization assignments. Village wings have a stable site-index layout.</summary>
+        /// <summary>Reserve only the active source court. Combining alternative buildings can seal open gates.</summary>
         internal static IEnumerable<int> RoadReservations(WorldLayout world, SettlementSite site)
         {
             foreach (int cell in CenterFootprint(world,site.Position,site.Kind,site.Id)) yield return cell;
@@ -255,7 +254,9 @@ namespace Aoc.Simulation
                     if (piece.Kind != ClassicStructureKind.Gate)
                         foreach (int cell in piece.Cells(world, site.Position))
                             yield return cell;
-                for (int variant = 0; variant < 4; variant++)
+                int first = world.ClassicTowns ? world.TownVariant(site) : 0;
+                int limit = world.ClassicTowns ? first + 1 : 2;
+                for (int variant = first; variant < limit; variant++)
                     for (int service = 0; service < ClassicResearch.ServiceCount; service++)
                         foreach (int cell in ServiceCells(world, site.Position, variant, service))
                             yield return cell;

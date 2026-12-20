@@ -37,6 +37,10 @@ namespace Aoc.Tests
             for (int i = 0; i < ClassicResearch.ServiceCount; i++)
                 foreach (int cell in GeneratedSettlementLayout.ServiceCells(world, entrance, variant, i))
                     Assert.That(claimed.Add(cell), Is.True);
+            var reserved = new HashSet<int>(claimed);
+            foreach (var gate in ring.Where(p => p.Kind == ClassicStructureKind.Gate))
+                reserved.ExceptWith(gate.Cells(world, entrance));
+            Assert.That(GeneratedSettlementLayout.RoadReservations(world, site), Is.EquivalentTo(reserved));
             const int step = NavigationGrid.CellSize;
             for (int i = 0; i < Match.StartingUnitsPerFaction; i++)
             {
@@ -186,6 +190,50 @@ namespace Aoc.Tests
             using var match = new Match(navigation: generated.Navigation, terrain: generated.Terrain);
             Assert.That(match.LivingCount(0), Is.EqualTo(Match.StartingUnitsPerFaction));
             Assert.That(match.LivingCount(1), Is.EqualTo(Match.StartingUnitsPerFaction));
+        }
+
+        [TestCase(4)]
+        [TestCase(5)]
+        [TestCase(6)]
+        [TestCase(7)]
+        [TestCase(8)]
+        public void HugeClassicIslandsKeepEveryStartingRegionSupplied(int players)
+        {
+            var options = new ClassicMatchOptions(Enumerable.Range(0, players)
+                .Select(i => i % 2 == 0 ? Civilization.Gaul : Civilization.Roman).ToArray());
+            var world = WorldLayout.ForSkirmishScale(8, true, options);
+            Assert.That(WorldMapGeneration.TryGenerate(world, 685072142, MapFamily.LargeIslands,
+                ForestDensity.Normal, SettlementDensity.Normal, 0, WorldMapGeneration.DefaultAttempts,
+                out var generated, out var attempts, preferBalanced: true, players: players, plannedStarts: true),
+                Is.True, string.Join(" / ", attempts.SelectMany(a => a.Issues).Select(i => i.Message)));
+            Assert.That(generated.Validation.PlannedPlayers, Is.EqualTo(players));
+            Assert.That(generated.Validation.PlayerAccess.All(a => a.NearestFoodCells >= 0), Is.True);
+            var roads = generated.Roads;
+            var regions = Enumerable.Range(0, players).Select(roads.RegionOfSite).Distinct().ToArray();
+            Assert.That(regions.Length, Is.GreaterThan(1));
+            foreach (int region in regions)
+                Assert.That(Enumerable.Range(0, roads.PortCount)
+                    .Any(i => roads.RegionOfSite(roads.PortAt(i).SettlementId) == region), Is.True);
+        }
+
+        [Test]
+        public void LargeIslandSeedsProduceSixRepeatableCoastlines()
+        {
+            string Mask(int seed)
+            {
+                int layer = WorldMapGeneration.LayerSeed(seed, 1);
+                var cells = new System.Text.StringBuilder();
+                for (int z = -975; z < 1000; z += 50)
+                    for (int x = -975; x < 1000; x += 50)
+                        cells.Append(ClassicMapTopology.IsLand(MapFamily.LargeIslands, x, z, layer, true) ? '1' : '0');
+                return cells.ToString();
+            }
+            int[] seeds = { 685072142, 4, 1, 2, 3, 7 };
+            Assert.That(seeds.Select(s => ClassicMapTopology.IslandPattern(WorldMapGeneration.LayerSeed(s, 1))),
+                Is.EquivalentTo(Enumerable.Range(0, 6)));
+            var masks = seeds.Select(Mask).ToArray();
+            Assert.That(masks.Distinct().Count(), Is.EqualTo(6));
+            Assert.That(seeds.Select(Mask), Is.EqualTo(masks));
         }
 
         /// <summary>All participants are planned before vegetation and routes; no neutral site is promoted at startup.</summary>

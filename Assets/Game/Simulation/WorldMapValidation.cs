@@ -213,7 +213,12 @@ namespace Aoc.Simulation
             report.RegionContacts = BuildRegionContacts(terrain, labels);
             int expectedComponents = terrain.Family == MapFamily.SmallIslands ? 4 :
                 terrain.Family == MapFamily.LargeIslands ? 2 : terrain.Family == MapFamily.Mediterranean ? 3 : 1;
-            if (report.LandComponents != expectedComponents)
+            if (sites.PlannedStarts && terrain.Family == MapFamily.LargeIslands)
+            {
+                if (report.LandComponents < 2)
+                    report.Add("land_topology", "Large islands require at least two separate land components.");
+            }
+            else if (report.LandComponents != expectedComponents)
                 report.Add("land_topology", $"Expected {expectedComponents} land components; found {report.LandComponents}.", false);
             if (report.WalkableCells <= report.RoadCells)
                 report.Add("offroad_access", "No traversable off-road land remains.");

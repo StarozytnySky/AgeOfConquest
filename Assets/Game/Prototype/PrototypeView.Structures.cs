@@ -366,6 +366,11 @@ namespace Aoc.Prototype
                 { selectedSettlement = site; return true; }
                 return false;
             }
+            return SelectVisibleStructure(id);
+        }
+
+        private bool SelectVisibleStructure(int id)
+        {
             selectedStructure = id;
             var structure = match.StructureAt(id);
             if (structure.Kind == ClassicStructureKind.SettlementCenter ||

@@ -468,10 +468,17 @@ namespace Aoc.Prototype
                     preferBalanced: !fidelityFixture && !classicRenderBenchmark && !generatedStress,
                     players: matchOptions?.PlayerCount ?? 2, plannedStarts: plannedSkirmish))
                 {
+                    var failures = new List<string>();
                     foreach (var report in reports)
                         foreach (var issue in report.Issues)
-                            Debug.LogWarning($"Map seed {report.Seed}: {issue.Code}: {issue.Message}");
-                    throw new MapGenerationException($"No playable map for requested seed {terrainSeed} after {reports.Count} attempts. Change the seed or map settings.");
+                            if (issue.IsError)
+                            {
+                                string reason = $"{issue.Code}: {issue.Message}";
+                                Debug.LogWarning($"Map seed {report.Seed}: {reason}");
+                                if (!failures.Contains(reason)) failures.Add(reason);
+                            }
+                    throw new MapGenerationException($"No playable map for requested seed {terrainSeed} after {reports.Count} attempts. " +
+                        string.Join(" / ", failures.GetRange(0,Math.Min(3,failures.Count))));
                 }
                 if (matchOptions != null && generated.Terrain.Settlements.Count < matchOptions.PlayerCount + (matchOptions.PlayerCount > 2 ? 3 : 0)) throw new MapGenerationException("Not enough valid starting and neutral sites. Select a larger or denser map.");
                 Terrain = generated.Terrain; Vegetation = generated.Vegetation; Roads = generated.Roads;
@@ -1158,6 +1165,7 @@ namespace Aoc.Prototype
                         pendingTransport=TransportAction.None; pendingTactical=TacticalOrderMode.None;
                         pendingWrath=false; pendingRitual=null;
                     }
+                    if (IsStrategicView) cameraRig.ResetStrategicBuilding();
                     dragPreviewActive=true;
                     RefreshDragSelection(dragEnd,additive);
                 }
@@ -1906,20 +1914,55 @@ namespace Aoc.Prototype
             tacticalPage=SelectedHero()<0;
         }
 
-        /// <summary>Navigate immediately from the map without replacing the active unit or building selection.</summary>
+        /// <summary>Focus a visible marker first. A second click on that marker enters tactical view.</summary>
         private void NavigateFromStrategicMap(Vector2 point)
         {
             int site = PickKnownSettlement(point,true);
-            if (site>=0)
+            int structure = -1;
+            if (site < 0 && classicSettlements != null)
+                classicSettlements.TryPickBuilding(match,view,point,out structure,out site);
+            if (structure >= 0 && match.StructureAt(structure).Kind == ClassicStructureKind.SettlementCenter)
             {
-                selection.Clear(); selectedIds.Clear(); ClearHolderSelection(); TryCancelHudTarget();
-                selectedSettlement=site; selectedStructure=selectedTeutonCamp=selectedRuin=selectedStonehenge=-1;
-                fieldInventoryOpen=false; researchOpen=false; strategicDirty=true;
+                site = match.StructureAt(structure).Site;
+                structure = -1;
+            }
+            if (site >= 0 && match.TryGetKnownSettlement(0,site,out var known,out _))
+            {
+                ClearOverviewSelection();
+                selectedSettlement = site;
+                FocusBuilding(OverviewTarget.Site,site,ClassicSettlementRenderer.CenterVisualPosition(match,known));
+                return;
+            }
+            if (structure >= 0 && match.CanSeeStructure(0,structure))
+            {
+                ClearOverviewSelection();
+                SelectVisibleStructure(structure);
+                FocusBuilding(OverviewTarget.Structure,structure,match.StructureAt(structure).Position);
+                return;
+            }
+            if (TryPickTeutonCamp(point))
+            {
+                int camp = selectedTeutonCamp;
+                ClearOverviewSelection();
+                selectedTeutonCamp = camp;
+                FocusBuilding(OverviewTarget.Camp,camp,match.TeutonCampAt(camp).Position);
                 return;
             }
             if (!TryGroundOrderPoint(point,out Position destination)) return;
             cameraRig.SetStrategicReturnFocus(ToWorld(destination));
             SetStrategicView(false);
+
+            void FocusBuilding(OverviewTarget kind,int id,Position anchor)
+            {
+                if (cameraRig.FocusStrategicBuilding(kind,id,ToWorld(anchor))) SetStrategicView(false);
+            }
+
+            void ClearOverviewSelection()
+            {
+                selection.Clear(); selectedIds.Clear(); ClearHolderSelection(); TryCancelHudTarget();
+                selectedSettlement=selectedStructure=selectedTeutonCamp=selectedRuin=selectedStonehenge=-1;
+                fieldInventoryOpen=false; researchOpen=false; strategicDirty=true;
+            }
         }
 
         private void SelectAt(Vector2 point, bool additive, bool forceRectangle = false)

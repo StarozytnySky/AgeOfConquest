@@ -1,6 +1,17 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.16.61.48 (based on .47)
+Version: 0.6.7.16.61.49 (based on .48)
+
+## .49 — Huge skirmishes, large islands and overview clicks
+
+| Area | Implemented | Verification |
+| --- | --- | --- |
+| Classic roads | Reserve service buildings only for the selected town. Keep walls solid and gates open to route planning. Show underlying validation errors on generation failure. | An independent local flood reached the exterior for all four plans. The previous Roman II union was enclosed. |
+| Large islands | Six deterministic layouts with variable straits, orientation and three scales of coastal noise. Planned games retain dock connectivity checks. Authored maps and legacy masks are unchanged. | An independent geometry probe of 129 Huge masks found at least two major land masses and eight separated dry 23 × 23 pads per mask. This does not check full playability. |
+| Strategic map | First left click selects and moves the tactical frame. Repeat on the same target to exit. Dragging or reopening clears the sequence. | Camera regression added. In-game input and marker checks pending. |
+
+New EditMode coverage includes the four service masks, six coastline patterns and Huge seed 685072142 for 4 through 8 alternating Gallic and Roman players. Unity and .NET were unavailable during packaging. Full generator and runtime acceptance remain open. Generated map fingerprints change with layout revision 13. The coastline rules are project-specific. The supplied randommap.BFHP contains a flat base and does not establish the original generator algorithm.
+
 
 ## .48 — Original scenario layouts in Classic skirmishes
 

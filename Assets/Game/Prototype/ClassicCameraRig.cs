@@ -2,6 +2,8 @@ using UnityEngine;
 
 namespace Aoc.Prototype
 {
+    internal enum OverviewTarget { None, Site, Structure, Camp }
+
     /// <summary>Presentation-only, fixed-angle orthographic camera with frame-rate independent easing.</summary>
     public sealed class ClassicCameraRig
     {
@@ -29,6 +31,20 @@ namespace Aoc.Prototype
         private Vector3 targetFocus;
         private float targetZoom;
         private Vector3 tacticalFocus;
+        private OverviewTarget focusedKind;
+        private int focusedId;
+
+        internal void ResetStrategicBuilding() => focusedKind = OverviewTarget.None;
+
+        internal bool FocusStrategicBuilding(OverviewTarget kind, int id, Vector3 point)
+        {
+            if (!IsStrategic || id < 0 || kind == OverviewTarget.None) return false;
+            bool repeat = focusedKind == kind && focusedId == id;
+            SetStrategicReturnFocus(point);
+            focusedKind = kind;
+            focusedId = id;
+            return repeat;
+        }
         private float tacticalZoom;
         // Unclamped zoom implied by the last resize, until a new explicit zoom order.
         private double resizeReferenceZoom;
@@ -119,6 +135,7 @@ namespace Aoc.Prototype
         {
             if (!IsStrategic)
             {
+                ResetStrategicBuilding();
                 tacticalFocus = Focus;
                 tacticalZoom = Zoom;
                 IsStrategic = true;
@@ -150,6 +167,7 @@ namespace Aoc.Prototype
         /// <summary>Choose the saved tactical destination without moving the overview or changing its zoom.</summary>
         public void SetStrategicReturnFocus(Vector3 point)
         {
+            ResetStrategicBuilding();
             if (IsStrategic) tacticalFocus = ClampFocus(point);
         }
 

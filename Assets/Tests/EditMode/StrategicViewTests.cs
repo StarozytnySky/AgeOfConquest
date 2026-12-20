@@ -8,6 +8,28 @@ namespace Aoc.Tests
     /// <summary>Projection and aggregation regressions for the presentation-only overview.</summary>
     public sealed class StrategicViewTests
     {
+        [Test]
+        public void FirstMarkerClickMovesFrameAndOnlyARepeatRequestsExit()
+        {
+            var rig = new ClassicCameraRig(new Rect(-100, -100, 200, 200), Vector3.zero);
+            var safe = new Rect(.05f, .05f, .9f, .8f);
+            var target = new Vector3(22, 0, -19);
+            rig.EnterStrategic(1.6f, safe);
+            var overview = rig.Focus;
+            Assert.That(rig.FocusStrategicBuilding(OverviewTarget.Site, 0, target), Is.False);
+            Assert.That(rig.Focus, Is.EqualTo(overview));
+            Assert.That(rig.TacticalFocus, Is.EqualTo(target));
+            Assert.That(rig.FocusStrategicBuilding(OverviewTarget.Site, 1, Vector3.zero), Is.False);
+            Assert.That(rig.FocusStrategicBuilding(OverviewTarget.Structure, 1, target), Is.False);
+            rig.ResetStrategicBuilding();
+            Assert.That(rig.FocusStrategicBuilding(OverviewTarget.Structure, 1, target), Is.False);
+            Assert.That(rig.FocusStrategicBuilding(OverviewTarget.Structure, 1, target), Is.True);
+            rig.ExitStrategic();
+            Assert.That(rig.Focus, Is.EqualTo(target));
+            rig.EnterStrategic(1.6f, safe);
+            Assert.That(rig.FocusStrategicBuilding(OverviewTarget.Structure, 1, target), Is.False);
+        }
+
         /// <summary>All corners of an asymmetric map fit inside the safe rectangle at common aspect ratios.</summary>
         [TestCase(4f / 3f)]
         [TestCase(16f / 9f)]
