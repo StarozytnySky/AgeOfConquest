@@ -19,6 +19,8 @@ namespace Aoc.Simulation
         public Position ShotTarget;
         public int GateOverrideUntilTick, GateTransitionTick;
         public bool GateOpen, Built;
+        internal int TownPartCode;
+        public string TownSourceClass => TownPartCode == 0 ? null : ClassicTownPart.Get(TownPartCode).Name;
         public byte GeneratedSpan;
         public bool GeneratedAlongZ;
         public ClassicGateMode GateMode;
@@ -117,15 +119,22 @@ namespace Aoc.Simulation
                     throw new MapGenerationException("Reserved civic building anchor is obstructed.");
                 int id=AddStructure((ClassicStructureKind)service,site,state.Owner,p,BuildingHealth);
                 serviceStructures[site,service]=id;
+                if (World.ClassicTowns)
+                {
+                    var serviceState = structures[id];
+                    serviceState.TownPartCode = ClassicTownPart.Code(variant | (site & 2), service);
+                    structures[id] = serviceState;
+                }
                 if (navigation!=null && !SetGeneratedStructureFootprint(id,true))
                     throw new MapGenerationException("Reserved service building footprint is obstructed.");
             }
             if (navigation==null) return;
-            foreach (var piece in GeneratedSettlementLayout.Fortifications(state.Position,site,World.ClassicTowns))
+            foreach (var piece in GeneratedSettlementLayout.Fortifications(state.Position,World.ClassicTowns ? variant | (site & 2) : site,World.ClassicTowns))
             {
                 if (!occupied.Add(piece.Position)) throw new MapGenerationException("Reserved fortification anchor overlaps.");
                 int id=AddStructure(piece.Kind,site,state.Owner,piece.Position,piece.Kind==ClassicStructureKind.Tower?TowerHealth:BuildingHealth);
                 var structure=structures[id];
+                structure.TownPartCode = piece.SourceCode;
                 structure.GeneratedSpan=(byte)piece.Span; structure.GeneratedAlongZ=piece.AlongZ;
                 // Neutral forts must remain enterable. Owned automatic gates close only through the usual policy.
                 structure.GateOpen=piece.Kind==ClassicStructureKind.Gate;
@@ -362,6 +371,9 @@ namespace Aoc.Simulation
                 var site=settlements[structure.Site];
                 return new List<int>(GeneratedSettlementLayout.CenterFootprint(World,site.Position,site.Kind,structure.Site)).ToArray();
             }
+            if (structure.TownPartCode != 0 && IsGeneratedService(structure))
+                return ClassicTownPart.Get(structure.TownPartCode).Cells(World,
+                    GeneratedSettlementLayout.CenterBuildingPosition(settlements[structure.Site].Position));
             if (IsGeneratedService(structure))
                 return new List<int>(GeneratedSettlementLayout.BuildingReservation(World,structure.Position,
                     GeneratedSettlementLayout.ServiceRadiusX((int)structure.Kind),GeneratedSettlementLayout.ServiceRadiusCells)).ToArray();
@@ -405,6 +417,8 @@ namespace Aoc.Simulation
             }
             int[] cells=IsGeneratedService(structure) || IsGeneratedCenter(structure) ?
                 GeneratedCivicFootprint(id) :
+                structure.TownPartCode != 0 ? ClassicTownPart.Get(structure.TownPartCode).Cells(World,
+                    GeneratedSettlementLayout.CenterBuildingPosition(settlements[structure.Site].Position)) :
                 GeneratedSettlementLayout.Footprint(World,navigation.CellSizeMillimeters,structure.Position,
                 Math.Max(1,(int)structure.GeneratedSpan),structure.GeneratedAlongZ);
             foreach (int cell in cells)

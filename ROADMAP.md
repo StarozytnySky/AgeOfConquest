@@ -1,6 +1,25 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.16.61.47 (based on .46)
+Version: 0.6.7.16.61.48 (based on .47)
+
+## .48 — Original scenario layouts in Classic skirmishes
+
+The existing Classic town layouts and streets option now uses source data. The default square layouts, village count and authored scenario loader remain unchanged.
+
+| Plan | Source and settlement ID | Towers | Walls | Gates | Interior road samples |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Gaul I | Battle for Stonehenge 9 | 17 | 13 | 4 | 159 |
+| Gaul II | Four kingdoms 1 | 18 | 14 | 4 | 235 |
+| Roman I | Four kingdoms 3 | 19 | 15 | 4 | 273 |
+| Roman II | Four kingdoms 5 | 19 | 15 | 4 | 322 |
+
+- Village groups come from Islands war 19 and Battle for Stonehenge 12. Each has four original house anchors and classes.
+- The extraction tool reads map.obj.xml and Terrain.terrain.grid from original BFHP files. Reproduce the checked-in table with `python tools/extract-classic-towns.py <Scenarios-directory> --check`. The game uses the embedded table at runtime.
+- Source x,y offsets from the hall project to (x-y,-x-y) in simulation space. Towns use 13 mm per axis unit and villages use 12 mm to fit reserved land. Local art uses matching density. Missing local assets retain fallback rendering.
+- Original interior terrain IDs 7 and 14 are clipped at the perimeter and rasterized at 0.5 m for local art. Packaged terrain uses coarser navigation cells. No intercity roads or speed changes.
+- Navigation uses disjoint projected claims, with generated service exits and reserved gate paths. Original passability, props, elevations and external roads are outside this transplant.
+- Checked source archive hashes against the local catalog, regeneration, closed circuits, four gates per town independently, service access, muster clearance and both village layouts. Added NUnit coverage.
+- Pending Unity and .NET runs, shader compilation, visual seams, gate movement, recruitment and screenshot parity. Neither runtime was available in the build environment.
 
 ## .47 — Optional Classic skirmish layouts
 

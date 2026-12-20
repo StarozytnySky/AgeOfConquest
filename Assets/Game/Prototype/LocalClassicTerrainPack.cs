@@ -317,10 +317,10 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Build a cell-centred transition lattice with a duplicated outer border.</summary>
-        internal static Color32[] Build(ProceduralTerrain terrain, WorldRoads roads)
+        internal static Color32[] Build(ProceduralTerrain terrain, WorldRoads roads, bool includeStreets = true)
         {
             int w = terrain.Columns, h = terrain.Rows;
-            var streets = ClassicTerrainCorners.TownStreets(terrain);
+            var streets = includeStreets ? TownStreets(terrain) : null;
             var cells = new byte[w * h];
             for (int z = 0; z < h; z++)
             for (int x = 0; x < w; x++)

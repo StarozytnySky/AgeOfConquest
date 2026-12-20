@@ -18,6 +18,8 @@ Shader "AgeOfConquest/LocalClassicTerrain"
         _Layer13 ("CK layer 13", 2D) = "white" {}
         _Layer14 ("CK layer 14", 2D) = "white" {}
         _Layer15 ("CK layer 15", 2D) = "white" {}
+        _TownRoads ("Scenario roads", 2D) = "black" {}
+        _TownRoadUV ("Scenario road scale", Vector) = (0,0,0,0)
         _Corners ("Corner IDs", 2D) = "black" {}
         _Transitions ("Original transition masks", 2D) = "black" {}
         _TexelDensity ("Source texels per world unit", Vector) = (32,23,0,0)
@@ -61,11 +63,12 @@ Shader "AgeOfConquest/LocalClassicTerrain"
             TEXTURE2D(_Layer2);
             TEXTURE2D(_Layer15);
             SAMPLER(sampler_Layer0);
+            TEXTURE2D(_TownRoads); SAMPLER(sampler_TownRoads);
             TEXTURE2D(_Corners); SAMPLER(sampler_Corners);
             TEXTURE2D(_Transitions); SAMPLER(sampler_Transitions);
             CBUFFER_START(UnityPerMaterial)
                 float _OverviewLand;
-                float4 _Grid, _GridSize, _TexelDensity;
+                float4 _Grid, _GridSize, _TexelDensity, _TownRoadUV;
                 float _EnvironmentLight, _WaterMode, _WaterTransitionsEnabled, _WavePhase;
                 float _NativeLightPreview, _NativeShorePreview, _NativeLightMap, _NativeSeamPreview;
                 float4 _Layer1_TexelSize; float4 _Layer2_TexelSize; float4 _Layer15_TexelSize; float4 _Layer0_TexelSize; float4 _Layer3_TexelSize; float4 _Layer4_TexelSize; float4 _Layer5_TexelSize; float4 _Layer6_TexelSize; float4 _Layer7_TexelSize; float4 _Layer8_TexelSize; float4 _Layer9_TexelSize; float4 _Layer10_TexelSize; float4 _Layer11_TexelSize; float4 _Layer12_TexelSize; float4 _Layer13_TexelSize; float4 _Layer14_TexelSize;
@@ -237,6 +240,12 @@ Shader "AgeOfConquest/LocalClassicTerrain"
                     color = lerp(color, detail, .38);
                     color *= lerp(half3(.94,1.05,.95),half3(1.16,1.02,.92),patchWeight);
                 }
+                if (_TownRoadUV.x > 0)
+                {
+                    half2 paving = SAMPLE_TEXTURE2D_LOD(_TownRoads,sampler_TownRoads,i.world * _TownRoadUV.xy + .5,0).rg;
+                    if (paving.r > 0) color = lerp(color, ReadLayer(7,i.world,dx,dy), paving.r);
+                    if (paving.g > 0) color = lerp(color, ReadLayer(14,i.world,dx,dy), paving.g);
+                }
                 // Diagnostic normalization only; the native lighting equation is not yet established.
                 half light = lerp(1.0, min(i.light,21.0) / 16.0, _NativeLightPreview);
                 return half4(color * _EnvironmentLight * light,1);
@@ -255,7 +264,7 @@ Shader "AgeOfConquest/LocalClassicTerrain"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             CBUFFER_START(UnityPerMaterial)
                 float _OverviewLand;
-                float4 _Grid, _GridSize, _TexelDensity;
+                float4 _Grid, _GridSize, _TexelDensity, _TownRoadUV;
                 float _EnvironmentLight, _WaterMode, _WaterTransitionsEnabled, _WavePhase;
                 float _NativeLightPreview, _NativeShorePreview, _NativeLightMap, _NativeSeamPreview;
                 float4 _Layer1_TexelSize; float4 _Layer2_TexelSize; float4 _Layer15_TexelSize; float4 _Layer0_TexelSize; float4 _Layer3_TexelSize; float4 _Layer4_TexelSize; float4 _Layer5_TexelSize; float4 _Layer6_TexelSize; float4 _Layer7_TexelSize; float4 _Layer8_TexelSize; float4 _Layer9_TexelSize; float4 _Layer10_TexelSize; float4 _Layer11_TexelSize; float4 _Layer12_TexelSize; float4 _Layer13_TexelSize; float4 _Layer14_TexelSize;

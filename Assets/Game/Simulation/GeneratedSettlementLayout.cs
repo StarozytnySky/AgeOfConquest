@@ -4,10 +4,10 @@ using System.Collections.Generic;
 namespace Aoc.Simulation
 {
     /// <summary>Independent modular town geometry in the procedural navigation lattice.
-    /// No authored map coordinates or original settlement templates are used.</summary>
+    /// The optional Classic mode projects original scenario layouts.</summary>
     public static class GeneratedSettlementLayout
     {
-        public const int Version = 11;
+        public const int Version = 12;
         public const int PortClearanceCells = 3, PortSearchRadius = 42000;
         public const int TownPadCells = 11, VillagePadCells = 5;
         public const int WallRadiusCells = 8, GateSpanCells = 3;
@@ -20,9 +20,14 @@ namespace Aoc.Simulation
             public readonly Position Position;
             public readonly int Span;
             public readonly bool AlongZ;
+            internal readonly int SourceCode;
 
-            internal Piece(ClassicStructureKind kind, Position position, int span, bool alongZ)
-            { Kind = kind; Position = position; Span = span; AlongZ = alongZ; }
+            internal int[] Cells(WorldLayout world, Position entrance) =>
+                SourceCode == 0 ? Footprint(world, Step, Position, Span, AlongZ) :
+                ClassicTownPart.Get(SourceCode).Cells(world, CenterBuildingPosition(entrance));
+
+            internal Piece(ClassicStructureKind kind, Position position, int span, bool alongZ, int sourceCode = 0)
+            { SourceCode = sourceCode; Kind = kind; Position = position; Span = span; AlongZ = alongZ; }
         }
 
         public static int PadCells(SettlementKind kind) => Match.IsTownHall(kind) ? TownPadCells : VillagePadCells;
@@ -41,15 +46,6 @@ namespace Aoc.Simulation
             return Math.Abs(point.X - center.X) <= radius && Math.Abs(point.Z - center.Z) <= radius;
         }
 
-        // Columns: barracks, smith, tavern, arena, religion. Coordinates are relative to the hall.
-        private static readonly (int x,int z)[,] Courts =
-        {
-            { (6,1), (-6,-4), (-3,6), (3,-6), (1,6) },
-            { (-6,-3), (-3,6), (4,5), (4,-5), (6,1) },
-            { (6,1), (-5,-5), (-5,5), (0,6), (4,-5) },
-            { (6,-4), (-1,-6), (-6,4), (4,6), (-6,-2) }
-        };
-
         /// <summary>Five services around a central court, with distinct civic orientations.
         /// The cross-shaped access avenues and muster area remain unobstructed.</summary>
         public static Position ServicePosition(Position center, int service, int variant, bool classic = false)
@@ -59,8 +55,7 @@ namespace Aoc.Simulation
             if (classic)
             {
                 if ((uint)service >= 5) throw new ArgumentOutOfRangeException(nameof(service));
-                var offset = Courts[variant & 3,service];
-                return new Position(hall.X + offset.x*Step,hall.Z + offset.z*Step);
+                return ClassicTownData.Towns[variant & 3][service].Anchor(hall);
             }
             bool roman = (variant & 1) != 0;
             (int x, int z) = service switch
@@ -83,14 +78,20 @@ namespace Aoc.Simulation
             return new Position(center.X + (index % 3 - 5) * Step, center.Z + (index / 3) * Step);
         }
 
-        /// <summary>Generate a continuous four-sided defensive circuit. Every panel owns a
-        /// disjoint set of lattice cells; the four gate openings are three cells wide.</summary>
+        /// <summary>Generate the selected defensive circuit. Every panel owns a
+        /// disjoint set of lattice cells including the four independently operated gates.</summary>
         public static IEnumerable<Piece> Fortifications(Position center, int variant = 0, bool classic = false)
         {
             center = CenterBuildingPosition(center);
             if (classic)
             {
-                foreach (var piece in OctagonalCircuit(center)) yield return piece;
+                var parts = ClassicTownData.Towns[variant & 3];
+                for (int i = ClassicResearch.ServiceCount; i < parts.Length; i++)
+                {
+                    var part = parts[i];
+                    NativeWorldAssembly.Classify(part.Name, out _, out var kind);
+                    yield return new Piece(kind.Value, part.Anchor(center), part.Count, false, ClassicTownPart.Code(variant, i));
+                }
                 yield break;
             }
             int rx = WallRadiusCells;
@@ -126,85 +127,29 @@ namespace Aoc.Simulation
         }
 
         // The extra cells on each diagonal seal the corners against diagonal movement.
-        /// <summary>Paint a court and connected streets without changing intercity paths or movement costs.</summary>
-        public static IEnumerable<int> StreetCells(WorldLayout world, Position entrance, int variant)
-        {
-            if (!world.ClassicTowns) return Array.Empty<int>();
-            int width = world.Columns(Step);
-            int Cell(Position p) => world.ZCell(p.Z, Step) * width + world.XCell(p.X, Step);
-            int hall = Cell(CenterBuildingPosition(entrance)), start = Cell(entrance);
-            var blocked = new HashSet<int>(CenterFootprint(world, entrance, SettlementKind.City, 0));
-            var targets = new List<int>();
-            foreach (var piece in Fortifications(entrance, variant, true))
-                foreach (int i in Footprint(world, Step, piece.Position, piece.Span, piece.AlongZ))
-                    if (piece.Kind == ClassicStructureKind.Gate) targets.Add(i);
-                    else blocked.Add(i);
-            for (int i = 0; i < ClassicResearch.ServiceCount; i++)
-            {
-                Position p = ServicePosition(entrance, i, variant, true);
-                blocked.UnionWith(BuildingReservation(world, p, ServiceRadiusX(i), ServiceRadiusCells));
-                targets.Add(Cell(ServiceEntrance(world, entrance, p, i)));
-            }
+        public const int SourceScale = ClassicTownData.Scale;
 
-            var parent = new Dictionary<int, int> { [start] = -1 };
-            var queue = new Queue<int>();
-            queue.Enqueue(start);
-            int[] offsets = { -1, 1, -width, width };
-            var paved = new HashSet<int>();
-            while (queue.Count > 0)
-            {
-                int i = queue.Dequeue();
-                foreach (int offset in offsets)
-                {
-                    int next = i + offset;
-                    int x = Math.Abs(next % width - hall % width), z = Math.Abs(next / width - hall / width);
-                    if (x > 9 || z > 9 || x + z > 14 || blocked.Contains(next) || parent.ContainsKey(next)) continue;
-                    parent.Add(next, i);
-                    queue.Enqueue(next);
-                    if (x <= 3 && z <= 3) paved.Add(next);
-                }
-            }
-            foreach (int target in targets)
-            {
-                if (!parent.ContainsKey(target)) throw new MapGenerationException("Town street cannot reach its destination.");
-                for (int i = target; i >= 0; i = parent[i])
-                {
-                    paved.Add(i);
-                    foreach (int offset in offsets)
-                        if (parent.ContainsKey(i + offset)) paved.Add(i + offset);
-                }
-            }
-            return paved;
+        /// <summary>Project the center of each 64-unit road texel from the original terrain grid.</summary>
+        public static IEnumerable<Position> StreetSamples(Position entrance, int variant)
+        {
+            var hall = CenterBuildingPosition(entrance);
+            var road = ClassicTownData.Roads[variant & 3];
+            for (int i = 0; i < road.Length; i += 2)
+                yield return ClassicTownPart.Project(hall, road[i], road[i + 1]);
         }
 
-        private static IEnumerable<Piece> OctagonalCircuit(Position hall)
+        public static IEnumerable<int> StreetCells(WorldLayout world, Position entrance, int variant)
         {
-            Position At(int x,int z) => new Position(hall.X+x*Step,hall.Z+z*Step);
-            for (int sx=-1;sx<=1;sx+=2)
-            for (int sz=-1;sz<=1;sz+=2)
-            {
-                yield return new Piece(ClassicStructureKind.Tower,At(sx*5,sz*9),1,false);
-                yield return new Piece(ClassicStructureKind.Tower,At(sx*9,sz*5),1,false);
-                for (int x=6;x<=8;x++)
-                {
-                    Position p=At(x*sx,(14-x)*sz);
-                    yield return new Piece(ClassicStructureKind.Wall,new Position(p.X,p.Z+sz*Step/2),2,true);
-                }
-                yield return new Piece(ClassicStructureKind.Wall,At(9*sx,6*sz),1,true);
-            }
-            for (int side=0;side<4;side++)
-            {
-                bool vertical=side>=2;
-                int edge=(side%2==0?9:-9);
-                Position Point(int v) => vertical?At(edge,v):At(v,edge);
-                yield return new Piece(ClassicStructureKind.Gate,Point(0),3,vertical);
-                for (int sign=-1;sign<=1;sign+=2)
-                {
-                    yield return new Piece(ClassicStructureKind.Tower,Point(2*sign),1,vertical);
-                    Position a=Point(sign*3), b=Point(sign*4);
-                    yield return new Piece(ClassicStructureKind.Wall,new Position((a.X+b.X)/2,(a.Z+b.Z)/2),2,vertical);
-                }
-            }
+            if (!world.ClassicTowns) yield break;
+            foreach (var p in StreetSamples(entrance, variant))
+                yield return world.ZCell(p.Z, Step) * world.Columns(Step) + world.XCell(p.X, Step);
+        }
+
+        internal static IEnumerable<int> ServiceCells(WorldLayout world, Position entrance, int variant, int service)
+        {
+            if (world.ClassicTowns)
+                return ClassicTownData.Towns[variant & 3][service].Cells(world, CenterBuildingPosition(entrance));
+            return BuildingReservation(world, ServicePosition(entrance, service, variant), ServiceRadiusX(service), ServiceRadiusCells);
         }
 
         /// <summary>Base procedural envelope radius; larger service types have a wider footprint.</summary>
@@ -221,15 +166,14 @@ namespace Aoc.Simulation
             int distance = 1 + (dz == 0 ? ServiceRadiusX(serviceIndex) : ServiceRadiusCells);
             if (world.ClassicTowns)
             {
-                int ax=(hall.X-service.X)/Step, az=(hall.Z-service.Z)/Step;
-                int longest=Math.Max(Math.Abs(ax),Math.Abs(az));
-                for (int d=1;d<=longest;d++)
-                {
-                    int ox=dx*((Math.Abs(ax)*d+longest/2)/longest);
-                    int oz=dz*((Math.Abs(az)*d+longest/2)/longest);
-                    if (Math.Abs(ox)<=ServiceRadiusX(serviceIndex) && Math.Abs(oz)<=ServiceRadiusCells) continue;
-                    x+=ox; z+=oz; break;
-                }
+                foreach (var plan in ClassicTownData.Towns)
+                    for (int i = 0; i < ClassicResearch.ServiceCount; i++)
+                    {
+                        var part = plan[i];
+                        if ((serviceIndex < 0 || serviceIndex == i) && part.Anchor(hall).Equals(service))
+                            return new Position(hall.X + part.DoorX * Step, hall.Z + part.DoorZ * Step);
+                    }
+                throw new ArgumentException("Unknown service anchor.", nameof(service));
             }
             else
             {
@@ -260,14 +204,19 @@ namespace Aoc.Simulation
                         yield return cell;
         }
 
+        public const int VillageScale = 12;
+        public static string VillageHouseClass(int site, int wing) => ClassicTownData.Villages[site & 1][wing].Name;
+
         /// <summary>Return side-house anchors for optional local presentation; no separate economy.</summary>
         public static Position VillageHousePosition(Position center, int index, int variant, bool classic = false)
         {
             if ((uint)index >= 4) throw new ArgumentOutOfRangeException(nameof(index));
             if (classic)
             {
-                (int u,int v) = index switch { 0 => (-4,2), 1 => (0,3), 2 => (4,3), _ => (4,-2) };
-                return new Position(center.X + u*Step,center.Z + v*Step);
+                var house = ClassicTownData.Villages[variant & 1][index];
+                Position hall = CenterBuildingPosition(center);
+                return new Position(hall.X + (house.X - house.Y) * VillageScale,
+                    hall.Z - (house.X + house.Y) * VillageScale);
             }
             int x = (index & 1) == 0 ? -8000 : 8000;
             int z = index < 2 ? -6000 : 8000;
@@ -302,13 +251,13 @@ namespace Aoc.Simulation
             foreach (int cell in CenterFootprint(world,site.Position,site.Kind,site.Id)) yield return cell;
             if (Match.IsTownHall(site.Kind))
             {
-                foreach (var piece in Fortifications(site.Position,site.Id,world.ClassicTowns))
+                foreach (var piece in Fortifications(site.Position,world.ClassicTowns ? world.TownVariant(site) : site.Id,world.ClassicTowns))
                     if (piece.Kind != ClassicStructureKind.Gate)
-                        foreach (int cell in Footprint(world, Step, piece.Position, piece.Span, piece.AlongZ))
+                        foreach (int cell in piece.Cells(world, site.Position))
                             yield return cell;
                 for (int variant = 0; variant < 4; variant++)
                     for (int service = 0; service < ClassicResearch.ServiceCount; service++)
-                        foreach (int cell in BuildingReservation(world, ServicePosition(site.Position, service, variant,world.ClassicTowns), ServiceRadiusX(service), ServiceRadiusCells))
+                        foreach (int cell in ServiceCells(world, site.Position, variant, service))
                             yield return cell;
             }
         }

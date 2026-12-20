@@ -15,6 +15,7 @@ namespace Aoc.Prototype
         public Material Material { get; }
         public bool IsClassic { get; }
         private readonly Texture2D mask, waterMask;
+        private Texture2D streetMask;
         private readonly bool native;
         internal bool NativeLightPreview { get; private set; }
         internal bool NativeShorePreview { get; private set; }
@@ -131,30 +132,68 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Load the optional local original terrain without changing gameplay cells or geometry.</summary>
+        /// <summary>Rasterize each original 64-unit road square on the rotated map at half-meter resolution.</summary>
+        private static Texture2D CreateStreetMask(ProceduralTerrain terrain)
+        {
+            const int pitch = 500, extent = 64 * GeneratedSettlementLayout.SourceScale;
+            int w = terrain.Columns * 4, h = terrain.Rows * 4;
+            var pixels = new Color32[w * h];
+            for (int i = 0; i < terrain.Settlements.Count; i++)
+            {
+                var site = terrain.Settlements.At(i);
+                if (!Match.IsTownHall(site.Kind)) continue;
+                int variant = terrain.World.TownVariant(site);
+                Color32 color = (variant & 1) == 0 ? new Color32(255,0,0,255) : new Color32(0,255,0,255);
+                foreach (var sample in GeneratedSettlementLayout.StreetSamples(site.Position, variant))
+                {
+                    int cx = sample.X + terrain.World.HalfWidth, cz = sample.Z + terrain.World.HalfDepth;
+                    for (int z = cz / pitch - 2; z <= cz / pitch + 2; z++)
+                    for (int x = cx / pitch - 2; x <= cx / pitch + 2; x++)
+                    {
+                        if ((uint)x >= w || (uint)z >= h) continue;
+                        if (Math.Abs(x * pitch + pitch/2 - cx) + Math.Abs(z * pitch + pitch/2 - cz) <= extent)
+                            pixels[z*w+x] = color;
+                    }
+                }
+            }
+            var texture = new Texture2D(w,h,TextureFormat.RGBA32,false,true)
+                { name = "Scenario streets", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            texture.SetPixels32(pixels);
+            texture.Apply(false,true);
+            return texture;
+        }
+
         private static TerrainSurfaceArt TryCreateLocal(ProceduralTerrain terrain, WorldRoads roads, WorldSeason season)
         {
             if (terrain.Columns + 1 > SystemInfo.maxTextureSize || terrain.Rows + 1 > SystemInfo.maxTextureSize) return null;
             var pack = LocalClassicTerrainPack.TryLoad(season);
             if (pack == null) return null;
-            Texture2D corners = null, waterCorners = null;
+            Texture2D corners = null, waterCorners = null, streets = null;
             Material material = null;
             try
             {
                 corners = ClassicTerrainCorners.CreateTexture(terrain.Columns + 1, terrain.Rows + 1,
-                    ClassicTerrainCorners.Build(terrain, roads));
+                    ClassicTerrainCorners.Build(terrain, roads, false));
                 waterCorners = ClassicTerrainCorners.CreateTexture(terrain.Columns + 1, terrain.Rows + 1,
                     ClassicTerrainCorners.BuildWater(terrain));
                 float step = ProceduralTerrain.Step / 1000f;
                 material = pack.CreateMaterial(corners, new Vector2(-terrain.World.HalfWidth / 1000f - step * .5f,
                     -terrain.World.HalfDepth / 1000f - step * .5f), step);
                 if (material == null) throw new InvalidOperationException("Local terrain shader is unavailable.");
-                return new TerrainSurfaceArt(material, corners, true, pack, waterCorners);
+                if (terrain.World.ClassicTowns && terrain.Settlements.PlannedStarts)
+                {
+                    streets = CreateStreetMask(terrain);
+                    material.SetTexture("_TownRoads", streets);
+                    material.SetVector("_TownRoadUV", new Vector4(500f/terrain.World.HalfWidth,500f/terrain.World.HalfDepth,0,0));
+                }
+                return new TerrainSurfaceArt(material, corners, true, pack, waterCorners) { streetMask = streets };
             }
             catch (Exception ex) when (ex is InvalidOperationException || ex is ArgumentException || ex is UnityException)
             {
                 if (material != null) UnityEngine.Object.Destroy(material);
                 if (corners != null) UnityEngine.Object.Destroy(corners);
                 if (waterCorners != null) UnityEngine.Object.Destroy(waterCorners);
+                if (streets != null) UnityEngine.Object.Destroy(streets);
                 pack.Dispose();
                 Debug.LogWarning("Local terrain material unavailable; using packaged art. " + ex.Message);
                 return null;
@@ -263,6 +302,7 @@ namespace Aoc.Prototype
             UnityEngine.Object.Destroy(Material);
             UnityEngine.Object.Destroy(mask);
             if (waterMask != null) UnityEngine.Object.Destroy(waterMask);
+            if (streetMask != null) UnityEngine.Object.Destroy(streetMask);
             localPack?.Dispose();
         }
     }

@@ -9,45 +9,73 @@ namespace Aoc.Tests
     /// <summary>Validate the actual composed static world and bounded seed policy without Unity.</summary>
     public sealed class WorldMapValidationTests
     {
-        [TestCase(0)]
-        [TestCase(1)]
-        [TestCase(2)]
-        [TestCase(3)]
-        public void ClassicStreetsReachServiceDoorsAndAllGatesWithoutCrossingBuildings(int variant)
+        [TestCase(0, 34, 159, 424, -374)]
+        [TestCase(1, 38, 273, -152, 599)]
+        [TestCase(2, 36, 235, 411, -434)]
+        [TestCase(3, 38, 322, 594, -173)]
+        public void SourceTownsPreserveOriginalOffsetsAndReachableDoors(int variant, int panels, int samples, int x, int y)
         {
             var world = WorldLayout.ForSkirmishScale(4, true);
             var entrance = new Position(1000, 1000);
-            const int step = ProceduralTerrain.Step;
-            int Cell(Position p) => world.ZCell(p.Z, step) * world.Columns(step) + world.XCell(p.X, step);
-            var streets = new HashSet<int>(GeneratedSettlementLayout.StreetCells(world, entrance, variant));
-            var claimed = new HashSet<int>(GeneratedSettlementLayout.CenterFootprint(world, entrance, SettlementKind.City, 0));
-            int gates = 0;
-            foreach (var piece in GeneratedSettlementLayout.Fortifications(entrance, variant, true))
-            {
-                bool gate = piece.Kind == ClassicStructureKind.Gate;
-                if (gate) gates++;
-                foreach (int i in GeneratedSettlementLayout.Footprint(world, step, piece.Position, piece.Span, piece.AlongZ))
-                {
-                    Assert.That(claimed.Add(i), Is.True);
-                    Assert.That(streets.Contains(i), Is.EqualTo(gate));
-                }
-            }
-            Assert.That(gates, Is.EqualTo(4));
             var hall = GeneratedSettlementLayout.CenterBuildingPosition(entrance);
-            Assert.That(claimed.Contains(Cell(new Position(hall.X + 9 * step, hall.Z + 9 * step))), Is.False);
-            for (int i = 0; i < ClassicResearch.ServiceCount; i++)
+            var barracks = GeneratedSettlementLayout.ServicePosition(entrance, 0, variant, true);
+            Assert.That(barracks.X - hall.X, Is.EqualTo((x - y) * 13));
+            Assert.That(barracks.Z - hall.Z, Is.EqualTo(-(x + y) * 13));
+            Assert.That(GeneratedSettlementLayout.StreetSamples(entrance, variant).Distinct().Count(), Is.EqualTo(samples));
+            var site = new SettlementSite(variant, entrance, SettlementKind.City, -1, false);
+            Assert.That(WorldMapValidator.HasCivicAccess(world, site, variant), Is.True);
+            var claimed = new HashSet<int>(GeneratedSettlementLayout.CenterFootprint(world, entrance, site.Kind, variant));
+            var ring = GeneratedSettlementLayout.Fortifications(entrance, variant, true).ToArray();
+            Assert.That(ring.Length, Is.EqualTo(panels));
+            Assert.That(ring.Count(p => p.Kind == ClassicStructureKind.Gate), Is.EqualTo(4));
+            foreach (var piece in ring)
             {
-                var anchor = GeneratedSettlementLayout.ServicePosition(entrance, i, variant, true);
-                var door = GeneratedSettlementLayout.ServiceEntrance(world, entrance, anchor, i);
-                Assert.That(streets.Contains(Cell(door)), Is.True);
-                foreach (int cell in GeneratedSettlementLayout.BuildingReservation(world, anchor, GeneratedSettlementLayout.ServiceRadiusX(i), 1))
-                {
-                    Assert.That(claimed.Add(cell), Is.True);
-                    Assert.That(streets.Contains(cell), Is.False);
-                }
+                var cells = piece.Cells(world, entrance);
+                Assert.That(cells, Is.Not.Empty);
+                foreach (int i in cells) Assert.That(claimed.Add(i), Is.True);
             }
+            for (int i = 0; i < ClassicResearch.ServiceCount; i++)
+                foreach (int cell in GeneratedSettlementLayout.ServiceCells(world, entrance, variant, i))
+                    Assert.That(claimed.Add(cell), Is.True);
+            const int step = NavigationGrid.CellSize;
             for (int i = 0; i < Match.StartingUnitsPerFaction; i++)
-                Assert.That(claimed.Contains(Cell(GeneratedSettlementLayout.StartingPosition(entrance, i))), Is.False);
+            {
+                var point = GeneratedSettlementLayout.StartingPosition(entrance, i);
+                Assert.That(claimed.Contains(world.ZCell(point.Z,step)*world.Columns(step)+world.XCell(point.X,step)), Is.False);
+            }
+        }
+
+        [TestCase(0, "ghouse1")]
+        [TestCase(1, "rhouse06")]
+        public void SourceVillagesKeepFourDistinctHouses(int id, string first)
+        {
+            var world = WorldLayout.ForSkirmishScale(4, true);
+            var site = new SettlementSite(id, new Position(1000, 1000), SettlementKind.Village, -1, false);
+            Assert.That(GeneratedSettlementLayout.VillageHouseClass(id, 0), Is.EqualTo(first));
+            Assert.That(GeneratedSettlementLayout.CenterFootprint(world, site.Position, site.Kind, id).Distinct().Count(), Is.EqualTo(45));
+            Assert.That(WorldMapValidator.HasSettlementEntranceAccess(world, site), Is.True);
+        }
+
+        [Test]
+        public void GeneratedTownSourceClassesFollowPlayerCivilizations()
+        {
+            var options = new ClassicMatchOptions(new[]{Civilization.Roman, Civilization.Gaul},
+                disableWildlife:true, disableRuins:true, disableStonehenge:true);
+            var world = WorldLayout.ForSkirmishScale(4, true, options);
+            Assert.That(WorldMapGeneration.TryGenerate(world,1729,MapFamily.Continent,ForestDensity.Normal,
+                SettlementDensity.Classic,5,4,out var generated,out _,players:2,plannedStarts:true), Is.True);
+            using var match = new Match(navigation:generated.Roads.CreateClassicNavigation(),terrain:generated.Terrain,
+                classicRules:true,matchOptions:options,generatedRoads:generated.Roads);
+            for (int f = 0; f < 2; f++)
+            {
+                int home = match.HomeSettlement(f);
+                var parts = Enumerable.Range(0,match.StructureCount).Select(match.StructureAt)
+                    .Where(s => s.Site == home && s.TownSourceClass != null).ToArray();
+                Assert.That(parts.Count(s => s.Kind == ClassicStructureKind.Gate), Is.EqualTo(4));
+                Assert.That(parts.All(s => s.TownSourceClass[0] == (f == 0 ? 'r' : 'g')), Is.True);
+                foreach (var part in parts.Where(s => (uint)s.Kind < ClassicResearch.ServiceCount))
+                    Assert.That(match.TryGeneratedServiceEntrance(part.Id, out _), Is.True);
+            }
         }
 
         [Test]

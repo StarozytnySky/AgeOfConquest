@@ -202,8 +202,11 @@ namespace Aoc.Prototype
         internal long ShadowResidentBytes => shadowPack?.ResidentBytes ?? 0;
         internal int CompactShadowAtlases => shadowPack?.SingleChannelCount ?? 0;
         internal float VisualScale { get; set; } = 1f;
-        private readonly bool generatedCourts;
+        private readonly bool generatedCourts, sourceCourts;
+        // A 45 degree camera projects the two rotated axes onto one source pixel.
+        private float SourcePixels => 1000f / (1.41421356f * GeneratedSettlementLayout.SourceScale * VisualScale);
         private float CourtPixels(SettlementKind kind) =>
+            sourceCourts && Match.IsTownHall(kind) ? SourcePixels :
             generatedCourts && Match.IsTownHall(kind) ? EffectivePixelsPerUnit / .64f : EffectivePixelsPerUnit;
 
         private float EffectivePixelsPerUnit => local.PixelsPerUnit / VisualScale;
@@ -235,6 +238,7 @@ namespace Aoc.Prototype
         /// <summary>Load the original asset pack; failure allows the existing legacy buildings to remain visible.</summary>
         public ClassicSettlementRenderer(Match match, bool useLocal = false, bool compactShadows = true)
         {
+            sourceCourts = match.World.ClassicTowns;
             generatedCourts = match.UsesGeneratedSettlementLayout && match.StructuresEnabled;
             Shader shader = Resources.Load<Shader>("AocClassicSprite");
             Texture2D texture = Resources.Load<Texture2D>("AocClassicSettlements");
@@ -399,7 +403,7 @@ namespace Aoc.Prototype
                     }
                     else if (match.UsesGeneratedSettlementLayout)
                     {
-                        // Only the existing local building atlas is reused; all positions are independently generated.
+                        // Source courts select exact tower and house variants from the local decoration atlas.
                         nativeBodies=LocalClassicArchitecturePack.TryLoadNativeDecor(match.Environment.Season,false);
                         if (nativeBodies!=null)
                         {
@@ -417,6 +421,13 @@ namespace Aoc.Prototype
                             }
                             nativeVillageSlots=new int[match.SettlementCount]; Array.Fill(nativeVillageSlots,-1);
                             nativeTowerSlots=new int[match.StructureCount]; Array.Fill(nativeTowerSlots,-1);
+                            if (sourceCourts)
+                                for (int id = 0; id < match.StructureCount; id++)
+                                {
+                                    var tower = match.StructureAt(id);
+                                    if (tower.Kind == ClassicStructureKind.Tower && tower.TownSourceClass != null)
+                                        nativeTowerSlots[id] = nativeBodies.Find(tower.TownSourceClass);
+                                }
                             nativeStatic=BuildGeneratedVillageDecor(match);
                         }
                     }
@@ -742,14 +753,14 @@ namespace Aoc.Prototype
                 int slot = baseIndex + (nation >= 0 ? nation : nations[s.Site]);
                 Vector3 center = new Vector3(s.Position.X/1000f,chunks.GroundHeight(s.Position),s.Position.Z/1000f);
                 var entry = local.At(slot);
-                cards[count] = entry.Matrix(center+Vector3.up*bodyLift,camera,EffectivePixelsPerUnit);
+                cards[count] = entry.Matrix(center+Vector3.up*bodyLift,camera,sourceCourts ? SourcePixels : EffectivePixelsPerUnit);
                 frames[count] = entry.Frame(local.Width,local.Height);
                 RegisterBuildingCard(i,-1,cards[count],local.HitMask,frames[count]);
                 Color tint = ClassicPlayerColors.At(match,match.StructureOwner(i));
                 tints[count++] = new Vector4(tint.r,tint.g,tint.b,EconomicBuildingTint(BuildingTintAlpha(i,-1),match.SettlementAt(s.Site)));
                 if (shadowAtlas != null && camera.transform.forward.y < -.05f)
                 {
-                    shadowCards[shadows] = LocalClassicShadowPack.GroundMatrix(shadowAtlas.Data.entries[slot],center+Vector3.up*.025f,camera,EffectivePixelsPerUnit);
+                    shadowCards[shadows] = LocalClassicShadowPack.GroundMatrix(shadowAtlas.Data.entries[slot],center+Vector3.up*.025f,camera,sourceCourts ? SourcePixels : EffectivePixelsPerUnit);
                     shadowFrames[shadows++] = shadowAtlas.Frames[slot];
                 }
                 if (count == Capacity) { FlushFortifications(camera,depthScale,count,shadows); count = shadows = 0; }
@@ -819,13 +830,7 @@ namespace Aoc.Prototype
                 int slot = match.TryGetNativeStructureSource(i,out var source) ? NativeWorldAssembly.NativeWallSlot(source.Source.ClassName)
                     : gate ? LongGateIndex(nations[s.Site],s.GeneratedAlongZ?axisZ:axisX) :
                         ShortWallIndex(nations[s.Site],s.GeneratedAlongZ?axisZ:axisX);
-                if (match.World.ClassicTowns && !gate && s.GeneratedSpan>0)
-                {
-                    Position hall=GeneratedSettlementLayout.CenterBuildingPosition(match.SettlementAt(s.Site).Position);
-                    int dx=s.Position.X-hall.X,dz=s.Position.Z-hall.Z;
-                    if (Math.Abs(dx)>=12000 && Math.Abs(dz)>=12000)
-                        slot=ShortWallIndex(nations[s.Site],Math.Sign(dx)==Math.Sign(dz)?axisX-axisZ:axisX+axisZ);
-                }
+                if (s.TownSourceClass != null) slot = NativeWorldAssembly.NativeWallSlot(s.TownSourceClass);
                 if (slot<0) continue;
                 Vector3 center = new Vector3(s.Position.X/1000f,chunks.GroundHeight(s.Position),s.Position.Z/1000f);
                 Color tint = ClassicPlayerColors.At(match,match.StructureOwner(i));
@@ -843,7 +848,7 @@ namespace Aoc.Prototype
                     float opening = panel ? GatePanelOpening(s.GateOpen,s.GateTransitionTick,match.Tick) : 0f;
                     bool gallic = slot < 16;
                     if (panel && !GateLayerVisible(opening >= 1f,entry.layerIndex,gallic)) continue;
-                    cards[count] = entry.Matrix(center+Vector3.up*bodyLift,camera,EffectivePixelsPerUnit,wallBodies.IsLayered);
+                    cards[count] = entry.Matrix(center+Vector3.up*bodyLift,camera,sourceCourts ? SourcePixels : EffectivePixelsPerUnit,wallBodies.IsLayered);
                     if (panel)
                     {
                         if (gallic) cards[count] = GallicGatePanelMatrix(cards[count],camera.transform.up,opening);
@@ -856,7 +861,7 @@ namespace Aoc.Prototype
                 if (camera.transform.forward.y < -.05f)
                 {
                     var se = wallSilhouettes.At(slot);
-                    shadowCards[shadows] = se.GroundMatrix(center+Vector3.up*.025f,camera,EffectivePixelsPerUnit);
+                    shadowCards[shadows] = se.GroundMatrix(center+Vector3.up*.025f,camera,sourceCourts ? SourcePixels : EffectivePixelsPerUnit);
                     shadowFrames[shadows++] = se.Frame(wallSilhouettes.Width,wallSilhouettes.Height);
                 }
                 if (count == Capacity) { FlushDirectionalWalls(camera,depthScale,count,shadows); count = shadows = 0; }
@@ -896,15 +901,10 @@ namespace Aoc.Prototype
                 int slot = match.TryGetNativeStructureSource(i,out var source)
                     ? LocalClassicArchitecturePack.NativeServiceSlot(source.Source.ClassName)
                     : LocalClassicArchitecturePack.ServiceSlot(s.Kind,nations[s.Site]);
-                if (generatedCourts && match.World.ClassicTowns)
-                {
-                    bool second = (s.Site & 2) != 0;
-                    if (slot == 3 && second) slot = 10; // Gallic arena facing the lower court.
-                    if (slot == 7 && !second) slot = 11; // Roman tavern on the upper street.
-                }
+                if (s.TownSourceClass != null) slot = LocalClassicArchitecturePack.NativeServiceSlot(s.TownSourceClass);
                 if (slot < 0) continue;
                 // Shared scale for every layer, shadow and registered picking matrix.
-                float servicePixels = generatedCourts ? EffectivePixelsPerUnit / .56f : EffectivePixelsPerUnit;
+                float servicePixels = sourceCourts ? SourcePixels : generatedCourts ? EffectivePixelsPerUnit / .56f : EffectivePixelsPerUnit;
                 int layers = LocalClassicArchitecturePack.ServiceLayerCount(slot);
                 if (count + layers > Capacity || shadows == Capacity)
                 {
@@ -1031,13 +1031,19 @@ namespace Aoc.Prototype
                 int center=nativeBodies.Find(nations[site]==1?"rvillage":"gvillage");
                 if (center<0) continue; // Retain the existing composite village fallback.
                 var keys=nations[site]==1?roman:gaul;
+                if (sourceCourts)
+                {
+                    keys = new string[4];
+                    for (int wing = 0; wing < keys.Length; wing++)
+                        keys[wing] = GeneratedSettlementLayout.VillageHouseClass(site, wing);
+                }
                 bool complete=true;
                 foreach (string key in keys) if (nativeBodies.Find(key)<0) { complete=false; break; }
                 if (!complete) continue;
                 nativeVillageSlots[site]=center;
                 for (int i=0;i<keys.Length;i++)
                 {
-                    string key=keys[(i+site)%keys.Length];
+                    string key=keys[sourceCourts ? i : (i+site)%keys.Length];
                     Position p=GeneratedSettlementLayout.VillageHousePosition(state.Position,i,site,match.World.ClassicTowns);
                     int chunk=match.World.ChunkAt(p);
                     if (chunk<0) continue;
@@ -1132,8 +1138,10 @@ namespace Aoc.Prototype
             {
                 var pack = vegetation ? nativeVegetation : motion ? nativeMotion : nativeBodies;
                 var center=new Vector3(position.X/1000f,chunks.GroundHeight(position),position.Z/1000f);
+                float density = sourceCourts && siteId >= 0 ? 1000f / (1.41421356f * GeneratedSettlementLayout.VillageScale * VisualScale) :
+                    sourceCourts && structureId >= 0 ? SourcePixels : 0f;
                 var entry=pack.At(body);
-                cards[count]=entry.Matrix(center+Vector3.up*bodyLift,camera,pack.PixelsPerUnit / VisualScale);
+                cards[count]=entry.Matrix(center+Vector3.up*bodyLift,camera,density > 0 ? density : pack.PixelsPerUnit / VisualScale);
                 frames[count]=entry.Frame(pack.Width,pack.Height);
                 if (structureId >= 0 || siteId >= 0)
                 {
@@ -1146,7 +1154,7 @@ namespace Aoc.Prototype
                 if (shadow >= 0 && nativeShadowMaterial != null && camera.transform.forward.y < -.05f)
                 {
                     var se=nativeShadows.At(shadow);
-                    shadowCards[shadows]=se.GroundMatrix(center+Vector3.up*.025f,camera,nativeShadows.PixelsPerUnit / VisualScale);
+                    shadowCards[shadows]=se.GroundMatrix(center+Vector3.up*.025f,camera,density > 0 ? density : nativeShadows.PixelsPerUnit / VisualScale);
                     shadowFrames[shadows++]=se.Frame(nativeShadows.Width,nativeShadows.Height);
                 }
                 VisibleNativeDecorCount++;
