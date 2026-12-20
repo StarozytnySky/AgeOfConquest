@@ -3,7 +3,7 @@ using System.Collections.Generic;
 namespace Aoc.Simulation
 {
     /// <summary>
-    /// Age of Conquest AI – full map vision, recruitment, city management, coordinated armies.
+    /// Age of Conquest AI – coordinated armies, build-up before attack, no suicide on Teutons.
     /// </summary>
     public sealed partial class Match
     {
@@ -48,16 +48,13 @@ namespace Aoc.Simulation
             return p;
         }
 
-        /// <summary>Recruit units and manage settlements even when the army is empty.</summary>
         private void PlanAiRecruitmentAndEconomy(int faction)
         {
             var profile = ClassicAiProfile.For(aiDifficulties[faction]);
             if (IsEliminated(faction)) return;
 
-            // Economy / city management (supply, population, food)
             PlanAiSettlementEconomy(faction);
 
-            // Count living military
             int military = 0;
             int heroes = 0;
             for (int i = 0; i < units.Count; i++)
@@ -68,24 +65,21 @@ namespace Aoc.Simulation
                 else if (ClassicCombat.CanAttack(u.ClassId)) military++;
             }
 
-            // Desired army size scales with difficulty
             int desiredMilitary = profile.MaxAttentionPoints switch
             {
-                <= 2 => 8,    // Easy
-                <= 4 => 16,   // Normal
-                <= 9 => 28,   // Hard
-                _ => 40       // Expert
+                <= 2 => 10,
+                <= 4 => 18,
+                <= 9 => 30,
+                _ => 42
             };
             int desiredHeroes = profile.MaxAttentionPoints >= 8 ? 2 : 1;
 
-            // Recruit hero if missing
             if (heroes < desiredHeroes)
             {
                 int site = FindAiRecruitmentSite(faction, ClassicUnitClass.Hero);
                 if (site >= 0) QueueRecruit(faction, site, ClassicUnitClass.Hero);
             }
 
-            // Recruit basic military
             if (military < desiredMilitary)
             {
                 ClassicUnitClass wanted = NationOf(faction) == Civilization.Gaul
@@ -100,12 +94,11 @@ namespace Aoc.Simulation
         {
             if (IsEliminated(faction)) return;
 
-            // Always handle recruitment and cities first
             PlanAiRecruitmentAndEconomy(faction);
 
             var profile = ClassicAiProfile.For(aiDifficulties[faction]);
 
-            // Form groups from existing units
+            // Form groups tightly around heroes
             var free = new List<int>();
             var heroes = new List<int>();
             for (int i = 0; i < units.Count; i++)
@@ -124,7 +117,7 @@ namespace Aoc.Simulation
                 var members = new List<int> { h };
                 for (int k = free.Count - 1; k >= 0; k--)
                 {
-                    if (TryGetUnit(free[k], out var u) && u.Position.DistanceSquared(hero.Position) < 10000L * 10000L)
+                    if (TryGetUnit(free[k], out var u) && u.Position.DistanceSquared(hero.Position) < 6000L * 6000L)
                     {
                         members.Add(free[k]);
                         free.RemoveAt(k);
@@ -132,15 +125,18 @@ namespace Aoc.Simulation
                 }
                 groups.Add(new NewAiGroup { Hero = h, Units = members, Power = NewAiPower(members), Center = hero.Position });
             }
-            if (free.Count >= 4)
+            // Only form a loose group if many free units remain and no hero is available
+            if (heroes.Count == 0 && free.Count >= 8)
                 groups.Add(new NewAiGroup { Hero = -1, Units = free, Power = NewAiPower(free), Center = TryGetUnit(free[0], out var f) ? f.Position : default });
 
-            if (groups.Count == 0) return; // nothing to command yet
+            if (groups.Count == 0) return;
 
-            // Goals – full map vision
+            int totalPower = 0;
+            foreach (var g in groups) totalPower += g.Power;
+
             var goals = new List<NewAiGoal>();
 
-            // Defense
+            // Defense – always high priority
             for (int s = 0; s < settlements.Count; s++)
             {
                 if (settlements[s].Owner != faction) continue;
@@ -149,15 +145,15 @@ namespace Aoc.Simulation
                 {
                     var u = units[i];
                     if (!u.OnField || !IsHostile(faction, u.Faction) || !ClassicCombat.CanAttack(u.ClassId)) continue;
-                    if (u.Position.DistanceSquared(settlements[s].Position) > 16000L * 16000L) continue;
+                    if (u.Position.DistanceSquared(settlements[s].Position) > 14000L * 14000L) continue;
                     tPower += 18;
                     if (threat < 0) threat = u.Id;
                 }
                 if (threat >= 0)
-                    goals.Add(new NewAiGoal { Site = s, IsThreat = true, ThreatUnit = threat, Priority = 1500 + tPower, MinPower = tPower + 20, Position = settlements[s].Position });
+                    goals.Add(new NewAiGoal { Site = s, IsThreat = true, ThreatUnit = threat, Priority = 2000 + tPower, MinPower = System.Math.Max(30, tPower / 2), Position = settlements[s].Position });
             }
 
-            // Settlements
+            // Settlements – prefer neutrals and weak targets early
             for (int s = 0; s < settlements.Count; s++)
             {
                 var site = settlements[s];
@@ -166,29 +162,36 @@ namespace Aoc.Simulation
                 bool neutral = site.Owner < 0;
                 if (!enemy && !neutral) continue;
                 bool town = IsTownHall(site.Kind);
-                long prio = town ? 1000 : (site.Kind == SettlementKind.Village ? 400 : 550);
-                if (enemy) prio += 400;
+                long prio = town ? 800 : (site.Kind == SettlementKind.Village ? 500 : 450);
+                if (neutral) prio += 200;
+                if (enemy) prio += 150;
                 long dist = long.MaxValue;
                 foreach (var g in groups) dist = System.Math.Min(dist, g.Center.DistanceSquared(site.Position));
-                prio -= dist / 300000;
-                goals.Add(new NewAiGoal { Site = s, Priority = prio, MinPower = town ? 35 : 12, Position = site.Position });
+                prio -= dist / 400000;
+                int minP = town ? 80 : (site.Kind == SettlementKind.Village ? 25 : 40);
+                goals.Add(new NewAiGoal { Site = s, Priority = prio, MinPower = minP, Position = site.Position });
             }
 
-            // Teutons
-            for (int c = 0; c < TeutonCampCount; c++)
+            // Teuton camps – only when army is reasonably strong, high required power
+            if (totalPower >= 120)
             {
-                var camp = TeutonCampAt(c);
-                if (camp.Owner == faction) continue;
-                long prio = 700;
-                long dist = long.MaxValue;
-                foreach (var g in groups) dist = System.Math.Min(dist, g.Center.DistanceSquared(camp.Position));
-                prio -= dist / 300000;
-                goals.Add(new NewAiGoal { TeutonCamp = c, Priority = prio, MinPower = 20, Position = camp.Position });
+                for (int c = 0; c < TeutonCampCount; c++)
+                {
+                    var camp = TeutonCampAt(c);
+                    if (camp.Owner == faction) continue;
+                    int troopEstimate = TeutonTroopCount(c);
+                    int required = System.Math.Max(90, troopEstimate * 22);
+                    long prio = 350; // lower than settlements until strong
+                    long dist = long.MaxValue;
+                    foreach (var g in groups) dist = System.Math.Min(dist, g.Center.DistanceSquared(camp.Position));
+                    prio -= dist / 500000;
+                    goals.Add(new NewAiGoal { TeutonCamp = c, Priority = prio, MinPower = required, Position = camp.Position });
+                }
             }
 
             if (goals.Count == 0) return;
 
-            float scale = profile.MaxAttentionPoints switch { <= 2 => 0.8f, <= 4 => 1f, <= 9 => 1.2f, _ => 1.4f };
+            float scale = profile.MaxAttentionPoints switch { <= 2 => 0.7f, <= 4 => 1f, <= 9 => 1.1f, _ => 1.25f };
             for (int i = 0; i < goals.Count; i++)
             {
                 var g = goals[i];
@@ -198,20 +201,25 @@ namespace Aoc.Simulation
             goals.Sort((a, b) => b.Priority.CompareTo(a.Priority));
 
             var used = new HashSet<int>();
-            int maxGoals = System.Math.Max(1, profile.MaxAttentionPoints / 2);
+            int maxGoals = System.Math.Max(1, profile.MaxAttentionPoints / 3);
             int assigned = 0;
+
             foreach (var goal in goals)
             {
                 if (assigned >= maxGoals) break;
+
                 NewAiGroup? best = null;
                 foreach (var g in groups)
                 {
                     int key = g.Hero >= 0 ? g.Hero : (g.Units.Count > 0 ? g.Units[0] : -1);
-                    if (key < 0 || used.Contains(key) || g.Power < goal.MinPower * 3 / 10) continue;
+                    if (key < 0 || used.Contains(key)) continue;
+                    // Require the group to meet the minimum power (no more 30% suicide threshold)
+                    if (g.Power < goal.MinPower) continue;
                     best = g;
                     break;
                 }
                 if (best == null) continue;
+
                 int assignedKey = best.Value.Hero >= 0 ? best.Value.Hero : best.Value.Units[0];
                 used.Add(assignedKey);
                 assigned++;
