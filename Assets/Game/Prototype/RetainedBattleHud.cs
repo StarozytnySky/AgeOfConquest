@@ -172,6 +172,78 @@ namespace Aoc.Prototype
             if (!string.IsNullOrEmpty(text)) Label(new Rect(rect.x+5,rect.y+2,Mathf.Max(0,rect.width-10),Mathf.Min(24,rect.height)),text);
         }
 
+        // A shared outline pair per source crop. Owner changes only retint the inner layer.
+        private readonly Dictionary<(Texture2D atlas,Rect uv),(Texture2D outer,Texture2D inner)> overviewMasks =
+            new Dictionary<(Texture2D,Rect),(Texture2D,Texture2D)>();
+        private const int Stamp = 64, Inset = 6;
+
+        /// <summary>Rasterize the atlas alpha at a fixed resolution, with a transparent gutter.</summary>
+        internal static int[] OverviewDistances(ClassicBuildingHitMask mask,Rect uv,float aspect)
+        {
+            var field = new int[Stamp * Stamp];
+            Array.Fill(field, 255);
+            float width = (Stamp-2*Inset)*Mathf.Min(1f,aspect);
+            float height = width/aspect;
+            var frame = new Vector4(uv.x,uv.y,uv.width,uv.height);
+            for (int y=Inset;y<Stamp-Inset;y++)
+                for (int x=Inset;x<Stamp-Inset;x++)
+                {
+                    float u=(x+.5f-Stamp*.5f)/width+.5f, v=(y+.5f-Stamp*.5f)/height+.5f;
+                    if (u>=0 && u<1 && v>=0 && v<1 && mask.Contains(frame,new Vector2(u,v)))
+                        field[y*Stamp+x]=0;
+                }
+            // Two chamfer passes approximate Euclidean distance in thirds of a pixel.
+            for (int direction=1;direction>=-1;direction-=2)
+                for (int k=Stamp+1;k<field.Length-Stamp-1;k++)
+                {
+                    int i=direction>0?k:field.Length-1-k;
+                    if (i%Stamp==0 || i%Stamp==Stamp-1) continue;
+                    int row=i-Stamp*direction;
+                    int axial=Math.Min(field[i-direction],field[row])+3;
+                    int diagonal=Math.Min(field[row-1],field[row+1])+4;
+                    field[i]=Math.Min(field[i],Math.Min(axial,diagonal));
+                }
+            return field;
+        }
+
+        private static Texture2D OverviewLayer(int[] field,int reach)
+        {
+            var pixels=new Color32[field.Length];
+            for (int i=0;i<field.Length;i++)
+                pixels[i]=new Color32(255,255,255,(byte)Mathf.Clamp((reach-field[i])*85,0,255));
+            var texture=new Texture2D(Stamp,Stamp,TextureFormat.RGBA32,false)
+                { name="Overview silhouette",filterMode=FilterMode.Bilinear,wrapMode=TextureWrapMode.Clamp };
+            texture.SetPixels32(pixels);
+            texture.Apply(false,true);
+            return texture;
+        }
+
+        /// <summary>Draw the same cropped building with a dark keyline and a team-colored rim.</summary>
+        internal void OverviewIcon(Rect rect,Texture2D atlas,Rect uv,float aspect,ClassicBuildingHitMask mask,
+            Color owner,bool selected,bool current=true)
+        {
+            if (atlas==null || aspect<=0) return;
+            if (mask==null)
+            {
+                StrategicMarker(rect,owner,null,selected,true);
+                AtlasIcon(rect,atlas,uv,aspect);
+                return;
+            }
+            if (!overviewMasks.TryGetValue((atlas,uv),out var layers))
+            {
+                int[] distance=OverviewDistances(mask,uv,aspect);
+                layers=(OverviewLayer(distance,17),OverviewLayer(distance,10));
+                overviewMasks.Add((atlas,uv),layers);
+            }
+            var full=new Rect(0,0,1,1);
+            DrawImage(rect,layers.outer,full,true,selected ? Color.white : new Color(.035f,.028f,.018f));
+            DrawImage(rect,layers.inner,full,true,owner);
+            float size=rect.width*(Stamp-2*Inset)/Stamp;
+            float w=size*Mathf.Min(1f,aspect),h=w/aspect;
+            DrawImage(new Rect(rect.center.x-w*.5f,rect.center.y-h*.5f,w,h),atlas,uv,true,
+                current ? Color.white : new Color(.65f,.65f,.65f));
+        }
+
         /// <summary>Draw a distinct compact settlement marker without using the tactical hit proxy.</summary>
         public void StrategicMarker(Rect rect, Color color, Texture2D portrait, bool selected, bool transparent = false)
         {
@@ -351,6 +423,12 @@ namespace Aoc.Prototype
         /// <summary>Destroy only the runtime HUD resources.</summary>
         public void Dispose()
         {
+            foreach (var pair in overviewMasks.Values)
+            {
+                UnityEngine.Object.Destroy(pair.outer);
+                UnityEngine.Object.Destroy(pair.inner);
+            }
+            overviewMasks.Clear();
             if (host != null)
             {
                 host.SetActive(false);

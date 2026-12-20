@@ -64,6 +64,9 @@ namespace Aoc.Simulation
                 density == SettlementDensity.Dense ? normal * 11 / 8 : normal;
             return Math.Min(MaximumCount, Math.Max(players * 2 + 3, desired));
         }
+        /// <summary>Budget one food village per five neutral holdings, keeping all required island reservations.</summary>
+        internal static int FoodVillageTarget(int neutral, int reserved) => Math.Max(reserved, (neutral + 4) / 5);
+
         public bool ReachedTarget => Count == RequestedCount;
 
         /// <summary>Expose authored sites without applying the procedural count or separation rules.</summary>
@@ -329,6 +332,9 @@ namespace Aoc.Simulation
                 Candidate c=candidates[i]; c.HomeSide=NearestHome(c.Position,c.Region);candidates[i]=c;
             }
             // Keep the open town layout. Smaller holdings can occupy the remaining dry gaps.
+            // Food reservations already cover every inhabited land component.
+            int foodCount = reserved.Count, tradeCount = 0;
+            int foodTarget = FoodVillageTarget(target - players, foodCount);
             int primary = automatic ? Math.Min(target, Math.Max(players + 3, (target + 1) / 2)) : target;
             Fill(primary, false);
             if (automatic && sites.Count < target)
@@ -357,17 +363,12 @@ namespace Aoc.Simulation
                 {
                     int neutral = sites.Count - players - reserved.Count + 1;
                     SettlementKind kind = NeutralKind(neutral, target - players);
-                    if (smallOnly && neutral > 2)
-                    {
-                        // Alternate food villages with the two trade roles.
-                        kind = (neutral % 4) switch
-                        {
-                            1 => SettlementKind.GallicOutpost,
-                            3 => SettlementKind.RomanOutpost,
-                            _ => SettlementKind.Village
-                        };
-                    }
-                    if (Match.IsTownHall(kind) && PlanningCapacity(terrain.World) < 16) kind = SettlementKind.Village;
+                    bool townSlot = !smallOnly && Match.IsTownHall(kind) && PlanningCapacity(terrain.World) >= 16;
+                    // Explicit counts also use the role mix, but retain their exact placement requirement.
+                    bool foodDue = neutral > 2 && foodCount < foodTarget &&
+                        (sites.Count - players + 1) * foodTarget > foodCount * (target - players);
+                    kind = townSlot ? SettlementKind.Fortress : foodDue ? SettlementKind.Village :
+                        (tradeCount & 1) == 0 ? SettlementKind.GallicOutpost : SettlementKind.RomanOutpost;
                     int best = -1;
                     for (int pass = 0; pass < 2; pass++)
                     {
@@ -383,10 +384,12 @@ namespace Aoc.Simulation
                             if (score > scoreBest) { scoreBest = score; best = i; }
                         }
                         if (best >= 0 || !town) break;
-                        kind = SettlementKind.Village;
+                        kind = (tradeCount & 1) == 0 ? SettlementKind.GallicOutpost : SettlementKind.RomanOutpost;
                     }
                     if (best < 0) break;
                     var chosen = candidates[best];
+                    if (kind == SettlementKind.Village) foodCount++;
+                    else if (!Match.IsTownHall(kind)) tradeCount++;
                     Append(chosen.Position, kind, -1);
                     homeNeutralCount[chosen.HomeSide]++;
                     Claim(chosen.Position, kind, true, smallOnly);

@@ -129,25 +129,38 @@ namespace Aoc.Prototype
         }
 
         private float StrategicMarkerRadius(SettlementKind kind) =>
-            (Match.IsTownHall(kind)?15f:11f)*BattleLayout.Scale;
+            (Match.IsTownHall(kind) ? 10f : kind == SettlementKind.Village ? 11f : 15f) *
+            Mathf.Clamp(BattleLayout.Scale, .85f, 1.65f);
 
         /// <summary>Draw an overview marker around the actual settlement center, never a territory label.</summary>
         private void DrawStrategicSiteMarker(ClassicBattleLayout layout,int site,SettlementState state,bool current)
         {
-            Vector3 p=view.WorldToScreenPoint(ToWorld(state.Position));
+            Vector3 p=view.WorldToScreenPoint(ToWorld(ClassicSettlementRenderer.CenterVisualPosition(match,state)));
             Vector2 point=layout.PanelPoint(new Vector2(p.x,p.y));
             if (p.z<=0 || point.y<layout.Top.yMax || point.y>=layout.Bottom.yMin || point.x<0 || point.x>=layout.Width) return;
             float radius=StrategicMarkerRadius(state.Kind);
             Rect rect=new Rect(point.x-radius,point.y-radius,radius*2,radius*2);
             Color owner=current && state.Owner>=0 ? ClassicPlayerColors.At(match,state.Owner) : Color.black;
-            bool detailed=classicSettlements!=null && classicSettlements.HasSiteCard(site);
-            battleHud.StrategicMarker(rect,owner,null,selectedSettlement==site || FlashingHolderSite==site,detailed);
-            if (detailed) return;
+            bool selected=selectedSettlement==site || FlashingHolderSite==site;
+            if (state.Kind==SettlementKind.Shipyard)
+            {
+                var clip=spriteRenderer?.OverviewPort(match,state.Owner);
+                if (clip!=null && clip.Frames.Length>0)
+                {
+                    var f=clip.Frames[0];
+                    var e=clip.Data.entries[0];
+                    battleHud.OverviewIcon(rect,clip.Texture,new Rect(f.x,f.y,f.z,f.w),
+                        e.width/(float)e.height,clip.HitMask,owner,selected,current);
+                    return;
+                }
+            }
             if (classicSettlements!=null && classicSettlements.TryStrategicSiteArt(site,state.Kind,out Texture2D texture,out Rect uv,out float aspect))
-                battleHud.AtlasIcon(new Rect(rect.x+2,rect.y+2,Mathf.Max(1,rect.width-4),Mathf.Max(1,rect.height-4)),texture,uv,aspect);
-            else
-                battleHud.Icon(new Rect(rect.x+2,rect.y+2,Mathf.Max(1,rect.width-4),Mathf.Max(1,rect.height-4)),
-                    localHud?.Get("portrait-"+SettlementPortraitKey(state)));
+            {
+                battleHud.OverviewIcon(rect,texture,uv,aspect,classicSettlements.OverviewMask(texture),owner,selected,current);
+                return;
+            }
+            bool detailed=classicSettlements?.HasSiteCard(site)==true;
+            battleHud.StrategicMarker(rect,owner,detailed?null:localHud?.Get("portrait-"+SettlementPortraitKey(state)),selected,detailed);
         }
 
         /// <summary>Draw all authored cave endpoints on the overview and emphasize the directed linked exit on hover.</summary>
@@ -186,9 +199,10 @@ namespace Aoc.Prototype
                 if (p.z<=0 || !area.Contains(center)) continue;
                 float size=radius*(i==hovered || i==linked ? 1.4f : 1f);
                 Rect rect=new Rect(center.x-size,center.y-size,2*size,2*size);
-                battleHud.StrategicMarker(rect,i==linked?Color.cyan:i==hovered?Color.white:Color.gray,null,i==hovered);
+                Color rim=i==linked?Color.cyan:i==hovered?Color.white:Color.black;
                 if (classicSettlements!=null && classicSettlements.TryCaveArt(cave.Facing,out var texture,out Rect uv,out float aspect))
-                    battleHud.AtlasIcon(new Rect(rect.x+2,rect.y+2,Mathf.Max(1,rect.width-4),Mathf.Max(1,rect.height-4)),texture,uv,aspect);
+                    battleHud.OverviewIcon(rect,texture,uv,aspect,classicSettlements.OverviewMask(texture),rim,i==hovered);
+                else battleHud.StrategicMarker(rect,rim,null,i==hovered);
             }
         }
 
@@ -251,10 +265,10 @@ namespace Aoc.Prototype
                     if (p.z<=0 || !area.Contains(point)) continue;
                     float radius=11f*layout.Scale;
                     var rect=new Rect(point.x-radius,point.y-radius,radius*2,radius*2);
-                    battleHud.StrategicMarker(rect,camp.Owner>=0?ClassicPlayerColors.At(match,camp.Owner):Color.black,
-                        localHud?.Get("portrait-teuton-camp"),selectedTeutonCamp==i);
+                    Color rim=camp.Owner>=0?ClassicPlayerColors.At(match,camp.Owner):Color.black;
                     if (classicSettlements!=null && classicSettlements.TryCampArt(out var tex,out Rect uv,out float aspect))
-                        battleHud.AtlasIcon(new Rect(rect.x+2,rect.y+2,Mathf.Max(1,rect.width-4),Mathf.Max(1,rect.height-4)),tex,uv,aspect);
+                        battleHud.OverviewIcon(rect,tex,uv,aspect,classicSettlements.OverviewMask(tex),rim,selectedTeutonCamp==i);
+                    else battleHud.StrategicMarker(rect,rim,localHud?.Get("portrait-teuton-camp"),selectedTeutonCamp==i);
                 }
                 DrawStrategicCaves(layout,area);
                 DrawStrategicHunger(layout,area);

@@ -321,6 +321,15 @@ namespace Aoc.Tests
                 Assert.That(WorldSettlements.SkirmishTargetCount(world, density, 9, 2), Is.EqualTo(9));
         }
 
+        [TestCase(62,1,13)]
+        [TestCase(56,2,12)]
+        [TestCase(8,4,4)]
+        [TestCase(3,1,1)]
+        public void FoodBudgetRetainsEveryRequiredIslandVillage(int neutral,int reserved,int expected)
+        {
+            Assert.That(WorldSettlements.FoodVillageTarget(neutral,reserved), Is.EqualTo(expected));
+        }
+
         [Test]
         public void LargeContinentAddsAccessibleMinorSettlementsWithoutPadOverlap()
         {
@@ -343,6 +352,8 @@ namespace Aoc.Tests
                     Assert.That(GeneratedSettlementLayout.Separated(a.Position,a.Kind,b.Position,b.Kind), Is.True);
                 }
             }
+            int food = Enumerable.Range(2,sites.Count-2).Count(i => sites.At(i).Kind == SettlementKind.Village);
+            Assert.That(food, Is.InRange(1,13));
             Assert.That(roles, Does.Contain(SettlementKind.Village));
             Assert.That(roles, Does.Contain(SettlementKind.GallicOutpost));
             Assert.That(roles, Does.Contain(SettlementKind.RomanOutpost));

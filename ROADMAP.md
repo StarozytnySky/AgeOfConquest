@@ -1,5 +1,19 @@
 # Roadmap — Age of Conquest
 
+Version: 0.6.7.16.61.46 (based on .45)
+
+## .46 — Food supply and strategic overview
+
+| Task | Status |
+| --- | --- |
+| Planned skirmish roles | One food village per five neutral holdings rounded up, retaining at least one per inhabited region. Remaining minor sites alternate between Gallic and Roman outposts. Automatic and explicit totals preserved. Authored placement unchanged. |
+| Overview | Center icons and hit targets use the physical building location. Cached alpha outlines show a dark rim and the current owner. Remembered sites are dimmed. Full village assemblies remain in tactical view. Walls and services stay visible on the overview. |
+| Local art | Shipyards use supplemental port frames. Caves and camps use local crops. Missing artwork or alpha masks retain fallback markers. Smaller army diamonds and local overview land shading added. |
+| Checks | Independently sampled 28 alpha silhouettes and modeled three 64-site rosters. Example with eight players and two food reservations yields 12 villages instead of 30 at full placement. |
+| Pending | NUnit tests added. Unity, .NET and shader compilation unavailable. In-engine visibility, performance, actual seed distribution, food balance and visual comparison remain open. |
+
+## Previous release
+
 Version: 0.6.7.16.61.45 (based on .44)
 
 ## .45 — More villages and trade outposts

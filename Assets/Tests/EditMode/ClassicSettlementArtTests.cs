@@ -9,6 +9,21 @@ namespace Aoc.Tests
     /// <summary>Validate the founding-style identity and settlement atlas contract independently of capture rules.</summary>
     public sealed class ClassicSettlementArtTests
     {
+        [Test]
+        public void OverviewOutlineFollowsOnlyTheSelectedAtlasCrop()
+        {
+            var pixels = new Color32[8*4];
+            for (int y=0;y<4;y++)
+                for (int x=0;x<8;x++)
+                    if (x==1 || x>=4) pixels[y*8+x]=new Color32(255,255,255,255);
+            var mask = new ClassicBuildingHitMask(8,4,pixels);
+            var field = RetainedBattleHud.OverviewDistances(mask,new Rect(0,0,.5f,1),1);
+            Assert.That(field[32*64+25], Is.Zero);
+            Assert.That(field[32*64+32], Is.EqualTo(3));
+            Assert.That(field[32*64+55], Is.GreaterThan(17));
+            Assert.That(field[0], Is.GreaterThan(17));
+        }
+
         /// <summary>Home settlements keep their founding nation; neutral sites use stable ID parity.</summary>
         [TestCase(1,0,0)]
         [TestCase(2,1,1)]

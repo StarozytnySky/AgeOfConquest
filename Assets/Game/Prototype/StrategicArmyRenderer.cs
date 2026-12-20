@@ -98,7 +98,7 @@ namespace Aoc.Prototype
 
         /// <summary>Keep markers legible at distant zoom without per-unit geometry.</summary>
         private static float Radius(StrategicGroups.Group group, Camera camera) =>
-            (5f + Mathf.Min(6f, Mathf.Log(group.Count, 2f))) * (2f * camera.orthographicSize / Mathf.Max(1, camera.pixelHeight));
+            (2.3f + Mathf.Min(3.2f, .65f * Mathf.Log(group.Count, 2f))) * (2f * camera.orthographicSize / Mathf.Max(1, camera.pixelHeight));
 
         /// <summary>Append a camera-facing diamond with consistent winding and explicit normals.</summary>
         private void Quad(Vector3 center, float radius, Camera camera, int material, bool square = false)

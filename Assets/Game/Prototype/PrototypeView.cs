@@ -1995,7 +1995,8 @@ namespace Aoc.Prototype
                     continue;
                 }
                 if (!IsStrategicView && (classicSettlements?.HasSiteCard(i) == true || classicSettlements?.Handles(i) == true)) continue;
-                Vector3 center = ToWorld(site.Position);
+                Vector3 center = ToWorld(IsStrategicView && match.ClassicRules
+                    ? ClassicSettlementRenderer.CenterVisualPosition(match,site) : site.Position);
                 Vector3 screen = view.WorldToScreenPoint(center);
                 if (screen.z <= 0) continue;
                 float radius = IsStrategicView && match.ClassicRules ? StrategicMarkerRadius(site.Kind) :
@@ -2379,7 +2380,7 @@ namespace Aoc.Prototype
         {
             if (classicSettlements != null) classicSettlements.VisualScale = fidelitySpriteScale;
             chunkVisibility.SetArchitectureOverhang(IsStrategicView ? 0f : (classicSettlements?.PresentationOverhang ?? 0f));
-            chunkRenderer.Refresh(view);
+            chunkRenderer.Refresh(view,IsStrategicView && match != null && match.UsesGeneratedSettlementLayout);
         }
 
         private void RefreshViews()
@@ -3303,7 +3304,7 @@ namespace Aoc.Prototype
                 if (!match.TryGetKnownSettlement(0, i, out SettlementState s, out bool current)) continue;
                 if (!IsStrategicView && classicSettlements?.Handles(i) == true &&
                     (chunkRenderer == null || !chunkRenderer.IsVisible(s.Position))) continue;
-                Position labelPosition=!IsStrategicView && match.UsesGeneratedSettlementLayout && match.StructuresEnabled && s.Kind!=SettlementKind.Shipyard
+                Position labelPosition=match.UsesGeneratedSettlementLayout && match.StructuresEnabled && s.Kind!=SettlementKind.Shipyard
                     ? GeneratedSettlementLayout.CenterBuildingPosition(s.Position) : s.Position;
                 Vector3 center = ToWorld(labelPosition);
                 Vector3 anchor = !IsStrategicView && classicSettlements?.Handles(i) == true

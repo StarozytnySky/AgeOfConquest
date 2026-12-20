@@ -108,8 +108,18 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Stream nearest missing chunks under a frame budget; retain a bounded inactive LRU cache.</summary>
-        public void Refresh(Camera camera)
+        public void Refresh(Camera camera) => Refresh(camera,false);
+
+        private bool overviewLand;
+
+        internal void Refresh(Camera camera,bool overview)
         {
+            if (overviewLand != overview)
+            {
+                overviewLand=overview;
+                if (surfaceArt != null && surfaceArt.Material.HasProperty("_OverviewLand"))
+                    surfaceArt.Material.SetFloat("_OverviewLand",overview ? 1f : 0f);
+            }
             using var profile = StreamingMarker.Auto();
             visibility.Refresh(camera);
             budget.Begin(Time.frameCount); evictionBudget.Begin(Time.frameCount);

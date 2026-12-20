@@ -7,7 +7,7 @@ namespace Aoc.Simulation
     /// No authored map coordinates or original settlement templates are used.</summary>
     public static class GeneratedSettlementLayout
     {
-        public const int Version = 9;
+        public const int Version = 10;
         public const int PortClearanceCells = 3, PortSearchRadius = 42000;
         public const int TownPadCells = 11, VillagePadCells = 5;
         public const int WallRadiusCells = 8, GateSpanCells = 3;

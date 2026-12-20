@@ -23,6 +23,7 @@ Shader "AgeOfConquest/LocalClassicTerrain"
         _TexelDensity ("Source texels per world unit", Vector) = (32,23,0,0)
         _Grid ("Grid origin and inverse step", Vector) = (0,0,1,0)
         _GridSize ("Grid size and inverse", Vector) = (1,1,1,1)
+        _OverviewLand ("Generated overview land", Float) = 0
         _EnvironmentLight ("Environment light", Float) = 1
         _NativeLightPreview ("Experimental authored light", Float) = 0
         _NativeShorePreview ("Experimental authored shallow waves", Float) = 0
@@ -63,6 +64,7 @@ Shader "AgeOfConquest/LocalClassicTerrain"
             TEXTURE2D(_Corners); SAMPLER(sampler_Corners);
             TEXTURE2D(_Transitions); SAMPLER(sampler_Transitions);
             CBUFFER_START(UnityPerMaterial)
+                float _OverviewLand;
                 float4 _Grid, _GridSize, _TexelDensity;
                 float _EnvironmentLight, _WaterMode, _WaterTransitionsEnabled, _WavePhase;
                 float _NativeLightPreview, _NativeShorePreview, _NativeLightMap, _NativeSeamPreview;
@@ -226,6 +228,15 @@ Shader "AgeOfConquest/LocalClassicTerrain"
                     if (band > .001)
                         color = lerp(color, ReadLayer(10,i.world,dx,dy), band * .35);
                 }
+                // Reuse the local grass texture at a lower frequency to retain visible
+                // variation at overview scale. Leave snow, beaches and water unchanged.
+                if (_OverviewLand > .5 && e < 9 && color.g > color.b * 1.15)
+                {
+                    half3 detail = ReadLayer(a, i.world * .32, dx * .32, dy * .32);
+                    half patchWeight = smoothstep(.015, .12, detail.r - detail.g + .05);
+                    color = lerp(color, detail, .38);
+                    color *= lerp(half3(.94,1.05,.95),half3(1.16,1.02,.92),patchWeight);
+                }
                 // Diagnostic normalization only; the native lighting equation is not yet established.
                 half light = lerp(1.0, min(i.light,21.0) / 16.0, _NativeLightPreview);
                 return half4(color * _EnvironmentLight * light,1);
@@ -243,6 +254,7 @@ Shader "AgeOfConquest/LocalClassicTerrain"
             #pragma fragment FragDepth
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             CBUFFER_START(UnityPerMaterial)
+                float _OverviewLand;
                 float4 _Grid, _GridSize, _TexelDensity;
                 float _EnvironmentLight, _WaterMode, _WaterTransitionsEnabled, _WavePhase;
                 float _NativeLightPreview, _NativeShorePreview, _NativeLightMap, _NativeSeamPreview;

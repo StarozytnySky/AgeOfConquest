@@ -345,6 +345,13 @@ namespace Aoc.Prototype
             foreach (int id in retired) history.Remove(id);
         }
 
+        /// <summary>Request the static port clip even when tactical unit rendering is suspended.</summary>
+        internal LocalClassicUnitPack.Clip OverviewPort(Match match, int owner)
+        {
+            bool roman = owner >= 0 && match.NationOf(owner) == Civilization.Roman;
+            return local?.Get(LocalClassicUnitPack.StructureIndex(ClassicStructureKind.Shipyard,roman,match.Environment.Season),0);
+        }
+
         /// <summary>Draw visible living units and recent local deaths; strategic presentation remains separate.</summary>
         internal void Render(Match match, HashSet<int> selected, Camera camera, ChunkTerrainRenderer chunks, bool strategic, float depthScale = 1f, bool layeredServices = false, bool reducedEffects = false, bool combatEffectPreview = false, bool environmentMotionPreview = false, float movementAlpha = 1f)
         {

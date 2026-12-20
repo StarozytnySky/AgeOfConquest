@@ -472,7 +472,7 @@ namespace Aoc.Prototype
             nativeVillageSlots!=null && (uint)site<nativeVillageSlots.Length && nativeVillageSlots[site]>=0;
 
         /// <summary>Keep the rendered center on its physical building, not the logical entrance.</summary>
-        private static Position CenterVisualPosition(Match match, SettlementState state) =>
+        internal static Position CenterVisualPosition(Match match, SettlementState state) =>
             match.UsesGeneratedSettlementLayout && match.StructuresEnabled && state.Kind!=SettlementKind.Shipyard
                 ? GeneratedSettlementLayout.CenterBuildingPosition(state.Position) : state.Position;
 
@@ -545,6 +545,10 @@ namespace Aoc.Prototype
             }
             return structure >= 0 || site >= 0;
         }
+
+        internal ClassicBuildingHitMask OverviewMask(Texture2D atlas) =>
+            atlas != null && nativeBodies?.Texture == atlas ? nativeBodies.HitMask :
+            atlas != null && local?.Texture == atlas ? local.HitMask : null;
 
         /// <summary>Reuse the locally imported miniature building art for strategic markers and missing HUD portraits.</summary>
         internal bool TryStrategicSiteArt(int site,SettlementKind kind,out Texture2D texture,out Rect uv,out float aspect)
@@ -622,11 +626,13 @@ namespace Aoc.Prototype
             highlightedStructure=selectedStructure; highlightedSite=selectedSite;
             flashingSite = -1; flashingStructure = -1;
             if (strategic && !match.ClassicRules) return;
+            // Keep walls and interior services visible behind the HUD's centered silhouettes.
+            bool overview = strategic && local != null;
             if (flashSite >= 0 && match.TryGetKnownSettlement(0,flashSite,out _,out bool visible) && visible)
             { flashingSite = flashSite; flashingStructure = match.SettlementCenterAt(flashSite); }
             for (int i = 0; i < match.SettlementCount; i++)
             {
-                if (!Handles(i) || nativeVillageSlots != null && nativeVillageSlots[i] >= 0 || !match.TryGetKnownSettlement(0, i, out SettlementState state, out bool current) ||
+                if (overview || !Handles(i) || nativeVillageSlots != null && nativeVillageSlots[i] >= 0 || !match.TryGetKnownSettlement(0, i, out SettlementState state, out bool current) ||
                     !chunks.IsVisible(state.Position)) continue;
                 float size = CardSize(state.Kind) * (generatedCourts && Match.IsTownHall(state.Kind) ? .64f : 1f);
                 Position visualPosition=CenterVisualPosition(match,state);
@@ -678,9 +684,9 @@ namespace Aoc.Prototype
             FlushFortifications(camera,spriteDepthScale,count,shadowCount);
             RenderCenterLayers(match,camera,chunks,spriteDepthScale);
             RenderFortifications(match,camera,chunks,spriteDepthScale);
-            RenderMapObjects(match,camera,chunks,spriteDepthScale,hoverCave);
+            if (!overview) RenderMapObjects(match,camera,chunks,spriteDepthScale,hoverCave);
             RenderServices(match,camera,chunks,spriteDepthScale);
-            RenderNativeDecor(match,camera,chunks,spriteDepthScale,reducedMotion || strategic);
+            RenderNativeDecor(match,camera,chunks,spriteDepthScale,reducedMotion || strategic,overview);
         }
 
         /// <summary>Render the already exported independent original fortification cards in bounded batches.</summary>
@@ -1030,7 +1036,7 @@ namespace Aoc.Prototype
         }
 
         /// <summary>Render original static decorations and exact source tower/village variants without creating scene objects.</summary>
-        private void RenderNativeDecor(Match match,Camera camera,ChunkTerrainRenderer chunks,float depthScale,bool reducedMotion)
+        private void RenderNativeDecor(Match match,Camera camera,ChunkTerrainRenderer chunks,float depthScale,bool reducedMotion,bool overview)
         {
             if (!UsesNativeDecor) return;
             int count=0, shadows=0;
@@ -1039,6 +1045,7 @@ namespace Aoc.Prototype
                 if (nativeStatic[chunk] == null || !chunks.IsResidentVisible(chunk)) continue;
                 foreach (var item in nativeStatic[chunk])
                 {
+                    if (overview && item.Site >= 0) continue;
                     FogState fog = match.Fog == null ? FogState.Visible : match.Fog.At(0,item.Position);
                     if (!DecorationVisible(fog,item.VisibleOnly)) continue;
                     if (item.Site>=0 && match.TryGetKnownSettlement(0,item.Site,out var site,out bool current))
@@ -1059,7 +1066,7 @@ namespace Aoc.Prototype
                 Color tint=ClassicPlayerColors.At(match,match.StructureOwner(i));
                 Add(structure.Position,slot,nativeShadows?.Find(nativeBodies.At(slot).id) ?? -1,new Vector4(tint.r,tint.g,tint.b,0),structureId:i);
             }
-            for (int i=0;i<nativeVillageSlots.Length;i++)
+            for (int i=0;!overview && i<nativeVillageSlots.Length;i++)
             {
                 int slot=nativeVillageSlots[i];
                 if (slot < 0 || !Handles(i) || !match.TryGetKnownSettlement(0,i,out var state,out bool current) ||

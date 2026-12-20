@@ -567,7 +567,9 @@ namespace Aoc.Prototype
                         ? BlendMode.OneMinusSrcAlpha : BlendMode.One));
                 }
                 var clip = new Clip(d,texture,material);
-                if (value.Pixels.Raw && (classIndex==NativeRuinIndex || classIndex==RuinIndex(WorldSeason.Spring) ||
+                bool port = classIndex >= StructureIndex(ClassicStructureKind.Shipyard,false,WorldSeason.Spring) &&
+                    classIndex <= StructureIndex(ClassicStructureKind.Shipyard,true,WorldSeason.Winter);
+                if (value.Pixels.Raw && (port || classIndex==NativeRuinIndex || classIndex==RuinIndex(WorldSeason.Spring) ||
                     classIndex==RuinIndex(WorldSeason.Autumn) || classIndex==RuinIndex(WorldSeason.Winter)))
                     clip.HitMask=new ClassicBuildingHitMask(d.width,d.height,value.Pixels.Bytes,value.Pixels.SingleChannel);
                 clips[slot] = clip; bytes += size;
