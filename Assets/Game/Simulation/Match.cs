@@ -405,20 +405,7 @@ namespace Aoc.Simulation
             if (ClassicRules && matchOptions?.EnableInfrastructure == true && terrain != null) PrepareIndependentPorts(terrain, generatedRoads);
             if (ClassicRules) { InitializeGarrisons(); townPlans = new TownPlan[settlements.Count]; InitializeInfrastructure(matchOptions?.EnableInfrastructure ?? false, matchOptions); InitializeLoans(); InitializeTribute(); InitializeStrategicServices(); }
             Territories = new WorldTerritories(World, terrain, settlements, PlayerCount);
-            for (int faction = 0; faction < PlayerCount; faction++)
-            {
-                Position home = settlements[homeSites[faction]].Position;
-                for (int i = 0; i < StartingUnitsPerFaction; i++)
-                {
-                    bool planned=terrain?.Settlements.PlannedStarts==true;
-                    Position start = planned ? PlannedStartingUnitPosition(home,i) : StartingUnitPosition(home, faction, i, coastalStarts);
-                    if (planned && navigation!=null && !navigation.IsWalkable(start))
-                        throw new MapGenerationException("Planned starting formation is blocked.");
-                    if (!planned && faction >= 2 && !TryLocalRecruitPlacement(home, start, out start)) throw new MapGenerationException("Additional start is not reachable.");
-                    if (!Spawn(faction, i == 0 ? UnitKind.Hero : (UnitKind)((i - 1) % 4), start) && planned)
-                        throw new MapGenerationException("Planned starting unit could not spawn.");
-                }
-            }
+            // Starting units removed – no default army at game start.
             InitializeStructures(terrain);
             InitializeCaves(matchOptions);
             if (InfrastructureEnabled && UsesGeneratedSettlementLayout && CaveCount==0) SeedGeneratedCaves(terrain);
@@ -1532,7 +1519,7 @@ namespace Aoc.Simulation
                     int phase=PlayerCount>MaximumPlayers?faction:0;
                     if (InfrastructureEnabled && (Tick+phase) % (profile.EconomyMilliseconds * TicksPerSecond / 1000) == 0)
                         PlanAiSettlementEconomy(faction);
-                    if ((Tick+phase) % profile.PlannerIntervalTicks == 0) PlanBalancedAi(faction);
+                    if ((Tick+phase) % profile.PlannerIntervalTicks == 0) PlanNewAi(faction);
                 }
                 return;
             }

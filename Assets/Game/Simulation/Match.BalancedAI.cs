@@ -29,7 +29,7 @@ namespace Aoc.Simulation
             foreach (int id in unitIds)
             {
                 if (!TryGetUnit(id, out UnitState u) || !u.OnField) continue;
-                if (u.Faction != faction && !CanSeeUnit(faction, u)) continue;
+                // AI always sees the full map; no fog filter.
                 int basePower = u.ClassId switch
                 {
                     ClassicUnitClass.Hero => 45,
@@ -111,7 +111,7 @@ namespace Aoc.Simulation
                 for (int i = 0; i < units.Count; i++)
                 {
                     var u = units[i];
-                    if (!u.OnField || !IsHostile(faction, u.Faction) || !CanSeeUnit(faction, u) || !ClassicCombat.CanAttack(u.ClassId)) continue;
+                    if (!u.OnField || !IsHostile(faction, u.Faction) || !ClassicCombat.CanAttack(u.ClassId)) continue;
                     long d = u.Position.DistanceSquared(settlements[site].Position);
                     if (d > 14000L * 14000L) continue;
                     threatPower += 16;
@@ -131,11 +131,10 @@ namespace Aoc.Simulation
                 }
             }
 
-            // Settlement goals (fog-respecting)
+            // Settlement goals — AI always sees the full map
             for (int site = 0; site < settlements.Count; site++)
             {
-                if (!TryGetKnownSettlement(faction, site, out SettlementState known, out bool current)) continue;
-                if (Fog != null && !current) continue;
+                var known = settlements[site];
                 if (known.Owner == faction) continue;
                 bool hostile = known.Owner >= 0 && IsHostile(faction, known.Owner);
                 bool neutral = known.Owner < 0;
@@ -156,7 +155,7 @@ namespace Aoc.Simulation
                 {
                     Site = site,
                     Utility = utility,
-                    RequiredPower = isTown ? 90 : isVillage ? 35 : 50,
+                    RequiredPower = isTown ? 40 : isVillage ? 15 : 25,
                     Position = known.Position
                 });
             }
@@ -165,7 +164,7 @@ namespace Aoc.Simulation
             for (int c = 0; c < TeutonCampCount; c++)
             {
                 var camp = TeutonCampAt(c);
-                if (Fog != null && Fog.At(faction, camp.Position) != FogState.Visible) continue;
+                // AI sees all Teuton camps
                 if (camp.Owner == faction) continue;
                 long utility = 650;
                 long bestDist = long.MaxValue;
@@ -176,29 +175,23 @@ namespace Aoc.Simulation
                 {
                     TeutonCamp = c,
                     Utility = utility,
-                    RequiredPower = 45,
+                    RequiredPower = 25,
                     Position = camp.Position
                 });
             }
 
-            // Scouting when fog is active and little is known
-            if (Fog != null)
+            // Fallback: if still nothing, force a simple outward move.
+            if (goals.Count == 0)
             {
-                int explored = Fog.ExploredCells(faction);
-                if (explored < 40) // low absolute threshold as simple proxy
+                goals.Add(new AiGoal
                 {
-                    goals.Add(new AiGoal
-                    {
-                        Utility = 180,
-                        RequiredPower = 15,
-                        Position = new Position(
-                            (faction % 2 == 0 ? 1 : -1) * World.HalfWidth / 3,
-                            ((Tick / 25) % 5 - 2) * World.HalfDepth / 4)
-                    });
-                }
+                    Utility = 100,
+                    RequiredPower = 5,
+                    Position = new Position(
+                        (faction % 2 == 0 ? 1 : -1) * World.HalfWidth / 3,
+                        0)
+                });
             }
-
-            if (goals.Count == 0) return;
 
             // Difficulty aggression modifier
             float aggression = profile.MaxAttentionPoints switch
@@ -230,7 +223,7 @@ namespace Aoc.Simulation
                 {
                     int key = grp.Hero >= 0 ? grp.Hero : (grp.Members.Count > 0 ? grp.Members[0] : -1);
                     if (key < 0 || assigned.Contains(key)) continue;
-                    if (grp.Power < goal.RequiredPower * 7 / 10) continue;
+                    if (grp.Power < goal.RequiredPower * 3 / 10) continue;
                     chosen = grp;
                     break;
                 }

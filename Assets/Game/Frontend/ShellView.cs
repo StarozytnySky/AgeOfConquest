@@ -346,7 +346,7 @@ namespace Aoc.Frontend
             var support = new Toggle(L("Shared support (team food)")) { value = flow.ScenarioPlayers.SharedSupport };
             for (int i = 0; i < nationFields.Length; i++)
             {
-                difficultyFields[i] = new DropdownField(L("Difficulty"), new List<string> { L("Easy"), L("Normal"), L("Hard") }, i < flow.ScenarioPlayers.PlayerCount ? (int)flow.ScenarioPlayers.DifficultyAt(i) : 1);
+                difficultyFields[i] = new DropdownField(L("Difficulty"), new List<string> { L("Easy"), L("Normal"), L("Hard"), L("Expert") }, i < flow.ScenarioPlayers.PlayerCount ? (int)flow.ScenarioPlayers.DifficultyAt(i) : 1);
                 teamFields[i] = new DropdownField(L("Team"), new List<string>(teamChoices), i < flow.ScenarioPlayers.PlayerCount ? flow.ScenarioPlayers.TeamAt(i) : i);
                 nationFields[i] = new DropdownField(L("Nation"), new List<string> { L("Gaul"), L("Rome") },
                     (i < flow.ScenarioPlayers.PlayerCount ? flow.ScenarioPlayers.NationAt(i) : (i % 2 == 0 ? Civilization.Gaul : Civilization.Roman)) == Civilization.Roman ? 1 : 0);

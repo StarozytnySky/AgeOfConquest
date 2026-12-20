@@ -221,6 +221,7 @@ namespace Aoc.Prototype
             ["Easy"] = "Łatwy",
             ["Normal"] = "Normalny",
             ["Hard"] = "Trudny",
+            ["Expert"] = "Ekspert",
             ["Independent RTS project inspired by Celtic Kings: Rage of War (Haemimont Games, 2002)."] = "Niezależna gra RTS inspirowana Celtic Kings: Rage of War (Haemimont Games, 2002).",
             ["Original game assets, where enabled, are provided through the separate local Classic art pipeline."] = "Oryginalne zasoby gry, jeśli są włączone, pochodzą z oddzielnego lokalnego pakietu Classic.",
             ["Menu illustration and original synthesized soundtrack — Age of Conquest"] = "Ilustracja menu i oryginalna syntetyzowana muzyka — Age of Conquest",
