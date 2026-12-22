@@ -326,7 +326,7 @@ namespace Aoc.Simulation
         }
 
         /// <summary>Coordinate independent production and field decisions using the faction’s known world.</summary>
-        private void PlanClassicOpponent(int faction, bool strategy, bool recruit)
+         private void PlanClassicOpponent(int faction, bool strategy, bool recruit)
         {
             var profile = ClassicAiProfile.For(aiDifficulties[faction]);
             ref int aiScout = ref aiScouts[faction];
@@ -350,7 +350,6 @@ namespace Aoc.Simulation
                 if (!ClassicCombat.CanAttack(u.ClassId) || IsWaterUnit(u.ClassId) || u.Id == aiScout) continue;
                 if (u.ClassId == ClassicUnitClass.Hero && hero < 0) hero = u.Id;
                 if ((u.ClassId == ClassicUnitClass.RScout || u.ClassId == ClassicUnitClass.GHorseman) && heroSquads.Commander(u.Id) < 0 && scoutCandidate < 0) scoutCandidate = u.Id;
-                // The normal AI army is small. Never feed an entire 50k stress world into one formation allocator.
                 if (army.Count < 128) army.Add(u.Id);
             }
             if (hero >= 0 && !army.Contains(hero)) { if (army.Count == 128) army.RemoveAt(army.Count - 1); army.Add(hero); }
@@ -368,7 +367,6 @@ namespace Aoc.Simulation
                 if (mule.CargoFood > 0 || mule.CargoGold > 0)
                 { QueueTransport(faction,id,home,TransportAction.UnloadCargo); continue; }
                 if (!needsFood) continue;
-                // The richest village can be on a different island; choose the richest reachable owned source.
                 int reachable=-1, largest=39;
                 for (int site=0;site<settlements.Count;site++)
                 {
@@ -425,41 +423,10 @@ namespace Aoc.Simulation
             int leaderIndex = army.FindIndex(id => units[unitSlots[id]].ClassId == ClassicUnitClass.Hero);
             hero = leaderIndex >= 0 ? army[leaderIndex] : -1;
             if (hero >= 0 && threat < 0) AssignAiEscorts(faction, army);
-            Position origin = hero >= 0 && TryGetUnit(hero, out UnitState h) ? h.Position : units[unitSlots[army[0]]].Position;
-            int goal = AiCurrentCaptureGoal(faction,hero >= 0 ? hero : army[0]);
-            if ((uint)goal >= (uint)settlements.Count || !TryKnownCapturable(faction,goal) ||
-                navigation != null && !TryCaptureApproach(origin,goal,out _)) goal = -1;
-            if (goal < 0) goal = ChooseAiObjective(faction, origin, null);
-            if (goal >= 0)
-            {
-                PlanSecondaryAiArmies(faction,hero,goal,army,profile.MaxAttentionPoints - (threat >= 0 ? 1 : 0));
-                if (navigation != null && TryCaptureApproach(origin,goal,out var entry) &&
-                    !HasLandCargoRoute(faction,origin,entry) &&
-                    TryAiPerimeter(faction,origin,settlements[goal].Position,out var exterior))
-                {
-                    ApproachAiPerimeter(faction,army,exterior);
-                    return;
-                }
-                var idle = new List<int>();
-                foreach (int id in army)
-                    if (AiCurrentCaptureGoal(faction,id) != goal) idle.Add(id);
-                if (idle.Count == 0 || QueueCapture(faction, idle, goal)) return;
-            }
-            if (HostileMask(faction) == 0) return;
-            // Do not cancel an in-progress sweep at each planning interval.
-            army.RemoveAll(id => GetTacticalMode(faction, id) == TacticalOrderMode.AttackMove);
-            if (army.Count == 0) return;
-            if (!army.Contains(hero)) hero = -1;
-            origin = units[unitSlots[army[0]]].Position;
-            if (TryAiSurveyPoint(faction, origin, out Position destination))
-            {
-                ApproachAiPerimeter(faction,army,destination);
-                return;
-            }
-            destination = new Position(faction % 2 == 0 ? World.HalfWidth / 2 : -World.HalfWidth / 2,
-                ((Tick / (TicksPerSecond * 5) + faction - 1) % 5 - 2) * (World.HalfDepth / 3));
-            if (navigation != null && !TryNativePlacement(destination,destination,8000,out destination,origin)) return;
-            QueueTacticalGround(faction, army, TacticalOrderMode.AttackMove, destination, false, hero);
+
+            // === NOWA LOGIKA ===
+            // Zamiast starego ChooseAiObjective + QueueCapture + survey + AttackMove
+            PlanImprovedClassicOpponent(faction, strategy, recruit);
         }
     }
 }
