@@ -5,10 +5,10 @@ namespace Aoc.Simulation
 {
     public enum ClassicVictoryRule { HomeCapture, Elimination, ScoreLimit, TimeLimitMilitary, TimeLimitScore }
 
-    /// <summary>Difficulty profiles defined by the original AI/AI.INI.</summary>
+    /// <summary>Three reference difficulties plus the project-specific Expert preset.</summary>
     public enum ClassicAiDifficulty { Easy, Normal, Hard, Expert }
 
-    /// <summary>Source-backed parameters; the current combined planner uses the dispatch interval.</summary>
+    /// <summary>Separate economy, strategy, recruitment and squad scheduling parameters.</summary>
     public readonly struct ClassicAiProfile
     {
         public readonly int EconomyMilliseconds, StrategyMilliseconds, RecruitMilliseconds, SquadMilliseconds;
@@ -25,11 +25,11 @@ namespace Aoc.Simulation
         {
             ClassicAiDifficulty.Easy => new ClassicAiProfile(5000,2000,10000,5000,100,20000,1,0,false,false),
             ClassicAiDifficulty.Normal => new ClassicAiProfile(3000,1500,5000,1000,-1,-1,3,10,true,false),
-            ClassicAiDifficulty.Hard => new ClassicAiProfile(2000,1000,2000,1000,-1,-1,8,20,true,true),
+            ClassicAiDifficulty.Hard => new ClassicAiProfile(2000,1000,2000,1000,-1,-1,10,20,true,true),
             ClassicAiDifficulty.Expert => new ClassicAiProfile(1500,800,1500,800,-1,-1,12,25,true,true),
             _ => throw new ArgumentOutOfRangeException(nameof(difficulty))
         };
-        /// <summary>Determine the combined planner cadence in simulation ticks.</summary>
+        /// <summary>Determine the recruitment cadence in simulation ticks.</summary>
         public int PlannerIntervalTicks => RecruitMilliseconds * Match.TicksPerSecond / 1000;
     }
 

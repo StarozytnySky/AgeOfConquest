@@ -5,6 +5,105 @@ namespace Aoc.Tests
 {
     public sealed class ClassicInfrastructureTests
     {
+        /// <summary>Exercise the real planner starting with empty garrisons and no scripted player actions.</summary>
+        [TestCase(Civilization.Gaul, ClassicAiDifficulty.Easy, true)]
+        [TestCase(Civilization.Roman, ClassicAiDifficulty.Normal, true)]
+        [TestCase(Civilization.Gaul, ClassicAiDifficulty.Hard, false)]
+        [TestCase(Civilization.Roman, ClassicAiDifficulty.Expert, false)]
+        public void AiMobilizesAndCapturesFromEmptyStart(Civilization nation, ClassicAiDifficulty difficulty, bool fog)
+        {
+            var options = new ClassicMatchOptions(new[] { Civilization.Gaul, nation }, disableWildlife:true,
+                difficulties:new[] { ClassicAiDifficulty.Normal, difficulty });
+            using var match = new Match(classicRules:true, fogOfWar:fog, matchOptions:options);
+            Assert.That(match.LivingCount(1), Is.Zero);
+            bool field = false, capturing = false, expanded = false;
+            for (int tick = 0; tick < 150 * Match.TicksPerSecond && match.Result == MatchResult.Running; tick++)
+            {
+                match.Step();
+                for (int i = 0; i < match.UnitCount; i++)
+                {
+                    var unit = match.UnitAt(i);
+                    if (unit.Faction != 1 || !unit.OnField) continue;
+                    field = true;
+                    int site = match.CaptureTarget(1, unit.Id);
+                    if (site < 0) continue;
+                    Assert.That(match.TryGetKnownSettlement(1,site,out _,out _), Is.True);
+                    capturing = true;
+                }
+                for (int site = 0; site < match.SettlementCount; site++)
+                    if (site != match.HomeSettlement(1) && match.SettlementAt(site).Owner == 1) expanded = true;
+                if (field && capturing && expanded) break;
+            }
+            Assert.That(field, Is.True, "Recruits remained inside the garrison.");
+            Assert.That(capturing, Is.True, "The planner never issued a capture order.");
+            Assert.That(expanded, Is.True, "No territory changed hands.");
+            Assert.That(match.LivingCount(0), Is.Zero);
+        }
+
+        /// <summary>A lone defender must respond before recruitment and without a commander.</summary>
+        [Test]
+        public void AiDefendsWithOneSoldierBeforeRecruitment()
+        {
+            using var match = new Match(classicRules:true, matchOptions:new ClassicMatchOptions(
+                new[] { Civilization.Gaul, Civilization.Roman }, disableWildlife:true));
+            var spawn = typeof(Match).GetMethod("Spawn",System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            var home = match.SettlementAt(match.HomeSettlement(1)).Position;
+            Assert.That(spawn.Invoke(match,new object[] { 1,UnitKind.Infantry,home,ClassicUnitClass.RHastatus,-1 }),Is.True);
+            int defender = match.UnitAt(match.UnitCount - 1).Id;
+            Assert.That(spawn.Invoke(match,new object[] { 0,UnitKind.Infantry,new Position(home.X-13000,home.Z),ClassicUnitClass.GSwordsman,-1 }),Is.True);
+            for (int i = 0; i < 2 * Match.TicksPerSecond; i++) match.Step();
+            Assert.That(match.GetTacticalMode(1,defender), Is.EqualTo(TacticalOrderMode.AttackTarget));
+            Assert.That(match.CaptureTarget(1,defender), Is.EqualTo(-1));
+        }
+
+        /// <summary>Check that an actual generated walled start can discover and take a village through fog.</summary>
+        [TestCase(Civilization.Gaul)]
+        [TestCase(Civilization.Roman)]
+        public void AiExpandsBeyondGeneratedWalls(Civilization nation)
+        {
+            var options = new ClassicMatchOptions(new[] { Civilization.Gaul,nation },
+                disableWildlife:true,disableRuins:true,disableStonehenge:true);
+            var world = WorldLayout.ForSkirmishScale(4,true,options);
+            Assert.That(WorldMapGeneration.TryGenerate(world,1729,MapFamily.Continent,ForestDensity.Normal,
+                SettlementDensity.Classic,5,4,out var map,out _,players:2,plannedStarts:true), Is.True);
+            using var match = new Match(navigation:map.Roads.CreateClassicNavigation(),terrain:map.Terrain,
+                fogOfWar:true,classicRules:true,matchOptions:options,generatedRoads:map.Roads);
+            for (int i = 0; i < 240 * Match.TicksPerSecond && match.Result == MatchResult.Running; i++)
+            {
+                match.Step();
+                for (int site = 0; site < match.SettlementCount; site++)
+                    if (site != match.HomeSettlement(1) && match.SettlementAt(site).Owner == 1) return;
+            }
+            Assert.Fail("No expansion within four simulated minutes.");
+        }
+
+        /// <summary>A closed enemy gate must receive a real hit through fog, not just a queued order.</summary>
+        [Test]
+        public void AiReachesAndDamagesGeneratedGate()
+        {
+            var options = new ClassicMatchOptions(new[] { Civilization.Gaul,Civilization.Roman },
+                disableWildlife:true,disableRuins:true,disableStonehenge:true);
+            var world = WorldLayout.ForSkirmishScale(4,true,options);
+            Assert.That(WorldMapGeneration.TryGenerate(world,1729,MapFamily.Continent,ForestDensity.Normal,
+                SettlementDensity.Classic,5,4,out var map,out _,players:2,plannedStarts:true), Is.True);
+            using var match = new Match(navigation:map.Roads.CreateClassicNavigation(),terrain:map.Terrain,
+                fogOfWar:true,classicRules:true,matchOptions:options,generatedRoads:map.Roads);
+            int home = match.HomeSettlement(0);
+            Assert.That(match.TryGetKnownSettlement(1,home,out _,out _), Is.False);
+            for (int tick = 0; tick < 750 * Match.TicksPerSecond && match.Result == MatchResult.Running; tick++)
+            {
+                match.Step();
+                if (tick % Match.TicksPerSecond != 0) continue;
+                for (int i = 0; i < match.StructureCount; i++)
+                {
+                    var building = match.StructureAt(i);
+                    if (building.Site == home && building.Kind == ClassicStructureKind.Gate &&
+                        building.Health < building.MaximumHealth) return;
+                }
+            }
+            Assert.Fail("The army did not damage a gate.");
+        }
+
         [Test]
         public void ReferenceResearchCostsAndScope()
         {

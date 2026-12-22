@@ -1,6 +1,24 @@
 # Roadmap — Age of Conquest
 
-Version: 0.6.7.16.61.49 (based on .48)
+Version: 0.6.7.16.61.50 (based on the uploaded .49 AgeOfConquest.7z)
+
+## .50 — Classic computer opponents
+
+The supplied .49 changes the starting roster and the active planner. This release keeps empty skirmish starts. Use this archive as the patch base. The older published .49 ZIP differs.
+
+| Area | Implementation | Evidence |
+| --- | --- | --- |
+| Mobilization | Separate economy, strategy, production and garrison clocks. Exit held recruits. Keep arenas and barracks productive while upgrades are unavailable. | Empty-start expansion passed on Easy, Normal, Hard and Expert. |
+| Field orders | Dispatch small forces, attach eligible escorts, reserve independent objectives, keep capture and outpost assault orders active. | Both civilizations expanded on Continent seed 1729 under fog within four minutes. |
+| Defense | Respond to visible combatants near owned sites and field forces. Send complete groups and leave remaining forces available. | A lone defender responded before the first production cycle. Simultaneous multi-front defense remains unverified. |
+| Reconnaissance | Survey unexplored landmark coordinates. Require current or remembered ownership for capture. Choose accessible perimeter cells outside closed gates. | An initially unknown fortress sustained gate damage in the Roman fog regression. |
+| Siege and support | Reconnect the existing logistics, research, spells, siege, item and naval planners. Check physical access to gate strike positions. | Gate damage verified. Full conquest of a generated fortress, sea invasions, camp strategy and support balance remain open. |
+
+Reference material from the supplied data.pak includes AI/AI.INI, CALCGAIKAPRIORITY.VS and GETARMYNEED.VS. Hard uses ten attention points. Expert remains a project extension. The distance and settlement weights are adapted to the simulation. The defense planner estimates strength by unit count. Native army evaluation, all strategy states and exact Classic parity remain open.
+
+Managed Release validation with .NET 10.0.100 passed 20 of 20 selected cases, including eight new scenarios. The full baseline passed 753 of 989 with 236 failures. This version passed 762 of 997 with 235 failures. The Hard profile case recovered and no additional test names failed. Existing failures include fixtures expecting an initial roster and map validation. No test was disabled. Unity EditMode, PlayMode, Windows player and 20k performance acceptance remain unverified.
+
+Reproduce with `dotnet test Developer/Aoc.Tests -c Release --filter "FullyQualifiedName~ClassicInfrastructureTests.Ai|FullyQualifiedName~DifficultyProfilesPreserveReferenceParameters"`.
 
 ## .49 — Huge skirmishes, large islands and overview clicks
 

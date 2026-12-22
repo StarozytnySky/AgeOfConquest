@@ -1,239 +1,207 @@
+using System;
 using System.Collections.Generic;
 
 namespace Aoc.Simulation
 {
-    /// <summary>
-    /// Age of Conquest AI – coordinated armies, build-up before attack, no suicide on Teutons.
-    /// </summary>
     public sealed partial class Match
     {
-        private struct NewAiGoal
+        /// <summary>Use independent arenas and barracks. Missing technology must never block basic training.</summary>
+        private void PlanAiProduction(int faction, int home, List<int> towns, ClassicAiProfile profile, bool needMule)
         {
-            public int Site;
-            public int TeutonCamp;
-            public bool IsThreat;
-            public int ThreatUnit;
-            public long Priority;
-            public int MinPower;
-            public Position Position;
-        }
-
-        private struct NewAiGroup
-        {
-            public int Hero;
-            public List<int> Units;
-            public int Power;
-            public Position Center;
-        }
-
-        private int NewAiPower(IReadOnlyList<int> ids)
-        {
-            int p = 0;
-            foreach (int id in ids)
-            {
-                if (!TryGetUnit(id, out var u) || !u.OnField) continue;
-                p += u.ClassId switch
-                {
-                    ClassicUnitClass.Hero => 50,
-                    ClassicUnitClass.GVikingLord => 40,
-                    ClassicUnitClass.RPraetorian => 35,
-                    ClassicUnitClass.GHorseman => 32,
-                    ClassicUnitClass.RScout => 28,
-                    ClassicUnitClass.GArcher => 22,
-                    ClassicUnitClass.RArcher => 20,
-                    _ => ClassicCombat.CanAttack(u.ClassId) ? 18 : 8
-                };
-                if (u.Experience > 0) p += u.Experience / 40;
-            }
-            return p;
-        }
-
-        private void PlanAiRecruitmentAndEconomy(int faction)
-        {
-            var profile = ClassicAiProfile.For(aiDifficulties[faction]);
-            if (IsEliminated(faction)) return;
-
-            PlanAiSettlementEconomy(faction);
-
-            int military = 0;
-            int heroes = 0;
+            if (!AiMayRecruitMilitary(faction, profile)) return;
+            var nation = NationOf(faction);
+            var infantry = ClassicUnitCatalog.DefaultClass(nation, UnitKind.Infantry);
+            int soldiers = 0, archers = 0, heroes = 0;
             for (int i = 0; i < units.Count; i++)
             {
                 var u = units[i];
-                if (!u.Alive || u.Faction != faction || IsWildlife(u.ClassId)) continue;
-                if (u.ClassId == ClassicUnitClass.Hero) heroes++;
-                else if (ClassicCombat.CanAttack(u.ClassId)) military++;
+                if (!u.Alive || u.Faction != faction || IsWildlife(u.ClassId) || IsWaterUnit(u.ClassId)) continue;
+                if (u.ClassId == ClassicUnitClass.Hero) { heroes++; continue; }
+                if (!ClassicCombat.CanAttack(u.ClassId)) continue;
+                soldiers++;
+                if (u.ClassId == ClassicUnitClass.GArcher || u.ClassId == ClassicUnitClass.RArcher) archers++;
             }
-
-            int desiredMilitary = profile.MaxAttentionPoints switch
+            if (!InfrastructureEnabled)
             {
-                <= 2 => 10,
-                <= 4 => 18,
-                <= 9 => 30,
-                _ => 42
-            };
-            int desiredHeroes = profile.MaxAttentionPoints >= 8 ? 2 : 1;
-
-            if (heroes < desiredHeroes)
-            {
-                int site = FindAiRecruitmentSite(faction, ClassicUnitClass.Hero);
-                if (site >= 0) QueueRecruit(faction, site, ClassicUnitClass.Hero);
+                QueueRecruit(faction, home, heroes == 0 ? ClassicUnitClass.Hero : infantry);
+                return;
             }
-
-            if (military < desiredMilitary)
+            if (needMule) QueueRecruit(faction, home, ClassicUnitClass.Wagon);
+            int desired = Math.Min(profile.MaxAttentionPoints, 1 + soldiers / 12);
+            int remaining = profile.MaxMilitary < 0 ? int.MaxValue : profile.MaxMilitary - soldiers - heroes;
+            foreach (int town in towns)
+                remaining -= RecruitmentPending(faction, town, SettlementService.Arena) +
+                             RecruitmentPending(faction, town, SettlementService.Barracks);
+            if (remaining > 0 && CountClassAndPending(faction, ClassicUnitClass.Hero) < desired)
             {
-                ClassicUnitClass wanted = NationOf(faction) == Civilization.Gaul
-                    ? ClassicUnitClass.GSwordsman
-                    : ClassicUnitClass.RHastatus;
-                int site = FindAiRecruitmentSite(faction, wanted);
-                if (site >= 0) QueueRecruit(faction, site, wanted);
+                int arena = FindAiRecruitmentSite(faction, ClassicUnitClass.Hero);
+                if (arena >= 0) { QueueRecruit(faction, arena, ClassicUnitClass.Hero); remaining--; }
+            }
+            foreach (int town in towns)
+            {
+                if (remaining <= 0) break;
+                if (RecruitmentPending(faction, town, SettlementService.Barracks) != 0) continue;
+                // Keep a melee core and respect the reference 40 percent archer ceiling.
+                var role = soldiers < 2 ? UnitKind.Infantry :
+                    (archers + 1) * 5 <= (soldiers + 1) * 2 ? UnitKind.Archer :
+                    soldiers % 5 == 0 ? UnitKind.Cavalry : UnitKind.Spearman;
+                var wanted = ClassicUnitCatalog.DefaultClass(nation, role);
+                if (profile.UpgradeBarracks && soldiers >= 2) PlanInfrastructure(faction, town, wanted);
+                if (GetRecruitmentStatus(faction, town, wanted) != RecruitmentStatus.Available) wanted = infantry;
+                if (GetRecruitmentStatus(faction, town, wanted) != RecruitmentStatus.Available) continue;
+                QueueRecruit(faction, town, wanted);
+                remaining--;
+                soldiers++;
+                if (wanted == ClassicUnitClass.GArcher || wanted == ClassicUnitClass.RArcher) archers++;
             }
         }
 
-        private void PlanNewAi(int faction)
+        /// <summary>Keep existing detachments intact and fill nearby vacancies in stable roster order.</summary>
+        private void AssignAiEscorts(int faction, List<int> army)
         {
-            if (IsEliminated(faction)) return;
-
-            PlanAiRecruitmentAndEconomy(faction);
-
-            var profile = ClassicAiProfile.For(aiDifficulties[faction]);
-
-            // Form groups tightly around heroes
-            var free = new List<int>();
-            var heroes = new List<int>();
-            for (int i = 0; i < units.Count; i++)
+            var assigned = new HashSet<int>();
+            foreach (int leader in army)
             {
-                var u = units[i];
-                if (!u.OnField || u.Faction != faction || !ClassicCombat.CanAttack(u.ClassId) || IsWildlife(u.ClassId)) continue;
-                if (HasDelegatedTacticalOrder(u.Id) || captureOrders.ContainsKey(u.Id)) continue;
-                if (u.ClassId == ClassicUnitClass.Hero) heroes.Add(u.Id);
-                else free.Add(u.Id);
-            }
-
-            var groups = new List<NewAiGroup>();
-            foreach (int h in heroes)
-            {
-                if (!TryGetUnit(h, out var hero)) continue;
-                var members = new List<int> { h };
-                for (int k = free.Count - 1; k >= 0; k--)
+                var hero = units[unitSlots[leader]];
+                if (hero.ClassId != ClassicUnitClass.Hero) continue;
+                int slots = HeroCapacity(faction, leader) - HeroMemberCount(faction, leader);
+                var recruits = new List<int>();
+                foreach (int id in army)
                 {
-                    if (TryGetUnit(free[k], out var u) && u.Position.DistanceSquared(hero.Position) < 6000L * 6000L)
-                    {
-                        members.Add(free[k]);
-                        free.RemoveAt(k);
-                    }
+                    if (slots <= 0) break;
+                    if (PendingHeroCommander(faction,id) == leader) { slots--; continue; }
+                    var unit = units[unitSlots[id]];
+                    if (assigned.Contains(id) || heroSquads.Commander(id) >= 0 || PendingHeroCommander(faction,id) >= 0 ||
+                        !EligibleAttachment(faction,unit) || unit.Position.DistanceSquared(hero.Position) > 16000L * 16000) continue;
+                    recruits.Add(id);
+                    assigned.Add(id);
+                    slots--;
                 }
-                groups.Add(new NewAiGroup { Hero = h, Units = members, Power = NewAiPower(members), Center = hero.Position });
+                if (recruits.Count > 0) TryQueueHeroAttachFromSelection(faction, leader, recruits);
             }
-            // Only form a loose group if many free units remain and no hero is available
-            if (heroes.Count == 0 && free.Count >= 8)
-                groups.Add(new NewAiGroup { Hero = -1, Units = free, Power = NewAiPower(free), Center = TryGetUnit(free[0], out var f) ? f.Position : default });
+        }
 
-            if (groups.Count == 0) return;
-
-            int totalPower = 0;
-            foreach (var g in groups) totalPower += g.Power;
-
-            var goals = new List<NewAiGoal>();
-
-            // Defense – always high priority
-            for (int s = 0; s < settlements.Count; s++)
+        /// <summary>Send nearby attackers against a visible closed gate and preserve their strike timers.</summary>
+        private void PlanAiBreach(int faction, List<int> army)
+        {
+            if (!StructuresEnabled) return;
+            int radius = ClassicUnitCatalog.ReferenceDistance(900, NativePlan != null);
+            var targets = new List<int>();
+            foreach (var gate in structures)
+                if (gate.Kind == ClassicStructureKind.Gate && !gate.GateOpen && CanAttackStructure(faction,gate.Id))
+                    targets.Add(gate.Id);
+            if (targets.Count == 0) return;
+            var attacks = new SortedDictionary<int,List<int>>();
+            for (int i = army.Count - 1; i >= 0; i--)
             {
-                if (settlements[s].Owner != faction) continue;
-                int threat = -1; int tPower = 0;
-                for (int i = 0; i < units.Count; i++)
+                int id = army[i];
+                var unit = units[unitSlots[id]];
+                if (structureAttacks.TryGetValue(id,out var attack) && targets.Contains(attack.Target))
                 {
-                    var u = units[i];
-                    if (!u.OnField || !IsHostile(faction, u.Faction) || !ClassicCombat.CanAttack(u.ClassId)) continue;
-                    if (u.Position.DistanceSquared(settlements[s].Position) > 14000L * 14000L) continue;
-                    tPower += 18;
-                    if (threat < 0) threat = u.Id;
+                    army.RemoveAt(i);
+                    continue;
                 }
-                if (threat >= 0)
-                    goals.Add(new NewAiGoal { Site = s, IsThreat = true, ThreatUnit = threat, Priority = 2000 + tPower, MinPower = System.Math.Max(30, tPower / 2), Position = settlements[s].Position });
-            }
-
-            // Settlements – prefer neutrals and weak targets early
-            for (int s = 0; s < settlements.Count; s++)
-            {
-                var site = settlements[s];
-                if (site.Owner == faction) continue;
-                bool enemy = site.Owner >= 0 && IsHostile(faction, site.Owner);
-                bool neutral = site.Owner < 0;
-                if (!enemy && !neutral) continue;
-                bool town = IsTownHall(site.Kind);
-                long prio = town ? 800 : (site.Kind == SettlementKind.Village ? 500 : 450);
-                if (neutral) prio += 200;
-                if (enemy) prio += 150;
-                long dist = long.MaxValue;
-                foreach (var g in groups) dist = System.Math.Min(dist, g.Center.DistanceSquared(site.Position));
-                prio -= dist / 400000;
-                int minP = town ? 80 : (site.Kind == SettlementKind.Village ? 25 : 40);
-                goals.Add(new NewAiGoal { Site = s, Priority = prio, MinPower = minP, Position = site.Position });
-            }
-
-            // Teuton camps – only when army is reasonably strong, high required power
-            if (totalPower >= 120)
-            {
-                for (int c = 0; c < TeutonCampCount; c++)
+                int target = -1;
+                long best = (long)radius * radius + 1;
+                foreach (int candidate in targets)
                 {
-                    var camp = TeutonCampAt(c);
-                    if (camp.Owner == faction) continue;
-                    int troopEstimate = TeutonTroopCount(c);
-                    int required = System.Math.Max(90, troopEstimate * 22);
-                    long prio = 350; // lower than settlements until strong
-                    long dist = long.MaxValue;
-                    foreach (var g in groups) dist = System.Math.Min(dist, g.Center.DistanceSquared(camp.Position));
-                    prio -= dist / 500000;
-                    goals.Add(new NewAiGoal { TeutonCamp = c, Priority = prio, MinPower = required, Position = camp.Position });
+                    long distance = unit.Position.DistanceSquared(structures[candidate].Position);
+                    if (distance >= best || !TryAssaultApproach(unit,candidate,out _)) continue;
+                    target = candidate;
+                    best = distance;
                 }
+                if (target < 0) continue;
+                if (!attacks.TryGetValue(target,out var group)) attacks.Add(target,group = new List<int>());
+                group.Add(id);
+                army.RemoveAt(i);
             }
+            foreach (var pair in attacks) QueueStructureAttack(faction,pair.Value,pair.Key);
+        }
 
-            if (goals.Count == 0) return;
-
-            float scale = profile.MaxAttentionPoints switch { <= 2 => 0.7f, <= 4 => 1f, <= 9 => 1.1f, _ => 1.25f };
-            for (int i = 0; i < goals.Count; i++)
-            {
-                var g = goals[i];
-                g.Priority = (long)(g.Priority * scale);
-                goals[i] = g;
-            }
-            goals.Sort((a, b) => b.Priority.CompareTo(a.Priority));
-
-            var used = new HashSet<int>();
-            int maxGoals = System.Math.Max(1, profile.MaxAttentionPoints / 3);
-            int assigned = 0;
-
-            foreach (var goal in goals)
-            {
-                if (assigned >= maxGoals) break;
-
-                NewAiGroup? best = null;
-                foreach (var g in groups)
+        /// <summary>Find the closest accessible exterior cell without planning through closed hostile panels.</summary>
+        private bool TryAiPerimeter(int faction, Position origin, Position center, out Position point)
+        {
+            point = default;
+            int size = navigation.CellSizeMillimeters;
+            int cx = World.XCell(center.X,size), cz = World.ZCell(center.Z,size);
+            int radius = (24000 + size - 1) / size;
+            long best = long.MaxValue;
+            for (int z = Math.Max(0,cz-radius); z <= Math.Min(navigation.DepthCells-1,cz+radius); z++)
+                for (int x = Math.Max(0,cx-radius); x <= Math.Min(navigation.WidthCells-1,cx+radius); x++)
                 {
-                    int key = g.Hero >= 0 ? g.Hero : (g.Units.Count > 0 ? g.Units[0] : -1);
-                    if (key < 0 || used.Contains(key)) continue;
-                    // Require the group to meet the minimum power (no more 30% suicide threshold)
-                    if (g.Power < goal.MinPower) continue;
-                    best = g;
-                    break;
+                    if (navigation.IsBlocked(x,z)) continue;
+                    Position candidate = navigation.GetCellCenter(x,z);
+                    long distance = candidate.DistanceSquared(center);
+                    if (distance > 24000L * 24000) continue;
+                    long score = distance + candidate.DistanceSquared(origin) / 64;
+                    if (score >= best || !HasLandCargoRoute(faction, origin, candidate)) continue;
+                    best = score;
+                    point = candidate;
                 }
-                if (best == null) continue;
+            return best < long.MaxValue;
+        }
 
-                int assignedKey = best.Value.Hero >= 0 ? best.Value.Hero : best.Value.Units[0];
-                used.Add(assignedKey);
-                assigned++;
-
-                if (goal.IsThreat && goal.ThreatUnit >= 0)
-                    QueueTacticalAttack(faction, best.Value.Units, goal.ThreatUnit, hero: best.Value.Hero);
-                else if (goal.TeutonCamp >= 0)
-                    QueueTacticalGround(faction, best.Value.Units, TacticalOrderMode.AttackMove, goal.Position, false, best.Value.Hero);
-                else if (goal.Site >= 0)
-                {
-                    if (!QueueCapture(faction, best.Value.Units, goal.Site))
-                        QueueTacticalGround(faction, best.Value.Units, TacticalOrderMode.AttackMove, goal.Position, false, best.Value.Hero);
-                }
+        private void ApproachAiPerimeter(int faction, List<int> army, Position point)
+        {
+            foreach (int id in army)
+            {
+                var unit = units[unitSlots[id]];
+                if (!unit.Destination.Equals(point) && unit.Position.DistanceSquared(point) > 1000L * 1000)
+                    QueueMove(faction,id,point);
             }
+        }
+
+        /// <summary>Survey unexplored map landmarks. Only their coordinates are used until discovery.</summary>
+        private bool TryAiSurveyPoint(int faction, Position origin, out Position target)
+        {
+            target = default;
+            if (Fog == null) return false;
+            long best = long.MaxValue;
+            for (int site = 0; site < settlements.Count; site++)
+            {
+                Position center = settlements[site].Position;
+                long distance = origin.DistanceSquared(center);
+                if (distance >= best || Fog.At(faction,center) != FogState.Unexplored) continue;
+                Position approach = center;
+                if (navigation != null && !TryAiPerimeter(faction,origin,center,out approach)) continue;
+                target = approach;
+                best = distance;
+            }
+            return best < long.MaxValue;
+        }
+
+        /// <summary>Adapt CalcGAIKAPriority to known settlements and the current group's position.</summary>
+        private int ChooseAiObjective(int faction, Position origin, HashSet<int> reserved)
+        {
+            int best = -1;
+            long highest = 0;
+            int scale = ClassicUnitCatalog.ReferenceDistance(8, NativePlan != null);
+            for (int site = 0; site < settlements.Count; site++)
+            {
+                if (reserved != null && reserved.Contains(site)) continue;
+                if (!TryGetKnownSettlement(faction, site, out var known, out _) ||
+                    known.Owner >= 0 && !IsHostile(faction, known.Owner)) continue;
+                long army = (long)Math.Sqrt(origin.DistanceSquared(known.Position)) * 8 / scale;
+                long own = long.MaxValue, enemy = long.MaxValue;
+                for (int i = 0; i < settlements.Count; i++)
+                {
+                    if (!TryGetKnownSettlement(faction, i, out var other, out _) || other.Owner < 0 || !IsTownHall(other.Kind)) continue;
+                    long d = (long)Math.Sqrt(other.Position.DistanceSquared(known.Position)) * 8 / scale;
+                    if (other.Owner == faction) own = Math.Min(own, d);
+                    else if (IsHostile(faction, other.Owner)) enemy = Math.Min(enemy, d);
+                }
+                if (own == long.MaxValue) own = army;
+                long score = Math.Max(1L, 450000 - 2 * (own + 2 * army));
+                if (own > 8000 && enemy > 7000 && army > 6000) score = score * 2 / 3;
+                if (own > 11000 && enemy > 9000 && army > 8000) score = score * 2 / 3;
+                if (IsTownHall(known.Kind)) score = score * 4 / 3;
+                else if (known.Kind == SettlementKind.Village) score = score * 5 / 4;
+                score = known.Owner < 0 || own < 5000 ? score * 3 / 2 : score * 6 / 5;
+                if (score <= highest || navigation != null && !TryCaptureApproach(origin, site, out _)) continue;
+                highest = score;
+                best = site;
+            }
+            return best;
         }
     }
 }

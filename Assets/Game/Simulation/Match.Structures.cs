@@ -260,7 +260,6 @@ namespace Aoc.Simulation
                 structureRepairTick[id] = Tick + (structures[id].Kind == ClassicStructureKind.SettlementCenter ? SettlementRepairTicks : RepairInterval); return;
             }
             if (!CanAttackStructure(order.Faction, id)) return;
-            Position center = structures[id].Position;
             foreach (int member in order.Members)
             {
                 if (!OwnsLivingUnit(order.Faction, member)) continue;
@@ -271,7 +270,7 @@ namespace Aoc.Simulation
                 {
                     if (!TryCaptureApproach(unit.Position,structures[id].Site,out approach)) continue;
                 }
-                else if (!TryStructureApproach(unit.Position, center, StructureAttackRange(unit,id),out approach)) continue;
+                else if (!TryAssaultApproach(unit,id,out approach)) continue;
                 CancelTactical(member); SuspendHeroFollow(member); ApplyMoveTo(member, approach, 0);
                 unit = units[unitSlots[member]]; unit.TacticalMode = TacticalOrderMode.Move; unit.TacticalDestination = approach; units[unitSlots[member]] = unit;
                 structureAttacks[member] = new StructureAttack { Target = id, Approach = approach, NextHit = Tick, CaptureAfter = order.Append };
@@ -284,6 +283,33 @@ namespace Aoc.Simulation
                 GeneratedSettlementLayout.ServiceRadiusX((int)structures[target].Kind)*NavigationGrid.CellSize+NavigationGrid.CellSize/2 :
                 IsGeneratedCenter(structures[target]) ?
                     (IsTownHall(settlements[structures[target].Site].Kind)?2:1)*NavigationGrid.CellSize+NavigationGrid.CellSize/2 : 0);
+
+        /// <summary>Use the accessible side of a closed gate for a strike, even when the opposite cell is closer.</summary>
+        private bool TryAssaultApproach(UnitState unit, int target, out Position approach)
+        {
+            var building = structures[target];
+            int range = StructureAttackRange(unit,target);
+            if (building.Kind != ClassicStructureKind.Gate || building.GateOpen || navigation == null)
+                return TryStructureApproach(unit.Position,building.Position,range,out approach);
+            approach = unit.Position;
+            if (unit.Position.DistanceSquared(building.Position) <= (long)range * range) return true;
+            int size = navigation.CellSizeMillimeters;
+            int radius = (range + size - 1) / size;
+            int cx = World.XCell(building.Position.X,size), cz = World.ZCell(building.Position.Z,size);
+            long best = long.MaxValue;
+            for (int z = Math.Max(0,cz-radius); z <= Math.Min(navigation.DepthCells-1,cz+radius); z++)
+                for (int x = Math.Max(0,cx-radius); x <= Math.Min(navigation.WidthCells-1,cx+radius); x++)
+                {
+                    if (navigation.IsBlocked(x,z)) continue;
+                    Position candidate = navigation.GetCellCenter(x,z);
+                    long distance = candidate.DistanceSquared(unit.Position);
+                    if (distance >= best || candidate.DistanceSquared(building.Position) > (long)range * range ||
+                        !HasLandCargoRoute(unit.Faction,unit.Position,candidate)) continue;
+                    best = distance;
+                    approach = candidate;
+                }
+            return best < long.MaxValue;
+        }
 
         /// <summary>Never choose an authored approach outside the attacker's effective range.</summary>
         private bool TryStructureApproach(Position origin, Position center,int range,out Position approach)

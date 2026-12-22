@@ -68,7 +68,7 @@ namespace Aoc.Simulation
             }
         }
 
-        /// <summary>Small deterministic extension to the existing five-second AI planner. All offensive targets must be visible.</summary>
+        /// <summary>Coordinate support, rituals, siege and naval orders. All offensive targets must be visible.</summary>
         private void PlanExtendedOpponent(int faction, int home, List<int> army)
         {
             if (!InfrastructureEnabled || home < 0) return;
@@ -241,24 +241,24 @@ namespace Aoc.Simulation
                         CaptureTarget(faction,id) >= 0) { already = false; break; }
                 int hero = units[unitSlots[leader]].ClassId == ClassicUnitClass.Hero ? leader : -1;
                 if (!already && !QueueTacticalAttack(faction,group,threat,hero:hero)) continue;
+                foreach (int id in group) army.Remove(id);
                 desired -= group.Count;
                 if (desired <= 0) break;
             }
         }
 
         /// <summary>Preserve independently commanded hero squads and assign distinct known capture sites where possible.</summary>
-        private void PlanSecondaryAiArmies(int faction,int primaryHero,int primarySite,List<int> army)
+        private void PlanSecondaryAiArmies(int faction,int primaryHero,int primarySite,List<int> army,int limit)
         {
             var leaders = new List<int>();
             foreach (int id in army) if (id != primaryHero && TryGetUnit(id,out UnitState unit) && unit.ClassId == ClassicUnitClass.Hero) leaders.Add(id);
             leaders.Sort();
             var reserved = new HashSet<int> { primarySite };
-            int attention = ClassicAiProfile.For(aiDifficulties[faction]).MaxAttentionPoints;
             foreach (int leader in leaders)
             {
                 if (!TryGetUnit(leader,out UnitState hero)) continue;
                 var squad = heroSquads.Find(leader);
-                if (squad == null || reserved.Count >= attention) continue;
+                if (squad == null || reserved.Count >= limit) continue;
                 var group = new List<int> { leader };
                 bool complete = true;
                 foreach (int member in squad.Members)
@@ -277,15 +277,7 @@ namespace Aoc.Simulation
                 int goal = AiCurrentCaptureGoal(faction,leader);
                 if (!AiExpansionGoalAvailable(faction,hero.Position,goal,reserved))
                 {
-                    goal = -1; long best = long.MaxValue;
-                    for (int site = 0; site < settlements.Count; site++)
-                    {
-                        if (!AiExpansionGoalAvailable(faction,hero.Position,site,reserved) ||
-                            !TryGetKnownSettlement(faction,site,out SettlementState known,out _)) continue;
-                        long score = hero.Position.DistanceSquared(known.Position);
-                        if (known.Owner >= 0) score += 16000L*16000;
-                        if (score < best) { best = score; goal = site; }
-                    }
+                    goal = ChooseAiObjective(faction, hero.Position, reserved);
                 }
                 if (goal < 0) continue;
                 bool already = true;
@@ -308,7 +300,7 @@ namespace Aoc.Simulation
         /// <summary>Keep only known, unreserved and physically reachable expansion assignments.</summary>
         private bool AiExpansionGoalAvailable(int faction,Position origin,int site,HashSet<int> reserved) =>
             (uint)site < (uint)settlements.Count && !reserved.Contains(site) &&
-            TryKnownCapturable(faction,site) && (NativePlan == null || TryCaptureApproach(origin,site,out _));
+            TryKnownCapturable(faction,site) && (navigation == null || TryCaptureApproach(origin,site,out _));
 
         /// <summary>Deliver food or gold using existing scenario cargo boats; route selection is conservative and provisional.</summary>
         private void PlanNavalCargo(int faction,int home)

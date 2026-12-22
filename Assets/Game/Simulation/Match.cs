@@ -1519,7 +1519,15 @@ namespace Aoc.Simulation
                     int phase=PlayerCount>MaximumPlayers?faction:0;
                     if (InfrastructureEnabled && (Tick+phase) % (profile.EconomyMilliseconds * TicksPerSecond / 1000) == 0)
                         PlanAiSettlementEconomy(faction);
-                    if ((Tick+phase) % profile.PlannerIntervalTicks == 0) PlanNewAi(faction);
+                    int clock = Tick + phase;
+                    bool recruit = clock % profile.PlannerIntervalTicks == 0;
+                    bool strategy = clock % (profile.StrategyMilliseconds * TicksPerSecond / 1000) == 0;
+                    bool squad = clock % (profile.SquadMilliseconds * TicksPerSecond / 1000) == 0;
+                    if (squad && InfrastructureEnabled)
+                        for (int site = 0; site < settlements.Count; site++)
+                            if (OwnsGarrison(faction, site) && GarrisonCount(faction, site) > 0)
+                                QueueGarrisonExit(faction, site);
+                    if (strategy || recruit) PlanClassicOpponent(faction, strategy, recruit);
                 }
                 return;
             }

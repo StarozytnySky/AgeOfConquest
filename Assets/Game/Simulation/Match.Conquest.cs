@@ -325,8 +325,8 @@ namespace Aoc.Simulation
             return count < profile.MaxMilitary;
         }
 
-        /// <summary>Local economy-aware baseline opponent; no hidden target or stock information.</summary>
-        private void PlanClassicOpponent(int faction)
+        /// <summary>Coordinate independent production and field decisions using the faction’s known world.</summary>
+        private void PlanClassicOpponent(int faction, bool strategy, bool recruit)
         {
             var profile = ClassicAiProfile.For(aiDifficulties[faction]);
             ref int aiScout = ref aiScouts[faction];
@@ -341,7 +341,7 @@ namespace Aoc.Simulation
                         settlements[i].Kind == SettlementKind.Fortress) home = i;
                 }
             var army = new List<int>(64); var mules = new List<int>(4); int hero = -1;
-            if (!TryGetUnit(aiScout, out UnitState scout) || !scout.Alive) aiScout = -1;
+            if (!TryGetUnit(aiScout, out UnitState scout) || !scout.OnField || !IsExploring(faction, aiScout)) aiScout = -1;
             int scoutCandidate = -1;
             for (int i = 0; i < units.Count; i++)
             {
@@ -359,23 +359,9 @@ namespace Aoc.Simulation
                 if (settlements[i].Owner == faction && settlements[i].Kind == SettlementKind.Village && localEconomies[i].Food >= 40 &&
                     (foodSite < 0 || localEconomies[i].Food > localEconomies[foodSite].Food)) foodSite = i;
             bool needsFood = home >= 0 && localEconomies[home].Food < 100 && foodSite >= 0;
-            if (InfrastructureEnabled)
-                for (int site = 0; site < settlements.Count; site++)
-                    if (OwnsGarrison(faction, site) && GarrisonCount(faction, site) > 0) QueueGarrisonExit(faction, site);
-            if (home >= 0 && AiMayRecruitMilitary(faction,profile))
-            {
-                ClassicUnitClass recruit = hero < 0 && (!InfrastructureEnabled || CountClassAndPending(faction, ClassicUnitClass.Hero) == 0) ? ClassicUnitClass.Hero : needsFood && mules.Count == 0 ? ClassicUnitClass.Wagon :
-                    ClassicUnitCatalog.DefaultClass(NationOf(faction), (UnitKind)((Tick / 100) % 4));
-                if (profile.UpgradeBarracks) PlanInfrastructure(faction, home, recruit);
-                if (InfrastructureEnabled)
-                {
-                    if (GetRecruitmentStatus(faction, home, recruit) == RecruitmentStatus.MissingEquipment)
-                        recruit = ClassicUnitCatalog.DefaultClass(NationOf(faction), UnitKind.Infantry);
-                    int producer = FindAiRecruitmentSite(faction, recruit);
-                    if (producer >= 0) QueueRecruit(faction, producer, recruit);
-                }
-                else QueueRecruit(faction, home, recruit);
-            }
+            if (recruit && home >= 0)
+                PlanAiProduction(faction, home, ownedStrongholds, profile, needsFood && mules.Count == 0);
+            if (!strategy) return;
             foreach (int id in mules)
             {
                 if (!TryGetUnit(id, out UnitState mule) || mule.TransportAction != TransportAction.None || home < 0) continue;
@@ -396,33 +382,32 @@ namespace Aoc.Simulation
             if (profile.UseItems) PlanAiHealingItems(faction,army);
             PlanExtendedOpponent(faction,home,army);
             if (army.Count == 0) return;
-            if (Fog != null && aiScout < 0 && scoutCandidate >= 0 && TryGetUnit(scoutCandidate, out UnitState newScout))
+            if (Fog != null && aiScout < 0 && army.Count > 1 && scoutCandidate < 0)
+                foreach (int id in army)
+                    if (units[unitSlots[id]].ClassId != ClassicUnitClass.Hero && heroSquads.Commander(id) < 0 &&
+                        PendingHeroCommander(faction,id) < 0 && AiCurrentCaptureGoal(faction,id) < 0)
+                    { scoutCandidate = id; break; }
+            if (Fog != null && aiScout < 0 && army.Count > 1 && scoutCandidate >= 0 &&
+                TryGetUnit(scoutCandidate, out UnitState newScout) && QueueExplore(faction, new[] { scoutCandidate }, newScout.Position))
             {
-                aiScout = scoutCandidate; army.Remove(aiScout); QueueExplore(faction, new[] { aiScout }, newScout.Position);
+                aiScout = scoutCandidate; army.Remove(aiScout);
             }
             if (army.Count == 0) return;
-            if (hero >= 0 && HeroMemberCount(faction, hero) < HeroCapacity(faction, hero))
-            {
-                var unassigned = new List<int>();
-                foreach (int id in army) if (heroSquads.Commander(id) < 0) unassigned.Add(id);
-                TryQueueHeroAttachFromSelection(faction, hero, unassigned);
-            }
+
             // Defend any owned stronghold or nearby field army before resuming expansion.
             int threat = -1; long threatDistance = 16000L * 16000;
             Position fieldOrigin=hero>=0 && TryGetUnit(hero,out var fieldHero) ? fieldHero.Position : units[unitSlots[army[0]]].Position;
             const int FieldDefenseRadius=12000;
             for (int i = 0; i < units.Count; i++)
             {
-                UnitState u = units[i]; if (!u.OnField || IsWaterUnit(u.ClassId) || !IsHostile(faction, u.Faction) || !CanSeeUnit(faction, u)) continue;
-                if (HasNativeAttackValue(u))
+                UnitState u = units[i]; if (!u.OnField || IsWaterUnit(u.ClassId) || !IsHostile(faction, u.Faction) || !HasNativeAttackValue(u) || !CanSeeUnit(faction, u)) continue;
+                long fieldDistance = u.Position.DistanceSquared(fieldOrigin);
+                if (fieldDistance <= (long)FieldDefenseRadius * FieldDefenseRadius &&
+                    (fieldDistance < threatDistance || fieldDistance == threatDistance && (threat < 0 || u.Id < threat)))
+                { threat = u.Id; threatDistance = fieldDistance; }
+                for (int site = 0; site < settlements.Count; site++)
                 {
-                    long distance=u.Position.DistanceSquared(fieldOrigin);
-                    if (distance<=(long)FieldDefenseRadius*FieldDefenseRadius &&
-                        (distance<threatDistance || distance==threatDistance && (threat<0 || u.Id<threat)))
-                    { threat=u.Id; threatDistance=distance; }
-                }
-                foreach (int site in ownedStrongholds)
-                {
+                    if (settlements[site].Owner != faction) continue;
                     long distance = u.Position.DistanceSquared(settlements[site].Position);
                     if (distance < threatDistance || distance == threatDistance && (threat < 0 || u.Id < threat))
                     { threat = u.Id; threatDistance = distance; }
@@ -431,39 +416,49 @@ namespace Aoc.Simulation
             if (threat >= 0)
             {
                 PlanAiDefenseResponders(faction,threat,aiDefenseTarget,army);
-                aiDefenseTarget = threat; return;
+                aiDefenseTarget = threat;
+                if (army.Count == 0 || profile.MaxAttentionPoints == 1) return;
             }
-            aiDefenseTarget = -1;
+            else aiDefenseTarget = -1;
+            PlanAiBreach(faction, army);
+            if (army.Count == 0) return;
+            int leaderIndex = army.FindIndex(id => units[unitSlots[id]].ClassId == ClassicUnitClass.Hero);
+            hero = leaderIndex >= 0 ? army[leaderIndex] : -1;
+            if (hero >= 0 && threat < 0) AssignAiEscorts(faction, army);
             Position origin = hero >= 0 && TryGetUnit(hero, out UnitState h) ? h.Position : units[unitSlots[army[0]]].Position;
             int goal = AiCurrentCaptureGoal(faction,hero >= 0 ? hero : army[0]);
             if ((uint)goal >= (uint)settlements.Count || !TryKnownCapturable(faction,goal) ||
-                NativePlan != null && !TryCaptureApproach(origin,goal,out _)) goal = -1;
-            long best = long.MaxValue;
-            if (goal < 0) for (int i = 0; i < settlements.Count; i++)
-            {
-                if (!TryGetKnownSettlement(faction, i, out SettlementState site, out _) || site.Owner >= 0 && !IsHostile(faction, site.Owner)) continue;
-                long score = origin.DistanceSquared(site.Position);
-                // Prefer a neutral site before an enemy stronghold when both are similarly accessible.
-                if (site.Owner >= 0) score += 16000L * 16000;
-                if (score < best && (NativePlan==null || TryCaptureApproach(origin,i,out _))) { best = score; goal = i; }
-            }
+                navigation != null && !TryCaptureApproach(origin,goal,out _)) goal = -1;
+            if (goal < 0) goal = ChooseAiObjective(faction, origin, null);
             if (goal >= 0)
             {
-                PlanSecondaryAiArmies(faction,hero,goal,army);
-                var idle = new List<int>(); foreach (int id in army) if (CaptureTarget(faction, id) != goal && (!structureAttacks.TryGetValue(id,out var attack) || !attack.CaptureAfter || structures[attack.Target].Site != goal)) idle.Add(id);
-                if (idle.Count > 0) QueueCapture(faction, idle, goal);
-                return;
+                PlanSecondaryAiArmies(faction,hero,goal,army,profile.MaxAttentionPoints - (threat >= 0 ? 1 : 0));
+                if (navigation != null && TryCaptureApproach(origin,goal,out var entry) &&
+                    !HasLandCargoRoute(faction,origin,entry) &&
+                    TryAiPerimeter(faction,origin,settlements[goal].Position,out var exterior))
+                {
+                    ApproachAiPerimeter(faction,army,exterior);
+                    return;
+                }
+                var idle = new List<int>();
+                foreach (int id in army)
+                    if (AiCurrentCaptureGoal(faction,id) != goal) idle.Add(id);
+                if (idle.Count == 0 || QueueCapture(faction, idle, goal)) return;
             }
             if (HostileMask(faction) == 0) return;
-            // Do not cancel an in-progress sweep merely because another five seconds elapsed.
-            foreach (int id in army) if (GetTacticalMode(faction, id) == TacticalOrderMode.AttackMove) return;
-            Position destination = new Position(faction % 2 == 0 ? World.HalfWidth / 2 : -World.HalfWidth / 2, ((Tick / (TicksPerSecond * 5) + faction - 1) % 5 - 2) * (World.HalfDepth / 3));
-            if (NativePlan!=null)
+            // Do not cancel an in-progress sweep at each planning interval.
+            army.RemoveAll(id => GetTacticalMode(faction, id) == TacticalOrderMode.AttackMove);
+            if (army.Count == 0) return;
+            if (!army.Contains(hero)) hero = -1;
+            origin = units[unitSlots[army[0]]].Position;
+            if (TryAiSurveyPoint(faction, origin, out Position destination))
             {
-                if (!navigation.IsWalkable(destination) || !navigation.AreStaticallyConnected(origin,destination))
-                    if (!TryNativePlacement(destination,destination,8000,out destination,origin)) return;
+                ApproachAiPerimeter(faction,army,destination);
+                return;
             }
-            else if (navigation != null && !navigation.TryFindPlacement(destination, 0, out destination)) return;
+            destination = new Position(faction % 2 == 0 ? World.HalfWidth / 2 : -World.HalfWidth / 2,
+                ((Tick / (TicksPerSecond * 5) + faction - 1) % 5 - 2) * (World.HalfDepth / 3));
+            if (navigation != null && !TryNativePlacement(destination,destination,8000,out destination,origin)) return;
             QueueTacticalGround(faction, army, TacticalOrderMode.AttackMove, destination, false, hero);
         }
     }
